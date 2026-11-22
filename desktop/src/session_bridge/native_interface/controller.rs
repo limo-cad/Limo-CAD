@@ -82,6 +82,26 @@ struct DeferredPointer {
     events: VecDeque<NativeHostInput>,
 }
 
+struct WatchedSession {
+    id: Option<String>,
+    mcp_attached: Option<bool>,
+}
+
+impl Default for WatchedSession {
+    fn default() -> Self {
+        Self {
+            id: None,
+            mcp_attached: Some(false),
+        }
+    }
+}
+
+struct McpEdit {
+    owner: DocumentContext,
+    revision: u64,
+    caption: String,
+}
+
 #[derive(Resource)]
 struct Controller {
     workspace: Arc<Mutex<workspace::DocumentWorkspace>>,
@@ -99,6 +119,7 @@ struct Controller {
     logical_size: Vec2,
     pending: Option<PendingControl>,
     status: String,
+    last_mcp_edit: Option<McpEdit>,
     sketch_input_error: Option<(DocumentContext, String, String)>,
     close_pending: bool,
     exit_after_receipt: bool,
@@ -109,7 +130,7 @@ struct Controller {
     deferred_pointer: Option<DeferredPointer>,
     /// A Save key pressed during a read is replayed with its original owner.
     deferred_save: Option<NativeHostInput>,
-    watch_session: Arc<Mutex<Option<String>>>,
+    watch_session: Arc<Mutex<WatchedSession>>,
     stop_watcher: Arc<AtomicBool>,
     retention_wake: retention::Wake,
 }
@@ -135,6 +156,7 @@ impl Controller {
             logical_size: Vec2::new(1360., 860.),
             pending: None,
             status: String::new(),
+            last_mcp_edit: None,
             sketch_input_error: None,
             close_pending: false,
             exit_after_receipt: false,
@@ -144,7 +166,7 @@ impl Controller {
             polled_control: None,
             deferred_pointer: None,
             deferred_save: None,
-            watch_session: Arc::new(Mutex::new(None)),
+            watch_session: Arc::new(Mutex::new(WatchedSession::default())),
             stop_watcher,
             retention_wake: retention::Wake::default(),
         }
@@ -232,7 +254,7 @@ fn start_watcher(
     window_id: &str,
     handle: NativeInterfaceHandle,
     stop: Arc<AtomicBool>,
-    cached_session: Arc<Mutex<Option<String>>>,
+    cached_session: Arc<Mutex<WatchedSession>>,
     preferences_wake: app_settings::Wake,
     retention_wake: retention::Wake,
 ) -> std::io::Result<std::thread::JoinHandle<()>> {
@@ -246,6 +268,8 @@ fn start_watcher(
             let mut last_preferences = None;
             let mut memory = retention::Watch::new(retention_wake);
             let heartbeat_running = Arc::new(AtomicBool::new(false));
+            let mut last_mcp_poll = std::time::Instant::now();
+            let mut last_stdio = limo_cad_mcp::desktop_mcp_presence();
             while !stop.load(Ordering::Acquire) {
                 std::thread::sleep(Duration::from_millis(25));
                 if stop.load(Ordering::Acquire) {
@@ -286,6 +310,28 @@ fn start_watcher(
                         }
                     }
                 }
+                if last_mcp_poll.elapsed() >= Duration::from_millis(250) {
+                    last_mcp_poll = std::time::Instant::now();
+                    let session = cached_session
+                        .lock()
+                        .ok()
+                        .and_then(|watched| watched.id.clone());
+                    let attachment = session.as_deref().map_or(Some(false), |id| {
+                        limo_cad_mcp::document_has_mcp_attachment(id).ok()
+                    });
+                    let attachment_changed = cached_session.lock().is_ok_and(|mut watched| {
+                        if watched.id != session || watched.mcp_attached == attachment {
+                            return false;
+                        }
+                        watched.mcp_attached = attachment;
+                        true
+                    });
+                    let stdio = limo_cad_mcp::desktop_mcp_presence();
+                    if attachment_changed || stdio != last_stdio {
+                        last_stdio = stdio;
+                        handle.request_redraw();
+                    }
+                }
                 // Initialization can admit the first control before synchronize
                 // populates the session cache. Admission also retires its request
                 // file before execution and durable receipt publication finish.
@@ -298,7 +344,7 @@ fn start_watcher(
                 let Some(session) = cached_session
                     .lock()
                     .ok()
-                    .and_then(|session| session.clone())
+                    .and_then(|session| session.id.clone())
                 else {
                     continue;
                 };
@@ -440,6 +486,17 @@ fn update_inner(
                     apply_host_result(state, &value);
                     if value["request_exit"] == true {
                         request_close(world, state, bridge, engine)?;
+                    }
+                    if outcome.operation == "inbox" {
+                        if let (Some((owner, revision)), Some(caption)) =
+                            (outcome.receipt, mcp_edit_caption(&value["result"]))
+                        {
+                            state.last_mcp_edit = Some(McpEdit {
+                                owner,
+                                revision,
+                                caption,
+                            });
+                        }
                     }
                     if outcome.operation != "memory-retention" {
                         state.status = summary(&value);
@@ -1693,6 +1750,24 @@ fn apply_queued_control(
     Ok(())
 }
 
+fn mcp_edit_caption(receipt: &Value) -> Option<String> {
+    if receipt["applied"] != true
+        || receipt["model_changed"] != true
+        || !receipt["script_progress"].is_null()
+    {
+        return None;
+    }
+    let operation = limo_cad_mcp_mutate::lookup_mutate(receipt["name"].as_str()?)?.name;
+    let label = match operation {
+        "sketch_begin" => "Started sketch",
+        "sketch_add_rectangle" | "sketch_add_rectangle_locked" => "Added rectangle",
+        "sketch_finish" => "Finished sketch",
+        "solid_extrude" => "Extruded profile",
+        _ => return Some(format!("MCP applied · {}", operation.replace('_', " "))),
+    };
+    Some(format!("MCP · {label}"))
+}
+
 fn summary(value: &Value) -> String {
     if let Some(error) = value["model_error"].as_str() {
         error.into()
@@ -2001,9 +2076,17 @@ fn synchronize(
         .engine_revision_for_window(&state.window_id)?
         .unwrap_or(1);
     state.cached_session = services.bridge.session_id_for_window(&state.window_id)?;
-    if let Ok(mut cached) = state.watch_session.lock() {
-        cached.clone_from(&state.cached_session);
-    }
+    let mcp_attached = state.watch_session.lock().ok().and_then(|mut watched| {
+        if watched.id != state.cached_session {
+            watched.id.clone_from(&state.cached_session);
+            watched.mcp_attached = if watched.id.is_none() {
+                Some(false)
+            } else {
+                None
+            };
+        }
+        watched.mcp_attached
+    });
     if state.synchronized.as_ref() != Some(&(owner.clone(), revision)) {
         if let Some(cached) = world
             .get_resource::<NativeRenderedDocument>()
@@ -2366,15 +2449,29 @@ fn synchronize(
         TextColor(Color::srgb(0.12, 0.09, 0.03)),
         TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
     ));
-    let mut status = if let Some(caption) = playback_caption {
-        caption
-    } else if state.status.is_empty() && files::print_message(world, &owner).is_some() {
-        files::print_message(world, &owner).unwrap_or_default()
-    } else if state.status.is_empty() {
-        crate::native_editor::status(world).unwrap_or_default()
-    } else {
-        state.status.clone()
-    };
+    // A manual edit, another document, or a replaced document incarnation
+    // must never inherit this operation caption.
+    if state
+        .last_mcp_edit
+        .as_ref()
+        .is_some_and(|edit| edit.owner != owner || edit.revision != revision)
+    {
+        state.last_mcp_edit = None;
+    }
+    let mut status = playback_caption.unwrap_or_else(|| {
+        if !state.status.is_empty() {
+            return state.status.clone();
+        }
+        files::print_message(world, &owner)
+            .or_else(|| crate::native_editor::status(world))
+            .or_else(|| {
+                state
+                    .last_mcp_edit
+                    .as_ref()
+                    .map(|edit| edit.caption.clone())
+            })
+            .unwrap_or_default()
+    });
     if named_views::displays_error(world, &status) {
         status.clear();
     }
@@ -2665,6 +2762,11 @@ fn synchronize(
         &owner,
         services,
     )?;
+    if world.resource::<files::Files>().displayed_mcp_attachment != mcp_attached {
+        world
+            .resource_mut::<files::Files>()
+            .displayed_mcp_attachment = mcp_attached;
+    }
     files::synchronize(world, services, &owner, width, height)?;
     app_settings::synchronize(world, camera, services, width, height)?;
     let body_appearance_visible = workbench::workspace(world) == workbench::Workspace::Solid
