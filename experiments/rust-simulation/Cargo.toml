@@ -8,7 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
-anyhow = "=1.0.104"
+anyhow = "=1.0.105"
 fenris = "=0.0.33"
 fenris-solid = "=0.0.33"
 faer = { version = "=0.24.4", default-features = false, features = ["std", "sparse-linalg"] }
