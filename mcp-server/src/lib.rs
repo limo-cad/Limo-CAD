@@ -52,7 +52,7 @@ pub use replay::{
     inspect_project_replay_source, prepare_project_replay, prepare_project_replay_source,
     run_prepared_project_replay, PreparedProjectReplay,
 };
-pub use session::control_owner_error;
+pub use session::{control_owner_error, document_has_mcp_attachment};
 pub use stdio::{
     desktop_mcp_presence, prepare_desktop_stdio, run_desktop_stdio, run_stdio,
     shutdown_desktop_stdio, DesktopMcpPresence,
@@ -259,6 +259,7 @@ struct CadServer {
     /// Session id last successfully loaded via read-only `cad_attach` / `cad_refresh`.
     /// MCP never writes this session's files back (no last-writer-wins vs a UI).
     attached_document_id: Option<String>,
+    attachment_presence: Option<std::fs::File>,
     /// Model publication generation captured at the last successful attach/refresh
     /// (`model_generation` / `published_generation` fence, not live engine
     /// `generation`). Compared by `cad_session_status` against live generation.
@@ -321,6 +322,7 @@ impl CadServer {
             kernel: OcctKernel::new().map_err(|error| error.to_string())?,
             disclosure: DisclosureState::new(),
             attached_document_id: None,
+            attachment_presence: None,
             attached_generation: None,
             loaded_snapshot_json: None,
             loaded_snapshot_intents: Vec::new(),
@@ -441,6 +443,7 @@ impl CadServer {
         if self.script_running && self.attached_document_id.as_deref() != Some(active.as_str()) {
             let error =
                 "Active document changed during script playback; no later commands were submitted";
+            self.attachment_presence = None;
             self.failed_attachment = Some(AttachmentFailure {
                 session_id: active,
                 error: error.into(),
@@ -477,6 +480,7 @@ impl CadServer {
                 result["model_commands_blocked"] = json!(false);
             }
             Err(error) => {
+                self.attachment_presence = None;
                 self.failed_attachment = Some(AttachmentFailure {
                     session_id: active,
                     error,
@@ -757,7 +761,7 @@ impl CadServer {
                 self.disclosure.set_mode(mode);
                 json!({ "mode": mode.as_str() })
             }
-            "cad_list_all_tools" => full_tool_catalog(),
+            "cad_list_all_tools" => discover_tools(&arguments)?,
             "cad_help" => cad_help_call(&arguments)?,
             "cad_cancel_recompute" => {
                 if let Some(transaction_id) = self.pending_recompute_transaction.take() {
@@ -767,7 +771,12 @@ impl CadServer {
                     json!({ "cancelled": false, "reason": "no in-flight solid recompute" })
                 }
             }
-            "cad_list_sessions" => session::sessions_list_json(),
+            "cad_list_sessions" => match arguments.get("scope") {
+                None => session::sessions_list_json(),
+                Some(scope) if scope == "all" => session::sessions_list_json(),
+                Some(scope) if scope == "live" => session::live_sessions_json()?,
+                Some(_) => return Err("Session scope must be all or live".into()),
+            },
             "cad_computer_control" => {
                 let result = self
                     .computer_control
@@ -834,6 +843,7 @@ impl CadServer {
             "cad_attach" => self.attach_read_only_snapshot(&arguments)?,
             "cad_refresh" => self.refresh_read_only_snapshot()?,
             "cad_detach" => {
+                self.attachment_presence = None;
                 let previous = self.attached_document_id.take();
                 let previous = self
                     .failed_attachment
@@ -1530,6 +1540,11 @@ impl CadServer {
         let session_id = identity.session_id.as_str();
         self.load_snapshot_model(session_id, false)?;
         self.apply_snapshot_focus(session_id);
+        if self.attached_document_id.as_deref() != Some(session_id)
+            || self.attachment_presence.is_none()
+        {
+            self.attachment_presence = session::hold_live_attachment(session_id);
+        }
         self.attached_document_id = Some(session_id.to_string());
         self.failed_attachment = None;
         if let Some(binding) = &mut self.desktop_binding {
@@ -1564,6 +1579,7 @@ impl CadServer {
             return Err("no session attached; call cad_attach first".to_string());
         };
         if let Err(error) = self.load_snapshot_model(&session_id, false) {
+            self.attachment_presence = None;
             self.failed_attachment = Some(AttachmentFailure {
                 session_id,
                 error: error.clone(),
@@ -2275,28 +2291,101 @@ fn tool_entry(tool: &ToolSpec) -> Value {
     })
 }
 
+fn tool_catalog_entry(tool: &ToolSpec) -> Value {
+    json!({
+        "name": tool.name,
+        "group": interface::group_for(tool.name),
+        "title": tool.title,
+        "description": tool.description,
+        "inputSchema": tool.input_schema,
+        "execution": match tool.execution {
+            Execution::Direct => "direct",
+            Execution::SolidReplay => "solid_replay",
+            Execution::Control => "control",
+        },
+        "mutates": changes_model(tool.name),
+        "spine": tool.spine,
+    })
+}
+
 fn full_tool_catalog() -> Value {
-    Value::Array(
-        tool_specs()
-            .iter()
-            .map(|tool| {
-                json!({
-                    "name": tool.name,
-                    "group": interface::group_for(tool.name),
-                    "title": tool.title,
-                    "description": tool.description,
-                    "inputSchema": tool.input_schema,
-                    "execution": match tool.execution {
-                        Execution::Direct => "direct",
-                        Execution::SolidReplay => "solid_replay",
-                        Execution::Control => "control",
-                    },
-                    "mutates": changes_model(tool.name),
-                    "spine": tool.spine,
-                })
+    Value::Array(tool_specs().iter().map(tool_catalog_entry).collect())
+}
+
+fn discover_tools(arguments: &Value) -> Result<Value, String> {
+    let search_argument = |key| {
+        arguments
+            .get(key)
+            .map(|value| {
+                value
+                    .as_str()
+                    .ok_or_else(|| format!("{key} must be a string"))
             })
-            .collect(),
-    )
+            .transpose()
+    };
+    let query = search_argument("query")?;
+    let name = search_argument("name")?;
+    match (query, name) {
+        (None, None) => Ok(full_tool_catalog()),
+        (None, Some(name)) => tool_specs()
+            .iter()
+            .find(|tool| tool.name == name)
+            .map(tool_catalog_entry)
+            .ok_or_else(|| format!("Unknown tool '{name}'; search cad_list_all_tools with query")),
+        (Some(_), Some(_)) => Err("Use query to search or name for exact lookup".into()),
+        (Some(query), None) => {
+            if query.chars().count() > 200 {
+                return Err("Tool search accepts at most 200 characters".into());
+            }
+            let query = query.to_lowercase().replace('_', " ");
+            let terms: Vec<_> = query.split_whitespace().collect();
+            if terms.is_empty() {
+                return Err("Tool search needs at least one word".into());
+            }
+            let matches = tool_specs()
+                .iter()
+                .filter_map(|tool| {
+                    let group = interface::group_for(tool.name);
+                    let actions = &tool.input_schema["properties"]["action"]["enum"];
+                    let commands = &tool.input_schema["properties"]["command"]["enum"];
+                    let mut searchable = format!(
+                        "{} {} {} {}",
+                        tool.name,
+                        tool.title,
+                        group.unwrap_or_default(),
+                        tool.description,
+                    );
+                    for choice in [actions, commands]
+                        .into_iter()
+                        .filter_map(Value::as_array)
+                        .flatten()
+                        .filter_map(Value::as_str)
+                    {
+                        searchable.push(' ');
+                        searchable.push_str(choice);
+                    }
+                    let searchable = searchable.to_lowercase().replace('_', " ");
+                    if !terms.iter().all(|term| searchable.contains(term)) {
+                        return None;
+                    }
+                    let mut result = json!({
+                        "name": tool.name,
+                        "title": tool.title,
+                        "group": group,
+                        "description": tool.description,
+                    });
+                    if actions.is_array() {
+                        result["actions"] = actions.clone();
+                    }
+                    Some(result)
+                })
+                .collect::<Vec<_>>();
+            Ok(json!({
+                "tools": matches,
+                "hint": "Call cad_list_all_tools with name for the exact input schema.",
+            }))
+        }
+    }
 }
 
 fn empty_schema() -> Value {
@@ -5047,8 +5136,14 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::control(
             "cad_list_all_tools",
             "List full tool catalog",
-            "Return every registered tool with schemas and focus tags without changing advertisement.",
-            empty_schema(),
+            "Search every registered CAD tool, including those outside the current focus. Use query for compact matches by name, title, group, description or action, and name for exact lookup with the input schema. With no arguments, return the full catalog. Discovery does not change focus.",
+            object_schema(
+                json!({
+                    "query": {"type":"string","minLength":1,"maxLength":200,"description":"Case-insensitive search terms. All words must match; underscores and spaces both work in tool and action names."},
+                    "name": {"type":"string","minLength":1,"description":"Exact tool name from search results. Returns its full entry, including inputSchema. Use either name or query."}
+                }),
+                &[],
+            ),
         ),
         ToolSpec::control(
             "cad_help",
@@ -5098,9 +5193,12 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ),
         ToolSpec::control(
             "cad_list_sessions",
-            "List read-only session snapshots",
-            "List UUID v4 session directories under LIMO_CAD_SESSION_DIR (skips _* control dirs and non-UUID names). Includes stable window_id / document_id when the UI publisher wrote them, heartbeat age/stale metadata, expiring desktop process leases, and a windows[] projection with authoritative active documents. Use with cad_attach. Snapshot bridge â€” not a live UI co-link. Stdio headless sessions without UI identity still list.",
-            empty_schema(),
+            "Discover live CAD windows or list session history",
+            "Use scope live to find current desktop attach targets with process_instance_id, window_id, active_document_id, active_session_id and base_generation. Attach with the active_session_id. The live lookup returns one entry per active window and skips retained history. The default scope all lists retained UUID v4 sessions, per-session heartbeat metadata and the legacy windows projection.",
+            object_schema(
+                json!({"scope":{"type":"string","enum":["all","live"],"default":"all"}}),
+                &[],
+            ),
         ),
         ToolSpec::control(
             "cad_computer_control", "Operate the native CAD window",
@@ -5109,7 +5207,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ),
         ToolSpec::control(
             "cad_interface", "Explore and drive the product interface",
-            "Catalog returns shared product groups and typed operations. Execute runs an operation by group and name with identical arguments/results headlessly or live. Recipes lists committed native examples without running them. Open_recipe queues a built-in recipe in the live Scripts source editor, preserving edited source with Save/Discard/Cancel; it never runs commands or replaces the model. Script runs one versioned JSONC command file selected by recipe ID, source or an absolute .limo.jsonc path in the current blank document; Rust sequences every operation, stops on failure, and runs final checks by default. Its result carries a feature summary (bodies with bounding boxes, holes tallied by class; detail full lists every hole with position, diameter, depth, face and thread) and warnings for mistakes that raise no error: a hole position left out of positions, overlapping holes, holes off the body, blind depths deeper than the body, unused bindings; a failing step names the step, the reason and, for selectors, the candidates or the values present. Summary returns that feature summary of the current document (detail compact or full). Check compares expected {bbox: [x, y, z], holes: [{x, y, z?, diameter?, counterbore_diameter?, through?, depth?}]} with the built model within tolerance_mm (default 0.6) and reports matched, missing and extra holes with offsets. Export_script emits a version-1 .limo.jsonc from the last successful script source (from last_script, fidelity lossless_authored) or from the session tool_trace (from session_trace, fidelity lossy_session_trace); it is distinct from cad_script's forward call dump. Mode fast has no presentation delays; present requires an attached desktop. Presentation provides configure/note/pause/resume/step/stop/status/finish/dismiss/show and speed controls shared with native playback. View supports timed orientation and focus on an active sketch, body, or component. Launch connects a new desktop. History with command undo or redo uses the desktop document history controller; inspect state.history reports availability. Inspect returns rendered controls with fresh opaque target IDs for click/set_value/key. Window close requests guarded application exit; the reply acknowledges the request, not process termination. No selectors or executable script evaluation.",
+            "Catalog returns shared product groups and typed operations. Execute runs an operation by group and name with identical arguments/results headlessly or live. Recipes lists committed native examples without running them. Open_recipe queues a built-in recipe in the live Scripts source editor, preserving edited source with Save/Discard/Cancel; it never runs commands or replaces the model. Script runs one versioned JSONC command file selected by recipe ID, source or an absolute .limo.jsonc path in the current blank document; Rust sequences every operation, stops on failure, and runs final checks by default. Its result carries a feature summary (bodies with bounding boxes, holes tallied by class; detail full lists every hole with position, diameter, depth, face and thread) and warnings for mistakes that raise no error: a hole position left out of positions, overlapping holes, holes off the body, blind depths deeper than the body, unused bindings; a failing step names the step, the reason and, for selectors, the candidates or the values present. Summary returns that feature summary of the current document (detail compact or full). Check compares expected {bbox: [x, y, z], holes: [{x, y, z?, diameter?, counterbore_diameter?, through?, depth?}]} with the built model within tolerance_mm (default 0.6) and reports matched, missing and extra holes with offsets. Export_script emits a version-1 .limo.jsonc from the last successful script source (from last_script, fidelity lossless_authored) or from the session tool_trace (from session_trace, fidelity lossy_session_trace); it is distinct from cad_script's forward call dump. Mode fast has no presentation delays; present requires an attached desktop. Presentation provides configure/note/pause/resume/step/stop/status/finish/dismiss/show and speed controls shared with native playback. View supports timed orientation and focus on an active sketch, body, or component. Launch connects a new desktop. History with command undo or redo uses the desktop document history controller; inspect state.history reports availability. Inspect returns rendered controls with fresh opaque target IDs for click/set_value/key. Capture takes a native screenshot of the rendered CAD window. On a drawable desktop, use action capture and an absolute PNG path in an existing directory on the CAD host. An applied receipt returns value.path, width, height and source bevy_window. Existing files require overwrite true. Window close requests guarded application exit; the reply acknowledges the request, not process termination. No selectors or executable script evaluation.",
             interface::with_file_options(object_schema(json!({
                 "session_id":{"type":"string"},
                 "action":{"type":"string","enum":["catalog","recipes","open_recipe","execute","script","summary","check","export_script","presentation","launch","view","inspect","capture","click","double_click","context_menu","set_value","key","window","file","history","viewport"]},
@@ -5135,9 +5233,9 @@ fn build_tool_specs() -> Vec<ToolSpec> {
                 "world":{"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3},
                 "shift":{"type":"boolean"},
                 "command":{"type":"string","enum":["open","save","rename","undo","redo","configure","note","pause","resume","step","stop","status","finish","dismiss","show"]},
-                "path":{"type":"string"},"name":{"type":"string"},
+                "path":{"type":"string","description":"For capture, absolute PNG path on the CAD host in an existing directory."},"name":{"type":"string"},
                 "from":{"type":"string","enum":["auto","last_script","session_trace"],"description":"export_script source: last_script (authored, stale:true if tools ran after it), session_trace (lossy_session_trace), or auto (authored while no modeling tool has run since that script, live desktop edits included; otherwise the session trace)."},
-                "overwrite":{"type":"boolean"},"discard_changes":{"type":"boolean"},
+                "overwrite":{"type":"boolean","description":"Explicitly allow replacement of an existing destination file."},"discard_changes":{"type":"boolean"},
                 "target":{"type":"string","description":"Fresh inspect control ID, or active_sketch for view"},"value":{"type":"string"},
                 "key":{"type":"string","enum":["Enter","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End","Delete","Backspace"]},
                 "mode":{"type":"string","enum":["foreground","background","inspect","close","fast","present"]},
@@ -5147,7 +5245,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::control(
             "cad_attach",
             "Attach read-only session snapshot",
-            "Load a published snapshot into this MCP process by session_id (UUID), window_id (stable desktop window id), and/or document_id (native project-session id; UUID still aliases session_id). Requires valid model.json; optional focus.json. Seeds cad_script baseline with cad_load_project_model (loaded model_json). Fails if the target/model is missing, invalid, or ambiguous. writeback must be omitted or false. While attached to a compatible desktop, the same operation calls submit and await live application internally. Older desktops reject before submission. Never writes back to the session dir. Headless goldens skip attach.",
+            "Load a published snapshot into this MCP process by session_id (UUID), window_id (stable desktop window id), and/or document_id (native project-session id; UUID still aliases session_id). Requires valid model.json; optional focus.json. Seeds cad_script baseline with cad_load_project_model (loaded model_json). Fails if the target/model is missing, invalid, or ambiguous. writeback must be omitted or false. While attached to a compatible desktop, the same operation calls submit and await live application internally. Older desktops reject before submission. The desktop retains ownership of the document and its snapshots. A live attachment holds an advisory presence lock until detach or disconnect.",
             object_schema(
                 json!({
                     "session_id": {
@@ -7362,6 +7460,56 @@ mod tests {
         assert!(validator.is_valid(&request));
         request["angle_text"] = json!("");
         assert!(!validator.is_valid(&request));
+    }
+
+    #[test]
+    fn discover_tools_searches_every_tool_and_returns_the_registered_schema() {
+        let mut server = CadServer::new().unwrap();
+        let full = full_tool_catalog();
+        assert_eq!(
+            server.call_tool("cad_list_all_tools", json!({})).unwrap(),
+            full
+        );
+        for entry in full.as_array().unwrap() {
+            let name = entry["name"].as_str().unwrap();
+            let exact = server
+                .call_tool("cad_list_all_tools", json!({"name":name}))
+                .unwrap();
+            assert_eq!(&exact, entry);
+            let listed = server
+                .call_tool("cad_list_all_tools", json!({"query":name}))
+                .unwrap();
+            let tools = listed["tools"].as_array().unwrap();
+            assert!(tools.iter().any(|tool| tool["name"] == name), "{name}");
+        }
+
+        let capture = server
+            .call_tool("cad_list_all_tools", json!({"query":"RENDERED screenshot"}))
+            .unwrap();
+        let interface = capture["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "cad_interface")
+            .unwrap();
+        assert!(interface["actions"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("capture")));
+        assert!(interface.get("inputSchema").is_none());
+        assert!(interface["description"]
+            .as_str()
+            .unwrap()
+            .contains("value.path"));
+        assert!(server
+            .call_tool("cad_list_all_tools", json!({"query":"   "}))
+            .is_err());
+        assert!(server
+            .call_tool(
+                "cad_list_all_tools",
+                json!({"query":"capture","name":"cad_interface"})
+            )
+            .is_err());
     }
 
     #[test]

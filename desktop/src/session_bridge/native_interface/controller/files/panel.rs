@@ -1441,39 +1441,32 @@ pub(crate) fn synchronize(
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;
-        let (mcp_label, mcp_selected) = match presence {
-            limo_cad_mcp::DesktopMcpPresence::Attached => ("MCP attached", Some(true)),
-            limo_cad_mcp::DesktopMcpPresence::Waiting => ("MCP waiting", None),
-            limo_cad_mcp::DesktopMcpPresence::Off => ("MCP off", None),
+        use limo_cad_mcp::DesktopMcpPresence;
+        let attachment = world.resource::<Files>().displayed_mcp_attachment;
+        let (mcp_label, color) = match (attachment, presence) {
+            (Some(true), _) => ("MCP linked", theme.accent),
+            (None, _) => ("MCP unknown", theme.mute),
+            (Some(false), DesktopMcpPresence::Attached) => ("MCP ready", theme.mute),
+            (Some(false), DesktopMcpPresence::Waiting) => ("MCP waiting", theme.mute),
+            (Some(false), DesktopMcpPresence::Off) => ("MCP idle", theme.edge),
         };
         let mut mcp = InterfaceControl::button("document/session", mcp_label);
         mcp.role = "status".into();
-        mcp.selected = mcp_selected;
+        mcp.selected = attachment.filter(|linked| *linked);
         state.chrome.button(
             world,
             camera,
             "mcp",
             mcp,
-            Some("MCP"),
+            Some(mcp_label),
             NativeCommand::File(FileCommand::ReportMcp),
-            node(width - 218., 0., 72., 28.),
+            node(width - 218., 0., 102., 28.),
             None,
             42,
         )?;
-        let mut dot = node(width - 210., 11., 6., 6.);
+        let mut dot = node(width - 212., 11., 6., 6.);
         dot.border_radius = BorderRadius::all(px(3.));
-        state.chrome.panel(
-            world,
-            camera,
-            "mcp-dot",
-            dot,
-            match presence {
-                limo_cad_mcp::DesktopMcpPresence::Attached => theme.accent,
-                limo_cad_mcp::DesktopMcpPresence::Waiting => theme.mute,
-                limo_cad_mcp::DesktopMcpPresence::Off => theme.edge,
-            },
-            43,
-        );
+        state.chrome.panel(world, camera, "mcp-dot", dot, color, 43);
         let mut scripts = InterfaceControl::button("document/session", t("topbar.scripts"));
         scripts.selected = Some(world.resource::<Files>().scripts);
         state.chrome.button(
