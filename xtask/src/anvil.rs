@@ -22,7 +22,9 @@ Annie the Anvil reviews Limo CAD designs.
 cargo xtask annie [--watch] [--dry-run | --device-code] [--model MODEL]
     [--project FILE ... | --server PATH --session UUID [--server-arg ARG]...]
     [--source DESIGN_SOURCE_FILE]
+cargo xtask annie --models [--device-code]
 
+Use --models to list the account catalog and recommended reasoning model.
 Repeat --project to review saved designs with one Grok sign-in.
 Use --watch to follow changes to one design.
 A source file can accompany a project or be reviewed on its own.
@@ -34,6 +36,7 @@ const MAX_EVIDENCE: usize = 48 * 1024;
 #[derive(Default)]
 struct Options {
     watch: bool,
+    list_models: bool,
     dry_run: bool,
     device_code: bool,
     model: Option<String>,
@@ -51,6 +54,7 @@ impl Options {
             let mut value = || args.next().with_context(|| format!("Missing {flag} value"));
             match flag.as_str() {
                 "--watch" => options.watch = true,
+                "--models" => options.list_models = true,
                 "--dry-run" => options.dry_run = true,
                 "--device-code" => options.device_code = true,
                 "--model" => options.model = Some(value()?),
@@ -61,6 +65,20 @@ impl Options {
                 "--source" => options.source = Some(value()?.into()),
                 _ => bail!("Unknown option {flag}\n{USAGE}"),
             }
+        }
+        if options.list_models {
+            ensure!(
+                !options.watch
+                    && !options.dry_run
+                    && options.model.is_none()
+                    && options.projects.is_empty()
+                    && options.server.is_none()
+                    && options.server_args.is_empty()
+                    && options.session.is_none()
+                    && options.source.is_none(),
+                "Use --models with sign-in options only"
+            );
+            return Ok(options);
         }
         ensure!(
             options.server.is_some() == options.session.is_some()
@@ -95,6 +113,10 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
     }
 
     let options = Options::parse(args)?;
+    if options.list_models {
+        println!("{}", grok::Grok::list_models(options.device_code)?);
+        return Ok(());
+    }
     if !options.dry_run {
         // Validate explicitly selected files before starting interactive sign-in.
         // The review itself reads again after approval, when the design may differ.
