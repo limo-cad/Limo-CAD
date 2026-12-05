@@ -3,9 +3,9 @@ mod grok;
 mod input;
 mod oauth;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{bail, ensure, Context, Result};
 use input::{Design, Observer};
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 use std::{
     collections::BTreeSet,
     io::{self, Write},
@@ -118,12 +118,27 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
     }
     for project in projects {
         let mut observer = Observer::new(&options, project)?;
+        let cache_key = grok
+            .as_ref()
+            .map(|grok| {
+                grok.cache_key(
+                    options.session.as_deref(),
+                    project,
+                    options.source.as_deref(),
+                )
+            })
+            .transpose()?;
         follow(
             options.watch,
             || observer.read(),
             |evidence| {
                 let mut report = match &mut grok {
-                    Some(grok) => grok.review(evidence)?,
+                    Some(grok) => grok.review(
+                        evidence,
+                        cache_key
+                            .as_deref()
+                            .context("Missing connected reviewer cache key")?,
+                    )?,
                     None => json!({"advisor": ADVISOR, "dry_run": true, "evidence": evidence}),
                 };
                 if options.projects.len() > 1 {

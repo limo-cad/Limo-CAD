@@ -79,7 +79,7 @@ mod windows_runtime;
 #[cfg(test)]
 mod workflow_contracts;
 
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 use std::env;
 use std::process::ExitCode;
 use xtask::hash;
