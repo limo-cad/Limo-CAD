@@ -23,7 +23,7 @@ Annie the Anvil reviews Limo CAD designs.
 
 cargo xtask annie [--watch] [--dry-run | --local | --device-code] [--model MODEL]
     [--project FILE ... | --server PATH --session UUID [--server-arg ARG]...]
-    [--source DESIGN_SOURCE_FILE] [--publish]
+    [--source DESIGN_SOURCE_FILE] [--publish] [--practice hole-edge-clearance]
 cargo xtask annie --models [--device-code]
 
 Use --models to list the account catalog and recommended reasoning model.
@@ -32,6 +32,7 @@ Use --watch to follow changes to one design.
 A source file can accompany a project or be reviewed on its own.
 Dry runs print the evidence locally and skip Grok.
 Use --local to run CAD-backed checks without sending design data to Grok.
+Use --practice hole-edge-clearance to check your work on the mounting-hole exercise locally.
 Use --publish with an attached desktop to show reviews in the viewport. Set
 LIMO_CAD_SESSION_DIR to the desktop's registry when it uses a custom registry.
 A publishing watch stops when its document closes or its publisher goes stale.";
@@ -44,6 +45,7 @@ struct Options {
     watch: bool,
     list_models: bool,
     local: bool,
+    practice: bool,
     publish: bool,
     dry_run: bool,
     device_code: bool,
@@ -64,6 +66,14 @@ impl Options {
                 "--watch" => options.watch = true,
                 "--models" => options.list_models = true,
                 "--local" => options.local = true,
+                "--practice" => {
+                    ensure!(
+                        value()? == "hole-edge-clearance",
+                        "Unknown Annie practice exercise"
+                    );
+                    options.practice = true;
+                    options.local = true;
+                }
                 "--publish" => options.publish = true,
                 "--dry-run" => options.dry_run = true,
                 "--device-code" => options.device_code = true,
@@ -190,7 +200,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
                     Some(grok) => {
                         let mut evidence = evidence.clone();
                         if options.publish {
-                            evidence["viewport_candidate"] = finding::for_design(design)
+                            evidence["viewport_candidate"] = finding::for_design(design, false)
                                 .map_or(Value::Null, |candidate| candidate.evidence());
                         }
                         grok.review(
@@ -201,7 +211,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
                         )?
                     }
                     None if options.local => {
-                        let candidate = finding::for_design(design);
+                        let candidate = finding::for_design(design, options.practice);
                         json!({
                             "advisor": ADVISOR,
                             "local": true,
@@ -213,6 +223,9 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
                     }
                     None => json!({"advisor": ADVISOR, "dry_run": true, "evidence": evidence}),
                 };
+                if options.practice {
+                    report["practice"] = json!("hole-edge-clearance");
+                }
                 if options.projects.len() > 1 {
                     report["project"] = json!(project);
                 }
@@ -230,7 +243,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
                     let review = Review {
                         session_id: session.into(),
                         generation,
-                        finding: finding::for_design(design)
+                        finding: finding::for_design(design, options.practice)
                             .and_then(|candidate| candidate.select(report)),
                     };
                     let directory = limo_cad_session_storage::root().join(session);

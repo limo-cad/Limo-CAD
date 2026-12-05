@@ -43,6 +43,22 @@ Open **Annie’s box width lesson** in Limo's recipe catalog to try the related 
 See the [review sidecar format](../annie-review.cddl).
 
 
+## Mechanical design practice
+
+Annie's plate review reports the nominal ligament, the material remaining between a bore and the nearest outside edge. It checks completed models with one straight rectangular stock extrusion and one simple, perpendicular through-hole near an edge. The next check asks the designer to compare the result with their requirement. A material, load, and process decision belongs to the designer.
+
+Select **Open practice lesson** on the note, or find **hole-edge-clearance** in the recipe catalog. Choose **Run in new design**. Pause at the prediction prompts. The lesson holds the center fixed, changes the bore from Ø8 to Ø10 mm, and checks the resulting cylinders against the stock. It then moves the center while holding Ø10 mm fixed. The new design ends at 1 mm of ligament, ready for the learner's own edit.
+
+In that practice document, aim for 3 mm of ligament at the −X edge while keeping the plate, Ø10 mm bore, and Y position fixed. Use the practice document's session ID to enable feedback in the document browser.
+
+~~~sh
+cargo xtask annie --practice hole-edge-clearance --watch --publish --server PATH_TO_LIMO_CAD --server-arg --headless --session PRACTICE_SESSION_UUID
+~~~
+
+The practice check runs locally. It uses the completed CAD model to show the current measurement, a hint about which direction to move, or a pass with an explanation prompt. For a saved practice design, run `cargo xtask annie --practice hole-edge-clearance --project ./practice.limo` for the same feedback in the terminal. Use the practice watcher as the reviewer for that document.
+
+Use the same sequence when authoring another mechanical lesson. Ask for a prediction, vary one design parameter, compare against CAD geometry, then ask the learner to make and explain a related edit. Keep the worked example and its measurement assertions in the recipe catalog. Browse the [Annie content library](../../assets/annie/README.md) for persona material and curated examples.
+
 ## Sign in with a Grok subscription
 
 Open the prefilled verification link printed in your terminal and approve the sign-in. If Grok only supplies a manual link, open it and enter the displayed code. Annie polls for approval, then refreshes its access token while it runs. Tokens stay in process memory, so each new Annie run signs in again. [Grok Build device authorization](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md#device-code-flow)

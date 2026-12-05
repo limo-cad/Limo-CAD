@@ -234,6 +234,14 @@ pub const RECIPES: &[Recipe] = &[
         preview: true,
     },
     Recipe {
+        id: "hole-edge-clearance",
+        source: include_str!("../../../examples/scripts/annie-hole-edge-clearance.limo.jsonc"),
+        summary: "Predict and measure how a mounting hole's diameter and center affect the material left at the plate edge.",
+        kind: "lesson",
+        focus_operations: &["solid_hole", "solid_edit_hole"],
+        preview: false,
+    },
+    Recipe {
         id: "box-width",
         source: include_str!("../../../examples/scripts/annie-box-width.limo.jsonc"),
         summary: "Follow Annie through a box width edit. Measure the effect of an Equal constraint, then give each side its own driving dimension.",

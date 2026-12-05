@@ -274,7 +274,11 @@ impl State {
                 world.remove_resource::<AnnieTarget>();
             }
         }
-        let lesson = (finding.lesson.as_deref() == Some("box-width")).then_some("box-width");
+        let lesson = match finding.lesson.as_deref() {
+            Some("box-width") => Some("box-width"),
+            Some("hole-edge-clearance") => Some("hole-edge-clearance"),
+            _ => None,
+        };
         let height: f32 = if lesson.is_some() { 310. } else { 278. };
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
@@ -478,7 +482,7 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
                 border: UiRect::all(px(1.)),
                 ..default()
             },
-            InterfaceControl::button(SURFACE, "Open box-width lesson"),
+            InterfaceControl::button(SURFACE, "Open practice lesson"),
             theme,
             &assets,
         );
