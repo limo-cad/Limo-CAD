@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 LIBRARY = Path(__file__).resolve().parent.parent
-APPROVED_STUDY = LIBRARY.parents[1] / "docs/agentic/annie-concepts/v2"
+APPROVED_STUDY = LIBRARY / "reference"
 DURATION = 7.2
 CUES = [
     (0.92, "check-ready", .86),

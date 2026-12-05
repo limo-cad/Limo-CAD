@@ -10,7 +10,7 @@
   "assets": [
     {
       "id": "character-board",
-      "path": "docs/agentic/annie-concepts/v2/character-board.png",
+      "path": "assets/annie/reference/character-board.png",
       "role": "visual-master",
       "provenance": {
         "origin": "imagegen",
@@ -26,12 +26,12 @@
     },
     {
       "id": "character-sprite",
-      "path": "docs/agentic/annie-concepts/v2/annie-sprite.png",
+      "path": "assets/annie/reference/annie-sprite.png",
       "role": "visual-master",
       "provenance": {
         "origin": "imagegen",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/character-board.png"
+          "assets/annie/reference/character-board.png"
         ]
       },
       "review": {
@@ -49,7 +49,7 @@
       "provenance": {
         "origin": "studio-export",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie-sprite.png"
+          "assets/annie/reference/annie-sprite.png"
         ]
       },
       "review": {
@@ -82,8 +82,8 @@
       "provenance": {
         "origin": "studio-export",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie.glb",
-          "docs/agentic/annie-concepts/v2/character-board.png"
+          "assets/annie/reference/annie.glb",
+          "assets/annie/reference/character-board.png"
         ]
       },
       "review": {
@@ -99,7 +99,7 @@
       "provenance": {
         "origin": "procedural-audio",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/weighted-step.wav"
+          "assets/annie/reference/weighted-step.wav"
         ]
       },
       "review": {
@@ -163,7 +163,7 @@
       "provenance": {
         "origin": "illustrated-simulation",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie-sprite.png",
+          "assets/annie/reference/annie-sprite.png",
           "examples/scripts/compose-box.limo.jsonc"
         ]
       },
@@ -180,7 +180,7 @@
       "provenance": {
         "origin": "illustrated-simulation",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie-sprite.png",
+          "assets/annie/reference/annie-sprite.png",
           "examples/scripts/compose-box.limo.jsonc"
         ]
       },
@@ -197,7 +197,7 @@
       "provenance": {
         "origin": "illustrated-simulation",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie-sprite.png",
+          "assets/annie/reference/annie-sprite.png",
           "examples/scripts/compose-box.limo.jsonc"
         ]
       },
@@ -232,7 +232,7 @@
       "provenance": {
         "origin": "illustrated-simulation",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie-sprite.png",
+          "assets/annie/reference/annie-sprite.png",
           "examples/scripts/compose-box.limo.jsonc",
           "assets/annie/studio/examples/box-width/box-width-cues.wav"
         ]
@@ -272,7 +272,7 @@
           "assets/annie/persona/profile.json",
           "assets/annie/persona/engineering.md",
           "assets/annie/persona/cases.json",
-          "docs/agentic/annie-concepts/v2/annie-sprite.png"
+          "assets/annie/reference/annie-sprite.png"
         ]
       },
       "review": {
@@ -295,8 +295,8 @@
       "review": {
         "state": "review-candidate"
       },
-      "bytes": 9550,
-      "sha256": "6624f48b580c1df292b8651ca189851dffaa4933f60957b0bedd1972041d989f"
+      "bytes": 9523,
+      "sha256": "cd32b5d04d635d20966709fdf20b77919999770359b69a9834a48568e51896f0"
     },
     {
       "id": "box-width-mp4",
@@ -305,7 +305,7 @@
       "provenance": {
         "origin": "studio-authored",
         "derivedFrom": [
-          "docs/agentic/annie-concepts/v2/annie-sprite.png",
+          "assets/annie/reference/annie-sprite.png",
           "examples/scripts/compose-box.limo.jsonc",
           "assets/annie/studio/examples/box-width/box-width-cues.wav"
         ]

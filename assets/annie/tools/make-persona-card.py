@@ -9,7 +9,7 @@ import zlib
 
 LIBRARY = Path(__file__).resolve().parents[1]
 PERSONA = LIBRARY / "persona"
-SPRITE = LIBRARY.parents[1] / "docs/agentic/annie-concepts/v2/annie-sprite.png"
+SPRITE = LIBRARY / "reference/annie-sprite.png"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 

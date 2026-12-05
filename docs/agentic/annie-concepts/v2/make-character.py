@@ -10,9 +10,10 @@ import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+REFERENCE = HERE.parents[3] / "assets/annie/reference"
 TAU = math.tau
 base = runpy.run_path(str(HERE.parent / "make-prototypes.py"))
-base["write_glb"].__globals__["HERE"] = HERE
+base["write_glb"].__globals__["HERE"] = REFERENCE
 MATERIALS = base["MATERIALS"] + [
     ("Warm ivory enamel", [0.95, 0.84, 0.65], 0.02, 0.40),
     ("Eye and mouth detail", [0.035, 0.024, 0.021], 0, 0.48),
@@ -98,12 +99,13 @@ def write_step():
         samples.append((low + metal + click) * onset * decay)
     scale = 7700 / max(abs(x) for x in samples)
     buffer = struct.pack(f"<{len(samples)}h", *(round(scale * x) for x in samples))
-    with wave.open(str(HERE / "weighted-step.wav"), "wb") as clip:
+    with wave.open(str(REFERENCE / "weighted-step.wav"), "wb") as clip:
         clip.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         clip.writeframes(buffer)
 
 
 def main():
+    REFERENCE.mkdir(parents=True, exist_ok=True)
     base["write_glb"].__globals__["MATERIALS"] = MATERIALS
     triangles = list(base["mesh_data"](form()))
     base["write_glb"](triangles)
@@ -114,7 +116,7 @@ def main():
             for material, vertices, normal in triangles]
     data = json.dumps(mesh, separators=(",", ":")).encode()
     if "--render-data" in sys.argv:
-        (HERE / "preview-mesh.json.gz").write_bytes(gzip.compress(data, mtime=0))
+        (REFERENCE / "preview-mesh.json.gz").write_bytes(gzip.compress(data, mtime=0))
     print(f"{len(triangles)} triangles; geometry and original step cue exported")
 
 

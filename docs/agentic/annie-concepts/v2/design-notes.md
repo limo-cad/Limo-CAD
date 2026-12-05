@@ -27,9 +27,9 @@ In CAD, confirm the owning sketch and feature, the current revision, and the con
 
 ## Assets
 
-- [Character board](character-board.png) · [Transparent 2D sprite](annie-sprite.png)
-- [3D display mesh](annie.glb) · [Rendered mesh views](mesh-turnaround.png)
-- [Two-display prototype](workbench-preview.html) · [Weighted step WAV](weighted-step.wav)
+- [Character board](../../../../assets/annie/reference/character-board.png) · [Transparent 2D sprite](../../../../assets/annie/reference/annie-sprite.png)
+- [3D display mesh](../../../../assets/annie/reference/annie.glb) · [Rendered mesh views](../../../../assets/annie/reference/mesh-turnaround.png)
+- [Two-display prototype](workbench-preview.html) · [Weighted step WAV](../../../../assets/annie/reference/weighted-step.wav)
 - [Mesh and audio source](make-character.py)
 
 The screen travel is a browser prototype with an illustrative fixture. The GLB is a neutral display mesh. The reviewer persona changes are in source.
