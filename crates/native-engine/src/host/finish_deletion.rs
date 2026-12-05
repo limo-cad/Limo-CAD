@@ -96,7 +96,7 @@ impl NativeEngineHost {
             let old_plan = old_manager
                 .prepare_load_project(snapshot.model_json().to_owned())
                 .map_err(|e| e.to_string())?;
-            let mut old_kernel = OcctKernel::new().map_err(|e| e.to_string())?;
+            let mut old_kernel = inner.kernel.empty_same_kind().map_err(|e| e.to_string())?;
             let old_scene = old_kernel.recompute(&old_plan).map_err(|e| e.to_string())?;
             if !old_scene.errors.is_empty() {
                 return Err(format!("Delete remap requires healthy original history; repair or reselect the missing/ambiguous supports first: {:?}", old_scene.errors));
