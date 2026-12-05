@@ -324,7 +324,7 @@ pub(crate) fn interface_plugins() -> bevy::app::PluginGroupBuilder {
 
 pub(crate) fn install(app: &mut App) {
     crate::native_viewport::script_preview::textures::install(app);
-    if std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1")) {
+    if annie_enabled() {
         app.init_resource::<annie::Presence>();
     }
     init_cad_state(app);

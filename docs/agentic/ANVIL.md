@@ -21,6 +21,23 @@ Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `-
 
 `--project` accepts a saved Limo project or versioned `model.json`. `--source` accepts one UTF-8 design source file of up to 8 KiB. A source file can be reviewed alone or alongside a model, including an attached session. Annie reads the source as evidence. Script execution and replay stay in the existing tools.
 
+## Watch from the CAD viewport
+
+Start a source-matched Limo CAD build with `LIMO_CAD_ANNIE_PREVIEW=1` in its environment. Open the Compose Box example and use the active session ID from `cad_list_sessions`. Run the observer with the same private session registry as the desktop.
+
+~~~sh
+cargo xtask annie --local --publish --watch --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
+~~~
+
+The first local check covers a rectangular XY sketch behind a straight extrusion. It reads the source sketch dimensions and constraint records. The card sits beside the document tree and Annie can look toward the relevant visible part. A newer edit clears the old card. If the current design has no relevant finding, the card stays clear.
+
+For subscription review, omit `--local` and complete Grok sign-in. Grok reviews the CAD evidence. To show a finding in the viewport, the native path uses a vetted local recommendation tied to that evidence. The terminal JSON report carries the fuller review.
+
+Open **Annie’s box width lesson** in Limo's recipe catalog to try the related exercise. The recipe opens in the Scripts editor for inspection. Run it in a blank document to measure the linked and independently driven solids. The lesson builds its own box with an initial 20 by 20 mm sketch and a 10 mm extrusion.
+
+See the [review sidecar format](../annie-review.cddl).
+
+
 ## Sign in with a Grok subscription
 
 Open the prefilled verification link printed in your terminal and approve the sign-in. If Grok only supplies a manual link, open it and enter the displayed code. Annie polls for approval, then refreshes its access token while it runs. Tokens stay in process memory, so each new Annie run signs in again. [Grok Build device authorization](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md#device-code-flow)
@@ -50,7 +67,7 @@ Live reviews send a bounded selection of model sections, the completed model rev
 
 Desktop, MCP, and script edits that reach the attached document's completed model publication take the same observation path. Annie checks the publication generation, reads the model through MCP, and compares it against the last successfully reviewed design. While the design is unchanged, polling backs off from one second to 32 seconds. Annie resumes fast polling after observing useful work, makes no Grok call for an unchanged design, and discards a report if the design has changed during inference. The live path waits for completed model publication, so transient sketch edits are reviewed after the model catches up. Source-only edits are observed by reading the selected source file. The first observed design gets an initial review.
 
-This version is a CLI observer with separate observation, review and report boundaries. Those boundaries leave room for CAD-native feedback and lesson modules. Reports already have a learning category for short exercises grounded in a CAD operation. Annie's MCP calls are limited to attachment, refresh, session status and project-model inspection.
+The observer reads the current model through MCP and writes the native finding through the private session registry when requested. Annie's MCP calls are limited to attachment, refresh, session status and project-model inspection. Designers decide when to act on a finding or run a lesson.
 
 ## Native 3D preview
 
@@ -61,8 +78,6 @@ $env:LIMO_CAD_ANNIE_PREVIEW = '1'
 & .\path\to\limo-cad.exe .\path\to\design.limo
 ~~~
 
-The native Bevy viewport renders the bundled studio mesh alongside the design. Annie walks a short arc outside the visible solids and faces a picked point on a face, the selected edge midpoint, or the selected body or occurrence. With no selection, she looks toward the group. She settles after a move and leaves sketch and section inspection clear. Her position is viewport state. Saved designs, picking, and exports use the CAD geometry.
+The native Bevy viewport renders Annie near a clear edge of the solid view. During a short walk her boots alternate support, her arms counter-swing, and her eyes track the part. A selected face point, edge or body takes priority over a finding's body. Annie steps out of the view when it lacks room and during sketch or section inspection.
 
-The Rust reviewer and the viewport preview can run independently. The reviewer attaches to one CAD document, waits for completed publication, and emits recommendations. The viewport preview follows local geometry and selection. To put a recommendation beside its subject, the next integration needs a document- and revision-scoped finding, a resolvable feature or occurrence reference, and a quiet display and dismissal policy. Verified teaching checks also need evaluated measurements or solver evidence from that revision.
-
-The current mesh and short step motion are a studio proxy. Independent foot and eye motion and routing between parts are separate from the current perimeter walk.
+The card is tied to the active document and its completed model revision. Its lesson button opens the authored script in the ordinary Scripts editor. The geometry, selection and export paths remain owned by CAD.

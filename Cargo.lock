@@ -2731,6 +2731,7 @@ dependencies = [
  "limo-cad-export",
  "limo-cad-project-file",
  "limo-cad-recipes",
+ "limo-cad-session-publication",
  "limo-cad-session-storage",
  "regex",
  "semver",

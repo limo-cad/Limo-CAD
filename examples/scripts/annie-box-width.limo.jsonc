@@ -1,0 +1,198 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Annie’s box width lesson",
+  "starting_state": "empty",
+  "steps": [
+    // Use the same stock geometry as Compose Box. Recipes are standalone files.
+    {
+      "call": {
+        "group": "document/files",
+        "operation": "cad_set_document_name",
+        "arguments": { "name": "Annie’s box width lesson" }
+      }
+    },
+    {
+      "chapter": "Measure the starting box",
+      "note": "The sketch starts at 20 by 20 mm and the extrusion is 10 mm deep. The sides happen to match. What do you expect the perpendicular side to do when we change the width?",
+      "duration_ms": 3000
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": { "name": "Box stock", "plane": { "type": "origin_plane", "plane": "xy" } }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle",
+        "arguments": {
+          "mode": "two_point",
+          "p1": { "x": 0, "y": 0 },
+          "p2": { "x": 20, "y": 20 },
+          "ctrl_held": false
+        }
+      }
+    },
+    { "call": { "group": "sketch/draw", "operation": "sketch_finish", "arguments": {} } },
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Box stock",
+          "profile_indices": [0],
+          "operation": "new_body",
+          "extent": { "type": "distance", "distance": 10 },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    { "view": "isometric", "fit": true, "duration_ms": 400 },
+    {
+      "id": "baseline",
+      "call": { "group": "solid/check", "operation": "cad_compare_solids", "arguments": {} },
+      "expect": { "/body_count": 1, "/error_count": 0, "/bodies/0/bbox_min": [0, 0, 0], "/bodies/0/bbox_max": [20, 20, 10] }
+    },
+    {
+      "chapter": "Change the driving width",
+      "note": "Add Equal between the adjacent sides and give the width a driving value of 20 mm. Now change just that dimension to 25 mm and check the rebuilt box.",
+      "duration_ms": 3200
+    },
+    {
+      "id": "edit",
+      "call": { "group": "sketch/draw", "operation": "sketch_edit", "arguments": { "name": "Box stock" } },
+      "expect": { "/dof/value": 2, "/dimensions": [] }
+    },
+    { "view": "current", "fit": true, "target": "active_sketch", "duration_ms": 400 },
+    {
+      "let": {
+        "width_edge": {
+          "$select": {
+            "from": { "$ref": "edit" },
+            "path": "/entities",
+            "where": { "/kind": "line", "/start/x": 0, "/start/y": 0, "/end/x": 20, "/end/y": 0 },
+            "take": "one",
+            "pointer": "/id"
+          }
+        },
+        "length_edge": {
+          "$select": {
+            "from": { "$ref": "edit" },
+            "path": "/entities",
+            "where": { "/kind": "line", "/start/x": 0, "/start/y": 20, "/end/x": 0, "/end/y": 0 },
+            "take": "one",
+            "pointer": "/id"
+          }
+        }
+      }
+    },
+    {
+      "id": "linked_sketch",
+      "call": {
+        "group": "sketch/constrain",
+        "operation": "sketch_add_constraint",
+        "arguments": { "type": "equal", "a": { "$ref": "width_edge" }, "b": { "$ref": "length_edge" } }
+      },
+      "expect": { "/sketch/dof/value": 1 }
+    },
+    {
+      "let": {
+        "equal_id": {
+          "$select": {
+            "from": { "$ref": "linked_sketch", "pointer": "/sketch" },
+            "path": "/constraints",
+            "where": { "/type": "equal" },
+            "take": "one",
+            "pointer": "/id"
+          }
+        }
+      }
+    },
+    {
+      "id": "driver",
+      "call": {
+        "group": "sketch/dimension",
+        "operation": "sketch_add_dimension",
+        "arguments": { "entities": [{ "$ref": "width_edge" }], "text_pos": { "x": 10, "y": -5 }, "value_text": "20" }
+      },
+      "expect": { "/sketch/dof/value": 0, "/sketch/dimensions/0/mode": "driving", "/sketch/dimensions/0/value": 20 }
+    },
+    {
+      "call": {
+        "group": "sketch/dimension",
+        "operation": "sketch_edit_dimension",
+        "arguments": { "constraint_id": { "$ref": "driver", "pointer": "/sketch/dimensions/0/constraint_id" }, "text": "25" }
+      },
+      "expect": { "/sketch/dof/value": 0, "/sketch/dimensions/0/value": 25 }
+    },
+    { "call": { "group": "sketch/draw", "operation": "sketch_finish", "arguments": {} } },
+    { "call": { "group": "solid/check", "operation": "solid_recompute", "arguments": {} } },
+    { "view": "isometric", "fit": true, "duration_ms": 400 },
+    {
+      "id": "linked_box",
+      "call": { "group": "solid/check", "operation": "cad_compare_solids", "arguments": {} },
+      "expect": { "/body_count": 1, "/error_count": 0, "/bodies/0/bbox_min": [0, 0, 0], "/bodies/0/bbox_max": [25, 25, 10] }
+    },
+    {
+      "chapter": "Give each side its own dimension",
+      "note": "Both sides reached 25 mm because Equal links them. The depth stayed at 10 mm. Try replacing Equal with a driving 20 mm dimension on the perpendicular side, then check all three extents again.",
+      "duration_ms": 3800
+    },
+    { "call": { "group": "sketch/draw", "operation": "sketch_edit", "arguments": { "name": "Box stock" } } },
+    { "view": "current", "fit": true, "target": "active_sketch", "duration_ms": 400 },
+    {
+      "call": {
+        "group": "sketch/constrain",
+        "operation": "sketch_delete_constraint",
+        "arguments": { "constraint_id": { "$ref": "equal_id" } }
+      },
+      "expect": { "/sketch/dof/value": 1 }
+    },
+    {
+      "call": {
+        "group": "sketch/dimension",
+        "operation": "sketch_add_dimension",
+        "arguments": { "entities": [{ "$ref": "length_edge" }], "text_pos": { "x": -5, "y": 10 }, "value_text": "20" }
+      },
+      "expect": {
+        "/sketch/dof/value": 0,
+        "/sketch/dimensions/0/mode": "driving",
+        "/sketch/dimensions/0/value": 25,
+        "/sketch/dimensions/1/mode": "driving",
+        "/sketch/dimensions/1/value": 20
+      }
+    },
+    { "call": { "group": "sketch/draw", "operation": "sketch_finish", "arguments": {} } },
+    { "call": { "group": "solid/check", "operation": "solid_recompute", "arguments": {} } },
+    { "view": "isometric", "fit": true, "duration_ms": 400 },
+    {
+      "id": "independent_box",
+      "call": { "group": "solid/check", "operation": "cad_compare_solids", "arguments": {} },
+      "expect": { "/body_count": 1, "/error_count": 0, "/bodies/0/bbox_min": [0, 0, 0], "/bodies/0/bbox_max": [25, 20, 10] }
+    },
+    {
+      "note": "That gives you 25 by 20 by 10 mm. You can now change either footprint dimension without asking the other side to follow.",
+      "duration_ms": 3000
+    }
+  ],
+  "checks": [
+    {
+      "assert": { "$ref": "linked_box", "pointer": "/bodies/0/id" },
+      "equals": { "$ref": "baseline", "pointer": "/bodies/0/id" }
+    },
+    {
+      "assert": { "$ref": "independent_box", "pointer": "/bodies/0/id" },
+      "equals": { "$ref": "baseline", "pointer": "/bodies/0/id" }
+    }
+  ],
+  "exports": {
+    "baseline": { "$ref": "baseline", "pointer": "/bodies/0/bbox_max" },
+    "linked": { "$ref": "linked_box", "pointer": "/bodies/0/bbox_max" },
+    "independent": { "$ref": "independent_box", "pointer": "/bodies/0/bbox_max" }
+  }
+}

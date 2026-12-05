@@ -1123,6 +1123,43 @@ impl SessionBridgeState {
         result
     }
 
+    /// Fence asynchronous read-only findings against the current native owner
+    /// and an acknowledged, completed publication of the live model.
+    fn annie_model_is_current(
+        &self,
+        owner: &limo_cad_interface::DocumentContext,
+        session_id: &str,
+        generation: u64,
+    ) -> bool {
+        let Ok(publishers) = self.publishers.lock() else {
+            return false;
+        };
+        let Some(window) = publishers.get(&owner.window_id) else {
+            return false;
+        };
+        if window.active_project_session_id.as_deref() != Some(owner.document_id.as_str()) {
+            return false;
+        }
+        window
+            .by_project
+            .get(&owner.document_id)
+            .is_some_and(|project| {
+                project.session_id == session_id
+                    && project.native_interface_epoch == owner.epoch
+                    && project.engine_revision == generation
+                    && project.published_generation == generation
+                    && project.last_model_generation == Some(generation)
+                    && project.active_sketch_generation.is_none()
+                    && project.last_composite_published == project.last_composite_committed
+                    && project
+                        .last_composite_published
+                        .as_ref()
+                        .is_some_and(|receipt| {
+                            receipt.engine_revision == generation && receipt.epoch == owner.epoch
+                        })
+            })
+    }
+
     fn engine_revision_for_window(&self, window_label: &str) -> Result<Option<u64>, String> {
         let mut publishers = self
             .publishers
@@ -2473,6 +2510,55 @@ pub(crate) fn with_isolated_session_test(test: impl FnOnce()) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn annie_finding_retires_at_live_recompute_and_document_switch() {
+        let bridge = SessionBridgeState::default();
+        let mut window = WindowPublisher::new();
+        window.rebind_to("document-a");
+        let project = window.active_mut();
+        let owner = limo_cad_interface::DocumentContext {
+            window_id: "main".into(),
+            document_id: "document-a".into(),
+            epoch: project.native_interface_epoch,
+        };
+        let session = project.session_id.clone();
+        let generation = project.engine_revision;
+        let receipt = limo_cad_project_file::PublicationReceipt {
+            process_instance_id: bridge.process_instance_id.clone(),
+            session_id: session.clone(),
+            window_id: owner.window_id.clone(),
+            document_id: owner.document_id.clone(),
+            epoch: owner.epoch,
+            engine_revision: generation,
+            export_sequence: 1,
+        };
+        project.published_generation = generation;
+        project.last_model_generation = Some(generation);
+        project.last_composite_committed = Some(receipt.clone());
+        project.last_composite_published = Some(receipt);
+        bridge
+            .publishers
+            .lock()
+            .unwrap()
+            .insert(owner.window_id.clone(), window);
+
+        assert!(bridge.annie_model_is_current(&owner, &session, generation));
+        assert!(!bridge.annie_model_is_current(&owner, "another-session", generation));
+        {
+            let mut publishers = bridge.publishers.lock().unwrap();
+            let project = publishers.get_mut("main").unwrap().active_mut();
+            project.engine_revision += 1;
+        }
+        assert!(!bridge.annie_model_is_current(&owner, &session, generation));
+        {
+            let mut publishers = bridge.publishers.lock().unwrap();
+            let window = publishers.get_mut("main").unwrap();
+            window.active_mut().engine_revision = generation;
+            window.rebind_to("document-b");
+        }
+        assert!(!bridge.annie_model_is_current(&owner, &session, generation));
+    }
 
     #[test]
     fn engine_response_transfers_owned_model_and_nested_document_payloads() {
