@@ -530,6 +530,15 @@ pub(super) fn applied(world: &mut World, owner: &DocumentContext, result: &Value
     }
 }
 
+pub(super) fn lesson_running(world: &World, owner: &DocumentContext) -> bool {
+    world.get_resource::<Playback>().is_some_and(|playback| {
+        playback.owner.as_ref() == Some(owner)
+            && playback.state.active
+            && !playback.state.finished
+            && !playback.state.stopped
+    })
+}
+
 pub(super) fn caption(world: &World) -> Option<String> {
     let playback = world.get_resource::<Playback>()?;
     let state = &playback.state;

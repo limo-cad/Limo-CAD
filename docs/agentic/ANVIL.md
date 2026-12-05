@@ -21,15 +21,15 @@ Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `-
 
 `--project` accepts a saved Limo project or versioned `model.json`. `--source` accepts one UTF-8 design source file of up to 8 KiB. A source file can be reviewed alone or alongside a model, including an attached session. Annie reads the source as evidence. Script execution and replay stay in the existing tools.
 
-## Watch from the CAD viewport
+## Use Annie in CAD
 
-Start a source-matched Limo CAD build with `LIMO_CAD_ANNIE_PREVIEW=1` in its environment. Open the Compose Box example and use the active session ID from `cad_list_sessions`. Run the observer with the same private session registry as the desktop.
+Open a matching desktop build and select **Annie** in the top bar. The switch is saved in application preferences. Local review follows the active document, including the replacement CAD session created by Undo. The desktop reads completed model publications in the background and matches each note against the current document and revision. A normal session needs no CLI watcher or cloud sign-in.
 
-~~~sh
-cargo xtask annie --local --publish --watch --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
-~~~
+Annie gives one **Observed** statement and one **Next check**. **Inspect** opens Measure with the relevant body when it has a unique visible occurrence, or reveals the failed feature in Design History. The modeling tools remain authoritative. **Copy feedback** prepares the finding in the clipboard for you to annotate and share. Try that when a note is useful, unspecific, or poorly timed.
 
-The first local check covers a rectangular XY sketch behind a straight extrusion. It reads the source sketch dimensions and constraint records. The card sits beside the document tree and Annie can look toward the relevant visible part. A newer edit clears the old card. If the current design has no relevant finding, the card stays clear.
+The separate CLI remains useful for terminal reports and optional Grok review. A matching `--publish` watcher can send a completed review to the enabled desktop. The desktop provides its own local findings, including during practice. The legacy `LIMO_CAD_ANNIE_PREVIEW=1` variable supplies a launch default when the preference has yet to be saved.
+
+Local checks cover a free rectangular profile, reference-only dimensions on active extruded sketches, a supported hole-to-edge measurement, and the first active rebuild error. The card sits beside the document tree and Annie can look toward the relevant visible part. A newer edit clears the old card. If the current design has no relevant finding, the card stays clear.
 
 Annie presents a short title, an **Observed** statement grounded in the model, and one **Next check**. The note stays in the document browser and has a **Dismiss** button. Dismissing a note suppresses identical wording and evidence for that open document, even if it republishes. Annie can surface a different finding when the evidence changes.
 
@@ -38,7 +38,7 @@ On Windows, **Read note** speaks the displayed finding using an installed system
 
 For subscription review, omit `--local` and complete Grok sign-in. Grok reviews the CAD evidence. To show a finding in the viewport, the native path uses a vetted local recommendation tied to that evidence. The terminal JSON report carries the fuller review.
 
-When an edit leaves a rebuild error in active Design History, Annie points to the first failed feature and suggests what to inspect. For example, if a Hole loses its target body, check the earlier feature that creates the body. Repair and rebuild before chasing later failures. The note can appear when the failed build leaves the viewport empty. This check reads completed history. Reporting rejected tool operations would require a separate source of command receipts.
+When an edit leaves a rebuild error in active Design History, Annie points to the first failed feature and suggests what to inspect. For example, if a Hole loses its target body, check the earlier feature that creates the body. Repair and rebuild before chasing later failures. The note can appear when the failed build leaves the viewport empty. This check reads completed history. A rejected modeling operation can instead give an immediate hint for the attempted operation. The hint belongs to the revision that rejected it and clears when the model advances.
 
 Open **Annie’s box width lesson** in Limo's recipe catalog to try the related exercise. The recipe opens in the Scripts editor for inspection. Run it in a blank document to measure the linked and independently driven solids. The lesson builds its own box with an initial 20 by 20 mm sketch and a 10 mm extrusion.
 
@@ -51,13 +51,13 @@ Annie's plate review reports the nominal ligament, the material remaining betwee
 
 Select **Open practice lesson** on the note, or find **hole-edge-clearance** in the recipe catalog. Choose **Run in new design**. Pause at the prediction prompts. The lesson holds the center fixed, changes the bore from Ø8 to Ø10 mm, and checks the resulting cylinders against the stock. It then moves the center while holding Ø10 mm fixed. The new design ends at 1 mm of ligament, ready for the learner's own edit.
 
-In that practice document, aim for 3 mm of ligament at the −X edge while keeping the plate, Ø10 mm bore, and Y position fixed. Use the practice document's session ID to enable feedback in the document browser.
+In that practice document, aim for 3 mm of ligament at the −X edge while keeping the plate, Ø10 mm bore, and Y position fixed. The desktop starts coaching after playback of the original bundled lesson. Use **End practice** to return that document to design review. The CLI can also start practice for a separate fixture or saved design.
 
 ~~~sh
 cargo xtask annie --practice hole-edge-clearance --watch --publish --server PATH_TO_LIMO_CAD --server-arg --headless --session PRACTICE_SESSION_UUID
 ~~~
 
-The practice check runs locally. It uses the completed CAD model to show the current measurement, a hint about which direction to move, or a pass with an explanation prompt. For a saved practice design, run `cargo xtask annie --practice hole-edge-clearance --project ./practice.limo` for the same feedback in the terminal. Use the practice watcher as the reviewer for that document.
+The practice check runs locally. It uses the completed CAD model to show the current measurement, a hint about which direction to move, or a pass with an explanation prompt. For a saved practice design, run `cargo xtask annie --practice hole-edge-clearance --project ./practice.limo` for the same feedback in the terminal. The desktop and CLI use the same practice rules.
 
 Use the same sequence when authoring another mechanical lesson. Ask for a prediction, vary one design parameter, compare against CAD geometry, then ask the learner to make and explain a related edit. Keep the worked example and its measurement assertions in the recipe catalog. Browse the [Annie content library](../../assets/annie/README.md) for persona material and curated examples.
 
@@ -105,7 +105,7 @@ The observer reads the current model through MCP and writes the native finding t
 
 ## Native 3D preview
 
-Build the desktop from this branch. Set the preview variable for the launch and open a saved design with solid bodies.
+Build the desktop from this branch and open a design with solid bodies. Use the Annie switch or set the preview default for the launch.
 
 ~~~powershell
 $env:LIMO_CAD_ANNIE_PREVIEW = '1'

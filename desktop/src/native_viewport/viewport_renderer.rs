@@ -478,6 +478,14 @@ fn setup_interface_canvas(mut commands: Commands, mut surface: ResMut<HostSurfac
     );
 }
 
+pub(super) fn set_annie_enabled(world: &mut World, enabled: bool) {
+    if enabled {
+        world.init_resource::<annie::Presence>();
+    } else {
+        world.remove_resource::<annie::Presence>();
+    }
+}
+
 fn exchange_frames(world: &mut World) {
     let Some(mut stamp) = Stamp::capture(world) else {
         return;

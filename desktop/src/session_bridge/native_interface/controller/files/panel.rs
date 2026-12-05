@@ -548,31 +548,17 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        // Reserve both arrow slots throughout overflow so the controls stay
-        // put when the first or last document hides one of the arrows.
-        let tabs_x = 68.;
-        let tab_width = 192.;
-        let scripts_width = 86.;
-        let scripts_x = width - scripts_width;
-        let mcp_width = 102.;
-        let help_width = 72.;
-        let arrow_slot = 28.;
-        let tab_space = scripts_x - mcp_width - help_width - tabs_x;
-        let overflow = tabs.len() as f32 * tab_width > tab_space;
-        let arrows_x = scripts_x - if overflow { 2. * arrow_slot } else { 0. };
-        let mcp_x = arrows_x - mcp_width;
-        let help_x = mcp_x - help_width;
-        let available = ((help_x - tabs_x) / tab_width).floor().max(1.) as usize;
+        let available = ((width - 430.) / 192.).floor().max(1.) as usize;
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
-            let x = tabs_x + offset as f32 * tab_width;
+            let x = 68. + offset as f32 * 192.;
             let label = tab.display_name().to_owned();
             state.chrome.panel(
                 world,
                 camera,
                 &format!("tab-bg-{}", tab.owner.document_id),
-                node(x, 0., tab_width, 28.),
+                node(x, 0., 192., 28.),
                 if tab.active {
                     theme.panel.with_alpha(1.)
                 } else {
@@ -592,7 +578,7 @@ pub(crate) fn synchronize(
                 world,
                 camera,
                 &format!("tab-edge-{}", tab.owner.document_id),
-                node(x + tab_width - 1., 0., 1., 28.),
+                node(x + 191., 0., 1., 28.),
                 theme.edge,
                 42,
             );
@@ -601,7 +587,7 @@ pub(crate) fn synchronize(
                     world,
                     camera,
                     "active-tab-line",
-                    node(x, 0., tab_width, 2.),
+                    node(x, 0., 192., 2.),
                     theme.accent,
                     44,
                 );
@@ -671,7 +657,7 @@ pub(crate) fn synchronize(
                 )?;
             }
         }
-        if overflow {
+        if tabs.len() > available {
             if active > 0 {
                 button(
                     world,
@@ -684,7 +670,7 @@ pub(crate) fn synchronize(
                     t("file.previousDocument").into(),
                     Some("‹"),
                     FileCommand::Activate(tabs[active - 1].owner.clone()),
-                    node(arrows_x, 0., 26., 28.),
+                    node(width - 142., 0., 26., 28.),
                     None,
                     42,
                     None,
@@ -703,7 +689,7 @@ pub(crate) fn synchronize(
                     t("file.nextDocument").into(),
                     Some("›"),
                     FileCommand::Activate(tabs[active + 1].owner.clone()),
-                    node(arrows_x + arrow_slot, 0., 26., 28.),
+                    node(width - 114., 0., 26., 28.),
                     None,
                     42,
                     None,
@@ -1441,7 +1427,28 @@ pub(crate) fn synchronize(
                 picker,
             )?;
         }
+        let enabled = super::super::app_settings::annie_enabled(world);
+        let label = if enabled {
+            "Turn Annie off"
+        } else {
+            "Turn Annie on"
+        };
+        let mut annie = InterfaceControl::button("annie", label);
+        annie.selected = Some(enabled);
+        state.chrome.button(
+            world,
+            camera,
+            "annie-toggle",
+            annie,
+            Some("Annie"),
+            NativeCommand::Annie(super::super::annie::Command::Toggle),
+            node(width - 362., 0., 72., 28.),
+            None,
+            42,
+        )?;
         let presence = limo_cad_mcp::desktop_mcp_presence();
+        let mcp_width = 102.;
+        let mcp_x = width - 142. - mcp_width;
         let help =
             limo_cad_mcp::lessons::text(dictionary::code(localization::locale(world)), "ui.help");
         state.chrome.button(
@@ -1451,7 +1458,7 @@ pub(crate) fn synchronize(
             InterfaceControl::button("document/session", help),
             Some(help),
             NativeCommand::File(FileCommand::ScriptPreview(scripts::PreviewAction::Index)),
-            node(help_x, 0., help_width, 28.),
+            node(width - 290., 0., 46., 28.),
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;
@@ -1490,7 +1497,7 @@ pub(crate) fn synchronize(
             scripts,
             Some(t("topbar.scripts")),
             NativeCommand::File(FileCommand::ShowScripts),
-            node(scripts_x, 0., scripts_width, 28.),
+            node(width - 86., 0., 86., 28.),
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;

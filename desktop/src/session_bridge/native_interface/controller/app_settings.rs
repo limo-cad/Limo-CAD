@@ -150,6 +150,9 @@ fn merge(target: &mut Preferences, patch: &Preferences) {
     if let Some(scale) = patch.ui_scale {
         target.ui_scale = Some(scale);
     }
+    if let Some(enabled) = patch.annie {
+        target.annie = Some(enabled);
+    }
     if let Some(kernel) = patch.kernel {
         target.kernel = Some(kernel);
     }
@@ -329,6 +332,25 @@ pub(crate) fn reduce(
         }
     };
     Ok(patch_preferences(world, patch))
+}
+
+pub(super) fn annie_enabled(world: &World) -> bool {
+    world
+        .get_resource::<Settings>()
+        .map_or_else(crate::native_viewport::annie_enabled, |settings| {
+            settings.effective().annie
+        })
+}
+
+pub(super) fn toggle_annie(world: &mut World) -> Value {
+    let enabled = !annie_enabled(world);
+    patch_preferences(
+        world,
+        Preferences {
+            annie: Some(enabled),
+            ..default()
+        },
+    )
 }
 
 fn patch_preferences(world: &mut World, patch: Preferences) -> Value {

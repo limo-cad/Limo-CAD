@@ -380,6 +380,13 @@ pub(super) fn run(
     }
     let loaded = world.resource::<Files>().script.selected(generation)?;
     let options = world.resource::<Files>().script.launch;
+    let practice = world
+        .resource::<Files>()
+        .script
+        .example
+        .is_some_and(|example| {
+            example.id == "hole-edge-clearance" && example.source == loaded.source()
+        });
     remember_view(world, &receipt.owner);
     let workspace = world.resource::<Files>().workspace.clone();
     let wake = handle.clone();
@@ -438,6 +445,9 @@ pub(super) fn run(
             })();
             match launch {
                 Ok(()) => {
+                    if practice {
+                        super::super::annie::start_practice(world, &owner);
+                    }
                     output["script_started"] = json!({"name":loaded.name,"path":loaded.path});
                 }
                 Err(error) => {
