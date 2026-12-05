@@ -44,3 +44,18 @@ Live reviews send a bounded selection of model sections, the completed model rev
 Desktop, MCP, and script edits that reach the attached document's completed model publication take the same observation path. Annie checks the publication generation, reads the model through MCP, and compares it against the last successfully reviewed design. While the design is unchanged, polling backs off from one second to 32 seconds. Annie resumes fast polling after observing useful work, makes no Grok call for an unchanged design, and discards a report if the design has changed during inference. The live path waits for completed model publication, so transient sketch edits are reviewed after the model catches up. Source-only edits are observed by reading the selected source file. The first observed design gets an initial review.
 
 This version is a CLI observer with separate observation, review and report boundaries. Those boundaries leave room for CAD-native feedback and lesson modules. Reports already have a learning category for short exercises grounded in a CAD operation. Annie's MCP calls are limited to attachment, refresh, session status and project-model inspection.
+
+## Native 3D preview
+
+Build the desktop from this branch. Set the preview variable for the launch and open a saved design with solid bodies.
+
+~~~powershell
+$env:LIMO_CAD_ANNIE_PREVIEW = '1'
+& .\path\to\limo-cad.exe .\path\to\design.limo
+~~~
+
+The native Bevy viewport renders the bundled studio mesh alongside the design. Annie walks a short arc outside the visible solids and faces the selected body or occurrence. With no selection, she looks toward the group. She settles after a move and leaves sketch and section inspection clear. Her position is viewport state. Saved designs, picking, and exports use the CAD geometry.
+
+The Rust reviewer and the viewport preview can run independently. The reviewer attaches to one CAD document, waits for completed publication, and emits recommendations. The viewport preview follows local geometry and selection. To put a recommendation beside its subject, the next integration needs a document- and revision-scoped finding, a resolvable feature or occurrence reference, and a quiet display and dismissal policy. Verified teaching checks also need evaluated measurements or solver evidence from that revision.
+
+The current mesh and short step motion are a studio proxy. Independent foot and eye motion and routing between parts are separate from the current perimeter walk.
