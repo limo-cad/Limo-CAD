@@ -1,4 +1,4 @@
-use super::{subscription_headers, Rejected, REVIEW_TIMEOUT};
+use super::{Rejected, REVIEW_TIMEOUT, SUBSCRIPTION_HEADERS};
 use anyhow::{anyhow, bail, Result};
 use serde_json::Value;
 use std::{
@@ -43,9 +43,12 @@ impl Socket {
             .headers_mut()
             .insert("authorization", format!("Bearer {token}").parse().ok()?);
         if subscription {
-            for (name, value) in subscription_headers(model) {
+            for (name, value) in SUBSCRIPTION_HEADERS {
                 request.headers_mut().insert(name, value.parse().ok()?);
             }
+            request
+                .headers_mut()
+                .insert("x-grok-model-override", model.parse().ok()?);
         }
 
         let started = Instant::now();

@@ -12,9 +12,9 @@ On Windows, use the installed `%LOCALAPPDATA%\limo-cad\annie\Annie.cmd` launcher
 
 ```sh
 cargo xtask annie --dry-run --project ./part.limo
-cargo xtask annie --device-code --model YOUR_GROK_MODEL --project ./box.limo --project ./bracket.limo
+cargo xtask annie --device-code --project ./box.limo --project ./bracket.limo
 cargo xtask annie --watch --dry-run --source ./part.limo.jsonc
-cargo xtask annie --watch --model YOUR_GROK_MODEL --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
+cargo xtask annie --watch --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
 ```
 
 Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `--server PATH_TO_LIMO_CAD_MCP` without the headless argument for a standalone MCP binary. Annie binds to that exact session, so closing or replacing a document requires restarting the command with the new session ID.
@@ -23,13 +23,16 @@ Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `-
 
 ## Sign in with a Grok subscription
 
-Run Annie with a reasoning model available to your subscription. Open the prefilled verification link printed in your terminal and approve the sign-in. If Grok only supplies a manual link, open it and enter the displayed code. Annie polls for approval, then refreshes its access token while it runs. Tokens stay in process memory, so each new Annie run signs in again. [Grok Build device authorization](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md#device-code-flow)
+Open the prefilled verification link printed in your terminal and approve the sign-in. If Grok only supplies a manual link, open it and enter the displayed code. Annie polls for approval, then refreshes its access token while it runs. Tokens stay in process memory, so each new Annie run signs in again. [Grok Build device authorization](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md#device-code-flow)
 
 ```sh
-cargo xtask annie --device-code --watch --model YOUR_GROK_MODEL --source ./part.limo.jsonc
+cargo xtask annie --models --device-code
+cargo xtask annie --device-code --watch --source ./part.limo.jsonc
 ```
 
-Device sign-in is the default when neither `XAI_API_KEY` nor `LIMO_GROK_ACCESS_TOKEN` is set. You can still supply one of those variables to use a public API key or an externally managed subscription token. `LIMO_GROK_MODEL` can supply the model when `--model` is omitted.
+Device sign-in is the default when neither `XAI_API_KEY` nor `LIMO_GROK_ACCESS_TOKEN` is set. You can still supply one of those variables to use a public API key or an externally managed subscription token.
+
+After sign-in Annie reads the account catalog with an authenticated GET to `/v1/models` on the selected route. It prefers Grok 4.7 and falls back to an offered, supported reasoning model when 4.7 is unavailable. Use `--models` to print the advertised IDs and recommended model without reading a design. Use `--model` or `LIMO_GROK_MODEL` to override the preference. [Grok model catalog](https://docs.grok.com/developers/rest-api-reference/inference/models#list-models)
 
 Repeat `--project` to review saved projects in order with one approval. Annie checks all the files before prompting for sign-in and writes one report per project. Use `--watch` or `--source` with a single project.
 
