@@ -26,6 +26,7 @@ use std::{
     time::Duration,
 };
 
+mod annie;
 pub(crate) mod app_settings;
 pub(crate) mod assembly;
 pub(crate) mod body_appearance;
@@ -112,6 +113,7 @@ struct Controller {
     watch_session: Arc<Mutex<Option<String>>>,
     stop_watcher: Arc<AtomicBool>,
     retention_wake: retention::Wake,
+    annie: Option<annie::State>,
 }
 impl Controller {
     fn new(
@@ -147,6 +149,7 @@ impl Controller {
             watch_session: Arc::new(Mutex::new(None)),
             stop_watcher,
             retention_wake: retention::Wake::default(),
+            annie: None,
         }
     }
 }
@@ -167,7 +170,10 @@ pub(crate) fn install(
     let stop = Arc::new(AtomicBool::new(false));
     let worker_error = worker::install(app.world_mut(), services.clone(), handle.clone()).err();
     let device_error = six_dof::install(app.world_mut(), &window_id, &handle).err();
-    let controller = Controller::new(window_id.clone(), initial_model, stop.clone());
+    let mut controller = Controller::new(window_id.clone(), initial_model, stop.clone());
+    if native_viewport::annie_enabled() {
+        controller.annie = Some(annie::State::default());
+    }
     let preferences_wake = app_settings::install(app.world_mut());
     let _ = start_watcher(
         &services,
@@ -177,6 +183,7 @@ pub(crate) fn install(
         controller.watch_session.clone(),
         preferences_wake,
         controller.retention_wake.clone(),
+        controller.annie.as_ref().map(|state| state.feed.clone()),
     );
     app.insert_resource(services).insert_resource(controller);
     if let Some(error) = worker_error.or(device_error) {
@@ -227,6 +234,7 @@ pub(crate) fn queued_startup_recipe(world: &World) -> Option<String> {
     files::queued_recipe_id(world)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn start_watcher(
     services: &NativeServices,
     window_id: &str,
@@ -235,6 +243,7 @@ fn start_watcher(
     cached_session: Arc<Mutex<Option<String>>>,
     preferences_wake: app_settings::Wake,
     retention_wake: retention::Wake,
+    annie: Option<annie::Feed>,
 ) -> std::io::Result<std::thread::JoinHandle<()>> {
     let bridge = Arc::downgrade(&services.bridge);
     let window = window_id.to_owned();
@@ -244,6 +253,7 @@ fn start_watcher(
             let mut keepalive = now_ms();
             let mut preferences = app_settings::watch();
             let mut last_preferences = None;
+            let mut next_annie_poll = std::time::Instant::now();
             let mut memory = retention::Watch::new(retention_wake);
             let heartbeat_running = Arc::new(AtomicBool::new(false));
             while !stop.load(Ordering::Acquire) {
@@ -303,6 +313,12 @@ fn start_watcher(
                     continue;
                 };
                 let root = crate::session_bridge::session_root().join(session);
+                if annie
+                    .as_ref()
+                    .is_some_and(|feed| feed.poll(&root, &mut next_annie_poll))
+                {
+                    handle.request_redraw();
+                }
                 let controls = limo_cad_session_storage::read_dir(root.join("controls"))
                     .ok()
                     .is_some_and(|entries| {
@@ -332,6 +348,15 @@ fn update(world: &mut World, handle: &NativeInterfaceHandle) {
     let services = world.resource::<NativeServices>().clone();
     world.resource_scope(|world, mut state: Mut<Controller>| {
         let result = update_inner(world, handle, &services, &mut state);
+        let modeling_busy = worker::busy(world)
+            && state
+                .polled_control
+                .as_ref()
+                .is_none_or(|poll| !poll.interface_only);
+        let clear_annie = result.is_err() || modeling_busy || state.close_pending;
+        if let Some(annie) = state.annie.as_mut().filter(|_| clear_annie) {
+            annie.clear(world, handle);
+        }
         if let Err(error) = result {
             if world.contains_resource::<files::Files>() {
                 files::dialog_error(world, &error);
@@ -2689,7 +2714,33 @@ fn synchronize(
     print_intent::synchronize(world, camera, services, &owner, width, height)?;
     section_review::synchronize(world, camera, services, &owner, width, height)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    if assembly::active(world) || workbench::workspace(world) != workbench::Workspace::Solid {
+    let browser_visible =
+        !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
+    let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
+        if browser_visible
+            && body_appearance_visible
+            && visible
+            && !state.close_pending
+            && files::modal(world).is_none()
+            && workbench::modal(world).is_none()
+            && history::modal(world).is_none()
+        {
+            annie.synchronize(
+                world,
+                services,
+                &owner,
+                revision,
+                camera,
+                Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)),
+            )
+        } else {
+            annie.hide(world);
+            (0., None)
+        }
+    } else {
+        (0., None)
+    };
+    if !browser_visible {
         browser::hide(world);
     } else {
         browser::synchronize(
@@ -2701,7 +2752,7 @@ fn synchronize(
                 x: 0.,
                 y: top as f64,
                 width: side as f64,
-                height: (height - top - bottom) as f64,
+                height: (height - top - bottom - annie_height) as f64,
             },
             &mut state.sidebar_scroll,
         )?;
@@ -2790,6 +2841,7 @@ fn synchronize(
             },
         ]
         .into_iter()
+        .chain(annie_surface)
         .chain(files::modal(world).map(|name| Surface {
             name: name.into(),
             text: None,

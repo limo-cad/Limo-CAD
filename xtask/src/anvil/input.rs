@@ -1,11 +1,14 @@
 use super::Options;
 use crate::replay::Client;
 use anyhow::{ensure, Context, Result};
-use limo_cad_project_file::{ProjectArchive, LEGACY_FORMAT, PREVIOUS_FORMAT, PROJECT_FORMAT};
+use limo_cad_project_file::{
+    ProjectArchive, PublicationReceipt, LEGACY_FORMAT, PREVIOUS_FORMAT, PROJECT_FORMAT,
+};
+use limo_cad_session_publication::annie;
 use serde_json::{json, Map, Value};
 use std::{
     fs::File,
-    io::Read,
+    io::{ErrorKind, Read},
     path::{Path, PathBuf},
     process::Command,
     sync::Arc,
@@ -15,6 +18,18 @@ use std::{
 const MODEL_LIMIT: usize = 32 * 1024 * 1024;
 const SOURCE_LIMIT: usize = 8 * 1024;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+const PUBLISHER_TIMEOUT_MS: u64 = 60_000;
+
+#[derive(Debug)]
+pub(super) struct SessionEnded;
+
+impl std::fmt::Display for SessionEnded {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("The reviewed CAD document is no longer live")
+    }
+}
+
+impl std::error::Error for SessionEnded {}
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Design {
@@ -42,9 +57,12 @@ impl Observer {
 
     pub(super) fn new(options: &Options, project: Option<&Path>) -> Result<Self> {
         let live = match (&options.server, &options.session) {
-            (Some(server), Some(session)) => {
-                Some(Live::attach(server, &options.server_args, session)?)
-            }
+            (Some(server), Some(session)) => Some(Live::attach(
+                server,
+                &options.server_args,
+                session,
+                options.publish,
+            )?),
             _ => None,
         };
         Ok(Self {
@@ -141,16 +159,25 @@ struct Live {
     arguments: Vec<String>,
     session: String,
     cached: Option<PublishedModel>,
+    end_on_close: bool,
+    bound_owner: Option<PublicationReceipt>,
 }
 
 impl Live {
-    fn attach(server: &Path, arguments: &[String], session: &str) -> Result<Self> {
+    fn attach(
+        server: &Path,
+        arguments: &[String],
+        session: &str,
+        end_on_close: bool,
+    ) -> Result<Self> {
         Ok(Self {
             client: Self::connect(server, arguments, session)?,
             server: server.into(),
             arguments: arguments.into(),
             session: session.into(),
             cached: None,
+            end_on_close,
+            bound_owner: None,
         })
     }
 
@@ -170,11 +197,23 @@ impl Live {
     }
 
     fn read(&mut self) -> Result<Option<PublishedModel>> {
+        if self.end_on_close && self.has_close_marker() {
+            return Err(SessionEnded.into());
+        }
         if !self.client.is_running()? {
             self.client = Self::connect(&self.server, &self.arguments, &self.session)?;
             self.cached = None;
         }
         let status = self.client.call("cad_session_status", json!({}))?;
+        if self.end_on_close
+            && status["session_id"] == self.session
+            && status["heartbeat_stale"] == true
+            && status["heartbeat_age_ms"]
+                .as_u64()
+                .is_some_and(|age| age >= PUBLISHER_TIMEOUT_MS)
+        {
+            return Err(SessionEnded.into());
+        }
         ensure!(
             status["session_id"] == self.session && status["heartbeat_stale"] == false,
             "CAD session is unavailable or its heartbeat is stale"
@@ -182,6 +221,9 @@ impl Live {
         let Some(revision) = ready_revision(&status, &self.session) else {
             return Ok(None);
         };
+        if self.end_on_close && !self.check_publish_owner(&status, revision)? {
+            return Ok(None);
+        }
         if let Some((cached_revision, model)) = &self.cached {
             if *cached_revision == revision && status["attached"] == true {
                 return Ok(Some((revision, Arc::clone(model))));
@@ -205,11 +247,64 @@ impl Live {
         if ready_revision(&after, &self.session) != Some(revision)
             || after["attached"] != true
             || after["attached_generation"] != revision
+            || (self.end_on_close && !self.check_publish_owner(&after, revision)?)
         {
             return Ok(None);
         }
         self.cached = Some((revision, Arc::clone(&model)));
         Ok(Some((revision, model)))
+    }
+
+    fn check_publish_owner(&mut self, status: &Value, revision: u64) -> Result<bool> {
+        let directory = limo_cad_session_storage::root().join(&self.session);
+        let receipt = match annie::committed_receipt(&directory) {
+            Ok(receipt) => receipt,
+            Err(error) if matches!(error.kind(), ErrorKind::NotFound | ErrorKind::WouldBlock) => {
+                return Ok(false);
+            }
+            Err(error) => return Err(error).context("Check the live CAD publication receipt"),
+        };
+        if self.bound_owner.as_ref().is_some_and(|owner| {
+            owner.session_id != receipt.session_id
+                || owner.process_instance_id != receipt.process_instance_id
+                || owner.window_id != receipt.window_id
+                || owner.document_id != receipt.document_id
+                || owner.epoch != receipt.epoch
+        }) {
+            return Err(SessionEnded.into());
+        }
+        if receipt.engine_revision != revision
+            || status["document_id"] != receipt.document_id
+            || status["window_id"] != receipt.window_id
+        {
+            return Ok(false);
+        }
+
+        let heartbeat = limo_cad_session_storage::read_to_string_bounded(
+            directory.join("heartbeat.json"),
+            4096,
+        )?;
+        let heartbeat: Value = serde_json::from_str(&heartbeat).context("Read CAD heartbeat")?;
+        if heartbeat["publication_receipt"] != json!(&receipt)
+            || heartbeat["generation"] != revision
+            || heartbeat["published_generation"] != revision
+            || heartbeat["model_generation"] != revision
+            || !heartbeat["active_sketch_generation"].is_null()
+        {
+            return Ok(false);
+        }
+        self.bound_owner = Some(receipt);
+        Ok(true)
+    }
+
+    fn has_close_marker(&self) -> bool {
+        let path = limo_cad_session_storage::root()
+            .join(&self.session)
+            .join("closed.json");
+        limo_cad_session_storage::read_to_string_bounded(path, 4096)
+            .ok()
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+            .is_some_and(|record| record["session_id"] == self.session)
     }
 }
 
@@ -217,8 +312,10 @@ fn ready_revision(status: &Value, session: &str) -> Option<u64> {
     let revision = status["model_generation"].as_u64()?;
     (status["session_id"] == session
         && status["heartbeat_stale"] == false
-        && status["generation"] == revision)
-        .then_some(revision)
+        && status["generation"] == revision
+        && status["published_generation"] == revision
+        && status["active_sketch_generation"].is_null())
+    .then_some(revision)
 }
 
 #[cfg(test)]
@@ -237,7 +334,12 @@ mod tests {
         });
         assert_eq!(ready_revision(&status, "one"), None);
         status["model_generation"] = json!(5);
+        assert_eq!(ready_revision(&status, "one"), None);
+        status["active_sketch_generation"] = Value::Null;
         assert_eq!(ready_revision(&status, "one"), Some(5));
+        status["published_generation"] = json!(4);
+        assert_eq!(ready_revision(&status, "one"), None);
+        status["published_generation"] = json!(5);
         assert_eq!(ready_revision(&status, "two"), None);
         status["heartbeat_stale"] = json!(true);
         assert_eq!(ready_revision(&status, "one"), None);

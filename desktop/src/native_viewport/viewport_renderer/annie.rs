@@ -26,6 +26,7 @@ const SHINS: usize = 7;
 #[derive(Resource, Default)]
 pub(super) struct Presence {
     observed: Option<[u32; 3]>,
+    target: Option<u64>,
     owner: String,
     layout: Option<Layout>,
     view: Option<(u32, UVec2)>,
@@ -275,7 +276,12 @@ pub(super) fn pose(
 ) -> Option<Pose> {
     let now = Instant::now();
     world.resource_scope(|world, mut presence: Mut<Presence>| {
-        let changed = presence.observed != Some(observed);
+        let model = world.resource::<ModelResource>();
+        let target = world
+            .get_resource::<AnnieTarget>()
+            .filter(|target| target.document == model.session_id)
+            .map(|target| target.body_id);
+        let changed = presence.observed != Some(observed) || presence.target != target;
         let camera_changed = presence.view != Some((camera_revision, size));
         if !changed && !camera_changed {
             return presence.walk.as_ref().map(|walk| walk.pose(now));
@@ -283,7 +289,6 @@ pub(super) fn pose(
 
         presence.view = Some((camera_revision, size));
         let previous_layout = presence.layout;
-        let model = world.resource::<ModelResource>();
         let owner_changed = presence.owner != model.session_id;
         if owner_changed {
             presence.owner.clone_from(&model.session_id);
@@ -291,12 +296,13 @@ pub(super) fn pose(
         }
         if changed {
             presence.observed = Some(observed);
+            presence.target = target;
             let view = &world.resource::<PresentationResource>().0;
             presence.layout = if view.mode == ViewportMode::Solid
                 && !model.transient_model
                 && !section_view::active(world)
             {
-                layout(world, model, view)
+                layout(world, model, view, target)
             } else {
                 None
             };
@@ -346,11 +352,17 @@ pub(super) fn pose(
     })
 }
 
-fn layout(world: &World, model: &ModelResource, view: &ViewportPresentation) -> Option<Layout> {
+fn layout(
+    world: &World,
+    model: &ModelResource,
+    view: &ViewportPresentation,
+    target: Option<u64>,
+) -> Option<Layout> {
     let cache = world.get::<ModelEdgeCache>(model.cache_entity?)?;
     let mut min = Vec3::splat(f32::INFINITY);
     let mut max = Vec3::splat(f32::NEG_INFINITY);
     let mut focus = None;
+    let mut review_focus = None;
     for body in &model.document.scene.bodies {
         if view.hidden_body_ids.contains(&body.id.0) {
             continue;
@@ -376,6 +388,12 @@ fn layout(world: &World, model: &ModelResource, view: &ViewportPresentation) -> 
                 + (transform.rotation * Vec3::Z).abs() * half.z;
             min = min.min(center - extent);
             max = max.max(center + extent);
+            if review_focus.is_none()
+                && target == Some(body.id.0)
+                && !view.ghosted_body_ids.contains(&body.id.0)
+            {
+                review_focus = Some(center);
+            }
             if focus.is_none()
                 && !view.ghosted_body_ids.contains(&body.id.0)
                 && view.selected_body_ids.contains(&body.id.0)
@@ -395,7 +413,7 @@ fn layout(world: &World, model: &ModelResource, view: &ViewportPresentation) -> 
     Some(Layout {
         min,
         max,
-        focus: focus.unwrap_or((min + max) * 0.5),
+        focus: focus.or(review_focus).unwrap_or((min + max) * 0.5),
     })
 }
 

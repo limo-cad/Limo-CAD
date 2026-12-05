@@ -808,6 +808,7 @@ fn assert_admitted_control_wakes(initialize_cached_session: bool) {
                     )),
                     app_settings::Wake::default(),
                     retention::Wake::default(),
+                    None,
                 )
                 .unwrap(),
             ),

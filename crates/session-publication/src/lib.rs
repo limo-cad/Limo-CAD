@@ -13,6 +13,8 @@ use std::{
     path::Path,
 };
 
+pub mod annie;
+
 const COMMIT: &str = "publication-commit.cbor";
 const SLOTS: [&str; 2] = ["publication-0.cbor", "publication-1.cbor"];
 const COMMIT_LIMIT: usize = 4096;

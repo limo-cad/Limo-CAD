@@ -5152,6 +5152,38 @@ pub(crate) fn interface_geometry(world: &World) -> super::ViewportGeometry<'_> {
     }
 }
 
+pub(crate) fn annie_enabled() -> bool {
+    std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1"))
+}
+
+/// A current finding can guide the viewport presence without changing selection.
+#[derive(Resource, PartialEq, Eq)]
+pub(crate) struct AnnieTarget {
+    pub document: String,
+    pub body_id: u64,
+}
+
+pub(crate) fn annie_review_visible(world: &World, document: &str, body_id: Option<u64>) -> bool {
+    let Some(model) = world.get_resource::<ModelResource>() else {
+        return false;
+    };
+    let view = &world.resource::<PresentationResource>().0;
+    let scene = &model.document.scene;
+    model.session_id == document
+        && view.mode == ViewportMode::Solid
+        && !model.transient_model
+        && !section_view::active(world)
+        && model.document.active_sketch.is_none()
+        && scene.errors.is_empty()
+        && scene.bodies.iter().any(|body| {
+            let id = body.id.0;
+            body_id.is_none_or(|target| target == id)
+                && !view.hidden_body_ids.contains(&id)
+                && !view.ghosted_body_ids.contains(&id)
+                && !visible_body_occurrences(model, id).is_empty()
+        })
+}
+
 /// Borrow cached source-definition bounds without scanning or cloning geometry.
 /// A cache from another document or scene cannot supply an inspection default.
 #[cfg(test)]

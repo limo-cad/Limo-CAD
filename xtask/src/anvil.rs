@@ -1,14 +1,16 @@
 //! Read-only design reviews for human and agent designers.
+mod finding;
 mod grok;
 mod input;
 mod oauth;
 
 use anyhow::{bail, ensure, Context, Result};
-use input::{Design, Observer};
+use input::{Design, Observer, SessionEnded};
+use limo_cad_session_publication::annie::{self, Review};
 use serde_json::{json, Map, Value};
 use std::{
     collections::BTreeSet,
-    io::{self, Write},
+    io::{self, ErrorKind, Write},
     path::{Path, PathBuf},
     thread,
     time::Duration,
@@ -19,16 +21,20 @@ const ADVISOR: &str = "Annie the Anvil";
 const USAGE: &str = "\
 Annie the Anvil reviews Limo CAD designs.
 
-cargo xtask annie [--watch] [--dry-run | --device-code] [--model MODEL]
+cargo xtask annie [--watch] [--dry-run | --local | --device-code] [--model MODEL]
     [--project FILE ... | --server PATH --session UUID [--server-arg ARG]...]
-    [--source DESIGN_SOURCE_FILE]
+    [--source DESIGN_SOURCE_FILE] [--publish]
 cargo xtask annie --models [--device-code]
 
 Use --models to list the account catalog and recommended reasoning model.
 Repeat --project to review saved designs with one Grok sign-in.
 Use --watch to follow changes to one design.
 A source file can accompany a project or be reviewed on its own.
-Dry runs print the evidence locally and skip Grok.";
+Dry runs print the evidence locally and skip Grok.
+Use --local to run CAD-backed checks without sending design data to Grok.
+Use --publish with an attached desktop to show reviews in the viewport. Set
+LIMO_CAD_SESSION_DIR to the desktop's registry when it uses a custom registry.
+A publishing watch stops when its document closes or its publisher goes stale.";
 const FAST: Duration = Duration::from_secs(1);
 const IDLE_MAX: Duration = Duration::from_secs(32);
 const MAX_EVIDENCE: usize = 48 * 1024;
@@ -37,6 +43,8 @@ const MAX_EVIDENCE: usize = 48 * 1024;
 struct Options {
     watch: bool,
     list_models: bool,
+    local: bool,
+    publish: bool,
     dry_run: bool,
     device_code: bool,
     model: Option<String>,
@@ -55,6 +63,8 @@ impl Options {
             match flag.as_str() {
                 "--watch" => options.watch = true,
                 "--models" => options.list_models = true,
+                "--local" => options.local = true,
+                "--publish" => options.publish = true,
                 "--dry-run" => options.dry_run = true,
                 "--device-code" => options.device_code = true,
                 "--model" => options.model = Some(value()?),
@@ -70,6 +80,8 @@ impl Options {
             ensure!(
                 !options.watch
                     && !options.dry_run
+                    && !options.local
+                    && !options.publish
                     && options.model.is_none()
                     && options.projects.is_empty()
                     && options.server.is_none()
@@ -98,6 +110,25 @@ impl Options {
             !(options.dry_run && options.device_code),
             "Choose --dry-run or --device-code"
         );
+        ensure!(
+            !options.local
+                || (!options.dry_run
+                    && !options.device_code
+                    && options.model.is_none()
+                    && (options.server.is_some() || !options.projects.is_empty())),
+            "Use --local with a CAD model and without Grok or dry-run options"
+        );
+        ensure!(
+            !options.publish
+                || (!options.dry_run
+                    && options.session.as_deref().is_some_and(|session| {
+                        session.len() == 36
+                            && session
+                                .bytes()
+                                .all(|byte| byte.is_ascii_hexdigit() || byte == b'-')
+                    })),
+            "Use --publish with a live --server and --session UUID, without --dry-run"
+        );
         Ok(options)
     }
 }
@@ -122,7 +153,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
         // The review itself reads again after approval, when the design may differ.
         Observer::validate_files(&options)?;
     }
-    let mut grok = if options.dry_run {
+    let mut grok = if options.dry_run || options.local {
         None
     } else {
         Some(grok::Grok::connect(
@@ -152,15 +183,34 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
             .transpose()?;
         follow(
             options.watch,
+            options.publish,
             || observer.read(),
-            |evidence| {
+            |evidence, design| {
                 let mut report = match &mut grok {
-                    Some(grok) => grok.review(
-                        evidence,
-                        cache_key
-                            .as_deref()
-                            .context("Missing connected reviewer cache key")?,
-                    )?,
+                    Some(grok) => {
+                        let mut evidence = evidence.clone();
+                        if options.publish {
+                            evidence["viewport_candidate"] = finding::for_design(design)
+                                .map_or(Value::Null, |candidate| candidate.evidence());
+                        }
+                        grok.review(
+                            &evidence,
+                            cache_key
+                                .as_deref()
+                                .context("Missing connected reviewer cache key")?,
+                        )?
+                    }
+                    None if options.local => {
+                        let candidate = finding::for_design(design);
+                        json!({
+                            "advisor": ADVISOR,
+                            "local": true,
+                            "model_revision": design.revision,
+                            "viewport_choice": candidate.as_ref().map(finding::Candidate::id),
+                            "recommendations": candidate
+                                .map(|candidate| candidate.evidence()).into_iter().collect::<Vec<_>>()
+                        })
+                    }
                     None => json!({"advisor": ADVISOR, "dry_run": true, "evidence": evidence}),
                 };
                 if options.projects.len() > 1 {
@@ -168,12 +218,36 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
                 }
                 Ok(report)
             },
-            |report| {
+            |design, report| {
+                if options.publish {
+                    let session = options
+                        .session
+                        .as_deref()
+                        .context("Missing live CAD session")?;
+                    let generation = design
+                        .revision
+                        .context("Missing completed CAD generation")?;
+                    let review = Review {
+                        session_id: session.into(),
+                        generation,
+                        finding: finding::for_design(design)
+                            .and_then(|candidate| candidate.select(report)),
+                    };
+                    let directory = limo_cad_session_storage::root().join(session);
+                    match annie::publish(&directory, &review) {
+                        Ok(()) => {}
+                        Err(error) if error.kind() == ErrorKind::WouldBlock => return Ok(false),
+                        Err(error) => {
+                            return Err(error).context("Publish Annie review to the desktop")
+                        }
+                    }
+                }
+
                 let mut stdout = io::stdout().lock();
                 serde_json::to_writer(&mut stdout, report)?;
                 writeln!(stdout)?;
                 stdout.flush()?;
-                Ok(())
+                Ok(true)
             },
             thread::sleep,
         )?;
@@ -185,12 +259,13 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
 /// The second read also handles a save that lands while inference is in flight.
 fn follow(
     watch: bool,
+    publish: bool,
     mut read: impl FnMut() -> Result<Option<Design>>,
-    mut review: impl FnMut(&Value) -> Result<Value>,
-    mut emit: impl FnMut(&Value) -> Result<()>,
+    mut review: impl FnMut(&Value, &Design) -> Result<Value>,
+    mut emit: impl FnMut(&Design, &Value) -> Result<bool>,
     mut sleep: impl FnMut(Duration),
 ) -> Result<()> {
-    let mut reviewed: Option<Design> = None;
+    let mut reviewed: Option<(Design, Value)> = None;
     let mut delay = FAST;
     let mut last_error = None;
 
@@ -203,14 +278,20 @@ fn follow(
                 );
                 return Ok(None);
             };
-            if reviewed
+            let unchanged = reviewed
                 .as_ref()
-                .is_some_and(|last| last.model == design.model && last.source == design.source)
-            {
-                return Ok(None);
-            }
-            let evidence = evidence(reviewed.as_ref(), &design)?;
-            let report = review(&evidence)?;
+                .filter(|(last, _)| last.model == design.model && last.source == design.source);
+            let report = if let Some((last, report)) = unchanged {
+                if !publish || last.revision == design.revision {
+                    return Ok(None);
+                }
+                let mut report = report.clone();
+                report["model_revision"] = json!(design.revision);
+                report
+            } else {
+                let evidence = evidence(reviewed.as_ref().map(|(last, _)| last), &design)?;
+                review(&evidence, &design)?
+            };
             if read()?.as_ref() != Some(&design) {
                 ensure!(watch, "The design changed during review; try again");
                 return Ok(Some((design, None)));
@@ -220,8 +301,14 @@ fn follow(
 
         match attempt {
             Ok(Some((design, Some(report)))) => {
-                emit(&report)?;
-                reviewed = Some(design);
+                if !emit(&design, &report)? {
+                    ensure!(watch, "The CAD publication changed or is busy; try again");
+                    last_error = None;
+                    delay = FAST;
+                    sleep(delay);
+                    continue;
+                }
+                reviewed = Some((design, report));
                 if !watch {
                     return Ok(());
                 }
@@ -238,6 +325,7 @@ fn follow(
                 delay = (delay * 2).min(IDLE_MAX);
                 continue;
             }
+            Err(error) if watch && error.is::<SessionEnded>() => return Ok(()),
             Err(error) if watch && !error.is::<grok::Rejected>() => {
                 let message = format!("{error:#}");
                 if last_error.as_ref() != Some(&message) {
@@ -355,17 +443,18 @@ mod tests {
 
         let result = follow(
             true,
+            false,
             || Ok(samples.pop_front()),
-            |evidence| {
+            |evidence, _| {
                 requests.push(evidence.clone());
                 Ok(evidence.clone())
             },
-            |report| {
+            |_, report| {
                 reports.push(report.clone());
                 if reports.len() == 2 {
                     bail!("fixture stop");
                 }
-                Ok(())
+                Ok(true)
             },
             |delay| waits.push(delay),
         );
@@ -413,6 +502,44 @@ mod tests {
     }
 
     #[test]
+    fn native_watch_reuses_a_review_after_a_no_op_generation_change() {
+        let first = Design {
+            revision: Some(7),
+            ..design(10)
+        };
+        let second = Design {
+            revision: Some(8),
+            ..first.clone()
+        };
+        let mut samples = VecDeque::from([first.clone(), first, second.clone(), second]);
+        let mut requests = 0;
+        let mut delivered = Vec::new();
+        let result = follow(
+            true,
+            true,
+            || Ok(samples.pop_front()),
+            |input, _| {
+                requests += 1;
+                Ok(json!({
+                    "model_revision": input["model_revision"],
+                    "viewport_choice": "box_width_driving_length"
+                }))
+            },
+            |design, report| {
+                delivered.push((design.revision, report["model_revision"].clone()));
+                if delivered.len() == 2 {
+                    bail!("fixture stop");
+                }
+                Ok(true)
+            },
+            |_| {},
+        );
+        assert_eq!(result.unwrap_err().to_string(), "fixture stop");
+        assert_eq!(requests, 1);
+        assert_eq!(delivered, vec![(Some(7), json!(7)), (Some(8), json!(8))]);
+    }
+
+    #[test]
     fn unchanged_design_has_no_requests_and_idle_waits_cap() {
         let original = design(10);
         let mut attempts = 0;
@@ -421,6 +548,7 @@ mod tests {
         let mut emissions = 0;
         let result = follow(
             true,
+            false,
             || {
                 attempts += 1;
                 Ok(Some(if attempts <= 10 {
@@ -429,16 +557,16 @@ mod tests {
                     design(11)
                 }))
             },
-            |_| {
+            |_, _| {
                 sent += 1;
                 Ok(json!({}))
             },
-            |_| {
+            |_, _| {
                 emissions += 1;
                 if emissions == 2 {
                     bail!("fixture stop");
                 }
-                Ok(())
+                Ok(true)
             },
             |delay| waits.push(delay.as_secs()),
         );
