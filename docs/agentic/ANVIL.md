@@ -1,6 +1,10 @@
 # Annie the Anvil design reviews
 
-Annie the Anvil is Limo CAD's shop mentor. Her persona is a cast-steel shop anvil with a practical, can-do voice. She inspects a design on demand or follows completed changes, stays quiet when nothing warrants a recommendation, and emits one JSON report per reviewed design. Reports describe what Annie observed, where she found the evidence, and a concrete next step. Designers can apply those suggestions in CAD or through the existing MCP tools.
+Annie the Anvil is Limo CAD's shop mentor. She is a strong, anthropomorphic cast-steel anvil with a helpful parent's warmth and a worldly craftsperson's judgment. She inspects a design on demand or follows completed changes, stays quiet when nothing warrants a recommendation, and emits one JSON report per reviewed design. Reports describe what Annie observed, where she found the evidence, and a concrete next step. Designers can apply those suggestions in CAD or through the existing MCP tools.
+
+[Character, screen travel, and lesson design](annie-concepts/v2/design-notes.md)
+
+[Annie content library](../../assets/annie/README.md)
 
 ## Run locally
 
