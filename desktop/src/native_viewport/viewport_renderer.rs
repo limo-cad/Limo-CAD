@@ -33,6 +33,8 @@ use std::{
     thread::JoinHandle,
 };
 
+#[path = "viewport_renderer/annie.rs"]
+mod annie;
 #[path = "viewport_renderer/shutdown.rs"]
 mod shutdown;
 #[path = "viewport_renderer/surface_submission.rs"]
@@ -77,11 +79,16 @@ fn report_render_error(
 #[derive(Clone, PartialEq)]
 struct Stamp {
     changed: [u32; 8],
+    annie: Option<Transform>,
     size: UVec2,
     scale: f32,
 }
 
 impl Stamp {
+    fn matches_viewport(&self, other: &Self) -> bool {
+        self.changed == other.changed && self.size == other.size && self.scale == other.scale
+    }
+
     fn capture(world: &World) -> Option<Self> {
         let surface = world.resource::<HostSurface>();
         let window = world.get::<Window>(surface.window)?;
@@ -122,6 +129,7 @@ impl Stamp {
                     .last_changed()
                     .get(),
             ],
+            annie: None,
             size: UVec2::new(
                 (size.logical_width * scale).round().max(1.) as u32,
                 (size.logical_height * scale).round().max(1.) as u32,
@@ -316,6 +324,9 @@ pub(crate) fn interface_plugins() -> bevy::app::PluginGroupBuilder {
 
 pub(crate) fn install(app: &mut App) {
     crate::native_viewport::script_preview::textures::install(app);
+    if std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        app.init_resource::<annie::Presence>();
+    }
     init_cad_state(app);
     app.insert_resource(SharedPickState(Arc::new(Mutex::new(PickState::default()))))
         .init_resource::<ViewportReady>()
@@ -468,9 +479,15 @@ fn setup_interface_canvas(mut commands: Commands, mut surface: ResMut<HostSurfac
 }
 
 fn exchange_frames(world: &mut World) {
-    let Some(stamp) = Stamp::capture(world) else {
+    let Some(mut stamp) = Stamp::capture(world) else {
         return;
     };
+    if world.contains_resource::<annie::Presence>() {
+        stamp.annie = annie::pose(
+            world,
+            [stamp.changed[0], stamp.changed[5], stamp.changed[6]],
+        );
+    }
     let owner = world.resource::<ModelResource>().session_id.clone();
     world.resource_scope(|world, mut worker: Mut<Worker>| {
         let frames: Vec<_> = worker
@@ -520,7 +537,7 @@ fn exchange_frames(world: &mut World) {
     let ready = surface
         .displayed
         .as_ref()
-        .is_some_and(|frame| frame.owner == owner && frame.stamp == stamp);
+        .is_some_and(|frame| frame.owner == owner && frame.stamp.matches_viewport(&stamp));
     let visible = surface
         .displayed
         .as_ref()
@@ -690,6 +707,7 @@ fn render_worker(
     );
     let mut last: Option<Stamp> = None;
     let mut recovered: Option<Snapshot> = None;
+    let mut annie_root = None;
     let mut teaching_disabled = false;
     while let Some(job) = jobs.next() {
         if stopped.load(Ordering::Acquire) {
@@ -764,6 +782,7 @@ fn render_worker(
                         None,
                     );
                     last = None;
+                    annie_root = None;
                     teaching_disabled = true;
                     let _ = job
                         .reply
@@ -813,6 +832,9 @@ fn render_worker(
         target.lease = Arc::downgrade(&lease);
         let target = &target.image;
         let world = app.world_mut();
+        if last.as_ref().is_none_or(|last| last.annie != stamp.annie) {
+            annie::apply(world, stamp.annie, &mut annie_root);
+        }
         if let Some(model) = snapshot.model {
             *world.resource_mut::<ModelResource>() = model;
             if let Some(cache) = snapshot.edge_cache {

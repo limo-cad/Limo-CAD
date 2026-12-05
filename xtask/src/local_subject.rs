@@ -2,7 +2,8 @@
 use anyhow::{ensure, Context, Result};
 
 pub(crate) fn prepare(command: &str, mut arguments: Vec<String>) -> Result<Vec<String>> {
-    let installed = command == "cad-call" && installed_requested(&arguments);
+    let supports_installed = matches!(command, "cad-call" | "run-script");
+    let installed = supports_installed && installed_requested(&arguments);
     if matches!(arguments.as_slice(), [argument] if matches!(argument.as_str(), "--help" | "-h"))
         || !matches!(
             command,
@@ -25,7 +26,7 @@ pub(crate) fn prepare(command: &str, mut arguments: Vec<String>) -> Result<Vec<S
     let mut index = 0;
     while index < arguments.len() {
         match arguments[index].as_str() {
-            "--installed" if command == "cad-call" => {
+            "--installed" if supports_installed => {
                 ensure!(!installed_seen, "Duplicate --installed option");
                 installed_seen = true;
                 arguments.remove(index);
@@ -61,7 +62,12 @@ pub(crate) fn prepare(command: &str, mut arguments: Vec<String>) -> Result<Vec<S
             | "--args-file"
             | "--out"
             | "--init-timeout-seconds"
-                if command == "cad-call" =>
+            | "--recipe"
+            | "--speed"
+            | "--repeat"
+            | "--save"
+            | "--compare"
+                if supports_installed =>
             {
                 ensure!(
                     index + 1 < arguments.len(),
@@ -116,7 +122,13 @@ fn installed_requested(arguments: &[String]) -> bool {
             | "--args"
             | "--args-file"
             | "--out"
-            | "--init-timeout-seconds" => {
+            | "--init-timeout-seconds"
+            | "--desktop"
+            | "--recipe"
+            | "--speed"
+            | "--repeat"
+            | "--save"
+            | "--compare" => {
                 arguments.next();
             }
             _ => {}
