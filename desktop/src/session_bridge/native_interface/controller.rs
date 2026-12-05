@@ -354,7 +354,8 @@ fn update(world: &mut World, handle: &NativeInterfaceHandle) {
                 .polled_control
                 .as_ref()
                 .is_none_or(|poll| !poll.interface_only);
-        let clear_annie = result.is_err() || modeling_busy || state.close_pending || state.exit_after_receipt;
+        let clear_annie =
+            result.is_err() || modeling_busy || state.close_pending || state.exit_after_receipt;
         if let Some(annie) = state.annie.as_mut().filter(|_| clear_annie) {
             annie.clear(world, handle);
         }
