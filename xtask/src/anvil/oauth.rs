@@ -1,5 +1,5 @@
 //! Grok subscription OAuth device authorization and in-process token refresh.
-use anyhow::{anyhow, bail, ensure, Context, Result};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{
@@ -91,9 +91,18 @@ impl Subscription {
             .checked_add(Duration::from_secs(device.expires_in))
             .context("Invalid Grok login expiry")?;
         let mut interval = Duration::from_secs(device.interval.max(1));
+        let mut pending = 0u32;
+        let mut retries = 0u32;
+        eprintln!(
+            "Waiting for Grok approval for up to {} seconds.",
+            device.expires_in
+        );
         loop {
             thread::sleep(interval.min(expires.saturating_duration_since(Instant::now())));
-            ensure!(Instant::now() < expires, "Grok device code expired");
+            ensure!(
+                Instant::now() < expires,
+                "Grok device code expired ({pending} approval-pending replies, {retries} retryable failures)"
+            );
             let response = post(
                 &http,
                 TOKEN_URL,
@@ -106,6 +115,7 @@ impl Subscription {
             match response {
                 Ok((200, token)) => {
                     let (access, refresh, refresh_at) = parse_token(&token, None)?;
+                    eprintln!("Grok sign-in complete.");
                     return Ok(Self {
                         http,
                         access,
@@ -113,8 +123,18 @@ impl Subscription {
                         refresh_at,
                     });
                 }
-                Ok((status, body)) => interval = poll_interval(status, &body, interval)?,
-                Err(error) if error.is::<Transport>() => interval = interval.saturating_mul(2),
+                Ok((status, body)) => {
+                    interval = poll_interval(status, &body, interval)?;
+                    if body["error"] == "authorization_pending" {
+                        pending = pending.saturating_add(1);
+                    } else {
+                        retries = retries.saturating_add(1);
+                    }
+                }
+                Err(error) if error.is::<Transport>() => {
+                    retries = retries.saturating_add(1);
+                    interval = interval.saturating_mul(2);
+                }
                 Err(error) => return Err(error),
             }
         }

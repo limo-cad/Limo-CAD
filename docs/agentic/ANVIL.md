@@ -1,37 +1,39 @@
-# Anvil design reviews
+# Annie the Anvil design reviews
 
-Anvil is Limo CAD's shop mentor. It inspects a design on demand or follows completed changes, stays quiet when nothing warrants a recommendation, and emits one JSON report per reviewed design. Reports describe what Anvil observed, where it found the evidence, and a concrete next step. Designers can apply those suggestions in CAD or through the existing MCP tools.
+Annie the Anvil is Limo CAD's shop mentor. Her persona is a cast-steel shop anvil with a practical, can-do voice. She inspects a design on demand or follows completed changes, stays quiet when nothing warrants a recommendation, and emits one JSON report per reviewed design. Reports describe what Annie observed, where she found the evidence, and a concrete next step. Designers can apply those suggestions in CAD or through the existing MCP tools.
 
 ## Run locally
 
+On Windows, use the installed `%LOCALAPPDATA%\limo-cad\annie\Annie.cmd` launcher. Existing scripts can still use `cargo xtask anvil`.
+
 ```sh
-cargo xtask anvil --dry-run --project ./part.limo
-cargo xtask anvil --watch --dry-run --source ./part.limo.jsonc
-cargo xtask anvil --watch --model YOUR_GROK_MODEL --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
+cargo xtask annie --dry-run --project ./part.limo
+cargo xtask annie --watch --dry-run --source ./part.limo.jsonc
+cargo xtask annie --watch --model YOUR_GROK_MODEL --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
 ```
 
-Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `--server PATH_TO_LIMO_CAD_MCP` without the headless argument for a standalone MCP binary. Anvil binds to that exact session, so closing or replacing a document requires restarting the command with the new session ID.
+Use the session ID returned by the existing MCP tool `cad_list_sessions`. Use `--server PATH_TO_LIMO_CAD_MCP` without the headless argument for a standalone MCP binary. Annie binds to that exact session, so closing or replacing a document requires restarting the command with the new session ID.
 
-`--project` accepts a saved Limo project or versioned `model.json`. `--source` accepts one UTF-8 design source file of up to 8 KiB. A source file can be reviewed alone or alongside a model, including an attached session. Anvil reads the source as evidence. Script execution and replay stay in the existing tools.
+`--project` accepts a saved Limo project or versioned `model.json`. `--source` accepts one UTF-8 design source file of up to 8 KiB. A source file can be reviewed alone or alongside a model, including an attached session. Annie reads the source as evidence. Script execution and replay stay in the existing tools.
 
 ## Sign in with a Grok subscription
 
-Run Anvil with a reasoning model available to your subscription. Open the prefilled verification link printed in your terminal and approve the sign-in. If Grok only supplies a manual link, open it and enter the displayed code. Anvil polls for approval, then refreshes its access token while it runs. Tokens stay in process memory, so each new Anvil run signs in again. [Grok Build device authorization](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md#device-code-flow)
+Run Annie with a reasoning model available to your subscription. Open the prefilled verification link printed in your terminal and approve the sign-in. If Grok only supplies a manual link, open it and enter the displayed code. Annie polls for approval, then refreshes its access token while it runs. Tokens stay in process memory, so each new Annie run signs in again. [Grok Build device authorization](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md#device-code-flow)
 
 ```sh
-cargo xtask anvil --device-code --watch --model YOUR_GROK_MODEL --source ./part.limo.jsonc
+cargo xtask annie --device-code --watch --model YOUR_GROK_MODEL --source ./part.limo.jsonc
 ```
 
 Device sign-in is the default when neither `XAI_API_KEY` nor `LIMO_GROK_ACCESS_TOKEN` is set. You can still supply one of those variables to use a public API key or an externally managed subscription token. `LIMO_GROK_MODEL` can supply the model when `--model` is omitted.
 
 ## How reviews continue
 
-Each review uses two Grok Responses calls. Anvil first asks Grok to inspect the design, then asks it to check its proposed findings against the evidence before emitting a recommendation. The second request sends the first request's input and the complete ordered output from Grok, including its encrypted reasoning, followed by the verification instruction. Anvil reads the completed response from the terminal stream event and stops the review if the draft omits encrypted reasoning. Each design revision starts a fresh review. Anvil requests `store: false` on both calls. [xAI reasoning continuity guidance](https://docs.grok.com/developers/advanced-api-usage/troubleshooting-reasoning)
+Each review uses two Grok Responses calls. Annie first asks Grok to inspect the design, then asks it to check its proposed findings against the evidence before emitting a recommendation. The second request sends the first request's input and the complete ordered output from Grok, including its encrypted reasoning, followed by the verification instruction. Annie reads the completed response from the terminal stream event and stops the review if the draft omits encrypted reasoning. Each design revision starts a fresh review. Annie requests `store: false` on both calls. [xAI reasoning continuity guidance](https://docs.grok.com/developers/advanced-api-usage/troubleshooting-reasoning)
 
-Live reviews send a bounded selection of model sections and the explicitly selected source text to Grok. `--dry-run` prints that evidence locally and works without credentials. Reports are newline-delimited JSON. An empty `recommendations` array means Anvil has no suggestion for that design. Error messages go to stderr.
+Live reviews send a bounded selection of model sections and the explicitly selected source text to Grok. `--dry-run` prints that evidence locally and works without credentials. Reports are newline-delimited JSON. An empty `recommendations` array means Annie has no suggestion for that design. Error messages go to stderr.
 
 ## Observation and follow-up
 
-Desktop, MCP, and script edits that reach the attached document's completed model publication take the same observation path. Anvil checks the publication generation, reads the model through MCP, and compares it against the last successfully reviewed design. While the design is unchanged, polling backs off from one second to 32 seconds. Anvil resumes fast polling after observing useful work, makes no Grok call for an unchanged design, and discards a report if the design has changed during inference. The live path waits for completed model publication, so transient sketch edits are reviewed after the model catches up. Source-only edits are observed by reading the selected source file. The first observed design gets an initial review.
+Desktop, MCP, and script edits that reach the attached document's completed model publication take the same observation path. Annie checks the publication generation, reads the model through MCP, and compares it against the last successfully reviewed design. While the design is unchanged, polling backs off from one second to 32 seconds. Annie resumes fast polling after observing useful work, makes no Grok call for an unchanged design, and discards a report if the design has changed during inference. The live path waits for completed model publication, so transient sketch edits are reviewed after the model catches up. Source-only edits are observed by reading the selected source file. The first observed design gets an initial review.
 
-This version is a CLI observer with separate observation, review and report boundaries. Those boundaries leave room for CAD-native feedback and lesson modules. Reports already have a learning category for short exercises grounded in a CAD operation. Anvil's MCP calls are limited to attachment, refresh, session status and project-model inspection.
+This version is a CLI observer with separate observation, review and report boundaries. Those boundaries leave room for CAD-native feedback and lesson modules. Reports already have a learning category for short exercises grounded in a CAD operation. Annie's MCP calls are limited to attachment, refresh, session status and project-model inspection.

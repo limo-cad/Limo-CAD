@@ -79,7 +79,7 @@ mod windows_runtime;
 #[cfg(test)]
 mod workflow_contracts;
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use std::env;
 use std::process::ExitCode;
 use xtask::hash;
@@ -103,7 +103,7 @@ fn run() -> Result<()> {
     let args = local_subject::prepare(&command, args.collect())?.into_iter();
 
     match command.as_str() {
-        "anvil" => anvil::run(args),
+        "annie" | "anvil" => anvil::run(args),
         "deploy-native" => deploy_native::run(args),
         "materials" => material_catalog::run(args),
         "printer-profiles" => printer_profiles::run(args),
@@ -161,7 +161,7 @@ Usage:
   cargo run -p xtask -- install-mcp --clients LIST [--no-build] [--binary PATH]
 
 Commands:
-  anvil         Review completed CAD changes with Grok; use anvil --help for options.
+  annie         Annie the Anvil, a second opinion on completed CAD changes.
   deploy-native Build first and install one Windows GUI/MCP runtime; --help for options.
   materials     Fetch pinned engineering/filament data into the unified catalog; --fetch, --check.
   printer-profiles Fetch pinned printer geometry into the embedded catalog; --fetch, --check.

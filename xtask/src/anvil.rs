@@ -3,9 +3,9 @@ mod grok;
 mod input;
 mod oauth;
 
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{Context, Result, bail, ensure};
 use input::{Design, Observer};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 use std::{
     collections::BTreeSet,
     io::{self, Write},
@@ -14,8 +14,12 @@ use std::{
     time::Duration,
 };
 
+const ADVISOR: &str = "Annie the Anvil";
+
 const USAGE: &str = "\
-cargo xtask anvil [--watch] [--dry-run | --device-code] [--model MODEL]
+Annie the Anvil reviews Limo CAD designs.
+
+cargo xtask annie [--watch] [--dry-run | --device-code] [--model MODEL]
     [--project FILE | --server PATH --session UUID [--server-arg ARG]...]
     [--source DESIGN_SOURCE_FILE]
 
@@ -105,7 +109,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
         || observer.read(),
         |evidence| match &mut grok {
             Some(grok) => grok.review(evidence),
-            None => Ok(json!({"dry_run": true, "evidence": evidence})),
+            None => Ok(json!({"advisor": ADVISOR, "dry_run": true, "evidence": evidence})),
         },
         |report| {
             let mut stdout = io::stdout().lock();
@@ -175,7 +179,7 @@ fn follow(
             Err(error) if watch && !error.is::<grok::Rejected>() => {
                 let message = format!("{error:#}");
                 if last_error.as_ref() != Some(&message) {
-                    eprintln!("Anvil: {message}");
+                    eprintln!("{ADVISOR}: {message}");
                     last_error = Some(message);
                 }
                 sleep(delay);
