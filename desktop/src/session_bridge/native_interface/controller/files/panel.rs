@@ -548,7 +548,7 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        let available = ((width - 358.) / 192.).floor().max(1.) as usize;
+        let available = ((width - 430.) / 192.).floor().max(1.) as usize;
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
@@ -1427,6 +1427,25 @@ pub(crate) fn synchronize(
                 picker,
             )?;
         }
+        let enabled = super::super::app_settings::annie_enabled(world);
+        let label = if enabled {
+            "Turn Annie off"
+        } else {
+            "Turn Annie on"
+        };
+        let mut annie = InterfaceControl::button("annie", label);
+        annie.selected = Some(enabled);
+        state.chrome.button(
+            world,
+            camera,
+            "annie-toggle",
+            annie,
+            Some("Annie"),
+            NativeCommand::Annie(super::super::annie::Command::Toggle),
+            node(width - 362., 0., 72., 28.),
+            None,
+            42,
+        )?;
         let presence = limo_cad_mcp::desktop_mcp_presence();
         let help =
             limo_cad_mcp::lessons::text(dictionary::code(localization::locale(world)), "ui.help");

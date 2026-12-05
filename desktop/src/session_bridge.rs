@@ -1827,6 +1827,8 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
             Ok(json!({
                 "applied": false,
                 "dead_lettered": true,
+                "reason": "operation_rejected",
+                "modeling_operation": model_changed,
                 "seq": seq,
                 "name": name,
                 "error": error,

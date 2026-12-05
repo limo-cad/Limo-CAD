@@ -10,6 +10,8 @@ use std::{
     path::Path,
 };
 
+pub mod finding;
+
 const FORMAT: &str = "limo-cad-annie-review";
 const FILE: &str = "annie-review.cbor";
 const LOCK: &str = "annie-review.lock";

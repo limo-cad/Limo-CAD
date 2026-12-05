@@ -49,6 +49,11 @@ fn read_commit(directory: &Path) -> io::Result<Commit> {
     Ok(commit)
 }
 
+/// Read the small commit receipt before deciding whether a new snapshot is needed.
+pub fn committed_receipt(directory: &Path) -> io::Result<PublicationReceipt> {
+    Ok(read_commit(directory)?.receipt)
+}
+
 /// Read a coherent committed pair. A reused slot or changed commit causes a
 /// bounded retry; malformed stable data returns an error, never a model fallback.
 pub fn read_committed(directory: &Path) -> io::Result<ProjectPublication> {

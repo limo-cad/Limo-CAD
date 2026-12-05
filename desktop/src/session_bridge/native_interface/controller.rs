@@ -150,7 +150,7 @@ impl Controller {
             watch_session: Arc::new(Mutex::new(None)),
             stop_watcher,
             retention_wake: retention::Wake::default(),
-            annie: None,
+            annie: Some(annie::State::default()),
         }
     }
 }
@@ -171,10 +171,7 @@ pub(crate) fn install(
     let stop = Arc::new(AtomicBool::new(false));
     let worker_error = worker::install(app.world_mut(), services.clone(), handle.clone()).err();
     let device_error = six_dof::install(app.world_mut(), &window_id, &handle).err();
-    let mut controller = Controller::new(window_id.clone(), initial_model, stop.clone());
-    if native_viewport::annie_enabled() {
-        controller.annie = Some(annie::State::default());
-    }
+    let controller = Controller::new(window_id.clone(), initial_model, stop.clone());
     let preferences_wake = app_settings::install(app.world_mut());
     let _ = start_watcher(
         &services,
@@ -254,7 +251,7 @@ fn start_watcher(
             let mut keepalive = now_ms();
             let mut preferences = app_settings::watch();
             let mut last_preferences = None;
-            let mut next_annie_poll = std::time::Instant::now();
+            let mut annie_watch = annie::Watch::default();
             let mut memory = retention::Watch::new(retention_wake);
             let heartbeat_running = Arc::new(AtomicBool::new(false));
             while !stop.load(Ordering::Acquire) {
@@ -316,7 +313,7 @@ fn start_watcher(
                 let root = crate::session_bridge::session_root().join(session);
                 if annie
                     .as_ref()
-                    .is_some_and(|feed| feed.poll(&root, &mut next_annie_poll))
+                    .is_some_and(|feed| annie_watch.poll(feed, &root))
                 {
                     handle.request_redraw();
                 }
@@ -852,7 +849,9 @@ fn update_inner(
                         if applied.is_null() {
                             return Err("The queued operation's document was replaced".into());
                         }
-                        if applied["dead_lettered"] == true {
+                        if applied["dead_lettered"] == true
+                            && applied["reason"] != "operation_rejected"
+                        {
                             return Err(applied["error"]
                                 .as_str()
                                 .unwrap_or("The queued operation was rejected")
@@ -872,6 +871,20 @@ fn update_inner(
                     },
                     |world, services, result| {
                         let result = result?;
+                        if result.value["reason"] == "operation_rejected" {
+                            if result.value["modeling_operation"] == true {
+                                annie::record_rejection(
+                                    world,
+                                    &result.context,
+                                    result.engine_revision,
+                                    result.value["name"].as_str().unwrap_or_default(),
+                                );
+                            }
+                            return Err(result.value["error"]
+                                .as_str()
+                                .unwrap_or("The queued operation was rejected")
+                                .into());
+                        }
                         if result.value["applied"] == true {
                             presentation::applied(world, &result.context, &result.value);
                             if result.value["model_changed"] == false {
@@ -2731,9 +2744,16 @@ fn synchronize(
     measure::synchronize(world, camera, services, &owner, width, height)?;
     let browser_visible =
         !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
+    let annie_enabled = app_settings::annie_enabled(world);
+    native_viewport::set_annie_enabled(world, annie_enabled);
     let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
-        if browser_visible
-            && body_appearance_visible
+        annie
+            .feed
+            .configure(annie_enabled, annie::practice_document(world));
+        if annie_enabled
+            && browser_visible
+            && !presentation::lesson_running(world, &owner)
+            && (body_appearance_visible || annie::has_rejection(world, &owner, revision))
             && visible
             && !state.close_pending
             && files::modal(world).is_none()

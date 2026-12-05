@@ -5152,6 +5152,10 @@ pub(crate) fn interface_geometry(world: &World) -> super::ViewportGeometry<'_> {
     }
 }
 
+pub(crate) fn set_annie_enabled(world: &mut World, enabled: bool) {
+    viewport_renderer::set_annie_enabled(world, enabled);
+}
+
 pub(crate) fn annie_enabled() -> bool {
     std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1"))
 }

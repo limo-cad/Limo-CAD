@@ -1,18 +1,121 @@
 use super::*;
 use crate::native_viewport::AnnieTarget;
-use limo_cad_session_publication::annie::{self, Finding, Review};
+use limo_cad_project_file::PublicationReceipt;
+use limo_cad_session_publication::{
+    annie::{self, finding, Finding, Review},
+    committed_receipt, read_committed,
+};
 use std::{path::Path, time::Instant};
 
 const POLL_PERIOD: Duration = Duration::from_millis(700);
 const SURFACE: &str = "annie/review";
 
 #[derive(Clone, Default)]
-pub(super) struct Feed(Arc<Mutex<Option<Arc<Review>>>>);
+pub(super) struct Feed {
+    enabled: Arc<AtomicBool>,
+    practice: Arc<Mutex<Option<String>>>,
+    latest: Arc<Mutex<Option<Arc<Review>>>>,
+}
+
+pub(super) struct Watch {
+    next: Instant,
+    local: Option<(PublicationReceipt, bool, Arc<Review>)>,
+}
+
+impl Default for Watch {
+    fn default() -> Self {
+        Self {
+            next: Instant::now(),
+            local: None,
+        }
+    }
+}
 
 #[derive(Default)]
 pub(super) struct State {
     pub(super) feed: Feed,
     card: Option<Card>,
+}
+
+#[derive(Resource)]
+struct PracticeDocument(String);
+
+pub(super) fn practice_document(world: &World) -> Option<&str> {
+    world
+        .get_resource::<PracticeDocument>()
+        .map(|practice| practice.0.as_str())
+}
+
+pub(super) fn start_practice(world: &mut World, owner: &DocumentContext) {
+    world.insert_resource(PracticeDocument(owner.document_id.clone()));
+}
+
+#[derive(Resource)]
+struct Rejection {
+    owner: DocumentContext,
+    generation: u64,
+    finding: Finding,
+}
+
+pub(super) fn has_rejection(world: &World, owner: &DocumentContext, generation: u64) -> bool {
+    world
+        .get_resource::<Rejection>()
+        .is_some_and(|note| note.owner == *owner && note.generation == generation)
+}
+
+pub(super) fn record_rejection(
+    world: &mut World,
+    owner: &DocumentContext,
+    generation: u64,
+    operation: &str,
+) {
+    if !app_settings::annie_enabled(world) {
+        return;
+    }
+    let (kind, action) = match operation {
+        "solid_extrude" | "solid_edit_extrude" | "extrude_profile" => (
+            "Extrude",
+            "Check the closed profile, direction, extent, and target body before retrying.",
+        ),
+        "solid_hole" | "solid_edit_hole" => (
+            "Hole",
+            "Check that the support face and hole center still exist on the selected body.",
+        ),
+        "solid_fillet" | "solid_edit_fillet" | "solid_chamfer" | "solid_edit_chamfer" => (
+            "Edge treatment",
+            "Check the selected edges and compare the size with the nearby faces.",
+        ),
+        "solid_combine" | "solid_edit_combine" => (
+            "Combine",
+            "Check which bodies are tools and targets, and whether the intended volumes intersect.",
+        ),
+        name if name.starts_with("solid_") => (
+            "Solid operation",
+            "Check the operation inputs and referenced geometry, then retry the same step.",
+        ),
+        name if name.starts_with("assembly_") => (
+            "Assembly operation",
+            "Check the component occurrences, joint references, and existing constraints.",
+        ),
+        name if name.starts_with("sketch_") => (
+            "Sketch operation",
+            "Check the active sketch, selected entities, and driving constraints.",
+        ),
+        _ => return,
+    };
+    world.insert_resource(Rejection {
+        owner: owner.clone(),
+        generation,
+        finding: Finding {
+            title: format!("{kind} was rejected"),
+            observation: format!(
+                "{kind} did not apply to this design. Check the inputs before retrying."
+            ),
+            action: action.into(),
+            body_id: None,
+            lesson: None,
+        },
+    });
 }
 
 struct Card {
@@ -27,12 +130,18 @@ struct Visual {
     palette: [Color; 4],
     lines: Vec<String>,
     lesson: Option<&'static str>,
+    inspectable: bool,
+    practice: bool,
     voice_status: &'static str,
     voice_active: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
+    Toggle,
+    Inspect,
+    CopyFeedback,
+    EndPractice,
     Dismiss,
     Read,
     Listen,
@@ -149,9 +258,22 @@ pub(crate) fn reduce(
         return Err("Activate an Annie note control".into());
     }
     handle.validate_action(action)?;
+    if command == Command::Toggle {
+        bridge.native_document_receipt(engine, &action.context)?;
+        let result = app_settings::toggle_annie(world);
+        if !app_settings::annie_enabled(world) {
+            world.remove_resource::<Rejection>();
+        }
+        handle.request_redraw();
+        return Ok(result);
+    }
     let revision = bridge
         .native_document_receipt(engine, &action.context)?
         .revision;
+    let rejected = world
+        .get_resource::<Rejection>()
+        .filter(|note| note.owner == action.context && note.generation == revision)
+        .map(|note| note.finding.clone());
     let mut current = world
         .get_resource_mut::<Interaction>()
         .ok_or("Annie has no current note")?;
@@ -160,10 +282,56 @@ pub(crate) fn reduce(
         .as_ref()
         .ok_or("Annie has no current note")?;
     if revision != review.generation
-        || !bridge.annie_model_is_current(&action.context, &review.session_id, revision)
+        || (rejected.as_ref() != review.finding.as_ref()
+            && !bridge.annie_model_is_current(&action.context, &review.session_id, revision))
     {
         current.reset();
         return Err("Annie is waiting for the current design".into());
+    }
+    if command == Command::EndPractice {
+        if practice_document(world) != Some(action.context.document_id.as_str()) {
+            return Err("The practice document changed".into());
+        }
+        world.remove_resource::<PracticeDocument>();
+        handle.request_redraw();
+        return Ok(json!({"practice_ended":true}));
+    }
+    if command == Command::Inspect {
+        let finding = review
+            .finding
+            .as_ref()
+            .ok_or("The finding is unavailable")?;
+        let body = finding.body_id;
+        if let Some(body) = body {
+            return measure::inspect_body(world, engine, bridge, &action.context, body);
+        }
+        let outcome = history::reveal_failure(world, &action.context, revision)?;
+        handle.request_redraw();
+        return Ok(outcome);
+    }
+    if command == Command::CopyFeedback {
+        let finding = review
+            .finding
+            .as_ref()
+            .ok_or("The finding is unavailable")?;
+        let report = format!(
+            "Annie prototype feedback
+{}
+Observed · {}
+Next check · {}
+
+What worked or needs improvement?
+",
+            finding.title, finding.observation, finding.action
+        );
+        world
+            .get_resource_mut::<bevy::clipboard::Clipboard>()
+            .ok_or("Native clipboard unavailable")?
+            .set_text(report)
+            .map_err(|error| format!("Cannot copy Annie feedback: {error:?}"))?;
+        world.resource_mut::<Interaction>().status = "Feedback note copied.";
+        handle.request_redraw();
+        return Ok(json!({"copied":true}));
     }
     match command {
         Command::Dismiss => current.dismiss(),
@@ -185,26 +353,84 @@ pub(crate) fn reduce(
     Ok(json!({"handled":true}))
 }
 
-impl Feed {
-    /// Runs on the existing inbox watcher. The UI consumes only a bounded
-    /// decoded report. A missing or superseded publication clears the card.
-    pub(super) fn poll(&self, directory: &Path, next: &mut Instant) -> bool {
+impl Watch {
+    /// Read the small commit first. Decode and evaluate the model only for
+    /// a new owner, revision, or practice request. The UI validates the same
+    /// committed revision before exposing the result.
+    pub(super) fn poll(&mut self, feed: &Feed, directory: &Path) -> bool {
+        if !feed.enabled.load(Ordering::Acquire) {
+            self.local = None;
+            return feed.replace(None);
+        }
         let now = Instant::now();
-        if now < *next {
+        if now < self.next {
             return false;
         }
-        *next = now + POLL_PERIOD;
-        let review = annie::read(directory).ok().filter(|review| {
-            directory.file_name().and_then(std::ffi::OsStr::to_str)
-                == Some(review.session_id.as_str())
+        self.next = now + POLL_PERIOD;
+        let local = self.local_review(feed, directory);
+        let practice = self
+            .local
+            .as_ref()
+            .is_some_and(|(_, practice, _)| *practice);
+        let external = (!practice).then(|| annie::read(directory).ok()).flatten();
+        let review = external
+            .filter(|review| review.finding.is_some())
+            .map(Arc::new)
+            .or(local);
+        feed.replace(review)
+    }
+
+    fn local_review(&mut self, feed: &Feed, directory: &Path) -> Option<Arc<Review>> {
+        let receipt = committed_receipt(directory).ok()?;
+        if directory.file_name().and_then(std::ffi::OsStr::to_str)
+            != Some(receipt.session_id.as_str())
+        {
+            return None;
+        }
+        let practice = feed.practice.lock().ok()?.as_deref() == Some(receipt.document_id.as_str());
+        if let Some((previous, was_practice, review)) = &self.local {
+            if previous.session_id == receipt.session_id
+                && previous.epoch == receipt.epoch
+                && previous.engine_revision == receipt.engine_revision
+                && *was_practice == practice
+            {
+                return Some(Arc::clone(review));
+            }
+        }
+        let publication = read_committed(directory).ok()?;
+        if publication.receipt() != &receipt {
+            return None;
+        }
+        let model = serde_json::from_str(publication.snapshot().model_json()).ok()?;
+        let finding = finding::for_model(&model, practice).map(finding::Candidate::into_finding);
+        let review = Arc::new(Review {
+            session_id: receipt.session_id.clone(),
+            generation: receipt.engine_revision,
+            finding,
         });
-        let Ok(mut latest) = self.0.lock() else {
+        self.local = Some((receipt, practice, Arc::clone(&review)));
+        Some(review)
+    }
+}
+
+impl Feed {
+    pub(super) fn configure(&self, enabled: bool, practice: Option<&str>) {
+        if let Ok(mut current) = self.practice.lock() {
+            if current.as_deref() != practice {
+                *current = practice.map(str::to_owned);
+            }
+        }
+        self.enabled.store(enabled, Ordering::Release);
+    }
+
+    fn replace(&self, review: Option<Arc<Review>>) -> bool {
+        let Ok(mut latest) = self.latest.lock() else {
             return false;
         };
-        if latest.as_deref() == review.as_ref() {
+        if *latest == review {
             return false;
         }
-        *latest = review.map(Arc::new);
+        *latest = review;
         true
     }
 
@@ -214,7 +440,7 @@ impl Feed {
         owner: &DocumentContext,
         generation: u64,
     ) -> Option<Arc<Review>> {
-        let review = self.0.lock().ok()?.clone()?;
+        let review = self.latest.lock().ok()?.clone()?;
         (review.generation == generation
             && review.finding.is_some()
             && services
@@ -237,12 +463,35 @@ impl State {
         sidebar: Rect,
     ) -> (f32, Option<Surface>) {
         // Give model/browser controls priority on compact windows.
-        let review = self.feed.current(services, owner, generation);
+        let rejection = world
+            .get_resource::<Rejection>()
+            .filter(|note| note.owner == *owner && note.generation == generation);
+        let review = if let Some(rejection) = rejection {
+            services
+                .bridge
+                .session_id_for_window(&owner.window_id)
+                .ok()
+                .flatten()
+                .map(|session_id| {
+                    Arc::new(Review {
+                        session_id,
+                        generation,
+                        finding: Some(rejection.finding.clone()),
+                    })
+                })
+        } else {
+            self.feed.current(services, owner, generation)
+        };
         let finding = review.as_deref().and_then(|review| review.finding.as_ref());
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
                 && sidebar.height() >= 462.
-                && native_viewport::annie_review_visible(world, &owner.document_id, finding.body_id)
+                && (rejection.is_some()
+                    || native_viewport::annie_review_visible(
+                        world,
+                        &owner.document_id,
+                        finding.body_id,
+                    ))
         }) else {
             self.hide(world);
             return (0., None);
@@ -289,6 +538,11 @@ impl State {
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
             lines: card_lines(finding),
             lesson,
+            inspectable: finding.title == "Check the first rebuild error"
+                || finding.body_id.is_some_and(|id| {
+                    native_viewport::interface_visible_occurrences(world, id).len() == 1
+                }),
+            practice: practice_document(world) == Some(owner.document_id.as_str()),
             voice_status,
             voice_active,
         };
@@ -465,6 +719,48 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
         world.flush();
         world.entity_mut(button).insert(ChildOf(row));
         if bind_command(world, button, NativeCommand::Annie(command)).is_err() {
+            world.despawn(button);
+        }
+    }
+
+    let mut actions = vec![("Copy feedback", NativeCommand::Annie(Command::CopyFeedback))];
+    if visual.practice {
+        actions.push(("End practice", NativeCommand::Annie(Command::EndPractice)));
+    }
+    if visual.inspectable {
+        actions.insert(0, ("Inspect", NativeCommand::Annie(Command::Inspect)));
+    }
+    let action_row = world
+        .spawn((
+            ChildOf(panel),
+            Node {
+                width: percent(100.),
+                column_gap: px(4.),
+                flex_shrink: 0.,
+                ..default()
+            },
+            bevy::picking::Pickable::IGNORE,
+        ))
+        .id();
+    for (label, command) in actions {
+        let button = spawn_button(
+            &mut world.commands(),
+            visual.camera,
+            Node {
+                flex_grow: 1.,
+                height: px(27.),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1.)),
+                ..default()
+            },
+            InterfaceControl::button(SURFACE, label),
+            theme,
+            &assets,
+        );
+        world.flush();
+        world.entity_mut(button).insert(ChildOf(action_row));
+        if bind_command(world, button, command).is_err() {
             world.despawn(button);
         }
     }

@@ -941,6 +941,7 @@ dependencies = [
  "limo-cad-project-file",
  "limo-cad-session-storage",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
