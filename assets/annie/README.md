@@ -12,7 +12,7 @@ Annie helps designers see a useful next step in the CAD work they already have o
 
 ## Approved visual references
 
-The approved [character board](../../docs/agentic/annie-concepts/v2/character-board.png) and [transparent sprite](../../docs/agentic/annie-concepts/v2/annie-sprite.png) are the visual masters. The [character study](../../docs/agentic/annie-concepts/v2/design-notes.md) records the original prompts and design decisions.
+The approved [character board](reference/character-board.png) and [transparent sprite](reference/annie-sprite.png) are the visual masters. The [character study](../../docs/agentic/annie-concepts/v2/design-notes.md) records the original prompts and design decisions.
 
 ## Studio content
 

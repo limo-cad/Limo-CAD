@@ -11,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const library = path.dirname(here);
 const media = path.join(library, "studio/examples/box-width");
 const atlasDirectory = path.join(library, "studio/2d");
-const asset = path.resolve(library, "../../docs/agentic/annie-concepts/v2/annie-sprite.png");
+const asset = path.join(library, "reference/annie-sprite.png");
 const image = "data:image/png;base64," + fs.readFileSync(asset).toString("base64");
 const audio = fs.readFileSync(path.join(media, "box-width-cues.wav")).toString("base64");
 
