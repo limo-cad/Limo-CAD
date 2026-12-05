@@ -1,17 +1,18 @@
 //! Bounded viewport findings derived from completed CAD records.
 use super::input::Design;
 use limo_cad_session_publication::annie::Finding;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
-const ID: &str = "box_width_driving_length";
+const BOX_WIDTH: &str = "box_width_driving_length";
+const HOLE_LIGAMENT: &str = "hole_edge_ligament";
 const TOLERANCE_MM: f64 = 1.0e-6;
 
-pub(super) struct Candidate(Finding);
+pub(super) struct Candidate(Finding, &'static str);
 
 impl Candidate {
     pub(super) fn id(&self) -> &'static str {
-        ID
+        self.1
     }
 
     pub(super) fn evidence(&self) -> Value {
@@ -26,14 +27,11 @@ impl Candidate {
     }
 
     pub(super) fn select(self, report: &Value) -> Option<Finding> {
-        (report["viewport_choice"].as_str() == Some(ID)).then_some(self.0)
+        (report["viewport_choice"].as_str() == Some(self.id())).then_some(self.0)
     }
 }
 
-/// Recognize only a four-sided, axis-aligned source profile whose persisted
-/// constraints account for orientation and an anchor. An unsupported record
-/// leaves Annie quiet, rather than inferring missing dimensions.
-pub(super) fn for_design(design: &Design) -> Option<Candidate> {
+pub(super) fn for_design(design: &Design, practice: bool) -> Option<Candidate> {
     let model = design.model.as_deref()?;
     let [extrusion] = model.get("extrudes")?.as_array()?.as_slice() else {
         return None;
@@ -58,6 +56,22 @@ pub(super) fn for_design(design: &Design) -> Option<Candidate> {
     {
         return None;
     }
+    if let Some(holes) = model.get("holes").and_then(Value::as_array) {
+        if !holes.is_empty() {
+            let [hole] = holes.as_slice() else {
+                return None;
+            };
+            let plate = plate_hole(model, sketch, extrusion, hole, body_id)?;
+            return if practice {
+                Some(practice_feedback(plate))
+            } else {
+                plate_ligament(plate)
+            };
+        }
+    }
+    if practice {
+        return None;
+    }
     let snapshot = &sketch["snapshot"];
     let (width, side) = unmeasured_rectangle(snapshot)?;
     Some(Candidate(Finding {
@@ -69,7 +83,266 @@ pub(super) fn for_design(design: &Design) -> Option<Candidate> {
         action: "Add a driving width, then change it and measure the adjacent side to see whether it follows.".into(),
         body_id: Some(body_id),
         lesson: Some("box-width".into()),
-    }))
+    }, BOX_WIDTH))
+}
+
+struct PlateHole {
+    body_id: u64,
+    diameter: f64,
+    size: [f64; 3],
+    center: [f64; 2],
+}
+
+/// Recover nominal geometry only from the supported and completed feature chain.
+fn plate_hole(
+    model: &Map<String, Value>,
+    sketch: &Value,
+    extrusion: &Value,
+    hole: &Value,
+    body_id: u64,
+) -> Option<PlateHole> {
+    let history = &model.get("document")?["history"];
+    let [stock_sketch, stock_extrude, stock_hole] = history["features"].as_array()?.as_slice()
+    else {
+        return None;
+    };
+    if history["rollback_index"] != 3
+        || ![
+            (stock_sketch, sketch, "sketch"),
+            (stock_extrude, extrusion, "extrude"),
+            (stock_hole, hole, "hole"),
+        ]
+        .into_iter()
+        .all(|(feature, definition, kind)| {
+            feature["kind"] == kind
+                && feature["id"].as_u64().is_some()
+                && feature["id"] == definition["feature_id"]
+                && feature["suppressed"] == false
+                && feature["status"]["state"] == "ok"
+        })
+        || ![
+            "revolves",
+            "sweeps",
+            "lofts",
+            "ribs",
+            "fillets",
+            "chamfers",
+            "body_features",
+        ]
+        .into_iter()
+        .all(|key| {
+            model
+                .get(key)
+                .and_then(Value::as_array)
+                .is_some_and(Vec::is_empty)
+        })
+        || !plain_visible_body(model, body_id)
+        || extrusion["extent"]["type"] != "distance"
+        || extrusion["merge_profiles"] != false
+        || extrusion["flip"] != false
+        || hole["body_id"].as_u64() != Some(body_id)
+        || hole["style"] != "simple"
+        || hole["extent"]["type"] != "through_all"
+        || hole["flip"] != false
+        || !hole["thread"].is_null()
+        || !hole["position_reference"].is_null()
+    {
+        return None;
+    }
+
+    let depth = extrusion["extent"]["distance"].as_f64()?;
+    if depth <= TOLERANCE_MM {
+        return None;
+    }
+    let position = match hole["positions"].as_array()?.as_slice() {
+        [] => &hole["position"],
+        [single] if single["position_reference"].is_null() => &single["position"],
+        _ => return None,
+    };
+    let basis = &hole["face_basis"];
+    let [ox, oy, oz] = vector3(&basis["origin"])?;
+    let [ux, uy, uz] = vector3(&basis["u"])?;
+    let [vx, vy, vz] = vector3(&basis["v"])?;
+    let [nx, ny, nz] = vector3(&basis["normal"])?;
+    let near_zero = |value: f64| value.abs() <= TOLERANCE_MM;
+    if ![
+        uz,
+        vz,
+        nx,
+        ny,
+        nz.abs() - 1.0,
+        ux.hypot(uy) - 1.0,
+        vx.hypot(vy) - 1.0,
+        ux * vx + uy * vy,
+    ]
+    .into_iter()
+    .all(near_zero)
+        || !((nz > 0.0 && near_zero(oz - depth)) || (nz < 0.0 && near_zero(oz)))
+    {
+        return None;
+    }
+    let px = position["x"].as_f64()?;
+    let py = position["y"].as_f64()?;
+    let x = ox + ux * px + vx * py;
+    let y = oy + uy * px + vy * py;
+    let (bounds, _) = rectangle(&sketch["snapshot"])?;
+    let [xmin, ymin, xmax, ymax] = bounds;
+    let plate = PlateHole {
+        body_id,
+        diameter: hole["diameter"].as_f64()?,
+        size: [xmax - xmin, ymax - ymin, depth],
+        center: [x - xmin, y - ymin],
+    };
+    (plate.diameter > 2.0 * TOLERANCE_MM
+        && plate
+            .center
+            .into_iter()
+            .zip(plate.size)
+            .all(|(center, extent)| center > 0.0 && center < extent))
+    .then_some(plate)
+}
+
+fn plate_ligament(plate: PlateHole) -> Option<Candidate> {
+    let [x, y] = plate.center;
+    let [width, length, _] = plate.size;
+    let (center_to_edge, edge) = [(x, "−X"), (width - x, "+X"), (y, "−Y"), (length - y, "+Y")]
+        .into_iter()
+        .min_by(|a, b| a.0.total_cmp(&b.0))?;
+    let diameter = plate.diameter;
+    let radius = diameter / 2.0;
+    let ligament = center_to_edge - radius;
+    // A clearly interior bore needs no unsolicited card. This limits review
+    // frequency and says nothing about the required ligament for a real part.
+    if ligament > radius {
+        return None;
+    }
+    let diameter = millimeters(diameter);
+    let observation = if ligament < -TOLERANCE_MM {
+        format!(
+            "The Ø{diameter} mm hole crosses the {edge} plate edge by {} mm nominally.",
+            millimeters(-ligament)
+        )
+    } else if ligament <= TOLERANCE_MM {
+        format!("The Ø{diameter} mm hole nominally touches the {edge} plate edge.")
+    } else {
+        format!(
+            "The Ø{diameter} mm hole leaves {} mm of material to the {edge} plate edge (nominal).",
+            millimeters(ligament)
+        )
+    };
+    Some(Candidate(Finding {
+        title: "Check the hole-to-edge ligament".into(),
+        observation,
+        action: "Compare the remaining material with your requirement before changing the hole size or center.".into(),
+        body_id: Some(plate.body_id),
+        lesson: Some("hole-edge-clearance".into()),
+    }, HOLE_LIGAMENT))
+}
+
+fn practice_feedback(plate: PlateHole) -> Candidate {
+    let [x, y] = plate.center;
+    let near = |actual: f64, target: f64| (actual - target).abs() <= 0.001;
+    let ligament = x - plate.diameter / 2.0;
+    let (title, observation, action) =
+        if !plate
+            .size
+            .into_iter()
+            .zip([60.0, 40.0, 6.0])
+            .all(|(size, target)| near(size, target))
+            || !near(y, 20.0)
+        {
+            (
+                "Keep the practice setup",
+                "The exercise uses a 60 × 40 × 6 mm plate and a center 20 mm along Y.".into(),
+                "Restore the plate and Y position. Vary only the hole center along X.",
+            )
+        } else if !near(plate.diameter, 10.0) {
+            ("Hold the bore diameter fixed",
+             format!("The bore is Ø{} mm. This exercise uses Ø10 mm.", millimeters(plate.diameter)),
+             "Set the bore to Ø10 mm. Then change only its X center to leave 3 mm at the −X edge.")
+        } else if near(ligament, 3.0) {
+            (
+                "Practice check passed",
+                "The Ø10 mm hole leaves 3 mm to the −X edge.".into(),
+                "Explain why moving the center changed the ligament by the same distance.",
+            )
+        } else {
+            let observation = if ligament < -TOLERANCE_MM {
+                format!(
+                    "The hole crosses the −X edge by {} mm. Aim for 3 mm of material.",
+                    millimeters(-ligament)
+                )
+            } else if ligament <= TOLERANCE_MM {
+                "The hole touches the −X edge. Aim for 3 mm of material.".into()
+            } else {
+                format!(
+                    "The hole leaves {} mm at the −X edge. Aim for 3 mm.",
+                    millimeters(ligament)
+                )
+            };
+            let action = if ligament < 3.0 {
+                "Keep Ø10 mm. Move the center farther from that edge and check again."
+            } else {
+                "Keep Ø10 mm. Move the center closer to that edge and check again."
+            };
+            ("Try another center position", observation, action)
+        };
+    Candidate(
+        Finding {
+            title: title.into(),
+            observation,
+            action: action.into(),
+            body_id: Some(plate.body_id),
+            lesson: None,
+        },
+        "hole_edge_practice",
+    )
+}
+
+fn plain_visible_body(model: &Map<String, Value>, body_id: u64) -> bool {
+    let Some(hidden) = model
+        .get("visibility")
+        .and_then(|v| v["hidden_body_ids"].as_array())
+    else {
+        return false;
+    };
+    let Some(assembly) = model.get("assembly") else {
+        return false;
+    };
+    let structure = &assembly["component_structure"];
+    let Some([occurrence]) = structure["occurrences"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    let Some([definition]) = structure["definitions"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    !hidden.contains(&json!(body_id))
+        && assembly["joints"].as_array().is_some_and(Vec::is_empty)
+        && occurrence["visible"] == true
+        && occurrence["parent_occurrence_id"].is_null()
+        && occurrence["component_id"].as_u64().is_some()
+        && occurrence["component_id"] == definition["id"]
+        && identity_pose(&occurrence["local_pose"])
+        && identity_pose(&definition["local_coordinate_system"])
+        && definition["body_ids"] == json!([body_id])
+}
+
+fn identity_pose(pose: &Value) -> bool {
+    let Some([x, y, z, w]) = pose["rotation"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    vector3(&pose["translation"]) == Some([0.0; 3])
+        && [x, y, z]
+            .into_iter()
+            .all(|value| value.as_f64() == Some(0.0))
+        && w.as_f64().is_some_and(|value| value.abs() == 1.0)
+}
+
+fn vector3(value: &Value) -> Option<[f64; 3]> {
+    let [x, y, z] = value.as_array()?.as_slice() else {
+        return None;
+    };
+    Some([x.as_f64()?, y.as_f64()?, z.as_f64()?])
 }
 
 fn millimeters(length: f64) -> String {
@@ -81,9 +354,34 @@ fn millimeters(length: f64) -> String {
 }
 
 fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
-    let entities = snapshot["entities"].as_array()?;
     let constraints = snapshot["constraints"].as_array()?;
-    if entities.len() != 8 || constraints.len() != 5 {
+    if constraints.len() != 5 {
+        return None;
+    }
+    let (bounds, (points, mut sides)) = rectangle(snapshot)?;
+    let mut anchored = false;
+    for entry in constraints {
+        let (_, constraint) = pair(entry)?;
+        let entity = constraint["entity"].as_u64()?;
+        match constraint["type"].as_str()? {
+            "origin_coincident" if !anchored => {
+                let (x, y) = points.get(&entity)?;
+                anchored = x.abs() <= TOLERANCE_MM && y.abs() <= TOLERANCE_MM;
+            }
+            direction if sides.remove(&entity) == Some(direction) => {}
+            _ => return None,
+        }
+    }
+    let [xmin, ymin, xmax, ymax] = bounds;
+    (anchored && sides.is_empty()).then_some((xmax - xmin, ymax - ymin))
+}
+
+type PointMap = BTreeMap<u64, (f64, f64)>;
+type SideMap = BTreeMap<u64, &'static str>;
+
+fn rectangle(snapshot: &Value) -> Option<([f64; 4], (PointMap, SideMap))> {
+    let entities = snapshot["entities"].as_array()?;
+    if entities.len() != 8 {
         return None;
     }
 
@@ -105,7 +403,7 @@ fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
                     ),
                 );
             }
-            "line" => {
+            "line" if entity["construction"] != true => {
                 lines.insert(id, (entity["start"].as_u64()?, entity["end"].as_u64()?));
             }
             _ => return None,
@@ -118,22 +416,14 @@ fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
     let mut degrees = BTreeMap::new();
     let mut sides = BTreeMap::new();
     let mut unique_edges = BTreeSet::new();
-    let mut width: f64 = 0.0;
-    let mut height: f64 = 0.0;
     for (id, (start, end)) in lines {
         let (sx, sy) = points.get(&start)?;
         let (ex, ey) = points.get(&end)?;
         let dx = (sx - ex).abs();
         let dy = (sy - ey).abs();
         let direction = match (dx > TOLERANCE_MM, dy > TOLERANCE_MM) {
-            (true, false) => {
-                width = width.max(dx);
-                "horizontal"
-            }
-            (false, true) => {
-                height = height.max(dy);
-                "vertical"
-            }
+            (true, false) => "horizontal",
+            (false, true) => "vertical",
             _ => return None,
         };
         if !unique_edges.insert((start.min(end), start.max(end))) {
@@ -143,28 +433,43 @@ fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
         *degrees.entry(start).or_insert(0) += 1;
         *degrees.entry(end).or_insert(0) += 1;
     }
-    if width <= TOLERANCE_MM
-        || height <= TOLERANCE_MM
-        || degrees.len() != 4
+    if degrees.len() != 4
         || degrees.values().any(|degree| *degree != 2)
+        || sides.values().filter(|side| **side == "horizontal").count() != 2
     {
         return None;
     }
-
-    let mut anchored = false;
-    for entry in constraints {
-        let (_, constraint) = pair(entry)?;
-        let entity = constraint["entity"].as_u64()?;
-        match constraint["type"].as_str()? {
-            "origin_coincident" if !anchored => {
-                let (x, y) = points.get(&entity)?;
-                anchored = x.abs() <= TOLERANCE_MM && y.abs() <= TOLERANCE_MM;
-            }
-            direction if sides.remove(&entity) == Some(direction) => {}
-            _ => return None,
-        }
+    let bounds = points.values().fold(
+        [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ],
+        |[xmin, ymin, xmax, ymax], &(x, y)| [xmin.min(x), ymin.min(y), xmax.max(x), ymax.max(y)],
+    );
+    let [xmin, ymin, xmax, ymax] = bounds;
+    // All four distinct corners must be present. A cycle alone also admits
+    // degenerate paths through coincident points or near-collinear segments.
+    let mut corners = BTreeSet::new();
+    for &(x, y) in points.values() {
+        let ix = if (x - xmin).abs() <= TOLERANCE_MM {
+            0
+        } else if (x - xmax).abs() <= TOLERANCE_MM {
+            1
+        } else {
+            return None;
+        };
+        let iy = if (y - ymin).abs() <= TOLERANCE_MM {
+            0
+        } else if (y - ymax).abs() <= TOLERANCE_MM {
+            1
+        } else {
+            return None;
+        };
+        corners.insert((ix, iy));
     }
-    (anchored && sides.is_empty()).then_some((width, height))
+    (corners.len() == 4).then_some((bounds, (points, sides)))
 }
 
 fn pair(entry: &Value) -> Option<(u64, &Value)> {
@@ -206,19 +511,22 @@ mod tests {
         assert_eq!(unmeasured_rectangle(&snapshot), None);
 
         let sample = || {
-            Candidate(Finding {
-                title: "Check the box width".into(),
-                observation: "Annie observed an authored rectangle".into(),
-                action: "Measure the adjacent side".into(),
-                body_id: Some(1),
-                lesson: Some("box-width".into()),
-            })
+            Candidate(
+                Finding {
+                    title: "Check the box width".into(),
+                    observation: "Annie observed an authored rectangle".into(),
+                    action: "Measure the adjacent side".into(),
+                    body_id: Some(1),
+                    lesson: Some("box-width".into()),
+                },
+                BOX_WIDTH,
+            )
         };
         assert!(sample()
             .select(&json!({"viewport_choice": "outside-the-allowlist"}))
             .is_none());
         assert!(sample()
-            .select(&json!({"viewport_choice": ID, "unsafe_text":"not used"}))
+            .select(&json!({"viewport_choice": BOX_WIDTH, "unsafe_text":"not used"}))
             .is_some_and(|finding| finding.body_id == Some(1)
                 && finding.action == "Measure the adjacent side"));
     }

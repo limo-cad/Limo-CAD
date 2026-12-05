@@ -5,6 +5,7 @@ Annie helps designers see a useful next step in the CAD work they already have o
 ## Start here
 
 - [Persona suite and rehearsal](persona/README.md)
+- [Mechanical design practice in CAD](../../docs/agentic/ANVIL.md#mechanical-design-practice)
 - [Media and audio player](media.html)
 - [Brand, persona, and the heart of Limo CAD](brand.md)
 - [Asset catalog and review status](catalog.json)
