@@ -33,6 +33,9 @@ impl Candidate {
 
 pub(super) fn for_design(design: &Design, practice: bool) -> Option<Candidate> {
     let model = design.model.as_deref()?;
+    if let Some(failure) = operation_failure(model) {
+        return Some(failure);
+    }
     let [extrusion] = model.get("extrudes")?.as_array()?.as_slice() else {
         return None;
     };
@@ -84,6 +87,77 @@ pub(super) fn for_design(design: &Design, practice: bool) -> Option<Candidate> {
         body_id: Some(body_id),
         lesson: Some("box-width".into()),
     }, BOX_WIDTH))
+}
+
+/// Start with the first active failure in history. Later failures may be
+/// downstream symptoms. Engine messages classify the failure for the card.
+fn operation_failure(model: &Map<String, Value>) -> Option<Candidate> {
+    let history = &model.get("document")?["history"];
+    let features = history["features"].as_array()?;
+    let active = usize::try_from(history["rollback_index"].as_u64()?).ok()?;
+    let (index, feature) = features
+        .get(..active)?
+        .iter()
+        .enumerate()
+        .find(|(_, feature)| {
+            feature["suppressed"] == false && feature["status"]["state"] == "error"
+        })?;
+    let step = index + 1;
+    let name = feature["name"].as_str().filter(|name| {
+        !name.is_empty()
+            && name.chars().count() <= 32
+            && name
+                .chars()
+                .all(|ch| ch.is_alphanumeric() || matches!(ch, ' ' | '-' | '_'))
+    });
+    let label = name.map_or_else(
+        || format!("Step {step}"),
+        |name| format!("Step {step} ({name})"),
+    );
+    let error = feature["status"]["message"].as_str().unwrap_or_default();
+
+    let target_body_missing = error
+        .strip_prefix("Broken history reference: target body ")
+        .and_then(|detail| detail.strip_suffix(" is not available"))
+        .is_some_and(|id| id.parse::<u64>().is_ok());
+    let (observation, action) = if feature["kind"] == "hole"
+        && (target_body_missing || error == "hole target body is missing")
+    {
+        (
+            format!("{label} could not rebuild. Its hole target body is missing."),
+            "In Design History, check which earlier feature creates the hole's target body.",
+        )
+    } else if error.starts_with("Broken reference:")
+        || error.starts_with("Broken history reference:")
+        || matches!(
+            error,
+            "referenced Extrude source face changed or no longer exists"
+                | "referenced fillet edge no longer exists"
+                | "referenced chamfer edge no longer exists"
+                | "referenced Shell face no longer exists"
+                | "referenced external-thread cylinder no longer exists"
+        )
+    {
+        (
+            format!("{label} could not rebuild because a reference is missing."),
+            "Open that step in Design History. Check its sketch, face or edge against the preceding model.",
+        )
+    } else {
+        (
+            format!("{label} is the first active step with a rebuild error."),
+            "Open that step in Design History. Check its inputs, then rebuild before editing later steps.",
+        )
+    };
+    Some(Candidate(
+        Finding {
+            title: "Check the first rebuild error".into(),
+            observation,
+            action: action.into(),
+            body_id: None,
+            lesson: None,
+        },
+        "first_rebuild_error",
+    ))
 }
 
 struct PlateHole {

@@ -38,6 +38,8 @@ On Windows, **Read note** speaks the displayed finding using an installed system
 
 For subscription review, omit `--local` and complete Grok sign-in. Grok reviews the CAD evidence. To show a finding in the viewport, the native path uses a vetted local recommendation tied to that evidence. The terminal JSON report carries the fuller review.
 
+When an edit leaves a rebuild error in active Design History, Annie points to the first failed feature and suggests what to inspect. For example, if a Hole loses its target body, check the earlier feature that creates the body. Repair and rebuild before chasing later failures. The note can appear when the failed build leaves the viewport empty. This check reads completed history. Reporting rejected tool operations would require a separate source of command receipts.
+
 Open **Annie’s box width lesson** in Limo's recipe catalog to try the related exercise. The recipe opens in the Scripts editor for inspection. Run it in a blank document to measure the linked and independently driven solids. The lesson builds its own box with an initial 20 by 20 mm sketch and a 10 mm extrusion.
 
 See the [review sidecar format](../annie-review.cddl).
@@ -58,6 +60,17 @@ cargo xtask annie --practice hole-edge-clearance --watch --publish --server PATH
 The practice check runs locally. It uses the completed CAD model to show the current measurement, a hint about which direction to move, or a pass with an explanation prompt. For a saved practice design, run `cargo xtask annie --practice hole-edge-clearance --project ./practice.limo` for the same feedback in the terminal. Use the practice watcher as the reviewer for that document.
 
 Use the same sequence when authoring another mechanical lesson. Ask for a prediction, vary one design parameter, compare against CAD geometry, then ask the learner to make and explain a related edit. Keep the worked example and its measurement assertions in the recipe catalog. Browse the [Annie content library](../../assets/annie/README.md) for persona material and curated examples.
+
+### From CAD to machine design
+
+Use a small adjustable slide as a recurring design problem. A learner starts with a part, adds locating and moving interfaces, then explains how it will be inspected. Each exercise asks for a prediction, a CAD check, and an explanation tied to the requirement.
+
+- Start with design intent. Edit a driving dimension, trace a failed reference back to its source feature, and check the rebuilt dimensions.
+- Design the interfaces. Specify a fit and a tolerance, show how a fastener locates or clamps the parts, and identify how to measure the finished result.
+- Verify travel. Assemble the slide with a prismatic joint, predict where the moving part will be closest to a stop, and compare with the motion study and sampled clearance report. Record the sample rate and inspect the limiting pose. For a first exercise, place a 10 × 10 × 8 mm slide 4 mm from a matching stop and drive it toward the stop at 5 mm/s. The 20 Hz check finds contact at 0.8 s and 80 mm³ of overlap at 1 s if the drive keeps going.
+- Verify stiffness. Sketch the load path, make a hand estimate for a simple cantilever, and compare displacement and support reaction with a refined numerical case. Change one assumption and account for the difference before moving on to a loaded assembly.
+
+Use the [machine-design knowledge base](../../knowledge/machine-design/taxonomy.md) for the concepts, and start the travel exercise with [existing assembly motion and clearance tools](../ASSEMBLIES.md#interference-clearance-and-contact-stops). The banked [Rust simulation experiments](../../experiments/rust-simulation/README.md) already supply a structural teaching case with a hand calculation and a mesh refinement study. Two solvers agreed closely on one coarse mesh and both underpredicted tip displacement. Have the learner explain why solver agreement and mesh convergence answer different questions. The first new structural integration to qualify is a single cantilever study with explicit supports, loads, source revision, displacement, reactions, and refinement evidence. See the [simulation plan](../SIMULATION-EXPERIMENT.md) and [verification guide](../../knowledge/machine-design/concepts/simulation-verification.md).
 
 ## Sign in with a Grok subscription
 
