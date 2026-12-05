@@ -1508,11 +1508,17 @@ impl NativeEngineHost {
         ) -> Result<RecomputePlanDto, limo_cad_sketch::SessionError>,
         reject_prepare: impl FnOnce(String) -> String,
     ) -> String {
-        self.execute_with_kernel(prepare, reject_prepare, OcctKernel::recompute_with_supports)
+        let mut workspace = self.inner.lock().expect("engine lock poisoned");
+        Self::execute_with_kernel(
+            &mut workspace,
+            prepare,
+            reject_prepare,
+            OcctKernel::recompute_with_supports,
+        )
     }
 
     fn execute_with_kernel(
-        &self,
+        workspace: &mut NativeWorkspace,
         prepare: impl FnOnce(
             &mut SketchManager,
         ) -> Result<RecomputePlanDto, limo_cad_sketch::SessionError>,
@@ -1529,7 +1535,6 @@ impl NativeEngineHost {
             limo_cad_occt::OcctError,
         >,
     ) -> String {
-        let mut workspace = self.inner.lock().expect("engine lock poisoned");
         let session_id = workspace.active_session_id.clone();
         let inner = workspace.active_mut();
         inner.invalidate_viewport();
@@ -1808,7 +1813,8 @@ mod tests {
             .export_stl(&serde_json::json!({"expected_model_json":model}).to_string())
             .unwrap();
         let request:BodyFeatureRequestDto=serde_json::from_value(serde_json::json!({"type":"combine","request":{"target_body_id":2,"tool_body_ids":[1],"operation":"cut","keep_tools":true}})).unwrap();
-        let reply = state.execute_with_kernel(
+        let reply = NativeEngineHost::execute_with_kernel(
+            &mut state.inner.lock().expect("engine lock poisoned"),
             |manager| manager.prepare_body_feature(request),
             err_json,
             |_, plan, _| {
