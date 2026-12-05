@@ -144,7 +144,11 @@ fn layout(world: &World, model: &ModelResource, view: &ViewportPresentation) -> 
                     .selected_occurrence_id
                     .is_none_or(|id| Some(id) == occurrence)
             {
-                focus = Some(center.truncate());
+                focus = Some(
+                    selection_point(view, body, &transform, center, extent)
+                        .unwrap_or(center)
+                        .truncate(),
+                );
             }
         }
     }
@@ -160,6 +164,40 @@ fn layout(world: &World, model: &ModelResource, view: &ViewportPresentation) -> 
         floor: min.z,
         scale,
         focus: focus.unwrap_or(center),
+    })
+}
+
+fn selection_point(
+    view: &ViewportPresentation,
+    body: &limo_cad_solid::BodyDto,
+    transform: &Transform,
+    center: Vec3,
+    extent: Vec3,
+) -> Option<Vec3> {
+    let point = |p: &limo_cad_solid::Point3Dto| Vec3::new(p.x as f32, p.y as f32, p.z as f32);
+    // The native picker publishes a world-space point for an ordinary face
+    // click. Require a matching face and reject points outside its current
+    // body's placement, which can happen during an occurrence move.
+    if view.selected_edge_ids.is_empty() {
+        let [face] = view.selected_face_ids.as_slice() else {
+            return None;
+        };
+        let hit = point(view.selected_surface_point.as_ref()?);
+        let tolerance = extent.max_element() * 1.0e-5 + 1.0e-5;
+        return (body.faces.iter().any(|candidate| candidate.id.0 == *face)
+            && hit.is_finite()
+            && (hit - center)
+                .abs()
+                .cmple(extent + Vec3::splat(tolerance))
+                .all())
+        .then_some(hit);
+    }
+    view.selected_edge_ids.iter().rev().find_map(|id| {
+        let edge = body.edges.iter().find(|edge| edge.id.0 == *id)?;
+        let last = edge.points.len().checked_sub(1)?;
+        let midpoint = point(&edge.points[last / 2]).midpoint(point(&edge.points[(last + 1) / 2]));
+        let hit = transform.transform_point(midpoint);
+        hit.is_finite().then_some(hit)
     })
 }
 
@@ -238,7 +276,9 @@ fn vectors(asset: &Glb, bin: &[u8], index: usize) -> Option<Vec<[f32; 3]>> {
         .checked_add(accessor.count.checked_mul(12)?)?;
     let data = data.get(accessor.byte_offset..end)?;
     Some(
-        data.chunks_exact(12)
+        data.as_chunks::<12>()
+            .0
+            .iter()
             .map(|vector| {
                 std::array::from_fn(|i| {
                     f32::from_le_bytes(vector[i * 4..i * 4 + 4].try_into().unwrap())
