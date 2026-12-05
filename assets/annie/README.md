@@ -17,11 +17,11 @@ The approved [character board](reference/character-board.png) and [transparent s
 ## Studio content
 
 - [2D motion study metadata](studio/2d/annie-atlas.json) and [PNG atlas](studio/2d/annie-atlas.png)
-- [Animated 3D proxy mesh](studio/3d/annie.glb)
+- [Articulated 3D character and motion clips](studio/3d/annie.glb)
 - [Box-width curated media](studio/examples/box-width/README.md)
 - [Original sound cues](media.html#audio)
 
-The atlas tests weight and timing with a rigid sprite. The proxy mesh tests scale and motion. Both are review candidates for later character animation. The example is one teaching sequence delivered as two stills, a GIF, a video, and a WAV soundtrack. The catalog records the review status and source of each asset. Use the media player from a checkout to play the standard audio and video files directly. The linked WAVs also open separately in a native player.
+The atlas tests weight and timing with a rigid sprite. The 3D game asset has independently posed boots, shins, arms, and pupils. Limo CAD drives these joints when Annie watches a part or takes a short walk beside the model. Her native preview finds a clear spot at a viewport edge and recedes when the model fills the view. Both assets are review candidates. The example is one teaching sequence delivered as two stills, a GIF, a video, and a WAV soundtrack. The catalog records the review status and source of each asset. Use the media player from a checkout to play the standard audio and video files directly. The linked WAVs also open separately in a native player.
 
 ## Export
 

@@ -79,7 +79,7 @@ fn report_render_error(
 #[derive(Clone, PartialEq)]
 struct Stamp {
     changed: [u32; 8],
-    annie: Option<Transform>,
+    annie: Option<annie::Pose>,
     size: UVec2,
     scale: f32,
 }
@@ -486,6 +486,8 @@ fn exchange_frames(world: &mut World) {
         stamp.annie = annie::pose(
             world,
             [stamp.changed[0], stamp.changed[5], stamp.changed[6]],
+            stamp.changed[1],
+            stamp.size,
         );
     }
     let owner = world.resource::<ModelResource>().session_id.clone();

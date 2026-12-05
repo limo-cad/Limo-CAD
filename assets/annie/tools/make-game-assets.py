@@ -1,12 +1,14 @@
-"""Export Annie's rigid game animation clips and authored example mix."""
+"""Export Annie's articulated game animation clips and authored example mix."""
 import json
+import hashlib
 import math
+import runpy
 import struct
 import wave
 from pathlib import Path
 
 LIBRARY = Path(__file__).resolve().parent.parent
-APPROVED_STUDY = LIBRARY / "reference"
+STUDY = LIBRARY.parents[1] / "docs/agentic/annie-concepts/v2/make-character.py"
 DURATION = 7.2
 CUES = [
     (0.92, "check-ready", .86),
@@ -23,78 +25,125 @@ POSES = {
 
 
 def export_mesh():
-    source = (APPROVED_STUDY / "annie.glb").read_bytes()
-    magic, version, length = struct.unpack_from("<4sII", source)
-    if (magic, version, length) != (b"glTF", 2, len(source)):
-        raise ValueError("The Annie source needs to be a valid GLB 2.0 file")
-    json_length, json_type = struct.unpack_from("<I4s", source, 12)
-    if json_type != b"JSON":
-        raise ValueError("Missing GLB JSON chunk")
-    end = 20 + json_length
-    model = json.loads(source[20:end])
-    binary_length, binary_type = struct.unpack_from("<I4s", source, end)
-    if binary_type != b"BIN\0":
-        raise ValueError("Missing GLB geometry")
-    payload = bytearray(source[end + 8:end + 8 + binary_length])
+    study = runpy.run_path(str(STUDY))
+    # Raising the casting leaves visible ankles between the body and the original boots.
+    groups = {}
+    for name, pivot, faces in study["character_parts"]():
+        x, y, z = pivot
+        lift = 0 if name.endswith("Leg") else 12
+        center_pupil = 1.3 if name.endswith("Pupil") else 0
+        if name.endswith("Leg"):
+            shin = []
+            study["oval"](shin, 0, (-x, y, 15.5), (4.5, 4.5, 9.2))
+            groups[name.replace("Leg", "Shin")] = (
+                (-x, y, 7.5),
+                shin,
+            )
+        _, group = groups.setdefault(name, ((-(x + center_pupil), y, z + lift), []))
+        group.extend((material, [(-(x + center_pupil), y, z + lift)
+                                  for x, y, z in points[::-1]])
+                     for material, points in faces)
 
-    def channel(values, shape, include_bounds=False):
+    floor = min(vertex[2] for name, (_, faces) in groups.items()
+                if name.endswith("Leg") for _, points in faces for vertex in points)
+    payload = bytearray()
+    views, accessors, meshes = [], [], []
+    nodes = [{"name": "Annie the Anvil", "children": []}]
+
+    def gltf_vector(vector):
+        x, y, z = vector
+        return (x / 1000, z / 1000, -y / 1000)
+
+    def stream(rows, shape, bounds=False):
         offset = len(payload)
-        for row in values:
+        for row in rows:
             payload.extend(struct.pack(f"<{len(row)}f", *row))
-        views = model["bufferViews"]
         views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(payload) - offset})
         accessor = {"bufferView": len(views) - 1, "componentType": 5126,
-                    "count": len(values), "type": shape}
-        if include_bounds:
-            accessor["min"], accessor["max"] = list(min(values)), list(max(values))
-        model["accessors"].append(accessor)
-        return len(model["accessors"]) - 1
+                    "count": len(rows), "type": shape}
+        if bounds:
+            axes = list(zip(*rows))
+            accessor.update(min=list(map(min, axes)), max=list(map(max, axes)))
+        accessors.append(accessor)
+        return len(accessors) - 1
 
-    positions = []
-    mesh = model["meshes"][model["nodes"][0]["mesh"]]
-    for primitive in mesh["primitives"]:
-        accessor = model["accessors"][primitive["attributes"]["POSITION"]]
-        view = model["bufferViews"][accessor["bufferView"]]
-        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-        stride = view.get("byteStride", 12)
-        positions.extend(
-            struct.unpack_from("<3f", payload, offset + index * stride)
-            for index in range(accessor["count"])
-        )
+    indices = {}
+    for name, (pivot, faces) in groups.items():
+        parent = indices["Body"] if name.endswith(("Arm", "Pupil")) else 0
+        parent_pivot = groups["Body"][0] if parent else (0, 0, floor)
+        rest = gltf_vector([a - b for a, b in zip(pivot, parent_pivot)])
+        indices[name] = len(nodes)
+        nodes[parent].setdefault("children", []).append(len(nodes))
+        nodes.append({"name": name, "translation": rest, "mesh": len(meshes)})
+        slots = {}
+        for material, vertices, (nx, ny, nz) in study["base"]["mesh_data"](faces):
+            positions, normals = slots.setdefault(material, ([], []))
+            positions.extend(gltf_vector([a - b for a, b in zip(v, pivot)]) for v in vertices)
+            normals.extend([(nx, nz, -ny)] * 3)
+        meshes.append({"primitives": [
+            {"attributes": {"POSITION": stream(p, "VEC3", True), "NORMAL": stream(n, "VEC3")},
+             "mode": 4, "material": slot} for slot, (p, n) in sorted(slots.items())
+        ]})
 
-    def floor_lift(degree):
-        angle = math.radians(degree)
-        sine, cosine = math.sin(angle), math.cos(angle)
-        return -min(x * sine + y * cosine for x, y, _ in positions)
+    def rotation(degrees, axis):
+        angle = math.radians(degrees) / 2
+        return tuple(math.sin(angle) if index == axis else 0 for index in range(3)) + (math.cos(angle),)
 
-    model["nodes"][0]["translation"] = [0, floor_lift(0), 0]
     clips = []
     for name, keys in POSES.items():
-        time = channel([(t,) for t, _, _ in keys], "SCALAR", True)
-        turns = []
-        for _, degree, _ in keys:
-            radians = math.radians(degree) / 2
-            turns.append((0, 0, math.sin(radians), math.cos(radians)))
-        translations = [(0, rise + floor_lift(degree), 0) for _, degree, rise in keys]
-        lift = channel(translations, "VEC3")
-        rotation = channel(turns, "VEC4")
-        clips.append({
-            "name": name,
-            "samplers": [{"input": time, "output": rotation, "interpolation": "LINEAR"},
-                         {"input": time, "output": lift, "interpolation": "LINEAR"}],
-            "channels": [{"sampler": 0, "target": {"node": 0, "path": "rotation"}},
-                         {"sampler": 1, "target": {"node": 0, "path": "translation"}}],
-        })
-    model["animations"] = clips
-    model["asset"]["generator"] = "Limo CAD Annie content library"
-    model["buffers"][0]["byteLength"] = len(payload)
-    text = json.dumps(model, separators=(",", ":")).encode()
-    text += b" " * (-len(text) % 4)
-    record = struct.pack("<I4s", len(text), b"JSON") + text
+        time = stream([(t,) for t, _, _ in keys], "SCALAR", True)
+        clip = {"name": name, "samplers": [], "channels": []}
+
+        def track(joint, path, values):
+            clip["channels"].append({"sampler": len(clip["samplers"]),
+                                     "target": {"node": indices[joint], "path": path}})
+            clip["samplers"].append({"input": time, "interpolation": "LINEAR",
+                                     "output": stream(values, "VEC4" if path == "rotation" else "VEC3")})
+
+        track("Body", "rotation", [rotation(degree, 2) for _, degree, _ in keys])
+        if name == "step":
+            x, y, z = nodes[indices["Body"]]["translation"]
+            track("Body", "translation", [(x, y + rise, z) for _, _, rise in keys])
+        for side, sign in (("Left", -1), ("Right", 1)):
+            track(side + "Arm", "rotation",
+                  [rotation(sign * degree * 3, 0) for _, degree, _ in keys])
+            if name == "step":
+                foot, shin = side + "Leg", side + "Shin"
+                lifts = [max(0, sign * degree * .0007) for _, degree, _ in keys]
+                for joint in (foot, shin):
+                    x, y, z = nodes[indices[joint]]["translation"]
+                    track(joint, "translation", [(x, y + lift, z) for lift in lifts])
+                track(shin, "scale", [(1, 1 + (rise - lift) / .016, 1)
+                                     for (_, _, rise), lift in zip(keys, lifts)])
+            if name in ("observe", "inspect"):
+                pupil = side + "Pupil"
+                x, y, z = nodes[indices[pupil]]["translation"]
+                track(pupil, "translation", [(x + degree * .0004, y, z) for _, degree, _ in keys])
+        clips.append(clip)
+
+    model = {
+        "asset": {"version": "2.0", "generator": "Limo CAD Annie content library"},
+        "scene": 0, "scenes": [{"nodes": [0]}], "nodes": nodes, "meshes": meshes,
+        "materials": [
+            {"name": name, "pbrMetallicRoughness": {
+                "baseColorFactor": [*rgb, 1], "metallicFactor": metal, "roughnessFactor": rough
+            }} for name, rgb, metal, rough in study["MATERIALS"]
+        ],
+        "animations": clips, "buffers": [{"byteLength": len(payload)}],
+        "bufferViews": views, "accessors": accessors,
+    }
+    header = json.dumps(model, separators=(",", ":")).encode()
+    header += b" " * (-len(header) % 4)
+    record = struct.pack("<I4s", len(header), b"JSON") + header
     record += struct.pack("<I4s", len(payload), b"BIN\0") + payload
-    (LIBRARY / "studio/3d/annie.glb").write_bytes(
-        struct.pack("<4sII", b"glTF", 2, len(record) + 12) + record
-    )
+    content = struct.pack("<4sII", b"glTF", 2, len(record) + 12) + record
+    (LIBRARY / "studio/3d/annie.glb").write_bytes(content)
+
+    catalog = LIBRARY / "catalog.json"
+    metadata = json.loads(catalog.read_text(encoding="utf-8"))
+    mesh = next(asset for asset in metadata["assets"] if asset["id"] == "game-mesh")
+    mesh.update(bytes=len(content), sha256=hashlib.sha256(content).hexdigest())
+    catalog.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def export_mix():
