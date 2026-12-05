@@ -1994,6 +1994,10 @@ pub(crate) fn navigate_canvas_input(
     view::navigate(world, handle, event)
 }
 
+pub(crate) fn camera_motion_active(world: &World) -> bool {
+    view::pointer_active(world) || view::pending(world)
+}
+
 pub(crate) fn cancel_canvas_navigation(world: &mut World) {
     view::cancel_pointer(world);
     workbench::cancel_navigation(world);

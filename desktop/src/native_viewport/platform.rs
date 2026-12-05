@@ -5518,6 +5518,7 @@ fn drop_cached_model_session(world: &mut World, session_id: &str) {
         .remove(session_id);
 }
 
+#[derive(Clone, Copy)]
 struct CameraProjectionBasis {
     origin: Vec3,
     forward: Vec3,

@@ -83,6 +83,6 @@ $env:LIMO_CAD_ANNIE_PREVIEW = '1'
 & .\path\to\limo-cad.exe .\path\to\design.limo
 ~~~
 
-The native Bevy viewport renders Annie near a clear edge of the solid view. During a short walk her boots alternate support, her arms counter-swing, and her eyes track the part. A selected face point, edge or body takes priority over a finding's body. Annie steps out of the view when it lacks room and during sketch or section inspection.
+The native Bevy viewport renders Annie near a clear edge of the solid view. During a short walk her boots alternate support, her arms counter-swing, and her eyes track the part. A selected face point, edge or body takes priority over a finding's body. During orbit, pan, and zoom she holds a resting pose at the same spot on screen. If the design moves across that spot, it can cover her. Her gaze returns to the design after the camera settles. Sketch and section inspection reserve the view for the design.
 
 The card is tied to the active document and its completed model revision. Its lesson button opens the authored script in the ordinary Scripts editor. The geometry, selection and export paths remain owned by CAD.
