@@ -4,7 +4,7 @@ Annie the Anvil is Limo CAD's shop mentor. She is a strong, anthropomorphic cast
 
 [Character, screen travel, and lesson design](annie-concepts/v2/design-notes.md)
 
-[Annie content library](../../assets/annie/README.md)
+[Annie content library](../../assets/annie/README.md) · [Persona suite](../../assets/annie/persona/README.md)
 
 ## Run locally
 
@@ -37,7 +37,7 @@ Repeat `--project` to review saved projects in order with one approval. Annie ch
 
 Each review uses two Grok Responses calls. Annie first asks Grok to inspect the design, then asks it to check its proposed findings against the evidence before emitting a recommendation. The second request sends the first request's input and the complete ordered output from Grok, including its encrypted reasoning, followed by the verification instruction. Annie reads the completed response from the terminal stream event and stops the review if the draft omits encrypted reasoning. Each design revision starts a fresh review. Annie requests `store: false` on both calls. [xAI reasoning continuity guidance](https://docs.grok.com/developers/advanced-api-usage/troubleshooting-reasoning)
 
-Live reviews send a bounded selection of model sections and the explicitly selected source text to Grok. `--dry-run` prints that evidence locally and works without credentials. Reports are newline-delimited JSON. An empty `recommendations` array means Annie has no suggestion for that design. Error messages go to stderr.
+Live reviews send a bounded selection of model sections, the completed model revision, and the explicitly selected source text to Grok. The evidence includes canonical model length units and document display units when supplied. `--dry-run` prints that evidence locally and works without credentials. Reports are newline-delimited JSON. An empty `recommendations` array means Annie has no suggestion for that design. Error messages go to stderr.
 
 ## Observation and follow-up
 

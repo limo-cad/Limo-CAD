@@ -12,7 +12,7 @@ CUES = [
     (0.92, "check-ready", .86),
     (2.36, "weighted-step", .62),
     (2.58, "weighted-step", .56),
-    (5.28, "check-passed", .85),
+    (4.72, "check-passed", .85),
 ]
 POSES = {
     "observe": [(0, 0, 0), (.55, .9, 0), (1.1, 0, 0)],
@@ -50,6 +50,24 @@ def export_mesh():
         model["accessors"].append(accessor)
         return len(model["accessors"]) - 1
 
+    positions = []
+    mesh = model["meshes"][model["nodes"][0]["mesh"]]
+    for primitive in mesh["primitives"]:
+        accessor = model["accessors"][primitive["attributes"]["POSITION"]]
+        view = model["bufferViews"][accessor["bufferView"]]
+        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        stride = view.get("byteStride", 12)
+        positions.extend(
+            struct.unpack_from("<3f", payload, offset + index * stride)
+            for index in range(accessor["count"])
+        )
+
+    def floor_lift(degree):
+        angle = math.radians(degree)
+        sine, cosine = math.sin(angle), math.cos(angle)
+        return -min(x * sine + y * cosine for x, y, _ in positions)
+
+    model["nodes"][0]["translation"] = [0, floor_lift(0), 0]
     clips = []
     for name, keys in POSES.items():
         time = channel([(t,) for t, _, _ in keys], "SCALAR", True)
@@ -57,7 +75,8 @@ def export_mesh():
         for _, degree, _ in keys:
             radians = math.radians(degree) / 2
             turns.append((0, 0, math.sin(radians), math.cos(radians)))
-        lift = channel([(0, rise, 0) for _, _, rise in keys], "VEC3")
+        translations = [(0, rise + floor_lift(degree), 0) for _, degree, rise in keys]
+        lift = channel(translations, "VEC3")
         rotation = channel(turns, "VEC4")
         clips.append({
             "name": name,

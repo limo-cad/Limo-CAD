@@ -94,7 +94,7 @@ button.primary{background:#a94f24;border-color:#a94f24;color:#fff;font-weight:69
 const el=id=>document.getElementById(id);
 const bench=el("bench"), annie=el("annie"), canvas=el("box"), ctx=canvas.getContext("2d");
 const slider=el("width"), linked=el("linked"), reduce=el("reduce");
-const state={where:"dock", width:20, linked:false, lesson:false, highlight:false, dismissed:false, checked:false};
+const state={where:"dock", width:20, linked:false, lesson:false, highlight:false, checked:false};
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
 reduce.checked=motion.matches;
 let walk=null;
@@ -181,20 +181,20 @@ function updatePreview(){
   }
 }
 el("publish").onclick=()=>{
-  if(state.lesson||state.dismissed||state.where!=="dock")return;
+  if(state.lesson||state.where!=="dock")return;
   place("nudge");
   say("Box stock can still resize","The completed sketch has no driving side lengths. Show width to see where to add one.");
 };
 el("show").onclick=()=>{
-  state.dismissed=false;state.highlight=true;redraw();place("edge");
+  state.highlight=true;redraw();place("edge");
   say("This is the width that can change","The sketch has no driving side lengths. Add one to this edge to control width.");
 };
 el("open").onclick=()=>{
-  state.dismissed=false;state.highlight=true;lesson(true);redraw();place("lesson-anchor");
+  state.highlight=true;lesson(true);redraw();place("lesson-anchor");
   say("Try a reversible width edit","Set the preview width to 25 mm. Check the other side and the extrusion depth before keeping the change.");
 };
 el("dismiss").onclick=()=>{
-  state.dismissed=true;state.highlight=false;state.checked=false;lesson(false);
+  state.highlight=false;state.checked=false;lesson(false);
   slider.value=20;linked.checked=false;updatePreview();place("dock",false);
   say("Annie is here","The check is dismissed. The model stays at its original dimensions.");
 };

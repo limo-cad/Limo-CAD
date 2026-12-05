@@ -4,7 +4,9 @@
 
 Annie is a female, anthropomorphic anvil. She is strong, dense, worldly, and intelligent, with a helpful parent's warmth. The flat crown, square heel, curved horn, thin waist, and broad base form one continuous steel body. Warm enamel eyes sit directly in the cheek. Small forged mitts and broad feet let her inspect, point, and move. A relaxed lid and a slight smile give her the demeanor of an experienced shop mentor.
 
-She reads the active CAD document through its tooling and follows relevant solver, rebuild, and cooperating AI events when those inputs are available. Her gaze belongs to the geometry or tool she is helping with. A useful observation names the feature, shows the evidence, and suggests one achievable action.
+The observer reads the active CAD document through its tooling at completed model publications. The character design calls for showing relevant solver, rebuild, and cooperating tool evidence when those inputs become available. Her gaze belongs to the geometry or tool she is helping with. A useful observation names the feature, shows the evidence, and suggests one achievable action.
+
+The approved image is the reference for horn direction and silhouette. The right-pointing horn in the approved images takes precedence over the wording of the historical prompts below.
 
 ## Movement and sound
 

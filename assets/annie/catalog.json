@@ -89,8 +89,8 @@
       "review": {
         "state": "review-candidate"
       },
-      "bytes": 594740,
-      "sha256": "d0f66705162e0e83aea28031eba2d03f352dead3441501838abba820588b54b0"
+      "bytes": 594784,
+      "sha256": "e0e787b30d2334560097c9154e0ed69093f6bebb66a3f2171f5a8e15af0f0f95"
     },
     {
       "id": "weighted-step",
@@ -170,8 +170,8 @@
       "review": {
         "state": "review-candidate"
       },
-      "bytes": 89139,
-      "sha256": "5497071510a55e3df233ad267ef44439c0bc9ad6564fbee71b493cc7762def0f"
+      "bytes": 88376,
+      "sha256": "6fdd01b2caf5f517a6ea6a73b814c4e0b1e3ee5a5da226f0b340269a31a24741"
     },
     {
       "id": "box-width-after",
@@ -187,8 +187,8 @@
       "review": {
         "state": "review-candidate"
       },
-      "bytes": 88268,
-      "sha256": "2336c6edc2a7b3ed420005d7084d96258e01cee79e7b66a76fdef82e29af2c0f"
+      "bytes": 87837,
+      "sha256": "719c861e3ba35744c1b4884e473cc39ef28b57cc7d87b228f982ff4f82042f7b"
     },
     {
       "id": "box-width-gif",
@@ -204,8 +204,8 @@
       "review": {
         "state": "review-candidate"
       },
-      "bytes": 759407,
-      "sha256": "c12e6b1e5058093c76e16fcf4d83d1754f8b2d182b0b23f13dc9d7625da54db7"
+      "bytes": 753252,
+      "sha256": "9157326916f03a9d8bd13e1373ba9652419616eef5802e9fbbf22ad2aa0f9a24"
     },
     {
       "id": "box-width-cues",
@@ -223,7 +223,7 @@
         "state": "review-candidate"
       },
       "bytes": 635084,
-      "sha256": "9da012adfe6b085a6701987cac783cf6ba30110a2e40065a2b1dd4ed8ab3c316"
+      "sha256": "ea7bf4965354becc80b51cbe7a5108448448db2e0bb3990e874aee2917854825"
     },
     {
       "id": "box-width-video",
@@ -240,8 +240,98 @@
       "review": {
         "state": "review-candidate"
       },
-      "bytes": 242098,
-      "sha256": "04094cb518f2fa23035e53e91ecf2b6d9cb5469e7232f56e87ef56af34ec330f"
+      "bytes": 241633,
+      "sha256": "6c7db872ae499acb651cfb7240e262b22cd28c6924932624171adb436e83f568"
+    },
+    {
+      "id": "persona-json",
+      "path": "assets/annie/persona/annie-card.json",
+      "role": "persona-rehearsal",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/persona/profile.json",
+          "assets/annie/persona/engineering.md",
+          "assets/annie/persona/cases.json"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 11616,
+      "sha256": "c1016495ae4aa32355d4245667b023eff52886d507a526d689144d2380a1772b"
+    },
+    {
+      "id": "persona-png",
+      "path": "assets/annie/persona/annie-card.png",
+      "role": "persona-rehearsal",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/persona/profile.json",
+          "assets/annie/persona/engineering.md",
+          "assets/annie/persona/cases.json",
+          "docs/agentic/annie-concepts/v2/annie-sprite.png"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 1636291,
+      "sha256": "3acdae56091fb7bc801dd5d3a083055b825bfcc0e8ea2cdbb54cd1ee44e89ec6"
+    },
+    {
+      "id": "persona-workbench",
+      "path": "assets/annie/persona/workbench.html",
+      "role": "persona-rehearsal",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/persona/cases.json"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 9550,
+      "sha256": "6624f48b580c1df292b8651ca189851dffaa4933f60957b0bedd1972041d989f"
+    },
+    {
+      "id": "box-width-mp4",
+      "path": "assets/annie/studio/examples/box-width/box-width.mp4",
+      "role": "example-video",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "docs/agentic/annie-concepts/v2/annie-sprite.png",
+          "examples/scripts/compose-box.limo.jsonc",
+          "assets/annie/studio/examples/box-width/box-width-cues.wav"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 197530,
+      "sha256": "30c74610a1d605be90f32c44a610399e5f26b406fd850c72f345a5bee76a0c08"
+    },
+    {
+      "id": "box-width-captions",
+      "path": "assets/annie/studio/examples/box-width/box-width.vtt",
+      "role": "example-captions",
+      "digestInput": "UTF-8 with LF line endings",
+      "provenance": {
+        "origin": "studio-authored",
+        "derivedFrom": [
+          "assets/annie/studio/examples/box-width/box-width.mp4"
+        ]
+      },
+      "review": {
+        "state": "review-candidate"
+      },
+      "bytes": 278,
+      "sha256": "238e4060b415fa2509784c221b34d5ca9fbb1fa573834386f657d3b8c0b61bc5"
     }
   ]
 }
