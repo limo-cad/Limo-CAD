@@ -455,6 +455,7 @@ impl SessionBridgeState {
 pub(crate) enum NativeCommand {
     Sketch(crate::native_editor::EditorCommand),
     File(controller::files::FileCommand),
+    Annie(controller::annie::Command),
     Browser(controller::browser::BrowserCommand),
     Assembly(controller::assembly::Command),
     History(controller::history::HistoryCommand),
@@ -740,6 +741,9 @@ pub(crate) fn reduce_action(
                 || handle.validate_action(action),
             );
         }
+    }
+    if let NativeCommand::Annie(command) = &binding.command {
+        return controller::annie::reduce(world, handle, engine, bridge, action, *command);
     }
     if let NativeCommand::File(command) = &binding.command {
         return controller::files::reduce(world, handle, engine, bridge, action, command);

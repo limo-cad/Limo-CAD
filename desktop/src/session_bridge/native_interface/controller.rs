@@ -26,7 +26,8 @@ use std::{
     time::Duration,
 };
 
-mod annie;
+pub(crate) mod annie;
+mod annie_voice;
 pub(crate) mod app_settings;
 pub(crate) mod assembly;
 pub(crate) mod body_appearance;
@@ -353,7 +354,7 @@ fn update(world: &mut World, handle: &NativeInterfaceHandle) {
                 .polled_control
                 .as_ref()
                 .is_none_or(|poll| !poll.interface_only);
-        let clear_annie = result.is_err() || modeling_busy || state.close_pending;
+        let clear_annie = result.is_err() || modeling_busy || state.close_pending || state.exit_after_receipt;
         if let Some(annie) = state.annie.as_mut().filter(|_| clear_annie) {
             annie.clear(world, handle);
         }
@@ -1572,6 +1573,15 @@ pub(crate) fn reduce_control_input(
     handle: &NativeInterfaceHandle,
     action: &NativeInterfaceAction,
 ) -> Result<Value, String> {
+    // Note controls have no business committing a focused CAD field.
+    if matches!(
+        world
+            .get::<NativeCommandBinding>(Entity::from_bits(action.control.key.0))
+            .map(|binding| &binding.command),
+        Some(NativeCommand::Annie(_))
+    ) {
+        return reduce_action(engine, bridge, world, handle, action);
+    }
     use crate::native_viewport::interface_shell::fields;
     if let ControlInput::Key(key) = &action.control.input {
         bridge.with_native_document_owner(engine, &action.context, || {
