@@ -213,14 +213,85 @@ fn unsupported_inactive_history_rejects_atomically() {
         serde_json::from_str(&h.solid_delete_feature(&json!({"feature_id":id}).to_string()))
             .unwrap();
     if limo_cad_occt::limo_kernel_selected() {
-        // A history rolled back part of the way is no obstacle to names.
         deleted_by_name(&h, &v, features);
+        ok(h.solid_set_rollback(&json!({"rollback_index": features - 1}).to_string()));
+        correct(&h);
         return;
     }
     assert_eq!(v["ok"], false, "{v}");
     assert_eq!(h.project_snapshot().unwrap(), before);
     assert!(std::sync::Arc::ptr_eq(&scene, &h.solid_scene_snapshot()));
     assert_eq!(rev, h.geometry_revision());
+}
+
+#[test]
+fn inactive_generated_support_prevents_deletion_when_rolled_back() {
+    if !limo_cad_occt::limo_kernel_selected() {
+        return;
+    }
+    for rollback_index in [2, 3] {
+        let h = fixture_with_support(true);
+        ok(h.solid_set_rollback(&json!({"rollback_index": rollback_index}).to_string()));
+        assert_inactive_generated_support_prevents_deletion(&h);
+    }
+}
+
+#[test]
+fn inactive_generated_support_prevents_deletion_when_suppressed() {
+    if !limo_cad_occt::limo_kernel_selected() {
+        return;
+    }
+    let h = fixture_with_support(true);
+    suppress_last_feature(&h);
+    assert_inactive_generated_support_prevents_deletion(&h);
+}
+
+#[test]
+fn deleting_an_independent_finish_preserves_suppression() {
+    if !limo_cad_occt::limo_kernel_selected() {
+        return;
+    }
+    let h = fixture();
+    suppress_last_feature(&h);
+    let id = model(&h)["fillets"][0]["feature_id"].clone();
+    let feature_count = h.document_snapshot().features.len();
+    let reply: Value =
+        serde_json::from_str(&h.solid_delete_feature(&json!({"feature_id":id}).to_string()))
+            .unwrap();
+    deleted_by_name(&h, &reply, feature_count);
+    assert!(h.document_snapshot().features.last().unwrap().suppressed);
+}
+
+fn suppress_last_feature(h: &NativeEngineHost) {
+    let mut inactive = model(h);
+    inactive["document"]["history"]["features"]
+        .as_array_mut()
+        .unwrap()
+        .last_mut()
+        .unwrap()["suppressed"] = json!(true);
+    let snapshot =
+        limo_cad_project_file::ProjectSnapshot::new(inactive.to_string(), vec![]).unwrap();
+    ok(h.project_load_snapshot(&snapshot));
+}
+
+fn assert_inactive_generated_support_prevents_deletion(h: &NativeEngineHost) {
+    let id = model(h)["chamfers"][0]["feature_id"].clone();
+    let before = h.project_snapshot().unwrap();
+    let scene = h.solid_scene_snapshot();
+    let revision = h.geometry_revision();
+    let reply: Value =
+        serde_json::from_str(&h.solid_delete_feature(&json!({"feature_id":id}).to_string()))
+            .unwrap();
+    assert_eq!(reply["ok"], false, "the deletion unexpectedly succeeded");
+    assert!(
+        reply["error"]
+            .as_str()
+            .is_some_and(|error| error.contains("survivor")),
+        "{reply}"
+    );
+    assert_eq!(h.project_snapshot().unwrap(), before);
+    assert!(std::sync::Arc::ptr_eq(&scene, &h.solid_scene_snapshot()));
+    assert_eq!(h.geometry_revision(), revision);
 }
 
 #[test]

@@ -31,44 +31,52 @@ impl NativeEngineHost {
     }
 
     pub(super) fn delete_by_name(&self, payload: &str) -> String {
+        let request: DeleteFeatureRequest = match serde_json::from_str(payload) {
+            Ok(request) => request,
+            Err(error) => return err_json(format!("bad request payload: {error}")),
+        };
+        let mut workspace = self.inner.lock().expect("engine lock poisoned");
+        let active = workspace.active();
+        if !active.kernel.uses_limo_kernel() {
+            return err_json("The active document changed during feature deletion. Retry on the intended document");
+        }
         // Not while a sketch is being edited or another project is about to
         // take this one's place: the same boundary the proof-based deletion
         // keeps.
-        let boundary = self
-            .inner
-            .lock()
-            .expect("engine lock poisoned")
-            .active()
-            .manager
-            .validate_sketch_session_retention_boundary();
-        if let Err(error) = boundary {
+        if let Err(error) = active.manager.validate_sketch_session_retention_boundary() {
             return err_json(error.to_string());
         }
-        if let Some(refusal) = self.deletion_breaks_a_later_feature(payload) {
+        if let Some(refusal) = Self::deletion_breaks_a_later_feature(active, request) {
             return err_json(refusal);
         }
-        self.with_request(payload, |manager, request: DeleteFeatureRequest| {
-            manager.prepare_delete_feature_with_stable_names(request)
-        })
+        // The proof, preparation and commit must see the same document state.
+        Self::execute_with_kernel(
+            &mut workspace,
+            |manager| manager.prepare_delete_feature_with_stable_names(request),
+            err_json,
+            OcctKernel::recompute_with_supports,
+        )
     }
 
-    /// The deletion tried out on a copy of the project: what to say if a
-    /// feature that builds now would no longer build. `None` when nothing
-    /// breaks, and also when the trial itself cannot be made, which leaves
-    /// the real deletion to report whatever is wrong.
-    fn deletion_breaks_a_later_feature(&self, payload: &str) -> Option<String> {
-        let request: DeleteFeatureRequest = serde_json::from_str(payload).ok()?;
-        let (snapshot, kernel) = {
-            let workspace = self.inner.lock().expect("engine lock poisoned");
-            let active = workspace.active();
-            (
-                active.manager.export_project_snapshot().ok()?,
-                active.kernel.empty_same_kind(),
-            )
+    /// Check the active scene and, when necessary, the inactive downstream
+    /// features on private copies of the project.
+    fn deletion_breaks_a_later_feature(
+        active: &NativeEngine,
+        request: DeleteFeatureRequest,
+    ) -> Option<String> {
+        let history = active.manager.document().features();
+        let mut features = history.features.iter().enumerate();
+        let (_, candidate) = features.find(|(_, feature)| feature.id == request.feature_id)?;
+        let check_inactive = features.any(|(index, feature)| {
+            candidate.suppressed || index >= history.rollback_index || feature.suppressed
+        });
+        let snapshot = match active.manager.export_project_snapshot() {
+            Ok(snapshot) => snapshot,
+            Err(error) => return Some(format!("Cannot verify feature deletion: {error}")),
         };
-        let trial = || -> Result<Option<String>, String> {
+        let trial = |model: String, require_healthy: bool| -> Result<Option<String>, String> {
             let mut manager = SketchManager::new();
-            let mut kernel = kernel.map_err(|e| e.to_string())?;
+            let mut kernel = active.kernel.empty_same_kind().map_err(|e| e.to_string())?;
             let mut build =
                 |manager: &mut SketchManager,
                  plan: limo_cad_solid::RecomputePlanDto|
@@ -89,16 +97,21 @@ impl NativeEngineHost {
                     Ok(errors)
                 };
             let plan = manager
-                .prepare_load_project(snapshot.model_json().to_owned())
+                .prepare_load_project(model)
                 .map_err(|e| e.to_string())?;
-            build(&mut manager, plan)?;
-            let sound: BTreeSet<limo_cad_core::FeatureId> = manager
-                .document_dto()
+            let baseline_errors = build(&mut manager, plan)?;
+            let document = manager.document_dto();
+            let sound: BTreeSet<limo_cad_core::FeatureId> = document
                 .features
                 .iter()
                 .filter(|f| matches!(f.status, FeatureStatus::Ok))
                 .map(|f| f.id)
                 .collect();
+            if require_healthy
+                && (!baseline_errors.is_empty() || sound.len() != document.features.len())
+            {
+                return Err("the complete history already contains a feature error".into());
+            }
             let plan = manager
                 .prepare_delete_feature_with_stable_names(request)
                 .map_err(|e| e.to_string())?;
@@ -125,6 +138,56 @@ impl NativeEngineHost {
                 broken.name, broken.name
             )))
         };
-        trial().ok().flatten()
+        let active = trial(snapshot.model_json().to_owned(), check_inactive);
+        if !check_inactive {
+            return active.ok().flatten();
+        }
+
+        let full_history_trial = || -> Result<Option<String>, String> {
+            if let Some(refusal) = active? {
+                return Ok(Some(refusal));
+            }
+            let mut model: serde_json::Value =
+                serde_json::from_str(snapshot.model_json()).map_err(|e| e.to_string())?;
+            let history = &mut model["document"]["history"];
+            let rollback_index = history["rollback_index"]
+                .as_u64()
+                .ok_or("missing rollback index")?;
+            let features = history["features"]
+                .as_array_mut()
+                .ok_or("missing history")?;
+            let full_count = features.len();
+            let suppressed = features
+                .iter()
+                .filter(|feature| feature["suppressed"] == true)
+                .count();
+            if suppressed > 1 {
+                return Err("multiple suppressed features allow reactivation orders that the deletion trial cannot verify".into());
+            }
+            history["rollback_index"] = full_count.into();
+            // With one suppressed feature, check both with and without it
+            // active. The already-tested scene covers the suppressed variant
+            // only if we were already at the end of the history.
+            if suppressed == 1 {
+                if rollback_index < full_count as u64 {
+                    if let Some(refusal) = trial(model.to_string(), true)? {
+                        return Ok(Some(refusal));
+                    }
+                }
+                for feature in model["document"]["history"]["features"]
+                    .as_array_mut()
+                    .ok_or("missing history")?
+                {
+                    feature["suppressed"] = false.into();
+                }
+            }
+            trial(model.to_string(), true)
+        };
+        match full_history_trial() {
+            Ok(refusal) => refusal,
+            Err(error) => Some(format!(
+                "Cannot delete this feature: inactive downstream history could not be verified ({error}). Restore the inactive features and resolve any feature errors first"
+            )),
+        }
     }
 }
