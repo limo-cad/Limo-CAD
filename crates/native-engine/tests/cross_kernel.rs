@@ -341,6 +341,17 @@ fn a_project_finished_on_one_kernel_opens_on_the_other() {
 
         // Opening the second document changes the process default. A trial
         // or fork of the first document must still use its original kernel.
+        let export = made
+            .prepare_step_export(limo_cad_solid::StepExportRequest {
+                expected_model_json: Some(made.project_model_projection().unwrap()),
+                ..Default::default()
+            })
+            .unwrap()
+            .build()
+            .unwrap();
+        made.validate_step_export(&export).unwrap();
+        assert!(export.bytes().starts_with(b"ISO-10303-21;"));
+
         let deleted = model(&made)["fillets"][0]["feature_id"].clone();
         ok(made.solid_delete_feature(&json!({"feature_id":deleted}).to_string()));
         assert!(made.solid_scene_snapshot().errors.is_empty());
