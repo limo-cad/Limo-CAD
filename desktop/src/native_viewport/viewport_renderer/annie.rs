@@ -195,7 +195,8 @@ fn selection_point(
     view.selected_edge_ids.iter().rev().find_map(|id| {
         let edge = body.edges.iter().find(|edge| edge.id.0 == *id)?;
         let last = edge.points.len().checked_sub(1)?;
-        let midpoint = point(&edge.points[last / 2]).midpoint(point(&edge.points[(last + 1) / 2]));
+        let midpoint =
+            point(&edge.points[last / 2]).midpoint(point(&edge.points[last.div_ceil(2)]));
         let hit = transform.transform_point(midpoint);
         hit.is_finite().then_some(hit)
     })
