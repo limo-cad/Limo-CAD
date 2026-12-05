@@ -81,7 +81,7 @@ impl Subscription {
             "Invalid Grok device authorization"
         );
         if let Some(url) = device.prefilled_url() {
-            eprintln!("Open this link to approve Grok sign-in\n{url}");
+            eprintln!("Grok approval required before review\n{url}");
         }
         eprintln!(
             "For manual entry, open {} and use code {}",

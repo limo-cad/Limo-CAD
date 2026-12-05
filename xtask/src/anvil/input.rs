@@ -1,8 +1,8 @@
 use super::Options;
 use crate::replay::Client;
-use anyhow::{ensure, Context, Result};
-use limo_cad_project_file::{ProjectArchive, LEGACY_FORMAT, PREVIOUS_FORMAT, PROJECT_FORMAT};
-use serde_json::{json, Map, Value};
+use anyhow::{Context, Result, ensure};
+use limo_cad_project_file::{LEGACY_FORMAT, PREVIOUS_FORMAT, PROJECT_FORMAT, ProjectArchive};
+use serde_json::{Map, Value, json};
 use std::{
     fs::File,
     io::Read,
@@ -30,7 +30,7 @@ pub(super) struct Observer {
 
 impl Observer {
     pub(super) fn validate_files(options: &Options) -> Result<()> {
-        if let Some(path) = &options.project {
+        for path in &options.projects {
             read_project(path)?;
         }
         if let Some(path) = &options.source {
@@ -39,7 +39,7 @@ impl Observer {
         Ok(())
     }
 
-    pub(super) fn new(options: &Options) -> Result<Self> {
+    pub(super) fn new(options: &Options, project: Option<&Path>) -> Result<Self> {
         let live = match (&options.server, &options.session) {
             (Some(server), Some(session)) => {
                 Some(Live::attach(server, &options.server_args, session)?)
@@ -47,7 +47,7 @@ impl Observer {
             _ => None,
         };
         Ok(Self {
-            project: options.project.clone(),
+            project: project.map(Path::to_path_buf),
             source: options.source.clone(),
             live,
         })
