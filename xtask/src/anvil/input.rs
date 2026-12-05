@@ -1,8 +1,8 @@
 use super::Options;
 use crate::replay::Client;
-use anyhow::{Context, Result, ensure};
-use limo_cad_project_file::{LEGACY_FORMAT, PREVIOUS_FORMAT, PROJECT_FORMAT, ProjectArchive};
-use serde_json::{Map, Value, json};
+use anyhow::{ensure, Context, Result};
+use limo_cad_project_file::{ProjectArchive, LEGACY_FORMAT, PREVIOUS_FORMAT, PROJECT_FORMAT};
+use serde_json::{json, Map, Value};
 use std::{
     fs::File,
     io::Read,

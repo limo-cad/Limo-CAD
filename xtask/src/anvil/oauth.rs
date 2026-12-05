@@ -1,5 +1,5 @@
 //! Grok subscription OAuth device authorization and in-process token refresh.
-use anyhow::{Context, Result, anyhow, bail, ensure};
+use anyhow::{anyhow, bail, ensure, Context, Result};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{
