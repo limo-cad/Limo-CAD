@@ -8,6 +8,7 @@ On Windows, use the installed `%LOCALAPPDATA%\limo-cad\annie\Annie.cmd` launcher
 
 ```sh
 cargo xtask annie --dry-run --project ./part.limo
+cargo xtask annie --device-code --model YOUR_GROK_MODEL --project ./box.limo --project ./bracket.limo
 cargo xtask annie --watch --dry-run --source ./part.limo.jsonc
 cargo xtask annie --watch --model YOUR_GROK_MODEL --server PATH_TO_LIMO_CAD --server-arg --headless --session SESSION_UUID
 ```
@@ -25,6 +26,8 @@ cargo xtask annie --device-code --watch --model YOUR_GROK_MODEL --source ./part.
 ```
 
 Device sign-in is the default when neither `XAI_API_KEY` nor `LIMO_GROK_ACCESS_TOKEN` is set. You can still supply one of those variables to use a public API key or an externally managed subscription token. `LIMO_GROK_MODEL` can supply the model when `--model` is omitted.
+
+Repeat `--project` to review saved projects in order with one approval. Annie checks all the files before prompting for sign-in and writes one report per project. Use `--watch` or `--source` with a single project.
 
 ## How reviews continue
 

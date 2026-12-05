@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json};
 use std::{
     collections::BTreeSet,
     io::{self, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
     thread,
     time::Duration,
 };
@@ -20,10 +20,11 @@ const USAGE: &str = "\
 Annie the Anvil reviews Limo CAD designs.
 
 cargo xtask annie [--watch] [--dry-run | --device-code] [--model MODEL]
-    [--project FILE | --server PATH --session UUID [--server-arg ARG]...]
+    [--project FILE ... | --server PATH --session UUID [--server-arg ARG]...]
     [--source DESIGN_SOURCE_FILE]
 
-Review one completed design, or follow changes with --watch.
+Repeat --project to review saved designs with one Grok sign-in.
+Use --watch to follow changes to one design.
 A source file can accompany a project or be reviewed on its own.
 Dry runs print the evidence locally and skip Grok.";
 const FAST: Duration = Duration::from_secs(1);
@@ -36,7 +37,7 @@ struct Options {
     dry_run: bool,
     device_code: bool,
     model: Option<String>,
-    project: Option<PathBuf>,
+    projects: Vec<PathBuf>,
     server: Option<PathBuf>,
     server_args: Vec<String>,
     session: Option<String>,
@@ -53,7 +54,7 @@ impl Options {
                 "--dry-run" => options.dry_run = true,
                 "--device-code" => options.device_code = true,
                 "--model" => options.model = Some(value()?),
-                "--project" => options.project = Some(value()?.into()),
+                "--project" => options.projects.push(value()?.into()),
                 "--server" => options.server = Some(value()?.into()),
                 "--server-arg" => options.server_args.push(value()?),
                 "--session" => options.session = Some(value()?),
@@ -64,12 +65,16 @@ impl Options {
         ensure!(
             options.server.is_some() == options.session.is_some()
                 && (options.server.is_some() || options.server_args.is_empty())
-                && !(options.project.is_some() && options.server.is_some()),
+                && (options.projects.is_empty() || options.server.is_none()),
             "Specify either --project, or --server and --session together"
         );
         ensure!(
-            options.project.is_some() || options.server.is_some() || options.source.is_some(),
+            !options.projects.is_empty() || options.server.is_some() || options.source.is_some(),
             "Choose a design to review\n{USAGE}"
+        );
+        ensure!(
+            options.projects.len() <= 1 || (!options.watch && options.source.is_none()),
+            "Use --watch or --source with only one project"
         );
         ensure!(
             !(options.dry_run && options.device_code),
@@ -103,23 +108,40 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
             options.device_code,
         )?)
     };
-    let mut observer = Observer::new(&options)?;
-    follow(
-        options.watch,
-        || observer.read(),
-        |evidence| match &mut grok {
-            Some(grok) => grok.review(evidence),
-            None => Ok(json!({"advisor": ADVISOR, "dry_run": true, "evidence": evidence})),
-        },
-        |report| {
-            let mut stdout = io::stdout().lock();
-            serde_json::to_writer(&mut stdout, report)?;
-            writeln!(stdout)?;
-            stdout.flush()?;
-            Ok(())
-        },
-        thread::sleep,
-    )
+    let mut projects: Vec<Option<&Path>> = options
+        .projects
+        .iter()
+        .map(|path| Some(path.as_path()))
+        .collect();
+    if projects.is_empty() {
+        projects.push(None);
+    }
+    for project in projects {
+        let mut observer = Observer::new(&options, project)?;
+        follow(
+            options.watch,
+            || observer.read(),
+            |evidence| {
+                let mut report = match &mut grok {
+                    Some(grok) => grok.review(evidence)?,
+                    None => json!({"advisor": ADVISOR, "dry_run": true, "evidence": evidence}),
+                };
+                if options.projects.len() > 1 {
+                    report["project"] = json!(project);
+                }
+                Ok(report)
+            },
+            |report| {
+                let mut stdout = io::stdout().lock();
+                serde_json::to_writer(&mut stdout, report)?;
+                writeln!(stdout)?;
+                stdout.flush()?;
+                Ok(())
+            },
+            thread::sleep,
+        )?;
+    }
+    Ok(())
 }
 
 /// Only a report for the currently observed design advances the review baseline.
