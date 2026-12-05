@@ -2,7 +2,7 @@ use super::*;
 use serde::Deserialize;
 use std::{
     f32::consts::{FRAC_PI_2, PI},
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 const MODEL: &[u8] = include_bytes!("../../../../assets/annie/studio/3d/annie.glb");
@@ -29,8 +29,13 @@ pub(super) struct Presence {
     target: Option<u64>,
     owner: String,
     layout: Option<Layout>,
-    view: Option<(u32, UVec2)>,
+    view: Option<(ViewportCamera, UVec2)>,
     walk: Option<Walk>,
+    last: Option<(CameraProjectionBasis, Pose)>,
+    docked: Option<Docked>,
+    quiet_at: Option<Instant>,
+    navigating: bool,
+    wake: QuietWake,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -38,6 +43,7 @@ struct Layout {
     min: Vec3,
     max: Vec3,
     focus: Vec3,
+    requested: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -101,12 +107,7 @@ impl Walk {
         let rotation = self.parking.rotation;
         let scale = self.parking.scale;
         let local_focus = rotation.inverse() * (focus - (foot + Vec3::Z * (0.056 * scale)));
-        let direction = local_focus.normalize_or_zero();
-        let gaze = Vec3::new(
-            direction.x * 0.0023,
-            direction.y * 0.0021,
-            -direction.xy().length_squared() * 0.0005,
-        );
+        let gaze = gaze(local_focus);
 
         let mut joints = [Transform::IDENTITY; JOINTS.len()];
         joints[PUPILS].translation = gaze;
@@ -268,12 +269,122 @@ fn park(
     None
 }
 
-pub(super) fn pose(
-    world: &mut World,
-    observed: [u32; 3],
-    camera_revision: u32,
-    size: UVec2,
-) -> Option<Pose> {
+const CAMERA_QUIET: Duration = Duration::from_millis(450);
+
+/// One pending wake per viewport. A later camera sample postpones the same
+/// wake, so an idle view neither polls nor redraws to wait for Annie.
+#[derive(Default)]
+struct QuietWake(Arc<Mutex<Option<Instant>>>);
+
+impl QuietWake {
+    fn arm(&self, deadline: Instant, handle: NativeInterfaceHandle) {
+        let start = self.0.lock().unwrap().replace(deadline).is_none();
+        if !start {
+            return;
+        }
+        let next = Arc::clone(&self.0);
+        let result = std::thread::Builder::new()
+            .name("annie-camera-settle".into())
+            .spawn(move || loop {
+                let wait = {
+                    let mut next = next.lock().unwrap();
+                    let Some(deadline) = *next else { return };
+                    let wait = deadline.saturating_duration_since(Instant::now());
+                    if wait.is_zero() {
+                        *next = None;
+                    }
+                    wait
+                };
+                if wait.is_zero() {
+                    handle.request_redraw();
+                    return;
+                }
+                std::thread::sleep(wait);
+            });
+        if result.is_err() {
+            *self.0.lock().unwrap() = None;
+        }
+    }
+}
+
+/// A camera-relative resting pose. Keep the same screen anchor and
+/// apparent size while the model moves underneath the viewport.
+#[derive(Clone, Copy)]
+struct Docked {
+    screen: Vec2,
+    scale_per_half_height: f32,
+    rotation: Quat,
+    pupils: Vec3,
+}
+
+fn camera_rotation(camera: &CameraProjectionBasis) -> Quat {
+    Quat::from_mat3(&Mat3::from_cols(camera.right, camera.up, -camera.forward))
+}
+
+impl Docked {
+    fn capture(camera: &CameraProjectionBasis, pose: Pose) -> Option<Self> {
+        let (screen, depth) = project(camera, pose.root.translation)?;
+        Some(Self {
+            screen,
+            scale_per_half_height: pose.root.scale.x / (depth * camera.tangent),
+            rotation: camera_rotation(camera).inverse() * pose.root.rotation,
+            pupils: pose.joints[PUPILS].translation,
+        })
+    }
+
+    fn fallback() -> Self {
+        Self {
+            screen: Vec2::new(-0.76, -0.35),
+            scale_per_half_height: 1.4,
+            rotation: Quat::from_rotation_y(0.48),
+            pupils: Vec3::ZERO,
+        }
+    }
+
+    fn pose(self, camera: &CameraProjectionBasis, layout: Layout, inspect: bool) -> Pose {
+        let center = layout.min.midpoint(layout.max);
+        let half = (layout.max - layout.min) * 0.5;
+        let span = half.length() * 2.0;
+        let back = (center - camera.origin).dot(camera.forward) + half.dot(camera.forward.abs());
+        // Put the held rig behind the visible solids. If a designer pans
+        // geometry into this spot it can occlude Annie, never the reverse.
+        let per_depth = self.scale_per_half_height * camera.tangent;
+        let clearance = (1.0 - 0.12 * per_depth).max(0.5);
+        let depth = (back + span * 0.02).max(span * 0.2) / clearance;
+        let half_height = depth * camera.tangent;
+        let foot = camera.origin
+            + camera.forward * depth
+            + camera.right * (self.screen.x * camera.aspect * half_height)
+            + camera.up * (self.screen.y * half_height);
+        let scale = per_depth * depth;
+        let rotation = camera_rotation(camera) * self.rotation;
+        let mut joints = [Transform::IDENTITY; JOINTS.len()];
+        let pupils = if inspect {
+            gaze(rotation.inverse() * (layout.focus - foot) - Vec3::Y * (0.056 * scale))
+        } else {
+            self.pupils
+        };
+        joints[PUPILS].translation = pupils;
+        joints[PUPILS + 1].translation = pupils;
+        Pose {
+            root: Transform::from_translation(foot)
+                .with_rotation(rotation)
+                .with_scale(Vec3::splat(scale)),
+            joints,
+        }
+    }
+}
+
+fn gaze(local_focus: Vec3) -> Vec3 {
+    let direction = local_focus.normalize_or_zero();
+    Vec3::new(
+        direction.x * 0.0023,
+        direction.y * 0.0021,
+        -direction.xy().length_squared() * 0.0005,
+    )
+}
+
+pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option<Pose> {
     let now = Instant::now();
     world.resource_scope(|world, mut presence: Mut<Presence>| {
         let model = world.resource::<ModelResource>();
@@ -281,19 +392,18 @@ pub(super) fn pose(
             .get_resource::<AnnieTarget>()
             .filter(|target| target.document == model.session_id)
             .map(|target| target.body_id);
-        let changed = presence.observed != Some(observed) || presence.target != target;
-        let camera_changed = presence.view != Some((camera_revision, size));
-        if !changed && !camera_changed {
-            return presence.walk.as_ref().map(|walk| walk.pose(now));
-        }
-
-        presence.view = Some((camera_revision, size));
-        let previous_layout = presence.layout;
         let owner_changed = presence.owner != model.session_id;
         if owner_changed {
             presence.owner.clone_from(&model.session_id);
             presence.walk = None;
+            presence.last = None;
+            presence.docked = None;
+            presence.quiet_at = None;
         }
+
+        let changed =
+            owner_changed || presence.observed != Some(observed) || presence.target != target;
+        let previous_layout = presence.layout;
         if changed {
             presence.observed = Some(observed);
             presence.target = target;
@@ -307,47 +417,105 @@ pub(super) fn pose(
                 None
             };
         }
-        let previous = presence.walk.take();
-        let layout = presence.layout?;
-        let camera = camera_projection(
-            world.resource::<CameraResource>().camera,
-            (size.x as f32, size.y as f32),
-        )?;
-        let occupied = projected_bounds(&camera, layout.min, layout.max)?;
-        let parking = park(
-            &camera,
-            occupied,
-            layout,
-            // The native selection readout occupies the lower right.
-            previous.as_ref().map_or(-1.0, |walk| walk.parking.side),
-        )?;
 
-        let (start, from_focus) = if let Some(walk) = previous.filter(|walk| {
-            !camera_changed
-                && walk.parking.side == parking.side
-                && previous_layout.is_some_and(|old| old.min == layout.min && old.max == layout.max)
-        }) {
-            let start = walk.pose(now).root.translation;
-            let distance = start.distance(parking.foot) / parking.scale;
-            let start = if distance <= 0.26
-                && clear_at(&camera, occupied, start, parking.scale, parking.side)
-            {
-                start
-            } else {
-                parking.foot
-            };
-            // Keep ongoing foot contacts when CAD republishes identical data.
-            if layout.focus == walk.focus && parking.foot == walk.parking.foot {
-                presence.walk = Some(walk);
-                return presence.walk.as_ref().map(|walk| walk.pose(now));
+        let view = world.resource::<CameraResource>().camera;
+        let changing_view = presence
+            .view
+            .replace((view, size))
+            .is_some_and(|old| old != (view, size));
+        let navigating =
+            crate::session_bridge::native_interface::controller::camera_motion_active(world);
+        let navigation_changed =
+            std::mem::replace(&mut presence.navigating, navigating) != navigating;
+        // Capture in the previous camera before updating it. No new parking
+        // search or joint animation is driven by a camera sample.
+        if !owner_changed && (changing_view || navigation_changed) {
+            if presence.quiet_at.is_none() {
+                presence.docked = presence
+                    .last
+                    .and_then(|(camera, pose)| Docked::capture(&camera, pose));
+                presence.walk = None;
             }
-            (start, walk.focus)
-        } else {
-            (parking.foot, layout.focus)
+            let deadline = now + CAMERA_QUIET;
+            presence.quiet_at = Some(deadline);
+            presence
+                .wake
+                .arm(deadline, world.resource::<NativeInterfaceHandle>().clone());
+        }
+
+        let Some(layout) = presence.layout else {
+            presence.last = None;
+            presence.walk = None;
+            presence.docked = None;
+            return None;
         };
+        let camera = camera_projection(view, (size.x as f32, size.y as f32))?;
+        let camera_busy = navigating || presence.quiet_at.is_some_and(|deadline| now < deadline);
+        if camera_busy {
+            let pose = presence
+                .docked
+                .map(|docked| docked.pose(&camera, layout, false));
+            return pose;
+        }
+        let settled = presence.quiet_at.take().is_some();
+
+        let retarget = layout.requested
+            && previous_layout.is_some_and(|old| old.focus != layout.focus || !old.requested);
+        if let Some(docked) = presence.docked.filter(|_| !retarget || settled) {
+            let pose = docked.pose(&camera, layout, true);
+            presence.last = Some((camera, pose));
+            return Some(pose);
+        }
+        if previous_layout == Some(layout) && !settled {
+            if let Some(walk) = &presence.walk {
+                let pose = walk.pose(now);
+                presence.last = Some((camera, pose));
+                return Some(pose);
+            }
+        }
+
+        let occupied = projected_bounds(&camera, layout.min, layout.max);
+        let side = presence.walk.as_ref().map_or(-1., |walk| walk.parking.side);
+        let Some((parking, occupied)) = occupied.and_then(|bounds| {
+            park(&camera, bounds, layout, side).map(|parking| (parking, bounds))
+        }) else {
+            let docked = presence
+                .docked
+                .take()
+                .or_else(|| {
+                    presence
+                        .last
+                        .and_then(|(camera, pose)| Docked::capture(&camera, pose))
+                })
+                .unwrap_or_else(Docked::fallback);
+            let pose = docked.pose(&camera, layout, true);
+            presence.docked = Some(docked);
+            presence.walk = None;
+            presence.last = Some((camera, pose));
+            return Some(pose);
+        };
+
+        let previous = presence.walk.take();
+        let start = previous
+            .as_ref()
+            .filter(|walk| {
+                walk.parking.side == parking.side
+                    && previous_layout
+                        .is_some_and(|old| old.min == layout.min && old.max == layout.max)
+            })
+            .map(|walk| walk.pose(now).root.translation)
+            .filter(|start| {
+                retarget
+                    && start.distance(parking.foot) / parking.scale <= 0.26
+                    && clear_at(&camera, occupied, *start, parking.scale, parking.side)
+            })
+            .unwrap_or(parking.foot);
+        let from_focus = previous.as_ref().map_or(layout.focus, |walk| walk.focus);
         let walk = Walk::new(parking, start, from_focus, layout.focus, now);
         let pose = walk.pose(now);
+        presence.docked = None;
         presence.walk = Some(walk);
+        presence.last = Some((camera, pose));
         Some(pose)
     })
 }
@@ -411,6 +579,7 @@ fn layout(
         return None;
     }
     Some(Layout {
+        requested: focus.is_some() || review_focus.is_some(),
         min,
         max,
         focus: focus.or(review_focus).unwrap_or((min + max) * 0.5),

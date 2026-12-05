@@ -486,7 +486,6 @@ fn exchange_frames(world: &mut World) {
         stamp.annie = annie::pose(
             world,
             [stamp.changed[0], stamp.changed[5], stamp.changed[6]],
-            stamp.changed[1],
             stamp.size,
         );
     }
