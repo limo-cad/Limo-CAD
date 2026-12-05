@@ -20,6 +20,7 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 pub(super) struct Design {
     pub model: Option<Arc<Map<String, Value>>>,
     pub source: Option<String>,
+    pub revision: Option<u64>,
 }
 
 pub(super) struct Observer {
@@ -54,20 +55,27 @@ impl Observer {
     }
 
     pub(super) fn read(&mut self) -> Result<Option<Design>> {
-        let model = if let Some(live) = &mut self.live {
-            let Some(model) = live.read()? else {
+        let (model, revision) = if let Some(live) = &mut self.live {
+            let Some((revision, model)) = live.read()? else {
                 return Ok(None);
             };
-            Some(model)
+            (Some(model), Some(revision))
         } else {
-            self.project
-                .as_deref()
-                .map(read_project)
-                .transpose()?
-                .map(Arc::new)
+            (
+                self.project
+                    .as_deref()
+                    .map(read_project)
+                    .transpose()?
+                    .map(Arc::new),
+                None,
+            )
         };
         let source = self.source.as_deref().map(read_source).transpose()?;
-        Ok(Some(Design { model, source }))
+        Ok(Some(Design {
+            model,
+            source,
+            revision,
+        }))
     }
 }
 
@@ -125,12 +133,14 @@ fn parse_model(text: &str) -> Result<Map<String, Value>> {
     Ok(model)
 }
 
+type PublishedModel = (u64, Arc<Map<String, Value>>);
+
 struct Live {
     client: Client,
     server: PathBuf,
     arguments: Vec<String>,
     session: String,
-    cached: Option<(u64, Arc<Map<String, Value>>)>,
+    cached: Option<PublishedModel>,
 }
 
 impl Live {
@@ -159,7 +169,7 @@ impl Live {
         Ok(client)
     }
 
-    fn read(&mut self) -> Result<Option<Arc<Map<String, Value>>>> {
+    fn read(&mut self) -> Result<Option<PublishedModel>> {
         if !self.client.is_running()? {
             self.client = Self::connect(&self.server, &self.arguments, &self.session)?;
             self.cached = None;
@@ -174,7 +184,7 @@ impl Live {
         };
         if let Some((cached_revision, model)) = &self.cached {
             if *cached_revision == revision && status["attached"] == true {
-                return Ok(Some(Arc::clone(model)));
+                return Ok(Some((revision, Arc::clone(model))));
             }
         }
         if status["attached"] != true || status["attached_generation"] != revision {
@@ -199,7 +209,7 @@ impl Live {
             return Ok(None);
         }
         self.cached = Some((revision, Arc::clone(&model)));
-        Ok(Some(model))
+        Ok(Some((revision, model)))
     }
 }
 

@@ -4,7 +4,7 @@
 
 Limo CAD is [free and open source](../../README.md#why-limo-cad). Its priorities are ease of use, reliability, and performance. A designer owns a complete editable project in one local .limo file. Human and agent actions use the same parametric history. The lesson should leave learners able to inspect, change, and explain what they made.
 
-Annie embodies that promise at the workbench. She is a strong, dense, female anthropomorphic anvil with a helpful parent's warmth and a worldly craftsperson's judgment. Her awareness comes from the active CAD model, the solver and rebuild state, and relevant events from CAD and cooperating AI tools. She brings observations back to the geometry the designer can see.
+Annie embodies that promise at the workbench. She is a strong, dense, female anthropomorphic anvil with a helpful parent's warmth and a worldly craftsperson's judgment. Her awareness comes from CAD and cooperating tools. The current reviewer observes completed model publications and selected source. The character design calls for bringing that evidence back to the relevant geometry and screen.
 
 ## Voice
 
@@ -38,7 +38,7 @@ Sound starts off. Preserve a quiet baseline during normal modeling. A damped ste
 2. **Try.** Offer a reversible change and describe what to examine.
 3. **Verify.** Re-read the completed model. Measure the result or show what remains uncertain.
 
-For the box exercise, add a driving width and try 25 mm. Verify the width, the perpendicular 20 mm extent, and the retained 10 mm depth. If a linked constraint changed the second extent, show it explicitly. The preview belongs to its own model revision.
+For the box exercise, add a driving width and try 25 mm. Verify the width, the perpendicular extent, and the extrusion depth. With independent sides, the illustration preserves 20 mm and 10 mm respectively. If a linked constraint changed the second extent, show it explicitly. The preview belongs to its own model revision.
 
 ## Curation
 

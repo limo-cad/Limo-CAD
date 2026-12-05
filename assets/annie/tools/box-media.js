@@ -149,7 +149,7 @@
     const messages=[
       ["Find the width",["Box stock is 20 by 20 mm.","Its width has no driving length."]],
       ["Try 25 mm",["Add a driving width dimension.","Preview the change."]],
-      ["Check the result",["Width is now 25 mm.","The other extents are unchanged."]],
+      ["Check the result",["Width is now 25 mm.","Here the other side stays 20 mm."]],
     ];
     type(ctx,messages[phase][0],616,220,25,LIGHT,720);
     messages[phase][1].forEach((s,i)=>type(ctx,s,616,260+24*i,15,"#bacad2"));
@@ -160,7 +160,7 @@
       type(ctx,label,617,y,14,"#bacad2");
       type(ctx,value,805,y,16,i===0?"#ffb37b":LIGHT,700);
     });
-    type(ctx,"Completed model  →  One edit  →  Measured result",45,520,13,INK,640);
+    type(ctx,"Illustrated preview / independent sides",45,520,13,INK,640);
   }
 
   function paletteForGif() {
@@ -258,7 +258,7 @@
     reader.readAsDataURL(blob);
   });
 
-  async function record(element, sprite, audioData) {
+  async function record(element, sprite, audioData, mimeType) {
     const sound=new AudioContext();
     await sound.resume();
     const array=Uint8Array.from(atob(audioData), c=>c.charCodeAt(0));
@@ -270,7 +270,7 @@
 
     const screen=element.captureStream(15);
     const stream=new MediaStream([...screen.getVideoTracks(),...mixer.stream.getAudioTracks()]);
-    const recorder=new MediaRecorder(stream,{mimeType:"video/webm;codecs=vp9,opus",
+    const recorder=new MediaRecorder(stream,{mimeType,
       videoBitsPerSecond:780000,audioBitsPerSecond:64000});
     const chunks=[];
     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
@@ -318,7 +318,13 @@
       gif.frame(m.getImageData(0,0,640,360).data,i%2===0?12:13);
     }
     drawFrame(ctx,sprite,960,540,0);
-    const video=await record(hero,sprite,audio);
-    return {game,before,after,gif:await dataUrl(gif.blob()),video};
+    const video=await record(hero,sprite,audio,"video/webm;codecs=vp9,opus");
+    const mobileType="video/mp4;codecs=avc1.42001f,mp4a.40.2";
+    if (!MediaRecorder.isTypeSupported(mobileType)) {
+      throw new Error("Export requires a browser with H.264 and AAC encoding");
+    }
+    drawFrame(ctx,sprite,960,540,0);
+    const mobile=await record(hero,sprite,audio,mobileType);
+    return {game,before,after,gif:await dataUrl(gif.blob()),video,mobile};
   };
 })();

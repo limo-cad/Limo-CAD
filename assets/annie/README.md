@@ -4,6 +4,7 @@ Annie helps designers see a useful next step in the CAD work they already have o
 
 ## Start here
 
+- [Persona suite and rehearsal](persona/README.md)
 - [Media and audio player](media.html)
 - [Brand, persona, and the heart of Limo CAD](brand.md)
 - [Asset catalog and review status](catalog.json)
@@ -15,12 +16,12 @@ The approved [character board](../../docs/agentic/annie-concepts/v2/character-bo
 
 ## Studio content
 
-- [2D sprite atlas metadata](studio/2d/annie-atlas.json) and [PNG atlas](studio/2d/annie-atlas.png)
-- [Animated 3D game mesh](studio/3d/annie.glb)
+- [2D motion study metadata](studio/2d/annie-atlas.json) and [PNG atlas](studio/2d/annie-atlas.png)
+- [Animated 3D proxy mesh](studio/3d/annie.glb)
 - [Box-width curated media](studio/examples/box-width/README.md)
 - [Original sound cues](media.html#audio)
 
-The example is one teaching sequence delivered as two stills, a GIF, a video, and a WAV soundtrack. The catalog records the review status and source of each asset. Use the media player from a checkout to play the standard audio and video files directly. The linked WAVs also open separately in a native player.
+The atlas tests weight and timing with a rigid sprite. The proxy mesh tests scale and motion. Both are review candidates for later character animation. The example is one teaching sequence delivered as two stills, a GIF, a video, and a WAV soundtrack. The catalog records the review status and source of each asset. Use the media player from a checkout to play the standard audio and video files directly. The linked WAVs also open separately in a native player.
 
 ## Export
 

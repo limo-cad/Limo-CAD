@@ -153,7 +153,7 @@ fn follow(
     mut emit: impl FnMut(&Value) -> Result<()>,
     mut sleep: impl FnMut(Duration),
 ) -> Result<()> {
-    let mut reviewed = None;
+    let mut reviewed: Option<Design> = None;
     let mut delay = FAST;
     let mut last_error = None;
 
@@ -166,7 +166,10 @@ fn follow(
                 );
                 return Ok(None);
             };
-            if reviewed.as_ref() == Some(&design) {
+            if reviewed
+                .as_ref()
+                .is_some_and(|last| last.model == design.model && last.source == design.source)
+            {
                 return Ok(None);
             }
             let evidence = evidence(reviewed.as_ref(), &design)?;
@@ -224,9 +227,12 @@ fn evidence(previous: Option<&Design>, current: &Design) -> Result<Value> {
     let keys: BTreeSet<_> = before.keys().chain(after.keys()).collect();
     let (changed, unchanged): (Vec<_>, Vec<_>) = keys
         .into_iter()
-        .partition(|key| before.get(*key) != after.get(*key));
+        .partition(|key| previous.is_some() && before.get(*key) != after.get(*key));
     let mut evidence = json!({
         "kind": if previous.is_some() { "design_change" } else { "initial_review" },
+        "model_revision": current.revision,
+        "canonical_length_unit": current.model.as_ref().map(|_| "mm"),
+        "document_display_units": after.get("document").and_then(|doc| doc.pointer("/settings/units")),
         "changed_model_sections": changed,
         "source_changed": previous.and_then(|design| design.source.as_ref()) != current.source.as_ref(),
         "source": current.source,
@@ -295,6 +301,7 @@ mod tests {
                 json!([{"depth": depth}]),
             )]))),
             source: None,
+            revision: None,
         }
     }
 
@@ -350,6 +357,7 @@ mod tests {
                 json!(before),
             )]))),
             source: None,
+            revision: None,
         };
         let second = Design {
             model: Some(Arc::new(Map::from_iter([(
@@ -357,6 +365,7 @@ mod tests {
                 json!(after),
             )]))),
             source: None,
+            revision: None,
         };
         let review = evidence(Some(&first), &second).unwrap();
         assert_eq!(review["omitted_sections"], json!([]));

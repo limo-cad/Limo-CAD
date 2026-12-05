@@ -87,6 +87,7 @@ try {
   writeMedia(path.join(media,"box-width-after.png"),data.after,"image/png");
   writeMedia(path.join(media,"box-width.gif"),data.gif,"image/gif");
   writeMedia(path.join(media,"box-width.webm"),data.video,"video/webm");
+  writeMedia(path.join(media,"box-width.mp4"),data.mobile,"video/mp4");
   console.log("Exported the atlas and the curated box-width media.");
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
