@@ -66,7 +66,7 @@ Use the same sequence when authoring another mechanical lesson. Ask for a predic
 Use a small adjustable slide as a recurring design problem. A learner starts with a part, adds locating and moving interfaces, then explains how it will be inspected. Each exercise asks for a prediction, a CAD check, and an explanation tied to the requirement.
 
 - Start with design intent. Edit a driving dimension, trace a failed reference back to its source feature, and check the rebuilt dimensions.
-- Design the interfaces. Specify a fit and a tolerance, show how a fastener locates or clamps the parts, and identify how to measure the finished result.
+- Design the interfaces. Specify a fit and a tolerance, show how a fastener locates or clamps the parts, and identify how to measure the finished result. The [vise fit coupons](../../examples/scripts/d-screw-vise-fit.limo.jsonc) provide a prepared guide and mating profile for this exercise.
 - Verify travel. Assemble the slide with a prismatic joint, predict where the moving part will be closest to a stop, and compare with the motion study and sampled clearance report. Record the sample rate and inspect the limiting pose. For a first exercise, place a 10 × 10 × 8 mm slide 4 mm from a matching stop and drive it toward the stop at 5 mm/s. The 20 Hz check finds contact at 0.8 s and 80 mm³ of overlap at 1 s if the drive keeps going.
 - Verify stiffness. Sketch the load path, make a hand estimate for a simple cantilever, and compare displacement and support reaction with a refined numerical case. Change one assumption and account for the difference before moving on to a loaded assembly.
 
