@@ -58,13 +58,17 @@ impl NativeEngineHost {
     /// the real deletion to report whatever is wrong.
     fn deletion_breaks_a_later_feature(&self, payload: &str) -> Option<String> {
         let request: DeleteFeatureRequest = serde_json::from_str(payload).ok()?;
-        let snapshot = {
+        let (snapshot, kernel) = {
             let workspace = self.inner.lock().expect("engine lock poisoned");
-            workspace.active().manager.export_project_snapshot().ok()?
+            let active = workspace.active();
+            (
+                active.manager.export_project_snapshot().ok()?,
+                active.kernel.empty_same_kind(),
+            )
         };
         let trial = || -> Result<Option<String>, String> {
             let mut manager = SketchManager::new();
-            let mut kernel = OcctKernel::new().map_err(|e| e.to_string())?;
+            let mut kernel = kernel.map_err(|e| e.to_string())?;
             let mut build =
                 |manager: &mut SketchManager,
                  plan: limo_cad_solid::RecomputePlanDto|
