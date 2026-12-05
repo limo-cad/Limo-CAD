@@ -50,38 +50,49 @@ def smile(faces):
             oval(faces, 5, center, (.50, .37, .50), slices=8, stacks=4)
 
 
-def form():
-    original = base["shape"]()
-    faces = [(material, [(x, y, z * 1.22 + 6) for x, y, z in points])
-             for material, points in original]
-
-    # All facial components sit on the steel cheek, below the machined face.
-    for x in (-0.8, 12.9):
-        oval(faces, 6, (x, -18.6, 48.3), (5.65, 1.45, 5.5))
-        oval(faces, 4, (x, -19.45, 47.6), (4.75, 1.7, 4.45))
-        oval(faces, 5, (x - 1.30, -20.84, 48.15), (1.94, .60, 2.60))
-        oval(faces, 4, (x - 1.60, -21.39, 49.28), (.56, .15, .56), slices=10, stacks=6)
+def character_parts():
+    yield "Body", (0, 0, 6), [
+        (material, [(x, y, z * 1.22 + 6) for x, y, z in points])
+        for material, points in base["shape"]()
+    ]
+    for side, x in (("Right", -0.8), ("Left", 12.9)):
+        surround, pupil, brow = [], [], []
+        oval(surround, 6, (x, -18.6, 48.3), (5.65, 1.45, 5.5))
+        oval(surround, 4, (x, -19.45, 47.6), (4.75, 1.7, 4.45))
+        yield "Body", (0, 0, 6), surround
+        oval(pupil, 5, (x - 1.30, -20.84, 48.15), (1.94, .60, 2.60))
+        oval(pupil, 4, (x - 1.60, -21.39, 49.28), (.56, .15, .56), slices=10, stacks=6)
+        yield side + "Pupil", (x - 1.30, -20.84, 48.15), pupil
         for i in range(5):
             dx = i - 2
-            oval(faces, 6, (x + dx * 1.7, -19.0, 53.6 - .3 * dx * dx),
+            oval(brow, 6, (x + dx * 1.7, -19.0, 53.6 - .3 * dx * dx),
                  (1.4, .75, .62), slices=10, stacks=6)
-    # Offset the mouth for a relaxed, asymmetric smile.
+        yield "Body", (0, 0, 6), brow
     expression = []
     smile(expression)
-    faces.extend((material, [(x, y, z + 5.1) for x, y, z in points])
-                 for material, points in expression)
-    for x in (-11.0, 24.5):
-        oval(faces, 0, (x, -2.0, 5.0), (10.5, 13.5, 5.8))
-        oval(faces, 3, (x, -14.0, 2.8), (8.7, 3.1, 2.0))
-    for x, direction in [(-14, -1), (30, 1)]:
-        oval(faces, 6, (x, -12, 34), (6, 6, 5.6))
-        oval(faces, 0, (x + 5.0 * direction, -12.6, 31.0), (6.2, 4.5, 4.8))
-        oval(faces, 6, (x + 8.2 * direction, -14.0, 27.1), (4.8, 4.9, 5.3))
-        oval(faces, 0, (x + 6.6 * direction, -16.0, 23.0), (5.4, 5.6, 5.9))
-        oval(faces, 3, (x + 6.5 * direction, -20.0, 22.8), (4.0, 2.5, 4.1))
+    yield "Body", (0, 0, 6), [
+        (material, [(x, y, z + 5.1) for x, y, z in points])
+        for material, points in expression
+    ]
+    for side, x in (("Right", -11.0), ("Left", 24.5)):
+        foot = []
+        oval(foot, 0, (x, -2.0, 5.0), (10.5, 13.5, 5.8))
+        oval(foot, 3, (x, -14.0, 2.8), (8.7, 3.1, 2.0))
+        yield side + "Leg", (x, -2, 0), foot
+    for side, x, direction in (("Right", -14, -1), ("Left", 30, 1)):
+        arm = []
+        oval(arm, 6, (x, -12, 34), (6, 6, 5.6))
+        oval(arm, 0, (x + 5.0 * direction, -12.6, 31.0), (6.2, 4.5, 4.8))
+        oval(arm, 6, (x + 8.2 * direction, -14.0, 27.1), (4.8, 4.9, 5.3))
+        oval(arm, 0, (x + 6.6 * direction, -16.0, 23.0), (5.4, 5.6, 5.9))
+        oval(arm, 3, (x + 6.5 * direction, -20.0, 22.8), (4.0, 2.5, 4.1))
+        yield side + "Arm", (x, -12, 34), arm
+
+
+def form():
     # Match the hero sprite's horn-right, heel-left silhouette.
     return [(material, [(-x, y, z) for x, y, z in points[::-1]])
-            for material, points in faces]
+            for _, _, faces in character_parts() for material, points in faces]
 
 
 def write_step():
