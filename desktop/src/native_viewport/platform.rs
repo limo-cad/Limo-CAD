@@ -5174,13 +5174,15 @@ pub(crate) fn annie_review_visible(world: &World, document: &str, body_id: Optio
         && !model.transient_model
         && !section_view::active(world)
         && model.document.active_sketch.is_none()
-        && scene.errors.is_empty()
-        && scene.bodies.iter().any(|body| {
-            let id = body.id.0;
-            body_id.is_none_or(|target| target == id)
-                && !view.hidden_body_ids.contains(&id)
-                && !view.ghosted_body_ids.contains(&id)
-                && !visible_body_occurrences(model, id).is_empty()
+        && body_id.is_none_or(|target| {
+            scene.errors.is_empty()
+                && scene.bodies.iter().any(|body| {
+                    let id = body.id.0;
+                    target == id
+                        && !view.hidden_body_ids.contains(&id)
+                        && !view.ghosted_body_ids.contains(&id)
+                        && !visible_body_occurrences(model, id).is_empty()
+                })
         })
 }
 
