@@ -27,6 +27,162 @@ struct Visual {
     palette: [Color; 4],
     lines: Vec<String>,
     lesson: Option<&'static str>,
+    voice_status: &'static str,
+    voice_active: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Command {
+    Dismiss,
+    Read,
+    Listen,
+    Stop,
+}
+
+#[derive(Resource, Default)]
+struct Interaction {
+    current: Option<Arc<Review>>,
+    dismissed: VecDeque<Arc<Review>>,
+    job: Option<annie_voice::Job>,
+    status: &'static str,
+}
+
+impl Interaction {
+    fn update(&mut self, review: Arc<Review>, handle: &NativeInterfaceHandle) -> bool {
+        if self
+            .dismissed
+            .iter()
+            .any(|seen| seen.session_id == review.session_id && seen.finding == review.finding)
+        {
+            self.reset();
+            return false;
+        }
+        if self.current.as_deref() != Some(review.as_ref()) {
+            self.reset();
+            self.current = Some(review);
+        }
+        if let Some(result) = self.job.as_ref().and_then(annie_voice::Job::finished) {
+            self.job = None;
+            self.status = "";
+            match result {
+                annie_voice::Result::Spoken => {}
+                annie_voice::Result::Heard(annie_voice::Intent::Dismiss) => {
+                    self.dismiss();
+                    return false;
+                }
+                annie_voice::Result::Heard(intent) => {
+                    self.speak(intent, handle);
+                }
+                annie_voice::Result::Unrecognized => self.status = "No command recognized.",
+                annie_voice::Result::Unavailable => self.status = "Windows speech is unavailable.",
+            }
+        }
+        true
+    }
+
+    fn reset(&mut self) {
+        self.current = None;
+        self.job = None;
+        self.status = "";
+    }
+
+    fn dismiss(&mut self) {
+        if let Some(note) = self.current.take() {
+            self.dismissed
+                .retain(|seen| seen.session_id != note.session_id);
+            if self.dismissed.len() == 32 {
+                self.dismissed.pop_front();
+            }
+            self.dismissed.push_back(note);
+        }
+        self.reset();
+    }
+
+    fn speak(&mut self, intent: annie_voice::Intent, handle: &NativeInterfaceHandle) {
+        let Some(finding) = self
+            .current
+            .as_ref()
+            .and_then(|review| review.finding.as_ref())
+        else {
+            return;
+        };
+        let words = if matches!(intent, annie_voice::Intent::Next) {
+            format!("Next check. {}", finding.action)
+        } else {
+            format!(
+                "{}. Observed. {} Next check. {}",
+                finding.title, finding.observation, finding.action
+            )
+        };
+        self.start(
+            annie_voice::Request::Speak(words),
+            "Reading the note…",
+            handle,
+        );
+    }
+
+    fn start(
+        &mut self,
+        request: annie_voice::Request,
+        status: &'static str,
+        handle: &NativeInterfaceHandle,
+    ) {
+        match annie_voice::Job::start(request, handle.clone()) {
+            Ok(job) => {
+                self.job = Some(job);
+                self.status = status;
+            }
+            Err(_) => self.status = "Windows speech is unavailable.",
+        }
+    }
+}
+
+pub(crate) fn reduce(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    action: &NativeInterfaceAction,
+    command: Command,
+) -> Result<Value, String> {
+    if !super::super::is_activation(&action.control.input) {
+        return Err("Activate an Annie note control".into());
+    }
+    handle.validate_action(action)?;
+    let revision = bridge
+        .native_document_receipt(engine, &action.context)?
+        .revision;
+    let mut current = world
+        .get_resource_mut::<Interaction>()
+        .ok_or("Annie has no current note")?;
+    let review = current
+        .current
+        .as_ref()
+        .ok_or("Annie has no current note")?;
+    if revision != review.generation
+        || !bridge.annie_model_is_current(&action.context, &review.session_id, revision)
+    {
+        current.reset();
+        return Err("Annie is waiting for the current design".into());
+    }
+    match command {
+        Command::Dismiss => current.dismiss(),
+        Command::Stop => {
+            current.job = None;
+            current.status = "";
+        }
+        Command::Read if annie_voice::AVAILABLE && current.job.is_none() => {
+            current.speak(annie_voice::Intent::Read, handle);
+        }
+        Command::Listen if annie_voice::AVAILABLE && current.job.is_none() => current.start(
+            annie_voice::Request::Listen,
+            "Listening for read note, next check, or dismiss note.",
+            handle,
+        ),
+        _ => return Err("Annie's voice control is unavailable".into()),
+    }
+    handle.request_redraw();
+    Ok(json!({"handled":true}))
 }
 
 impl Feed {
@@ -85,12 +241,25 @@ impl State {
         let finding = review.as_deref().and_then(|review| review.finding.as_ref());
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
-                && sidebar.height() >= 402.
+                && sidebar.height() >= 462.
                 && native_viewport::annie_review_visible(world, &owner.document_id, finding.body_id)
         }) else {
             self.hide(world);
             return (0., None);
         };
+        let handle = world.resource::<NativeInterfaceHandle>().clone();
+        world.init_resource::<Interaction>();
+        let mut interaction = world.resource_mut::<Interaction>();
+        if !interaction.update(
+            Arc::clone(review.as_ref().expect("the finding belongs to this review")),
+            &handle,
+        ) {
+            self.hide(world);
+            return (0., None);
+        }
+        let voice_status = interaction.status;
+        let voice_active = interaction.job.is_some();
+
         let target = finding
             .body_id
             .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1)
@@ -106,7 +275,7 @@ impl State {
             }
         }
         let lesson = (finding.lesson.as_deref() == Some("box-width")).then_some("box-width");
-        let height: f32 = if lesson.is_some() { 254. } else { 216. };
+        let height: f32 = if lesson.is_some() { 310. } else { 278. };
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
         let theme = crate::native_viewport::ui::theme(world);
@@ -116,6 +285,8 @@ impl State {
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
             lines: card_lines(finding),
             lesson,
+            voice_status,
+            voice_active,
         };
         if self.card.as_ref().is_none_or(|card| card.visual != visual) {
             self.remove_panel(world);
@@ -126,10 +297,17 @@ impl State {
             height + 16.,
             Some(Surface {
                 name: SURFACE.into(),
-                text: Some(format!(
-                    "{}\n{}\nNext check · {}",
-                    finding.title, finding.observation, finding.action
-                )),
+                text: Some({
+                    let mut text = format!(
+                        "{}\nObserved · {}\nNext check · {}",
+                        finding.title, finding.observation, finding.action
+                    );
+                    if !voice_status.is_empty() {
+                        text.push('\n');
+                        text.push_str(voice_status);
+                    }
+                    text
+                }),
             }),
         )
     }
@@ -145,6 +323,9 @@ impl State {
     }
 
     pub(super) fn hide(&mut self, world: &mut World) {
+        if let Some(mut review) = world.get_resource_mut::<Interaction>() {
+            review.reset();
+        }
         self.remove_panel(world);
         world.remove_resource::<AnnieTarget>();
     }
@@ -160,7 +341,7 @@ fn card_lines(finding: &Finding) -> Vec<String> {
     vec![
         "Annie".into(),
         compact(&finding.title, 50),
-        compact(&finding.observation, 117),
+        format!("Observed · {}", compact(&finding.observation, 117)),
         format!("Next check · {}", compact(&finding.action, 109)),
     ]
 }
@@ -227,6 +408,63 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
             bevy::picking::Pickable::IGNORE,
         ));
     }
+    if !visual.voice_status.is_empty() {
+        world.spawn((
+            ChildOf(panel),
+            Node {
+                flex_shrink: 0.,
+                ..default()
+            },
+            Text::new(visual.voice_status),
+            TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
+            theme.text(&assets, 11., FontWeight::NORMAL),
+            TextColor(theme.mute),
+            bevy::picking::Pickable::IGNORE,
+        ));
+    }
+    let row = world
+        .spawn((
+            ChildOf(panel),
+            Node {
+                width: percent(100),
+                column_gap: px(4.),
+                flex_shrink: 0.,
+                ..default()
+            },
+            bevy::picking::Pickable::IGNORE,
+        ))
+        .id();
+    let mut buttons = vec![("Dismiss", Command::Dismiss)];
+    if annie_voice::AVAILABLE {
+        if visual.voice_active {
+            buttons.push(("Stop voice", Command::Stop));
+        } else {
+            buttons.extend([("Read note", Command::Read), ("Listen", Command::Listen)]);
+        }
+    }
+    for (label, command) in buttons {
+        let button = spawn_button(
+            &mut world.commands(),
+            visual.camera,
+            Node {
+                flex_grow: 1.,
+                height: px(27.),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1.)),
+                ..default()
+            },
+            InterfaceControl::button(SURFACE, label),
+            theme,
+            &assets,
+        );
+        world.flush();
+        world.entity_mut(button).insert(ChildOf(row));
+        if bind_command(world, button, NativeCommand::Annie(command)).is_err() {
+            world.despawn(button);
+        }
+    }
+
     if let Some(lesson) = visual.lesson {
         let button = spawn_button(
             &mut world.commands(),

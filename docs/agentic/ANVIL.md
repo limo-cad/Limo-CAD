@@ -31,6 +31,11 @@ cargo xtask annie --local --publish --watch --server PATH_TO_LIMO_CAD --server-a
 
 The first local check covers a rectangular XY sketch behind a straight extrusion. It reads the source sketch dimensions and constraint records. The card sits beside the document tree and Annie can look toward the relevant visible part. A newer edit clears the old card. If the current design has no relevant finding, the card stays clear.
 
+Annie presents a short title, an **Observed** statement grounded in the model, and one **Next check**. The note stays in the document browser and has a **Dismiss** button. Dismissing a note suppresses identical wording and evidence for that open document, even if it republishes. Annie can surface a different finding when the evidence changes.
+
+On Windows, **Read note** speaks the displayed finding using an installed system voice. **Listen** opens one short recognition window. Say **read note**, **next check**, or **dismiss note**. **Stop voice** cancels playback or listening. Speech uses the installed Windows English recognizer and local voices. If a speech device or recognizer is unavailable, the text note and its controls remain available. [Windows speech recognition](https://learn.microsoft.com/en-us/dotnet/api/system.speech.recognition.speechrecognitionengine.recognize?view=netframework-4.8)
+
+
 For subscription review, omit `--local` and complete Grok sign-in. Grok reviews the CAD evidence. To show a finding in the viewport, the native path uses a vetted local recommendation tied to that evidence. The terminal JSON report carries the fuller review.
 
 Open **Annie’s box width lesson** in Limo's recipe catalog to try the related exercise. The recipe opens in the Scripts editor for inspection. Run it in a blank document to measure the linked and independently driven solids. The lesson builds its own box with an initial 20 by 20 mm sketch and a 10 mm extrusion.
