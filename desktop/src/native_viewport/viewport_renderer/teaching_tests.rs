@@ -323,6 +323,7 @@ fn native_shared_recovery_merges_deltas_without_resurrecting_cleared_state() {
         .selected_edge_ids = vec![17];
     let stamp = Stamp {
         changed: [0; 8],
+        annie: None,
         size: UVec2::new(320, 200),
         scale: 1.,
     };

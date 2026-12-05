@@ -413,6 +413,7 @@ struct BodyMeshCache {
 }
 
 struct BodyEdgeMetadata {
+    local_aabb: Option<(Vec3, Vec3)>,
     local_bounds: Option<(Vec3, f32)>,
     sides: Vec<[Option<EdgeSideFace>; 2]>,
     face_boundaries: HashMap<u64, Arc<Vec<(Vec3, Vec3)>>>,
@@ -447,10 +448,15 @@ impl ModelEdgeCache {
                     }
                 }
                 let sides = edge_side_faces(body, &Transform::IDENTITY);
+                let local_aabb = body_local_aabb(body);
                 (
                     body.id.0,
                     Arc::new(BodyEdgeMetadata {
-                        local_bounds: body_local_bounding_sphere(body),
+                        local_aabb,
+                        local_bounds: local_aabb.map(|(min, max)| {
+                            let half = (max - min) * 0.5;
+                            (min + half, half.length().max(1.0e-5))
+                        }),
                         sides: body
                             .edges
                             .iter()
@@ -1315,7 +1321,7 @@ fn reference_plane_transform(origin: Vec3, half_size: f32) -> Transform {
     Transform::from_translation(origin * (1.0 - scale)).with_scale(Vec3::splat(scale))
 }
 
-fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
+fn body_local_aabb(body: &BodyDto) -> Option<(Vec3, Vec3)> {
     let mut minimum = Vec3::splat(f32::INFINITY);
     let mut maximum = Vec3::splat(f32::NEG_INFINITY);
     let mut count = 0usize;
@@ -1328,9 +1334,7 @@ fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
     if count == 0 {
         return None;
     }
-    let center = (minimum + maximum) * 0.5;
-    let radius = (maximum - center).length().max(1.0e-5);
-    Some((center, radius))
+    Some((minimum, maximum))
 }
 
 fn occurrence_edges_are_visible(

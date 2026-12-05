@@ -178,6 +178,7 @@ mod tests {
         Snapshot {
             stamp: Stamp {
                 changed: [0; 8],
+                annie: None,
                 size: UVec2::ONE,
                 scale: 1.0,
             },
