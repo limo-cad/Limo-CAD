@@ -413,6 +413,7 @@ struct BodyMeshCache {
 }
 
 struct BodyEdgeMetadata {
+    local_aabb: Option<(Vec3, Vec3)>,
     local_bounds: Option<(Vec3, f32)>,
     sides: Vec<[Option<EdgeSideFace>; 2]>,
     face_boundaries: HashMap<u64, Arc<Vec<(Vec3, Vec3)>>>,
@@ -447,10 +448,15 @@ impl ModelEdgeCache {
                     }
                 }
                 let sides = edge_side_faces(body, &Transform::IDENTITY);
+                let local_aabb = body_local_aabb(body);
                 (
                     body.id.0,
                     Arc::new(BodyEdgeMetadata {
-                        local_bounds: body_local_bounding_sphere(body),
+                        local_aabb,
+                        local_bounds: local_aabb.map(|(min, max)| {
+                            let half = (max - min) * 0.5;
+                            (min + half, half.length().max(1.0e-5))
+                        }),
                         sides: body
                             .edges
                             .iter()
@@ -1315,7 +1321,7 @@ fn reference_plane_transform(origin: Vec3, half_size: f32) -> Transform {
     Transform::from_translation(origin * (1.0 - scale)).with_scale(Vec3::splat(scale))
 }
 
-fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
+fn body_local_aabb(body: &BodyDto) -> Option<(Vec3, Vec3)> {
     let mut minimum = Vec3::splat(f32::INFINITY);
     let mut maximum = Vec3::splat(f32::NEG_INFINITY);
     let mut count = 0usize;
@@ -1328,9 +1334,7 @@ fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
     if count == 0 {
         return None;
     }
-    let center = (minimum + maximum) * 0.5;
-    let radius = (maximum - center).length().max(1.0e-5);
-    Some((center, radius))
+    Some((minimum, maximum))
 }
 
 fn occurrence_edges_are_visible(
@@ -5148,6 +5152,44 @@ pub(crate) fn interface_geometry(world: &World) -> super::ViewportGeometry<'_> {
     }
 }
 
+pub(crate) fn set_annie_enabled(world: &mut World, enabled: bool) {
+    viewport_renderer::set_annie_enabled(world, enabled);
+}
+
+pub(crate) fn annie_enabled() -> bool {
+    std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1"))
+}
+
+/// A current finding can guide the viewport presence without changing selection.
+#[derive(Resource, PartialEq, Eq)]
+pub(crate) struct AnnieTarget {
+    pub document: String,
+    pub body_id: u64,
+}
+
+pub(crate) fn annie_review_visible(world: &World, document: &str, body_id: Option<u64>) -> bool {
+    let Some(model) = world.get_resource::<ModelResource>() else {
+        return false;
+    };
+    let view = &world.resource::<PresentationResource>().0;
+    let scene = &model.document.scene;
+    model.session_id == document
+        && view.mode == ViewportMode::Solid
+        && !model.transient_model
+        && !section_view::active(world)
+        && model.document.active_sketch.is_none()
+        && body_id.is_none_or(|target| {
+            scene.errors.is_empty()
+                && scene.bodies.iter().any(|body| {
+                    let id = body.id.0;
+                    target == id
+                        && !view.hidden_body_ids.contains(&id)
+                        && !view.ghosted_body_ids.contains(&id)
+                        && !visible_body_occurrences(model, id).is_empty()
+                })
+        })
+}
+
 /// Borrow cached source-definition bounds without scanning or cloning geometry.
 /// A cache from another document or scene cannot supply an inspection default.
 #[cfg(test)]
@@ -5482,6 +5524,7 @@ fn drop_cached_model_session(world: &mut World, session_id: &str) {
         .remove(session_id);
 }
 
+#[derive(Clone, Copy)]
 struct CameraProjectionBasis {
     origin: Vec3,
     forward: Vec3,

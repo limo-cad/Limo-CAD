@@ -10,4 +10,5 @@ publish = false
 limo-cad-project-file = { path = "../project-file" }
 limo-cad-session-storage = { path = "../session-storage" }
 serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 ciborium = "=0.2.2"

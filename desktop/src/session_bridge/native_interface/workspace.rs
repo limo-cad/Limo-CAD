@@ -321,6 +321,26 @@ impl DocumentWorkspace {
         self.observe(bridge, engine, &expected.owner.window_id)
     }
 
+    pub(crate) fn open_idea_guarded(
+        &mut self,
+        bridge: &SessionBridgeState,
+        engine: &AppState,
+        expected: &DocumentReceipt,
+        prepared: &AppState,
+        validate: impl FnOnce() -> Result<(), String>,
+    ) -> Result<DocumentReceipt, String> {
+        let id = uuid::Uuid::new_v4().to_string();
+        bridge.native_transition(engine, expected, None, validate, || {
+            engine.adopt_prepared_project_session(&id, prepared)
+        })?;
+        self.touch(&expected.owner);
+        let receipt = self.observe(bridge, engine, &expected.owner.window_id)?;
+        if let Some(tab) = self.tabs.iter_mut().find(|tab| tab.owner == receipt.owner) {
+            tab.saved = None;
+        }
+        Ok(receipt)
+    }
+
     pub(crate) fn activate_guarded(
         &mut self,
         bridge: &SessionBridgeState,

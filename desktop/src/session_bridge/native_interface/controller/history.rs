@@ -114,6 +114,37 @@ struct History {
     drag: Option<drag::Drag>,
     widgets: Widgets,
 }
+pub(super) fn reveal_failure(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Result<Value, String> {
+    let mut state = world
+        .get_resource_mut::<History>()
+        .ok_or("Design History is unavailable")?;
+    let (receipt, history) = state
+        .snapshot
+        .as_ref()
+        .ok_or("Design History is refreshing")?;
+    if &receipt.owner != owner || receipt.revision != revision {
+        return Err("Design History changed".into());
+    }
+    let (index, feature) = history
+        .features
+        .iter()
+        .take(history.rollback_index)
+        .enumerate()
+        .find(|(_, feature)| {
+            !feature.suppressed
+                && matches!(feature.status, limo_cad_core::FeatureStatus::Error { .. })
+        })
+        .ok_or("The current Design History has no failed feature")?;
+    let id = feature.id;
+    state.selected = Some(id.0);
+    state.scroll = index;
+    Ok(json!({"feature_id":id,"history_step":index+1}))
+}
+
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let state = world.get_resource::<History>()?;
     if state.rename.is_some() {

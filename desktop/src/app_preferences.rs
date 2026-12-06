@@ -124,6 +124,8 @@ pub(crate) struct Preferences {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gpu_stock_removal: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub annie: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kernel: Option<KernelPreference>,
 }
 
@@ -135,6 +137,9 @@ impl Preferences {
             six_dof_speed: self.six_dof_speed.unwrap_or(DEFAULT_SIX_DOF_SPEED),
             ui_scale: self.ui_scale.map(snap_ui_scale).unwrap_or(DEFAULT_UI_SCALE),
             gpu_stock_removal: self.gpu_stock_removal.unwrap_or(true),
+            annie: self
+                .annie
+                .unwrap_or_else(crate::native_viewport::annie_enabled),
             kernel: self.kernel.unwrap_or_default(),
         }
     }
@@ -161,6 +166,9 @@ impl Preferences {
         if patch.ui_scale.is_some() {
             self.ui_scale = patch.ui_scale;
         }
+        if patch.annie.is_some() {
+            self.annie = patch.annie;
+        }
         if patch.kernel.is_some() {
             self.kernel = patch.kernel;
         }
@@ -174,6 +182,7 @@ pub(crate) struct Effective {
     pub six_dof_speed: f64,
     pub ui_scale: f64,
     pub gpu_stock_removal: bool,
+    pub annie: bool,
     /// The saved choice, which is not always the kernel that is running:
     /// see [`KernelPreference::running`].
     pub kernel: KernelPreference,
@@ -231,6 +240,8 @@ struct Stored {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     gpu_stock_removal: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    annie: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     kernel: Option<KernelPreference>,
     #[serde(flatten)]
     extra: BTreeMap<String, serde_json::Value>,
@@ -245,6 +256,7 @@ impl Default for Stored {
             six_dof_speed: None,
             ui_scale: None,
             gpu_stock_removal: None,
+            annie: None,
             kernel: None,
             extra: BTreeMap::new(),
         }
@@ -259,6 +271,7 @@ impl Stored {
             six_dof_speed: self.six_dof_speed,
             ui_scale: self.ui_scale.map(snap_ui_scale),
             gpu_stock_removal: self.gpu_stock_removal,
+            annie: self.annie,
             kernel: self.kernel,
         }
     }
@@ -388,6 +401,7 @@ impl Store {
         stored.six_dof_speed = after.six_dof_speed;
         stored.ui_scale = after.ui_scale;
         stored.gpu_stock_removal = after.gpu_stock_removal;
+        stored.annie = after.annie;
         stored.kernel = after.kernel;
         stored.validate()?;
         let bytes = serde_json::to_vec_pretty(&stored)

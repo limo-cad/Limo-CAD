@@ -26,19 +26,20 @@ pub mod ui;
 pub(crate) use preview_color::ViewportColorRole;
 pub(crate) mod localization;
 pub(crate) mod system_locale;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+pub(crate) use platform::{
+    annie_enabled, annie_review_visible, apply_interface_edit_model, apply_interface_model,
+    apply_interface_preview, apply_interface_view, interface_body_transform,
+    interface_camera_snapshot, interface_geometry, interface_model_revision, interface_pick,
+    interface_preview_revision, interface_preview_snapshot, interface_sketch_point, interface_view,
+    interface_view_snapshot, interface_visible_occurrences, interface_world_point,
+    project_world_point, set_annie_enabled, AnnieTarget,
+};
 pub(crate) use platform::{
     apply_interface_cam_stock, apply_interface_gpu_stock_preference, apply_interface_palette,
     apply_interface_selection_readout, apply_interface_sketch_lines, apply_interface_viewport,
     interface_cam_stock_snapshot, interface_navigation_source, interface_support_pick,
     retire_interface_model_session,
-};
-#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
-pub(crate) use platform::{
-    apply_interface_edit_model, apply_interface_model, apply_interface_preview,
-    apply_interface_view, interface_body_transform, interface_camera_snapshot, interface_geometry,
-    interface_model_revision, interface_pick, interface_preview_revision,
-    interface_preview_snapshot, interface_sketch_point, interface_view, interface_view_snapshot,
-    interface_visible_occurrences, interface_world_point, project_world_point,
 };
 #[cfg(test)]
 pub(crate) use platform::{interface_geometry_fixture_snapshot, interface_scene_fixture};

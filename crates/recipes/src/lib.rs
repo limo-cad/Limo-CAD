@@ -234,6 +234,22 @@ pub const RECIPES: &[Recipe] = &[
         preview: true,
     },
     Recipe {
+        id: "hole-edge-clearance",
+        source: include_str!("../../../examples/scripts/annie-hole-edge-clearance.limo.jsonc"),
+        summary: "Predict and measure how a mounting hole's diameter and center affect the material left at the plate edge.",
+        kind: "lesson",
+        focus_operations: &["solid_hole", "solid_edit_hole"],
+        preview: false,
+    },
+    Recipe {
+        id: "box-width",
+        source: include_str!("../../../examples/scripts/annie-box-width.limo.jsonc"),
+        summary: "Follow Annie through a box width edit. Measure the effect of an Equal constraint, then give each side its own driving dimension.",
+        kind: "lesson",
+        focus_operations: &["sketch_edit_dimension", "sketch_delete_constraint"],
+        preview: false,
+    },
+    Recipe {
         id: "d-screw-vise",
         source: include_str!("../../../examples/scripts/d-screw-vise.limo.jsonc"),
         summary: "Build a captured-slide vise with 100 mm jaws, 90 mm travel and a custom rounded 24 x 4 screw with a shallow print flat. Six printed parts and M5/M6 hardware envelopes make 30 bodies including optional mounts, with seven drawing sheets and per-part print layouts. Physical qualification remains required.",

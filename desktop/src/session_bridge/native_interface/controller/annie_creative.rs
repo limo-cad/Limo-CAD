@@ -1,0 +1,481 @@
+//! Background creative work owns isolated engines. A designer opens a finished
+//! idea through the normal, receipt-checked document transition.
+use super::*;
+use crate::session_bridge::{native_interface::workspace::DocumentReceipt, parse_engine_envelope};
+use limo_cad_project_file::{ProjectSnapshot, PublicationReceipt};
+use limo_cad_session_publication::{committed_receipt, read_committed};
+use std::{path::Path, sync::mpsc, time::Instant};
+
+const SETTLE: Duration = Duration::from_secs(2);
+
+#[derive(Resource, Default)]
+pub(super) struct Mode {
+    pub enabled: bool,
+    pass: u64,
+    drafts: HashMap<String, (u64, super::annie::Finding)>,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+struct Request {
+    pass: u64,
+    owner: DocumentContext,
+    revision: u64,
+}
+
+impl Request {
+    fn matches(&self, receipt: &PublicationReceipt) -> bool {
+        receipt.window_id == self.owner.window_id
+            && receipt.document_id == self.owner.document_id
+            && receipt.epoch == self.owner.epoch
+            && receipt.engine_revision == self.revision
+    }
+}
+
+pub(super) struct Idea {
+    pub name: &'static str,
+    pub evidence: String,
+    next_check: &'static str,
+    pub engine: AppState,
+    pub opened: AtomicBool,
+}
+
+struct Batch {
+    request: Request,
+    result: Result<Vec<Arc<Idea>>, &'static str>,
+}
+
+#[derive(Clone, Default)]
+pub(super) struct Feed(Arc<Mutex<Shared>>);
+
+#[derive(Default)]
+struct Shared {
+    request: Option<Request>,
+    batch: Option<Batch>,
+}
+
+#[derive(Resource, Clone)]
+pub(super) struct Display(Feed);
+
+#[derive(Default)]
+pub(super) struct Watch {
+    stable: Option<(Request, Instant)>,
+    pending: Option<mpsc::Receiver<Batch>>,
+}
+
+impl Feed {
+    pub fn configure(
+        &self,
+        world: &mut World,
+        owner: &DocumentContext,
+        revision: u64,
+        eligible: bool,
+    ) {
+        if !world.contains_resource::<Display>() {
+            world.insert_resource(Display(self.clone()));
+        }
+        let next = world.get_resource::<Mode>().and_then(|mode| {
+            (eligible && mode.enabled && !mode.drafts.contains_key(&owner.document_id)).then(|| {
+                Request {
+                    pass: mode.pass,
+                    owner: owner.clone(),
+                    revision,
+                }
+            })
+        });
+        if let Ok(mut shared) = self.0.lock() {
+            if shared.request != next {
+                shared.request = next;
+            }
+        }
+    }
+
+    fn idea(&self) -> Result<(Arc<Idea>, usize), &'static str> {
+        let shared = self.0.lock().map_err(|_| "Creative mode unavailable")?;
+        let Some(current) = &shared.request else {
+            return Err("Creative mode is paused here");
+        };
+        let Some(batch) = shared
+            .batch
+            .as_ref()
+            .filter(|batch| &batch.request == current)
+        else {
+            return Err("Exploring ideas");
+        };
+        let mut remaining = batch
+            .result
+            .as_ref()
+            .map_err(|&reason| reason)?
+            .iter()
+            .filter(|idea| !idea.opened.load(Ordering::Acquire));
+        let first = remaining.next().ok_or("Ideas opened")?;
+        Ok((Arc::clone(first), remaining.count() + 1))
+    }
+}
+
+impl Watch {
+    pub fn poll(&mut self, feed: &Feed, directory: &Path) -> bool {
+        if let Some(pending) = &self.pending {
+            match pending.try_recv() {
+                Ok(batch) => {
+                    self.pending = None;
+                    if let Ok(mut shared) = feed.0.lock() {
+                        if shared.request.as_ref() == Some(&batch.request) {
+                            shared.batch = Some(batch);
+                            return true;
+                        }
+                    }
+                }
+                Err(mpsc::TryRecvError::Empty) => return false,
+                Err(mpsc::TryRecvError::Disconnected) => self.pending = None,
+            }
+        }
+        let Some(request) = feed.0.lock().ok().and_then(|shared| {
+            shared.request.clone().filter(|request| {
+                shared
+                    .batch
+                    .as_ref()
+                    .is_none_or(|batch| &batch.request != request)
+            })
+        }) else {
+            self.stable = None;
+            return false;
+        };
+        let now = Instant::now();
+        let Some((stable, since)) = self
+            .stable
+            .as_ref()
+            .filter(|(stable, _)| *stable == request)
+        else {
+            self.stable = Some((request, now));
+            return false;
+        };
+        if now.duration_since(*since) < SETTLE
+            || !committed_receipt(directory).is_ok_and(|receipt| stable.matches(&receipt))
+        {
+            return false;
+        }
+        let request = stable.clone();
+        let directory = directory.to_owned();
+        let (send, receive) = mpsc::sync_channel(1);
+        let request_for_worker = request.clone();
+        match std::thread::Builder::new()
+            .name("annie-creative".into())
+            .spawn(move || {
+                let result = std::panic::catch_unwind(|| prepare(&directory, &request_for_worker))
+                    .unwrap_or(Err("CAD could not build an idea"));
+                let _ = send.send(Batch {
+                    request: request_for_worker,
+                    result,
+                });
+            }) {
+            Ok(_) => self.pending = Some(receive),
+            Err(_) => {
+                if let Ok(mut shared) = feed.0.lock() {
+                    shared.batch = Some(Batch {
+                        request,
+                        result: Err("Creative worker unavailable"),
+                    });
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}
+
+fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'static str> {
+    let publication = read_committed(directory).map_err(|_| "Waiting for a completed design")?;
+    if !request.matches(publication.receipt()) {
+        return Err("Waiting for a completed design");
+    }
+    let snapshot = publication.snapshot();
+    let model: Value =
+        serde_json::from_str(snapshot.model_json()).map_err(|_| "Cannot read design")?;
+    let features = model["document"]["history"]["features"]
+        .as_array()
+        .ok_or("Cannot read history")?;
+    let mut results = Vec::with_capacity(2);
+    // Domain studies may rely on unchanged geometry. Branch only geometry-only models.
+    if !snapshot.intents().is_empty() {
+        return Err("Ideas are available for geometry-only designs");
+    }
+    let sketches = model["sketches"].as_array().ok_or("Cannot read sketches")?;
+    if features.is_empty() && sketches.is_empty() {
+        for (name, width, height, depth, spacing) in [
+            ("Compact two-hole plate", 42., 24., 4., 24.),
+            ("Wide two-hole plate", 72., 28., 5., 50.),
+        ] {
+            results.extend(
+                build_plate(name, width, height, depth, spacing)
+                    .ok()
+                    .map(Arc::new),
+            );
+        }
+    } else {
+        let [source] = model["extrudes"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default()
+        else {
+            return Err("Try a blank tab or a single straight extrusion");
+        };
+        let thickness = source["extent"]["distance"]
+            .as_f64()
+            .filter(|d| (0.5..=500.).contains(d));
+        let stock = features.iter().find(|feature| feature["kind"] == "extrude");
+        let Some((thickness, feature_id)) = thickness.zip(stock.and_then(|f| f["id"].as_u64()))
+        else {
+            return Err("Try a straight distance extrusion");
+        };
+        let hole_count = model["holes"].as_array().map_or(0, Vec::len);
+        if hole_count > 1
+            || sketches.len() != 1
+            || features.len() != 2 + hole_count
+            || model["document"]["history"]["rollback_index"].as_u64()
+                != Some(features.len() as u64)
+            || source["operation"] != "new_body"
+            || source["extent"]["type"] != "distance"
+            || source["taper_angle_deg"].as_f64() != Some(0.)
+            || !source["source_face"].is_null()
+            || features
+                .iter()
+                .any(|f| f["suppressed"] == true || f["status"]["state"] != "ok")
+        {
+            return Err("Try a single straight extrusion with at most one hole");
+        }
+        for (name, ratio) in [("Thinner stock", 0.8), ("Thicker stock", 1.25)] {
+            let revised = (thickness * ratio * 100.).round() / 100.;
+            results.extend(
+                edit_stock(snapshot, source, feature_id, name, thickness, revised)
+                    .ok()
+                    .map(Arc::new),
+            );
+        }
+    }
+    if results.is_empty() {
+        Err("CAD rejected the explored ideas")
+    } else {
+        Ok(results)
+    }
+}
+
+fn build_plate(
+    name: &'static str,
+    width: f64,
+    height: f64,
+    depth: f64,
+    spacing: f64,
+) -> Result<Idea, String> {
+    let engine = AppState::new();
+    call(
+        &engine,
+        "sketch_begin",
+        json!({"name":"Plate outline","plane":{"type":"origin_plane","plane":"xy"}}),
+    )?;
+    call(
+        &engine,
+        "sketch_add_rectangle",
+        json!({"mode":"two_point","p1":{"x":0,"y":0},"p2":{"x":width,"y":height},"ctrl_held":false}),
+    )?;
+    call(&engine, "sketch_finish", json!({}))?;
+    call(
+        &engine,
+        "solid_extrude",
+        json!({
+            "sketch_name":"Plate outline","profile_indices":[0],"operation":"new_body",
+            "extent":{"type":"distance","distance":depth},"taper_angle_deg":0,"flip":false,"target_body_ids":[]
+        }),
+    )?;
+    for x in [(width - spacing) / 2., (width + spacing) / 2.] {
+        let scene = engine.solid_scene_snapshot();
+        let body = scene.bodies.first().ok_or("Cannot locate the plate")?;
+        let (face, plane) = body
+            .faces
+            .iter()
+            .filter_map(|face| Some((face, face.plane?)))
+            .find(|(_, plane)| plane.normal[2] > 0.9999 && (plane.origin[2] - depth).abs() < 1e-6)
+            .ok_or("Cannot locate the top face")?;
+        let [u, v] = plane.to_2d([x, height / 2., depth]);
+        call(
+            &engine,
+            "solid_hole",
+            json!({
+            "body_id":body.id, "face_id":face.id, "position":{"x":u,"y":v},
+            "diameter":5.5,"extent":{"type":"through_all"},"style":"simple","flip":false,
+                "counterbore_diameter":0,"counterbore_depth":0,"countersink_diameter":0,
+                "countersink_angle_deg":90,"bottom_style":"flat","drill_point_angle_deg":118,"thread":null
+            }),
+        )?;
+    }
+    finish(
+        engine,
+        name,
+        format!(
+            "{width} × {height} × {depth} mm plate, two Ø5.5 mm holes on {spacing} mm centers."
+        ),
+        "Measure the hole spacing against the mating part's mounting points.",
+    )
+}
+
+fn edit_stock(
+    snapshot: &ProjectSnapshot,
+    source: &Value,
+    feature_id: u64,
+    name: &'static str,
+    before: f64,
+    after: f64,
+) -> Result<Idea, String> {
+    let engine = AppState::new();
+    parse_engine_envelope(engine.project_load_snapshot(snapshot))?;
+    call(
+        &engine,
+        "solid_edit_extrude",
+        json!({
+            "feature_id":feature_id, "extrude":{
+                "sketch_name":source["sketch_name"],"profile_indices":source["profile_indices"],
+                "operation":"new_body","extent":{"type":"distance","distance":after},
+                "taper_angle_deg":0,"flip":source["flip"],"target_body_ids":[]
+            }
+        }),
+    )?;
+    finish(
+        engine,
+        name,
+        format!("Stock thickness {before} → {after} mm. The existing feature history rebuilt."),
+        "Compare body volume and required stiffness before choosing a thickness.",
+    )
+}
+
+fn finish(
+    engine: AppState,
+    name: &'static str,
+    evidence: String,
+    next_check: &'static str,
+) -> Result<Idea, String> {
+    let scene = engine.solid_scene_snapshot();
+    if !scene.errors.is_empty() || scene.bodies.len() != 1 {
+        return Err("Idea did not rebuild to one solid".into());
+    }
+    call(
+        &engine,
+        "cad_set_document_name",
+        json!({"name":format!("Annie · {name}")}),
+    )?;
+    Ok(Idea {
+        name,
+        evidence,
+        next_check,
+        engine,
+        opened: AtomicBool::new(false),
+    })
+}
+
+fn call(engine: &AppState, operation: &str, arguments: Value) -> Result<Value, String> {
+    let spec = limo_cad_mcp_mutate::lookup_mutate(operation).ok_or("Missing CAD operation")?;
+    let payload = limo_cad_mcp_mutate::encode_payload(spec.payload, &arguments)?;
+    parse_engine_envelope(engine.apply_encoded_mutate(
+        spec.engine_method,
+        &payload,
+        spec.execution == limo_cad_mcp_mutate::ExecutionKind::SolidReplay,
+    ))
+}
+
+pub(super) fn toggle(world: &mut World) -> Result<Value, String> {
+    if !app_settings::annie_enabled(world) {
+        let _ = app_settings::toggle_annie(world);
+    }
+    world.init_resource::<Mode>();
+    let mut mode = world.resource_mut::<Mode>();
+    mode.enabled = !mode.enabled;
+    mode.pass = mode.pass.wrapping_add(1);
+    Ok(json!({"creative":mode.enabled}))
+}
+
+pub(super) fn stop(world: &mut World) {
+    if let Some(mut mode) = world.get_resource_mut::<Mode>() {
+        mode.enabled = false;
+    }
+}
+
+pub(super) fn draft(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+    idea: &Idea,
+    body_id: Option<u64>,
+) {
+    world.resource_mut::<Mode>().drafts.insert(
+        owner.document_id.clone(),
+        (
+            revision,
+            super::annie::Finding {
+                title: idea.name.into(),
+                observation: idea.evidence.clone(),
+                action: idea.next_check.into(),
+                body_id,
+                lesson: None,
+            },
+        ),
+    );
+}
+
+pub(super) fn draft_note(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<super::annie::Finding> {
+    let (built_at, note) = world
+        .get_resource::<Mode>()?
+        .drafts
+        .get(&owner.document_id)?;
+    (*built_at == revision).then(|| note.clone())
+}
+
+pub(super) fn status(
+    world: &World,
+    document: &str,
+) -> Option<Result<(String, usize), &'static str>> {
+    if !world
+        .get_resource::<Mode>()
+        .is_some_and(|mode| mode.enabled)
+    {
+        return None;
+    }
+    if world
+        .get_resource::<Mode>()
+        .is_some_and(|mode| mode.drafts.contains_key(document))
+    {
+        return Some(Err("Draft open"));
+    }
+    Some(
+        world
+            .get_resource::<Display>()
+            .ok_or("Exploring ideas")
+            .and_then(|display| {
+                let (idea, count) = display.0.idea()?;
+                Ok((
+                    format!("Open Annie idea: {}. {}", idea.name, idea.evidence),
+                    count,
+                ))
+            }),
+    )
+}
+
+pub(super) fn open(world: &mut World, receipt: DocumentReceipt) -> Result<Value, String> {
+    let display = world
+        .get_resource::<Display>()
+        .ok_or("No creative idea is ready")?;
+    let (idea, _) = display.0.idea()?;
+    let shared = display
+        .0
+         .0
+        .lock()
+        .map_err(|_| "Creative mode unavailable")?;
+    if !shared.request.as_ref().is_some_and(|request| {
+        request.owner == receipt.owner && request.revision == receipt.revision
+    }) {
+        return Err("The source design changed. Annie will review the new revision.".into());
+    }
+    drop(shared);
+    files::open_annie_idea(world, receipt, idea)
+}

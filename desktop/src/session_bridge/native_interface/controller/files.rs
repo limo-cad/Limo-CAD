@@ -229,6 +229,61 @@ fn remember_view(world: &mut World, owner: &DocumentContext) {
     }
 }
 
+pub(super) fn open_annie_idea(
+    world: &mut World,
+    receipt: DocumentReceipt,
+    idea: Arc<super::annie_creative::Idea>,
+) -> Result<Value, String> {
+    workbench::drawing_editor::guard_document_switch(world, &receipt.owner)?;
+    remember_view(world, &receipt.owner);
+    let workspace = world.resource::<Files>().workspace.clone();
+    let build = idea.clone();
+    worker::enqueue_transaction(
+        world,
+        "annie_open_idea".into(),
+        move |services, guard| {
+            let mut workspace = workspace
+                .lock()
+                .map_err(|_| "Document workspace lock poisoned")?;
+            let opened = workspace.open_idea_guarded(
+                &services.bridge,
+                &services.engine,
+                &receipt,
+                &build.engine,
+                || guard.validate(),
+            )?;
+            build.opened.store(true, Ordering::Release);
+            Ok(NativeMutationResult {
+                context: opened.owner,
+                engine_revision: opened.revision,
+                value: json!({"idea":build.name,"evidence":build.evidence}),
+            })
+        },
+        move |world, services, result| {
+            let result = result?;
+            let body = services
+                .engine
+                .solid_scene_snapshot()
+                .bodies
+                .first()
+                .map(|body| body.id.0);
+            super::annie_creative::draft(
+                world,
+                &result.context,
+                result.engine_revision,
+                &idea,
+                body,
+            );
+            Ok(finish_document_transition(
+                world,
+                services,
+                "annie_open_idea",
+                result,
+            ))
+        },
+    )
+}
+
 fn finish_document_transition(
     world: &mut World,
     services: &NativeServices,
