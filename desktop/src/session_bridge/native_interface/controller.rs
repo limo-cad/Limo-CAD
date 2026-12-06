@@ -27,6 +27,7 @@ use std::{
 };
 
 pub(crate) mod annie;
+mod annie_creative;
 mod annie_voice;
 pub(crate) mod app_settings;
 pub(crate) mod assembly;
@@ -252,6 +253,7 @@ fn start_watcher(
             let mut preferences = app_settings::watch();
             let mut last_preferences = None;
             let mut annie_watch = annie::Watch::default();
+            let mut creative_watch = annie_creative::Watch::default();
             let mut memory = retention::Watch::new(retention_wake);
             let heartbeat_running = Arc::new(AtomicBool::new(false));
             while !stop.load(Ordering::Acquire) {
@@ -311,10 +313,9 @@ fn start_watcher(
                     continue;
                 };
                 let root = crate::session_bridge::session_root().join(session);
-                if annie
-                    .as_ref()
-                    .is_some_and(|feed| annie_watch.poll(feed, &root))
-                {
+                if annie.as_ref().is_some_and(|feed| {
+                    annie_watch.poll(feed, &root) | creative_watch.poll(&feed.creative, &root)
+                }) {
                     handle.request_redraw();
                 }
                 let controls = limo_cad_session_storage::read_dir(root.join("controls"))
@@ -878,6 +879,7 @@ fn update_inner(
                                     &result.context,
                                     result.engine_revision,
                                     result.value["name"].as_str().unwrap_or_default(),
+                                    result.value["error"].as_str(),
                                 );
                             }
                             return Err(result.value["error"]
@@ -2718,7 +2720,6 @@ fn synchronize(
         &owner,
         services,
     )?;
-    files::synchronize(world, services, &owner, width, height)?;
     app_settings::synchronize(world, camera, services, width, height)?;
     let body_appearance_visible = workbench::workspace(world) == workbench::Workspace::Solid
         && !sketch_mode
@@ -2746,6 +2747,25 @@ fn synchronize(
         !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
     let annie_enabled = app_settings::annie_enabled(world);
     native_viewport::set_annie_enabled(world, annie_enabled);
+    if let Some(annie) = &state.annie {
+        annie.feed.creative.configure(
+            world,
+            &owner,
+            revision,
+            annie_enabled
+                && browser_visible
+                && visible
+                && !state.close_pending
+                && !worker::busy(world)
+                && body_appearance_visible
+                && files::modal(world).is_none()
+                && workbench::modal(world).is_none()
+                && !presentation::lesson_running(world, &owner)
+                && annie::practice_document(world) != Some(owner.document_id.as_str())
+                && native_viewport::annie_review_visible(world, &owner.document_id, None),
+        );
+    }
+    files::synchronize(world, services, &owner, width, height)?;
     let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
         annie
             .feed

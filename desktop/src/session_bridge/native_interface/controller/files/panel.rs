@@ -548,7 +548,9 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        let available = ((width - 430.) / 192.).floor().max(1.) as usize;
+        let available = ((width - if width >= 790. { 616. } else { 430. }) / 192.)
+            .floor()
+            .max(1.) as usize;
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
@@ -1446,6 +1448,54 @@ pub(crate) fn synchronize(
             None,
             42,
         )?;
+        if width >= 790. {
+            let status = super::super::annie_creative::status(world, &owner.document_id);
+            let label = if status.is_some() {
+                "Turn Annie creative mode off"
+            } else {
+                "Turn Annie creative mode on"
+            };
+            let mut control = InterfaceControl::button("annie/creative", label);
+            control.selected = Some(status.is_some());
+            state.chrome.button(
+                world,
+                camera,
+                "annie-creative",
+                control,
+                Some("Creative"),
+                NativeCommand::Annie(super::super::annie::Command::ToggleCreative),
+                node(width - 539., 0., 82., 28.),
+                None,
+                42,
+            )?;
+            if let Some(status) = status {
+                let (label, caption, disabled) = match status {
+                    Ok((label, count)) => (label, format!("Ideas ({count})"), false),
+                    Err(label) => {
+                        let caption = match label {
+                            "Exploring ideas" => "Exploring",
+                            "Draft open" => "Draft open",
+                            "Ideas opened" => "All opened",
+                            _ => "No ideas",
+                        };
+                        (label.into(), caption.into(), true)
+                    }
+                };
+                let mut control = InterfaceControl::button("annie/creative", label);
+                control.disabled = disabled;
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-open-idea",
+                    control,
+                    Some(&caption),
+                    NativeCommand::Annie(super::super::annie::Command::OpenIdea),
+                    node(width - 453., 0., 87., 28.),
+                    None,
+                    42,
+                )?;
+            }
+        }
         let presence = limo_cad_mcp::desktop_mcp_presence();
         let help =
             limo_cad_mcp::lessons::text(dictionary::code(localization::locale(world)), "ui.help");

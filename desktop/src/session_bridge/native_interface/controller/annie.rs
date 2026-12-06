@@ -2,10 +2,12 @@ use super::*;
 use crate::native_viewport::AnnieTarget;
 use limo_cad_project_file::PublicationReceipt;
 use limo_cad_session_publication::{
-    annie::{self, finding, Finding, Review},
+    annie::{self, finding, Review},
     committed_receipt, read_committed,
 };
 use std::{path::Path, time::Instant};
+
+pub(super) use limo_cad_session_publication::annie::Finding;
 
 const POLL_PERIOD: Duration = Duration::from_millis(700);
 const SURFACE: &str = "annie/review";
@@ -15,6 +17,7 @@ pub(super) struct Feed {
     enabled: Arc<AtomicBool>,
     practice: Arc<Mutex<Option<String>>>,
     latest: Arc<Mutex<Option<Arc<Review>>>>,
+    pub(super) creative: annie_creative::Feed,
 }
 
 pub(super) struct Watch {
@@ -68,6 +71,7 @@ pub(super) fn record_rejection(
     owner: &DocumentContext,
     generation: u64,
     operation: &str,
+    details: Option<&str>,
 ) {
     if !app_settings::annie_enabled(world) {
         return;
@@ -103,13 +107,21 @@ pub(super) fn record_rejection(
         ),
         _ => return,
     };
+    let missing_face = details.and_then(|detail| {
+        detail
+            .strip_prefix("referenced face ")?
+            .strip_suffix(" is not available")?
+            .parse::<u64>()
+            .ok()
+    });
     world.insert_resource(Rejection {
         owner: owner.clone(),
         generation,
         finding: Finding {
             title: format!("{kind} was rejected"),
-            observation: format!(
-                "{kind} did not apply to this design. Check the inputs before retrying."
+            observation: missing_face.map_or_else(
+                || format!("{kind} made no change to this revision."),
+                |face| format!("CAD could not find face {face} in this revision."),
             ),
             action: action.into(),
             body_id: None,
@@ -139,6 +151,8 @@ struct Visual {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
     Toggle,
+    ToggleCreative,
+    OpenIdea,
     Inspect,
     CopyFeedback,
     EndPractice,
@@ -197,8 +211,6 @@ impl Interaction {
 
     fn dismiss(&mut self) {
         if let Some(note) = self.current.take() {
-            self.dismissed
-                .retain(|seen| seen.session_id != note.session_id);
             if self.dismissed.len() == 32 {
                 self.dismissed.pop_front();
             }
@@ -263,9 +275,20 @@ pub(crate) fn reduce(
         let result = app_settings::toggle_annie(world);
         if !app_settings::annie_enabled(world) {
             world.remove_resource::<Rejection>();
+            annie_creative::stop(world);
         }
         handle.request_redraw();
         return Ok(result);
+    }
+    if matches!(command, Command::ToggleCreative | Command::OpenIdea) {
+        let receipt = bridge.native_document_receipt(engine, &action.context)?;
+        let result = if command == Command::ToggleCreative {
+            annie_creative::toggle(world)
+        } else {
+            annie_creative::open(world, receipt)
+        };
+        handle.request_redraw();
+        return result;
     }
     let revision = bridge
         .native_document_receipt(engine, &action.context)?
@@ -274,6 +297,7 @@ pub(crate) fn reduce(
         .get_resource::<Rejection>()
         .filter(|note| note.owner == action.context && note.generation == revision)
         .map(|note| note.finding.clone());
+    let draft = annie_creative::draft_note(world, &action.context, revision);
     let mut current = world
         .get_resource_mut::<Interaction>()
         .ok_or("Annie has no current note")?;
@@ -283,6 +307,7 @@ pub(crate) fn reduce(
         .ok_or("Annie has no current note")?;
     if revision != review.generation
         || (rejected.as_ref() != review.finding.as_ref()
+            && draft.as_ref() != review.finding.as_ref()
             && !bridge.annie_model_is_current(&action.context, &review.session_id, revision))
     {
         current.reset();
@@ -315,7 +340,7 @@ pub(crate) fn reduce(
             .as_ref()
             .ok_or("The finding is unavailable")?;
         let report = format!(
-            "Annie prototype feedback
+            "Annie prototype feedback · model revision {revision}
 {}
 Observed · {}
 Next check · {}
@@ -373,10 +398,11 @@ impl Watch {
             .as_ref()
             .is_some_and(|(_, practice, _)| *practice);
         let external = (!practice).then(|| annie::read(directory).ok()).flatten();
-        let review = external
-            .filter(|review| review.finding.is_some())
-            .map(Arc::new)
-            .or(local);
+        let review = local.filter(|review| review.finding.is_some()).or_else(|| {
+            external
+                .filter(|review| review.finding.is_some())
+                .map(Arc::new)
+        });
         feed.replace(review)
     }
 
@@ -466,7 +492,10 @@ impl State {
         let rejection = world
             .get_resource::<Rejection>()
             .filter(|note| note.owner == *owner && note.generation == generation);
-        let review = if let Some(rejection) = rejection {
+        let local_note = rejection
+            .map(|note| note.finding.clone())
+            .or_else(|| annie_creative::draft_note(world, owner, generation));
+        let review = if let Some(finding) = local_note {
             services
                 .bridge
                 .session_id_for_window(&owner.window_id)
@@ -476,7 +505,7 @@ impl State {
                     Arc::new(Review {
                         session_id,
                         generation,
-                        finding: Some(rejection.finding.clone()),
+                        finding: Some(finding),
                     })
                 })
         } else {
