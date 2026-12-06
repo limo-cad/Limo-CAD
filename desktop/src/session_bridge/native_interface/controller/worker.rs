@@ -189,7 +189,13 @@ pub(crate) fn enqueue_operation(
                     .native_document_receipt(&services.engine, &note_owner)
                     .is_ok_and(|receipt| receipt.revision == revision)
             {
-                super::annie::record_rejection(world, &note_owner, revision, &note_operation);
+                super::annie::record_rejection(
+                    world,
+                    &note_owner,
+                    revision,
+                    &note_operation,
+                    result.as_ref().err().map(String::as_str),
+                );
             }
             complete(world, services, result)
         },

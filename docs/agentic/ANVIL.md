@@ -45,6 +45,12 @@ Open **Annie’s box width lesson** in Limo's recipe catalog to try the related 
 See the [review sidecar format](../annie-review.cddl).
 
 
+## Creative mode
+
+Select **Creative** in the desktop toolbar once. Annie explores completed designs in the background as you work. On a blank tab she builds compact and wide two-hole plates. For a single straight extrusion with up to one hole, she tries thinner and thicker stock, retaining variants that rebuild into one solid. These local rules are the first creative strategies. They run without Grok or a watcher.
+
+When **Ideas** appears with a count, select it to open an editable draft in a new tab. The draft note describes what Annie built or changed. The source stays in its own tab with its existing save path, and drafts can be saved separately. Return to the source to review the next idea. Annie waits through transient CAD edits and only offers drafts that match the completed source revision. Select **Creative** again to stop new creative work.
+
 ## Mechanical design practice
 
 Annie's plate review reports the nominal ligament, the material remaining between a bore and the nearest outside edge. It checks completed models with one straight rectangular stock extrusion and one simple, perpendicular through-hole near an edge. The next check asks the designer to compare the result with their requirement. A material, load, and process decision belongs to the designer.
