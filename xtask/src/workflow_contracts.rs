@@ -926,12 +926,21 @@ fn check_mcp_provenance(source: &Value) -> Result<()> {
             "native geometry must survive MCP failure after successful native lint, but stop on cancellation"
         );
         requires_command(geometry, "cargo test --locked -p limo-cad-occt --features native-occt --tests -- --test-threads=1")?;
-        requires_command(geometry, "cargo test --locked -p limo-cad-native-engine --features native-occt --lib --test issue536_delete --test issue537 -- --test-threads=1")?;
+        requires_command(geometry, "cargo test --locked -p limo-cad-native-engine --features native-occt --lib --test cross_kernel --test issue536_delete --test issue537 -- --test-threads=1")?;
         ensure!(
             geometry["env"]["CARGO_TARGET_DIR"].as_str()
                 == Some("${{ github.workspace }}/mcp-server/target"),
             "reuse the native ABI build target"
         );
+        let (limo_index, limo) = named_step(job, "Limo kernel topology regressions")?;
+        ensure!(
+            limo["if"].as_str() == Some("${{ !cancelled() && inputs.platform == 'linux' && matrix.shard == 'core' && steps.native-lint.outcome == 'success' }}")
+                && limo["env"]["LIMO_CAD_KERNEL"].as_str() == Some("limo")
+                && limo["env"]["CARGO_TARGET_DIR"] == geometry["env"]["CARGO_TARGET_DIR"]
+                && limo["continue-on-error"].is_null(),
+            "Limo topology must run in Linux core using the existing native build target"
+        );
+        requires_command(limo, "cargo test --locked -p limo-cad-native-engine --features native-occt --test issue536_delete --test issue537 -- --test-threads=1")?;
         let (_, workshop) = named_step(job, "MCP bench and complete feature workshop")?;
         ensure!(
             workshop["if"].as_str() == Some("matrix.shard == 'core'"),
@@ -957,7 +966,10 @@ fn check_mcp_provenance(source: &Value) -> Result<()> {
             "missing demo input must fail"
         );
         ensure!(
-            lint_index < test_index && test_index < geometry_index && geometry_index < upload_index,
+            lint_index < test_index
+                && test_index < geometry_index
+                && geometry_index < limo_index
+                && limo_index < upload_index,
             "native lint and acceptance must finish before uploading a demo"
         );
     }
@@ -1604,7 +1616,7 @@ fn mcp_provenance_rejects_missing_shards_bypassed_geometry_and_stale_inputs() {
     let run = missing_native_host_unit_tests["jobs"]["mcp-windows"]["steps"][geometry_index]["run"]
         .as_str()
         .unwrap()
-        .replace("--lib --test issue536_delete", "--test issue536_delete");
+        .replace("--lib --test cross_kernel", "--test cross_kernel");
     missing_native_host_unit_tests["jobs"]["mcp-windows"]["steps"][geometry_index]["run"] =
         Value::String(run);
     assert!(check_mcp_provenance(&missing_native_host_unit_tests).is_err());
