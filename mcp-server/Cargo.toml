@@ -31,7 +31,7 @@ limo-cad-build-info = { path = "../crates/build-info" }
 limo-cad-interface = { path = "../crates/interface" }
 base64 = "0.23.1"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 limo-cad-script = { path = "../crates/script" }
 limo-cad-recipes = { path = "../crates/recipes" }
 limo-cad-help = { path = "../crates/help" }
