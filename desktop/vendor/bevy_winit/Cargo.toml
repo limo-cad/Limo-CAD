@@ -134,7 +134,7 @@ features = ["std"]
 default-features = false
 
 [dependencies.wgpu-types]
-version = "30"
+version = "31"
 optional = true
 
 [dependencies.winit]
