@@ -381,8 +381,8 @@ fn call(engine: &AppState, operation: &str, arguments: Value) -> Result<Value, S
 }
 
 pub(super) fn toggle(world: &mut World) -> Result<Value, String> {
-    if !app_settings::annie_enabled(world) {
-        let _ = app_settings::toggle_annie(world);
+    if !annie_cloud::enabled(world) {
+        return Err("Connect and enable Annie first".into());
     }
     world.init_resource::<Mode>();
     let mut mode = world.resource_mut::<Mode>();

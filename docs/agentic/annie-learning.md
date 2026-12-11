@@ -1,32 +1,29 @@
-# Annie’s first learning sequence
+# Learning with Annie
 
-The activities use the actual Limo CAD interface and editable models. Kids can answer by clicking and can reread any spoken instruction on screen. Use the same activity with both children. Start with one visible task, then offer an explanation or a second attempt when the learner is ready. Annie gives a short hint after an attempt and lets the learner finish the edit.
+Annie is a spoken guide inside the Limo CAD viewport. **Learn** opens a bundled script. **Run in new design** creates the editable practice part in a separate tab. Annie reads the first prompt, displays two answers, and gives a hint after a wrong choice. After a correct choice she asks for an action in the real CAD interface. **Show me** opens a repeatable demonstration and returns to the practice part on close.
 
-## Find your way around CAD
+| Lesson | What the learner tries | What Annie checks |
+| --- | --- | --- |
+| [Look around a part](../../examples/scripts/annie-look-around.limo.jsonc) | Predict what changes with a different view, then choose Top. Find the Browser and Design History. | The practice document is active, its tile is present, and the camera is looking down on it. |
+| [Make a taller tile](../../examples/scripts/annie-first-design.limo.jsonc) | Predict what Extrude changes. Edit the depth from 8 to 16 mm. | The completed Extrude still uses the same 30 by 20 mm profile, and the history is valid. |
+| [Fit a pin through](../../examples/scripts/annie-hole-size.limo.jsonc) | Compare a 4 mm hole with a 6 mm pin, then change Hole1. | The centered simple through-hole is 6 mm and the plate stays 30 by 20 by 8 mm. |
+| [Give a printed pin room](../../examples/scripts/annie-print-fit.limo.jsonc) | Choose an allowance, then try a 6.3 mm nominal hole with the 6 mm pin in a separate model. | The centered hole gains 0.3 mm of diametral clearance. Real fit is a separate measurement for the printer and material. |
 
-- **Look around a part.** Rotate a prepared bracket, return to an isometric view, and select one face. Then select its edge. Ask what changed on screen and whether the part changed. Reuse [Select faces and edges](../../examples/scripts/show-me-selection-solid.limo.jsonc).
-- **Make a taller tile.** Predict what changing Extrude will do, edit the step in Design History, and check the completed tile. The authored practice script creates a 30 × 20 × 8 mm seed. The learner changes the depth to 16 mm. Annie verifies the active model and asks where the learner would change the width. [Make a taller tile](../../examples/scripts/annie-first-design.limo.jsonc)
-- **Open the right tool.** Find a solid in the Browser, measure one dimension, close Measure, and find the last modeling step. Ask what information each panel holds. [Measure an upright wall](../../examples/scripts/show-me-measure.limo.jsonc)
-- **Follow the design over time.** Compare a flat sketch, its extruded body, and a saved model history. Explain how CAD lets you revisit the dimensions that made a part. For a follow-up, compare making a paper template, drawing the same object in 2D, and inspecting the editable 3D model.
+## Lesson material
 
-## Design a part
+- [From paper views to editable CAD](../../knowledge/machine-design/concepts/cad-from-views-to-features.md) connects technical drawing, Sketchpad, the Limo interface and feature history.
+- The bundled **Help** index includes the feature demonstrations. Follow Sketch, Extrude and Hole with Cut, Fillet, Pattern, Shell and Measure. Run each demonstration in an isolated lesson tab before asking a learner to repeat it in an editable practice design.
+- [FDM design](../../knowledge/machine-design/concepts/dfam-fdm-overview.md), [printed holes and fit](../../knowledge/machine-design/concepts/am-fdm-holes-fit-allowances.md), [supports and overhangs](../../knowledge/machine-design/concepts/am-supports-overhangs.md) and [layers and loading](../../knowledge/machine-design/concepts/am-fdm-load-layers-infill.md) are bundled reference pages.
+- [Motion, sensing and control](../../knowledge/machine-design/concepts/mechatronics-motion-sensing.md), [mechanisms](../../knowledge/machine-design/concepts/mechanisms-overview.md), [inspection](../../knowledge/machine-design/concepts/inspection-metrology-bridge.md) and [simulation verification](../../knowledge/machine-design/concepts/simulation-verification.md) connect a CAD part to the job a machine must do.
 
-- **Build from a closed outline.** Rebuild a rectangle from four edges and extrude it. If the operation is rejected, locate the open corner, repair it, then check that one solid was created. [Extrude a closed profile](../../examples/scripts/extrude-basics.limo.jsonc)
-- **Choose what should stay the same.** Predict whether a second side will follow a driving width, change one dimension, and measure both sides. [Annie’s box width](../../examples/scripts/annie-box-width.limo.jsonc)
-- **Move a mounting hole.** Choose one change that leaves more material at a nearby edge. Change the center or diameter, then measure what moved. Use the exercise’s stated target and discuss what information a real design would need. [Mounting-hole practice](../../examples/scripts/annie-hole-edge-clearance.limo.jsonc)
-- **Feature exercises.** Follow the same pattern for Cut, Fillet, Pattern, and Shell. Give each exercise a part that uses the operation for a reason, one visible prediction, an editable demonstration, and a CAD check tied to the resulting feature or geometry.
+## Settings and cloud behavior
 
-## Design for a filament printer
+Annie starts off. Turning her on in an ordinary desktop profile opens Grok setup if necessary. The approval action opens the device page with its code prefilled. The authenticated catalog selects Grok 4.7 when available. On Windows, Annie keeps the refresh credential in Windows Credential Manager for the CAD profile and can resume on the next start. Only an already-enabled profile attempts to reconnect automatically. Annie can speak through the system voice. Captions and on-screen answers work independently of the speaker, and microphone controls are hidden by default.
 
-- **Choose a face for the bed.** Compare a bracket in two orientations and predict where each needs support. Use the existing slicer preview to compare the result, then ask which surfaces matter for how the bracket will be used. [Supports and overhangs](../../knowledge/machine-design/concepts/am-supports-overhangs.md)
-- **Design a fitting pair.** Choose two clearances for a small slide or pin and compare the nominal geometry. Inspect a printed coupon with a parent and compare the physical fit with the CAD numbers. Save what worked for that machine, material, and settings. [Fit coupon](../../examples/scripts/turbine-fit-coupons.limo.jsonc) · [Printed holes and fit](../../knowledge/machine-design/concepts/am-fdm-holes-fit-allowances.md)
-- **Follow the layers.** Explain why a part printed on its side might behave differently from the same part printed flat. Compare a slicer layer preview with the directions in which the part will be loaded. [Layers and loading](../../knowledge/machine-design/concepts/am-fdm-load-layers-infill.md)
+Ordinary orbit, zoom, edits, lesson answers, narration and geometry checks are local. **Ask Annie** and some rejected CAD operations can request a brief cloud explanation. The desktop uses the active model revision, local help, operation catalog and preferences to assemble bounded context. It permits one outstanding coaching request, with at least 20 seconds between starts and up to six starts per hour. An answer arriving for a different document or revision is discarded. This desktop hint path uses a single low-effort Responses request. The multi-step CLI reviewer verifies a draft on the same WebSocket when available and can replay encrypted reasoning over HTTP. The cache key stays consistent for a document and model. [Grok model and reasoning options](https://docs.x.ai/developers/models/grok-4.7) ? [Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses)
 
-## Authoring and trial
+## Author an activity and try it
 
-- Give a lesson a stable recipe ID and keep its place in the curriculum editable. Each activity should have a specific action the learner can demonstrate and a recovery path after an error.
-- Use `Show me` for a repeatable, isolated demonstration. Observe the learner’s actual actions and assess using CAD state. Use AI for a different way to explain, for a targeted hint, or for connecting the lesson to another design.
-- The first native trial uses system speech for voice out, on-screen choices, and a separate practice tab. Cloud review still uses the existing Grok CLI. The native AI setup and lesson reasoning integration are separate work.
-- For feedback, observe whether a child can find the next action, recover from a wrong choice, and explain the outcome. Ask the parent to note voice timing and interruptions. Change one of the explanation, action, or demonstration at a time so a second trial can distinguish them.
+Give each script a stable ID and each task one visible action. Keep the order in the desktop course list. Let the learner make a prediction, use Show me if needed, and check the actual CAD state after the action. Try a wrong answer and wrong edit before the correct one. Return to the previous design and compare its dimensions. Listen for a direction that sounds clear when spoken and tell whether it can be followed without an adult locating a button.
 
-[Instructional reference for hands-on tasks and immediate guidance](https://www.synthesis.com/about)
+Use a parent-observed session to see when the learner can explain the result, which control they cannot find, and whether narration lands at the right time. Change one element before the next trial so the observations are comparable.

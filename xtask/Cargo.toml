@@ -30,7 +30,7 @@ toml_edit.workspace = true
 sha2.workspace = true
 zip = { workspace = true, features = ["deflate"] }
 ureq.workspace = true
-tungstenite = { version = "=0.30.0", features = ["rustls-tls-webpki-roots"] }
+limo-cad-annie-ai = { path = "../crates/annie-ai" }
 time = { workspace = true, features = ["parsing"] }
 tar.workspace = true
 flate2 = { workspace = true, features = ["rust_backend"] }

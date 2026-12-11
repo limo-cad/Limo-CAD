@@ -1,8 +1,7 @@
 //! Read-only design reviews for human and agent designers.
 mod finding;
-mod grok;
+use limo_cad_annie_ai as grok;
 mod input;
-mod oauth;
 
 use anyhow::{bail, ensure, Context, Result};
 use input::{Design, Observer, SessionEnded};

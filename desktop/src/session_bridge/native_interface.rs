@@ -988,6 +988,12 @@ pub(crate) fn finish_mutation(
     operation: &str,
     result: NativeMutationResult,
 ) -> Value {
+    controller::annie_cloud::record_operation(
+        world,
+        &result.context,
+        result.engine_revision,
+        operation,
+    );
     let prepared = world
         .remove_resource::<PreparedNativePresentation>()
         .filter(|prepared| {

@@ -342,6 +342,18 @@ pub(super) fn annie_enabled(world: &World) -> bool {
         })
 }
 
+pub(super) fn coaching_preferences(world: &World) -> Value {
+    let current = world
+        .get_resource::<Settings>()
+        .map(|settings| settings.effective());
+    json!({"current":current, "running_kernel":KernelPreference::running(), "available":{
+        "theme":["system","light","dark"], "ui_scale":crate::app_preferences::UI_SCALE_OPTIONS,
+        "locale":limo_cad_mcp::lessons::LOCALES,
+        "six_dof_speed":{"min":preferences::MIN_SIX_DOF_SPEED,"max":preferences::MAX_SIX_DOF_SPEED},
+        "gpu_stock_removal":[false,true], "annie":[false,true], "kernel":["occt","limo"],
+    }})
+}
+
 pub(super) fn toggle_annie(world: &mut World) -> Value {
     let enabled = !annie_enabled(world);
     patch_preferences(

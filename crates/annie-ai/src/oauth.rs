@@ -7,7 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use super::grok::Rejected;
+use super::{CredentialSlot, Rejected};
 
 const DEVICE_URL: &str = "https://auth.x.ai/oauth2/device/code";
 const TOKEN_URL: &str = "https://auth.x.ai/oauth2/token";
@@ -38,22 +38,49 @@ fn default_interval() -> u64 {
     5
 }
 
+pub struct DeviceApproval {
+    pub url: String,
+    pub code: String,
+    pub expires_seconds: u64,
+}
+
 pub(super) struct Subscription {
     http: ureq::Agent,
     access: String,
     refresh: String,
     refresh_at: Instant,
+    slot: Option<CredentialSlot>,
 }
 
 impl Subscription {
-    pub(super) fn sign_in() -> Result<Self> {
-        let http = ureq::Agent::config_builder()
+    fn agent() -> ureq::Agent {
+        ureq::Agent::config_builder()
             .https_only(true)
             .max_redirects(0)
             .http_status_as_error(false)
             .timeout_global(Some(Duration::from_secs(20)))
             .build()
-            .into();
+            .into()
+    }
+
+    pub(super) fn resume(slot: &CredentialSlot) -> Option<Self> {
+        let refresh = slot.load()?;
+        valid_token(Some(&refresh))?;
+        Some(Self {
+            http: Self::agent(),
+            access: String::new(),
+            refresh,
+            refresh_at: Instant::now(),
+            slot: Some(slot.clone()),
+        })
+    }
+
+    pub(super) fn sign_in(
+        approval: &mut impl FnMut(DeviceApproval),
+        cancelled: &impl Fn() -> bool,
+        slot: Option<CredentialSlot>,
+    ) -> Result<Self> {
+        let http = Self::agent();
         let (status, body) = post(
             &http,
             DEVICE_URL,
@@ -80,29 +107,43 @@ impl Subscription {
                 && verification_url(&device.verification_uri),
             "Invalid Grok device authorization"
         );
-        if let Some(url) = device.prefilled_url() {
-            eprintln!("Grok approval required before review\n{url}");
-        }
-        eprintln!(
-            "For manual entry, open {} and use code {}",
-            device.verification_uri, device.user_code
-        );
+        let url = device
+            .prefilled_url()
+            .map(str::to_owned)
+            .unwrap_or_else(|| {
+                let (base, fragment) = device.verification_uri.split_once('#').map_or(
+                    (device.verification_uri.as_str(), ""),
+                    |(base, fragment)| (base, fragment),
+                );
+                let separator = if base.contains('?') { '&' } else { '?' };
+                if fragment.is_empty() {
+                    format!("{base}{separator}user_code={}", device.user_code)
+                } else {
+                    format!("{base}{separator}user_code={}#{fragment}", device.user_code)
+                }
+            });
+        approval(DeviceApproval {
+            url,
+            code: device.user_code.clone(),
+            expires_seconds: device.expires_in,
+        });
         let expires = Instant::now()
             .checked_add(Duration::from_secs(device.expires_in))
             .context("Invalid Grok login expiry")?;
         let mut interval = Duration::from_secs(device.interval.max(1));
         let mut pending = 0u32;
         let mut retries = 0u32;
-        eprintln!(
-            "Waiting for Grok approval for up to {} seconds.",
-            device.expires_in
-        );
         loop {
-            thread::sleep(interval.min(expires.saturating_duration_since(Instant::now())));
-            ensure!(
-                Instant::now() < expires,
-                "Grok device code expired ({pending} approval-pending replies, {retries} retryable failures)"
-            );
+            let wait = interval.min(expires.saturating_duration_since(Instant::now()));
+            let next = Instant::now() + wait;
+            while Instant::now() < next {
+                ensure!(!cancelled(), "Grok setup cancelled");
+                thread::sleep(
+                    Duration::from_millis(150).min(next.saturating_duration_since(Instant::now())),
+                );
+            }
+            ensure!(!cancelled(), "Grok setup cancelled");
+            ensure!(Instant::now() < expires, "Grok device code expired ({pending} approval-pending replies, {retries} retryable failures)");
             let response = post(
                 &http,
                 TOKEN_URL,
@@ -115,12 +156,17 @@ impl Subscription {
             match response {
                 Ok((200, token)) => {
                     let (access, refresh, refresh_at) = parse_token(&token, None)?;
-                    eprintln!("Grok sign-in complete.");
+                    if !cancelled() {
+                        if let Some(slot) = &slot {
+                            slot.save(&refresh);
+                        }
+                    }
                     return Ok(Self {
                         http,
                         access,
                         refresh,
                         refresh_at,
+                        slot,
                     });
                 }
                 Ok((status, body)) => {
@@ -142,6 +188,15 @@ impl Subscription {
 
     pub(super) fn access(&mut self, force_refresh: bool) -> Result<&str> {
         if force_refresh || Instant::now() >= self.refresh_at {
+            static REFRESH: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _guard = REFRESH
+                .lock()
+                .map_err(|_| anyhow!("Grok refresh unavailable"))?;
+            if let Some(current) = self.slot.as_ref().and_then(CredentialSlot::load) {
+                if let Some(token) = valid_token(Some(&current)) {
+                    self.refresh = token.to_owned();
+                }
+            }
             let (status, body) = post(
                 &self.http,
                 TOKEN_URL,
@@ -155,6 +210,13 @@ impl Subscription {
                 bail!("Grok token refresh temporarily unavailable (HTTP {status})");
             }
             if status != 200 {
+                if body["error"] == "invalid_grant" || matches!(status, 401 | 403) {
+                    if let Some(slot) = &self.slot {
+                        if slot.load().as_deref() == Some(self.refresh.as_str()) {
+                            slot.clear();
+                        }
+                    }
+                }
                 return Err(Rejected(format!(
                     "Grok token refresh rejected (HTTP {status}). Sign in again."
                 ))
@@ -163,6 +225,9 @@ impl Subscription {
             let (access, refresh, refresh_at) = parse_token(&body, Some(&self.refresh))
                 .map_err(|_| Rejected("Invalid Grok refresh response. Sign in again.".into()))?;
             self.access = access;
+            if let Some(slot) = &self.slot {
+                slot.save(&refresh);
+            }
             self.refresh = refresh;
             self.refresh_at = refresh_at;
         }

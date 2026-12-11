@@ -449,10 +449,13 @@ pub(super) fn run(
                         Some("hole-edge-clearance") => {
                             super::super::annie::start_practice(world, &owner)
                         }
-                        Some(super::super::annie_tutor::RECIPE) => {
-                            super::super::annie_tutor::start(world, &owner)
+                        Some(id) => {
+                            use super::super::annie_tutor::{self, Activity};
+                            if let Some(activity) = Activity::for_recipe(id) {
+                                annie_tutor::start(world, &owner, activity);
+                            }
                         }
-                        _ => {}
+                        None => {}
                     }
                     output["script_started"] = json!({"name":loaded.name,"path":loaded.path});
                 }
