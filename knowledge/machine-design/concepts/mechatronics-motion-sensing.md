@@ -3,6 +3,7 @@ type: Concept
 title: Motion, sensing and control in a machine
 description: Give a mechanism a job and trace how an actuator, a sensor and a controller carry it out.
 status: draft
+sources: mit-2007
 topics: mechatronics, machine-elements, mechanisms, teaching, simulation
 keywords: motor, actuator, sensor, encoder, switches, feedback loop, control, drive, wiring, load, stroke, robot, repeatability
 related_recipes: d-screw-vise, vertical-axis-turbine
