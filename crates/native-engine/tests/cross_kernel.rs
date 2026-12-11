@@ -309,6 +309,18 @@ fn counted(key: &str) -> bool {
         .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
 }
 
+fn scene_edge_keys(host: &NativeEngineHost) -> Vec<String> {
+    let scene = host.solid_scene_snapshot();
+    assert_eq!(scene.bodies.len(), 1);
+    let mut keys: Vec<_> = scene.bodies[0]
+        .edges
+        .iter()
+        .map(|edge| edge.key.clone())
+        .collect();
+    keys.sort_unstable();
+    keys
+}
+
 #[test]
 fn a_project_finished_on_one_kernel_opens_on_the_other() {
     for (first, second) in [("occt", "limo"), ("limo", "occt")] {
@@ -361,6 +373,22 @@ fn a_project_finished_on_one_kernel_opens_on_the_other() {
         assert!(after["fillets"].as_array().unwrap().is_empty());
         let surviving_key = after["chamfers"][0]["edge_keys"][0].as_str().unwrap();
         assert!(native(first, surviving_key), "{surviving_key}");
+
+        // A cold tab must also rebuild on its original backend while the
+        // process default is still set to the second document's backend.
+        let before_eviction = scene_edge_keys(&made);
+        assert!(!before_eviction.is_empty());
+        ok(made.bind_project_session("cold-original"));
+        ok(made.create_project_session("new-default"));
+        assert!(made
+            .evict_inactive_project_session("cold-original")
+            .unwrap());
+        ok(made.activate_project_session("cold-original"));
+        assert_eq!(
+            scene_edge_keys(&made),
+            before_eviction,
+            "reopened {first} tab with default {second}"
+        );
 
         // It is an ordinary project there: the round can be made larger,
         // and the chamfer after it still finds its edge.
