@@ -223,9 +223,13 @@ struct CachedPlacement {
 
 impl NativeEngine {
     fn new() -> Result<Self, String> {
+        Self::new_on(limo_cad_occt::limo_kernel_selected())
+    }
+
+    fn new_on(uses_limo_kernel: bool) -> Result<Self, String> {
         Ok(Self {
             manager: SketchManager::new(),
-            kernel: OcctKernel::new()
+            kernel: OcctKernel::new_on(uses_limo_kernel)
                 .map_err(|error| format!("native OCCT kernel failed to initialize: {error}"))?,
             geometry_proof: None,
             geometry_revision: 1,
