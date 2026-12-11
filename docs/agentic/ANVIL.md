@@ -51,6 +51,10 @@ Select **Creative** in the desktop toolbar once. Annie explores completed design
 
 When **Ideas** appears with a count, select it to open an editable draft in a new tab. The draft note describes what Annie built or changed. The source stays in its own tab with its existing save path, and drafts can be saved separately. Return to the source to review the next idea. Annie waits through transient CAD edits and only offers drafts that match the completed source revision. Select **Creative** again to stop new creative work.
 
+## Learn with Annie
+
+Select **Learn** in the Annie toolbar, or open **Annie: Make a taller tile** in the script library. Choose **Run in new design**. Annie asks you to predict what Extrude will change, reads her prompt aloud on Windows, and waits for a click. Use **Mute lesson** to keep the exercise on screen. Use **Show me** for the existing Extrude demonstration. The exercise checks the completed CAD model after each edit. [The lesson sequence](annie-learning.md)
+
 ## Mechanical design practice
 
 Annie's plate review reports the nominal ligament, the material remaining between a bore and the nearest outside edge. It checks completed models with one straight rectangular stock extrusion and one simple, perpendicular through-hole near an edge. The next check asks the designer to compare the result with their requirement. A material, load, and process decision belongs to the designer.

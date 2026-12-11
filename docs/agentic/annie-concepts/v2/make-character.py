@@ -50,7 +50,7 @@ def smile(faces):
             oval(faces, 5, center, (.50, .37, .50), slices=8, stacks=4)
 
 
-def character_parts():
+def character_parts(articulated_brows=False):
     yield "Body", (0, 0, 6), [
         (material, [(x, y, z * 1.22 + 6) for x, y, z in points])
         for material, points in base["shape"]()
@@ -67,7 +67,10 @@ def character_parts():
             dx = i - 2
             oval(brow, 6, (x + dx * 1.7, -19.0, 53.6 - .3 * dx * dx),
                  (1.4, .75, .62), slices=10, stacks=6)
-        yield "Body", (0, 0, 6), brow
+        if articulated_brows:
+            yield side + "Brow", (x, -19.0, 53.6), brow
+        else:
+            yield "Body", (0, 0, 6), brow
     expression = []
     smile(expression)
     yield "Body", (0, 0, 6), [

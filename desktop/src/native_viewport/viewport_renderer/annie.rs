@@ -6,7 +6,7 @@ use std::{
 };
 
 const MODEL: &[u8] = include_bytes!("../../../../assets/annie/studio/3d/annie.glb");
-const JOINTS: [&str; 9] = [
+const JOINTS: [&str; 11] = [
     "Body",
     "LeftLeg",
     "RightLeg",
@@ -16,12 +16,15 @@ const JOINTS: [&str; 9] = [
     "RightPupil",
     "LeftShin",
     "RightShin",
+    "LeftBrow",
+    "RightBrow",
 ];
 const BODY: usize = 0;
 const FEET: usize = 1;
 const ARMS: usize = 3;
 const PUPILS: usize = 5;
 const SHINS: usize = 7;
+const BROWS: usize = 9;
 
 #[derive(Resource, Default)]
 pub(super) struct Presence {
@@ -388,10 +391,28 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
     let now = Instant::now();
     world.resource_scope(|world, mut presence: Mut<Presence>| {
         let model = world.resource::<ModelResource>();
-        let target = world
+        let cue = world
             .get_resource::<AnnieTarget>()
-            .filter(|target| target.document == model.session_id)
-            .map(|target| target.body_id);
+            .filter(|target| target.document == model.session_id);
+        let expression = cue.map_or(AnnieExpression::Rest, |target| target.expression);
+        let target = cue.map(|target| target.body_id);
+        let express = |mut pose: Pose| {
+            match expression {
+                AnnieExpression::Rest => {}
+                AnnieExpression::Question => {
+                    pose.joints[BROWS].translation.y += 0.0021;
+                    pose.joints[BROWS + 1].translation.y += 0.0009;
+                    pose.joints[ARMS].rotation *= Quat::from_rotation_z(-0.24);
+                }
+                AnnieExpression::Encourage => {
+                    for side in 0..2 {
+                        pose.joints[BROWS + side].translation.y += 0.0014;
+                    }
+                    pose.joints[ARMS + 1].rotation *= Quat::from_rotation_z(0.35);
+                }
+            }
+            pose
+        };
         let owner_changed = presence.owner != model.session_id;
         if owner_changed {
             presence.owner.clone_from(&model.session_id);
@@ -452,9 +473,14 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
         let camera = camera_projection(view, (size.x as f32, size.y as f32))?;
         let camera_busy = navigating || presence.quiet_at.is_some_and(|deadline| now < deadline);
         if camera_busy {
-            let pose = presence
-                .docked
-                .map(|docked| docked.pose(&camera, layout, false));
+            let pose = presence.docked.map(|docked| {
+                let mut pose = docked.pose(&camera, layout, false);
+                if let Some((_, previous)) = presence.last {
+                    pose.joints[BROWS..].copy_from_slice(&previous.joints[BROWS..]);
+                    pose.joints[ARMS..PUPILS].copy_from_slice(&previous.joints[ARMS..PUPILS]);
+                }
+                pose
+            });
             return pose;
         }
         let settled = presence.quiet_at.take().is_some();
@@ -462,13 +488,13 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
         let retarget = layout.requested
             && previous_layout.is_some_and(|old| old.focus != layout.focus || !old.requested);
         if let Some(docked) = presence.docked.filter(|_| !retarget || settled) {
-            let pose = docked.pose(&camera, layout, true);
+            let pose = express(docked.pose(&camera, layout, true));
             presence.last = Some((camera, pose));
             return Some(pose);
         }
         if previous_layout == Some(layout) && !settled {
             if let Some(walk) = &presence.walk {
-                let pose = walk.pose(now);
+                let pose = express(walk.pose(now));
                 presence.last = Some((camera, pose));
                 return Some(pose);
             }
@@ -488,7 +514,7 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
                         .and_then(|(camera, pose)| Docked::capture(&camera, pose))
                 })
                 .unwrap_or_else(Docked::fallback);
-            let pose = docked.pose(&camera, layout, true);
+            let pose = express(docked.pose(&camera, layout, true));
             presence.docked = Some(docked);
             presence.walk = None;
             presence.last = Some((camera, pose));
@@ -512,7 +538,7 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
             .unwrap_or(parking.foot);
         let from_focus = previous.as_ref().map_or(layout.focus, |walk| walk.focus);
         let walk = Walk::new(parking, start, from_focus, layout.focus, now);
-        let pose = walk.pose(now);
+        let pose = express(walk.pose(now));
         presence.docked = None;
         presence.walk = Some(walk);
         presence.last = Some((camera, pose));
@@ -793,7 +819,7 @@ fn spawn_rig(world: &mut World) -> Option<Rig> {
         .id();
     let mut joints = [(root, Vec3::ZERO); JOINTS.len()];
     for (index, joint) in parts.into_iter().enumerate() {
-        let parent = if (ARMS..SHINS).contains(&index) {
+        let parent = if (ARMS..SHINS).contains(&index) || index >= BROWS {
             joints[BODY].0
         } else {
             root

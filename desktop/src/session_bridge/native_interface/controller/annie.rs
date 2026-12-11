@@ -1,5 +1,5 @@
 use super::*;
-use crate::native_viewport::AnnieTarget;
+use crate::native_viewport::{AnnieExpression, AnnieTarget};
 use limo_cad_project_file::PublicationReceipt;
 use limo_cad_session_publication::{
     annie::{self, finding, Review},
@@ -634,6 +634,13 @@ impl State {
             .map(|body_id| AnnieTarget {
                 document: owner.document_id.clone(),
                 body_id,
+                expression: if question {
+                    AnnieExpression::Question
+                } else if tutor.is_some() && finding.title == "You made it taller" {
+                    AnnieExpression::Encourage
+                } else {
+                    AnnieExpression::Rest
+                },
             });
         if world.get_resource::<AnnieTarget>() != target.as_ref() {
             if let Some(target) = target {

@@ -24,11 +24,42 @@ POSES = {
 }
 
 
+def game_parts(study):
+    # The viewport uses a warm edge band and independently posed brows.
+    for name, pivot, faces in study["character_parts"](articulated_brows=True):
+        yield name, pivot, faces
+    cast = study["base"]
+    low = cast["rounded_ring"](9.8, -24.08, 36.08, 23.08, 2.98)
+    high = cast["rounded_ring"](13.0, -24.08, 36.08, 23.08, 2.98)
+    band = []
+    cast["shell"](band, low, high, 3)
+    yield "Body", (0, 0, 6), band
+
+
+def smooth_triangles(faces, triangulate):
+    # Keep material borders and definite ridges. Round the connected faces
+    # inside each material without adding vertices to the render mesh.
+    triangles = list(triangulate(faces))
+    adjacent = {}
+    for slot, points, normal in triangles:
+        for point in points:
+            adjacent.setdefault((slot, point), set()).add(normal)
+    for slot, points, normal in triangles:
+        normals = []
+        for point in points:
+            neighbors = [n for n in sorted(adjacent[slot, point])
+                         if sum(a * b for a, b in zip(n, normal)) > 0.74]
+            direction = tuple(sum(n[i] for n in neighbors) for i in range(3))
+            length = math.hypot(*direction)
+            normals.append(tuple(x / length for x in direction))
+        yield slot, points, normals
+
+
 def export_mesh():
     study = runpy.run_path(str(STUDY))
     # Raising the casting leaves visible ankles between the body and the original boots.
     groups = {}
-    for name, pivot, faces in study["character_parts"]():
+    for name, pivot, faces in game_parts(study):
         x, y, z = pivot
         lift = 0 if name.endswith("Leg") else 12
         center_pupil = 1.3 if name.endswith("Pupil") else 0
@@ -69,17 +100,17 @@ def export_mesh():
 
     indices = {}
     for name, (pivot, faces) in groups.items():
-        parent = indices["Body"] if name.endswith(("Arm", "Pupil")) else 0
+        parent = indices["Body"] if name.endswith(("Arm", "Pupil", "Brow")) else 0
         parent_pivot = groups["Body"][0] if parent else (0, 0, floor)
         rest = gltf_vector([a - b for a, b in zip(pivot, parent_pivot)])
         indices[name] = len(nodes)
         nodes[parent].setdefault("children", []).append(len(nodes))
         nodes.append({"name": name, "translation": rest, "mesh": len(meshes)})
         slots = {}
-        for material, vertices, (nx, ny, nz) in study["base"]["mesh_data"](faces):
+        for material, vertices, shading in smooth_triangles(faces, study["base"]["mesh_data"]):
             positions, normals = slots.setdefault(material, ([], []))
             positions.extend(gltf_vector([a - b for a, b in zip(v, pivot)]) for v in vertices)
-            normals.extend([(nx, nz, -ny)] * 3)
+            normals.extend((nx, nz, -ny) for nx, ny, nz in shading)
         meshes.append({"primitives": [
             {"attributes": {"POSITION": stream(p, "VEC3", True), "NORMAL": stream(n, "VEC3")},
              "mode": 4, "material": slot} for slot, (p, n) in sorted(slots.items())
@@ -121,13 +152,17 @@ def export_mesh():
                 track(pupil, "translation", [(x + degree * .0004, y, z) for _, degree, _ in keys])
         clips.append(clip)
 
+    materials = list(study["MATERIALS"])
+    materials[0] = ("Graphite casting", [0.22, 0.22, 0.28], 0.28, 0.53)
+    materials[1] = ("Satin machined face", [0.47, 0.43, 0.54], 0.49, 0.32)
+    materials[3] = ("Terracotta enamel", [0.89, 0.24, 0.045], 0.04, 0.40)
     model = {
         "asset": {"version": "2.0", "generator": "Limo CAD Annie content library"},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": nodes, "meshes": meshes,
         "materials": [
             {"name": name, "pbrMetallicRoughness": {
                 "baseColorFactor": [*rgb, 1], "metallicFactor": metal, "roughnessFactor": rough
-            }} for name, rgb, metal, rough in study["MATERIALS"]
+            }} for name, rgb, metal, rough in materials
         ],
         "animations": clips, "buffers": [{"byteLength": len(payload)}],
         "bufferViews": views, "accessors": accessors,
