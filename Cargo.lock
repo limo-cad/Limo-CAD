@@ -760,6 +760,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
+name = "limo-cad-annie-ai"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tungstenite",
+ "ureq",
+ "windows",
+]
+
+[[package]]
 name = "limo-cad-assembly"
 version = "0.3.0"
 dependencies = [
@@ -2576,6 +2589,7 @@ dependencies = [
  "base64 0.23.1",
  "find-msvc-tools",
  "flate2",
+ "limo-cad-annie-ai",
  "limo-cad-core",
  "limo-cad-export",
  "limo-cad-project-file",
@@ -2593,7 +2607,6 @@ dependencies = [
  "tempfile",
  "time",
  "toml_edit",
- "tungstenite",
  "ureq",
  "windows",
  "zip",

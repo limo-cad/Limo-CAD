@@ -1,0 +1,18 @@
+[package]
+name = "limo-cad-annie-ai"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+anyhow.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+# Keep the TLS provider aligned across the separately locked CLI and desktop.
+ureq = "=3.5.2"
+tungstenite = { version = "=0.30.0", features = ["rustls-tls-webpki-roots"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_Security_Credentials"] }

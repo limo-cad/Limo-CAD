@@ -27,6 +27,7 @@ use std::{
 };
 
 pub(crate) mod annie;
+pub(crate) mod annie_cloud;
 mod annie_creative;
 mod annie_tutor;
 mod annie_voice;
@@ -2746,7 +2747,8 @@ fn synchronize(
     measure::synchronize(world, camera, services, &owner, width, height)?;
     let browser_visible =
         !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
-    let annie_enabled = app_settings::annie_enabled(world);
+    annie_cloud::poll(world, services);
+    let annie_enabled = annie_cloud::enabled(world);
     native_viewport::set_annie_enabled(world, annie_enabled);
     if let Some(annie) = &state.annie {
         annie.feed.creative.configure(
@@ -2768,11 +2770,15 @@ fn synchronize(
         );
     }
     files::synchronize(world, services, &owner, width, height)?;
+    if annie_enabled && visible && !presentation::lesson_running(world, &owner) {
+        annie_tutor::observe_view(world, &owner);
+    }
     let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
         annie.feed.configure(
             annie_enabled,
             annie::practice_document(world),
-            annie_tutor::phase(world, &owner).map(|phase| (owner.document_id.as_str(), phase)),
+            annie_tutor::active(world, &owner)
+                .map(|progress| (owner.document_id.as_str(), progress)),
         );
         if annie_enabled
             && browser_visible

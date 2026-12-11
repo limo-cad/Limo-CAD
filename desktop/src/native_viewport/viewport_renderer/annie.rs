@@ -93,6 +93,11 @@ impl Walk {
         }
     }
 
+    fn moving(&self, now: Instant) -> bool {
+        self.steps > 0
+            && now.saturating_duration_since(self.started).as_secs_f32() < self.steps as f32 * 0.24
+    }
+
     fn pose(&self, now: Instant) -> Pose {
         let elapsed = now.saturating_duration_since(self.started).as_secs_f32();
         let focus = self
@@ -240,7 +245,7 @@ fn park(
         let rotation =
             Quat::from_rotation_z(facing.to_angle() + FRAC_PI_2) * Quat::from_rotation_x(FRAC_PI_2);
         for y in [preferred_y, -0.58, -0.72, -0.40, -0.24, 0.0, 0.22] {
-            for size_factor in [2.2, 1.8, 1.4] {
+            for size_factor in [2.55, 2.2, 1.8, 1.4] {
                 for x in [0.76, 0.83, 0.68, 0.60] {
                     let ray = camera.forward
                         + camera.right * (x * side * camera.aspect * camera.tangent)
@@ -433,7 +438,14 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
                 && !model.transient_model
                 && !section_view::active(world)
             {
-                layout(world, model, view, target)
+                layout(world, model, view, target).or_else(|| {
+                    model.document.scene.bodies.is_empty().then_some(Layout {
+                        min: -Vec3::splat(0.01),
+                        max: Vec3::splat(0.01),
+                        focus: Vec3::ZERO,
+                        requested: false,
+                    })
+                })
             } else {
                 None
             };
@@ -494,6 +506,9 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
         }
         if previous_layout == Some(layout) && !settled {
             if let Some(walk) = &presence.walk {
+                if walk.moving(now) {
+                    world.resource::<NativeInterfaceHandle>().request_redraw();
+                }
                 let pose = express(walk.pose(now));
                 presence.last = Some((camera, pose));
                 return Some(pose);
@@ -532,12 +547,40 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
             .map(|walk| walk.pose(now).root.translation)
             .filter(|start| {
                 retarget
-                    && start.distance(parking.foot) / parking.scale <= 0.26
+                    && (0.004..=0.26).contains(&(start.distance(parking.foot) / parking.scale))
                     && clear_at(&camera, occupied, *start, parking.scale, parking.side)
+            })
+            .or_else(|| {
+                if !layout.requested
+                    || (!retarget
+                        && !owner_changed
+                        && previous_layout.is_some_and(|old| old.requested))
+                {
+                    return None;
+                }
+                // Take a short approach within the same clear peripheral strip.
+                // A camera-only change reuses the docked pose above.
+                let outward = camera.right.with_z(0.0).try_normalize()? * parking.side;
+                let point = parking.foot + outward * (parking.scale * 0.044);
+                [0., 0.25, 0.5, 0.75, 1.]
+                    .into_iter()
+                    .all(|t| {
+                        clear_at(
+                            &camera,
+                            occupied,
+                            point.lerp(parking.foot, t),
+                            parking.scale,
+                            parking.side,
+                        )
+                    })
+                    .then_some(point)
             })
             .unwrap_or(parking.foot);
         let from_focus = previous.as_ref().map_or(layout.focus, |walk| walk.focus);
         let walk = Walk::new(parking, start, from_focus, layout.focus, now);
+        if walk.moving(now) {
+            world.resource::<NativeInterfaceHandle>().request_redraw();
+        }
         let pose = express(walk.pose(now));
         presence.docked = None;
         presence.walk = Some(walk);

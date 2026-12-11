@@ -113,9 +113,11 @@ Desktop, MCP, and script edits that reach the attached document's completed mode
 
 The observer reads the current model through MCP and writes the native finding through the private session registry when requested. Annie's MCP calls are limited to attachment, refresh, session status and project-model inspection. Designers decide when to act on a finding or run a lesson.
 
-## Native 3D preview
+## Annie in the native viewport
 
-Build the desktop from this branch and open a design with solid bodies. Use the Annie switch or set the preview default for the launch.
+The desktop starts with Annie disabled. Choose **Annie** and complete Grok device approval to enable her. **Learn** opens the [guided practice sequence](annie-learning.md). **Ask Annie** requests a focused explanation using the active revision, local Help and tool catalog. Voice narration and lesson checks run locally.
+
+For developer trials, run the prototype in a separate configuration and session registry. The preview flag enables the local viewport without account setup.
 
 ~~~powershell
 $env:LIMO_CAD_ANNIE_PREVIEW = '1'

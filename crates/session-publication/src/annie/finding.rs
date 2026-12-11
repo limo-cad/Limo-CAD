@@ -240,11 +240,37 @@ fn operation_failure(model: &Map<String, Value>) -> Option<Candidate> {
     ))
 }
 
-struct PlateHole {
-    body_id: u64,
-    diameter: f64,
-    size: [f64; 3],
-    center: [f64; 2],
+pub struct PlateHole {
+    pub body_id: u64,
+    pub diameter: f64,
+    pub size: [f64; 3],
+    pub center: [f64; 2],
+}
+
+/// Read the nominal dimensions of one checked straight rectangular plate and hole.
+pub fn plate_through_hole(model: &Map<String, Value>) -> Option<PlateHole> {
+    let [sketch] = model.get("sketches")?.as_array()?.as_slice() else {
+        return None;
+    };
+    let [extrusion] = model.get("extrudes")?.as_array()?.as_slice() else {
+        return None;
+    };
+    let [hole] = model.get("holes")?.as_array()?.as_slice() else {
+        return None;
+    };
+    let [body] = extrusion["new_body_ids"].as_array()?.as_slice() else {
+        return None;
+    };
+    if extrusion["operation"] != "new_body"
+        || extrusion["profile_indices"] != json!([0])
+        || !extrusion["source_face"].is_null()
+        || extrusion["taper_angle_deg"].as_f64()? != 0.
+        || sketch["plane"] != json!({"type":"origin_plane","plane":"xy"})
+        || extrusion["sketch_name"] != sketch["name"]
+    {
+        return None;
+    }
+    plate_hole(model, sketch, extrusion, hole, body.as_u64()?)
 }
 
 /// Recover nominal geometry only from the supported and completed feature chain.

@@ -549,7 +549,9 @@ pub(crate) fn synchronize(
             picker,
         )?;
         let available = ((width
-            - if width >= 870. {
+            - if width >= 1030. && super::super::annie_cloud::status(world).is_some() {
+                815.
+            } else if width >= 870. {
                 686.
             } else if width >= 790. {
                 616.
@@ -1437,9 +1439,11 @@ pub(crate) fn synchronize(
                 picker,
             )?;
         }
-        let enabled = super::super::app_settings::annie_enabled(world);
-        let label = if enabled {
+        let enabled = super::super::annie_cloud::enabled(world);
+        let label = if super::super::app_settings::annie_enabled(world) {
             "Turn Annie off"
+        } else if super::super::annie_cloud::setup_pending(world) {
+            "Cancel Annie setup"
         } else {
             "Turn Annie on"
         };
@@ -1456,7 +1460,7 @@ pub(crate) fn synchronize(
             None,
             42,
         )?;
-        if width >= 790. {
+        if enabled && width >= 790. {
             let status = super::super::annie_creative::status(world, &owner.document_id);
             let label = if status.is_some() {
                 "Turn Annie creative mode off"
@@ -1504,6 +1508,32 @@ pub(crate) fn synchronize(
                 )?;
             }
         }
+        if width >= 1030. || (!enabled && width >= 765.) {
+            if let Some((label, caption, action)) = super::super::annie_cloud::status(world) {
+                let mut control = InterfaceControl::button("annie", label);
+                control.disabled = action.is_none();
+                let command = match action {
+                    Some(super::super::annie_cloud::Action::Approve) => {
+                        super::super::annie::Command::CloudApprove
+                    }
+                    Some(super::super::annie_cloud::Action::Reconnect) => {
+                        super::super::annie::Command::CloudReconnect
+                    }
+                    _ => super::super::annie::Command::CloudExplain,
+                };
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-cloud",
+                    control,
+                    Some(caption),
+                    NativeCommand::Annie(command),
+                    node(width - if enabled { 739. } else { 490. }, 0., 124., 28.),
+                    None,
+                    42,
+                )?;
+            }
+        }
         if enabled && width >= 870. {
             state.chrome.button(
                 world,
@@ -1512,7 +1542,7 @@ pub(crate) fn synchronize(
                 InterfaceControl::button("annie", "Learn with Annie"),
                 Some("Learn"),
                 NativeCommand::File(FileCommand::OpenExample(
-                    super::super::annie_tutor::RECIPE.into(),
+                    super::super::annie_tutor::FIRST_RECIPE.into(),
                 )),
                 node(width - 611., 0., 68., 28.),
                 None,
