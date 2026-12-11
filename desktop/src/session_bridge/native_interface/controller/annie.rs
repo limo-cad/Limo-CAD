@@ -16,13 +16,19 @@ const SURFACE: &str = "annie/review";
 pub(super) struct Feed {
     enabled: Arc<AtomicBool>,
     practice: Arc<Mutex<Option<String>>>,
+    tutor: Arc<Mutex<Option<(String, annie_tutor::Phase)>>>,
     latest: Arc<Mutex<Option<Arc<Review>>>>,
     pub(super) creative: annie_creative::Feed,
 }
 
 pub(super) struct Watch {
     next: Instant,
-    local: Option<(PublicationReceipt, bool, Arc<Review>)>,
+    local: Option<(
+        PublicationReceipt,
+        bool,
+        Option<annie_tutor::Phase>,
+        Arc<Review>,
+    )>,
 }
 
 impl Default for Watch {
@@ -144,6 +150,9 @@ struct Visual {
     lesson: Option<&'static str>,
     inspectable: bool,
     practice: bool,
+    tutor: bool,
+    question: bool,
+    muted: bool,
     voice_status: &'static str,
     voice_active: bool,
 }
@@ -156,6 +165,8 @@ pub(crate) enum Command {
     Inspect,
     CopyFeedback,
     EndPractice,
+    TutorAnswer(bool),
+    TutorAudio,
     Dismiss,
     Read,
     Listen,
@@ -276,6 +287,9 @@ pub(crate) fn reduce(
         if !app_settings::annie_enabled(world) {
             world.remove_resource::<Rejection>();
             annie_creative::stop(world);
+            if let Some(mut interaction) = world.get_resource_mut::<Interaction>() {
+                interaction.reset();
+            }
         }
         handle.request_redraw();
         return Ok(result);
@@ -298,6 +312,7 @@ pub(crate) fn reduce(
         .filter(|note| note.owner == action.context && note.generation == revision)
         .map(|note| note.finding.clone());
     let draft = annie_creative::draft_note(world, &action.context, revision);
+    let tutor = annie_tutor::phase(world, &action.context);
     let mut current = world
         .get_resource_mut::<Interaction>()
         .ok_or("Annie has no current note")?;
@@ -313,7 +328,26 @@ pub(crate) fn reduce(
         current.reset();
         return Err("Annie is waiting for the current design".into());
     }
+    if let Command::TutorAnswer(answer) = command {
+        current.job = None;
+        let result = annie_tutor::answer(world, &action.context, answer);
+        handle.request_redraw();
+        return result;
+    }
+    if command == Command::TutorAudio && tutor.is_some() {
+        current.job = None;
+        current.status = "";
+        let muted = annie_tutor::toggle_audio(world);
+        handle.request_redraw();
+        return Ok(json!({"muted":muted}));
+    }
     if command == Command::EndPractice {
+        if tutor.is_some() {
+            current.reset();
+            annie_tutor::finish(world);
+            handle.request_redraw();
+            return Ok(json!({"practice_ended":true}));
+        }
         if practice_document(world) != Some(action.context.document_id.as_str()) {
             return Err("The practice document changed".into());
         }
@@ -365,7 +399,15 @@ What worked or needs improvement?
             current.status = "";
         }
         Command::Read if annie_voice::AVAILABLE && current.job.is_none() => {
-            current.speak(annie_voice::Intent::Read, handle);
+            if let Some(finding) = review.finding.as_ref().filter(|_| tutor.is_some()) {
+                let words = format!(
+                    "{} {} {}",
+                    finding.title, finding.observation, finding.action
+                );
+                current.start(annie_voice::Request::Speak(words), "Speaking…", handle);
+            } else {
+                current.speak(annie_voice::Intent::Read, handle);
+            }
         }
         Command::Listen if annie_voice::AVAILABLE && current.job.is_none() => current.start(
             annie_voice::Request::Listen,
@@ -396,7 +438,7 @@ impl Watch {
         let practice = self
             .local
             .as_ref()
-            .is_some_and(|(_, practice, _)| *practice);
+            .is_some_and(|(_, practice, tutor, _)| *practice || tutor.is_some());
         let external = (!practice).then(|| annie::read(directory).ok()).flatten();
         let review = local.filter(|review| review.finding.is_some()).or_else(|| {
             external
@@ -414,11 +456,19 @@ impl Watch {
             return None;
         }
         let practice = feed.practice.lock().ok()?.as_deref() == Some(receipt.document_id.as_str());
-        if let Some((previous, was_practice, review)) = &self.local {
+        let tutor = feed
+            .tutor
+            .lock()
+            .ok()?
+            .as_ref()
+            .filter(|(document, _)| document == &receipt.document_id)
+            .map(|(_, phase)| *phase);
+        if let Some((previous, was_practice, previous_tutor, review)) = &self.local {
             if previous.session_id == receipt.session_id
                 && previous.epoch == receipt.epoch
                 && previous.engine_revision == receipt.engine_revision
                 && *was_practice == practice
+                && *previous_tutor == tutor
             {
                 return Some(Arc::clone(review));
             }
@@ -428,19 +478,36 @@ impl Watch {
             return None;
         }
         let model = serde_json::from_str(publication.snapshot().model_json()).ok()?;
-        let finding = finding::for_model(&model, practice).map(finding::Candidate::into_finding);
+        let finding = match tutor {
+            Some(phase) => Some(annie_tutor::feedback(&model, phase)),
+            None => finding::for_model(&model, practice).map(finding::Candidate::into_finding),
+        };
         let review = Arc::new(Review {
             session_id: receipt.session_id.clone(),
             generation: receipt.engine_revision,
             finding,
         });
-        self.local = Some((receipt, practice, Arc::clone(&review)));
+        self.local = Some((receipt, practice, tutor, Arc::clone(&review)));
         Some(review)
     }
 }
 
 impl Feed {
-    pub(super) fn configure(&self, enabled: bool, practice: Option<&str>) {
+    pub(super) fn configure(
+        &self,
+        enabled: bool,
+        practice: Option<&str>,
+        tutor: Option<(&str, annie_tutor::Phase)>,
+    ) {
+        if let Ok(mut state) = self.tutor.lock() {
+            if state
+                .as_ref()
+                .map(|(document, phase)| (document.as_str(), *phase))
+                != tutor
+            {
+                *state = tutor.map(|(document, phase)| (document.into(), phase));
+            }
+        }
         if let Ok(mut current) = self.practice.lock() {
             if current.as_deref() != practice {
                 *current = practice.map(str::to_owned);
@@ -492,6 +559,7 @@ impl State {
         let rejection = world
             .get_resource::<Rejection>()
             .filter(|note| note.owner == *owner && note.generation == generation);
+        let has_rejection = rejection.is_some();
         let local_note = rejection
             .map(|note| note.finding.clone())
             .or_else(|| annie_creative::draft_note(world, owner, generation));
@@ -515,7 +583,7 @@ impl State {
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
                 && sidebar.height() >= 462.
-                && (rejection.is_some()
+                && (has_rejection
                     || native_viewport::annie_review_visible(
                         world,
                         &owner.document_id,
@@ -535,6 +603,28 @@ impl State {
             self.hide(world);
             return (0., None);
         }
+        let tutor = annie_tutor::phase(world, owner);
+        let question = tutor.is_some()
+            && matches!(
+                finding.title.as_str(),
+                "Make a taller tile" | "Look at the bottom"
+            );
+        if tutor.is_some()
+            && !has_rejection
+            && annie_voice::AVAILABLE
+            && annie_tutor::narration(world, &finding.title)
+        {
+            let words = format!(
+                "{} {} {}",
+                finding.title, finding.observation, finding.action
+            );
+            world.resource_mut::<Interaction>().start(
+                annie_voice::Request::Speak(words),
+                "Speaking…",
+                &handle,
+            );
+        }
+        let interaction = world.resource::<Interaction>();
         let voice_status = interaction.status;
         let voice_active = interaction.job.is_some();
 
@@ -557,7 +647,11 @@ impl State {
             Some("hole-edge-clearance") => Some("hole-edge-clearance"),
             _ => None,
         };
-        let height: f32 = if lesson.is_some() { 310. } else { 278. };
+        let height: f32 = if lesson.is_some() || tutor.is_some() {
+            310.
+        } else {
+            278.
+        };
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
         let theme = crate::native_viewport::ui::theme(world);
@@ -565,13 +659,25 @@ impl State {
             bounds,
             camera,
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
-            lines: card_lines(finding),
+            lines: if tutor.is_some() && !has_rejection {
+                vec![
+                    "Annie".into(),
+                    finding.title.clone(),
+                    finding.observation.clone(),
+                    finding.action.clone(),
+                ]
+            } else {
+                card_lines(finding)
+            },
             lesson,
             inspectable: finding.title == "Check the first rebuild error"
                 || finding.body_id.is_some_and(|id| {
                     native_viewport::interface_visible_occurrences(world, id).len() == 1
                 }),
             practice: practice_document(world) == Some(owner.document_id.as_str()),
+            tutor: tutor.is_some(),
+            question,
+            muted: tutor.is_some() && annie_tutor::muted(world),
             voice_status,
             voice_active,
         };
@@ -721,12 +827,28 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
             bevy::picking::Pickable::IGNORE,
         ))
         .id();
-    let mut buttons = vec![("Dismiss", Command::Dismiss)];
+    let mut buttons = if visual.tutor {
+        Vec::new()
+    } else {
+        vec![("Dismiss", Command::Dismiss)]
+    };
     if annie_voice::AVAILABLE {
         if visual.voice_active {
             buttons.push(("Stop voice", Command::Stop));
+        } else if visual.tutor {
+            buttons.push(("Read aloud", Command::Read));
         } else {
             buttons.extend([("Read note", Command::Read), ("Listen", Command::Listen)]);
+        }
+        if visual.tutor {
+            buttons.push((
+                if visual.muted {
+                    "Unmute lesson"
+                } else {
+                    "Mute lesson"
+                },
+                Command::TutorAudio,
+            ));
         }
     }
     for (label, command) in buttons {
@@ -753,10 +875,26 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
     }
 
     let mut actions = vec![("Copy feedback", NativeCommand::Annie(Command::CopyFeedback))];
-    if visual.practice {
+    if visual.tutor {
+        actions.clear();
+        if visual.question {
+            actions.extend([
+                (
+                    "Only taller",
+                    NativeCommand::Annie(Command::TutorAnswer(true)),
+                ),
+                (
+                    "Wider too",
+                    NativeCommand::Annie(Command::TutorAnswer(false)),
+                ),
+            ]);
+        } else if visual.inspectable {
+            actions.push(("Inspect", NativeCommand::Annie(Command::Inspect)));
+        }
+    } else if visual.practice {
         actions.push(("End practice", NativeCommand::Annie(Command::EndPractice)));
     }
-    if visual.inspectable {
+    if visual.inspectable && !visual.tutor {
         actions.insert(0, ("Inspect", NativeCommand::Annie(Command::Inspect)));
     }
     let action_row = world
@@ -791,6 +929,51 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
         world.entity_mut(button).insert(ChildOf(action_row));
         if bind_command(world, button, command).is_err() {
             world.despawn(button);
+        }
+    }
+
+    if visual.tutor {
+        let row = world
+            .spawn((
+                ChildOf(panel),
+                Node {
+                    width: percent(100.),
+                    column_gap: px(4.),
+                    flex_shrink: 0.,
+                    ..default()
+                },
+                bevy::picking::Pickable::IGNORE,
+            ))
+            .id();
+        for (label, command) in [
+            (
+                "Show me",
+                NativeCommand::File(files::FileCommand::ScriptPreview(
+                    files::TutorPreviewAction::Extrude,
+                )),
+            ),
+            ("End lesson", NativeCommand::Annie(Command::EndPractice)),
+        ] {
+            let button = spawn_button(
+                &mut world.commands(),
+                visual.camera,
+                Node {
+                    flex_grow: 1.,
+                    height: px(27.),
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    border: UiRect::all(px(1.)),
+                    ..default()
+                },
+                InterfaceControl::button(SURFACE, label),
+                theme,
+                &assets,
+            );
+            world.flush();
+            world.entity_mut(button).insert(ChildOf(row));
+            if bind_command(world, button, command).is_err() {
+                world.despawn(button);
+            }
         }
     }
 

@@ -13,7 +13,7 @@ pub(crate) struct Example {
 impl Example {
     pub fn group(&self) -> &'static str {
         match (self.id.as_str(), self.kind.as_str()) {
-            ("fillet-basics", _) => "Start here",
+            ("fillet-basics" | "annie-first-design", _) => "Start here",
             (_, "flagship-candidate") => "Complete designs",
             (_, "lesson") => "Feature lessons",
             (_, "assembly") => "Assembly lessons",
