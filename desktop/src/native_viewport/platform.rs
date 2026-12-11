@@ -5160,11 +5160,20 @@ pub(crate) fn annie_enabled() -> bool {
     std::env::var_os("LIMO_CAD_ANNIE_PREVIEW").as_deref() == Some(std::ffi::OsStr::new("1"))
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum AnnieExpression {
+    #[default]
+    Rest,
+    Question,
+    Encourage,
+}
+
 /// A current finding can guide the viewport presence without changing selection.
 #[derive(Resource, PartialEq, Eq)]
 pub(crate) struct AnnieTarget {
     pub document: String,
     pub body_id: u64,
+    pub expression: AnnieExpression,
 }
 
 pub(crate) fn annie_review_visible(world: &World, document: &str, body_id: Option<u64>) -> bool {

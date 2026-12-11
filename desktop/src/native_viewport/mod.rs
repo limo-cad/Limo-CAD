@@ -33,7 +33,7 @@ pub(crate) use platform::{
     interface_camera_snapshot, interface_geometry, interface_model_revision, interface_pick,
     interface_preview_revision, interface_preview_snapshot, interface_sketch_point, interface_view,
     interface_view_snapshot, interface_visible_occurrences, interface_world_point,
-    project_world_point, set_annie_enabled, AnnieTarget,
+    project_world_point, set_annie_enabled, AnnieExpression, AnnieTarget,
 };
 pub(crate) use platform::{
     apply_interface_cam_stock, apply_interface_gpu_stock_preference, apply_interface_palette,
