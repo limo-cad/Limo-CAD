@@ -22,6 +22,7 @@ pub(super) use launch::{command as launch_command, Action as LaunchAction};
 #[cfg(test)]
 pub(crate) use preview::paint_hint as paint_feature_hint;
 pub(crate) use preview::paint_workbench_hint as paint_workbench_feature_hint;
+pub(in super::super) use preview::Action as TutorPreviewAction;
 pub(super) use preview::{
     cancel_pointer as cancel_preview_pointer, command as preview_command, input as preview_input,
     paint as paint_preview, Action as PreviewAction,
@@ -380,13 +381,12 @@ pub(super) fn run(
     }
     let loaded = world.resource::<Files>().script.selected(generation)?;
     let options = world.resource::<Files>().script.launch;
-    let practice = world
+    let authored_example = world
         .resource::<Files>()
         .script
         .example
-        .is_some_and(|example| {
-            example.id == "hole-edge-clearance" && example.source == loaded.source()
-        });
+        .filter(|example| example.source == loaded.source())
+        .map(|example| example.id.as_str());
     remember_view(world, &receipt.owner);
     let workspace = world.resource::<Files>().workspace.clone();
     let wake = handle.clone();
@@ -445,8 +445,14 @@ pub(super) fn run(
             })();
             match launch {
                 Ok(()) => {
-                    if practice {
-                        super::super::annie::start_practice(world, &owner);
+                    match authored_example {
+                        Some("hole-edge-clearance") => {
+                            super::super::annie::start_practice(world, &owner)
+                        }
+                        Some(super::super::annie_tutor::RECIPE) => {
+                            super::super::annie_tutor::start(world, &owner)
+                        }
+                        _ => {}
                     }
                     output["script_started"] = json!({"name":loaded.name,"path":loaded.path});
                 }

@@ -548,7 +548,15 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        let available = ((width - if width >= 790. { 616. } else { 430. }) / 192.)
+        let available = ((width
+            - if width >= 870. {
+                686.
+            } else if width >= 790. {
+                616.
+            } else {
+                430.
+            })
+            / 192.)
             .floor()
             .max(1.) as usize;
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
@@ -1495,6 +1503,21 @@ pub(crate) fn synchronize(
                     42,
                 )?;
             }
+        }
+        if enabled && width >= 870. {
+            state.chrome.button(
+                world,
+                camera,
+                "annie-learn",
+                InterfaceControl::button("annie", "Learn with Annie"),
+                Some("Learn"),
+                NativeCommand::File(FileCommand::OpenExample(
+                    super::super::annie_tutor::RECIPE.into(),
+                )),
+                node(width - 611., 0., 68., 28.),
+                None,
+                42,
+            )?;
         }
         let presence = limo_cad_mcp::desktop_mcp_presence();
         let help =

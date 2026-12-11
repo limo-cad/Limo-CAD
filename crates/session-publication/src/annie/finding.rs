@@ -530,6 +530,11 @@ fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
     (anchored && sides.is_empty()).then_some((xmax - xmin, ymax - ymin))
 }
 
+/// Recognize one closed, axis-aligned rectangle in a published sketch.
+pub fn rectangular_profile_bounds(snapshot: &Value) -> Option<[f64; 4]> {
+    rectangle(snapshot).map(|(bounds, _)| bounds)
+}
+
 type PointMap = BTreeMap<u64, (f64, f64)>;
 type SideMap = BTreeMap<u64, &'static str>;
 

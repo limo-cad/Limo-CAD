@@ -22,6 +22,7 @@ pub(super) use printing::message as print_message;
 #[cfg(test)]
 pub(super) use scripts::paint_feature_hint;
 pub(super) use scripts::paint_workbench_feature_hint;
+pub(super) use scripts::TutorPreviewAction;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum FileCommand {

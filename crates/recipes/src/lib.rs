@@ -234,6 +234,14 @@ pub const RECIPES: &[Recipe] = &[
         preview: true,
     },
     Recipe {
+        id: "annie-first-design",
+        source: include_str!("../../../examples/scripts/annie-first-design.limo.jsonc"),
+        summary: "Predict what an extrusion changes, then edit Design History and check your tile with Annie.",
+        kind: "lesson",
+        focus_operations: &["solid_extrude", "solid_edit_extrude"],
+        preview: false,
+    },
+    Recipe {
         id: "hole-edge-clearance",
         source: include_str!("../../../examples/scripts/annie-hole-edge-clearance.limo.jsonc"),
         summary: "Predict and measure how a mounting hole's diameter and center affect the material left at the plate edge.",

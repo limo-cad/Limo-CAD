@@ -28,6 +28,7 @@ use std::{
 
 pub(crate) mod annie;
 mod annie_creative;
+mod annie_tutor;
 mod annie_voice;
 pub(crate) mod app_settings;
 pub(crate) mod assembly;
@@ -2762,14 +2763,17 @@ fn synchronize(
                 && workbench::modal(world).is_none()
                 && !presentation::lesson_running(world, &owner)
                 && annie::practice_document(world) != Some(owner.document_id.as_str())
+                && annie_tutor::phase(world, &owner).is_none()
                 && native_viewport::annie_review_visible(world, &owner.document_id, None),
         );
     }
     files::synchronize(world, services, &owner, width, height)?;
     let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
-        annie
-            .feed
-            .configure(annie_enabled, annie::practice_document(world));
+        annie.feed.configure(
+            annie_enabled,
+            annie::practice_document(world),
+            annie_tutor::phase(world, &owner).map(|phase| (owner.document_id.as_str(), phase)),
+        );
         if annie_enabled
             && browser_visible
             && !presentation::lesson_running(world, &owner)
