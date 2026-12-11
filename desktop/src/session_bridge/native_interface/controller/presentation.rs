@@ -539,6 +539,17 @@ pub(super) fn lesson_running(world: &World, owner: &DocumentContext) -> bool {
     })
 }
 
+pub(super) fn hide_finished(world: &mut World, owner: &DocumentContext) {
+    if let Some(mut playback) = world.get_resource_mut::<Playback>() {
+        if playback.owner.as_ref() == Some(owner)
+            && playback.state.finished
+            && playback.state.visible
+        {
+            playback.state.visible = false;
+        }
+    }
+}
+
 pub(super) fn caption(world: &World) -> Option<String> {
     let playback = world.get_resource::<Playback>()?;
     let state = &playback.state;

@@ -14,6 +14,11 @@
       }
     },
     {
+      "chapter": "Build the starting tile",
+      "note": "A sketch sets the base. Extrude lifts it into a solid.",
+      "duration_ms": 450
+    },
+    {
       "call": {
         "group": "sketch/draw",
         "operation": "sketch_begin",
