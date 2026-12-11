@@ -3,6 +3,7 @@ type: Concept
 title: From paper views to editable CAD
 description: Try two views of the same part, distinguish views from changes, and follow the steps that built a solid.
 status: draft
+sources: mit-sketchpad
 topics: cad, drawing, design-history, teaching
 keywords: Sketchpad, CAD history, orthographic, top, isometric, viewport, design history, browser, extrusion, constraints
 related_recipes: annie-look-around, annie-first-design, extrude-basics

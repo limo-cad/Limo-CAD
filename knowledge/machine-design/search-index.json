@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 48,
+  "count": 50,
   "entries": [
     {
       "id": "machine-design.concepts.alignment-nubs-pins",
@@ -647,6 +647,40 @@
         "doe-3d"
       ],
       "snippet": "Bearing seat, hub seat, shaft seat, and housing bore geometry belong here. CAD owns seat geometry, fit roles, and axial stacks. Catalogs own load ratings, speed limits, and life (L10) curves. Prefer a named purchased be…"
+    },
+    {
+      "id": "machine-design.concepts.cad-from-views-to-features",
+      "path": "knowledge/machine-design/concepts/cad-from-views-to-features.md",
+      "title": "From paper views to editable CAD",
+      "description": "Try two views of the same part, distinguish views from changes, and follow the steps that built a solid.",
+      "status": "draft",
+      "topics": [
+        "cad",
+        "drawing",
+        "design-history",
+        "teaching"
+      ],
+      "keywords": [
+        "Sketchpad",
+        "CAD history",
+        "orthographic",
+        "top",
+        "isometric",
+        "viewport",
+        "design history",
+        "browser",
+        "extrusion",
+        "constraints"
+      ],
+      "related_recipes": [
+        "annie-look-around",
+        "annie-first-design",
+        "extrude-basics"
+      ],
+      "sources": [
+        "mit-sketchpad"
+      ],
+      "snippet": "Put a small box on a table. Draw the outline you see from above and the outline you see from the side. The two drawings show different information about the same box. Engineers still use top, front and side views to com…"
     },
     {
       "id": "machine-design.concepts.captive-nut-hex-trap",
@@ -1583,6 +1617,43 @@
         "doe-3d"
       ],
       "snippet": "No AGMA / tooth / cam / belt / chain-pitch / Geneva-slot charts in Help — VERIFY datasheets; this hub invents none (taxonomy lists charts as planned/datasheet; cite SOURCES). Roles only on this hub and its children. A m…"
+    },
+    {
+      "id": "machine-design.concepts.mechatronics-motion-sensing",
+      "path": "knowledge/machine-design/concepts/mechatronics-motion-sensing.md",
+      "title": "Motion, sensing and control in a machine",
+      "description": "Give a mechanism a job and trace how an actuator, a sensor and a controller carry it out.",
+      "status": "draft",
+      "topics": [
+        "mechatronics",
+        "machine-elements",
+        "mechanisms",
+        "teaching",
+        "simulation"
+      ],
+      "keywords": [
+        "motor",
+        "actuator",
+        "sensor",
+        "encoder",
+        "switches",
+        "feedback loop",
+        "control",
+        "drive",
+        "wiring",
+        "load",
+        "stroke",
+        "robot",
+        "repeatability"
+      ],
+      "related_recipes": [
+        "d-screw-vise",
+        "vertical-axis-turbine"
+      ],
+      "sources": [
+        "mit-2007"
+      ],
+      "snippet": "Imagine a small model lift. A motor turns a screw. The screw moves the lift bed. A switch at the top tells the controller when the bed arrives. The motor supplies motion, the mechanism directs it, the sensor reports wha…"
     },
     {
       "id": "machine-design.concepts.power-screws-lead-screws",
