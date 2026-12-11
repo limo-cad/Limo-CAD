@@ -238,7 +238,7 @@ pub const RECIPES: &[Recipe] = &[
         source: include_str!("../../../examples/scripts/annie-first-design.limo.jsonc"),
         summary: "Predict what an extrusion changes, then edit Design History and check your tile with Annie.",
         kind: "lesson",
-        focus_operations: &["solid_extrude", "solid_edit_extrude"],
+        focus_operations: &["sketch_begin", "solid_extrude"],
         preview: false,
     },
     Recipe {

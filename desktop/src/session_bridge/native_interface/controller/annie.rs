@@ -609,20 +609,19 @@ impl State {
                 finding.title.as_str(),
                 "Make a taller tile" | "Look at the bottom"
             );
-        if tutor.is_some()
-            && !has_rejection
-            && annie_voice::AVAILABLE
-            && annie_tutor::narration(world, &finding.title)
-        {
-            let words = format!(
-                "{} {} {}",
-                finding.title, finding.observation, finding.action
-            );
-            world.resource_mut::<Interaction>().start(
-                annie_voice::Request::Speak(words),
-                "Speaking…",
-                &handle,
-            );
+        if tutor.is_some() && !has_rejection && annie_tutor::narration(world, &finding.title) {
+            presentation::hide_finished(world, owner);
+            if annie_voice::AVAILABLE {
+                let words = format!(
+                    "{} {} {}",
+                    finding.title, finding.observation, finding.action
+                );
+                world.resource_mut::<Interaction>().start(
+                    annie_voice::Request::Speak(words),
+                    "Speaking…",
+                    &handle,
+                );
+            }
         }
         let interaction = world.resource::<Interaction>();
         let voice_status = interaction.status;
