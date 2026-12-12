@@ -56,6 +56,10 @@ impl Activity {
             Self::Fit => ["Give it room", "Same size"],
         }
     }
+    pub(super) fn reverse_choices(self) -> bool {
+        matches!(self, Self::Select | Self::Tile | Self::Fit)
+    }
+
     pub(super) fn title(self) -> &'static str {
         match self {
             Self::Select => "Find the solid",
@@ -177,6 +181,7 @@ pub(super) fn answer(
         return Err("The prediction is no longer open".into());
     }
     let mut lesson = world.resource_mut::<Lesson>();
+    // Keep prediction retries separate from model edits.
     lesson.phase = if correct {
         Phase::Edit
     } else {
@@ -222,6 +227,7 @@ pub(super) fn feedback(
     if activity != Activity::Tile {
         return hole_feedback(model, activity, phase);
     }
+    // Only a completed, unchanged footprint qualifies.
     let part = checked_tile(model);
     let body_id = part.map(|(body, _)| body);
     let (title, observation, action) = match (phase, part) {
@@ -248,11 +254,14 @@ pub(super) fn feedback(
         (Phase::Edit | Phase::Complete, Some((_, depth))) => {
             return annie::Finding {
                 title: "Check the extrusion distance".into(),
-                observation: format!("I see {depth} mm. The bottom stayed 30 by 20 mm."),
+                observation: format!(
+                    "I see {} mm. The bottom stayed 30 by 20 mm.",
+                    millimeters(depth)
+                ),
                 action: format!(
                     "{} Extrude1 by {} mm to reach 16 mm.",
                     if depth < 16. { "Increase" } else { "Decrease" },
-                    (depth - 16.).abs()
+                    millimeters((depth - 16.).abs())
                 ),
                 body_id,
                 lesson: None,
@@ -299,6 +308,12 @@ fn explore_feedback(
     }
 }
 
+// Keep spoken decimals short without announcing floating-point subtraction noise.
+fn millimeters(value: f64) -> String {
+    let rounded = format!("{value:.6}");
+    rounded.trim_end_matches('0').trim_end_matches('.').into()
+}
+
 fn hole_feedback(
     model: &serde_json::Map<String, Value>,
     activity: Activity,
@@ -340,12 +355,21 @@ fn hole_feedback(
         (Phase::Edit | Phase::Complete, Some(hole), _) if activity==Activity::Axle && (hole.diameter-target).abs()<=1e-6 => (activity.pass(),
             "I see 8.3 mm. That leaves 0.15 mm on each side of a centered 8 mm axle.",
             "Would printing the hole sideways change the roof? Compare two samples with a parent."),
+        (Phase::Edit, Some(hole), _) if activity==Activity::Axle && (hole.diameter-8.).abs()<=1e-6 => (
+            "Make a fit sample", "I see an 8 mm hole. Our axle fills it.",
+            "Edit Hole1. Add 0.15 mm on each side. What diameter will you try?"),
+        (Phase::Edit, Some(hole), _) if activity==Activity::Fit && (hole.diameter-6.).abs()<=1e-6 => (
+            "Make a fit sample", "The 6 mm pin fills this hole on paper.",
+            "Edit Hole1. Add 0.3 mm across the diameter for our first print."),
+        (Phase::Edit, Some(hole), _) if activity==Activity::Hole && (hole.diameter-4.).abs()<=1e-6 => (
+            "Edit the hole in Design History", "I see a 4 mm hole for a 6 mm pin.",
+            "Edit Hole1 at the bottom. Scroll to Diameter. Match the pin and apply."),
         (Phase::Edit | Phase::Complete, Some(hole), _) if (hole.diameter-target).abs()>1e-6 => {
             let direction=if hole.diameter<target {"widen"}else{"shrink"};
             return annie::Finding {
                 title: if activity==Activity::Hole {"Edit the hole in Design History"} else {"Make a fit sample"}.into(),
-                observation:format!("I measure {:.3} mm across. The center stayed put.",hole.diameter),
-                action:format!("Edit Hole1 to {direction} the bore by {:.3} mm. Set Diameter to {target} mm and apply.",(hole.diameter-target).abs()),
+                observation:format!("I measure {} mm across. The center stayed put.",millimeters(hole.diameter)),
+                action:format!("Edit Hole1 to {direction} the bore by {} mm. Set Diameter to {target} mm and apply.",millimeters((hole.diameter-target).abs())),
                 body_id, lesson:None,
             };
         }

@@ -658,10 +658,7 @@ impl State {
             .filter(|activity| {
                 [activity.title(), activity.hint()].contains(&finding.title.as_str())
             })
-            .map(|activity| {
-                use annie_tutor::Activity::*;
-                (activity.choices(), matches!(activity, Select | Tile | Fit))
-            });
+            .map(|activity| (activity.choices(), activity.reverse_choices()));
         let passed = tutor.filter(|activity| activity.pass() == finding.title);
         if tutor.is_some()
             && !has_rejection
