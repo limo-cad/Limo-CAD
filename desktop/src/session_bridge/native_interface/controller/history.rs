@@ -125,6 +125,19 @@ fn for_annie<'a>(
 pub(super) fn annie_selection(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
     for_annie(world, receipt)?.1
 }
+pub(super) fn annie_has_failure(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    let Some((receipt, tree)) = world
+        .get_resource::<History>()
+        .and_then(|state| state.snapshot.as_ref())
+    else {
+        return false;
+    };
+    receipt.owner == *owner
+        && receipt.revision == revision
+        && tree.features.iter().take(tree.rollback_index).any(|f| {
+            !f.suppressed && matches!(f.status, limo_cad_core::FeatureStatus::Error { .. })
+        })
+}
 pub(super) fn annie_history(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let (tree, selected) = for_annie(world, receipt)?;
     let active = tree

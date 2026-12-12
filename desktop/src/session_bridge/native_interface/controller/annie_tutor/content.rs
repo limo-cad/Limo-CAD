@@ -30,6 +30,7 @@ pub(super) enum Task {
     Measure {
         reset: Card,
         inspect: Card,
+        partial: Card,
     },
     Depth {
         target_mm: f64,
@@ -42,6 +43,25 @@ pub(super) enum Task {
     },
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(in super::super) enum Demonstration {
+    TopView,
+    #[serde(untagged)]
+    Example(Id),
+}
+
+impl Demonstration {
+    pub(in super::super) fn command(self) -> NativeCommand {
+        let preview = match self {
+            Self::TopView => return NativeCommand::Annie(annie::Command::ShowTop),
+            Self::Example(Id::Extrude) => files::TutorPreviewAction::Extrude,
+            Self::Example(id) => files::TutorPreviewAction::Lesson(id),
+        };
+        NativeCommand::File(files::FileCommand::ScriptPreview(preview))
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Plan {
@@ -49,7 +69,7 @@ pub(super) struct Plan {
     pub recipe: String,
     pub goal: String,
     pub help: String,
-    pub show: Id,
+    pub show: Demonstration,
     pub task: Task,
     pub prediction: Question,
     pub practice: Card,
@@ -62,6 +82,7 @@ pub(super) struct Plan {
 pub(super) struct Course {
     pub lessons: Vec<Plan>,
     pub recover: Card,
+    pub open_practice: Card,
     pub baseline: Card,
     pub less: Card,
     pub more: Card,
@@ -105,13 +126,12 @@ impl Activity {
     pub(in super::super) fn help_query(self) -> &'static str {
         &self.plan().help
     }
-    pub(in super::super) fn demonstration(self, step: Option<Step>) -> files::TutorPreviewAction {
+    pub(in super::super) fn demonstration(self, step: Option<Step>) -> Demonstration {
         match (&self.plan().task, step) {
             (Task::Measure { .. }, Some(Step::Inspect | Step::Transfer | Step::Complete)) => {
-                files::TutorPreviewAction::Lesson(Id::Measure)
+                Demonstration::Example(Id::Measure)
             }
-            _ if self.plan().show == Id::Extrude => files::TutorPreviewAction::Extrude,
-            _ => files::TutorPreviewAction::Lesson(self.plan().show),
+            _ => self.plan().show,
         }
     }
     pub(super) fn question(self, step: Step) -> Option<&'static Question> {
@@ -135,8 +155,10 @@ mod tests {
     fn annie_course_is_addressable_and_questions_are_scored_by_position() {
         let mut ids = HashSet::new();
         let mut scripts = HashSet::new();
+        let mut positions = HashSet::new();
         let catalog = limo_cad_mcp::script_examples();
         for (i, p) in COURSE.lessons.iter().enumerate() {
+            positions.insert((p.prediction.answer, p.transfer.answer));
             assert!(ids.insert(&p.id) && scripts.insert(&p.recipe));
             assert!(
                 catalog
@@ -146,6 +168,10 @@ mod tests {
                     .any(|v| v["id"] == p.recipe),
                 "{}",
                 p.recipe
+            );
+            assert_eq!(
+                matches!(p.task, Task::Top { .. }),
+                p.show == Demonstration::TopView
             );
             let activity = Activity::for_recipe(&p.recipe).unwrap();
             assert_eq!(activity.0, i);
@@ -187,5 +213,6 @@ mod tests {
             };
             assert!(start > 0. && target > start && target.is_finite());
         }
+        assert_eq!(positions.len(), 4, "Avoid a repeatable button strategy");
     }
 }

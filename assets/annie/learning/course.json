@@ -1,8 +1,8 @@
 {
   "recover": {
     "title": "Find the starting part",
-    "observation": "The practice shape or its history has changed.",
-    "action": "Check the first changed step. Undo that edit in this practice tab."
+    "observation": "I can’t confirm the practice shape and its history.",
+    "action": "Show the body and check History. Undo only an edit you meant to reverse."
   },
   "baseline": {
     "title": "Start before the change",
@@ -35,7 +35,7 @@
       "recipe": "annie-look-around",
       "goal": "Distinguish a change of viewpoint from a change in part size.",
       "help": "CAD history drawing views orbit selection",
-      "show": "selection_solid",
+      "show": "top_view",
       "task": {
         "kind": "top",
         "reset": {
@@ -69,8 +69,8 @@
       "transfer": {
         "prompt": {
           "title": "You found the top view",
-          "observation": "The sides disappeared from view. The tile is still 8 mm tall.",
-          "action": "Which view will show its height again?"
+          "observation": "From above, the sides hid from view. The tile is still 8 mm tall.",
+          "action": "Which view shows the height?"
         },
         "retry": {
           "title": "Where did the height go?",
@@ -78,10 +78,10 @@
           "action": "Where can you see the thickness?"
         },
         "options": [
-          "Top",
-          "Front"
+          "Front",
+          "Top"
         ],
-        "answer": 1
+        "answer": 0
       },
       "complete": {
         "title": "One tile, two views",
@@ -106,6 +106,11 @@
           "title": "Measure the tile",
           "observation": "You picked a solid. Which number tells us how tall it is?",
           "action": "Choose Inspect. Find the height, then close Measure."
+        },
+        "partial": {
+          "title": "You found part of the tile",
+          "observation": "A face or edge belongs to the tile. We need the whole solid.",
+          "action": "Click empty space, then pick Body1 in the Browser."
         }
       },
       "prediction": {
@@ -134,11 +139,11 @@
         "prompt": {
           "title": "You measured the solid",
           "observation": "Measure found 30 by 20 by 8 mm. Put the tile flat on the table.",
-          "action": "Will it fit under a 7 mm shelf?"
+          "action": "Will it fit in an opening 7 mm high?"
         },
         "retry": {
           "title": "Look at the short side",
-          "observation": "The height is 8 mm. Compare the height to the space under the shelf.",
+          "observation": "The tile is 8 mm high. The opening is 7 mm high.",
           "action": "Does 8 fit inside 7?"
         },
         "options": [
@@ -149,7 +154,7 @@
       },
       "complete": {
         "title": "One millimeter too tall",
-        "observation": "The tile needs 8 mm of height. The shelf gives it only 7.",
+        "observation": "The tile needs 8 mm of height. The opening gives it only 7.",
         "action": "Find the step that made it tall. What would you change?"
       }
     },
@@ -197,10 +202,10 @@
           "action": "Which sets the width?"
         },
         "options": [
-          "Sketch",
-          "Extrude"
+          "Extrude",
+          "Sketch"
         ],
-        "answer": 0
+        "answer": 1
       },
       "complete": {
         "title": "The outline sets the width",
@@ -317,7 +322,7 @@
         },
         "options": [
           "Test a pair",
-          "Zoom in"
+          "Measure CAD"
         ],
         "answer": 0
       },
@@ -374,11 +379,11 @@
         },
         "retry": {
           "title": "New axle, new space",
-          "observation": "Trace a line across. Add 0.2 mm on the left and 0.2 mm on the right.",
+          "observation": "The gap changed too. Add 0.2 mm on the left and 0.2 mm on the right.",
           "action": "Which diameter gives both gaps?"
         },
         "options": [
-          "10.2 mm",
+          "10.3 mm",
           "10.4 mm"
         ],
         "answer": 1
@@ -389,5 +394,10 @@
         "action": "Try that size in a copy. How could we test it before printing a wheel?"
       }
     }
-  ]
+  ],
+  "open_practice": {
+    "title": "Explore this copy",
+    "observation": "I don’t have a rim measurement for this version.",
+    "action": "Check the hole and its nearest edge, or end practice to try your own design."
+  }
 }

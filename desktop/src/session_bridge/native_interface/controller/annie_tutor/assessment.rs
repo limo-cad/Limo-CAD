@@ -5,7 +5,6 @@ use limo_cad_session_publication::annie::finding::{
     plate_through_hole, rectangular_profile_bounds,
 };
 
-const PROFILE: &str = "Tile outline";
 const EPS: f64 = 1e-6;
 
 struct Evidence {
@@ -81,6 +80,7 @@ fn choose<'a>(
         (Task::Top { reset } | Task::Measure { reset, .. }, Phase::Reset) => {
             return (Step::Practice, reset)
         }
+        (Task::Measure { partial, .. }, Phase::Partial) => return (Step::Practice, partial),
         (Task::Measure { inspect, .. }, Phase::Inspect(id)) if id == part.body => {
             return (Step::Inspect, inspect)
         }
@@ -188,9 +188,9 @@ fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
         || [shape_step, solid_step]
             .iter()
             .any(|step| step["status"]["state"] != "ok" || step["suppressed"] == true)
-        || sketch["name"] != PROFILE
+        || sketch["name"].as_str()?.is_empty()
         || sketch["plane"] != json!({"type":"origin_plane","plane":"xy"})
-        || extrude["sketch_name"] != PROFILE
+        || extrude["sketch_name"] != sketch["name"]
         || extrude["profile_indices"] != json!([0])
         || extrude["operation"] != "new_body"
         || !extrude["source_face"].is_null()
