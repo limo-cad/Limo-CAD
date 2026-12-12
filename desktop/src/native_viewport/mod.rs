@@ -31,9 +31,9 @@ pub(crate) use platform::{
     annie_enabled, annie_review_visible, apply_interface_edit_model, apply_interface_model,
     apply_interface_preview, apply_interface_view, interface_body_transform,
     interface_camera_snapshot, interface_geometry, interface_model_revision, interface_pick,
-    interface_preview_revision, interface_preview_snapshot, interface_sketch_point, interface_view,
-    interface_view_snapshot, interface_visible_occurrences, interface_world_point,
-    project_world_point, set_annie_enabled, AnnieExpression, AnnieTarget,
+    interface_preview_revision, interface_preview_snapshot, interface_sketch_point,
+    interface_transient, interface_view, interface_view_snapshot, interface_visible_occurrences,
+    interface_world_point, project_world_point, set_annie_enabled, AnnieExpression, AnnieTarget,
 };
 pub(crate) use platform::{
     apply_interface_cam_stock, apply_interface_gpu_stock_preference, apply_interface_palette,

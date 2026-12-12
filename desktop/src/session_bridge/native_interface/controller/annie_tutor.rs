@@ -90,7 +90,7 @@ impl Activity {
     }
     pub(super) fn pass(self) -> &'static str {
         match self {
-            Self::Select => "You picked the solid",
+            Self::Select => "You measured the solid",
             Self::Axle => "You kept the allowance",
             Self::Explore => "You found the top view",
             Self::Tile => "You made it taller",
@@ -121,17 +121,20 @@ impl Activity {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub(super) enum Phase {
     Predict,
     RetryPrediction,
     Edit,
+    Inspect(u64),
     Complete,
 }
 
 #[derive(Resource)]
 struct Lesson {
     document: String,
+    selection: Option<workspace::DocumentReceipt>,
     phase: Phase,
     activity: Activity,
     muted: bool,
@@ -141,6 +144,7 @@ struct Lesson {
 pub(super) fn start(world: &mut World, owner: &DocumentContext, activity: Activity) {
     world.insert_resource(Lesson {
         document: owner.document_id.clone(),
+        selection: None,
         phase: Phase::Predict,
         activity,
         muted: false,
@@ -159,11 +163,60 @@ pub(super) fn phase(world: &World, owner: &DocumentContext) -> Option<Phase> {
     active(world, owner).map(|(_, phase)| phase)
 }
 
-pub(super) fn observe_view(world: &mut World, owner: &DocumentContext) {
-    if active(world, owner) == Some((Activity::Select, Phase::Edit)) {
-        let (document, _, view, _) = native_viewport::interface_view(world);
-        if document == owner.document_id && view.selected_body_ids.len() == 1 {
-            world.resource_mut::<Lesson>().phase = Phase::Complete;
+pub(super) fn measured(
+    world: &mut World,
+    receipt: &workspace::DocumentReceipt,
+    body: u64,
+    size: [f64; 3],
+) {
+    if active(world, &receipt.owner) != Some((Activity::Select, Phase::Inspect(body))) {
+        return;
+    }
+    let mut lesson = world.resource_mut::<Lesson>();
+    if lesson.selection.as_ref() == Some(receipt)
+        && size
+            .into_iter()
+            .zip([30., 20., 8.])
+            .all(|(a, b)| (a - b).abs() < 1e-5)
+    {
+        lesson.phase = Phase::Complete;
+    }
+}
+
+pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision: u64) {
+    if let Some((Activity::Select, phase)) = active(world, owner) {
+        if matches!(phase, Phase::Predict | Phase::RetryPrediction) {
+            return;
+        }
+        let receipt = workspace::DocumentReceipt {
+            owner: owner.clone(),
+            revision,
+        };
+        if world.resource::<Lesson>().selection.as_ref() != Some(&receipt) {
+            let mut lesson = world.resource_mut::<Lesson>();
+            lesson.selection = None;
+            lesson.phase = Phase::Edit;
+        }
+        if phase == Phase::Edit
+            && !measure::active(world)
+            && native_viewport::interface_model_revision(world) == revision
+            && !native_viewport::interface_transient(world)
+        {
+            let (document, _, view, _) = native_viewport::interface_view(world);
+            if let [id] = view.selected_body_ids.as_slice() {
+                if document == owner.document_id
+                    && native_viewport::interface_geometry(world)
+                        .scene
+                        .bodies
+                        .iter()
+                        .any(|b| b.id.0 == *id)
+                {
+                    let phase = Phase::Inspect(*id);
+                    let mut lesson = world.resource_mut::<Lesson>();
+                    lesson.phase = phase;
+                    lesson.selection = Some(receipt);
+                }
+            }
         }
         return;
     }
@@ -249,17 +302,21 @@ pub(super) fn feedback(
             "Picture lifting a stack of matching tiles. The bottom keeps the same outline.",
             "Try your prediction again.",
         ),
-        (Phase::Edit | Phase::Complete, Some((_, depth))) if (depth - 16.).abs() < 1e-6 => (
-            "You made it taller",
-            "Your tile is 16 mm tall. Its bottom is still 30 by 20 mm.",
-            "Find the Sketch and Extrude steps. Which would you edit to make it wider?",
-        ),
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, Some((_, depth)))
+            if (depth - 16.).abs() < 1e-6 =>
+        {
+            (
+                "You made it taller",
+                "Your tile is 16 mm tall. Its bottom is still 30 by 20 mm.",
+                "Find the Sketch and Extrude steps. Which would you edit to make it wider?",
+            )
+        }
         (Phase::Edit, Some((_, depth))) if (depth - 8.).abs() < 1e-6 => (
             "Try it in Design History",
             "The tile is 8 mm tall. The sketch still sets the size of the bottom.",
             "Edit Extrude1 at the bottom. Change its distance to 16 mm and apply.",
         ),
-        (Phase::Edit | Phase::Complete, Some((_, depth))) => {
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, Some((_, depth))) => {
             return annie::Finding {
                 title: "Check the extrusion distance".into(),
                 observation: format!(
@@ -304,8 +361,9 @@ fn explore_feedback(
         (_, None) => ("Find the practice tile", "The original tile is missing or changed.", "Undo the edit to bring the tile back."),
         (Phase::Predict, _) if activity==Activity::Select => (activity.title(),"The Browser lists what we have. Design History shows how we made it.","Which would you pick to measure the whole solid?"),
         (Phase::RetryPrediction, _) if activity==Activity::Select => (activity.hint(),"A sketch is like a cookie cutter outline. I want the whole cookie.","Which one has thickness?"),
-        (Phase::Edit, _) if activity==Activity::Select => ("Pick the tile","Let’s check the whole piece before we change it.","Select Body1 in the Browser. Then try Inspect."),
-        (Phase::Complete, _) if activity==Activity::Select => (activity.pass(),"One body is selected. Its sketch and extrusion are still there.","Use Inspect to measure it. Where would you change its height?"),
+        (Phase::Edit, _) if activity==Activity::Select => ("Pick the tile","Let’s check the whole piece before we change it.","Select Body1 in the Browser."),
+        (Phase::Inspect(_), _) => ("Measure the tile","You picked a solid. I wonder which number tells us how tall it is.","Choose Inspect. Find the height in Measure, then close Measure."),
+        (Phase::Complete, _) if activity==Activity::Select => (activity.pass(),"Measure found 30 by 20 by 8 millimeters. The last number is the height.","Which step in Design History would you change to make it taller?"),
         (Phase::Predict, _) => (activity.title(), "CAD means computer-aided design. Designers used to draw top and side views on paper. In Limo you can look at the same model from either direction.", "If you look straight down, what changes?"),
         (Phase::RetryPrediction, _) => (activity.hint(), "A chair looks different from behind. The chair itself stays the same shape.", "Try the prediction again."),
         (Phase::Edit, _) => ("Look straight down", "Let’s find a view that hides the sides.", "Choose Top in the view controls. Look for the rectangle."),
@@ -319,7 +377,9 @@ fn explore_feedback(
         } else {
             action.into()
         },
-        body_id: checked.map(|(body, _)| body),
+        body_id: checked
+            .filter(|_| activity != Activity::Select || phase != Phase::Edit)
+            .map(|(body, _)| body),
         lesson: None,
     }
 }
@@ -368,7 +428,7 @@ fn hole_feedback(
         (Phase::RetryPrediction, _, _) if activity==Activity::Axle => (activity.hint(),
             "Trace a line across the hole. Gap, axle, gap. Each little gap is still 0.15 mm.",
             "What changed when we swapped pins?"),
-        (Phase::Edit | Phase::Complete, Some(hole), _) if activity==Activity::Axle && (hole.diameter-target).abs()<=1e-6 => (activity.pass(),
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, Some(hole), _) if activity==Activity::Axle && (hole.diameter-target).abs()<=1e-6 => (activity.pass(),
             "I see 8.3 mm. That leaves 0.15 mm on each side of a centered 8 mm axle.",
             "Would printing the hole sideways change the roof? Compare two samples with a parent."),
         (Phase::Edit, Some(hole), _) if activity==Activity::Axle && (hole.diameter-8.).abs()<=1e-6 => (
@@ -380,7 +440,7 @@ fn hole_feedback(
         (Phase::Edit, Some(hole), _) if activity==Activity::Hole && (hole.diameter-4.).abs()<=1e-6 => (
             "Edit the hole in Design History", "I see a 4 mm hole for a 6 mm pin.",
             "Edit Hole1 at the bottom. Scroll to Diameter. Match the pin and apply."),
-        (Phase::Edit | Phase::Complete, Some(hole), true)
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, Some(hole), true)
             if (hole.diameter - (target - 0.15)).abs() <= 1e-6 =>
         {
             return annie::Finding {
@@ -394,7 +454,7 @@ fn hole_feedback(
                 lesson: None,
             };
         }
-        (Phase::Edit | Phase::Complete, Some(hole), _) if (hole.diameter-target).abs()>1e-6 => {
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, Some(hole), _) if (hole.diameter-target).abs()>1e-6 => {
             let direction=if hole.diameter<target {"widen"}else{"shrink"};
             return annie::Finding {
                 title: if activity==Activity::Hole {"Edit the hole in Design History"} else {"Make a fit sample"}.into(),
@@ -415,10 +475,10 @@ fn hole_feedback(
         (Phase::RetryPrediction, _, true) => (activity.hint(),
             "The plastic is laid down in lines. Small bumps can make a same-size hole tight.",
             "Try your prediction again."),
-        (Phase::Edit | Phase::Complete, _, false) => (activity.pass(),
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, _, false) => (activity.pass(),
             "The hole is 6 mm across, and the plate is still 30 by 20 mm.",
             "The pin and hole now match in CAD. What might change when we make them?"),
-        (Phase::Edit | Phase::Complete, _, true) => (activity.pass(),
+        (Phase::Edit | Phase::Inspect(_) | Phase::Complete, _, true) => (activity.pass(),
             "The 6.3 mm hole gives a 6 mm pin 0.3 mm of space across the diameter.",
             "Check a real test print with a parent. The same setting may fit differently on another printer."),
     };

@@ -483,10 +483,40 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
+            if annie_cloud::enabled(world) {
+                let state = world.resource::<State>();
+                if let Some(report) = state.report.clone() {
+                    let targets = state.selections.clone();
+                    annie_live::measured(
+                        world,
+                        workspace::DocumentReceipt {
+                            owner: expected.clone(),
+                            revision,
+                        },
+                        targets,
+                        report,
+                    );
+                }
+            }
             present(world, &expected)?;
             Ok(json!({"measured":world.resource::<State>().report.is_some()}))
         },
     )
+}
+
+fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Option<&'a State> {
+    let state = world.get_resource::<State>()?;
+    (state.visible
+        && state.owner.as_ref() == Some(&receipt.owner)
+        && state.revision == receipt.revision)
+        .then_some(state)
+}
+pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentReceipt) -> Option<u64> {
+    Some(for_annie(world, receipt)?.generation)
+}
+pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Value> {
+    let state = for_annie(world, receipt)?;
+    Some(json!({"targets":state.selections,"report":state.report}))
 }
 
 fn pick(
