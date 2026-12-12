@@ -42,6 +42,14 @@ fn measurement(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     (last.receipt == *receipt).then(|| json!({"targets":last.targets,"report":last.report}))
 }
 
+// The viewport revision counts rendering updates independently of CAD edits.
+// Only the installed document receipt ties a scene to the engine revision.
+pub(super) fn installed(world: &World, receipt: &DocumentReceipt) -> bool {
+    world
+        .get_resource::<NativeRenderedDocument>()
+        .is_some_and(|doc| doc.owner == receipt.owner && doc.revision == receipt.revision)
+}
+
 // Selection and tool changes need not advance the engine revision.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Focus {
@@ -61,9 +69,7 @@ pub(super) struct Focus {
 impl Focus {
     pub(super) fn read(world: &World, receipt: &DocumentReceipt) -> Option<Self> {
         let (document, _, view, _) = native_viewport::interface_view(world);
-        if document != receipt.owner.document_id
-            || native_viewport::interface_model_revision(world) != receipt.revision
-        {
+        if document != receipt.owner.document_id || !installed(world, receipt) {
             return None;
         }
         let tool = if measure::active(world) {
