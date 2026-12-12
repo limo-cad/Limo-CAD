@@ -3,54 +3,54 @@
     "help_id": "machine-design.concepts.cad-from-views-to-features",
     "query": "CAD history drawing views orbit selection",
     "why": {
-      "title": "Why keep several views?",
-      "observation": "Two boxes can cast the same shadow from above. One could be twice as tall.",
-      "action": "Before CAD, we drew each view. Now one model can show them all. What does Front add?"
+      "title": "Why keep two drawings?",
+      "observation": "Two builders could make different heights from the same top picture. Front shows height here but hides depth.",
+      "action": "On paper we had to fix each drawing. Here one model can give us both views."
     }
   },
   "extent": {
     "help_id": "machine-design.concepts.inspection-metrology-bridge",
     "query": "Browser bodies sketch Measure size",
     "why": {
-      "title": "Which number matters?",
-      "observation": "A ruler along one edge tells us one length. A doorway cares about height and width.",
-      "action": "Point at the two edges that must clear the opening. What if you turn the tile on its side?"
+      "title": "Can I turn it?",
+      "observation": "For the 7 mm roof, even the shortest side is 8 mm. Standing the tile up would make it taller.",
+      "action": "Flat under a 9 mm roof, the 20 mm edge clears a 21 mm doorway. Narrow it to 19 and the side catches."
     }
   },
   "extrusion": {
     "help_id": "machine-design.concepts.cad-from-views-to-features",
     "query": "extrude sketch design history measure",
     "why": {
-      "title": "Where did the height come from?",
-      "observation": "Trace the bottom with a finger. Imagine lifting a copy of that outline straight up.",
-      "action": "The sketch sets the outline. The distance between the copies sets the height. Try half as far."
+      "title": "Does Extrude always go up?",
+      "observation": "Our drawing lies flat, so pulling straight out makes it taller. Put the drawing on a wall instead.",
+      "action": "Now a straight pull comes out of the wall toward you. The drawing decides which way we start."
     }
   },
   "rim": {
     "help_id": "machine-design.concepts.fastener-clearance-counterbore",
     "query": "hole diameter simple through edit design history",
     "why": {
-      "title": "Where did the rim go?",
-      "observation": "A centered hole grows toward both edges. Make it 2 mm wider and each wall moves 1 mm.",
-      "action": "Draw two circles around the same dot. Point to the strip that got thinner."
+      "title": "Does a bigger circle mean more rim?",
+      "observation": "There’s a longer walk around the circle, yes. The straight walk from the circle to the edge gets shorter.",
+      "action": "Make the hole 2 mm wider around the same dot. Each side moves out 1 mm."
     }
   },
   "print_test": {
     "help_id": "machine-design.concepts.am-fdm-holes-fit-allowances",
     "query": "printed holes fit allowances diametral clearance FDM",
     "why": {
-      "title": "Why test a pair?",
-      "observation": "A line of plastic can bulge into a hole. A pin can come out wider too. I’d check both.",
-      "action": "Which would you measure first if the pin caught? Keep the other piece for comparison."
+      "title": "Which piece should we check?",
+      "observation": "A pin can come out wider. A hole can have a tight spot. Either one could explain a catch.",
+      "action": "If the same pin catches in two guides and another pin slides in both, I’d check the first pin."
     }
   },
   "radial_gap": {
     "help_id": "machine-design.concepts.fits-clearances",
     "query": "FDM orientation diametral radial clearance",
     "why": {
-      "title": "What if the axle rests on one side?",
-      "observation": "The opening stays the same size. One gap can close while the space moves to the other side.",
-      "action": "Draw the axle touching the left wall. Mark the space that remains on the right."
+      "title": "What if the axle rolls to one side?",
+      "observation": "In the 8.3 mm hole a centered 8 mm rod has 0.15 mm on each side. Push it to the left wall.",
+      "action": "All 0.3 mm moves to the right along that line. The rod and hole still measure the same."
     }
   }
 }

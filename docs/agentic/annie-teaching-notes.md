@@ -1,5 +1,7 @@
 # Adversarial review of Annie’s workshop
 
+For the subsequent content-only rounds see [simulated learner rehearsals](annie-rehearsals.md) and [findings on Synthesis Tutor](annie-synthesis.md). The software checks below predate those revisions.
+
 The first round used separate reviews of learning design, engineering knowledge and native CAD integration. A fourth reviewer challenged the revisions, including attempts to earn a pass without understanding the idea. These were source reviews. The [Windows trials](annie-windows.md) exercised the resulting software. No child participated.
 
 ## Round one · Can a learner succeed for the wrong reason?
