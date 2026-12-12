@@ -644,6 +644,7 @@ fn worker_app(
     app.add_plugins(plugins);
     install_cad_renderer(&mut app, false);
     teaching_scene::install(&mut app);
+    annie::install(&mut app);
     app.insert_resource(RenderErrorHandler(report_render_error));
     app.finish();
     app.cleanup();

@@ -787,34 +787,35 @@ impl State {
         let voice_status = interaction.status;
         let voice_active = interaction.job.is_some();
 
-        let target = finding
-            .body_id
-            .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1)
-            .map(|body_id| AnnieTarget {
-                document: owner.document_id.clone(),
-                body_id,
-                expression: if annie_tutor::phase(world, owner).is_some_and(|phase| {
+        let target = AnnieTarget {
+            document: owner.document_id.clone(),
+            body_id: finding
+                .body_id
+                .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),
+            teaching: in_lesson,
+            viseme: interaction.job.as_ref().and_then(annie_voice::Job::viseme),
+            expression: if has_rejection
+                || annie_tutor::phase(world, owner).is_some_and(|phase| {
                     matches!(
                         phase,
                         annie_tutor::Phase::RetryPrediction | annie_tutor::Phase::RetryTransfer
                     )
-                }) || matches!(step, Some(Step::Adjust | Step::Repair))
-                {
-                    AnnieExpression::Curious
-                } else if choices.is_some() {
-                    AnnieExpression::Question
-                } else if passed.is_some() {
-                    AnnieExpression::Encourage
-                } else {
-                    AnnieExpression::Rest
-                },
-            });
-        if world.get_resource::<AnnieTarget>() != target.as_ref() {
-            if let Some(target) = target {
-                world.insert_resource(target);
+                })
+                || matches!(step, Some(Step::Adjust | Step::Repair))
+            {
+                AnnieExpression::Curious
+            } else if annie_tutor::phase(world, owner) == Some(annie_tutor::Phase::Explain) {
+                AnnieExpression::Explain
+            } else if choices.is_some() {
+                AnnieExpression::Question
+            } else if passed.is_some() {
+                AnnieExpression::Encourage
             } else {
-                world.remove_resource::<AnnieTarget>();
-            }
+                AnnieExpression::Rest
+            },
+        };
+        if world.get_resource::<AnnieTarget>() != Some(&target) {
+            world.insert_resource(target);
         }
         let lesson = match finding.lesson.as_deref() {
             Some("box-width") => Some("box-width"),
