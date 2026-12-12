@@ -9,7 +9,7 @@ Application source **18777bb093ca0a04d720252ee4e1bf59aa5a1a69**, same Windows re
 - **Recheck a pass.** After the correct 16 mm edit, changing depth to 17.25 removed Next lesson and elicited a 1.25 mm reduction. The solid measured 30 × 20 × 17.25. Returning to 16 restored progression.
 - **Teach the missed step.** On the first run, 6.15 and 8.15 mm each got a generic 0.15 mm correction. The second build explained that 0.15 mm was spread across the entire diameter and prompted “Gap, pin, gap.” The two rebuilt cylinders passed at 6.3 and 8.3 mm. After ending the lesson, a new 10.3 mm bore measured 5.15 mm in radius at (15, 10). The original archive hash matched throughout.
 - **Catalog.** Hosted native jobs on 14d535c5 passed lint but failed the same Fillet-first assertion on three platforms. Scripts now keeps Fillet first and follows Learn’s course order. All six local native catalog tests passed, including the new order assertion. The rebuilt app completed all six activities, narration, Show me, and the separate disconnected disable check. Strict native Clippy and 27 focused tests passed.
-- **Account.** The device request on 40320cb1 timed out before discovery. No coaching payload was submitted. A useful live answer and authenticated restart remain unverified. Alert 196 was still open on 14d535c5. The CLI now serializes a dedicated public model list containing only static identifiers. A synthetic credential-shaped ID was absent from the serialized result. Hosted confirmation remains open.
+- **Account.** The device request on 40320cb1 timed out before discovery. No coaching payload was submitted. The subsequent authenticated run below used 18777bb0. Alert 196 was still open on 14d535c5. The CLI now serializes a dedicated public model list containing only static identifiers. A synthetic credential-shaped ID was absent from the serialized result. Hosted confirmation remains open.
 - **Family trials.** Future, unscheduled work. These are developer observations only.
 
 ## In the workbench
@@ -36,6 +36,14 @@ Strict native library and binary Clippy passed, along with 12 Annie AI, 6 recipe
 
 CodeQL 196 pointed at printing the model catalog. Authorization was sent as a request header. Previously the CLI projected response IDs and a known recommendation. It now emits only supported static names matched against the catalog. A synthetic echoed bearer ID is excluded. Redirected CLI stderr hides device codes and prefilled links. Hosted reanalysis is separate from these local checks.
 
-The disconnected production profile showed reconnect and could turn Annie off. No live approval, native answer or authenticated restart was tested in this revision. With the account holder present, approve in an isolated production profile, record the discovered model, ask about a copied plate and judge the answer against Measure. Close and reopen the same profile and confirm the model returns without another code. Keep credentials and approval details out of evidence.
+## Authenticated desktop trial
+
+The disconnected production profile exposed Reconnect and allowed Annie to be turned off. In a separate isolated profile, the account holder approved device sign-in on the 18777bb0 Windows executable identified above. Discovery returned four models and selected **grok-4.7**. One Ask Annie request reviewed the copied mounting plate. The desktop suggested measuring from the bore wall to the X = 0 face and comparing the remaining material with the design requirement.
+
+An independent local replay of the saved sample returned one solid without errors, bounded by (0, 0, 0) and (60, 40, 6) mm. The cylindrical wall had radius 5 mm and axis through X = 6, Y = 20 mm. Subtracting the radius from the center distance confirms **1 mm** of material. This supports the suggested check. It does not establish how much material the load requires.
+
+At 1360 × 860, the sidebar shortened both sentences with ellipses. The native inspection receipt retained the full answer. A future local replay should check that the complete explanation can be read with sound off.
+
+After a clean exit, the same profile rediscovered four models, selected grok-4.7 and exposed Ask Annie and Learn without another approval or inference. Both processes exited normally. The sample archive hash was unchanged. No sign-in links, codes, credentials or profile data are included here.
 
 The supervised sessions, observations, resulting revisions and repeat trials remain unscheduled. No physical fit result has been collected. Use the [trial and print records](annie-workshop.md) before drawing conclusions about learning or print quality.
