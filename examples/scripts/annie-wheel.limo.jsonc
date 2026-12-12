@@ -168,6 +168,23 @@
       }
     },
     {
+      "id": "starter_plate",
+      "call": {"group": "solid/check", "operation": "solid_scene", "arguments": {}},
+      "expect": {"/errors": []}
+    },
+    {
+      "assert": {
+        "$select": {
+          "from": {"$ref": "starter_plate"},
+          "path": "/bodies/0/faces",
+          "where": {"/cylinder/origin/x": 15, "/cylinder/origin/y": 10},
+          "take": "one",
+          "pointer": "/cylinder/radius"
+        }
+      },
+      "equals": 4
+    },
+    {
       "view": "isometric",
       "fit": true,
       "duration_ms": 180

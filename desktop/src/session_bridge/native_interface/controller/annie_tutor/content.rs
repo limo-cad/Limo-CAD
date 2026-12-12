@@ -1,0 +1,191 @@
+//! Authored material is embedded once. Neither ordering nor scoring looks at display text.
+use super::*;
+use limo_cad_mcp::lessons::Id;
+use serde::Deserialize;
+use std::sync::LazyLock;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Card {
+    pub title: String,
+    pub observation: String,
+    pub action: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Question {
+    pub prompt: Card,
+    pub retry: Card,
+    pub options: [String; 2],
+    pub answer: usize,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub(super) enum Task {
+    Top {
+        reset: Card,
+    },
+    Measure {
+        reset: Card,
+        inspect: Card,
+    },
+    Depth {
+        target_mm: f64,
+    },
+    Bore {
+        start_mm: f64,
+        pin_mm: f64,
+        gap_mm: f64,
+        half_gap: Option<Card>,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Plan {
+    pub id: String,
+    pub recipe: String,
+    pub goal: String,
+    pub help: String,
+    pub show: Id,
+    pub task: Task,
+    pub prediction: Question,
+    pub practice: Card,
+    pub transfer: Question,
+    pub complete: Card,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Course {
+    pub lessons: Vec<Plan>,
+    pub recover: Card,
+    pub baseline: Card,
+    pub less: Card,
+    pub more: Card,
+    pub less_height: Card,
+    pub more_height: Card,
+}
+
+pub(super) static COURSE: LazyLock<Course> = LazyLock::new(|| {
+    let course: Course = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../assets/annie/learning/course.json"
+    )))
+    .expect("validated Annie course");
+    assert!(!course.lessons.is_empty());
+    course
+});
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in super::super) struct Activity(usize);
+
+pub(in super::super) fn recipes() -> impl Iterator<Item = &'static str> {
+    COURSE.lessons.iter().map(|p| p.recipe.as_str())
+}
+
+impl Activity {
+    pub(in super::super) fn for_recipe(id: &str) -> Option<Self> {
+        recipes().position(|r| r == id).map(Self)
+    }
+    pub(super) fn plan(self) -> &'static Plan {
+        &COURSE.lessons[self.0]
+    }
+    pub(in super::super) fn recipe(self) -> &'static str {
+        &self.plan().recipe
+    }
+    pub(in super::super) fn next(self) -> Option<Self> {
+        COURSE.lessons.get(self.0 + 1).map(|_| Self(self.0 + 1))
+    }
+    pub(in super::super) fn needs_measurement(self) -> bool {
+        matches!(self.plan().task, Task::Measure { .. })
+    }
+    pub(in super::super) fn help_query(self) -> &'static str {
+        &self.plan().help
+    }
+    pub(in super::super) fn demonstration(self, step: Option<Step>) -> files::TutorPreviewAction {
+        match (&self.plan().task, step) {
+            (Task::Measure { .. }, Some(Step::Inspect | Step::Transfer | Step::Complete)) => {
+                files::TutorPreviewAction::Lesson(Id::Measure)
+            }
+            _ if self.plan().show == Id::Extrude => files::TutorPreviewAction::Extrude,
+            _ => files::TutorPreviewAction::Lesson(self.plan().show),
+        }
+    }
+    pub(super) fn question(self, step: Step) -> Option<&'static Question> {
+        match step {
+            Step::Predict => Some(&self.plan().prediction),
+            Step::Transfer => Some(&self.plan().transfer),
+            _ => None,
+        }
+    }
+    pub(in super::super) fn choices(self, step: Step) -> Option<[&'static str; 2]> {
+        Some(self.question(step)?.options.each_ref().map(String::as_str))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn annie_course_is_addressable_and_questions_are_scored_by_position() {
+        let mut ids = HashSet::new();
+        let mut scripts = HashSet::new();
+        let catalog = limo_cad_mcp::script_examples();
+        for (i, p) in COURSE.lessons.iter().enumerate() {
+            assert!(ids.insert(&p.id) && scripts.insert(&p.recipe));
+            assert!(
+                catalog
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|v| v["id"] == p.recipe),
+                "{}",
+                p.recipe
+            );
+            let activity = Activity::for_recipe(&p.recipe).unwrap();
+            assert_eq!(activity.0, i);
+            assert_eq!(activity.next().map(|a| a.recipe()), recipes().nth(i + 1));
+            assert!(!p.goal.is_empty() && !p.help.is_empty());
+            for q in [&p.prediction, &p.transfer] {
+                assert!(q.answer < 2 && q.options[0] != q.options[1]);
+                assert!(q
+                    .options
+                    .iter()
+                    .all(|s| !s.is_empty() && s.chars().count() <= 12));
+                for card in [&q.prompt, &q.retry] {
+                    assert!(
+                        card.title.chars().count() <= 40 && card.observation.chars().count() <= 110
+                    );
+                    assert!(
+                        card.action.chars().count()
+                            + q.options.iter().map(|v| v.chars().count()).sum::<usize>()
+                            + 6
+                            <= 110,
+                        "{} {}",
+                        p.id,
+                        card.title
+                    );
+                }
+            }
+            let (start, target) = match &p.task {
+                Task::Depth { target_mm } => (8., *target_mm),
+                Task::Bore {
+                    start_mm,
+                    pin_mm,
+                    gap_mm,
+                    half_gap,
+                } => {
+                    assert!(*gap_mm >= 0. && half_gap.is_some() == (*gap_mm > 0.));
+                    (*start_mm, pin_mm + 2. * gap_mm)
+                }
+                _ => continue,
+            };
+            assert!(start > 0. && target > start && target.is_finite());
+        }
+    }
+}

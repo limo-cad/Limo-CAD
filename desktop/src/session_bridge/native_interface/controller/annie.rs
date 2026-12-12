@@ -9,6 +9,14 @@ use std::{path::Path, time::Instant};
 
 pub(super) use limo_cad_session_publication::annie::Finding;
 
+use annie_tutor::{Progress, Step};
+
+#[derive(Clone, PartialEq)]
+struct Note {
+    review: Arc<Review>,
+    assessment: Option<(Progress, Step)>,
+}
+
 const POLL_PERIOD: Duration = Duration::from_millis(700);
 const SURFACE: &str = "annie/review";
 
@@ -17,18 +25,13 @@ pub(super) struct Feed {
     enabled: Arc<AtomicBool>,
     practice: Arc<Mutex<Option<String>>>,
     tutor: Arc<Mutex<Option<(String, annie_tutor::Progress)>>>,
-    latest: Arc<Mutex<Option<Arc<Review>>>>,
+    latest: Arc<Mutex<Option<Note>>>,
     pub(super) creative: annie_creative::Feed,
 }
 
 pub(super) struct Watch {
     next: Instant,
-    local: Option<(
-        PublicationReceipt,
-        bool,
-        Option<annie_tutor::Progress>,
-        Arc<Review>,
-    )>,
+    local: Option<(PublicationReceipt, bool, Note)>,
 }
 
 impl Default for Watch {
@@ -63,6 +66,8 @@ pub(super) fn start_practice(world: &mut World, owner: &DocumentContext) {
 struct Rejection {
     owner: DocumentContext,
     generation: u64,
+    serial: u64,
+    event: Value,
     finding: Finding,
 }
 
@@ -70,6 +75,19 @@ pub(super) fn has_rejection(world: &World, owner: &DocumentContext, generation: 
     world
         .get_resource::<Rejection>()
         .is_some_and(|note| note.owner == *owner && note.generation == generation)
+}
+
+pub(super) fn rejection_id(world: &World, receipt: &workspace::DocumentReceipt) -> Option<u64> {
+    let note = world.get_resource::<Rejection>()?;
+    (note.owner == receipt.owner && note.generation == receipt.revision).then_some(note.serial)
+}
+
+pub(super) fn rejection_event(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+) -> Option<Value> {
+    rejection_id(world, receipt)?;
+    Some(world.resource::<Rejection>().event.clone())
 }
 
 pub(super) fn record_rejection(
@@ -120,20 +138,11 @@ pub(super) fn record_rejection(
             .parse::<u64>()
             .ok()
     });
-    if annie_cloud::connected(world) {
-        let handle = world.resource::<NativeInterfaceHandle>().clone();
-        let _ = annie_cloud::ask(
-            world,
-            &handle,
-            workspace::DocumentReceipt {
-                owner: owner.clone(),
-                revision: generation,
-            },
-            "explain_rejected_operation",
-            Some(json!({"operation":operation,"missing_face":missing_face})),
-        );
-    }
+    // Two failures can have different causes without any change in the CAD revision.
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
     world.insert_resource(Rejection {
+        serial: NEXT.fetch_add(1, Ordering::Relaxed),
+        event: json!({"phase":"rejected","operation":operation,"missing_face":missing_face}),
         owner: owner.clone(),
         generation,
         finding: Finding {
@@ -164,7 +173,8 @@ struct Visual {
     inspectable: bool,
     practice: bool,
     tutor: bool,
-    choices: Option<([&'static str; 2], bool)>,
+    choices: Option<([&'static str; 2], Step)>,
+    interrupted: bool,
     next_lesson: Option<&'static str>,
     demonstration: Option<files::TutorPreviewAction>,
     muted: bool,
@@ -184,7 +194,8 @@ pub(crate) enum Command {
     Inspect,
     CopyFeedback,
     EndPractice,
-    TutorAnswer(bool),
+    TutorAnswer(Step, usize),
+    ResumeLesson,
     TutorAudio,
     Dismiss,
     Read,
@@ -195,9 +206,24 @@ pub(crate) enum Command {
 #[derive(Resource, Default)]
 struct Interaction {
     current: Option<Arc<Review>>,
+    assessment: Option<(Progress, Step)>,
     dismissed: VecDeque<Arc<Review>>,
     job: Option<annie_voice::Job>,
     status: &'static str,
+}
+
+pub(super) fn visible_step(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+    progress: Progress,
+) -> Option<Step> {
+    let interaction = world.get_resource::<Interaction>()?;
+    let review = interaction.current.as_ref()?;
+    let (shown, step) = interaction.assessment?;
+    (shown == progress
+        && review.generation == receipt.revision
+        && !has_rejection(world, &receipt.owner, receipt.revision))
+    .then_some(step)
 }
 
 impl Interaction {
@@ -235,6 +261,7 @@ impl Interaction {
 
     fn reset(&mut self) {
         self.current = None;
+        self.assessment = None;
         self.job = None;
         self.status = "";
     }
@@ -302,9 +329,10 @@ pub(crate) fn reduce(
     handle.validate_action(action)?;
     if command == Command::Toggle {
         bridge.native_document_receipt(engine, &action.context)?;
-        let result = annie_cloud::toggle(world, handle)?;
+        let result = annie_cloud::toggle(world);
         if !annie_cloud::enabled(world) {
             world.remove_resource::<Rejection>();
+            annie_tutor::finish(world);
             annie_creative::stop(world);
             if let Some(mut interaction) = world.get_resource_mut::<Interaction>() {
                 interaction.reset();
@@ -363,9 +391,26 @@ pub(crate) fn reduce(
         current.reset();
         return Err("Annie is waiting for the current design".into());
     }
-    if let Command::TutorAnswer(answer) = command {
+    if command == Command::ResumeLesson {
+        if tutor.is_none() || rejected.is_none() || rejected.as_ref() != review.finding.as_ref() {
+            return Err("The interruption has changed".into());
+        }
+        current.reset();
+        world.remove_resource::<Rejection>();
+        handle.request_redraw();
+        return Ok(json!({"resumed":true}));
+    }
+    if let Command::TutorAnswer(step, index) = command {
         current.job = None;
-        let result = annie_tutor::answer(world, &action.context, answer);
+        let result = annie_tutor::answer(
+            world,
+            workspace::DocumentReceipt {
+                owner: action.context.clone(),
+                revision,
+            },
+            step,
+            index,
+        );
         handle.request_redraw();
         return result;
     }
@@ -397,6 +442,16 @@ pub(crate) fn reduce(
             .ok_or("The finding is unavailable")?;
         let body = finding.body_id;
         if let Some(body) = body {
+            if !annie_tutor::can_inspect(
+                world,
+                &workspace::DocumentReceipt {
+                    owner: action.context.clone(),
+                    revision,
+                },
+                body,
+            ) {
+                return Err("Select the whole practice body again".into());
+            }
             return measure::inspect_body(world, engine, bridge, &action.context, body);
         }
         let outcome = history::reveal_failure(world, &action.context, revision)?;
@@ -484,17 +539,22 @@ impl Watch {
         let practice = self
             .local
             .as_ref()
-            .is_some_and(|(_, practice, tutor, _)| *practice || tutor.is_some());
+            .is_some_and(|(_, practice, note)| *practice || note.assessment.is_some());
         let external = (!practice).then(|| annie::read(directory).ok()).flatten();
-        let review = local.filter(|review| review.finding.is_some()).or_else(|| {
-            external
-                .filter(|review| review.finding.is_some())
-                .map(Arc::new)
-        });
+        let review = local
+            .filter(|note| note.review.finding.is_some())
+            .or_else(|| {
+                external
+                    .filter(|review| review.finding.is_some())
+                    .map(|review| Note {
+                        review: Arc::new(review),
+                        assessment: None,
+                    })
+            });
         feed.replace(review)
     }
 
-    fn local_review(&mut self, feed: &Feed, directory: &Path) -> Option<Arc<Review>> {
+    fn local_review(&mut self, feed: &Feed, directory: &Path) -> Option<Note> {
         let receipt = committed_receipt(directory).ok()?;
         if directory.file_name().and_then(std::ffi::OsStr::to_str)
             != Some(receipt.session_id.as_str())
@@ -509,14 +569,14 @@ impl Watch {
             .as_ref()
             .filter(|(document, _)| document == &receipt.document_id)
             .map(|(_, phase)| *phase);
-        if let Some((previous, was_practice, previous_tutor, review)) = &self.local {
+        if let Some((previous, was_practice, note)) = &self.local {
             if previous.session_id == receipt.session_id
                 && previous.epoch == receipt.epoch
                 && previous.engine_revision == receipt.engine_revision
                 && *was_practice == practice
-                && *previous_tutor == tutor
+                && note.assessment.map(|(progress, _)| progress) == tutor
             {
-                return Some(Arc::clone(review));
+                return Some(note.clone());
             }
         }
         let publication = read_committed(directory).ok()?;
@@ -524,17 +584,26 @@ impl Watch {
             return None;
         }
         let model = serde_json::from_str(publication.snapshot().model_json()).ok()?;
-        let finding = match tutor {
-            Some((activity, phase)) => Some(annie_tutor::feedback(&model, activity, phase)),
-            None => finding::for_model(&model, practice).map(finding::Candidate::into_finding),
+        let (finding, assessment) = match tutor {
+            Some(progress) => {
+                let (finding, step) = annie_tutor::feedback(&model, progress);
+                (Some(finding), Some((progress, step)))
+            }
+            None => (
+                finding::for_model(&model, practice).map(finding::Candidate::into_finding),
+                None,
+            ),
         };
-        let review = Arc::new(Review {
-            session_id: receipt.session_id.clone(),
-            generation: receipt.engine_revision,
-            finding,
-        });
-        self.local = Some((receipt, practice, tutor, Arc::clone(&review)));
-        Some(review)
+        let note = Note {
+            review: Arc::new(Review {
+                session_id: receipt.session_id.clone(),
+                generation: receipt.engine_revision,
+                finding,
+            }),
+            assessment,
+        };
+        self.local = Some((receipt, practice, note.clone()));
+        Some(note)
     }
 }
 
@@ -562,7 +631,7 @@ impl Feed {
         self.enabled.store(enabled, Ordering::Release);
     }
 
-    fn replace(&self, review: Option<Arc<Review>>) -> bool {
+    fn replace(&self, review: Option<Note>) -> bool {
         let Ok(mut latest) = self.latest.lock() else {
             return false;
         };
@@ -578,14 +647,19 @@ impl Feed {
         services: &NativeServices,
         owner: &DocumentContext,
         generation: u64,
-    ) -> Option<Arc<Review>> {
-        let review = self.latest.lock().ok()?.clone()?;
+        progress: Option<Progress>,
+    ) -> Option<Note> {
+        let note = self.latest.lock().ok()?.clone()?;
+        if note.assessment.map(|(p, _)| p) != progress {
+            return None;
+        }
+        let review = &note.review;
         (review.generation == generation
             && review.finding.is_some()
             && services
                 .bridge
                 .annie_model_is_current(owner, &review.session_id, generation))
-        .then_some(review)
+        .then_some(note)
     }
 }
 
@@ -607,28 +681,32 @@ impl State {
             .filter(|note| note.owner == *owner && note.generation == generation);
         let has_rejection = rejection.is_some();
         let coaching = annie_cloud::finding(world, owner, generation);
-        let in_lesson = annie_tutor::phase(world, owner).is_some();
+        let progress = annie_tutor::active(world, owner);
+        let in_lesson = progress.is_some();
         let local_note = (!in_lesson)
             .then(|| coaching.clone())
             .flatten()
             .or_else(|| rejection.map(|note| note.finding.clone()))
             .or_else(|| annie_creative::draft_note(world, owner, generation));
-        let review = if let Some(finding) = local_note {
+        let note = if let Some(finding) = local_note {
             services
                 .bridge
                 .session_id_for_window(&owner.window_id)
                 .ok()
                 .flatten()
-                .map(|session_id| {
-                    Arc::new(Review {
+                .map(|session_id| Note {
+                    assessment: None,
+                    review: Arc::new(Review {
                         session_id,
                         generation,
                         finding: Some(finding),
-                    })
+                    }),
                 })
         } else {
-            self.feed.current(services, owner, generation)
+            self.feed.current(services, owner, generation, progress)
         };
+        let assessment = note.as_ref().and_then(|n| n.assessment);
+        let review = note.map(|n| n.review);
         let finding = review.as_deref().and_then(|review| review.finding.as_ref());
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
@@ -653,17 +731,23 @@ impl State {
             self.hide(world);
             return (0., None);
         }
-        let tutor = annie_tutor::active(world, owner).map(|(activity, _)| activity);
+        interaction.assessment = assessment;
+        let tutor = progress.map(|(activity, _)| activity);
+        let step = assessment.map(|(_, step)| step);
         let choices = tutor
-            .filter(|activity| {
-                [activity.title(), activity.hint()].contains(&finding.title.as_str())
-            })
-            .map(|activity| (activity.choices(), activity.reverse_choices()));
-        let passed = tutor.filter(|activity| activity.pass() == finding.title);
+            .zip(step)
+            .and_then(|(activity, step)| activity.choices(step).map(|options| (options, step)));
+        let passed = tutor.filter(|_| step == Some(Step::Complete));
         if tutor.is_some()
             && !has_rejection
             && !camera_motion_active(world)
-            && annie_tutor::narration(world, &format!("{} {}", finding.title, finding.observation))
+            && annie_tutor::narration(
+                world,
+                &format!(
+                    "{} {} {}",
+                    finding.title, finding.observation, finding.action
+                ),
+            )
         {
             presentation::hide_finished(world, owner);
             if annie_voice::AVAILABLE {
@@ -688,8 +772,12 @@ impl State {
             .map(|body_id| AnnieTarget {
                 document: owner.document_id.clone(),
                 body_id,
-                expression: if annie_tutor::phase(world, owner)
-                    == Some(annie_tutor::Phase::RetryPrediction)
+                expression: if annie_tutor::phase(world, owner).is_some_and(|phase| {
+                    matches!(
+                        phase,
+                        annie_tutor::Phase::RetryPrediction | annie_tutor::Phase::RetryTransfer
+                    )
+                }) || matches!(step, Some(Step::Adjust | Step::Repair))
                 {
                     AnnieExpression::Curious
                 } else if choices.is_some() {
@@ -745,16 +833,18 @@ impl State {
             },
             lesson,
             inspectable: finding.title == "Check the first rebuild error"
-                || finding.body_id.is_some_and(|id| {
-                    native_viewport::interface_visible_occurrences(world, id).len() == 1
-                }),
+                || ((step == Some(Step::Inspect) || tutor.is_none_or(|a| !a.needs_measurement()))
+                    && finding.body_id.is_some_and(|id| {
+                        native_viewport::interface_visible_occurrences(world, id).len() == 1
+                    })),
+            interrupted: has_rejection && in_lesson,
             practice: practice_document(world) == Some(owner.document_id.as_str()),
             tutor: tutor.is_some(),
             choices,
             next_lesson: passed
                 .and_then(annie_tutor::Activity::next)
                 .map(annie_tutor::Activity::recipe),
-            demonstration: tutor.map(annie_tutor::Activity::demonstration),
+            demonstration: tutor.map(|a| a.demonstration(step)),
             muted: tutor.is_some() && annie_tutor::muted(world),
             coaching: lesson_coaching.clone(),
             voice_status,
@@ -979,14 +1069,16 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
     let mut actions = vec![("Copy feedback", NativeCommand::Annie(Command::CopyFeedback))];
     if visual.tutor {
         actions.clear();
-        if let Some(([correct, alternate], reverse)) = visual.choices {
+        if visual.interrupted {
+            actions.push((
+                "Back to lesson",
+                NativeCommand::Annie(Command::ResumeLesson),
+            ));
+        } else if let Some(([left, right], step)) = visual.choices {
             actions.extend([
-                (correct, NativeCommand::Annie(Command::TutorAnswer(true))),
-                (alternate, NativeCommand::Annie(Command::TutorAnswer(false))),
+                (left, NativeCommand::Annie(Command::TutorAnswer(step, 0))),
+                (right, NativeCommand::Annie(Command::TutorAnswer(step, 1))),
             ]);
-            if reverse {
-                actions.reverse();
-            }
         } else if visual.inspectable {
             actions.push(("Inspect", NativeCommand::Annie(Command::Inspect)));
         }

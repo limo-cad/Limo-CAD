@@ -38,7 +38,7 @@ fn native_script_catalog_is_shared_and_source_only_including_flagship_recipes() 
         .take_while(|entry| entry.group() == "Start here")
         .map(|entry| entry.id.as_str())
         .collect();
-    assert_eq!(guided, COURSE.map(|lesson| lesson.recipe()));
+    assert_eq!(guided, recipes().collect::<Vec<_>>());
     for entry in examples() {
         let loaded = inspect_example(entry).unwrap();
         assert_eq!(loaded.authored(), entry.source);

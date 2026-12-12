@@ -68,7 +68,7 @@ pub(super) struct Focus {
     tool: String,
     editor: Option<(feature::SolidFormKind, u64, u64)>,
     preview: bool,
-    rejected: bool,
+    rejection: Option<u64>,
     measurement_generation: Option<u64>,
     last_measurement: Option<u64>,
 }
@@ -108,7 +108,7 @@ impl Focus {
             tool,
             editor,
             preview: native_viewport::interface_transient(world),
-            rejected: annie::has_rejection(world, &receipt.owner, receipt.revision),
+            rejection: annie::rejection_id(world, receipt),
             measurement_generation: measure::annie_generation(world, receipt),
             last_measurement: world
                 .get_resource::<LastMeasurement>()
@@ -130,7 +130,7 @@ impl Focus {
             "history":history::annie_history(world,receipt),
             "last_measurement":measurement(world,receipt),
             "measure":measure::annie_state(world,receipt),
-            "lesson":self.lesson.map(|(activity,phase)|json!({"recipe":activity.recipe(),"phase":phase,"help":activity.help_query()})),
+            "lesson":annie_tutor::inspection(world,receipt),
             "finished_sketch_count":geometry.finished_sketches.len(),
             "active_sketch":geometry.active_sketch.map(|sketch|json!({
                 "entities":sketch.entities.len(),"constraints":sketch.constraints.len(),
@@ -148,7 +148,7 @@ impl Focus {
                 let number = value.trim().parse::<f64>().ok().filter(|n| n.is_finite())?;
                 Some(json!({"field":format!("{:?}",field.field),"input":number,"invalid":field.error.is_some()}))
             }).take(16).collect::<Vec<_>>();
-            result["draft"] = json!({"can_apply":panel.can_apply,"busy":panel.busy,"has_error":panel.error.is_some(),"numeric_inputs":values});
+            result["draft"] = json!({"can_apply":panel.can_apply,"busy":panel.busy,"has_error":panel.error.is_some(),"display_length_unit":feature::display_units(world),"numeric_inputs":values});
         }
         if self.preview {
             result["geometry_status"] = json!("preview");
@@ -213,7 +213,7 @@ pub(super) fn inspect(world: &World, receipt: &DocumentReceipt) -> Value {
     json!({"status":"current","document_id":receipt.owner.document_id,"epoch":receipt.owner.epoch,"revision":receipt.revision,
         "length_unit":"mm","workbench":workbench,"related_tools":tools,
         "operation":annie_cloud::last_operation(world,receipt),
-        "rejected":focus.rejected,"settings":app_settings::coaching_preferences(world)["current"]})
+        "rejected":focus.rejection.is_some(),"rejection_event":annie::rejection_event(world,receipt),"settings":app_settings::coaching_preferences(world)["current"]})
 }
 
 #[cfg(test)]
