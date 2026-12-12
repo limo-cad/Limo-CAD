@@ -1,0 +1,403 @@
+{
+  "recover": {
+    "title": "Find the starting part",
+    "observation": "I can’t confirm the practice shape and its history.",
+    "action": "Show the body and check History. Undo only an edit you meant to reverse."
+  },
+  "baseline": {
+    "title": "A different starting size",
+    "observation": "The part already has a different size. Keep it if that was your plan.",
+    "action": "Use a fresh practice copy for the prediction, or undo just the change you recognize."
+  },
+  "less": {
+    "title": "Check the new size",
+    "observation": "I see {actual} mm. The outside edges stayed put.",
+    "action": "Increase the diameter by {difference} mm. What will the new number be?"
+  },
+  "more": {
+    "title": "Check the new size",
+    "observation": "I see {actual} mm. The outside edges stayed put.",
+    "action": "Decrease the diameter by {difference} mm. What will the new number be?"
+  },
+  "less_height": {
+    "title": "Check the extrusion distance",
+    "observation": "I see {actual} mm. The bottom stayed 30 by 20 mm.",
+    "action": "Increase the distance by {difference} mm. What height will that give?"
+  },
+  "more_height": {
+    "title": "Check the extrusion distance",
+    "observation": "I see {actual} mm. The bottom stayed 30 by 20 mm.",
+    "action": "Decrease the distance by {difference} mm. What height will that give?"
+  },
+  "lessons": [
+    {
+      "id": "A1",
+      "recipe": "annie-look-around",
+      "goal": "Choose a view to settle a question about size. Explain why a hidden side still exists.",
+      "concept": "views",
+      "show": "top_view",
+      "task": {
+        "kind": "top",
+        "reset": {
+          "title": "Start where you can see a side",
+          "observation": "You’re already looking down on the tile.",
+          "action": "Choose ISO for Isometric, then +Z for Top."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Look around a part",
+          "observation": "Touch the side of a book. Look down from above. Feel for the side you can no longer see.",
+          "action": "When I move just the camera around our tile, what changes?"
+        },
+        "retry": {
+          "title": "Try it at table height",
+          "observation": "Look along the table. The side of the book comes back into sight. Nobody moved the book.",
+          "action": "What did moving your eyes change?"
+        },
+        "options": [
+          "The view",
+          "The part"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Find the hiding place",
+        "observation": "Pick a side of the tile. Point where its top and bottom edges will meet in the picture.",
+        "action": "On the dial at the top right, choose +Z for Top."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "A puzzle for two builders",
+          "observation": "From Top our tile looks flat. I could hide a taller tile under that same outline.",
+          "action": "Which view could settle which tile is taller?"
+        },
+        "retry": {
+          "title": "Look for the table and the roof",
+          "observation": "Hold one hand above the other. From above they line up. Look from the front.",
+          "action": "Where can you see how far apart they are?"
+        },
+        "options": [
+          "Front",
+          "Top"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "The side is still there",
+        "observation": "Top hid the height. Front shows all 8 mm of it. We only moved our eyes.",
+        "action": "Try F for Front. Show me the distance from the table to the top."
+      }
+    },
+    {
+      "id": "A2",
+      "recipe": "annie-select",
+      "goal": "Distinguish a flat sketch from a solid. Pair the leading face with the width and height of its opening.",
+      "concept": "extent",
+      "show": "selection_solid",
+      "task": {
+        "kind": "measure",
+        "reset": {
+          "title": "Start with a clear view",
+          "observation": "A body is already selected.",
+          "action": "Click empty space first. Then pick the whole tile."
+        },
+        "inspect": {
+          "title": "Measure the tile",
+          "observation": "You picked a solid. A millimeter is one little step on a metric ruler.",
+          "action": "Choose Inspect. Find the height from the base to the top, then close Measure."
+        },
+        "partial": {
+          "title": "Part of the tile",
+          "observation": "A side face can show height. Let’s get all three sizes together.",
+          "action": "Click empty space, then pick Body1 in the Browser."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Find the solid",
+          "observation": "Our tile has a flat drawing called a sketch and a solid piece called a body.",
+          "action": "Which one has a bottom and a top 8 mm apart?"
+        },
+        "retry": {
+          "title": "Trace around a book",
+          "observation": "Lift the book off its tracing. Try pinching the top and bottom of the shape you drew.",
+          "action": "Which has the thickness we need to check?"
+        },
+        "options": [
+          "Sketch",
+          "Body"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Find the whole tile",
+        "observation": "The Browser lists the things we made. Design History lists the steps we took.",
+        "action": "Pick Body1 in the Browser."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Will it clear the roof?",
+          "observation": "The tile measures 30 by 20 by 8 mm. Slide it flat through a wide doorway 7 mm high.",
+          "action": "What happens at the doorway?"
+        },
+        "retry": {
+          "title": "Line up the floors",
+          "observation": "Put a finger at the floor. The roof is at 7 mm. The top of the tile is at 8 mm.",
+          "action": "What happens at the roof?"
+        },
+        "options": [
+          "Too tall",
+          "Fits"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "One millimeter too tall",
+        "observation": "The top hits first. The doorway has 7 mm of height and the tile needs 8.",
+        "action": "Try a door 21 mm wide and 9 mm high. Keep the tile flat, 20 mm edge first. Where does the 30 point?"
+      }
+    },
+    {
+      "id": "B1",
+      "recipe": "annie-first-design",
+      "goal": "Predict what a straight pull preserves. Choose a different edit when the outline has to change.",
+      "concept": "extrusion",
+      "show": "extrude",
+      "task": {
+        "kind": "depth",
+        "target_mm": 16
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Make a taller tile",
+          "observation": "In the tile’s sketch we draw the base. Extrude pulls it straight up. Double means two equal amounts.",
+          "action": "If I pull twice as far, how does this tile grow?"
+        },
+        "retry": {
+          "title": "Make a stack",
+          "observation": "Trace a block on paper. Put its twin on top, lined up exactly. Feel around the bottom.",
+          "action": "How did your stack grow?"
+        },
+        "options": [
+          "Wider too",
+          "Only taller"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Keep the same place on the table",
+        "observation": "Our tile is 8 mm high. I need one as tall as two of these stacked.",
+        "action": "Double-click Extrude1 in Design History. Set the distance for your stack and apply."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "A roof for a wider house",
+          "observation": "The tile reached 16 mm. Its base stayed 30 by 20 mm. Now it needs to cover a wider house.",
+          "action": "Which step changes the width while keeping this height?"
+        },
+        "retry": {
+          "title": "A sideways change",
+          "observation": "One step draws the rectangle. The other pulls it up. Point to the edge you want to move sideways.",
+          "action": "Which step draws that edge?"
+        },
+        "options": [
+          "Extrude",
+          "Sketch"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "A new outline for the roof",
+        "observation": "The sketch sets the width here. Extrude sets the height. I’d check both after changing the roof.",
+        "action": "Hold a drawing against a wall. Show with your hand which way a straight pull comes out."
+      }
+    },
+    {
+      "id": "B3",
+      "recipe": "annie-hole-size",
+      "goal": "Match a hole diameter on a drawing. Predict the material left at a fixed edge when the center stays put.",
+      "concept": "rim",
+      "show": "hole",
+      "task": {
+        "kind": "bore",
+        "start_mm": 4,
+        "pin_mm": 6,
+        "gap_mm": 0
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Match the 6 mm hole on the drawing",
+          "observation": "My drawing needs a hole 6 mm across. This one is 4 mm. The outside must stay the same.",
+          "action": "Which size would you edit?"
+        },
+        "retry": {
+          "title": "Find the two ends",
+          "observation": "Point to the middle of the hole. Walk a finger straight across it through that dot.",
+          "action": "Which size takes you all the way across the center?"
+        },
+        "options": [
+          "Diameter",
+          "Plate width"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Leave the outside alone",
+        "observation": "Diameter means all the way across a circle through its center. Match the 6 mm pin on paper.",
+        "action": "Double-click Hole1 in Design History. Set Diameter and apply."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Where did the material go?",
+          "observation": "You made a 6 mm hole. The rim is the strip from the hole to the plate edge. Keep the center still.",
+          "action": "If the hole grows to 8 mm on this plate, how does that strip change?"
+        },
+        "retry": {
+          "title": "Take a straight walk",
+          "observation": "Draw a bigger circle around the same dot. Walk from the new circle to the same outside edge.",
+          "action": "How is the strip you walked across now?"
+        },
+        "options": [
+          "Thicker",
+          "Thinner"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "The rim got thinner in our puzzle",
+        "observation": "The 6 mm hole matches the pin on paper. Widening to 8 would take 1 mm off each side of the rim.",
+        "action": "At 6 against 6 there’s no spare space. Show where a bump could catch a real pin."
+      }
+    },
+    {
+      "id": "C1",
+      "recipe": "annie-print-fit",
+      "goal": "Choose a nominal clearance for a trial. Explain why a measurement alone cannot settle a sliding test.",
+      "concept": "print_test",
+      "show": "measure",
+      "task": {
+        "kind": "bore",
+        "start_mm": 6,
+        "pin_mm": 6,
+        "gap_mm": 0.15,
+        "half_gap": {
+          "title": "Where does the extra go?",
+          "observation": "At {actual} mm you’ve added 0.15 mm in all. The plan asks for 0.3 mm in all.",
+          "action": "Two steps of 0.15 make 0.3. Take one more step from here."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Give a printed pin room",
+          "observation": "A 6 mm pin fills our 6 mm hole on paper. Imagine two plans for a new hole.",
+          "action": "Which plan would leave space around the pin?"
+        },
+        "retry": {
+          "title": "Trace around a coin",
+          "observation": "Imagine a disk inside its exact tracing. Draw a second circle a bit farther out.",
+          "action": "Which plan leaves a band of paper showing?"
+        },
+        "options": [
+          "Same size",
+          "Larger hole"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Make a fit sample",
+        "observation": "I’d try 0.3 mm of spare room across the whole opening. We’ll still have to test the fit.",
+        "action": "Start at 6 mm. Add the extra once. Edit the diameter in Hole1."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Can we count on it sliding?",
+          "observation": "You left 0.3 mm across in CAD. A printed hole could be wide at the top and tight halfway down.",
+          "action": "What would settle whether this pin slides all the way?"
+        },
+        "retry": {
+          "title": "A hidden bump",
+          "observation": "Imagine a bump halfway down. A ruler across the mouth would miss it.",
+          "action": "Which check reaches the bump?"
+        },
+        "options": [
+          "Test a pair",
+          "Measure top"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "A test worth making",
+        "observation": "The drawing says 6.3 mm. A parent can try the cooled pair and stop at a catch.",
+        "action": "If it slides, I’d check for a sideways wiggle too. A loose guide can spoil the job."
+      }
+    },
+    {
+      "id": "C2",
+      "recipe": "annie-wheel",
+      "goal": "Trace two crossings of one ring and distinguish extra across the diameter from extra on each side.",
+      "concept": "radial_gap",
+      "show": "measure",
+      "task": {
+        "kind": "bore",
+        "start_mm": 8,
+        "pin_mm": 8,
+        "gap_mm": 0.15,
+        "half_gap": {
+          "title": "Room for the other side",
+          "observation": "At {actual} mm there’s just one strip of extra width to share. That’s 0.15 mm in all.",
+          "action": "We need a whole strip on each side. Add the missing strip to your drawing first."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Fit an axle",
+          "observation": "An axle is a rod a wheel can turn on. Picture it centered in one ring of space.",
+          "action": "From wall to wall through the middle, how often do you enter empty space?"
+        },
+        "retry": {
+          "title": "Follow your fingertip",
+          "observation": "One ring goes all the way around. Slide a finger from wall to wall through the center.",
+          "action": "Tap each time you enter empty space. How many taps?"
+        },
+        "options": [
+          "Twice",
+          "Once"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Give both sides room",
+        "observation": "Our axle and hole are both 8 mm across. We want 0.15 mm on each side of the centered axle.",
+        "action": "Draw a little strip for each gap. Edit the diameter in Hole1 to include them."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "What did the new builder ask for?",
+          "observation": "Your 8.3 mm hole gives 0.15 mm on each side. A new axle is 10 mm across.",
+          "action": "This builder needs 0.2 mm on each side. Which hole?"
+        },
+        "retry": {
+          "title": "Walk across the new axle",
+          "observation": "Draw the rod. Label the space before the rod and the space after it. Each space is 0.2 mm.",
+          "action": "Which size covers that whole trip?"
+        },
+        "options": [
+          "10.2 mm",
+          "10.4 mm"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "Read the order twice",
+        "observation": "For the 10 mm axle, two 0.2 mm gaps take 0.4 mm. That makes 10.4 mm across.",
+        "action": "Keep the 10 mm axle. The order now says 0.2 mm extra in all. What size hole would you draw?"
+      }
+    }
+  ],
+  "open_practice": {
+    "title": "Explore this copy",
+    "observation": "I don’t have a rim measurement for this version.",
+    "action": "Check the hole and its nearest edge, or end practice to try your own design."
+  }
+}

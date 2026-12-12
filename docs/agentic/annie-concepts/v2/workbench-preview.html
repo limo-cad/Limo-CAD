@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annie the Anvil · Workbench movement study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.48 var(--font-sans,system-ui,sans-serif);color:var(--foreground,#172124)}
+main{display:grid;gap:13px}
+h1,h2,p{margin:0}
+h1{font-size:30px;font-weight:780;line-height:1.1;letter-spacing:-.04em}
+header p{font-size:13px;color:var(--muted-foreground,#667579);margin-top:5px}
+header{padding:6px 0 2px}
+.workbench{position:relative;display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.display{border:1px solid #475762;min-width:0;background:#1b252e;color:#e2e8e9;border-radius:10px;overflow:hidden}
+.display-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #42525d;background:#27343e;font-size:12px;font-weight:650}
+.display-head span{font:10px/1.4 ui-monospace,monospace;color:#becad0}
+.viewport{height:218px;position:relative;overflow:hidden;background:radial-gradient(ellipse at top,#314350,#1d2a35 83%)}
+.viewport canvas{display:block;width:100%;height:100%}
+.legend{position:absolute;left:10px;top:10px;font:11px/1.3 ui-monospace,monospace;color:#d0dbe1}
+.shelf{height:51px;background:#19252d;position:relative;border-top:1px solid #42525d}
+.anchor{position:absolute;height:0;width:0}
+#publish{position:absolute;right:8px;top:8px}#dock{left:18%;top:36px}
+#nudge{left:39%;top:36px}
+#edge{left:19%;top:184px}
+#lesson-anchor{left:80%;top:36px}
+.lesson-main{height:218px;padding:12px;display:grid;align-content:start;gap:9px;background:#222e38}
+.lesson-main h2{font-size:15px;letter-spacing:-.02em}
+.lesson-main p{font-size:12px;color:#cad3d8}
+.lesson-main label{font-size:11.5px}
+.lesson-main input[type=range]{width:100%;accent-color:#e49051;cursor:pointer}
+.lesson-main input[type=checkbox]{accent-color:#e49051}
+.lesson-row{display:flex;gap:7px;justify-content:space-between;align-items:center}
+.lesson-row output{font:13px ui-monospace,monospace;color:#ffc184}
+.lesson-main small{font-size:10.5px;line-height:1.35;color:#d0dbe1}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+button{color:inherit;font:inherit;font-size:11.5px;padding:5px 9px;border:1px solid var(--border,#b6bdc0);background:var(--secondary,#e9eeed);border-radius:7px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffab62;outline-offset:2px}
+button:hover:not(:disabled){filter:brightness(1.10)}
+button:disabled{opacity:.54;cursor:default}
+button.primary{background:#a94f24;border-color:#a94f24;color:#fff;font-weight:690}
+.display button{background:#364957;border-color:#687e88;color:#f4f4ef}
+#annie{position:absolute;width:100px;height:90px;left:0;top:0;z-index:5;pointer-events:none;transform-origin:center bottom;will-change:transform}
+#annie img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(1px 6px 2px #0a1118aa)}
+#advice{border:1px solid var(--border,#d1d8da);border-radius:var(--radius,11px);padding:12px 13px;background:var(--card,#f7f9f8);display:grid;gap:7px}
+#advice strong{font-size:15px;line-height:1.25}
+#advice p{font-size:12px;color:var(--muted-foreground,#56666c)}
+.options{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted-foreground,#586869)}
+.options label{display:flex;align-items:center;gap:5px}
+.options input{accent-color:#a94f24}
+.step-player{width:215px;height:34px;max-width:100%}
+@media(max-width:520px){.workbench{grid-template-columns:minmax(0,1fr)}.viewport,.lesson-main{height:161px}#edge{top:138px}#annie{width:85px;height:72px}.shelf{height:39px}#dock,#nudge,#lesson-anchor{top:30px}.lesson-main{height:auto;min-height:194px;gap:6px;padding-top:8px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+ <header><h1>Annie the Anvil</h1><p>A box lesson that follows one completed model change across two screens.</p></header>
+ <div class="workbench" id="bench">
+  <section class="display" aria-label="Model display">
+   <div class="display-head">Model workspace <span>DISPLAY 1</span></div>
+   <div class="viewport"><span class="legend" id="part-label">BOX STOCK · 20 × 20 × 10 MM</span>
+    <canvas id="box" aria-label="The box and its width dimension"></canvas>
+    <span class="anchor" id="edge"></span>
+   </div>
+   <div class="shelf"><span class="anchor" id="dock"></span><span class="anchor" id="nudge"></span><button id="publish">Publish model</button></div>
+  </section>
+  <section class="display" aria-label="Lesson display">
+   <div class="display-head">Lesson workbench <span>DISPLAY 2</span></div>
+   <div class="lesson-main">
+    <h2>Make width a driving dimension</h2>
+    <p>Try 25 mm. Watch the footprint and check that the extrusion is still 10 mm deep.</p>
+    <div class="lesson-row"><label for="width">Preview width</label><output id="width-value" for="width">20 mm</output></div>
+    <input type="range" id="width" aria-label="Preview width in millimeters" min="20" max="30" step="1" value="20" disabled>
+    <label><input type="checkbox" id="linked" disabled> Link both sides for comparison</label>
+    <div class="action-row"><button id="verify" disabled>Check preview</button><button id="baseline" disabled>Reset preview</button></div>
+   </div>
+   <div class="shelf"><span class="anchor" id="lesson-anchor"></span></div>
+  </section>
+  <div id="annie" aria-hidden="true"><img src="../../../../assets/annie/reference/annie-sprite.png" alt=""></div>
+ </div>
+ <section id="advice" aria-label="Annie's current check">
+   <strong id="finding" aria-live="polite">There’s one thing worth checking</strong>
+   <p id="detail">Box stock is 20 × 20 mm, but neither side has a driving length. Let’s pin one down and see what changes.</p>
+   <div class="action-row"><button class="primary" id="show">Show width</button><button id="open">Open lesson</button><button id="dismiss">Dismiss</button></div>
+ </section>
+ <div class="options">
+   <label><input type="checkbox" id="reduce"> Reduce motion</label>
+   <audio class="step-player" controls preload="metadata" src="../../../../assets/annie/reference/weighted-step.wav" aria-label="Weighted step sound"></audio>
+   <a href="../../../../assets/annie/reference/weighted-step.wav" download>Download step WAV</a>
+ </div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const bench=el("bench"), annie=el("annie"), canvas=el("box"), ctx=canvas.getContext("2d");
+const slider=el("width"), linked=el("linked"), reduce=el("reduce");
+const state={where:"dock", width:20, linked:false, lesson:false, highlight:false, checked:false};
+const motion=matchMedia("(prefers-reduced-motion: reduce)");
+reduce.checked=motion.matches;
+let walk=null;
+let position={x:0,y:0};
+
+function anchor(id){
+  const a=el(id).getBoundingClientRect(), b=bench.getBoundingClientRect();
+  return {x:a.left-b.left-annie.offsetWidth/2,y:a.top-b.top-annie.offsetHeight};
+}
+function pose(p,rock=0){return "translate("+p.x+"px,"+p.y+"px) rotate("+rock+"deg)";}
+function place(id,animate=true){
+  const target=anchor(id), start=position, duration=430;
+  state.where=id;
+  if(walk){walk.cancel();walk=null;}
+  annie.style.transform=pose(target);
+  if(animate&&!reduce.checked&&!motion.matches){
+    const dx=target.x-start.x,dy=target.y-start.y;
+    const distant=Math.abs(dx)>210||Math.abs(dy)>100;
+    const at=(t,lift=0)=>({x:start.x+dx*t,y:start.y+dy*t-lift});
+    const frames=distant?
+      [{transform:pose(start),opacity:1,offset:0},
+       {transform:pose({x:start.x+Math.sign(dx)*13,y:start.y},4),opacity:0,offset:.37},
+       {transform:pose({x:target.x-Math.sign(dx)*15,y:target.y},-4),opacity:0,offset:.56},
+       {transform:pose(target),opacity:1,offset:1}]:
+      [{transform:pose(start),offset:0},
+       {transform:pose(at(.12),-4),offset:.16},
+       {transform:pose(at(.37,4),5),offset:.40},
+       {transform:pose(at(.61),-4),offset:.64},
+       {transform:pose(at(.87,2),3),offset:.80},
+       {transform:pose(target,1),offset:.91},
+       {transform:pose(target),offset:1}];
+    walk=annie.animate(frames,{duration,easing:"ease-in-out"});
+  }
+  position=target;
+}
+function poly(points,fill,stroke){
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  ctx.strokeStyle=stroke;ctx.stroke();
+}
+function redraw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
+  if(!w||!h)return;
+  canvas.width=w*ratio;canvas.height=h*ratio;
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+  const z=h*.62, x=w*.18, k=Math.min(w*.016,h*.023);
+  const width=state.width*k, cross=(state.linked?state.width:20)*k;
+  const depth=10*k*.68;
+  const a=[x,z],b=[x+width,z],c=[x+width+cross*.42,z-cross*.35],d=[x+cross*.42,z-cross*.35];
+  const below=p=>[p[0],p[1]+depth];
+  ctx.strokeStyle="#4d6271";ctx.lineWidth=.45;
+  for(let i=0;i<12;i++){
+    ctx.beginPath();ctx.moveTo(w*.06+i*w*.07,h*.85);ctx.lineTo(w*.29+i*w*.07,h*.40);ctx.stroke();
+  }
+  for(let i=0;i<7;i++){
+    ctx.beginPath();ctx.moveTo(w*.08+i*w*.036,h*.82-i*h*.063);ctx.lineTo(w*.95+i*3,h*.82-i*h*.063);ctx.stroke();
+  }
+  ctx.lineWidth=1;
+  poly([a,b,below(b),below(a)],"#527486","#aac3cf");
+  poly([b,c,below(c),below(b)],"#395363","#b1c6d0");
+  poly([a,b,c,d],"#76929e","#b8d1d9");
+  if(state.highlight){
+    ctx.strokeStyle="#ffbb76";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);
+    if(state.linked)ctx.lineTo(...c);
+    ctx.stroke();
+    ctx.fillStyle="#ffd09f";ctx.font="600 11px ui-monospace,monospace";
+    ctx.fillText(state.width+" mm",x+width*.3,z-6);
+  }
+  el("part-label").textContent="BOX STOCK · "+state.width+" × "+(state.linked?state.width:20)+" × 10 MM";
+}
+function say(title,body){el("finding").textContent=title;el("detail").textContent=body;}
+function lesson(active){
+  state.lesson=active;
+  for(const id of ["width","linked","verify","baseline"])el(id).disabled=!active;
+}
+function updatePreview(){
+  state.width=Number(slider.value);state.linked=linked.checked;
+  el("width-value").value=state.width+" mm";redraw();
+  if(state.lesson&&state.checked){
+    state.checked=false;
+    say("The preview changed","Check the updated preview to confirm what moved.");
+  }
+}
+el("publish").onclick=()=>{
+  if(state.lesson||state.where!=="dock")return;
+  place("nudge");
+  say("Box stock can still resize","The completed sketch has no driving side lengths. Show width to see where to add one.");
+};
+el("show").onclick=()=>{
+  state.highlight=true;redraw();place("edge");
+  say("This is the width that can change","The sketch has no driving side lengths. Add one to this edge to control width.");
+};
+el("open").onclick=()=>{
+  state.highlight=true;lesson(true);redraw();place("lesson-anchor");
+  say("Try a reversible width edit","Set the preview width to 25 mm. Check the other side and the extrusion depth before keeping the change.");
+};
+el("dismiss").onclick=()=>{
+  state.highlight=false;state.checked=false;lesson(false);
+  slider.value=20;linked.checked=false;updatePreview();place("dock",false);
+  say("Annie is here","The check is dismissed. The model stays at its original dimensions.");
+};
+slider.oninput=updatePreview;
+linked.onchange=updatePreview;
+el("verify").onclick=()=>{
+  if(!state.lesson)return;
+  state.checked=true;
+  if(state.width!==25){
+    say("The preview is "+state.width+" mm wide","Set the driving width to 25 mm, then check the preview again.");
+  }else if(state.linked){
+    say("Both sides changed","The linked sides now measure 25 × 25 mm. The extrusion is still 10 mm deep.");
+  }else{
+    say("The footprint followed the edit","The preview measures 25 × 20 × 10 mm. The width changed and the extrusion depth stayed at 10 mm.");
+  }
+  state.highlight=true;redraw();
+};
+el("baseline").onclick=()=>{
+  state.checked=false;slider.value=20;linked.checked=false;updatePreview();
+  say("Preview reset","Box stock is back to 20 × 20 × 10 mm.");
+};
+reduce.onchange=()=>place(state.where,false);
+new ResizeObserver(()=>{redraw();place(state.where,false);}).observe(bench);
+place("dock",false);redraw();
+</script>
+</body>
+</html>

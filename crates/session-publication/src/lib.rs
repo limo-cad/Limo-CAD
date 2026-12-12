@@ -13,6 +13,8 @@ use std::{
     path::Path,
 };
 
+pub mod annie;
+
 const COMMIT: &str = "publication-commit.cbor";
 const SLOTS: [&str; 2] = ["publication-0.cbor", "publication-1.cbor"];
 const COMMIT_LIMIT: usize = 4096;
@@ -45,6 +47,11 @@ fn read_commit(directory: &Path) -> io::Result<Commit> {
         ));
     }
     Ok(commit)
+}
+
+/// Read the small commit receipt before deciding whether a new snapshot is needed.
+pub fn committed_receipt(directory: &Path) -> io::Result<PublicationReceipt> {
+    Ok(read_commit(directory)?.receipt)
 }
 
 /// Read a coherent committed pair. A reused slot or changed commit causes a

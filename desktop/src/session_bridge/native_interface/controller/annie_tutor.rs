@@ -1,0 +1,387 @@
+//! Native session state. Authored prompts and CAD assessment live in separate modules.
+use super::*;
+use workspace::DocumentReceipt;
+mod assessment;
+mod content;
+pub(super) use assessment::feedback;
+use content::Task;
+pub(super) use content::{recipes, Activity, Demonstration};
+
+pub(super) type Progress = (Activity, Phase);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Step {
+    Predict,
+    Practice,
+    Inspect,
+    Repair,
+    Adjust,
+    Transfer,
+    Complete,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum Phase {
+    Predict,
+    RetryPrediction,
+    Reset,
+    Edit,
+    Partial,
+    Inspect(u64),
+    Observed,
+    RetryTransfer,
+    Complete,
+    Explain,
+}
+
+#[derive(Resource, Default)]
+struct Audio {
+    muted: bool,
+}
+
+#[derive(Resource)]
+struct Lesson {
+    document: String,
+    activity: Activity,
+    phase: Phase,
+    evidence: Option<DocumentReceipt>,
+    first_prediction: Option<bool>,
+    first_transfer: Option<bool>,
+    spoken: Option<String>,
+}
+
+pub(super) fn start(world: &mut World, owner: &DocumentContext, activity: Activity) {
+    world.insert_resource(Lesson {
+        document: owner.document_id.clone(),
+        activity,
+        phase: Phase::Predict,
+        evidence: None,
+        first_prediction: None,
+        first_transfer: None,
+        spoken: None,
+    });
+}
+
+pub(super) fn active(world: &World, owner: &DocumentContext) -> Option<Progress> {
+    world
+        .get_resource::<Lesson>()
+        .filter(|l| l.document == owner.document_id)
+        .map(|l| (l.activity, l.phase))
+}
+pub(super) fn phase(world: &World, owner: &DocumentContext) -> Option<Phase> {
+    active(world, owner).map(|(_, phase)| phase)
+}
+
+pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
+    let progress = active(world, &receipt.owner)?;
+    let (activity, phase) = progress;
+    let lesson = world.resource::<Lesson>();
+    let step = annie::visible_step(world, receipt, progress);
+    Some(
+        json!({"id":activity.plan().id,"goal":activity.plan().goal,"recipe":activity.recipe(),
+        "phase":phase,"visible_step":step,"help":activity.help_query(),"help_id":activity.help_id(),"concept":activity.plan().concept,"muted":muted(world),
+        "first_prediction_correct":lesson.first_prediction,"first_transfer_correct":lesson.first_transfer}),
+    )
+}
+
+pub(super) fn measured(world: &mut World, receipt: &DocumentReceipt, body: u64, size: [f64; 3]) {
+    let Some((activity, Phase::Inspect(id))) = active(world, &receipt.owner) else {
+        return;
+    };
+    if id == body
+        && matches!(activity.plan().task, Task::Measure { .. })
+        && world.resource::<Lesson>().evidence.as_ref() == Some(receipt)
+        && size
+            .into_iter()
+            .zip([30., 20., 8.])
+            .all(|(a, b)| (a - b).abs() < 1e-5)
+    {
+        world.resource_mut::<Lesson>().phase = Phase::Observed;
+    }
+}
+
+// Face and edge hits also populate selected_body_ids with their parent.
+fn whole_body(view: &native_viewport::ViewportPresentation) -> Option<u64> {
+    let [body] = view.selected_body_ids.as_slice() else {
+        return None;
+    };
+    (view.selected_face_ids.is_empty()
+        && view.selected_edge_ids.is_empty()
+        && view.selected_sketch_entity_ids.is_empty()
+        && view.selected_finished_sketch_entities.is_empty()
+        && view.selected_profiles.is_empty()
+        && view.selected_sketch_points.is_empty()
+        && view.selected_origin_plane.is_none()
+        && view.selected_datum_plane_id.is_none()
+        && view.selected_surface_point.is_none())
+    .then_some(*body)
+}
+fn selected(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
+    let (document, _, view, _) = native_viewport::interface_view(world);
+    let id = whole_body(view)?;
+    let scene = native_viewport::interface_geometry(world).scene;
+    (document == receipt.owner.document_id
+        && annie_live::installed(world, receipt)
+        && !native_viewport::interface_transient(world)
+        && scene.errors.is_empty()
+        && scene.bodies.len() == 1
+        && scene.bodies[0].id.0 == id)
+        .then_some(id)
+}
+fn top(world: &World, owner: &DocumentContext) -> bool {
+    let (document, camera) = native_viewport::interface_camera_snapshot(world);
+    let gaze = Vec3::from_array(camera.position) - Vec3::from_array(camera.target);
+    document == owner.document_id && gaze.normalize_or_zero().dot(Vec3::Z) >= 0.9999
+}
+
+pub(super) fn can_inspect(world: &World, receipt: &DocumentReceipt, body: u64) -> bool {
+    let Some((activity, phase)) = active(world, &receipt.owner) else {
+        return true;
+    };
+    !matches!(activity.plan().task, Task::Measure { .. })
+        || (phase == Phase::Inspect(body)
+            && world.resource::<Lesson>().evidence.as_ref() == Some(receipt)
+            && selected(world, receipt) == Some(body))
+}
+
+pub(super) fn show_top(
+    world: &mut World,
+    engine: &AppState,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Result<Value, String> {
+    let (activity, phase) = active(world, owner).ok_or("Lesson closed")?;
+    if activity.plan().show != Demonstration::TopView
+        || annie::has_rejection(world, owner, revision)
+    {
+        return Err("The demonstration has changed".into());
+    }
+    let result = view::apply(
+        engine,
+        world,
+        owner,
+        revision,
+        NativeCommand::Orient(ViewDirection::Top),
+    )?;
+    // A demonstration must never earn the learner's own camera observation.
+    if phase == Phase::Edit {
+        world.resource_mut::<Lesson>().phase = Phase::Reset;
+    }
+    Ok(result)
+}
+
+pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision: u64) {
+    let Some((activity, phase)) = active(world, owner) else {
+        return;
+    };
+    if matches!(phase, Phase::Predict | Phase::RetryPrediction) {
+        return;
+    }
+    let lesson = world.resource::<Lesson>();
+    if lesson
+        .evidence
+        .as_ref()
+        .is_some_and(|r| r.owner != *owner || r.revision != revision)
+    {
+        let mut lesson = world.resource_mut::<Lesson>();
+        lesson.phase = Phase::Edit;
+        lesson.evidence = None;
+        return;
+    }
+    let next = match &activity.plan().task {
+        Task::Top { .. } => {
+            if camera_motion_active(world) {
+                return;
+            }
+            let is_top = top(world, owner);
+            match phase {
+                Phase::Reset if !is_top => Phase::Edit,
+                Phase::Edit if is_top => Phase::Observed,
+                _ => return,
+            }
+        }
+        Task::Measure { .. }
+            if !measure::active(world)
+                && matches!(
+                    phase,
+                    Phase::Edit | Phase::Partial | Phase::Reset | Phase::Inspect(_)
+                ) =>
+        {
+            let receipt = DocumentReceipt {
+                owner: owner.clone(),
+                revision,
+            };
+            let (document, _, view, _) = native_viewport::interface_view(world);
+            let partial = document == owner.document_id
+                && annie_live::installed(world, &receipt)
+                && (!view.selected_face_ids.is_empty() || !view.selected_edge_ids.is_empty());
+            match (phase, selected(world, &receipt)) {
+                (Phase::Partial, None) if partial => return,
+                (_, None) if partial => Phase::Partial,
+                (Phase::Reset | Phase::Partial | Phase::Inspect(_), None) => Phase::Edit,
+                (Phase::Edit | Phase::Partial, Some(id)) => Phase::Inspect(id),
+                _ => return,
+            }
+        }
+        _ => return,
+    };
+    let mut lesson = world.resource_mut::<Lesson>();
+    lesson.phase = next;
+    lesson.evidence = (next != Phase::Edit).then(|| DocumentReceipt {
+        owner: owner.clone(),
+        revision,
+    });
+}
+
+pub(super) fn explain(world: &mut World, receipt: &DocumentReceipt) -> Result<Value, String> {
+    let progress = active(world, &receipt.owner).ok_or("Lesson closed")?;
+    if annie::visible_step(world, receipt, progress) != Some(Step::Complete)
+        || world.resource::<Lesson>().evidence.as_ref() != Some(receipt)
+    {
+        return Err("Check the current design first".into());
+    }
+    let phase = match progress.1 {
+        Phase::Complete => Phase::Explain,
+        Phase::Explain => Phase::Complete,
+        _ => return Err("No explanation is open".into()),
+    };
+    world.resource_mut::<Lesson>().phase = phase;
+    Ok(json!({"phase":phase,"help_id":progress.0.help_id()}))
+}
+
+pub(super) fn answer(
+    world: &mut World,
+    receipt: DocumentReceipt,
+    step: Step,
+    index: usize,
+) -> Result<Value, String> {
+    let (activity, phase) = active(world, &receipt.owner).ok_or("Lesson closed")?;
+    let question = activity.question(step).ok_or("No question is open")?;
+    if index >= question.options.len()
+        || annie::visible_step(world, &receipt, (activity, phase)) != Some(step)
+    {
+        return Err("The question has changed".into());
+    }
+    let correct = question.answer == index;
+    let next = match step {
+        Step::Predict if !correct => Phase::RetryPrediction,
+        Step::Predict => match &activity.plan().task {
+            Task::Top { .. } if top(world, &receipt.owner) => Phase::Reset,
+            Task::Measure { .. } if selected(world, &receipt).is_some() => Phase::Reset,
+            _ => Phase::Edit,
+        },
+        Step::Transfer if correct => Phase::Complete,
+        Step::Transfer => Phase::RetryTransfer,
+        _ => return Err("No question is open".into()),
+    };
+    let mut lesson = world.resource_mut::<Lesson>();
+    if step == Step::Transfer {
+        lesson.first_transfer.get_or_insert(correct);
+        lesson.evidence = Some(receipt);
+    } else {
+        lesson.first_prediction.get_or_insert(correct);
+    }
+    lesson.phase = next;
+    Ok(json!({"correct":correct,"question":step}))
+}
+
+pub(super) fn open_practice() -> annie::Finding {
+    let card = &content::COURSE.open_practice;
+    annie::Finding {
+        title: card.title.clone(),
+        observation: card.observation.clone(),
+        action: card.action.clone(),
+        body_id: None,
+        lesson: None,
+    }
+}
+pub(super) fn finish(world: &mut World) {
+    world.remove_resource::<Lesson>();
+}
+pub(super) fn toggle_audio(world: &mut World) -> bool {
+    let mut audio = world.get_resource_or_init::<Audio>();
+    audio.muted = !audio.muted;
+    audio.muted
+}
+pub(super) fn muted(world: &World) -> bool {
+    world.get_resource::<Audio>().is_some_and(|a| a.muted)
+}
+pub(super) fn narration(world: &mut World, words: &str) -> bool {
+    let mut lesson = world.resource_mut::<Lesson>();
+    if lesson.spoken.as_deref() == Some(words) {
+        return false;
+    }
+    lesson.spoken = Some(words.into());
+    !muted(world)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use workspace::DocumentReceipt;
+
+    #[test]
+    fn annie_parent_body_cannot_substitute_for_a_face_or_edge_pick() {
+        let mut view = native_viewport::ViewportPresentation {
+            selected_body_ids: vec![7],
+            ..default()
+        };
+        assert_eq!(whole_body(&view), Some(7));
+        view.selected_face_ids.push(98);
+        assert_eq!(whole_body(&view), None);
+        view.selected_face_ids.clear();
+        view.selected_edge_ids.push(99);
+        assert_eq!(whole_body(&view), None);
+        view.selected_edge_ids.clear();
+        view.selected_body_ids.clear();
+        assert_eq!(whole_body(&view), None);
+    }
+
+    #[test]
+    fn annie_selection_needs_the_same_solid_revision_and_extents() {
+        let mut world = World::new();
+        let receipt = DocumentReceipt {
+            owner: DocumentContext {
+                window_id: "qa".into(),
+                document_id: "tile".into(),
+                epoch: 3,
+            },
+            revision: 7,
+        };
+        world.insert_resource(NativeRenderedDocument {
+            owner: receipt.owner.clone(),
+            revision: receipt.revision,
+            bodies: vec![],
+        });
+        assert!(annie_live::installed(&world, &receipt));
+        start(
+            &mut world,
+            &receipt.owner,
+            Activity::for_recipe("annie-select").unwrap(),
+        );
+        let size = [30., 20., 8.];
+        measured(&mut world, &receipt, 4, size);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Predict));
+
+        let mut lesson = world.resource_mut::<Lesson>();
+        lesson.evidence = Some(receipt.clone());
+        lesson.phase = Phase::Inspect(4);
+        let mut stale = receipt.clone();
+        stale.revision -= 1;
+        assert!(!annie_live::installed(&world, &stale));
+        measured(&mut world, &stale, 4, size);
+        let mut other = receipt.clone();
+        other.owner.epoch += 1;
+        assert!(!annie_live::installed(&world, &other));
+        measured(&mut world, &other, 4, size);
+        measured(&mut world, &receipt, 5, size);
+        measured(&mut world, &receipt, 4, [30., 20., 8.15]);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Inspect(4)));
+
+        measured(&mut world, &receipt, 4, [30., 20., 8.0000001]);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Observed));
+        observe_view(&mut world, &receipt.owner, receipt.revision + 1);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Edit));
+    }
+}

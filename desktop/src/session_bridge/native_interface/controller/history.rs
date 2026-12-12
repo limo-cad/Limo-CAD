@@ -114,6 +114,77 @@ struct History {
     drag: Option<drag::Drag>,
     widgets: Widgets,
 }
+fn for_annie<'a>(
+    world: &'a World,
+    receipt: &DocumentReceipt,
+) -> Option<(&'a FeatureTree, Option<u64>)> {
+    let state = world.get_resource::<History>()?;
+    let (current, tree) = state.snapshot.as_ref()?;
+    (current == receipt).then_some((tree, state.selected))
+}
+pub(super) fn annie_selection(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
+    for_annie(world, receipt)?.1
+}
+pub(super) fn annie_has_failure(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    let Some((receipt, tree)) = world
+        .get_resource::<History>()
+        .and_then(|state| state.snapshot.as_ref())
+    else {
+        return false;
+    };
+    receipt.owner == *owner
+        && receipt.revision == revision
+        && tree.features.iter().take(tree.rollback_index).any(|f| {
+            !f.suppressed && matches!(f.status, limo_cad_core::FeatureStatus::Error { .. })
+        })
+}
+pub(super) fn annie_history(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
+    let (tree, selected) = for_annie(world, receipt)?;
+    let active = tree
+        .features
+        .iter()
+        .take(tree.rollback_index)
+        .filter(|f| !f.suppressed);
+    let failed = |f: &Feature| matches!(f.status, limo_cad_core::FeatureStatus::Error { .. });
+    let describe = |f: &Feature| json!({"id":f.id,"kind":f.kind,"failed":failed(f)});
+    Some(
+        json!({"rollback_index":tree.rollback_index,"total":tree.features.len(),"active":active.clone().count(),
+"selected":selected,"first_failure":active.clone().find(|f|failed(f)).map(describe),
+"recent_first":active.rev().take(8).map(describe).collect::<Vec<_>>() }),
+    )
+}
+
+pub(super) fn reveal_failure(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Result<Value, String> {
+    let mut state = world
+        .get_resource_mut::<History>()
+        .ok_or("Design History is unavailable")?;
+    let (receipt, history) = state
+        .snapshot
+        .as_ref()
+        .ok_or("Design History is refreshing")?;
+    if &receipt.owner != owner || receipt.revision != revision {
+        return Err("Design History changed".into());
+    }
+    let (index, feature) = history
+        .features
+        .iter()
+        .take(history.rollback_index)
+        .enumerate()
+        .find(|(_, feature)| {
+            !feature.suppressed
+                && matches!(feature.status, limo_cad_core::FeatureStatus::Error { .. })
+        })
+        .ok_or("The current Design History has no failed feature")?;
+    let id = feature.id;
+    state.selected = Some(id.0);
+    state.scroll = index;
+    Ok(json!({"feature_id":id,"history_step":index+1}))
+}
+
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let state = world.get_resource::<History>()?;
     if state.rename.is_some() {

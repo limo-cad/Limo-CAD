@@ -261,6 +261,65 @@ fn initial(
     selections
 }
 
+fn open(
+    world: &mut World,
+    engine: &AppState,
+    owner: &DocumentContext,
+    revision: u64,
+    selected: Option<MeasurementSelection>,
+) -> Result<(), String> {
+    let mut state = world.remove_resource::<State>().unwrap_or_default();
+    state.clear();
+    state.owner = Some(owner.clone());
+    state.revision = revision;
+    state.visible = true;
+    state.units = engine.document_units();
+    let (_, _, view, _) = native_viewport::interface_view(world);
+    state.selections = selected.map_or_else(
+        || initial(view, native_viewport::interface_geometry(world).scene),
+        |selection| vec![selection],
+    );
+    state.bodies = view.body_poses.clone();
+    state.instances = view.instance_body_poses.clone();
+    state.original = Some(view.clone());
+    let mut cleared = view.clone();
+    super::super::clear_selection(&mut cleared);
+    native_viewport::apply_interface_view(world, &owner.document_id, None, Some(cleared))?;
+    world.insert_resource(state);
+    workbench::execute(world, &workbench::Command::Dismiss)?;
+    Ok(())
+}
+
+pub(super) fn inspect_body(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    body: u64,
+) -> Result<Value, String> {
+    if !available(world) {
+        return Err("Finish the current tool before opening Measure".into());
+    }
+    let occurrences = native_viewport::interface_visible_occurrences(world, body);
+    let [occurrence_id] = occurrences.as_slice() else {
+        return Err("Choose the occurrence you want to measure in the viewport".into());
+    };
+    bridge.with_native_document_receipt(engine, owner, |revision| {
+        open(
+            world,
+            engine,
+            owner,
+            revision,
+            Some(MeasurementSelection {
+                body_id: BodyId(body),
+                occurrence_id: *occurrence_id,
+                target: MeasurementTarget::Body,
+            }),
+        )
+    })?;
+    queue(world, engine, bridge, owner)
+}
+
 pub(crate) fn reduce(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -277,27 +336,7 @@ pub(crate) fn reduce(
                 if !super::super::is_activation(&action.control.input) || !available(world) {
                     return Err("Finish the current tool before opening Measure".into());
                 }
-                let mut state = world.remove_resource::<State>().unwrap_or_default();
-                state.clear();
-                state.owner = Some(action.context.clone());
-                state.revision = revision;
-                state.visible = true;
-                state.units = engine.document_units();
-                let (_, _, view, _) = native_viewport::interface_view(world);
-                state.selections = initial(view, native_viewport::interface_geometry(world).scene);
-                state.bodies = view.body_poses.clone();
-                state.instances = view.instance_body_poses.clone();
-                state.original = Some(view.clone());
-                let mut cleared = view.clone();
-                super::super::clear_selection(&mut cleared);
-                native_viewport::apply_interface_view(
-                    world,
-                    &action.context.document_id,
-                    None,
-                    Some(cleared),
-                )?;
-                world.insert_resource(state);
-                workbench::execute(world, &workbench::Command::Dismiss)?;
+                open(world, engine, &action.context, revision, None)?;
                 // Queue after the publisher fence is released below.
                 return Ok(json!({"opened":true}));
             }
@@ -444,10 +483,40 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
+            if annie_cloud::enabled(world) {
+                let state = world.resource::<State>();
+                if let Some(report) = state.report.clone() {
+                    let targets = state.selections.clone();
+                    annie_live::measured(
+                        world,
+                        workspace::DocumentReceipt {
+                            owner: expected.clone(),
+                            revision,
+                        },
+                        targets,
+                        report,
+                    );
+                }
+            }
             present(world, &expected)?;
             Ok(json!({"measured":world.resource::<State>().report.is_some()}))
         },
     )
+}
+
+fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Option<&'a State> {
+    let state = world.get_resource::<State>()?;
+    (state.visible
+        && state.owner.as_ref() == Some(&receipt.owner)
+        && state.revision == receipt.revision)
+        .then_some(state)
+}
+pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentReceipt) -> Option<u64> {
+    Some(for_annie(world, receipt)?.generation)
+}
+pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Value> {
+    let state = for_annie(world, receipt)?;
+    Some(json!({"targets":state.selections,"report":state.report}))
 }
 
 fn pick(

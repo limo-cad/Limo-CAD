@@ -1,4 +1,5 @@
 //! Bundled script examples open authored source for the shared editor and runner.
+use super::super::super::annie_tutor::recipes;
 use super::*;
 use std::{collections::VecDeque, sync::OnceLock};
 
@@ -11,13 +12,24 @@ pub(crate) struct Example {
     pub preview: bool,
 }
 impl Example {
+    fn start_order(&self) -> Option<usize> {
+        if self.id == "fillet-basics" {
+            return Some(0);
+        }
+        recipes()
+            .position(|recipe| recipe == self.id)
+            .map(|index| index + 1)
+    }
+
     pub fn group(&self) -> &'static str {
-        match (self.id.as_str(), self.kind.as_str()) {
-            ("fillet-basics", _) => "Start here",
-            (_, "flagship-candidate") => "Complete designs",
-            (_, "lesson") => "Feature lessons",
-            (_, "assembly") => "Assembly lessons",
-            (_, "manufacturing-coupon" | "calibration") => "Manufacturing coupons",
+        if self.start_order().is_some() {
+            return "Start here";
+        }
+        match self.kind.as_str() {
+            "flagship-candidate" => "Complete designs",
+            "lesson" => "Feature lessons",
+            "assembly" => "Assembly lessons",
+            "manufacturing-coupon" | "calibration" => "Manufacturing coupons",
             _ => "Examples",
         }
     }
@@ -41,13 +53,18 @@ pub(super) fn examples() -> &'static [Example] {
                 })
             })
             .collect();
-        entries.sort_by_key(|entry| match entry.group() {
-            "Start here" => 0,
-            "Complete designs" => 1,
-            "Feature lessons" => 2,
-            "Assembly lessons" => 3,
-            "Manufacturing coupons" => 4,
-            _ => 5,
+        entries.sort_by_key(|entry| {
+            (
+                match entry.group() {
+                    "Start here" => 0,
+                    "Complete designs" => 1,
+                    "Feature lessons" => 2,
+                    "Assembly lessons" => 3,
+                    "Manufacturing coupons" => 4,
+                    _ => 5,
+                },
+                entry.start_order(),
+            )
         });
         entries
     })

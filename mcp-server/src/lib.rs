@@ -2275,6 +2275,12 @@ fn tool_entry(tool: &ToolSpec) -> Value {
     })
 }
 
+/// Catalog index for the desktop's read-only coaching context. Tool handlers
+/// stay behind the native interface and are never dispatched by this index.
+pub fn coaching_tool_index() -> impl Iterator<Item = (&'static str, &'static str)> {
+    tool_specs().iter().map(|tool| (tool.name, tool.title))
+}
+
 fn full_tool_catalog() -> Value {
     Value::Array(
         tool_specs()

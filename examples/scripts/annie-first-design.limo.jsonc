@@ -1,0 +1,106 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Annie: Make a taller tile",
+  "starting_state": "empty",
+  "steps": [
+    {
+      "call": {
+        "group": "document/files",
+        "operation": "cad_set_document_name",
+        "arguments": {
+          "name": "Make a taller tile"
+        }
+      }
+    },
+    {
+      "chapter": "Build the starting tile",
+      "note": "Find the bottom of this tile. Where would a second tile sit?",
+      "duration_ms": 450
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Tile outline",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle",
+        "arguments": {
+          "mode": "two_point",
+          "p1": {
+            "x": 0,
+            "y": 0
+          },
+          "p2": {
+            "x": 30,
+            "y": 20
+          },
+          "ctrl_held": false
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Tile outline",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 8
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/check",
+        "operation": "cad_compare_solids",
+        "arguments": {}
+      },
+      "expect": {
+        "/body_count": 1,
+        "/error_count": 0,
+        "/bodies/0/bbox_min": [
+          0,
+          0,
+          0
+        ],
+        "/bodies/0/bbox_max": [
+          30,
+          20,
+          8
+        ]
+      }
+    },
+    {
+      "view": "isometric",
+      "fit": true,
+      "duration_ms": 180
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+# Annie’s workshop | Can we trust the fit?
+
+A guide pin needs to slide smoothly without rattling. How much space would you leave? Start with a tile you can turn and measure. Learn which feature to edit, then use a test piece to find out where the drawing falls short.
+
+**Want to teach from a question?** Start with [Annie at the bench](../../assets/annie/learning/tutor/README.md). The lesson IDs below lead to worked conversations, alternative explanations and practice without reading. The [cart shop](../../assets/annie/learning/tutor/cart.md) brings the ideas together in a design a learner can challenge. Pick [one fresh job](../../assets/annie/learning/tutor/return.md) for a later visit.
+
+## Movable course map
+
+Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a pin already on the bench, try A2 → B3 → C1 → C3. Stop after one decision and a saved result if that is enough for today. An adult can prepare the more involved models in advance.
+
+| ID | Decision | Needs | Open in Limo CAD |
+|---|---|---|---|
+| [A1](../../assets/annie/learning/tutor/look.md#a1) | Which view shows the missing side? | None | Learn or Scripts → Look around a part |
+| [A2](../../assets/annie/learning/tutor/look.md#a2) | Which measurement decides the fit? | A1 or prior navigation | Find the solid |
+| [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
+| [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Annie’s box width lesson |
+| [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
+| [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Material around a mounting hole |
+| [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Separate copy of the completed B3 plate |
+| [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
+| [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
+| [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Blank tab → Creative → Pin fit ladder |
+| [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
+| [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
+
+**Guided lessons.** A1, A2, B1, B3, C1 and C2 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
+
+**Other cards.** B2, B4 and C4 use scripts that check their own results. B4 adds live practice. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
+
+## How to tell what a learner learned
+
+Read the situation and the promise aloud, including any sizes the learner needs. Use the quoted lines as invitations. Offer one at a time. Answer direct questions first. If the child has a plan, let them work in peace. Give the child time to point, draw, say “I’m unsure” or make a prediction. Wait for a request or a stuck moment before offering the hint. Keep the **Parent key** folded until the learner commits to an idea. Return to **Try another** on a fresh example, away from the buttons and the worked answer.
+
+- **Entry, around five.** Let the child choose and direct. Read the numbers or move the mouse for them. Fingers showing two gaps can explain the idea as clearly as arithmetic.
+- **Stretch, around eight.** Ask for a sketch or estimate, a tool choice and one measurement that could prove the prediction wrong. Switch levels as needed.
+- **Two separate records.** Record the CAD result and both first choices in the guided lesson. Retrying, following a demonstration and getting a correct solid are all useful practice. To claim independent transfer, look for a prediction on a fresh case, a check and a reason using evidence. Changing one’s mind after checking is worth recording.
+
+| What happened on the fresh case? | Record |
+|---|---|
+| Correct prediction and evidence-based reason without a conceptual hint | Independent |
+| Needed a clue to pick the rule or interpret the evidence | After a clue |
+| Could apply the rule after seeing a worked example | After a demonstration |
+| Adult supplied the decision or the learner copied the answer | Adult supplied |
+| No fresh attempt, a guess without a reason, or evidence still unclear | Not demonstrated yet |
+
+Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
+
+## A · Getting around
+
+### A1 · One tile, many drawings
+
+**Goal** Distinguish a camera change from a change to the part.
+
+**Ask** “Pick a side. When we look straight down, where will it go?” Find the dial at the top right. Start in Isometric (**ISO**). Choose Top (**+Z**), then try Front (**F**). Trace the width in each view. If two corners line up, say what the picture hides. Compare the [paper views and Sketchpad story](../../knowledge/machine-design/concepts/cad-from-views-to-features.md). Ask which paper views would need redrawing if we made the tile taller.
+
+**Hint** “Keep your finger on the spine of this book. Look down from above. Can you still feel it?” Let the child find a view where it reappears. **Show** Point to a side of the tile, then choose **Show me**. Watch the camera turn to Top. Return to Isometric and let the learner find Top independently. After the check, try Front before answering.
+
+**Entry** Let the child move their eyes while the book stays put. **Stretch** Sketch Top and Front and mark the dimension they share. **Try another** “Can two tiles look the same from above and be different heights?” Compare the original and the [taller tile](../../examples/annie/tile.limo). Let the learner choose a view or tool to settle it. Reverse the job with two identical fronts and different depths. Front alone cannot settle that one.
+
+<details>
+<summary>Parent key · A1</summary>
+
+The guided answers are **The view**, then **Front**. Top looks down the Z axis on the unchanged 30 × 20 × 8 mm tile. Front shows its height. The 16 mm copy has the same top outline. Both front and side drawings need updating when height changes. A shared model keeps those views consistent.
+
+</details>
+
+### A2 · Pick the whole cookie
+
+**Goal** Select a solid and use the relevant extent to decide whether it fits.
+
+**Ask** “Can you find the piece with thickness? Which number tells us how tall it is on the table?” Select the whole tile in the Browser, choose **Inspect**, point out the height and close Measure. Find the step that gave it height in Design History.
+
+**Hint** “Trace the tile. Now lift it away. Where did the thickness go?” A side face can show height. A whole-body measurement gives all three extents. **Show** Watch solid selection in **Show me**. Back on the tile, compare the outline with Body1. Once the solid is selected, **Show me** demonstrates Measure. Choose **Inspect** on the practice part and close Measure when finished. Use Help to find Sketch, Extrude and Hole. Ask which tool made the thickness.
+
+**Entry** Show the height with two fingers. **Stretch** Explain why measuring adds no feature. **Try another** “Slide the tile straight through, flat, with its short edge first. Show where it catches or where there’s room.” Shuffle openings 21 wide by 9 high, 19 by 9 and 21 by 7, all in millimeters. Leave space beyond the frame. Let the child propose a different pose for a 9 wide by 21 high door.
+
+<details>
+<summary>Parent key · A2</summary>
+
+**Body**, then **Too tall** for an opening 7 mm high. Look for a completed whole-body report of 30 × 20 × 8 mm on the selected tile. Selection alone is insufficient. The Browser lists the body. History records Sketch and Extrude. The leading face measures 20 by 8. It clears 21 by 9. At 19 by 9 it is 1 mm too wide. At 21 by 7 it is 1 mm too tall. Roll the tile onto its long edge to get through 9 by 21. Require a matching edge or gesture in addition to a verdict.
+
+</details>
+
+## B · Designing parts
+
+### B1 · Make a stack without changing its footprint
+
+**Goal** Change the depth of a straight extrusion while preserving the original outline.
+
+**Ask** “The foot must cover the same tracing and the top must just touch a roof two tiles high. How would you make that?” Double-click Extrude1 in Design History and double its 8 mm distance. Predict what happens to each dimension before applying. If an edit misses, compare the measured depth with the goal before trying again.
+
+**Hint** “Trace the bottom tile. Show me where the next one sits.” Scaling everything would change the footprint. **Show** Replay Extrude and point to the profile that stays put.
+
+**Entry** Stack two matching blocks on one traced outline. **Stretch** Predict the new volume, then measure. **Try another** “We need a 4 mm spacer that covers the same outline. Which step should we change?” Make and measure it on a copy. Now require a bridge deck spanning 34 mm instead of 30 at the original height. Have the learner choose a different edit.
+
+<details>
+<summary>Parent key · B1</summary>
+
+**Only taller**, then **Sketch** for a width edit. A valid Sketch → Extrude gives 30 × 20 × 16 mm and 9,600 mm³. The spacer uses the same profile and an Extrude distance of 4 mm, giving 2,400 mm³. With the original XY sketch and upward extrusion, the deck needs a changed outline, 34 × 20 with an 8 mm pull for an exact span. If the learner starts from an end sketch, a horizontal pull can set the span instead.
+
+</details>
+
+### B2 · Square lid or rectangular shelf?
+
+**Goal** Distinguish a geometric rule from two measurements that happen to match.
+
+**Ask** “If two sides measure the same today, must they match tomorrow?” Pause the [box width script](../../examples/scripts/annie-box-width.limo.jsonc) before each change. Predict the effect of linking adjacent sides with Equal, then replacing Equal with a second driving dimension. Open the sketch to see which dimensions are free to move.
+
+**Hint** “Where is the link between those edges?” Two equal numbers can be independent. **Show** Replay the width edit with Equal and again with separate dimensions. Trace the perpendicular edge after each.
+
+**Entry** Use two fingers to show which edges move together. **Stretch** Explain why adding a conflicting driver while Equal is still present can fail. **Try another** Give the learner the two same-looking copies under neutral names in mixed order. “Which will stay square if you change just the horizontal width to 27 mm? Find a clue before you edit.” Inspect each sketch, predict, change the horizontal driver, finish and measure. Give the cupboard a back and a door 26 mm apart. Which part works as a shelf?
+
+<details>
+<summary>Parent key · B2 and files to prepare</summary>
+
+The script starts at 20 × 20 × 10 mm, reaches 25 × 25 × 10 with Equal and then 25 × 20 × 10 with independent dimensions. Expect one solid and zero errors. The rectangle starts with two degrees of freedom. Equal leaves one, the first driver leaves zero, removing Equal frees one again and the second driver returns it to zero.
+
+For the fresh test, copy the [linked square](../../examples/annie/square-lid.limo) and [independent square](../../examples/annie/independent-square.limo). Both start at 25 × 25 × 10. A 27 mm width gives 27 × 27 × 10 with Equal and 27 × 25 × 10 with independent drivers. Only the 25 mm depth clears the door. Zero degrees of freedom in both sketches does not tell you which relationship they use. The [20 mm shelf](../../examples/annie/shelf.limo) is a further contrast.
+
+</details>
+
+### B3 · Make room without growing the plate
+
+**Goal** Enlarge a hole while keeping its center and the outer dimensions fixed. Identify what happens to the material around it.
+
+**Ask** “I need to match a drawing. Which edge should move to make the opening wider?” This job ends at a nominal match. C1 asks a different question about sliding. Start with a 4 mm through-hole. Find Hole1 in Design History and change its diameter to match the 6 mm reference pin. Check the outside of the plate as well as the opening.
+
+**Hint** “Trace the circle. Now trace the plate.” Making the whole plate bigger need not change the hole. **Show** Replay Hole. Compare the round opening with a sketched Cut if the opening needs a different shape.
+
+**Entry** Point to the narrowest strip of material. **Stretch** Predict how much that strip loses if the diameter grows by 2 mm. **Try another** “Make an 8 mm opening in a copy without moving its center. How much material is left at the nearest edge?” Measure from the rim. Then put the center 4 mm from the edge on a paper copy and try the same diameter.
+
+<details>
+<summary>Parent key · B3</summary>
+
+**Diameter**, then **Thinner**. The through-hole at (15, 10) on a 30 × 20 × 8 mm plate reaches Ø6. The pin and hole match on the drawing with zero nominal clearance. The closest edge is 10 mm from the center. The rim goes from 10 − 3 = 7 mm to 10 − 4 = 6 mm when the hole grows to Ø8. Only the radius change comes off each side. At the new 4 mm offset the Ø8 opening just touches the edge. There is no strip there.
+
+</details>
+
+### B4 · Leave a 3 mm rim
+
+**Goal** Meet an edge-distance requirement without changing the bore.
+
+**Ask** “Can we leave more material here and still use the same pin?” Run [edge practice](../../examples/scripts/annie-hole-edge-clearance.limo.jsonc). After the worked example resets, change just the hole center along X to leave 3 mm at the left edge.
+
+**Hint** “Start at the edge. Stop at the near wall of the hole.” The center distance includes the radius. **Show** Pause the replay before the diameter edit and again before the position edit. Have the child show the two different ways the rim changed.
+
+**Entry** Point to the thicker strip. **Stretch** Explain why shrinking the hole could spoil the fit. **Try another** Choose **End practice**, then use a separate copy. “A different pin needs an 8 mm hole. Where would its center go for the same rim?” Predict and check. Then restore Ø10 and X = 6. “The mating pin cannot move. Can we still get three millimeters?”
+
+<details>
+<summary>Parent key · B4</summary>
+
+On the 60 × 40 × 6 mm plate hold Y = 20 and Ø10 fixed. Initial X = 6 leaves 1 mm. Moving to X = 8 leaves 8 − 5 = 3 mm. For Ø8, X = 7 gives 7 − 4 = 3 mm. With a fixed pin extend the left edge outward 2 mm if allowed. If the outline is fixed too, the requirements conflict. Strength under load remains unknown.
+
+</details>
+
+### B5 · What broke first?
+
+**Goal** Use the history and the actual error to decide whether an edit needs undoing.
+
+**Ask** “What holds the hole in place? If the hole disappears, what should we check first?” Save the finished B3 plate, end the lesson and work in a separate copy. Note the good history. Have the adult try removing the supporting extrusion. Read any warning together and compare the new history with the original before choosing a repair.
+
+**Hint** “Did a step change? Look for the first problem.” A missing hole can have several causes. **Show** In another copy, try an invalid diameter and cancel the unaccepted edit. Compare this with a deleted support. If deletion is blocked or removes the dependent feature too, describe exactly what happened.
+
+**Entry** Point to the step that made the missing solid. **Stretch** Explain why a diameter change cannot repair a missing support face. **Try another** “The hole is gone again. Do we need to repair it?” Have the adult roll back before Hole1. Ask the learner to inspect the timeline and choose the next action.
+
+<details>
+<summary>Parent key · B5</summary>
+
+- **Hidden or viewed edge-on** — Check visibility and look down the bore before changing any features.
+- **Rejected or blocked** — No committed step changed. Correct the input or cancel. Undo could remove a good edit.
+- **Failed rebuild** — A step remains with an error. Locate the earliest failure and the reference named in it. If the deletion caused it, undo that deletion.
+- **Dependents deleted too** — Steps are gone. Undo the deletion to recover them together.
+- **Rolled back** — Hole1 still exists beyond the active history. Advance the marker.
+
+After recovery, verify one solid, no rebuild errors and the original centered Ø6 through-hole. A blocked edit alone does not demonstrate repair of a failed rebuild.
+
+</details>
+
+## C · Designing for FDM
+
+### C1 · Decide what CAD can promise
+
+**Goal** Tell the difference between clearance on a drawing and a part that slides after printing.
+
+**Ask** “Which drawing leaves space for a sliding pin? How would we know whether the real one slides?” For a 6 mm reference pin, give the hole 0.3 mm extra across its diameter as a trial. Measure the opening. The right allowance depends on the printer and the job.
+
+**Hint** “I can draw a smooth circle. What might a line of plastic leave behind?” Equal diameters leave no planned room. **Show** The Measure demonstration compares flat faces. Back in the practice model, measure the cylindrical wall. If the tool gives a radius, double it for diameter. Draw the pin inside the hole on paper and mark the spaces on both sides.
+
+**Entry** Place a paper disk inside its tracing and then a larger outline. Add a paper bump. Can it stay inside without overlapping the bump? Use the [swap mystery](../../assets/annie/learning/tutor/fit.md#which-piece-follows-the-trouble) to test which part to inspect. **Stretch** Show the radius and diameter on the same circle. **Try another** “The pin we measured is 6.08 mm. Can the same drawing still leave space? What evidence would you want before using it?” Let the learner choose what to measure and test.
+
+<details>
+<summary>Parent key · C1</summary>
+
+**Larger hole**, then **Test a pair**. Check the same centered through-hole and stock as B3, now Ø6.3. For a centered 6 mm pin, that leaves 0.3 mm across and 0.15 per side. With the measured 6.08 mm pin, the nominal bore gives a predicted difference of 0.22 mm across. The printed opening may differ. Ask for a test of the actual cooled pair with a parent.
+
+</details>
+
+### C2 · A different axle
+
+**Goal** Convert a per-side gap to a diameter, then adapt when both the axle and gap change.
+
+**Ask** “Point to the space around the axle. Now go straight through the center from wall to wall. Tap each time you enter that space.” Start with an 8 mm axle. Give it 0.15 mm on each side. Predict a diameter before editing Hole1.
+
+**Hint** “Gap, axle, gap. Can you show me each piece?” Adding a single gap gives only half the requested room. **Show** Replay Measure for the tool controls. On the practice part, pick the round wall and compare its diameter with the width of the axle plus two paper strips.
+
+**Entry** Acknowledge one ring of space. Trace a line across it and tap twice. Put one strip on each side of a paper axle. Remove the counters before pushing the axle to one side. **Stretch** Work out the actual centered gaps for an 8.15 mm hole. **Try another** Choose **End lesson** and make a separate copy. “This axle is 12 mm across and needs a quarter millimeter on each side. What opening would you draw?” Edit, measure and explain. Now ask for a quarter millimeter extra **in all** on the same axle.
+
+<details>
+<summary>Parent key · C2</summary>
+
+**Twice**, then **10.4 mm** for the in-app 10 mm axle with 0.2 mm on each side. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The fresh test needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
+
+</details>
+
+### C3 · The one-print decision
+
+**Goal** Choose a useful experiment and allow the result to rule out every candidate.
+
+**Ask** “We can try three holes with the same 6 mm pin. What would you like to learn?” Invite a sketch before showing proposals. Compare searching for a useful size with checking variation at one size. In a blank design enable **Creative**. Open the compact plate, wide plate and pin fit ladder, returning to the blank tab each time. Save the ladder separately or open the [editable ladder](../../examples/annie/pin-fit-ladder.limo). Decide what counts as sliding freely and how much sideways play is acceptable **before** testing.
+
+**Hint** “What if the easiest one to slide also rattles?” **Show** Turn to Top. Measure the holes left to right. In the slicer compare upright and sideways bore axes. Look for a roof that may need support. Orbiting the camera in CAD leaves the print setup unchanged.
+
+**Entry** Order the holes from smallest to largest. Play the [shopkeeper game](../../assets/annie/learning/tutor/fit.md#play-the-shopkeeper-without-a-printer) with fictional measurements. Let the learner uncover a missing observation. **Stretch** Explain why a short hole might hide a problem. **Try another** “Would the same pin still slide in a guide twice as deep?” Duplicate the ladder and change only the Extrude distance from 4 to 8 mm, or compare with the [deep ladder](../../examples/annie/deep-pin-fit-ladder.limo). Confirm all three holes still go through and have the same centers and diameters. Test the same hole on both copies with the same long pin, orientation, material and print settings. Use **Previous document** if the starting tab has moved out of sight. If no size qualifies, propose one change and predict the effect before another trial.
+
+<details>
+<summary>Parent key · C3</summary>
+
+The mounting plates compare 24 and 50 mm spacing. Their paired Ø5.5 holes are too small on paper for a Ø6 pin. The 48 × 18 × 4 mm ladder places Ø6, Ø6.3 and Ø6.6 holes at X = 8, 24 and 40 with Y = 9. This compares three clearances in one build. Each size occupies a different position. Repeating the same size in several places explores consistency instead.
+
+For example, a parent can require three free passes and sideways play below a chosen limit measured the same way each time. Choose the smallest opening meeting both criteria. If all bind or wobble, record **none qualifies**. If play cannot be measured against the limit, leave the decision open. A longer guide can bind even when the short sample passed.
+
+</details>
+
+### Parent bench check
+
+A parent operates the printer, handles small parts and holds the pin. Use cooled parts and stop at resistance. Check the slicer toolpaths and supports first. For an orientation comparison use identical coupons and the same pin. Change only the bore axis relative to the bed and record any unavoidable support changes. Test longer engagement separately. Record each specimen, including failures. Leave unmeasured values blank.
+
+| Date, drawing revision, specimen | Printer, nozzle, layer, profile, compensation | Material and lot | Bore axis vs bed, support, depth | Nominal and measured bore, pin Ø, instrument | Pass rule, repeats, binding and play | Decision and next check |
+|---|---|---|---|---|---|---|
+| Pending | | | | | | |
+
+### C4 · Replace a round hole with a captive slide
+
+**Goal** Use a cross-section to predict which direction a rail can move and which motion the lips block.
+
+**Ask** “Can the rail slide out the end? Can its head come straight through the narrow mouth?” Replay the [vise coupons](../../examples/scripts/d-screw-vise-fit.limo.jsonc). Pair the screw with the nut and the rail with the socket. Use a section across the guide to compare the widest part of the rail with the narrowest opening of the socket.
+
+**Hint** “Trace the head under the lip.” Separated pieces with no overlap can still bind when assembled. **Show** Sketch the two cross-sections at the same scale. Slide one drawing over the other to compare widths. Compare the guide’s print pose with the C3 ladder in the slicer.
+
+**Entry** Use a hand to show the direction the rail can leave. **Stretch** Explain which rotation a round pin permits that this guide resists. **Try another** “Imagine the narrow opening is widened to 30 mm. Could the head come through now?” Test with a second paper outline. Identify a face that might need support if the guide were turned over for printing.
+
+<details>
+<summary>Parent key · C4</summary>
+
+The supplied layout has four bodies, a solved assembly and no interfering pairs. Check the 40 mm long guide profile. The rail is 12 mm at the neck, 28 at the head and 8 high. The socket throat is 12.8 mm wide, giving 0.4 mm horizontally on each side at the neck. The socket reaches 8.4 mm high and 29.6 mm wide at its roof. The drawing offset of 0.4 mm is not a uniform gap perpendicular to the sloping walls.
+
+The 28 mm head cannot translate straight through 12.8 mm but can leave through an open end. If a learner closes both ends, ask them to show the assembly order. A 30 mm opening alone would no longer capture that head. A physical test still needs sliding effort, play and wear recorded. Add turning effort if testing the screw pair.
+
+</details>
+
+## D · Motion and verification
+
+### D1 · Stop before contact
+
+**Goal** Choose a travel limit using the driven starting position and a required gap.
+
+**Ask** “Will the slide touch the block if it runs for a full second? Where would you stop it?” Open a copy of the [slider design](../../examples/annie/slider-stop.limo) and select the **Travel** motion study. To build it from scratch, have the adult prepare two separate 10 × 10 × 8 mm blocks from XY rectangles with lower corners (−12, −5) and (2, −5). Ground the first. Connect the negative X planar faces with a slider. In a one-second motion study drive primary translation from 4 mm at −5 mm/s, with zero acceleration.
+
+**Hint** “Are we looking at the parked slide or the first frame of its trip?” The static pose can already touch. **Show** Compare it with the driven pose at time zero. Ask for a prediction at 0.75 s before running [swept clearance](../ASSEMBLIES.md#interference-clearance-and-contact-stops) at 20 Hz with zero threshold, continuing after contact. Inspect the contact time and the final pose.
+
+**Entry** Hold up a hand when there is still daylight. **Stretch** Estimate the overlap volume after one second. **Try another** “We want at least half a millimeter left. How far can we travel? When should we stop?” Make the prediction, then evaluate the study at that time and check the gap before choosing the limit.
+
+<details>
+<summary>Parent key · D1</summary>
+
+The driven gap closes at 5 mm per second from 4 mm. The latest ideal stop with 0.5 remaining is after 3.5 mm of travel, at 0.70 s. The later 0.75 s pose still has daylight but misses that requirement. Run two more sweeps, stopping at the first threshold. At 20 Hz the native study reported 0.25 mm at 0.75 s and 0.5 mm at 0.70 s. Record each new run separately. The reference sweep has 21 samples including both endpoints. First contact is at 0.8 s. Final offset is −1 mm with peak overlap of 1 × 10 × 8 = 80 mm³. Try the [between-frame puzzle](../../assets/annie/learning/tutor/motion.md#d1) with a 3.9 mm initial gap. Samples can miss events between frames. This checks geometry only.
+
+</details>
+
+## Supervised rounds
+
+Future, unscheduled work. Developer checks do not establish what either child learned. Use an isolated local setup with sample designs, microphone and cloud off. Let each child choose who drives and when to stop. Keep notes local and anonymous, without recordings or images of either child.
+
+1. Offer A1 and A2 to the younger learner, then B1 only if wanted. Offer B1 and C1 to the older learner, checking the prerequisite skills first. Try C2 if ready. Keep each learner’s first attempt separate.
+2. Pause before helping. Record the first choice, what the child tried, the actual CAD result and the help needed. Ask “When did Annie help?” and “When would you like her to wait?” Separate observed behavior from an adult’s interpretation.
+3. Pick one observed obstacle. Change one prompt, control or demonstration. On the same device use a fresh case with the same idea and different values. Compare the prediction, evidence, help level and willingness to continue. Keep inconclusive outcomes. Record any new difficulty.
+
+| Age band | Round, task and revision | First prediction and in-app follow-up | CAD result | Reading or control help | Fresh prediction, evidence and help level | Response to Annie | Change and retest |
+|---|---|---|---|---|---|---|---|
+| 5 | Unscheduled | | | | | | |
+| 8 | Unscheduled | | | | | | |
+
+## For course authors
+
+Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the six guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.

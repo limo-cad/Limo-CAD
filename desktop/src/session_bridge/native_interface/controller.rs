@@ -26,6 +26,12 @@ use std::{
     time::Duration,
 };
 
+pub(crate) mod annie;
+pub(crate) mod annie_cloud;
+mod annie_creative;
+mod annie_live;
+mod annie_tutor;
+mod annie_voice;
 pub(crate) mod app_settings;
 pub(crate) mod assembly;
 pub(crate) mod body_appearance;
@@ -112,6 +118,7 @@ struct Controller {
     watch_session: Arc<Mutex<Option<String>>>,
     stop_watcher: Arc<AtomicBool>,
     retention_wake: retention::Wake,
+    annie: Option<annie::State>,
 }
 impl Controller {
     fn new(
@@ -147,6 +154,7 @@ impl Controller {
             watch_session: Arc::new(Mutex::new(None)),
             stop_watcher,
             retention_wake: retention::Wake::default(),
+            annie: Some(annie::State::default()),
         }
     }
 }
@@ -177,6 +185,7 @@ pub(crate) fn install(
         controller.watch_session.clone(),
         preferences_wake,
         controller.retention_wake.clone(),
+        controller.annie.as_ref().map(|state| state.feed.clone()),
     );
     app.insert_resource(services).insert_resource(controller);
     if let Some(error) = worker_error.or(device_error) {
@@ -227,6 +236,7 @@ pub(crate) fn queued_startup_recipe(world: &World) -> Option<String> {
     files::queued_recipe_id(world)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn start_watcher(
     services: &NativeServices,
     window_id: &str,
@@ -235,6 +245,7 @@ fn start_watcher(
     cached_session: Arc<Mutex<Option<String>>>,
     preferences_wake: app_settings::Wake,
     retention_wake: retention::Wake,
+    annie: Option<annie::Feed>,
 ) -> std::io::Result<std::thread::JoinHandle<()>> {
     let bridge = Arc::downgrade(&services.bridge);
     let window = window_id.to_owned();
@@ -244,6 +255,8 @@ fn start_watcher(
             let mut keepalive = now_ms();
             let mut preferences = app_settings::watch();
             let mut last_preferences = None;
+            let mut annie_watch = annie::Watch::default();
+            let mut creative_watch = annie_creative::Watch::default();
             let mut memory = retention::Watch::new(retention_wake);
             let heartbeat_running = Arc::new(AtomicBool::new(false));
             while !stop.load(Ordering::Acquire) {
@@ -303,6 +316,11 @@ fn start_watcher(
                     continue;
                 };
                 let root = crate::session_bridge::session_root().join(session);
+                if annie.as_ref().is_some_and(|feed| {
+                    annie_watch.poll(feed, &root) | creative_watch.poll(&feed.creative, &root)
+                }) {
+                    handle.request_redraw();
+                }
                 let controls = limo_cad_session_storage::read_dir(root.join("controls"))
                     .ok()
                     .is_some_and(|entries| {
@@ -332,6 +350,16 @@ fn update(world: &mut World, handle: &NativeInterfaceHandle) {
     let services = world.resource::<NativeServices>().clone();
     world.resource_scope(|world, mut state: Mut<Controller>| {
         let result = update_inner(world, handle, &services, &mut state);
+        let modeling_busy = worker::busy(world)
+            && state
+                .polled_control
+                .as_ref()
+                .is_none_or(|poll| !poll.interface_only);
+        let clear_annie =
+            result.is_err() || modeling_busy || state.close_pending || state.exit_after_receipt;
+        if let Some(annie) = state.annie.as_mut().filter(|_| clear_annie) {
+            annie.clear(world, handle);
+        }
         if let Err(error) = result {
             if world.contains_resource::<files::Files>() {
                 files::dialog_error(world, &error);
@@ -825,7 +853,9 @@ fn update_inner(
                         if applied.is_null() {
                             return Err("The queued operation's document was replaced".into());
                         }
-                        if applied["dead_lettered"] == true {
+                        if applied["dead_lettered"] == true
+                            && applied["reason"] != "operation_rejected"
+                        {
                             return Err(applied["error"]
                                 .as_str()
                                 .unwrap_or("The queued operation was rejected")
@@ -845,6 +875,21 @@ fn update_inner(
                     },
                     |world, services, result| {
                         let result = result?;
+                        if result.value["reason"] == "operation_rejected" {
+                            if result.value["modeling_operation"] == true {
+                                annie::record_rejection(
+                                    world,
+                                    &result.context,
+                                    result.engine_revision,
+                                    result.value["name"].as_str().unwrap_or_default(),
+                                    result.value["error"].as_str(),
+                                );
+                            }
+                            return Err(result.value["error"]
+                                .as_str()
+                                .unwrap_or("The queued operation was rejected")
+                                .into());
+                        }
                         if result.value["applied"] == true {
                             presentation::applied(world, &result.context, &result.value);
                             if result.value["model_changed"] == false {
@@ -1547,6 +1592,15 @@ pub(crate) fn reduce_control_input(
     handle: &NativeInterfaceHandle,
     action: &NativeInterfaceAction,
 ) -> Result<Value, String> {
+    // Note controls have no business committing a focused CAD field.
+    if matches!(
+        world
+            .get::<NativeCommandBinding>(Entity::from_bits(action.control.key.0))
+            .map(|binding| &binding.command),
+        Some(NativeCommand::Annie(_))
+    ) {
+        return reduce_action(engine, bridge, world, handle, action);
+    }
     use crate::native_viewport::interface_shell::fields;
     if let ControlInput::Key(key) = &action.control.input {
         bridge.with_native_document_owner(engine, &action.context, || {
@@ -1803,16 +1857,34 @@ fn inspect_native_window(world: &World, window_id: &str) -> Result<Value, String
     })
 }
 
+// Keep the history contract independent of optional companion data. Collect
+// both under one engine receipt and assemble the public state only at delivery.
+struct DocumentInspection {
+    view: Value,
+    history: Value,
+    annie: Option<Value>,
+}
+
+impl DocumentInspection {
+    fn publish(self, response: &mut Value) {
+        response["view_state"] = self.view;
+        response["state"] = json!({"history": self.history});
+        if let Some(annie) = self.annie {
+            response["state"]["annie"] = annie;
+        }
+    }
+}
+
 fn inspect_document(
     world: &World,
     handle: &NativeInterfaceHandle,
     services: &NativeServices,
     state: &Controller,
     owner: &DocumentContext,
-) -> Result<(Value, Value), String> {
+) -> Result<DocumentInspection, String> {
     services
         .bridge
-        .with_native_document_owner(&services.engine, owner, || {
+        .with_native_document_receipt(&services.engine, owner, |revision| {
             let available = |command: &str| {
                 state
                     .controls
@@ -1824,14 +1896,23 @@ fn inspect_document(
                     })
                     .is_some_and(|action| &action.context == owner)
             };
-            Ok((
-                named_views::inspect(
+            Ok(DocumentInspection {
+                view: named_views::inspect(
                     world,
                     &services.engine,
                     state.bodies.iter().map(|(id, _)| *id),
                 )?,
-                json!({"can_undo":available("undo"),"can_redo":available("redo")}),
-            ))
+                history: json!({"can_undo":available("undo"), "can_redo":available("redo")}),
+                annie: annie_cloud::enabled(world).then(|| {
+                    annie_live::inspect(
+                        world,
+                        &workspace::DocumentReceipt {
+                            owner: owner.clone(),
+                            revision,
+                        },
+                    )
+                }),
+            })
         })
 }
 
@@ -1957,6 +2038,10 @@ pub(crate) fn navigate_canvas_input(
         return Ok(true);
     }
     view::navigate(world, handle, event)
+}
+
+pub(crate) fn camera_motion_active(world: &World) -> bool {
+    view::pointer_active(world) || view::pending(world)
 }
 
 pub(crate) fn cancel_canvas_navigation(world: &mut World) {
@@ -2665,7 +2750,6 @@ fn synchronize(
         &owner,
         services,
     )?;
-    files::synchronize(world, services, &owner, width, height)?;
     app_settings::synchronize(world, camera, services, width, height)?;
     let body_appearance_visible = workbench::workspace(world) == workbench::Workspace::Solid
         && !sketch_mode
@@ -2689,7 +2773,67 @@ fn synchronize(
     print_intent::synchronize(world, camera, services, &owner, width, height)?;
     section_review::synchronize(world, camera, services, &owner, width, height)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    if assembly::active(world) || workbench::workspace(world) != workbench::Workspace::Solid {
+    let browser_visible =
+        !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
+    annie_cloud::poll(world, services);
+    let annie_enabled = annie_cloud::enabled(world);
+    native_viewport::set_annie_enabled(world, annie_enabled);
+    if let Some(annie) = &state.annie {
+        annie.feed.creative.configure(
+            world,
+            &owner,
+            revision,
+            annie_enabled
+                && browser_visible
+                && visible
+                && !state.close_pending
+                && !worker::busy(world)
+                && body_appearance_visible
+                && files::modal(world).is_none()
+                && workbench::modal(world).is_none()
+                && !presentation::lesson_running(world, &owner)
+                && annie::practice_document(world) != Some(owner.document_id.as_str())
+                && annie_tutor::phase(world, &owner).is_none()
+                && native_viewport::annie_review_visible(world, &owner.document_id, None),
+        );
+    }
+    files::synchronize(world, services, &owner, width, height)?;
+    if annie_enabled && visible && !presentation::lesson_running(world, &owner) {
+        annie_tutor::observe_view(world, &owner, revision);
+    }
+    let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
+        annie.feed.configure(
+            annie_enabled,
+            annie::practice_document(world),
+            annie_tutor::active(world, &owner)
+                .map(|progress| (owner.document_id.as_str(), progress)),
+        );
+        if annie_enabled
+            && browser_visible
+            && !presentation::lesson_running(world, &owner)
+            && (body_appearance_visible || annie::has_rejection(world, &owner, revision))
+            && visible
+            && !state.close_pending
+            && files::modal(world).is_none()
+            && workbench::modal(world).is_none()
+            && history::modal(world).is_none()
+        {
+            annie.synchronize(
+                world,
+                services,
+                &owner,
+                revision,
+                camera,
+                Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)),
+            )
+        } else {
+            annie.hide(world);
+            (0., None)
+        }
+    } else {
+        (0., None)
+    };
+    if !browser_visible {
         browser::hide(world);
     } else {
         browser::synchronize(
@@ -2701,7 +2845,7 @@ fn synchronize(
                 x: 0.,
                 y: top as f64,
                 width: side as f64,
-                height: (height - top - bottom) as f64,
+                height: (height - top - bottom - annie_height) as f64,
             },
             &mut state.sidebar_scroll,
         )?;
@@ -2790,6 +2934,7 @@ fn synchronize(
             },
         ]
         .into_iter()
+        .chain(annie_surface)
         .chain(files::modal(world).map(|name| Surface {
             name: name.into(),
             text: None,
@@ -3099,10 +3244,7 @@ fn complete_control(world: &mut World) {
                                 &state,
                                 &pending.owner,
                             ) {
-                                Ok((view, history)) => {
-                                    pending.response["view_state"] = view;
-                                    pending.response["state"] = json!({"history":history});
-                                }
+                                Ok(snapshot) => snapshot.publish(&mut pending.response),
                                 Err(error) => {
                                     pending.response["status"] = json!("failed");
                                     pending.response["error"] = json!(error);

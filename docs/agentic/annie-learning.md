@@ -1,0 +1,53 @@
+# Learning with Annie
+
+[Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie) · [Adversarial review](annie-teaching-notes.md)
+
+For a content-only walkthrough, read the [learner challenges](annie-rehearsals.md) and try a [fresh job](../../assets/annie/learning/tutor/return.md). The extended tutor conversations are authored teaching material. The Windows record covers the earlier wording.
+
+Turn **Annie** on. Choose **Learn**, then **Run in new design**. This makes a separate editable tab. Leave **Connect Grok** alone for a local lesson. Choose **Mute lesson** for captions only. Mute carries across lessons in this session.
+
+Predict, try the change in CAD, then use what you observed to answer a different question. A wrong answer gets another clue. **Next lesson** appears only after a valid result and an accepted follow-up, when another lesson is available. **Why?** offers a short local explanation after the follow-up. **Back** returns to the result. **End lesson** leaves the design editable. Save the practice tab separately. For a stronger check of understanding, put away the choices and use **Try another** in the [workshop](annie-workshop.md).
+
+| Guided script | Required evidence | Follow-up decision |
+| --- | --- | --- |
+| [A1 · Look around a part](../../examples/scripts/annie-look-around.limo.jsonc) | Take the unchanged tile to Top after predicting. If already there, leave and return. **Show me** moves the camera and asks for a repeat. | Which view shows height? |
+| [A2 · Find the solid](../../examples/scripts/annie-select.limo.jsonc) | Select just the whole body. **Inspect** must return 30 × 20 × 8 mm on this revision. Close Measure. | Will it fit through a 7 mm high opening? |
+| [B1 · Make a taller tile](../../examples/scripts/annie-first-design.limo.jsonc) | Double the 8 mm depth on the same 30 × 20 profile. Check the completed extrusion. | Which step controls width? |
+| [B3 · Fit a pin through](../../examples/scripts/annie-hole-size.limo.jsonc) | Change a centered Ø4 through-hole to Ø6. Keep 30 × 20 × 8 stock. | How would a further increase affect the rim? |
+| [C1 · Give a printed pin room](../../examples/scripts/annie-print-fit.limo.jsonc) | Give the Ø6 pin 0.3 mm diametral clearance in CAD. | How could we know a real pin slides? |
+| [C2 · Fit an axle](../../examples/scripts/annie-wheel.limo.jsonc) | Leave 0.15 mm on each side of a centered Ø8 axle. | Change both inputs to Ø10 and 0.2 mm per side. Which diameter works now? |
+
+In A2, **Show me** changes from selection to Measure after picking the body. B1 and B3 demonstrate Extrude and Hole. C1 and C2 demonstrate Measure on flat faces. Practice the cylindrical pick on the actual part. After a rejected operation, use **Back to lesson** and check the unchanged part before retrying.
+
+## Lesson material
+
+- [From paper views to editable CAD](../../knowledge/machine-design/concepts/cad-from-views-to-features.md) connects technical drawing, Sketchpad, the Limo interface and feature history.
+- The bundled **Help** index includes the feature demonstrations. Follow Sketch, Extrude and Hole with Cut, Fillet, Pattern, Shell and Measure. Run each demonstration in an isolated lesson tab before asking a learner to repeat it in an editable practice design.
+- [FDM design](../../knowledge/machine-design/concepts/dfam-fdm-overview.md), [printed holes and fit](../../knowledge/machine-design/concepts/am-fdm-holes-fit-allowances.md), [supports and overhangs](../../knowledge/machine-design/concepts/am-supports-overhangs.md) and [layers and loading](../../knowledge/machine-design/concepts/am-fdm-load-layers-infill.md) are bundled reference pages.
+- [Motion, sensing and control](../../knowledge/machine-design/concepts/mechatronics-motion-sensing.md), [mechanisms](../../knowledge/machine-design/concepts/mechanisms-overview.md), [inspection](../../knowledge/machine-design/concepts/inspection-metrology-bridge.md) and [simulation verification](../../knowledge/machine-design/concepts/simulation-verification.md) connect a CAD part to the job a machine must do.
+
+## Inspect the live workbench
+
+Attach to the intended desktop session with **cad_attach**. Call **cad_interface** with action **inspect** and that session ID. With Annie enabled, read **state.annie**. This read does not trigger a coaching request or run a feature. The same native workbench snapshot supplies context for a requested explanation.
+
+1. Wait for **status** to be **current**. Compare document ID, epoch and revision before combining observations. A change invalidates the previous evidence. Read again after selection or tool changes even if the revision stays fixed.
+2. Read **workbench** for the active tool, selected IDs, history, lesson, sketch dimensions and Measure. History includes the rollback position, up to eight recent active features and the first active error. A missing history snapshot means it is unavailable. Only trust **scene** for committed geometry when **geometry_status** is **current**. A preview omits that scene. **draft.numeric_inputs** reports up to 16 visible numeric entries from the current feature form. Values reflect the input fields. They can be invalid or in display units. Expressions and arbitrary text are omitted.
+3. Compare **measure** (open tool) with **last_measurement** (last successful report on this receipt). Measure temporarily clears the viewport selection. Use the report targets to identify the measured body or occurrence. Never infer a new measurement from the previous report.
+4. In a sketch, compare **active_sketch.dof** with the listed relations and driving dimensions. Up to 24 constraints are shown. A nonzero count of degrees of freedom alone cannot identify a moving edge. Test the prediction on a practice copy. **related_tools** lists matching names from the local registry. It neither runs them nor guarantees the current operation will succeed.
+5. Use **cad_project_model** for the full model and **solid_scene** for topology. The summary caps each selection list at 32 IDs, dimensions at 12 and body and cylinder examples at eight each. Cylindrical surfaces can be outside bosses. Check the feature and axis before calling one a bore. Use **cad_compare_solids** when a volume or bounds comparison matters.
+
+6. Read **workbench.lesson** for the stable lesson ID, goal, phase and visible step. The **concept** and **help_id** identify the engineering principle and its local reference. Use **cad_help** with action **get** and that ID to read it. The two first-choice fields start null. A retry preserves the first result. These fields are session observations for the local reviewer. They are excluded from the optional coaching snapshot. A correct choice after a hint still unlocks practice. It cannot establish independent transfer.
+
+The optional operation is the last observed commit on this revision. A rejected attempt can leave that commit intact. Check **rejected** separately. Turning Annie off removes her inspection section. A late coaching answer also has to match the selection, active tool, feature edit generation, preview state, rejection event, measurement generation, grid visibility, effective settings and lesson phase.
+
+## Settings and cloud behavior
+
+Annie starts off. Turning her on makes local guidance available. Use **Connect Grok** for optional setup. The approval action opens the device page with its code prefilled. The authenticated catalog selects Grok 4.7 when available. On Windows, Annie keeps the refresh credential in Windows Credential Manager for the CAD profile and can resume on the next start. Only an already-enabled profile attempts to reconnect automatically. Annie can speak through the system voice. Captions and on-screen answers work independently of the speaker, and microphone controls are hidden by default.
+
+Ordinary orbit, zoom, edits, lesson answers, narration and geometry checks are local. A rejected CAD operation can give local guidance. **Ask Annie** explicitly requests a brief cloud explanation. The desktop uses the active model revision, local help, operation catalog and preferences to assemble bounded context. It permits one outstanding coaching request, with at least 20 seconds between starts and up to six starts per hour. An answer arriving for a different document or revision is discarded. This desktop hint path uses a single low-effort Responses request. The multi-step CLI reviewer verifies a draft on the same WebSocket when available and can replay encrypted reasoning over HTTP. The cache key stays consistent for a document and model. [Grok model and reasoning options](https://docs.x.ai/developers/models/grok-4.7) · [Responses API](https://docs.x.ai/developers/rest-api-reference/inference/responses)
+
+## Author an activity and try it
+
+Give each script a stable ID and each task one visible action. Edit order and wording in the [course file](../../assets/annie/learning/course.json). Follow the [author and reviewer checks](../../assets/annie/learning/README.md). Let the learner make a prediction, use Show me if needed, and check the actual CAD state after the action. Try a wrong answer and wrong edit before the correct one. Return to the previous design and compare its dimensions. Listen for a direction that sounds clear when spoken and tell whether it can be followed without an adult locating a button.
+
+Use a parent-observed session to see when the learner can explain the result, which control they cannot find, and whether narration lands at the right time. Change one element before the next trial so the observations are comparable.
