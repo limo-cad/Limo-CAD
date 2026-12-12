@@ -6,9 +6,11 @@
 
 **For the tutor.** This is an open design project in three short visits. A drawing with arrows is a real first design. An adult can read measurements and operate CAD. The learner chooses the moving pieces, changes the drawing and decides what would count as a useful test. The numbers are made-up design requirements. Work on paper and in new editable designs. Keep physical parts with an adult. No printed cart or validated assembly is implied.
 
+**Open one page at a time.** [E1 · page 14](../sheets/E1.svg) · [E2 · page 15](../sheets/E2.svg) · [E3 · page 16](../sheets/E3.svg) · [P2 · page 18](../sheets/P2.svg) for the two enlarged comparisons. Use each set only with its matching page. The first visit stands alone.
+
 ## 1 · Find the missing job
 
-Needs A1 and a willingness to try moving things. Show a long rolled sheet inside a loose paper tube. Mark a stripe on each. Ask the child to draw a third stripe on the table for the cart. “Which stripes turn together?” Keep one hand still while the child directs the other. Let them pull the tube off the end.
+Needs A1 and a willingness to try moving things. Show a long rolled sheet inside a loose paper tube. Mark a stripe on each. Lay a third strip of paper on the table for the cart and mark it. “Which stripes turn together?” Keep one hand still while the child directs the other. Let them pull the tube off the end.
 
 **Take their solution seriously.** A wheel can turn around a fixed axle, or the wheel can be fixed to a spinning axle. If the child glues everything, let them try to turn it without tearing the paper. If they want it to slide off so they can change wheels, add *removable* to the brief. Ask them to point to the part that comes off first. If they draw a cap on both ends, ask how the wheel gets on.
 
@@ -45,7 +47,7 @@ In a blank design sketch a circle centered at the origin on XY. Give it a 12 mm 
 - “Make the outside bigger.” → “I can ask for that. What else might the bigger wheel hit?” Give the customer’s second message only now. “I can allow **13 mm** outside at most.” Any centered outside diameter from 12.3 through 13 meets the two drawing limits for Ø6.3. Save a revision and remeasure. A Ø13 answer leaves 3.35 on each side.
 - “They won't change anything.” → “Then I'd send back the three strips and ask them to choose.” A justified refusal is a successful engineering decision.
 
-For a wheel drawn with one through-hole, check one solid, concentric circular faces, 4 mm axial thickness, an open path through both ends and the thinnest rim. For a wheel drawn as a ring, check the same physical facts. Two feature histories can meet this order. Changing 12 to 13 increases the axle height above the road by 0.5 mm. Check the space around the wheel again.
+For a wheel drawn with one through-hole, check one solid, concentric circular faces, 4 mm axial thickness, an open path through both ends and the thinnest rim. For a wheel drawn as a ring, check the same physical facts. Two feature histories can meet this order. Changing 12 to 13 raises the **wheel center** 0.5 mm on a flat road. Ask “What about the rod inside it?” With a 6 mm rod in a 6.3 opening, the rod center can shift 0.15 mm relative to the wheel center. With no other constraints the possible rod heights are 5.85 to 6.15 for the first wheel and 6.35 to 6.65 for the second. The rod rises exactly 0.5 only if the vertical offset stays the same. Check which part might rub before promising it will clear.
 
 </details>
 

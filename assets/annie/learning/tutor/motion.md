@@ -4,11 +4,13 @@
 
 ## C4
 
+[C4 · page 12](../sheets/C4.svg) · Trace the same stripe in each view. The child can rotate the page to show why the word “up” causes trouble.
+
 **A drawer that falls out.** “When I tip my tray I want it to stay in the track. When I clean it I want to slide it out the end.” Sketch a large letter T on paper. Place two thick card stops beside the stem, edges touching the broad shoulders in the same plane. Keep a slot for the stem and leave the T uncovered. Keep them still. The pieces may touch but may never overlap in this picture. Let the learner pull the T toward the slot in the plane of the paper. The shoulders catch. Now lift it off the page. If the learner says “I can jump over those stops,” ask them to show the direction. A move perpendicular to the sheet goes along the rail. Sliding diagonally across the sheet is a different claim. “Going straight out of this picture takes you along the rail.” The page is an end view. Use a long folded paper track if the change of direction is puzzling.
 
 **Let the child turn the paper upside down.** “Which piece got wider when we turned it?” Use *through the mouth* and *along the track*. The words up and down depend on how the drawing is held. The wide part is the head, the narrow part the neck, and the two shoulders of the socket form a throat. A section is a picture of what you would see if you could slice across the track.
 
-**Make the real comparison.** Find the matching rail and socket among the four bodies in the [coupon design](../../../../examples/scripts/d-screw-vise-fit.limo.jsonc). Use the view across the length. Compare the 12 mm neck to the 12.8 throat. Compare the 28 head both to the cavity around it and to the throat it would have to cross. The head fits **inside** the matching section but cannot translate straight through the mouth. The uniform guide has an open end. The separate screw and nut turn as they advance. No twisting is required for this plain rail.
+**Make the real comparison.** Find the matching rail and socket among the four bodies in the [coupon design](../../../../examples/scripts/d-screw-vise-fit.limo.jsonc). Use the view across the length. Compare the 12 mm neck to the 12.8 throat. Compare the 28 head both to the cavity around it and to the throat it would have to cross. The head fits **inside** the matching section but cannot translate straight through the mouth. The uniform guide has an open end. The separate screw and nut would need to turn **relative to one another** to advance along the thread. A print layout alone shows no such motion. No twisting is required for this plain rail.
 
 | Objection | Answer Annie can give | Change the problem |
 |---|---|---|
@@ -18,9 +20,13 @@
 | “Seal both ends!” | “That would keep it from sliding out. Walk me through putting it in.” | Allow rigid parts, no bending, no tilting, no split housing. With both ends already closed there is no insertion route. Fit a removable stop after insertion or close one end last. |
 | “Could I use a round rod?” | “If turning is useful, yes. If my drawer must stay level, I need something to resist that turn.” | Roll a pencil, then try to roll the T inside the slot. Accept a second parallel rod as a different idea. Check alignment and space. |
 
+**“Both stripes went round. Why didn’t the nut travel?”** Mark a stripe on a paper tube and one on a rolled sheet inside it. Turn them together. Their stripes stay neighbors. Now hold one still and turn the other. The stripes part and meet again. A real thread links this relative twist to travel. Imagine a spiral climbing 4 mm per turn. One quarter turn of one piece relative to the other gives 1 mm of travel along the rod. Tracing the curved path itself covers a longer distance. We invented that lead for the example. The loose paper tubes themselves have no thread. See [pitch, starts and lead](../../../../knowledge/machine-design/concepts/power-screws-lead-screws.md).
+
 **A new customer.** The slide must come out for cleaning without widening the throat. Have the learner draw arrows for assembly, normal motion and removal. An accessible removable end stop can do all three. If a wall blocks the only open end, check room to withdraw the full rail before accepting the proposal. Free travel, retention, assembly and service are four different decisions.
 
 ## D1
+
+[D1 · page 13](../sheets/D1.svg) · The front edge of the cart is a pencil tip at zero. On this sheet one little step represents 0.05 s and 0.25 mm. Four little steps make a big step of 1 mm. The section below also uses whole-millimeter floor spaces. Keep the two scales distinct.
 
 **A stop with daylight left.** Give a child a paper slide, a paper wall and four equal spaces between them. Keep half a space shaded beside the wall. “Our parade float has to get as close as it can, but the banner needs that little stripe. Tell me when to stop.” Move one space at a time, then half a space. Let them call an earlier stop. Lay a paper banner in the reserved space. The design requirement is at least half a space. Travel as far as possible while honoring it.
 
@@ -44,4 +50,11 @@
 
 **“The movie never showed it touching.”** Give a paper variant with a 3.9 mm starting gap, same constant closing speed. At 20 pictures per second the frames are 0.05 s apart. The 0.75 picture has 0.15 mm left and the 0.80 picture shows 0.10 mm overlap. Let a child point between the two cards. First contact by calculation is 3.9 ÷ 5 = 0.78 s. Call the first overlapping sample an observation and the time between frames an inference from the motion rule.
 
-**“Can I press Stop at 0.7?”** In the ideal instant-stop story, yes. In a second invented story the slide travels for another tenth of a second at the same speed after the signal. That uses 0.5 mm. Signal at 0.60 or earlier to preserve 0.50 in the original 4 mm case. Let them draw the extra trip before calculating. This imaginary delay is a reasoning exercise. It gives no real machine stopping specification.
+**“Can I press Stop at 0.7?”** “Which trip are we on?” Keep the current starting gap visible while answering. Here are two pretend drives with the same 5 mm/s closing speed and a required 0.50 mm remaining. The delayed story adds travel at that same speed for 0.10 s after the signal. A separate paper round on page 13 uses just **one** little step of delay, or 0.05 s.
+
+| Starting gap | Latest instant stop | Last eligible 20 Hz frame | Latest signal with 0.10 s delay | Last eligible signal frame |
+|---|---|---|---|---|
+| 4.00 mm | 0.70 s | 0.70 s | 0.60 s | 0.60 s |
+| 3.90 mm | 0.68 s | 0.65 s | 0.58 s | 0.55 s |
+
+On the shorter trip the gap at 0.65 s is 0.65 mm. At 0.70 s it is only 0.40. The first bad frame and the last good one answer different questions. If a child asks whether 0.60 works on the 3.90 trip, ask which delay. With one extra 0.05 s step, it leaves 0.65 mm and works. With a 0.10 s delay it leaves 0.40 and misses. The limit comes from (start − required gap) ÷ closing speed. Subtract the delay **before** choosing a signal frame. Let a child mark the forbidden frames and take the last remaining one. These examples make no claim about real braking.

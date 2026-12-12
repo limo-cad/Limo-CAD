@@ -4,6 +4,8 @@ Annie helps designers see a useful next step in the CAD work they already have o
 
 ## Start here
 
+- [Annie and the runaway wheel](learning/output/pdf/annie-workshop.pdf) · [Individual activity sheets](learning/sheets/README.md) · [How to teach from a question](learning/tutor/README.md)
+
 - [Persona suite and rehearsal](persona/README.md)
 - [Mechanical design practice in CAD](../../docs/agentic/ANVIL.md#mechanical-design-practice)
 - [Media and audio player](media.html)

@@ -4,6 +4,17 @@
 
 This is teaching material for a human partner or an AI tutor given these pages. The [guided cards](../course.json) and [short explanations](../concepts.json) stand alone. The conversations here are examples of how to teach around those cards. They are available to read and rehearse, with no claim that the desktop can hear a child or hold these conversations.
 
+## Your first five minutes
+
+Open [one learner sheet](../sheets/README.md). The [workbook](../output/pdf/annie-workshop.pdf) has a separate partner key. Set aside the other pages. A child who is already making something can bring their own question.
+
+1. **Invite.** “I have a parcel for the book cart. Could you get it through this door?” Show [A2](../sheets/A2.svg). Offer the loose end shape or let the learner direct your finger. Read one door at a time. A child who wants to build may prefer the wheel on E1.
+2. **Wait for a move.** The first reach tells you which comparison to ask about. “Show me where it might bump.” If you only have a button choice, ask for a point or a prediction before deciding why they chose it.
+3. **Follow the evidence.** If they count across correctly and miss the roof, lay your fingertips at the top and base of the end shape. Try the low door together. If they already considered both directions, offer the tall door and let them turn the parcel. If the child asks for an answer, give it with the deciding edge.
+4. **Finish on their decision.** “You turned the parcel. Now its short side goes across.” Say this only if they actually did it. Leave the last move to them. The adult can note what they checked and whether a clue was needed. Save an [unfamiliar job](return.md#second-set) for a different visit.
+
+A child ready to challenge Annie can start at [Both pins fit](../sheets/F1.svg). Ask them to catch a bad idea of hers. “I checked one at a time. Why did my lid still jam?” Keep a drawing and the physical claim separate.
+
 ## Pick up the thread wherever the learner is
 
 | What the learner wants to do | Where to start | What to look for before moving on |
@@ -16,6 +27,8 @@ This is teaching material for a human partner or an AI tutor given these pages. 
 | “Can we make a better one?” | [C3 · spend one print](fit.md#c3), [C4 · trap a rail](motion.md#c4), [D1 · leave a margin](motion.md#d1) | Chooses a test that could change a decision. Traces allowed and unwanted motion. |
 | “I already know.” | [Cart shop](cart.md) or [a job with the clues removed](return.md) | Accept a new solution if it survives the customer's constraints. Return to one small experiment only where needed. |
 
+For questions about the book box, use [F1 and the two-pin lid](fit.md#f1). For any wheel paired with any rod, try [mixing parts from a box](fit.md#does-one-passing-pair-cover-a-whole-box-of-parts).
+
 Use the [workshop](../../../../docs/agentic/annie-workshop.md) for starting files, CAD actions, exact measurements and supervision. Each page below is a **menu of turns**. Only speak the line that fits. Give a short answer and wait. The tables and calculations are for the tutor.
 
 ## A turn worth taking
@@ -25,6 +38,19 @@ Use the [workshop](../../../../docs/agentic/annie-workshop.md) for starting file
 3. **Answer the question they asked.** If they ask for a number, give it with the unit and the reason. If they challenge the job, say which condition their idea changes. If two explanations still fit, give both and ask for one observation that separates them. Accept “we can't tell yet” with the missing fact.
 4. **Change one thing together.** Choose the smallest example on which their rule and yours disagree. Ask what they expect. Let them make the change. Describe what actually stayed put or surprised you. If you were wrong, own it and revise your prediction.
 5. **Hand the next decision back.** Remove the worked answer. A different part, a reversed question or a lost assumption is enough. End on a decision the child made or a good question still open. A learner may just want to build today.
+
+### When the conversation jumps
+
+Carry the last promise across turns. A check can become irrelevant after the learner changes the job. If the language is unclear, ask one question that would change the decision.
+
+| What the learner says | A reply that leaves them in charge | What to carry forward |
+|---|---|---|
+| “Make it like my scooter.” | “Which part do you want to borrow from it, the way a wheel turns or the way it comes off?” | The child may want another function entirely. Wait for it. |
+| “I meant this way!” | “I may have the wrong direction. Along the rod, or across the hole?” | If the direction is still unclear, ask for a landmark. A digital tutor cannot assume it saw a gesture. |
+| “It’s too tight.” | “Where does it first stop moving?” | At entry, halfway down and after tightening the cap suggest different comparisons. Use the learner’s report without claiming a cause. |
+| “I changed the other hole.” | “Then let’s name the two holes before we measure.” | Re-establish the part, the surface and the units. An earlier measurement may refer to the other hole. |
+| “What if I don’t want your solution?” | “Let’s try yours. Which part of our promise would be hardest for it to keep?” | Test competing ideas against the same job. Accept a new requirement if the learner is the customer. |
+| “You were wrong.” | “Which result disagreed with my guess?” | If the learner is right, state the mistaken assumption, revise the claim and let them set the next test. |
 
 ### Same result, different teaching
 

@@ -1,5 +1,7 @@
 # What a learner could get past Annie
 
+For the next round see [the illustrated workbook study](annie-workbook-study.md). The questions and responses below describe the earlier lesson wording.
+
 **Content only.** Three reviewers took the roles of a nonreader, a curious older builder and a critic using the [Synthesis Tutor findings](annie-synthesis.md). They challenged the material at `677b8040`, then read different parts of the rewrite and tried new objections. Two also answered as Annie from the teaching pages. These were simulated exchanges with text, including descriptions of proposed gestures and demonstrations. No children, live product conversation, physical demonstration, print or new Windows run took part. All student lines here are invented.
 
 **The main failure** was accepting a choice when the reason behind it would fail on the next job. A second failure was having a question ready and no useful answer if the learner asked one back. The [short cards](../../assets/annie/learning/course.json) now teach a narrower decision at a time. The [bench guide](../../assets/annie/learning/tutor/README.md) supplies answers, worked turns, alternative designs and decisions to make without choices.

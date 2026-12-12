@@ -1,0 +1,48 @@
+# Annie and the runaway wheel
+
+[Open the complete workbook](../output/pdf/annie-workshop.pdf) · [How to respond to the learner](../tutor/README.md) · [Open the models in Limo CAD](../../../../docs/agentic/annie-workshop.md)
+
+**Give them one decision.** “A wheel fell off my book cart. I need it to turn, and I need it to stay on.” Curl one hand loosely around the opposite wrist. See if the child can show both movements. If they have a solution already, try [the loose wheel](E1.svg) first.
+
+## Ready in a minute
+
+- **No printer.** Open one sheet. Let the learner point, count grid spaces, explain, or ask the adult to draw. For the doors, count the rectangle that would face the frame. For the pin, follow a line through the widest part. For the lid, count eight spaces starting at a permitted position. A tracing can replace a cutout.
+- **Paper.** Print the selected workbook pages one-sided at the same scale. Avoid printing a key on the back of a cutout. The short comparison bars should match. Cut through the middle of the outlines. A parent handles cutting and any small parts. If a cut is imprecise, decide the ideal drawing from the printed dimensions and record what happened with the model separately.
+- **Two levels.** A beginning builder can show which way a part moves and what catches. A builder who wants a harder question can predict a measurement, choose a tool and suggest a change that could prove their first idea wrong. Switch between these freely.
+
+| Job | Open or print | Extra piece | Partner key | Listen or look for |
+|---|---|---|---|---|
+| A1 | [Two top views](A1.svg) · 2 | A book | 19 | Repositions the viewer to reveal a missing dimension. |
+| A2 | [Parcel through the door](A2.svg) · 3 | [Parcel end](P1.svg) · 17 | 19 | Aligns the floor and checks both width and height. |
+| B1 | [Build up or across](B1.svg) · 4 | Two matching blocks | 19 | Separates a longer pull from a wider outline. |
+| B2 | [Twins with a secret](B2.svg) · 5 | A pencil | 20 | Looks for the link that tells a second edge to move. |
+| B3 | [The strip and the hidden wall](B3.svg) · 6 | A finger | 20 | Checks a path in section and follows a radius change. |
+| B4 | [A pin that must line up](B4.svg) · 7 | A pencil | 20 | Keeps one dot fixed when the brief changes. |
+| B5 | [The missing hole](B5.svg) · 8 | Cover clues with a hand | 21 | Asks what changed before prescribing a repair. |
+| C1 | [Dodge the bump](C1.svg) · 9 | [Disk](P1.svg) · 17 | 21 | Distinguishes matching, travel and wiggle. |
+| C2 | [One ring, two visits](C2.svg) · 10 | [Rods](P1.svg) · 17 | 21 | Preserves the total. Distinguishes “at least” from “exactly”. |
+| C3 | [Spend one print](C3.svg) · 11 | [Hidden reports](P2.svg) · 18 | 22 | Asks for only the evidence that might change the order. |
+| C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
+| D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |
+| E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |
+| E2 | [Question the order](E2.svg) · 15 | [Three strips](P2.svg) · 18 | 23 | Explains an impossible order and negotiates one change. |
+| E3 | [The tight cap](E3.svg) · 16 | [Thickness strips](P2.svg) · 18 | 23 | Tests end spacing separately from bore diameter. |
+| F1 | [Two pins and a lid](F1.svg) · 25 | Strip on the page | 26 | Tests both locations simultaneously. |
+
+**Keep one problem for later.** Page 24 is for the adult. Give one unseen job aloud. If it has already come up in conversation, choose from the [second set](../tutor/return.md#second-set). Leave it unanswered when the child wants time to think.
+
+## Editing a sheet
+
+The SVGs are editable vector documents with live text and a 612 × 792 point page. The PDF is a separate print edition. A text edit to an SVG does not update the PDF. For a new edition, keep the matched grids, outlines and comparison bars together. Verify the print edition and the corresponding partner key before handing it over.
+
+| Matched pair | Geometry to preserve in the page coordinates |
+|---|---|
+| A2 and P1 | End 180 × 72, pitch 9. |
+| C1 and P1 | Pin and exact opening both 112 across. |
+| C2 and P1 | Lower opening 460 across, rods 276, 368 and 460. |
+| C3 and P2 | Six-square limit and short ticket both 144. Long ticket 168. |
+| E2 and P2 | Diameter 360. The three strips span 90 + 189 + 90 = 369. That deliberate overrun is part of the problem. |
+| E3 and P2 | Inner faces 374 apart. Widths 340 and 382.5. |
+| F1 | Eight intervals of 27 between the two moving tips. Keep both tips on the leading edge so the strip leaves the targets visible. |
+
+The comparison bars on paired pages span 72 points. A global scaling keeps the ratios only when the matched sheets use the same scale. The enlarged diagrams do not represent physical test results.

@@ -115,7 +115,7 @@
     {"view": "top", "fit": true, "duration_ms": 400},
     {
       "chapter": "Predict the remaining material",
-      "note": "The Ø8 mm hole is centered 6 mm from the left edge. Pause and work out the gap between the hole rim and that edge. If the center stays fixed and you enlarge the hole to Ø10 mm, how much material will remain?",
+      "note": "The center is 6 mm from the left edge. The hole is 8 mm across. Keep the dot still and open the hole to 10 mm. How much of the left strip will stay?",
       "duration_ms": 9000
     },
     {
@@ -185,12 +185,12 @@
     },
     {
       "chapter": "Compare your prediction",
-      "note": "The gap between the hole rim and the nearest edge is called the ligament. The measured radius grew from 4 to 5 mm, so the ligament shrank from 2 to 1 mm. If you got zero, check whether you subtracted the diameter change instead of the radius change.",
+      "note": "The strip from the hole to the edge is called a ligament. The radius grew from 4 to 5 mm. The strip shrank from 2 to 1. Only half the change went left.",
       "duration_ms": 9000
     },
     {
       "chapter": "Transfer the idea",
-      "note": "For this exercise, keep the hole at Ø10 mm and leave 3 mm of material at the left edge. Pause and predict the new center position before revealing the worked example.",
+      "note": "Keep the hole 10 mm across. We need 3 mm of material on the left. This time the pin can move too. Where should the center go?",
       "duration_ms": 9000
     },
     {
@@ -260,7 +260,7 @@
     },
     {
       "chapter": "Explain what moved",
-      "note": "A center 8 mm away leaves 8 − 5 = 3 mm. Why did moving the center work without changing the bore? For a real part, use the ligament requirement for the load, material, and manufacturing process.",
+      "note": "At 8 mm from the edge, 5 reaches from the center to the hole wall and 3 remains. If a fixed pin had to line up, what else could we move?",
       "duration_ms": 8000
     },
     {
@@ -302,7 +302,7 @@
     },
     {
       "chapter": "Try it yourself",
-      "note": "The practice plate is back at Ø10 mm with 1 mm at the left edge. Edit Hole1 in this new design. Keep the diameter fixed and move just the center along X.",
+      "note": "Back to the 1 mm strip. Restore the 3 mm strip by moving the center along X in Hole1. Keep the opening 10 mm across.",
       "duration_ms": 8500
     }
   ],
