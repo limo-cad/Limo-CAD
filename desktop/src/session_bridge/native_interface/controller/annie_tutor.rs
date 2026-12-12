@@ -19,7 +19,7 @@ pub(super) enum Activity {
 
 pub(super) type Progress = (Activity, Phase);
 
-const COURSE: [Activity; 6] = [
+pub(super) const COURSE: [Activity; 6] = [
     Activity::Explore,
     Activity::Select,
     Activity::Tile,
@@ -380,6 +380,20 @@ fn hole_feedback(
         (Phase::Edit, Some(hole), _) if activity==Activity::Hole && (hole.diameter-4.).abs()<=1e-6 => (
             "Edit the hole in Design History", "I see a 4 mm hole for a 6 mm pin.",
             "Edit Hole1 at the bottom. Scroll to Diameter. Match the pin and apply."),
+        (Phase::Edit | Phase::Complete, Some(hole), true)
+            if (hole.diameter - (target - 0.15)).abs() <= 1e-6 =>
+        {
+            return annie::Finding {
+                title: "Count both gaps".into(),
+                observation: format!(
+                    "I see {} mm. That leaves 0.15 mm across the whole hole.",
+                    millimeters(hole.diameter)
+                ),
+                action: "Trace from rim to rim. Gap, pin, gap. Edit Hole1 to widen the bore by 0.15 mm for the second gap.".into(),
+                body_id,
+                lesson: None,
+            };
+        }
         (Phase::Edit | Phase::Complete, Some(hole), _) if (hole.diameter-target).abs()>1e-6 => {
             let direction=if hole.diameter<target {"widen"}else{"shrink"};
             return annie::Finding {

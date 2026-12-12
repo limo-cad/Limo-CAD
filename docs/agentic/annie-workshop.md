@@ -85,7 +85,7 @@ To reorder native lessons move entries in [COURSE](../../desktop/src/session_bri
 
 **Ask** “I need the same room on each side. What diameter will you try?” **Try** Start at 8 mm. Keep 0.15 mm per side. Learners may double the allowance again or add it on only one side. **Hint** “Gap, axle, gap. Trace it with me.” **Show** Replay Measure and mark both gaps on a paper cross-section.
 
-**Check** Ø8.3 through at (15, 10), 30 × 20 × 8 stock. A trial at 8.6 should elicit a reduction of 0.3. **Entry** Place two equal paper strips beside a drawn axle. **Stretch** Explain why 8.15 would halve the desired gap. **Transfer** For a 10 mm pin, predict 10.3, then edit a saved copy and measure it. Compare an upright hole with a sideways hole in slicer preview. Orbiting in CAD alone leaves build orientation unchanged.
+**Check** Ø8.3 through at (15, 10), 30 × 20 × 8 stock. A trial at 8.6 should elicit a reduction of 0.3. If the bore measures 8.15 mm, trace both gaps on the drawing before another edit. **Entry** Place two equal paper strips beside a drawn axle. **Stretch** Explain why 8.15 would halve the desired gap. **Transfer** For a 10 mm pin, predict 10.3, then edit a saved copy and measure it. Compare an upright hole with a sideways hole in slicer preview. Orbiting in CAD alone leaves build orientation unchanged.
 
 ### C3 · The one-print decision
 
@@ -115,6 +115,8 @@ To reorder native lessons move entries in [COURSE](../../desktop/src/session_bri
 
 ## Supervised rounds
 
+Future, unscheduled work. Continue developer trials with fresh examples and deliberate mistakes before inviting learners. No family session or follow-up date is assumed.
+
 Use an isolated profile, no microphone or cloud, and sample designs. Keep personal observations local. Record age band and task only. Ask permission to continue and let either child stop. Do not record a child’s voice or image.
 
 1. Offer the younger learner A1 and A2. Let them choose who drives. Wait for a prediction before locating a control. Ask them to point out the same solid in another view. Offer B1 if they want another turn.
@@ -124,5 +126,5 @@ Use an isolated profile, no microphone or cloud, and sample designs. Keep person
 
 | Learner | Round and revision | Task and prediction | CAD result | Help and point of difficulty | Response to Annie | Transfer explanation | Change and retest |
 |---|---|---|---|---|---|---|---|
-| 5 | Pending | | | | | | |
-| 8 | Pending | | | | | | |
+| 5 | Unscheduled | | | | | | |
+| 8 | Unscheduled | | | | | | |
