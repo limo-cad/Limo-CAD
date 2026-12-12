@@ -47,7 +47,7 @@ See the [review sidecar format](../annie-review.cddl).
 
 ## Creative mode
 
-Select **Creative** in the desktop toolbar once. Annie explores completed designs in the background as you work. On a blank tab she builds compact and wide two-hole plates. For a single straight extrusion with up to one hole, she tries thinner and thicker stock, retaining variants that rebuild into one solid. These local rules are the first creative strategies. They run without Grok or a watcher.
+Select **Creative** in the desktop toolbar once. Annie explores completed designs in the background as you work. On a blank tab she builds compact and wide two-hole plates and a three-bore fit ladder. Try the [one-print decision](annie-workshop.md#c3--the-one-print-decision) to compare them. For a single straight extrusion with up to one hole, she tries thinner and thicker stock, retaining variants that rebuild into one solid. These local rules are the first creative strategies. They run without Grok or a watcher.
 
 When **Ideas** appears with a count, select it to open an editable draft in a new tab. The draft note describes what Annie built or changed. The source stays in its own tab with its existing save path, and drafts can be saved separately. Return to the source to review the next idea. Annie waits through transient CAD edits and only offers drafts that match the completed source revision. Select **Creative** again to stop new creative work.
 

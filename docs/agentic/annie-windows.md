@@ -1,0 +1,31 @@
+# Windows workshop check
+
+Application source **40320cb1090a82ee640acb457a848ef3f3a866d8**, Windows x64 MSVC release with native computer control. SHA-256 of the executable was `67b61ffbab9867a5ac24cd5e286a07af69cb1ad5db8e9f442fe5e3396959921e`. The publication commit adds documentation, captures and saved examples only.
+
+## In the workbench
+
+Use the [workshop cards](annie-workshop.md) with a separate profile and session registry, an untouched sample and local Annie preview. Start disabled. Use native controls through the desktop MCP session, run each script in a new design, then refresh the active publication before reading solid_scene and cad_compare_solids. Wait for the heartbeat when changing tabs. Two early probes raced publication. Retrying the attach on that condition fixed the probes.
+
+- **Prediction** [Windows capture](../qualification/annie/01-predict.png). Annie raises a brow and offers “Wider too or Only taller?” Windows speech started and completed. Text and buttons were usable while muted.
+- **Mistake** [Windows capture](../qualification/annie/02-hint.png). “Wider too” left the model unchanged. The opposite brow lifts and Annie suggests picturing a stack of tiles. The expression is subtle at 1360 × 860. Show me opened the Extrude demonstration and returned without changing the practice part. At 12 mm Annie asked for 4 more.
+- **Verification** [Windows capture](../qualification/annie/03-completed.png). The rebuilt tile measured 30 × 20 × 16 mm. Annie raised a mitt and asked which step controls width. Top and Body1 selection in the other exercises left their model data unchanged.
+- **Quiet** Orbit and Top changed the camera while keeping the model and finding. Turning Annie off removed the card. Dismissal held after a new rejection was dismissed. These checks did not measure whether a child noticed the gestures.
+- **Revision** Hole on missing face 999999 produced a support-face check. The original 6 mm stock yielded 4.8 and 7.5 mm drafts. Changing the scratch source to 8 refreshed the proposal to 6.4. The copied archive retained SHA-256 `753aa9e5b3e854ccadecc0d2189d425b4c27733bd75f300cff812a3107d67f2b`.
+
+## What changed after trying it
+
+On 6c9a2b46 the first axle prompt supplied the answer and a miss gave three unnecessary decimal places. On the second build the first prompt asks for a diameter with 0.15 mm on each side. A trial at 8.6 elicited “shrink the bore by 0.3 mm.” At 8.3 the actual cylinder passed. An earlier 5 mm attempt asked for 1 mm more. Solid checks also found the 6 and 6.3 mm cylinders at (15, 10). Six native lessons passed. This is developer retesting.
+
+The compact and wide plates had 24 and 50 mm pitch but shared Ø5.5 bores. Both fail the Ø6 pin brief. The new ladder produced one solid with Ø6, 6.3 and 6.6 at X = 8, 24 and 40. Reloaded the model from each saved [ladder](../../examples/annie/pin-fit-ladder.limo), [axle coupon](../../examples/annie/axle.limo), [fit coupon](../../examples/annie/print-fit.limo) and [tile](../../examples/annie/tile.limo) in fresh headless sessions of the same executable. Editing depth to 10 rebuilt each without errors and preserved all bore diameters.
+
+Box width replay returned 20 × 20 × 10, 25 × 25 × 10 and 25 × 20 × 10. Edge practice replay passed. The vise coupon completed 147 steps and 18 checks. The slider study sampled 21 poses at 20 Hz and found contact at 0.8 s and 80 mm³ peak overlap. The static joint already touched, so D1 distinguishes it from the driven initial pose.
+
+## Release boundaries
+
+Strict native library and binary Clippy passed, along with 12 Annie AI, 6 recipe and 9 publication tests. The prior three native jobs shared a large enum and identity map. Both ZIP jobs lacked unzip. Prior RustSec reports flagged serde_json 1.0.154 in all four workspaces. Dependency remediation and the media exporter alerts remain separate.
+
+CodeQL 196 pointed at printing the model catalog. Authorization was sent as a request header. Previously the CLI projected response IDs and a known recommendation. It now emits only supported static names matched against the catalog. A synthetic echoed bearer ID is excluded. Redirected CLI stderr hides device codes and prefilled links. Hosted reanalysis is separate from these local checks.
+
+The disconnected production profile showed reconnect and could turn Annie off. No live approval, native answer or authenticated restart was tested in this revision. With the account holder present, approve in an isolated production profile, record the discovered model, ask about a copied plate and judge the answer against Measure. Close and reopen the same profile and confirm the model returns without another code. Keep credentials and approval details out of evidence.
+
+The supervised sessions, observations, child-led revisions and repeat trials are pending. No physical fit result has been collected. Use the [trial and print records](annie-workshop.md) before drawing conclusions about learning or print quality.
