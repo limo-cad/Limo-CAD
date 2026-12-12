@@ -60,6 +60,14 @@ impl Activity {
         matches!(self, Self::Select | Self::Tile | Self::Fit)
     }
 
+    pub(super) fn prompt(self, question: &str) -> String {
+        let mut options = self.choices();
+        if self.reverse_choices() {
+            options.reverse();
+        }
+        format!("{question} {} or {}?", options[0], options[1])
+    }
+
     pub(super) fn title(self) -> &'static str {
         match self {
             Self::Select => "Find the solid",
@@ -276,7 +284,11 @@ pub(super) fn feedback(
     annie::Finding {
         title: title.into(),
         observation: observation.into(),
-        action: action.into(),
+        action: if [activity.title(), activity.hint()].contains(&title) {
+            activity.prompt(action)
+        } else {
+            action.into()
+        },
         body_id,
         lesson: None,
     }
@@ -302,7 +314,11 @@ fn explore_feedback(
     annie::Finding {
         title: title.into(),
         observation: observation.into(),
-        action: action.into(),
+        action: if [activity.title(), activity.hint()].contains(&title) {
+            activity.prompt(action)
+        } else {
+            action.into()
+        },
         body_id: checked.map(|(body, _)| body),
         lesson: None,
     }
@@ -348,7 +364,7 @@ fn hole_feedback(
         ),
         (Phase::Predict, _, _) if activity==Activity::Axle => (activity.title(),
             "Our new axle is 8 mm across. Keep the same 0.15 mm on each side.",
-            "Does a bigger pin need the same gap or double the gap to match that drawing?"),
+            "Which allowance matches the drawing?"),
         (Phase::RetryPrediction, _, _) if activity==Activity::Axle => (activity.hint(),
             "Trace a line across the hole. Gap, axle, gap. Each little gap is still 0.15 mm.",
             "What changed when we swapped pins?"),
@@ -378,7 +394,7 @@ fn hole_feedback(
             "If we widen the hole, what changes in this design?"),
         (Phase::Predict, _, true) => (activity.title(),
             "The pin and the CAD hole are both 6 mm. A real print can differ a little.",
-            "Would you keep both the same size or give the pin some room?"),
+            "What would you try first?"),
         (Phase::RetryPrediction, _, false) => (activity.hint(),
             "The hole cuts out material from the middle. The outside edges stay where they are.",
             "Try your prediction again."),
@@ -395,7 +411,11 @@ fn hole_feedback(
     annie::Finding {
         title: title.into(),
         observation: observation.into(),
-        action: action.into(),
+        action: if [activity.title(), activity.hint()].contains(&title) {
+            activity.prompt(action)
+        } else {
+            action.into()
+        },
         body_id,
         lesson: None,
     }

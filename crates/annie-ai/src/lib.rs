@@ -379,6 +379,11 @@ pub struct Coaching {
 }
 
 fn print_approval(approval: DeviceApproval) {
+    use std::io::IsTerminal;
+    if !std::io::stderr().is_terminal() {
+        eprintln!("Grok approval requires an interactive terminal. Device details hidden.");
+        return;
+    }
     eprintln!("Grok approval required before review\n{}", approval.url);
     eprintln!(
         "Use code {} within {} seconds.",
