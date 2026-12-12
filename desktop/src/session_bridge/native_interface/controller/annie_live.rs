@@ -134,6 +134,9 @@ impl Focus {
             "finished_sketch_count":geometry.finished_sketches.len(),
             "active_sketch":geometry.active_sketch.map(|sketch|json!({
                 "entities":sketch.entities.len(),"constraints":sketch.constraints.len(),
+                "dof":sketch.dof, "grid_snap":sketch.grid_snap,
+                "relations":sketch.constraints.iter().take(24).collect::<Vec<_>>(),
+                "relations_truncated":sketch.constraints.len()>24,
                 "dimension_count":sketch.dimensions.len(),
                 "dimensions":sketch.dimensions.iter().take(12).map(|d|json!({"id":d.constraint_id,"kind":d.kind,"mode":d.mode,"value":d.value,"entities":d.entities.iter().take(4).collect::<Vec<_>>() })).collect::<Vec<_>>()
             })),
@@ -186,8 +189,29 @@ pub(super) fn inspect(world: &World, receipt: &DocumentReceipt) -> Value {
     let Some(focus) = Focus::read(world, receipt) else {
         return json!({"status":"refreshing"});
     };
+    let workbench = focus.evidence(world, receipt);
+    // Names and titles come from the same registry used to dispatch MCP calls.
+    // These are lookup suggestions. Inspection never executes a modeling command.
+    let sketch = !workbench["active_sketch"].is_null();
+    let tools: Vec<_> = limo_cad_mcp::coaching_tool_index()
+        .filter(|(name, _)| {
+            matches!(*name, "cad_project_model" | "cad_interface")
+                || if sketch {
+                    matches!(
+                        *name,
+                        "sketch_add_constraint"
+                            | "sketch_add_dimension"
+                            | "sketch_edit_dimension"
+                            | "sketch_finish"
+                    )
+                } else {
+                    matches!(*name, "solid_scene" | "cad_compare_solids")
+                }
+        })
+        .map(|(name, title)| json!({"name":name,"title":title}))
+        .collect();
     json!({"status":"current","document_id":receipt.owner.document_id,"epoch":receipt.owner.epoch,"revision":receipt.revision,
-        "length_unit":"mm","workbench":focus.evidence(world,receipt),
+        "length_unit":"mm","workbench":workbench,"related_tools":tools,
         "operation":annie_cloud::last_operation(world,receipt),
         "rejected":focus.rejected,"settings":app_settings::coaching_preferences(world)["current"]})
 }
