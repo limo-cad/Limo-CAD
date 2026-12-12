@@ -1857,13 +1857,31 @@ fn inspect_native_window(world: &World, window_id: &str) -> Result<Value, String
     })
 }
 
+// Keep the history contract independent of optional companion data. Collect
+// both under one engine receipt and assemble the public state only at delivery.
+struct DocumentInspection {
+    view: Value,
+    history: Value,
+    annie: Option<Value>,
+}
+
+impl DocumentInspection {
+    fn publish(self, response: &mut Value) {
+        response["view_state"] = self.view;
+        response["state"] = json!({"history": self.history});
+        if let Some(annie) = self.annie {
+            response["state"]["annie"] = annie;
+        }
+    }
+}
+
 fn inspect_document(
     world: &World,
     handle: &NativeInterfaceHandle,
     services: &NativeServices,
     state: &Controller,
     owner: &DocumentContext,
-) -> Result<(Value, Value), String> {
+) -> Result<DocumentInspection, String> {
     services
         .bridge
         .with_native_document_receipt(&services.engine, owner, |revision| {
@@ -1878,18 +1896,23 @@ fn inspect_document(
                     })
                     .is_some_and(|action| &action.context == owner)
             };
-            Ok((
-                named_views::inspect(
+            Ok(DocumentInspection {
+                view: named_views::inspect(
                     world,
                     &services.engine,
                     state.bodies.iter().map(|(id, _)| *id),
                 )?,
-                {
-let mut response=json!({"history":{"can_undo":available("undo"),"can_redo":available("redo")}});
-if annie_cloud::enabled(world){response["annie"]=annie_live::inspect(world,&workspace::DocumentReceipt{owner:owner.clone(),revision});}
-response
-},
-            ))
+                history: json!({"can_undo":available("undo"), "can_redo":available("redo")}),
+                annie: annie_cloud::enabled(world).then(|| {
+                    annie_live::inspect(
+                        world,
+                        &workspace::DocumentReceipt {
+                            owner: owner.clone(),
+                            revision,
+                        },
+                    )
+                }),
+            })
         })
 }
 
@@ -3221,10 +3244,7 @@ fn complete_control(world: &mut World) {
                                 &state,
                                 &pending.owner,
                             ) {
-                                Ok((view, state)) => {
-                                    pending.response["view_state"] = view;
-                                    pending.response["state"] = state;
-                                }
+                                Ok(snapshot) => snapshot.publish(&mut pending.response),
                                 Err(error) => {
                                     pending.response["status"] = json!("failed");
                                     pending.response["error"] = json!(error);

@@ -321,6 +321,26 @@ fn rejected_native_receipt_retries_on_frame_and_prevents_early_shutdown() {
 }
 
 #[test]
+fn annie_inspection_is_optional_and_keeps_the_mcp_history_shape() {
+    for annie in [None, Some(json!({"status":"current","revision":9}))] {
+        let mut response = json!({"status":"applied"});
+        DocumentInspection {
+            view: json!({"visible_body_ids":[1]}),
+            history: json!({"can_undo":true,"can_redo":false}),
+            annie: annie.clone(),
+        }
+        .publish(&mut response);
+        assert_eq!(response["status"], "applied");
+        assert_eq!(response["view_state"]["visible_body_ids"], json!([1]));
+        assert_eq!(response["state"].get("annie"), annie.as_ref());
+        assert_eq!(
+            response["state"]["history"],
+            json!({"can_undo":true,"can_redo":false})
+        );
+    }
+}
+
+#[test]
 fn mcp_and_keyboard_history_use_the_same_guarded_native_controls() {
     let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();
@@ -366,8 +386,11 @@ fn mcp_and_keyboard_history_use_the_same_guarded_native_controls() {
     }
     interface_shell::tests::publish_layout_once(app.world_mut(), handle.clone());
     let owner = fixture.owner();
-    let (view_state, history) =
-        inspect_document(app.world(), &handle, &services, &state, &owner).unwrap();
+    let DocumentInspection {
+        view: view_state,
+        history,
+        ..
+    } = inspect_document(app.world(), &handle, &services, &state, &owner).unwrap();
     assert!(view_state["camera"]["position"].is_array());
     assert_eq!(view_state["visible_body_ids"], json!([]));
     assert_eq!(history, json!({"can_undo":true,"can_redo":false}));
@@ -376,8 +399,8 @@ fn mcp_and_keyboard_history_use_the_same_guarded_native_controls() {
     frame.modal_stack = vec!["guarded-editor".into()];
     handle.present(frame).unwrap();
     interface_shell::tests::publish_layout_once(app.world_mut(), handle.clone());
-    let (_, history) = inspect_document(app.world(), &handle, &services, &state, &owner).unwrap();
-    assert_eq!(history["can_undo"], false);
+    let guarded = inspect_document(app.world(), &handle, &services, &state, &owner).unwrap();
+    assert_eq!(guarded.history["can_undo"], false);
     let request = |command| {
         json!({"expires_ms":now_ms()+30_000,
         "ui":{"action":"history","command":command}})
