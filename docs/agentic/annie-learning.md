@@ -1,13 +1,17 @@
 # Learning with Annie
 
+[Course map and twelve lesson cards](annie-workshop.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie)
+
 Annie is a spoken guide inside the Limo CAD viewport. **Learn** opens a bundled script. **Run in new design** creates the editable practice part in a separate tab. Annie reads the first prompt, displays two answers, and gives a hint after a wrong choice. After a correct choice she asks for an action in the real CAD interface. **Show me** opens a repeatable demonstration and returns to the practice part on close.
 
 | Lesson | What the learner tries | What Annie checks |
 | --- | --- | --- |
 | [Look around a part](../../examples/scripts/annie-look-around.limo.jsonc) | Predict what changes with a different view, then choose Top. Find the Browser and Design History. | The practice document is active, its tile is present, and the camera is looking down on it. |
+| [Find the solid](../../examples/scripts/annie-select.limo.jsonc) | Choose between sketch and body, then select Body1 in the Browser. | The tile still has its original dimensions and one body was selected. Inspect opens Measure. |
 | [Make a taller tile](../../examples/scripts/annie-first-design.limo.jsonc) | Predict what Extrude changes. Edit the depth from 8 to 16 mm. | The completed Extrude still uses the same 30 by 20 mm profile, and the history is valid. |
 | [Fit a pin through](../../examples/scripts/annie-hole-size.limo.jsonc) | Compare a 4 mm hole with a 6 mm pin, then change Hole1. | The centered simple through-hole is 6 mm and the plate stays 30 by 20 by 8 mm. |
 | [Give a printed pin room](../../examples/scripts/annie-print-fit.limo.jsonc) | Choose an allowance, then try a 6.3 mm nominal hole with the 6 mm pin in a separate model. | The centered hole gains 0.3 mm of diametral clearance. Real fit is a separate measurement for the printer and material. |
+| [Fit an axle](../../examples/scripts/annie-wheel.limo.jsonc) | Keep the same gap for an 8 mm axle. | The centered bore reaches 8.3 mm. A miss gets a measured correction. |
 
 ## Lesson material
 
