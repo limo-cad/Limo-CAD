@@ -17,16 +17,22 @@ Annie helps designers see a useful next step in the CAD work they already have o
 
 The approved [character board](reference/character-board.png) and [transparent sprite](reference/annie-sprite.png) are the visual masters. The [character study](../../docs/agentic/annie-concepts/v2/design-notes.md) records the original prompts and design decisions.
 
-## Studio content
+## Native character
+
+The Windows workbench builds Annie directly in Rust on the Bevy render worker. The [casting and joints](../../desktop/src/native_viewport/viewport_renderer/annie_sculpt.rs), [performance](../../desktop/src/native_viewport/viewport_renderer/annie_acting.rs), [studio lighting](../../desktop/src/native_viewport/viewport_renderer/annie.wesl) and [placement](../../desktop/src/native_viewport/viewport_renderer/annie.rs) are the editable character source. A desktop build includes these files directly. No external mesh exporter or art application is needed.
+
+The [native review](../../docs/agentic/annie-character.md) follows one lesson from a prediction to a verified result. Compare it with the visual masters at actual teaching size and again at dock size. The new model is a candidate for visual review.
+
+## Earlier studio studies
 
 - [2D motion study metadata](studio/2d/annie-atlas.json) and [PNG atlas](studio/2d/annie-atlas.png)
 - [Articulated 3D character and motion clips](studio/3d/annie.glb)
 - [Box-width curated media](studio/examples/box-width/README.md)
 - [Original sound cues](media.html#audio)
 
-The atlas tests weight and timing with a rigid sprite. The 3D game asset has independently posed boots, shins, arms, and pupils. Limo CAD drives these joints when Annie watches a part or takes a short walk beside the model. Her native preview finds a clear spot at a viewport edge and recedes when the model fills the view. Both assets are review candidates. The example is one teaching sequence delivered as two stills, a GIF, a video, and a WAV soundtrack. The catalog records the review status and source of each asset. Use the media player from a checkout to play the standard audio and video files directly. The linked WAVs also open separately in a native player.
+The atlas tests weight and timing with a rigid sprite. The GLB preserves the earlier articulated mesh study. Both are review candidates. They remain available for comparison and are separate from the current renderer. The box example is one teaching sequence delivered as two stills, a GIF, a video, and a WAV soundtrack.
 
-## Export
+## Reproduce the archived media studies
 
 From the repository root, run the Python 3 standard-library script followed by the Node.js exporter. The Node exporter takes the absolute path to an installed Chromium browser. It runs in an isolated temporary profile.
 
