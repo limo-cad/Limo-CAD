@@ -5165,6 +5165,7 @@ pub(crate) enum AnnieExpression {
     #[default]
     Rest,
     Question,
+    Curious,
     Encourage,
 }
 

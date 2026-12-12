@@ -266,6 +266,22 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-select",
+        source: include_str!("../../../examples/scripts/annie-select.limo.jsonc"),
+        summary: "Use the Browser to select the finished tile.",
+        kind: "lesson",
+        focus_operations: &["solid_extrude"],
+        preview: false,
+    },
+    Recipe {
+        id: "annie-wheel",
+        source: include_str!("../../../examples/scripts/annie-wheel.limo.jsonc"),
+        summary: "Compare two different pins with the same allowance.",
+        kind: "lesson",
+        focus_operations: &["solid_hole"],
+        preview: false,
+    },
+    Recipe {
         id: "hole-edge-clearance",
         source: include_str!("../../../examples/scripts/annie-hole-edge-clearance.limo.jsonc"),
         summary: "Predict and measure how a mounting hole's diameter and center affect the material left at the plate edge.",

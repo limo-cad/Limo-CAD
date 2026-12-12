@@ -71,6 +71,17 @@ impl Catalog {
         Ok(catalog)
     }
 
+    // CLI output is limited to known public names. Never forward server text,
+    // including an echoed Authorization header or an unexpected response field.
+    pub(super) fn public_ids(&self) -> Vec<&'static str> {
+        let ids = self.ids();
+        REASONING_MODELS
+            .iter()
+            .copied()
+            .filter(|id| ids.contains(id))
+            .collect()
+    }
+
     pub(super) fn ids(&self) -> BTreeSet<&str> {
         self.data.iter().map(|model| model.id.as_str()).collect()
     }
@@ -141,6 +152,16 @@ mod tests {
         assert_eq!(catalog.preferred(), Some("grok-4.7"));
         assert_eq!(catalog.ids().len(), 3);
         server.join().unwrap();
+    }
+
+    #[test]
+    fn cli_catalog_never_prints_untrusted_identifiers() {
+        let catalog: Catalog = serde_json::from_str(
+            r#"{"data":[{"id":"Bearer synthetic"},{"id":"grok-4.7","aliases":["synthetic"]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(catalog.public_ids(), ["grok-4.7"]);
+        assert_eq!(catalog.preferred(), Some("grok-4.7"));
     }
 
     #[test]
