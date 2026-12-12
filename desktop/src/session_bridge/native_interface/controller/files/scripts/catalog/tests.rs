@@ -32,6 +32,13 @@ fn native_script_catalog_is_shared_and_source_only_including_flagship_recipes() 
     let shared = limo_cad_mcp::script_examples();
     assert_eq!(examples().len(), shared.as_array().unwrap().len());
     assert_eq!(examples()[0].id, "fillet-basics");
+    let guided: Vec<_> = examples()
+        .iter()
+        .skip(1)
+        .take_while(|entry| entry.group() == "Start here")
+        .map(|entry| entry.id.as_str())
+        .collect();
+    assert_eq!(guided, COURSE.map(|lesson| lesson.recipe()));
     for entry in examples() {
         let loaded = inspect_example(entry).unwrap();
         assert_eq!(loaded.authored(), entry.source);
