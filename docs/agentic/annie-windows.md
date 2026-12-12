@@ -1,5 +1,9 @@
 # Windows workshop check
 
+## Native character and local voice
+
+See the [character review and eight Windows frames](annie-character.md) for application revision **d8e69584**. It covers the first lesson, changing a prediction, local speech, the mounting plate camera check, model preservation and native shutdown. The course trials below identify their own earlier builds.
+
 ## Reviewed course and native inspection
 
 Windows x64 MSVC release **2b34a9ac23470e557dcec3a7087d50da50db07a1** with native computer control. Executable SHA-256 **5a4089c65eac508175ecebec25559195a2a7b00fe812a1797c4f4dcc41c5d2d3**. Used separate configuration and session roots and copies of the samples. The installed CAD application and open user documents were left in place. The [review record](annie-teaching-notes.md) describes the teaching changes.
