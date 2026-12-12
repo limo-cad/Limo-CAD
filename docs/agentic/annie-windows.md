@@ -2,6 +2,16 @@
 
 Application source **40320cb1090a82ee640acb457a848ef3f3a866d8**, Windows x64 MSVC release with native computer control. SHA-256 of the executable was `67b61ffbab9867a5ac24cd5e286a07af69cb1ad5db8e9f442fe5e3396959921e`. The publication commit adds documentation, captures and saved examples only.
 
+## Follow-up Windows run
+
+Application source **18777bb093ca0a04d720252ee4e1bf59aa5a1a69**, same Windows release configuration. Executable SHA-256 `b018c4855a6fb3cf0bc6dbe59d86411578ff0d363514db8ddf6ec862047efebd`. The build reported a modified worktree. The only differences were eight existing untracked concept files. The earlier captures below belong to 40320cb1.
+
+- **Recheck a pass.** After the correct 16 mm edit, changing depth to 17.25 removed Next lesson and elicited a 1.25 mm reduction. The solid measured 30 × 20 × 17.25. Returning to 16 restored progression.
+- **Teach the missed step.** On the first run, 6.15 and 8.15 mm each got a generic 0.15 mm correction. The second build explained that 0.15 mm was spread across the entire diameter and prompted “Gap, pin, gap.” The two rebuilt cylinders passed at 6.3 and 8.3 mm. After ending the lesson, a new 10.3 mm bore measured 5.15 mm in radius at (15, 10). The original archive hash matched throughout.
+- **Catalog.** Hosted native jobs on 14d535c5 passed lint but failed the same Fillet-first assertion on three platforms. Scripts now keeps Fillet first and follows Learn’s course order. All six local native catalog tests passed, including the new order assertion. The rebuilt app completed all six activities, narration, Show me, and the separate disconnected disable check. Strict native Clippy and 27 focused tests passed.
+- **Account.** The device request on 40320cb1 timed out before discovery. No coaching payload was submitted. A useful live answer and authenticated restart remain unverified. Alert 196 was still open on 14d535c5. The CLI now serializes a dedicated public model list containing only static identifiers. A synthetic credential-shaped ID was absent from the serialized result. Hosted confirmation remains open.
+- **Family trials.** Future, unscheduled work. These are developer observations only.
+
 ## In the workbench
 
 Use the [workshop cards](annie-workshop.md) with a separate profile and session registry, an untouched sample and local Annie preview. Start disabled. Use native controls through the desktop MCP session, run each script in a new design, then refresh the active publication before reading solid_scene and cad_compare_solids. Wait for the heartbeat when changing tabs. Two early probes raced publication. Retrying the attach on that condition fixed the probes.
@@ -28,4 +38,4 @@ CodeQL 196 pointed at printing the model catalog. Authorization was sent as a re
 
 The disconnected production profile showed reconnect and could turn Annie off. No live approval, native answer or authenticated restart was tested in this revision. With the account holder present, approve in an isolated production profile, record the discovered model, ask about a copied plate and judge the answer against Measure. Close and reopen the same profile and confirm the model returns without another code. Keep credentials and approval details out of evidence.
 
-The supervised sessions, observations, child-led revisions and repeat trials are pending. No physical fit result has been collected. Use the [trial and print records](annie-workshop.md) before drawing conclusions about learning or print quality.
+The supervised sessions, observations, resulting revisions and repeat trials remain unscheduled. No physical fit result has been collected. Use the [trial and print records](annie-workshop.md) before drawing conclusions about learning or print quality.
