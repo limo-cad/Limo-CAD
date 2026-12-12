@@ -86,7 +86,7 @@ fn choose<'a>(
         }
         (
             Task::Top { .. } | Task::Measure { .. },
-            Phase::Observed | Phase::RetryTransfer | Phase::Complete,
+            Phase::Observed | Phase::RetryTransfer | Phase::Complete | Phase::Explain,
         ) => (),
         (Task::Top { .. } | Task::Measure { .. }, _) => return (Step::Practice, practice),
         _ if at_start => return (Step::Practice, practice),
@@ -109,7 +109,7 @@ fn choose<'a>(
         _ => (),
     }
     (
-        if phase == Phase::Complete {
+        if matches!(phase, Phase::Complete | Phase::Explain) {
             Step::Complete
         } else {
             Step::Transfer
@@ -139,6 +139,8 @@ pub(in super::super) fn feedback(
         } else {
             &q.prompt
         }
+    } else if step == Step::Complete && phase == Phase::Explain {
+        &activity.concept().why
     } else if step == Step::Complete {
         &plan.complete
     } else {
@@ -251,6 +253,8 @@ mod tests {
             assert_eq!(grade(8.3, Phase::Edit), Step::Transfer);
             assert_eq!(grade(8.3, Phase::RetryTransfer), Step::Transfer);
             assert_eq!(grade(8.3, Phase::Complete), Step::Complete);
+            assert_eq!(grade(8.3, Phase::Explain), Step::Complete);
+            assert_eq!(grade(8.15, Phase::Explain), Step::Adjust);
         }
     }
 }

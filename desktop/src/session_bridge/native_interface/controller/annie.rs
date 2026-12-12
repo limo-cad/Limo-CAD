@@ -175,6 +175,7 @@ struct Visual {
     tutor: bool,
     choices: Option<([&'static str; 2], Step)>,
     interrupted: bool,
+    explanation: Option<&'static str>,
     next_lesson: Option<&'static str>,
     demonstration: Option<annie_tutor::Demonstration>,
     muted: bool,
@@ -197,6 +198,7 @@ pub(crate) enum Command {
     TutorAnswer(Step, usize),
     ResumeLesson,
     ShowTop,
+    ExplainLesson,
     TutorAudio,
     Dismiss,
     Read,
@@ -392,6 +394,17 @@ pub(crate) fn reduce(
     {
         current.reset();
         return Err("Annie is waiting for the current design".into());
+    }
+    if command == Command::ExplainLesson {
+        current.job = None;
+        current.status = "";
+        let receipt = workspace::DocumentReceipt {
+            owner: action.context.clone(),
+            revision,
+        };
+        let result = annie_tutor::explain(world, &receipt);
+        handle.request_redraw();
+        return result;
     }
     if command == Command::ShowTop {
         current.job = None;
@@ -845,6 +858,13 @@ impl State {
                         native_viewport::interface_visible_occurrences(world, id).len() == 1
                     })),
             interrupted: has_rejection && in_lesson,
+            explanation: passed.map(|_| {
+                if matches!(progress, Some((_, annie_tutor::Phase::Explain))) {
+                    "Back"
+                } else {
+                    "Why?"
+                }
+            }),
             practice: practice_document(world) == Some(owner.document_id.as_str()),
             tutor: tutor.is_some(),
             choices,
@@ -1158,10 +1178,12 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
                 bevy::picking::Pickable::IGNORE,
             ))
             .id();
-        for (label, command) in [
-            ("Show me", demonstration.command()),
-            ("End lesson", NativeCommand::Annie(Command::EndPractice)),
-        ] {
+        let mut controls = vec![("Show me", demonstration.command())];
+        if let Some(label) = visual.explanation {
+            controls.push((label, NativeCommand::Annie(Command::ExplainLesson)));
+        }
+        controls.push(("End lesson", NativeCommand::Annie(Command::EndPractice)));
+        for (label, command) in controls {
             let button = spawn_button(
                 &mut world.commands(),
                 visual.camera,

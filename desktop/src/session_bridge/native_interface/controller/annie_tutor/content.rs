@@ -68,7 +68,7 @@ pub(super) struct Plan {
     pub id: String,
     pub recipe: String,
     pub goal: String,
-    pub help: String,
+    pub concept: String,
     pub show: Demonstration,
     pub task: Task,
     pub prediction: Question,
@@ -76,6 +76,22 @@ pub(super) struct Plan {
     pub transfer: Question,
     pub complete: Card,
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Concept {
+    help_id: String,
+    query: String,
+    pub why: Card,
+}
+
+static CONCEPTS: LazyLock<std::collections::HashMap<String, Concept>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../assets/annie/learning/concepts.json"
+    )))
+    .expect("validated Annie concepts")
+});
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -123,8 +139,14 @@ impl Activity {
     pub(in super::super) fn needs_measurement(self) -> bool {
         matches!(self.plan().task, Task::Measure { .. })
     }
+    pub(super) fn concept(self) -> &'static Concept {
+        &CONCEPTS[&self.plan().concept]
+    }
+    pub(in super::super) fn help_id(self) -> &'static str {
+        &self.concept().help_id
+    }
     pub(in super::super) fn help_query(self) -> &'static str {
-        &self.plan().help
+        &self.concept().query
     }
     pub(in super::super) fn demonstration(self, step: Option<Step>) -> Demonstration {
         match (&self.plan().task, step) {
@@ -152,6 +174,16 @@ mod tests {
     use std::collections::HashSet;
 
     #[test]
+    fn annie_concepts_resolve_in_local_cad_help() {
+        for (key, concept) in CONCEPTS.iter() {
+            assert!(COURSE.lessons.iter().any(|plan| plan.concept == *key));
+            let page = limo_cad_mcp::help_page(&concept.help_id).unwrap();
+            assert_eq!(page["id"], concept.help_id);
+            assert!(!page["body"].as_str().unwrap().is_empty());
+        }
+    }
+
+    #[test]
     fn annie_course_is_addressable_and_questions_are_scored_by_position() {
         let mut ids = HashSet::new();
         let mut scripts = HashSet::new();
@@ -176,7 +208,13 @@ mod tests {
             let activity = Activity::for_recipe(&p.recipe).unwrap();
             assert_eq!(activity.0, i);
             assert_eq!(activity.next().map(|a| a.recipe()), recipes().nth(i + 1));
-            assert!(!p.goal.is_empty() && !p.help.is_empty());
+            assert!(!p.goal.is_empty() && !activity.help_query().is_empty());
+            for card in [&p.practice, &p.complete, &activity.concept().why] {
+                assert!(!card.title.is_empty() && card.title.chars().count() <= 40);
+                for line in [&card.observation, &card.action] {
+                    assert!(!line.is_empty() && line.chars().count() <= 110, "{}", p.id);
+                }
+            }
             for q in [&p.prediction, &p.transfer] {
                 assert!(q.answer < 2 && q.options[0] != q.options[1]);
                 assert!(q
