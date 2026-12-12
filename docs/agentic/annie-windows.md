@@ -1,5 +1,20 @@
 # Windows workshop check
 
+## Live workbench and solver checks
+
+Windows x64 MSVC release with native computer control, application source **6c555ff0f04a9fd7290b73b6b2785e3cd3cceb45**. SHA-256 **9939680d3610e6755d845282710fa7b495f0bd0fd3b7888a5e5605734d85b1da**. All probes used separate config and session directories and copies of practice files. The [inspection guide](annie-learning.md#inspect-the-live-workbench) describes the data available through desktop MCP.
+
+- **A2 and the course.** Completed all six native lessons, including a wrong prediction, Show me, the 17.25 mm post-pass edit and both half-gap mistakes. Selecting Body1 left Next lesson unavailable. The [measured tile](../qualification/annie/05-measured.png) passed on a 30 × 20 × 8 mm whole-body report. The report survived closing Measure. Opening another practice tab also at revision 6 showed no previous measurement. Speech was observed and mute worked.
+- **Draft versus committed.** At revision 9 a committed axle bore of 8.3 mm was followed by a HoleDiameter input of 8.15. The preview reported the input with no committed scene. Revision 10 exposed a rebuilt cylinder of 8.15 mm, matching solid_scene. Annie explained the two gaps. Returning to 8.3 passed.
+- **Outside lessons.** The plate measured 60 × 40 × 6 mm. A Hole on missing face 999999 left revision 1 and the measurement intact while setting the rejection flag. The subsequent solid_edit_extrude advanced to revision 2 and retired both. Verified separate 4.8 and 7.5 mm stock drafts, compact and wide plates and a fit ladder. The three cylinder diameters in Annie’s snapshot matched the actual 6, 6.3 and 6.6 mm faces. Turning Annie off removed state.annie. The source archive hash stayed unchanged.
+- **B2 in a blank design.** Calling sketch operations individually let us inspect each transition. A 20 mm square drawn as a rectangle had two degrees of freedom. Equal brought it to one. The first driving dimension brought it to zero. Setting that driver to 25 produced a 25 × 25 × 10 mm solid. Removing Equal restored one degree of freedom. A second driver of 20 produced zero and a 25 × 20 × 10 mm solid. The active sketch exposed the relationship and driver values. The suggested tools included sketch_add_dimension while sketching and solid_scene after Extrude.
+- **Transfer.** Reopened copies of both saved designs in separate Windows processes. Editing just the 25 mm dimension to 27 yielded 27 × 27 × 10 and 27 × 20 × 10 mm respectively. Both scenes had zero errors. The original archives and test copies kept their hashes. The [lesson card](annie-workshop.md#b2--square-lid-or-rectangular-shelf) links the two saved starting points.
+- **What failed during development.** On bec770ff a valid selection stayed in “Pick the tile.” A render counter had been compared to an engine revision. The fix checks the installed document owner and engine receipt. On 3e17858d an attached stock edit appeared as “inbox.” The bridge now uses the applied operation name. Earlier trial processes that exceeded the runner’s exit deadline were stopped individually. Those runs are excluded from clean exit evidence.
+- **Build and cleanup.** Strict release Clippy passed for the native library and binary. All three focused Annie tests passed. The course, solver, reopen trials and a Creative repeat exited normally. Multi-tab shutdown remains slow. One Creative run reached the native close receipt and exceeded 45 seconds. A repeat with a 90 second allowance exited with code zero about 52 seconds after the last save. Holding stdin open did not prevent another 35 second timeout. No isolated test process remains. The installed application and user work were left alone.
+- **Scope.** These checks were local. The authenticated run below covers an earlier executable. The new stale-answer checks have not been exercised with a live provider. The family trial and physical print remain future work.
+
+## Earlier application builds
+
 Application source **40320cb1090a82ee640acb457a848ef3f3a866d8**, Windows x64 MSVC release with native computer control. SHA-256 of the executable was `67b61ffbab9867a5ac24cd5e286a07af69cb1ad5db8e9f442fe5e3396959921e`. The publication commit adds documentation, captures and saved examples only.
 
 ## Follow-up Windows run
@@ -34,7 +49,7 @@ Box width replay returned 20 × 20 × 10, 25 × 25 × 10 and 25 × 20 × 10. Edg
 
 Strict native library and binary Clippy passed, along with 12 Annie AI, 6 recipe and 9 publication tests. The prior three native jobs shared a large enum and identity map. Both ZIP jobs lacked unzip. Prior RustSec reports flagged serde_json 1.0.154 in all four workspaces. Dependency remediation and the media exporter alerts remain separate.
 
-CodeQL 196 pointed at printing the model catalog. Authorization was sent as a request header. Previously the CLI projected response IDs and a known recommendation. It now emits only supported static names matched against the catalog. A synthetic echoed bearer ID is excluded. Redirected CLI stderr hides device codes and prefilled links. Hosted reanalysis is separate from these local checks.
+CodeQL 196 pointed at printing the model catalog. Authorization was sent as a request header. Previously the CLI projected response IDs and a known recommendation. It now emits only supported static names matched against the catalog. A synthetic echoed bearer ID is excluded. Redirected CLI stderr hides device codes and prefilled links. GitHub subsequently reported the most recent instance of CodeQL 196 as fixed on 01be9a44.
 
 ## Authenticated desktop trial
 

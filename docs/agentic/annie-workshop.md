@@ -37,9 +37,9 @@ To reorder native lessons move entries in [COURSE](../../desktop/src/session_bri
 
 ### A2 · Pick the whole cookie
 
-**Ask** “Which would you pick to measure the whole solid?” The Browser lists things. History records how they were built. **Try** Choose Body and select Body1 in the Browser. Open Inspect and look at Measure. Find Sketch, Extrude and Hole in Help before choosing a tool.
+**Ask** “Which would you pick to measure the whole solid?” The Browser lists things. History records how they were built. **Try** Choose Body and select Body1 in the Browser. Choose Inspect, find the height and close Measure. Find Sketch, Extrude and Hole in Help before choosing a tool.
 
-**Hint** “The sketch is the cutter outline. Which piece has thickness?” Selecting a sketch can look like selecting the solid. **Show** Replay Selection Solid and point out the highlighted item. **Check** One selected body in the active intact tile document earns the native pass. Have the learner show the 30, 20 and 8 mm extents separately. **Entry** Point to the highlighted piece. **Stretch** Explain why Measure leaves history unchanged. **Transfer** Select the drilled plate and find the circular rim instead of the entire body.
+**Hint** “The sketch is the cutter outline. Which piece has thickness?” Selecting a sketch can look like selecting the solid. **Show** Replay Selection Solid and point out the highlighted item. **Check** Picking the body unlocks the measurement step. A completed whole-body report on that same tile and revision must show 30 × 20 × 8 mm. A face measurement cannot pass. Ask the learner to point out the 8 mm height before closing Measure. **Entry** Point to the highlighted piece. **Stretch** Explain why Measure leaves history unchanged. **Transfer** Select the drilled plate and find the circular rim instead of the entire body.
 
 ## B · Designing parts
 
@@ -53,7 +53,7 @@ To reorder native lessons move entries in [COURSE](../../desktop/src/session_bri
 
 **Ask** “If both sides start at 20, must they always match?” Equal measurements can be accidental. **Try** Pause [box width](../../examples/scripts/annie-box-width.limo.jsonc) at each chapter. Pick Equal for a square lid, independent driving dimensions for a shelf. **Hint** “Find the link between the edges.” **Show** Run the linked edit, then replace Equal with a 20 mm perpendicular dimension.
 
-**Check** One body, zero errors. Bounds from the origin progress through 20 × 20 × 10, 25 × 25 × 10 and 25 × 20 × 10 mm. **Entry** Choose the lid that stays square. **Stretch** Explain why adding the second driver before removing Equal could conflict. **Transfer** Edit width to 27 in the independent shelf. Confirm the other two extents stay 20 and 10.
+**Check** In the open sketch, the solver should report two degrees of freedom, then one with Equal, then zero with the driver. Removing Equal should free one again. Give the second side its own dimension and check for zero. Ask which edge will move before each edit. One body, zero errors. Bounds from the origin progress through 20 × 20 × 10, 25 × 25 × 10 and 25 × 20 × 10 mm. **Entry** Choose the lid that stays square. **Stretch** Explain why adding the second driver before removing Equal could conflict. **Transfer** Open separate copies of the [square lid](../../examples/annie/square-lid.limo) and [shelf](../../examples/annie/shelf.limo). Ask “Which one will still be square?” Edit the 25 mm driver in Box stock to 27 in each and finish the sketch. Confirm 27 × 27 × 10 mm on the lid and 27 × 20 × 10 mm on the shelf. Have the learner find the relationship that explains the difference.
 
 ### B3 · Make room without growing the plate
 
