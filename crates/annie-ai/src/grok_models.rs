@@ -21,6 +21,14 @@ const REASONING_MODELS: &[&str] = &[
     "grok-4.3",
 ];
 
+/// Only the public, supported identifiers are serializable. No response text,
+/// authentication state or error message is part of this output type.
+#[derive(serde::Serialize)]
+pub struct ModelList {
+    models: Vec<&'static str>,
+    recommended: Option<&'static str>,
+}
+
 #[derive(Deserialize)]
 pub(super) struct Catalog {
     data: Vec<Model>,
@@ -73,13 +81,17 @@ impl Catalog {
 
     // CLI output is limited to known public names. Never forward server text,
     // including an echoed Authorization header or an unexpected response field.
-    pub(super) fn public_ids(&self) -> Vec<&'static str> {
+    pub(super) fn public_list(&self) -> ModelList {
         let ids = self.ids();
-        REASONING_MODELS
+        let models = REASONING_MODELS
             .iter()
             .copied()
             .filter(|id| ids.contains(id))
-            .collect()
+            .collect();
+        ModelList {
+            models,
+            recommended: self.preferred(),
+        }
     }
 
     pub(super) fn ids(&self) -> BTreeSet<&str> {
@@ -160,7 +172,10 @@ mod tests {
             r#"{"data":[{"id":"Bearer synthetic"},{"id":"grok-4.7","aliases":["synthetic"]}]}"#,
         )
         .unwrap();
-        assert_eq!(catalog.public_ids(), ["grok-4.7"]);
+        assert_eq!(
+            serde_json::to_value(catalog.public_list()).unwrap(),
+            serde_json::json!({"models":["grok-4.7"],"recommended":"grok-4.7"})
+        );
         assert_eq!(catalog.preferred(), Some("grok-4.7"));
     }
 

@@ -2,6 +2,7 @@
 mod credentials;
 mod oauth;
 pub use credentials::CredentialSlot;
+pub use models::ModelList;
 pub use oauth::DeviceApproval;
 use oauth::Subscription;
 const ADVISOR: &str = "Annie the Anvil";
@@ -133,10 +134,10 @@ impl fmt::Display for Rejected {
 impl std::error::Error for Rejected {}
 
 impl Grok {
-    pub fn list_models(device_code: bool) -> Result<Value> {
+    pub fn list_models(device_code: bool) -> Result<ModelList> {
         let mut auth = Auth::connect(device_code, &mut print_approval, &|| false, None, true)?;
         let catalog = Catalog::discover(&http_agent(), &mut auth)?;
-        Ok(json!({"models": catalog.public_ids(), "recommended": catalog.preferred()}))
+        Ok(catalog.public_list())
     }
 
     pub fn connect(model: Option<&str>, device_code: bool) -> Result<Self> {

@@ -25,7 +25,7 @@ cargo xtask annie [--watch] [--dry-run | --local | --device-code] [--model MODEL
     [--source DESIGN_SOURCE_FILE] [--publish] [--practice hole-edge-clearance]
 cargo xtask annie --models [--device-code]
 
-Use --models to list the account catalog and recommended reasoning model.
+Use --models to list supported account models and the recommended reasoning model.
 Repeat --project to review saved designs with one Grok sign-in.
 Use --watch to follow changes to one design.
 A source file can accompany a project or be reviewed on its own.
@@ -154,7 +154,10 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
 
     let options = Options::parse(args)?;
     if options.list_models {
-        println!("{}", grok::Grok::list_models(options.device_code)?);
+        let catalog = grok::Grok::list_models(options.device_code)?;
+        let mut stdout = io::stdout().lock();
+        serde_json::to_writer(&mut stdout, &catalog)?;
+        writeln!(stdout)?;
         return Ok(());
     }
     if !options.dry_run {
