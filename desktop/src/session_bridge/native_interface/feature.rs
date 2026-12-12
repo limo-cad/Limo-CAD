@@ -305,6 +305,16 @@ fn check_revision(editor: &Editor, receipt: &DocumentReceipt) -> Result<(), Stri
     Ok(())
 }
 
+/// Checking the coaching context must not reconstruct the feature panel every frame.
+pub(crate) fn editor_focus(
+    world: &World,
+    receipt: &DocumentReceipt,
+) -> Option<(SolidFormKind, u64, u64)> {
+    let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
+    (editor.snapshot.receipt == *receipt)
+        .then(|| (editor.form.kind(), editor.id, editor.form.edit_generation()))
+}
+
 pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
     let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
     let model = editor.snapshot.model(editor.form.parameter_sketch());

@@ -8,6 +8,7 @@ struct LastMeasurement {
     receipt: DocumentReceipt,
     targets: Vec<MeasurementSelection>,
     report: MeasurementReport,
+    generation: u64,
 }
 
 pub(super) fn measured(
@@ -26,7 +27,11 @@ pub(super) fn measured(
             }
         }
     }
+    let generation = world
+        .get_resource::<LastMeasurement>()
+        .map_or(1, |last| last.generation.wrapping_add(1));
     world.insert_resource(LastMeasurement {
+        generation,
         receipt,
         targets,
         report,
@@ -61,9 +66,11 @@ pub(super) struct Focus {
     feature: Option<u64>,
     lesson: Option<annie_tutor::Progress>,
     tool: String,
+    editor: Option<(feature::SolidFormKind, u64, u64)>,
     preview: bool,
     rejected: bool,
     measurement_generation: Option<u64>,
+    last_measurement: Option<u64>,
 }
 
 impl Focus {
@@ -72,10 +79,11 @@ impl Focus {
         if document != receipt.owner.document_id || !installed(world, receipt) {
             return None;
         }
+        let editor = feature::editor_focus(world, receipt);
         let tool = if measure::active(world) {
             "measure".into()
-        } else if let Some(panel) = feature::panel(world) {
-            format!("{:?}", panel.kind)
+        } else if let Some((kind, _, _)) = editor {
+            format!("{kind:?}")
         } else if section_review::active(world) {
             "section".into()
         } else if print_intent::active(world) {
@@ -98,9 +106,14 @@ impl Focus {
             feature: history::annie_selection(world, receipt),
             lesson: annie_tutor::active(world, &receipt.owner),
             tool,
+            editor,
             preview: native_viewport::interface_transient(world),
             rejected: annie::has_rejection(world, &receipt.owner, receipt.revision),
             measurement_generation: measure::annie_generation(world, receipt),
+            last_measurement: world
+                .get_resource::<LastMeasurement>()
+                .filter(|last| last.receipt == *receipt)
+                .map(|last| last.generation),
         })
     }
 
@@ -125,6 +138,15 @@ impl Focus {
                 "dimensions":sketch.dimensions.iter().take(12).map(|d|json!({"id":d.constraint_id,"kind":d.kind,"mode":d.mode,"value":d.value,"entities":d.entities.iter().take(4).collect::<Vec<_>>() })).collect::<Vec<_>>()
             })),
         });
+        if let Some(panel) = self.editor.and_then(|_| feature::panel(world)) {
+            // Only pass numeric inputs, never names, expressions or arbitrary field text.
+            let values = panel.fields.iter().filter(|field| field.visible).filter_map(|field| {
+                let limo_cad_interface::Field::Text { value, .. } = &field.value else { return None; };
+                let number = value.trim().parse::<f64>().ok().filter(|n| n.is_finite())?;
+                Some(json!({"field":format!("{:?}",field.field),"input":number,"invalid":field.error.is_some()}))
+            }).take(16).collect::<Vec<_>>();
+            result["draft"] = json!({"can_apply":panel.can_apply,"busy":panel.busy,"has_error":panel.error.is_some(),"numeric_inputs":values});
+        }
         if self.preview {
             result["geometry_status"] = json!("preview");
             return result;
@@ -142,14 +164,14 @@ impl Focus {
             .bodies
             .iter()
             .filter(|b| body_ids.is_empty() || body_ids.contains(&b.id.0));
-        let bodies=relevant.clone().take(8).map(|body|{
+        let bodies = relevant.clone().take(8).map(|body| {
             json!({"id":body.id,"feature":body.feature_id,"face_count":body.faces.len(),"edge_count":body.edges.len()})
         }).collect::<Vec<_>>();
-        let cylinders=relevant.flat_map(|body|{
-            let face_ids=&face_ids;
-            body.faces.iter().filter_map(move |face|{
-                if !face_ids.is_empty() && !face_ids.contains(&face.id.0){return None;}
-                let c=face.cylinder.as_ref()?;
+        let cylinders = relevant.flat_map(|body| {
+            let face_ids = &face_ids;
+            body.faces.iter().filter_map(move |face| {
+                if !face_ids.is_empty() && !face_ids.contains(&face.id.0) { return None; }
+                let c = face.cylinder.as_ref()?;
                 Some(json!({"body":body.id,"face":face.id,"diameter_mm":2.*c.radius,"axis":c.axis,"origin":c.origin}))
             })
         }).take(8).collect::<Vec<_>>();
@@ -168,4 +190,47 @@ pub(super) fn inspect(world: &World, receipt: &DocumentReceipt) -> Value {
         "length_unit":"mm","workbench":focus.evidence(world,receipt),
         "operation":annie_cloud::last_operation(world,receipt),
         "rejected":focus.rejected,"settings":app_settings::coaching_preferences(world)["current"]})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn annie_live_focus_follows_selection_without_an_engine_edit() {
+        let mut app = native_viewport::interface_scene_fixture();
+        let world = app.world_mut();
+        let (document_id, _, mut view, _) = native_viewport::interface_view_snapshot(world);
+        let receipt = DocumentReceipt {
+            owner: DocumentContext {
+                window_id: "qa".into(),
+                document_id: document_id.clone(),
+                epoch: 1,
+            },
+            revision: 1234,
+        };
+        assert_eq!(inspect(world, &receipt)["status"], "refreshing");
+        world.insert_resource(NativeRenderedDocument {
+            owner: receipt.owner.clone(),
+            revision: receipt.revision,
+            bodies: vec![],
+        });
+        let prior = Focus::read(world, &receipt).unwrap();
+        view.selected_face_ids = (1..=34).collect();
+        native_viewport::apply_interface_view(world, &document_id, None, Some(view)).unwrap();
+        assert_ne!(Focus::read(world, &receipt).unwrap(), prior);
+        let state = inspect(world, &receipt);
+        assert_eq!(state["revision"], 1234);
+        assert_eq!(state["workbench"]["selection_truncated"], true);
+        assert_eq!(
+            state["workbench"]["selected_faces"]
+                .as_array()
+                .unwrap()
+                .len(),
+            32
+        );
+        let mut next = receipt.clone();
+        next.revision += 1;
+        assert_eq!(inspect(world, &next), json!({"status":"refreshing"}));
+    }
 }

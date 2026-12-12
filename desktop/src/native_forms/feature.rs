@@ -528,6 +528,10 @@ impl SolidForm {
     pub(crate) fn model_revision(&self) -> u64 {
         self.stamp.model_revision
     }
+    pub(crate) fn edit_generation(&self) -> u64 {
+        self.stamp.edit
+    }
+
     pub(crate) fn advance_profile_feature_visibility(
         &mut self,
         owner: &DocumentContext,

@@ -992,7 +992,11 @@ pub(crate) fn finish_mutation(
         world,
         &result.context,
         result.engine_revision,
-        operation,
+        if operation == "inbox" {
+            result.value["name"].as_str().unwrap_or(operation)
+        } else {
+            operation
+        },
     );
     let prepared = world
         .remove_resource::<PreparedNativePresentation>()
