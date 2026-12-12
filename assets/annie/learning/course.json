@@ -1,0 +1,393 @@
+{
+  "recover": {
+    "title": "Find the starting part",
+    "observation": "The practice shape or its history has changed.",
+    "action": "Check the first changed step. Undo that edit in this practice tab."
+  },
+  "baseline": {
+    "title": "Start before the change",
+    "observation": "This part already has a different size.",
+    "action": "Undo your early edit so you can make a prediction first."
+  },
+  "less": {
+    "title": "Check the new size",
+    "observation": "I see {actual} mm. The outside edges stayed put.",
+    "action": "Increase the diameter by {difference} mm. What will the new number be?"
+  },
+  "more": {
+    "title": "Check the new size",
+    "observation": "I see {actual} mm. The outside edges stayed put.",
+    "action": "Decrease the diameter by {difference} mm. What will the new number be?"
+  },
+  "less_height": {
+    "title": "Check the extrusion distance",
+    "observation": "I see {actual} mm. The bottom stayed 30 by 20 mm.",
+    "action": "Increase the distance by {difference} mm. What height will that give?"
+  },
+  "more_height": {
+    "title": "Check the extrusion distance",
+    "observation": "I see {actual} mm. The bottom stayed 30 by 20 mm.",
+    "action": "Decrease the distance by {difference} mm. What height will that give?"
+  },
+  "lessons": [
+    {
+      "id": "A1",
+      "recipe": "annie-look-around",
+      "goal": "Distinguish a change of viewpoint from a change in part size.",
+      "help": "CAD history drawing views orbit selection",
+      "show": "selection_solid",
+      "task": {
+        "kind": "top",
+        "reset": {
+          "title": "Start where you can see a side",
+          "observation": "You’re already looking down on the tile.",
+          "action": "Choose Isometric, then try Top."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Look around a part",
+          "observation": "A drawing can show the same part from several sides.",
+          "action": "When you turn the camera, what changes?"
+        },
+        "retry": {
+          "title": "Walk around a chair",
+          "observation": "A chair looks different from behind. Did its legs get shorter?",
+          "action": "What changed when you moved?"
+        },
+        "options": [
+          "The view",
+          "The part"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Look straight down",
+        "observation": "Pick a side you can see now. Watch for it to disappear.",
+        "action": "Choose Top in the view controls."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "You found the top view",
+          "observation": "The sides disappeared from view. The tile is still 8 mm tall.",
+          "action": "Which view will show its height again?"
+        },
+        "retry": {
+          "title": "Where did the height go?",
+          "observation": "Imagine looking at a book on a table from above, then at table height.",
+          "action": "Where can you see the thickness?"
+        },
+        "options": [
+          "Top",
+          "Front"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "One tile, two views",
+        "observation": "Front shows the 8 mm height. Turning the camera leaves the tile alone.",
+        "action": "Try Front. Point to the same corner in both views."
+      }
+    },
+    {
+      "id": "A2",
+      "recipe": "annie-select",
+      "goal": "Use a whole-body measurement and identify the extent needed for a fit decision.",
+      "help": "Browser bodies sketch Measure size",
+      "show": "selection_solid",
+      "task": {
+        "kind": "measure",
+        "reset": {
+          "title": "Start with a clear view",
+          "observation": "A body is already selected.",
+          "action": "Click empty space first. Then pick the whole tile."
+        },
+        "inspect": {
+          "title": "Measure the tile",
+          "observation": "You picked a solid. Which number tells us how tall it is?",
+          "action": "Choose Inspect. Find the height, then close Measure."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Find the solid",
+          "observation": "The Browser lists what we have. History shows how we made it.",
+          "action": "Which item can you measure in three directions?"
+        },
+        "retry": {
+          "title": "Find the thickness",
+          "observation": "The sketch is the cookie cutter outline. I want the whole cookie.",
+          "action": "Which one has thickness?"
+        },
+        "options": [
+          "Sketch",
+          "Body"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Pick the tile",
+        "observation": "We need the whole piece, including its thickness.",
+        "action": "Select Body1 in the Browser."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "You measured the solid",
+          "observation": "Measure found 30 by 20 by 8 mm. Put the tile flat on the table.",
+          "action": "Will it fit under a 7 mm shelf?"
+        },
+        "retry": {
+          "title": "Look at the short side",
+          "observation": "The height is 8 mm. Compare the height to the space under the shelf.",
+          "action": "Does 8 fit inside 7?"
+        },
+        "options": [
+          "Too tall",
+          "Fits"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "One millimeter too tall",
+        "observation": "The tile needs 8 mm of height. The shelf gives it only 7.",
+        "action": "Find the step that made it tall. What would you change?"
+      }
+    },
+    {
+      "id": "B1",
+      "recipe": "annie-first-design",
+      "goal": "Change height while preserving a footprint and choose a different feature to change width.",
+      "help": "extrude sketch design history measure",
+      "show": "extrude",
+      "task": {
+        "kind": "depth",
+        "target_mm": 16
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Make a taller tile",
+          "observation": "Imagine putting a second matching tile on top.",
+          "action": "If we double the Extrude distance, what changes?"
+        },
+        "retry": {
+          "title": "Look at the bottom",
+          "observation": "Trace the bottom tile with a finger. Stack another right above it.",
+          "action": "Does the bottom need more table space?"
+        },
+        "options": [
+          "Wider too",
+          "Only taller"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Try it in Design History",
+        "observation": "The tile is 8 mm tall. We want to double its height.",
+        "action": "Edit Extrude1. Double the distance and apply."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "You made it taller",
+          "observation": "The tile is 16 mm tall. The bottom stayed 30 by 20 mm.",
+          "action": "Which step would you edit to make it wider?"
+        },
+        "retry": {
+          "title": "Trace the bottom",
+          "observation": "One step draws the outline. The other lifts it straight up.",
+          "action": "Which sets the width?"
+        },
+        "options": [
+          "Sketch",
+          "Extrude"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "The outline sets the width",
+        "observation": "Extrude set the height. The sketch controls this tile’s footprint.",
+        "action": "Try a thinner tile in a copy. What stays the same?"
+      }
+    },
+    {
+      "id": "B3",
+      "recipe": "annie-hole-size",
+      "goal": "Distinguish the bore from the outside width and reason about material left at the rim.",
+      "help": "hole diameter simple through edit design history",
+      "show": "hole",
+      "task": {
+        "kind": "bore",
+        "start_mm": 4,
+        "pin_mm": 6,
+        "gap_mm": 0
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Fit a pin through",
+          "observation": "There’s a 4 mm hole in a plate. The drawing calls for 6 mm.",
+          "action": "Which dimension should we change?"
+        },
+        "retry": {
+          "title": "Look at the rim",
+          "observation": "Trace the circle. Now trace the outside edge of the plate.",
+          "action": "Which measurement goes across the opening?"
+        },
+        "options": [
+          "Diameter",
+          "Plate width"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Edit the hole in Design History",
+        "observation": "The hole is 4 mm across. Match a 6 mm reference pin on the drawing.",
+        "action": "Edit Hole1. Find Diameter and apply your change."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "You widened the hole",
+          "observation": "The 6 mm hole matches the pin in CAD. The outer edges stayed put.",
+          "action": "If you widen it again, what happens to the rim?"
+        },
+        "retry": {
+          "title": "Trace a bigger circle",
+          "observation": "Keep the center still. Imagine the circle getting closer to the outside edge.",
+          "action": "What happens to the material between them?"
+        },
+        "options": [
+          "Thicker",
+          "Thinner"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "A thinner rim",
+        "observation": "A bigger opening leaves less material. Matching diameters leave no spare room.",
+        "action": "What could make a real pin stick?"
+      }
+    },
+    {
+      "id": "C1",
+      "recipe": "annie-print-fit",
+      "goal": "Distinguish a nominal allowance from evidence that a printed pair slides.",
+      "help": "printed holes fit allowances diametral clearance FDM",
+      "show": "measure",
+      "task": {
+        "kind": "bore",
+        "start_mm": 6,
+        "pin_mm": 6,
+        "gap_mm": 0.15,
+        "half_gap": {
+          "title": "Count both gaps",
+          "observation": "At {actual} mm that’s 0.15 mm extra in total. Centered, each gap is 0.075 mm.",
+          "action": "Trace gap, pin, gap. How much more for 0.15 mm on each side?"
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Give a printed pin room",
+          "observation": "The pin is 6 mm across. We want space for it to slide.",
+          "action": "Which hole already leaves a gap in CAD?"
+        },
+        "retry": {
+          "title": "Think about the layers",
+          "observation": "A 6 mm pin fills a 6 mm hole on paper. Printed bumps can make it tight.",
+          "action": "Which drawing leaves space?"
+        },
+        "options": [
+          "Same size",
+          "Larger hole"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Make a fit sample",
+        "observation": "Our reference pin and the CAD hole are both 6 mm across.",
+        "action": "Edit Hole1. Try 0.3 mm of extra space across the whole opening."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "You added room for the pin",
+          "observation": "A 6.3 mm hole leaves 0.3 mm across for a 6 mm pin in CAD.",
+          "action": "What would tell us if a printed pin slides?"
+        },
+        "retry": {
+          "title": "A print can surprise us",
+          "observation": "Plastic can leave a bump inside the hole. The drawing can’t show that bump.",
+          "action": "What could you check with a parent?"
+        },
+        "options": [
+          "Test a pair",
+          "Zoom in"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "A test worth making",
+        "observation": "Centered, that leaves 0.15 mm per side in CAD. We still need a print to check fit.",
+        "action": "Ask a parent to try the cooled pair. Stop if it catches."
+      }
+    },
+    {
+      "id": "C2",
+      "recipe": "annie-wheel",
+      "goal": "Convert per-side to diametral clearance and adapt the rule when both dimensions change.",
+      "help": "FDM orientation diametral radial clearance",
+      "show": "measure",
+      "task": {
+        "kind": "bore",
+        "start_mm": 8,
+        "pin_mm": 8,
+        "gap_mm": 0.15,
+        "half_gap": {
+          "title": "Count both gaps",
+          "observation": "At {actual} mm the centered axle gets 0.075 mm per side.",
+          "action": "Trace gap, axle, gap. We want 0.15 mm on each side. Try again."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Fit an axle",
+          "observation": "Picture a centered axle with space all around it.",
+          "action": "Going straight across the center, how many gaps do you cross?"
+        },
+        "retry": {
+          "title": "Trace the whole opening",
+          "observation": "Start at one wall. Cross the axle and keep going until the far wall.",
+          "action": "How many empty spaces did you pass?"
+        },
+        "options": [
+          "Two gaps",
+          "One gap"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Make a fit sample",
+        "observation": "I see an 8 mm hole for an 8 mm axle. We want 0.15 mm on each side.",
+        "action": "Edit Hole1. What diameter will you try?"
+      },
+      "transfer": {
+        "prompt": {
+          "title": "You kept the allowance",
+          "observation": "An 8.3 mm hole leaves 0.15 mm per side around the centered axle.",
+          "action": "Now try a 10 mm axle with 0.2 mm per side. Which hole?"
+        },
+        "retry": {
+          "title": "New axle, new space",
+          "observation": "Trace a line across. Add 0.2 mm on the left and 0.2 mm on the right.",
+          "action": "Which diameter gives both gaps?"
+        },
+        "options": [
+          "10.2 mm",
+          "10.4 mm"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "Both gaps count",
+        "observation": "Two 0.2 mm gaps add 0.4 mm across. That makes 10.4 mm for the new axle.",
+        "action": "Try that size in a copy. How could we test it before printing a wheel?"
+      }
+    }
+  ]
+}

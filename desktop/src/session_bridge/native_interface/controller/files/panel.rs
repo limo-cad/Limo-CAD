@@ -1542,7 +1542,10 @@ pub(crate) fn synchronize(
                 InterfaceControl::button("annie", "Learn with Annie"),
                 Some("Learn"),
                 NativeCommand::File(FileCommand::OpenExample(
-                    super::super::annie_tutor::FIRST_RECIPE.into(),
+                    super::super::annie_tutor::recipes()
+                        .next()
+                        .expect("course is nonempty")
+                        .into(),
                 )),
                 node(width - 611., 0., 68., 28.),
                 None,

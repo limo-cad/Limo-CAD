@@ -68,7 +68,6 @@ pub(super) enum Action {
 
 pub(super) fn enabled(world: &World) -> bool {
     app_settings::annie_enabled(world)
-        && (crate::native_viewport::annie_enabled() || connected(world))
 }
 
 pub(super) fn connected(world: &World) -> bool {
@@ -77,36 +76,24 @@ pub(super) fn connected(world: &World) -> bool {
         .is_some_and(|cloud| cloud.client.is_some())
 }
 
-pub(super) fn toggle(world: &mut World, handle: &NativeInterfaceHandle) -> Result<Value, String> {
-    if crate::native_viewport::annie_enabled()
-        || connected(world)
-        || app_settings::annie_enabled(world)
-    {
-        let result = app_settings::toggle_annie(world);
-        if !enabled(world) {
-            annie_live::clear(world);
-            if let Some(mut cloud) = world.get_resource_mut::<Cloud>() {
-                cloud.answer = None;
-                cloud.operation = None;
-                cloud.setup = None;
-                cloud.approval = None;
-                if let Some(job) = &cloud.coaching {
-                    job.cancel.store(true, Ordering::Release);
-                }
-                cloud.status = None;
-            }
-        }
-        return Ok(result);
-    }
+pub(super) fn toggle(world: &mut World) -> Value {
+    // The local course and practice checks do not need a cloud account.
     world.init_resource::<Cloud>();
-    let mut cloud = world.resource_mut::<Cloud>();
-    if cloud.setup.take().is_some() {
-        cloud.approval = None;
-        cloud.status = None;
-        return Ok(json!({"setup_cancelled": true}));
+    let result = app_settings::toggle_annie(world);
+    if !enabled(world) {
+        annie_live::clear(world);
+        if let Some(mut cloud) = world.get_resource_mut::<Cloud>() {
+            cloud.answer = None;
+            cloud.operation = None;
+            cloud.setup = None;
+            cloud.approval = None;
+            if let Some(job) = &cloud.coaching {
+                job.cancel.store(true, Ordering::Release);
+            }
+            cloud.status = None;
+        }
     }
-    start_setup(world, handle, true)?;
-    Ok(json!({"setup_started": true}))
+    result
 }
 
 fn start_setup(
@@ -168,6 +155,25 @@ pub(super) fn status(world: &World) -> Option<(String, &'static str, Option<Acti
     if !app_settings::annie_enabled(world) && cloud.status.is_none() {
         return None;
     }
+    if enabled(world)
+        && !connected(world)
+        && cloud.setup.is_none()
+        && cloud.status.is_none()
+        && !crate::native_viewport::annie_enabled()
+    {
+        return Some((
+            "Connect Annie to Grok".into(),
+            "Connect Grok",
+            Some(Action::Reconnect),
+        ));
+    }
+    if connected(world) && enabled(world) && cloud.coaching.is_none() && !can_show_answer(world) {
+        return Some((
+            "Finish the active tool to ask Annie".into(),
+            "Finish tool",
+            None,
+        ));
+    }
     if let Some(status) = cloud.status {
         if app_settings::annie_enabled(world) && !connected(world) && cloud.setup.is_none() {
             return Some((
@@ -176,7 +182,8 @@ pub(super) fn status(world: &World) -> Option<(String, &'static str, Option<Acti
                 Some(Action::Reconnect),
             ));
         }
-        let action = (enabled(world) && cloud.coaching.is_none()).then_some(Action::Explain);
+        let action = (enabled(world) && connected(world) && cloud.coaching.is_none())
+            .then_some(Action::Explain);
         let caption = match status {
             "Annie is thinking" => "Thinking",
             "Connecting to Grok" => "Connecting",
@@ -207,6 +214,18 @@ pub(super) fn setup_pending(world: &World) -> bool {
         .is_some_and(|cloud| cloud.setup.is_some())
 }
 
+fn can_show_answer(world: &World) -> bool {
+    let document = native_viewport::interface_view(world).0;
+    workbench::workspace(world) == workbench::Workspace::Solid
+        && !measure::active(world)
+        && feature::panel(world).is_none()
+        && !assembly::joint::active(world)
+        && !named_views::active(world)
+        && !print_intent::active(world)
+        && !section_review::active(world)
+        && native_viewport::annie_review_visible(world, document, None)
+}
+
 pub(super) fn act(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -221,7 +240,18 @@ pub(super) fn act(
             start_setup(world, handle, true)?;
             Ok(json!({"setup_started": true}))
         }
-        Action::Explain => ask(world, handle, receipt, "explain_current_design", None),
+        Action::Explain => {
+            if !can_show_answer(world) {
+                return Err("Finish the active tool before asking Annie".into());
+            }
+            let event = annie::rejection_event(world, &receipt);
+            let intent = if event.is_some() {
+                "explain_rejected_operation"
+            } else {
+                "explain_current_design"
+            };
+            ask(world, handle, receipt, intent, event)
+        }
         Action::Approve => {
             let url = &world
                 .get_resource::<Cloud>()
@@ -382,7 +412,7 @@ pub(crate) fn record_operation(
     }
 }
 
-pub(super) fn ask(
+fn ask(
     world: &mut World,
     handle: &NativeInterfaceHandle,
     receipt: workspace::DocumentReceipt,
@@ -518,7 +548,7 @@ fn evidence(
         .filter(|(name, _)| {
             query
                 .split_whitespace()
-                .any(|word| name.split('_').any(|part| word == part))
+                .any(|word| name.split('_').any(|part| word.eq_ignore_ascii_case(part)))
         })
         .take(12)
         .collect();

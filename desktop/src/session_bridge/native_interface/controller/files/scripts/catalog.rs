@@ -1,5 +1,5 @@
 //! Bundled script examples open authored source for the shared editor and runner.
-use super::super::super::annie_tutor::COURSE;
+use super::super::super::annie_tutor::recipes;
 use super::*;
 use std::{collections::VecDeque, sync::OnceLock};
 
@@ -16,9 +16,8 @@ impl Example {
         if self.id == "fillet-basics" {
             return Some(0);
         }
-        COURSE
-            .iter()
-            .position(|lesson| lesson.recipe() == self.id)
+        recipes()
+            .position(|recipe| recipe == self.id)
             .map(|index| index + 1)
     }
 

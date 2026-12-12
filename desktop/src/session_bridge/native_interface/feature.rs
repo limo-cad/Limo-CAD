@@ -315,6 +315,18 @@ pub(crate) fn editor_focus(
         .then(|| (editor.form.kind(), editor.id, editor.form.edit_generation()))
 }
 
+pub(crate) fn display_units(world: &World) -> Option<limo_cad_core::UnitSystem> {
+    Some(
+        world
+            .get_resource::<NativeFeature>()?
+            .editor
+            .as_ref()?
+            .snapshot
+            .document
+            .settings
+            .units,
+    )
+}
 pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
     let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
     let model = editor.snapshot.model(editor.form.parameter_sketch());
