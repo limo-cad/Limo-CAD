@@ -1,8 +1,19 @@
-# Annie’s workshop | Can we trust the fit?
+# Annie’s workshop | The runaway wheel
 
-A guide pin needs to slide smoothly without rattling. How much space would you leave? Start with a tile you can turn and measure. Learn which feature to edit, then use a test piece to find out where the drawing falls short.
+“My book cart got to the library. One wheel beat me there.” Curl one hand around the other wrist. Try a turn. Now slide the hand along your arm. **Which motion do you want to keep?** Let the learner draw a stop, ask to see a real part, or come up with another idea. One decision is enough for a first visit.
 
-**Want to teach from a question?** Start with [Annie at the bench](../../assets/annie/learning/tutor/README.md). The lesson IDs below lead to worked conversations, alternative explanations and practice without reading. The [cart shop](../../assets/annie/learning/tutor/cart.md) brings the ideas together in a design a learner can challenge. Pick [one fresh job](../../assets/annie/learning/tutor/return.md) for a later visit.
+[What changed after rehearsal](annie-workbook-study.md) · [Open the illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Pick one editable sheet](../../assets/annie/learning/sheets/README.md) · [Skip to the cart shop](../../assets/annie/learning/tutor/cart.md)
+
+| What you have | Start here | An outcome worth keeping |
+|---|---|---|
+| A book, a finger, five minutes | A1 on page 2, partner key 19 | The child positions the viewer to reveal a hidden size. |
+| A child who wants to move things | A2 on page 3 with the end face on 17, or C2 on 10 with the rods on 17 | They make a prediction and show where something catches or where the empty space goes. |
+| An eager builder | E1 on 14, then choose B2 for edit rules or B3 for the wheel opening | They decide what must move and which dimension to protect. |
+| A suspicious fit | C1 on 9, C3 on 11, then E2 and E3 on 15 and 16 | They design one comparison that can change the order. |
+
+The cart is the continuing job. The CAD tiles, brackets and coupons let the learner isolate one idea at a time. The wheel is a separate design they can make from a blank page. The sample sizes belong to their own jobs.
+
+**Want to teach from a question?** Start with [Annie at the bench](../../assets/annie/learning/tutor/README.md). The lesson IDs below lead to worked conversations, alternative explanations and practice without reading. The [cart shop](../../assets/annie/learning/tutor/cart.md) brings the ideas together in a design a learner can challenge. Pick [one unseen job](../../assets/annie/learning/tutor/return.md#second-set) for a later visit.
 
 ## Movable course map
 
@@ -29,7 +40,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 
 ## How to tell what a learner learned
 
-Read the situation and the promise aloud, including any sizes the learner needs. Use the quoted lines as invitations. Offer one at a time. Answer direct questions first. If the child has a plan, let them work in peace. Give the child time to point, draw, say “I’m unsure” or make a prediction. Wait for a request or a stuck moment before offering the hint. Keep the **Parent key** folded until the learner commits to an idea. Return to **Try another** on a fresh example, away from the buttons and the worked answer.
+Read the situation and the promise aloud, including any sizes the learner needs. Use the quoted lines as invitations. Offer one at a time. Answer direct questions first. If the child has a plan, let them work in peace. Give the child time to point, draw, say “I’m unsure” or make a prediction. Wait for a request or a stuck moment before offering the hint. Keep the **Parent key** folded until the learner commits to an idea. Use **Try another** for guided variation. Some of these cases also appear in the workbook or hints. Reserve an unseen [second set](../../assets/annie/learning/tutor/return.md#second-set) problem for a later attempt without choices.
 
 - **Entry, around five.** Let the child choose and direct. Read the numbers or move the mouse for them. Fingers showing two gaps can explain the idea as clearly as arithmetic.
 - **Stretch, around eight.** Ask for a sketch or estimate, a tool choice and one measurement that could prove the prediction wrong. Switch levels as needed.
@@ -60,7 +71,7 @@ Record help with reading and controls separately. A child who directs a parent c
 <details>
 <summary>Parent key · A1</summary>
 
-The guided answers are **The view**, then **Front**. Top looks down the Z axis on the unchanged 30 × 20 × 8 mm tile. Front shows its height. The 16 mm copy has the same top outline. Both front and side drawings need updating when height changes. A shared model keeps those views consistent.
+The guided answers are **Alike**, then **Front**. Top looks down the Z axis on the unchanged 30 × 20 × 8 mm tile. Front shows its height. The 16 mm copy has the same top outline. Both front and side drawings need updating when height changes. A shared model keeps those views consistent.
 
 </details>
 
@@ -77,7 +88,7 @@ The guided answers are **The view**, then **Front**. Top looks down the Z axis o
 <details>
 <summary>Parent key · A2</summary>
 
-**Body**, then **Too tall** for an opening 7 mm high. Look for a completed whole-body report of 30 × 20 × 8 mm on the selected tile. Selection alone is insufficient. The Browser lists the body. History records Sketch and Extrude. The leading face measures 20 by 8. It clears 21 by 9. At 19 by 9 it is 1 mm too wide. At 21 by 7 it is 1 mm too tall. Roll the tile onto its long edge to get through 9 by 21. Require a matching edge or gesture in addition to a verdict.
+**Body**, then **21 by 9 mm**. The other door is wider at 32 but too low at 7. Look for a completed whole-body report of 30 × 20 × 8 mm on the selected tile. Selection alone is insufficient. The Browser lists the body. History records Sketch and Extrude. The leading face measures 20 by 8. It clears 21 by 9. At 19 by 9 it is 1 mm too wide. At 21 by 7 it is 1 mm too tall. Roll the tile onto its long edge to get through 9 by 21. Require a matching edge or gesture in addition to a verdict.
 
 </details>
 
@@ -96,7 +107,7 @@ The guided answers are **The view**, then **Front**. Top looks down the Z axis o
 <details>
 <summary>Parent key · B1</summary>
 
-**Only taller**, then **Sketch** for a width edit. A valid Sketch → Extrude gives 30 × 20 × 16 mm and 9,600 mm³. The spacer uses the same profile and an Extrude distance of 4 mm, giving 2,400 mm³. With the original XY sketch and upward extrusion, the deck needs a changed outline, 34 × 20 with an 8 mm pull for an exact span. If the learner starts from an end sketch, a horizontal pull can set the span instead.
+**Pull higher**, then **Extrude** for a rail drawn from its end. A valid Sketch → Extrude gives 30 × 20 × 16 mm and 9,600 mm³. The spacer uses the same profile and an Extrude distance of 4 mm, giving 2,400 mm³. With the original XY sketch and upward extrusion, the deck needs a changed outline, 34 × 20 with an 8 mm pull for an exact span. If the learner starts from an end sketch, a horizontal pull can set the span instead.
 
 </details>
 
@@ -115,7 +126,7 @@ The guided answers are **The view**, then **Front**. Top looks down the Z axis o
 
 The script starts at 20 × 20 × 10 mm, reaches 25 × 25 × 10 with Equal and then 25 × 20 × 10 with independent dimensions. Expect one solid and zero errors. The rectangle starts with two degrees of freedom. Equal leaves one, the first driver leaves zero, removing Equal frees one again and the second driver returns it to zero.
 
-For the fresh test, copy the [linked square](../../examples/annie/square-lid.limo) and [independent square](../../examples/annie/independent-square.limo). Both start at 25 × 25 × 10. A 27 mm width gives 27 × 27 × 10 with Equal and 27 × 25 × 10 with independent drivers. Only the 25 mm depth clears the door. Zero degrees of freedom in both sketches does not tell you which relationship they use. The [20 mm shelf](../../examples/annie/shelf.limo) is a further contrast.
+For the paired exercise, copy the [linked square](../../examples/annie/square-lid.limo) and [independent square](../../examples/annie/independent-square.limo). Both start at 25 × 25 × 10. A 27 mm width gives 27 × 27 × 10 with Equal and 27 × 25 × 10 with independent drivers. Only the 25 mm depth clears the door. Zero degrees of freedom in both sketches does not tell you which relationship they use. The [20 mm shelf](../../examples/annie/shelf.limo) is a further contrast.
 
 </details>
 
@@ -132,7 +143,7 @@ For the fresh test, copy the [linked square](../../examples/annie/square-lid.lim
 <details>
 <summary>Parent key · B3</summary>
 
-**Diameter**, then **Thinner**. The through-hole at (15, 10) on a 30 × 20 × 8 mm plate reaches Ø6. The pin and hole match on the drawing with zero nominal clearance. The closest edge is 10 mm from the center. The rim goes from 10 − 3 = 7 mm to 10 − 4 = 6 mm when the hole grows to Ø8. Only the radius change comes off each side. At the new 4 mm offset the Ø8 opening just touches the edge. There is no strip there.
+**Diameter**, then **1 mm** from each strip when Ø4 grows to Ø6. The through-hole at (15, 10) on a 30 × 20 × 8 mm plate reaches Ø6. The pin and hole match on the drawing with zero nominal clearance. The closest edge is 10 mm from the center. The rim goes from 10 − 3 = 7 mm to 10 − 4 = 6 mm when the hole grows to Ø8. Only the radius change comes off each side. At the new 4 mm offset the Ø8 opening just touches the edge. There is no strip there.
 
 </details>
 
@@ -191,7 +202,7 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 <details>
 <summary>Parent key · C1</summary>
 
-**Larger hole**, then **Test a pair**. Check the same centered through-hole and stock as B3, now Ø6.3. For a centered 6 mm pin, that leaves 0.3 mm across and 0.15 per side. With the measured 6.08 mm pin, the nominal bore gives a predicted difference of 0.22 mm across. The printed opening may differ. Ask for a test of the actual cooled pair with a parent.
+**No**, then **Can’t tell**. Testing A in one guide and B in another changes both parts. Repeat with one part held fixed. Check the same centered through-hole and stock as B3, now Ø6.3. For a centered 6 mm pin, that leaves 0.3 mm across and 0.15 per side. With the measured 6.08 mm pin, the nominal bore gives a predicted difference of 0.22 mm across. The printed opening may differ. Ask for a test of the actual cooled pair with a parent.
 
 </details>
 
@@ -208,7 +219,7 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 <details>
 <summary>Parent key · C2</summary>
 
-**Twice**, then **10.4 mm** for the in-app 10 mm axle with 0.2 mm on each side. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The fresh test needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
+**No change**, then **10.2 mm** for the in-app 10 mm axle with 0.2 mm extra in all. If the order says 0.2 mm on each side instead, use 10.4 mm. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The practice variation needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
 
 </details>
 
@@ -227,7 +238,7 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 The mounting plates compare 24 and 50 mm spacing. Their paired Ø5.5 holes are too small on paper for a Ø6 pin. The 48 × 18 × 4 mm ladder places Ø6, Ø6.3 and Ø6.6 holes at X = 8, 24 and 40 with Y = 9. This compares three clearances in one build. Each size occupies a different position. Repeating the same size in several places explores consistency instead.
 
-For example, a parent can require three free passes and sideways play below a chosen limit measured the same way each time. Choose the smallest opening meeting both criteria. If all bind or wobble, record **none qualifies**. If play cannot be measured against the limit, leave the decision open. A longer guide can bind even when the short sample passed.
+For example, a parent can require three free passes and sideways play at or below an agreed limit measured the same way each time. Choose the smallest opening meeting both criteria. If all bind or wobble, record **none qualifies**. If play cannot be measured against the limit, leave the decision open. A longer guide can bind even when the short sample passed.
 
 </details>
 
@@ -254,7 +265,7 @@ A parent operates the printer, handles small parts and holds the pin. Use cooled
 
 The supplied layout has four bodies, a solved assembly and no interfering pairs. Check the 40 mm long guide profile. The rail is 12 mm at the neck, 28 at the head and 8 high. The socket throat is 12.8 mm wide, giving 0.4 mm horizontally on each side at the neck. The socket reaches 8.4 mm high and 29.6 mm wide at its roof. The drawing offset of 0.4 mm is not a uniform gap perpendicular to the sloping walls.
 
-The 28 mm head cannot translate straight through 12.8 mm but can leave through an open end. If a learner closes both ends, ask them to show the assembly order. A 30 mm opening alone would no longer capture that head. A physical test still needs sliding effort, play and wear recorded. Add turning effort if testing the screw pair.
+The 28 mm head cannot translate straight through a 12.8 mm throat but can leave through an open end. If a learner closes both ends, ask them to show the assembly order. A 30 mm opening alone would no longer capture that head. A physical test still needs sliding effort, play and wear recorded. Add turning effort if testing the screw pair.
 
 </details>
 
@@ -276,6 +287,22 @@ The 28 mm head cannot translate straight through 12.8 mm but can leave through a
 The driven gap closes at 5 mm per second from 4 mm. The latest ideal stop with 0.5 remaining is after 3.5 mm of travel, at 0.70 s. The later 0.75 s pose still has daylight but misses that requirement. Run two more sweeps, stopping at the first threshold. At 20 Hz the native study reported 0.25 mm at 0.75 s and 0.5 mm at 0.70 s. Record each new run separately. The reference sweep has 21 samples including both endpoints. First contact is at 0.8 s. Final offset is −1 mm with peak overlap of 1 × 10 × 8 = 80 mm³. Try the [between-frame puzzle](../../assets/annie/learning/tutor/motion.md#d1) with a 3.9 mm initial gap. Samples can miss events between frames. This checks geometry only.
 
 </details>
+
+## E · The cart shop
+
+Bring a drawing or a new design. Use the [three visits and folded solution](../../assets/annie/learning/tutor/cart.md). An adult may operate the mouse while a child directs each change. Accept a drawing that exposes a conflict before building.
+
+| Sheet | Needs | Decision | Check |
+|---|---|---|---|
+| [E1 · Catch my runaway wheel](../../assets/annie/learning/sheets/E1.svg) | A1 or a gesture | Let the wheel turn and stay attached. | Trace both the relative rotation and the assembly path. Name the stop and show how to remove it. |
+| [E2 · The impossible order](../../assets/annie/learning/sheets/E2.svg) | B1, B3, B4, C2 | Decide whether to accept the order, then negotiate a revision. | Measure concentric outside and bore diameters, thickness and minimum strip. Defend one feasible outside size or the original refusal. |
+| [E3 · The tight cap](../../assets/annie/learning/sheets/E3.svg) | E1, C1, C3 | Test axial room separately from radial clearance. | Show the distance left along the rod and predict the effect of changing one stop. Keep the round opening fixed. |
+
+## F1 · The lid with two pins
+
+Use the [last puzzle](../../assets/annie/learning/sheets/F1.svg) and the [worked experiments](../../assets/annie/learning/tutor/fit.md#f1) after C2. One pin fits either opening by itself. Why would the lid jam? Have the learner slide the two marks **together** along the dotted line, then invent one change that preserves side-to-side guidance.
+
+**Entry** Count the spaces between the closest legal centers. **Stretch** Compare correcting the spacing, enlarging both holes and cutting one slot. **Show** Hold the first mark still, test the second, then share a small miss between them. **Check** On paper or a new CAD lid, compare center spacing with the sum of the two radial clearances. Verify the slot direction, through path and remaining material. Record an ideal drawing prediction separately from any physical trial.
 
 ## Supervised rounds
 

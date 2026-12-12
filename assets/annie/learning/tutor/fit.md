@@ -6,6 +6,8 @@ The numbers below describe drawings and **invented practice evidence**. No physi
 
 ## C1
 
+[Try the four openings](../sheets/C1.svg) with the [pin disk](../sheets/P1.svg). Use the same print scale for both. They are deliberately much roomier than the CAD trial. In A the disk matches exactly. In B it can wander. In C it can dodge one bump. In D only six spaces remain for an eight-wide disk. Let the learner find this before introducing printer vocabulary.
+
 **A drawing can be right and the wheel can still stick.** Make a large paper disk. Trace it once, then draw a slightly larger circle around a second tracing. Place the disk in each outline. “Our disk has to stay inside the circle without covering any bump. Freeze as soon as they overlap.” Ask the learner to point to any paper left between the disk and the boundary. Call the opening the *bore* and the spare room *clearance*. The pin in this lesson is a reference size. The model shows the hole.
 
 **Now spring a surprise.** Put a scrap of paper across part of the spare space, sticking far enough into the circle to overlap the disk. “This is a pretend bump in our print. Did the drawing change?” If they move the disk to dodge it, let them try. A bump smaller than the available movement might be avoidable. Put a second one opposite. Can the disk still get through? Try to find the first place that tells you.
@@ -43,6 +45,8 @@ Read this as a mystery. Give one observation at a time. Say “caught” and “
 
 ## C2
 
+[Use the ring and two tracks](../sheets/C2.svg). The paper rod represents the **width** of the axle in a slice across it. A long view of the axle along its length would answer another question. The loose [rods](../sheets/P1.svg) match the lower, enlarged track.
+
 **One ring, two visits.** Put a disk inside a larger circle. “Show me the empty space.” If they go round and round, agree. It forms one continuous ring. “Now fly straight through the middle from wall to wall. Tap each time you enter empty space.” Have a finger pause on the axle in between. A child tracing the circumference has answered a different, interesting question.
 
 **Before decimals.** Use an eight-square paper rod and two one-square strips. The child chooses where each strip belongs. The strips count empty squares. Lift them away before moving the rod, then put them **above** the newly empty squares. Draw the following with the rod centered, then move it. The dots show empty squares. Every cell here is one equal step, with no claim about millimeters.
@@ -72,11 +76,13 @@ touching left |########..|
 | “I need 0.2 mm extra on each side.” | 10.4 mm, giving 0.4 mm in all. The smaller hole leaves only half the requested room. |
 | “Give it 0.2 clearance.” | Ask whether the customer means across or per side. Show both possible drawings if needed. |
 
-**Turn the question around.** For a pointing challenge, draw a ten-square opening and offer rods six, eight and ten squares long. “Keep a square free at each end. Show me every rod that works.” Six and eight work. “Now keep the longest one that works.” Eight wins. A younger learner can demonstrate both decisions without naming a number.
+**Turn the question around.** For a pointing challenge, draw a ten-square opening and offer rods six, eight and ten squares long. “Keep at least one square free at each end with the rod centered. Show me every rod that works.” Six and eight work. “Now keep the longest one that works.” Eight wins. Change “at least” to “exactly”. Six now leaves too much space. A younger learner can demonstrate both decisions without naming a number.
 
 For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod that leaves at least 0.2 each side when centered. Offer 9.8, 10 and 10.2. The gaps are 0.3, 0.2 and 0.1 respectively. Two meet the minimum. Only 10 is the widest that does. If the learner picks 9.8, credit the space and ask which part of the order is still open.
 
 ## C3
+
+[Offer the incomplete reports](../sheets/C3.svg). Keep the [two possible endings](../sheets/P2.svg) out of sight. If the child asks for the missing 6.0 reading, say “It caught and we stopped. We never measured wiggle. Would knowing it change the decision?” Keep the invitation open for another request.
 
 **Spend one print.** “A friend needs a smooth slide that doesn’t wobble much. We can try three holes. What do you want to learn?” Give them three blank circles to label before showing the existing designs. A *coupon* is a small test piece. A *slicer* plans the printer’s paths through its layers.
 
@@ -104,4 +110,44 @@ Let the child look through two large paper windows stacked neatly, then shift on
 
 Compare the 4 mm ladder with the 8 mm [deep ladder](../../../../examples/annie/deep-pin-fit-ladder.limo) using the same long pin. Check equal hole sizes, centers and through paths. Keep setup fixed. For a different experiment turn the **build** so the bore axis runs along the bed instead of standing up. In a layer preview find where a new road has little beneath it. A sideways roof can sag. Supports may change the surface too. A camera turn changes neither. Record any difference in supports as an alternative explanation.
 
+**“I see 0.30 on the display. Are we done?”** The paper game gave exact numbers and allowed equality. In a real trial ask what the instrument can resolve, where it touched and whether the pin tilted. For an invented example, suppose we know only that the true travel lies within 0.02 mm of the reading. Draw a line at the 0.30 maximum. A reading of 0.27 covers 0.25 to 0.29, entirely inside. A reading of 0.33 covers 0.31 to 0.35, entirely outside. A reading of 0.30 spans both sides of the limit. We need a better check or an explicit decision rule there. A measured limit is only one condition. Require the three passes too.
+
 **“Which way is best?”** “For this opening I'd start with the axis upright to avoid a roof across it. A different job could change my mind.” Ask where the part is pulled, which face must be smooth and whether support can be removed. [Local FDM guidance](../../../../knowledge/machine-design/concepts/am-fdm-holes-fit-allowances.md) gives reasons to test. Save any real observation separately in the [bench record](../../../../docs/agentic/annie-workshop.md#parent-bench-check).
+
+## F1
+
+### Each pin fits. Why does the lid jam?
+
+[Lay the pin strip on the book box](../sheets/F1.svg). Start after C2, or just count squares together. The patches show legal positions for **pin centers**. They do not show the shape of the entire holes. Keep both tips on the dotted line. The paper strip has to move as one piece. The two pins on it cannot change their spacing.
+
+**Child** “I can put this one in. And this one. See?”
+
+**Annie** “Both work alone. Keep one tip inside its patch while you try the other.” Wait through a whole attempt. A child who points to the two closest edges has found the crucial measurement.
+
+**Child** “I'll put the first right in the middle.”
+
+**Annie** “Try it. You can spend a little of the spare room at either end.” If the learner wants a demonstration, line up the left tip with the left center on A, then slide the entire strip half a square right while the page stays still. Both tips sit inside. Return the strip and let them try B.
+
+- In A the centers are 9 squares apart. The pins are 8 apart. The one-square mismatch can be shared.
+- In B the centers are 11 apart. Even the nearest permitted points are 9 apart. We could move the pin centers farther apart, move one hole, or change a patch. Stretching the strip changes the part.
+- In C the right patch extends 2 farther left. One tip can sit at its original mark while the other just reaches the new edge. Ask which direction they would extend if the second mark sat too far **above** the first.
+
+**Now make a design decision.** An adult can help the learner draw two paper or CAD copies of a lid in Top view. Give it 6.3 mm round openings, parallel to two rigid 6 mm pins spaced 24 mm apart. Start with centers 24.4 mm apart on the lid. Assume the mating planes stay parallel. Draw a circle of allowable center motion around each opening center. Its radius is only (6.3 − 6) ÷ 2 = 0.15 mm. The pair can absorb at most 0.30 mm of spacing error. The 0.40 difference defeats both. With 24.2 spacing the 0.20 difference can be shared, leaving 0.05 mm margin at each closest point in that centered compromise. This predicts geometry only.
+
+| Learner proposal | What to check on the drawing | What the builder gives up |
+|---|---|---|
+| Correct the spacing | Place the holes at the required 24. Measure **center to center**. A wall-to-wall reading omits the radii. | Keeps circular location in both directions. Demands control of spacing on both parts. |
+| Grow both holes | At 6.4 diameter each gives 0.2 radial room. The 24.4 drawing just meets the boundary with no spare along that line. | A further opening can increase play across the line too. Check the rim. |
+| Use one slot | Keep the first hole. Sketch a rounded slot 6.3 wide, 7.3 long overall at the second center, long axis along the pin pair. Cut through. | A pin can shift 0.5 along the straight portion from the midpoint in either direction, plus the clearance at the ends. Check the nearby edge. |
+
+**Disprove a favorite solution.** Turn just the slot a quarter turn on a copy. The available freedom along the original line is reduced to the width clearance. The original 0.4 mismatch remains too big with the first pin constrained by its round hole and the lid orientation held fixed. Invite the learner to invent another way to locate the lid without letting it wag. [Location and freedom of movement](../../../../knowledge/machine-design/concepts/locating-scheme-dof.md) gives the engineering background.
+
+### Does one passing pair cover a whole box of parts?
+
+“The customer wants to grab **any** wheel and **any** pin. Can we promise the same room?” Give them two bundles of imaginary sizes. For younger learners, place paper strips side by side and let them pick the tightest and loosest pairs. Offer the calculation only when useful.
+
+- Openings range from 6.20 to 6.40 mm. Pins range from 5.95 to 6.05. Assume ideal round, straight parts and independent extremes. The order allows 0.20 to 0.40 **across**.
+- A 6.30 opening and a 6.00 pin pass the size rule. The smallest opening with the biggest pin leaves 0.15. The biggest opening with the smallest pin leaves 0.45. Point out which end of the order each violates.
+- “Let's make every hole a little bigger.” The tight case improves. The loose case gets worse. Let them suggest sorting matched pairs, tightening the allowed range or asking for a change of requirement. With holes limited to 6.25 through 6.35 and the same pins, the extremes are 0.20 and 0.40 exactly. We have no allowance left for errors outside these assumptions.
+
+Keep interchangeability, observed fit and manufacturing capability separate. Matching selected pairs could be useful if the customer accepts it. It gives up the promise that *any* pair works. See [combining size variations](../../../../knowledge/machine-design/concepts/tolerance-stackup-intro.md).

@@ -2,7 +2,9 @@
 
 Read the [workshop](../../../docs/agentic/annie-workshop.md) first. The learner should make a decision, change or inspect a real part and explain a changed example. A passing script only tells us the model can be made.
 
-See [Annie at the bench](tutor/README.md) for tutor knowledge, [a design project](tutor/cart.md) and [fresh tasks](tutor/return.md). Use the [Synthesis Tutor findings](../../../docs/agentic/annie-synthesis.md) and [content rehearsals](../../../docs/agentic/annie-rehearsals.md) to challenge the teaching separately from CAD delivery.
+See [Annie at the bench](tutor/README.md) for tutor knowledge, [a design project](tutor/cart.md) and [fresh tasks](tutor/return.md). Use the [workbook study](../../../docs/agentic/annie-workbook-study.md), [Synthesis Tutor findings](../../../docs/agentic/annie-synthesis.md) and [content rehearsals](../../../docs/agentic/annie-rehearsals.md) to challenge the teaching separately from CAD delivery.
+
+Start a review with the [book cart workbook](output/pdf/annie-workshop.pdf) and [sheet index](sheets/README.md). Open a single job without its key. Try it once by pointing and once by calculating. Then put the drawing away and choose an unseen [second-set problem](tutor/return.md#second-set). The first ten return tasks and the workshop variations can overlap with teaching examples.
 
 ## Review the content without a build
 

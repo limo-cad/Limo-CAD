@@ -4,6 +4,8 @@
 
 ## A1
 
+[A1 · page 2](../sheets/A1.svg) · Give only the top drawing first. Invite a second possible front picture before showing the two deliveries. A hand held higher can answer the same question.
+
 **A missing side.** Put a closed book flat on the table with its spine toward the learner. Touch the spine with one finger. “Can you make the spine disappear from sight while I keep touching it?” Let the learner move their head, the book, or both. Then try again with the book still. Put a second copy or another book directly underneath. Ask for a place to look that could reveal the trick.
 
 **Why bother?** “I sent a builder just the top drawing. I wanted a thin tile. They made me a doorstep. Can you find a mistake in their drawing?” Give them two identical rectangles on paper. If they say the builder could be right, ask them to add the missing information. Accept a height label or a second view with height. No need to name the view first.
@@ -21,9 +23,13 @@
 
 **Give away less.** “Same front, same scale. One box sticks farther back on the shelf. Can Front tell which? Where would you look?” A front elevation alone leaves the depth open. Top or a side can settle it for simple solid boxes at the same scale. A child who learned “always Front” now needs another plan. If they ask about room **inside**, outside views alone may be insufficient. Ask for inside measurements.
 
+**“What if I send every outside view?”** Imagine a solid block and a sealed box with the same outside. Their silhouettes can all agree. A child who asks what is inside has found a real limit. Sketch a slice through each. Ask what the builder would need to know about the wall. This is the idea behind [the two openings](../sheets/B3.svg).
+
 ## A2
 
-**Deliver a tile.** Draw a wide, low door and give the child a rectangular piece of paper to slide toward it edge first. “This paper always sneaks under. What have we forgotten about a real tile?” Put the paper on a book. Pinch from the bottom to the top. Give that distance the name *height in this pose*. A flat sketch can describe that book’s footprint. A body can have both a footprint and thickness.
+[A2 · page 3](../sheets/A2.svg) · [P1 · page 17](../sheets/P1.svg) · Start with the picture facing the opening. Let the child rotate the paper end only after a prediction for the flat parcel.
+
+**Deliver a tile.** “Pretend we’re standing behind the parcel. The striped end faces us. What will the door have to let through?” Stand a book on the table. Look straight at one end. The loose piece represents that whole end, viewed squarely. Lay it **flat on** a door drawing. Sliding the paper edge-first would test the thickness of the paper instead. Pinch from the bottom to the top. Give that distance the name *height in this pose*. A flat sketch can describe that book’s footprint. A body can have both a footprint and thickness.
 
 **First tool choice.** “Would you like to find the piece, find out how it was made, or see how big it is?” Browser for the piece, Design History for the steps, Inspect for the size. Use the names after the child names the job. If a face lights up, ask what lies behind it. A side face may indeed tell the height. Picking Body1 gives all three outside sizes together. Ask the learner which number they would leave out for a straight trip through a thin wall.
 
@@ -39,7 +45,7 @@ tile     |-------------------------------|
 - “But I can draw three lines on paper.” → “You can. I meant across, back and up from the paper. Try to stack the pencil outlines.” Point out that the sheet itself has thickness. The mathematical outline has none.
 - “Thirty is bigger than seven.” → “Yes. Show me which way the thirty points when we push.” Aim it through the opening. Only 20 across and 8 up face the frame. A shallow box on the other side could make 30 matter again.
 
-**Three doors.** For a nonreader, the adult draws openings and a movable end view on squared paper, one large square for each millimeter. Align bottoms, center horizontally, and keep the tile flat. For a measuring challenge give only the sizes. Use a thin wall with clear space beyond. Slide straight in, short edge leading. Shuffle the doors. Ask “Show me a place it will bump, or a little light where it gets through.”
+**Three doors.** Use doors A, B and C in any order. Cover D for now. If drawing your own, use one large square per millimeter throughout. Align bottoms, center horizontally, and keep the tile flat. For a measuring challenge give only the sizes. Use a thin wall with clear space beyond. Slide straight in, short edge leading. Shuffle the doors. Ask “Show me a place it will bump, or a little light where it gets through.”
 
 | Door width × height in mm | What settles it | If the learner wants to change the rules |
 |---|---|---|

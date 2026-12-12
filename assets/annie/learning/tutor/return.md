@@ -4,6 +4,8 @@
 
 Choose one job the learner hasn't seen. Read it aloud. Put away the menu, previous file and answer. A child may direct your hands, use blocks or draw. Let them choose what to find out. Give the requested information from the job or key. If a measurement is missing, say it hasn’t been taken and invite a plan. Hold off on clues while they have a plan. An honest request for missing information can be the best answer.
 
+Use the first ten jobs as a practice menu. Some echo examples from the book. Keep the [second set](#second-set) in reserve for a later attempt.
+
 ## Jobs to offer
 
 1. **Parcel shelf.** “Two parcels look the same from the front. Their labels must stay facing the door. Only one will let the cupboard door shut. What would you like to see?” Give a 22-deep shelf and, on request, parcel depths of 20 and 24. All other sizes clear. Model with two books against a backstop.
@@ -25,7 +27,7 @@ Choose one job the learner hasn't seen. Read it aloud. Put away the menu, previo
 | Job | Evidence to accept | If the child guesses, an experiment for practice |
 |---|---|---|
 | 1 · A1/A2 | Side or Top with a scale, or measure depth. The 20 fits the 22. The 24 does not. | Keep the fronts together. Let a paper door try to close. |
-| 2 · A1/B1 | Depth is missing for rectangular stock. Ask for it or show two different blocks that match the supplied face. | Stack another block behind the first. Hide both in Front. |
+| 2 · A1 | Depth is missing for rectangular stock. Ask for it or show two different blocks that match the supplied face. | Stack another block behind the first. Hide both in Front. |
 | 3 · B2 | Inspect for linked lengths versus independent drivers. Predict an edit and check both edges. | Make both 15. Change one to 17. Compare 17 × 17 with 17 × 15. |
 | 4 · B3/B4 | Radius 2 leaves 1 today. Extend the top by 1 or more while keeping the center fixed. | Cover the distance from center to hole wall before measuring the strip. |
 | 5 · B5 | A hidden body can be shown or an earlier history marker advanced. Explain which clue identifies the action. | Ask whether the step still exists and is active. |
@@ -38,3 +40,65 @@ Choose one job the learner hasn't seen. Read it aloud. Put away the menu, previo
 </details>
 
 **Before calling it learned.** Ask what would change their mind. Record a decision, the evidence the learner used and any help you gave. A correct button, a memorized rule and an adult’s explanation can all accompany an unresolved idea. If they used a hint, return another day with different objects. If they can already explain the result, invite them to write you a trick problem or finish. A refusal to continue says nothing about mastery.
+
+## Second set
+
+**Keep these jobs out of the practice session.** Select one that has not been seen in a card, demonstration or discussion. The three problems on the last page of the workbook are separate examples. Read only the job. Close the solutions. If the child asks what a word means, explain it. If they ask for a clue, offer the experiment under the key and call the rest practice.
+
+For a child who prefers objects, use books, strips, drawings and pointing. The partner can count spaces or read measurements in millimeters. Listen for what they keep still, which comparison they request or what evidence changes their mind. An adult can do the arithmetic while the child makes an independent design decision.
+
+| Job | Say this first | Supply only if requested |
+|---|---|---|
+| A1 · The postcard | “Make two buildings with the **same front picture**. The mail carrier needs to spot which one sticks out farther behind. Where should they stand?” | Two blocks or books. Keep their front edges together and the same scale. |
+| A2 · Round windows | “A square package goes straight through a square window. My round window is just as tall and wide. Will the package go through that one?” | A 4 by 4 end, square window 5 by 5, round opening 5 across. No tilting. Use enlarged paper outlines. |
+| B1 · The two rails | “Two builders sent identical rails, 26 long, 12 deep, 4 high. Both have to become 29 long. Would you give them the same edit?” | One drew a 26 by 12 floor rectangle and pulled up 4. The other drew the 26 by 4 side and pulled back 12. If asked for a **third** method, offer a 12 by 4 end pulled 26. |
+| B2 · The picture frame | “The frame opening must stay twice as wide as it is tall. Will tying two adjacent lengths together to stay equal do that? Give me a test.” | The old opening is 16 wide and 8 tall. The new height is 9. |
+| B3 · The crooked button | “This button is 14 across. The hole center sits 5 from the left. Widen the hole from 4 to 8. Show what disappears on each side.” | Give a strip of 14 squares, with the center marked. The outside and dot stay still. |
+| B4 · The hat peg | “A hook has to go through a hole in the same place. How big could the hole be if at least two squares must stay outside it?” | The nearest edge is five squares from the center. Then reveal that the hook needs a hole seven squares wide. |
+| B5 · Two visitors | “First Jo moved back to an earlier drawing. Next Ari tried to change a number but the tool refused it. Now the slot is gone. What should I check before undoing anything?” | The slot remains after the active marker. No edit was accepted. The original has one through slot. |
+| C1 · The tunnel | “The narrow tunnel let our toy through. The next tunnel looks wider at the entrance. Can I promise the toy will get to the far end?” | The entrances measure 5.4 and 5.6. Ask for a prediction first. Only when a test is requested, reveal that the same toy catches halfway along the second tunnel. |
+| C2 · Two builders agree? | “A wheel opening is 18 across. One builder wants a gap of 1 at each side. Another asks for a rod 2 narrower than the opening. Can we send one rod?” | Centered drawing. The customer then asks for **at least** 1 per side. Offer rods 15, 16 and 17. |
+| C3 · A sideways surprise | “A new print runs freely. I changed its material and turned it on its side. Can I give the new material all the credit?” | The first upright sample caught. Same pin and drawn size. Allow one more print and ask what it could tell us. |
+| C4 · The wall behind it | “I can remove the end stop. Why can't I get the drawer rail out?” | A straight 40-long rail is fully inside the track. The head cannot pass through the slot. A wall is 25 beyond the only open end. No tilting. |
+| D1 · Stage curtain | “The curtain starts nine squares away and closes three squares each beat. Leave one square for a light. You can call only on whole beats. When is the last call?” | Start at zero. In a second story the curtain travels a further two squares after a signal given while moving. |
+| E1 · The spool | “A spool turns on a pencil but slides off when I tip it. I must be able to change the spool. Can you give me two fixes?” | Ask them to show removal and rotation, then say access is blocked at one end. |
+| E2 · A pulley order | “A pulley needs an 8-wide opening and 2 of material all around. Its outside must fit inside an 11-wide cover. Should I take the order?” | A change to the cover is negotiable. If asked, the supplier can offer 13 inside. |
+| E3 · A rattling reel | “My reel slides along the rod too far. Would a smaller round hole cure that? What could we change instead?” | Reel width 7, stops 9 apart, wanted travel no more than 1 but more than zero. Keep it turning. |
+
+<details>
+<summary>Partner key · evidence that would persuade Annie</summary>
+
+| Job | What a reasoned decision might show | A useful counterexample or check |
+|---|---|---|
+| A1 | Build both pictures. A side or top view reveals depth. Moving the viewer changes the information. | A second front picture at a different zoom cannot settle depth. |
+| A2 | Corners catch in the circle. A 4 by 4 diagonal is about 5.66, longer than 5. An overlay is sufficient. | A 3 by 4 rectangle has diagonal 5. It can touch the circle at four corners with zero spare at those points. |
+| B1 | Ask about construction before deciding. Both first builders edit a 26 in the sketch despite different pull directions. A third edits the pull. | The shortcut “different builders need different steps” fails. Check 29 by 12 by 4 for all three. |
+| B2 | One strip up and two copies across. At 9 high, 18 wide. Equal would make a square on this rectangle. | Two fixed measurements of 16 and 8 also fail to preserve the ratio automatically on the next edit. |
+| B3 | The two chains are 3 + 4 + 7 and 1 + 8 + 5. Each strip loses two, although they are unequal. | Give all four extra squares to one side. Now find the dot. |
+| B4 | Radius at most 3, diameter at most 6. A 7 opening conflicts. Extend the nearest edge by at least half a square if allowed. | Redraw the hook position before accepting a move. |
+| B5 | Find the slot after the marker. Advance and check continuity through the part. An earlier refusal did not remove the slot. | Ask what would change if the slot step were absent altogether. |
+| C1 | Request the same toy over the whole path. A changed result can reverse the prediction. The test does not identify the cause. | Ask for a view inside or a second toy to distinguish explanations. |
+| C2 | Send 16 for both. At least 1 per side permits 15 and 16. | Place the 15 against one side. There are 3 free across but none at the touching side. |
+| C3 | Print the new material upright with other settings matched where possible, or old material sideways. Compare with both earlier samples. | A different profile or support may also matter. Leave the untested combination and build variation open. |
+| C4 | The final 15 of withdrawal has no space. Change the service direction, move the wall or allow a split guide. | Removing a second stop helps only if there is a usable path at that end. |
+| D1 | Gaps at beats 0, 1, 2, 3 are 9, 6, 3, 0. Beat 2 is latest. With two squares of overrun, beat 2 still leaves exactly 1. | “Always signal one beat earlier” loses useful travel here. Three extra squares would require beat 1. |
+| E1 | A removable collar or a holder that opens to release the pencil can work. Trace assembly and removal for both. | A cap pressed tight against the spool can trap it against a shoulder. |
+| E2 | Minimum outside is 12. The first cover is impossible. A 12 pulley in 13 leaves 1 total centered spare across. | Making the opening eccentric consumes the minimum rim. |
+| E3 | Current travel is 2. Stops 7.5 or 8 apart leave 0.5 or 1. Reduce spacing or add a spacer while preserving room to turn. | A smaller bore can change wobble and friction without changing that distance along the rod. |
+
+</details>
+
+**For someone who tried F1.** “Two coat hooks are seven squares apart. The centers of two loops are ten apart. Each loop can move one square either way. Can both hang at once? What if just one loop can move two squares instead?” Let the learner move fingers or strips. Hide the key.
+
+<details>
+<summary>Partner key · hooks</summary>
+
+The first two loops can take up two of the three missing squares, so the closest they get is eight apart. With one extra square of movement, seven is just possible. Both sit at their limits. Ask what a little error in spacing might do.
+
+</details>
+
+### What did the learner decide?
+
+Imagine three learners all say “two” on the curtain problem. One echoes a neighbor. One gestures three jumps and points to the first one that runs into the light. One first says “three”, draws the path and independently revises to two. The first supplies no evidence of the rule. The second shows an independent comparison. The third shows independent checking and revision after a missed prediction. Keep both parts of that last observation.
+
+If the adult gave away the rule, ask what changed **after** help. If they read a number, held a piece or worked the mouse, name that separately. Don't treat an unattempted problem as failure or insist that the child keep explaining after a clear demonstration.

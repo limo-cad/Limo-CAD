@@ -14,7 +14,7 @@
     },
     {
       "chapter": "Measure the starting box",
-      "note": "The sketch starts at 20 by 20 mm and the extrusion is 10 mm deep. The sides happen to match. What do you expect the perpendicular side to do when we change the width?",
+      "note": "A lid and a shelf both start 20 mm square and 10 mm thick. What would you need to know before promising they will stay square?",
       "duration_ms": 3000
     },
     {
@@ -60,7 +60,7 @@
     },
     {
       "chapter": "Change the driving width",
-      "note": "Add Equal between the adjacent sides and give the width a driving value of 20 mm. Now change just that dimension to 25 mm and check the rebuilt box.",
+      "note": "For the lid, Equal links adjacent sides of this rectangle. Change the width from 20 to 25 mm. Watch the side you leave alone.",
       "duration_ms": 3200
     },
     {
@@ -140,7 +140,7 @@
     },
     {
       "chapter": "Give each side its own dimension",
-      "note": "Both sides reached 25 mm because Equal links them. The depth stayed at 10 mm. Try replacing Equal with a driving 20 mm dimension on the perpendicular side, then check all three extents again.",
+      "note": "The lid grew both ways to 25 mm. Thickness stayed 10. The shelf has to stop at 20 mm deep. Keep the width and give the depth its own rule.",
       "duration_ms": 3800
     },
     { "call": { "group": "sketch/draw", "operation": "sketch_edit", "arguments": { "name": "Box stock" } } },
@@ -176,7 +176,7 @@
       "expect": { "/body_count": 1, "/error_count": 0, "/bodies/0/bbox_min": [0, 0, 0], "/bodies/0/bbox_max": [25, 20, 10] }
     },
     {
-      "note": "That gives you 25 by 20 by 10 mm. You can now change either footprint dimension without asking the other side to follow.",
+      "note": "The shelf is 25 wide, 20 deep and 10 thick. Which part would still let a cupboard door close with only 21 mm of depth?",
       "duration_ms": 3000
     }
   ],

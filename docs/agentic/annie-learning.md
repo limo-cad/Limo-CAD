@@ -1,21 +1,21 @@
 # Learning with Annie
 
-[Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie) · [Adversarial review](annie-teaching-notes.md)
+[Illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie) · [Workbook study](annie-workbook-study.md) · [Earlier review](annie-teaching-notes.md)
 
-For a content-only walkthrough, read the [learner challenges](annie-rehearsals.md) and try a [fresh job](../../assets/annie/learning/tutor/return.md). The extended tutor conversations are authored teaching material. The Windows record covers the earlier wording.
+For a first visit, try [the cart problem](../../assets/annie/learning/sheets/E1.svg) or [the door puzzle](../../assets/annie/learning/sheets/A2.svg). The [partner guide](../../assets/annie/learning/tutor/README.md) has ways to respond to unexpected solutions. The extended tutor conversations are authored teaching material. The Windows record covers the earlier wording.
 
 Turn **Annie** on. Choose **Learn**, then **Run in new design**. This makes a separate editable tab. Leave **Connect Grok** alone for a local lesson. Choose **Mute lesson** for captions only. Mute carries across lessons in this session.
 
-Predict, try the change in CAD, then use what you observed to answer a different question. A wrong answer gets another clue. **Next lesson** appears only after a valid result and an accepted follow-up, when another lesson is available. **Why?** offers a short local explanation after the follow-up. **Back** returns to the result. **End lesson** leaves the design editable. Save the practice tab separately. For a stronger check of understanding, put away the choices and use **Try another** in the [workshop](annie-workshop.md).
+Predict, try the change in CAD, then use what you observed to answer a different question. A wrong answer gets another clue. **Next lesson** appears only after a valid result and an accepted follow-up, when another lesson is available. **Why?** offers a short local explanation after the follow-up. **Back** returns to the result. **End lesson** leaves the design editable. Save the practice tab separately. For a stronger check of understanding, put away the choices and give one [unseen challenge](../../assets/annie/learning/tutor/return.md#second-set).
 
 | Guided script | Required evidence | Follow-up decision |
 | --- | --- | --- |
 | [A1 · Look around a part](../../examples/scripts/annie-look-around.limo.jsonc) | Take the unchanged tile to Top after predicting. If already there, leave and return. **Show me** moves the camera and asks for a repeat. | Which view shows height? |
-| [A2 · Find the solid](../../examples/scripts/annie-select.limo.jsonc) | Select just the whole body. **Inspect** must return 30 × 20 × 8 mm on this revision. Close Measure. | Will it fit through a 7 mm high opening? |
-| [B1 · Make a taller tile](../../examples/scripts/annie-first-design.limo.jsonc) | Double the 8 mm depth on the same 30 × 20 profile. Check the completed extrusion. | Which step controls width? |
-| [B3 · Fit a pin through](../../examples/scripts/annie-hole-size.limo.jsonc) | Change a centered Ø4 through-hole to Ø6. Keep 30 × 20 × 8 stock. | How would a further increase affect the rim? |
-| [C1 · Give a printed pin room](../../examples/scripts/annie-print-fit.limo.jsonc) | Give the Ø6 pin 0.3 mm diametral clearance in CAD. | How could we know a real pin slides? |
-| [C2 · Fit an axle](../../examples/scripts/annie-wheel.limo.jsonc) | Leave 0.15 mm on each side of a centered Ø8 axle. | Change both inputs to Ø10 and 0.2 mm per side. Which diameter works now? |
+| [A2 · Find the solid](../../examples/scripts/annie-select.limo.jsonc) | Select just the whole body. **Inspect** must return 30 × 20 × 8 mm on this revision. Close Measure. | Which door clears both width and height? |
+| [B1 · Make a taller tile](../../examples/scripts/annie-first-design.limo.jsonc) | Double the 8 mm depth on the same 30 × 20 profile. Check the completed extrusion. | Which step lengthens a rail drawn from the end? |
+| [B3 · Fit a pin through](../../examples/scripts/annie-hole-size.limo.jsonc) | Change a centered Ø4 through-hole to Ø6. Keep 30 × 20 × 8 stock. | How much material did each side lose? |
+| [C1 · Give a printed pin room](../../examples/scripts/annie-print-fit.limo.jsonc) | Give the Ø6 pin 0.3 mm diametral clearance in CAD. | Can a test that changes both parts establish the cause of a catch? |
+| [C2 · Fit an axle](../../examples/scripts/annie-wheel.limo.jsonc) | Leave 0.15 mm on each side of a centered Ø8 axle. | For Ø10 with 0.2 mm extra in all, what diameter would you draw? |
 
 In A2, **Show me** changes from selection to Measure after picking the body. B1 and B3 demonstrate Extrude and Hole. C1 and C2 demonstrate Measure on flat faces. Practice the cylindrical pick on the actual part. After a rejected operation, use **Back to lesson** and check the unchanged part before retrying.
 
