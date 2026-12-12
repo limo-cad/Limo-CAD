@@ -114,6 +114,33 @@ struct History {
     drag: Option<drag::Drag>,
     widgets: Widgets,
 }
+fn for_annie<'a>(
+    world: &'a World,
+    receipt: &DocumentReceipt,
+) -> Option<(&'a FeatureTree, Option<u64>)> {
+    let state = world.get_resource::<History>()?;
+    let (current, tree) = state.snapshot.as_ref()?;
+    (current == receipt).then_some((tree, state.selected))
+}
+pub(super) fn annie_selection(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
+    for_annie(world, receipt)?.1
+}
+pub(super) fn annie_history(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
+    let (tree, selected) = for_annie(world, receipt)?;
+    let active = tree
+        .features
+        .iter()
+        .take(tree.rollback_index)
+        .filter(|f| !f.suppressed);
+    let failed = |f: &Feature| matches!(f.status, limo_cad_core::FeatureStatus::Error { .. });
+    let describe = |f: &Feature| json!({"id":f.id,"kind":f.kind,"failed":failed(f)});
+    Some(
+        json!({"rollback_index":tree.rollback_index,"total":tree.features.len(),"active":active.clone().count(),
+"selected":selected,"first_failure":active.clone().find(|f|failed(f)).map(describe),
+"recent_first":active.rev().take(8).map(describe).collect::<Vec<_>>() }),
+    )
+}
+
 pub(super) fn reveal_failure(
     world: &mut World,
     owner: &DocumentContext,

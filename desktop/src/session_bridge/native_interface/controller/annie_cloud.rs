@@ -16,7 +16,11 @@ struct Cloud {
     approval: Option<DeviceApproval>,
     setup: Option<Setup>,
     coaching: Option<CoachingJob>,
-    answer: Option<(workspace::DocumentReceipt, annie::Finding)>,
+    answer: Option<(
+        workspace::DocumentReceipt,
+        annie_live::Focus,
+        annie::Finding,
+    )>,
     status: Option<&'static str>,
     operation: Option<(workspace::DocumentReceipt, String)>,
 }
@@ -49,6 +53,7 @@ enum SetupEvent {
 }
 
 struct Answer {
+    focus: annie_live::Focus,
     receipt: workspace::DocumentReceipt,
     outcome: Result<Option<Coaching>, &'static str>,
     cancelled: bool,
@@ -79,8 +84,10 @@ pub(super) fn toggle(world: &mut World, handle: &NativeInterfaceHandle) -> Resul
     {
         let result = app_settings::toggle_annie(world);
         if !enabled(world) {
+            annie_live::clear(world);
             if let Some(mut cloud) = world.get_resource_mut::<Cloud>() {
                 cloud.answer = None;
+                cloud.operation = None;
                 cloud.setup = None;
                 cloud.approval = None;
                 if let Some(job) = &cloud.coaching {
@@ -297,7 +304,8 @@ pub(super) fn poll(world: &mut World, services: &NativeServices) {
                 .bridge
                 .native_document_receipt(&services.engine, &answer.receipt.owner)
                 .as_ref()
-                == Ok(&answer.receipt);
+                == Ok(&answer.receipt)
+            && annie_live::Focus::read(world, &answer.receipt).as_ref() == Some(&answer.focus);
         let mut cloud = world.resource_mut::<Cloud>();
         cloud.coaching = None;
         cloud.status = None;
@@ -315,6 +323,7 @@ pub(super) fn poll(world: &mut World, services: &NativeServices) {
                     ) {
                         cloud.answer = Some((
                             answer.receipt,
+                            answer.focus,
                             annie::Finding {
                                 title: "Annie’s suggestion".into(),
                                 observation,
@@ -339,8 +348,19 @@ pub(super) fn finding(
     owner: &DocumentContext,
     revision: u64,
 ) -> Option<annie::Finding> {
-    let (receipt, finding) = world.get_resource::<Cloud>()?.answer.as_ref()?;
-    (receipt.owner == *owner && receipt.revision == revision).then(|| finding.clone())
+    let (receipt, focus, finding) = world.get_resource::<Cloud>()?.answer.as_ref()?;
+    (receipt.owner == *owner
+        && receipt.revision == revision
+        && annie_live::Focus::read(world, receipt).as_ref() == Some(focus))
+    .then(|| finding.clone())
+}
+
+pub(super) fn last_operation(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+) -> Option<String> {
+    let (last, operation) = world.get_resource::<Cloud>()?.operation.as_ref()?;
+    (last == receipt).then(|| operation.clone())
 }
 
 /// The native worker calls this for commits from the UI, scripts, or MCP.
@@ -351,15 +371,14 @@ pub(crate) fn record_operation(
     operation: &str,
 ) {
     if enabled(world) {
-        if let Some(mut cloud) = world.get_resource_mut::<Cloud>() {
-            cloud.operation = Some((
-                workspace::DocumentReceipt {
-                    owner: owner.clone(),
-                    revision,
-                },
-                operation.into(),
-            ));
-        }
+        world.init_resource::<Cloud>();
+        world.resource_mut::<Cloud>().operation = Some((
+            workspace::DocumentReceipt {
+                owner: owner.clone(),
+                revision,
+            },
+            operation.into(),
+        ));
     }
 }
 
@@ -375,9 +394,11 @@ pub(super) fn ask(
         .filter(|cloud| enabled(world) && cloud.coaching.is_none())
         .and_then(|cloud| cloud.client.clone())
         .ok_or("Annie’s cloud helper is unavailable")?;
+    let focus = annie_live::Focus::read(world, &receipt)
+        .ok_or("Wait for the current view to finish updating")?;
     let event = event.or_else(|| {
-        let (last, operation) = world.get_resource::<Cloud>()?.operation.as_ref()?;
-        (*last == receipt).then(|| json!({"operation":operation,"phase":"committed"}))
+        last_operation(world, &receipt)
+            .map(|operation| json!({"operation":operation,"phase":"committed"}))
     });
     if let Err(status) = reserve() {
         world.resource_mut::<Cloud>().status = Some(status);
@@ -385,18 +406,7 @@ pub(super) fn ask(
     }
     let services = world.resource::<NativeServices>().clone();
     let mut preferences = app_settings::coaching_preferences(world);
-    let (rendered, _camera, view, _size) = native_viewport::interface_view_snapshot(world);
-    if rendered == receipt.owner.document_id
-        && native_viewport::interface_model_revision(world) == receipt.revision
-    {
-        preferences["viewport"] = json!({
-            "selected_bodies":view.selected_body_ids.iter().take(32).collect::<Vec<_>>(),
-            "selected_faces":view.selected_face_ids.iter().take(32).collect::<Vec<_>>(),
-            "selected_edges":view.selected_edge_ids.iter().take(32).collect::<Vec<_>>(),
-            "selected_occurrence":view.selected_occurrence_id,
-            "ground_grid_visible":!view.hide_ground_grid,
-        });
-    }
+    preferences["viewport"] = focus.evidence(world, &receipt);
     let tutor =
         annie_tutor::active(world, &receipt.owner).map(|(activity, _)| activity.help_query());
     let wake = handle.clone();
@@ -422,6 +432,7 @@ pub(super) fn ask(
                     .map_err(|error| public_error(&format!("{error:#}")))
             })();
             let _ = send.send(Answer {
+                focus,
                 receipt,
                 outcome,
                 cancelled: worker_cancel.load(Ordering::Acquire),

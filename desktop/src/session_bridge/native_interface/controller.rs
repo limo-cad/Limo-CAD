@@ -29,6 +29,7 @@ use std::{
 pub(crate) mod annie;
 pub(crate) mod annie_cloud;
 mod annie_creative;
+mod annie_live;
 mod annie_tutor;
 mod annie_voice;
 pub(crate) mod app_settings;
@@ -1865,7 +1866,7 @@ fn inspect_document(
 ) -> Result<(Value, Value), String> {
     services
         .bridge
-        .with_native_document_owner(&services.engine, owner, || {
+        .with_native_document_receipt(&services.engine, owner, |revision| {
             let available = |command: &str| {
                 state
                     .controls
@@ -1883,7 +1884,11 @@ fn inspect_document(
                     &services.engine,
                     state.bodies.iter().map(|(id, _)| *id),
                 )?,
-                json!({"can_undo":available("undo"),"can_redo":available("redo")}),
+                {
+let mut response=json!({"history":{"can_undo":available("undo"),"can_redo":available("redo")}});
+if annie_cloud::enabled(world){response["annie"]=annie_live::inspect(world,&workspace::DocumentReceipt{owner:owner.clone(),revision});}
+response
+},
             ))
         })
 }
@@ -2771,7 +2776,7 @@ fn synchronize(
     }
     files::synchronize(world, services, &owner, width, height)?;
     if annie_enabled && visible && !presentation::lesson_running(world, &owner) {
-        annie_tutor::observe_view(world, &owner);
+        annie_tutor::observe_view(world, &owner, revision);
     }
     let (annie_height, annie_surface) = if let Some(annie) = &mut state.annie {
         annie.feed.configure(
@@ -3216,9 +3221,9 @@ fn complete_control(world: &mut World) {
                                 &state,
                                 &pending.owner,
                             ) {
-                                Ok((view, history)) => {
+                                Ok((view, state)) => {
                                     pending.response["view_state"] = view;
-                                    pending.response["state"] = json!({"history":history});
+                                    pending.response["state"] = state;
                                 }
                                 Err(error) => {
                                     pending.response["status"] = json!("failed");

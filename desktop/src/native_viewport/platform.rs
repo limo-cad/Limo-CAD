@@ -5122,6 +5122,10 @@ pub(crate) fn interface_camera_snapshot(world: &World) -> (String, ViewportCamer
     )
 }
 
+pub(crate) fn interface_transient(world: &World) -> bool {
+    world.resource::<ModelResource>().transient_model
+}
+
 pub(crate) fn interface_model_revision(world: &World) -> u64 {
     world.resource::<ModelResource>().revision
 }
