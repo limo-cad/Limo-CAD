@@ -437,8 +437,7 @@ fn ask(
     let services = world.resource::<NativeServices>().clone();
     let mut preferences = app_settings::coaching_preferences(world);
     preferences["viewport"] = focus.evidence(world, &receipt);
-    let tutor =
-        annie_tutor::active(world, &receipt.owner).map(|(activity, _)| activity.help_query());
+    let tutor = annie_tutor::active(world, &receipt.owner).map(|(activity, _)| activity);
     let wake = handle.clone();
     let (send, receive) = mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
@@ -509,7 +508,7 @@ fn evidence(
     services: &NativeServices,
     receipt: &workspace::DocumentReceipt,
     preferences: Value,
-    tutor: Option<&str>,
+    tutor: Option<annie_tutor::Activity>,
     intent: &str,
     event: Option<Value>,
 ) -> Result<Value, &'static str> {
@@ -534,11 +533,18 @@ fn evidence(
         .and_then(|event| event["operation"].as_str())
         .map(|name| name.replace('_', " "));
     let query = tutor
+        .map(annie_tutor::Activity::help_query)
         .or(operation_query.as_deref())
         .unwrap_or("measure inspect design history sketch extrude fit");
-    let excerpts: Vec<_> = help.search(query, Some(3)).iter().filter_map(|hit| {
+    let pinned = tutor.map(annie_tutor::Activity::help_id);
+    let hits = help.search(query, Some(3));
+    let related_pages = hits
+        .iter()
+        .map(|hit| hit.id.as_str())
+        .filter(|id| Some(*id) != pinned);
+    let excerpts: Vec<_> = pinned.into_iter().chain(related_pages).take(3).filter_map(|id| {
         let language = preferences.pointer("/current/locale").and_then(Value::as_str).unwrap_or("en");
-        let page = help.get_localized(&hit.id, language).ok()?;
+        let page = help.get_localized(id, language).ok()?;
         Some(json!({"id":page.id,"title":page.title,"body":page.body.chars().take(1200).collect::<String>()}))
     }).collect();
     let operations: Vec<_> = limo_cad_mcp::coaching_tool_index()
@@ -554,7 +560,7 @@ fn evidence(
         .collect();
     let mut result = json!({
         "intent": intent, "model_revision":receipt.revision, "canonical_length_unit":"mm",
-        "lesson":tutor, "event":event, "settings":preferences, "local_help":excerpts,
+        "lesson":tutor.map(annie_tutor::Activity::help_query), "event":event, "settings":preferences, "local_help":excerpts,
         "cad_operations":operations, "related_tools":related, "model":{}, "omitted_sections":[],
     });
     let mut keys: Vec<_> = model.keys().collect();

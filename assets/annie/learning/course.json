@@ -34,14 +34,14 @@
       "id": "A1",
       "recipe": "annie-look-around",
       "goal": "Distinguish a change of viewpoint from a change in part size.",
-      "help": "CAD history drawing views orbit selection",
+      "concept": "views",
       "show": "top_view",
       "task": {
         "kind": "top",
         "reset": {
           "title": "Start where you can see a side",
           "observation": "You’re already looking down on the tile.",
-          "action": "Choose Isometric, then try Top."
+          "action": "Choose ISO for Isometric, then +Z for Top."
         }
       },
       "prediction": {
@@ -64,7 +64,7 @@
       "practice": {
         "title": "Look straight down",
         "observation": "Pick a side you can see now. Watch for it to disappear.",
-        "action": "Choose Top in the view controls."
+        "action": "On the dial at the top right, choose +Z for Top."
       },
       "transfer": {
         "prompt": {
@@ -86,14 +86,14 @@
       "complete": {
         "title": "One tile, two views",
         "observation": "Front shows the 8 mm height. Turning the camera leaves the tile alone.",
-        "action": "Try Front. Point to the same corner in both views."
+        "action": "Try F for Front. Point to the same corner in both views."
       }
     },
     {
       "id": "A2",
       "recipe": "annie-select",
       "goal": "Use a whole-body measurement and identify the extent needed for a fit decision.",
-      "help": "Browser bodies sketch Measure size",
+      "concept": "extent",
       "show": "selection_solid",
       "task": {
         "kind": "measure",
@@ -162,7 +162,7 @@
       "id": "B1",
       "recipe": "annie-first-design",
       "goal": "Change height while preserving a footprint and choose a different feature to change width.",
-      "help": "extrude sketch design history measure",
+      "concept": "extrusion",
       "show": "extrude",
       "task": {
         "kind": "depth",
@@ -188,7 +188,7 @@
       "practice": {
         "title": "Try it in Design History",
         "observation": "The tile is 8 mm tall. We want to double its height.",
-        "action": "Edit Extrude1. Double the distance and apply."
+        "action": "Double-click Extrude1 in Design History. Double the distance and apply."
       },
       "transfer": {
         "prompt": {
@@ -217,7 +217,7 @@
       "id": "B3",
       "recipe": "annie-hole-size",
       "goal": "Distinguish the bore from the outside width and reason about material left at the rim.",
-      "help": "hole diameter simple through edit design history",
+      "concept": "rim",
       "show": "hole",
       "task": {
         "kind": "bore",
@@ -245,7 +245,7 @@
       "practice": {
         "title": "Edit the hole in Design History",
         "observation": "The hole is 4 mm across. Match a 6 mm reference pin on the drawing.",
-        "action": "Edit Hole1. Find Diameter and apply your change."
+        "action": "Double-click Hole1 in Design History. Find Diameter and apply your change."
       },
       "transfer": {
         "prompt": {
@@ -274,7 +274,7 @@
       "id": "C1",
       "recipe": "annie-print-fit",
       "goal": "Distinguish a nominal allowance from evidence that a printed pair slides.",
-      "help": "printed holes fit allowances diametral clearance FDM",
+      "concept": "print_test",
       "show": "measure",
       "task": {
         "kind": "bore",
@@ -336,7 +336,7 @@
       "id": "C2",
       "recipe": "annie-wheel",
       "goal": "Convert per-side to diametral clearance and adapt the rule when both dimensions change.",
-      "help": "FDM orientation diametral radial clearance",
+      "concept": "radial_gap",
       "show": "measure",
       "task": {
         "kind": "bore",

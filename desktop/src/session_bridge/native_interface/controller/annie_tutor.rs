@@ -33,6 +33,7 @@ pub(super) enum Phase {
     Observed,
     RetryTransfer,
     Complete,
+    Explain,
 }
 
 #[derive(Resource, Default)]
@@ -80,7 +81,7 @@ pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Val
     let step = annie::visible_step(world, receipt, progress);
     Some(
         json!({"id":activity.plan().id,"goal":activity.plan().goal,"recipe":activity.recipe(),
-        "phase":phase,"visible_step":step,"help":activity.help_query(),"muted":muted(world),
+        "phase":phase,"visible_step":step,"help":activity.help_query(),"help_id":activity.help_id(),"concept":activity.plan().concept,"muted":muted(world),
         "first_prediction_correct":lesson.first_prediction,"first_transfer_correct":lesson.first_transfer}),
     )
 }
@@ -232,6 +233,22 @@ pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision:
         owner: owner.clone(),
         revision,
     });
+}
+
+pub(super) fn explain(world: &mut World, receipt: &DocumentReceipt) -> Result<Value, String> {
+    let progress = active(world, &receipt.owner).ok_or("Lesson closed")?;
+    if annie::visible_step(world, receipt, progress) != Some(Step::Complete)
+        || world.resource::<Lesson>().evidence.as_ref() != Some(receipt)
+    {
+        return Err("Check the current design first".into());
+    }
+    let phase = match progress.1 {
+        Phase::Complete => Phase::Explain,
+        Phase::Explain => Phase::Complete,
+        _ => return Err("No explanation is open".into()),
+    };
+    world.resource_mut::<Lesson>().phase = phase;
+    Ok(json!({"phase":phase,"help_id":progress.0.help_id()}))
 }
 
 pub(super) fn answer(

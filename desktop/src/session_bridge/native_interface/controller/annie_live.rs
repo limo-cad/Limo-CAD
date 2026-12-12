@@ -200,7 +200,7 @@ pub(super) fn inspect(world: &World, receipt: &DocumentReceipt) -> Value {
     let sketch = !workbench["active_sketch"].is_null();
     let tools: Vec<_> = limo_cad_mcp::coaching_tool_index()
         .filter(|(name, _)| {
-            matches!(*name, "cad_project_model" | "cad_interface")
+            matches!(*name, "cad_project_model" | "cad_interface" | "cad_help")
                 || if sketch {
                     matches!(
                         *name,
