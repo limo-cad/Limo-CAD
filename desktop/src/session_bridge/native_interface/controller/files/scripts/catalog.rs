@@ -15,7 +15,7 @@ impl Example {
         match (self.id.as_str(), self.kind.as_str()) {
             (
                 "fillet-basics" | "annie-look-around" | "annie-first-design" | "annie-hole-size"
-                | "annie-print-fit",
+                | "annie-print-fit" | "annie-select" | "annie-wheel",
                 _,
             ) => "Start here",
             (_, "flagship-candidate") => "Complete designs",

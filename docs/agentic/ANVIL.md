@@ -93,7 +93,7 @@ cargo xtask annie --device-code --watch --source ./part.limo.jsonc
 
 Device sign-in is the default when neither `XAI_API_KEY` nor `LIMO_GROK_ACCESS_TOKEN` is set. You can still supply one of those variables to use a public API key or an externally managed subscription token.
 
-After sign-in Annie reads the account catalog with an authenticated GET to `/v1/models` on the selected route. It prefers Grok 4.7 and falls back to an offered, supported reasoning model when 4.7 is unavailable. Use `--models` to print the advertised IDs and recommended model without reading a design. Use `--model` or `LIMO_GROK_MODEL` to override the preference. [Grok model catalog](https://docs.grok.com/developers/rest-api-reference/inference/models#list-models)
+After sign-in Annie reads the account catalog with an authenticated GET to `/v1/models` on the selected route. It prefers Grok 4.7 and falls back to an offered, supported reasoning model when 4.7 is unavailable. Use `--models` to print the supported reasoning IDs advertised by the account and recommended model without reading a design. Use `--model` or `LIMO_GROK_MODEL` to override the preference. [Grok model catalog](https://docs.grok.com/developers/rest-api-reference/inference/models#list-models)
 
 Repeat `--project` to review saved projects in order with one approval. Annie checks all the files before prompting for sign-in and writes one report per project. Use `--watch` or `--source` with a single project.
 

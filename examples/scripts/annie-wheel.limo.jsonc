@@ -1,0 +1,176 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Annie: Fit an axle",
+  "starting_state": "empty",
+  "steps": [
+    {
+      "call": {
+        "group": "document/files",
+        "operation": "cad_set_document_name",
+        "arguments": {
+          "name": "Fit an axle"
+        }
+      }
+    },
+    {
+      "chapter": "Prepare one hole for the fit sample",
+      "note": "Compare two different pins with the same allowance.",
+      "duration_ms": 450
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Tile outline",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle",
+        "arguments": {
+          "mode": "two_point",
+          "p1": {
+            "x": 0,
+            "y": 0
+          },
+          "p2": {
+            "x": 30,
+            "y": 20
+          },
+          "ctrl_held": false
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Tile outline",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 8
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "id": "stock",
+      "call": {
+        "group": "solid/check",
+        "operation": "solid_scene",
+        "arguments": {}
+      },
+      "expect": {
+        "/errors": []
+      }
+    },
+    {
+      "let": {
+        "stock_top": {
+          "$select": {
+            "from": {
+              "$ref": "stock"
+            },
+            "path": "/bodies/0/faces",
+            "where": {
+              "/plane/normal/2": 1,
+              "/plane/origin/2": 8
+            },
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/refine",
+        "operation": "solid_hole",
+        "arguments": {
+          "body_id": {
+            "$ref": "stock",
+            "pointer": "/bodies/0/id"
+          },
+          "face_id": {
+            "$ref": "stock_top",
+            "pointer": "/id"
+          },
+          "position": {
+            "$project": {
+              "point": [
+                15,
+                10,
+                8
+              ],
+              "basis": {
+                "$ref": "stock_top",
+                "pointer": "/plane"
+              }
+            }
+          },
+          "diameter": 8,
+          "extent": {
+            "type": "through_all"
+          },
+          "style": "simple",
+          "flip": false,
+          "counterbore_diameter": 0,
+          "counterbore_depth": 0,
+          "countersink_diameter": 0,
+          "countersink_angle_deg": 90,
+          "bottom_style": "flat",
+          "drill_point_angle_deg": 118,
+          "thread": null
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/check",
+        "operation": "cad_compare_solids",
+        "arguments": {}
+      },
+      "expect": {
+        "/body_count": 1,
+        "/error_count": 0,
+        "/bodies/0/bbox_min": [
+          0,
+          0,
+          0
+        ],
+        "/bodies/0/bbox_max": [
+          30,
+          20,
+          8
+        ]
+      }
+    },
+    {
+      "view": "isometric",
+      "fit": true,
+      "duration_ms": 180
+    }
+  ]
+}

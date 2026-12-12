@@ -44,7 +44,7 @@ impl Drop for CoachingJob {
 
 enum SetupEvent {
     Approval(DeviceApproval),
-    Ready(Grok),
+    Ready(Box<Grok>),
     Failed(&'static str),
 }
 
@@ -133,7 +133,7 @@ fn start_setup(
             );
             if !worker_cancel.load(Ordering::Acquire) {
                 let event = match connected {
-                    Ok(client) => SetupEvent::Ready(client),
+                    Ok(client) => SetupEvent::Ready(Box::new(client)),
                     Err(error) => SetupEvent::Failed(public_error(&format!("{error:#}"))),
                 };
                 let _ = send.send(event);
@@ -270,7 +270,7 @@ pub(super) fn poll(world: &mut World, services: &NativeServices) {
             SetupEvent::Approval(approval) => cloud.approval = Some(approval),
             SetupEvent::Ready(client) => {
                 cloud.model = Some(client.model().into());
-                cloud.client = Some(Arc::new(Mutex::new(client)));
+                cloud.client = Some(Arc::new(Mutex::new(*client)));
                 cloud.approval = None;
                 cloud.setup = None;
                 cloud.status = None;
@@ -510,7 +510,6 @@ fn evidence(
                 .any(|word| name.split('_').any(|part| word == part))
         })
         .take(12)
-        .map(|(name, title)| (name, title))
         .collect();
     let mut result = json!({
         "intent": intent, "model_revision":receipt.revision, "canonical_length_unit":"mm",

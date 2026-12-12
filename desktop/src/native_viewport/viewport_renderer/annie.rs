@@ -409,6 +409,11 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
                     pose.joints[BROWS + 1].translation.y += 0.0009;
                     pose.joints[ARMS].rotation *= Quat::from_rotation_z(-0.24);
                 }
+                AnnieExpression::Curious => {
+                    pose.joints[BROWS + 1].translation.y += 0.0025;
+                    pose.joints[BROWS].translation.y -= 0.0005;
+                    pose.joints[ARMS + 1].rotation *= Quat::from_rotation_z(0.17);
+                }
                 AnnieExpression::Encourage => {
                     for side in 0..2 {
                         pose.joints[BROWS + side].translation.y += 0.0014;

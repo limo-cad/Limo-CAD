@@ -4,12 +4,14 @@ use limo_cad_session_publication::annie::finding::{
     plate_through_hole, rectangular_profile_bounds,
 };
 
-pub(super) const FIRST_RECIPE: &str = "annie-look-around";
+pub(super) const FIRST_RECIPE: &str = COURSE[0].recipe();
 const PROFILE: &str = "Tile outline";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Activity {
     Explore,
+    Select,
+    Axle,
     Tile,
     Hole,
     Fit,
@@ -17,20 +19,24 @@ pub(super) enum Activity {
 
 pub(super) type Progress = (Activity, Phase);
 
-const COURSE: [Activity; 4] = [
+const COURSE: [Activity; 6] = [
     Activity::Explore,
+    Activity::Select,
     Activity::Tile,
     Activity::Hole,
     Activity::Fit,
+    Activity::Axle,
 ];
 
 impl Activity {
     pub(super) fn for_recipe(id: &str) -> Option<Self> {
         COURSE.into_iter().find(|lesson| lesson.recipe() == id)
     }
-    pub(super) fn recipe(self) -> &'static str {
+    pub(super) const fn recipe(self) -> &'static str {
         match self {
-            Self::Explore => FIRST_RECIPE,
+            Self::Select => "annie-select",
+            Self::Axle => "annie-wheel",
+            Self::Explore => "annie-look-around",
             Self::Tile => "annie-first-design",
             Self::Hole => "annie-hole-size",
             Self::Fit => "annie-print-fit",
@@ -42,6 +48,8 @@ impl Activity {
     }
     pub(super) fn choices(self) -> [&'static str; 2] {
         match self {
+            Self::Select => ["Body", "Sketch"],
+            Self::Axle => ["Same gap", "Double gap"],
             Self::Explore => ["The view", "The part"],
             Self::Tile => ["Only taller", "Wider too"],
             Self::Hole => ["Hole only", "Whole plate"],
@@ -50,6 +58,8 @@ impl Activity {
     }
     pub(super) fn title(self) -> &'static str {
         match self {
+            Self::Select => "Find the solid",
+            Self::Axle => "Fit an axle",
             Self::Explore => "Look around a part",
             Self::Tile => "Make a taller tile",
             Self::Hole => "Fit a pin through",
@@ -58,6 +68,8 @@ impl Activity {
     }
     pub(super) fn hint(self) -> &'static str {
         match self {
+            Self::Select => "Look for the heavy piece",
+            Self::Axle => "Save room on both sides",
             Self::Explore => "Walk around a chair",
             Self::Tile => "Look at the bottom",
             Self::Hole => "Look at the rim",
@@ -66,6 +78,8 @@ impl Activity {
     }
     pub(super) fn pass(self) -> &'static str {
         match self {
+            Self::Select => "You picked the solid",
+            Self::Axle => "You kept the allowance",
             Self::Explore => "You found the top view",
             Self::Tile => "You made it taller",
             Self::Hole => "You widened the hole",
@@ -75,6 +89,8 @@ impl Activity {
     pub(super) fn demonstration(self) -> files::TutorPreviewAction {
         use limo_cad_mcp::lessons::Id;
         match self {
+            Self::Select => files::TutorPreviewAction::Lesson(Id::SelectionSolid),
+            Self::Axle => files::TutorPreviewAction::Lesson(Id::Measure),
             Self::Explore => files::TutorPreviewAction::Lesson(Id::SelectionSolid),
             Self::Tile => files::TutorPreviewAction::Extrude,
             Self::Hole => files::TutorPreviewAction::Lesson(Id::Hole),
@@ -83,6 +99,8 @@ impl Activity {
     }
     pub(super) fn help_query(self) -> &'static str {
         match self {
+            Self::Select => "Browser select bodies sketch Measure",
+            Self::Axle => "FDM orientation diametral clearance",
             Self::Explore => "CAD history drawing views orbit browser selection",
             Self::Tile => "extrude sketch design history measure",
             Self::Hole => "hole diameter through solid editing",
@@ -130,6 +148,13 @@ pub(super) fn phase(world: &World, owner: &DocumentContext) -> Option<Phase> {
 }
 
 pub(super) fn observe_view(world: &mut World, owner: &DocumentContext) {
+    if active(world, owner) == Some((Activity::Select, Phase::Edit)) {
+        let (document, _, view, _) = native_viewport::interface_view(world);
+        if document == owner.document_id && view.selected_body_ids.len() == 1 {
+            world.resource_mut::<Lesson>().phase = Phase::Complete;
+        }
+        return;
+    }
     if active(world, owner) != Some((Activity::Explore, Phase::Edit)) {
         return;
     }
@@ -191,8 +216,8 @@ pub(super) fn feedback(
     activity: Activity,
     phase: Phase,
 ) -> annie::Finding {
-    if activity == Activity::Explore {
-        return explore_feedback(model, phase);
+    if matches!(activity, Activity::Explore | Activity::Select) {
+        return explore_feedback(model, activity, phase);
     }
     if activity != Activity::Tile {
         return hole_feedback(model, activity, phase);
@@ -210,7 +235,7 @@ pub(super) fn feedback(
             "Picture lifting a stack of matching tiles. The bottom keeps the same outline.",
             "Try your prediction again.",
         ),
-        (Phase::Edit, Some((_, depth))) if (depth - 16.).abs() < 1e-6 => (
+        (Phase::Edit | Phase::Complete, Some((_, depth))) if (depth - 16.).abs() < 1e-6 => (
             "You made it taller",
             "Your tile is 16 mm tall. Its bottom is still 30 by 20 mm.",
             "Find the Sketch and Extrude steps. Which would you edit to make it wider?",
@@ -220,11 +245,19 @@ pub(super) fn feedback(
             "The tile is 8 mm tall. The sketch still sets the size of the bottom.",
             "Edit Extrude1 at the bottom. Change its distance to 16 mm and apply.",
         ),
-        (Phase::Edit | Phase::Complete, Some(_)) => (
-            "Check the extrusion distance",
-            "You changed the height. The bottom is still 30 by 20 mm.",
-            "Set Extrude1 to 16 mm. Inspect can show the current size.",
-        ),
+        (Phase::Edit | Phase::Complete, Some((_, depth))) => {
+            return annie::Finding {
+                title: "Check the extrusion distance".into(),
+                observation: format!("I see {depth} mm. The bottom stayed 30 by 20 mm."),
+                action: format!(
+                    "{} Extrude1 by {} mm to reach 16 mm.",
+                    if depth < 16. { "Increase" } else { "Decrease" },
+                    (depth - 16.).abs()
+                ),
+                body_id,
+                lesson: None,
+            }
+        }
         (_, None) => (
             "Find the original tile",
             "The practice tile has a different shape or a rebuild error.",
@@ -240,14 +273,21 @@ pub(super) fn feedback(
     }
 }
 
-fn explore_feedback(model: &serde_json::Map<String, Value>, phase: Phase) -> annie::Finding {
-    let activity = Activity::Explore;
+fn explore_feedback(
+    model: &serde_json::Map<String, Value>,
+    activity: Activity,
+    phase: Phase,
+) -> annie::Finding {
     let checked = checked_tile(model).filter(|(_, depth)| (*depth - 8.).abs() <= 1e-6);
     let (title, observation, action) = match (phase, checked) {
         (_, None) => ("Find the practice tile", "The original tile is missing or changed.", "Undo the edit to bring the tile back."),
+        (Phase::Predict, _) if activity==Activity::Select => (activity.title(),"The Browser lists what we have. Design History shows how we made it.","Which would you pick to measure the whole solid?"),
+        (Phase::RetryPrediction, _) if activity==Activity::Select => (activity.hint(),"A sketch is like a cookie cutter outline. I want the whole cookie.","Which one has thickness?"),
+        (Phase::Edit, _) if activity==Activity::Select => ("Pick the tile","Let’s check the whole piece before we change it.","Select Body1 in the Browser. Then try Inspect."),
+        (Phase::Complete, _) if activity==Activity::Select => (activity.pass(),"One body is selected. Its sketch and extrusion are still there.","Use Inspect to measure it. Where would you change its height?"),
         (Phase::Predict, _) => (activity.title(), "CAD means computer-aided design. Designers used to draw top and side views on paper. In Limo you can look at the same model from either direction.", "If you look straight down, what changes?"),
         (Phase::RetryPrediction, _) => (activity.hint(), "A chair looks different from behind. The chair itself stays the same shape.", "Try the prediction again."),
-        (Phase::Edit, _) => ("Look straight down", "The current view shows the top and sides together.", "Choose Top in the view controls. Look for the rectangle."),
+        (Phase::Edit, _) => ("Look straight down", "Let’s find a view that hides the sides.", "Choose Top in the view controls. Look for the rectangle."),
         (Phase::Complete, _) => (activity.pass(), "The shape is still the same tile. From above we can see its length and width.", "Try Isometric to see the sides again. Look for the steps that built the tile in Design History."),
     };
     annie::Finding {
@@ -264,8 +304,14 @@ fn hole_feedback(
     activity: Activity,
     phase: Phase,
 ) -> annie::Finding {
-    let print = activity == Activity::Fit;
-    let target = if print { 6.3 } else { 6. };
+    let print = activity != Activity::Hole;
+    let target = if activity == Activity::Axle {
+        8.3
+    } else if print {
+        6.3
+    } else {
+        6.
+    };
     let part = plate_through_hole(model).filter(|plate| {
         plate
             .size
@@ -285,6 +331,24 @@ fn hole_feedback(
             "The centered through-hole or the original plate is missing.",
             "Undo to the original plate, then edit only the hole diameter.",
         ),
+        (Phase::Predict, _, _) if activity==Activity::Axle => (activity.title(),
+            "Our new axle is 8 mm across. Keep the same 0.15 mm on each side.",
+            "Does a bigger pin need the same gap or double the gap to match that drawing?"),
+        (Phase::RetryPrediction, _, _) if activity==Activity::Axle => (activity.hint(),
+            "Trace a line across the hole. Gap, axle, gap. Each little gap is still 0.15 mm.",
+            "What changed when we swapped pins?"),
+        (Phase::Edit | Phase::Complete, Some(hole), _) if activity==Activity::Axle && (hole.diameter-target).abs()<=1e-6 => (activity.pass(),
+            "I see 8.3 mm. That leaves 0.15 mm on each side of a centered 8 mm axle.",
+            "Would printing the hole sideways change the roof? Compare two samples with a parent."),
+        (Phase::Edit | Phase::Complete, Some(hole), _) if (hole.diameter-target).abs()>1e-6 => {
+            let direction=if hole.diameter<target {"widen"}else{"shrink"};
+            return annie::Finding {
+                title: if activity==Activity::Hole {"Edit the hole in Design History"} else {"Make a fit sample"}.into(),
+                observation:format!("I measure {:.3} mm across. The center stayed put.",hole.diameter),
+                action:format!("Edit Hole1 to {direction} the bore by {:.3} mm. Set Diameter to {target} mm and apply.",(hole.diameter-target).abs()),
+                body_id, lesson:None,
+            };
+        }
         (Phase::Predict, _, false) => (activity.title(),
             "A 6 mm pin needs to pass through a 4 mm hole.",
             "If we widen the hole, what changes in this design?"),
@@ -297,18 +361,12 @@ fn hole_feedback(
         (Phase::RetryPrediction, _, true) => (activity.hint(),
             "The plastic is laid down in lines. Small bumps can make a same-size hole tight.",
             "Try your prediction again."),
-        (Phase::Edit, Some(hole), false) if (hole.diameter - target).abs() <= 1e-6 => (activity.pass(),
+        (Phase::Edit | Phase::Complete, _, false) => (activity.pass(),
             "The hole is 6 mm across, and the plate is still 30 by 20 mm.",
             "The pin and hole now match in CAD. What might change when we make them?"),
-        (Phase::Edit, Some(hole), true) if (hole.diameter - target).abs() <= 1e-6 => (activity.pass(),
+        (Phase::Edit | Phase::Complete, _, true) => (activity.pass(),
             "The 6.3 mm hole gives a 6 mm pin 0.3 mm of space across the diameter.",
             "Check a real test print with a parent. The same setting may fit differently on another printer."),
-        (Phase::Edit | Phase::Complete, _, false) => ("Edit the hole in Design History",
-            "Keep the hole center and the plate edges where they are.",
-            "Edit Hole1. Scroll to Diameter, set it to 6 mm, then apply."),
-        (Phase::Edit | Phase::Complete, _, true) => ("Make a fit sample",
-            "For this sample, try 0.3 mm extra across the hole. Printer results can vary.",
-            "Edit Hole1. Scroll to Diameter, set it to 6.3 mm, then apply."),
     };
     annie::Finding {
         title: title.into(),

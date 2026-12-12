@@ -136,7 +136,7 @@ impl Grok {
     pub fn list_models(device_code: bool) -> Result<Value> {
         let mut auth = Auth::connect(device_code, &mut print_approval, &|| false, None, true)?;
         let catalog = Catalog::discover(&http_agent(), &mut auth)?;
-        Ok(json!({"models": catalog.ids(), "recommended": catalog.preferred()}))
+        Ok(json!({"models": catalog.public_ids(), "recommended": catalog.preferred()}))
     }
 
     pub fn connect(model: Option<&str>, device_code: bool) -> Result<Self> {

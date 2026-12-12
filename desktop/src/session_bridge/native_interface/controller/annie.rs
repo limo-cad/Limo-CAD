@@ -164,7 +164,7 @@ struct Visual {
     inspectable: bool,
     practice: bool,
     tutor: bool,
-    choices: Option<[&'static str; 2]>,
+    choices: Option<([&'static str; 2], bool)>,
     next_lesson: Option<&'static str>,
     demonstration: Option<files::TutorPreviewAction>,
     muted: bool,
@@ -658,12 +658,15 @@ impl State {
             .filter(|activity| {
                 [activity.title(), activity.hint()].contains(&finding.title.as_str())
             })
-            .map(annie_tutor::Activity::choices);
+            .map(|activity| {
+                use annie_tutor::Activity::*;
+                (activity.choices(), matches!(activity, Select | Tile | Fit))
+            });
         let passed = tutor.filter(|activity| activity.pass() == finding.title);
         if tutor.is_some()
             && !has_rejection
             && !camera_motion_active(world)
-            && annie_tutor::narration(world, &finding.title)
+            && annie_tutor::narration(world, &format!("{} {}", finding.title, finding.observation))
         {
             presentation::hide_finished(world, owner);
             if annie_voice::AVAILABLE {
@@ -688,7 +691,11 @@ impl State {
             .map(|body_id| AnnieTarget {
                 document: owner.document_id.clone(),
                 body_id,
-                expression: if choices.is_some() {
+                expression: if annie_tutor::phase(world, owner)
+                    == Some(annie_tutor::Phase::RetryPrediction)
+                {
+                    AnnieExpression::Curious
+                } else if choices.is_some() {
                     AnnieExpression::Question
                 } else if passed.is_some() {
                     AnnieExpression::Encourage
@@ -975,11 +982,14 @@ fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> En
     let mut actions = vec![("Copy feedback", NativeCommand::Annie(Command::CopyFeedback))];
     if visual.tutor {
         actions.clear();
-        if let Some([correct, alternate]) = visual.choices {
+        if let Some(([correct, alternate], reverse)) = visual.choices {
             actions.extend([
                 (correct, NativeCommand::Annie(Command::TutorAnswer(true))),
                 (alternate, NativeCommand::Annie(Command::TutorAnswer(false))),
             ]);
+            if reverse {
+                actions.reverse();
+            }
         } else if visual.inspectable {
             actions.push(("Inspect", NativeCommand::Annie(Command::Inspect)));
         }

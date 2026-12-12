@@ -194,7 +194,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
     let features = model["document"]["history"]["features"]
         .as_array()
         .ok_or("Cannot read history")?;
-    let mut results = Vec::with_capacity(2);
+    let mut results = Vec::with_capacity(3);
     // Domain studies may rely on unchanged geometry. Branch only geometry-only models.
     if !snapshot.intents().is_empty() {
         return Err("Ideas are available for geometry-only designs");
@@ -206,11 +206,16 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             ("Wide two-hole plate", 72., 28., 5., 50.),
         ] {
             results.extend(
-                build_plate(name, width, height, depth, spacing)
+                build_plate(name, width, height, depth, Some(spacing))
                     .ok()
                     .map(Arc::new),
             );
         }
+        results.extend(
+            build_plate("Pin fit ladder", 48., 18., 4., None)
+                .ok()
+                .map(Arc::new),
+        );
     } else {
         let [source] = model["extrudes"]
             .as_array()
@@ -264,7 +269,7 @@ fn build_plate(
     width: f64,
     height: f64,
     depth: f64,
-    spacing: f64,
+    spacing: Option<f64>,
 ) -> Result<Idea, String> {
     let engine = AppState::new();
     call(
@@ -286,7 +291,11 @@ fn build_plate(
             "extent":{"type":"distance","distance":depth},"taper_angle_deg":0,"flip":false,"target_body_ids":[]
         }),
     )?;
-    for x in [(width - spacing) / 2., (width + spacing) / 2.] {
+    let bores = match spacing {
+        Some(pitch) => vec![((width - pitch) / 2., 5.5), ((width + pitch) / 2., 5.5)],
+        None => vec![(8., 6.), (24., 6.3), (40., 6.6)],
+    };
+    for (x, diameter) in bores {
         let scene = engine.solid_scene_snapshot();
         let body = scene.bodies.first().ok_or("Cannot locate the plate")?;
         let (face, plane) = body
@@ -301,12 +310,17 @@ fn build_plate(
             "solid_hole",
             json!({
             "body_id":body.id, "face_id":face.id, "position":{"x":u,"y":v},
-            "diameter":5.5,"extent":{"type":"through_all"},"style":"simple","flip":false,
+            "diameter":diameter,"extent":{"type":"through_all"},"style":"simple","flip":false,
                 "counterbore_diameter":0,"counterbore_depth":0,"countersink_diameter":0,
                 "countersink_angle_deg":90,"bottom_style":"flat","drill_point_angle_deg":118,"thread":null
             }),
         )?;
     }
+    let Some(spacing) = spacing else {
+        return finish(engine, name,
+            "One print compares three holes for a 6 mm pin. From the left in Top view, try 6, 6.3 and 6.6 mm.".into(),
+            "Measure each bore. Which is the smallest that slides without forcing? Check for wobble with a parent.");
+    };
     finish(
         engine,
         name,
