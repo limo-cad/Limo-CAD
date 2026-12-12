@@ -1,30 +1,45 @@
+//! Annie occupies the free strip at the side of the model. Stage her in
+//! camera space and send her behind the part whenever they could overlap.
 use super::*;
-use serde::Deserialize;
 use std::{
-    f32::consts::{FRAC_PI_2, PI},
+    f32::consts::PI,
     time::{Duration, Instant},
 };
 
-const MODEL: &[u8] = include_bytes!("../../../../assets/annie/studio/3d/annie.glb");
-const JOINTS: [&str; 11] = [
-    "Body",
-    "LeftLeg",
-    "RightLeg",
-    "LeftArm",
-    "RightArm",
-    "LeftPupil",
-    "RightPupil",
-    "LeftShin",
-    "RightShin",
-    "LeftBrow",
-    "RightBrow",
-];
+#[path = "annie_acting.rs"]
+mod acting;
+#[path = "annie_material.rs"]
+mod material;
+#[path = "annie_sculpt.rs"]
+mod sculpt;
+pub(super) fn install(app: &mut App) {
+    material::install(app);
+}
+
 const BODY: usize = 0;
 const FEET: usize = 1;
-const ARMS: usize = 3;
-const PUPILS: usize = 5;
-const SHINS: usize = 7;
-const BROWS: usize = 9;
+const SHINS: usize = 3;
+const ARMS: usize = 5;
+const ELBOWS: usize = 7;
+const HANDS: usize = 9;
+const PUPILS: usize = 11;
+const LIDS: usize = 13;
+const BROWS: usize = 15;
+const MOUTH: usize = 17;
+const FINGER: usize = MOUTH + 1;
+const COUNT: usize = FINGER + 1;
+
+fn sign(i: usize) -> f32 {
+    if i == 0 {
+        -1.
+    } else {
+        1.
+    }
+}
+fn ease(t: f32) -> f32 {
+    let t = t.clamp(0., 1.);
+    t * t * (3. - 2. * t)
+}
 
 #[derive(Resource, Default)]
 pub(super) struct Presence {
@@ -33,12 +48,11 @@ pub(super) struct Presence {
     owner: String,
     layout: Option<Layout>,
     view: Option<(ViewportCamera, UVec2)>,
-    walk: Option<Walk>,
-    last: Option<(CameraProjectionBasis, Pose)>,
-    docked: Option<Docked>,
     quiet_at: Option<Instant>,
     navigating: bool,
     wake: QuietWake,
+    last: Option<Staging>,
+    acting: acting::Director,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -49,129 +63,19 @@ struct Layout {
     requested: bool,
 }
 
-#[derive(Clone, Copy)]
-struct Parking {
-    foot: Vec3,
-    rotation: Quat,
-    scale: f32,
-    side: f32,
-}
-
 #[derive(Clone, Copy, PartialEq)]
 pub(super) struct Pose {
     root: Transform,
-    joints: [Transform; JOINTS.len()],
+    joints: [Transform; COUNT],
 }
 
-struct Walk {
-    start: Vec3,
-    parking: Parking,
-    from_focus: Vec3,
-    focus: Vec3,
-    first: usize,
-    steps: usize,
-    started: Instant,
+#[derive(Clone, Copy)]
+struct Staging {
+    // Horizontal and vertical anchor in NDC. Width in units of viewport height.
+    center: Vec2,
+    width: f32,
+    joints: [Transform; COUNT],
 }
-
-impl Walk {
-    fn new(parking: Parking, start: Vec3, from_focus: Vec3, focus: Vec3, now: Instant) -> Self {
-        let direction = parking.rotation.inverse() * (parking.foot - start);
-        let distance = direction.length() / parking.scale;
-        let steps = if distance < 0.004 {
-            0
-        } else {
-            (distance / 0.022).ceil() as usize
-        };
-        Self {
-            start,
-            parking,
-            from_focus,
-            focus,
-            first: usize::from(direction.x > 0.0),
-            steps: if steps > 0 { steps.max(2) } else { 0 },
-            started: now,
-        }
-    }
-
-    fn moving(&self, now: Instant) -> bool {
-        self.steps > 0
-            && now.saturating_duration_since(self.started).as_secs_f32() < self.steps as f32 * 0.24
-    }
-
-    fn pose(&self, now: Instant) -> Pose {
-        let elapsed = now.saturating_duration_since(self.started).as_secs_f32();
-        let focus = self
-            .from_focus
-            .lerp(self.focus, ease((elapsed / 0.28).min(1.0)));
-        let (foot, phase) = if self.steps == 0 {
-            (self.parking.foot, 0.0)
-        } else {
-            let phase = (elapsed / 0.24).min(self.steps as f32);
-            let foot = self
-                .start
-                .lerp(self.parking.foot, phase / self.steps as f32);
-            (foot, phase)
-        };
-        let rotation = self.parking.rotation;
-        let scale = self.parking.scale;
-        let local_focus = rotation.inverse() * (focus - (foot + Vec3::Z * (0.056 * scale)));
-        let gaze = gaze(local_focus);
-
-        let mut joints = [Transform::IDENTITY; JOINTS.len()];
-        joints[PUPILS].translation = gaze;
-        joints[PUPILS + 1].translation = gaze;
-        if phase < self.steps as f32 {
-            let step = phase.floor() as usize;
-            let fraction = phase.fract();
-            let swinging = self.first ^ (step % 2);
-            let rise = (PI * fraction).sin().powi(2);
-            let weight = if swinging == 0 { -1.0 } else { 1.0 };
-            joints[BODY].rotation = Quat::from_rotation_z(weight * rise * 0.13);
-            joints[BODY].translation = Vec3::new(-weight * 0.0024 * rise, 0.0018 * rise, 0.0);
-
-            for leg in 0..2 {
-                // A contact remains at its last landing in world space until
-                // that leg's next swing. The soles share the same floor.
-                let landing = |index: isize| {
-                    ((index as f32 + 1.0) / (self.steps as f32 - 1.0)).clamp(0.0, 1.0)
-                };
-                let previous = step as isize - if leg == swinging { 2 } else { 1 };
-                let mut progress = landing(previous);
-                if leg == swinging {
-                    progress += (landing(step as isize) - progress) * ease(fraction);
-                }
-                let contact = self.start.lerp(self.parking.foot, progress);
-                let lift = if leg == swinging { 0.010 * rise } else { 0.0 };
-                joints[FEET + leg].translation =
-                    rotation.inverse() * (contact - foot) / scale + Vec3::Y * lift;
-                joints[ARMS + leg].rotation =
-                    Quat::from_rotation_x(if leg == swinging {
-                        -0.42 * rise
-                    } else {
-                        0.30 * rise
-                    }) * Quat::from_rotation_z(if leg == 0 { -0.12 * rise } else { 0.12 * rise });
-            }
-        }
-        for leg in 0..2 {
-            let ankle = joints[FEET + leg].translation;
-            let shin = Vec3::Y * 0.016 + joints[BODY].translation - ankle;
-            joints[SHINS + leg] = Transform::from_translation(ankle)
-                .with_rotation(Quat::from_rotation_arc(Vec3::Y, shin.normalize_or_zero()))
-                .with_scale(Vec3::new(1.0, shin.length() / 0.016, 1.0));
-        }
-        Pose {
-            root: Transform::from_translation(foot)
-                .with_rotation(rotation)
-                .with_scale(Vec3::splat(scale)),
-            joints,
-        }
-    }
-}
-
-fn ease(t: f32) -> f32 {
-    t * t * (3.0 - 2.0 * t)
-}
-
 #[derive(Clone, Copy)]
 struct ScreenBounds {
     min: Vec2,
@@ -207,74 +111,6 @@ fn projected_bounds(camera: &CameraProjectionBasis, min: Vec3, max: Vec3) -> Opt
         }
     }
     Some(bounds)
-}
-
-fn clear_at(
-    camera: &CameraProjectionBasis,
-    occupied: ScreenBounds,
-    foot: Vec3,
-    scale: f32,
-    side: f32,
-) -> bool {
-    // A conservative envelope for the horn, articulated feet and arm swing.
-    let radius = 0.084 * scale;
-    let min = foot - Vec3::new(radius, radius, 0.0);
-    let max = foot + Vec3::new(radius, radius, 0.079 * scale);
-    projected_bounds(camera, min, max).is_some_and(|body| {
-        body.min.cmpge(Vec2::new(-0.95, -0.90)).all()
-            && body.max.cmple(Vec2::new(0.95, 0.80)).all()
-            && if side > 0.0 {
-                body.min.x > occupied.max.x + 0.025
-            } else {
-                body.max.x < occupied.min.x - 0.025
-            }
-    })
-}
-
-fn park(
-    camera: &CameraProjectionBasis,
-    occupied: ScreenBounds,
-    layout: Layout,
-    preferred_side: f32,
-) -> Option<Parking> {
-    let (focus, _) = project(camera, layout.focus)?;
-    let preferred_y = (focus.y * 0.45 - 0.32).clamp(-0.71, 0.38);
-    for side in [preferred_side, -preferred_side] {
-        let facing = (-camera.forward.truncate() - camera.right.truncate() * (0.90 * side))
-            .try_normalize()?;
-        let rotation =
-            Quat::from_rotation_z(facing.to_angle() + FRAC_PI_2) * Quat::from_rotation_x(FRAC_PI_2);
-        for y in [preferred_y, -0.58, -0.72, -0.40, -0.24, 0.0, 0.22] {
-            for size_factor in [2.55, 2.2, 1.8, 1.4] {
-                for x in [0.76, 0.83, 0.68, 0.60] {
-                    let ray = camera.forward
-                        + camera.right * (x * side * camera.aspect * camera.tangent)
-                        + camera.up * (y * camera.tangent);
-                    if ray.z >= -0.015 {
-                        continue;
-                    }
-                    let depth = (layout.min.z - camera.origin.z) / ray.z;
-                    if depth <= 0.0 {
-                        continue;
-                    }
-                    let foot = camera.origin + ray * depth;
-                    let screen_height = depth * camera.tangent;
-                    let scale =
-                        (screen_height * size_factor).min((layout.max - layout.min).length() * 2.6);
-                    if scale >= screen_height * 0.9 && clear_at(camera, occupied, foot, scale, side)
-                    {
-                        return Some(Parking {
-                            foot,
-                            rotation,
-                            scale,
-                            side,
-                        });
-                    }
-                }
-            }
-        }
-    }
-    None
 }
 
 const CAMERA_QUIET: Duration = Duration::from_millis(450);
@@ -315,131 +151,95 @@ impl QuietWake {
     }
 }
 
-/// A camera-relative resting pose. Keep the same screen anchor and
-/// apparent size while the model moves underneath the viewport.
-#[derive(Clone, Copy)]
-struct Docked {
-    screen: Vec2,
-    scale_per_half_height: f32,
-    rotation: Quat,
-    pupils: Vec3,
+fn frame(
+    camera: &CameraProjectionBasis,
+    layout: Layout,
+    size: Vec2,
+    teaching: bool,
+) -> (Vec2, f32) {
+    let space = projected_bounds(camera, layout.min, layout.max)
+        .map_or(0., |b| ((b.min.x + 1.) * 0.5 * size.x).max(0.));
+    let preferred = if teaching { 223. } else { 119. };
+    let min = if teaching { 148. } else { 94. };
+    let px = (space - 36.)
+        .clamp(min, preferred)
+        .min(size.x * 0.27)
+        .min(size.y * 0.32);
+    let center_x = 18. + 0.445 * px;
+    (Vec2::new(-1. + 2. * center_x / size.x, -0.37), px / size.y)
 }
 
-fn camera_rotation(camera: &CameraProjectionBasis) -> Quat {
-    Quat::from_mat3(&Mat3::from_cols(camera.right, camera.up, -camera.forward))
-}
-
-impl Docked {
-    fn capture(camera: &CameraProjectionBasis, pose: Pose) -> Option<Self> {
-        let (screen, depth) = project(camera, pose.root.translation)?;
-        Some(Self {
-            screen,
-            scale_per_half_height: pose.root.scale.x / (depth * camera.tangent),
-            rotation: camera_rotation(camera).inverse() * pose.root.rotation,
-            pupils: pose.joints[PUPILS].translation,
-        })
-    }
-
-    fn fallback() -> Self {
-        Self {
-            screen: Vec2::new(-0.76, -0.35),
-            scale_per_half_height: 1.4,
-            rotation: Quat::from_rotation_y(0.48),
-            pupils: Vec3::ZERO,
-        }
-    }
-
-    fn pose(self, camera: &CameraProjectionBasis, layout: Layout, inspect: bool) -> Pose {
+impl Staging {
+    fn place(self, camera: &CameraProjectionBasis, layout: Layout) -> Pose {
         let center = layout.min.midpoint(layout.max);
         let half = (layout.max - layout.min) * 0.5;
-        let span = half.length() * 2.0;
         let back = (center - camera.origin).dot(camera.forward) + half.dot(camera.forward.abs());
-        // Put the held rig behind the visible solids. If a designer pans
-        // geometry into this spot it can occlude Annie, never the reverse.
-        let per_depth = self.scale_per_half_height * camera.tangent;
-        let clearance = (1.0 - 0.12 * per_depth).max(0.5);
-        let depth = (back + span * 0.02).max(span * 0.2) / clearance;
-        let half_height = depth * camera.tangent;
-        let foot = camera.origin
-            + camera.forward * depth
-            + camera.right * (self.screen.x * camera.aspect * half_height)
-            + camera.up * (self.screen.y * half_height);
-        let scale = per_depth * depth;
-        let rotation = camera_rotation(camera) * self.rotation;
-        let mut joints = [Transform::IDENTITY; JOINTS.len()];
-        let pupils = if inspect {
-            gaze(rotation.inverse() * (layout.focus - foot) - Vec3::Y * (0.056 * scale))
+        // The articulated envelope is inside a sphere of radius 105 mm.
+        // The depth margin also scales with camera FOV and the chosen size.
+        let per_depth = 2. * self.width * camera.tangent / 140.;
+        let ray = camera.forward
+            + camera.tangent
+                * (camera.right * self.center.x * camera.aspect + camera.up * self.center.y);
+        let camera_rotation =
+            Quat::from_mat3(&Mat3::from_cols(camera.right, camera.up, -camera.forward));
+        let facing = Quat::from_rotation_arc(-camera.forward, -ray.normalize()) * camera_rotation;
+        let rotation = facing * Quat::from_rotation_x(0.164) * Quat::from_rotation_y(0.315);
+        // Project a conservative box including the extended pointer. Use a
+        // unit depth to avoid cancellation on distant assembly instances.
+        let mut safe_edge = f32::NEG_INFINITY;
+        for y in [-50., 54.] {
+            for z in [-27., 34.] {
+                let edge = ray + rotation * Vec3::new(86., y, z) * per_depth;
+                safe_edge = safe_edge.max(
+                    edge.dot(camera.right)
+                        / (edge.dot(camera.forward) * camera.aspect * camera.tangent),
+                );
+            }
+        }
+        // Only move in front of the grid when all visible bodies project
+        // beyond the entire gesture. Crossing that boundary changes depth
+        // without changing apparent size or pose.
+        let depth = if projected_bounds(camera, layout.min, layout.max)
+            .is_some_and(|b| b.min.x > safe_edge)
+        {
+            (center - camera.origin).dot(camera.forward) * 0.43
         } else {
-            self.pupils
+            (back + half.length() * 0.02).max(half.length() * 0.4)
+                / (1. - 105. * per_depth).max(0.25)
         };
-        joints[PUPILS].translation = pupils;
-        joints[PUPILS + 1].translation = pupils;
+        let scale = per_depth * depth;
+        let foot = camera.origin + ray * depth - rotation * Vec3::Y * (46. * scale);
         Pose {
             root: Transform::from_translation(foot)
                 .with_rotation(rotation)
                 .with_scale(Vec3::splat(scale)),
-            joints,
+            joints: self.joints,
         }
     }
 }
 
-fn gaze(local_focus: Vec3) -> Vec3 {
-    let direction = local_focus.normalize_or_zero();
-    Vec3::new(
-        direction.x * 0.0023,
-        direction.y * 0.0021,
-        -direction.xy().length_squared() * 0.0005,
-    )
-}
-
 pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option<Pose> {
     let now = Instant::now();
-    world.resource_scope(|world, mut presence: Mut<Presence>| {
+    world.resource_scope(|world, mut state: Mut<Presence>| {
         let model = world.resource::<ModelResource>();
         let cue = world
             .get_resource::<AnnieTarget>()
-            .filter(|target| target.document == model.session_id);
-        let expression = cue.map_or(AnnieExpression::Rest, |target| target.expression);
-        let target = cue.map(|target| target.body_id);
-        let express = |mut pose: Pose| {
-            match expression {
-                AnnieExpression::Rest => {}
-                AnnieExpression::Question => {
-                    pose.joints[BROWS].translation.y += 0.0021;
-                    pose.joints[BROWS + 1].translation.y += 0.0009;
-                    pose.joints[ARMS].rotation *= Quat::from_rotation_z(-0.24);
-                }
-                AnnieExpression::Curious => {
-                    pose.joints[BROWS + 1].translation.y += 0.0025;
-                    pose.joints[BROWS].translation.y -= 0.0005;
-                    pose.joints[ARMS + 1].rotation *= Quat::from_rotation_z(0.17);
-                }
-                AnnieExpression::Encourage => {
-                    for side in 0..2 {
-                        pose.joints[BROWS + side].translation.y += 0.0014;
-                    }
-                    pose.joints[ARMS + 1].rotation *= Quat::from_rotation_z(0.35);
-                }
-            }
-            pose
-        };
-        let owner_changed = presence.owner != model.session_id;
-        if owner_changed {
-            presence.owner.clone_from(&model.session_id);
-            presence.walk = None;
-            presence.last = None;
-            presence.docked = None;
-            presence.quiet_at = None;
+            .filter(|cue| cue.document == model.session_id);
+        let target = cue.and_then(|cue| cue.body_id);
+        let teaching = cue.is_some_and(|cue| cue.teaching || cue.viseme.is_some());
+        let expression = cue.map_or(AnnieExpression::Rest, |cue| cue.expression);
+        let viseme = cue.and_then(|cue| cue.viseme);
+        if state.owner != model.session_id {
+            *state = Presence {
+                owner: model.session_id.clone(),
+                ..default()
+            };
         }
-
-        let changed =
-            owner_changed || presence.observed != Some(observed) || presence.target != target;
-        let previous_layout = presence.layout;
-        if changed {
-            presence.observed = Some(observed);
-            presence.target = target;
+        if state.observed != Some(observed) || state.target != target {
+            state.observed = Some(observed);
+            state.target = target;
             let view = &world.resource::<PresentationResource>().0;
-            presence.layout = if view.mode == ViewportMode::Solid
+            state.layout = if view.mode == ViewportMode::Solid
                 && !model.transient_model
                 && !section_view::active(world)
             {
@@ -455,142 +255,55 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
                 None
             };
         }
-
+        let Some(layout) = state.layout else {
+            state.last = None;
+            state.acting = default();
+            return None;
+        };
         let view = world.resource::<CameraResource>().camera;
-        let changing_view = presence
+        let camera = camera_projection(view, (size.x as f32, size.y as f32))?;
+        let changed = state
             .view
             .replace((view, size))
             .is_some_and(|old| old != (view, size));
         let navigating =
             crate::session_bridge::native_interface::controller::camera_motion_active(world);
-        let navigation_changed =
-            std::mem::replace(&mut presence.navigating, navigating) != navigating;
-        // Capture in the previous camera before updating it. No new parking
-        // search or joint animation is driven by a camera sample.
-        if !owner_changed && (changing_view || navigation_changed) {
-            if presence.quiet_at.is_none() {
-                presence.docked = presence
-                    .last
-                    .and_then(|(camera, pose)| Docked::capture(&camera, pose));
-                presence.walk = None;
-            }
+        let handle = world.resource::<NativeInterfaceHandle>();
+        let navigation_changed = std::mem::replace(&mut state.navigating, navigating) != navigating;
+        if changed || navigation_changed {
             let deadline = now + CAMERA_QUIET;
-            presence.quiet_at = Some(deadline);
-            presence
-                .wake
-                .arm(deadline, world.resource::<NativeInterfaceHandle>().clone());
+            state.quiet_at = Some(deadline);
+            state.wake.arm(deadline, handle.clone());
         }
-
-        let Some(layout) = presence.layout else {
-            presence.last = None;
-            presence.walk = None;
-            presence.docked = None;
+        if navigating || state.quiet_at.is_some_and(|deadline| now < deadline) {
+            return state.last.map(|p| p.place(&camera, layout));
+        }
+        state.quiet_at = None;
+        let viewport = world.resource::<ViewportSizeResource>();
+        let logical = Vec2::new(viewport.logical_width, viewport.logical_height);
+        if logical.x < 240. || logical.y < 160. {
             return None;
+        }
+        let (center, width) = frame(&camera, layout, logical, teaching);
+        let focus = project(&camera, layout.focus).map_or(Vec2::ZERO, |p| p.0);
+        let gaze = ((focus - center) * Vec2::new(camera.aspect, 1.)).normalize_or_zero();
+        let cue = acting::Cue {
+            expression,
+            viseme,
+            gaze,
+            tracking: layout.requested,
         };
-        let camera = camera_projection(view, (size.x as f32, size.y as f32))?;
-        let camera_busy = navigating || presence.quiet_at.is_some_and(|deadline| now < deadline);
-        if camera_busy {
-            let pose = presence.docked.map(|docked| {
-                let mut pose = docked.pose(&camera, layout, false);
-                if let Some((_, previous)) = presence.last {
-                    pose.joints[BROWS..].copy_from_slice(&previous.joints[BROWS..]);
-                    pose.joints[ARMS..PUPILS].copy_from_slice(&previous.joints[ARMS..PUPILS]);
-                }
-                pose
-            });
-            return pose;
+        let (joints, active) = state.acting.sample(now, cue);
+        if active {
+            handle.request_redraw();
         }
-        let settled = presence.quiet_at.take().is_some();
-
-        let retarget = layout.requested
-            && previous_layout.is_some_and(|old| old.focus != layout.focus || !old.requested);
-        if let Some(docked) = presence.docked.filter(|_| !retarget || settled) {
-            let pose = express(docked.pose(&camera, layout, true));
-            presence.last = Some((camera, pose));
-            return Some(pose);
-        }
-        if previous_layout == Some(layout) && !settled {
-            if let Some(walk) = &presence.walk {
-                if walk.moving(now) {
-                    world.resource::<NativeInterfaceHandle>().request_redraw();
-                }
-                let pose = express(walk.pose(now));
-                presence.last = Some((camera, pose));
-                return Some(pose);
-            }
-        }
-
-        let occupied = projected_bounds(&camera, layout.min, layout.max);
-        let side = presence.walk.as_ref().map_or(-1., |walk| walk.parking.side);
-        let Some((parking, occupied)) = occupied.and_then(|bounds| {
-            park(&camera, bounds, layout, side).map(|parking| (parking, bounds))
-        }) else {
-            let docked = presence
-                .docked
-                .take()
-                .or_else(|| {
-                    presence
-                        .last
-                        .and_then(|(camera, pose)| Docked::capture(&camera, pose))
-                })
-                .unwrap_or_else(Docked::fallback);
-            let pose = express(docked.pose(&camera, layout, true));
-            presence.docked = Some(docked);
-            presence.walk = None;
-            presence.last = Some((camera, pose));
-            return Some(pose);
+        let stage = Staging {
+            center,
+            width,
+            joints,
         };
-
-        let previous = presence.walk.take();
-        let start = previous
-            .as_ref()
-            .filter(|walk| {
-                walk.parking.side == parking.side
-                    && previous_layout
-                        .is_some_and(|old| old.min == layout.min && old.max == layout.max)
-            })
-            .map(|walk| walk.pose(now).root.translation)
-            .filter(|start| {
-                retarget
-                    && (0.004..=0.26).contains(&(start.distance(parking.foot) / parking.scale))
-                    && clear_at(&camera, occupied, *start, parking.scale, parking.side)
-            })
-            .or_else(|| {
-                if !layout.requested
-                    || (!retarget
-                        && !owner_changed
-                        && previous_layout.is_some_and(|old| old.requested))
-                {
-                    return None;
-                }
-                // Take a short approach within the same clear peripheral strip.
-                // A camera-only change reuses the docked pose above.
-                let outward = camera.right.with_z(0.0).try_normalize()? * parking.side;
-                let point = parking.foot + outward * (parking.scale * 0.044);
-                [0., 0.25, 0.5, 0.75, 1.]
-                    .into_iter()
-                    .all(|t| {
-                        clear_at(
-                            &camera,
-                            occupied,
-                            point.lerp(parking.foot, t),
-                            parking.scale,
-                            parking.side,
-                        )
-                    })
-                    .then_some(point)
-            })
-            .unwrap_or(parking.foot);
-        let from_focus = previous.as_ref().map_or(layout.focus, |walk| walk.focus);
-        let walk = Walk::new(parking, start, from_focus, layout.focus, now);
-        if walk.moving(now) {
-            world.resource::<NativeInterfaceHandle>().request_redraw();
-        }
-        let pose = express(walk.pose(now));
-        presence.docked = None;
-        presence.walk = Some(walk);
-        presence.last = Some((camera, pose));
-        Some(pose)
+        state.last = Some(stage);
+        Some(stage.place(&camera, layout))
     })
 }
 
@@ -695,169 +408,12 @@ fn selection_point(
     })
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Glb {
-    nodes: Vec<GlbNode>,
-    meshes: Vec<GlbMesh>,
-    accessors: Vec<Accessor>,
-    buffer_views: Vec<BufferView>,
-    materials: Vec<Material>,
-}
-
-#[derive(Deserialize)]
-struct GlbNode {
-    name: String,
-    mesh: Option<usize>,
-    #[serde(default)]
-    translation: [f32; 3],
-}
-
-#[derive(Deserialize)]
-struct GlbMesh {
-    primitives: Vec<Primitive>,
-}
-
-#[derive(Deserialize)]
-struct Primitive {
-    attributes: Attributes,
-    material: usize,
-    mode: u32,
-    indices: Option<usize>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "UPPERCASE")]
-struct Attributes {
-    position: usize,
-    normal: usize,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Accessor {
-    buffer_view: usize,
-    #[serde(default)]
-    byte_offset: usize,
-    count: usize,
-    component_type: u32,
-    #[serde(rename = "type")]
-    shape: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct BufferView {
-    byte_offset: usize,
-    byte_length: usize,
-    byte_stride: Option<usize>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Material {
-    pbr_metallic_roughness: Pbr,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Pbr {
-    base_color_factor: [f32; 4],
-    metallic_factor: f32,
-    roughness_factor: f32,
-}
-
-fn vectors(asset: &Glb, bin: &[u8], index: usize) -> Option<Vec<[f32; 3]>> {
-    let accessor = asset.accessors.get(index)?;
-    let view = asset.buffer_views.get(accessor.buffer_view)?;
-    if accessor.component_type != 5126 || accessor.shape != "VEC3" || view.byte_stride.is_some() {
-        return None;
-    }
-    let data = bin.get(view.byte_offset..view.byte_offset.checked_add(view.byte_length)?)?;
-    let end = accessor
-        .byte_offset
-        .checked_add(accessor.count.checked_mul(12)?)?;
-    let data = data.get(accessor.byte_offset..end)?;
-    Some(
-        data.as_chunks::<12>()
-            .0
-            .iter()
-            .map(|vector| {
-                std::array::from_fn(|i| {
-                    f32::from_le_bytes(vector[i * 4..i * 4 + 4].try_into().unwrap())
-                })
-            })
-            .collect(),
-    )
-}
-
-struct Joint {
-    rest: Vec3,
-    parts: Vec<(Mesh, StandardMaterial)>,
-}
-
 pub(super) struct Rig {
     root: Entity,
-    joints: [(Entity, Vec3); JOINTS.len()],
+    joints: [(Entity, Vec3); COUNT],
 }
 
-/// Import the named rigid joints and unindexed triangles of the bundled
-/// studio export. Other GLB files are not accepted by this loader.
-fn mesh_parts() -> Option<[Joint; JOINTS.len()]> {
-    let length = u32::from_le_bytes(MODEL.get(12..16)?.try_into().ok()?) as usize;
-    let end = 20 + length;
-    if MODEL.get(..4)? != b"glTF"
-        || MODEL.get(16..20)? != b"JSON"
-        || MODEL.get(end + 4..end + 8)? != b"BIN\0"
-    {
-        return None;
-    }
-    let asset: Glb = serde_json::from_slice(MODEL.get(20..end)?).ok()?;
-    let bin = MODEL.get(end + 8..)?;
-    let mut joints = Vec::with_capacity(JOINTS.len());
-    for name in JOINTS {
-        let node = asset.nodes.iter().find(|node| node.name == name)?;
-        let mut parts = Vec::new();
-        for primitive in &asset.meshes.get(node.mesh?)?.primitives {
-            if primitive.mode != 4 || primitive.indices.is_some() {
-                return None;
-            }
-            let positions = vectors(&asset, bin, primitive.attributes.position)?;
-            let normals = vectors(&asset, bin, primitive.attributes.normal)?;
-            if positions.is_empty() || positions.len() != normals.len() || positions.len() % 3 != 0
-            {
-                return None;
-            }
-            let mut mesh = Mesh::new(
-                PrimitiveTopology::TriangleList,
-                RenderAssetUsages::RENDER_WORLD,
-            );
-            mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
-            mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
-            let pbr = &asset
-                .materials
-                .get(primitive.material)?
-                .pbr_metallic_roughness;
-            let [r, g, b, a] = pbr.base_color_factor;
-            let material = StandardMaterial {
-                base_color: Color::linear_rgba(r, g, b, a),
-                metallic: pbr.metallic_factor,
-                perceptual_roughness: pbr.roughness_factor,
-                cull_mode: None,
-                ..default()
-            };
-            parts.push((mesh, material));
-        }
-        joints.push(Joint {
-            rest: Vec3::from_array(node.translation),
-            parts,
-        });
-    }
-    joints.try_into().ok()
-}
-
-fn spawn_rig(world: &mut World) -> Option<Rig> {
-    let parts = mesh_parts()?;
+fn spawn_rig(world: &mut World) -> Rig {
     let root = world
         .spawn((
             Name::new("Annie the Anvil"),
@@ -865,37 +421,44 @@ fn spawn_rig(world: &mut World) -> Option<Rig> {
             Visibility::Hidden,
         ))
         .id();
-    let mut joints = [(root, Vec3::ZERO); JOINTS.len()];
-    for (index, joint) in parts.into_iter().enumerate() {
-        let parent = if (ARMS..SHINS).contains(&index) || index >= BROWS {
-            joints[BODY].0
-        } else {
-            root
-        };
+    let mut joints = [(root, Vec3::ZERO); COUNT];
+    let finish = world
+        .resource_mut::<Assets<material::Forged>>()
+        .add(material::Forged {
+            studio: Vec4::new(0.43, 1.13, 0.92, 0.),
+        });
+    for part in sculpt::model() {
+        let parent = part.parent.map_or(root, |i| joints[i].0);
+        let mesh = world.resource_mut::<Assets<Mesh>>().add(part.mesh);
         let entity = world
             .spawn((
-                Name::new(JOINTS[index]),
-                Transform::from_translation(joint.rest),
-                Visibility::Inherited,
-                ChildOf(parent),
-            ))
-            .id();
-        for (mesh, material) in joint.parts {
-            let mesh = world.resource_mut::<Assets<Mesh>>().add(mesh);
-            let material = world
-                .resource_mut::<Assets<StandardMaterial>>()
-                .add(material);
-            world.spawn((
                 Mesh3d(mesh),
-                MeshMaterial3d(material),
-                ChildOf(entity),
+                MeshMaterial3d(finish.clone()),
+                ChildOf(parent),
+                Transform::from_translation(part.pivot),
                 NotShadowCaster,
                 bevy::picking::Pickable::IGNORE,
-            ));
-        }
-        joints[index] = (entity, joint.rest);
+            ))
+            .id();
+        joints[part.joint] = (entity, part.pivot);
     }
-    Some(Rig { root, joints })
+    let shadow = world.resource_mut::<Assets<Mesh>>().add(sculpt::shadow());
+    let ink = world
+        .resource_mut::<Assets<StandardMaterial>>()
+        .add(StandardMaterial {
+            alpha_mode: AlphaMode::Blend,
+            unlit: true,
+            cull_mode: None,
+            ..default()
+        });
+    world.spawn((
+        Mesh3d(shadow),
+        MeshMaterial3d(ink),
+        ChildOf(root),
+        NotShadowCaster,
+        bevy::picking::Pickable::IGNORE,
+    ));
+    Rig { root, joints }
 }
 
 pub(super) fn apply(world: &mut World, pose: Option<Pose>, rig: &mut Option<Rig>) {
@@ -905,13 +468,7 @@ pub(super) fn apply(world: &mut World, pose: Option<Pose>, rig: &mut Option<Rig>
         }
         return;
     };
-    if rig.is_none() {
-        *rig = spawn_rig(world);
-    }
-    let Some(rig) = rig else {
-        eprintln!("Could not load the bundled Annie 3D asset");
-        return;
-    };
+    let rig = rig.get_or_insert_with(|| spawn_rig(world));
     world
         .entity_mut(rig.root)
         .insert((pose.root, Visibility::Inherited));
@@ -920,3 +477,7 @@ pub(super) fn apply(world: &mut World, pose: Option<Pose>, rig: &mut Option<Rig>
         world.entity_mut(*entity).insert(offset);
     }
 }
+
+#[cfg(test)]
+#[path = "annie_tests.rs"]
+mod tests;
