@@ -5,7 +5,7 @@ mod assessment;
 mod content;
 pub(super) use assessment::feedback;
 use content::Task;
-pub(super) use content::{recipes, Activity};
+pub(super) use content::{recipes, Activity, Demonstration};
 
 pub(super) type Progress = (Activity, Phase);
 
@@ -28,6 +28,7 @@ pub(super) enum Phase {
     RetryPrediction,
     Reset,
     Edit,
+    Partial,
     Inspect(u64),
     Observed,
     RetryTransfer,
@@ -144,6 +145,32 @@ pub(super) fn can_inspect(world: &World, receipt: &DocumentReceipt, body: u64) -
             && selected(world, receipt) == Some(body))
 }
 
+pub(super) fn show_top(
+    world: &mut World,
+    engine: &AppState,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Result<Value, String> {
+    let (activity, phase) = active(world, owner).ok_or("Lesson closed")?;
+    if activity.plan().show != Demonstration::TopView
+        || annie::has_rejection(world, owner, revision)
+    {
+        return Err("The demonstration has changed".into());
+    }
+    let result = view::apply(
+        engine,
+        world,
+        owner,
+        revision,
+        NativeCommand::Orient(ViewDirection::Top),
+    )?;
+    // A demonstration must never earn the learner's own camera observation.
+    if phase == Phase::Edit {
+        world.resource_mut::<Lesson>().phase = Phase::Reset;
+    }
+    Ok(result)
+}
+
 pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision: u64) {
     let Some((activity, phase)) = active(world, owner) else {
         return;
@@ -164,25 +191,36 @@ pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision:
     }
     let next = match &activity.plan().task {
         Task::Top { .. } => {
+            if camera_motion_active(world) {
+                return;
+            }
             let is_top = top(world, owner);
             match phase {
                 Phase::Reset if !is_top => Phase::Edit,
                 Phase::Edit if is_top => Phase::Observed,
-                Phase::Observed | Phase::RetryTransfer if !is_top => Phase::Edit,
                 _ => return,
             }
         }
         Task::Measure { .. }
             if !measure::active(world)
-                && matches!(phase, Phase::Edit | Phase::Reset | Phase::Inspect(_)) =>
+                && matches!(
+                    phase,
+                    Phase::Edit | Phase::Partial | Phase::Reset | Phase::Inspect(_)
+                ) =>
         {
             let receipt = DocumentReceipt {
                 owner: owner.clone(),
                 revision,
             };
+            let (document, _, view, _) = native_viewport::interface_view(world);
+            let partial = document == owner.document_id
+                && annie_live::installed(world, &receipt)
+                && (!view.selected_face_ids.is_empty() || !view.selected_edge_ids.is_empty());
             match (phase, selected(world, &receipt)) {
-                (Phase::Reset | Phase::Inspect(_), None) => Phase::Edit,
-                (Phase::Edit, Some(id)) => Phase::Inspect(id),
+                (Phase::Partial, None) if partial => return,
+                (_, None) if partial => Phase::Partial,
+                (Phase::Reset | Phase::Partial | Phase::Inspect(_), None) => Phase::Edit,
+                (Phase::Edit | Phase::Partial, Some(id)) => Phase::Inspect(id),
                 _ => return,
             }
         }
@@ -232,6 +270,16 @@ pub(super) fn answer(
     Ok(json!({"correct":correct,"question":step}))
 }
 
+pub(super) fn open_practice() -> annie::Finding {
+    let card = &content::COURSE.open_practice;
+    annie::Finding {
+        title: card.title.clone(),
+        observation: card.observation.clone(),
+        action: card.action.clone(),
+        body_id: None,
+        lesson: None,
+    }
+}
 pub(super) fn finish(world: &mut World) {
     world.remove_resource::<Lesson>();
 }

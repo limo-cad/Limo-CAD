@@ -56,8 +56,10 @@ pub(super) fn installed(world: &World, receipt: &DocumentReceipt) -> bool {
 }
 
 // Selection and tool changes need not advance the engine revision.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(super) struct Focus {
+    settings: Option<crate::app_preferences::Effective>,
+    ground_grid: bool,
     bodies: Vec<u64>,
     faces: Vec<u64>,
     edges: Vec<u64>,
@@ -98,6 +100,8 @@ impl Focus {
             }
         };
         Some(Self {
+            settings: app_settings::coaching_settings(world),
+            ground_grid: !view.hide_ground_grid,
             bodies: view.selected_body_ids.clone(),
             faces: view.selected_face_ids.clone(),
             edges: view.selected_edge_ids.clone(),
@@ -118,7 +122,6 @@ impl Focus {
     }
 
     pub(super) fn evidence(&self, world: &World, receipt: &DocumentReceipt) -> Value {
-        let (_, _, view, _) = native_viewport::interface_view(world);
         let geometry = native_viewport::interface_geometry(world);
         let ids = |values: &[u64]| values.iter().take(32).copied().collect::<Vec<_>>();
         let mut result = json!({
@@ -126,11 +129,11 @@ impl Focus {
             "selected_edges":ids(&self.edges),"selected_sketch_entities":ids(&self.entities),
             "selection_truncated":([&self.bodies,&self.faces,&self.edges,&self.entities].iter().any(|v|v.len()>32)),
             "selected_occurrence":self.occurrence,"selected_feature":self.feature,
-            "ground_grid_visible":!view.hide_ground_grid,
+            "ground_grid_visible":self.ground_grid,
             "history":history::annie_history(world,receipt),
             "last_measurement":measurement(world,receipt),
             "measure":measure::annie_state(world,receipt),
-            "lesson":annie_tutor::inspection(world,receipt),
+            "lesson":self.lesson.map(|(activity, phase)|json!({"recipe":activity.recipe(),"phase":phase,"help":activity.help_query()})),
             "finished_sketch_count":geometry.finished_sketches.len(),
             "active_sketch":geometry.active_sketch.map(|sketch|json!({
                 "entities":sketch.entities.len(),"constraints":sketch.constraints.len(),
@@ -189,7 +192,9 @@ pub(super) fn inspect(world: &World, receipt: &DocumentReceipt) -> Value {
     let Some(focus) = Focus::read(world, receipt) else {
         return json!({"status":"refreshing"});
     };
-    let workbench = focus.evidence(world, receipt);
+    let mut workbench = focus.evidence(world, receipt);
+    // Keep first attempts and audio preferences local to the supervised session.
+    workbench["lesson"] = annie_tutor::inspection(world, receipt).unwrap_or(Value::Null);
     // Names and titles come from the same registry used to dispatch MCP calls.
     // These are lookup suggestions. Inspection never executes a modeling command.
     let sketch = !workbench["active_sketch"].is_null();
@@ -213,7 +218,7 @@ pub(super) fn inspect(world: &World, receipt: &DocumentReceipt) -> Value {
     json!({"status":"current","document_id":receipt.owner.document_id,"epoch":receipt.owner.epoch,"revision":receipt.revision,
         "length_unit":"mm","workbench":workbench,"related_tools":tools,
         "operation":annie_cloud::last_operation(world,receipt),
-        "rejected":focus.rejection.is_some(),"rejection_event":annie::rejection_event(world,receipt),"settings":app_settings::coaching_preferences(world)["current"]})
+        "rejected":focus.rejection.is_some(),"rejection_event":annie::rejection_event(world,receipt),"settings":focus.settings})
 }
 
 #[cfg(test)]
@@ -240,9 +245,27 @@ mod tests {
             bodies: vec![],
         });
         let prior = Focus::read(world, &receipt).unwrap();
+        view.hide_ground_grid = !view.hide_ground_grid;
+        native_viewport::apply_interface_view(world, &document_id, None, Some(view.clone()))
+            .unwrap();
+        let grid = Focus::read(world, &receipt).unwrap();
+        assert_ne!(grid, prior);
+        annie_tutor::start(
+            world,
+            &receipt.owner,
+            annie_tutor::Activity::for_recipe("annie-select").unwrap(),
+        );
+        let lesson = Focus::read(world, &receipt).unwrap();
+        assert!(lesson.evidence(world, &receipt)["lesson"]
+            .get("first_prediction_correct")
+            .is_none());
+        assert!(inspect(world, &receipt)["workbench"]["lesson"]
+            .get("first_prediction_correct")
+            .is_some());
+        annie_tutor::finish(world);
         view.selected_face_ids = (1..=34).collect();
         native_viewport::apply_interface_view(world, &document_id, None, Some(view)).unwrap();
-        assert_ne!(Focus::read(world, &receipt).unwrap(), prior);
+        assert_ne!(Focus::read(world, &receipt).unwrap(), grid);
         let state = inspect(world, &receipt);
         assert_eq!(state["revision"], 1234);
         assert_eq!(state["workbench"]["selection_truncated"], true);

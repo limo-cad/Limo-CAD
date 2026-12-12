@@ -342,10 +342,12 @@ pub(super) fn annie_enabled(world: &World) -> bool {
         })
 }
 
+pub(super) fn coaching_settings(world: &World) -> Option<Effective> {
+    world.get_resource::<Settings>().map(Settings::effective)
+}
+
 pub(super) fn coaching_preferences(world: &World) -> Value {
-    let current = world
-        .get_resource::<Settings>()
-        .map(|settings| settings.effective());
+    let current = coaching_settings(world);
     json!({"current":current, "running_kernel":KernelPreference::running(), "available":{
         "theme":["system","light","dark"], "ui_scale":crate::app_preferences::UI_SCALE_OPTIONS,
         "locale":limo_cad_mcp::lessons::LOCALES,
