@@ -1,6 +1,8 @@
 # Learning with Annie
 
-[Course map and twelve lesson cards](annie-workshop.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie) · [Adversarial review](annie-teaching-notes.md)
+[Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie) · [Adversarial review](annie-teaching-notes.md)
+
+For a content-only walkthrough, read the [learner challenges](annie-rehearsals.md) and try a [fresh job](../../assets/annie/learning/tutor/return.md). The extended tutor conversations are authored teaching material. The Windows record covers the earlier wording.
 
 Turn **Annie** on. Choose **Learn**, then **Run in new design**. This makes a separate editable tab. Leave **Connect Grok** alone for a local lesson. Choose **Mute lesson** for captions only. Mute carries across lessons in this session.
 

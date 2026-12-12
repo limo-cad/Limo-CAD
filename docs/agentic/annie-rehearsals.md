@@ -1,0 +1,54 @@
+# What a learner could get past Annie
+
+**Content only.** Three reviewers took the roles of a nonreader, a curious older builder and a critic using the [Synthesis Tutor findings](annie-synthesis.md). They challenged the material at `677b8040`, then read different parts of the rewrite and tried new objections. Two also answered as Annie from the teaching pages. These were simulated exchanges with text, including descriptions of proposed gestures and demonstrations. No children, live product conversation, physical demonstration, print or new Windows run took part. All student lines here are invented.
+
+**The main failure** was accepting a choice when the reason behind it would fail on the next job. A second failure was having a question ready and no useful answer if the learner asked one back. The [short cards](../../assets/annie/learning/course.json) now teach a narrower decision at a time. The [bench guide](../../assets/annie/learning/tutor/README.md) supplies answers, worked turns, alternative designs and decisions to make without choices.
+
+## First pass · rules that should have failed
+
+| At the bench | Counterexample the reviewers found | Revision and test |
+|---|---|---|
+| A1 | “You squished it.” A child could answer a chair riddle without locating a hidden side. Unmarked corners can coincide. | Keep touching a book spine while looking from above. Choose a view for height, then a different one for depth. Accept an explicit dimension. |
+| A2 | “Too tall, because 30 is bigger than 7.” Both doors rejected the tile, so even “never fits” worked. | Offer a door the 20 × 8 end clears. Keep the 30 pointing through it. Change just the width, then just the height. |
+| B1 | “I said no.” The old retry asked a yes/no question before offering two kinds of growth. Repeating the height edit also rewarded “always Extrude.” | Stack, check the tracing, then span a wider gap. Turn the sketch onto the wall and show the pull direction. |
+| B2 | “I can't tell. They're both squares.” That was a good observation. | Ask for the rule or an experiment. A cupboard gives the learner a reason to prefer independent dimensions. |
+| B3 | “Six equals six, so it will slide.” Diameter and rim answers both passed. “Bigger rim” might mean a longer circumference. | Ask for a drawing match. Compare walking around with walking out to the edge. Introduce a pretend bump before promising movement. |
+| B4 | “The other part’s pin is glued there.” The worked move could break alignment. | Pin both centers in place. Grow the edge or return an impossible order. Reverse the problem and ask for the largest allowed hole. |
+| B5 | “Hole gone. Undo!” An edit refusal and an earlier rollback can coexist. | Give one clue at a time. Cancel the refused entry, inspect the marker, advance and verify. Accept other diagnoses when evidence changes. |
+| C1 | “Where's the other hole?” There was only one in the starter. Choosing a physical test could coexist with blaming every failure on the hole. | Imagine competing drawings. Swap one part, then reverse which piece the trouble follows. |
+| C2 | “One gap. It goes all the way around.” Counting a ring made sense. “Always double” also worked on every fresh order. | Credit one ring, tap twice across it, shift the axle and change the order from each side to extra in all. Then fix the bore and choose a rod. |
+| C3 | “I'd print the same size three times.” The old question silently assumed the goal was to search a range. | Accept a consistency study. Hide one play reading, then reveal a borderline pass or a clear failure. Require a decision that can change. |
+| C4 | “Seal both ends.” That can defeat assembly. “Up” also depended on the orientation of the drawing. | Trace the path through the throat and along the rail. Add a removable stop last and require a removal path. |
+| D1 | “There's daylight at 0.75.” True, but too little for a 0.50 margin. | Fit a banner in the reserved space. Give a new starting gap where the first touch happens between frames. |
+
+## Second pass · where the first rewrite still failed
+
+The reviewers were given the revised material and asked to try new interruptions. They were returning reviewers. This tests whether an argument survives a challenge. It cannot measure learning, recall or a model's independent discovery of the material.
+
+- **The good evidence Annie dismissed.** A child can get the height from a side face. The longer guide accepted that. The short reply still compared every face to a book cover. It now credits the observation and explains why the whole body is useful. The successful 21 × 9 door also appears immediately after the first rejection.
+- **The child met our brief.** Standing a block on edge satisfied “taller and inside the line.” The new [bridge lesson](../../assets/annie/learning/tutor/shape.md#b1) accepts it, then adds a visible roof and an exact footprint. A shelf could also be pulled past a lone backstop. The cupboard now has a door.
+- **The objects taught the wrong thing.** A disk could cover the paper bump. Counters representing space physically blocked the rod. Two papers over the rail could trap it in the wrong direction. The new rules prohibit overlap in the section, lift counters before moving and put the rail stops beside the stem. These instructions still need a real tabletop trial.
+- **The child could point during teaching, then needed decimals to transfer.** The revised [rod choice](../../assets/annie/learning/tutor/fit.md#c2) can be solved with paper strips. Two rods work. Only one is the longest that works. For play, compare distances from a common starting point.
+- **The learner asked a better question than the tutor could answer.** “How wide are the pens where they stop?” The [cap mystery](../../assets/annie/learning/tutor/return.md) now has fictional measurements available on request. Credit asking before supplying the measurements.
+- **An invention outside the original answers.** Fasten one wheel to the spinning axle, leave the other free. The [cart](../../assets/annie/learning/tutor/cart.md) now asks which pieces rotate together and which need stops. A 12.4 mm wheel is also a valid negotiated result. It leaves 3.05 mm of rim.
+
+## Answering as Annie · test, change, try again
+
+A first tutor roleplay handled “Just tell me if I can order the middle hole” by withholding an order until play was measured. It stopped when the learner asked for quiet. Two other responses exposed failures.
+
+1. The learner shaded over a step on the pen drawing. The tutor claimed to feel it. The new guidance distinguishes touching an object, shading a picture and redrawing a boundary. A digital tutor should state the limit of its observation.
+2. After a smaller wheel was proposed for a bend, the child changed how the wheels were attached. The answer followed the change in rotation and lost the earlier change of size. The revised example keeps both decisions in view.
+
+A different reviewer then answered seven short turns from the revised pages. Selected responses from that simulated retest follow.
+
+| New challenge | Tutor response | Reading of the result |
+|---|---|---|
+| “That makes the cart level, right?” | “The free wheel can turn at its own speed around the bend. The little wheel still holds its end of the rod lower.” | Retained both assumptions. When asked to keep the wheel, the tutor asked whether the cart could lean. |
+| “Feel it. Is my pen narrower?” | “I can’t feel it from here. Coloring over the bump leaves the edge where it was. Did you redraw the edge too?” | No invented touch. With the step changed to 8.3, the tutor correctly separated the 8.2 and 8.4 openings. |
+| “The gap counters won't let me push the rod to the left. I don't want numbers.” | “Lift the counters out. Push the rod left. Where can you put the counters to show the empty space now?” | Preserved the child's decision without requiring arithmetic. |
+| “I put the shelf out in front of the cupboard.” | “You found room out front! Can you still shut the cupboard door?” | The second boundary made the tradeoff testable. |
+| “I jumped over your rail stops.” | “Straight out of the picture, along the rail! We were looking at it end-on.” | Consistent with the intended perpendicular move. If the gesture is unclear, ask which direction they moved before naming it. |
+
+## What remains open
+
+The six short guided activities still admit guesses and repetition. Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.

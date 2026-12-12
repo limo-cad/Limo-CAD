@@ -1,0 +1,106 @@
+# Make a promise about the shape
+
+[Choose a question](README.md) · [Workshop and CAD checks](../../../../docs/agentic/annie-workshop.md#b--designing-parts)
+
+## B1
+
+**The bridge builder.** Trace one rectangular block on a sheet. “My bridge needs a taller support. The foot has to stay inside this line.” Give the learner two matching blocks. Try putting them beside each other yourself. “I used two. What did I break?” Let them correct you. If they stand the block on end, try it. “Taller and inside my line. You solved it. The builder just brought two more measurements.” Draw a roof line exactly two flat blocks high. “Now the foot must cover my whole tracing, and the top must just touch this roof.” Test the upright block against the new job. Draw the end of the stack. On the CAD tile ask them to point along the pull before editing. Call the flat drawing a *sketch* and the straight pull an *extrusion*.
+
+**If they ask for the whole move.** “Eight high, then another eight on top. My finger is at sixteen. I’d change Extrude1 to 16 mm.” Trace the first block again under the stack. Invite them to check a size you could accidentally have changed. The goal is one 30 × 20 × 16 solid. A stack with a seam models the size. Two loose parts could still slip apart. A single solid has no such joint.
+
+| Learner | Annie | Next decision |
+|---|---|---|
+| “Double means type a two.” | “Two tells us how many copies of the height. Each is eight. Let's count the jumps.” | Draw 0 → 8 → 16. Ask where two jumps of **five** would end. If they find 10, let them return to 8. |
+| “I made 16. Done.” | “I once made the right height and covered the bolt holes beside it. Can we check the feet?” | Compare an imagined 60 × 40 × 16 enlargement with the traced footprint. It meets one requirement and fails two. |
+| “Can I pull the other way?” | “Yes, if there’s room on that side. Two blocks can have the same height and start on opposite sides of the table.” | On paper shade above the start line, then below it. Ask which would run into a floor beneath the line. |
+| “Twice as tall needs twice as much plastic?” | “A solid block with the same base has twice the volume. A printer may leave spaces inside.” | In CAD the base is 600 mm² and 8→16 gives 4,800→9,600 mm³. A slicer estimate needs walls, top, bottom, infill and supports. |
+
+**Reverse the job.** Draw two bridge supports whose far edges are 34 mm apart. The old deck covers 30 mm along X. “Cover both outer marks. Keep the deck 8 mm thick and 20 mm from front to back.” On a new sketch let the child choose the rectangle length. 34 reaches both if aligned, more gives overhang if allowed. Pull 8. Check both marks and the thickness. A longer pull from the same horizontal outline cannot reach the marks.
+
+**If they invent a different route.** Drawing the end face 20 by 8 on a vertical plane and pulling 34 along the span also works. Ask what that changes about the next length edit. “Always edit Sketch for width” is as brittle as “always edit Extrude.” Identify the starting plane and the pull direction.
+
+## B2
+
+**Who told the second side to move?** Offer two identical paper squares. “I need one square lid and one shelf. Next month both get wider. My cupboard door still has to close.” Fold a sheet upright behind the shelf. Mark the front line and hinge a paper door there. Give the shelf 26 units of room between the two. If they pull the shelf forward, try shutting the door. Accept “I can't tell them apart.” The shapes tell us about today. The job tells us what rule to choose.
+
+**Act it out.** One hand points along the front edge, the other along the side. The child gives one strip of paper to the first hand. Under the first rule the other hand copies that length. Under the second rule each hand keeps its own strip. Make the first strip longer and freeze before moving the second hand. Let the child direct. Now inspect the two 25 mm sketches for an **Equal** relation or two separate driving dimensions. Name a *constraint* as a promise the sketch tries to keep during an edit.
+
+**A conversation worth having**
+
+> “Both say twenty-five. That means equal.”
+>
+> “They are equal today. I’m asking who gets tomorrow’s message when we change this one.”
+>
+> “But it says zero left to move.”
+>
+> “Right. The sketch can’t wiggle freely now. We can still edit a number that holds it there.”
+>
+> “Then how do I know?”
+>
+> “Find the rule between the two edges, or find two separate orders. I’ll change one on a copy when you’re ready.”
+
+With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 × 25 shelf, 10 high in both cases. A depth stop at 26 rejects the lid as a shelf. If they ask why anyone would want a loose sketch, let them move a side while choosing a size, then set the chosen size and check it. Zero free motion tells us nothing about whether we picked a useful rule.
+
+**If a rule refuses.** A square with adjacent sides linked cannot satisfy both 27 and 25. Sketch the corner. Let the child decide which promise to retire. For a square, keep Equal and one size. For this shelf remove the link before setting independent depth. A measurement that only reports length cannot drive the other side. If the actual error names another relation, follow it.
+
+**New job.** “A photo frame has to fit a picture twice as wide as it is tall. Should both sides copy each other?” A learner can arrange two identical strips end to end across and one up. If the height goes from 10 to 12, width should go from 20 to 24. Neither Equal nor two forgotten numbers keeps the ratio. Express the rule in words or a drawing. Check both sizes after editing. A proposed link must actually be present before claiming automatic updates.
+
+## B3
+
+**The wrong circle.** Mark a dot on paper. Draw a circle around it. “Take a walk from the middle to the paint. That's the radius. Keep walking from one wall through the dot to the other. That's the diameter.” Let a finger walk around the boundary too. Call that last trip the *circumference* only if useful. In the model, edit Hole1, keeping the center at (15, 10) in 30 × 20 × 8 stock. A through-hole must open on both faces.
+
+> “It's a bigger circle. The rim gets bigger.”
+>
+> “A longer walk around, yes. I meant this little bridge of material from the hole to the outside. Will that walk get longer too?”
+>
+> “It loses two.”
+>
+> “Let's give all two to the left side. Where did our middle dot go?”
+>
+> “It moved!”
+>
+> “Our pin has to stay lined up with that dot. Split the extra so it stays there.”
+
+**Give them the drawing.** Along the short direction the center stays 10 mm from each edge. Cover the last row and have them fill it by drawing before calculating.
+
+| Across the plate in mm | Left strip | Opening | Right strip | Check sum |
+|---|---|---|---|---|
+| Starter | 8 | 4 | 8 | 20 |
+| Drawing target | 7 | 6 | 7 | 20 |
+| Wider pin | 6 | 8 | 6 | 20 |
+
+- “Measure says three. Did I lose half?” → “If the report says radius, three takes us halfway. The whole trip is six.” Check the label and the round wall before doubling. A measured diameter of three is a different result.
+- “How did I add a feature and lose material?” → “History got a new instruction. This one removes a cylinder.” Compare the mass of the same material before and after, or the volume in CAD. At Ø6 the through cut removes π × 3² × 8 = 72π mm³ from the plain block.
+- “Can I just use Cut?” → “Yes. A circle cut all the way through can make this opening too. Hole keeps its diameter easy to find. A long slot needs a different outline.” Ask whether a round pin must stay in one place or adjust along a track. A blind pocket may look identical in Top. Check the far side or a section.
+- “Six against six will slide perfectly.” → “They match on the drawing. A bump would have nowhere to go.” Move to the [swap test](fit.md#c1) if the child wants evidence.
+
+**New case.** A dot sits 4 mm from the closest outside edge. Predict the strip for Ø6, then Ø8. The first leaves 1. The second touches the edge and leaves zero at that point. Draw it on paper. Do not depend on a CAD kernel accepting a zero-thickness result. If a strip is required, stop before contact.
+
+## B4
+
+**The other half of the joint.** A 10 mm opening has its center 6 mm from the left edge. Put a dot six squares in, then count five back toward the edge. Ask what remains. Give the learner two paper pieces with matching dots. “Now the shop wants three squares of material outside this hole. Which piece can we change?”
+
+**When movement is allowed** shift the center 2 mm inward. From the left the chain becomes 3 of rim, 5 to center. X = 8 with Y = 20 in the practice plate. Check against the actual side of the hole. A learner who measures to the center has included the radius. Have them cover the five squares inside the opening.
+
+**When the pin is fixed** keep the two dots together. “You caught something I missed. Moving the hole alone would make the parts miss.” Allow the child to extend the left edge 2 mm outward, keeping the physical center fixed. If the old edge was X = 0 it becomes X = −2, while the center stays X = 6 in the old coordinates. If the edge, axis and diameter are all fixed, a 3 mm rim is impossible. Ask which promise the customer can change. Do not accept shrinking the hole if the mating pin still needs Ø10.
+
+**“Will three be strong enough?”** “Three is the strip we promised to draw. I need to know what pulls on it, how hard, and what it’s made of.” Have the learner draw a load direction. A different material or layer direction could change the outcome. No load rating follows from the rim check.
+
+**Give away less.** Keep the center 7 mm from the nearest edge. The rim must be **at least** 3. Ask for two holes that meet it, then the largest. For instance Ø6 leaves 4 and Ø8 leaves 3. Larger than Ø8 fails. If a pin needs Ø9, the learner should surface the conflict.
+
+## B5
+
+**The vanishing hole.** Use a disposable copy of the known good plate. Record the last good picture, the history through Hole1 and one measurement. “I can't see the hole. What would you like to see before we fix anything?” Hide the answer column. Give the evidence the learner asks for. If they have no idea where to start, draw two clues, a closed eye and a storybook with a bookmark halfway through. “Should I check what’s hidden or where the story stopped?” Read the matching clue aloud. Let them point to the next move. Take the pictures away on a fresh case.
+
+| Evidence they find | Annie can say | Decision and check |
+|---|---|---|
+| The body is listed and hidden. | “The instruction is still there. Someone turned off the picture.” | Show the body. Check both faces. Leave history alone. |
+| They are looking along the flat plate from the side. | “The opening is behind the outside wall from here.” | Look down the hole axis. Check a section or the far face to distinguish a blind hole. |
+| A bad entry was refused. Good steps and their values are unchanged. | “That number never became part of the drawing.” | Cancel or correct the entry. Undo could discard a good step. |
+| Good Hole1 is beyond the active marker. | “We stopped the story just before the hole.” | Advance through Hole1. Check the rebuilt part. |
+| A named support fails before Hole1. | “The hole needs a face that this earlier step used to make.” | Read the first error. Restore a known lost support or repair that reference. Rebuild before blaming later features. |
+| The support and its dependent hole are both gone after a confirmed deletion. | “That one change took two steps away.” | If it is still the last action, undo that deletion in the copy. Otherwise return to the known good copy. |
+
+**Two clues at once, on paper.** “The marker was before Hole1. Then I tried a bad number on an earlier step and canceled it. Why is the hole still gone?” Canceling leaves the previous rollback in place. Ask where the marker is. Advance and check one solid, no errors, centered Ø6 through both faces. This is a fictional history puzzle. In a real file read the actual messages.
+
+**If they fear breaking it.** “Your original is safe in its own file. I can do the next experiment on my copy.” Demonstrate a view change first. If they want to quit, stop. A blocked edit is enough for today. It gives evidence about what was accepted and leaves rebuild repair for another day.
