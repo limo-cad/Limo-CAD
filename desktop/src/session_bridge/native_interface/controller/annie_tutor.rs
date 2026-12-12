@@ -192,14 +192,14 @@ pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision:
             owner: owner.clone(),
             revision,
         };
-        if world.resource::<Lesson>().selection.as_ref() != Some(&receipt) {
+        if phase != Phase::Edit && world.resource::<Lesson>().selection.as_ref() != Some(&receipt) {
             let mut lesson = world.resource_mut::<Lesson>();
             lesson.selection = None;
             lesson.phase = Phase::Edit;
         }
         if phase == Phase::Edit
             && !measure::active(world)
-            && native_viewport::interface_model_revision(world) == revision
+            && annie_live::installed(world, &receipt)
             && !native_viewport::interface_transient(world)
         {
             let (document, _, view, _) = native_viewport::interface_view(world);
@@ -537,4 +537,53 @@ fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
         return None;
     };
     Some((body.as_u64()?, extrude["extent"]["distance"].as_f64()?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use workspace::DocumentReceipt;
+
+    #[test]
+    fn annie_selection_needs_the_same_solid_revision_and_extents() {
+        let mut world = World::new();
+        let receipt = DocumentReceipt {
+            owner: DocumentContext {
+                window_id: "qa".into(),
+                document_id: "tile".into(),
+                epoch: 3,
+            },
+            revision: 7,
+        };
+        world.insert_resource(NativeRenderedDocument {
+            owner: receipt.owner.clone(),
+            revision: receipt.revision,
+            bodies: vec![],
+        });
+        assert!(annie_live::installed(&world, &receipt));
+        start(&mut world, &receipt.owner, Activity::Select);
+        let size = [30., 20., 8.];
+        measured(&mut world, &receipt, 4, size);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Predict));
+
+        let mut lesson = world.resource_mut::<Lesson>();
+        lesson.selection = Some(receipt.clone());
+        lesson.phase = Phase::Inspect(4);
+        let mut stale = receipt.clone();
+        stale.revision -= 1;
+        assert!(!annie_live::installed(&world, &stale));
+        measured(&mut world, &stale, 4, size);
+        let mut other = receipt.clone();
+        other.owner.epoch += 1;
+        assert!(!annie_live::installed(&world, &other));
+        measured(&mut world, &other, 4, size);
+        measured(&mut world, &receipt, 5, size);
+        measured(&mut world, &receipt, 4, [30., 20., 8.15]);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Inspect(4)));
+
+        measured(&mut world, &receipt, 4, [30., 20., 8.0000001]);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Complete));
+        observe_view(&mut world, &receipt.owner, receipt.revision + 1);
+        assert_eq!(phase(&world, &receipt.owner), Some(Phase::Edit));
+    }
 }
