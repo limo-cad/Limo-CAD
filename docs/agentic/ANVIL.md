@@ -53,7 +53,7 @@ When **Ideas** appears with a count, select it to open an editable draft in a ne
 
 ## Learn with Annie
 
-Select **Learn** in the Annie toolbar, or open **Annie: Make a taller tile** in the script library. Choose **Run in new design**. Annie asks you to predict what Extrude will change, reads her prompt aloud on Windows, and waits for a click. Use **Mute lesson** to keep the exercise on screen. Use **Show me** for the existing Extrude demonstration. The exercise checks the completed CAD model after each edit. [The lesson sequence](annie-learning.md)
+With Annie enabled, **Learn** starts with a camera exercise. To try the height lesson directly, open **Annie: Make a taller tile** in the script library. Choose **Run in new design**. Annie asks you to predict what Extrude will change, reads her prompt aloud on Windows, and waits for a click. Use **Mute lesson** to keep the exercise on screen. Use **Show me** for the existing Extrude demonstration. The exercise checks the completed CAD model after each edit. [The lesson sequence](annie-learning.md)
 
 ## Mechanical design practice
 
@@ -115,9 +115,9 @@ The observer reads the current model through MCP and writes the native finding t
 
 ## Annie in the native viewport
 
-The desktop starts with Annie disabled. Choose **Annie** and complete Grok device approval to enable her. **Learn** opens the [guided practice sequence](annie-learning.md). **Ask Annie** requests a focused explanation using the active revision, local Help and tool catalog. Voice narration and lesson checks run locally.
+The desktop starts with Annie disabled. Choose **Annie** to enable local guidance. For optional cloud help, choose **Connect Grok** and approve the device. **Learn** opens the [guided practice sequence](annie-learning.md). **Ask Annie** requests a focused explanation using the active revision, local Help and tool catalog. Voice narration and lesson checks run locally.
 
-For developer trials, run the prototype in a separate configuration and session registry. The preview flag enables the local viewport without account setup.
+For developer trials, run the prototype in a separate configuration and session registry. The preview flag changes the default on a fresh profile. Leave it off when testing normal startup.
 
 ~~~powershell
 $env:LIMO_CAD_ANNIE_PREVIEW = '1'
