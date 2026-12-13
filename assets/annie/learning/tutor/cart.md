@@ -63,6 +63,51 @@ Keep both proposals covered until the learner has picked a promise to protect. U
 
 **Challenge Annie.** “You gave me exactly three. What if the hole winds up a little to the left?” Move the center by 0.1 mm on paper. The thin side of the 12.3 mm wheel falls to 2.9 mm. With the same 6.3 mm bore, 12.5 mm outside restores the 3 mm minimum in this one case. It still has an off-center bore. Roll the paper wheel around that displaced point. Ask whether it will carry the books smoothly.
 
+### Half the tread, half the plastic?
+
+**Before opening the ideas.** Bring the completed C1 coupon and two large matching paper rings. An adult can draw and cut them from scrap card. Leave lots of paper around the hole. Stack them so the holes line up. Slide a rolled paper axle through both. The curved outside that meets the road is the tread. Run a fingertip from end to end inside the hole. This is the part that guides the axle.
+
+**Annie asks** “I want a lighter wheel. Can I make the part on the road half as wide and keep both ends of that guide? Show me what I can take away.” Give time to try. Accept a different solution that keeps the reach and the wall. Ask what would make them change their mind.
+
+- **Entry by pointing.** Take away the whole top ring. “Oops. Where does my finger come out now?” Put it back. Let the learner draw a smaller circle around the hole on the top ring. An adult trims **only the outside** of this ring. Touch the two ends again. Stack the scraps beside a whole ring. Which pile has more paper? A correct gesture can be the whole answer.
+- **If they say half.** “Half of *which part*? Show me what’s left upstairs.” Refit the scrap like a puzzle. Ask what would need to disappear for the scrap to weigh as much as the entire top ring. The thick center, called the hub, is doing a job.
+- **If they say both wheels are the same size.** “Which ruler says so?” Let them show the outside and the length along the axle. Ask for a third measurement that would tell them apart. Try tracing the face at the small end.
+- **If they cut the hole bigger.** “Have we kept our promise to the axle?” Try tipping the paper axle in both holes. Ask which edge could be trimmed without changing the hole.
+
+**Show me in Limo CAD.** In the C1 result choose **Wheel order**. The cart has room for a wheel 18 mm across. Keep at least 3 mm of wall measured outward from the hole on each side, including at the thin end. The stops on the axle are 5.4 mm apart. Enter **18**, **3**, **5.4** and **Check order**. The shop is trying 0.4 mm of total travel along the axle. That leaves a 5 mm wheel. Draw the 0.3 mm difference across the pin and hole in a different direction. Neither number is a general printing rule.
+
+Ask for a prediction before **Build in Creative**. Open **Full tread**. Save the idea separately, return to the coupon and open **Narrow tread with hub**. Look from the side. Trace the step in the air. In Design History, find what makes the center tall again. Select the whole body for volume. Use the circular edges for diameters. If you only have one design open, try [the saved pair](../../../../examples/annie/wheel-orders/README.md).
+
+<details>
+<summary>Open after the learner chooses a measurement</summary>
+
+In both designs check Ø18 outside, Ø6.3 straight through, 5 mm from end to end. On the second wheel check Ø12.3 at the hub and a 2.5 mm tread. The small end has (12.3 − 6.3) ÷ 2 = 3 mm of wall. The volumes are about 1,116.48 and 777.37 mm³. That's **30.4% less solid**. The two rulers that measured the biggest sizes missed the step.
+
+**Stretch.** Make a paper pattern for the part removed. Its outside diameter is 18. Draw the inside diameter at **12.3**, where the hub begins. The saving equals half of (18² − 12.3²) ÷ (18² − 6.3²). Why can we leave out π? Check by subtracting the measured volumes and dividing by the first. Try the same job with a wider wheel but the same proportions. The volume removed changes. Does the fraction change?
+
+**A good objection.** “I’d keep the heavy one.” What would make that a good choice? Try rolling the two paper stacks across a gap between two strips of card. Where does the narrow tread run relative to the slot? Would the stop touch the hub, pass through the hole or rub the shoulder? A smaller CAD volume cannot tell us about tipping, grip, endurance or filament used. An adult can compare slicer estimates with one material, orientation and profile. Record them as estimates. Save a separate line for a physical observation.
+
+</details>
+
+**Test Annie’s promise.** “My drawing passed. Then I measured the file for the printer. The wall was a whisker under 3. We haven’t printed yet. Where would you look?” Try a large circle with six equally spaced marks. Draw straight lines between the marks. Point to a place where the pencil cuts inside the curve. Repeat with more marks. Which gaps shrink? Ask the learner to show the two walls of our paper ring that become polygon edges.
+
+**Check the actual files.** The [export check](../../../../docs/agentic/annie-order-windows.md#the-thinnest-place) found 2.989 mm between the two outlines at the small end. A customer who needs a 3 mm minimum in the mesh has reason to send that file back. Before touching the order, ask “Can we get the wall back without changing the hole, the size on the road or the length along the axle?” Compare changing the tread width with growing the hub. Decide which one moves the edge we measured.
+
+**Try both.** In a copy of GuideHub, edit **Extrude1** from 2.5 to 3.5. See the shoulder move. Measure the top rings again. The end wall stayed the same. Now return to the C1 coupon and order **18, 3.1, 5.4**. The new hub grows to Ø12.5. The exported end wall measures 3.088 mm. This change costs just under 10 mm³ of CAD solid. Would you promise a 3 mm printed wall on that evidence? Ask what you would want to measure on the cooled part. Leave the record blank until there is a part to check.
+
+**New customer, no numbers on screen.** The axle grows from 6 to 8 mm. Allow the same difference across the hole. Keep the outside limit, wall and stops. Ask “Does my scrap ring get bigger or smaller? What has to grow?” Draw it before opening the C2 order. Let a prediction that got the direction right stand even if the arithmetic needed help.
+
+<details>
+<summary>Check the changed order and try to break it</summary>
+
+The 8.3 mm hole needs a 14.3 mm hub. The removable ring shrinks. CAD should show about **23.4%** saved. Ask for a limit that would leave nothing to trim. At **14.3, 3, 5.4** only the full tread remains. A single idea is the expected result.
+
+Now use **15, 3.5, 6.4**. Can you keep the axle, wall and outside limit together? Two walls and the hole need 15.3 mm. The inside length can be 6 mm. Negotiate a larger wheel, or try an 8 mm bore on a 7.7 mm axle. Ask what part of the cart would have to change. A third answer could be to renegotiate the wall with the customer and ask for evidence about loads. Declining the order is sound engineering when none of the promises can move.
+
+</details>
+
+**Check for transfer.** Hand the partner the two drawings without prices or volumes. Give them a cart with a narrow track and a wide slot. See whether they ask where the tread needs support before choosing the lighter design. Record the reason, the measurement they chose, and any hint that was needed.
+
 ## 3 · A customer returns
 
 Needs C1 and C3. “The wheel stays on now. It spins until I tighten the cap.” Ask the learner for two plausible causes and one observation that could separate them. Try the paper tube with fingers squeezing its ends and then with a little space. If the child immediately enlarges the bore, hold the ends together again. The bore already allowed rotation before tightening. That gives a reason to inspect the end faces first. A changed alignment could also matter.

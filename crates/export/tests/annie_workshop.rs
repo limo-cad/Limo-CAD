@@ -8,8 +8,18 @@ use std::{
 type Point = [f64; 3];
 
 struct Mesh {
+    volume: f64,
     vertices: Vec<Point>,
     edges: BTreeMap<(usize, usize), (usize, usize)>,
+}
+
+type Chord = ([f64; 2], [f64; 2]);
+
+fn distance([x, y]: [f64; 2], ([ax, ay], [bx, by]): Chord) -> f64 {
+    let dx = bx - ax;
+    let dy = by - ay;
+    let t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)).clamp(0., 1.);
+    (ax + t * dx - x).hypot(ay + t * dy - y)
 }
 
 impl Mesh {
@@ -98,7 +108,11 @@ impl Mesh {
             2 - 2 * holes
         );
         eprintln!("{name} in mm, {triangles} triangles, {volume:.3} cubic mm");
-        Self { vertices, edges }
+        Self {
+            vertices,
+            edges,
+            volume,
+        }
     }
 
     // For this straight-sided polygonal bore, the shortest center-to-wall
@@ -114,7 +128,7 @@ impl Mesh {
         top_d.min(bottom_d)
     }
 
-    fn opening_at(&self, x: f64, y: f64, z: f64, nominal: f64) -> f64 {
+    fn ring(&self, x: f64, y: f64, z: f64, nominal: f64) -> Vec<Chord> {
         let mut chords = Vec::new();
         for &(u, v) in self.edges.keys() {
             let [ax, ay, az] = self.vertices[u];
@@ -126,14 +140,20 @@ impl Mesh {
                 .iter()
                 .all(|r| (2. * r - nominal).abs() < 1e-4)
             {
-                let dx = bx - ax;
-                let dy = by - ay;
-                let t = (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)).clamp(0., 1.);
-                chords.push(2. * (ax + t * dx - x).hypot(ay + t * dy - y));
+                chords.push(([ax, ay], [bx, by]));
             }
         }
         assert!(chords.len() >= 24);
-        let d = chords.into_iter().reduce(f64::min).unwrap();
+        chords
+    }
+
+    fn opening_at(&self, x: f64, y: f64, z: f64, nominal: f64) -> f64 {
+        let d = self
+            .ring(x, y, z, nominal)
+            .into_iter()
+            .map(|edge| 2. * distance([x, y], edge))
+            .reduce(f64::min)
+            .unwrap();
         eprintln!("Z {z} mm. Nominal {nominal} mm, inscribed {d:.4} mm");
         assert!(d < nominal && d > nominal - 0.05);
         d
@@ -172,4 +192,69 @@ fn annie_cart_files_hold_the_promised_openings_at_print_scale() {
         let gap = ladder.inscribed_diameter(x, 9., d) - shaft;
         assert_eq!(gap > 0., d > 6.);
     }
+}
+
+#[test]
+fn annie_custom_wheels_keep_the_guide_length_and_save_less_than_half() {
+    macro_rules! wheel {
+        ($name:literal, $outside:expr, $width:expr, $bore:expr) => {{
+            let mesh = Mesh::read(
+                $name,
+                include_bytes!(concat!(
+                    "../../../examples/annie/wheel-orders/",
+                    $name,
+                    ".3mf"
+                )),
+                [$outside, $outside, $width],
+                1,
+            );
+            let opening = mesh.inscribed_diameter(0., 0., $bore);
+            (mesh, opening)
+        }};
+    }
+    let (full, opening) = wheel!("FullTread", 18., 5., 6.3);
+    let (hub, guide) = wheel!("GuideHub", 18., 5., 6.3);
+    assert!((opening - guide).abs() < 1e-4 && guide > 6.);
+    // Both ends of the smaller cylinder must survive tessellation. In
+    // particular, a hole and bounding box alone do not prove a step exists.
+    for z in [2.5, 5.] {
+        hub.opening_at(0., 0., z, 12.3);
+    }
+    let end_wall = |hub: &Mesh, diameter: f64| {
+        // On the flat end of the hub these disjoint contours are nested.
+        // Check vertex-to-segment distances in both directions, so no assumption
+        // about alignment or matching numbers of polygon sides is needed.
+        let outer = hub.ring(0., 0., 5., diameter);
+        let inner = hub.ring(0., 0., 5., 6.3);
+        let mut wall = f64::INFINITY;
+        for &a in &inner {
+            for &b in &outer {
+                for d in [
+                    distance(a.0, b),
+                    distance(a.1, b),
+                    distance(b.0, a),
+                    distance(b.1, a),
+                ] {
+                    wall = wall.min(d);
+                }
+            }
+        }
+        eprintln!("End wall between polygon boundaries {wall:.6} mm");
+
+        wall
+    };
+    let wall = end_wall(&hub, 12.3);
+    assert!((2.98..3.).contains(&wall));
+    let saving = 1. - hub.volume / full.volume;
+    let predicted = 0.5 * (18_f64.powi(2) - 12.3_f64.powi(2)) / (18_f64.powi(2) - 6.3_f64.powi(2));
+    assert!((saving - predicted).abs() < 0.002);
+    let (margin, adjusted_bore) = wheel!("MarginHub", 18., 5., 6.3);
+    assert!((opening - adjusted_bore).abs() < 1e-4);
+    margin.opening_at(0., 0., 2.5, 12.5);
+    let revised = end_wall(&margin, 12.5);
+    assert!((3.08..3.1).contains(&revised));
+    assert!(hub.volume < margin.volume && margin.volume < full.volume);
+    let (_, larger) = wheel!("RaiseLimit", 13.3, 4., 6.3);
+    let (_, smaller) = wheel!("ChangeAxle", 13., 4., 6.);
+    assert!(larger > 6. && smaller < 6.);
 }
