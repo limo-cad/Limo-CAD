@@ -3268,6 +3268,89 @@ fn standard_help_measure_choices() {
 }
 
 #[test]
+#[ignore = "consistency between local coaching context and rendered choices"]
+fn annie_visible_readings() {
+    private_display("print-fit", "light", 1.5, |t| {
+        let original = t.model();
+        t.click(&["Turn Annie on"]);
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        t.click(&["Measure"]);
+        t.ui(
+            "viewport",
+            json!({"gesture":"click","world":[18.15,10.,8.]}),
+        );
+        expect_reading(t, "Copy Diameter: 6.300 mm");
+        for (unit, factor) in [("none", 1.0), ("mm", 1.0), ("in", 25.4), ("cm", 10.0)] {
+            measure_choice(t, "Secondary units", unit);
+            for places in 0..=6 {
+                measure_choice(t, "Precision", &places.to_string());
+                let mut expected = format!("{:.places$} mm", 6.3);
+                if factor != 1.0 {
+                    expected.push_str(&format!(" ({:.places$} {unit})", 6.3 / factor));
+                }
+                expect_reading(t, &format!("Copy Diameter: {expected}"));
+                let v = t.ui("inspect", json!({}));
+                let display = &v["state"]["annie"]["workbench"]["measure"]["display"];
+                assert_eq!(display["reading"]["shown"], expected);
+                assert_eq!(display["reading"]["metric"], "6.3 mm");
+                assert_eq!(display["precision"], places.to_string());
+                assert_eq!(display["secondary"], unit);
+                if unit == "in" && places == 0 {
+                    assert_eq!(display["reading"]["finer"], "6.300 mm (0.248 in)");
+                    t.capture("zero-inches");
+                }
+            }
+        }
+        measure_choice(t, "Secondary units", "none");
+        measure_choice(t, "Precision", "3");
+        for show in [false, true] {
+            t.click(&["Show snap points"]);
+            pause(250);
+            let v = t.ui("inspect", json!({}));
+            assert_eq!(
+                v["state"]["annie"]["workbench"]["measure"]["display"]["snap_points"],
+                show
+            );
+        }
+        measure_choice(t, "Selection filter", "vertex");
+        for y in [0., 20.] {
+            t.ui("viewport", json!({"gesture":"click","world":[0.,y,8.]}));
+            pause(360);
+        }
+        for frame in ["none", "global", "first", "second"] {
+            measure_choice(t, "XYZ delta", frame);
+            expect_reading(t, "Copy Minimum distance: 20.000 mm");
+            let v = t.ui("inspect", json!({}));
+            let display = &v["state"]["annie"]["workbench"]["measure"]["display"];
+            assert_eq!(display["delta"], frame);
+            assert_eq!(display["reading"]["metric"], "20 mm");
+            assert_eq!(display["filter"], "vertex");
+            assert_eq!(
+                t.control(&["Copy Δ Y: 20.000 mm"], None).is_some(),
+                frame != "none"
+            );
+        }
+        measure_choice(t, "Selection filter", "geometry");
+        t.ui(
+            "viewport",
+            json!({"gesture":"click","world":[18.15,10.,8.]}),
+        );
+        expect_reading(t, "Copy Diameter: 6.300 mm");
+        measure_choice(t, "Precision", "0");
+        measure_choice(t, "Secondary units", "in");
+        expect_reading(t, "Copy Diameter: 6 mm (0 in)");
+        t.click(&["Close Measure"]);
+        t.click(&["Ask Annie about this design locally"]);
+        ask_local(t, "Why does it say zero inches?", "6.300 mm (0.248 in)");
+        check_local(t, "6 mm (0 in)");
+        t.capture("fractional");
+        t.click(&["Close answer"]);
+        assert_eq!(original, t.model());
+    });
+}
+
+#[test]
 #[ignore = "checks the printable partner challenge in ordinary Help with Annie off"]
 fn annie_rounding_sheet() {
     private_run("axle", |t| {

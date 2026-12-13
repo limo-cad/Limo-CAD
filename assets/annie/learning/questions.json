@@ -22,7 +22,9 @@
       "phrases": [
         "precision", "rounding", "rounded", "decimal places", "fewer digits",
         "more digits", "secondary units", "two units", "also show", "why two numbers",
-        "why did the number change", "where did the decimal go", "did the hole shrink"
+        "why did the number change", "where did the decimal go", "did the hole shrink",
+        "zero inches", "0 inches", "why does it say zero", "why does it say 0",
+        "why is it zero", "why is it 0", "why is the other number zero"
       ]
     },
     {

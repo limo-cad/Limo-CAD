@@ -216,6 +216,11 @@
       "observation": "I have no completed measurement for this version of the design.",
       "action": "Choose one face, edge or solid. Choose Ask here, then Measure pick. Close Measure and ask again."
     },
+    "rounded_zero": {
+      "title": "Where did the size go?",
+      "observation": "Last {label} showed {shown}. The same pick reads {finer} with more digits. A small size rounded to zero.",
+      "action": "Try one more decimal place at a time. When does the zero change?"
+    },
     "rounded": {
       "title": "A digit went missing",
       "observation": "Last {label} showed {shown}. The earlier pick measured about {metric}. Precision rounded the display.",
@@ -467,6 +472,7 @@
     "body": "rest",
     "history": "rest",
     "selected": "rest",
+    "rounded_zero": "curious",
     "rounded": "curious",
     "try_precision": "question",
     "report_body": "rest",
