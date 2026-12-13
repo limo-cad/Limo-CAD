@@ -111,6 +111,9 @@ impl Trial {
         r
     }
     fn attach_new(&mut self) {
+        self.attach_published(true)
+    }
+    fn attach_published(&mut self, require_solid: bool) {
         let deadline = Instant::now() + Duration::from_secs(40);
         while Instant::now() < deadline {
             pause(200);
@@ -130,7 +133,11 @@ impl Trial {
                     && fs::read(&path)
                         .ok()
                         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-                        .is_some_and(|doc| doc["extrudes"][0].is_object())
+                        .is_some_and(|doc| {
+                            doc["extrudes"][0].is_object()
+                                || (!require_solid
+                                    && doc["extrudes"].as_array().is_some_and(Vec::is_empty))
+                        })
                 {
                     let result = self.request(
                         "tools/call",
@@ -2494,8 +2501,10 @@ fn annie_guide_questions() {
                 })
                 .unwrap();
             let pos = [
-                c["center"]["x"].as_f64().unwrap() + radius,
-                c["center"]["y"].as_f64().unwrap(),
+                // The +X generator of the test pin projects onto its seam.
+                // Pick a quarter turn away, then verify the edge actually hit.
+                c["center"]["x"].as_f64().unwrap(),
+                c["center"]["y"].as_f64().unwrap() + radius,
                 c["center"]["z"].as_f64().unwrap(),
             ];
             eprintln!("{photo} {pos:?}");
@@ -2503,6 +2512,14 @@ fn annie_guide_questions() {
             pause(450);
             t.click(&["Ask Annie about this design locally"]);
 
+            check_local(
+                t,
+                if photo == "post" {
+                    "complete circle"
+                } else {
+                    "circular opening"
+                },
+            );
             let ask = if top {
                 "Would a 6 mm pin fit?"
             } else {
@@ -2521,4 +2538,35 @@ fn annie_guide_questions() {
             assert_eq!(t.model(), m);
         });
     }
+}
+
+#[test]
+#[ignore = "checks a whole body measurement and a tab round trip in an isolated Windows window"]
+fn annie_body_and_tab() {
+    private_run("print-fit", |t| {
+        let a = t.model();
+        let source = t.session.clone();
+        t.click(&["Turn Annie on"]);
+        t.click(&["Body1", "Body 1"]);
+        t.click(&["Ask Annie about this design locally"]);
+        check_local(t, "whole solid");
+        t.click(&["Measure pick"]);
+        pause(400);
+        t.click(&["Close Measure"]);
+        pause(360);
+        t.click(&["Ask Annie about this design locally"]);
+        t.click(&["Last measure"]);
+        check_local(t, "30 × 20 × 8 mm");
+        t.capture("body-report");
+        t.ui("file", json!({"command":"new"}));
+        t.attach_published(false);
+        assert_ne!(source, t.session);
+        assert!(t.control(&["Close answer"], None).is_none());
+        t.click(&["Previous document"]);
+        t.attach_new();
+        assert_eq!(source, t.session);
+        assert!(t.control(&["Close answer"], None).is_none());
+        assert_eq!(a, t.model());
+        eprintln!("New and return invalidated the old answer. Original model preserved.");
+    });
 }
