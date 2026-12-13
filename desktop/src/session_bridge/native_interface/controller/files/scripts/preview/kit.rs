@@ -29,6 +29,8 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("FitPin.3mf"),
     companion!("rounding", "OpeningA.limo"),
     companion!("rounding", "OpeningB.limo"),
+    companion!("frames", "QuarterTurn.limo"),
+    companion!("frames", "TwoStops.limo"),
     companion!("FitLadder.3mf"),
     (
         "pin-fit-ladder.limo",
@@ -164,8 +166,13 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         save_kit(&root).unwrap();
         let folder = root.join("Annie Cart Shop");
-        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 13);
-        for name in ["OpeningA.limo", "OpeningB.limo"] {
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 15);
+        for name in [
+            "OpeningA.limo",
+            "OpeningB.limo",
+            "QuarterTurn.limo",
+            "TwoStops.limo",
+        ] {
             let path = folder.join(name);
             limo_cad_project_file::ProjectArchive::decode(std::fs::read(path).unwrap()).unwrap();
         }

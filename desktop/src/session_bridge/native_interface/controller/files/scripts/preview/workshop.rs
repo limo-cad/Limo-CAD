@@ -47,6 +47,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("A1", 2, Some("annie-look-around")),
     sheet!("A2", 3, Some("annie-select")),
     sheet!("A2c", None, None),
+    sheet!("A2d", None, None),
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B2b", None, Some("annie-shelf")),
@@ -198,7 +199,7 @@ pub(super) fn choose(
                 return Err("Return to the worksheet first".into());
             }
             let export = match sheet(i)?.key {
-                "A2c" => Export::Cart,
+                "A2c" | "A2d" => Export::Cart,
                 "F1" => Export::Lids,
                 "B2b" => Export::Shelves,
                 _ => return Err("Choose a worksheet with companion models".into()),
@@ -484,7 +485,7 @@ pub(super) fn paint(
                     let top = y + 30. + row as f32 * pitch;
                     let (mode, glyph) = if SHEETS[i].recipe.is_some() {
                         ("CAD job", interface_shell::ribbon::Icon::Box)
-                    } else if SHEETS[i].key == "A2c" {
+                    } else if matches!(SHEETS[i].key, "A2c" | "A2d") {
                         ("3D kit", interface_shell::ribbon::Icon::Box)
                     } else if SHEETS[i].key.starts_with('P') {
                         ("Cutout", interface_shell::ribbon::Icon::Scissors)
@@ -689,7 +690,7 @@ pub(super) fn paint(
             }
             let (caption, choice) = match entry.key {
                 "B2b" => ("Save shelves", Choice::Companions(i)),
-                "A2c" => ("Save 3D kit", Choice::Companions(i)),
+                "A2c" | "A2d" => ("Save 3D kit", Choice::Companions(i)),
                 _ => ("Save book", Choice::Save),
             };
             button(
@@ -714,6 +715,8 @@ pub(super) fn paint(
                 message
             } else if entry.key == "A2c" {
                 "Open OpeningA and OpeningB from Annie Cart Shop.".into()
+            } else if entry.key == "A2d" {
+                "Open QuarterTurn from Annie Cart Shop.".into()
             } else if let Some(page) = entry.page {
                 format!("Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces.")
             } else {

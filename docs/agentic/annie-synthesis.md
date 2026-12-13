@@ -2,6 +2,12 @@
 
 **Borrow the way an idea can become something a child can move. Keep the child free to interrupt, change the problem and catch the tutor making a bad assumption.** If removing Annie’s praise, story and answer buttons leaves a good question and an object worth experimenting with, keep the lesson.
 
+## What to test in A2d
+
+Rechecked 13 December 2026. A [parent reporting on a trial](https://www.reddit.com/r/homeschool/comments/1dls4m3/synthesis_tutor_worth_it_or_not/) valued the reasoning behind the maths and wanted more freedom to ask a question. This is one independent account. The [provider’s FAQ](https://www.synthesis.com/tutor) describes checks throughout a lesson. Neither source shows what a child will do with this CAD task.
+
+In [Which way is X?](../../assets/annie/learning/tutor/look.md#a2d), pause when a learner asks which arrows the order uses. A request for missing information is a useful decision. A bare “same” could come from remembering the last answer. Ask them to move one endpoint so that answer becomes false. A positive pair with X and Y swapped looks plausible until the second arrow points left. Reverse the pick order while deliberately keeping the same part’s arrows, then change the turn and span for the new order. Record gestures and hints separately. These are proposed probes awaiting supervised observation.
+
 ## What the sources actually tell us
 
 Read on 12 December 2026. This is a qualitative reading of public accounts of the elementary math Tutor. I looked for descriptions of a particular interaction, including conflicting experiences. I excluded billing, camps, Teams and general claims about AI. Reviewers are self-selected. Ages, versions, time spent and independence of accounts vary. These reports cannot estimate how common an experience is or establish learning gains. A historical complaint is a scenario to test, with no inference that the current product behaves the same way.
