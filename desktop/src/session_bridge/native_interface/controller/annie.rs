@@ -15,6 +15,7 @@ mod panel;
 
 #[derive(Clone, PartialEq)]
 struct Note {
+    stock: Option<annie_tutor::ladder::ChangedStock>,
     part: Option<annie_tutor::Evidence>,
     review: Arc<Review>,
     assessment: Option<(Progress, Step)>,
@@ -670,6 +671,7 @@ impl Watch {
                 external
                     .filter(|review| review.finding.is_some())
                     .map(|review| Note {
+                        stock: None,
                         part: None,
                         review: Arc::new(review),
                         assessment: None,
@@ -721,7 +723,14 @@ impl Watch {
                 None,
             ),
         };
+        let stock = match assessment {
+            Some(((activity, _), Step::Repair)) if activity.fit_coupon() && part.is_none() => {
+                annie_tutor::ladder::ChangedStock::read(&model)
+            }
+            _ => None,
+        };
         let note = Note {
+            stock,
             part,
             review: Arc::new(Review {
                 session_id: receipt.session_id.clone(),
@@ -823,6 +832,7 @@ impl State {
                 .ok()
                 .flatten()
                 .map(|session_id| Note {
+                    stock: None,
                     part: None,
                     assessment: None,
                     review: Arc::new(Review {
@@ -834,10 +844,37 @@ impl State {
         } else {
             self.feed.current(services, owner, generation, progress)
         };
+        let mut compare_ends = None;
+        if let Some(Note {
+            stock: Some(stock),
+            review,
+            ..
+        }) = &mut note
+        {
+            let receipt = workspace::DocumentReceipt {
+                owner: owner.clone(),
+                revision: generation,
+            };
+            if !annie_live::installed(world, &receipt)
+                || native_viewport::interface_transient(world)
+            {
+                self.hide(world);
+                return (0., None);
+            }
+            if let Some(diagnosis) = stock.diagnosis(world, &receipt) {
+                Arc::make_mut(review).finding = Some(diagnosis);
+                let (_, camera) = native_viewport::interface_camera_snapshot(world);
+                let gaze = Vec3::from_array(camera.position) - Vec3::from_array(camera.target);
+                compare_ends = Some(annie_tutor::Demonstration::GuideEnd {
+                    bottom: gaze.normalize_or_zero().dot(Vec3::Z) > -0.9999,
+                });
+            }
+        }
         if let Some(Note {
             part: Some(part),
             assessment: Some(((activity, _), step)),
             review,
+            ..
         }) = &mut note
         {
             if activity.ladder() || activity.restore() || activity.pose() || activity.fit_coupon() {
@@ -921,6 +958,13 @@ impl State {
                 note
             } else if assessment.is_some_and(|(_, step)| step == Step::Repair)
                 && (q == Topic::Part
+                    || (q == Topic::Reply
+                        && compare_ends.is_some()
+                        && matches!(
+                            interaction.query,
+                            annie_tutor::Query::Lesson("why" | "diameter" | "around" | "two_radii")
+                                | annie_tutor::Query::Reading { .. }
+                        ))
                     || (q == Topic::Reply
                         && matches!(
                             interaction.query,
@@ -1073,7 +1117,7 @@ impl State {
             next_lesson: passed
                 .and_then(annie_tutor::Activity::next)
                 .map(annie_tutor::Activity::recipe),
-            demonstration: tutor.map(|a| a.demonstration(step)),
+            demonstration: tutor.map(|a| compare_ends.unwrap_or_else(|| a.demonstration(step))),
             muted: tutor.is_some() && annie_tutor::muted(world),
             page,
             pages: page_count,

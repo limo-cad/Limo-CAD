@@ -611,7 +611,7 @@ fn history_plate(model: &serde_json::Map<String, Value>) -> Option<Evidence> {
     })
 }
 
-fn checked_extrusion(
+pub(super) fn checked_extrusion(
     model: &serde_json::Map<String, Value>,
     hole_count: usize,
     active: usize,

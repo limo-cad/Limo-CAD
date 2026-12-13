@@ -94,6 +94,10 @@ pub(super) enum Task {
 pub(in super::super) enum Demonstration {
     TopView,
     MeasureRim,
+    #[serde(skip)]
+    GuideEnd {
+        bottom: bool,
+    },
     RimPractice,
     HistoryPractice,
     PosePractice,
@@ -104,6 +108,13 @@ pub(in super::super) enum Demonstration {
 impl Demonstration {
     pub(in super::super) fn command(self) -> NativeCommand {
         let preview = match self {
+            Self::GuideEnd { bottom } => {
+                return NativeCommand::Orient(if bottom {
+                    ViewDirection::Bottom
+                } else {
+                    ViewDirection::Top
+                })
+            }
             Self::PosePractice => {
                 return NativeCommand::File(files::FileCommand::OpenExample(
                     "annie-pose-show".into(),
@@ -205,6 +216,8 @@ pub(super) struct Trace {
 #[serde(deny_unknown_fields)]
 pub(super) struct Course {
     pub rim_trace: Trace,
+    pub open_stock: Card,
+    pub capped_stock: Card,
     pub rejection: Recovery,
     pub lessons: Vec<Plan>,
     pub conversation: Conversation,
