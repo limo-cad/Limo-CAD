@@ -114,6 +114,18 @@ Compare the 4 mm ladder with the 8 mm [deep ladder](../../../../examples/annie/d
 
 **“Which way is best?”** “For this opening I'd start with the axis upright to avoid a roof across it. A different job could change my mind.” Ask where the part is pulled, which face must be smooth and whether support can be removed. [Local FDM guidance](../../../../knowledge/machine-design/concepts/am-fdm-holes-fit-allowances.md) gives reasons to test. Save any real observation separately in the [bench record](../../../../docs/agentic/annie-workshop.md#parent-bench-check).
 
+### Did the printer shrink it?
+
+Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a sketch of a circle with dots on its rim, then connect the dots. “Could a hole get smaller while the printer is still off?” Let the learner lay a strip along one straight side. For a younger learner, draw a square inside the circle first. Put a finger in a gap between the square and the curve.
+
+**If they say the corners touch.** “Yes. What happens halfway to the next corner?” The closest point is on the straight segment between corners. Put more dots on the same circle and repeat.
+
+**If they say the file lost all the clearance.** Compare the saved mesh to the CAD drawing. The largest centered circle inside this 6.3 mm polygonal opening is about 6.276 mm across. A centered 6 mm circular rod still has about 0.276 mm spare across, before slicing. That number belongs to these exports. It is neither an instruction to add 0.024 mm to every hole nor a measurement of a printed part.
+
+**If they say every same-size pair sticks.** Equal polygons could nest when their corners line up. What happens when you twist just one? Try two copies of the same paper square. A fit that depends on lining up the corners would be a poor bet for a wheel that has to turn. Ask what evidence a real printer test could add.
+
+**New case.** In the same kit, a 6.6 mm opening accepts a centered circle about 6.575 mm across. Can it still wobble even though it lost a little room during export? Ask the learner to choose which pair to print first and say what would change their mind.
+
 ## F1
 
 ### Each pin fits. Why does the lid jam?

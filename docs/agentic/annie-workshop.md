@@ -227,6 +227,8 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 ### C3 · The one-print decision
 
+Use **Help → Annie’s workshop → Save 3D kit** to get the [plate, test pin, ladder, two wheel designs and record](../../examples/annie/print/README.md) in one folder. Before printing, try [Did the printer shrink it?](../../assets/annie/learning/tutor/fit.md#did-the-printer-shrink-it) to test the assumption that only the printer can change a size.
+
 **Goal** Choose a useful experiment and allow the result to rule out every candidate.
 
 **Ask** “We can try three holes with the same 6 mm pin. What would you like to learn?” Invite a sketch before showing proposals. Compare searching for a useful size with checking variation at one size. In a blank design enable **Creative**. Open the compact plate, wide plate and pin fit ladder, returning to the blank tab each time. Save the ladder separately or open the [editable ladder](../../examples/annie/pin-fit-ladder.limo). Decide what counts as sliding freely and how much sideways play is acceptable **before** testing.
@@ -291,6 +293,8 @@ The driven gap closes at 5 mm per second from 4 mm. The latest ideal stop with 0
 </details>
 
 ## E · The cart shop
+
+After C1, use **Creative** on the verified coupon. Save separate designs for each idea. [Change the promise](../../assets/annie/learning/tutor/cart.md#change-the-promise-then-check-it-in-limo-cad) includes a counterexample in which Annie’s nominal rim passes but a displaced hole fails.
 
 Bring a drawing or a new design. Use the [three visits and folded solution](../../assets/annie/learning/tutor/cart.md). An adult may operate the mouse while a child directs each change. Accept a drawing that exposes a conflict before building.
 

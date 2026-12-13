@@ -1,4 +1,46 @@
 {
+  "rejection": {
+    "extrude": {
+      "title": "Extrude was rejected",
+      "observation": "The solid didn’t change. Trace the loop you wanted to pull.",
+      "action": "Is it closed? Check the direction arrow and which body it reaches."
+    },
+    "hole": {
+      "title": "Hole was rejected",
+      "observation": "I can’t place that hole yet. Which face should it start on?",
+      "action": "Check that the center lands on the face and the diameter makes sense."
+    },
+    "lost_face": {
+      "title": "Hole was rejected",
+      "observation": "CAD could not find face {face}. Your part is unchanged.",
+      "action": "Point to the flat face you meant. Pick it again, then check the center."
+    },
+    "edge": {
+      "title": "Edge change was rejected",
+      "observation": "The edge kept its old shape. Let’s see what’s nearby.",
+      "action": "Follow it to both ends. Where is the least room for the new shape?"
+    },
+    "combine": {
+      "title": "Combine was rejected",
+      "observation": "I still see the previous result. Which part should we keep?",
+      "action": "Check the target, the tool and where they need to meet."
+    },
+    "solid": {
+      "title": "The solid stayed put",
+      "observation": "The last operation was rejected. Let’s find the first clue.",
+      "action": "Check the inputs and the faces on the last good step in History."
+    },
+    "assembly": {
+      "title": "Assembly change was rejected",
+      "observation": "Picture the two parts moving. What should stay still?",
+      "action": "Check each joint’s references. Is another joint holding them still?"
+    },
+    "sketch": {
+      "title": "Sketch change was rejected",
+      "observation": "The last change didn’t take. Point to what you meant to move.",
+      "action": "Check the selection. Which dimensions or constraints already hold it?"
+    }
+  },
   "recover": {
     "title": "Find the starting part",
     "observation": "I can’t confirm the practice shape and its history.",

@@ -126,7 +126,21 @@ static CONCEPTS: LazyLock<std::collections::HashMap<String, Concept>> = LazyLock
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+pub(super) struct Recovery {
+    pub extrude: Card,
+    pub hole: Card,
+    pub lost_face: Card,
+    pub edge: Card,
+    pub combine: Card,
+    pub solid: Card,
+    pub assembly: Card,
+    pub sketch: Card,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct Course {
+    pub rejection: Recovery,
     pub lessons: Vec<Plan>,
     pub conversation: Conversation,
     pub recover: Card,

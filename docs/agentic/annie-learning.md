@@ -2,6 +2,8 @@
 
 [Native Help, print controls and local questions](annie-workshop-native.md) · [Illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows verification and open trials](annie-windows.md) · [Editable results](../../examples/annie) · [Workbook study](annie-workbook-study.md) · [Earlier review](annie-teaching-notes.md)
 
+**Help → Annie’s workshop → Save 3D kit** creates a new **Annie Cart Shop** folder in the chosen location. It includes five editable designs, five 3MF files and a [bench guide with a blank test record](../../examples/annie/print/README.md). No printer is contacted. Try C1, then use **Creative** on the verified coupon. Return to its tab after each idea.
+
 For a first visit, try [the cart problem](../../assets/annie/learning/sheets/E1.svg) or [the door puzzle](../../assets/annie/learning/sheets/A2.svg). The [partner guide](../../assets/annie/learning/tutor/README.md) has ways to respond to unexpected solutions. The extended tutor conversations are authored teaching material. The Windows record covers the earlier wording.
 
 Turn **Annie** on. Choose **Learn**, then **Run in new design**. This makes a separate editable tab. Leave **Connect Grok** alone for a local lesson. Choose **Mute lesson** for captions only. Mute carries across lessons in this session.

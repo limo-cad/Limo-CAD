@@ -4,6 +4,8 @@
 
 **Open CAD job** appears on sheets with a practice script. Turn on Annie if you want the guided prompts. Review the script and choose **Run in new design**. A drawing on a worksheet can be enlarged for pointing or cutting. The values on the actual CAD part govern the CAD exercise.
 
+**Save 3D kit** on Contents writes a new **Annie Cart Shop** folder. Open the [guide](../../examples/annie/print/README.md) before showing the two alternatives. A learner can make a good decision by rejecting both. The 3MF files are printable geometry. The adult chooses the profile and controls the printer.
+
 ## When a learner interrupts
 
 Use **Questions** during a prediction, a retry, an edit or the changed example. **My part** reads the last completed practice shape on this revision. **Try by hand** gives a different way to see the idea. The longer button asks a question specific to the task. **Harder case** leaves a new problem open. **Compare ideas** gives one possible argument to challenge. **Back to task** restores the interrupted turn. The questions are local, authored choices. They do not grade a learner’s spoken reasoning. An adult can listen for an explanation or ask to see a counterexample.

@@ -53,6 +53,16 @@ For a wheel drawn with one through-hole, check one solid, concentric circular fa
 
 **Leave with** the original conflict, a revised drawing or a reason to pause, and a statement of what the drawing still cannot settle. A 3 mm drawing requirement is no proof of durability.
 
+### Change the promise, then check it in Limo CAD
+
+Keep both proposals covered until the learner has picked a promise to protect. Use the completed C1 coupon and turn on **Creative**, or open the [cart shop kit](../../../../examples/annie/print/README.md). Keep a copy of each candidate. Return to the coupon for each proposal. Use **Previous document** when its tab has scrolled out of view.
+
+- **Keep the axle.** “Which distance did I change?” Inspect Tread, Extrude1 and Hole1. Confirm 12.3 outside, 4 thick, 6.3 inside. If the customer allows 13, how much more can the radius grow? Check the difference between 0.7 across and 0.35 on one side.
+- **Handled test pin.** “Why did I give this axle a wide foot?” Count the two sketches and the two extrusions. Measure the whole height, the handle thickness and the usable reach. With the handle on the bed, the 6 mm shaft extends 23 − 3 = 20 mm. It is a gauge. What would still let the wheel escape?
+- **Keep the cart low.** “The wheel passes my rim test. Will it work with the rod we already have?” Measure 12 outside and 6 inside. A child who says “I need to know the rod” has spotted the dependency. Supply the original 6 mm rod only then. If they keep the low wheel, negotiate a smaller rod and check both ends of the axle where it meets the cart.
+
+**Challenge Annie.** “You gave me exactly three. What if the hole winds up a little to the left?” Move the center by 0.1 mm on paper. The thin side of the 12.3 mm wheel falls to 2.9 mm. With the same 6.3 mm bore, 12.5 mm outside restores the 3 mm minimum in this one case. It still has an off-center bore. Roll the paper wheel around that displaced point. Ask whether it will carry the books smoothly.
+
 ## 3 · A customer returns
 
 Needs C1 and C3. “The wheel stays on now. It spins until I tighten the cap.” Ask the learner for two plausible causes and one observation that could separate them. Try the paper tube with fingers squeezing its ends and then with a little space. If the child immediately enlarges the bore, hold the ends together again. The bore already allowed rotation before tightening. That gives a reason to inspect the end faces first. A changed alignment could also matter.
