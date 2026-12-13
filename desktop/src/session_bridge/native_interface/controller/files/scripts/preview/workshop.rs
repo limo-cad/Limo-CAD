@@ -385,17 +385,25 @@ fn button(
     choice: Choice,
     bounds: Node,
 ) -> Result<Entity, String> {
-    widgets.button(
+    let row = matches!(choice, Choice::Sheet(_)) && matches!(open(world), Some(View::Contents(_)));
+    let hit = widgets.button(
         world,
         camera,
         &format!("annie-workshop-{choice:?}"),
         InterfaceControl::button("document/scripts", label),
         Some(label),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
-        bounds,
+        if row { bounds } else { card::action(bounds) },
         None,
         61,
-    )
+    )?;
+    if matches!(choice, Choice::Model(_)) {
+        interface_shell::primary_button(world, hit);
+    }
+    if row {
+        interface_shell::caption_size(world, hit, 13.);
+    }
+    Ok(hit)
 }
 
 pub(super) fn paint(
@@ -407,7 +415,11 @@ pub(super) fn paint(
     theme: ViewportUiTheme,
     view: View,
 ) -> Result<(), String> {
-    let mut card = card::Card::new(width);
+    let mut card = if matches!(view, View::Contents(_)) {
+        card::Card::library(width, height)
+    } else {
+        card::Card::new(width)
+    };
     let nav = card::navigation_height(world);
     let available = (height - card.y - nav - 14.).max(194.);
     let message = world
@@ -417,16 +429,27 @@ pub(super) fn paint(
     let (x, y, w) = (card.x + 10., card.y + nav + 44., card.width - 20.);
     let action = match view {
         View::Contents(index) => {
-            let rows = (((available - 166.) / 31.).floor() as usize).clamp(1, SHEETS.len());
+            let x = x + 6.;
+            let w = w - 12.;
+            let pitch = if w >= 350. { 40. } else { 34. };
+            let rows = (((available - 180.) / pitch).floor() as usize).clamp(1, SHEETS.len());
             let start = index / rows * rows;
             let end = (start + rows).min(SHEETS.len());
-            let foot = y + 32. + (end - start) as f32 * 31.;
+            let foot = y + 40. + (end - start) as f32 * pitch;
+            directory::remember_list(
+                world,
+                directory::Library::Workshop,
+                [card.x, card.y, card.width, foot - card.y + 96.],
+                rows,
+                start,
+                SHEETS.len(),
+            );
             card.paint(
                 world,
                 camera,
                 widgets,
                 "workbook",
-                foot - card.y + 90.,
+                foot - card.y + 96.,
                 "Annie’s workshop",
                 theme,
             )?;
@@ -435,11 +458,16 @@ pub(super) fn paint(
                 camera,
                 "workshop-info",
                 rect(x, y, w, 28.),
-                "Choose a job. P1 and P2 are cutouts.",
-                12.,
+                if w >= 350. {
+                    "Choose a sheet to preview, print or open in CAD."
+                } else {
+                    "Choose a sheet to preview."
+                },
+                13.,
                 61,
                 theme.mute,
             );
+            card::divider(world, camera, widgets, "workshop-top", x, y + 24., w);
             let mut first = None;
             for (row, i) in (start..end).enumerate() {
                 let entry = button(
@@ -448,12 +476,47 @@ pub(super) fn paint(
                     camera,
                     SHEETS[i].title(),
                     Choice::Sheet(i),
-                    rect(x, y + 30. + row as f32 * 31., w, 28.),
+                    rect(x, y + 30. + row as f32 * pitch, w, pitch - 2.),
                 )?;
+                if w >= 350. {
+                    let top = y + 30. + row as f32 * pitch;
+                    let (mode, glyph) = if SHEETS[i].recipe.is_some() {
+                        ("CAD job", interface_shell::ribbon::Icon::Box)
+                    } else if SHEETS[i].key.starts_with('P') {
+                        ("Cutout", interface_shell::ribbon::Icon::Scissors)
+                    } else {
+                        ("Paper", interface_shell::ribbon::Icon::FileText)
+                    };
+                    interface_shell::clip_caption(world, entry, 6., 94.);
+                    widgets.glyph(
+                        (world, camera),
+                        &format!("sheet-kind-{row}"),
+                        rect(x + w - 86., top + 11., 16., 16.),
+                        glyph,
+                        theme.mute,
+                        62,
+                    );
+                    widgets.colored_text(
+                        world,
+                        camera,
+                        &format!("sheet-label-{row}"),
+                        rect(x + w - 62., top + 11., 61., 20.),
+                        mode,
+                        12.,
+                        62,
+                        theme.mute,
+                    );
+                }
+                if let Some(id) = widgets.entity(&format!("sheet-label-{row}")) {
+                    world
+                        .entity_mut(id)
+                        .insert_if_new(bevy::picking::Pickable::IGNORE);
+                }
                 if i == index {
                     first = Some(entry);
                 }
             }
+            card::divider(world, camera, widgets, "workshop-bottom", x, foot - 6., w);
             if start > 0 {
                 button(
                     world,
@@ -478,7 +541,7 @@ pub(super) fn paint(
                 world,
                 camera,
                 "workshop-range",
-                rect(x + 88., foot, w - 176., 26.),
+                rect(x + w * 0.5 - 37., foot + 5., 84., 24.),
                 &format!("{}–{} of {}", start + 1, end, SHEETS.len()),
                 12.,
                 61,
@@ -513,7 +576,7 @@ pub(super) fn paint(
                 "workshop-save-status",
                 rect(x, foot + 61., w, 23.),
                 if message.is_empty() {
-                    "26 pages · 5 editable parts and print meshes"
+                    "26 pages  ·  5 editable parts with print meshes"
                 } else {
                     &message
                 },

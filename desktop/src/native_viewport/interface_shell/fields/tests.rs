@@ -493,6 +493,28 @@ fn key(key: Key, text: Option<&str>) -> WindowEvent {
 }
 
 #[test]
+fn live_search_publishes_each_edit_before_enter_without_losing_focus() {
+    let (mut app, handle, entity) = editor_fixture();
+    app.world_mut().entity_mut(entity).insert(LiveValue);
+    apply_edit(app.world_mut(), entity, TextEdit::SelectAll).unwrap();
+    for (event, expected) in [
+        (key(Key::Character("p".into()), Some("p")), "p"),
+        (key(Key::Character("i".into()), Some("i")), "pi"),
+        (key(Key::Backspace, None), "p"),
+    ] {
+        assert!(before_window_input(app.world_mut(), &handle, &event, None, default()).unwrap());
+        let queued = handle.take_actions().unwrap();
+        assert_eq!(queued.len(), 1);
+        assert_eq!(
+            queued[0].control.input,
+            ControlInput::SetValue(expected.into())
+        );
+        acknowledge_control_input(app.world_mut(), &queued[0], true);
+        assert_eq!(handle.focused_key(), Some(ControlKey(entity.to_bits())));
+    }
+}
+
+#[test]
 fn external_field_updates_reveal_leading_digits_without_changing_precision() {
     for focused in [false, true] {
         let (mut app, handle, entity) = editor_fixture();

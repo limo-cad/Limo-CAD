@@ -1,8 +1,10 @@
 # Find a tool in Limo CAD
 
-Open **Help → Find a tool**. Type part of a tool name or a clue about the problem. Try `baseline`, `joint`, `rollback` or `smooth shoulder`. Choose a workspace to narrow the results. **Clear** removes the query and the workspace filter. **More** and **Earlier** turn pages. The finder runs locally with Annie off.
+Open **Help → Find a tool**. Type part of a tool name or a clue about the problem. Try `baseline`, `joint`, `rollback` or `smooth shoulder`. Choose a workspace to narrow the results. **Clear** removes the query and the workspace filter. The results update as you type. Use **Next** and **Previous**, scroll over the list or press **Page Down** and **Page Up** with Help focused. The finder runs locally with Annie off.
 
-[Open the Windows finder screenshot](../qualification/annie/help/finder.png)
+**Escape** takes you back from an illustrated guide to the same results. In the finder it first clears any filters, then returns to Help. In the workshop it steps back from the sheet to its list, then to Help.
+
+[Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
 ## Try two ways of measuring the same step
 
@@ -11,10 +13,10 @@ Imagine an inspector who pushes the left end of a part against a stop. One shoul
 1. Choose **Drawings → Baseline dimension**. Identify the one face that touches the stop.
 2. Choose **Show me**. The orange marks show where to pick. Follow both arrows back to the same end.
 3. Choose **Check result**. The two readings are 10 mm and 30 mm. A 20 mm reading would describe the space between the two features.
-4. Choose **Try a change**. Make a prediction before you choose **Compare**. Use **Stuck?** to see what to inspect.
-5. Use **Back to tools** and **Clear**. Find **Chain dimension**. With a 12 mm first distance and a fixed 30 mm far edge, the second link is now 18 mm. Pick the convention that lets the inspector check the important dimension directly.
+4. Choose **Try a change**. Make a prediction before you choose **Compare**. Use **Stuck?** to see what to inspect. **Resume** brings you back to the step you left, including the diagram.
+5. Use **Back to results** and **Clear**. Find **Chain dimension**. With a 12 mm first distance and a fixed 30 mm far edge, the second link is now 18 mm. Pick the convention that lets the inspector check the important dimension directly.
 
-[Check the result](../qualification/annie/help/baseline.png) · [Compare the prediction](../qualification/annie/help/compare.png)
+[Check the result](../qualification/annie/help/check.png) · [Compare at 150% in the light theme](../qualification/annie/help/compare-light.png)
 
 ## Take the same approach to a part
 
@@ -44,5 +46,15 @@ The new guidance is in English. Existing localized model instructions remain ava
 - Disabled catalog commands (18) are excluded. The inventory tracks 12 areas where dynamic controls still need independent reconciliation. Coverage of an entry in the finder does not establish that every menu, dialog or dynamically created widget offers a book shortcut. Guides describing a feature do not enable that feature.
 - [Shared content](../../crates/help/src/guides.rs) serves the local Help index and MCP. [Drawing](../../crates/help/src/drawing-guides.json) and [workflow](../../crates/help/src/workflow-guides.json) pages keep goals, steps, recovery and comparison answers separate from [native rendering](../../desktop/src/session_bridge/native_interface/controller/files/scripts/preview/diagrams.rs). The 58 model examples use the corresponding [knowledge pages](../../knowledge/concepts) for the additional English material.
 - The Help tests check the enabled and unavailable sets against the catalog. Desktop tests render each illustration at three stages and check that successive layers change visible pixels. The search test looks up every title in its own group.
-- [Windows acceptance tests](../../desktop/tests/annie_stage.rs) require a build with native computer control and an interactive desktop. Run the ignored tests serially with the filter `standard_help_`. The tests open separate copies of [the axle sample](../../examples/annie/axle.limo) in private settings and session directories. One covers search, no results, filters, recovery, comparison, a 3D preview and closing. The other walks every page and enters each guide. Both compare live CAD state and the original and practice file bytes, with Annie disabled.
-- The screenshots above come from the 13 December 2026 staged Windows walkthrough (executable SHA-256 `3472f898b8adf6fe5fe4d55fccc7879a9383a02090228ca91ff4df779f103cf1`). They predate the final search and additional model explanations. The [draft PR](https://github.com/limo-cad/Limo-CAD/pull/563) records installed-build results separately.
+- [Windows acceptance tests](../../desktop/tests/annie_stage.rs) require a build with native computer control and an interactive desktop. Run the ignored tests serially with the filter `standard_help_`. The tests open separate copies of [the axle sample](../../examples/annie/axle.limo) in private settings and session directories. One covers search, no results, filters, recovery, comparison, a 3D preview and closing. A second checks the light theme at 150% and pages forward and back. The catalog test walks every page and enters each guide. Each checks the active model, the original and practice file bytes, and that Annie stays disabled.
+- Run `annie_shelf_sheet` separately to turn on Annie inside an isolated session. Start **Will the door close?** from the workshop and check the [prediction](../qualification/annie/help/predict.png). The two choices carry equal weight. The [verified result](../qualification/annie/help/shelf-result.png) follows an edit and a new question in a separate design.
+- The captures linked above are from the 13 December 2026 Windows preview (SHA-256 `09b0bdb7e912b850f066cb4b669bb0d18cc701dc4a1ca9add5aee32be285fb86`). Compare with the [earlier finder](../qualification/annie/help/finder.png) and [earlier comparison](../qualification/annie/help/compare.png). The [draft PR](https://github.com/limo-cad/Limo-CAD/pull/563) records installed-build results separately.
+
+## Review a native Bevy interface
+
+Use a real design and one decision to make. For example, “Can I dimension both steps from the same stop?” Follow it from the ribbon or Help to the example and back to the part. Check the result in the native window at normal and enlarged scale.
+
+1. **Read the screen before clicking.** Identify the purpose, the next action and the way back. Give competing predictions equal emphasis. Keep a question beside its explanation. The [Impeccable critique and audit tools](https://github.com/pbakaus/impeccable) are useful separate passes for clarity and interaction defects.
+2. **Walk the controls.** Check focus as well as pointer targets. Type a query, delete the last letter, try a phrase that returns nothing, narrow the workspace, page both ways and return from a hint. Look for unexpected viewport movement. Follow [Windows keyboard guidance](https://learn.microsoft.com/en-us/windows/apps/develop/input/keyboard-interactions) for predictable focus and escape paths.
+3. **Inspect actual Bevy state.** Compare captions with accessible names, verify noninteractive labels let the button receive the click, and reuse a text node with a changed font size. Test a stale document and an open dialog. The community [Bevy UI skill](https://www.skills.sh/chrisgliddon/bevy-skills/bevy-ui) covers 0.19. Check APIs against the [desktop manifest](../../desktop/Cargo.toml) and pinned sources before using them here.
+4. **Capture the second pass.** Inspect the search caret, title wrapping, diagrams and bottom controls in both themes. Compare model state and file bytes before and after Help. Keep native results, visual observations and actual learner feedback separate.
