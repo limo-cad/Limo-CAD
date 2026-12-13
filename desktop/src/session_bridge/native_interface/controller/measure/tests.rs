@@ -453,6 +453,32 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
                 "{label} belongs on the first page at {scale}"
             );
         }
+        state.choose(Field::Precision, "6".into());
+        state.choose(Field::Secondary, "in".into());
+        state.widgets.begin();
+        paint(
+            &mut world,
+            camera,
+            &mut state,
+            UnitSystem::Mm,
+            width,
+            height,
+        )
+        .unwrap();
+        state.widgets.finish(&mut world);
+        for index in 1..=3 {
+            let e = state
+                .widgets
+                .entity(&format!("measure-row-{index}"))
+                .expect("paired rim on first page");
+            let value = &world.get::<InterfaceControl>(e).unwrap().label;
+            assert!(
+                value.contains(" mm (") && value.ends_with(" in)"),
+                "{value}"
+            );
+        }
+        state.choose(Field::Precision, "3".into());
+        state.choose(Field::Secondary, "none".into());
         for diameter in [false, true, false] {
             state.rim_trace = Some(diameter);
             state.widgets.begin();

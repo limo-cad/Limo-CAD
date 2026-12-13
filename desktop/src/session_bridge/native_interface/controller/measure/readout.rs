@@ -86,11 +86,17 @@ pub(super) fn reading(state: &State) -> Option<Reading> {
     if !value.is_finite() {
         return None;
     }
-    let precision = state.precision.parse().unwrap_or(3);
+    // Compare with the finest display using the panel's formatter (including
+    // tie handling). Trailing zeroes alone do not indicate a lost difference.
     let primary = value / scale(state.units).0.powi(power);
-    let rounded = precision < 6
-        && (primary * 1_000_000.).round()
-            != (primary * 10f64.powi(precision)).round() * 10f64.powi(6 - precision);
+    let precision = state.precision.parse().unwrap_or(3);
+    let fine = number(primary, 6);
+    let shown = number(primary, precision);
+    let rounded = if precision == 0 {
+        shown != fine.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        shown.trim_end_matches('0') != fine.trim_end_matches('0')
+    };
     Some(Reading {
         label,
         shown: format_value(value, power, state.units, state),

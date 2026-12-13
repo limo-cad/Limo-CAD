@@ -17,7 +17,9 @@ pub(super) fn paint(
     let narrow = w < 294.;
     let compact = height < 650.;
     let x = (width - w - 12.).max(0.);
-    let y = (height - 410.).clamp(38., 128.);
+    // Keep the controls stationary as units change. Reserve enough vertical
+    // room for a section heading and three paired rim readings at 175%.
+    let y = (height - 438.).clamp(38., 128.);
     let h = (height - y - 72.).max(260.);
     let field_x = if narrow { 98. } else { 127. };
     let pitch = if compact { 27. } else { 32. };
@@ -237,7 +239,9 @@ pub(super) fn paint(
     // Both units belong to a single copy button. A second baseline keeps the
     // conversion visible at high scale, without covering more of the part.
     let paired = row_list.iter().any(|row| row.value.contains(" ("));
-    let row_height = if paired {
+    let row_height = if paired && narrow {
+        30.
+    } else if paired {
         36.
     } else if compact {
         22.

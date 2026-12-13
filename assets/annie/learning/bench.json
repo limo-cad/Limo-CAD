@@ -218,13 +218,13 @@
     },
     "rounded": {
       "title": "A digit went missing",
-      "observation": "Last {label} showed {shown}. In millimetres I get about {metric}. Precision rounded the display.",
-      "action": "Keep the same picks and raise Precision. Would you use the shorter number to decide a fit?"
+      "observation": "Last {label} showed {shown}. The earlier pick measured about {metric}. Precision rounded the display.",
+      "action": "Measure that geometry again with more decimal places. Which digits could change your decision?"
     },
     "display": {
-      "title": "One check, two ways to read it",
-      "observation": "Last {label} showed {shown}. In metric that’s about {metric}. Changing units leaves the part alone.",
-      "action": "Try zero decimal places, then three. Which digits matter for the decision you’re making?"
+      "title": "Same part, different ruler",
+      "observation": "The earlier {label} reading was {shown}. Precision sets the decimal places. Units set the scale.",
+      "action": "Measure that geometry again at zero places, then three. Which digits matter for your decision?"
     },
     "try_precision": {
       "title": "Try it on one edge",
