@@ -137,6 +137,7 @@ struct Visual {
     lines: Vec<String>,
     lesson: Option<&'static str>,
     inspectable: bool,
+    openings: bool,
     practice: bool,
     tutor: bool,
     choices: Option<([&'static str; 2], Step)>,
@@ -162,6 +163,7 @@ pub(crate) enum Command {
     ToggleCreative,
     OpenIdea,
     Inspect,
+    Opening(usize),
     CopyFeedback,
     EndPractice,
     TutorAnswer(Step, usize),
@@ -487,6 +489,27 @@ pub(crate) fn reduce(
         handle.request_redraw();
         return Ok(json!({"practice_ended":true}));
     }
+    if let Command::Opening(index) = command {
+        let body = review
+            .finding
+            .as_ref()
+            .and_then(|f| f.body_id)
+            .ok_or("No current ladder")?;
+        let receipt = workspace::DocumentReceipt {
+            owner: action.context.clone(),
+            revision,
+        };
+        let edge = annie_tutor::ladder::pick(world, &receipt, body, index)
+            .ok_or("Check the current guide again")?;
+        return measure::inspect(
+            world,
+            engine,
+            bridge,
+            &action.context,
+            body,
+            limo_cad_occt::measurement::MeasurementTarget::Edge { edge_id: edge },
+        );
+    }
     if command == Command::Inspect {
         let finding = review
             .finding
@@ -504,7 +527,14 @@ pub(crate) fn reduce(
             ) {
                 return Err("Select the whole practice body again".into());
             }
-            return measure::inspect_body(world, engine, bridge, &action.context, body);
+            return measure::inspect(
+                world,
+                engine,
+                bridge,
+                &action.context,
+                body,
+                limo_cad_occt::measurement::MeasurementTarget::Body,
+            );
         }
         let outcome = history::reveal_failure(world, &action.context, revision)?;
         handle.request_redraw();
@@ -739,7 +769,7 @@ impl State {
             .flatten()
             .or_else(|| rejection.map(|note| note.finding.clone()))
             .or_else(|| annie_creative::draft_note(world, owner, generation));
-        let note = if let Some(finding) = local_note {
+        let mut note = if let Some(finding) = local_note {
             services
                 .bridge
                 .session_id_for_window(&owner.window_id)
@@ -757,6 +787,31 @@ impl State {
         } else {
             self.feed.current(services, owner, generation, progress)
         };
+        if let Some(Note {
+            part: Some(part),
+            assessment: Some(((activity, _), step)),
+            review,
+        }) = &mut note
+        {
+            if activity.ladder() {
+                let receipt = workspace::DocumentReceipt {
+                    owner: owner.clone(),
+                    revision: generation,
+                };
+                if !annie_live::installed(world, &receipt)
+                    || native_viewport::interface_transient(world)
+                {
+                    self.hide(world);
+                    return (0., None);
+                }
+                if annie_tutor::ladder::openings(world, &receipt, part.body, part.actual).is_none()
+                {
+                    *step = Step::Repair;
+                    Arc::make_mut(review).finding = Some(annie_tutor::ladder::repair(*activity));
+                    note.as_mut().unwrap().part = None;
+                }
+            }
+        }
         let part = note.as_ref().and_then(|n| n.part);
         let assessment = note.as_ref().and_then(|n| n.assessment);
         let review = note.map(|n| n.review);
@@ -913,6 +968,7 @@ impl State {
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
             lines,
             lesson,
+            openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             inspectable: (!has_rejection
                 && finding.body_id.is_none()
                 && history::annie_has_failure(world, owner, generation))

@@ -305,7 +305,7 @@ fn build_plate(
         None => vec![(8., 6.), (24., 6.3), (40., 6.6)],
     };
     for (x, diameter) in bores {
-        drill(&engine, x, height / 2., depth, diameter)?;
+        drill(&engine, x, height / 2., diameter)?;
     }
     let Some(spacing) = spacing else {
         return finish(engine, name,
@@ -322,16 +322,18 @@ fn build_plate(
     )
 }
 
-fn drill(engine: &AppState, x: f64, y: f64, depth: f64, diameter: f64) -> Result<(), String> {
+fn drill(engine: &AppState, x: f64, y: f64, diameter: f64) -> Result<(), String> {
     let scene = engine.solid_scene_snapshot();
     let body = scene.bodies.first().ok_or("Cannot locate the part")?;
+    // A direct Hole retains its creation plane. Start on the fixed underside
+    // so an increased Extrude distance cannot bury the entry.
     let (face, plane) = body
         .faces
         .iter()
         .filter_map(|face| Some((face, face.plane?)))
-        .find(|(_, plane)| plane.normal[2] > 0.9999 && (plane.origin[2] - depth).abs() < 1e-6)
-        .ok_or("Cannot locate the top face")?;
-    let [u, v] = plane.to_2d([x, y, depth]);
+        .find(|(_, plane)| plane.normal[2] < -0.9999 && plane.origin[2].abs() < 1e-6)
+        .ok_or("Cannot locate the bottom face")?;
+    let [u, v] = plane.to_2d([x, y, 0.]);
     call(
         engine,
         "solid_hole",
@@ -510,4 +512,36 @@ pub(super) fn open(world: &mut World, receipt: DocumentReceipt) -> Result<Value,
     }
     drop(shared);
     files::open_annie_idea(world, receipt, idea)
+}
+
+#[cfg(test)]
+#[test]
+fn annie_ladder_needs_two_ends_on_each_of_three_walls() {
+    use super::annie_tutor::ladder::mouths;
+    let idea = build_plate("Guide", 48., 18., 8., None).unwrap();
+    let original = idea.engine.solid_scene_snapshot();
+    let id = original.bodies[0].id.0;
+    let ids = mouths(&original, id, 8.).expect("three full external openings");
+    assert!(mouths(&original, id, 4.).is_none());
+    assert!(mouths(&original, id + 1, 8.).is_none());
+    for edge in ids {
+        let mut scene: limo_cad_solid::SolidSceneDto = original.as_ref().clone();
+        let rim = scene.bodies[0]
+            .edges
+            .iter_mut()
+            .find(|e| e.id == edge)
+            .unwrap();
+        // A cylinder starting inside the solid still has the right diameter.
+        let c = rim.circle.as_mut().unwrap();
+        c.center.z = 4.0001;
+        assert!(mouths(&scene, id, 8.).is_none());
+    }
+    let mut scene = original.as_ref().clone();
+    let face = scene.bodies[0]
+        .faces
+        .iter_mut()
+        .find(|f| !f.planar_inner_ring_edge_keys.is_empty())
+        .unwrap();
+    face.planar_inner_ring_edge_keys.pop();
+    assert!(mouths(&scene, id, 8.).is_none());
 }

@@ -191,6 +191,9 @@ impl Trial {
         pause(350);
     }
     fn depth(&mut self, d: f64) {
+        self.depth_on(d, [30., 20.]);
+    }
+    fn depth_on(&mut self, d: f64, [w, h]: [f64; 2]) {
         self.open_feature("Extrude1");
         let input = self
             .control(&["Distance (mm)", "Side 1 distance"], Some("textbox"))
@@ -206,7 +209,7 @@ impl Trial {
         assert_eq!(self.model()["extrudes"][0]["extent"]["distance"], d);
         self.scene();
         let b = self.tool("cad_compare_solids", json!({}));
-        assert_eq!(b["bodies"][0]["bbox_max"], json!([30., 20., d]));
+        assert_eq!(b["bodies"][0]["bbox_max"], json!([w, h, d]));
     }
     fn next_lesson(&mut self, id: &str) {
         self.click(&["Next lesson"]);
@@ -618,6 +621,7 @@ impl Trial {
 fn annie_performance() {
     private_run("axle", course);
     private_run("pin-fit-ladder", ladder);
+    private_run("deep-pin-fit-ladder", |t| check_ladder(t, 8.));
     private_run("slider-stop", motion);
 }
 
@@ -1062,9 +1066,77 @@ fn course(t: &mut Trial) {
     t.await_step("C2", "complete");
     t.capture("axle-order");
     t.save("NewAxle");
+    t.next_lesson("C3");
+    fit_lesson(t);
 }
 
-fn ladder(t: &mut Trial) {
+fn fit_lesson(t: &mut Trial) {
+    t.await_step("C3", "predict");
+    check_ladder(t, 4.);
+    t.save("ShortLadder");
+    let source = fs::read(t.directory.join("ShortLadder.limo")).unwrap();
+    t.click(&["CAD view"]);
+    t.capture("slicer-retry");
+    t.click(&["Slicer"]);
+    t.await_step("C3", "practice");
+    t.typed(
+        "pin-swap",
+        "Would a 6.1 mm pin fit?",
+        "-0.1, 0.2 and 0.5",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.depth_on(6., [48., 18.]);
+    t.await_step("C3", "adjust");
+    t.depth_on(8., [48., 18.]);
+    t.await_step("C3", "inspect");
+    check_ladder(t, 8.);
+    t.save("DeepLadder");
+    assert_eq!(
+        fs::read(t.directory.join("ShortLadder.limo")).unwrap(),
+        source
+    );
+    for (pick, r, step) in [
+        ("Right", 3.3, "inspect"),
+        ("Left", 3., "inspect"),
+        ("Middle", 3.15, "transfer"),
+    ] {
+        t.click(&[pick]);
+        t.capture(&format!("rim-{pick}"));
+        let a = t.ui("inspect", json!({}))["state"]["annie"].clone();
+        let measure = &a["workbench"]["measure"];
+        assert_eq!(measure["targets"][0]["target"]["kind"], "edge", "{measure}");
+        assert_eq!(measure["report"]["selections"][0]["radius"], r);
+        t.click(&["Close Measure"]);
+        t.await_step("C3", step);
+        if pick == "Right" {
+            t.capture("too-roomy");
+        }
+    }
+    t.click(&["Accept it"]);
+    t.capture("no-report");
+    t.click(&["Check play"]);
+    t.await_step("C3", "complete");
+    t.capture("bench-test");
+    // Reaching the same dimensions on a later revision needs a fresh report.
+    t.depth_on(7., [48., 18.]);
+    t.await_step("C3", "adjust");
+    t.depth_on(8., [48., 18.]);
+    t.await_step("C3", "inspect");
+    check_ladder(t, 8.);
+    t.capture("new-measurement");
+    t.click(&["Middle"]);
+    pause(1000);
+    t.click(&["Close Measure"]);
+    t.await_step("C3", "transfer");
+    t.click(&["Check play"]);
+    t.await_step("C3", "complete");
+    let l = t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"].clone();
+    assert_eq!(l["first_prediction_correct"], false);
+    assert_eq!(l["first_transfer_correct"], false);
+}
+
+fn check_ladder(t: &mut Trial, depth: f64) {
     let body = t.scene();
     let mut holes: Vec<[f64; 3]> = body["faces"]
         .as_array()
@@ -1081,6 +1153,29 @@ fn ladder(t: &mut Trial) {
         .collect();
     holes.sort_by(|a, b| a[0].total_cmp(&b[0]));
     assert_eq!(holes, [[8., 9., 6.], [24., 9., 6.3], [40., 9., 6.6]]);
+    let mut rims = Vec::new();
+    for e in body["edges"].as_array().unwrap() {
+        let c = &e["circle"];
+        if c["closed"] == true {
+            rims.push([
+                c["center"]["x"].as_f64().unwrap(),
+                c["center"]["y"].as_f64().unwrap(),
+                c["center"]["z"].as_f64().unwrap(),
+                2. * c["radius"].as_f64().unwrap(),
+            ]);
+        }
+    }
+    assert_eq!(rims.len(), 6);
+    for [x, y, d] in holes {
+        for z in [0., depth] {
+            assert!(rims.contains(&[x, y, z, d]), "{rims:?}");
+        }
+    }
+    eprintln!("Native through guide at {depth} mm {rims:?}");
+}
+
+fn ladder(t: &mut Trial) {
+    check_ladder(t, 4.);
     t.capture("ladder");
     t.export("FitLadder");
 }

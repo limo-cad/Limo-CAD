@@ -9,8 +9,8 @@ const EPS: f64 = 1e-6;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in super::super) struct Evidence {
-    pub(super) body: u64,
-    pub(super) actual: f64,
+    pub(in super::super) body: u64,
+    pub(in super::super) actual: f64,
     start: f64,
     target: f64,
 }
@@ -91,7 +91,14 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             target,
         });
     }
-    let (body, depth) = checked_extrusion(model)?;
+    let (body, depth) = checked_extrusion(
+        model,
+        if matches!(task, Task::Ladder { .. }) {
+            3
+        } else {
+            0
+        },
+    )?;
     let sketch = &model.get("sketches")?[0]["snapshot"];
     if let Task::Width {
         linked,
@@ -116,6 +123,22 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
         });
     }
     let bounds = rectangular_profile_bounds(sketch)?;
+    if let Task::Ladder {
+        start_mm,
+        target_mm,
+        ..
+    } = task
+    {
+        if !ladder::history(model, body, bounds) || depth <= EPS {
+            return None;
+        }
+        return Some(Evidence {
+            body,
+            actual: depth,
+            start: *start_mm,
+            target: *target_mm,
+        });
+    }
     if bounds
         .iter()
         .zip([0., 0., 30., 20.])
@@ -149,7 +172,9 @@ fn choose<'a>(
         return (
             Step::Repair,
             match task {
-                Task::Width { repair, .. } | Task::Rim { repair, .. } => repair,
+                Task::Width { repair, .. }
+                | Task::Rim { repair, .. }
+                | Task::Ladder { repair, .. } => repair,
                 _ => &COURSE.recover,
             },
         );
@@ -187,7 +212,9 @@ fn choose<'a>(
                     half_gap: Some(card),
                     ..
                 } if (part.actual - pin_mm - gap_mm).abs() <= EPS => card,
-                Task::Width { adjust, .. } | Task::Rim { adjust, .. } => adjust,
+                Task::Width { adjust, .. }
+                | Task::Rim { adjust, .. }
+                | Task::Ladder { adjust, .. } => adjust,
                 Task::Depth { .. } if small => &COURSE.less_height,
                 Task::Depth { .. } => &COURSE.more_height,
                 _ if small => &COURSE.less,
@@ -195,6 +222,8 @@ fn choose<'a>(
             };
             return (Step::Adjust, card);
         }
+        (Task::Ladder { retry, .. }, Phase::Sample(_)) => return (Step::Inspect, retry),
+        (Task::Ladder { inspect, .. }, Phase::Edit) => return (Step::Inspect, inspect),
         _ => (),
     }
     (
@@ -264,6 +293,15 @@ pub(in super::super) fn feedback(
         card
     };
     let render = |s: &str| match &part {
+        Some(_) if matches!(plan.task, Task::Ladder { .. }) && step == Step::Inspect => {
+            if let Phase::Sample(index) = phase {
+                let diameter = ladder::DIAMETERS[index];
+                s.replace("{bore}", &mm(diameter))
+                    .replace("{gap}", &mm(diameter - 6.))
+            } else {
+                s.to_string()
+            }
+        }
         Some(p) if step == Step::Adjust || matches!(plan.task, Task::Rim { .. }) => s
             .replace("{actual}", &mm(p.actual))
             .replace("{strip}", &mm(p.actual - 5.))
@@ -325,7 +363,10 @@ pub(in super::super) fn discuss(
         Topic::Challenge => &questions.challenge,
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
-            (Task::Width { repair, .. } | Task::Rim { repair, .. }, None) => repair,
+            (
+                Task::Width { repair, .. } | Task::Rim { repair, .. } | Task::Ladder { repair, .. },
+                None,
+            ) => repair,
             (_, None) => &COURSE.recover,
             (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
             (Task::Measure { .. }, _)
@@ -373,7 +414,10 @@ pub(in super::super) fn discuss(
     }
 }
 
-fn checked_extrusion(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
+fn checked_extrusion(
+    model: &serde_json::Map<String, Value>,
+    hole_count: usize,
+) -> Option<(u64, f64)> {
     let [sketch] = model.get("sketches")?.as_array()?.as_slice() else {
         return None;
     };
@@ -381,17 +425,19 @@ fn checked_extrusion(model: &serde_json::Map<String, Value>) -> Option<(u64, f64
         return None;
     };
     let history = &model.get("document")?["history"];
-    let [shape_step, solid_step] = history["features"].as_array()?.as_slice() else {
+    let features = history["features"].as_array()?;
+    let [shape_step, solid_step, holes @ ..] = features.as_slice() else {
         return None;
     };
-    if history["rollback_index"] != 2
+    if holes.len() != hole_count
+        || history["rollback_index"] != features.len()
         || shape_step["kind"] != "sketch"
         || solid_step["kind"] != "extrude"
         || shape_step["id"].as_u64().is_none()
         || shape_step["id"] != sketch["feature_id"]
         || solid_step["id"].as_u64().is_none()
         || solid_step["id"] != extrude["feature_id"]
-        || [shape_step, solid_step]
+        || features
             .iter()
             .any(|step| step["status"]["state"] != "ok" || step["suppressed"] == true)
         || sketch["name"].as_str()?.is_empty()
@@ -565,6 +611,13 @@ mod tests {
                 "0.05 mm per side",
             ),
             ("annie-wheel", 8.3, "9 mm wide", "can’t test"),
+            (
+                "annie-ladder",
+                4.,
+                "Would a 6.1 mm pin fit?",
+                "-0.1, 0.2 and 0.5",
+            ),
+            ("annie-ladder", 8., "12 mm deep", "travel 12 mm"),
         ] {
             let progress = (Activity::for_recipe(recipe).unwrap(), Phase::Edit);
             let query = Query::read(ask);
@@ -670,7 +723,13 @@ mod tests {
             }
             assert_eq!(grade(8.3, Phase::Predict), Step::Repair);
             assert_eq!(grade(8.15, Phase::Complete), Step::Adjust);
-            assert_eq!(grade(8.3, Phase::Edit), Step::Transfer);
+            if matches!(p.task, Task::Ladder { .. }) {
+                assert_eq!(grade(8.3, Phase::Edit), Step::Inspect);
+                assert_eq!(grade(8.3, Phase::Sample(0)), Step::Inspect);
+                assert_eq!(grade(8.3, Phase::Observed), Step::Transfer);
+            } else {
+                assert_eq!(grade(8.3, Phase::Edit), Step::Transfer);
+            }
             assert_eq!(grade(8.3, Phase::RetryTransfer), Step::Transfer);
             assert_eq!(grade(8.3, Phase::Complete), Step::Complete);
             assert_eq!(grade(8.3, Phase::Explain), Step::Complete);

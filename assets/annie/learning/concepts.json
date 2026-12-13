@@ -322,5 +322,41 @@
         "action": "The U reading is 7 minus 30, or −23 mm. Check it on a copy after ending this lesson. Which size changed too?"
       }
     }
+  },
+  "ladder": {
+    "help_id": "machine-design.concepts.am-fdm-holes-fit-allowances",
+    "query": "FDM hole orientation clearance test coupon",
+    "why": {
+      "title": "Why look underneath?",
+      "observation": "I once trusted a cut called Through All. When the block grew, the cut started halfway inside it.",
+      "action": "I start these cuts on the bottom, which stays put. Turn our guide over. Can you see three exits?"
+    },
+    "ask": {
+      "part": {
+        "title": "What can you see?",
+        "observation": "I checked three pairs of rims, {actual} mm apart. The holes measure 6, 6.3 and 6.6 mm across in CAD.",
+        "action": "Try a pin 6 mm across. Where would the drawing give it no room to spare?"
+      },
+      "hands": {
+        "title": "Can a short test fool us?",
+        "observation": "Roll a loose paper tube round a pencil. Pull the pencil out. Pinch the tube a little near the far end.",
+        "action": "Slide it back gently. How far could you go before noticing the pinch?"
+      },
+      "wonder": {
+        "title": "Why try a deeper guide?",
+        "observation": "My pin can start straight and still catch halfway down. A short test might end before that spot.",
+        "action": "Compare the same opening in both guides. What else should we keep the same?"
+      },
+      "challenge": {
+        "title": "Was it the hole size?",
+        "observation": "Our three holes sit in different places. What if one corner of the printer makes a rough first layer?",
+        "action": "Plan a second print that could tell a bad spot from a bad size."
+      },
+      "compare": {
+        "title": "See what follows the pin",
+        "observation": "Swap the ends in the slicer and keep the same patch of bed. Track each size when it moves.",
+        "action": "If the trouble stays on the left, I’d try the same size at several spots before blaming that size."
+      }
+    }
   }
 }

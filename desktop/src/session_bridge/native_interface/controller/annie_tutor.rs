@@ -3,6 +3,7 @@ use super::*;
 use workspace::DocumentReceipt;
 mod assessment;
 mod content;
+pub(super) mod ladder;
 mod questions;
 pub(crate) use assessment::Topic;
 pub(super) use assessment::{discuss, feedback, Evidence};
@@ -33,6 +34,7 @@ pub(super) enum Phase {
     Edit,
     Partial,
     Inspect(u64),
+    Sample(usize),
     Observed,
     RetryTransfer,
     Complete,
