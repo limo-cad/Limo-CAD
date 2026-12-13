@@ -8,43 +8,43 @@
   </pattern>
 </defs>
 <rect width="612" height="792" fill="#fff"/>
-<g font-family="Arial, sans-serif" fill="#182f3d" font-size="14">
+<g font-family="Calibri, sans-serif" fill="#182f3d" font-size="14">
   <rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
   <g font-family="Consolas, sans-serif" font-size="13" font-weight="bold" fill="#047464">
     <text x="45" y="48" fill="white">C3b</text>
     <text x="93" y="48">ANNIE’S WORKSHOP   /   THE BOOK CART</text>
     <text x="576" y="48" text-anchor="end">EXTRA SHEET</text>
   </g>
-  <text x="36" y="94" font-size="30" font-weight="bold">Which way is the tunnel?</text>
-  <text x="36" y="121">I turned one block. The hole is still 6.3 mm across. Did I change its roof?</text>
-  <text x="36" y="157" fill="#047464" font-size="16" font-weight="bold">1   Imagine we sliced through the middle.</text>
-  <text x="36" y="181">Start at each thick bed line. Run a finger along each green layer, then go up.</text>
+  <text x="36" y="94" font-size="30" font-weight="bold" textLength="389" lengthAdjust="spacingAndGlyphs">Which way is the tunnel?</text>
+  <text x="36" y="121" textLength="393" lengthAdjust="spacingAndGlyphs">Same block. Same 6.3 mm hole. Did I change its roof?</text>
+  <text x="36" y="157" fill="#047464" font-size="16" font-weight="bold" textLength="354" lengthAdjust="spacingAndGlyphs">1   Imagine we sliced through the middle.</text>
+  <text x="36" y="181" textLength="431" lengthAdjust="spacingAndGlyphs">Start at the thick bed line. Trace one layer, then go up.</text>
   <g stroke="#182f3d" stroke-width="1.5" fill="url(#layers)">
     <path d="M54 308h82.95v56H54zM181.05 308H264v56h-82.95z"/>
     <path fill-rule="evenodd" d="M348 224h210v140H348zM430.95 294a22.05 22.05 0 1 0 44.1 0a22.05 22.05 0 1 0 -44.1 0z"/>
     <path d="M40 366H278M334 366H572" stroke-width="5"/>
   </g>
   <g font-weight="bold" text-anchor="middle">
-    <text x="159" y="293">A   Flat</text>
-    <text x="453" y="211">B   On its long edge</text>
-    <text x="159" y="391">8 mm high</text>
-    <text x="453" y="391">20 mm high</text>
+    <text x="159" y="293" textLength="60" lengthAdjust="spacingAndGlyphs">A   Flat</text>
+    <text x="453" y="211" textLength="151" lengthAdjust="spacingAndGlyphs">B   On its long edge</text>
+    <text x="159" y="391" textLength="68" lengthAdjust="spacingAndGlyphs">8 mm high</text>
+    <text x="453" y="391" textLength="76" lengthAdjust="spacingAndGlyphs">20 mm high</text>
   </g>
-  <text x="306" y="416" font-size="12" text-anchor="middle">Same scale. Thick lines stand for many thin layers. White space inside is air.</text>
-  <text x="36" y="450" fill="#047464" font-size="16" font-weight="bold">2   Where could a warm strand droop into the hole?</text>
-  <text x="36" y="473">Put a dot on that spot. Draw where the strand might go. Show what is below it.</text>
-  <text x="36" y="503">My bet (A, B, both or neither)</text>
-  <path d="M231 506H307" stroke="#182f3d"/>
-  <text x="323" y="503">because</text>
-  <path d="M386 506H576M36 538H576" stroke="#182f3d"/>
-  <text x="36" y="569" fill="#047464" font-size="16" font-weight="bold">3   Can you prove me wrong?</text>
-  <text x="36" y="592">Tip the solid in CAD. With an adult, find A and B in the slicer. Check the bed.</text>
-  <text x="36" y="612">Trace the layers above the opening. Does the slicer put anything in the gap?</text>
-  <text x="36" y="643">I saw</text>
+  <text x="306" y="416" font-size="12" text-anchor="middle" textLength="382" lengthAdjust="spacingAndGlyphs">Each stripe stands for many layers. White inside means air.</text>
+  <text x="36" y="450" fill="#047464" font-size="16" font-weight="bold" textLength="432" lengthAdjust="spacingAndGlyphs">2   Where could a warm strand droop into the hole?</text>
+  <text x="36" y="473" textLength="309" lengthAdjust="spacingAndGlyphs">Mark it. Where might the same pin catch?</text>
+  <text x="36" y="503" textLength="212" lengthAdjust="spacingAndGlyphs">My bet (A, B, both, neither)</text>
+  <path d="M274 506H338" stroke="#182f3d"/>
+  <text x="350" y="503" textLength="53" lengthAdjust="spacingAndGlyphs">because</text>
+  <path d="M422 506H576M36 538H576" stroke="#182f3d"/>
+  <text x="36" y="569" fill="#047464" font-size="16" font-weight="bold" textLength="233" lengthAdjust="spacingAndGlyphs">3   Can you prove me wrong?</text>
+  <text x="36" y="592" textLength="431" lengthAdjust="spacingAndGlyphs">Tip it in CAD. With an adult, find A and B in the slicer.</text>
+  <text x="36" y="612" textLength="333" lengthAdjust="spacingAndGlyphs">Trace the upper curve. What goes in the gap?</text>
+  <text x="36" y="643" textLength="38" lengthAdjust="spacingAndGlyphs">I saw</text>
   <path d="M84 646H576" stroke="#182f3d"/>
   <rect x="36" y="672" width="540" height="83" fill="#f5f1e9"/>
-  <text x="49" y="695" font-size="14" font-weight="bold">Try a different part</text>
-  <text x="49" y="718">In B, draw another hole going down near one end, clear of the first hole.</text>
-  <text x="49" y="739">Tip the block back to A. Point to each new opening. Where is the roof now?</text>
+  <text x="49" y="695" font-size="14" font-weight="bold" textLength="151" lengthAdjust="spacingAndGlyphs">Try a different part</text>
+  <text x="49" y="718" textLength="386" lengthAdjust="spacingAndGlyphs">In B, draw a new hole going down near the left end.</text>
+  <text x="49" y="739" textLength="333" lengthAdjust="spacingAndGlyphs">Tip it back to A. Which hole has a roof now?</text>
 </g>
 </svg>
