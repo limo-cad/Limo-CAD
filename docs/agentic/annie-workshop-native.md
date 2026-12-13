@@ -1,6 +1,8 @@
 # Annie’s workshop in Limo CAD
 
-**Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/workshop/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
+[Latest Windows run and mesh tests](annie-cart-windows.md)
+
+**Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
 **Open CAD job** appears on sheets with a practice script. Turn on Annie if you want the guided prompts. Review the script and choose **Run in new design**. A drawing on a worksheet can be enlarged for pointing or cutting. The values on the actual CAD part govern the CAD exercise.
 

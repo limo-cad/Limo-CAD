@@ -1,5 +1,7 @@
 # Reviewing Annie’s lessons
 
+See the [integrated Windows run](../../../docs/agentic/annie-cart-windows.md) for the eight guided jobs and the [kit](../../../examples/annie/print/README.md) for five matched CAD and mesh examples. Review the `rejection` cards in `course.json` with the lesson text. A missing face should identify which reference failed and give a concrete next action on one page. Do not read raw kernel diagnostics aloud.
+
 Read the [workshop](../../../docs/agentic/annie-workshop.md) first. The learner should make a decision, change or inspect a real part and explain a changed example. A passing script only tells us the model can be made.
 
 See [Annie at the bench](tutor/README.md) for tutor knowledge, [a design project](tutor/cart.md) and [fresh tasks](tutor/return.md). Use the [workbook study](../../../docs/agentic/annie-workbook-study.md), [Synthesis Tutor findings](../../../docs/agentic/annie-synthesis.md) and [content rehearsals](../../../docs/agentic/annie-rehearsals.md) to challenge the teaching separately from CAD delivery.
