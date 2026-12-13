@@ -3351,6 +3351,38 @@ fn annie_visible_readings() {
 }
 
 #[test]
+#[ignore = "explicit questions stay actionable on short scaled Browser panels"]
+fn annie_scaled_ask_here() {
+    private_display("rounding/OpeningB", "dark", 1.75, |t| {
+        let original = t.model();
+        t.click(&["Turn Annie on"]);
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        t.click(&["Measure"]);
+        t.ui(
+            "viewport",
+            json!({"gesture":"click","world":[18.05,10.,8.]}),
+        );
+        expect_reading(t, "Copy Diameter: 6.100 mm");
+        measure_choice(t, "Precision", "0");
+        measure_choice(t, "Secondary units", "in");
+        expect_reading(t, "Copy Diameter: 6 mm (0 in)");
+        t.click(&["Close Measure"]);
+        t.click(&["Ask Annie about this design locally"]);
+        t.click(&["Last measure"]);
+        t.capture("compact-last");
+        t.click(&["Explain the digits"]);
+        check_local(t, "6.100 mm (0.240 in)");
+        t.capture("compact-digits");
+        ask_local(t, "Why does it say zero inches?", "6.100 mm (0.240 in)");
+        t.click(&["Close answer"]);
+        pause(300);
+        assert!(t.control(&["Type a question"], None).is_none());
+        assert_eq!(t.model(), original);
+    });
+}
+
+#[test]
 #[ignore = "checks the printable partner challenge in ordinary Help with Annie off"]
 fn annie_rounding_sheet() {
     private_run("axle", |t| {
