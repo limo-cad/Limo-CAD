@@ -1,0 +1,55 @@
+# Which path would you measure? · Windows
+
+[Course and parent keys](annie-workshop.md#c1--decide-what-cad-can-promise) · [Paper experiment](../../assets/annie/learning/tutor/fit.md#the-label-fell-off) · [Challenge the content](annie-rehearsals.md#can-i-pass-without-looking-at-the-ruler) · [Local questions](../../assets/annie/learning/questions.json) · [CAD checks](../../desktop/src/session_bridge/native_interface/controller/annie_tutor/ladder.rs)
+
+Turn on Annie in Limo CAD. In **Help → Annie’s workshop** choose **C1**, **Open CAD job** and **Run in new design**. The [pin guide](../../examples/scripts/annie-print-fit.limo.jsonc) and [axle guide](../../examples/scripts/annie-wheel.limo.jsonc) have separate editable histories. The pin sizes come from the order. The practice document contains the guide.
+
+## Try to fool the ruler
+
+| I tried | What the application did |
+| --- | --- |
+| Entered 6.15 mm for the 6 mm pin | The hint distinguished a total allowance from the allowance at each side. [Show me](../qualification/annie/rim-reading/show-half.png) used a 3.075 mm radius on that opening. |
+| Changed Hole1 to 6.3 mm | [Radius](../qualification/annie/rim-reading/C1-radius.png) ran to one wall. [Diameter](../qualification/annie/rim-reading/C1-diameter.png) added the opposite half. I closed the demonstration. The job still required **Measure rim**. The CAD model was unchanged. |
+| Opened [Measure rim](../qualification/annie/rim-reading/C1-measured.png) and chose 3.15 mm for a whole pin | Annie [asked where my finger stopped](../qualification/annie/rim-reading/C1-retry.png). Asking why led to a two-finger experiment. [Why is Length so big?](../qualification/annie/rim-reading/circumference.png) compared a strip across a cup with ribbon around it. The 19.792 mm edge length agrees with π × 6.3 to three decimals. |
+| Corrected the reading, blamed the pin after swapping both parts, then changed my mind | Annie identified both changed variables. Choosing **Can’t tell** unlocked the order. Changing the bore to 6.6 mm withdrew completion and the Creative offers. Returning it to 6.3 mm still required another measurement. The first miss stayed recorded. |
+| Tried an 8.6 mm hole in C2, then changed it to 8.3 mm | The compass question required a radius. [My 8.3 mm reading](../qualification/annie/rim-reading/C2-readback.png) belonged to the other path. For a centered axle, [comparing two radii](../qualification/annie/rim-reading/halves.png) is also valid. Subtract 4 from 4.15 to find one side. The next order changed both the axle size and the wording of the allowance. |
+
+## An opening on just one side
+
+I changed **Extrude1** with the 6.3 mm reading question open. At 9 mm Annie [withdrew the question](../qualification/annie/rim-reading/stock-error.png), rejected a numerical readback and cleared the earlier measurement. Returning to 8 mm [required a new measurement](../qualification/annie/rim-reading/measure-again.png). My earlier 3.075 mm radius no longer matched. A first correct choice after the new reading was recorded.
+
+The repair prompt on this build was too general. It mentioned a possible floor below an opening. This time the opening was [underneath](../qualification/annie/rim-reading/from-underneath.png) and the [top was closed](../qualification/annie/rim-reading/from-above.png). The first driver looked for a shorter Bottom label. I repeated the test with **Bottom view (−Z)**.
+
+| Extrude1, mm | Circular edges at Z, mm | Open ends |
+| --- | --- | --- |
+| 8 | 0 and 8 | Both |
+| 9 | 0 and 8.0001 | Bottom |
+| 7 | 0 and 7 | Both, different stock |
+| 12 | 0 and 8.0001 | Bottom |
+| 8 again | 0 and 8 | Both |
+
+The model still said Through All. I checked the full passage with **solid_scene**, then two **solid_section_review** XY sections at Y = 10 on the 9 mm plate. At Z = 7.5 the sampled gap ran from X = 11.85 to about 18.14. At Z = 8.5 the material was continuous across all 30 mm. This is a real geometry result for this edit sequence. A correct radius and two round edges alone cannot establish an open passage. Compare the [ladder built from the other face](annie-ladder-windows.md).
+
+The native check requires a single 30 × 20 × 8 mm plate with a centered through-hole. It follows both inner rings to the same cylindrical wall and verifies the measured edge and radius on the installed revision. An open demonstration marks `measure.rim_trace`. Its closed report carries `from_show_me`. Answering and asking are separate. The session keeps the first prediction, first reading and first transfer result separately. A learner can still guess. Ask them to show endpoints before offering the choices.
+
+## What changed during testing
+
+- At `5fa70bae` the open A2 report included an empty trace field and no longer matched the closed report. Restored the ordinary report shape and kept the original equality test. A focused driver also timed out on exit with unsaved work after both reading checks. The complete runs saved separate copies and exited normally.
+- A floating label hid a rim endpoint. Moved the number to Measure, hid the two practice sketches and aligned the segment with the isometric view. During inspection Annie stays small at the edge of the work area. A wrong reading gets a thinking pose. A local reply points toward the part.
+- The visible Length row offered a third plausible answer. Added the ribbon question and a second way to reason with radii. Both are local. The [teaching notes](../../assets/annie/learning/tutor/fit.md#find-the-ends-before-the-numbers) accept an equivalent comparison that the binary question cannot score.
+
+## The workbook print failure
+
+The [Ubuntu check](https://github.com/limo-cad/Limo-CAD/actions/runs/49081474969/job/150977247590) on `b489131e` found ink at (1003, 201) on A1. Font substitution creates several text runs. The parent’s allocated width could be lost. With Fira Mono forced for the three authored families on Windows, 18 of 19 sheets reached the page edge. [Fit each complete line](../../desktop/src/native_print/workbook.rs) around its anchor only when it exceeds the allocation. The smallest observed margin became 38 pixels at 1020 × 1320. The assertion still requires 20. A two-run regression checks a 72-unit label next to a 100-unit gauge. User drawings and the bound PDF use their original paths.
+
+The regression rendered all 19 sheets with normal and forced fallback fonts on Windows. A hosted Ubuntu retest is still needed. This was separate from the [Windows ARM64 packaging failure](https://github.com/limo-cad/Limo-CAD/actions/runs/49081475048/job/150984298016), where the runner lacked `unzip`.
+
+## Reproduction
+
+I ran the [Rust trials](../../desktop/tests/annie_stage.rs) against release x86_64-pc-windows-msvc with native computer control in the registered Windows lane, in private profiles with sample copies. Annie started disabled. The trials checked the input copies and original archives byte for byte. The [Windows setup instructions](annie-character.md#reproduce-on-windows) cover the private runner.
+
+- `c78d0c0b594d1f89e0ab842b84642ec42c4aac85` passed all six trials in 428.67 s after the measurement corrections. SHA-256 `9f789af1f9b67a8016f003fc4f14d9450d5f371771a51e62ef9985beab5a99cf`.
+- `2a4073c57ab4cb3aaf768fc07c6075436d1cbdb1` added the print correction. SHA-256 `93683bb2c419996a42142b7008a8b2bb51470f76a4b01d73861cbdc06e7f8ef7` before and after the run. All six trials passed in 427.09 s, including 12 guided activities, 36 typed questions, the motion study and separate wheel orders. Two additional private trials checked the stock changes and sections above. The pictures here are from this build.
+- Strict desktop Clippy passed for all targets and features with warnings denied. The desktop library suite passed 1,288 tests with 24 ignored. A local pagination regression reconstructed the full two-part answer without speech. The earlier authenticated session was not repeated.
+
+The [earlier account trial](annie-windows.md#authenticated-desktop-trial) used one approved copied sample. No new cloud requests, shared installation changes or physical prints. [Supervised rounds and follow-up](annie-workshop.md#supervised-rounds) remain unscheduled. These runs establish software behavior only.

@@ -24,9 +24,36 @@ The numbers below describe drawings and **invented practice evidence**. No physi
 >
 > “That's play. If this were a wheel, how much wandering could we live with?”
 
+### Find the ends before the numbers
+
+In C1, cover the numbers in Measure with your hand. Give the learner a job. “The person making our pin wants to know how wide this door is. Put one finger at each end of the distance we should send.” An adult can hold a finger on one end for them. If they point around the edge, ask what they would do with a piece of ribbon to trim that door. That is a real length called the circumference.
+
+Use **Show me** on the coupon. Ask the learner to predict what will move before switching to **Trace diameter**. Close Measure. Once the edit is ready, choose **Measure rim**. Let them tell you which label to uncover. If they need help with decimals, read both values in the same voice. Ask what each would tell a pin maker.
+
+> “I can still use the little one. I’d fold my paper pin in half.”
+
+Yes, if both distances start at the center. Compare 3 mm to 3.15 mm. The centered gap on that side is 0.15 mm. The on-screen question asks for a direct comparison to the **whole** 6 mm pin. Write down a correct different method, even if Annie asked for the other number.
+
+> “I touched both walls and got a shorter line.”
+
+Draw a round door on scrap paper and stretch a straight strip between two points near the top. Mark the ends. Slide the strip lower, keeping it level. Can the two marks still reach both sides? A straight segment joining two points on a circle is a *chord*. The longest ones pass through the center. Try turning the strip. Can there be more than one diameter?
+
 **What size should I try?** “For this 6 mm pin, try a 6.3 mm hole. The spare width is 0.3 mm in all. That's a size to test.” If the learner asks where 0.3 came from, explain that the exercise **chose** a trial value. Geometry can tell us the difference for that trial. A machine, material, orientation, depth and job could lead us to choose differently. Matching a 6 mm drawing in B3 served another purpose.
 
 **What if my pin measures 6.08?** Draw a line with endpoints 6.00 and 6.30. Mark 6.08. “Your pin used up eight of our thirty hundredths.” The remaining 0.22 mm compares a measured pin to a **planned** opening. Cover the mouth of the paper opening with a second, smaller paper opening halfway along the path. A single measurement at the mouth cannot settle the actual trip.
+
+### A hole that lost its exit
+
+Use a separate copy of the 6.3 mm guide after C1. Predict first. “I’m going to add a thin layer of material to the block. Will the pin still get through? Can you show me where we should look?”
+
+1. Put a scrap of paper on one end of a cardboard tube. Turn the open end toward the learner. “Can you see a circle? Would a pencil slide out the other end?” Let them move the paper or turn the tube to find out.
+2. In the practice copy change **Extrude1** from 8 to 9 mm. Leave Hole1 alone. Use **−Z** to look underneath and **+Z** for the top. Point to the place where new material appeared. [Compare the two views and sections](../../../../docs/agentic/annie-rim-windows.md#an-opening-on-just-one-side).
+3. Look at the words **Through All** together. Ask where the cut started. In this model it started at the old top and traveled downward. A wider circle at that same starting plane would still leave a cap above it.
+4. Change just the thickness to 7 mm. Ask the learner which two faces touch the cut now. Restore 8 mm and take a new reading.
+
+**If they say “it’s broken”** ask which job failed. The 7 mm guide has an open passage and fails the thickness order. At 9 mm both requirements fail. At 8 mm both drawing requirements pass. Sliding a real pin still needs a physical check.
+
+**Try a different design.** Start a copy of C3 with the three cuts entering from the fixed bottom. Double the length of the guide in the direction the cuts travel. Let the learner decide which two faces to inspect first. Compare the [older capped and revised open design](../../../../docs/agentic/annie-ladder-windows.md). The result depends on the reference and direction.
 
 ### Which piece follows the trouble?
 
@@ -46,6 +73,20 @@ Read this as a mystery. Give one observation at a time. Say “caught” and “
 ## C2
 
 [Use the ring and two tracks](../sheets/C2.svg). The paper rod represents the **width** of the axle in a slice across it. A long view of the axle along its length would answer another question. The loose [rods](../sheets/P1.svg) match the lower, enlarged track.
+
+### The label fell off
+
+Draw a dot on a card. Give the learner a strip of paper four squares long. A message from the shop says “four squares.” One worker uses the strip for the whole width of the opening. The other worker pins one end to the dot with a finger and sweeps the strip around. Mark the two doorways. “I have a toy five squares across. Whose door should I ask for?” Let the learner lay the toy strip down before explaining. The first door is four squares wide, the second eight. Ask for a new message that would settle the order.
+
+Transfer that choice to C2. “You found the full path last time. Today I have to swing a string from the middle. Would that same path work?” Let them choose a path before opening Measure. A younger child can hold the string while an adult marks each end. For a stretch, start with the 8.3 mm opening and ask for **three** distances from the same picture.
+
+| Request | Where the endpoints go | Centered drawing |
+| --- | --- | --- |
+| “Set the compass to draw the hole.” | Center to hole wall | 4.15 mm |
+| “Set it to draw the axle.” | Center to axle edge | 4 mm |
+| “How far beyond the axle should I go?” | Axle edge to hole wall | 0.15 mm |
+
+Slide the paper axle to touch one wall. Which answers remain true? The two circles keep their sizes. One side loses its gap and the opposite side gains it. Ask for the direction of the movement before assigning a new gap.
 
 **One ring, two visits.** Put a disk inside a larger circle. “Show me the empty space.” If they go round and round, agree. It forms one continuous ring. “Now fly straight through the middle from wall to wall. Tap each time you enter empty space.” Have a finger pause on the axle in between. A child tracing the circumference has answered a different, interesting question.
 
