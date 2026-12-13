@@ -19,3 +19,11 @@ Windows x64 release application **63b8fce03e122e35c4191bf434b9f5168c34763a**, SH
 In the native window I opened A1, switched to P1, checked the absence of a CAD job there, returned to A1 and ran the lesson in a separate design. Before answering I asked about the part and the history of CAD. I chose Different, asked for a hands-on explanation, then tried Alike. After choosing Top I opened the harder case and compared ideas before answering Front. The original prediction stayed ungraded until the first answer, then stayed recorded as a miss. I opened Why, returned, turned Annie off and saved the trial result. The tile model remained identical and both axle files were byte-identical. The app exited normally.
 
 A test of the earlier candidate caught a spurious pin interference warning in B3. Splitting a diameter requirement from a mating-pin requirement fixed it. A separate long-caption test reconstructs the full observation and recommendation across pages without a new provider request. The desktop trial did not operate a printer or submit a print job. No family session or physical fit result is implied.
+
+## Two squares, different promises
+
+Windows x64 release **2f5cc9c3a75dfc4b62c0dc8a69c7db4e4bcf1c8b**, SHA-256 **56b44dcb432ed79344ffe1542d4c8ac13e7c8adfb62594178d4033e4abdd044a**. All 20 focused library checks passed. The Rust driver waited out a busy model on read-only inspection. Both new jobs ran to completion on this executable.
+
+I chose the wrong prediction first. In the lid sketch I checked the Equal relation and a driving dimension. Changing 25 to 26 mm produced a 26 × 26 × 10 solid. **My part** reported 26 while the correction was pending. At 27 mm both sides followed and Annie asked [what a square proves](../qualification/annie/workshop/equal-sides.png).
+
+In the next design I deliberately edited depth. CAD measured 25 × 27 × 10. Annie [caught the door problem](../qualification/annie/workshop/door-blocked.png) and held the follow-up. Restoring 25 and changing width gave [27 × 25 × 10](../qualification/annie/workshop/shelf.png). Each measurement used the rebuilt solid, with one body, zero errors and an unchanged origin. The lid and shelf were saved separately. This checks the behavior of the coach. We still need a learner to explain the difference on an unfamiliar part.

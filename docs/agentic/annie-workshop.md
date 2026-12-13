@@ -2,7 +2,7 @@
 
 “My book cart got to the library. One wheel beat me there.” Curl one hand around the other wrist. Try a turn. Now slide the hand along your arm. **Which motion do you want to keep?** Let the learner draw a stop, ask to see a real part, or come up with another idea. One decision is enough for a first visit.
 
-[What changed after rehearsal](annie-workbook-study.md) · [Open the illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Pick one editable sheet](../../assets/annie/learning/sheets/README.md) · [Skip to the cart shop](../../assets/annie/learning/tutor/cart.md)
+[Open and print pages in native Help](annie-workshop-native.md) · [What changed after rehearsal](annie-workbook-study.md) · [Open the illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Pick one editable sheet](../../assets/annie/learning/sheets/README.md) · [Skip to the cart shop](../../assets/annie/learning/tutor/cart.md)
 
 | What you have | Start here | An outcome worth keeping |
 |---|---|---|
@@ -24,7 +24,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [A1](../../assets/annie/learning/tutor/look.md#a1) | Which view shows the missing side? | None | Learn or Scripts → Look around a part |
 | [A2](../../assets/annie/learning/tutor/look.md#a2) | Which measurement decides the fit? | A1 or prior navigation | Find the solid |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
-| [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Annie’s box width lesson |
+| [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid, then B2b shelf |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Material around a mounting hole |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Separate copy of the completed B3 plate |
@@ -34,9 +34,9 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
 
-**Guided lessons.** A1, A2, B1, B3, C1 and C2 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
+**Guided lessons.** A1, A2, B1, B2, B2b, B3, C1 and C2 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
 
-**Other cards.** B2, B4 and C4 use scripts that check their own results. B4 adds live practice. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
+**Other cards.** B4 and C4 use scripts that check their own results. B4 adds live practice. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
 
 ## How to tell what a learner learned
 
@@ -112,6 +112,8 @@ The guided answers are **Alike**, then **Front**. Top looks down the Z axis on t
 </details>
 
 ### B2 · Square lid or rectangular shelf?
+
+Open **Twins with a secret** in Help and run the CAD job. On the lid, try 26 first. Ask **My part** which sides changed. Then make the width 27. Before **Next lesson**, cover the Browser and ask whether the next square will behave the same way. Try to fit the shelf through a door with just 25 mm of depth. If it catches, restore its depth before changing the width. Ask a partner to choose a rule for a picture frame that must stay square.
 
 **Goal** Distinguish a geometric rule from two measurements that happen to match.
 
