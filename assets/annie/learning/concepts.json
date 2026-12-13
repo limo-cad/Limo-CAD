@@ -358,5 +358,41 @@
         "action": "If the trouble stays on the left, I’d try the same size at several spots before blaming that size."
       }
     }
+  },
+  "restore": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "Design History rollback marker feature dependencies",
+    "why": {
+      "title": "What does a marker do?",
+      "observation": "Think of a recipe. Stop before punching a hole and you’ll have a solid plate. The instruction is still there.",
+      "action": "If a step really failed, I’d find the first error and check what that step needed."
+    },
+    "ask": {
+      "part": {
+        "title": "Where did the hole go?",
+        "observation": "Your marker is at 2 of 3. Hole1 is still on the list, beyond the marker. The cut has yet to run.",
+        "action": "Predict which step should change the surface. Look for it on the far side of the marker."
+      },
+      "hands": {
+        "title": "Three picture cards",
+        "observation": "Draw a rectangle, a thick block, then a block with a hole. Lay the pictures in order. Cover the last one.",
+        "action": "Point to the plate we can build so far. Now take away the last card. Can uncovering bring it back?"
+      },
+      "wonder": {
+        "title": "Why pause a good part?",
+        "observation": "Sometimes I want to see where the hole gets its support. I stop before the cut and look at the surface.",
+        "action": "Where would you pause to see just the drawing?"
+      },
+      "challenge": {
+        "title": "Which problem came first?",
+        "observation": "Suppose the plate and hole both turn red. The hole needs a face on the plate. The plate needs a sketch.",
+        "action": "What would you check before changing the diameter?"
+      },
+      "compare": {
+        "title": "A cut needs a place to start",
+        "observation": "I’d check the first failed step. If the plate failed, even a perfect diameter can’t supply the missing face.",
+        "action": "If both steps look healthy, check visibility, the marker and whether you’re looking down the opening."
+      }
+    }
   }
 }

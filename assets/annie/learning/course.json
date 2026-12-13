@@ -517,6 +517,85 @@
       }
     },
     {
+      "id": "B5",
+      "recipe": "annie-history",
+      "goal": "Tell a paused feature from a lost step or a rejected edit. Recover a through-hole without cutting another one.",
+      "concept": "restore",
+      "show": "history_practice",
+      "task": {
+        "kind": "restore",
+        "early": {
+          "title": "Now the whole plate is missing",
+          "observation": "You moved back to {position} of 3. Even Extrude1 is ahead of us. The steps are still on the list.",
+          "action": "Try Next feature until you reach 2 of 3. What comes back first?"
+        },
+        "repair": {
+          "title": "Read the list before we cut",
+          "observation": "I need the original sketch, Extrude1 and one centered 6 mm hole. I can’t confirm that set right now.",
+          "action": "Check the marker and the first error. If a step changed, restore the practice copy before adding a hole."
+        },
+        "inspect": {
+          "title": "Three steps, one opening",
+          "observation": "You brought the hole back without adding a step. Our order says 6 mm across. Let’s see what we got.",
+          "action": "Choose Measure rim. Find Diameter, read it all the way across, then close Measure."
+        },
+        "restored": {
+          "title": "All three steps are playing",
+          "observation": "The marker is past Hole1. I can trace the opening from the top of your plate to the bottom.",
+          "action": "If you step back once, which end of the opening will you still see? Test your guess on a copy."
+        },
+        "reset": {
+          "title": "I saw the last step play",
+          "observation": "The marker already reached 3 of 3. Keep all three steps. Let’s try predicting from just before the cut.",
+          "action": "Use Previous feature once in Design History. Look at the plate when the count says 2 of 3."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Would you cut another hole?",
+          "observation": "I expected an opening. The plate is solid. Look at Design History. The marker says 2 of 3. Hole1 is next.",
+          "action": "What will happen if you advance one step?"
+        },
+        "retry": {
+          "title": "Three cards on a table",
+          "observation": "A drawing, a thick plate, a hole. Cover the last card. Then uncover it. Did we need a fourth card?",
+          "action": "What do you expect when all three play?"
+        },
+        "options": [
+          "Hole returns",
+          "Still solid"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Can we get it back?",
+        "observation": "I’d try the marker before making another hole. The last step is waiting past the marker.",
+        "action": "In Design History use the single arrow pointing right, Next feature. Watch the count and the plate."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "A different disappearance",
+          "observation": "You measured 6 mm. Now imagine I type a bad size and CAD refuses it. The hole and history stay the same.",
+          "action": "To keep our good hole, what should I do with the bad edit?"
+        },
+        "retry": {
+          "title": "What would Undo take away?",
+          "observation": "The bad size never made it into history. Undo could take away a good step.",
+          "action": "Which choice drops just the unaccepted change?"
+        },
+        "options": [
+          "Undo Hole",
+          "Cancel edit"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "A hole worth keeping",
+        "observation": "A paused step needed the marker. A refused edit never became a step. You measured the opening after recovery.",
+        "action": "Now suppose Hole1 really is missing from the list. How would you investigate before making another cut?"
+      }
+    },
+    {
       "id": "C1",
       "recipe": "annie-print-fit",
       "goal": "Distinguish designed clearance from evidence of free travel. Use a controlled swap to choose what to inspect first.",

@@ -974,6 +974,8 @@ fn course(t: &mut Trial) {
     t.click(&["Back to task"]);
     t.await_step("B4", "complete");
     t.save("Mount");
+    t.next_lesson("B5");
+    history_lesson(t);
     t.next_lesson("C1");
     t.click(&["Yes"]);
     t.click(&["No"]);
@@ -1068,6 +1070,69 @@ fn course(t: &mut Trial) {
     t.save("NewAxle");
     t.next_lesson("C3");
     fit_lesson(t);
+}
+
+fn history_lesson(t: &mut Trial) {
+    t.await_step("B5", "predict");
+    let paused = t.model();
+    let initial = &paused["document"]["history"];
+    assert_eq!(initial["rollback_index"], 2);
+    assert_eq!(initial["features"].as_array().unwrap().len(), 3);
+    assert!(t.scene()["faces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|f| f["cylinder"].is_null()));
+    t.click(&["Next feature"]);
+    t.await_step("B5", "repair");
+    t.click(&["Previous feature"]);
+    t.await_step("B5", "predict");
+    t.click(&["Still solid"]);
+    t.capture("cover-card");
+    t.click(&["Hole returns"]);
+    t.await_step("B5", "practice");
+    t.typed(
+        "waiting-hole",
+        "Where did my hole go?",
+        "beyond the marker",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.click(&["Previous feature"]);
+    t.await_step("B5", "repair");
+    assert_eq!(t.model()["document"]["history"]["rollback_index"], 1);
+    t.typed("missing-plate", "Where did my hole go?", "1 of 3", false);
+    t.click(&["Back to task"]);
+    t.click(&["Next feature"]);
+    t.await_step("B5", "practice");
+    t.click(&["Next feature"]);
+    t.await_step("B5", "inspect");
+    let restored = t.model();
+    assert_eq!(restored["document"]["history"]["rollback_index"], 3);
+    assert_eq!(
+        restored["document"]["history"]["features"],
+        initial["features"]
+    );
+    assert_eq!(restored["holes"], paused["holes"]);
+    t.typed(
+        "recovered-hole",
+        "Where did my hole go?",
+        "past Hole1",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.click(&["Measure rim"]);
+    t.capture("recovered-rim");
+    let measurement = t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["measure"].clone();
+    assert_eq!(measurement["targets"][0]["target"]["kind"], "edge");
+    assert_eq!(measurement["report"]["selections"][0]["radius"], 3.);
+    t.click(&["Close Measure"]);
+    t.await_step("B5", "transfer");
+    t.click(&["Undo Hole"]);
+    t.capture("refused-edit");
+    t.click(&["Cancel edit"]);
+    t.await_step("B5", "complete");
+    t.save("Recovered");
 }
 
 fn fit_lesson(t: &mut Trial) {

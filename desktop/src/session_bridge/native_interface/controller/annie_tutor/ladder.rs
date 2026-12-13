@@ -37,20 +37,33 @@ pub(super) fn history(model: &serde_json::Map<String, Value>, body: u64, bounds:
 }
 
 pub(in super::super) fn mouths(scene: &SolidSceneDto, body: u64, z: f64) -> Option<[EdgeId; 3]> {
+    through(scene, body, z, 9., X, DIAMETERS)
+}
+
+// Reuse the same geometric standard for a restored single opening and an
+// uncut plate paused immediately before Hole. Never trust a feature count alone.
+fn through<const N: usize>(
+    scene: &SolidSceneDto,
+    body: u64,
+    z: f64,
+    cy: f64,
+    xs: [f64; N],
+    diameters: [f64; N],
+) -> Option<[EdgeId; N]> {
     let [plate] = scene.bodies.as_slice() else {
         return None;
     };
     if !scene.errors.is_empty()
         || plate.id.0 != body
-        || plate.faces.len() != 9
-        || plate.edges.len() != 21
+        || plate.faces.len() != 6 + N
+        || plate.edges.len() != 12 + 3 * N
     {
         return None;
     }
     let end = |height, direction| {
         plate.faces.iter().find(|f| {
             f.outer_shell == Some(true)
-                && f.planar_inner_ring_edge_keys.len() == 3
+                && f.planar_inner_ring_edge_keys.len() == N
                 && f.plane
                     .is_some_and(|p| near(p.origin[2], height) && near(p.normal[2], direction))
         })
@@ -58,7 +71,7 @@ pub(in super::super) fn mouths(scene: &SolidSceneDto, body: u64, z: f64) -> Opti
     let bottom = end(0., -1.)?;
     let top = end(z, 1.)?;
     let opening = |i: usize| {
-        let on_axis = |x, y, r| near(x, X[i]) && near(y, 9.) && near(2. * r, DIAMETERS[i]);
+        let on_axis = |x, y, r| near(x, xs[i]) && near(y, cy) && near(2. * r, diameters[i]);
         let wall = plate.faces.iter().find(|f| {
             f.outer_shell == Some(true)
                 && f.cylinder.as_ref().is_some_and(|c| {
@@ -84,36 +97,63 @@ pub(in super::super) fn mouths(scene: &SolidSceneDto, body: u64, z: f64) -> Opti
         ring(&bottom.planar_inner_ring_edge_keys, 0.)?;
         ring(&top.planar_inner_ring_edge_keys, z)
     };
-    Some([opening(0)?, opening(1)?, opening(2)?])
+    let mut edges = [EdgeId(0); N];
+    for (i, edge) in edges.iter_mut().enumerate() {
+        *edge = opening(i)?;
+    }
+    Some(edges)
 }
 
-pub(in super::super) fn openings(
+fn installed<'a>(world: &'a World, receipt: &DocumentReceipt) -> Option<&'a SolidSceneDto> {
+    (native_viewport::interface_view(world).0 == receipt.owner.document_id
+        && annie_live::installed(world, receipt)
+        && !native_viewport::interface_transient(world))
+    .then(|| native_viewport::interface_geometry(world).scene.as_ref())
+}
+
+pub(in super::super) fn verified(
     world: &World,
     receipt: &DocumentReceipt,
-    body: u64,
-    depth: f64,
-) -> Option<[EdgeId; 3]> {
-    if native_viewport::interface_view(world).0 != receipt.owner.document_id
-        || !annie_live::installed(world, receipt)
-        || native_viewport::interface_transient(world)
+    activity: Activity,
+    part: Evidence,
+) -> bool {
+    let Some(scene) = installed(world, receipt) else {
+        return false;
+    };
+    match activity.plan().task {
+        Task::Restore { .. } if part.actual == 2. => {
+            through(scene, part.body, 8., 10., [], []).is_some()
+        }
+        Task::Restore { .. } => restored(scene, part.body).is_some(),
+        Task::Ladder { .. } => mouths(scene, part.body, part.actual).is_some(),
+        _ => false,
+    }
+}
+
+fn restored(scene: &SolidSceneDto, body: u64) -> Option<EdgeId> {
+    let [edge] = through(scene, body, 8., 10., [15.], [6.])?;
+    Some(edge)
+}
+
+enum Target {
+    Guide([EdgeId; 3]),
+    Restored(EdgeId),
+}
+
+fn pending(world: &World, receipt: &DocumentReceipt, body: u64) -> Option<Target> {
+    let (a, phase) = active(world, &receipt.owner)?;
+    if !matches!(phase, Phase::Edit | Phase::Sample(_))
+        || annie::has_rejection(world, &receipt.owner, receipt.revision)
     {
         return None;
     }
-    mouths(
-        native_viewport::interface_geometry(world).scene,
-        body,
-        depth,
-    )
-}
-
-fn pending(world: &World, receipt: &DocumentReceipt) -> Option<f64> {
-    let (a, phase) = active(world, &receipt.owner)?;
-    let Task::Ladder { target_mm, .. } = a.plan().task else {
-        return None;
-    };
-    (matches!(phase, Phase::Edit | Phase::Sample(_))
-        && !annie::has_rejection(world, &receipt.owner, receipt.revision))
-    .then_some(target_mm)
+    match a.plan().task {
+        Task::Ladder { target_mm, .. } => {
+            mouths(installed(world, receipt)?, body, target_mm).map(Target::Guide)
+        }
+        Task::Restore { .. } => restored(installed(world, receipt)?, body).map(Target::Restored),
+        _ => None,
+    }
 }
 
 pub(in super::super) fn pick(
@@ -127,9 +167,10 @@ pub(in super::super) fn pick(
     if annie::visible_step(world, receipt, active(world, &receipt.owner)?) != Some(Step::Inspect) {
         return None;
     }
-    openings(world, receipt, body, pending(world, receipt)?)?
-        .get(index)
-        .copied()
+    match pending(world, receipt, body)? {
+        Target::Guide(ids) => ids.get(index).copied(),
+        Target::Restored(id) => (index == 0).then_some(id),
+    }
 }
 
 pub(in super::super) fn measured(
@@ -139,28 +180,30 @@ pub(in super::super) fn measured(
     edge: EdgeId,
     radius: f64,
 ) {
-    let Some(depth) = pending(world, receipt) else {
-        return;
+    let phase = match pending(world, receipt, body) {
+        Some(Target::Restored(id)) if edge == id && near(radius, 3.) => Phase::Observed,
+        Some(Target::Guide(ids)) => {
+            let Some(i) = ids.iter().position(|id| *id == edge) else {
+                return;
+            };
+            if !near(2. * radius, DIAMETERS[i]) {
+                return;
+            }
+            if i == 1 {
+                Phase::Observed
+            } else {
+                Phase::Sample(i)
+            }
+        }
+        _ => return,
     };
-    let Some(ids) = openings(world, receipt, body, depth) else {
-        return;
-    };
-    let Some(i) = ids.iter().position(|id| *id == edge) else {
-        return;
-    };
-    if near(2. * radius, DIAMETERS[i]) {
-        let mut l = world.resource_mut::<Lesson>();
-        l.phase = if i == 1 {
-            Phase::Observed
-        } else {
-            Phase::Sample(i)
-        };
-        l.evidence = Some(receipt.clone());
-    }
+    let mut lesson = world.resource_mut::<Lesson>();
+    lesson.phase = phase;
+    lesson.evidence = Some(receipt.clone());
 }
 
 pub(in super::super) fn repair(activity: Activity) -> annie::Finding {
-    let Task::Ladder { repair, .. } = &activity.plan().task else {
+    let (Task::Ladder { repair, .. } | Task::Restore { repair, .. }) = &activity.plan().task else {
         unreachable!()
     };
     annie::Finding {

@@ -138,6 +138,7 @@ struct Visual {
     lesson: Option<&'static str>,
     inspectable: bool,
     openings: bool,
+    restored_rim: bool,
     practice: bool,
     tutor: bool,
     choices: Option<([&'static str; 2], Step)>,
@@ -494,13 +495,13 @@ pub(crate) fn reduce(
             .finding
             .as_ref()
             .and_then(|f| f.body_id)
-            .ok_or("No current ladder")?;
+            .ok_or("No current opening")?;
         let receipt = workspace::DocumentReceipt {
             owner: action.context.clone(),
             revision,
         };
         let edge = annie_tutor::ladder::pick(world, &receipt, body, index)
-            .ok_or("Check the current guide again")?;
+            .ok_or("Check the current opening again")?;
         return measure::inspect(
             world,
             engine,
@@ -793,7 +794,7 @@ impl State {
             review,
         }) = &mut note
         {
-            if activity.ladder() {
+            if activity.ladder() || activity.restore() {
                 let receipt = workspace::DocumentReceipt {
                     owner: owner.clone(),
                     revision: generation,
@@ -804,8 +805,7 @@ impl State {
                     self.hide(world);
                     return (0., None);
                 }
-                if annie_tutor::ladder::openings(world, &receipt, part.body, part.actual).is_none()
-                {
+                if !annie_tutor::ladder::verified(world, &receipt, *activity, *part) {
                     *step = Step::Repair;
                     Arc::make_mut(review).finding = Some(annie_tutor::ladder::repair(*activity));
                     note.as_mut().unwrap().part = None;
@@ -856,7 +856,18 @@ impl State {
         }
         let topic = interaction.topic;
         let aside = progress.zip(topic).map(|(p, q)| {
-            if q == Topic::Reply {
+            if assessment.is_some_and(|(_, step)| step == Step::Repair)
+                && (q == Topic::Part
+                    || (q == Topic::Reply
+                        && matches!(
+                            interaction.query,
+                            annie_tutor::Query::Lesson("history" | "missing" | "part")
+                        )))
+            {
+                // Keep the specific failed feature or marker position when
+                // the learner asks what happened to this part.
+                finding.clone()
+            } else if q == Topic::Reply {
                 annie_tutor::reply(p, part, interaction.query)
             } else {
                 annie_tutor::discuss(p, part, q)
@@ -968,6 +979,7 @@ impl State {
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
             lines,
             lesson,
+            restored_rim: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.restore()),
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             inspectable: (!has_rejection
                 && finding.body_id.is_none()

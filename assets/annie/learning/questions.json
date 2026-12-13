@@ -7,9 +7,30 @@
     "diameter": "What if I make a 7 mm hole?",
     "bore": "Would a 6.1 mm pin fit?",
     "rim": "What if the center is 9 mm from the left?",
-    "ladder": "Would a 6.1 mm pin fit?"
+    "ladder": "Would a 6.1 mm pin fit?",
+    "restore": "Where did my hole go?"
   },
   "routes": [
+    {
+      "intent": "missing",
+      "phrases": [
+        "where did my hole go",
+        "where is my hole",
+        "why is it gone",
+        "missing hole",
+        "disappeared",
+        "hole go",
+        "hole gone",
+        "why did it vanish",
+        "rollback",
+        "roll back",
+        "roll forward",
+        "history marker",
+        "did i delete it",
+        "undo",
+        "cancel edit"
+      ]
+    },
     {
       "intent": "play",
       "phrases": [
@@ -554,6 +575,11 @@
       "title": "Follow the cut",
       "observation": "A blind hole stops inside. A through hole has an exit. A cut only travels forward from its starting face.",
       "action": "Look at both ends after an edit. If a cap covers the opening, check where the cut started."
+    },
+    "missing": {
+      "title": "Is the step still there?",
+      "observation": "Look at Design History. A step past the marker is waiting. A step with an error needs a different check.",
+      "action": "If the step is active and healthy, check the view and visibility before making another cut."
     }
   },
   "tools": {
@@ -596,6 +622,11 @@
       "title": "Which tool is mine?",
       "observation": "Extrude1 changes the length of the trip. A Hole changes how wide a path is. A view changes neither.",
       "action": "In Design History, edit Extrude1. After the edit choose a rim to open Measure and read its diameter."
+    },
+    "restore": {
+      "title": "Which arrow?",
+      "observation": "The single arrows by Design History move one step. The arrows with a bar go all the way to an end.",
+      "action": "Try one step at a time. Watch the count change. Leave the Hole tool alone while we test the marker."
     }
   },
   "rethink": {
@@ -717,6 +748,18 @@
         "title": "Two reports, please",
         "observation": "One test counts trips through the hole. The other measures travel from side to side.",
         "action": "Mark each result on C3. Which space did the caller leave blank?"
+      }
+    },
+    "B5": {
+      "prediction": {
+        "title": "Imagine watching a replay",
+        "observation": "Stop a video just before a ball drops. The fall is still in the video. What happens if you press Play?",
+        "action": "Point to the step after the marker. What does that particular step do?"
+      },
+      "transfer": {
+        "title": "Look for a new step",
+        "observation": "If CAD refused a number, is that number in the model? Check the last accepted size first.",
+        "action": "We want to keep the accepted size. Choose the action that leaves history alone."
       }
     }
   }
