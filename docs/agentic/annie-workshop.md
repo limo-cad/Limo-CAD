@@ -27,7 +27,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [A2b](../../assets/annie/learning/tutor/look.md#a2b) | Does the last reading belong to what I just picked? | A2 or a partner | Open the [coupon](../../examples/annie/print-fit.limo) as a file → Ask here |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
-| [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Next lesson after the lid or run [Shelf](../../examples/scripts/annie-shelf.limo.jsonc) |
+| [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Help → Annie’s workshop → B2b or Next lesson after B2 |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
@@ -141,6 +141,8 @@ Open **Twins with a secret** in Help and run the CAD job. On the lid, try 26 fir
 
 **Entry** Use two fingers to show which edges move together. **Stretch** Explain why adding a conflicting driver while Equal is still present can fail. **Try another** Give the learner the two same-looking copies under neutral names in mixed order. “Which will stay square if you change just the horizontal width to 27 mm? Find a clue before you edit.” Inspect each sketch, predict, change the horizontal driver, finish and measure. Give the cupboard a back and a door 26 mm apart. Which part works as a shelf?
 
+**Try without the script.** Keep the answer key covered. Open the two mystery files below on separate copies outside a lesson. In **Ask here → Predict edit** record the learner’s prediction about the front. The adult can handle the edit. Read the [short fence experiment](../../assets/annie/learning/tutor/shape.md#try-it-without-a-lesson-running). Try to pass by changing the wrong edge. Recheck on the finished body. Before choosing any more hints give away the cupboard and ask for a square lid. Can the learner change their recommendation and tell you why?
+
 <details>
 <summary>Parent key · B2 and files to prepare</summary>
 
@@ -151,6 +153,10 @@ For the paired exercise, copy the [linked square](../../examples/annie/square-li
 </details>
 
 ### B2b · The door needs a turn
+
+Use **Help → Annie’s workshop → B2b**. Choose **Print sheet** for the [single-page cutout](../../assets/annie/learning/output/pdf/turn-the-shelf.pdf), **Open CAD job** for the [guided shelf](../../examples/scripts/annie-shelf.limo.jsonc) or **Save shelves** for an independent attempt. Choose a parent folder. Open **Start here.txt** in **Annie Shelves**. The two unmarked samples start square. Use **Predict edit** outside a lesson. Keep the finished cupboards out of view for the first prediction.
+
+**Separate the questions.** Compare the requested width to what was made. Then compare the side to the space at the door. On each block choose the whole body and type **Cupboard depth 26 mm** in **Ask here**. Why could one check pass and the other fail? Try **Cupboard depth 25 mm** on the same shelf. What did you change? See [the two tests](../../assets/annie/learning/tutor/shape.md#b2b).
 
 **Goal** Choose which dimension to edit when one edge must stay put. After B1 try the shelf alone, or come from B2. Start with two independent 25 mm drivers. A square starting shape often tempts a learner to predict that both edges will grow.
 
