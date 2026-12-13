@@ -284,6 +284,50 @@ impl Trial {
             })
             .map(|c| c["id"].clone())
     }
+    fn mount(&mut self, u: f64, diameter: f64, change_diameter: bool) {
+        self.open_feature("Hole1");
+        let (labels, value) = if change_diameter {
+            (["Diameter", "Diameter (mm)"], diameter)
+        } else {
+            (["Position U", "Position U (mm)"], u)
+        };
+        for _ in 0..3 {
+            if self.control(&labels, Some("textbox")).is_some() {
+                break;
+            }
+            self.click(&["Scroll feature down"]);
+        }
+        let field = self
+            .control(&labels, Some("textbox"))
+            .unwrap_or_else(|| panic!("Expected {labels:?}, found {:?}", self.controls()));
+        self.ui(
+            "set_value",
+            json!({"target":field,"value":value.to_string()}),
+        );
+        if !change_diameter && u == -22. {
+            self.capture("ruler");
+        }
+        self.click(&["Apply Hole", "Apply"]);
+        let x = 30. + u;
+        let body = self.scene();
+        assert!(body["faces"].as_array().unwrap().iter().any(|f| {
+            let c = &f["cylinder"];
+            c["radius"]
+                .as_f64()
+                .is_some_and(|r| (2. * r - diameter).abs() < 1e-6)
+                && (c["origin"]["x"].as_f64().unwrap() - x).abs() < 1e-6
+                && (c["origin"]["y"].as_f64().unwrap() - 20.).abs() < 1e-6
+        }));
+        let check = self.tool("cad_compare_solids", json!({}));
+        assert_eq!(check["error_count"], 0);
+        assert_eq!(check["body_count"], 1);
+        assert_eq!(check["bodies"][0]["bbox_min"], json!([0., 0., 0.]));
+        assert_eq!(check["bodies"][0]["bbox_max"], json!([60., 40., 6.]));
+        eprintln!(
+            "Mount U {u}, X {x}, diameter {diameter}, left strip {}",
+            x - diameter / 2.
+        );
+    }
     fn bore(&mut self, d: f64) {
         self.open_feature("Hole1");
         let labels = ["Diameter", "Diameter (mm)"];
@@ -418,6 +462,8 @@ impl Trial {
         self.ui("set_value", json!({"target":field,"value":question}));
         if enter {
             self.capture("typing");
+            // Committing the text publishes a new value stamp.
+            let field = self.control(&["Your question"], Some("textbox")).unwrap();
             self.ui("key", json!({"target":field,"key":"Enter"}));
         } else {
             self.click(&["Ask locally"]);
@@ -858,6 +904,36 @@ fn course(t: &mut Trial) {
     t.click(&["1 mm"]);
     t.await_step("B3", "complete");
     t.save("Drawing");
+    t.next_lesson("B4");
+    t.click(&["Shrink hole"]);
+    t.click(&["Move hole"]);
+    t.await_step("B4", "practice");
+    // The right rim by the wrong edit must not earn a pass.
+    t.mount(-24., 6., true);
+    t.await_step("B4", "repair");
+    t.capture("wrong-mount");
+    assert!(t.ui("inspect", json!({}))["ui"]["surfaces"]
+        .to_string()
+        .contains("3 mm at the left by using a 6 mm opening"));
+    t.mount(-24., 10., true);
+    t.await_step("B4", "practice");
+    t.mount(-23., 10., false);
+    t.await_step("B4", "adjust");
+    t.typed(
+        "mount-what-if",
+        "What if the center is 9 mm from the left?",
+        "U would read -21 mm",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.mount(-22., 10., false);
+    t.await_step("B4", "transfer");
+    t.capture("fixed-pin");
+    t.click(&["Move hole"]);
+    t.click(&["Extend left"]);
+    t.await_step("B4", "complete");
+    t.capture("mount");
+    t.save("Mount");
     t.next_lesson("C1");
     t.click(&["Yes"]);
     t.click(&["No"]);

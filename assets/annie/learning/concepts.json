@@ -286,5 +286,41 @@
         "action": "A deeper drawer might help. How deep would it have to be for 1 mm to spare?"
       }
     }
+  },
+  "mount": {
+    "help_id": "machine-design.concepts.fastener-clearance-counterbore",
+    "query": "hole position edge distance mounting plate thickness pin fit",
+    "why": {
+      "title": "Where is zero?",
+      "observation": "The plate is 60 mm wide. Its middle is 30 mm from the left. On this face the U ruler starts there.",
+      "action": "Add the signed U reading to 30. Then take off a 5 mm radius. See how both rulers agree?"
+    },
+    "ask": {
+      "part": {
+        "title": "Two rulers, one center",
+        "observation": "Hole1 is {actual} mm from the left. Position U reads {u} mm from the middle. The opening is 10 mm across.",
+        "action": "The left strip is {strip} mm. Trace the trip from the left edge to the center. What did we subtract?"
+      },
+      "hands": {
+        "title": "Slide the circle",
+        "observation": "Trace a bottle cap near the edge of a sheet. Trace it again farther in. The same cap fits both pictures.",
+        "action": "Point to the extra strip. Could a smaller cap drawing still take the original cap?"
+      },
+      "wonder": {
+        "title": "Why a minus sign?",
+        "observation": "Start at the middle. On this top face the U ruler reads negative to the left, positive to the right.",
+        "action": "Put one finger at −24. Move it two steps right. Is the new number closer to zero or farther away?"
+      },
+      "challenge": {
+        "title": "A different pin arrives",
+        "observation": "The next mount needs an 8 mm opening. We still want exactly 3 mm between the left edge and the hole.",
+        "action": "Draw one radius after the strip. Where should the center go? What does the U ruler read there?"
+      },
+      "compare": {
+        "title": "Check both rulers",
+        "observation": "A 4 mm radius and a 3 mm strip put the center 7 mm from the edge. The middle of the plate is at 30.",
+        "action": "The U reading is 7 minus 30, or −23 mm. Check it on a copy after ending this lesson. Which size changed too?"
+      }
+    }
   }
 }

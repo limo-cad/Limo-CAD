@@ -446,6 +446,77 @@
       }
     },
     {
+      "id": "B4",
+      "recipe": "annie-rim",
+      "goal": "Hold the pin size while relocating a hole. Reconcile coordinates on the face with a distance from an edge.",
+      "concept": "mount",
+      "show": "rim_practice",
+      "task": {
+        "kind": "rim",
+        "start_mm": 6,
+        "rim_mm": 3,
+        "adjust": {
+          "title": "Check the thin strip",
+          "observation": "The center is {actual} mm from the left. Take away the 5 mm radius. Your strip is {strip} mm.",
+          "action": "We want 3 mm. Move the center {difference} mm. Decide which way by tracing the strip."
+        },
+        "repair": {
+          "title": "Which promise changed?",
+          "observation": "I need the 60 by 40 by 6 mm plate, one 10 mm through hole and a center 20 mm from the front.",
+          "action": "Check Hole1. Keep Diameter at 10 and Position V at 0 on the original top face. Only Position U should move."
+        },
+        "bore_changed": {
+          "title": "The pin still has to fit",
+          "observation": "You left {strip} mm at the left by using a {diameter} mm opening. The drawing still calls for 10 mm across.",
+          "action": "Restore Diameter to 10 mm first. Then find the control that moves the center without changing the opening."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Save the mount",
+          "observation": "My pin needs a 10 mm opening. Right now only 1 mm of plate lies between the hole and the left edge.",
+          "action": "How could we leave a wider strip and still take the same pin?"
+        },
+        "retry": {
+          "title": "Keep the pin in mind",
+          "observation": "A smaller circle leaves more plate. But would our pin still go through?",
+          "action": "Which change preserves the opening?"
+        },
+        "options": [
+          "Shrink hole",
+          "Move hole"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Mark a new center",
+        "observation": "Leave a 3 mm strip on the left. Keep the opening 10 mm across. The center starts 6 mm from that edge.",
+        "action": "Open Hole1. Position U starts at −24 mm from the middle. Move right toward zero. Leave V alone."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Now the pin is fixed",
+          "observation": "Start again with the 1 mm strip. The mating pin can’t move. We can change the outline of the plate.",
+          "action": "Which way can we gain 2 mm on the left and keep the pin lined up?"
+        },
+        "retry": {
+          "title": "Line up the two parts",
+          "observation": "Lay your finger on the center. Your finger is the pin and has to stay there.",
+          "action": "Which change leaves your finger inside the opening?"
+        },
+        "options": [
+          "Extend left",
+          "Move hole"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "Three promises kept",
+        "observation": "Your hole is still 10 mm across. Its center is 8 mm from the left, leaving 3 mm of material.",
+        "action": "That settles the drawing. What else would you need to know before trusting it to carry a load?"
+      }
+    },
+    {
       "id": "C1",
       "recipe": "annie-print-fit",
       "goal": "Distinguish designed clearance from evidence of free travel. Use a controlled swap to choose what to inspect first.",

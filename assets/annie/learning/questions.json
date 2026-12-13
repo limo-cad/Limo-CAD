@@ -5,7 +5,8 @@
     "depth": "What if I extrude to 13 mm?",
     "width": "What if I change the width to 29 mm?",
     "diameter": "What if I make a 7 mm hole?",
-    "bore": "Would a 6.1 mm pin fit?"
+    "bore": "Would a 6.1 mm pin fit?",
+    "rim": "What if the center is 9 mm from the left?"
   },
   "routes": [
     {
@@ -328,6 +329,20 @@
         "why was that wrong",
         "why did i get it wrong"
       ]
+    },
+    {
+      "intent": "ruler",
+      "phrases": [
+        "why negative",
+        "why a minus sign",
+        "minus sign",
+        "position u",
+        "position v",
+        "why is it negative",
+        "what is u",
+        "what is v",
+        "what does u mean"
+      ]
     }
   ],
   "cards": {
@@ -455,6 +470,21 @@
       "title": "Tiny ticks",
       "observation": "mm means millimeters. Ten of those short steps make one centimeter. We use them to compare small gaps.",
       "action": "Find a centimeter on a ruler. Count the spaces from zero. Which unit is closer to a card’s thickness?"
+    },
+    "shift": {
+      "title": "What if the center moved?",
+      "observation": "From the left, that’s {new} mm. On this face U would read {u} mm. The strip would be {strip} mm.",
+      "action": "Take a 5 mm radius off that first distance to check me. Would the pin’s partner still line up?"
+    },
+    "cross": {
+      "title": "We’d lose the rim",
+      "observation": "A 10 mm opening needs 5 mm from the center to each wall. At {new} mm from the left we’d reach or cross an edge.",
+      "action": "Try a center between 5 and 55 mm, clear of both ends. What if the mating pin can’t move?"
+    },
+    "ruler": {
+      "title": "Where does the ruler start?",
+      "observation": "U and V are two directions along a support face. Zero may be in the middle of a face. It can change with the face.",
+      "action": "Look at a preview before applying. Watch which way one small change moves the center."
     }
   },
   "tools": {
@@ -487,6 +517,11 @@
       "title": "Start at the part that moves",
       "observation": "Point to the opening the pin must pass through. In Design History, Hole1 sets the diameter of that path.",
       "action": "On your edit turn, double-click Hole1. Predict the spare width. Compare it with what you get after Apply."
+    },
+    "rim": {
+      "title": "Find the second ruler",
+      "observation": "Open Hole1 in Design History. Position U runs across this face. Its zero is the middle of the 60 mm plate.",
+      "action": "Moving toward zero from −24 adds material at the left. Leave Position V and Diameter alone."
     }
   },
   "rethink": {
@@ -584,6 +619,18 @@
         "title": "Listen to the order",
         "observation": "Our first order used the words each side. The new one says in all.",
         "action": "Make one strip of paper for the whole allowance. If you split it down the middle, how much paper do you have?"
+      }
+    },
+    "B4": {
+      "prediction": {
+        "title": "Keep the whole promise",
+        "observation": "A smaller hole would leave more material. But the pin has a vote too.",
+        "action": "Draw a circle around a coin. Make another circle a little smaller. Can the coin sit inside it?"
+      },
+      "transfer": {
+        "title": "Whose part can we change?",
+        "observation": "You moved the center before. This time it lines up with a pin on someone else’s machine.",
+        "action": "Hold a coin still. Slide the left edge of a sheet farther from it. Which part changed?"
       }
     }
   }

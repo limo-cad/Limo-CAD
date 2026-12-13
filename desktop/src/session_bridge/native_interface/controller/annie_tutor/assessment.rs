@@ -16,6 +16,44 @@ pub(in super::super) struct Evidence {
 }
 
 fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evidence> {
+    if let Task::Rim {
+        start_mm, rim_mm, ..
+    } = task
+    {
+        // The position editor uses the support face's U and V coordinates.
+        // Never prescribe a signed U edit for a flipped or translated frame.
+        let plate = plate_through_hole(model)?;
+        let basis = &model.get("holes")?[0]["face_basis"];
+        for (name, expected) in [
+            ("origin", [30., 20., 6.]),
+            ("u", [1., 0., 0.]),
+            ("v", [0., 1., 0.]),
+        ] {
+            for (index, value) in expected.into_iter().enumerate() {
+                if (basis[name][index].as_f64()? - value).abs() > EPS {
+                    return None;
+                }
+            }
+        }
+        if plate
+            .size
+            .into_iter()
+            .zip([60., 40., 6.])
+            .any(|(a, b)| (a - b).abs() > EPS)
+            || (plate.diameter - 10.).abs() > EPS
+            || (plate.center[1] - 20.).abs() > EPS
+            || plate.center[0] >= 55.
+            || plate.center[0] <= 5.
+        {
+            return None;
+        }
+        return Some(Evidence {
+            body: plate.body_id,
+            actual: plate.center[0],
+            start: *start_mm,
+            target: 5. + rim_mm,
+        });
+    }
     let dimensions = match task {
         Task::Bore {
             start_mm,
@@ -109,7 +147,7 @@ fn choose<'a>(
         return (
             Step::Repair,
             match task {
-                Task::Width { repair, .. } => repair,
+                Task::Width { repair, .. } | Task::Rim { repair, .. } => repair,
                 _ => &COURSE.recover,
             },
         );
@@ -144,7 +182,7 @@ fn choose<'a>(
                     half_gap: Some(card),
                     ..
                 } if (part.actual - pin_mm - gap_mm).abs() <= EPS => card,
-                Task::Width { adjust, .. } => adjust,
+                Task::Width { adjust, .. } | Task::Rim { adjust, .. } => adjust,
                 Task::Depth { .. } if small => &COURSE.less_height,
                 Task::Depth { .. } => &COURSE.more_height,
                 _ if small => &COURSE.less,
@@ -178,6 +216,34 @@ pub(in super::super) fn feedback(
     let plan = activity.plan();
     let part = evidence(model, &plan.task);
     let (step, card) = choose(&plan.task, phase, part.as_ref(), &plan.practice);
+    // A correct strip made by shrinking the bore breaks a second requirement.
+    // Explain that specific result, but withhold credit and numeric scenarios.
+    if let Task::Rim { bore_changed, .. } = &plan.task {
+        if let Some(hole) = plate_through_hole(model).filter(|h| {
+            (h.diameter - 10.).abs() > EPS
+                && h.size
+                    .into_iter()
+                    .zip([60., 40., 6.])
+                    .all(|(a, b)| (a - b).abs() <= EPS)
+                && (h.center[1] - 20.).abs() <= EPS
+                && h.center[0] > h.diameter / 2.
+        }) {
+            return (
+                annie::Finding {
+                    title: bore_changed.title.clone(),
+                    observation: bore_changed
+                        .observation
+                        .replace("{strip}", &mm(hole.center[0] - hole.diameter / 2.))
+                        .replace("{diameter}", &mm(hole.diameter)),
+                    action: bore_changed.action.clone(),
+                    body_id: Some(hole.body_id),
+                    lesson: None,
+                },
+                Step::Repair,
+                None,
+            );
+        }
+    }
     let question = activity.question(step);
     let card = if let Some(q) = question {
         if matches!(phase, Phase::RetryPrediction | Phase::RetryTransfer) {
@@ -195,6 +261,7 @@ pub(in super::super) fn feedback(
     let render = |s: &str| match &part {
         Some(p) if step == Step::Adjust => s
             .replace("{actual}", &mm(p.actual))
+            .replace("{strip}", &mm(p.actual - 5.))
             .replace("{difference}", &mm((p.actual - p.target).abs())),
         _ => s.to_string(),
     };
@@ -253,7 +320,7 @@ pub(in super::super) fn discuss(
         Topic::Challenge => &questions.challenge,
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
-            (Task::Width { repair, .. }, None) => repair,
+            (Task::Width { repair, .. } | Task::Rim { repair, .. }, None) => repair,
             (_, None) => &COURSE.recover,
             (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
             (Task::Measure { .. }, _)
@@ -280,6 +347,11 @@ pub(in super::super) fn discuss(
                 .replace("{total}", &mm(spare.max(0.)))
                 .replace("{side}", &mm(spare.max(0.) / 2.))
                 .replace("{overlap}", &mm((-spare).max(0.)));
+        }
+        if matches!(task, Task::Rim { .. }) {
+            text = text
+                .replace("{u}", &mm(p.actual - 30.))
+                .replace("{strip}", &mm(p.actual - 5.));
         }
         if matches!(task, Task::Diameter { .. }) {
             // The validated 30 by 20 plate puts the center at (15,10).
@@ -404,6 +476,13 @@ mod tests {
                 "13 mm would keep the 30 by 20",
             ),
             ("annie-hole-size", 5., "7 mm hole", "6.5 mm rim"),
+            (
+                "annie-rim",
+                6.,
+                "What if the center is 9 mm from the left?",
+                "U would read -21 mm",
+            ),
+            ("annie-rim", 6., "center 55 mm", "reach or cross"),
             (
                 "annie-hole-size",
                 5.,
