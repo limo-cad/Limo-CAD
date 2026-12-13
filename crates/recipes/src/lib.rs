@@ -262,7 +262,7 @@ pub const RECIPES: &[Recipe] = &[
         source: include_str!("../../../examples/scripts/annie-rim.limo.jsonc"),
         summary: "Move a mounting hole without changing the pin size. Check the edge distance against the face coordinates.",
         kind: "lesson",
-        focus_operations: &["solid_edit_hole"],
+        focus_operations: &["solid_hole", "cad_compare_solids"],
         preview: false,
     },
     Recipe {
@@ -270,7 +270,7 @@ pub const RECIPES: &[Recipe] = &[
         source: include_str!("../../../examples/scripts/annie-lid.limo.jsonc"),
         summary: "Change the width of a sliding lid. Can it still cover a square opening?",
         kind: "lesson",
-        focus_operations: &["sketch_add_constraint", "sketch_edit_dimension", "solid_extrude"],
+        focus_operations: &["sketch_add_constraint", "sketch_add_dimension", "solid_extrude"],
         preview: false,
     },
     Recipe {
@@ -278,7 +278,7 @@ pub const RECIPES: &[Recipe] = &[
         source: include_str!("../../../examples/scripts/annie-shelf.limo.jsonc"),
         summary: "Fit a wider shelf behind a door. What can change without blocking the door?",
         kind: "lesson",
-        focus_operations: &["sketch_edit_dimension", "solid_extrude"],
+        focus_operations: &["sketch_add_dimension", "solid_extrude"],
         preview: false,
     },
     Recipe {
@@ -571,7 +571,11 @@ mod tests {
         let mut ids = BTreeSet::new();
         for entry in entries.as_array().unwrap() {
             assert!(ids.insert(entry["id"].as_str().unwrap()));
-            assert!(!entry["chapters"].as_array().unwrap().is_empty());
+            assert!(
+                !entry["chapters"].as_array().unwrap().is_empty(),
+                "{} needs a chapter",
+                entry["id"]
+            );
             for operation in entry["focus_operations"].as_array().unwrap() {
                 assert!(
                     entry["operations"].as_array().unwrap().contains(operation),

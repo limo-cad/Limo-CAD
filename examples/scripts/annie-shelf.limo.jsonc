@@ -14,6 +14,11 @@
       }
     },
     {
+      "chapter": "Which edge could hit the door?",
+      "note": "This shelf will sit inside a cupboard. Point to the edge that reaches toward the door.",
+      "duration_ms": 450
+    },
+    {
       "call": {
         "group": "sketch/draw",
         "operation": "sketch_begin",
