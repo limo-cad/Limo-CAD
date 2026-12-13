@@ -1120,6 +1120,149 @@ fn course(t: &mut Trial) {
     t.save("NewAxle");
     t.next_lesson("C3");
     fit_lesson(t);
+    t.next_lesson("C3b");
+    check_pose(t, 8., 6.3);
+}
+#[test]
+#[ignore = "launches isolated Windows CAD and exercises the print orientation lesson"]
+fn annie_print_pose() {
+    private_run("axle", |t| {
+        t.click(&["Turn Annie on"]);
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.sheet("C3b · Which way is the tunnel?", "pose-sheet");
+        t.click(&["Open CAD job"]);
+        t.click(&["Run in new design"]);
+        t.attach_new();
+        t.await_step("C3b", "predict");
+        t.click(&["Mute lesson"]);
+        pose_lesson(t);
+    });
+}
+
+fn check_pose(t: &mut Trial, height: f64, diameter: f64) {
+    let body = t.scene();
+    let rings: Vec<_> = body["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e.get("circle").filter(|c| !c.is_null()))
+        .collect();
+    assert_eq!(rings.len(), 2);
+    let axis = if height == 8. { "z" } else { "y" };
+    for ring in &rings {
+        assert_eq!(ring["closed"], true);
+        assert!((ring["radius"].as_f64().unwrap() * 2. - diameter).abs() < 1e-6);
+        assert!((ring["normal"][axis].as_f64().unwrap().abs() - 1.).abs() < 1e-6);
+        if height == 20. {
+            assert!((ring["center"]["z"].as_f64().unwrap() - 10.).abs() < 1e-6);
+        }
+    }
+    let dimensions = t.tool("cad_compare_solids", json!({}));
+    let b = &dimensions["bodies"][0];
+    let mut size = [0.; 3];
+    for (i, d) in size.iter_mut().enumerate() {
+        *d = b["bbox_max"][i].as_f64().unwrap() - b["bbox_min"][i].as_f64().unwrap();
+    }
+    assert!(b["bbox_min"][2].as_f64().unwrap().abs() < 1e-6);
+    for (got, want) in size.into_iter().zip([30., 28. - height, height]) {
+        assert!((got - want).abs() < 1e-6, "{size:?}");
+    }
+    eprintln!("Through Ø{diameter} on {axis}, size {size:?}, bed z=0");
+}
+
+fn turn_block(t: &mut Trial, x: &str, z: &str, step: &str) {
+    t.open_feature("MoveCopy1");
+    for (label, value) in [("Rotation Z", z), ("Rotation X", x)] {
+        let id = t
+            .control(&[label], Some("textbox"))
+            .expect("rotation input");
+        t.ui("set_value", json!({"target":id,"value":value}));
+    }
+    t.click(&["Apply Move/Copy"]);
+    t.await_step("C3b", step);
+}
+
+fn pose_lesson(t: &mut Trial) {
+    let source = t.session.clone();
+    check_pose(t, 8., 6.3);
+    t.save("Flat");
+    t.export("Flat");
+    let bytes = fs::read(t.directory.join("Flat.limo")).unwrap();
+    let before = t.model();
+    t.capture("pose-predict");
+    t.click(&["Show me"]);
+    t.click(&["Run in new design"]);
+    t.attach_new();
+    for _ in 0..160 {
+        if t.model()["document"]["history"]["rollback_index"] == 4 {
+            break;
+        }
+        pause(120);
+    }
+    pause(2500);
+    check_pose(t, 20., 8.3);
+    t.capture("pose-demo");
+    t.click(&["Previous document"]);
+    t.attach_new();
+    t.await_step("C3b", "predict");
+    assert_eq!(source, t.session);
+    assert_eq!(before, t.model());
+    t.click(&["Straight up"]);
+    t.capture("pose-retry");
+    t.click(&["Sideways"]);
+    t.await_step("C3b", "practice");
+    t.click(&["Front"]);
+    t.await_step("C3b", "practice");
+    t.typed(
+        "camera-only",
+        "Did I turn the block?",
+        "one is 8 mm up",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.click(&["Isometric"]);
+    turn_block(t, "0", "90", "adjust");
+    t.typed(
+        "pose-spin",
+        "Did I turn the block?",
+        "still face up and down",
+        false,
+    );
+    t.click(&["Back to task"]);
+    turn_block(t, "45", "0", "adjust");
+    t.typed(
+        "pose-tilt",
+        "Did I turn the block?",
+        "45° from upright",
+        false,
+    );
+    t.click(&["Back to task"]);
+    turn_block(t, "90", "0", "transfer");
+    check_pose(t, 20., 6.3);
+    t.save("Side");
+    t.export("Side");
+    t.capture("pose-transfer");
+    t.typed(
+        "pose-roof",
+        "Where is the roof?",
+        "10 mm off the bed",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.click(&["First hole"]);
+    t.capture("pose-transfer-retry");
+    t.click(&["Second hole"]);
+    t.await_step("C3b", "complete");
+    t.capture("pose-complete");
+    let l = t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"].clone();
+    assert_eq!(l["first_prediction_correct"], false);
+    assert_eq!(l["first_transfer_correct"], false);
+    turn_block(t, "45", "0", "adjust");
+    turn_block(t, "90", "0", "transfer");
+    t.click(&["Second hole"]);
+    t.await_step("C3b", "complete");
+    assert_eq!(fs::read(t.directory.join("Flat.limo")).unwrap(), bytes);
 }
 
 #[test]

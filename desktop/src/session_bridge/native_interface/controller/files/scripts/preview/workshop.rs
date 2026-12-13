@@ -21,11 +21,15 @@ const BOOK: &[u8] = include_bytes!(concat!(
 struct Sheet {
     key: &'static str,
     svg: &'static str,
-    page: u8,
+    // Supplements print individually and have no page in the bound PDF.
+    page: Option<u8>,
     recipe: Option<&'static str>,
 }
 macro_rules! sheet {
     ($id:literal, $page:literal, $recipe:expr) => {
+        sheet!($id, Some($page), $recipe)
+    };
+    ($id:literal, $page:expr, $recipe:expr) => {
         Sheet {
             key: $id,
             page: $page,
@@ -50,6 +54,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C2", 10, Some("annie-wheel")),
     sheet!("C3", 11, Some("annie-ladder")),
+    sheet!("C3b", None, Some("annie-print-pose")),
     sheet!("C4", 12, Some("d-screw-vise-fit")),
     sheet!("D1", 13, None),
     sheet!("E1", 14, None),
@@ -591,11 +596,10 @@ pub(super) fn paint(
             }
             let info = if !message.is_empty() {
                 message
+            } else if let Some(page) = entry.page {
+                format!("Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces.")
             } else {
-                format!(
-                    "Page {}   ·   Letter   ·   Match scales. An adult cuts the pieces.",
-                    entry.page
-                )
+                "Extra sheet   ·   Letter   ·   Print separately from the book.".into()
             };
             widgets.colored_text(
                 world,

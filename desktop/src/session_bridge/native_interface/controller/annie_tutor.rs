@@ -4,6 +4,7 @@ use workspace::DocumentReceipt;
 mod assessment;
 mod content;
 pub(super) mod ladder;
+mod pose;
 mod questions;
 pub(crate) use assessment::Topic;
 pub(super) use assessment::{discuss, feedback, Evidence};

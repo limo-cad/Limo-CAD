@@ -159,6 +159,7 @@ fn key(activity: Activity) -> &'static str {
         Task::Bore { .. } => "bore",
         Task::Rim { .. } => "rim",
         Task::Ladder { .. } => "ladder",
+        Task::Pose { .. } => "pose",
         Task::Restore { .. } => "restore",
     }
 }
@@ -179,6 +180,9 @@ pub(in super::super) fn reply(
                     Phase::Face | Phase::Edge | Phase::Partial | Phase::Inspect(_)
                 ) =>
         {
+            return discuss(progress, part, Topic::Part)
+        }
+        Query::Lesson("orientation") if activity.pose() => {
             return discuss(progress, part, Topic::Part)
         }
         Query::Lesson("picked") => &BOOK.cards["browser"],
@@ -224,6 +228,7 @@ pub(in super::super) fn reply(
                     vars.extend([("{u}", mm(n - 30.)), ("{strip}", mm(n - 5.))]);
                     "shift"
                 }
+                (Task::Pose { .. }, Size::Pin) => compare(6.3, n, &mut vars),
                 (Task::Rim { .. }, Size::Pin) => compare(10., n, &mut vars),
                 (Task::Diameter { .. } | Task::Bore { .. }, Size::Hole) if n >= 20. => {
                     vars.push(("{radius}", mm(n / 2.)));
@@ -294,6 +299,8 @@ mod tests {
             ("Why was I wrong?", "why"),
             ("What tool do I need?", "tool"),
             ("Do we print it sideways?", "orientation"),
+            ("Did I turn the block?", "orientation"),
+            ("Where is the roof?", "orientation"),
             ("What is design history?", "history"),
             ("What is a radius?", "diameter"),
             ("Will the rim be strong enough?", "load"),
