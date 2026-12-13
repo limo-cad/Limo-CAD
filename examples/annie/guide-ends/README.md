@@ -1,0 +1,45 @@
+# Which guide would you send?
+
+A cart maker needs an **8 mm thick guide**. An 8 mm axle must go all the way through. Leave 0.15 mm of space on **each side** when the axle is centered. The maker sends three parts back and says, “I measured the circle. They all match.”
+
+**Pick a part to defend.** Open local copies of [Guide A](GuideA.limo), [Guide B](GuideB.limo) and [Guide C](GuideC.limo) in Limo CAD. Keep a tab for each. These editable examples have no saved lesson score. For Annie’s guided version, turn her on and open **Help → Annie’s workshop → C2 → Open CAD job → Run in new design**.
+
+## One clue at a time
+
+1. Start underneath each part with **−Z**. Measure a circular edge. Which files can you rule out so far? Show where one tip of a compass would go and where the other one would go.
+2. Before turning the model over, put a finger where the axle should come out. Use **+Z**. If a circle disappears, which view should you trust? Try a side view or a section through the center to settle the argument.
+3. Find the thickness between the two broad faces. One order asks for a path **and** a particular length of path. Put a check in each column you can defend. Keep your first guess.
+4. Choose a rejected copy. Predict which feature you could change without widening the circle. Edit it, check both ends, and measure again. Save under a new name.
+
+| Copy | Width across center | Way through? What convinced you? | Thickness | Send, repair or hold? |
+| --- | --- | --- | --- | --- |
+| A | | | | |
+| B | | | | |
+| C | | | | |
+
+**Start with your hands.** An adult holds a cardboard tube. Cover one end with a card. Look at the open end. “I can see a circle. Can my pretend axle get out?” Let the learner turn the tube around. Take away the card. Compare a long open tube with a short open one. Which test did we forget?
+
+**Challenge the order.** Suppose the maker needs **10.5 mm** of guidance instead. Is picking the longest guide enough? Keep the diameter fixed. Sketch the starting face and an arrow showing where the cutter travels. Choose a face that will stay put when material is added on top. Compare with the [three-hole guide](../deep-pin-fit-ladder.limo) before opening the key.
+
+<details>
+<summary>Parent key · ask for evidence before reading</summary>
+
+Every lower opening measures Ø8.3 mm. A compass needs 4.15 mm. A through path and the correct thickness are two additional tests. Look inside if you suspect a hidden obstruction. Two openings alone cannot rule out a step or a plug in the middle.
+
+| Guide | Finished part | Decision |
+| --- | --- | --- |
+| A | 7.25 mm thick, open | The axle has a way through. The guide is 0.75 mm short. |
+| B | 10.5 mm thick, closed on top | The lower opening ends inside. About 2.5 mm of material remains above it. A wider hole starting at the same place and cutting down would leave that material. |
+| C | 8 mm thick, open | Meets the drawing. Test the printed pair separately before promising a slide. |
+
+In this saved history **Hole1** starts at the old top, 8 mm from the bottom. **Through All** describes how far the cut goes in its direction. Changing **Extrude1** to 8 mm on A or B restores the order. Changing C to 10.5 mm reproduces B. For the longer order, the C3 design starts from the fixed bottom and cuts upward.
+
+**Check the interior.** For an XY slice half a millimeter below each top, use offsets 6.75, 10 and 7.5 mm for A, B and C respectively. Along Y = 10 the section of B is solid across the entire 30 mm. The other two have a gap around X = 15. Use the circular edge for an accurate diameter. A sampled slice can round the boundary.
+
+**One more puzzle.** If the maker only needs 7 mm or more and removes the upper limit, which previously rejected drawing also qualifies? A does. B still has no way through. Ask what *new* problem a longer guide might create for a slightly tilted axle.
+
+</details>
+
+[Lesson and another axle](../../../docs/agentic/annie-workshop.md#c2--a-different-axle) · [Windows edits and section results](../../../docs/agentic/annie-rim-windows.md#test-both-ends) · [Physical test record](../print/README.md)
+
+These are puzzles for inspection in CAD. Use the matched kit for a supervised print comparison.

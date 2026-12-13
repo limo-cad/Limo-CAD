@@ -221,7 +221,7 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 </details>
 
-**Change the history.** Try [a hole that lost its exit](../../assets/annie/learning/tutor/fit.md#a-hole-that-lost-its-exit) on a separate copy. Compare 7, 8 and 9 mm stock. Which versions have a passage? Which meet the order? Keep the same pin.
+**Change the history.** Try [a hole that lost its exit](../../assets/annie/learning/tutor/fit.md#a-hole-that-lost-its-exit) on a separate copy. Compare 7, 8 and 9 mm stock. At 9 mm pause between the two **Show me** views and predict where the pin would stop. Which versions have a passage? Which meet the order? Keep the same pin.
 
 ### C2 · A different axle
 
@@ -235,8 +235,12 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 **Entry** Acknowledge one ring of space. Trace a line across it and tap twice. Put one strip on each side of a paper axle. Remove the counters before pushing the axle to one side. **Stretch** Work out the actual centered gaps for an 8.15 mm hole. **Try another** Choose **End lesson** and make a separate copy. “This axle is 12 mm across and needs a quarter millimeter on each side. What opening would you draw?” Edit, measure and explain. Now ask for a quarter millimeter extra **in all** on the same axle.
 
+**Try a different failure.** The cart maker has sent [three guides](../../examples/annie/guide-ends/README.md) with matching openings. Can you reject a part after measuring the correct diameter? Ask for the smallest change that could save it. Each guide has a separate editable history.
+
 <details>
 <summary>Parent key · C2</summary>
+
+In the [inspection puzzle](../../examples/annie/guide-ends/README.md) record two decisions separately. Does the axle have a path? Does the part match the ordered thickness? Let the learner change the thickness requirement and decide again. The key is folded into the puzzle.
 
 **No change**, then **4.15 mm** for the compass (4 mm to the axle edge and 0.15 mm more to the wall), then **10.2 mm** for the in-app 10 mm axle with 0.2 mm extra in all. If the order says 0.2 mm on each side instead, use 10.4 mm. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The practice variation needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
 

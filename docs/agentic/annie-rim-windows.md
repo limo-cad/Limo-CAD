@@ -4,6 +4,18 @@
 
 Turn on Annie in Limo CAD. In **Help → Annie’s workshop** choose **C1**, **Open CAD job** and **Run in new design**. The [pin guide](../../examples/scripts/annie-print-fit.limo.jsonc) and [axle guide](../../examples/scripts/annie-wheel.limo.jsonc) have separate editable histories. The pin sizes come from the order. The practice document contains the guide.
 
+## Test both ends
+
+**Try this on a practice tab.** With the reading question open in C1 change Extrude1 to **9 mm**. Ask “Where did my hole go?” Return to the task. Choose **Show me** once to see the [opening underneath](../qualification/annie/rim-reading/lid-bottom.png). Predict what you will see before choosing it again. [The top is solid](../qualification/annie/rim-reading/lid-top.png). Neither view changed the model or advanced the job.
+
+Set the thickness to **7 mm**. [Annie points to a different problem](../qualification/annie/rim-reading/thickness-7.png). Both ends are open and the plate is short. At **12 mm** the lid returns. The earlier measurement, reading choices and access to a wheel order stay withdrawn. Return to **8 mm** and measure again.
+
+The new check follows the lower opening around the same cylindrical wall to an outside opening or to a disk inside the body. It requires the installed solid and the original cut direction and start in completed history. A label or nominal depth alone cannot trigger the specific reply. The check diagnoses this practice history only. It does not change how Hole rebuilds.
+
+**Try to transfer the idea.** Inspect the [three guide copies](../../examples/annie/guide-ends/README.md) from C2 before revealing the key. I tried the two views at 10.5 and 7.25 mm, restored 8 mm, measured again and saved each design separately. On reopening copies of all three I checked the completed sketch, extrusion and hole, the 4.15 mm cylindrical radius, the top opening and a section half a millimeter below the top. At Y = 10, the thicker part had 30 mm of continuous material. The other two had a gap around X = 15. I changed each rejected copy to 8 mm and the matching one to 10.5 mm, repeated the checks, saved new files and verified the originals byte for byte.
+
+**Review of the first repair.** On `5e7bed31` the 12 mm repair answered “Is my radius 3.15 mm?” with the plate thickness and the blocked end. The answer correctly refused credit and missed a perfectly good question about the circular entrance.
+
 ## Try to fool the ruler
 
 | I tried | What the application did |
@@ -18,7 +30,7 @@ Turn on Annie in Limo CAD. In **Help → Annie’s workshop** choose **C1**, **O
 
 I changed **Extrude1** with the 6.3 mm reading question open. At 9 mm Annie [withdrew the question](../qualification/annie/rim-reading/stock-error.png), rejected a numerical readback and cleared the earlier measurement. Returning to 8 mm [required a new measurement](../qualification/annie/rim-reading/measure-again.png). My earlier 3.075 mm radius no longer matched. A first correct choice after the new reading was recorded.
 
-The repair prompt on this build was too general. It mentioned a possible floor below an opening. This time the opening was [underneath](../qualification/annie/rim-reading/from-underneath.png) and the [top was closed](../qualification/annie/rim-reading/from-above.png). The first driver looked for a shorter Bottom label. I repeated the test with **Bottom view (−Z)**.
+The repair prompt on `2a4073c5` was too general. It mentioned a possible floor below an opening. This time the opening was [underneath](../qualification/annie/rim-reading/from-underneath.png) and the [top was closed](../qualification/annie/rim-reading/from-above.png). The first driver looked for a shorter Bottom label. I repeated the test with **Bottom view (−Z)**.
 
 | Extrude1, mm | Circular edges at Z, mm | Open ends |
 | --- | --- | --- |
@@ -49,7 +61,8 @@ The regression rendered all 19 sheets with normal and forced fallback fonts on W
 I ran the [Rust trials](../../desktop/tests/annie_stage.rs) against release x86_64-pc-windows-msvc with native computer control in the registered Windows lane, in private profiles with sample copies. Annie started disabled. The trials checked the input copies and original archives byte for byte. The [Windows setup instructions](annie-character.md#reproduce-on-windows) cover the private runner.
 
 - `c78d0c0b594d1f89e0ab842b84642ec42c4aac85` passed all six trials in 428.67 s after the measurement corrections. SHA-256 `9f789af1f9b67a8016f003fc4f14d9450d5f371771a51e62ef9985beab5a99cf`.
-- `2a4073c57ab4cb3aaf768fc07c6075436d1cbdb1` added the print correction. SHA-256 `93683bb2c419996a42142b7008a8b2bb51470f76a4b01d73861cbdc06e7f8ef7` before and after the run. All six trials passed in 427.09 s, including 12 guided activities, 36 typed questions, the motion study and separate wheel orders. Two additional private trials checked the stock changes and sections above. The pictures here are from this build.
+- `2a4073c57ab4cb3aaf768fc07c6075436d1cbdb1` added the print correction. SHA-256 `93683bb2c419996a42142b7008a8b2bb51470f76a4b01d73861cbdc06e7f8ef7` before and after the run. All six trials passed in 427.09 s, including 12 guided activities, 36 typed questions, the motion study and separate wheel orders. Two additional private trials checked the stock changes and sections above. The original ruler and opening pictures are from this build.
+- `5e7bed31031431c5d08cce67c68e6320c660c65d` added the specific repair and the comparison views. SHA-256 `e0ecebcbf2c02df98af04bd1c921027e4eb4f53820b8755568c68606c7fde198` before and after the run. Six Windows trials passed in 440.94 s with 39 typed questions. The two additional Rust trials exercised C2 and reopened the three guide copies. The three pictures under **Test both ends** are from this application.
 - Strict desktop Clippy passed for all targets and features with warnings denied. The desktop library suite passed 1,288 tests with 24 ignored. A local pagination regression reconstructed the full two-part answer without speech. The earlier authenticated session was not repeated.
 
 The [earlier account trial](annie-windows.md#authenticated-desktop-trial) used one approved copied sample. No new cloud requests, shared installation changes or physical prints. [Supervised rounds and follow-up](annie-workshop.md#supervised-rounds) remain unscheduled. These runs establish software behavior only.
