@@ -56,6 +56,11 @@
     "observation": "CAD volume {volume} mm³. Saved {saving}%. The Ø{need} hub still guides the axle for {width} mm.",
     "action": "Measure the step. Which section stayed thick? Check the hub against the stops."
   },
+  "faceted": {
+    "title": "Narrow tread with hub",
+    "observation": "{volume} mm³. Saved {saving}%. Hub wall {rim} mm in CAD, {wall} mm in 3MF.",
+    "action": "Flat edges cut inside the circle. Try more wall. Check the cooled print."
+  },
   "taller": {
     "title": "Raise the wheel limit",
     "observation": "Ø{need} keeps your Ø{bore} hole but exceeds {limit} mm. Width {width} mm.",

@@ -381,6 +381,12 @@ impl Trial {
     }
     fn proposal(&mut self, prefix: &str, file: &str, size: [f64; 3], diameters: [f64; 2]) {
         let idea = self.await_idea(prefix);
+        if file == "GuideHub" {
+            assert!(idea.contains("2.989 mm in 3MF"), "{idea}");
+        }
+        if file == "MarginHub" {
+            assert!(idea.contains("3.088 mm in 3MF"), "{idea}");
+        }
         self.click(&[&idea]);
         self.attach_new();
         self.capture(file);
