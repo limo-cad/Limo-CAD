@@ -989,5 +989,15 @@
   "rim_trace": {
     "radius": "Radius goes from the dot to one wall.",
     "diameter": "Diameter crosses the dot to the far wall."
+  },
+  "capped_stock": {
+    "title": "I found a lid over the hole",
+    "observation": "This plate is {depth} mm thick. Hole1 cuts down from 8 mm. The bottom is open and the top is solid.",
+    "action": "Try Show me twice. Which end would stop the pin? Set Extrude1 back to 8 mm and check both ends."
+  },
+  "open_stock": {
+    "title": "The passage is open",
+    "observation": "I see an opening at each end. Your plate is {depth} mm thick. The order asks for 8 mm.",
+    "action": "Try Show me twice. Keep Hole1. Which number in Extrude1 sets the thickness?"
   }
 }

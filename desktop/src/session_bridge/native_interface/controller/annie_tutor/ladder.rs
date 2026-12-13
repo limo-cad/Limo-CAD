@@ -253,6 +253,151 @@ pub(in super::super) fn repair(activity: Activity) -> annie::Finding {
     }
 }
 
+// A Through All cut can start inside a thicker plate. This is evidence
+// for a repair only. Never pass it to the grading or proposal paths.
+#[derive(Clone, Copy, PartialEq)]
+pub(in super::super) struct ChangedStock {
+    body: u64,
+    depth: f64,
+    diameter: f64,
+}
+
+impl ChangedStock {
+    pub(in super::super) fn read(model: &serde_json::Map<String, Value>) -> Option<Self> {
+        let (body, depth) = assessment::checked_extrusion(model, 1, 3)?;
+        if depth <= 0. || near(depth, 8.) {
+            return None;
+        }
+        let bounds = limo_cad_session_publication::annie::finding::rectangular_profile_bounds(
+            &model.get("sketches")?[0]["snapshot"],
+        )?;
+        let [h] = model.get("holes")?.as_array()?.as_slice() else {
+            return None;
+        };
+        let steps = &model["document"]["history"]["features"];
+        let step = &steps[2];
+        let plane = &h["face_basis"];
+        if !bounds
+            .into_iter()
+            .zip([0., 0., 30., 20.])
+            .all(|(a, b)| near(a, b))
+            || steps[1]["name"] != "Extrude1"
+            || step["name"] != "Hole1"
+            || step["kind"] != "hole"
+            || !step["id"].is_u64()
+            || step["id"] != h["feature_id"]
+            || h["body_id"] != body
+            || h["style"] != "simple"
+            || h["extent"]["type"] != "through_all"
+            || !h["thread"].is_null()
+            || h["flip"] != false
+            || !near(plane["origin"][2].as_f64()?, 8.)
+            || !near(plane["normal"][2].as_f64()?, 1.)
+        {
+            return None;
+        }
+        Some(Self {
+            body,
+            depth,
+            diameter: h["diameter"].as_f64()?,
+        })
+    }
+
+    // Both boundary circles must belong to the same centered wall.
+    // The upper one here bounds a disk inside the stock, not an exit.
+    fn capped(self, scene: &SolidSceneDto) -> bool {
+        let [plate] = scene.bodies.as_slice() else {
+            return false;
+        };
+        if !scene.errors.is_empty()
+            || plate.id.0 != self.body
+            || plate.edges.len() != 15
+            || plate.faces.len() != 8
+        {
+            return false;
+        }
+        let plane = |z, normal| {
+            plate.faces.iter().find(|f| {
+                f.outer_shell == Some(true)
+                    && f.plane
+                        .is_some_and(|p| near(p.origin[2], z) && near(p.normal[2], normal))
+            })
+        };
+        let (Some(bottom), Some(top)) = (plane(0., -1.), plane(self.depth, 1.)) else {
+            return false;
+        };
+        let [entry] = bottom.planar_inner_ring_edge_keys.as_slice() else {
+            return false;
+        };
+        if !top.planar_inner_ring_edge_keys.is_empty() {
+            return false;
+        }
+        let Some(wall) = plate.faces.iter().find(|f| {
+            f.outer_shell == Some(true)
+                && f.edge_keys.contains(entry)
+                && f.cylinder.as_ref().is_some_and(|c| {
+                    near(c.axis.z.abs(), 1.)
+                        && near(c.origin.x, 15.)
+                        && near(c.origin.y, 10.)
+                        && near(2. * c.radius, self.diameter)
+                })
+        }) else {
+            return false;
+        };
+        let ring = |key: &str, z| {
+            plate.edges.iter().any(|e| {
+                e.key == key
+                    && e.circle.is_some_and(|c| {
+                        c.closed
+                            && near(c.normal.z.abs(), 1.)
+                            && near(c.center.x, 15.)
+                            && near(c.center.y, 10.)
+                            && near(c.center.z, z)
+                            && near(c.radius * 2., self.diameter)
+                    })
+            })
+        };
+        ring(entry, 0.)
+            && plate.faces.iter().any(|f| {
+                let [edge] = f.edge_keys.as_slice() else {
+                    return false;
+                };
+                f.outer_shell == Some(true)
+                    && wall.edge_keys.contains(edge)
+                    && f.plane.is_some_and(|p| {
+                        near(p.normal[2], -1.)
+                            && p.origin[2] > 0.
+                            && p.origin[2] < self.depth
+                            && ring(edge, p.origin[2])
+                    })
+            })
+    }
+
+    pub(in super::super) fn diagnosis(
+        self,
+        world: &World,
+        receipt: &DocumentReceipt,
+    ) -> Option<annie::Finding> {
+        let scene = installed(world, receipt)?;
+        let card = if through(scene, self.body, self.depth, 10., [15.], [self.diameter]).is_some() {
+            &content::COURSE.open_stock
+        } else if self.depth > 8. && self.capped(scene) {
+            &content::COURSE.capped_stock
+        } else {
+            return None;
+        };
+        Some(annie::Finding {
+            title: card.title.clone(),
+            observation: card
+                .observation
+                .replace("{depth}", &assessment::mm(self.depth)),
+            action: card.action.clone(),
+            body_id: Some(self.body),
+            lesson: None,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

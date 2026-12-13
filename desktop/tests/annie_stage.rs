@@ -652,6 +652,70 @@ fn rim_report(t: &mut Trial, radius: f64, trace: Option<&str>) {
     t.capture("missing-report");
     panic!("Missing circular measurement");
 }
+
+// Changing the stock is a different error from changing the diameter.
+// Test the passage itself, including the section above the saved start.
+fn check_changed_stock(t: &mut Trial) {
+    t.await_step("C1", "inspect");
+    t.click(&["Measure rim"]);
+    rim_report(t, 3.15, None);
+    t.click(&["Close Measure"]);
+    t.await_step("C1", "reading");
+    for (depth, title, expected) in [
+        (9., "lid over the hole", "top is solid"),
+        (7., "passage is open", "7 mm thick"),
+        (12., "lid over the hole", "12 mm thick"),
+    ] {
+        t.depth(depth);
+        t.await_step("C1", "repair");
+        let r = t.ui("inspect", json!({}));
+        assert!(r["state"]["annie"]["workbench"]["last_measurement"].is_null());
+        assert!(r["ui"]["surfaces"].as_array().unwrap().iter().any(|s|s["name"]=="annie/review" && s["text"].as_str().unwrap().contains(title)),"{depth} mm");
+        assert!(t.control(&["Measure rim"], None).is_none());
+        assert!(t.control(&["6.3 mm"], None).is_none());
+        let before = t.model();
+        let plate = t.scene();
+        assert_eq!(before["holes"][0]["extent"]["type"], "through_all");
+        assert_eq!(before["holes"][0]["diameter"], 6.3);
+        if depth > 8. {
+            for (height, count) in [(7.5, 2), (8.5, 1)] {
+                let section = t.tool(
+                    "solid_section_review",
+                    json!({"body_id":plate["id"],"plane":"xy","offset_mm":height,"probe_mm":10.}),
+                );
+                let spans = section["probe_spans"].as_array().unwrap();
+                assert_eq!(spans.len(), count);
+                if count == 1 {
+                    assert_eq!(spans[0]["length_mm"], 30.);
+                } else {
+                    assert!(
+                        spans[0]["end_mm"].as_f64().unwrap() < 15.
+                            && spans[1]["start_mm"].as_f64().unwrap() > 15.
+                    );
+                }
+            }
+        }
+        if depth == 9. {
+            for name in ["lid-bottom", "lid-top"] {
+                t.click(&["Show me"]);
+                t.capture(name);
+                t.await_step("C1", "repair");
+                assert_eq!(before, t.model());
+            }
+        }
+        let ask = if depth == 12. {
+            "Is my radius 3.15 mm?"
+        } else {
+            "Where did my hole go?"
+        };
+        t.typed(&format!("thickness-{depth}"), ask, expected, false);
+        t.click(&["Back to task"]);
+        eprintln!("Reviewed {depth} mm stock, {title}");
+    }
+    t.depth(8.);
+    t.await_step("C1", "inspect");
+}
+
 fn read_bore(t: &mut Trial, id: &str, challenge: bool) {
     let (radius, right, wrong, gesture, question, expected) = if id == "C1" {
         (
@@ -1181,6 +1245,7 @@ fn course(t: &mut Trial) {
         .any(|c| c.starts_with("Open Annie idea:")));
     t.capture("revised");
     t.bore(6.3);
+    check_changed_stock(t);
     read_bore(t, "C1", false);
     assert_eq!(
         t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
