@@ -597,6 +597,7 @@ fn course(t: &mut Trial) {
     t.click(&["Annie’s workshop"]);
     t.capture("contents");
     assert!(t.controls().iter().any(|s| s == "Save workbook PDF"));
+    assert!(t.controls().iter().any(|s| s == "Save 3D kit"));
     t.sheet("A1 · Who sent the tall one?", "worksheet");
     t.click(&["Contents"]);
     t.sheet("P1 · Moving pieces", "cutouts");

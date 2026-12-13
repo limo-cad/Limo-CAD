@@ -9,6 +9,10 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
 
+#[path = "kit.rs"]
+mod kit;
+use kit::save_kit;
+
 const BOOK: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../assets/annie/learning/output/pdf/annie-workshop.pdf"
@@ -101,6 +105,7 @@ pub(crate) enum Choice {
     Print(usize),
     Model(usize),
     Save,
+    Kit,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -176,7 +181,11 @@ pub(super) fn choose(
                 printing::workshop_page(world, handle, sheet.key, &page.page)
             });
         }
-        Choice::Save => return save_book(world, handle),
+        Choice::Save => return save_workshop(world, handle, false),
+        Choice::Kit if matches!(previous, Some(View::Contents(_))) => {
+            return save_workshop(world, handle, true)
+        }
+        Choice::Kit => return Err("Return to workshop contents first".into()),
     };
     let preview = &mut world.resource_mut::<Files>().script.preview;
     preview.workbook = next;
@@ -193,16 +202,24 @@ pub(super) fn choose(
     Ok(json!({"workshop":next.is_some(),"sheet":info}))
 }
 
-fn save_book(world: &mut World, handle: &NativeInterfaceHandle) -> Result<Value, String> {
+fn save_workshop(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    kit: bool,
+) -> Result<Value, String> {
     if world.resource::<Library>().saving.is_some() {
-        return Err("Finish saving the book first".into());
+        return Err("Finish the current save first".into());
     }
     let (picker, parent) = super::super::dialog::parented(
         world,
-        rfd::FileDialog::new()
-            .set_title("Save the 26-page workshop book")
-            .set_file_name("annie-workshop.pdf")
-            .add_filter("PDF", &["pdf"]),
+        if kit {
+            rfd::FileDialog::new().set_title("Choose where to create Annie Cart Shop")
+        } else {
+            rfd::FileDialog::new()
+                .set_title("Save the 26-page workshop book")
+                .set_file_name("annie-workshop.pdf")
+                .add_filter("PDF", &["pdf"])
+        },
     )?;
     let (tx, rx) = mpsc::channel();
     let wake = handle.clone();
@@ -210,8 +227,16 @@ fn save_book(world: &mut World, handle: &NativeInterfaceHandle) -> Result<Value,
         .name("annie-save-book".into())
         .spawn(move || {
             let _parent = parent;
-            let result = match super::super::dialog::pick(picker, true) {
+            let selected = if kit {
+                picker.pick_folder()
+            } else {
+                super::super::dialog::pick(picker, true)
+            };
+            let result = match selected {
                 None => Ok("Save cancelled".into()),
+                Some(path) if kit => {
+                    save_kit(&path).map(|_| "Saved Annie Cart Shop in the chosen folder".into())
+                }
                 Some(path) => {
                     let path = if path.extension().is_none() {
                         path.with_extension("pdf")
@@ -227,7 +252,12 @@ fn save_book(world: &mut World, handle: &NativeInterfaceHandle) -> Result<Value,
         .map_err(|e| e.to_string())?;
     let mut library = world.resource_mut::<Library>();
     library.saving = Some(Mutex::new(rx));
-    library.message = "Choose a new PDF file".into();
+    library.message = if kit {
+        "Choose a parent folder"
+    } else {
+        "Choose a new PDF file"
+    }
+    .into();
     Ok(json!({"workbook_save_pending":true}))
 }
 
@@ -419,7 +449,7 @@ pub(super) fn paint(
                 camera,
                 "Help guides",
                 Choice::Guides,
-                rect(x, foot + 30., w * 0.42, 28.),
+                rect(x, foot + 30., w * 0.27, 28.),
             )?;
             button(
                 world,
@@ -427,7 +457,15 @@ pub(super) fn paint(
                 camera,
                 "Save workbook PDF",
                 Choice::Save,
-                rect(x + w * 0.42 + 4., foot + 30., w * 0.58 - 4., 28.),
+                rect(x + w * 0.27 + 4., foot + 30., w * 0.43 - 8., 28.),
+            )?;
+            button(
+                world,
+                widgets,
+                camera,
+                "Save 3D kit",
+                Choice::Kit,
+                rect(x + w * 0.70, foot + 30., w * 0.30, 28.),
             )?;
             widgets.colored_text(
                 world,
@@ -435,7 +473,7 @@ pub(super) fn paint(
                 "workshop-save-status",
                 rect(x, foot + 61., w, 23.),
                 if message.is_empty() {
-                    "26 pages including partner keys and return jobs"
+                    "26 pages · 5 editable parts and print meshes"
                 } else {
                     &message
                 },

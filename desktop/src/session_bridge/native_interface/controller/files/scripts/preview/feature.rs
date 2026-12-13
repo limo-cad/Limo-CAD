@@ -799,7 +799,14 @@ pub(super) fn index_range(
     count: usize,
     height: f32,
 ) -> (usize, std::ops::Range<usize>) {
-    let capacity = ((height - 124.).max(62.) / 62.).floor() as usize;
+    // Both the workshop button and Full build use fixed rows. Reserve a
+    // navigation row only if the complete catalog cannot fit on one page.
+    let whole = ((height - 124.).max(62.) / 62.).floor() as usize;
+    let capacity = if count <= whole {
+        whole
+    } else {
+        ((height - 160.).max(62.) / 62.).floor() as usize
+    };
     let page = page.min(count.saturating_sub(1) / capacity);
     let start = page * capacity;
     (page, start..(start + capacity).min(count))
@@ -825,7 +832,7 @@ pub(super) fn paint_index(
     let (page, range) = index_range(
         world.resource::<Files>().script.preview.index_page,
         lesson::ALL.len(),
-        available - 36.,
+        available,
     );
     world.resource_mut::<Files>().script.preview.index_page = page;
     let paged = range.start > 0 || range.end < lesson::ALL.len();
@@ -1131,14 +1138,17 @@ mod tests {
 
     #[test]
     fn native_script_preview_catalog_pages_every_guide_at_small_logical_heights() {
-        for height in [186., 240., 330., 600.] {
+        assert_eq!(index_range(0, 3, 310.).1, 0..3);
+        assert_eq!(index_range(0, 4, 310.).1, 0..2);
+        for height in [186., 222., 240., 310., 330., 600.] {
             for count in [0, 1, 4, 17, lesson::ALL.len(), 200] {
                 let mut visited = Vec::new();
                 let mut page = 0;
                 loop {
                     let (actual, range) = index_range(page, count, height);
                     assert_eq!(actual, page);
-                    assert!(124. + range.len() as f32 * 62. <= height);
+                    let pager = if count > range.len() { 36. } else { 0. };
+                    assert!(124. + pager + range.len() as f32 * 62. <= height.max(222.));
                     visited.extend(range.clone());
                     if range.end == count {
                         break;
