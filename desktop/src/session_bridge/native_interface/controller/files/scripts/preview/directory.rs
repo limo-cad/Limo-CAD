@@ -940,7 +940,9 @@ mod tests {
         });
         frame.modal_stack = vec!["modal".into()];
         handle.present(frame).unwrap();
-        assert!(!scroll(world, &handle, &event));
+        // Modal ownership takes effect with the published Bevy layout.
+        app.update();
+        assert!(!scroll(app.world_mut(), &handle, &event));
     }
 
     #[test]

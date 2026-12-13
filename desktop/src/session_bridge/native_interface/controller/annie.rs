@@ -874,7 +874,8 @@ impl State {
             self.hide(world);
         }
         let local = bench::displayed(world);
-        // Give model/browser controls priority on compact windows.
+        // Leave model and Browser controls alone for unsolicited findings. An
+        // explicitly started lesson still needs usable answers on scaled displays.
         let rejection = world
             .get_resource::<Rejection>()
             .filter(|note| note.owner == *owner && note.generation == generation);
@@ -982,7 +983,7 @@ impl State {
         let finding = review.as_deref().and_then(|review| review.finding.as_ref());
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
-                && sidebar.height() >= 462.
+                && (sidebar.height() >= 462. || (in_lesson && sidebar.height() >= 310.))
                 && (has_rejection
                     || native_viewport::annie_review_visible(
                         world,
@@ -1184,6 +1185,13 @@ impl State {
         } else {
             288.
         };
+        // Keep the Browser title and document visible, plus a scrollable row
+        // whenever the available height allows one.
+        let height = height.min(
+            (sidebar.height() - 106.)
+                .max(242.)
+                .min(sidebar.height() - 72.),
+        );
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
         let theme = crate::native_viewport::ui::theme(world);

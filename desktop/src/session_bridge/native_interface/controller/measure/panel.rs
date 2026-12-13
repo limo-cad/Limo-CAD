@@ -9,16 +9,37 @@ pub(super) fn paint(
     height: f32,
 ) -> Result<(), String> {
     state.units = units;
-    let w = 324f32.min((width - 24.).max(220.));
+    // In a scaled window the Browser already takes up 240 logical pixels.
+    // Leave the centre and both sides of a centred hole available for picking.
+    let w = ((width - 240.) * 0.35)
+        .clamp(216., 324.)
+        .min((width - 24.).max(200.));
+    let narrow = w < 294.;
+    let compact = height < 650.;
     let x = (width - w - 12.).max(0.);
-    let y = 128.;
-    let h = (height - y - 72.).max(240.);
+    let y = (height - 410.).clamp(38., 128.);
+    let h = (height - y - 58.).max(260.);
+    let field_x = if narrow { 98. } else { 127. };
+    let pitch = if compact { 27. } else { 32. };
+    let snap_y = 42. + pitch * 4. + 4.;
+    let rows_y = snap_y + 34.;
+    let outlined = |node: Node| Node {
+        border: UiRect::all(px(1.)),
+        border_radius: BorderRadius::all(px(5.)),
+        align_items: AlignItems::Center,
+        justify_content: JustifyContent::Center,
+        ..node
+    };
     let theme = native_viewport::ui::theme(world);
     state.widgets.panel(
         world,
         camera,
         "measure-panel",
-        chrome::rect(x, y, w, h),
+        Node {
+            border: UiRect::all(px(1.)),
+            border_radius: BorderRadius::all(px(9.)),
+            ..chrome::rect(x, y, w, h)
+        },
         theme.panel.with_alpha(1.),
         70,
     );
@@ -26,7 +47,7 @@ pub(super) fn paint(
         world,
         camera,
         "measure-title",
-        chrome::rect(x + 12., y + 8., w - 160., 24.),
+        chrome::rect(x + 10., y + 10., w - 126., 24.),
         "Measure",
         15.,
         72,
@@ -37,16 +58,16 @@ pub(super) fn paint(
             "Clear measurement selections",
             "Clear",
             Command::Clear,
-            x + w - 136.,
-            64.,
+            x + w - 118.,
+            52.,
         ),
         (
             "close",
             "Close Measure",
             "Close",
             Command::Close,
-            x + w - 68.,
-            56.,
+            x + w - 62.,
+            52.,
         ),
     ] {
         state.widgets.button(
@@ -56,7 +77,7 @@ pub(super) fn paint(
             InterfaceControl::button("solid/measure", label),
             Some(caption),
             NativeCommand::Measure(state.generation, command),
-            chrome::rect(bx, y + 6., bw, 28.),
+            outlined(chrome::rect(bx, y + 7., bw, 26.)),
             None,
             72,
         )?;
@@ -76,6 +97,11 @@ pub(super) fn paint(
             Field::Secondary => "Secondary units",
             Field::Delta => "XYZ delta",
         };
+        let short = match field {
+            Field::Filter => "Pick",
+            Field::Secondary => "Also show",
+            _ => label,
+        };
         let options = State::options(*field);
         let caption = options
             .iter()
@@ -86,9 +112,14 @@ pub(super) fn paint(
             world,
             camera,
             &format!("measure-field-label-{i}"),
-            chrome::rect(x + 12., y + 42. + i as f32 * 32., 106., 28.),
-            label,
-            10.,
+            chrome::rect(
+                x + 10.,
+                y + 42. + i as f32 * pitch + (pitch - 18.) * 0.5,
+                field_x - 12.,
+                22.,
+            ),
+            if narrow { short } else { label },
+            if narrow { 11. } else { 12. },
             72,
         );
         let mut control = InterfaceControl::button("solid/measure", label);
@@ -112,9 +143,20 @@ pub(super) fn paint(
             camera,
             &format!("measure-field-{i}"),
             control,
-            Some(&caption),
+            Some(
+                if narrow && matches!(field, Field::Filter) && state.filter == "geometry" {
+                    "Geometry"
+                } else {
+                    &caption
+                },
+            ),
             NativeCommand::Measure(state.generation, Command::Field(*field)),
-            chrome::rect(x + 120., y + 42. + i as f32 * 32., w - 132., 28.),
+            outlined(chrome::rect(
+                x + field_x,
+                y + 42. + i as f32 * pitch,
+                w - field_x - 10.,
+                pitch - 3.,
+            )),
             None,
             72,
         )?;
@@ -133,7 +175,7 @@ pub(super) fn paint(
             "☐ Show snap points"
         }),
         NativeCommand::Measure(state.generation, Command::SnapPoints),
-        chrome::rect(x + 12., y + 176., w - 24., 26.),
+        chrome::rect(x + 10., y + snap_y, w - 20., 26.),
         None,
         72,
     )?;
@@ -145,26 +187,24 @@ pub(super) fn paint(
             .as_ref()
             .and_then(|r| r.selections.first()?.radius),
     ) {
-        let half = (w - 28.) * 0.5;
+        let half = (w - 24.) * 0.5;
         for (full, label, bx) in [
-            (false, "Trace radius", x + 12.),
-            (true, "Trace diameter", x + 16. + half),
+            (false, "Trace radius", x + 10.),
+            (true, "Trace diameter", x + 14. + half),
         ] {
-            let caption = if full == diameter {
-                format!("✓ {label}")
-            } else {
-                label.to_string()
-            };
             let mut control = InterfaceControl::button("solid/measure", label);
             control.field = ControlField::Toggle(full == diameter);
+            // These nodes are retained while switching traces. The selected
+            // trace changes on every click, unlike a persistent primary button.
+            control.selected = Some(full == diameter);
             state.widgets.button(
                 world,
                 camera,
                 label,
                 control,
-                Some(&caption),
+                Some(label),
                 NativeCommand::Measure(state.generation, Command::Trace(full)),
-                chrome::rect(bx, y + 207., half, 26.),
+                outlined(chrome::rect(bx, y + rows_y, half, 26.)),
                 None,
                 72,
             )?;
@@ -173,9 +213,9 @@ pub(super) fn paint(
             world,
             camera,
             "measure-trace-help",
-            chrome::rect(x + 12., y + 236., w - 24., 32.),
+            chrome::rect(x + 10., y + rows_y + 30., w - 20., 32.),
             annie_tutor::rim_trace(diameter),
-            13.,
+            if narrow { 11. } else { 13. },
             72,
         );
         let length = if diameter { 2. * radius } else { radius };
@@ -183,19 +223,24 @@ pub(super) fn paint(
             world,
             camera,
             "measure-trace-reading",
-            chrome::rect(x + 12., y + 264., w - 24., 21.),
+            chrome::rect(x + 10., y + rows_y + 60., w - 20., 21.),
             &readout::format_value(length, 1, units, state),
             15.,
             72,
         );
-        offset = 82.;
+        offset = 85.;
     }
     let row_list = rows(state, units);
-    let capacity = ((h - 272. - offset) / 24.).floor().max(1.) as usize;
+    let capacity = ((h - rows_y - 48. - offset) / 24.).floor().max(1.) as usize;
+    let col = if narrow { 91. } else { 124. };
     state.scroll = state.scroll.min(row_list.len().saturating_sub(capacity));
     if row_list.is_empty() {
         let prompt = if state.message.is_empty() {
-            "Select one object for properties, then a second for distance and angle."
+            match state.filter.as_str(){
+                "body"=>"Pick a solid to see its properties. Add another solid to check the gap.",
+                "vertex"=>"Pick two corners to see the distance between them and the change along each axis.",
+                _=>"Pick a circular edge for its diameter. For wall thickness, pick the two opposite faces.",
+            }
         } else {
             &state.message
         };
@@ -203,9 +248,9 @@ pub(super) fn paint(
             world,
             camera,
             "measure-prompt",
-            chrome::rect(x + 12., y + 212., w - 24., 72.),
+            chrome::rect(x + 10., y + rows_y, w - 20., (h - rows_y - 48.).max(30.)),
             prompt,
-            11.,
+            if narrow { 12. } else { 13. },
             72,
         );
     }
@@ -216,7 +261,7 @@ pub(super) fn paint(
         .take(capacity)
         .enumerate()
     {
-        let top = y + 210. + offset + visible as f32 * 24.;
+        let top = y + rows_y + offset + visible as f32 * 24.;
         if row.value.is_empty() {
             state.widgets.text(
                 world,
@@ -232,9 +277,9 @@ pub(super) fn paint(
                 world,
                 camera,
                 &format!("measure-label-{index}"),
-                chrome::rect(x + 12., top, 112., 24.),
+                chrome::rect(x + 10., top + 4., col - 12., 21.),
                 &row.label,
-                10.,
+                if narrow { 10. } else { 12. },
                 72,
             );
             let control = InterfaceControl::button(
@@ -248,17 +293,19 @@ pub(super) fn paint(
                 control,
                 Some(&row.value),
                 NativeCommand::Measure(state.generation, Command::Copy(index)),
-                chrome::rect(x + 124., top, w - 136., 24.),
+                chrome::rect(x + col, top, w - col - 10., 24.),
                 None,
                 72,
             )?;
-            interface_shell::caption_size(world, e, 10.);
+            interface_shell::caption_size(world, e, if narrow { 11. } else { 12. });
         }
     }
     if row_list.len() > capacity {
-        for (key, caption, amount, bx) in
-            [("up", "↑", -3, x + w - 70.), ("down", "↓", 3, x + w - 40.)]
-        {
+        let delta = capacity.min(3) as i32;
+        for (key, caption, amount, bx) in [
+            ("up", "↑", -delta, x + w - 70.),
+            ("down", "↓", delta, x + w - 40.),
+        ] {
             state.widgets.button(
                 world,
                 camera,
@@ -266,7 +313,7 @@ pub(super) fn paint(
                 InterfaceControl::button("solid/measure", format!("Scroll {key}")),
                 Some(caption),
                 NativeCommand::Measure(state.generation, Command::Scroll(amount)),
-                chrome::rect(bx, y + h - 56., 28., 24.),
+                outlined(chrome::rect(bx, y + h - 38., 28., 26.)),
                 None,
                 72,
             )?;
@@ -276,13 +323,22 @@ pub(super) fn paint(
         world,
         camera,
         "measure-help",
-        chrome::rect(x + 12., y + h - 48., w - 90., 42.),
-        if state.message.is_empty() {
-            "Click a value to copy. Ctrl / ⌘ locks to snap points; Shift hides snaps."
-        } else {
+        chrome::rect(
+            x + 10.,
+            y + h - 44.,
+            w - if row_list.len() > capacity { 86. } else { 20. },
+            42.,
+        ),
+        if !state.message.is_empty() {
             &state.message
+        } else if row_list.is_empty() {
+            "Hold Ctrl to snap. Hold Shift to hide snap points."
+        } else if state.selections.len() == 1 {
+            "Pick a second item or click a value to copy."
+        } else {
+            "Click a value to copy."
         },
-        9.,
+        11.,
         72,
     );
     Ok(())

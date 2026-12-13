@@ -350,8 +350,12 @@ impl Trial {
     fn bore(&mut self, d: f64) {
         self.open_feature("Hole1");
         let labels = ["Diameter", "Diameter (mm)"];
-        if self.control(&labels, Some("textbox")).is_none() {
+        for _ in 0..8 {
+            if self.control(&labels, Some("textbox")).is_some() {
+                break;
+            }
             self.click(&["Scroll feature down"]);
+            pause(220);
         }
         let field = self
             .control(&labels, Some("textbox"))
@@ -3062,5 +3066,92 @@ fn standard_help_catalog() {
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);
         assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
+
+#[test]
+#[ignore = "exercises Measure in private Windows copies without turning on Annie"]
+fn standard_help_measure() {
+    for (theme, scale) in [("dark", 1.), ("light", 1.5), ("dark", 1.75)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            t.click(&["Top", "Top view"]);
+            pause(680);
+            t.click(&["Measure"]);
+            t.capture("measure-empty");
+            for field in [
+                "Selection filter",
+                "Precision",
+                "Secondary units",
+                "XYZ delta",
+                "Show snap points",
+                "Clear measurement selections",
+                "Close Measure",
+            ] {
+                assert!(t.control(&[field], None).is_some(), "Missing {field}");
+            }
+            t.click(&["Show snap points"]);
+            t.click(&["Show snap points"]);
+            t.ui(
+                "viewport",
+                json!({"gesture":"click","world":[18.15,10.,8.]}),
+            );
+            pause(550);
+            t.capture("measure-rim");
+            for value in [
+                "Copy Length: 19.792 mm",
+                "Copy Radius: 3.150 mm",
+                "Copy Diameter: 6.300 mm",
+            ] {
+                assert!(t.control(&[value], None).is_some(), "Missing {value}");
+            }
+            if t.control(&["Scroll down"], None).is_some() {
+                t.click(&["Scroll down"]);
+                pause(250);
+                assert!(t.control(&["Copy Center Z: 8.000 mm"], None).is_some());
+                t.click(&["Scroll up"]);
+            }
+            t.click(&["Clear measurement selections"]);
+            pause(240);
+            assert!(t.control(&["Copy Radius: 3.150 mm"], None).is_none());
+            t.click(&["Close Measure"]);
+            assert_eq!(before, t.model());
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+#[test]
+#[ignore = "checks the radius trace with a large interface in private Windows practice"]
+fn annie_large_measure() {
+    private_display("axle", "light", 1.5, |t| {
+        t.click(&["Turn Annie on"]);
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.sheet("C1 · The bump nobody drew", "order-sheet");
+        t.click(&["Open CAD job"]);
+        t.click(&["Run in new design"]);
+        t.attach_new();
+        t.await_step("C1", "predict");
+        t.capture("compact-predict");
+        t.click(&["Mute lesson"]);
+        t.click(&["No"]);
+        t.await_step("C1", "practice");
+        assert!(t.control(&["Wheel order"], None).is_none());
+        t.bore(6.3);
+
+        t.await_step("C1", "inspect");
+        let before = t.model();
+        t.click(&["Show me"]);
+        rim_report(t, 3.15, Some("radius"));
+        t.capture("trace-radius");
+        t.click(&["Trace diameter"]);
+        rim_report(t, 3.15, Some("diameter"));
+        t.capture("trace-diameter");
+        t.click(&["Trace radius"]);
+        rim_report(t, 3.15, Some("radius"));
+        t.click(&["Close Measure"]);
+        assert_eq!(before, t.model());
+        t.save("MeasuredWheel");
     });
 }
