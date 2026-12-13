@@ -3268,6 +3268,43 @@ fn standard_help_measure_choices() {
 }
 
 #[test]
+#[ignore = "reopens the two published diameter challenges and reverses each decision"]
+fn annie_reopen_rounding_pair() {
+    for (part, initial, changed) in [
+        ("rounding/OpeningA", 5.9, 6.1),
+        ("rounding/OpeningB", 6.1, 5.9),
+    ] {
+        private_run(part, |t| {
+            for diameter in [initial, changed] {
+                if diameter == changed {
+                    t.bore(changed);
+                }
+                let model = t.model();
+                assert_eq!(model["holes"][0]["diameter"], diameter);
+                assert_eq!(model["holes"][0]["extent"]["type"], "through_all");
+                let scene = t.scene();
+                for end in [0., 8.] {
+                    assert!(
+                        scene["edges"].as_array().unwrap().iter().any(|edge| {
+                            let ring = &edge["circle"];
+                            ring["closed"] == true
+                                && ring["radius"]
+                                    .as_f64()
+                                    .is_some_and(|r| (2. * r - diameter).abs() < 1e-6)
+                                && ring["center"]["z"]
+                                    .as_f64()
+                                    .is_some_and(|z| (z - end).abs() < 1e-6)
+                        }),
+                        "{part} needs a {diameter} mm rim at {end} mm"
+                    );
+                }
+            }
+            t.save("Reversed");
+        });
+    }
+}
+
+#[test]
 #[ignore = "compares independent edits that round to the same displayed diameter"]
 fn annie_rounding_transfer() {
     for (d, answer, name) in [
