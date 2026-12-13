@@ -845,6 +845,7 @@ impl State {
             self.feed.current(services, owner, generation, progress)
         };
         let mut compare_ends = None;
+        let mut entrance = None;
         if let Some(Note {
             stock: Some(stock),
             review,
@@ -861,7 +862,8 @@ impl State {
                 self.hide(world);
                 return (0., None);
             }
-            if let Some(diagnosis) = stock.diagnosis(world, &receipt) {
+            if let Some((diagnosis, opening)) = stock.diagnosis(world, &receipt) {
+                entrance = Some(opening);
                 Arc::make_mut(review).finding = Some(diagnosis);
                 let (_, camera) = native_viewport::interface_camera_snapshot(world);
                 let gaze = Vec3::from_array(camera.position) - Vec3::from_array(camera.target);
@@ -959,12 +961,8 @@ impl State {
             } else if assessment.is_some_and(|(_, step)| step == Step::Repair)
                 && (q == Topic::Part
                     || (q == Topic::Reply
-                        && compare_ends.is_some()
-                        && matches!(
-                            interaction.query,
-                            annie_tutor::Query::Lesson("why" | "diameter" | "around" | "two_radii")
-                                | annie_tutor::Query::Reading { .. }
-                        ))
+                        && entrance.is_some()
+                        && interaction.query == annie_tutor::Query::Lesson("why"))
                     || (q == Topic::Reply
                         && matches!(
                             interaction.query,
@@ -975,7 +973,9 @@ impl State {
                 // the learner asks what happened to this part.
                 finding.clone()
             } else if q == Topic::Reply {
-                annie_tutor::reply(p, part, interaction.query)
+                entrance
+                    .and_then(|opening| opening.answer(p.0, interaction.query, finding.body_id))
+                    .unwrap_or_else(|| annie_tutor::reply(p, part, interaction.query))
             } else {
                 annie_tutor::discuss(p, part, q)
             }

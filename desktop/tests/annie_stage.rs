@@ -509,6 +509,15 @@ impl Trial {
             .find(|s| s["name"] == "annie/review")
             .unwrap();
         assert!(note["text"].as_str().unwrap().contains(expected), "{note}");
+        if matches!(name, "thickness-12" | "lid-pin" | "open-swap") {
+            let end = if name == "open-swap" {
+                "7 mm thick"
+            } else {
+                "12 mm plate has a solid top"
+            };
+            assert!(note["text"].as_str().unwrap().contains(end), "{note}");
+            assert!(current["workbench"]["last_measurement"].is_null());
+        }
         assert!(!self.controls().contains(&"Next lesson".into()));
         if lesson["muted"] == true {
             assert!(self.control(&["Stop voice"], None).is_none());
@@ -664,7 +673,7 @@ fn check_changed_stock(t: &mut Trial) {
     for (depth, title, expected) in [
         (9., "lid over the hole", "top is solid"),
         (7., "passage is open", "7 mm thick"),
-        (12., "lid over the hole", "12 mm thick"),
+        (12., "lid over the hole", "3.15 mm is the radius"),
     ] {
         t.depth(depth);
         t.await_step("C1", "repair");
@@ -710,6 +719,19 @@ fn check_changed_stock(t: &mut Trial) {
         };
         t.typed(&format!("thickness-{depth}"), ask, expected, false);
         t.click(&["Back to task"]);
+        if depth == 12. {
+            t.typed("lid-pin", "Would a 6.1 mm pin fit?", "0.2 mm across", false);
+            t.click(&["Back to task"]);
+        } else if depth == 7. {
+            t.typed(
+                "open-swap",
+                "Is 6.3 mm the radius?",
+                "belongs to the diameter",
+                false,
+            );
+            t.click(&["Back to task"]);
+        }
+        t.await_step("C1", "repair");
         eprintln!("Reviewed {depth} mm stock, {title}");
     }
     t.depth(8.);

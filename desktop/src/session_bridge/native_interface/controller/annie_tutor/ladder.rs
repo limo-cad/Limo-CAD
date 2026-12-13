@@ -262,6 +262,15 @@ pub(in super::super) struct ChangedStock {
     diameter: f64,
 }
 
+// Width at the entrance is still observable during repair. Keep these
+// facts separate from the Evidence that can unlock grading and Creative.
+#[derive(Clone, Copy)]
+pub(in super::super) struct Entrance {
+    pub(super) diameter: f64,
+    pub(super) depth: f64,
+    pub(super) capped: bool,
+}
+
 impl ChangedStock {
     pub(in super::super) fn read(model: &serde_json::Map<String, Value>) -> Option<Self> {
         let (body, depth) = assessment::checked_extrusion(model, 1, 3)?;
@@ -377,24 +386,33 @@ impl ChangedStock {
         self,
         world: &World,
         receipt: &DocumentReceipt,
-    ) -> Option<annie::Finding> {
+    ) -> Option<(annie::Finding, Entrance)> {
         let scene = installed(world, receipt)?;
-        let card = if through(scene, self.body, self.depth, 10., [15.], [self.diameter]).is_some() {
-            &content::COURSE.open_stock
-        } else if self.depth > 8. && self.capped(scene) {
-            &content::COURSE.capped_stock
-        } else {
-            return None;
+        let (card, capped) =
+            if through(scene, self.body, self.depth, 10., [15.], [self.diameter]).is_some() {
+                (&content::COURSE.open_stock, false)
+            } else if self.depth > 8. && self.capped(scene) {
+                (&content::COURSE.capped_stock, true)
+            } else {
+                return None;
+            };
+        let entrance = Entrance {
+            diameter: self.diameter,
+            depth: self.depth,
+            capped,
         };
-        Some(annie::Finding {
-            title: card.title.clone(),
-            observation: card
-                .observation
-                .replace("{depth}", &assessment::mm(self.depth)),
-            action: card.action.clone(),
-            body_id: Some(self.body),
-            lesson: None,
-        })
+        Some((
+            annie::Finding {
+                title: card.title.clone(),
+                observation: card
+                    .observation
+                    .replace("{depth}", &assessment::mm(self.depth)),
+                action: card.action.clone(),
+                body_id: Some(self.body),
+                lesson: None,
+            },
+            entrance,
+        ))
     }
 }
 

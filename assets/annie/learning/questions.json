@@ -11,6 +11,10 @@
     "restore": "Where did my hole go?",
     "pose": "Did I turn the block?"
   },
+  "entrance": {
+    "capped": "That’s at the entrance. This {depth} mm plate has a solid top. Could a wider opening below fix that?",
+    "open": "Both ends are open. The plate is {depth} mm thick. We need 8 mm. Which feature sets that distance?"
+  },
   "routes": [
     {
       "intent": "missing",
@@ -665,7 +669,7 @@
     },
     "live_rim": {
       "title": "Two paths on this opening",
-      "observation": "Radius is {radius} mm. Two radii span the {diameter} mm diameter. Depth goes 8 mm into the block.",
+      "observation": "The radius runs {radius} mm from the center to one wall. Go twice as far for the {diameter} mm diameter.",
       "action": "Point from the center to the wall. Go back to the center and trace the other half."
     },
     "right_rim": {
