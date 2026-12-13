@@ -2885,7 +2885,7 @@ fn standard_help_walkthroughs() {
         t.click(&["Clear"]);
         for (query, label, file) in [
             (
-                "nonsense-no-match",
+                "no such operation",
                 "Drawings · Baseline dimension",
                 "baseline",
             ),
@@ -2906,7 +2906,12 @@ fn standard_help_walkthroughs() {
             };
             set(t, query);
             if file == "baseline" {
-                assert!(t.control(&[label], None).is_none());
+                assert!(t.control(&[label, "CAM · Post events"], None).is_none());
+                set(t, "smooth shoulder");
+                assert!(t
+                    .controls()
+                    .iter()
+                    .any(|title| title.starts_with("Solid · ")));
                 t.click(&["Clear"]);
                 t.click(&["Drawings"]);
                 set(t, "baseline");
