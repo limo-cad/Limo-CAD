@@ -670,13 +670,30 @@ pub(super) fn caption_bounds(finish: bool, value: &str) -> Node {
     }
 }
 
-/// A translated long word must wrap inside its existing group cell rather
-/// than forcing the neighboring caption or chevron out of the ribbon.
+/// Read the whole shaped line, even when the previous cell split it. The
+/// layout is in physical pixels and ribbon geometry is in logical pixels.
+pub(crate) fn group_title_width(world: &World, entity: Entity) -> Option<f32> {
+    let label = world.get::<InterfaceLabel>(entity)?.0;
+    let block = world.get::<bevy::text::ComputedTextBlock>(label)?;
+    let layout = world.get::<bevy::text::TextLayoutInfo>(label)?;
+    let width = block.buffer().calculate_content_widths().max / layout.scale_factor;
+    (width.is_finite() && width > 0.).then(|| width.ceil() + 2.)
+}
+
+/// Fixed sketch cells still need the compact style for long translations.
 pub(crate) fn group_caption(world: &mut World, entity: Entity, available_width: f32) {
+    sized_group_caption(world, entity, available_width, available_width < 48.);
+}
+
+pub(crate) fn sized_group_caption(
+    world: &mut World,
+    entity: Entity,
+    available_width: f32,
+    narrow: bool,
+) {
     let Some(label) = world.get::<InterfaceLabel>(entity).map(|label| label.0) else {
         return;
     };
-    let narrow = available_width < 48.;
     super::caption_size(world, entity, if narrow { 8. } else { 10. });
     let tracking = LetterSpacing::Px(if narrow { 0. } else { 0.5 });
     if world.get::<LetterSpacing>(label) != Some(&tracking) {
@@ -873,6 +890,8 @@ mod tests {
             ("BUILD", 298., true),
             ("REFERENCE", 98., true),
             ("CHECK", 48., false),
+            ("ASSEMBLY", 48., true),
+            ("REFERENCE", 48., true),
             ("WIEDERHOLEN", 48., true),
             ("BAUGRUPPE", 48., true),
             ("REFERENCIA", 48., true),
@@ -898,7 +917,12 @@ mod tests {
             super::super::caption_tracking(app.world_mut(), button, 0.5);
             let label = app.world().get::<InterfaceLabel>(button).unwrap().0;
             let available = width - if has_menu { 12. } else { 0. };
-            group_caption(app.world_mut(), button, available);
+            let resize = width == 48. && matches!(title, "ASSEMBLY" | "REFERENCE");
+            if resize {
+                sized_group_caption(app.world_mut(), button, available, false);
+            } else {
+                group_caption(app.world_mut(), button, available);
+            }
             let chevron = has_menu.then(|| {
                 let entity = app
                     .world_mut()
@@ -923,7 +947,16 @@ mod tests {
             app.world_mut()
                 .run_system_cached(bevy::ui::widget::text_system)
                 .unwrap();
-            group_caption(app.world_mut(), button, available);
+            let available = if resize {
+                let measured = group_title_width(app.world(), button).unwrap();
+                assert!(measured > available);
+                app.world_mut().get_mut::<Node>(button).unwrap().width = px(measured + 12.);
+                sized_group_caption(app.world_mut(), button, measured, false);
+                measured
+            } else {
+                group_caption(app.world_mut(), button, available);
+                available
+            };
             app.world_mut()
                 .run_system_cached(bevy::ui::widget::measure_text_system)
                 .unwrap();
@@ -940,6 +973,14 @@ mod tests {
             );
             assert!(bounds.y > 0. && bounds.y <= 20., "{title}: {bounds:?}");
             let text = app.world().get::<ComputedTextBlock>(label).unwrap();
+            if resize {
+                assert_eq!(text.buffer().lines().count(), 1, "{title}");
+                assert_eq!(group_title_width(app.world(), button), Some(available));
+                assert_eq!(
+                    app.world().get::<InterfaceControl>(button).unwrap().label,
+                    title
+                );
+            }
             assert!(
                 (1..=2).contains(&text.buffer().lines().count()),
                 "{title} must fit in two lines"

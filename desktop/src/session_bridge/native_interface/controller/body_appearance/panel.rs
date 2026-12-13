@@ -10,7 +10,8 @@ pub(super) fn paint(
     let w = if state.details { 480. } else { 256. };
     let x = (width - 156. - w).max(284.);
     let y = 132.;
-    let h = (height - y - 108.).clamp(210., 428.);
+    // The model's size and volume remain visible below this scrollable panel.
+    let h = (height - y - crate::native_viewport::ui::SELECTION_RESERVE).clamp(160., 428.);
     let per_page = (((h - 102.) / 51.).floor() as usize).clamp(1, 6);
     let mut rows: Vec<(Option<Field>, String, Option<String>)> = [
         (None, "3MF slicer target"),
