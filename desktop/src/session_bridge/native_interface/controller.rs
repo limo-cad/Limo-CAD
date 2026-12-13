@@ -1649,13 +1649,16 @@ pub(crate) fn reduce_control_input(
     handle: &NativeInterfaceHandle,
     action: &NativeInterfaceAction,
 ) -> Result<Value, String> {
-    // Only the question editor and its submit button need the usual text
+    // Only Annie’s text fields and submit buttons need the usual text
     // transaction. A note must never apply an unrelated CAD field on blur.
     if let Some(NativeCommand::Annie(command)) = world
         .get::<NativeCommandBinding>(Entity::from_bits(action.control.key.0))
         .map(|binding| &binding.command)
     {
-        if !matches!(command, annie::Command::QuestionInput | annie::Command::Ask) {
+        if !matches!(
+            command,
+            annie::Command::QuestionInput | annie::Command::OrderInput(_) | annie::Command::Ask
+        ) {
             return reduce_action(engine, bridge, world, handle, action);
         }
         if !handle.focused_key().is_some_and(|key| {
@@ -1663,7 +1666,9 @@ pub(crate) fn reduce_control_input(
                 world
                     .get::<NativeCommandBinding>(Entity::from_bits(key.0))
                     .map(|b| &b.command),
-                Some(NativeCommand::Annie(annie::Command::QuestionInput))
+                Some(NativeCommand::Annie(
+                    annie::Command::QuestionInput | annie::Command::OrderInput(_)
+                ))
             )
         }) {
             interface_shell::fields::guard_document_close(world, &action.context)?;

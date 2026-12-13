@@ -230,6 +230,9 @@ impl Activity {
     pub(in super::super) fn restore(self) -> bool {
         matches!(self.plan().task, Task::Restore { .. })
     }
+    pub(in super::super) fn fit_coupon(self) -> bool {
+        matches!(self.plan().task, Task::Bore { .. })
+    }
     pub(in super::super) fn ladder(self) -> bool {
         matches!(self.plan().task, Task::Ladder { .. })
     }

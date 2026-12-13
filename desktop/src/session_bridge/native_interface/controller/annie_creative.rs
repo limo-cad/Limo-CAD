@@ -8,6 +8,8 @@ use std::{path::Path, sync::mpsc, time::Instant};
 
 #[path = "annie_cart.rs"]
 mod cart;
+#[path = "annie_order.rs"]
+pub(super) mod order;
 
 const SETTLE: Duration = Duration::from_secs(2);
 
@@ -15,11 +17,13 @@ const SETTLE: Duration = Duration::from_secs(2);
 pub(super) struct Mode {
     pub enabled: bool,
     pass: u64,
+    order: Option<(DocumentReceipt, order::Brief)>,
     drafts: HashMap<String, (u64, super::annie::Finding)>,
 }
 
 #[derive(Clone, PartialEq, Eq)]
 struct Request {
+    order: Option<order::Brief>,
     pass: u64,
     owner: DocumentContext,
     revision: u64,
@@ -77,8 +81,19 @@ impl Feed {
             world.insert_resource(Display(self.clone()));
         }
         let next = world.get_resource::<Mode>().and_then(|mode| {
+            // Never silently trade an explicit wheel order for a stock
+            // suggestion on a later revision of the very same coupon.
+            if mode.order.as_ref().is_some_and(|(receipt, _)| {
+                receipt.owner.document_id == owner.document_id
+                    && (receipt.owner != *owner || receipt.revision != revision)
+            }) {
+                return None;
+            }
             (eligible && mode.enabled && !mode.drafts.contains_key(&owner.document_id)).then(|| {
                 Request {
+                    order: mode.order.as_ref().and_then(|(receipt, order)| {
+                        (receipt.owner == *owner && receipt.revision == revision).then_some(*order)
+                    }),
                     pass: mode.pass,
                     owner: owner.clone(),
                     revision,
@@ -251,10 +266,13 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
         {
             return Err("Try a single straight extrusion with at most one hole");
         }
-        if let Some(plate) = model
+        let coupon = model
             .as_object()
-            .and_then(limo_cad_session_publication::annie::finding::plate_through_hole)
-        {
+            .and_then(limo_cad_session_publication::annie::finding::plate_through_hole);
+        if let Some(order) = request.order {
+            return order.studies(&coupon.ok_or("Check the coupon again")?);
+        }
+        if let Some(plate) = coupon {
             results.extend(cart::studies(&plate).map(Arc::new));
         }
         for (name, ratio) in [("Thinner stock", 0.8), ("Thicker stock", 1.25)] {
@@ -411,6 +429,22 @@ fn call(engine: &AppState, operation: &str, arguments: Value) -> Result<Value, S
     ))
 }
 
+pub(super) fn submit(
+    world: &mut World,
+    receipt: DocumentReceipt,
+    order: order::Brief,
+) -> Result<Value, String> {
+    if !annie_cloud::enabled(world) || !annie_live::installed(world, &receipt) {
+        return Err("Check the current coupon first".into());
+    }
+    world.init_resource::<Mode>();
+    let mut mode = world.resource_mut::<Mode>();
+    mode.enabled = true;
+    mode.order = Some((receipt, order));
+    mode.pass = mode.pass.wrapping_add(1);
+    Ok(json!({"creative":true,"wheel_order":true}))
+}
+
 pub(super) fn toggle(world: &mut World) -> Result<Value, String> {
     if !annie_cloud::enabled(world) {
         return Err("Connect and enable Annie first".into());
@@ -418,6 +452,7 @@ pub(super) fn toggle(world: &mut World) -> Result<Value, String> {
     world.init_resource::<Mode>();
     let mut mode = world.resource_mut::<Mode>();
     mode.enabled = !mode.enabled;
+    mode.order = None;
     mode.pass = mode.pass.wrapping_add(1);
     Ok(json!({"creative":mode.enabled}))
 }
@@ -425,6 +460,7 @@ pub(super) fn toggle(world: &mut World) -> Result<Value, String> {
 pub(super) fn stop(world: &mut World) {
     if let Some(mut mode) = world.get_resource_mut::<Mode>() {
         mode.enabled = false;
+        mode.order = None;
     }
 }
 
@@ -506,7 +542,11 @@ pub(super) fn open(world: &mut World, receipt: DocumentReceipt) -> Result<Value,
         .lock()
         .map_err(|_| "Creative mode unavailable")?;
     if !shared.request.as_ref().is_some_and(|request| {
-        request.owner == receipt.owner && request.revision == receipt.revision
+        request.owner == receipt.owner
+            && request.revision == receipt.revision
+            && world
+                .get_resource::<Mode>()
+                .is_some_and(|m| m.enabled && request.pass == m.pass)
     }) {
         return Err("The source design changed. Annie will review the new revision.".into());
     }
