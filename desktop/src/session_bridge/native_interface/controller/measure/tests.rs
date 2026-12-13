@@ -407,3 +407,64 @@ fn rim_demo_ends_on_reselection_or_invalidation() {
     state.invalidate();
     assert_eq!(state.rim_trace, None);
 }
+
+#[test]
+fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected() {
+    let mut world = World::new();
+    world.init_resource::<ViewportUiAssets>();
+    let camera = world.spawn_empty().id();
+    let mut state = State {
+        visible: true,
+        selections: vec![selected(None)],
+        report: Some(MeasurementReport {
+            selections: vec![MeasurementProperties {
+                radius: Some(3.15),
+                length: Some(19.792),
+                ..default()
+            }],
+            ..default()
+        }),
+        ..default()
+    };
+    for scale in [1., 1.5, 1.75] {
+        let (width, height) = (1360. / scale, 860. / scale);
+        for diameter in [false, true, false] {
+            state.rim_trace = Some(diameter);
+            state.widgets.begin();
+            paint(
+                &mut world,
+                camera,
+                &mut state,
+                UnitSystem::Mm,
+                width,
+                height,
+            )
+            .unwrap();
+            state.widgets.finish(&mut world);
+            let panel = world
+                .get::<Node>(state.widgets.entity("measure-panel").unwrap())
+                .unwrap();
+            let Val::Px(left) = panel.left else {
+                panic!("pixel left")
+            };
+            assert!(
+                left > (width + 240.) * 0.5 + 32.,
+                "Keep both sides of the rim accessible at {scale}"
+            );
+            for (key, selected) in [("Trace radius", !diameter), ("Trace diameter", diameter)] {
+                let entity = state.widgets.entity(key).unwrap();
+                assert_eq!(
+                    world.get::<InterfaceControl>(entity).unwrap().selected,
+                    Some(selected)
+                );
+            }
+            let value = world
+                .get::<Node>(state.widgets.entity("measure-trace-reading").unwrap())
+                .unwrap();
+            let Val::Px(top) = value.top else {
+                panic!("pixel top")
+            };
+            assert!(top + 21. <= height - 72. - 56.);
+        }
+    }
+}

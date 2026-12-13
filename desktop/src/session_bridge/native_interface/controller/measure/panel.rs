@@ -18,7 +18,7 @@ pub(super) fn paint(
     let compact = height < 650.;
     let x = (width - w - 12.).max(0.);
     let y = (height - 410.).clamp(38., 128.);
-    let h = (height - y - 58.).max(260.);
+    let h = (height - y - 72.).max(260.);
     let field_x = if narrow { 98. } else { 127. };
     let pitch = if compact { 27. } else { 32. };
     let snap_y = 42. + pitch * 4. + 4.;
@@ -231,7 +231,8 @@ pub(super) fn paint(
         offset = 85.;
     }
     let row_list = rows(state, units);
-    let capacity = ((h - rows_y - 48. - offset) / 24.).floor().max(1.) as usize;
+    // Keep results above the footer and leave the CAD navigation bar clear.
+    let capacity = ((h - rows_y - 56. - offset) / 24.).floor().max(1.) as usize;
     let col = if narrow { 91. } else { 124. };
     state.scroll = state.scroll.min(row_list.len().saturating_sub(capacity));
     if row_list.is_empty() {
