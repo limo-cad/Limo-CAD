@@ -1,5 +1,7 @@
 # Will the cupboard close?
 
+**In Limo CAD** choose **Help → Annie’s workshop → B2b**. **Print sheet** opens the [cutout](../../../assets/annie/learning/output/pdf/turn-the-shelf.pdf) for printing. **Save shelves** creates a new **Annie Shelves** folder containing the models, print files, paper sheet and a short guide called **Start here.txt**. Start on copies of Sample 1 and Sample 2 outside a lesson. With Annie on, pick Body1 and try **Ask here → Predict edit**. Ask “Cupboard depth 26 mm” after changing the front. The answer compares the measured side to your stated limit. Use the two-body studies below to check the actual closed position.
+
 **The customer wants a shelf 27 mm wide, 25 mm deep and 10 mm thick.** The closed door starts 26 mm from the back. A second builder says “I made mine with just as much wood.” Do you have enough evidence to send theirs too?
 
 Open [A](CupboardA.limo) and [B](CupboardB.limo) on separate tabs. Try [C](CupboardC.limo) when everyone has a rule. Save changes under fresh names. Each example has a shelf and a closed door. The back is the line at Y = 0. Assume plenty of width. No hinge moves in these studies.

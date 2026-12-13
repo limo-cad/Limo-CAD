@@ -16,6 +16,7 @@
 | A2 | [Parcel through the door](A2.svg) · 3 | [Parcel end](P1.svg) · 17 | 19 | Aligns the floor and checks both width and height. |
 | B1 | [Build up or across](B1.svg) · 4 | Two matching blocks | 19 | Separates a longer pull from a wider outline. |
 | B2 | [Twins with a secret](B2.svg) · 5 | A pencil | 20 | Looks for the link that tells a second edge to move. |
+| B2b | [Will the door close?](B2b.svg) · [separate printable sheet](../output/pdf/turn-the-shelf.pdf) | Shelf cut from the same page | [Guide](../tutor/shape.md#b2b) | Uses a reference edge and distinguishes a gap from contact and overlap. |
 | B3 | [The strip and the hidden wall](B3.svg) · 6 | A finger | 20 | Checks a path in section and follows a radius change. |
 | B4 | [A pin that must line up](B4.svg) · 7 | A pencil | 20 | Keeps one dot fixed when the brief changes. |
 | B5 | [The missing hole](B5.svg) · 8 | Cover clues with a hand | 21 | Asks what changed before prescribing a repair. |
@@ -39,6 +40,7 @@ The SVGs are editable vector documents with live text and a 612 × 792 point pag
 | Matched pair | Geometry to preserve in the page coordinates |
 |---|---|
 | A2 and P1 | End 180 × 72, pitch 9. |
+| B2b | Shelf 216 × 200, space 248 × 208, pitch 8. Only cut the shelf. |
 | C1 and P1 | Pin and exact opening both 112 across. |
 | C2 and P1 | Lower opening 460 across, rods 276, 368 and 460. |
 | C3 and P2 | Six-square limit and short ticket both 144. Long ticket 168. |

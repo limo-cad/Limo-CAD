@@ -145,3 +145,17 @@ A content rehearsal for [A2b](../../assets/annie/learning/tutor/look.md#a2b), B5
 **“I put just as much wood in it.”** With [the cupboard files](../../examples/annie/cupboard/README.md), compare A with B. Keep the left and back edges in the same place. If the learner starts asking which one weighs more, offer one paper rectangle and let them use it twice. Then compare A with C. The same door test passes both, so ask for the order slip. Give the fourth part to someone who can say why two different customers would choose differently.
 
 **Silence test.** Once the learner asks to see the other face or points to the marker, give them control. A partner can move the view on request. Keep the answer closed. If they resolve it, ask what they would tell the next builder. If they want to keep making, let them.
+
+## One edit or two?
+
+Content review of [the two sketches](../../assets/annie/learning/tutor/shape.md#try-it-without-a-lesson-running). Try these objections before running the program. A correct click still leaves all four open. These are challenges for the writer, with no learner outcomes implied.
+
+**“Both changed. Someone must have typed twice.”** Cover the second box on a paper order. Let one person change the front order. Give the builder the instruction “copy across to the side.” Let them move the two sticks. Count orders and moved sticks separately. Repeat with two orders, both 25. Have the learner decide which instruction a lid maker would keep and show the first time it makes a difference.
+
+**“You asked what moved. The whole thing moved when I turned it.”** The question was too loose. Mark the front and trace a footprint. Turn the paper without stretching it. Can you still cover the outline after you turn it back? Now lengthen the front. Ask which *lengths* changed. A learner who rotates the page back to compare has offered a useful test.
+
+**“They both have a size box. Of course they’re independent.”** Write “copy the front” on the second slip. Let the child choose the first size and ask who gets to choose a different second size. Then put a fixed number on that slip. A child who says “look inside the box” has a good reason to inspect a formula before predicting. Hiding the second slip makes this question honestly undecidable.
+
+**“You asked for 27. I got 27.”** Give the tester a loose rectangle with just the two numbers and no mark at the front. They can turn it to make their answer look right. Add two hooks on one edge. Can they still turn it? Ask the learner to mark a reference before the helper tries again. Repeat with a paper tab glued to an end rather than hooks. Look for the reference mark made without a reminder.
+
+**Withhold the board for one turn.** If the learner asks to measure the far edge, wait. Offer to hold the part. Leave the explanation closed until they have had a chance to change the test. A useful response can be as small as moving the paper fence to show where it will catch.
