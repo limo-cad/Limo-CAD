@@ -4,6 +4,8 @@
 
 **Help → Annie’s workshop → Save 3D kit** creates a new **Annie Cart Shop** folder in the chosen location. It includes five editable designs, five 3MF files and a [bench guide with a blank test record](../../examples/annie/print/README.md). No printer is contacted. Try C1, then use **Creative** on the verified coupon. Return to its tab after each idea.
 
+**Ask for a wheel of your own.** Finish C1 or C2. On the coupon tab choose **Wheel order**. Enter a maximum outside diameter, minimum wall on one side and distance between stops, in mm. **Check order** gives you a question. Try 18, 3 and 5.4. Predict the saving before **Build in Creative**. Wait for the first idea in the toolbar. Open it, save it as a new design, return to the coupon and open the second. If the dimensions leave no space for a shoulder, expect one flat design. See the [Windows comparison](annie-order-windows.md) and [five editable examples with 3MF exports](../../examples/annie/wheel-orders/README.md). These extra examples are separate from the five-part kit.
+
 For a first visit, try [the cart problem](../../assets/annie/learning/sheets/E1.svg) or [the door puzzle](../../assets/annie/learning/sheets/A2.svg). The [partner guide](../../assets/annie/learning/tutor/README.md) has ways to respond to unexpected solutions. The extended tutor conversations are authored teaching material. The Windows record covers the earlier wording.
 
 Turn **Annie** on. Choose **Learn**, then **Run in new design**. This makes a separate editable tab. Leave **Connect Grok** alone for a local lesson. Choose **Mute lesson** for captions only. Mute carries across lessons in this session.

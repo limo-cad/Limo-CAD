@@ -194,6 +194,11 @@ impl Trial {
         self.depth_on(d, [30., 20.]);
     }
     fn depth_on(&mut self, d: f64, [w, h]: [f64; 2]) {
+        self.set_depth(d);
+        let b = self.tool("cad_compare_solids", json!({}));
+        assert_eq!(b["bodies"][0]["bbox_max"], json!([w, h, d]));
+    }
+    fn set_depth(&mut self, d: f64) {
         self.open_feature("Extrude1");
         let input = self
             .control(&["Distance (mm)", "Side 1 distance"], Some("textbox"))
@@ -208,8 +213,6 @@ impl Trial {
         }
         assert_eq!(self.model()["extrudes"][0]["extent"]["distance"], d);
         self.scene();
-        let b = self.tool("cad_compare_solids", json!({}));
-        assert_eq!(b["bodies"][0]["bbox_max"], json!([w, h, d]));
     }
     fn next_lesson(&mut self, id: &str) {
         self.click(&["Next lesson"]);
@@ -362,19 +365,22 @@ impl Trial {
         assert_eq!(group["bodies"][0]["bbox_max"], json!([30., 20., 8.]));
         eprintln!("Verified Ø{d} centered on the original 30 × 20 × 8 solid");
     }
-    fn proposal(&mut self, prefix: &str, file: &str, size: [f64; 3], diameters: [f64; 2]) {
+    fn await_idea(&mut self, prefix: &str) -> String {
         let label = format!("Open Annie idea: {prefix}.");
         let now = Instant::now();
-        let idea = loop {
+        loop {
             if let Some(idea) = self.controls().into_iter().find(|v| v.starts_with(&label)) {
-                break idea;
+                return idea;
             }
             if now.elapsed() >= Duration::from_secs(20) {
                 self.capture("missing-proposal");
                 panic!("Expected {label}. Got {:?}", self.controls());
             }
             pause(150);
-        };
+        }
+    }
+    fn proposal(&mut self, prefix: &str, file: &str, size: [f64; 3], diameters: [f64; 2]) {
+        let idea = self.await_idea(prefix);
         self.click(&[&idea]);
         self.attach_new();
         self.capture(file);
@@ -633,9 +639,10 @@ fn private_run(name: &str, exercise: fn(&mut Trial)) {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
+    let label = name.rsplit('/').next().unwrap();
     let directory = repo
         .join("target/annie-learning")
-        .join(format!("stage-{stamp}-{}-{name}", std::process::id()));
+        .join(format!("stage-{stamp}-{}-{label}", std::process::id()));
     eprintln!("{}", directory.display());
     fs::create_dir_all(directory.parent().unwrap()).unwrap();
     fs::create_dir(&directory).unwrap();
@@ -1121,6 +1128,61 @@ fn annie_wheel_order() {
     private_run("axle", order_lesson);
 }
 
+#[test]
+#[ignore = "opens private copies of the published orders on Windows"]
+fn annie_reopen_wheels() {
+    private_run("wheel-orders/GuideHub", |t| {
+        revise_tread(t, 18., 6.3, 2.5, 3.5, Some(12.3))
+    });
+    private_run("wheel-orders/MarginHub", |t| {
+        revise_tread(t, 18., 6.3, 2.5, 3.5, Some(12.5))
+    });
+    private_run("wheel-orders/FullTread", |t| {
+        revise_tread(t, 18., 6.3, 5., 5.5, None)
+    });
+    private_run("wheel-orders/RaiseLimit", |t| {
+        revise_tread(t, 13.3, 6.3, 4., 3.5, None)
+    });
+    private_run("wheel-orders/ChangeAxle", |t| {
+        revise_tread(t, 13., 6., 4., 3.5, None)
+    });
+}
+
+// A longer tread should move the shoulder but leave both ends of the
+// second extrusion alone. A flat wheel has no second extrusion.
+fn revise_tread(t: &mut Trial, outside: f64, bore: f64, before: f64, after: f64, hub: Option<f64>) {
+    for width in [before, after] {
+        if width == after {
+            t.set_depth(after);
+        }
+        assert_eq!(t.model()["extrudes"][0]["extent"]["distance"], width);
+        let end = if hub.is_some() { 5. } else { width };
+        let body = t.scene();
+        let mut circles = vec![(outside, 0.), (outside, width), (bore, 0.), (bore, end)];
+        if let Some(d) = hub {
+            circles.extend([(d, width), (d, end)]);
+        }
+        for (diameter, z) in circles {
+            assert!(
+                body["edges"].as_array().unwrap().iter().any(|edge| {
+                    let c = &edge["circle"];
+                    c["closed"] == true
+                        && c["radius"]
+                            .as_f64()
+                            .is_some_and(|r| (2. * r - diameter).abs() < 1e-6)
+                        && c["center"]["z"]
+                            .as_f64()
+                            .is_some_and(|h| (h - z).abs() < 1e-6)
+                }),
+                "Missing Ø{diameter} at {z} mm"
+            );
+        }
+        eprintln!("Checked Ø{outside}, bore Ø{bore}, tread {width}, total width {end}");
+    }
+    t.capture("revised");
+    t.save("RevisedWheel");
+}
+
 fn order_lesson(t: &mut Trial) {
     t.click(&["Turn Annie on"]);
     t.click(&["Help"]);
@@ -1214,6 +1276,34 @@ fn order_lesson(t: &mut Trial) {
     back(t);
     t.proposal("Change the axle", "ChangeAxle", [13., 13., 4.], [13., 6.]);
     back(t);
+    // An exact 3 mm wall in CAD dipped below 3 in the exported polygon.
+    // Give the hub a little margin. The outer envelope must stay put.
+    let reprice = |t: &mut Trial| {
+        t.click(&["Wheel order"]);
+        field(t, "Outside limit (mm)", "18");
+        field(t, "Minimum rim (mm)", "3.1");
+        field(t, "Between stops (mm)", "5.4");
+        t.click(&["Check order"]);
+        t.click(&["Build in Creative"]);
+    };
+    reprice(t);
+    t.proposal("Full tread", "Control", [18., 18., 5.], [18., 6.3]);
+    back(t);
+    t.proposal(
+        "Narrow tread with hub",
+        "MarginHub",
+        [18., 18., 5.],
+        [18., 6.3],
+    );
+    assert!(t.scene()["faces"].as_array().unwrap().iter().any(|face| {
+        face["cylinder"]["radius"]
+            .as_f64()
+            .is_some_and(|r| (r - 6.25).abs() < 1e-6)
+    }));
+    back(t);
+    // Leave an idea ready. A source edit should retire it.
+    reprice(t);
+    t.await_idea("Full tread");
     t.bore(6.5);
     t.await_step("C1", "adjust");
     assert!(t.control(&["Wheel order"], None).is_none());

@@ -326,6 +326,16 @@ Bring a drawing or a new design. Use the [three visits and folded solution](../.
 | [E2 · The impossible order](../../assets/annie/learning/sheets/E2.svg) | B1, B3, B4, C2 | Decide whether to accept the order, then negotiate a revision. | Measure concentric outside and bore diameters, thickness and minimum strip. Defend one feasible outside size or the original refusal. |
 | [E3 · The tight cap](../../assets/annie/learning/sheets/E3.svg) | E1, C1, C3 | Test axial room separately from radial clearance. | Show the distance left along the rod and predict the effect of changing one stop. Keep the round opening fixed. |
 
+### E2 extension · A lighter wheel
+
+Try [Half the tread, half the plastic?](../../assets/annie/learning/tutor/cart.md#half-the-tread-half-the-plastic) after C1. Repeat with C2. This is a design conversation with measured results. The learner defends a choice to a partner. The software checks each idea before offering it and leaves the decision to the learner.
+
+| What to look for | How to check |
+|---|---|
+| Can the learner separate tread width from guide length? | Stack two paper rings. Have the learner mark what can go. Ask them to predict the volume change before opening either idea. |
+| Did the design keep the axle promise? | Enter 18, 3 and 5.4 in **Wheel order**. Measure both ends of the hole and the guide length. Use a side view to explain the step. Which wall is the thinnest? |
+| Will the explanation travel? | Use the larger C2 bore. Ask what happens to the paper scrap. Check that prediction against [the measured results](annie-order-windows.md). Give the learner a limit that forces a trade. Accept a refusal with evidence. |
+
 ## F1 · The lid with two pins
 
 Use the [last puzzle](../../assets/annie/learning/sheets/F1.svg) and the [worked experiments](../../assets/annie/learning/tutor/fit.md#f1) after C2. One pin fits either opening by itself. Why would the lid jam? Have the learner slide the two marks **together** along the dotted line, then invent one change that preserves side-to-side guidance.
