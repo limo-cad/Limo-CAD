@@ -874,8 +874,8 @@ impl State {
             self.hide(world);
         }
         let local = bench::displayed(world);
-        // Leave model and Browser controls alone for unsolicited findings. An
-        // explicitly started lesson still needs usable answers on scaled displays.
+        // A requested answer or an active lesson can use the compact Browser
+        // layout. Unsolicited observations must still yield on small displays.
         let rejection = world
             .get_resource::<Rejection>()
             .filter(|note| note.owner == *owner && note.generation == generation);
@@ -983,7 +983,8 @@ impl State {
         let finding = review.as_deref().and_then(|review| review.finding.as_ref());
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
-                && (sidebar.height() >= 462. || (in_lesson && sidebar.height() >= 310.))
+                && (sidebar.height() >= 462.
+                    || ((in_lesson || local.is_some()) && sidebar.height() >= 310.))
                 && (has_rejection
                     || native_viewport::annie_review_visible(
                         world,
@@ -1187,11 +1188,16 @@ impl State {
         };
         // Keep the Browser title and document visible, plus a scrollable row
         // whenever the available height allows one.
-        let height = height.min(
+        let available = if local.is_some() && sidebar.height() < 462. {
+            // On a short display leave the title and document accessible above
+            // Ask here. Closing it immediately gives the Browser its rows back.
+            sidebar.height() - 58.
+        } else {
             (sidebar.height() - 106.)
                 .max(242.)
-                .min(sidebar.height() - 72.),
-        );
+                .min(sidebar.height() - 72.)
+        };
+        let height = height.min(available);
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
         let theme = crate::native_viewport::ui::theme(world);

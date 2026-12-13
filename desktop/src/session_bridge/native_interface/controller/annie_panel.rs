@@ -329,7 +329,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
 
 pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> Entity {
     let assets = world.resource::<ViewportUiAssets>().clone();
-    let compact = visual.tutor && visual.bounds.height() < 340.;
+    let compact = (visual.tutor || visual.local) && visual.bounds.height() < 340.;
     let panel = world
         .spawn((
             Name::new("Annie review"),
