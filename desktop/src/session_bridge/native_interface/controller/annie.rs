@@ -144,6 +144,7 @@ struct Visual {
     lines: Vec<String>,
     lesson: Option<&'static str>,
     local: bool,
+    turn: Option<bench::Turn>,
     inspectable: bool,
     openings: bool,
     restored_rim: bool,
@@ -369,6 +370,7 @@ pub(crate) fn reduce(
         let result = annie_cloud::toggle(world);
         if !annie_cloud::enabled(world) {
             world.remove_resource::<bench::Session>();
+            world.remove_resource::<bench::Pending>();
             world.remove_resource::<Rejection>();
             world.remove_resource::<PracticeDocument>();
             annie_tutor::finish(world);
@@ -859,6 +861,7 @@ impl State {
         camera: Entity,
         sidebar: Rect,
     ) -> (f32, Option<Surface>) {
+        bench::observe(world, owner);
         if world.contains_resource::<bench::Session>()
             && !bench::valid(
                 world,
@@ -881,7 +884,7 @@ impl State {
         let in_lesson = progress.is_some();
         let local_note = local
             .as_ref()
-            .map(|(_, f)| f.clone())
+            .map(|(_, f, _)| f.text.clone())
             .or_else(|| (!in_lesson).then(|| coaching.clone()).flatten())
             .or_else(|| rejection.map(|note| note.finding.clone()))
             .or_else(|| annie_creative::draft_note(world, owner, generation));
@@ -1028,8 +1031,13 @@ impl State {
         }
         let topic = interaction.topic;
         let mut can_build = false;
-        let aside = if let Some((answers, _)) = &local {
-            topic.and_then(|t| answers.aside(t, interaction.query))
+        let mut expression = None;
+        let mut turn = None;
+        let aside = if let Some((answers, primary, section)) = &local {
+            turn = answers.turn(*section, topic, interaction.query);
+            let response = topic.and_then(|t| answers.aside(t, interaction.query));
+            expression = Some(response.as_ref().unwrap_or(primary).cue);
+            response.map(|a| a.text)
         } else {
             progress.zip(topic).map(|(p, q)| {
                 if let (Some((_, bore)), Topic::Order | Topic::Quote) = (coupon, q) {
@@ -1129,7 +1137,9 @@ impl State {
                 Some(Topic::Menu | Topic::Challenge | Topic::Write | Topic::Order)
             ) {
                 AnnieExpression::Question
-            } else if topic.is_some() || page > 0 || local.is_some() {
+            } else if let Some(cue) = expression {
+                cue
+            } else if topic.is_some() || page > 0 {
                 AnnieExpression::Explain
             } else if has_rejection
                 || annie_tutor::phase(world, owner).is_some_and(|phase| {
@@ -1163,7 +1173,8 @@ impl State {
         };
         // Reserve enough space for the answer chooser and a running voice.
         let height: f32 = if tutor.is_some() || local.is_some() {
-            if page_count > 1 || matches!(topic, Some(Topic::Menu | Topic::Order)) {
+            if turn.is_some() || page_count > 1 || matches!(topic, Some(Topic::Menu | Topic::Order))
+            {
                 394.
             } else {
                 362.
@@ -1188,7 +1199,8 @@ impl State {
                 && tutor.is_some_and(|a| a.restore() || a.fit_coupon()),
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             local: local.is_some(),
-            inspectable: if let Some((answers, _)) = &local {
+            turn,
+            inspectable: if let Some((answers, _, _)) = &local {
                 answers.selection.is_some()
             } else {
                 (!has_rejection

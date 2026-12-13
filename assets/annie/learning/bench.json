@@ -72,6 +72,32 @@
       "is it blind",
       "is this a blind hole",
       "is there a way out"
+    ],
+    "intent": [
+      "why is it square",
+      "is it really square",
+      "will it stay square",
+      "must it stay square",
+      "are these sides linked",
+      "what holds the width",
+      "what controls the width",
+      "what will move",
+      "is the width free",
+      "what can move",
+      "what can still move",
+      "if i change the width",
+      "if i make it wider",
+      "are my sides linked",
+      "which dimension",
+      "will both sides change",
+      "why did both sides change",
+      "does the side change",
+      "is it constrained",
+      "is this constrained",
+      "is it locked",
+      "change width",
+      "why did the side move",
+      "what happens if i widen it"
     ]
   },
   "cards": {
@@ -251,9 +277,9 @@
       "action": "Look one step earlier. Is the face, sketch or body that this step needs still there?"
     },
     "write": {
-      "title": "What do you want to find out?",
-      "observation": "Try “What did I pick?”, “What did I measure?” or “Where is my hole?”",
-      "action": "For a round rim try “Would a 6 mm pin fit?” I use this design here on the desktop."
+      "title": "What are you curious about?",
+      "observation": "Try “What did I pick?” or “Would a 6 mm pin fit?” on a round rim.",
+      "action": "For a plain block, try “Will it stay square?” or “What if I set width to 29 mm?”"
     },
     "unknown": {
       "title": "Let’s make that testable",
@@ -284,6 +310,139 @@
       "title": "I can’t trace that passage",
       "observation": "I need an inner rim and one straight, round wall I can follow to its other end. Even a post can have a circular edge.",
       "action": "Try the inside rim on a flat face. For stepped holes, inspect each section before deciding."
+    },
+    "need_block": {
+      "title": "Which edges will move?",
+      "observation": "I can’t tell from the outline. Pick one plain block in the Browser and ask again.",
+      "action": "I need a finished rectangular sketch and one straight pull. Check formulas too."
+    },
+    "free_block": {
+      "title": "A corner has a home",
+      "observation": "The corner stays at the origin. Those straight edges can still stretch.",
+      "action": "It’s {w} × {d} mm today. Give the front a dimension. What still slides?"
+    },
+    "same_block": {
+      "title": "No change to test yet",
+      "observation": "The front already measures {w} mm. The side measures {d} mm.",
+      "action": "Try a different width. Will the side follow?"
+    },
+    "equal_plan": {
+      "title": "The side comes along",
+      "observation": "Equal ties front to side. At {new} mm wide I expect {new} × {then} × {h} mm.",
+      "action": "Track width to try it on a copy. Which number tells you the pull stayed put?"
+    },
+    "separate_plan": {
+      "title": "Two rulers",
+      "observation": "The side has its own dimension. I expect {new} × {then} × {h} mm.",
+      "action": "Track width to test it on a copy. Which number must stay at {d} mm?"
+    },
+    "equal_rule": {
+      "title": "One ruler for two edges",
+      "observation": "Equal ties the side to the front. Change the width and both must move.",
+      "action": "Both are {w} mm now. What would you change to make a long tray instead?"
+    },
+    "separate_rule": {
+      "title": "Two rulers",
+      "observation": "The front is set to {w} mm. The side has its own {d} mm dimension.",
+      "action": "They can match by chance. Change just the front. Will the side follow?"
+    },
+    "guess_width": {
+      "title": "Make a bet with me",
+      "observation": "Here’s the puzzle. Front {w} mm, side {d} mm. I’ll leave the pull alone.",
+      "action": "If we set the front to {new} mm, will both change or just the width?"
+    },
+    "try_separate": {
+      "title": "You picked both",
+      "observation": "I wonder what could hold the side still. Look for a second ruler.",
+      "action": "On a copy set the front to {new} mm. Finish, pick the body and Ask here."
+    },
+    "try_equal": {
+      "title": "You picked width only",
+      "observation": "What could make the side tag along? Look for Equal in the sketch.",
+      "action": "On a copy set the front to {new} mm. Finish, pick the body and Ask here."
+    },
+    "test_waiting": {
+      "title": "Let’s see what moves",
+      "observation": "Watch the side. I’ll remember this test while you edit this design.",
+      "action": "On your copy set the front to {new} mm. Finish, pick the body and Ask here."
+    },
+    "check_side": {
+      "title": "The other ruler moved",
+      "observation": "I measure {w} mm across the front and {d} mm along the side.",
+      "action": "Restore the side to {old} mm. Set the front to {new} mm, finish and check again."
+    },
+    "check_pull": {
+      "title": "The pull changed too",
+      "observation": "I measure {h} mm high. That gives us two things to explain.",
+      "action": "Restore the pull to {pull} mm. Test the {new} mm width on its own."
+    },
+    "check_front": {
+      "title": "Let’s check the front",
+      "observation": "I measure {w} mm across the front. Our test needs {new} mm.",
+      "action": "Edit the horizontal dimension. Finish, pick the body and Ask here."
+    },
+    "different_block": {
+      "title": "A different experiment",
+      "observation": "I can’t confirm the same block and sketch rules. I’ve set our test aside.",
+      "action": "Check the sketch and history. Pick the finished body for a fresh prediction."
+    },
+    "verified_equal": {
+      "title": "Look at those two edges",
+      "observation": "I checked {w} × {d} × {h} mm. Equal brought the side along.",
+      "action": "Would a second ruler let you widen a tray without making it deeper?"
+    },
+    "verified_separate": {
+      "title": "You changed one edge length",
+      "observation": "I checked {w} × {d} × {h} mm. The side’s own ruler held it still.",
+      "action": "What rule would make the side follow next time?"
+    },
+    "unexpected_equal": {
+      "title": "The side came too",
+      "observation": "You expected width only. I checked {w} × {d} × {h} mm. Equal moved both.",
+      "action": "For a tray that must stay shallow, which edge needs its own ruler?"
+    },
+    "unexpected_separate": {
+      "title": "The side stayed put",
+      "observation": "You expected both. I checked {w} × {d} × {h} mm. The side has its own ruler.",
+      "action": "Good thing we tested. What rule would keep a lid square next time?"
     }
+  },
+  "cues": {
+    "none": "question",
+    "several": "question",
+    "write": "question",
+    "unknown": "question",
+    "need_circle": "question",
+    "need_block": "question",
+    "guess_width": "question",
+    "right": "encourage",
+    "verified_equal": "encourage",
+    "verified_separate": "encourage",
+    "failed": "curious",
+    "rollback": "curious",
+    "suppressed": "curious",
+    "error": "curious",
+    "floor": "curious",
+    "negative": "curious",
+    "wrong": "curious",
+    "swap": "curious",
+    "check_front": "curious",
+    "check_side": "curious",
+    "check_pull": "curious",
+    "different_block": "curious",
+    "try_equal": "curious",
+    "try_separate": "curious",
+    "unexpected_equal": "curious",
+    "unexpected_separate": "curious",
+    "body": "rest",
+    "history": "rest",
+    "selected": "rest",
+    "report_body": "rest",
+    "report_face": "rest",
+    "report_edge": "rest",
+    "report_circle": "rest",
+    "report_pair": "rest",
+    "test_waiting": "rest",
+    "same_block": "rest"
   }
 }

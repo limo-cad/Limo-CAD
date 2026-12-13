@@ -1,0 +1,507 @@
+//! A prediction is a local comparison of two finished solids. Only the
+//! explicit "Ask here" action inspects the model. No solves run during redraw.
+use super::*;
+use limo_cad_session_publication::annie::finding::{unmeasured_rectangle, workshop_width_profile};
+const EPS: f64 = 1e-6;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rule {
+    Equal,
+    Separate,
+    Free,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Block {
+    id: u64,
+    features: [u64; 2],
+    rule: Rule,
+    width: f64,
+    depth: f64,
+    height: f64,
+}
+
+fn near(a: f64, b: f64) -> bool {
+    (a - b).abs() <= EPS
+}
+
+// Two driving dimensions can still be tied by a formula. Only accept
+// distinct literal lengths for this forecast. Numbers alone prove nothing.
+fn literals(snapshot: &Value, expected: usize) -> bool {
+    let Some(mapping) = snapshot["dim_params"].as_object() else {
+        return false;
+    };
+    let Some(params) = snapshot["params"]["params"].as_array() else {
+        return false;
+    };
+    let Some(rows) = snapshot["constraints"].as_array() else {
+        return false;
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    for row in rows.iter().filter(|r| r[1]["type"] == "distance") {
+        let Some(key) = row[0].as_u64() else {
+            return false;
+        };
+        let Some(id) = mapping.get(&key.to_string()).and_then(Value::as_u64) else {
+            return false;
+        };
+        if !seen.insert(id)
+            || !params.iter().any(|p| {
+                p["id"] == id
+                    && p["kind"] == "length"
+                    && p.get("expression") == Some(&Value::Null)
+                    && p["value"]
+                        .as_f64()
+                        .zip(row[1]["value"].as_f64())
+                        .is_some_and(|(n, v)| near(n, v))
+            })
+        {
+            return false;
+        }
+    }
+    seen.len() == expected && mapping.len() == expected
+}
+
+impl Block {
+    fn from_model(model: &serde_json::Map<String, Value>) -> Option<Self> {
+        let (id, height) = annie_tutor::checked_extrusion(model, 0, 2)?;
+        let sketch = &model.get("sketches")?[0];
+        let snapshot = &sketch["snapshot"];
+        let (x0, y0, width, depth, rule) =
+            if let Some([x, y, u, v]) = workshop_width_profile(snapshot, true) {
+                (x, y, u - x, v - y, Rule::Equal)
+            } else if let Some([x, y, u, v]) = workshop_width_profile(snapshot, false) {
+                (x, y, u - x, v - y, Rule::Separate)
+            } else {
+                let (w, d) = unmeasured_rectangle(snapshot)?;
+                (0., 0., w, d, Rule::Free)
+            };
+        if !near(x0, 0.)
+            || !near(y0, 0.)
+            || ![width, depth, height]
+                .iter()
+                .all(|n| n.is_finite() && *n > EPS)
+            || !literals(
+                snapshot,
+                match rule {
+                    Rule::Free => 0,
+                    Rule::Equal => 1,
+                    Rule::Separate => 2,
+                },
+            )
+        {
+            return None;
+        }
+        Some(Self {
+            id,
+            features: [
+                sketch["feature_id"].as_u64()?,
+                model.get("extrudes")?[0]["feature_id"].as_u64()?,
+            ],
+            rule,
+            width,
+            depth,
+            height,
+        })
+    }
+
+    // Require one exterior face on every side of the expected box. Compare
+    // plane positions along their normal, not the display mesh's rounded bounds.
+    fn matches(self, body: &BodyDto) -> bool {
+        body.id.0 == self.id
+            && body.faces.len() == 6
+            && body.edges.len() == 12
+            && [self.width, self.depth, self.height]
+                .into_iter()
+                .enumerate()
+                .all(|(i, length)| {
+                    [(-1., 0.), (1., length)]
+                        .into_iter()
+                        .all(|(direction, location)| {
+                            body.faces.iter().any(|face| {
+                                face.outer_shell == Some(true)
+                                    && face.edge_keys.len() == 4
+                                    && face.plane.is_some_and(|p| {
+                                        near(p.normal[i], direction) && near(p.origin[i], location)
+                                    })
+                            })
+                        })
+                })
+    }
+
+    pub(super) fn read(
+        world: &World,
+        engine: &AppState,
+        bridge: &SessionBridgeState,
+        receipt: &DocumentReceipt,
+        pick: &MeasurementSelection,
+    ) -> Option<Self> {
+        if !matches!(pick.target, MeasurementTarget::Body) || !annie_live::installed(world, receipt)
+        {
+            return None;
+        }
+        let scene = native_viewport::interface_geometry(world).scene;
+        let [body] = scene.bodies.as_slice() else {
+            return None;
+        };
+        let (tree, _) = history::for_annie(world, receipt)?;
+        if body.id != pick.body_id
+            || body.faces.len() != 6
+            || body.edges.len() != 12
+            || tree.features.len() != 2
+            || tree.rollback_index != 2
+        {
+            return None;
+        }
+        let json = bridge
+            .with_native_document_receipt(engine, &receipt.owner, |revision| {
+                if revision != receipt.revision {
+                    return Err("Changed design".into());
+                }
+                engine.project_model_projection()
+            })
+            .ok()?;
+        let block = Self::from_model(&serde_json::from_str(&json).ok()?)?;
+        block.matches(body).then_some(block)
+    }
+    fn goal(self) -> f64 {
+        self.width + 2.
+    }
+    fn projected(self, width: f64) -> f64 {
+        if self.rule == Rule::Equal {
+            width
+        } else {
+            self.depth
+        }
+    }
+    fn explain(self, key: &str, width: f64) -> Response {
+        card(
+            key,
+            Some(self.id),
+            &[
+                ("{w}", mm(self.width)),
+                ("{d}", mm(self.depth)),
+                ("{h}", mm(self.height)),
+                ("{new}", mm(width)),
+                ("{then}", mm(self.projected(width))),
+            ],
+        )
+    }
+    pub(super) fn answer(self, width: Option<f64>) -> Response {
+        let key = match (self.rule, width) {
+            (Rule::Free, _) => "free_block",
+            (_, Some(n)) if near(n, self.width) => "same_block",
+            (Rule::Equal, Some(_)) => "equal_plan",
+            (Rule::Separate, Some(_)) => "separate_plan",
+            (Rule::Equal, None) => "equal_rule",
+            (Rule::Separate, None) => "separate_rule",
+        };
+        self.explain(key, width.unwrap_or(self.goal()))
+    }
+    fn eligible(self) -> bool {
+        self.rule != Rule::Free && self.goal() <= 999.
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Test {
+    before: Block,
+    width: f64,
+    guessed_both: Option<bool>,
+}
+
+#[derive(Resource)]
+pub(in super::super) struct Pending {
+    receipt: DocumentReceipt,
+    test: Test,
+}
+
+pub(in super::super) fn observe(world: &mut World, owner: &DocumentContext) {
+    if world
+        .get_resource::<Pending>()
+        .is_some_and(|p| p.receipt.owner != *owner || annie_tutor::active(world, owner).is_some())
+    {
+        world.remove_resource::<Pending>();
+    }
+}
+impl Test {
+    fn same_part(self, after: Block) -> bool {
+        self.before.id == after.id
+            && self.before.features == after.features
+            && self.before.rule == after.rule
+    }
+    fn compare(self, after: Block) -> (&'static str, bool) {
+        if !self.same_part(after) {
+            return ("different_block", true);
+        }
+        if !near(after.height, self.before.height) {
+            return ("check_pull", false);
+        }
+        if !near(after.depth, self.before.projected(after.width)) {
+            return ("check_side", false);
+        }
+        if !near(after.width, self.width) {
+            return (
+                if near(after.width, self.before.width) {
+                    "test_waiting"
+                } else {
+                    "check_front"
+                },
+                false,
+            );
+        }
+        let linked = self.before.rule == Rule::Equal;
+        let changed_mind = self.guessed_both.is_some_and(|guess| guess != linked);
+        (
+            match (linked, changed_mind) {
+                (true, true) => "unexpected_equal",
+                (false, true) => "unexpected_separate",
+                (true, false) => "verified_equal",
+                (false, false) => "verified_separate",
+            },
+            true,
+        )
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Study {
+    pub(super) block: Option<Block>,
+    attempt: Option<Test>,
+    result: Option<&'static str>,
+    pub(super) pending: bool,
+}
+
+impl Study {
+    pub(super) fn open(world: &mut World, receipt: &DocumentReceipt, block: Option<Block>) -> Self {
+        let mut study = Self { block, ..default() };
+        let Some(saved) = world
+            .get_resource::<Pending>()
+            .filter(|p| p.receipt.owner == receipt.owner)
+        else {
+            return study;
+        };
+        let Some(after) = block else { return study }; // A face pick cannot settle a prediction.
+        let test = saved.test;
+        let (key, finished) = if saved.receipt.revision == receipt.revision {
+            ("test_waiting", false)
+        } else {
+            test.compare(after)
+        };
+        study.attempt = Some(test);
+        study.result = Some(key);
+        study.pending = !finished;
+        if finished {
+            world.remove_resource::<Pending>();
+        }
+        study
+    }
+    pub(super) fn report(self) -> Option<Response> {
+        let test = self.attempt?;
+        let key = self.result?;
+        let block = self.block?;
+        let mut response = block.explain(key, test.width);
+        response.text.action = response
+            .text
+            .action
+            .replace("{old}", &mm(test.before.depth))
+            .replace("{pull}", &mm(test.before.height));
+        Some(response)
+    }
+}
+
+impl Study {
+    pub(super) fn page(self, page: Local) -> Option<Response> {
+        match page {
+            Local::Compare => self.report(),
+            Local::Predict => {
+                let b = self.block?;
+                Some(b.explain("guess_width", b.goal()))
+            }
+            _ => None,
+        }
+    }
+
+    pub(super) fn turn(self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
+        let block = self.block?;
+        if topic == Some(Topic::Write) {
+            return None;
+        }
+        if self.pending {
+            return Some(Turn::Check);
+        }
+        if block.rule == Rule::Free {
+            return None;
+        }
+        if topic == Some(Topic::Reply) {
+            if let Query::Size(Size::Width, n) = query {
+                if !near(n, block.width) {
+                    return Some(Turn::Track);
+                }
+            }
+        }
+        if topic.is_none() && page == Local::Predict {
+            return Some(Turn::Choose);
+        }
+        block.eligible().then_some(Turn::Offer)
+    }
+}
+
+pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
+    let s = world.resource::<Session>();
+    let receipt = s.receipt.clone();
+    let mut study = s.answers.study;
+    let (topic, q) = world
+        .get_resource::<Interaction>()
+        .map(|i| (i.topic, i.query))
+        .unwrap_or_default();
+    let turn = study.turn(s.page, topic, q);
+    let next = match (action, turn) {
+        (Local::Predict, Some(Turn::Offer)) => Local::Predict,
+        (Local::Both | Local::Only, Some(Turn::Choose)) | (Local::Track, Some(Turn::Track)) => {
+            let before = study.block.ok_or("Choose a block first")?;
+            let (width, guessed_both) = match (action, q) {
+                (Local::Track, Query::Size(Size::Width, n)) => (n, None),
+                (Local::Both | Local::Only, _) => (before.goal(), Some(action == Local::Both)),
+                _ => return Err("Choose a width first".into()),
+            };
+            let test = Test {
+                before,
+                width,
+                guessed_both,
+            };
+            study.attempt = Some(test);
+            study.pending = true;
+            study.result = Some(match (guessed_both, before.rule) {
+                (Some(true), Rule::Separate) => "try_separate",
+                (Some(false), Rule::Equal) => "try_equal",
+                _ => "test_waiting",
+            });
+            world.insert_resource(Pending { receipt, test });
+            Local::Compare
+        }
+        (Local::Forget, Some(Turn::Check)) => {
+            world.remove_resource::<Pending>();
+            study = Study {
+                block: study.block,
+                ..default()
+            };
+            Local::Pick
+        }
+        (Local::Compare, Some(Turn::Check)) => Local::Compare,
+        (Local::Report | Local::History | Local::Pick, _) => return Ok(action),
+        _ => return Err("That prediction has closed".into()),
+    };
+    Arc::make_mut(&mut world.resource_mut::<Session>().answers).study = study;
+    Ok(next)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn block(rule: Rule) -> Block {
+        Block {
+            id: 2,
+            features: [5, 8],
+            rule,
+            width: 25.,
+            depth: 25.,
+            height: 10.,
+        }
+    }
+    #[test]
+    fn cues_and_width_questions_use_the_authored_cards() {
+        for k in BOOK.cues.keys() {
+            assert!(BOOK.cards.contains_key(k), "{k}");
+        }
+        assert_eq!(parse("Why is it square?"), Query::Lesson("intent"));
+        assert_eq!(
+            parse("What if I change the width to 29 mm?"),
+            Query::Size(Size::Width, 29.)
+        );
+        for (rule, key) in [
+            (Rule::Equal, "equal_plan"),
+            (Rule::Separate, "separate_plan"),
+            (Rule::Free, "free_block"),
+        ] {
+            let answer = block(rule).answer(Some(29.));
+            assert_eq!(answer.text.title, BOOK.cards[key].title);
+            assert!(!answer.text.observation.contains('{'));
+            assert!(!answer.text.action.contains('{'));
+        }
+    }
+    #[test]
+    fn compare_the_whole_result_and_keep_wrong_predictions_distinct() {
+        let before = block(Rule::Separate);
+        let test = Test {
+            before,
+            width: 29.,
+            guessed_both: Some(true),
+        };
+        let done = Block {
+            width: 29.,
+            ..before
+        };
+        assert_eq!(test.compare(done), ("unexpected_separate", true));
+        assert_eq!(
+            test.compare(Block {
+                width: 30.,
+                ..before
+            }),
+            ("check_front", false)
+        );
+        assert_eq!(
+            test.compare(Block {
+                depth: 29.,
+                ..before
+            }),
+            ("check_side", false)
+        );
+        assert_eq!(
+            test.compare(Block {
+                height: 11.,
+                ..done
+            }),
+            ("check_pull", false)
+        );
+        assert_eq!(
+            test.compare(Block {
+                features: [2, 5],
+                ..done
+            }),
+            ("different_block", true)
+        );
+        assert_eq!(
+            test.compare(Block {
+                rule: Rule::Equal,
+                ..done
+            }),
+            ("different_block", true)
+        );
+        let before = block(Rule::Equal);
+        let test = Test {
+            before,
+            width: 29.,
+            guessed_both: Some(true),
+        };
+        assert_eq!(
+            test.compare(Block {
+                depth: 29.,
+                width: 29.,
+                ..before
+            }),
+            ("verified_equal", true)
+        );
+        assert_eq!(test.compare(done), ("different_block", true));
+    }
+
+    #[test]
+    fn a_formula_and_a_reused_parameter_are_not_independent() {
+        let mut s = json!({"params":{"params":[{"id":1,"kind":"length","expression":null,"value":25.},{"id":2,"kind":"length","expression":null,"value":25.}]},"constraints":[[5,{"type":"distance","value":25.}],[6,{"type":"distance","value":25.}]],"dim_params":{"5":1,"6":2}});
+        assert!(literals(&s, 2));
+        s["params"]["params"][1]["expression"] = json!("d1");
+        assert!(!literals(&s, 2));
+        s["params"]["params"][1]["expression"] = Value::Null;
+        s["dim_params"]["6"] = json!(1);
+        assert!(!literals(&s, 2));
+    }
+}

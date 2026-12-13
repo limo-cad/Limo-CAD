@@ -148,6 +148,20 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             checks.push(("Measure pick", Annie(Here(Local::Measure))));
         }
         rows.push(checks);
+        if let Some(turn) = v.turn {
+            rows.push(match turn {
+                bench::Turn::Offer => vec![("Predict edit", Annie(Here(Local::Predict)))],
+                bench::Turn::Choose => vec![
+                    ("Both change", Annie(Here(Local::Both))),
+                    ("Width only", Annie(Here(Local::Only))),
+                ],
+                bench::Turn::Track => vec![("Track width", Annie(Here(Local::Track)))],
+                bench::Turn::Check => vec![
+                    ("Check edit", Annie(Here(Local::Compare))),
+                    ("Forget", Annie(Here(Local::Forget))),
+                ],
+            });
+        }
         rows.push(vec![(
             "Type a question",
             Annie(Discuss(Some(Topic::Write))),

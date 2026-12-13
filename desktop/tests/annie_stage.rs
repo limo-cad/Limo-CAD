@@ -2578,3 +2578,139 @@ fn annie_body_and_tab() {
         eprintln!("New and return invalidated the old answer. Original model preserved.");
     });
 }
+
+#[test]
+#[ignore = "predict and check ordinary sketch edits in isolated Windows documents"]
+fn annie_intent_on_an_ordinary_body() {
+    fn ask(t: &mut Trial) {
+        let s = t.ui("inspect", json!({}));
+        let work = &s["state"]["annie"]["workbench"];
+        if work["selected_bodies"].as_array().is_none_or(Vec::is_empty) {
+            t.click(&["Body1", "Body 1"]);
+        }
+        t.click(&["Ask Annie about this design locally"]);
+    }
+    for (name, linked) in [("independent-square", false), ("square-lid", true)] {
+        private_run(name, |t| {
+            t.click(&["Turn Annie on"]);
+            ask(t);
+            check_local(t, "whole solid");
+            t.click(&["Predict edit"]);
+            check_local(t, "both change");
+            t.capture("guess-width");
+            t.click(&["Read aloud"]);
+            t.click(&["Stop voice"]);
+            t.click(&["Both change"]);
+            check_local(
+                t,
+                if linked {
+                    "Watch the side"
+                } else {
+                    "second ruler"
+                },
+            );
+            t.capture("my-bet");
+            t.click(&["Close answer"]);
+            ask(t);
+            check_local(t, "Watch the side");
+            t.click(&["Close answer"]);
+            if !linked {
+                t.resize(false, true, 27, [25., 27., 10.]);
+                assert!(t.control(&["Close answer"], None).is_none());
+                ask(t);
+                check_local(t, "Restore the side to 25 mm");
+                t.capture("wrong-side");
+                t.click(&["Close answer"]);
+                t.resize(false, true, 25, [25., 25., 10.]);
+            }
+            t.resize(
+                linked,
+                false,
+                27,
+                [27., if linked { 27. } else { 25. }, 10.],
+            );
+            ask(t);
+            check_local(
+                t,
+                if linked {
+                    "Equal brought the side along"
+                } else {
+                    "You expected both"
+                },
+            );
+            t.capture("after-width");
+            ask_local(
+                t,
+                "Will it stay square?",
+                if linked { "Equal ties" } else { "own 25 mm" },
+            );
+            ask_local(
+                t,
+                "What if I change the width to 29 mm?",
+                if linked {
+                    "29 × 29 × 10 mm"
+                } else {
+                    "29 × 25 × 10 mm"
+                },
+            );
+            t.capture("next-width");
+            t.click(&["Track width"]);
+            check_local(t, "front to 29 mm");
+            t.click(&["Close answer"]);
+            t.resize(
+                linked,
+                false,
+                28,
+                [28., if linked { 28. } else { 25. }, 10.],
+            );
+            ask(t);
+            check_local(t, "test needs 29 mm");
+            t.click(&["Close answer"]);
+            t.resize(
+                linked,
+                false,
+                29,
+                [29., if linked { 29. } else { 25. }, 10.],
+            );
+            ask(t);
+            check_local(
+                t,
+                if linked {
+                    "checked 29 × 29 × 10 mm"
+                } else {
+                    "checked 29 × 25 × 10 mm"
+                },
+            );
+            t.capture("width-checked");
+            t.click(&["Predict edit"]);
+            t.click(&["Width only"]);
+            t.click(&["Forget"]);
+            check_local(t, "whole solid");
+            t.click(&["Predict edit"]);
+            t.click(&["Width only"]);
+            t.click(&["Turn Annie off"]);
+            t.click(&["Turn Annie on"]);
+            ask(t);
+            check_local(t, "whole solid");
+            assert!(t.control(&["Forget"], None).is_none());
+            t.save("Revised");
+        });
+    }
+    private_run("tile", |t| {
+        t.click(&["Turn Annie on"]);
+        ask(t);
+        ask_local(t, "What can still move?", "can still stretch");
+        t.capture("free-width");
+        assert!(t.control(&["Predict edit"], None).is_none());
+    });
+    private_run("print-fit", |t| {
+        t.click(&["Turn Annie on"]);
+        ask(t);
+        ask_local(
+            t,
+            "What if I change the width to 29 mm?",
+            "can’t tell from the outline",
+        );
+        assert!(t.control(&["Track width"], None).is_none());
+    });
+}

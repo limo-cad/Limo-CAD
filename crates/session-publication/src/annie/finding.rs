@@ -533,7 +533,9 @@ fn millimeters(length: f64) -> String {
         .to_owned()
 }
 
-fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
+/// Return the two free lengths only for an origin-anchored rectangle
+/// with just horizontal and vertical guides and no size constraints.
+pub fn unmeasured_rectangle(snapshot: &Value) -> Option<(f64, f64)> {
     let constraints = snapshot["constraints"].as_array()?;
     if constraints.len() != 5 {
         return None;
