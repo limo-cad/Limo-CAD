@@ -112,6 +112,18 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 
 [B5 · page 8](../sheets/B5.svg) · Cover the sentences to the right. If asked for the warning, read the sentence for that row. “Show me one thing that changed and one thing that didn’t.”
 
+### Keep the picture count honest
+
+Use the [paused design](../../../../examples/scripts/annie-history.limo.jsonc) and three drawings. Draw just an outline on the first, a thick block on the next and the block with an opening on the last. Keep one finger beside the last drawing you can use. Take turns hiding an ending.
+
+1. **Cover.** Place a sheet over the last drawing. Ask “Which part could you make so far?” Let the child point instead of saying *extrusion*. Uncover the last drawing. Nothing new was drawn. The picture count stayed three.
+2. **Remove.** Close your eyes while a partner takes away the third drawing and hides the loose page. Again the block looks solid. “Will the very same move bring the opening back?” A two-picture stack needs the missing picture. Which clue could you ask for without touching the part?
+3. **Refuse.** Offer a replacement with a huge opening that crosses the whole edge. Let the builder refuse it. Put that drawing aside. “If I throw away our last good picture now, what do I lose?” Let the child tell you when to stop.
+
+**Surprise for an older builder.** A part has **three of three** steps and no error. From a side view it looks solid. Name one thing you can change without editing the part. If the learner suggests orbiting, ask what a circle at one end still cannot prove. Try [the guide with a cap](fit.md#did-we-make-a-tunnel-or-a-cup). If they propose measuring, have them specify which edge or face. Credit a different valid test if they can say what it would rule out.
+
+**Change the missing feature.** On paper, replace the last card with rounded corners. At two of three the corners look sharp. Predict whether a cut could help. On a spare CAD copy compare a Fillet placed after a Hole with one before it. Roll back one step in each. Which shape do you expect to lose? A learner who only repeats “the hole comes back” needs another look at the actual last step.
+
 **The vanishing hole.** Use a disposable copy of the known good plate. Record the last good picture, the history through Hole1 and one measurement. “I can't see the hole. What would you like to see before we fix anything?” Hide the answer column. Give the evidence the learner asks for. If they have no idea where to start, draw two clues, a closed eye and a storybook with a bookmark halfway through. “Should I check what’s hidden or where the story stopped?” Read the matching clue aloud. Let them point to the next move. Take the pictures away on a fresh case.
 
 | Evidence they find | Annie can say | Decision and check |
