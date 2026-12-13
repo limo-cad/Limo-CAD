@@ -58,6 +58,14 @@ pub(super) enum Task {
         inspect: Card,
         restored: Card,
     },
+    Pins {
+        repair: Card,
+        restore: Card,
+        adjust: Card,
+        thin: Card,
+        edit: Card,
+        reading: Box<Question>,
+    },
     Pose {
         repair: Card,
         changed: Card,
@@ -100,6 +108,7 @@ pub(in super::super) enum Demonstration {
     },
     RimPractice,
     HistoryPractice,
+    PinInspector,
     PosePractice,
     #[serde(untagged)]
     Example(Id),
@@ -115,6 +124,7 @@ impl Demonstration {
                     ViewDirection::Top
                 })
             }
+            Self::PinInspector => return NativeCommand::Annie(annie::Command::ShowPins),
             Self::PosePractice => {
                 return NativeCommand::File(files::FileCommand::OpenExample(
                     "annie-pose-show".into(),
@@ -263,7 +273,11 @@ impl Activity {
     pub(in super::super) fn needs_measurement(self) -> bool {
         matches!(
             self.plan().task,
-            Task::Measure { .. } | Task::Ladder { .. } | Task::Restore { .. } | Task::Bore { .. }
+            Task::Pins { .. }
+                | Task::Measure { .. }
+                | Task::Ladder { .. }
+                | Task::Restore { .. }
+                | Task::Bore { .. }
         )
     }
     pub(in super::super) fn restore(self) -> bool {
@@ -271,6 +285,9 @@ impl Activity {
     }
     pub(in super::super) fn fit_coupon(self) -> bool {
         matches!(self.plan().task, Task::Bore { .. })
+    }
+    pub(in super::super) fn pins(self) -> bool {
+        matches!(self.plan().task, Task::Pins { .. })
     }
     pub(in super::super) fn pose(self) -> bool {
         matches!(self.plan().task, Task::Pose { .. })
@@ -304,7 +321,7 @@ impl Activity {
         match step {
             Step::Predict => Some(&self.plan().prediction),
             Step::Reading => match &self.plan().task {
-                Task::Bore { reading, .. } => Some(reading),
+                Task::Bore { reading, .. } | Task::Pins { reading, .. } => Some(reading),
                 _ => None,
             },
             Step::Transfer => Some(&self.plan().transfer),

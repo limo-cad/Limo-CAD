@@ -9,13 +9,75 @@
     "rim": "What if the center is 9 mm from the left?",
     "ladder": "Would a 6.1 mm pin fit?",
     "restore": "Where did my hole go?",
-    "pose": "Did I turn the block?"
+    "pose": "Did I turn the block?",
+    "pins": "Why is it red?"
   },
   "entrance": {
     "capped": "That’s at the entrance. This {depth} mm plate has a solid top. Could a wider opening below fix that?",
     "open": "Both ends are open. The plate is {depth} mm thick. We need 8 mm. Which feature sets that distance?"
   },
   "routes": [
+    {
+      "intent": "pins_warning",
+      "phrases": [
+        "why is it red",
+        "why is that red",
+        "does red mean a crash",
+        "red numbers",
+        "red warning",
+        "why is it still red",
+        "why is red",
+        "red means",
+        "what does red mean",
+        "why are they red",
+        "why is this red",
+        "what is the limit"
+      ]
+    },
+    {
+      "intent": "pins_overlap",
+      "phrases": [
+        "what is overlap",
+        "what does overlap mean",
+        "what is interference",
+        "what does interference mean",
+        "what are cubic millimeters",
+        "what does cubic mean",
+        "cubic mm",
+        "which pin",
+        "which one hits",
+        "where is it stuck",
+        "why is it stuck",
+        "why does it jam",
+        "why is it jammed",
+        "which one is stuck"
+      ]
+    },
+    {
+      "intent": "pins_thin",
+      "phrases": [
+        "what if i make it thinner",
+        "what if the lid is thinner",
+        "will a thinner lid work",
+        "why does it still hit",
+        "why does it still jam",
+        "what changed when i made it thinner",
+        "why did it get smaller",
+        "what if i make it thicker"
+      ]
+    },
+    {
+      "intent": "pins_slot",
+      "phrases": [
+        "what is a slot",
+        "why a slot",
+        "which way should the slot go",
+        "which way is the slot",
+        "why not make both holes bigger",
+        "why two pins",
+        "why does the direction matter"
+      ]
+    },
     {
       "intent": "missing",
       "phrases": [
@@ -706,6 +768,46 @@
       "title": "Yes, if we halve both",
       "observation": "With both centers on the same dot, I’d compare the pin radius of {pin_r} mm with your hole radius of {radius} mm.",
       "action": "Use a finger for each trip. Where do you start? Which finger reaches farther, or do they tie?"
+    },
+    "pins_warning": {
+      "title": "Does red mean a crash?",
+      "observation": "Clearance is a gap. A small gap can turn red when it’s below the limit. Overlap means solids share space.",
+      "action": "Read the word first. If the limit changed, would any material move?"
+    },
+    "pins_overlap": {
+      "title": "A piece in two places",
+      "observation": "A gap is a length. Overlap is the little lump that two solids both want. We measure it in cubic millimeters.",
+      "action": "Use Check current on the lid. Which pin has a number in cubic millimeters?"
+    },
+    "pins_thin": {
+      "title": "Two different changes",
+      "observation": "A shorter trip through the lid might reduce the amount in the way. Does it move the opening sideways?",
+      "action": "Make one change. Measure again. Compare the overlap with your first reading."
+    },
+    "pins_slot": {
+      "title": "A hole with a long direction",
+      "observation": "A round pin can move farther along the long direction of a slot. A wider round hole adds play both ways.",
+      "action": "Slide a coin along a paper slot. Turn the slot a quarter turn. Which way can the coin go now?"
+    },
+    "pins_hit": {
+      "title": "Watch the right pin",
+      "observation": "Check current found {volume} cubic mm of overlap there. At the left pin I measured a {gap} mm gap.",
+      "action": "That’s material in the way on the right. Which direction would you like to move the opening?"
+    },
+    "pins_limit": {
+      "title": "What did we ask for?",
+      "observation": "The left gap is {gap} mm. Your {limit} mm limit flags that gap. Only the right pin overlaps the lid.",
+      "action": "Try a lower limit, then Check current again. Will that move either pin?"
+    },
+    "pins_ok": {
+      "title": "What did we ask for?",
+      "observation": "The left gap is {gap} mm. Your {limit} mm limit accepts it. The right pin still overlaps the lid.",
+      "action": "Try a limit above the left gap. Predict which warning will appear before you check again."
+    },
+    "pins_compare": {
+      "title": "Did thinner fix it?",
+      "observation": "At 4 mm I saw {first} cubic mm of overlap. At 2 mm I see {volume}. Both are above zero.",
+      "action": "Point to the direction we removed material. Which way did the pin need more room?"
     }
   },
   "tools": {
@@ -758,6 +860,11 @@
       "title": "Move the solid",
       "observation": "MoveCopy1 keeps the same hole in the same block. The Rotation fields turn it. A view only moves our eyes.",
       "action": "Double-click MoveCopy1. Set Rotation X to 90. Leave Y travel at 8 mm. Choose Apply Move/Copy."
+    },
+    "pins": {
+      "title": "Find the blocks icon",
+      "observation": "Choose ASSEMBLY beside Joint. On the left choose Inspect. Check current compares the bodies in this pose.",
+      "action": "Show me can bring you there. Leave both pins visible and choose Check current yourself."
     }
   },
   "rethink": {
@@ -913,6 +1020,23 @@
         "title": "Keep the two holes apart",
         "observation": "Use two scraps of paper as arrows. Put one along the table and point one up. Hold the corner they make.",
         "action": "Turn the flat arrow up. Which arrow points along the table now?"
+      }
+    },
+    "F1": {
+      "prediction": {
+        "title": "Width is one clue",
+        "observation": "Imagine your left pin is already in place. The right pin wants to go left. The long slot goes up.",
+        "action": "Point to the place where the pin would hit the lid."
+      },
+      "reading": {
+        "title": "A length or a lump?",
+        "observation": "I could span a gap with a line. Where solids overlap, I’d need to remove a little lump.",
+        "action": "Which word goes with cubic millimeters?"
+      },
+      "transfer": {
+        "title": "The pin is off to the left",
+        "observation": "Move a coin left on paper. Draw the smallest opening that could cover the coin in both places.",
+        "action": "Which direction did the opening grow?"
       }
     }
   }

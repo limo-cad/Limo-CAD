@@ -71,6 +71,12 @@ impl Default for State {
     }
 }
 impl State {
+    pub(super) fn for_pins() -> Self {
+        Self {
+            clearance: MeasurementInput::new(DimensionKind::Length, 0.4, UnitSystem::Mm),
+            ..Self::default()
+        }
+    }
     pub(super) fn invalidate_report(&mut self) {
         self.report_generation = self.report_generation.wrapping_add(1);
         self.report = None;
@@ -186,6 +192,7 @@ pub(super) fn reduce(
         if let ControlInput::SetValue(value) = input {
             match field {
                 Edit::Clearance => {
+                    annie_tutor::pins::invalidate(world, owner);
                     state.clearance.set_text(value.clone());
                     state.invalidate_reviews();
                 }
@@ -284,6 +291,7 @@ pub(super) fn reduce(
             let query_owner = owner.clone();
             if matches!(action, Action::Check) {
                 let args = json!({"occurrence_ids":[],"clearance_threshold_mm":clearance});
+                annie_tutor::pins::invalidate(world, owner);
                 state.invalidate_report();
                 let generation = state.report_generation;
                 return worker::enqueue_interference_review(
@@ -407,7 +415,19 @@ fn adopt_interference_report(
                 }
             };
             services.engine.validate_interference_review(&finished)?;
-            world.resource_mut::<Browser>().inspect.report = Some(finished.into_report());
+            let report = finished.into_report();
+            if let Ok(limit) = browser.inspect.clearance(browser.units) {
+                annie_tutor::pins::checked(
+                    world,
+                    workspace::DocumentReceipt {
+                        owner: owner.clone(),
+                        revision,
+                    },
+                    &report,
+                    limit,
+                );
+            }
+            world.resource_mut::<Browser>().inspect.report = Some(report);
             Ok(value)
         })
 }

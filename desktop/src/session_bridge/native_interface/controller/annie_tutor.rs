@@ -4,6 +4,7 @@ use workspace::DocumentReceipt;
 mod assessment;
 mod content;
 pub(super) mod ladder;
+pub(super) mod pins;
 mod pose;
 mod questions;
 pub(crate) use assessment::Topic;
@@ -42,6 +43,8 @@ pub(super) enum Phase {
     Observed,
     RetryReading,
     ReadRim,
+    ReadPins,
+    PinsChecked,
     RetryTransfer,
     Complete,
     Explain,
@@ -61,6 +64,7 @@ struct Lesson {
     first_prediction: Option<bool>,
     first_transfer: Option<bool>,
     first_reading: Option<bool>,
+    pins: pins::Study,
     spoken: Option<String>,
 }
 
@@ -82,6 +86,7 @@ pub(super) fn start(world: &mut World, owner: &DocumentContext, activity: Activi
         first_prediction: None,
         first_transfer: None,
         first_reading: None,
+        pins: default(),
         spoken: None,
     });
 }
@@ -238,6 +243,10 @@ pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision:
         .as_ref()
         .is_some_and(|r| r.owner != *owner || r.revision != revision)
     {
+        if activity.pins() {
+            pins::invalidate(world, owner);
+            return;
+        }
         let mut lesson = world.resource_mut::<Lesson>();
         lesson.phase = Phase::Edit;
         lesson.evidence = None;
@@ -337,6 +346,10 @@ pub(super) fn answer(
             Task::Measure { .. } if selected(world, &receipt).is_some() => Phase::Reset,
             _ => Phase::Edit,
         },
+        Step::Reading if correct && activity.pins() => {
+            world.resource_mut::<Lesson>().pins.keep_first()?;
+            Phase::ReadPins
+        }
         Step::Reading if correct => Phase::ReadRim,
         Step::Reading => Phase::RetryReading,
         Step::Transfer if correct => Phase::Complete,

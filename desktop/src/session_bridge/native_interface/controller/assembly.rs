@@ -200,6 +200,20 @@ impl Browser {
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }
+pub(super) fn pin_inspector(world: &World, owner: &DocumentContext) -> bool {
+    world
+        .get_resource::<Browser>()
+        .is_some_and(|s| s.enabled && s.tab == Tab::Inspect)
+        && annie_tutor::active(world, owner).is_some_and(|(a, _)| a.pins())
+}
+
+pub(super) fn show_pins(world: &mut World) {
+    let mut state = world.get_resource_or_init::<Browser>();
+    state.set_enabled(true);
+    state.tab = Tab::Inspect;
+    state.scroll = 0.;
+}
+
 fn document(engine: &AppState) -> Result<AssemblyDocumentDto, String> {
     serde_json::from_value(parse_engine_envelope(
         engine.engine_call("assembly_document", ""),
@@ -786,7 +800,11 @@ pub(crate) fn synchronize(
             state.scroll = 0.;
             state.parents_open = false;
             state.definitions_open = false;
-            state.inspect = default();
+            state.inspect = if annie_tutor::active(world, owner).is_some_and(|(a, _)| a.pins()) {
+                inspect::State::for_pins()
+            } else {
+                default()
+            };
             state.motion = default();
             state.studies = default();
         }
