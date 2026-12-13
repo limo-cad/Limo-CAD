@@ -837,6 +837,11 @@
           "title": "Look over the empty space",
           "observation": "Both openings are level, 10 mm off the bed at their centers. The top of the tunnel is a roof.",
           "action": "In Front view trace the top arc. What could happen if a soft strand drooped into the path?"
+        },
+        "changed": {
+          "title": "Two changes at once",
+          "observation": "I measured {diameter} mm across your tunnel. If the pin catches, how could we tell which change did it?",
+          "action": "Keep the turn. Set Diameter in Hole1 back to 6.3 mm so we can test direction on its own."
         }
       },
       "prediction": {

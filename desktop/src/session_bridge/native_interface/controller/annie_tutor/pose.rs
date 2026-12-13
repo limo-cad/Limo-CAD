@@ -6,10 +6,13 @@ use limo_cad_solid::SolidSceneDto;
 
 const EPS: f64 = 1e-6;
 const OFFSET: DVec3 = DVec3::new(0., 8., 0.);
-const RADIUS: f64 = 3.15;
+pub(super) const TEST_DIAMETER: f64 = 6.3;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
-pub(super) struct Pose(DQuat);
+pub(super) struct Pose {
+    turn: DQuat,
+    pub(super) diameter: f64,
+}
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub(super) enum Position {
@@ -29,6 +32,7 @@ impl Pose {
         let [turn] = model.get("body_features")?.as_array()?.as_slice() else {
             return None;
         };
+        let diameter = hole["diameter"].as_f64()?;
         if steps[2]["kind"] != "hole"
             || !steps[2]["id"].is_u64()
             || steps[2]["id"] != hole["feature_id"]
@@ -36,7 +40,7 @@ impl Pose {
             || hole["extent"]["type"] != "through_all"
             || hole["style"] != "simple"
             || !hole["thread"].is_null()
-            || (hole["diameter"].as_f64()? - RADIUS * 2.).abs() > EPS
+            || !(EPS..20.).contains(&diameter)
             || steps[3]["kind"] != "move_copy"
             || !steps[3]["id"].is_u64()
             || steps[3]["id"] != turn["feature_id"]
@@ -58,18 +62,18 @@ impl Pose {
         ((q.length_squared() - 1.).abs() <= 1e-10
             && vector(&turn["pivot"])?.length() <= EPS
             && vector(&turn["translation"])?.distance(OFFSET) <= EPS)
-            .then_some(Self(q))
+            .then_some(Self { turn: q, diameter })
     }
 
     pub(super) fn angle(self) -> f64 {
-        let axis = self.0 * DVec3::Z;
+        let axis = self.turn * DVec3::Z;
         axis.truncate().length().atan2(axis.z.abs()).to_degrees()
     }
 
     pub(super) fn position(self) -> Position {
-        let x = self.0 * DVec3::X;
-        let y = self.0 * DVec3::Y;
-        let z = self.0 * DVec3::Z;
+        let x = self.turn * DVec3::X;
+        let y = self.turn * DVec3::Y;
+        let z = self.turn * DVec3::Z;
         if x.distance(DVec3::X) < 1e-9 && y.distance(DVec3::Y) < 1e-9 {
             Position::Flat
         } else if z.truncate().length() < 1e-9 {
@@ -95,14 +99,14 @@ impl Pose {
         {
             return false;
         }
-        let axis = self.0 * DVec3::Z;
-        let bottom = OFFSET + self.0 * DVec3::new(15., 10., 0.);
+        let axis = self.turn * DVec3::Z;
+        let bottom = OFFSET + self.turn * DVec3::new(15., 10., 0.);
         let Some(wall) = plate.faces.iter().find(|face| {
             face.outer_shell == Some(true)
                 && face.cylinder.as_ref().is_some_and(|c| {
                     let dir = DVec3::new(c.axis.x, c.axis.y, c.axis.z);
                     let origin = DVec3::new(c.origin.x, c.origin.y, c.origin.z);
-                    (c.radius - RADIUS).abs() <= EPS
+                    (2. * c.radius - self.diameter).abs() <= EPS
                         && dir.cross(axis).length() <= EPS
                         && (dir.length() - 1.).abs() <= EPS
                         && (origin - bottom).cross(axis).length() <= EPS
@@ -114,7 +118,7 @@ impl Pose {
             .into_iter()
             .enumerate()
         {
-            let normal = self.0 * local;
+            let normal = self.turn * local;
             for (height, sign) in [(0., -1.), (length, 1.)] {
                 let Some(face) = plate.faces.iter().find(|f| {
                     f.outer_shell == Some(true)
@@ -139,7 +143,7 @@ impl Pose {
                                 let dir = DVec3::new(c.normal.x, c.normal.y, c.normal.z);
                                 let center = DVec3::new(c.center.x, c.center.y, c.center.z);
                                 c.closed
-                                    && (c.radius - RADIUS).abs() <= EPS
+                                    && (2. * c.radius - self.diameter).abs() <= EPS
                                     && dir.cross(axis).length() <= EPS
                                     && (dir.length() - 1.).abs() <= EPS
                                     && center.distance(bottom + height * axis) <= EPS
@@ -173,7 +177,11 @@ mod tests {
             (tip, 90., LongEdge),
             (yaw * tip, 90., LongEdge),
         ] {
-            for p in [Pose(q), Pose(-q)] {
+            for turn in [q, -q] {
+                let p = Pose {
+                    turn,
+                    diameter: TEST_DIAMETER,
+                };
                 assert!((p.angle() - angle).abs() < EPS);
                 assert_eq!(p.position(), position);
             }

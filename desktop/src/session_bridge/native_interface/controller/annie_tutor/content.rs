@@ -60,6 +60,7 @@ pub(super) enum Task {
     },
     Pose {
         repair: Card,
+        changed: Card,
         spin: Card,
         tilt: Card,
         edge: Card,

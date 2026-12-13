@@ -1223,6 +1223,13 @@ fn pose_lesson(t: &mut Trial) {
         false,
     );
     t.click(&["Back to task"]);
+    t.typed(
+        "pose-what-if",
+        "What if I set X to 60 degrees?",
+        "4 mm above the other",
+        false,
+    );
+    t.click(&["Back to task"]);
     t.click(&["Isometric"]);
     turn_block(t, "0", "90", "adjust");
     t.typed(
@@ -1242,6 +1249,13 @@ fn pose_lesson(t: &mut Trial) {
     t.click(&["Back to task"]);
     turn_block(t, "90", "0", "transfer");
     check_pose(t, 20., 6.3);
+    t.typed(
+        "pose-pin-before",
+        "Would a 6.4 mm pin fit?",
+        "0.1 mm narrower",
+        false,
+    );
+    t.click(&["Back to task"]);
     t.save("Side");
     t.export("Side");
     t.capture("pose-transfer");
@@ -1273,6 +1287,15 @@ fn pose_lesson(t: &mut Trial) {
         t.await_step("C3b", step);
         if step == "repair" {
             t.capture("pose-repair");
+            t.typed("pose-size", "Did I turn the block?", "6.6 mm across", false);
+            t.click(&["Back to task"]);
+            t.typed(
+                "pose-pin",
+                "Would a 6.4 mm pin fit?",
+                "0.2 mm across",
+                false,
+            );
+            t.click(&["Back to task"]);
         }
     }
     turn_block(t, "45", "0", "adjust");

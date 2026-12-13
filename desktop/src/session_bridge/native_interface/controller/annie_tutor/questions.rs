@@ -45,6 +45,7 @@ static BOOK: LazyLock<Book> = LazyLock::new(|| {
 pub(in super::super) enum Query {
     Lesson(&'static str),
     Size(Size, f64),
+    RotationX(Option<u8>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,7 +74,11 @@ impl Query {
             .any(|word| word != "body1" && word.chars().any(char::is_numeric))
         {
             // Parse the original string so signs, quotes and units cannot disappear.
-            return size(&text.trim().to_lowercase()).unwrap_or(Self::Lesson("units"));
+            let original = text.trim().to_lowercase();
+            if original.contains("degree") || original.contains('°') {
+                return Self::RotationX(rotation_x(&original));
+            }
+            return size(&original).unwrap_or(Self::Lesson("units"));
         }
         let words: Vec<_> = lower
             .split(|c: char| !c.is_alphanumeric())
@@ -91,6 +96,33 @@ impl Query {
             .map(|(r, _)| Self::Lesson(&r.intent))
             .unwrap_or_default()
     }
+}
+
+// A single absolute X setting. Never reinterpret a delta, another axis or
+// a second measurement as a proposed rotation of this test block.
+fn rotation_x(text: &str) -> Option<u8> {
+    let text = text.trim_end_matches(['?', '!', '.']);
+    let value = text
+        .strip_suffix(" degrees")
+        .or_else(|| text.strip_suffix(" degree"))
+        .or_else(|| text.strip_suffix('°'))?
+        .trim_end();
+    let (prompt, angle) = value.rsplit_once(' ')?;
+    if !matches!(
+        prompt,
+        "x" | "rotation x"
+            | "set x to"
+            | "what if i set x to"
+            | "what if i set rotation x to"
+            | "what if x is"
+            | "what if we set x to"
+            | "what if i turn x to"
+            | "what if i tilt it to"
+    ) || !angle.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    angle.parse::<u8>().ok().filter(|n| *n <= 90)
 }
 
 // Accept an absolute dimension, never an increment, a conversion or two
@@ -206,6 +238,15 @@ pub(in super::super) fn reply(
         Query::Lesson("harder") => return discuss(progress, part, Topic::Challenge),
         Query::Lesson("part") => return discuss(progress, part, Topic::Part),
         Query::Lesson(name) => &BOOK.cards[name],
+        Query::RotationX(_) if !activity.pose() => &BOOK.cards["unsupported"],
+        Query::RotationX(_) if part.is_none() => return discuss(progress, part, Topic::Part),
+        Query::RotationX(None) => &BOOK.cards["angle_units"],
+        Query::RotationX(Some(90)) => &BOOK.cards["turn_level"],
+        Query::RotationX(Some(angle)) => {
+            let rise = 8. * f64::from(angle).to_radians().cos();
+            vars.extend([("{angle}", angle.to_string()), ("{rise}", mm(rise))]);
+            &BOOK.cards["turn_gap"]
+        }
         Query::Size(size, n) => {
             let Some(p) = part else {
                 return discuss(progress, part, Topic::Part);
@@ -228,7 +269,12 @@ pub(in super::super) fn reply(
                     vars.extend([("{u}", mm(n - 30.)), ("{strip}", mm(n - 5.))]);
                     "shift"
                 }
-                (Task::Pose { .. }, Size::Pin) => compare(6.3, n, &mut vars),
+                (Task::Pose { .. }, Size::Pin) => {
+                    let Some(pose) = p.pose else {
+                        return discuss(progress, part, Topic::Part);
+                    };
+                    compare(pose.diameter, n, &mut vars)
+                }
                 (Task::Rim { .. }, Size::Pin) => compare(10., n, &mut vars),
                 (Task::Diameter { .. } | Task::Bore { .. }, Size::Hole) if n >= 20. => {
                     vars.push(("{radius}", mm(n / 2.)));
@@ -345,6 +391,29 @@ mod tests {
             Query::Size(Size::Width, 29.)
         );
         assert_eq!(Query::read("pin .015 mm"), Query::Size(Size::Pin, 0.015));
+    }
+
+    #[test]
+    fn annie_only_predicts_single_absolute_x_turns() {
+        for (line, want) in [
+            ("X 0°", 0),
+            ("What if I set X to 60 degrees?", 60),
+            ("Rotation X 90°", 90),
+        ] {
+            assert_eq!(Query::read(line), Query::RotationX(Some(want)));
+        }
+        for line in [
+            "x -30°",
+            "y 45°",
+            "x 91°",
+            "x 45° more",
+            "x 20° and y 90°",
+            "x 3.5°",
+            "x 40 mm 20 degrees",
+            "60 degrees",
+        ] {
+            assert_eq!(Query::read(line), Query::RotationX(None), "{line}");
+        }
     }
 
     #[test]
