@@ -104,11 +104,22 @@ impl Mesh {
     // For this straight-sided polygonal bore, the shortest center-to-wall
     // distance is to an edge, not to a corner of the exported polygon.
     fn inscribed_diameter(&self, x: f64, y: f64, nominal: f64) -> f64 {
+        let top = self.vertices.iter().map(|p| p[2]).reduce(f64::max).unwrap();
+        let bottom_d = self.opening_at(x, y, 0., nominal);
+        let top_d = self.opening_at(x, y, top, nominal);
+        assert!(
+            (top_d - bottom_d).abs() < 1e-4,
+            "different ends on a straight bore"
+        );
+        top_d.min(bottom_d)
+    }
+
+    fn opening_at(&self, x: f64, y: f64, z: f64, nominal: f64) -> f64 {
         let mut chords = Vec::new();
         for &(u, v) in self.edges.keys() {
             let [ax, ay, az] = self.vertices[u];
             let [bx, by, bz] = self.vertices[v];
-            if az.abs() > 1e-6 || bz.abs() > 1e-6 {
+            if (az - z).abs() > 1e-6 || (bz - z).abs() > 1e-6 {
                 continue;
             }
             if [(ax - x).hypot(ay - y), (bx - x).hypot(by - y)]
@@ -123,7 +134,7 @@ impl Mesh {
         }
         assert!(chords.len() >= 24);
         let d = chords.into_iter().reduce(f64::min).unwrap();
-        eprintln!("Nominal {nominal} mm, inscribed {d:.4} mm");
+        eprintln!("Z {z} mm. Nominal {nominal} mm, inscribed {d:.4} mm");
         assert!(d < nominal && d > nominal - 0.05);
         d
     }
