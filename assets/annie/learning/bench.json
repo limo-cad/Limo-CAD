@@ -53,6 +53,25 @@
       "why is the length",
       "why so long",
       "why is it so long"
+    ],
+    "passage": [
+      "all the way through",
+      "go through",
+      "goes through",
+      "is it through",
+      "is this a through hole",
+      "is it a through hole",
+      "can it pass",
+      "is it blocked",
+      "is this hole blocked",
+      "does it stop",
+      "how deep",
+      "other end",
+      "is there a floor",
+      "is there an exit",
+      "is it blind",
+      "is this a blind hole",
+      "is there a way out"
     ]
   },
   "cards": {
@@ -143,27 +162,27 @@
     },
     "positive": {
       "title": "At this entrance",
-      "observation": "A {pin} mm round pin leaves {gap} mm across. Centered, it leaves {side} mm on each side.",
+      "observation": "Your {pin} mm pin leaves {gap} mm across. Centered, it leaves {side} mm on each side.",
       "action": "What could stop it farther in? Check the rest of the path and test a real print with an adult."
     },
     "zero": {
       "title": "Exactly the same width",
-      "observation": "A {pin} mm round pin would use the entire opening at this face. That leaves zero room for a bump.",
+      "observation": "Your {pin} mm pin would use the entire opening at this face. That leaves zero room for a bump.",
       "action": "Try a slightly smaller pin size. Before printing, decide how much play you can accept."
     },
     "negative": {
       "title": "Too wide at the rim",
-      "observation": "A {pin} mm round pin is {gap} mm wider than this opening. A straight rigid pin won’t start squarely.",
+      "observation": "Your {pin} mm pin is {gap} mm wider than this opening. A straight rigid pin won’t start squarely.",
       "action": "Which size can you change? Check the material left around the hole if you make it bigger."
     },
     "unknown_bore": {
       "title": "Is this a place for a pin?",
       "observation": "A round edge on a post can look just like the edge of a hole from above.",
-      "action": "Pick the inner circular rim of a flat face. Then ask again with the pin width in mm."
+      "action": "Pick the inner circular rim of a straight hole in a flat face. For a stepped hole check each section."
     },
     "need_circle": {
       "title": "Which circle?",
-      "observation": "For a radius or a diameter I need a complete circular edge. A whole face can have several borders.",
+      "observation": "I need one complete circular edge. A whole face can have several borders.",
       "action": "Pick the rim. If it lights up the whole patch, move to the edge and try again."
     },
     "empty_report": {
@@ -183,7 +202,7 @@
     },
     "report_circle": {
       "title": "Last check · round edge",
-      "observation": "Measure followed {length} mm of edge. The radius was {radius} mm. Twice that is {diameter} mm.",
+      "observation": "Measure followed about {length} mm of edge. The radius was {radius} mm. Twice that is {diameter} mm.",
       "action": "Length follows the curve. The diameter crosses the full circle. Which would you use for a shaft?"
     },
     "report_face": {
@@ -250,6 +269,21 @@
       "title": "Check the position of the marker",
       "observation": "History is at {at} of {total}. No step before the marker is active.",
       "action": "Look ahead in Design History. On a copy move the marker forward one step. What comes back?"
+    },
+    "floor": {
+      "title": "A floor inside",
+      "observation": "I found a flat floor about {depth} mm in. A pin stops there, even with space at the sides.",
+      "action": "Look from the far side. If the pin needs to come out, what would you change?"
+    },
+    "exit": {
+      "title": "Two open ends",
+      "observation": "This straight wall reaches a second opening about {depth} mm away. That’s one test. A printed pair still needs a try.",
+      "action": "Turn it over and find the other rim. What else could block a pin in the assembly?"
+    },
+    "uncertain": {
+      "title": "I can’t trace that passage",
+      "observation": "I need an inner rim and one straight, round wall I can follow to its other end. Even a post can have a circular edge.",
+      "action": "Try the inside rim on a flat face. For stepped holes, inspect each section before deciding."
     }
   }
 }
