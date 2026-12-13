@@ -215,7 +215,7 @@ pub(crate) fn available(world: &World) -> bool {
             .active_sketch
             .is_none()
 }
-fn initial(
+pub(super) fn initial(
     view: &ViewportPresentation,
     scene: &limo_cad_solid::SolidSceneDto,
 ) -> Vec<MeasurementSelection> {

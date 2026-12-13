@@ -11,6 +11,7 @@ pub(super) fn discuss(
     action: &NativeInterfaceAction,
     command: Command,
 ) -> Result<Value, String> {
+    let local = world.contains_resource::<bench::Session>();
     let mut current = world.resource_mut::<Interaction>();
     let topic = match command {
         Discuss(Some(Topic::Order)) if current.coupon.is_none() => {
@@ -40,7 +41,11 @@ pub(super) fn discuss(
         }
         QuestionInput | Ask if current.topic == Some(Topic::Write) => {
             if let ControlInput::SetValue(value) = &action.control.input {
-                current.query = annie_tutor::Query::read(value);
+                current.query = if local {
+                    bench::parse(value)
+                } else {
+                    annie_tutor::Query::read(value)
+                };
                 let mut control = world
                     .get_mut::<InterfaceControl>(Entity::from_bits(action.control.key.0))
                     .ok_or("Question field closed")?;
@@ -118,6 +123,37 @@ pub(super) fn pages(
 type Row = Vec<(&'static str, NativeCommand)>;
 pub(super) fn controls(v: &Visual) -> Vec<Row> {
     let mut rows = Vec::new();
+    if v.local {
+        if v.topic == Some(Topic::Write) {
+            return vec![vec![
+                ("Ask locally", Annie(Ask)),
+                ("Cancel", Annie(Discuss(None))),
+            ]];
+        }
+        let mut first = vec![("Close answer", Annie(Here(Local::Close)))];
+        if annie_voice::AVAILABLE {
+            first.push(if v.voice_active {
+                ("Stop voice", Annie(Stop))
+            } else {
+                ("Read aloud", Annie(Read))
+            });
+        }
+        rows.push(first);
+        rows.push(vec![
+            ("My pick", Annie(Here(Local::Pick))),
+            ("Last measure", Annie(Here(Local::Report))),
+        ]);
+        let mut checks = vec![("History", Annie(Here(Local::History)))];
+        if v.inspectable {
+            checks.push(("Measure pick", Annie(Here(Local::Measure))));
+        }
+        rows.push(checks);
+        rows.push(vec![(
+            "Type a question",
+            Annie(Discuss(Some(Topic::Write))),
+        )]);
+        return rows;
+    }
     if v.topic == Some(Topic::Order) {
         return vec![vec![
             ("Check order", Annie(Ask)),

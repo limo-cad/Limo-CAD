@@ -114,7 +114,7 @@ struct History {
     drag: Option<drag::Drag>,
     widgets: Widgets,
 }
-fn for_annie<'a>(
+pub(super) fn for_annie<'a>(
     world: &'a World,
     receipt: &DocumentReceipt,
 ) -> Option<(&'a FeatureTree, Option<u64>)> {

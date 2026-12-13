@@ -345,7 +345,7 @@ fn choose<'a>(
     )
 }
 
-pub(super) fn mm(value: f64) -> String {
+pub(in super::super) fn mm(value: f64) -> String {
     format!("{value:.6}")
         .trim_end_matches('0')
         .trim_end_matches('.')

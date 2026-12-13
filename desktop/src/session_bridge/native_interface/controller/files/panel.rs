@@ -1508,6 +1508,20 @@ pub(crate) fn synchronize(
                     None,
                     42,
                 )?;
+            } else if super::super::annie::can_ask_here(world, owner) {
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-here",
+                    InterfaceControl::button("annie", "Ask Annie about this design locally"),
+                    Some("Ask here"),
+                    NativeCommand::Annie(super::super::annie::Command::Here(
+                        super::super::annie::Local::Open,
+                    )),
+                    node(width - 453., 0., 87., 28.),
+                    None,
+                    42,
+                )?;
             }
         }
         if width >= 1030. || (!enabled && width >= 765.) {
