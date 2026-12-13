@@ -57,7 +57,27 @@ impl Trial {
         }
     }
     fn tool(&mut self, name: &str, args: Value) -> Value {
-        let response = self.request("tools/call", json!({"name":name,"arguments":args}));
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let response = loop {
+            let r = self.request("tools/call", json!({"name":name,"arguments":args}));
+            if r["isError"] != true || Instant::now() >= deadline {
+                break r;
+            }
+            let msg = r["content"][0]["text"].as_str().unwrap_or_default();
+            let e = serde_json::from_str::<Value>(msg).unwrap_or_default();
+            // Only a refused admission explicitly blocks commands before dispatch.
+            // An uncertain result from a mutation must never be replayed.
+            let blocked = e["code"] == "attachment_unavailable"
+                && e["model_commands_blocked"] == true
+                && e["session_id"] == self.session;
+            let read_busy = matches!(name, "cad_refresh" | "cad_compare_solids" | "solid_scene")
+                && msg.contains("publication changed");
+            if !blocked && !read_busy {
+                break r;
+            }
+            pause(150);
+            self.request("tools/call", json!({"name":"cad_refresh","arguments":{}}));
+        };
         assert_ne!(
             response["isError"], true,
             "{}",
@@ -151,6 +171,191 @@ impl Trial {
             "Missing {lesson_id} {step} {:?}",
             self.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
         );
+    }
+    fn open_feature(&mut self, name: &str) {
+        let feature = self
+            .control(&[name], None)
+            .expect("Find feature in Design History");
+        // Opening a history editor can move rollback before the next frame.
+        // Never repeat a possibly applied click. Require the same tab and
+        // verify the editor's input field before sending a value.
+        let r = self.tool(
+            "cad_interface",
+            json!({"action":"double_click","session_id":self.session,"target":feature}),
+        );
+        if r["status"] != "applied" {
+            assert_eq!(r["render_status"], "owner_changed", "{r}");
+            assert_eq!(r["operation_status"], "applied");
+            assert_eq!(r["active_session_id"], self.session);
+        }
+        pause(350);
+    }
+    fn depth(&mut self, d: f64) {
+        self.open_feature("Extrude1");
+        let input = self
+            .control(&["Distance (mm)", "Side 1 distance"], Some("textbox"))
+            .expect("Extrude distance");
+        self.ui("set_value", json!({"target":input,"value":d.to_string()}));
+        self.click(&["Apply Extrude", "Apply"]);
+        for _ in 0..60 {
+            if self.model()["extrudes"][0]["extent"]["distance"] == d {
+                break;
+            }
+            pause(100);
+        }
+        assert_eq!(self.model()["extrudes"][0]["extent"]["distance"], d);
+        self.scene();
+        let b = self.tool("cad_compare_solids", json!({}));
+        assert_eq!(b["bodies"][0]["bbox_max"], json!([30., 20., d]));
+    }
+    fn next_lesson(&mut self, id: &str) {
+        self.click(&["Next lesson"]);
+        self.click(&["Run in new design"]);
+        self.attach_new();
+        self.await_step(id, "predict");
+    }
+    fn save(&mut self, name: &str) {
+        self.ui(
+            "file",
+            json!({"command":"save","path":self.directory.join(format!("{name}.limo"))}),
+        );
+    }
+    fn scene(&mut self) -> Value {
+        self.tool("cad_refresh", json!({}));
+        let s = self.tool("solid_scene", json!({}));
+        assert_eq!(s["errors"], json!([]));
+        assert_eq!(s["bodies"].as_array().unwrap().len(), 1);
+        s["bodies"][0].clone()
+    }
+    fn reject(&mut self) {
+        let body = self.scene();
+        let before = self.model();
+        let revision = self.ui("inspect", json!({}))["state"]["annie"]["revision"].clone();
+        assert!(revision.is_number());
+        for id in [999999, 999998] {
+            let r=self.request("tools/call",json!({"name":"solid_hole","arguments":{
+                "body_id":body["id"],"face_id":id,"position":{"x":0,"y":0},"diameter":5,"extent":{"type":"through_all"},"style":"simple"
+            }}));
+            assert_eq!(r["isError"], true);
+            for _ in 0..60 {
+                let state = self.ui("inspect", json!({}));
+                let a = &state["state"]["annie"];
+                if a["rejection_event"]["missing_face"] == id {
+                    assert_eq!(a["revision"], revision);
+                    assert!(a["workbench"]["lesson"]["visible_step"].is_null());
+                    break;
+                }
+                pause(100);
+            }
+            self.capture(&format!("missing-{id}"));
+            assert_eq!(
+                self.ui("inspect", json!({}))["state"]["annie"]["rejection_event"]["missing_face"],
+                id
+            );
+            assert_eq!(self.model(), before);
+        }
+        self.click(&["Back to lesson"]);
+        self.await_step("B3", "predict");
+    }
+    fn control(&mut self, labels: &[&str], role: Option<&str>) -> Option<Value> {
+        let s = self.ui("inspect", json!({}));
+        s["ui"]["surfaces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+            .find(|c| {
+                c["disabled"] != true
+                    && role.is_none_or(|r| c["role"] == r)
+                    && labels.contains(&c["label"].as_str().unwrap_or(""))
+            })
+            .map(|c| c["id"].clone())
+    }
+    fn bore(&mut self, d: f64) {
+        self.open_feature("Hole1");
+        let labels = ["Diameter", "Diameter (mm)"];
+        if self.control(&labels, Some("textbox")).is_none() {
+            self.click(&["Scroll feature down"]);
+        }
+        let field = self
+            .control(&labels, Some("textbox"))
+            .expect("Find diameter in the Hole editor");
+        self.ui("set_value", json!({"target":field,"value":d.to_string()}));
+        self.click(&["Apply Hole", "Apply"]);
+        for _ in 0..60 {
+            if self.model()["holes"][0]["diameter"] == d {
+                break;
+            }
+            pause(100);
+        }
+        assert_eq!(self.model()["holes"][0]["diameter"], d);
+        let body = self.scene();
+        assert!(body["faces"].as_array().unwrap().iter().any(|f| {
+            let c = &f["cylinder"];
+            c["radius"]
+                .as_f64()
+                .is_some_and(|r| (2. * r - d).abs() < 1e-6)
+                && (c["origin"]["x"].as_f64().unwrap() - 15.).abs() < 1e-6
+                && (c["origin"]["y"].as_f64().unwrap() - 10.).abs() < 1e-6
+        }));
+        let group = self.tool("cad_compare_solids", json!({}));
+        assert_eq!(group["bodies"][0]["bbox_max"], json!([30., 20., 8.]));
+        eprintln!("Verified Ø{d} centered on the original 30 × 20 × 8 solid");
+    }
+    fn proposal(&mut self, prefix: &str, file: &str, size: [f64; 3], diameters: [f64; 2]) {
+        let label = format!("Open Annie idea: {prefix}.");
+        let now = Instant::now();
+        let idea = loop {
+            if let Some(idea) = self.controls().into_iter().find(|v| v.starts_with(&label)) {
+                break idea;
+            }
+            assert!(
+                now.elapsed() < Duration::from_secs(20),
+                "Expected {label}. Got {:?}",
+                self.controls()
+            );
+            pause(150);
+        };
+        self.click(&[&idea]);
+        self.attach_new();
+        self.capture(file);
+        let body = self.scene();
+        for d in diameters {
+            assert!(body["faces"].as_array().unwrap().iter().any(|f| {
+                let c = &f["cylinder"];
+                c["radius"]
+                    .as_f64()
+                    .is_some_and(|r| (2. * r - d).abs() < 1e-6)
+                    && c["origin"]["x"]
+                        .as_f64()
+                        .unwrap()
+                        .hypot(c["origin"]["y"].as_f64().unwrap())
+                        < 1e-6
+            }));
+        }
+        let solids = self.tool("cad_compare_solids", json!({}));
+        let b = &solids["bodies"][0];
+        for (i, target) in size.into_iter().enumerate() {
+            let span = b["bbox_max"][i].as_f64().unwrap() - b["bbox_min"][i].as_f64().unwrap();
+            assert!((span - target).abs() < 1e-5, "{span} expected {target}");
+        }
+        eprintln!("Validated {file} {size:?} and {diameters:?}");
+        fs::write(
+            self.directory.join(format!("{file}.json")),
+            serde_json::to_vec_pretty(&solids).unwrap(),
+        )
+        .unwrap();
+        self.save(file);
+        self.export(file);
+    }
+    fn export(&mut self, file: &str) {
+        use base64::{engine::general_purpose::STANDARD, Engine as _};
+        let result = self.tool("solid_export_3mf", json!({"slicer_target":"standard"}));
+        let bytes = STANDARD
+            .decode(result["bytes_base64"].as_str().unwrap())
+            .unwrap();
+        assert!(bytes.starts_with(b"PK") && bytes.len() > 512);
+        fs::write(self.directory.join(format!("{file}.3mf")), bytes).unwrap();
     }
     fn resize(&mut self, linked: bool, side: bool, n: u64, expected: [f64; 3]) {
         let sketch = self.tool("sketch_edit", json!({"name":"Box stock"}));
@@ -300,6 +505,12 @@ impl Trial {
 #[test]
 #[ignore = "opens a private Windows CAD window for visual review"]
 fn annie_performance() {
+    private_run("axle", course);
+    private_run("pin-fit-ladder", ladder);
+    private_run("slider-stop", motion);
+}
+
+fn private_run(name: &str, exercise: fn(&mut Trial)) {
     let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -310,7 +521,7 @@ fn annie_performance() {
         .as_secs();
     let directory = repo
         .join("target/annie-learning")
-        .join(format!("stage-{stamp}-{}", std::process::id()));
+        .join(format!("stage-{stamp}-{}-{name}", std::process::id()));
     eprintln!("{}", directory.display());
     fs::create_dir_all(directory.parent().unwrap()).unwrap();
     fs::create_dir(&directory).unwrap();
@@ -322,7 +533,7 @@ fn annie_performance() {
         br#"{"schema_version":1,"theme":"dark","locale":"en","ui_scale":1,"annie":false}"#,
     )
     .unwrap();
-    let sample = repo.join("examples/annie/axle.limo");
+    let sample = repo.join("examples/annie").join(format!("{name}.limo"));
     let data = fs::read(&sample).unwrap();
     let fixture = directory.join("Practice.limo");
     fs::write(&fixture, &data).unwrap();
@@ -361,6 +572,24 @@ fn annie_performance() {
     .unwrap();
     t.attach_new();
     assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    exercise(&mut t);
+    assert_eq!(fs::read(&fixture).unwrap(), data);
+    assert_eq!(fs::read(&sample).unwrap(), data);
+    t.ui("window", json!({"mode":"close"}));
+    t.app.stdin.take();
+    let closing = Instant::now();
+    for _ in 0..125 {
+        if let Some(status) = t.app.try_wait().unwrap() {
+            assert!(status.success());
+            eprintln!("Closed after {:?}", closing.elapsed());
+            return;
+        }
+        pause(200);
+    }
+    panic!("Exit timed out");
+}
+
+fn course(t: &mut Trial) {
     t.click(&["Turn Annie on"]);
     t.capture("dock");
     let axle = t.model();
@@ -440,8 +669,6 @@ fn annie_performance() {
     t.capture("off");
     assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
     assert_eq!(t.model(), initial);
-    assert_eq!(fs::read(&fixture).unwrap(), data);
-    assert_eq!(fs::read(sample).unwrap(), data);
     t.ui(
         "file",
         json!({"command":"save","path":t.directory.join("Result.limo")}),
@@ -449,11 +676,48 @@ fn annie_performance() {
     t.click(&["Turn Annie on"]);
     t.click(&["Help"]);
     t.click(&["Annie’s workshop"]);
-    t.sheet("B2 · Twins with a secret", "twins");
+    t.sheet("A2 · Can the parcel get through?", "parcel");
     t.click(&["Open CAD job"]);
     t.click(&["Run in new design"]);
     t.attach_new();
-    t.await_step("B2", "predict");
+    t.await_step("A2", "predict");
+    let parcel = t.model();
+    t.click(&["Sketch"]);
+    t.click(&["Body"]);
+    t.await_step("A2", "practice");
+    t.click(&["Body1", "Body 1"]);
+    t.await_step("A2", "inspect");
+    t.click(&["Inspect"]);
+    t.capture("measure");
+    let measured = t.ui("inspect", json!({}))["state"]["annie"].clone();
+    assert!(measured["workbench"]["measure"]["report"].is_object());
+    t.click(&["Close Measure"]);
+    t.await_step("A2", "transfer");
+    let closed = t.ui("inspect", json!({}))["state"]["annie"].clone();
+    assert_eq!(measured["revision"], closed["revision"]);
+    assert_eq!(
+        closed["workbench"]["last_measurement"],
+        measured["workbench"]["measure"]
+    );
+    assert_eq!(t.model(), parcel);
+    t.click(&["21 by 9 mm"]);
+    t.await_step("A2", "complete");
+    t.save("Parcel");
+    t.next_lesson("B1");
+    assert!(
+        t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["last_measurement"].is_null()
+    );
+    t.click(&["Double all"]);
+    t.click(&["Pull higher"]);
+    t.await_step("B1", "practice");
+    t.depth(12.);
+    t.await_step("B1", "adjust");
+    t.depth(16.);
+    t.await_step("B1", "transfer");
+    t.click(&["Extrude"]);
+    t.await_step("B1", "complete");
+    t.save("Tower");
+    t.next_lesson("B2");
     t.click(&["Stays put"]);
     t.click(&["Grows"]);
     t.await_step("B2", "practice");
@@ -491,21 +755,139 @@ fn annie_performance() {
         "file",
         json!({"command":"save","path":t.directory.join("Shelf.limo")}),
     );
-    assert_eq!(fs::read(&fixture).unwrap(), data);
-    assert_eq!(
-        fs::read(repo.join("examples/annie/axle.limo")).unwrap(),
-        data
-    );
-    t.ui("window", json!({"mode":"close"}));
-    t.app.stdin.take();
-    let closing = Instant::now();
-    for _ in 0..125 {
-        if let Some(status) = t.app.try_wait().unwrap() {
-            assert!(status.success());
-            eprintln!("Closed after {:?}", closing.elapsed());
-            return;
+    t.next_lesson("B3");
+    t.reject();
+    t.click(&["Depth"]);
+    t.click(&["Diameter"]);
+    t.await_step("B3", "practice");
+    t.bore(5.);
+    t.await_step("B3", "adjust");
+    t.bore(6.);
+    t.await_step("B3", "transfer");
+    t.click(&["1 mm"]);
+    t.await_step("B3", "complete");
+    t.save("Drawing");
+    t.next_lesson("C1");
+    t.click(&["Yes"]);
+    t.click(&["No"]);
+    t.await_step("C1", "practice");
+    t.bore(6.15);
+    t.await_step("C1", "adjust");
+    t.click(&["Turn Annie creative mode on"]);
+    let pending = t.ui("inspect", json!({}));
+    assert!(pending["ui"]["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        .any(|c| c["label"] == "Finish the lesson to see ideas" && c["disabled"] == true));
+    t.capture("half");
+    t.bore(6.3);
+    t.await_step("C1", "transfer");
+    t.click(&["Can’t tell"]);
+    t.await_step("C1", "complete");
+    t.bore(6.6);
+    t.await_step("C1", "adjust");
+    assert!(!t
+        .controls()
+        .iter()
+        .any(|c| c.starts_with("Open Annie idea:")));
+    t.capture("revised");
+    t.bore(6.3);
+    t.await_step("C1", "transfer");
+    t.click(&["Can’t tell"]);
+    t.await_step("C1", "complete");
+    t.save("FitCoupon");
+    t.export("FitCoupon");
+    let source = t.session.clone();
+    let coupon = t.model();
+    let saved = fs::read(t.directory.join("FitCoupon.limo")).unwrap();
+    for (title, file, size, diameters) in [
+        ("Keep the axle", "CartWheel", [12.3, 12.3, 4.], [12.3, 6.3]),
+        ("Handled test pin", "FitPin", [24., 24., 23.], [24., 6.]),
+        ("Keep the cart low", "LowWheel", [12., 12., 4.], [12., 6.]),
+    ] {
+        t.proposal(title, file, size, diameters);
+        for _ in 0..4 {
+            let tabs = ["FitCoupon", "FitCoupon.limo", "Give a printed pin room"];
+            if t.control(&tabs, None).is_some() {
+                t.click(&tabs);
+            } else {
+                t.click(&["Previous document"]);
+            }
+            t.attach_new();
+            if t.session == source {
+                break;
+            }
         }
-        pause(200);
+        assert_eq!(t.session, source);
+        assert_eq!(t.model(), coupon);
+        assert_eq!(fs::read(t.directory.join("FitCoupon.limo")).unwrap(), saved);
     }
-    panic!("Exit timed out");
+    t.click(&["Turn Annie creative mode off"]);
+    t.next_lesson("C2");
+    t.click(&["No change"]);
+    t.await_step("C2", "practice");
+    t.bore(8.6);
+    t.await_step("C2", "adjust");
+    t.bore(8.3);
+    t.await_step("C2", "transfer");
+    t.click(&["10.2 mm"]);
+    t.await_step("C2", "complete");
+    t.capture("axle-order");
+    t.save("NewAxle");
+}
+
+fn ladder(t: &mut Trial) {
+    let body = t.scene();
+    let mut holes: Vec<[f64; 3]> = body["faces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|face| {
+            let c = &face["cylinder"];
+            Some([
+                c["origin"]["x"].as_f64()?,
+                c["origin"]["y"].as_f64()?,
+                2. * c["radius"].as_f64()?,
+            ])
+        })
+        .collect();
+    holes.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    assert_eq!(holes, [[8., 9., 6.], [24., 9., 6.3], [40., 9., 6.6]]);
+    t.capture("ladder");
+    t.export("FitLadder");
+}
+
+fn motion(t: &mut Trial) {
+    let before = t.model();
+    let study = &before["assembly"]["motion_studies"][0];
+    assert_eq!(study["name"], "Travel");
+    for (gap, time) in [(0.5, 0.70), (0.25, 0.75), (0., 0.80)] {
+        let pose = t.tool(
+            "assembly_evaluate_motion_study",
+            json!({"study_id":study["id"],"time_seconds":time}),
+        );
+        let x = pose["sample"]["joint_motions"][0]["linear_offset_mm"]
+            .as_f64()
+            .unwrap();
+        assert!((x - gap).abs() < 1e-6);
+        let check=t.tool("assembly_swept_collision_check",json!({"study_id":study["id"],"sample_rate_hz":20,"clearance_threshold_mm":gap,"stop_at_first":false}));
+        assert_eq!(check["exact"], true);
+        assert_eq!(check["sample_count"], 21);
+        let hit = &check["events"][0];
+        let first = hit["first_time_seconds"].as_f64().unwrap();
+        assert!((first - time).abs() < 1e-6);
+        if gap == 0. {
+            assert!((hit["maximum_overlap_volume_mm3"].as_f64().unwrap() - 80.).abs() < 1e-6);
+        }
+        eprintln!("At {time} s the gap reaches {gap} mm");
+        fs::write(
+            t.directory.join(format!("gap-{gap}.json")),
+            serde_json::to_vec_pretty(&check).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(t.model(), before);
+    }
+    t.capture("stop");
 }

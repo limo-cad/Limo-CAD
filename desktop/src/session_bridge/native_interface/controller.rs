@@ -2894,8 +2894,7 @@ fn synchronize(
                 && files::modal(world).is_none()
                 && workbench::modal(world).is_none()
                 && !presentation::lesson_running(world, &owner)
-                && annie::practice_document(world) != Some(owner.document_id.as_str())
-                && annie_tutor::phase(world, &owner).is_none()
+                && annie_tutor::can_explore(world, &owner, revision)
                 && native_viewport::annie_review_visible(world, &owner.document_id, None),
         );
     }

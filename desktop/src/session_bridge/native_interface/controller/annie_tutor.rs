@@ -75,6 +75,23 @@ pub(super) fn phase(world: &World, owner: &DocumentContext) -> Option<Phase> {
     active(world, owner).map(|(_, phase)| phase)
 }
 
+/// A score from a different document or an earlier revision cannot unlock an
+/// idea. Keep practice quiet until both the solid and the follow-up pass.
+pub(super) fn can_explore(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    let Some(progress) = active(world, owner) else {
+        return annie::practice_document(world) != Some(owner.document_id.as_str());
+    };
+    if progress.1 != Phase::Complete {
+        return false;
+    }
+    let Some(receipt) = world.resource::<Lesson>().evidence.as_ref() else {
+        return false;
+    };
+    receipt.owner == *owner
+        && receipt.revision == revision
+        && annie::visible_step(world, receipt, progress) == Some(Step::Complete)
+}
+
 pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let progress = active(world, &receipt.owner)?;
     let (activity, phase) = progress;

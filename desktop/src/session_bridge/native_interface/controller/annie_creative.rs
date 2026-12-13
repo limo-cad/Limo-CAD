@@ -462,7 +462,7 @@ pub(super) fn draft_note(
 
 pub(super) fn status(
     world: &World,
-    document: &str,
+    owner: &DocumentContext,
 ) -> Option<Result<(String, usize), &'static str>> {
     if !world
         .get_resource::<Mode>()
@@ -472,9 +472,12 @@ pub(super) fn status(
     }
     if world
         .get_resource::<Mode>()
-        .is_some_and(|mode| mode.drafts.contains_key(document))
+        .is_some_and(|mode| mode.drafts.contains_key(&owner.document_id))
     {
         return Some(Err("Draft open"));
+    }
+    if annie_tutor::phase(world, owner).is_some_and(|phase| phase != annie_tutor::Phase::Complete) {
+        return Some(Err("Finish the lesson to see ideas"));
     }
     Some(
         world
