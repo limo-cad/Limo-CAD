@@ -165,6 +165,9 @@ The profile is `org.limocad.desktop`. On first launch the complete previous
 `org.nbcad.desktop` folder moves atomically, preserving preferences, private
 libraries and recovery data. A `LIMO_CAD_CONFIG_DIR` override bypasses migration.
 If both profiles exist, startup reports the conflict without overwriting either.
+One exception lets a current installation start when the old folder is empty
+or contains only an empty `cam-posts` directory. Both folders stay in place.
+An actual post, another entry or a link in the old folder still blocks startup.
 
 New desktop leases and inboxes use the private `limo-cad-sessions` registry
 (with the effective user ID appended on Unix). During deployment, save and close
