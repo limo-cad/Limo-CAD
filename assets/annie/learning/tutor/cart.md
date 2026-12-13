@@ -91,9 +91,24 @@ In both designs check Ø18 outside, Ø6.3 straight through, 5 mm from end to end
 
 **Test Annie’s promise.** “My drawing passed. Then I measured the file for the printer. The wall was a whisker under 3. We haven’t printed yet. Where would you look?” Try a large circle with six equally spaced marks. Draw straight lines between the marks. Point to a place where the pencil cuts inside the curve. Repeat with more marks. Which gaps shrink? Ask the learner to show the two walls of our paper ring that become polygon edges.
 
-**Check the actual files.** The [export check](../../../../docs/agentic/annie-order-windows.md#the-thinnest-place) found 2.989 mm between the two outlines at the small end. A customer who needs a 3 mm minimum in the mesh has reason to send that file back. Before touching the order, ask “Can we get the wall back without changing the hole, the size on the road or the length along the axle?” Compare changing the tread width with growing the hub. Decide which one moves the edge we measured.
+**Check the actual files.** Look at Annie’s card on the stepped wheel. Have the learner point to the number from the drawing and to the number from the file. The [export check](../../../../docs/agentic/annie-order-windows.md#the-thinnest-place) found 2.989 mm between the two outlines at the small end. A customer who needs a 3 mm minimum in the mesh has reason to send that file back. Before touching the order, ask “Can we get the wall back without changing the hole, the size on the road or the length along the axle?” Compare changing the tread width with growing the hub. Decide which one moves the edge we measured.
 
-**Try both.** In a copy of GuideHub, edit **Extrude1** from 2.5 to 3.5. See the shoulder move. Measure the top rings again. The end wall stayed the same. Now return to the C1 coupon and order **18, 3.1, 5.4**. The new hub grows to Ø12.5. The exported end wall measures 3.088 mm. This change costs just under 10 mm³ of CAD solid. Would you promise a 3 mm printed wall on that evidence? Ask what you would want to measure on the cooled part. Leave the record blank until there is a part to check.
+**Try both.** In a copy of GuideHub, edit **Extrude1** from 2.5 to 3.5. See the shoulder move. Measure the top rings again. The end wall stayed the same. Now return to the C1 coupon and order **18, 3.1, 5.4**. Annie knows the wall you just entered. Keep the customer’s original 3 mm target on paper. The new hub grows to Ø12.5. The exported end wall measures 3.088 mm. This change costs just under 10 mm³ of CAD solid. Would you promise a 3 mm printed wall on that evidence? Ask what you would want to measure on the cooled part. Leave the record blank until there is a part to check.
+
+**Play the customer.** Three customers bring the same file. The first customer asks for **at least 3.0 mm in the file**. The second asks for **at least 3.1 mm in the file**. The third wants **3.0 mm in the cooled wheel**. Put a finger on the customer you can promise now. Which one needs a different file? Which one needs a test?
+
+- **Without decimals.** Draw two marks on a strip. Put a cut edge between them. “I can cover the near mark. Can I cover the far one?” Use the same strip twice. Then ask the learner to show a real wheel that came out of this drawing. If we have no wheel, it’s fine to say “I don’t know yet.”
+- **If the learner says Annie already checked.** Ask them to point to what Annie checked. Match the numbers on screen to the CAD circle and to the flat edges in the file. Which would they measure with an adult at the bench?
+- **If the learner rounds both to 3.1.** Write 3.088 and 3.100 one above the other. “Which line would I reach first?” Ask what a display rounded to one decimal would hide. When the target is extremely close, ask for a more precise check.
+
+<details>
+<summary>Customer decisions and one more surprise</summary>
+
+We still owe the original customer 3.0 mm. Entering **3.1** is our design allowance. The file measures about **3.088**. It clears the first request and misses the second. A physical observation is missing for the third.
+
+Change **only** the requirement to 3.09 mm in the file. Invite a second builder to decide by reading the 3MF result. Do they round the measurement up before comparing? Now change the request to 3.08. A learner who rejects both because they can't see a printed wheel may be answering a different question. Ask them to say what is on trial.
+
+</details>
 
 **New customer, no numbers on screen.** The axle grows from 6 to 8 mm. Allow the same difference across the hole. Keep the outside limit, wall and stops. Ask “Does my scrap ring get bigger or smaller? What has to grow?” Draw it before opening the C2 order. Let a prediction that got the direction right stand even if the arithmetic needed help.
 

@@ -12,7 +12,7 @@ The axle is 6 mm across. Our trial bore is 6.3 mm across. The wheel must fit wit
 | Narrow tread with hub | [GuideHub.limo](GuideHub.limo) | [GuideHub.3mf](GuideHub.3mf) | Find the second extrusion in Design History. How can the road touch only 2.5 mm of tread while the axle still has 5 mm of guide? |
 | A little extra wall | [MarginHub.limo](MarginHub.limo) | [MarginHub.3mf](MarginHub.3mf) | Try the 3.1 mm minimum. What stays the same as the first hub? |
 
-**Check the file you will use.** If you require 3 mm on the mesh, the narrow tread study with a 3 mm nominal wall falls short. Its end wall measures 2.989 mm after export. The revised design gives 3.088 mm in its mesh. Allow for actual print variation separately.
+**Check the file you will use.** If you require 3 mm on the mesh, the narrow tread study with a 3 mm nominal wall falls short. Its end wall measures 2.989 mm after export. The revised design gives 3.088 mm in its mesh. Keep the original 3 mm requirement on paper. Entering 3.1 mm changes the drawing. A customer asking for 3.1 mm in the file would still have to reject that mesh. Allow for actual print variation separately.
 
 **Which uses less solid, and by how much?** Select each body and compare volumes in Measure. Check the [answer and the mesh comparison](../../../docs/agentic/annie-order-windows.md). If the customer wants the cart to bridge a groove in a rail, what other dimension do you need?
 
