@@ -166,6 +166,7 @@ pub(crate) enum Command {
     ToggleCreative,
     OpenIdea,
     Inspect,
+    ShowRim,
     Opening(usize),
     CopyFeedback,
     EndPractice,
@@ -188,6 +189,7 @@ pub(crate) enum Command {
 
 #[derive(Resource, Default)]
 struct Interaction {
+    rim: Option<(u64, f64)>,
     coupon: Option<(u64, u16)>,
     order: [Option<u16>; 3],
     query: annie_tutor::Query,
@@ -268,6 +270,7 @@ impl Interaction {
 
     fn reset(&mut self) {
         self.order = [None; 3];
+        self.rim = None;
         self.coupon = None;
         self.topic = None;
         self.query = Default::default();
@@ -522,6 +525,16 @@ pub(crate) fn reduce(
         world.remove_resource::<PracticeDocument>();
         handle.request_redraw();
         return Ok(json!({"practice_ended":true}));
+    }
+    if command == Command::ShowRim {
+        let (body, diameter) = current.rim.ok_or("Find the current rim first")?;
+        let receipt = workspace::DocumentReceipt {
+            owner: action.context.clone(),
+            revision,
+        };
+        let edge = annie_tutor::ladder::demonstration(world, &receipt, body, diameter)
+            .ok_or("Check the current opening again")?;
+        return measure::show_rim(world, engine, bridge, &action.context, body, edge);
     }
     if let Command::Opening(index) = command {
         let body = review
@@ -827,7 +840,7 @@ impl State {
             review,
         }) = &mut note
         {
-            if activity.ladder() || activity.restore() || activity.pose() {
+            if activity.ladder() || activity.restore() || activity.pose() || activity.fit_coupon() {
                 let receipt = workspace::DocumentReceipt {
                     owner: owner.clone(),
                     revision: generation,
@@ -878,6 +891,10 @@ impl State {
             interaction.page = 0;
         }
         interaction.assessment = assessment;
+        interaction.rim = assessment
+            .filter(|((a, _), _)| a.fit_coupon())
+            .and(part)
+            .map(|p| (p.body, p.actual));
         let coupon = assessment.and_then(|((a, phase), step)| {
             (a.fit_coupon() && phase == annie_tutor::Phase::Complete && step == Step::Complete)
                 .then_some(part)
@@ -983,7 +1000,9 @@ impl State {
                 || annie_tutor::phase(world, owner).is_some_and(|phase| {
                     matches!(
                         phase,
-                        annie_tutor::Phase::RetryPrediction | annie_tutor::Phase::RetryTransfer
+                        annie_tutor::Phase::RetryPrediction
+                            | annie_tutor::Phase::RetryReading
+                            | annie_tutor::Phase::RetryTransfer
                     )
                 })
                 || matches!(step, Some(Step::Adjust | Step::Repair))
@@ -1030,7 +1049,8 @@ impl State {
             lesson,
             wheel_order: coupon.is_some(),
             can_build,
-            restored_rim: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.restore()),
+            restored_rim: step == Some(Step::Inspect)
+                && tutor.is_some_and(|a| a.restore() || a.fit_coupon()),
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             inspectable: (!has_rejection
                 && finding.body_id.is_none()

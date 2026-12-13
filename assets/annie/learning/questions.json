@@ -168,7 +168,13 @@
         "radii",
         "diameter and depth",
         "depth and diameter",
-        "across mean"
+        "across mean",
+        "why two numbers",
+        "why are there two numbers",
+        "the radius",
+        "what is my diameter",
+        "my diameter",
+        "two measurements"
       ]
     },
     {
@@ -622,6 +628,26 @@
       "title": "Which way should we tip it?",
       "observation": "Try a whole number from 0 to 90 degrees about X. I’ll keep the other turns at zero.",
       "action": "Ask “What if I set X to 60 degrees?” To test a pin instead, include mm."
+    },
+    "live_rim": {
+      "title": "Two paths on this opening",
+      "observation": "Radius is {radius} mm. Two radii span the {diameter} mm diameter. Depth goes 8 mm into the block.",
+      "action": "Point from the center to the wall. Go back to the center and trace the other half."
+    },
+    "right_rim": {
+      "title": "Your reading matches",
+      "observation": "Yes, {new} mm is the {name}. Your radius is {radius} mm. Your diameter is {diameter} mm.",
+      "action": "What would you use to set a compass? What would you compare to a pin?"
+    },
+    "switch_rim": {
+      "title": "I found your number",
+      "observation": "Your {new} mm belongs to the {other}. The {name} is {value} mm.",
+      "action": "Try Show me. Switch between the two paths. Where does each one start?"
+    },
+    "other_rim": {
+      "title": "Let’s check the two paths",
+      "observation": "I get {value} mm for the {name} of this hole. You asked about {new} mm.",
+      "action": "Is that a reading from an earlier edit? Check the units and the label beside your number."
     }
   },
   "tools": {
@@ -759,6 +785,11 @@
         "title": "Who changed partners?",
         "observation": "I can swap a pin, or I can swap a guide. This comparison swapped both at once.",
         "action": "Draw a box around guide one. What would trying pin B in that guide let you compare?"
+      },
+      "reading": {
+        "title": "Two hands, one circle",
+        "observation": "Put two fingers together in the middle of a paper ring. Slide them apart until each touches an edge.",
+        "action": "Each finger traveled one radius. How many such trips fit across the ring?"
       }
     },
     "C2": {
@@ -771,6 +802,11 @@
         "title": "Listen to the order",
         "observation": "Our first order used the words each side. The new one says in all.",
         "action": "Make one strip of paper for the whole allowance. If you split it down the middle, how much paper do you have?"
+      },
+      "reading": {
+        "title": "A string instead of a compass",
+        "observation": "Hold one end of a string still. Move the other end in a circle.",
+        "action": "Would you cut the string to go from the dot to the edge, or edge to edge?"
       }
     },
     "B4": {

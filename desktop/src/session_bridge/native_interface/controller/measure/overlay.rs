@@ -93,6 +93,37 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     _ => false,
                 };
                 if include {
+                    if let (Some(diameter), Some(c), Some(p), Some(radius)) = (
+                        state.rim_trace,
+                        edge.circle.filter(|c| c.closed),
+                        edge.points.first(),
+                        state
+                            .report
+                            .as_ref()
+                            .and_then(|r| r.selections.first()?.radius),
+                    ) {
+                        let center = at(&c.center);
+                        let delta = (at(p) - center).normalize_or_zero() * radius as f32;
+                        let start = if diameter { center - delta } else { center };
+                        let end = center + delta;
+                        let (name, length) = if diameter {
+                            ("Diameter", 2. * radius)
+                        } else {
+                            ("Radius", radius)
+                        };
+                        let value = readout::format_value(length, 1, state.units, state);
+                        line(
+                            start,
+                            end,
+                            [1., 0.18, 0.62, 1.],
+                            Some(format!("{name} {value}")),
+                        );
+                        points.push(center.to_array());
+                        points.push(end.to_array());
+                        if diameter {
+                            points.push(start.to_array());
+                        }
+                    }
                     for pair in edge.points.windows(2) {
                         line(at(&pair[0]), at(&pair[1]), color, None);
                     }

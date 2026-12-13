@@ -137,8 +137,40 @@ pub(super) fn paint(
         None,
         72,
     )?;
+    let mut offset = 0.;
+    if let Some(diameter) = state.rim_trace.filter(|_| state.report.is_some()) {
+        let half = (w - 28.) * 0.5;
+        for (full, label, bx) in [
+            (false, "Trace radius", x + 12.),
+            (true, "Trace diameter", x + 16. + half),
+        ] {
+            let mut control = InterfaceControl::button("solid/measure", label);
+            control.field = ControlField::Toggle(full == diameter);
+            state.widgets.button(
+                world,
+                camera,
+                label,
+                control,
+                Some(label),
+                NativeCommand::Measure(state.generation, Command::Trace(full)),
+                chrome::rect(bx, y + 207., half, 26.),
+                None,
+                72,
+            )?;
+        }
+        state.widgets.text(
+            world,
+            camera,
+            "measure-trace-help",
+            chrome::rect(x + 12., y + 236., w - 24., 32.),
+            annie_tutor::rim_trace(diameter),
+            13.,
+            72,
+        );
+        offset = 62.;
+    }
     let row_list = rows(state, units);
-    let capacity = ((h - 272.) / 24.).floor().max(1.) as usize;
+    let capacity = ((h - 272. - offset) / 24.).floor().max(1.) as usize;
     state.scroll = state.scroll.min(row_list.len().saturating_sub(capacity));
     if row_list.is_empty() {
         let prompt = if state.message.is_empty() {
@@ -163,7 +195,7 @@ pub(super) fn paint(
         .take(capacity)
         .enumerate()
     {
-        let top = y + 210. + visible as f32 * 24.;
+        let top = y + 210. + offset + visible as f32 * 24.;
         if row.value.is_empty() {
             state.widgets.text(
                 world,

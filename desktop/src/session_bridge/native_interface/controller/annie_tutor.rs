@@ -18,6 +18,7 @@ pub(super) type Progress = (Activity, Phase);
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Step {
     Predict,
+    Reading,
     Practice,
     Inspect,
     Repair,
@@ -39,6 +40,8 @@ pub(super) enum Phase {
     Inspect(u64),
     Sample(usize),
     Observed,
+    RetryReading,
+    ReadRim,
     RetryTransfer,
     Complete,
     Explain,
@@ -57,7 +60,17 @@ struct Lesson {
     evidence: Option<DocumentReceipt>,
     first_prediction: Option<bool>,
     first_transfer: Option<bool>,
+    first_reading: Option<bool>,
     spoken: Option<String>,
+}
+
+pub(super) fn rim_trace(diameter: bool) -> &'static str {
+    let lines = &content::COURSE.rim_trace;
+    if diameter {
+        &lines.diameter
+    } else {
+        &lines.radius
+    }
 }
 
 pub(super) fn start(world: &mut World, owner: &DocumentContext, activity: Activity) {
@@ -68,6 +81,7 @@ pub(super) fn start(world: &mut World, owner: &DocumentContext, activity: Activi
         evidence: None,
         first_prediction: None,
         first_transfer: None,
+        first_reading: None,
         spoken: None,
     });
 }
@@ -107,7 +121,7 @@ pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Val
     Some(
         json!({"id":activity.plan().id,"goal":activity.plan().goal,"recipe":activity.recipe(),
         "phase":phase,"visible_step":step,"question":annie::question(world,receipt,progress),"help":activity.help_query(),"help_id":activity.help_id(),"concept":activity.plan().concept,"muted":muted(world),
-        "first_prediction_correct":lesson.first_prediction,"first_transfer_correct":lesson.first_transfer}),
+        "first_prediction_correct":lesson.first_prediction,"first_reading_correct":lesson.first_reading,"first_transfer_correct":lesson.first_transfer}),
     )
 }
 
@@ -323,12 +337,16 @@ pub(super) fn answer(
             Task::Measure { .. } if selected(world, &receipt).is_some() => Phase::Reset,
             _ => Phase::Edit,
         },
+        Step::Reading if correct => Phase::ReadRim,
+        Step::Reading => Phase::RetryReading,
         Step::Transfer if correct => Phase::Complete,
         Step::Transfer => Phase::RetryTransfer,
         _ => return Err("No question is open".into()),
     };
     let mut lesson = world.resource_mut::<Lesson>();
-    if step == Step::Transfer {
+    if step == Step::Reading {
+        lesson.first_reading.get_or_insert(correct);
+    } else if step == Step::Transfer {
         lesson.first_transfer.get_or_insert(correct);
         lesson.evidence = Some(receipt);
     } else {
