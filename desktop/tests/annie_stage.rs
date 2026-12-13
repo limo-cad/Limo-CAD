@@ -2373,11 +2373,24 @@ fn annie_ask_here() {
         t.click(&["My pick"]);
         t.click(&["Measure pick"]);
         rim_report(t, 3.15, None);
+        measure_choice(t, "Precision", "0");
+        expect_reading(t, "Copy Diameter: 6 mm");
+        let state = t.ui("inspect", json!({}));
+        let display = &state["state"]["annie"]["workbench"]["measure"]["display"];
+        assert_eq!(display["reading"]["shown"], "6 mm");
+        assert_eq!(display["reading"]["metric"], "6.3 mm");
+        assert_eq!(display["reading"]["rounded"], true);
         t.click(&["Close Measure"]);
         pick(t, [9., 6., 8.]);
         check_local(t, "flat face");
+        ask_local(t, "Did the hole shrink?", "Last Diameter showed 6 mm");
+        check_local(t, "6.3 mm");
+        t.capture("rounding");
         ask_local(t, "What did I measure?", "radius was 3.15");
         t.capture("earlier-ring");
+        t.click(&["Last measure"]);
+        t.click(&["Explain the digits"]);
+        check_local(t, "6.3 mm");
         t.click(&["My pick"]);
         check_local(t, "flat face");
         assert_eq!(
@@ -2393,6 +2406,7 @@ fn annie_ask_here() {
         t.capture("rolled");
         t.click(&["Last measure"]);
         check_local(t, "no completed measurement");
+        ask_local(t, "Where did the decimal go?", "reading from this revision");
         t.click(&["Next feature"]);
         pause(400);
         t.bore(6.);
@@ -2935,6 +2949,21 @@ fn standard_help_walkthroughs() {
                 "Drawings · Baseline dimension",
                 "baseline",
             ),
+            (
+                "secondary units",
+                "Solid · Measure precision and units",
+                "precision",
+            ),
+            (
+                "radius diameter",
+                "Solid · Measure a round opening",
+                "round-opening",
+            ),
+            (
+                "XYZ delta",
+                "Solid · Measure distance along an axis",
+                "axis-span",
+            ),
             ("joint", "Assembly · Joint", "joint"),
             ("pocket", "CAM · 2D pocket", "pocket"),
             (
@@ -3030,7 +3059,8 @@ fn standard_help_catalog() {
                 ) {
                     assert!(titles.insert(s.clone()), "Repeated result {s}");
                     t.click(&[s]);
-                    if s.starts_with("Sketch · ") || s.starts_with("Solid · ") {
+                    // One workspace offers both illustrated and model examples.
+                    if t.control(&["Instructions"], None).is_some() {
                         t.click(&["Instructions"]);
                         t.click(&["Back to guided examples"]);
                     } else {
@@ -3060,8 +3090,8 @@ fn standard_help_catalog() {
             "{} distinct tool entries from the native finder",
             titles.len()
         );
-        assert_eq!(titles.len(), 149);
-        assert_eq!(illustrated, 91);
+        assert_eq!(titles.len(), 152);
+        assert_eq!(illustrated, 94);
         t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);
@@ -3154,4 +3184,73 @@ fn annie_large_measure() {
         assert_eq!(before, t.model());
         t.save("MeasuredWheel");
     });
+}
+
+fn measure_choice(t: &mut Trial, name: &str, value: &str) {
+    let field = t.control(&[name], Some("combobox")).expect(name);
+    t.ui("set_value", json!({"target":field,"value":value}));
+    pause(180);
+}
+
+fn expect_reading(t: &mut Trial, value: &str) {
+    for _ in 0..12 {
+        if t.control(&[value], None).is_some() {
+            return;
+        }
+        pause(100);
+    }
+    let readings: Vec<_> = t
+        .controls()
+        .into_iter()
+        .filter(|s| s.starts_with("Copy "))
+        .collect();
+    panic!("Missing {value} in {readings:?}");
+}
+
+#[test]
+#[ignore = "exercises the Measure display controls without copying or editing"]
+fn standard_help_measure_choices() {
+    for (theme, scale) in [("dark", 1.75), ("light", 1.5), ("dark", 1.)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            t.click(&["Top", "Top view"]);
+            pause(700);
+            t.click(&["Measure"]);
+            t.ui(
+                "viewport",
+                json!({"gesture":"click","world":[18.15,10.,8.]}),
+            );
+            expect_reading(t, "Copy Diameter: 6.300 mm");
+            measure_choice(t, "Precision", "0");
+            expect_reading(t, "Copy Diameter: 6 mm");
+            t.capture("whole");
+            measure_choice(t, "Precision", "6");
+            measure_choice(t, "Secondary units", "in");
+            t.capture("dual");
+            expect_reading(t, "Copy Length: 19.792034 mm (0.779214 in)");
+            measure_choice(t, "Precision", "3");
+            measure_choice(t, "Secondary units", "none");
+            measure_choice(t, "Selection filter", "body");
+            assert!(t
+                .control(&["Copy Diameter: 6.300 mm", "Show snap points"], None)
+                .is_none());
+            t.ui("viewport", json!({"gesture":"click","world":[9.,6.,8.]}));
+            pause(450);
+            t.capture("body");
+            measure_choice(t, "Selection filter", "vertex");
+            for y in [0., 20.] {
+                t.ui("viewport", json!({"gesture":"click","world":[0.,y,8.]}));
+                pause(420);
+            }
+            t.capture("delta");
+            expect_reading(t, "Copy Minimum distance: 20.000 mm");
+            expect_reading(t, "Copy Δ Y: 20.000 mm");
+            measure_choice(t, "XYZ delta", "none");
+            assert!(t.control(&["Copy Δ Y: 20.000 mm"], None).is_none());
+            expect_reading(t, "Copy Minimum distance: 20.000 mm");
+            t.click(&["Close Measure"]);
+            assert_eq!(before, t.model());
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
 }

@@ -216,6 +216,21 @@
       "observation": "I have no completed measurement for this version of the design.",
       "action": "Choose one face, edge or solid. Choose Ask here, then Measure pick. Close Measure and ask again."
     },
+    "rounded": {
+      "title": "A digit went missing",
+      "observation": "Last {label} showed {shown}. In millimetres I get about {metric}. Precision rounded the display.",
+      "action": "Keep the same picks and raise Precision. Would you use the shorter number to decide a fit?"
+    },
+    "display": {
+      "title": "One check, two ways to read it",
+      "observation": "Last {label} showed {shown}. In metric that’s about {metric}. Changing units leaves the part alone.",
+      "action": "Try zero decimal places, then three. Which digits matter for the decision you’re making?"
+    },
+    "try_precision": {
+      "title": "Try it on one edge",
+      "observation": "I need a reading from this revision. Precision changes how many decimal places Measure shows.",
+      "action": "Pick a rim in Measure. Try zero places, then three. Close Measure and ask about rounding again."
+    },
     "report_body": {
       "title": "Last check · whole solid",
       "observation": "Measure found spans of {x} × {y} × {z} mm on Body {body}.",
@@ -452,6 +467,8 @@
     "body": "rest",
     "history": "rest",
     "selected": "rest",
+    "rounded": "curious",
+    "try_precision": "question",
     "report_body": "rest",
     "report_face": "rest",
     "report_edge": "rest",

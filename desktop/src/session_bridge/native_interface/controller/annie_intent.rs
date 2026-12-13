@@ -376,7 +376,7 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
         .get_resource::<Interaction>()
         .map(|i| (i.topic, i.query))
         .unwrap_or_default();
-    let turn = study.turn(s.page, topic, q);
+    let turn = s.answers.turn(s.page, topic, q);
     let next = match (action, turn) {
         (Local::Predict, Some(Turn::Offer)) => Local::Predict,
         (Local::Both | Local::Only, Some(Turn::Choose)) | (Local::Track, Some(Turn::Track)) => {
@@ -410,6 +410,7 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             Local::Pick
         }
         (Local::Compare, Some(Turn::Check)) => Local::Compare,
+        (Local::ExplainReading, Some(Turn::ExplainReading)) => return Ok(action),
         (Local::Report | Local::History | Local::Pick, _) => return Ok(action),
         _ => return Err("That prediction has closed".into()),
     };

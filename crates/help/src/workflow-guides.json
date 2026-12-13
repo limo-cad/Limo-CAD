@@ -1,5 +1,50 @@
 [
   {
+    "id": "measure_rim",
+    "group": "Solid",
+    "title": "Measure a round opening",
+    "goal": "Choose the reading that tells you whether a pin can enter.",
+    "steps": [
+      "Set Measure to Faces / Edges / Vertices (Geometry). Pick the circular edge of a hole away from a snap point.",
+      "Find Radius, Diameter and Length. Trace from the centre out, straight across, then once around the rim.",
+      "A 3.15 mm radius gives a 6.30 mm diameter. The 19.79 mm edge length would wrap around it."
+    ],
+    "fix": "If you see Area, you picked a face. Clear the picks. Aim at the rim, away from the centre and seam.",
+    "change": "A 6.10 mm pin meets that 6.30 mm opening. How much room is on each side when centred?",
+    "art": "measure_rim",
+    "answer": "Subtract first. The 0.20 mm across splits into 0.10 mm per side. Check the far end and a cooled print too."
+  },
+  {
+    "id": "measure_precision",
+    "group": "Solid",
+    "title": "Measure precision and units",
+    "goal": "Decide whether two rounded readings prove a fit.",
+    "steps": [
+      "A 6 mm pin and a 6.3 mm hole both read 6 mm with zero decimal places. Did the gap disappear?",
+      "In Measure, keep the rim picked. Change Precision to three places. Set Secondary units (Also show) to Inches.",
+      "Diameter reads 6.300 mm (0.248 in). Both describe one opening. Rounding hid the 0.300 mm difference."
+    ],
+    "fix": "If you see one value, choose a second unit different from the document unit. Raise Precision before comparing.",
+    "change": "Two slots read 6 mm at zero places. At three places they read 5.900 and 6.100 mm. Which admits a 6 mm tab?",
+    "art": "measure_precision",
+    "answer": "Only 6.100 mm leaves nominal room. Each slot was within 0.1 mm of six, on opposite sides. Test the printed fit."
+  },
+  {
+    "id": "measure_delta",
+    "group": "Solid",
+    "title": "Measure distance along an axis",
+    "goal": "Distinguish the straight distance from the change along X or Y.",
+    "steps": [
+      "In Measure choose Vertices. Pick two corners, first the lower left, then one 3 mm right and 4 mm higher in XY.",
+      "Set XYZ delta to Global. Follow the change in X and then Y. Predict the length of the direct line.",
+      "The direct distance is 5 mm. The legs are 3 and 4 mm. Their sum is the walk around the corner."
+    ],
+    "fix": "Clear both picks and check the filter. If the delta rows are missing, choose Global and scroll down.",
+    "change": "Pick the same corners in reverse order, still in Global. Which readings should change sign?",
+    "art": "measure_delta",
+    "answer": "X and Y become −3 and −4 mm. The distance stays 5 mm. Selection frames can turn the axes, so check the frame."
+  },
+  {
     "id": "cam_return_model",
     "group": "CAM",
     "title": "Return to Model",

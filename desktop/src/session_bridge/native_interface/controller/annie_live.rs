@@ -9,6 +9,7 @@ struct LastMeasurement {
     receipt: DocumentReceipt,
     targets: Vec<MeasurementSelection>,
     report: MeasurementReport,
+    reading: Option<measure::Reading>,
     generation: u64,
 }
 
@@ -38,13 +39,38 @@ pub(super) fn measured(
     let generation = world
         .get_resource::<LastMeasurement>()
         .map_or(1, |last| last.generation.wrapping_add(1));
+    let reading = measure::reading(world, &receipt);
     world.insert_resource(LastMeasurement {
+        reading,
         from_show_me,
         generation,
         receipt,
         targets,
         report,
     });
+}
+
+// A new presentation of the same result is not another learner attempt.
+pub(super) fn refresh_reading(world: &mut World, receipt: &DocumentReceipt) {
+    let Some(reading) = measure::reading(world, receipt) else {
+        return;
+    };
+    if let Some(mut last) = world.get_resource_mut::<LastMeasurement>() {
+        if last.receipt == *receipt {
+            last.reading = Some(reading);
+            last.generation = last.generation.wrapping_add(1);
+        }
+    }
+}
+
+pub(super) fn last_reading<'a>(
+    world: &'a World,
+    receipt: &DocumentReceipt,
+) -> Option<&'a measure::Reading> {
+    let last = world.get_resource::<LastMeasurement>()?;
+    (last.receipt == *receipt && !last.from_show_me)
+        .then_some(last.reading.as_ref())
+        .flatten()
 }
 
 pub(super) fn clear(world: &mut World) {
@@ -62,7 +88,7 @@ pub(super) fn last_report<'a>(
 fn measurement(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let last = world.get_resource::<LastMeasurement>()?;
     (last.receipt == *receipt).then(|| {
-        let mut m = json!({"targets":last.targets,"report":last.report});
+        let mut m = json!({"targets":last.targets,"report":last.report,"reading":last.reading});
         if last.from_show_me {
             m["from_show_me"] = json!(true);
         }

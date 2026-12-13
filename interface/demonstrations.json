@@ -246,6 +246,39 @@
       ]
     },
     {
+      "id": "measure_rim",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_precision",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_delta",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
       "id": "section_analysis",
       "state": "authored",
       "entry_points": [

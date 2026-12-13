@@ -44,6 +44,8 @@ struct State {
     owner: Option<DocumentContext>,
     revision: u64,
     generation: u64,
+    // Display choices rebind controls, but do not retire a pending geometry job.
+    selection_generation: u64,
     visible: bool,
     filter: String,
     precision: String,
@@ -78,6 +80,7 @@ impl Default for State {
             owner: None,
             revision: 0,
             generation: 0,
+            selection_generation: 0,
             visible: false,
             filter: "geometry".into(),
             precision: "3".into(),
@@ -102,7 +105,25 @@ impl Default for State {
     }
 }
 impl State {
+    fn choose(&mut self, field: Field, value: String) {
+        match field {
+            Field::Filter => {
+                self.filter = value;
+                self.clear();
+                return;
+            }
+            Field::Precision => self.precision = value,
+            Field::Secondary => self.secondary = value,
+            Field::Delta => self.delta = value,
+        }
+        self.generation = self.generation.saturating_add(1);
+        self.scroll = 0;
+        if self.report.is_some() {
+            self.message.clear();
+        }
+    }
     fn invalidate(&mut self) {
+        self.selection_generation = self.selection_generation.wrapping_add(1);
         self.generation = self.generation.saturating_add(1);
         self.report = None;
         self.rim_trace = None;
@@ -385,24 +406,15 @@ pub(crate) fn reduce(
                 let options = State::options(*field);
                 let value =
                     workbench::cam::choose(&options, state.value(*field), &action.control.input)?;
-                let mut state = world.resource_mut::<State>();
-                match field {
-                    Field::Filter => {
-                        state.filter = value;
-                        state.clear();
-                    }
-                    Field::Precision => {
-                        state.precision = value;
-                        state.generation += 1;
-                    }
-                    Field::Secondary => {
-                        state.secondary = value;
-                        state.generation += 1;
-                    }
-                    Field::Delta => {
-                        state.delta = value;
-                        state.generation += 1;
-                    }
+                world.resource_mut::<State>().choose(*field, value);
+                if matches!(field, Field::Precision | Field::Secondary) {
+                    annie_live::refresh_reading(
+                        world,
+                        &workspace::DocumentReceipt {
+                            owner: action.context.clone(),
+                            revision,
+                        },
+                    );
                 }
                 return Ok(json!({"changed":true}));
             }
@@ -478,7 +490,7 @@ fn queue(
     let request = MeasurementRequest {
         selections: state.selections.clone(),
     };
-    let generation = state.generation;
+    let selection_generation = state.selection_generation;
     let expected = owner.clone();
     if request.selections.is_empty() {
         return Ok(json!({"cleared":true}));
@@ -493,7 +505,7 @@ fn queue(
             let state = world.get_resource::<State>().ok_or("Measure was closed")?;
             if !state.visible
                 || state.owner.as_ref() != Some(&expected)
-                || state.generation != generation
+                || state.selection_generation != selection_generation
                 || state.revision != revision
             {
                 return Ok(json!({"retired":true}));
@@ -554,9 +566,17 @@ fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Opti
 pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentReceipt) -> Option<u64> {
     Some(for_annie(world, receipt)?.generation)
 }
+pub(super) use readout::Reading;
+
+pub(super) fn reading(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Reading> {
+    readout::reading(for_annie(world, receipt)?)
+}
+
 pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Value> {
     let state = for_annie(world, receipt)?;
-    let mut payload = json!({"targets":state.selections,"report":state.report});
+    let mut payload = json!({"targets":state.selections,"report":state.report,
+        "display":{"filter":state.filter,"precision":state.precision,"secondary":state.secondary,
+            "delta":state.delta,"snap_points":state.snaps,"reading":readout::reading(state)}});
     if let Some(diameter) = state.rim_trace {
         payload["rim_trace"] = json!(if diameter { "diameter" } else { "radius" });
     }
