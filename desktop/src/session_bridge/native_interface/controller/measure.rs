@@ -556,9 +556,11 @@ pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentRecei
 }
 pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Value> {
     let state = for_annie(world, receipt)?;
-    Some(
-        json!({"targets":state.selections,"report":state.report,"rim_trace":state.rim_trace.map(|d|if d{"diameter"}else{"radius"})}),
-    )
+    let mut payload = json!({"targets":state.selections,"report":state.report});
+    if let Some(diameter) = state.rim_trace {
+        payload["rim_trace"] = json!(if diameter { "diameter" } else { "radius" });
+    }
+    Some(payload)
 }
 
 fn pick(

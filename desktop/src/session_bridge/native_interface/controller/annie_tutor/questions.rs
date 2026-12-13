@@ -254,6 +254,24 @@ pub(in super::super) fn reply(
         Query::Lesson("ruler") if matches!(activity.plan().task, Task::Rim { .. }) => {
             return discuss(progress, part, Topic::Wonder)
         }
+        Query::Lesson("around" | "two_radii") if activity.fit_coupon() => {
+            let (Some(p), Task::Bore { pin_mm, .. }) = (part, &activity.plan().task) else {
+                return discuss(progress, part, Topic::Part);
+            };
+            if query == Query::Lesson("around") {
+                vars.extend([
+                    ("{loop}", format!("{:.3}", std::f64::consts::PI * p.actual)),
+                    ("{diameter}", mm(p.actual)),
+                ]);
+                &BOOK.cards["measured_loop"]
+            } else {
+                vars.extend([
+                    ("{radius}", mm(p.actual / 2.)),
+                    ("{pin_r}", mm(pin_mm / 2.)),
+                ]);
+                &BOOK.cards["halves"]
+            }
+        }
         Query::Reading { .. } | Query::Lesson("diameter") if activity.fit_coupon() => {
             let Some(p) = part else {
                 return discuss(progress, part, Topic::Part);
@@ -500,6 +518,13 @@ mod tests {
                 !matches!(Query::read(example), Query::Lesson("unknown" | "units")),
                 "{example}"
             );
+            if a.fit_coupon() {
+                let clue = reply((a, Phase::RetryReading), None, Query::read("why?"));
+                assert_eq!(
+                    clue.title,
+                    BOOK.rethink[&a.plan().id].reading.as_ref().unwrap().title
+                );
+            }
             for phase in [Phase::Predict, Phase::RetryPrediction, Phase::RetryTransfer] {
                 let explain = reply((a, phase), None, Query::read("why?"));
                 for s in [explain.observation, explain.action] {

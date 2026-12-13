@@ -441,6 +441,40 @@
         "will it hold",
         "can it hold"
       ]
+    },
+    {
+      "intent": "around",
+      "phrases": [
+        "what is length",
+        "what does length mean",
+        "why is length",
+        "why is the length",
+        "circumference",
+        "around the edge",
+        "around the circle",
+        "around the rim",
+        "edge length",
+        "three numbers",
+        "why three numbers",
+        "which length",
+        "what does the length mean",
+        "why is there a length"
+      ]
+    },
+    {
+      "intent": "two_radii",
+      "phrases": [
+        "can i use radius",
+        "can i use the radius",
+        "can i use two radii",
+        "use the little one",
+        "what if i use the radius",
+        "compare radii",
+        "compare the radii",
+        "compare two radii",
+        "two radii instead",
+        "can i halve both"
+      ]
     }
   ],
   "cards": {
@@ -648,6 +682,26 @@
       "title": "Let’s check the two paths",
       "observation": "I get {value} mm for the {name} of this hole. You asked about {new} mm.",
       "action": "Is that a reading from an earlier edit? Check the units and the label beside your number."
+    },
+    "around": {
+      "title": "A trip around",
+      "observation": "Length follows the edge you pick. A straight edge takes a straight trip. A circle goes all the way around.",
+      "action": "Walk a finger along the edge. Do you return to the start?"
+    },
+    "measured_loop": {
+      "title": "Where would a ribbon go?",
+      "observation": "Length follows your rim all the way around, about {loop} mm. A straight trip across the center is {diameter} mm.",
+      "action": "Try a paper cup. Would you cut a longer strip to trim the rim or to bridge the opening?"
+    },
+    "two_radii": {
+      "title": "Match the starting points",
+      "observation": "You can compare two radii if both start in the middle. That gives the gap on one side when centered.",
+      "action": "Draw a small circle inside a big one. Put both centers on the same dot."
+    },
+    "halves": {
+      "title": "Yes, if we halve both",
+      "observation": "With both centers on the same dot, I’d compare the pin radius of {pin_r} mm with your hole radius of {radius} mm.",
+      "action": "Use a finger for each trip. Where do you start? Which finger reaches farther, or do they tie?"
     }
   },
   "tools": {

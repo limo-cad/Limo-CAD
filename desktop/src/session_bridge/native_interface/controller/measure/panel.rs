@@ -138,12 +138,23 @@ pub(super) fn paint(
         72,
     )?;
     let mut offset = 0.;
-    if let Some(diameter) = state.rim_trace.filter(|_| state.report.is_some()) {
+    if let (Some(diameter), Some(radius)) = (
+        state.rim_trace,
+        state
+            .report
+            .as_ref()
+            .and_then(|r| r.selections.first()?.radius),
+    ) {
         let half = (w - 28.) * 0.5;
         for (full, label, bx) in [
             (false, "Trace radius", x + 12.),
             (true, "Trace diameter", x + 16. + half),
         ] {
+            let caption = if full == diameter {
+                format!("✓ {label}")
+            } else {
+                label.to_string()
+            };
             let mut control = InterfaceControl::button("solid/measure", label);
             control.field = ControlField::Toggle(full == diameter);
             state.widgets.button(
@@ -151,7 +162,7 @@ pub(super) fn paint(
                 camera,
                 label,
                 control,
-                Some(label),
+                Some(&caption),
                 NativeCommand::Measure(state.generation, Command::Trace(full)),
                 chrome::rect(bx, y + 207., half, 26.),
                 None,
@@ -167,7 +178,17 @@ pub(super) fn paint(
             13.,
             72,
         );
-        offset = 62.;
+        let length = if diameter { 2. * radius } else { radius };
+        state.widgets.text(
+            world,
+            camera,
+            "measure-trace-reading",
+            chrome::rect(x + 12., y + 264., w - 24., 21.),
+            &readout::format_value(length, 1, units, state),
+            15.,
+            72,
+        );
+        offset = 82.;
     }
     let row_list = rows(state, units);
     let capacity = ((h - 272. - offset) / 24.).floor().max(1.) as usize;
