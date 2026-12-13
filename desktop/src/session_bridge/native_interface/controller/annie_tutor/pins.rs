@@ -116,13 +116,14 @@ pub(super) fn matches(scene: &SolidSceneDto, depth: f64) -> bool {
 
 #[derive(Clone, Copy, Debug)]
 pub(in super::super) struct Reading {
+    depth: f64,
     gap: f64,
     volume: f64,
     limit: f64,
     flagged: bool,
 }
 impl Reading {
-    fn from_report(report: &InterferenceReportDto, limit: f64) -> Option<Self> {
+    fn from_report(report: &InterferenceReportDto, limit: f64, depth: f64) -> Option<Self> {
         let pair = |id| {
             report.pairs.iter().find(|p| {
                 p.body_a.0 == 1
@@ -144,6 +145,7 @@ impl Reading {
             && limit >= 0.
             && limit.is_finite())
         .then_some(Self {
+            depth,
             gap: left.minimum_clearance_mm,
             volume: right.overlap_volume_mm3,
             limit,
@@ -175,6 +177,20 @@ impl Study {
     pub(in super::super) fn answer(self, query: Query) -> Option<annie::Finding> {
         let r = self.current?;
         let key = match query {
+            Query::Size(questions::Size::Lid, thickness) => {
+                // Only the length shared with the upright 4 mm pins contributes.
+                let guess = r.volume / r.depth * thickness.min(4.);
+                let mut forecast = questions::pin_card(if thickness > 4. {
+                    "pins_taller"
+                } else {
+                    "pins_guess"
+                });
+                forecast.title = forecast.title.replace("{lid}", &assessment::mm(thickness));
+                forecast.observation = forecast
+                    .observation
+                    .replace("{guess}", &format!("{guess:.4}"));
+                return Some(forecast);
+            }
             Query::Lesson("pins_warning") if r.flagged => "pins_limit",
             Query::Lesson("pins_warning") => "pins_ok",
             Query::Lesson("pins_overlap") => "pins_hit",
@@ -230,18 +246,17 @@ pub(in super::super) fn checked(
     {
         return;
     }
+    let scene = native_viewport::interface_geometry(world).scene.as_ref();
     let (depth, next) = match phase {
         Phase::Edit => (4., Phase::Observed),
+        Phase::ReadPins if matches(scene, 4.) => (4., Phase::ReadPins),
         Phase::ReadPins => (2., Phase::PinsChecked),
         _ => return,
     };
-    let Some(reading) = Reading::from_report(report, limit) else {
+    let Some(reading) = Reading::from_report(report, limit, depth) else {
         return;
     };
-    if !matches(
-        native_viewport::interface_geometry(world).scene.as_ref(),
-        depth,
-    ) {
+    if !matches(scene, depth) {
         return;
     }
     let mut l = world.resource_mut::<Lesson>();
@@ -256,4 +271,40 @@ pub(in super::super) fn checked(
     l.pins.current = Some(reading);
     l.phase = next;
     l.evidence = Some(receipt);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn annie_two_pin_practice_needs_the_original_placements_and_complete_chain() {
+        let saved = limo_cad_project_file::ProjectArchive::decode(
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../examples/annie/two-pins/LidC.limo"
+            ))
+            .to_vec(),
+        )
+        .unwrap();
+        let original: Value = serde_json::from_str(saved.model_json()).unwrap();
+        assert_eq!(depth(original.as_object().unwrap()), Some(4.));
+        for (path, value) in [
+            ("/document/history/rollback_index", json!(5)),
+            ("/document/history/features/1/suppressed", json!(true)),
+            ("/extrudes/2/extent/distance", json!(2.)),
+            ("/visibility/hidden_body_ids", json!([3])),
+            (
+                "/assembly/component_structure/occurrences/2/local_pose/translation/0",
+                json!(0.4),
+            ),
+            (
+                "/assembly/component_structure/occurrences/2/visible",
+                json!(false),
+            ),
+        ] {
+            let mut copy = original.clone();
+            *copy.pointer_mut(path).unwrap() = value;
+            assert_eq!(depth(copy.as_object().unwrap()), None, "{path}");
+        }
+    }
 }

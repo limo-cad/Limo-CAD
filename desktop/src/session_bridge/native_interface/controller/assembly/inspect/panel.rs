@@ -195,20 +195,38 @@ pub(in super::super) fn paint(
         y += 48.;
     }
     if let Some(report) = &s.report {
-        let violations = report
+        // Keep both a near miss and a collision in sight in a split sidebar.
+        // Retain two lines for long identifiers and narrower panes.
+        let rows = report
             .pairs
             .iter()
             .filter(|p| p.interfering || p.below_clearance)
-            .count()
-            .min(20);
+            .take(20)
+            .map(|pair| {
+                let names = format!(
+                    "O{}/B{} ↔ O{}/B{}",
+                    pair.occurrence_a.0, pair.body_a.0, pair.occurrence_b.0, pair.body_b.0
+                );
+                let result = if pair.interfering {
+                    format!("Overlap {:.3} mm³", pair.overlap_volume_mm3)
+                } else {
+                    format!("Clearance {:.3} mm", pair.minimum_clearance_mm)
+                };
+                if width >= 260. && names.chars().count() + result.chars().count() <= 36 {
+                    (format!("{names}    {result}"), 24.)
+                } else {
+                    (format!("{names}\n{result}"), 42.)
+                }
+            })
+            .collect::<Vec<_>>();
         p.card(
             "static-result-card",
             y - 4.,
             width,
-            if violations == 0 {
+            if rows.is_empty() {
                 64.
             } else {
-                28. + 42. * violations as f32
+                28. + rows.iter().map(|(_, h)| h).sum::<f32>()
             },
         );
         p.text(
@@ -222,12 +240,7 @@ pub(in super::super) fn paint(
             10.,
         );
         y += 24.;
-        let pairs = report
-            .pairs
-            .iter()
-            .filter(|p| p.interfering || p.below_clearance)
-            .collect::<Vec<_>>();
-        if pairs.is_empty() {
+        if rows.is_empty() {
             p.text(
                 "inspect-clear",
                 "No overlap or clearance violations.",
@@ -236,23 +249,11 @@ pub(in super::super) fn paint(
             );
             y += 36.;
         }
-        for (i, pair) in pairs.iter().take(20).enumerate() {
-            let result = if pair.interfering {
-                format!("Overlap {:.3} mm³", pair.overlap_volume_mm3)
-            } else {
-                format!("Clearance {:.3} mm", pair.minimum_clearance_mm)
-            };
-            p.text(
-                &format!("inspect-pair-{i}"),
-                &format!(
-                    "O{}/B{} ↔ O{}/B{}\n{result}",
-                    pair.occurrence_a.0, pair.body_a.0, pair.occurrence_b.0, pair.body_b.0
-                ),
-                (10., y, width - 20., 38.),
-                10.,
-            );
-            p.warning(&format!("inspect-pair-{i}"));
-            y += 42.;
+        for (i, (label, height)) in rows.into_iter().enumerate() {
+            let key = format!("inspect-pair-{i}");
+            p.text(&key, &label, (10., y, width - 20., height - 4.), 10.);
+            p.warning(&key);
+            y += height;
         }
     }
     if let Some(report) = &s.swept {

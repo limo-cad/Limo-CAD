@@ -1008,6 +1008,11 @@ impl State {
                 // Keep the specific failed feature or marker position when
                 // the learner asks what happened to this part.
                 finding.clone()
+            } else if q == Topic::Wonder && p.0.pins() {
+                pin_reading
+                    .filter(|_| part.is_some())
+                    .and_then(|s| s.answer(annie_tutor::Query::Lesson("pins_warning")))
+                    .unwrap_or_else(|| annie_tutor::discuss(p, part, q))
             } else if q == Topic::Reply {
                 pin_reading
                     .filter(|_| part.is_some())
@@ -1141,7 +1146,9 @@ impl State {
             inspectable: (!has_rejection
                 && finding.body_id.is_none()
                 && history::annie_has_failure(world, owner, generation))
-                || ((step == Some(Step::Inspect) || tutor.is_none_or(|a| !a.needs_measurement()))
+                || (tutor.is_none_or(|a| !a.pins())
+                    && (step == Some(Step::Inspect)
+                        || tutor.is_none_or(|a| !a.needs_measurement()))
                     && finding.body_id.is_some_and(|id| {
                         native_viewport::interface_visible_occurrences(world, id).len() == 1
                     })),
