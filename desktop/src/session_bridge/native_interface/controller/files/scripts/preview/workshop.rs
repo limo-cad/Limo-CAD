@@ -48,6 +48,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("A2", 3, Some("annie-select")),
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
+    sheet!("B2b", None, Some("annie-shelf")),
     sheet!("B3", 6, Some("annie-hole-size")),
     sheet!("B4", 7, Some("annie-rim")),
     sheet!("B5", 8, Some("annie-history")),
@@ -115,7 +116,7 @@ pub(crate) enum Choice {
     Model(usize),
     Save,
     Kit,
-    Lids(usize),
+    Companions(usize),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -191,11 +192,16 @@ pub(super) fn choose(
                 printing::workshop_page(world, handle, sheet.key, &page.page)
             });
         }
-        Choice::Lids(i) => {
-            if previous != Some(View::Sheet(i)) || sheet(i)?.key != "F1" {
-                return Err("Open the two-pin sheet first".into());
+        Choice::Companions(i) => {
+            if previous != Some(View::Sheet(i)) {
+                return Err("Return to the worksheet first".into());
             }
-            return save_workshop(world, handle, Export::Lids);
+            let export = match sheet(i)?.key {
+                "F1" => Export::Lids,
+                "B2b" => Export::Shelves,
+                _ => return Err("Choose a worksheet with companion models".into()),
+            };
+            return save_workshop(world, handle, export);
         }
         Choice::Save => return save_workshop(world, handle, Export::Book),
         Choice::Kit if matches!(previous, Some(View::Contents(_))) => {
@@ -223,6 +229,7 @@ enum Export {
     Book,
     Cart,
     Lids,
+    Shelves,
 }
 
 fn save_workshop(
@@ -238,6 +245,8 @@ fn save_workshop(
         world,
         if matches!(export, Export::Lids) {
             rfd::FileDialog::new().set_title("Choose where to create Annie Lids")
+        } else if matches!(export, Export::Shelves) {
+            rfd::FileDialog::new().set_title("Choose where to create Annie Shelves")
         } else if kit {
             rfd::FileDialog::new().set_title("Choose where to create Annie Cart Shop")
         } else {
@@ -263,6 +272,8 @@ fn save_workshop(
                 Some(path) if matches!(export, Export::Lids) => {
                     kit::save_lids(&path).map(|_| "Saved Annie Lids in the chosen folder".into())
                 }
+                Some(path) if matches!(export, Export::Shelves) => kit::save_shelves(&path)
+                    .map(|_| "Saved Annie Shelves in the chosen folder".into()),
                 Some(path) if kit => {
                     save_kit(&path).map(|_| "Saved Annie Cart Shop in the chosen folder".into())
                 }
@@ -595,7 +606,7 @@ pub(super) fn paint(
                     widgets,
                     camera,
                     "Save lids",
-                    Choice::Lids(i),
+                    Choice::Companions(i),
                     rect(x + 2. * col + 8., foot, col, 28.),
                 )?;
             }
@@ -609,12 +620,17 @@ pub(super) fn paint(
                     rect(x, foot + 32., col, 28.),
                 )?;
             }
+            let (caption, choice) = if entry.key == "B2b" {
+                ("Save shelves", Choice::Companions(i))
+            } else {
+                ("Save book", Choice::Save)
+            };
             button(
                 world,
                 widgets,
                 camera,
-                "Save book",
-                Choice::Save,
+                caption,
+                choice,
                 rect(x + col + 4., foot + 32., col, 28.),
             )?;
             if entry.recipe.is_some() {
@@ -667,6 +683,30 @@ mod tests {
         std::fs::remove_file(path).unwrap();
     }
     #[test]
+    fn shelf_cutout_has_one_grid_space_to_spare_and_one_of_overhang() {
+        let s = SHEETS.iter().find(|s| s.key == "B2b").unwrap();
+        assert_eq!(s.recipe, Some("annie-shelf"));
+        assert_eq!(s.page, None);
+        let sheet = resvg::usvg::roxmltree::Document::parse(s.svg).unwrap();
+        let measure = |id: &str, dim: &str| {
+            sheet
+                .descendants()
+                .find(|n| n.attribute("id") == Some(id))
+                .unwrap()
+                .attribute(dim)
+                .unwrap()
+                .parse::<i32>()
+                .unwrap()
+        };
+        let step = measure("grid", "width");
+        assert_eq!(step, 8);
+        assert_eq!(measure("grid", "height"), step);
+        assert_eq!(measure("space", "width"), 31 * step);
+        assert_eq!(measure("space", "height"), 26 * step);
+        assert_eq!(measure("shelf", "width"), 27 * step);
+        assert_eq!(measure("shelf", "height"), 25 * step);
+    }
+    #[test]
     fn annie_workbook_resolves_each_local_page_and_cad_recipe() {
         let catalog = limo_cad_mcp::script_examples();
         for s in SHEETS {
@@ -693,6 +733,7 @@ mod tests {
         for s in SHEETS {
             let fallback = s
                 .svg
+                .replace("Arial,", "Fira Mono,")
                 .replace("Calibri,", "Fira Mono,")
                 .replace("Corbel,", "Fira Mono,")
                 .replace("Consolas,", "Fira Mono,");

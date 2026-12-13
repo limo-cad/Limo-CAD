@@ -2744,3 +2744,35 @@ fn annie_intent_on_an_ordinary_body() {
         assert!(t.control(&["Track width"], None).is_none());
     });
 }
+
+#[test]
+#[ignore = "checks the shelf sheet, save control and guided recipe in an isolated Windows tab"]
+fn annie_shelf_sheet() {
+    private_run("axle", |t| {
+        let m = t.model();
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.sheet("B2b · Will the door close?", "shelf-sheet");
+        assert!(t.control(&["Save shelves"], None).is_some());
+        assert!(t.control(&["Open CAD job"], None).is_some());
+        assert!(t.control(&["Turn Annie on"], None).is_some());
+        t.click(&["Next sheet"]);
+        pause(520);
+        assert!(t.control(&["Save shelves"], None).is_none());
+        t.click(&["Previous sheet"]);
+        t.click(&["Turn Annie on"]);
+        assert_eq!(m, t.model());
+        t.click(&["Open CAD job"]);
+        t.click(&["Run in new design"]);
+        t.attach_new();
+        t.await_step("B2b", "predict");
+        t.click(&["25 mm"]);
+        t.await_step("B2b", "practice");
+        t.resize(false, false, 27, [27., 25., 10.]);
+        t.await_step("B2b", "transfer");
+        t.click(&["No"]);
+        t.await_step("B2b", "complete");
+        t.capture("shelf-from-help");
+        t.save("Order");
+    });
+}

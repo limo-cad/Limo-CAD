@@ -37,6 +37,42 @@ const KIT: &[(&str, &[u8])] = &[
     ),
 ];
 
+const SHELVES: &[(&str, &[u8])] = &[
+    (
+        "Sample 1.limo",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/independent-square.limo"
+        )),
+    ),
+    (
+        "Sample 2.limo",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/square-lid.limo"
+        )),
+    ),
+    companion!("cupboard", "CupboardA.limo"),
+    companion!("cupboard", "CupboardB.limo"),
+    companion!("cupboard", "CupboardC.limo"),
+    companion!("cupboard", "CupboardD.limo"),
+    companion!("cupboard", "Frame.limo"),
+    companion!("cupboard", "Shelf.limo"),
+    companion!("cupboard", "Frame.3mf"),
+    companion!("cupboard", "Shelf.3mf"),
+    (
+        "Turn the shelf.pdf",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/output/pdf/turn-the-shelf.pdf"
+        )),
+    ),
+    companion!("cupboard", "Start here.txt"),
+];
+
+pub(super) fn save_shelves(parent: &std::path::Path) -> Result<(), String> {
+    save_set(parent, "Annie Shelves", SHELVES)
+}
 const LIDS: &[(&str, &[u8])] = &[
     companion!("two-pins", "LidA.limo"),
     companion!("two-pins", "LidB.limo"),
@@ -68,6 +104,34 @@ fn save_set(parent: &std::path::Path, title: &str, items: &[(&str, &[u8])]) -> R
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn annie_shelf_studies_reopen_without_replacing_work() {
+        let root = std::env::temp_dir().join(format!("annie-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        save_shelves(&root).unwrap();
+        let folder = root.join("Annie Shelves");
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 12);
+        for (name, bytes) in SHELVES {
+            let data = std::fs::read(folder.join(name)).unwrap();
+            assert_eq!(&data, bytes);
+            if name.ends_with(".limo") {
+                limo_cad_project_file::ProjectArchive::decode(data).unwrap();
+            } else if name.ends_with(".3mf") {
+                assert!(data.starts_with(b"PK"));
+            } else if name.ends_with(".pdf") {
+                assert!(data.starts_with(b"%PDF-"));
+            }
+        }
+        let changed = folder.join("Sample 1.limo");
+        std::fs::write(&changed, b"work in progress").unwrap();
+        assert!(save_shelves(&root).is_err());
+        assert_eq!(std::fs::read(&changed).unwrap(), b"work in progress");
+        for (name, _) in SHELVES {
+            std::fs::remove_file(folder.join(name)).unwrap();
+        }
+        std::fs::remove_dir(folder).unwrap();
+        std::fs::remove_dir(root).unwrap();
+    }
     #[test]
     fn annie_lids_keep_six_editable_assemblies_and_never_replace_an_edit() {
         let root = std::env::temp_dir().join(format!("annie-{}", uuid::Uuid::new_v4()));
