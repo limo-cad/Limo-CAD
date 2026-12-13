@@ -96,13 +96,24 @@ fn entries() -> &'static [Entry] {
 fn results(directory: &Directory) -> Vec<&'static Entry> {
     let query = directory.query.to_lowercase().replace(['-', '_'], " ");
     let query = query.trim();
+    // Keep live partial search for tool names. In multi-word queries a
+    // short term like "no" must not match both "note" and "annotation".
+    let multiple = query.split_whitespace().nth(1).is_some();
+    let contains = |text: &str, word: &str| {
+        if multiple && word.len() <= 2 && word.chars().all(char::is_alphanumeric) {
+            text.split(|c: char| !c.is_alphanumeric())
+                .any(|part| part == word)
+        } else {
+            text.contains(word)
+        }
+    };
     let mut hits = entries()
         .iter()
         .filter(|row| directory.group.is_none_or(|group| group == row.group))
         .filter(|row| {
             query
                 .split_whitespace()
-                .all(|word| row.terms.contains(word) || row.detail.contains(word))
+                .all(|word| contains(&row.terms, word) || contains(&row.detail, word))
         })
         .collect::<Vec<_>>();
     if !query.is_empty() {
@@ -110,7 +121,7 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
             let title = row.title.to_lowercase();
             let in_summary = query
                 .split_whitespace()
-                .all(|word| row.terms.contains(word));
+                .all(|word| contains(&row.terms, word));
             (
                 !title.starts_with(query),
                 !title.contains(query),
