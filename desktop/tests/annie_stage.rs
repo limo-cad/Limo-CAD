@@ -248,6 +248,19 @@ impl Trial {
                 pause(100);
             }
             self.capture(&format!("missing-{id}"));
+            let shown = self.ui("inspect", json!({}));
+            let note = shown["ui"]["surfaces"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|s| s["name"] == "annie/review")
+                .unwrap();
+            let text = note["text"].as_str().unwrap();
+            assert!(
+                text.contains(&format!("face {id}")) && text.contains("Pick it again"),
+                "{text}"
+            );
+            assert!(!self.controls().iter().any(|label| label == "Coach reply"));
             assert_eq!(
                 self.ui("inspect", json!({}))["state"]["annie"]["rejection_event"]["missing_face"],
                 id

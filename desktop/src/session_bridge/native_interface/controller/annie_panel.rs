@@ -122,7 +122,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         }
         if v.page + 1 < v.pages {
             turn.push((
-                if v.tutor && v.page == 0 {
+                if v.tutor && !v.interrupted && v.page == 0 {
                     "Coach reply"
                 } else {
                     "More text"
@@ -131,7 +131,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             ));
         }
         rows.push(turn);
-        if v.tutor && v.page > 0 {
+        if v.tutor && !v.interrupted && v.page > 0 {
             rows.push(vec![("Back to task", Annie(Page(0)))]);
             return rows;
         }

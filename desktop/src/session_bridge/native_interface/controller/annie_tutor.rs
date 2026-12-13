@@ -305,6 +305,40 @@ pub(super) fn answer(
     Ok(json!({"correct":correct,"question":step}))
 }
 
+/// Match only CAD operations. Kernel diagnostic text is never a spoken prompt.
+pub(super) fn rejection(operation: &str, missing_face: Option<u64>) -> Option<annie::Finding> {
+    let cards = &content::COURSE.rejection;
+    let card = match operation {
+        "solid_extrude" | "solid_edit_extrude" | "extrude_profile" => &cards.extrude,
+        "solid_hole" | "solid_edit_hole" if missing_face.is_some() => &cards.lost_face,
+        "solid_hole" | "solid_edit_hole" => &cards.hole,
+        "solid_fillet" | "solid_edit_fillet" | "solid_chamfer" | "solid_edit_chamfer" => {
+            &cards.edge
+        }
+        "solid_combine" | "solid_edit_combine" => &cards.combine,
+        name if name.starts_with("solid_") => &cards.solid,
+        name if name.starts_with("assembly_") => &cards.assembly,
+        name if name.starts_with("sketch_") => &cards.sketch,
+        _ => return None,
+    };
+    let observation = if let Some(face) = missing_face {
+        if card.observation.contains("{face}") {
+            card.observation.replace("{face}", &face.to_string())
+        } else {
+            format!("CAD could not find face {face} in this revision.")
+        }
+    } else {
+        card.observation.clone()
+    };
+    Some(annie::Finding {
+        title: card.title.clone(),
+        observation,
+        action: card.action.clone(),
+        body_id: None,
+        lesson: None,
+    })
+}
+
 pub(super) fn open_practice() -> annie::Finding {
     let card = &content::COURSE.open_practice;
     annie::Finding {
@@ -338,6 +372,31 @@ pub(super) fn narration(world: &mut World, words: &str) -> bool {
 mod tests {
     use super::*;
     use workspace::DocumentReceipt;
+
+    #[test]
+    fn annie_recovery_is_specific_and_fits_one_spoken_turn() {
+        for (operation, face) in [
+            ("solid_edit_hole", Some(u64::MAX)),
+            ("solid_hole", None),
+            ("solid_extrude", None),
+            ("solid_fillet", None),
+            ("solid_combine", None),
+            ("solid_cut", None),
+            ("assembly_create_joint", None),
+            ("sketch_edit", None),
+        ] {
+            let card = rejection(operation, face).unwrap();
+            assert!(
+                card.action.chars().count() <= 73 && card.observation.chars().count() <= 75,
+                "{operation}"
+            );
+            assert!(!card.observation.contains('{'));
+            if let Some(id) = face {
+                assert!(card.observation.contains(&id.to_string()));
+            }
+        }
+        assert!(rejection("cad_refresh", None).is_none());
+    }
 
     #[test]
     fn annie_parent_body_cannot_substitute_for_a_face_or_edge_pick() {

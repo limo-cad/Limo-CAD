@@ -103,37 +103,6 @@ pub(super) fn record_rejection(
     if !annie_cloud::enabled(world) {
         return;
     }
-    let (kind, action) = match operation {
-        "solid_extrude" | "solid_edit_extrude" | "extrude_profile" => (
-            "Extrude",
-            "Check the closed profile, direction, extent, and target body before retrying.",
-        ),
-        "solid_hole" | "solid_edit_hole" => (
-            "Hole",
-            "Check that the support face and hole center still exist on the selected body.",
-        ),
-        "solid_fillet" | "solid_edit_fillet" | "solid_chamfer" | "solid_edit_chamfer" => (
-            "Edge treatment",
-            "Check the selected edges and compare the size with the nearby faces.",
-        ),
-        "solid_combine" | "solid_edit_combine" => (
-            "Combine",
-            "Check which bodies are tools and targets, and whether the intended volumes intersect.",
-        ),
-        name if name.starts_with("solid_") => (
-            "Solid operation",
-            "Check the operation inputs and referenced geometry, then retry the same step.",
-        ),
-        name if name.starts_with("assembly_") => (
-            "Assembly operation",
-            "Check the component occurrences, joint references, and existing constraints.",
-        ),
-        name if name.starts_with("sketch_") => (
-            "Sketch operation",
-            "Check the active sketch, selected entities, and driving constraints.",
-        ),
-        _ => return,
-    };
     let missing_face = details.and_then(|detail| {
         detail
             .strip_prefix("referenced face ")?
@@ -141,6 +110,9 @@ pub(super) fn record_rejection(
             .parse::<u64>()
             .ok()
     });
+    let Some(finding) = annie_tutor::rejection(operation, missing_face) else {
+        return;
+    };
     // Two failures can have different causes without any change in the CAD revision.
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
     world.insert_resource(Rejection {
@@ -148,16 +120,7 @@ pub(super) fn record_rejection(
         event: json!({"phase":"rejected","operation":operation,"missing_face":missing_face}),
         owner: owner.clone(),
         generation,
-        finding: Finding {
-            title: format!("{kind} was rejected"),
-            observation: missing_face.map_or_else(
-                || format!("{kind} made no change to this revision."),
-                |face| format!("CAD could not find face {face} in this revision."),
-            ),
-            action: action.into(),
-            body_id: None,
-            lesson: None,
-        },
+        finding,
     });
 }
 
