@@ -78,6 +78,22 @@
       ]
     },
     {
+      "intent": "picked",
+      "phrases": [
+        "what did i pick",
+        "what did i select",
+        "whats selected",
+        "what is selected",
+        "did i select the whole",
+        "did i pick the whole",
+        "why is body1 lit",
+        "why is body1 highlighted",
+        "why is it highlighted",
+        "why didnt that count",
+        "why doesnt it count"
+      ]
+    },
+    {
       "intent": "browser",
       "phrases": [
         "what is the browser",

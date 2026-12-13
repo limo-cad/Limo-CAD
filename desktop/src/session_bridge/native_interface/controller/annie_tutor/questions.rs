@@ -172,6 +172,16 @@ pub(in super::super) fn reply(
     let goal = key(activity);
     let mut vars = vec![("{example}", BOOK.open[goal].clone())];
     let card = match query {
+        Query::Lesson("picked" | "why")
+            if matches!(activity.plan().task, Task::Measure { .. })
+                && matches!(
+                    progress.1,
+                    Phase::Face | Phase::Edge | Phase::Partial | Phase::Inspect(_)
+                ) =>
+        {
+            return discuss(progress, part, Topic::Part)
+        }
+        Query::Lesson("picked") => &BOOK.cards["browser"],
         Query::Lesson("history" | "missing") if activity.restore() => {
             return discuss(progress, part, Topic::Part)
         }
@@ -275,6 +285,9 @@ mod tests {
             ),
             ("Why can’t I see the height?", "height"),
             ("Where is Body1?", "browser"),
+            ("Why is Body1 lit up?", "picked"),
+            ("What did I pick?", "picked"),
+            ("Did I select the whole thing?", "picked"),
             ("Why did people invent CAD?", "origin"),
             ("Why did both sides change?", "wonder"),
             ("how big is the hol", "part"),

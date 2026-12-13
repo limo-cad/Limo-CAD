@@ -819,8 +819,46 @@ fn course(t: &mut Trial) {
     t.click(&["Sketch"]);
     t.click(&["Body"]);
     t.await_step("A2", "practice");
+    // All these selections light up Body1 and share the same revision.
+    let mut revision = None;
+    for (pick, point, expected) in [
+        ("face", [15., 10., 8.], "paper would cover"),
+        ("edge", [15., 0., 8.], "string along"),
+    ] {
+        t.ui("viewport", json!({"gesture":"click","world":point}));
+        t.await_step("A2", "practice");
+        let annie = t.ui("inspect", json!({}))["state"]["annie"].clone();
+        let bench = &annie["workbench"];
+        assert_eq!(bench["lesson"]["phase"], pick);
+        assert_eq!(bench["selected_bodies"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            bench["selected_faces"].as_array().unwrap().len(),
+            usize::from(pick == "face")
+        );
+        assert_eq!(
+            bench["selected_edges"].as_array().unwrap().len(),
+            usize::from(pick == "edge")
+        );
+        assert!(bench["last_measurement"].is_null());
+        assert_eq!(
+            *revision.get_or_insert(annie["revision"].as_u64().unwrap()),
+            annie["revision"].as_u64().unwrap()
+        );
+        t.capture(&format!("parcel-{pick}"));
+        t.typed(&format!("ask-{pick}"), "What did I pick?", expected, false);
+        t.click(&["Back to task"]);
+    }
+    t.ui("viewport", json!({"gesture":"click","world":[-3.,10.,8.]}));
+    t.await_step("A2", "practice");
     t.click(&["Body1", "Body 1"]);
     t.await_step("A2", "inspect");
+    t.typed("ask-whole", "What did I pick?", "entire body", false);
+    t.click(&["Back to task"]);
+    t.await_step("A2", "inspect");
+    assert_eq!(
+        revision,
+        t.ui("inspect", json!({}))["state"]["annie"]["revision"].as_u64()
+    );
     t.click(&["Inspect"]);
     t.capture("measure");
     let measured = t.ui("inspect", json!({}))["state"]["annie"].clone();
