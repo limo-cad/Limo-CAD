@@ -2,8 +2,10 @@
 //! request. Revoke it on tool, selection, history, settings or model changes.
 use super::*;
 use annie_tutor::{mm, Query, Size};
+use bevy::math::DVec3;
 use limo_cad_core::{FeatureStatus, FeatureTree};
 use limo_cad_occt::measurement::{MeasurementReport, MeasurementSelection, MeasurementTarget};
+use limo_cad_solid::{BodyDto, EdgeDto, Point3Dto};
 use std::{collections::BTreeMap, sync::LazyLock};
 use workspace::DocumentReceipt;
 
@@ -86,17 +88,109 @@ pub(super) struct Answers {
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
 }
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Channel {
+    Floor(f64),
+    Exit(f64),
+}
+
+// Follow exact edge incidence, not tessellation, a Hole request, the view
+// direction, or a second circle found elsewhere in the body. The foot of a
+// raised post also produces an inner wire. Its wall runs OUT of the face.
+fn channel(body: &BodyDto, rim: &EdgeDto) -> Option<Channel> {
+    const EPS: f64 = 1e-6;
+    let point = |p: &Point3Dto| DVec3::new(p.x, p.y, p.z);
+    let start = rim.circle.as_ref()?;
+    let exterior = |key: &String| {
+        body.faces
+            .iter()
+            .find(|f| f.outer_shell == Some(true) && f.plane.is_some() && f.edge_keys.contains(key))
+    };
+    let entry = exterior(&rim.key)?;
+    if !start.closed || !entry.planar_inner_ring_edge_keys.contains(&rim.key) {
+        return None;
+    }
+    let inward = -DVec3::from_array(entry.plane?.normal).try_normalize()?;
+    let wall = body.faces.iter().find(|f| {
+        f.outer_shell == Some(true) && f.cylinder.is_some() && f.edge_keys.contains(&rim.key)
+    })?;
+    let cyl = wall.cylinder.as_ref()?;
+    let [seam] = wall.linear_seam_edge_keys.as_slice() else {
+        return None;
+    };
+    let parallel = |p: &Point3Dto| {
+        point(p).cross(inward).length() <= EPS && (point(p).length() - 1.).abs() <= EPS
+    };
+    if wall.edge_keys.len() != 3
+        || !wall.edge_keys.contains(seam)
+        || seam == &rim.key
+        || !parallel(&cyl.axis)
+        || !parallel(&start.normal)
+        || (cyl.radius - start.radius).abs() > EPS
+        || (point(&start.center) - point(&cyl.origin))
+            .cross(inward)
+            .length()
+            > EPS
+    {
+        return None;
+    }
+    let key = wall
+        .edge_keys
+        .iter()
+        .find(|k| *k != &rim.key && *k != seam)?;
+    let far = body.edges.iter().find(|e| &e.key == key)?.circle.as_ref()?;
+    let travel = point(&far.center) - point(&start.center);
+    let depth = travel.dot(inward);
+    if !far.closed
+        || !parallel(&far.normal)
+        || (far.radius - start.radius).abs() > EPS
+        || !travel.is_finite()
+        || depth <= EPS
+        || travel.cross(inward).length() > EPS
+    {
+        return None;
+    }
+    let end = exterior(key)?;
+    let normal = DVec3::from_array(end.plane?.normal).try_normalize()?;
+    if end.planar_inner_ring_edge_keys.contains(key) && normal.distance(inward) <= EPS {
+        Some(Channel::Exit(depth))
+    } else if end.edge_keys.len() == 1
+        && end.planar_inner_ring_edge_keys.is_empty()
+        && normal.distance(-inward) <= EPS
+    {
+        Some(Channel::Floor(depth))
+    } else {
+        None
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Circle {
     radius: f64,
-    opening: bool,
+    channel: Option<Channel>,
 }
 impl Circle {
     fn answer(self, id: u64, q: Query) -> Finding {
         let r = self.radius;
         let width = 2. * r;
         let mut vars = vec![("{diameter}", mm(width)), ("{radius}", mm(r))];
+        let end = self.channel.map(|path| {
+            let (key, depth) = match path {
+                Channel::Floor(d) => ("floor", d),
+                Channel::Exit(d) => ("exit", d),
+            };
+            vars.push((
+                "{depth}",
+                if depth >= 0.001 {
+                    mm((depth * 1000.).round() / 1000.)
+                } else {
+                    mm(depth)
+                },
+            ));
+            key
+        });
         let key = match q {
+            Query::Lesson("passage") => end.unwrap_or("uncertain"),
             Query::Lesson("diameter" | "two_radii") => "diameter",
             Query::Lesson("around") => {
                 vars.push(("{around}", format!("{:.3}", width * std::f64::consts::PI)));
@@ -122,7 +216,7 @@ impl Circle {
                     "wrong"
                 }
             }
-            Query::Size(Size::Pin, n) if self.opening => {
+            Query::Size(Size::Pin, n) if end.is_some() => {
                 let diff = width - n;
                 vars.extend([
                     ("{pin}", mm(n)),
@@ -138,10 +232,14 @@ impl Circle {
                 }
             }
             Query::Size(Size::Pin, _) => "unknown_bore",
-            _ if self.opening => "ring",
+            _ if end.is_some() => "ring",
             _ => "circle",
         };
-        card(key, Some(id), &vars)
+        let mut answer = card(key, Some(id), &vars);
+        if let Some(key) = end.filter(|_| matches!(key, "positive" | "zero" | "ring")) {
+            answer.action = card(key, Some(id), &vars).observation;
+        }
+        answer
     }
 }
 impl Answers {
@@ -152,7 +250,7 @@ impl Answers {
             Query::Lesson("history" | "missing") => self.history.clone(),
             Query::Reading { .. }
             | Query::Size(Size::Pin, _)
-            | Query::Lesson("diameter" | "around" | "two_radii") => {
+            | Query::Lesson("diameter" | "around" | "two_radii" | "passage") => {
                 match self.circle.zip(self.pick.body_id) {
                     Some((c, id)) => c.answer(id, q),
                     None if matches!(q, Query::Size(..)) => simple("unknown_bore"),
@@ -241,11 +339,12 @@ fn measured(targets: &[MeasurementSelection], report: &MeasurementReport) -> Fin
             "report_face"
         }
         (MeasurementTarget::Edge { .. }, _, _, Some(length)) => {
-            vars.push(("{length}", mm(length)));
             if let Some(r) = v.radius {
+                vars.push(("{length}", format!("{length:.3}")));
                 vars.extend([("{radius}", mm(r)), ("{diameter}", mm(2. * r))]);
                 "report_circle"
             } else {
+                vars.push(("{length}", mm(length)));
                 "report_edge"
             }
         }
@@ -287,16 +386,13 @@ fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Finding,
                 .filter(|c| c.radius > 0. && c.radius.is_finite())
             {
                 if c.closed {
-                    // A complete circle may also be the outer rim of a pin.
-                    // Require a native planar inner wire. Never infer an exit.
-                    let opening = b.faces.iter().any(|f| {
-                        f.outer_shell == Some(true)
-                            && f.plane.is_some()
-                            && f.planar_inner_ring_edge_keys.contains(&edge.key)
-                    });
                     let circle = Circle {
                         radius: c.radius,
-                        opening,
+                        channel: if scene.errors.is_empty() {
+                            channel(b, edge)
+                        } else {
+                            None
+                        },
                     };
                     return Some((circle.answer(id, Query::default()), Some(circle)));
                 }
@@ -458,10 +554,10 @@ mod tests {
     use limo_cad_core::{Feature, FeatureId, FeatureKind};
     #[test]
     fn a_round_post_cannot_certify_a_fit_and_one_rim_cannot_certify_an_exit() {
-        let ask = |opening, q| {
+        let ask = |opening: bool, q| {
             Circle {
                 radius: 3.15,
-                opening,
+                channel: opening.then_some(Channel::Exit(8.)),
             }
             .answer(1, parse(q))
             .title
@@ -480,6 +576,34 @@ mod tests {
         assert_eq!(parse("What did I measure?"), Query::Lesson("last"));
         assert_eq!(parse("Which feature?"), Query::Lesson("history"));
         assert_eq!(parse("6 mm pin and 7 mm pin"), Query::Lesson("units"));
+    }
+    #[test]
+    fn identical_rims_do_not_imply_the_same_path() {
+        let answer = |channel, q| {
+            Circle {
+                radius: 4.15,
+                channel,
+            }
+            .answer(1, parse(q))
+        };
+        let passage = "Does this hole go all the way through?";
+        for (end, key) in [
+            (Some(Channel::Exit(8.)), "exit"),
+            (Some(Channel::Floor(8.0001)), "floor"),
+            (None, "uncertain"),
+        ] {
+            let direct = answer(end, passage);
+            assert_eq!(direct.title, BOOK.cards[key].title);
+            assert!(!direct.observation.contains('{'));
+            let sized = answer(end, "Would an 8 mm axle fit?");
+            if end.is_some() {
+                assert_eq!(sized.action, direct.observation);
+                assert!(sized.observation.contains("0.15 mm"));
+                assert_eq!(answer(end, "9 mm pin").title, BOOK.cards["negative"].title);
+            } else {
+                assert_eq!(sized.title, BOOK.cards["unknown_bore"].title);
+            }
+        }
     }
     #[test]
     fn distinguish_selected_suppressed_rolled_back_and_failed_steps() {
