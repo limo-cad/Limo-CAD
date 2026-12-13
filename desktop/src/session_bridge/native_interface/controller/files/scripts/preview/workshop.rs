@@ -49,7 +49,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B5", 8, None),
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C2", 10, Some("annie-wheel")),
-    sheet!("C3", 11, None),
+    sheet!("C3", 11, Some("annie-ladder")),
     sheet!("C4", 12, Some("d-screw-vise-fit")),
     sheet!("D1", 13, None),
     sheet!("E1", 14, None),

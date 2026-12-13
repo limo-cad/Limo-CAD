@@ -290,12 +290,13 @@ fn open(
     Ok(())
 }
 
-pub(super) fn inspect_body(
+pub(super) fn inspect(
     world: &mut World,
     engine: &AppState,
     bridge: &SessionBridgeState,
     owner: &DocumentContext,
     body: u64,
+    target: MeasurementTarget,
 ) -> Result<Value, String> {
     if !available(world) {
         return Err("Finish the current tool before opening Measure".into());
@@ -313,7 +314,7 @@ pub(super) fn inspect_body(
             Some(MeasurementSelection {
                 body_id: BodyId(body),
                 occurrence_id: *occurrence_id,
-                target: MeasurementTarget::Body,
+                target,
             }),
         )
     })?;

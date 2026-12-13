@@ -4,7 +4,7 @@ use super::{
     annie,
     assessment::{discuss, mm},
     content::{Card, Task},
-    Activity, Evidence, Phase, Progress, Topic,
+    ladder, Activity, Evidence, Phase, Progress, Topic,
 };
 use serde::Deserialize;
 use std::{collections::HashMap, sync::LazyLock};
@@ -108,7 +108,7 @@ fn size(text: &str) -> Option<Query> {
             "hole" | "bore" | "opening" => Hole,
             "axle" | "pin" | "rod" | "peg" => Pin,
             "width" | "wide" | "widen" => Width,
-            "height" | "tall" | "extrude" | "pull" | "high" => Height,
+            "height" | "depth" | "deep" | "tall" | "extrude" | "pull" | "high" => Height,
             "what" | "if" | "i" | "we" | "my" | "the" | "this" | "would" | "will" | "could"
             | "can" | "a" | "an" | "fit" | "use" | "were" | "is" | "was" | "it" | "make" | "to"
             | "set" | "change" | "at" | "try" | "be" | "of" | "have" | "had" | "instead"
@@ -158,6 +158,7 @@ fn key(activity: Activity) -> &'static str {
         Task::Diameter { .. } => "diameter",
         Task::Bore { .. } => "bore",
         Task::Rim { .. } => "rim",
+        Task::Ladder { .. } => "ladder",
     }
 }
 
@@ -195,6 +196,14 @@ pub(in super::super) fn reply(
             let name = match (&activity.plan().task, size) {
                 (Task::Width { linked: true, .. }, Size::Width) => "linked",
                 (Task::Width { linked: false, .. }, Size::Width) => "free",
+                (Task::Ladder { .. }, Size::Pin) => {
+                    for (name, diameter) in ["{a}", "{b}", "{c}"].into_iter().zip(ladder::DIAMETERS)
+                    {
+                        vars.push((name, mm(diameter - n)));
+                    }
+                    "ladder_pin"
+                }
+                (Task::Ladder { .. }, Size::Height) => "guide",
                 (Task::Depth { .. }, Size::Height) => "pull",
                 (Task::Rim { .. }, Size::Center) if n <= 5. || n >= 55. => "cross",
                 (Task::Rim { .. }, Size::Center) => {

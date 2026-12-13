@@ -97,7 +97,7 @@ fn check_diameters(engine: &AppState, expected: [f64; 2]) -> Result<(), String> 
 fn ring(outer: f64, bore: f64) -> Result<AppState, String> {
     let engine = AppState::new();
     turn(&engine, "Tread", outer, 4., false)?;
-    drill(&engine, 0., 0., 4., bore)?;
+    drill(&engine, 0., 0., bore)?;
     check_diameters(&engine, [outer, bore])?;
     Ok(engine)
 }

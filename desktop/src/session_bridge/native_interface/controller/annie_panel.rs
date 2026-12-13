@@ -191,6 +191,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             (left, Annie(TutorAnswer(step, 0))),
             (right, Annie(TutorAnswer(step, 1))),
         ]);
+    } else if v.openings && v.inspectable {
+        actions.extend([
+            ("Left", Annie(Opening(0))),
+            ("Middle", Annie(Opening(1))),
+            ("Right", Annie(Opening(2))),
+        ]);
     } else if v.inspectable {
         actions.push(("Inspect", Annie(Inspect)));
     }

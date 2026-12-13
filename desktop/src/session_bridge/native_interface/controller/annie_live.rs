@@ -25,6 +25,10 @@ pub(super) fn measured(
             if let Some(size) = properties.size {
                 annie_tutor::measured(world, &receipt, target.body_id.0, size);
             }
+        } else if let (MeasurementTarget::Edge { edge_id }, Some(radius)) =
+            (&target.target, properties.radius)
+        {
+            annie_tutor::ladder::measured(world, &receipt, target.body_id.0, *edge_id, radius);
         }
     }
     let generation = world

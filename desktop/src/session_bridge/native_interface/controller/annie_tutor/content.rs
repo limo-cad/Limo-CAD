@@ -49,6 +49,14 @@ pub(super) enum Task {
         adjust: Card,
         repair: Card,
     },
+    Ladder {
+        start_mm: f64,
+        target_mm: f64,
+        repair: Card,
+        adjust: Card,
+        inspect: Card,
+        retry: Card,
+    },
     Diameter {
         start_mm: f64,
         target_mm: f64,
@@ -196,7 +204,10 @@ impl Activity {
         COURSE.lessons.get(self.0 + 1).map(|_| Self(self.0 + 1))
     }
     pub(in super::super) fn needs_measurement(self) -> bool {
-        matches!(self.plan().task, Task::Measure { .. })
+        matches!(self.plan().task, Task::Measure { .. } | Task::Ladder { .. })
+    }
+    pub(in super::super) fn ladder(self) -> bool {
+        matches!(self.plan().task, Task::Ladder { .. })
     }
     pub(super) fn concept(self) -> &'static Concept {
         &CONCEPTS[&self.plan().concept]
@@ -212,9 +223,10 @@ impl Activity {
     }
     pub(in super::super) fn demonstration(self, step: Option<Step>) -> Demonstration {
         match (&self.plan().task, step) {
-            (Task::Measure { .. }, Some(Step::Inspect | Step::Transfer | Step::Complete)) => {
-                Demonstration::Example(Id::Measure)
-            }
+            (
+                Task::Measure { .. } | Task::Ladder { .. },
+                Some(Step::Inspect | Step::Transfer | Step::Complete),
+            ) => Demonstration::Example(Id::Measure),
             _ => self.plan().show,
         }
     }

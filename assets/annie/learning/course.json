@@ -639,6 +639,82 @@
         "observation": "The 10.2 mm opening leaves 0.2 mm in all. Centered, that’s 0.1 mm on each side.",
         "action": "Try the same 10 mm axle with 0.2 mm on each side instead. Show the two strips."
       }
+    },
+    {
+      "id": "C3",
+      "recipe": "annie-ladder",
+      "goal": "Separate print direction, engagement length and clearance. Test both sliding and play before choosing a fit.",
+      "concept": "ladder",
+      "show": "extrude",
+      "task": {
+        "kind": "ladder",
+        "start_mm": 4,
+        "target_mm": 8,
+        "repair": {
+          "title": "I can’t trace all three paths",
+          "observation": "I need three clear trips through the guide. Even a cut called Through All can start inside a thicker plate.",
+          "action": "Undo the extra change. Check both ends for 6, 6.3 and 6.6 mm openings. Change only Extrude1."
+        },
+        "adjust": {
+          "title": "How far does the pin travel?",
+          "observation": "Your guide is {actual} mm deep. The pin used to travel 4 mm. We want twice that distance.",
+          "action": "Try two stacks of four. Change the distance in Extrude1 and leave the round openings alone."
+        },
+        "inspect": {
+          "title": "Which opening would you measure?",
+          "observation": "All three go through 8 mm. From the left in Top view they’re 6, 6.3 and 6.6 mm across.",
+          "action": "For a 6 mm pin, find 0.3 mm extra in all. Pick a rim to measure. Close Measure to tell me."
+        },
+        "retry": {
+          "title": "Let’s read your rim",
+          "observation": "You measured {bore} mm across. Take away our 6 mm pin and you have {gap} mm extra in all.",
+          "action": "We want 0.3 mm in all. Left to right in Top view, try 6, 6.3 or 6.6 mm. Measure again."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Which way will it print?",
+          "observation": "Lay this guide flat. My printer can draw rings around each opening. On its side, a roof might sag.",
+          "action": "Which changes the layers the printer makes?"
+        },
+        "retry": {
+          "title": "Put a cup on the table",
+          "observation": "Walk round it. Now lay it on its side. Only one of those moves changes where the top points.",
+          "action": "Where would you turn the guide to change its print direction?"
+        },
+        "options": [
+          "CAD view",
+          "Slicer"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "A longer trip for our pin",
+        "observation": "The slicer sets the build direction. Here I want to try a deeper guide with the same three openings.",
+        "action": "Double the 4 mm trip. Edit Extrude1 in Design History. Leave all three holes alone."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "A call from the shop",
+          "observation": "You found 6.3 mm. A new print slides three times. We allow 0.3 mm of wiggle. Nobody checked it.",
+          "action": "What would you do before taking this part?"
+        },
+        "retry": {
+          "title": "Does sliding settle it?",
+          "observation": "Picture a pencil sliding through a paper towel tube. It slides easily. Can it also move sideways?",
+          "action": "The shop checked the trip along the tube. What about across it?"
+        },
+        "options": [
+          "Check play",
+          "Accept it"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "Two different tests",
+        "observation": "Your measured opening leaves 0.3 mm on paper. That tells me what we drew. The shop still owes us a test.",
+        "action": "Try the pretend reports on C3. If every hole catches or wobbles too much, you can turn them all down."
+      }
     }
   ],
   "open_practice": {

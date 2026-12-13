@@ -6,9 +6,35 @@
     "width": "What if I change the width to 29 mm?",
     "diameter": "What if I make a 7 mm hole?",
     "bore": "Would a 6.1 mm pin fit?",
-    "rim": "What if the center is 9 mm from the left?"
+    "rim": "What if the center is 9 mm from the left?",
+    "ladder": "Would a 6.1 mm pin fit?"
   },
   "routes": [
+    {
+      "intent": "play",
+      "phrases": [
+        "play",
+        "wobble",
+        "wobbles",
+        "wiggle",
+        "rattle",
+        "rattles",
+        "sideways travel",
+        "too loose"
+      ]
+    },
+    {
+      "intent": "blind",
+      "phrases": [
+        "through all",
+        "through hole",
+        "blocked hole",
+        "closed hole",
+        "blind hole",
+        "other end",
+        "go through"
+      ]
+    },
     {
       "intent": "origin",
       "phrases": [
@@ -508,6 +534,26 @@
       "title": "A size isn’t a load test",
       "observation": "I can check a drawing. For strength I’d need the material, how it’s held and how hard it’s pulled.",
       "action": "Draw an arrow where the load acts. What if it pulls the other way? Keep real loads off the practice model."
+    },
+    "ladder_pin": {
+      "title": "Try that pin on paper",
+      "observation": "For a {new} mm pin the spare widths left to right are {a}, {b} and {c} mm. A minus means overlap.",
+      "action": "Zero leaves no room. Positive means spare width in CAD. A cooled print still needs both tests."
+    },
+    "guide": {
+      "title": "A different length",
+      "observation": "Your guide is {actual} mm deep. At {new} mm the pin would travel {new} mm. We kept the cuts on the bottom.",
+      "action": "The widths should stay put. Check both ends after the edit. A longer trip can reveal a tight spot."
+    },
+    "play": {
+      "title": "What is play?",
+      "observation": "Hold a pencil inside a paper tube. Slide it along the tube, then rock it sideways. Feel two different moves?",
+      "action": "We want smooth sliding with little sideways motion. A roomy guide can pass one test and fail the other."
+    },
+    "blind": {
+      "title": "Follow the cut",
+      "observation": "A blind hole stops inside. A through hole has an exit. A cut only travels forward from its starting face.",
+      "action": "Look at both ends after an edit. If a cap covers the opening, check where the cut started."
     }
   },
   "tools": {
@@ -545,6 +591,11 @@
       "title": "Find the second ruler",
       "observation": "Open Hole1 in Design History. Position U runs across this face. Its zero is the middle of the 60 mm plate.",
       "action": "Moving toward zero from −24 adds material at the left. Leave Position V and Diameter alone."
+    },
+    "ladder": {
+      "title": "Which tool is mine?",
+      "observation": "Extrude1 changes the length of the trip. A Hole changes how wide a path is. A view changes neither.",
+      "action": "In Design History, edit Extrude1. After the edit choose a rim to open Measure and read its diameter."
     }
   },
   "rethink": {
@@ -654,6 +705,18 @@
         "title": "Whose part can we change?",
         "observation": "You moved the center before. This time it lines up with a pin on someone else’s machine.",
         "action": "Hold a coin still. Slide the left edge of a sheet farther from it. Which part changed?"
+      }
+    },
+    "C3": {
+      "prediction": {
+        "title": "Find the layer lines",
+        "observation": "Turn your head to look at a stack of books. The bottom book stays on the desk.",
+        "action": "The printer follows a stack of slices. Which tool sends that stack to the printer?"
+      },
+      "transfer": {
+        "title": "Two reports, please",
+        "observation": "One test counts trips through the hole. The other measures travel from side to side.",
+        "action": "Mark each result on C3. Which space did the caller leave blank?"
       }
     }
   }

@@ -306,6 +306,14 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-ladder",
+        source: include_str!("../../../examples/scripts/annie-ladder.limo.jsonc"),
+        summary: "Compare three openings with one pin and investigate a longer guide.",
+        kind: "lesson",
+        focus_operations: &["solid_extrude", "solid_hole"],
+        preview: false,
+    },
+    Recipe {
         id: "hole-edge-clearance",
         source: include_str!("../../../examples/scripts/annie-hole-edge-clearance.limo.jsonc"),
         summary: "Predict and measure how a mounting hole's diameter and center affect the material left at the plate edge.",
