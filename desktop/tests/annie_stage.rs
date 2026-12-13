@@ -2579,21 +2579,21 @@ fn annie_body_and_tab() {
     });
 }
 
+fn ask_for_body(t: &mut Trial) {
+    let s = t.ui("inspect", json!({}));
+    let work = &s["state"]["annie"]["workbench"];
+    if work["selected_bodies"].as_array().is_none_or(Vec::is_empty) {
+        t.click(&["Body1", "Body 1"]);
+    }
+    t.click(&["Ask Annie about this design locally"]);
+}
 #[test]
 #[ignore = "predict and check ordinary sketch edits in isolated Windows documents"]
 fn annie_intent_on_an_ordinary_body() {
-    fn ask(t: &mut Trial) {
-        let s = t.ui("inspect", json!({}));
-        let work = &s["state"]["annie"]["workbench"];
-        if work["selected_bodies"].as_array().is_none_or(Vec::is_empty) {
-            t.click(&["Body1", "Body 1"]);
-        }
-        t.click(&["Ask Annie about this design locally"]);
-    }
     for (name, linked) in [("independent-square", false), ("square-lid", true)] {
         private_run(name, |t| {
             t.click(&["Turn Annie on"]);
-            ask(t);
+            ask_for_body(t);
             check_local(t, "whole solid");
             t.click(&["Predict edit"]);
             check_local(t, "both change");
@@ -2611,13 +2611,13 @@ fn annie_intent_on_an_ordinary_body() {
             );
             t.capture("my-bet");
             t.click(&["Close answer"]);
-            ask(t);
+            ask_for_body(t);
             check_local(t, "Watch the side");
             t.click(&["Close answer"]);
             if !linked {
                 t.resize(false, true, 27, [25., 27., 10.]);
                 assert!(t.control(&["Close answer"], None).is_none());
-                ask(t);
+                ask_for_body(t);
                 check_local(t, "Restore the side to 25 mm");
                 t.capture("wrong-side");
                 t.click(&["Close answer"]);
@@ -2629,7 +2629,7 @@ fn annie_intent_on_an_ordinary_body() {
                 27,
                 [27., if linked { 27. } else { 25. }, 10.],
             );
-            ask(t);
+            ask_for_body(t);
             check_local(
                 t,
                 if linked {
@@ -2693,7 +2693,7 @@ fn annie_intent_on_an_ordinary_body() {
                 28,
                 [28., if linked { 28. } else { 25. }, 10.],
             );
-            ask(t);
+            ask_for_body(t);
             check_local(t, "test needs 29 mm");
             t.click(&["Close answer"]);
             t.resize(
@@ -2702,7 +2702,7 @@ fn annie_intent_on_an_ordinary_body() {
                 29,
                 [29., if linked { 29. } else { 25. }, 10.],
             );
-            ask(t);
+            ask_for_body(t);
             check_local(
                 t,
                 if linked {
@@ -2720,7 +2720,7 @@ fn annie_intent_on_an_ordinary_body() {
             t.click(&["Width only"]);
             t.click(&["Turn Annie off"]);
             t.click(&["Turn Annie on"]);
-            ask(t);
+            ask_for_body(t);
             check_local(t, "whole solid");
             assert!(t.control(&["Forget"], None).is_none());
             t.save("Revised");
@@ -2728,14 +2728,14 @@ fn annie_intent_on_an_ordinary_body() {
     }
     private_run("tile", |t| {
         t.click(&["Turn Annie on"]);
-        ask(t);
+        ask_for_body(t);
         ask_local(t, "What can still move?", "can still stretch");
         t.capture("free-width");
         assert!(t.control(&["Predict edit"], None).is_none());
     });
     private_run("print-fit", |t| {
         t.click(&["Turn Annie on"]);
-        ask(t);
+        ask_for_body(t);
         ask_local(
             t,
             "What if I change the width to 29 mm?",
@@ -2774,5 +2774,102 @@ fn annie_shelf_sheet() {
         t.await_step("B2b", "complete");
         t.capture("shelf-from-help");
         t.save("Order");
+    });
+}
+
+#[test]
+#[ignore = "checks a second edit and two formula-linked driving lengths in Windows"]
+fn annie_intent_second_edit_and_formula() {
+    private_run("independent-square", |t| {
+        t.click(&["Turn Annie on"]);
+        ask_for_body(t);
+        t.click(&["Predict edit"]);
+        t.click(&["Width only"]);
+        t.click(&["Close answer"]);
+        t.resize(false, false, 27, [27., 25., 10.]);
+        t.depth_on(12., [27., 25.]);
+        ask_for_body(t);
+        check_local(t, "Restore the pull to 10 mm");
+        t.capture("changed-pull");
+        t.click(&["Close answer"]);
+        t.depth_on(10., [27., 25.]);
+        ask_for_body(t);
+        check_local(t, "checked 27 × 25 × 10 mm");
+        t.save("OneChange");
+    });
+    private_run("independent-square", |t| {
+        t.click(&["Turn Annie on"]);
+        ask_for_body(t);
+        t.click(&["Predict edit"]);
+        t.click(&["Width only"]);
+        t.click(&["Close answer"]);
+        let before = t.model();
+        let sketch = t.tool("sketch_edit", json!({"name":"Box stock"}));
+        let s = &before["sketches"][0]["snapshot"];
+        let first = sketch["dimensions"][0]["constraint_id"].as_u64().unwrap();
+        let pid = &s["dim_params"][first.to_string()];
+        let name = s["params"]["params"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == *pid)
+            .unwrap()["name"]
+            .as_str()
+            .unwrap();
+        let second = &sketch["dimensions"][1]["constraint_id"];
+        t.tool(
+            "sketch_edit_dimension",
+            json!({"constraint_id":second,"text":format!("={name}")}),
+        );
+        t.tool("sketch_finish", json!({}));
+        t.tool("solid_recompute", json!({}));
+        let m = t.model();
+        assert!(m["sketches"][0]["snapshot"]["params"]["params"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p["expression"] == name));
+        eprintln!("Side uses expression ={name}. Neither direction has changed length yet.");
+        ask_for_body(t);
+        check_local(t, "set our test aside");
+        t.capture("different-rule");
+        ask_local(t, "Width 27 mm", "can’t tell from the outline");
+        assert!(t.control(&["Track width"], None).is_none());
+        t.click(&["Close answer"]);
+        t.save("Formula");
+        t.resize(false, false, 27, [27., 27., 10.]);
+        ask_for_body(t);
+        ask_local(t, "Will it stay square?", "can’t tell from the outline");
+        assert!(t.control(&["Predict edit"], None).is_none());
+        t.save("LinkedResult");
+    });
+}
+
+#[test]
+#[ignore = "opens the formula twin from the published files and tests a fresh edit in Windows"]
+fn annie_intent_formula_twin() {
+    private_run("cupboard/Sample3", |t| {
+        t.click(&["Turn Annie on"]);
+        let model = t.model();
+        let ps = &model["sketches"][0]["snapshot"]["params"]["params"];
+        assert!(ps
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p["name"] == "d2" && p["expression"] == "d1"));
+        ask_for_body(t);
+        check_local(t, "whole solid");
+        assert!(t.control(&["Predict edit"], None).is_none());
+        ask_local(
+            t,
+            "What if I change the width to 31 mm?",
+            "can’t tell from the outline",
+        );
+        t.click(&["Close answer"]);
+        t.resize(false, false, 31, [31., 31., 10.]);
+        ask_for_body(t);
+        assert!(t.control(&["Predict edit"], None).is_none());
+        ask_local(t, "Why is it square?", "can’t tell from the outline");
+        t.save("Wider");
     });
 }

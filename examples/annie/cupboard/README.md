@@ -24,6 +24,10 @@ Open [A](CupboardA.limo) and [B](CupboardB.limo) on separate tabs. Try [C](Cupbo
 
 **A puzzle with no parts moved.** On a separate copy of D, try the first customer’s 27 × 25 shelf. Check the closed position with a 2 mm clearance threshold. If the pair disappears, does that tell you the exact distance? Ask what the inspector should look for before you try 4 mm. Run a fresh check without editing anything. Which number did you change, the size of a part or the range of a report?
 
+## Can a second dimension fool you?
+
+Take [one more unmarked block](Sample3.limo) from the repository after you play with the two in **Save shelves**. This extra file stays outside the kit so a partner can hold it back. Can two driving dimensions and no Equal relation guarantee that only the front moves? Inspect, predict, test a new width on a copy and use [the partner notes](../../../assets/annie/learning/tutor/shape.md#try-it-without-a-lesson-running) afterward.
+
 ## Hold it in your hands
 
 Use the **same piece twice**. On paper draw a rectangle 31 wide by 26 deep and a second one 27 by 25. Enlarge both by the same amount if useful. Have an adult cut out the second one. A learner can keep one edge along the back and try the short and long sides front to back. Turning the paper is the experiment. The CAD comparisons hold the back fixed and exchange the two sizes in the sketch.

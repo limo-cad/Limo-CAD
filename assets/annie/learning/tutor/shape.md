@@ -66,6 +66,15 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 
 **“Do the sides always move separately when there are two rulers?”** Give both helpers a length card. Write “whatever the other helper says” on the second. They have two cards, yet only one choice. A formula can do that. Annie needs plain driving lengths for this experiment. If she cannot read the link, inspect the rules and test the edit on a copy. If all a learner sees is “square,” their best answer is “show me the sketch.”
 
+**One more mystery, after the paper slips.** Open a copy of [Sample 3](../../../../examples/annie/cupboard/Sample3.limo) from the repository. Ask the learner to try to catch the builder who says “I see two numbers. There’s no Equal. Only the front can change.” First let them ask for another clue. Choose a new front length together. Keep the door still. Test it by changing the *front* only. Let the younger learner show which edge came along. Ask the older learner to find the other order hidden inside the second size.
+
+<details>
+<summary>Partner evidence for Sample 3</summary>
+
+The two driving lengths start at 25. The second uses the first parameter, **d1**, as its formula. A 31 mm front gives 31 × 31 × 10, without an Equal relation. A child who predicted both could still have guessed. Ask what to change if the customer wants the depth to stay 25. On another copy replace the second expression with the literal 25 before editing the front. Try 28 this time. The side should stay 25. If the learner asks why Annie wants another clue, the rule she checks for separate literal dimensions no longer applies while that expression is there.
+
+</details>
+
 **Watch for a new idea.** Put away the rulers. Ask the learner to describe the next change that would prove their story wrong. Accept a gesture that leaves the second edge still when they think it will follow. Naming Equal after hearing it earns no independent evidence.
 
 ## B2b
