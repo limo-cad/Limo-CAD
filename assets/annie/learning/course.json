@@ -220,10 +220,9 @@
       "concept": "rim",
       "show": "hole",
       "task": {
-        "kind": "bore",
+        "kind": "diameter",
         "start_mm": 4,
-        "pin_mm": 6,
-        "gap_mm": 0
+        "target_mm": 6
       },
       "prediction": {
         "prompt": {

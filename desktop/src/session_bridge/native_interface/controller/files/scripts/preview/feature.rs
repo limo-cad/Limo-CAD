@@ -819,30 +819,46 @@ pub(super) fn paint_index(
     let navigation_height = card::navigation_height(world);
     let (x, y, w) = (card.x, card.y + navigation_height, card.width);
     let available = (height - y - 12.).max(186.);
+    if let Some(view) = world.resource::<Files>().script.preview.workbook {
+        return workshop::paint(world, camera, widgets, width, height, theme, view);
+    }
     let (page, range) = index_range(
         world.resource::<Files>().script.preview.index_page,
         lesson::ALL.len(),
-        available,
+        available - 36.,
     );
     world.resource_mut::<Files>().script.preview.index_page = page;
     let paged = range.start > 0 || range.end < lesson::ALL.len();
     let rows = range.len();
-    let footer = y + 48. + rows as f32 * 62.;
+    let footer = y + 84. + rows as f32 * 62.;
     card.paint(
         world,
         camera,
         widgets,
         "index",
-        88. + rows as f32 * 62. + if paged { 36. } else { 0. } + navigation_height,
+        124. + rows as f32 * 62. + if paged { 36. } else { 0. } + navigation_height,
         t("ui.guidedExamples"),
         theme,
+    )?;
+    widgets.button(
+        world,
+        camera,
+        "help-workshop",
+        InterfaceControl::button("document/scripts", "Annie’s workshop"),
+        Some("Annie’s workshop  ·  Lessons and printing"),
+        NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(
+            workshop::Choice::Contents(0),
+        ))),
+        rect(x + 8., y + 44., w - 16., 28.),
+        Some(interface_shell::ribbon::Icon::Book),
+        61,
     )?;
     let restored_focus = world.resource::<Files>().script.preview.index_focus;
     let focus_visible =
         restored_focus.is_some_and(|id| range.clone().any(|i| lesson::ALL[i] == id));
     for (row, index) in range.clone().enumerate() {
         let id = lesson::ALL[index];
-        let top = y + 44. + row as f32 * 62.;
+        let top = y + 80. + row as f32 * 62.;
         let entry = widgets.button(
             world,
             camera,

@@ -1,0 +1,624 @@
+//! The book is read-only Help. Starting a CAD job still goes through the
+//! usual script editor, draft guards and separate practice document.
+use super::super::super::super::chrome::{self, rect};
+use super::super::super::printing;
+use super::*;
+use crate::native_print::Page;
+use bevy::{
+    asset::RenderAssetUsages as Usage,
+    render::render_resource::{Extent3d, TextureDimension, TextureFormat},
+};
+
+const BOOK: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../assets/annie/learning/output/pdf/annie-workshop.pdf"
+));
+
+struct Sheet {
+    key: &'static str,
+    svg: &'static str,
+    page: u8,
+    recipe: Option<&'static str>,
+}
+macro_rules! sheet {
+    ($id:literal, $page:literal, $recipe:expr) => {
+        Sheet {
+            key: $id,
+            page: $page,
+            recipe: $recipe,
+            svg: include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../assets/annie/learning/sheets/",
+                $id,
+                ".svg"
+            )),
+        }
+    };
+}
+static SHEETS: &[Sheet] = &[
+    sheet!("A1", 2, Some("annie-look-around")),
+    sheet!("A2", 3, Some("annie-select")),
+    sheet!("B1", 4, Some("annie-first-design")),
+    sheet!("B2", 5, Some("box-width")),
+    sheet!("B3", 6, Some("annie-hole-size")),
+    sheet!("B4", 7, Some("hole-edge-clearance")),
+    sheet!("B5", 8, None),
+    sheet!("C1", 9, Some("annie-print-fit")),
+    sheet!("C2", 10, Some("annie-wheel")),
+    sheet!("C3", 11, None),
+    sheet!("C4", 12, Some("d-screw-vise-fit")),
+    sheet!("D1", 13, None),
+    sheet!("E1", 14, None),
+    sheet!("E2", 15, None),
+    sheet!("E3", 16, None),
+    sheet!("P1", 17, None),
+    sheet!("P2", 18, None),
+    sheet!("F1", 25, None),
+];
+impl Sheet {
+    fn title(&self) -> &'static str {
+        self.svg
+            .split_once("<title>")
+            .and_then(|(_, s)| s.split_once("</title>"))
+            .map_or(self.key, |(s, _)| s)
+    }
+    fn description(&self) -> &'static str {
+        self.svg
+            .split_once("<desc>")
+            .and_then(|(_, s)| s.split_once("</desc>"))
+            .map_or(self.key, |(s, _)| s)
+    }
+    fn prepare(&self) -> Result<(Page, Image), String> {
+        Page::prepare_with_preview(self.title().into(), self.svg, |tree| {
+            let (width, height) = (1020, 1320);
+            let mut pixels = resvg::tiny_skia::Pixmap::new(width, height)
+                .ok_or("Workbook image allocation failed")?;
+            let scale = width as f32 / tree.size().width();
+            resvg::render(
+                tree,
+                resvg::tiny_skia::Transform::from_scale(scale, scale),
+                &mut pixels.as_mut(),
+            );
+            Ok(Image::new(
+                Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                pixels.take(),
+                TextureFormat::Rgba8UnormSrgb,
+                Usage::RENDER_WORLD,
+            ))
+        })
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Choice {
+    Guides,
+    Contents(usize),
+    Sheet(usize),
+    Print(usize),
+    Model(usize),
+    Save,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum View {
+    Contents(usize),
+    Sheet(usize),
+}
+
+struct Prepared {
+    index: usize,
+    page: Page,
+    image: Handle<Image>,
+}
+#[derive(Resource, Default)]
+struct Library {
+    ready: Option<Prepared>,
+    loading: Option<ResultChannel<(Page, Image)>>,
+    pending: Option<usize>,
+    saving: Option<ResultChannel<String>>,
+    message: String,
+    failed: Option<usize>,
+}
+
+fn open(world: &World) -> Option<View> {
+    let p = &world.resource::<Files>().script.preview;
+    p.workbook.filter(|_| p.open && p.index_open)
+}
+fn sheet(index: usize) -> Result<&'static Sheet, String> {
+    SHEETS
+        .get(index)
+        .ok_or_else(|| "Choose a workbook page".into())
+}
+
+pub(super) fn choose(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    choice: Choice,
+) -> Result<Value, String> {
+    let p = &world.resource::<Files>().script.preview;
+    if !p.open || !p.index_open {
+        return Err("Open Help first".into());
+    }
+    let previous = p.workbook;
+    if previous.is_none() && choice != Choice::Contents(0) {
+        return Err("Open the workbook first".into());
+    }
+    world.init_resource::<Library>();
+    let next = match choice {
+        Choice::Guides => None,
+        Choice::Contents(i) => {
+            sheet(i)?;
+            Some(View::Contents(i))
+        }
+        Choice::Sheet(i) => {
+            sheet(i)?;
+            Some(View::Sheet(i))
+        }
+        Choice::Print(i) | Choice::Model(i) => {
+            if previous != Some(View::Sheet(i)) {
+                return Err("The active worksheet changed".into());
+            }
+            let sheet = sheet(i)?;
+            if matches!(choice, Choice::Model(_)) {
+                let recipe = sheet.recipe.ok_or("This is a paper activity")?;
+                close_to_origin(world);
+                return super::super::catalog::open_recipe(world, recipe);
+            }
+            return world.resource_scope(|world, library: Mut<Library>| {
+                let page = library
+                    .ready
+                    .as_ref()
+                    .filter(|p| p.index == i)
+                    .ok_or("Wait for this worksheet to finish loading")?;
+                printing::workshop_page(world, handle, sheet.key, &page.page)
+            });
+        }
+        Choice::Save => return save_book(world, handle),
+    };
+    let preview = &mut world.resource_mut::<Files>().script.preview;
+    preview.workbook = next;
+    preview.focus_owner = handle.presented_context();
+    let mut library = world.resource_mut::<Library>();
+    library.failed = None;
+    library.message.clear();
+    let info = if let Some(View::Sheet(i)) = next {
+        let s = sheet(i)?;
+        Some(json!({"page":s.page,"id":s.key,"description":s.description(),"recipe":s.recipe}))
+    } else {
+        None
+    };
+    Ok(json!({"workshop":next.is_some(),"sheet":info}))
+}
+
+fn save_book(world: &mut World, handle: &NativeInterfaceHandle) -> Result<Value, String> {
+    if world.resource::<Library>().saving.is_some() {
+        return Err("Finish saving the book first".into());
+    }
+    let (picker, parent) = super::super::dialog::parented(
+        world,
+        rfd::FileDialog::new()
+            .set_title("Save the 26-page workshop book")
+            .set_file_name("annie-workshop.pdf")
+            .add_filter("PDF", &["pdf"]),
+    )?;
+    let (tx, rx) = mpsc::channel();
+    let wake = handle.clone();
+    std::thread::Builder::new()
+        .name("annie-save-book".into())
+        .spawn(move || {
+            let _parent = parent;
+            let result = match super::super::dialog::pick(picker, true) {
+                None => Ok("Save cancelled".into()),
+                Some(path) => {
+                    let path = if path.extension().is_none() {
+                        path.with_extension("pdf")
+                    } else {
+                        path
+                    };
+                    save_pdf(&path).map(|_| "Saved the complete workbook".into())
+                }
+            };
+            let _ = tx.send(result);
+            wake.request_redraw();
+        })
+        .map_err(|e| e.to_string())?;
+    let mut library = world.resource_mut::<Library>();
+    library.saving = Some(Mutex::new(rx));
+    library.message = "Choose a new PDF file".into();
+    Ok(json!({"workbook_save_pending":true}))
+}
+
+fn save_pdf(path: &std::path::Path) -> Result<(), String> {
+    if !path
+        .extension()
+        .is_some_and(|s| s.eq_ignore_ascii_case("pdf"))
+    {
+        return Err("Choose a PDF filename".into());
+    }
+    limo_cad_project_file::write_binary_file_new(path, BOOK)
+        .map_err(|_| "Choose a new name in a writable folder".into())
+}
+
+// At most one bounded render in flight. Rapid page changes discard any
+// obsolete result, and closing releases the last texture.
+pub(super) fn poll(world: &mut World) {
+    if !world.contains_resource::<Library>() {
+        return;
+    }
+    let current = match open(world) {
+        Some(View::Sheet(i)) => Some(i),
+        _ => None,
+    };
+    world.resource_scope(|world, mut library: Mut<Library>| {
+        if let Some(result) = receive(&library.saving) {
+            library.saving = None;
+            library.message = result.unwrap_or_else(|e| e);
+        }
+        if library
+            .ready
+            .as_ref()
+            .is_some_and(|p| Some(p.index) != current)
+        {
+            library.ready = None;
+        }
+        if let Some(result) = receive(&library.loading) {
+            library.loading = None;
+            if let Some(index) = library.pending.take().filter(|i| Some(*i) == current) {
+                match result {
+                    Ok((page, image)) => {
+                        let image = world.resource_mut::<Assets<Image>>().add(image);
+                        library.ready = Some(Prepared { index, page, image });
+                    }
+                    Err(e) => {
+                        library.failed = Some(index);
+                        library.message = e;
+                    }
+                }
+            }
+        }
+        let Some(index) = current else {
+            return;
+        };
+        if library.ready.is_some() || library.loading.is_some() || library.failed == current {
+            return;
+        }
+        let wake = world.resource::<NativeInterfaceHandle>().clone();
+        let (tx, rx) = mpsc::channel();
+        match std::thread::Builder::new()
+            .name("annie-workbook".into())
+            .spawn(move || {
+                let _ = tx.send(SHEETS[index].prepare());
+                wake.request_redraw();
+            }) {
+            Ok(_) => {
+                library.pending = current;
+                library.loading = Some(Mutex::new(rx));
+            }
+            Err(e) => {
+                library.message = e.to_string();
+                library.failed = current;
+            }
+        }
+    });
+}
+
+// Commands are bound to an entry, not an editable title. The displayed
+// page must still match for either printing or opening a practice script.
+fn button(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    label: &str,
+    choice: Choice,
+    bounds: Node,
+) -> Result<Entity, String> {
+    widgets.button(
+        world,
+        camera,
+        &format!("annie-workshop-{choice:?}"),
+        InterfaceControl::button("document/scripts", label),
+        Some(label),
+        NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
+        bounds,
+        None,
+        61,
+    )
+}
+
+pub(super) fn paint(
+    world: &mut World,
+    camera: Entity,
+    widgets: &mut chrome::Widgets,
+    width: f32,
+    height: f32,
+    theme: ViewportUiTheme,
+    view: View,
+) -> Result<(), String> {
+    let mut card = card::Card::new(width);
+    let nav = card::navigation_height(world);
+    let available = (height - card.y - nav - 14.).max(194.);
+    let message = world
+        .get_resource::<Library>()
+        .map(|r| r.message.clone())
+        .unwrap_or_default();
+    let (x, y, w) = (card.x + 10., card.y + nav + 44., card.width - 20.);
+    let action = match view {
+        View::Contents(index) => {
+            let rows = (((available - 166.) / 31.).floor() as usize).clamp(1, SHEETS.len());
+            let start = index / rows * rows;
+            let end = (start + rows).min(SHEETS.len());
+            let foot = y + 32. + (end - start) as f32 * 31.;
+            card.paint(
+                world,
+                camera,
+                widgets,
+                "workbook",
+                foot - card.y + 90.,
+                "Annie’s workshop",
+                theme,
+            )?;
+            widgets.colored_text(
+                world,
+                camera,
+                "workshop-info",
+                rect(x, y, w, 28.),
+                "Choose a job. P1 and P2 are cutouts.",
+                12.,
+                61,
+                theme.mute,
+            );
+            let mut first = None;
+            for (row, i) in (start..end).enumerate() {
+                let entry = button(
+                    world,
+                    widgets,
+                    camera,
+                    SHEETS[i].title(),
+                    Choice::Sheet(i),
+                    rect(x, y + 30. + row as f32 * 31., w, 28.),
+                )?;
+                if i == index {
+                    first = Some(entry);
+                }
+            }
+            if start > 0 {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Earlier",
+                    Choice::Contents(start - 1),
+                    rect(x, foot, 78., 26.),
+                )?;
+            }
+            if end < SHEETS.len() {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Later",
+                    Choice::Contents(end),
+                    rect(x + w - 78., foot, 78., 26.),
+                )?;
+            }
+            widgets.text(
+                world,
+                camera,
+                "workshop-range",
+                rect(x + 88., foot, w - 176., 26.),
+                &format!("{}–{} of {}", start + 1, end, SHEETS.len()),
+                12.,
+                61,
+            );
+            button(
+                world,
+                widgets,
+                camera,
+                "Help guides",
+                Choice::Guides,
+                rect(x, foot + 30., w * 0.42, 28.),
+            )?;
+            button(
+                world,
+                widgets,
+                camera,
+                "Save workbook PDF",
+                Choice::Save,
+                rect(x + w * 0.42 + 4., foot + 30., w * 0.58 - 4., 28.),
+            )?;
+            widgets.colored_text(
+                world,
+                camera,
+                "workshop-save-status",
+                rect(x, foot + 61., w, 23.),
+                if message.is_empty() {
+                    "26 pages including partner keys and return jobs"
+                } else {
+                    &message
+                },
+                11.,
+                61,
+                theme.mute,
+            );
+            first
+        }
+        View::Sheet(i) => {
+            let entry = sheet(i)?;
+            let h = (available - 152.)
+                .min((width - 58.) * 22. / 17.)
+                .clamp(42., 1080.);
+            let image_w = h * 17. / 22.;
+            card.width = card.width.max(image_w + 24.);
+            card.x = (width - card.width - 16.).max(4.);
+            let x = card.x + 10.;
+            let w = card.width - 20.;
+            let foot = y + h + 6.;
+            card.paint(
+                world,
+                camera,
+                widgets,
+                "sheet",
+                foot - card.y + 98.,
+                entry.title(),
+                theme,
+            )?;
+            let image = world
+                .get_resource::<Library>()
+                .and_then(|l| l.ready.as_ref())
+                .filter(|s| s.index == i)
+                .map(|r| r.image.clone());
+            let ready = image.is_some();
+            if let Some(image) = image {
+                widgets.illustration(
+                    world,
+                    camera,
+                    "workshop-illustration",
+                    rect(x + (w - image_w) / 2., y, image_w, h),
+                    image,
+                );
+            } else {
+                widgets.text(
+                    world,
+                    camera,
+                    "workshop-loading",
+                    rect(x, y, w, h),
+                    if message.is_empty() {
+                        "Opening page…"
+                    } else {
+                        &message
+                    },
+                    12.,
+                    61,
+                );
+            }
+            let col = (w - 8.) / 3.;
+            let contents = button(
+                world,
+                widgets,
+                camera,
+                "Contents",
+                Choice::Contents(i),
+                rect(x, foot, col, 28.),
+            )?;
+            if i > 0 {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Previous sheet",
+                    Choice::Sheet(i - 1),
+                    rect(x + col + 4., foot, col, 28.),
+                )?;
+            }
+            if i + 1 < SHEETS.len() {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Next sheet",
+                    Choice::Sheet(i + 1),
+                    rect(x + 2. * col + 8., foot, col, 28.),
+                )?;
+            }
+            if ready {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Print sheet",
+                    Choice::Print(i),
+                    rect(x, foot + 32., col, 28.),
+                )?;
+            }
+            button(
+                world,
+                widgets,
+                camera,
+                "Save book",
+                Choice::Save,
+                rect(x + col + 4., foot + 32., col, 28.),
+            )?;
+            if entry.recipe.is_some() {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Open CAD job",
+                    Choice::Model(i),
+                    rect(x + 2. * col + 8., foot + 32., col, 28.),
+                )?;
+            }
+            let info = if !message.is_empty() {
+                message
+            } else {
+                format!(
+                    "Page {}   ·   Letter   ·   Match scales. An adult cuts the pieces.",
+                    entry.page
+                )
+            };
+            widgets.colored_text(
+                world,
+                camera,
+                "workshop-caption",
+                rect(x, foot + 63., w, 27.),
+                &info,
+                11.,
+                61,
+                theme.mute,
+            );
+            Some(contents)
+        }
+    };
+    if let Some(entity) = action {
+        feature::focus_control(world, entity);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn annie_workbook_is_a_complete_embedded_pdf_and_never_overwrites_a_design() {
+        let path = std::env::temp_dir().join(format!("annie-{}.pdf", uuid::Uuid::new_v4()));
+        assert!(BOOK.starts_with(b"%PDF-"));
+        assert!(save_pdf(&path.with_extension("limo")).is_err());
+        save_pdf(&path).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), BOOK);
+        assert!(save_pdf(&path).is_err());
+        std::fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn annie_workbook_resolves_each_local_page_and_cad_recipe() {
+        let catalog = limo_cad_mcp::script_examples();
+        for s in SHEETS {
+            assert!(s.title().starts_with(s.key) && s.title().len() > 3);
+            assert!(s.description().len() > 3);
+            if let Some(id) = s.recipe {
+                assert!(
+                    catalog
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|item| item["id"] == id),
+                    "{id}"
+                );
+            }
+            let (page, image) = s.prepare().unwrap_or_else(|e| panic!("{}: {e}", s.key));
+            assert!(
+                (page.size_mm[0] - 215.9).abs() < 0.01 && (page.size_mm[1] - 279.4).abs() < 0.01
+            );
+            assert!(page.pdf.starts_with(b"%PDF-") && page.pdf.len() > 1000);
+            assert_eq!((image.width(), image.height()), (1020, 1320));
+            let pixels = image.data.unwrap();
+            assert!(
+                pixels.chunks_exact(4).filter(|p| p[0] < 100).count() > 1000,
+                "{}",
+                s.key
+            );
+        }
+    }
+}

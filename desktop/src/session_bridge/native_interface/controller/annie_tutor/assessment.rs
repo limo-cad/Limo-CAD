@@ -16,13 +16,20 @@ pub(in super::super) struct Evidence {
 }
 
 fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evidence> {
-    if let Task::Bore {
-        start_mm,
-        pin_mm,
-        gap_mm,
-        ..
-    } = task
-    {
+    let dimensions = match task {
+        Task::Bore {
+            start_mm,
+            pin_mm,
+            gap_mm,
+            ..
+        } => Some((*start_mm, pin_mm + 2. * gap_mm)),
+        Task::Diameter {
+            start_mm,
+            target_mm,
+        } => Some((*start_mm, *target_mm)),
+        _ => None,
+    };
+    if let Some((start, target)) = dimensions {
         let plate = plate_through_hole(model)?;
         if !plate
             .size
@@ -40,8 +47,8 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
         return Some(Evidence {
             body: plate.body_id,
             actual: plate.diameter,
-            start: *start_mm,
-            target: pin_mm + 2. * gap_mm,
+            start,
+            target,
         });
     }
     let (body, depth) = checked_tile(model)?;
@@ -228,10 +235,11 @@ pub(in super::super) fn discuss(
                 .replace("{pin}", &mm(pin))
                 .replace("{total}", &mm(spare.max(0.)))
                 .replace("{side}", &mm(spare.max(0.) / 2.))
-                .replace("{overlap}", &mm((-spare).max(0.)))
-                // Bore evidence requires the center to be at (15, 10)
-                // on 30 by 20 stock. The two closest rims are symmetric.
-                .replace("{rim}", &mm(10. - p.actual / 2.));
+                .replace("{overlap}", &mm((-spare).max(0.)));
+        }
+        if matches!(task, Task::Diameter { .. }) {
+            // The validated 30 by 20 plate puts the center at (15,10).
+            text = text.replace("{rim}", &mm(10. - p.actual / 2.));
         }
         text
     };

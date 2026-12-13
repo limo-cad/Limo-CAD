@@ -35,6 +35,10 @@ pub(super) enum Task {
     Depth {
         target_mm: f64,
     },
+    Diameter {
+        start_mm: f64,
+        target_mm: f64,
+    },
     Bore {
         start_mm: f64,
         pin_mm: f64,
@@ -262,6 +266,10 @@ mod tests {
             }
             let (start, target) = match &p.task {
                 Task::Depth { target_mm } => (8., *target_mm),
+                Task::Diameter {
+                    start_mm,
+                    target_mm,
+                } => (*start_mm, *target_mm),
                 Task::Bore {
                     start_mm,
                     pin_mm,
