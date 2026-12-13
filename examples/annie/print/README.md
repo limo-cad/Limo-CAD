@@ -12,6 +12,14 @@ Use the editable .limo files to change the design. Use the matching .3mf files t
 
 The ladder's editable file is named `pin-fit-ladder.limo`. The two wheel designs answer different orders. The pin is a handheld test gauge. The kit has no second stop to retain a wheel.
 
+## Which way is X?
+
+Open **Help → Annie’s workshop → A2d · Which way is X?** for the partner sheet. The two assemblies are for CAD only. Use disposable copies. A link runs straight from one marked corner to another. Would you order a different length if a colleague used different arrows?
+
+1. In `QuarterTurn.limo`, choose Top, then Fit. Use Measure → Vertices. Pick the upper left corner of the lower part, then the lower right corner of the upper part. Use the top face each time.
+2. Try Global and Selection 2 under XYZ delta. Point along each positive arrow before calling out your steps. Which number would you send to the person cutting the link?
+3. Start again in `TwoStops.limo`. The link goes from the bottom right corner of the left block to the bottom left corner of the right block, both on top. Decide whether a 20 mm link spans the two marks exactly.
+
 ## Both say six
 
 For a quick CAD challenge, open copies of `OpeningA.limo`, `OpeningB.limo` and `FitPin.limo`. The two openings are extra editable practice parts. They have no matching print meshes. In Help, open **Annie’s workshop → A2c · Both say six** and choose **Print sheet** for the number line.

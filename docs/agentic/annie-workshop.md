@@ -26,6 +26,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [A2](../../assets/annie/learning/tutor/look.md#a2) | Which measurement decides the fit? | A1 or prior navigation | Find the solid |
 | [A2b](../../assets/annie/learning/tutor/look.md#a2b) | Does the last reading belong to what I just picked? | A2 or a partner | Open the [coupon](../../examples/annie/print-fit.limo) as a file → Ask here |
 | [A2c](../../assets/annie/learning/tutor/look.md#a2c) | Both say six. Will the pin go in? | A2 or a partner | Help → Annie’s workshop → A2c → Save 3D kit. [Print the number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). |
+| [A2d](../../assets/annie/learning/tutor/look.md#a2d) | Which way is X? Does a link need replacing? | Pick a corner, or point while a partner drives | [Mark the endpoints](../../assets/annie/learning/sheets/A2d.svg). Help → Annie’s workshop → A2d → Save 3D kit. Try QuarterTurn, then TwoStops. |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
 | [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Help → Annie’s workshop → B2b or Next lesson after B2 |

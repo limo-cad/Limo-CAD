@@ -119,7 +119,7 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 
 - **If the learner says they are the same size**, cover the digits after the decimal on two paper labels reading 6.000 and 6.300. “What could I be hiding?” Uncover just one more digit on each.
 - **If the learner uses Length**, walk a finger around the rim. “That’s the walk around. Which trip would the pin have to fit across?” Wait for them to pick the reading.
-- **If they say three places makes the hole wider**, point to the last feature in Design History. Predict what would be added there by a real edit. Switch Precision back and forth without changing the selection.
+- **If they say three places makes the hole wider**, point to the last feature in Design History. Ask which feature owns the hole and how to check its diameter after a real edit. Editing an existing hole can leave the feature count unchanged. Switch Precision back and forth without changing the selection.
 
 **Show me.** With Annie off, use **Help → Find a tool** and search for `secondary units`. Open **Measure precision and units**. Choose **Show me**, then **Check result**. Two marks stay put as the scale gains divisions. Return to the coupon. With Annie on before your own measurement, close Measure and choose **Ask here → Last measure → Explain the digits**. Pick a different face and ask again. Which earlier reading is Annie talking about?
 
@@ -131,7 +131,7 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 
 **Stretch.** Slide a paper pin all the way to one side of a drawn opening. Where is the whole 0.300 mm now? Centre the pin again. Each side has 0.150 mm of nominal room. Why could a real pair still stick? A physical verdict needs a cooled pair checked with an adult and a record of the print settings.
 
-**Transfer without a hint.** Hand over copies of [Opening A](../../../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../../../examples/annie/rounding/OpeningB.limo) in either order. Leave the pin alone. At zero places both holes read 6 mm. Ask the learner to pick a test, identify the one that can admit the rigid pin on diameter alone, and demonstrate how to reverse their test without undoing an edit.
+**Transfer without a hint.** Hand over copies of [Opening A](../../../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../../../examples/annie/rounding/OpeningB.limo) in either order. Leave the pin alone. At zero places both holes read 6 mm. Ask the learner to pick a test, identify the one that can admit the rigid pin on diameter alone, and show both rounded readings again by changing only Precision.
 
 <details>
 <summary>What counts as independent evidence?</summary>
@@ -139,5 +139,37 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 To make a fresh pair, edit Hole1 on two separate copies of the coupon. Pick diameters on opposite sides of 6 mm that both round to 6 mm, for example 5.8 mm and 6.2 mm. Swap their order. Ask the learner to show you a way to reverse the decision by changing just one part.
 
 The learner requests a finer reading or checks the two driving dimensions before declaring a fit. They identify 5.900 mm as 0.100 mm too small and 6.100 mm as having 0.100 mm of room across. A child can point to the bigger opening and explain which digit gave it away. Record which hint or action a partner supplied. Finding the answer after seeing **Compare** is supported practice. Use a new pair for an independent check.
+
+</details>
+
+### A2d
+
+#### Which way is X?
+
+**Decide.** A straight link connects two marks on a cart. The order is for the distance between their centres, with no extra length at either end. A partner reads different X and Y steps. Should we ask for a different length? “I’m glad you stopped me. Show me where you started and which way you called forward.”
+
+**Set up.** After a corner pick in A2, or with a partner at the controls, open [QuarterTurn](../../../../examples/annie/frames/QuarterTurn.limo) from **Help → Annie’s workshop → A2d → Save 3D kit**. Choose **Top**, then **Fit**. Put [the sheet](../sheets/A2d.svg) next to the model. A is the upper left corner of the lower plate. B is the lower right corner of the upper plate. Both are on top. Ask for a prediction before opening Measure. A learner who asks “Which two dots?” or “Which arrows?” has identified missing information.
+
+**Try with your hands.** At five, hold two fingertips still on the marks. Let a partner turn a paper arrow a quarter turn. Has either fingertip moved? Accept pointing to the same piece of string, or ask for a way to prove the string is now too short. At eight, mark the two steps in each set of arrows, including any step that goes backwards. Let the learner choose a check that could overturn their answer.
+
+**Try in CAD.** Choose **Measure → Vertices**. Pick A, then B. In **XYZ delta**, try **Global**, then **Selection 2**. Record Minimum distance and both signed changes. Selection 2 uses the second part’s own arrows. A drawing for someone setting stops on that part needs those directions. Someone cutting a straight link needs the span. Which question was the customer asking?
+
+- **If a corner misses**, ask which dot is still marked. Keep the first good corner. If it was the wrong one, choose Clear and start with A.
+- **If they add the steps**, run a finger along the dotted path. “Could the link take a shortcut?” Lay the same string straight between the marks.
+- **If they just swap the numbers**, point along the upper plate’s positive Y arrow. From A towards B, does the sideways step go with that arrow or against it?
+- **If they say it always stays the same**, move a fingertip farther away. Ask which change actually moved an endpoint. Let them disagree about whether a camera turn would count.
+
+**Show me, only on request.** Go back to Global. Trace right, then up. Keeping both marks fixed, turn the paper arrows so positive X points up. In Measure switch to Selection 2. Say “I still need to get to the right, but your Y arrow points left.” Give back the controls. Record the demonstration separately.
+
+<details>
+<summary>Partner check, stretch and transfer</summary>
+
+A = (0, 20, 8) and B = (20, 35, 8) mm. Global and Selection 1 give (+20, +15, 0). Selection 2 gives (+15, −20, 0). In both, 20² + 15² = 625, so the straight link is 25 mm. A 35 mm path takes a bend. This checks a distance, without establishing strength, clearance during motion or what fasteners will need.
+
+**Stretch.** Clear, then pick B before A. In Global expect (−20, −15, 0). To keep the upper part’s axes, now choose **Selection 1**. Expect (−15, +20, 0). Does reversing the order always flip both signs if you leave the menu on Selection 2? Explain by pointing at the part that supplies the arrows.
+
+**Independent job.** Close the first study. Give a fresh [TwoStops](../../../../examples/annie/frames/TwoStops.limo) and just the order. “The marks are the bottom right of the left block and the bottom left of the right block, on top in Top view. Does a 20 mm straight link match exactly? Give the steps in the right block’s arrows, too.” Accept “I need a check.” Ask for the prediction first. The second block turns clockwise. From (27, 0, 10) to (36, 12, 10) mm, the global steps are (+9, +12, 0), the second block’s steps (−12, +9, 0). The span is 15 mm. The offered link is 5 mm too long.
+
+Record the prediction, the marks and arrows actually used, any help, the check and the learner’s explanation. Watching earns no credit. Correct after a hint is supported practice. An independent result needs a fresh case, the right endpoints and an explanation or gesture that distinguishes turning arrows from moving a mark. If a partner supplied the method, change the placement on a new copy and retry another time.
 
 </details>
