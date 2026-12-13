@@ -168,6 +168,7 @@ pub(crate) enum Command {
     OpenIdea,
     Inspect,
     ShowRim,
+    ShowPins,
     Opening(usize),
     CopyFeedback,
     EndPractice,
@@ -475,6 +476,25 @@ pub(crate) fn reduce(
         let result = annie_tutor::explain(world, &receipt);
         handle.request_redraw();
         return result;
+    }
+    if command == Command::ShowPins {
+        current.job = None;
+        current.status = "";
+        if rejected.is_some()
+            || !annie_tutor::active(world, &action.context).is_some_and(|(a, _)| a.pins())
+        {
+            return Err("The demonstration has changed".into());
+        }
+        let result = view::apply(
+            engine,
+            world,
+            &action.context,
+            revision,
+            NativeCommand::Orient(ViewDirection::Top),
+        )?;
+        assembly::show_pins(world);
+        handle.request_redraw();
+        return Ok(result);
     }
     if command == Command::ShowTop {
         current.job = None;
@@ -872,6 +892,13 @@ impl State {
                 });
             }
         }
+        let pin_reading = annie_tutor::pins::current(
+            world,
+            &workspace::DocumentReceipt {
+                owner: owner.clone(),
+                revision: generation,
+            },
+        );
         if let Some(Note {
             part: Some(part),
             assessment: Some(((activity, _), step)),
@@ -879,7 +906,12 @@ impl State {
             ..
         }) = &mut note
         {
-            if activity.ladder() || activity.restore() || activity.pose() || activity.fit_coupon() {
+            if activity.pins()
+                || activity.ladder()
+                || activity.restore()
+                || activity.pose()
+                || activity.fit_coupon()
+            {
                 let receipt = workspace::DocumentReceipt {
                     owner: owner.clone(),
                     revision: generation,
@@ -894,6 +926,10 @@ impl State {
                     *step = Step::Repair;
                     Arc::make_mut(review).finding = Some(annie_tutor::ladder::repair(*activity));
                     note.as_mut().unwrap().part = None;
+                } else if let Some(reading) = pin_reading {
+                    if let Some(finding) = Arc::make_mut(review).finding.as_mut() {
+                        reading.fill(finding);
+                    }
                 }
             }
         }
@@ -973,8 +1009,14 @@ impl State {
                 // the learner asks what happened to this part.
                 finding.clone()
             } else if q == Topic::Reply {
-                entrance
-                    .and_then(|opening| opening.answer(p.0, interaction.query, finding.body_id))
+                pin_reading
+                    .filter(|_| part.is_some())
+                    .and_then(|study| study.answer(interaction.query))
+                    .or_else(|| {
+                        entrance.and_then(|opening| {
+                            opening.answer(p.0, interaction.query, finding.body_id)
+                        })
+                    })
                     .unwrap_or_else(|| annie_tutor::reply(p, part, interaction.query))
             } else {
                 annie_tutor::discuss(p, part, q)

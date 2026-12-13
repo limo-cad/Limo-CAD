@@ -2121,3 +2121,89 @@ fn annie_two_pins() {
         });
     }
 }
+
+#[test]
+#[ignore = "opens F1 and inspects the editable lid in an isolated Windows session"]
+fn annie_inspect_lid() {
+    private_run("axle", |t| {
+        t.click(&["Turn Annie on"]);
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.sheet("F1 · Both pins fit. The lid jams.", "lid-page");
+        assert!(t.control(&["Save lids"], None).is_some());
+        t.click(&["Open CAD job"]);
+        t.click(&["Run in new design"]);
+        t.attach_new();
+        t.await_step("F1", "predict");
+        t.click(&["Mute lesson"]);
+        let original = t.model();
+        t.click(&["Yes"]);
+        t.await_step("F1", "predict");
+        t.capture("separate");
+        t.click(&["No"]);
+        t.await_step("F1", "inspect");
+        t.click(&["Show me"]);
+        t.await_step("F1", "inspect");
+        t.capture("before-check");
+        t.click(&["Check current interference", "Check current"]);
+        t.await_step("F1", "reading");
+        t.capture("first-result");
+        t.typed("flag", "Why is it red?", "0.4 mm limit flags", false);
+        t.click(&["Back to task"]);
+        let id = t
+            .control(&["Inspection clearance"], Some("textbox"))
+            .unwrap();
+        t.ui("set_value", json!({"target":id,"value":"0.1"}));
+        t.await_step("F1", "inspect");
+        t.typed("reset", "Why is it red?", "small gap", false);
+        t.click(&["Back to task"]);
+        t.click(&["Check current interference", "Check current"]);
+        t.await_step("F1", "reading");
+        t.typed("accepted", "Why is it red?", "0.1 mm limit accepts", false);
+        t.click(&["Back to task"]);
+        t.typed("overlap", "Which pin?", "1.870 cubic mm", false);
+        t.click(&["Back to task"]);
+        assert_eq!(t.model(), original);
+        t.click(&["Clearance"]);
+        t.await_step("F1", "reading");
+        t.capture("books");
+        t.click(&["Overlap"]);
+        t.await_step("F1", "practice");
+        t.edit_depth(3.);
+        t.await_step("F1", "adjust");
+        t.capture("too-thick");
+        t.edit_depth(2.);
+        t.await_step("F1", "inspect");
+        t.click(&["Show me"]);
+        t.click(&["Check current interference", "Check current"]);
+        t.await_step("F1", "transfer");
+        t.capture("less-overlap");
+        t.typed("compare", "Why does it still jam?", "0.935", false);
+        t.click(&["Back to task"]);
+        t.click(&["Up–down"]);
+        t.await_step("F1", "transfer");
+        t.capture("along");
+        t.click(&["Left–right"]);
+        t.await_step("F1", "complete");
+        t.capture("explain");
+        let s = t.ui("inspect", json!({}));
+        let l = &s["state"]["annie"]["workbench"]["lesson"];
+        for key in [
+            "first_prediction_correct",
+            "first_reading_correct",
+            "first_transfer_correct",
+        ] {
+            assert_eq!(l[key], false, "{l}");
+        }
+        t.edit_depth(4.);
+        t.await_step("F1", "practice");
+        t.edit_depth(2.);
+        t.await_step("F1", "inspect");
+        t.click(&["Show me"]);
+        t.click(&["Check current interference", "Check current"]);
+        t.await_step("F1", "transfer");
+        t.click(&["Left–right"]);
+        t.await_step("F1", "complete");
+        t.save("PinLid");
+    });
+}

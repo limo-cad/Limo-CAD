@@ -942,6 +942,102 @@
         "observation": "You moved the roof to the other hole in your mind. I’d put the fussiest fit upright for my first try.",
         "action": "Ask a parent to check both layer previews. Compare cooled prints with the same pin. Stop at a catch."
       }
+    },
+    {
+      "id": "F1",
+      "recipe": "annie-two-pins",
+      "goal": "Read an exact assembly check. Test whether a thinner lid fixes a sideways clash.",
+      "concept": "pin_pair",
+      "show": "pin_inspector",
+      "task": {
+        "kind": "pins",
+        "repair": {
+          "title": "Can we keep our test fair?",
+          "observation": "I need the original lid and both upright pins. Check all six steps and make all three bodies visible.",
+          "action": "Undo the extra change. Keep both pins 4 mm tall. Only Extrude1 changes the lid."
+        },
+        "restore": {
+          "title": "I need the first reading",
+          "observation": "The lid is {actual} mm thick. We need a check at 4 mm before we can compare it with a thinner lid.",
+          "action": "Restore Extrude1 to 4 mm. Use Show me to find Inspect, then choose Check current."
+        },
+        "adjust": {
+          "title": "Keep one thing changing",
+          "observation": "Your lid is {actual} mm thick. Our first test used 4 mm. Leave the pins alone.",
+          "action": "Double-click Extrude1 in Design History. Set its distance to half of 4 mm and apply."
+        },
+        "thin": {
+          "title": "I see a 2 mm lid",
+          "observation": "You halved the thickness and kept both pins. Do you think the second pin will clear the slot?",
+          "action": "Use Show me to find Inspect. Choose Check current and look for cubic millimeters."
+        },
+        "edit": {
+          "title": "Let’s test a thinner lid",
+          "observation": "I’d like to try half the thickness. Will the second pin stop bumping into the lid?",
+          "action": "Double-click Extrude1 in Design History. Change 4 to 2 mm. Apply the edit."
+        },
+        "reading": {
+          "prompt": {
+            "title": "Two pins, two kinds of numbers",
+            "observation": "The first pin has {gap} mm of room. The second shares {volume} cubic mm with the lid.",
+            "action": "Which word says two solids want the same space?"
+          },
+          "retry": {
+            "title": "Think of two books",
+            "observation": "Put your hands on two books. Leave a little gap. Now try to put one book inside the other.",
+            "action": "Which word describes the impossible part?"
+          },
+          "options": [
+            "Clearance",
+            "Overlap"
+          ],
+          "answer": 1
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "I can fit each pin alone",
+          "observation": "Both pins are 6 mm across. Each opening is 6.3 mm wide. The pins must stay 24 mm apart.",
+          "action": "Does checking each width prove they can both go in together?"
+        },
+        "retry": {
+          "title": "Keep your fingers still",
+          "observation": "Make a V with two fingers. Have someone draw two dots farther apart than your fingertips.",
+          "action": "Can you reach both at once without changing the V?"
+        },
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Catch the second pin",
+        "observation": "I left a little extra space at each end of the slot. Let’s see if it’s in the right direction.",
+        "action": "Choose Show me. In Inspect choose Check current. Read the words beside the numbers."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Less overlap. Still a clash!",
+          "observation": "The lid still shares {volume} cubic mm with the second pin. Now imagine the pin is too far to the left.",
+          "action": "Which way would you stretch the opening to make room?"
+        },
+        "retry": {
+          "title": "Trace the way it missed",
+          "observation": "Slide your finger left from the center of a drawn circle. Add a bit of space above it.",
+          "action": "Would your finger use that space? Which way should the slot run?"
+        },
+        "options": [
+          "Left–right",
+          "Up–down"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "You caught my shortcut",
+        "observation": "Making the lid thinner took away some overlap. The pin still needs room in the direction it missed.",
+        "action": "In F1, use Save lids. Compare B and C in Inspect. Same slot size. Which way would you turn it?"
+      }
     }
   ],
   "open_practice": {

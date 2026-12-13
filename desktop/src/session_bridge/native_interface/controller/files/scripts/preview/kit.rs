@@ -1,11 +1,16 @@
 // The same editable examples and measured meshes ship in the repository.
 macro_rules! companion {
     ($name:literal) => {
+        companion!("print", $name)
+    };
+    ($dir:literal,$name:literal) => {
         (
             $name,
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../examples/annie/print/",
+                "/../examples/annie/",
+                $dir,
+                "/",
                 $name
             )) as &[u8],
         )
@@ -32,10 +37,28 @@ const KIT: &[(&str, &[u8])] = &[
     ),
 ];
 
+const LIDS: &[(&str, &[u8])] = &[
+    companion!("two-pins", "LidA.limo"),
+    companion!("two-pins", "LidB.limo"),
+    companion!("two-pins", "LidC.limo"),
+    companion!("two-pins", "LidD.limo"),
+    companion!("two-pins", "LidE.limo"),
+    companion!("two-pins", "LidF.limo"),
+    companion!("two-pins", "Start here.txt"),
+];
+
+pub(super) fn save_lids(parent: &std::path::Path) -> Result<(), String> {
+    save_set(parent, "Annie Lids", LIDS)
+}
+
 pub(super) fn save_kit(parent: &std::path::Path) -> Result<(), String> {
-    let folder = parent.join("Annie Cart Shop");
-    std::fs::create_dir(&folder).map_err(|_| "Choose a writable folder without Annie Cart Shop")?;
-    for (name, bytes) in KIT {
+    save_set(parent, "Annie Cart Shop", KIT)
+}
+fn save_set(parent: &std::path::Path, title: &str, items: &[(&str, &[u8])]) -> Result<(), String> {
+    let folder = parent.join(title);
+    std::fs::create_dir(&folder)
+        .map_err(|_| format!("Choose a writable folder without {title}"))?;
+    for (name, bytes) in items {
         limo_cad_project_file::write_binary_file_new(&folder.join(name), bytes)
             .map_err(|_| format!("Kit incomplete at {name}. Choose a new folder."))?;
     }
@@ -45,6 +68,30 @@ pub(super) fn save_kit(parent: &std::path::Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn annie_lids_keep_six_editable_assemblies_and_never_replace_an_edit() {
+        let root = std::env::temp_dir().join(format!("annie-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        save_lids(&root).unwrap();
+        let folder = root.join("Annie Lids");
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 7);
+        for (name, bytes) in LIDS {
+            let copy = std::fs::read(folder.join(name)).unwrap();
+            assert_eq!(&copy, bytes);
+            if name.ends_with(".limo") {
+                limo_cad_project_file::ProjectArchive::decode(copy).unwrap();
+            }
+        }
+        let lid = folder.join("LidC.limo");
+        std::fs::write(&lid, b"learner change").unwrap();
+        assert!(save_lids(&root).is_err());
+        assert_eq!(std::fs::read(&lid).unwrap(), b"learner change");
+        for (name, _) in LIDS {
+            std::fs::remove_file(folder.join(name)).unwrap();
+        }
+        std::fs::remove_dir(folder).unwrap();
+        std::fs::remove_dir(root).unwrap();
+    }
     #[test]
     fn annie_kit_is_a_new_folder_of_matched_models_and_prints() {
         let root = std::env::temp_dir().join(format!("annie-{}", uuid::Uuid::new_v4()));

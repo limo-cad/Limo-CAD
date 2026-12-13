@@ -338,6 +338,14 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-two-pins",
+        source: include_str!("../../../examples/scripts/annie-two-pins.limo.jsonc"),
+        summary: "Check two pins together and test a thinner lid in Assembly Inspect.",
+        kind: "lesson",
+        focus_operations: &["solid_extrude", "assembly_interference_check"],
+        preview: false,
+    },
+    Recipe {
         id: "annie-pose-show",
         source: include_str!("../../../examples/scripts/annie-pose-show.limo.jsonc"),
         summary: "See how a quarter turn changes the roof over an 8.3 mm opening.",

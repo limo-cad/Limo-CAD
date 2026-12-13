@@ -1,0 +1,28 @@
+F1    Can the lid drop straight down over BOTH pins?
+
+Keep your fingers a fixed distance apart. Have someone move the paper lid
+under them. Which way would you lengthen the opening for your second finger?
+Try the sheet in Help > Annie’s workshop > F1. Open CAD job starts a guided
+copy of C when Annie is on. The six files here are for your own experiments.
+
+Open each pair in Limo CAD. Save your changes under new names.
+Choose +Z for Top, ASSEMBLY (blocks beside Joint), Inspect. Keep all three
+bodies visible. Set Clearance to 0.4 mm. Choose Check current. Body1 is the
+lid. Body2 and Body3 are the pins. The models already show them together.
+Do not print all three as a single part.
+
+A and F    Measure the distance between centers. Are the widths enough?
+B and C    Same slot, turned. Which pin needs room, and in which direction?
+D and E    Can bigger openings still leave less room on the tight side?
+
+For each copy write down your guess, the smallest gap in mm and any overlap
+in cubic mm. Read both lines, even when they are the same color. Which
+number tells you two solids would have to share space?
+
+Check B and C again at 0.1 mm. Did you change the lid or the warning?
+Try C at half thickness. Edit only Extrude1 from 4 to 2 mm. Check again.
+How much overlap remains? Sketch a change that would remove it completely.
+
+Your test describes this alignment in CAD. Before promising a fit on a real
+print, decide how much play you can accept and test both pins together with
+an adult. Record material, printer, settings, orientation and what happened.

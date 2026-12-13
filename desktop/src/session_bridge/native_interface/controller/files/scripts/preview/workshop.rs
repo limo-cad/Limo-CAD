@@ -62,7 +62,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("E3", 16, None),
     sheet!("P1", 17, None),
     sheet!("P2", 18, None),
-    sheet!("F1", 25, None),
+    sheet!("F1", 25, Some("annie-two-pins")),
 ];
 impl Sheet {
     fn title(&self) -> &'static str {
@@ -115,6 +115,7 @@ pub(crate) enum Choice {
     Model(usize),
     Save,
     Kit,
+    Lids(usize),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -190,9 +191,15 @@ pub(super) fn choose(
                 printing::workshop_page(world, handle, sheet.key, &page.page)
             });
         }
-        Choice::Save => return save_workshop(world, handle, false),
+        Choice::Lids(i) => {
+            if previous != Some(View::Sheet(i)) || sheet(i)?.key != "F1" {
+                return Err("Open the two-pin sheet first".into());
+            }
+            return save_workshop(world, handle, Export::Lids);
+        }
+        Choice::Save => return save_workshop(world, handle, Export::Book),
         Choice::Kit if matches!(previous, Some(View::Contents(_))) => {
-            return save_workshop(world, handle, true)
+            return save_workshop(world, handle, Export::Cart)
         }
         Choice::Kit => return Err("Return to workshop contents first".into()),
     };
@@ -211,17 +218,27 @@ pub(super) fn choose(
     Ok(json!({"workshop":next.is_some(),"sheet":info}))
 }
 
+#[derive(Clone, Copy)]
+enum Export {
+    Book,
+    Cart,
+    Lids,
+}
+
 fn save_workshop(
     world: &mut World,
     handle: &NativeInterfaceHandle,
-    kit: bool,
+    export: Export,
 ) -> Result<Value, String> {
     if world.resource::<Library>().saving.is_some() {
         return Err("Finish the current save first".into());
     }
+    let kit = !matches!(export, Export::Book);
     let (picker, parent) = super::super::dialog::parented(
         world,
-        if kit {
+        if matches!(export, Export::Lids) {
+            rfd::FileDialog::new().set_title("Choose where to create Annie Lids")
+        } else if kit {
             rfd::FileDialog::new().set_title("Choose where to create Annie Cart Shop")
         } else {
             rfd::FileDialog::new()
@@ -243,6 +260,9 @@ fn save_workshop(
             };
             let result = match selected {
                 None => Ok("Save cancelled".into()),
+                Some(path) if matches!(export, Export::Lids) => {
+                    kit::save_lids(&path).map(|_| "Saved Annie Lids in the chosen folder".into())
+                }
                 Some(path) if kit => {
                     save_kit(&path).map(|_| "Saved Annie Cart Shop in the chosen folder".into())
                 }
@@ -567,6 +587,15 @@ pub(super) fn paint(
                     camera,
                     "Next sheet",
                     Choice::Sheet(i + 1),
+                    rect(x + 2. * col + 8., foot, col, 28.),
+                )?;
+            } else if entry.key == "F1" {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Save lids",
+                    Choice::Lids(i),
                     rect(x + 2. * col + 8., foot, col, 28.),
                 )?;
             }

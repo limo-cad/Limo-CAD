@@ -430,5 +430,41 @@
         "action": "Try three gentle trips from each end. Record where the pin catches and how much it wiggles. Both may pass."
       }
     }
+  },
+  "pin_pair": {
+    "help_id": "concepts.assembly-interference",
+    "query": "assembly interference clearance overlap",
+    "why": {
+      "title": "Where is the extra room?",
+      "observation": "A slot can let a pin move along one line and still guide it across that line.",
+      "action": "Turn the slot. Follow the direction the pin needs to move. Is the extra room still useful?"
+    },
+    "ask": {
+      "part": {
+        "title": "One lid and two pins",
+        "observation": "Extrude1 makes your {actual} mm lid. The two later extrusions make pins. Their centers stay 24 mm apart.",
+        "action": "In Top view look at the right opening. Where did the extra space go?"
+      },
+      "hands": {
+        "title": "A tiny paper machine",
+        "observation": "Draw two dots on a strip. Hold the strip still while someone marks two targets a little farther apart.",
+        "action": "Can you cover both dots? Stretch just one target. Which direction helps?"
+      },
+      "wonder": {
+        "title": "Does red mean a crash?",
+        "observation": "Clearance is a gap. A small gap can turn red when it’s below the limit. Overlap means solids share space.",
+        "action": "Read the word first. If the limit changed, would any material move?"
+      },
+      "challenge": {
+        "title": "Could touching pass?",
+        "observation": "A drawing with no overlap might have zero gap. A speck on the pin could matter.",
+        "action": "On F1 choose Save lids. Inspect E at a 0.4 mm limit. How much room does either pin have?"
+      },
+      "compare": {
+        "title": "Two ways to line up",
+        "observation": "Compare B with F. One slot lets the spacing vary. Two round holes fix the position more closely.",
+        "action": "Imagine the next box has its pins a little farther apart. Which lid would you keep?"
+      }
+    }
   }
 }

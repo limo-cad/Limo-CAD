@@ -220,6 +220,7 @@ fn size(text: &str) -> Option<Query> {
 
 fn key(activity: Activity) -> &'static str {
     match activity.plan().task {
+        Task::Pins { .. } => "pins",
         Task::Top { .. } => "top",
         Task::Measure { .. } => "measure",
         Task::Depth { .. } => "depth",
@@ -430,6 +431,10 @@ fn render(card: &Card, vars: &[(&str, String)], body_id: Option<u64>) -> annie::
         body_id,
         lesson: None,
     }
+}
+
+pub(super) fn pin_card(key: &str) -> annie::Finding {
+    render(&BOOK.cards[key], &[], Some(3))
 }
 
 fn compare(hole: f64, pin: f64, vars: &mut Vec<(&'static str, String)>) -> &'static str {

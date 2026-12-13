@@ -2824,7 +2824,7 @@ fn synchronize(
                 .map(|progress| (owner.document_id.as_str(), progress)),
         );
         if annie_enabled
-            && browser_visible
+            && (browser_visible || assembly::pin_inspector(world, &owner))
             && !presentation::lesson_running(world, &owner)
             && (body_appearance_visible || annie::has_rejection(world, &owner, revision))
             && visible
@@ -2874,7 +2874,7 @@ fn synchronize(
             x: 0.,
             y: top as f64,
             width: side as f64,
-            height: (height - top - bottom) as f64,
+            height: (height - top - bottom - annie_height) as f64,
         },
     )?;
     let client = InterfaceRect {

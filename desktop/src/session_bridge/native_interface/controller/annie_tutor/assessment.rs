@@ -17,6 +17,15 @@ pub(in super::super) struct Evidence {
 }
 
 fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evidence> {
+    if matches!(task, Task::Pins { .. }) {
+        return Some(Evidence {
+            pose: None,
+            body: 3,
+            actual: pins::depth(model)?,
+            start: 4.,
+            target: 2.,
+        });
+    }
     if matches!(task, Task::Pose { .. }) {
         let (body, depth) = checked_extrusion(model, 2, 4)?;
         let bounds = rectangular_profile_bounds(&model.get("sketches")?[0]["snapshot"])?;
@@ -225,7 +234,8 @@ fn choose<'a>(
         return (
             Step::Repair,
             match task {
-                Task::Bore { repair, .. }
+                Task::Pins { repair, .. }
+                | Task::Bore { repair, .. }
                 | Task::Pose { repair, .. }
                 | Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
@@ -267,6 +277,31 @@ fn choose<'a>(
             Phase::Observed | Phase::RetryTransfer | Phase::Complete | Phase::Explain,
         ) => (),
         (Task::Top { .. } | Task::Measure { .. }, _) => return (Step::Practice, practice),
+        (
+            Task::Pins {
+                restore,
+                reading,
+                edit,
+                thin,
+                adjust,
+                ..
+            },
+            _,
+        ) => {
+            return match phase {
+                Phase::Edit if at_start => (Step::Inspect, practice),
+                Phase::Observed | Phase::RetryReading if at_start => {
+                    (Step::Reading, &reading.prompt)
+                }
+                Phase::Edit | Phase::Observed | Phase::RetryReading => (Step::Adjust, restore),
+                Phase::ReadPins if at_start => (Step::Practice, edit),
+                _ if (part.actual - part.target).abs() > EPS => (Step::Adjust, adjust),
+                Phase::ReadPins => (Step::Inspect, thin),
+                Phase::Complete | Phase::Explain => (Step::Complete, practice),
+                Phase::PinsChecked | Phase::RetryTransfer => (Step::Transfer, practice),
+                _ => (Step::Repair, restore),
+            };
+        }
         _ if at_start => return (Step::Practice, practice),
         // The mounting worksheet specifies a minimum left strip. A wider
         // strip with an intact bore also satisfies the customer's order.
@@ -472,7 +507,8 @@ pub(in super::super) fn discuss(
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
             (
-                Task::Bore { repair, .. }
+                Task::Pins { repair, .. }
+                | Task::Bore { repair, .. }
                 | Task::Pose { repair, .. }
                 | Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
@@ -1012,6 +1048,17 @@ mod tests {
                 Step::Repair
             );
             assert_eq!(grade(8., Phase::Predict), Step::Predict);
+            if matches!(p.task, Task::Pins { .. }) {
+                assert_eq!(grade(8., Phase::Edit), Step::Inspect);
+                assert_eq!(grade(8.3, Phase::Edit), Step::Adjust);
+                assert_eq!(grade(8., Phase::Observed), Step::Reading);
+                assert_eq!(grade(8., Phase::ReadPins), Step::Practice);
+                assert_eq!(grade(8.3, Phase::ReadPins), Step::Inspect);
+                assert_eq!(grade(8.3, Phase::PinsChecked), Step::Transfer);
+                assert_eq!(grade(8.15, Phase::Complete), Step::Adjust);
+                assert_eq!(grade(8.3, Phase::Complete), Step::Complete);
+                continue;
+            }
             assert_eq!(grade(8., Phase::Edit), Step::Practice);
             if matches!(p.task, Task::Top { .. } | Task::Measure { .. }) {
                 assert_eq!(grade(8., Phase::Observed), Step::Transfer);
