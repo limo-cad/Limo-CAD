@@ -1,6 +1,6 @@
 # Learning with Annie
 
-[History recovery on Windows](annie-history-windows.md) · [Through-hole investigation on Windows](annie-ladder-windows.md) · [Windows question and mounting trials](annie-questions-windows.md) · [Native Help and print controls](annie-workshop-native.md) · [Illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows course and recovery retest](annie-cart-windows.md) · [Older Windows verification and account trial](annie-windows.md) · [Editable results](../../examples/annie) · [Workbook study](annie-workbook-study.md) · [Earlier review](annie-teaching-notes.md)
+[Picking a face, edge or body on Windows](annie-selection-windows.md) · [History recovery on Windows](annie-history-windows.md) · [Through-hole investigation on Windows](annie-ladder-windows.md) · [Windows question and mounting trials](annie-questions-windows.md) · [Native Help and print controls](annie-workshop-native.md) · [Illustrated workbook](../../assets/annie/learning/output/pdf/annie-workshop.pdf) · [Course map and twelve lesson cards](annie-workshop.md) · [Teaching conversations](../../assets/annie/learning/tutor/README.md) · [Design a cart](../../assets/annie/learning/tutor/cart.md) · [Synthesis Tutor feedback](annie-synthesis.md) · [Windows course and recovery retest](annie-cart-windows.md) · [Older Windows verification and account trial](annie-windows.md) · [Editable results](../../examples/annie) · [Workbook study](annie-workbook-study.md) · [Earlier review](annie-teaching-notes.md)
 
 **Help → Annie’s workshop → Save 3D kit** creates a new **Annie Cart Shop** folder in the chosen location. It includes five editable designs, five 3MF files and a [bench guide with a blank test record](../../examples/annie/print/README.md). No printer is contacted. Try C1, then use **Creative** on the verified coupon. Return to its tab after each idea.
 
@@ -14,6 +14,7 @@ Choose **Questions** at any point during practice. **My part** uses the same evi
 
 | Ask Annie | Test the answer yourself |
 | --- | --- |
+| “What did I pick?” | In A2 after the prediction, pick the top face, then an edge, then Body1 in the Browser. Ask after each. Why does Body1 light up all three times? |
 | “What if I change the width to 29 mm?” | In B2 and B2b change just the width, finish the sketch and compare depths. A drawing of a square cannot settle this. |
 | “What if the center is 9 mm from the left?” | In B4 compare the edge ruler with Position U. Try the proposed position and check the strip. Does your solution meet the minimum? Find the smallest move that also works. |
 | “Would a 6.1 mm pin fit?” | In C1 ask at 6.15 mm and again at 6.3 mm. Compare the two predictions. The printed fit still needs a parent and a cooled pair. |

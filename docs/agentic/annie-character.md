@@ -24,6 +24,10 @@ Open a design, enable Annie, choose **Learn**, and run **Look around a part** in
 - The [performance](../../desktop/src/native_viewport/viewport_renderer/annie_acting.rs) responds to the current lesson, error, explanation and completion. A change of expression blends from the last pose. The eyes lead the hand. A settled silent pose stops asking for frames.
 - On Windows the [speech worker](../../desktop/src/session_bridge/native_interface/controller/annie_voice.rs) requests local speech and mouth-shape events from the same voice. The renderer groups these events into several visible shapes. Voices that supply no mouth events retain the lesson expression. Text, choices and mute remain available. Speech input stays separate.
 
+## A second look at selection
+
+The [small-window trial](annie-selection-windows.md) compares the eyes after two different clicks on one face, two straight edges and two hole rims. The same Browser row lights up each time. The [partner exercise](../../assets/annie/learning/tutor/look.md#the-wrong-parcel) uses that surprise to teach selection.
+
 ## Windows character trial
 
 The native desktop used application source **d8e6958476b2e8c426ff0cb161e0d9584bc3d7cd** and Windows x64 release SHA-256 **62519ac3e4d1fe910ac60dac65a1933d6d804bd6ffc5f190f94b8b7f7bcd637e**. Native computer control was enabled. The build reported a modified checkout because of the draft documentation and pre-existing concept files. The code used to build the application matches the commit. All windows used new profiles and sample copies. The installed application, existing user sessions and credentials were left in place.
@@ -43,7 +47,7 @@ Use the project's existing Windows OCCT environment and Cargo target. Run these 
 
 ~~~powershell
 cargo test --manifest-path desktop/Cargo.toml --locked --release --features native-computer-control --target x86_64-pc-windows-msvc --lib annie -- --include-ignored
-cargo test --manifest-path desktop/Cargo.toml --locked --release --features native-computer-control --target x86_64-pc-windows-msvc --test annie_stage -- --ignored --nocapture
+cargo test --manifest-path desktop/Cargo.toml --locked --release --features native-computer-control --target x86_64-pc-windows-msvc --test annie_stage -- --ignored --nocapture --test-threads=1
 ~~~
 
 The [Rust trial](../../desktop/tests/annie_stage.rs) copies the editable axle, opens an isolated profile with Annie off, drives the native interface, captures the Bevy window and checks the lesson phase. It compares the practice model with the completed starting extrusion, verifies both axle files byte for byte and saves only the trial's own document. It prints the evidence directory under `target/annie-learning`. It makes no provider request.

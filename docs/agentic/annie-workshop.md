@@ -83,6 +83,8 @@ The guided answers are **Alike**, then **Front**. Top looks down the Z axis on t
 
 **Hint** “Trace the tile. Now lift it away. Where did the thickness go?” A side face can show height. A whole-body measurement gives all three extents. **Show** Watch solid selection in **Show me**. Back on the tile, compare the outline with Body1. Once the solid is selected, **Show me** demonstrates Measure. Choose **Inspect** on the practice part and close Measure when finished. Use Help to find Sketch, Extrude and Hole. Ask which tool made the thickness.
 
+**When Body1 lights up** Ask “What did I pick?” on a face and then on an edge. The same name lights up both times. Ask the learner to show the evidence that changed. Try [the wrong parcel](../../assets/annie/learning/tutor/look.md#the-wrong-parcel) with a partner and two books. Give credit for a different measurement that really settles the question.
+
 **Entry** Show the height with two fingers. **Stretch** Explain why measuring adds no feature. **Try another** “Slide the tile straight through, flat, with its short edge first. Show where it catches or where there’s room.” Shuffle openings 21 wide by 9 high, 19 by 9 and 21 by 7, all in millimeters. Leave space beyond the frame. Let the child propose a different pose for a 9 wide by 21 high door.
 
 <details>
