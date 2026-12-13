@@ -76,6 +76,20 @@ These are content challenges for [C3b](../../assets/annie/learning/tutor/fit.md#
 | “They both printed the same.” | The slicer may have laid both flat. Even if the poses differ, a repeat from one printer has limits. | Read both heights and inspect the bed before accepting the comparison. Change the test if a control moved. |
 | “Second hole.” | The answer can be memorized. | Switch the jobs of the two passages without moving them. Ask which direction matters for the pin, then for the string. Require a gesture or explanation. |
 
+## Can I pass without looking at the ruler?
+
+Try C1 and C2 on paper, without telling the learner what the buttons do. The earlier jobs allowed “I typed it a second ago” to stand in for an inspection. Even a correct width can come from remembering an edit. These are tests of the lesson design, with no child observations.
+
+| Tempting answer | What the old lesson missed | Try to disprove the rule |
+| --- | --- | --- |
+| “Always take the big one.” | That works for a direct comparison with the whole pin. | In C2 put one tip of a compass at the center. If the tips are 8.3 mm apart, where will the opposite edges end up? Try [the missing label](../../assets/annie/learning/tutor/fit.md#the-label-fell-off). |
+| “I used 3.15.” | If the learner halved the pin as well, the reasoning works. | Ask what else they halved. Can they show the 0.15 mm gap and point to the distance the pin maker asked for? |
+| “I started and ended on the rim.” | Many shorter chords do that too. | Slide a paper strip across a circle. Ask where the opening is widest. Now turn the strip. |
+| “I need 0.15 for my compass.” | The child may understand gap perfectly and still miss where it starts. | Mark center, axle edge and wall. Use a different pair of marks for each request. Move the axle. |
+| “I saw Annie do it.” | A demonstration can supply both the action and the answer. | Close it, take a fresh reading and ask for a different endpoint. On another day, try an unmarked paper circle before offering any choices. |
+
+The new reading step catches one memorized rule. A learner can still guess or copy a number. Ask for the gesture first and record which clue made it possible. Compare [the Windows exercise](annie-rim-windows.md) separately.
+
 ## What remains open
 
 The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [twelve guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.

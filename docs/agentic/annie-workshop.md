@@ -208,16 +208,20 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 **Ask** “Which drawing leaves space for a sliding pin? How would we know whether the real one slides?” For a 6 mm reference pin, give the hole 0.3 mm extra across its diameter as a trial. Measure the opening. The right allowance depends on the printer and the job.
 
-**Hint** “I can draw a smooth circle. What might a line of plastic leave behind?” Equal diameters leave no planned room. **Show** The Measure demonstration compares flat faces. Back in the practice model, measure the cylindrical wall. If the tool gives a radius, double it for diameter. Draw the pin inside the hole on paper and mark the spaces on both sides.
+**Hint** “I can draw a smooth circle. What might a line of plastic leave behind?” Equal diameters leave no planned room. **Show me** With the practice hole in view, put a finger where you think the line will end. Switch between **Trace radius** and **Trace diameter**. Keep the end at the wall and watch the other end. “When would you want the short one?” Close Measure.
 
-**Entry** Place a paper disk inside its tracing and then a larger outline. Add a paper bump. Can it stay inside without overlapping the bump? Use the [swap mystery](../../assets/annie/learning/tutor/fit.md#which-piece-follows-the-trouble) to test which part to inspect. **Stretch** Show the radius and diameter on the same circle. **Try another** “The pin we measured is 6.08 mm. Can the same drawing still leave space? What evidence would you want before using it?” Let the learner choose what to measure and test.
+**Check** Edit Hole1, then choose **Measure rim**. Read both labels, close Measure and choose the length you can compare directly with the pin’s width. Before giving the words, ask the learner to show the two endpoints. If they use the right path and find reading decimals hard, read both rows for them. Record the reading help separately.
+
+**Entry** Place a paper disk inside its tracing and then a larger outline. Add a paper bump. Can it stay inside without overlapping the bump? Use the [swap mystery](../../assets/annie/learning/tutor/fit.md#which-piece-follows-the-trouble) to test which part to inspect. **Stretch** Mark two points on the rim a little way apart. Does every wall-to-wall line give the diameter? Slide the line toward the center and look for the longest one. **Try another** “The pin we measured is 6.08 mm. Can the same drawing still leave space? What evidence would you want before using it?” Let the learner choose what to measure and test.
 
 <details>
 <summary>Parent key · C1</summary>
 
-**No**, then **Can’t tell**. Testing A in one guide and B in another changes both parts. Repeat with one part held fixed. Check the same centered through-hole and stock as B3, now Ø6.3. For a centered 6 mm pin, that leaves 0.3 mm across and 0.15 per side. With the measured 6.08 mm pin, the nominal bore gives a predicted difference of 0.22 mm across. The printed opening may differ. Ask for a test of the actual cooled pair with a parent.
+**No**, then **6.3 mm**, then **Can’t tell**. Radius 3.15 mm would be useful if we had the pin’s radius too. Testing A in one guide and B in another changes both parts. Repeat with one part held fixed. Check the same centered through-hole and stock as B3, now Ø6.3. For a centered 6 mm pin, that leaves 0.3 mm across and 0.15 per side. With the measured 6.08 mm pin, the nominal bore gives a predicted difference of 0.22 mm across. The printed opening may differ. Ask for a test of the actual cooled pair with a parent.
 
 </details>
+
+**Change the history.** Try [a hole that lost its exit](../../assets/annie/learning/tutor/fit.md#a-hole-that-lost-its-exit) on a separate copy. Compare 7, 8 and 9 mm stock. Which versions have a passage? Which meet the order? Keep the same pin.
 
 ### C2 · A different axle
 
@@ -225,14 +229,16 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 **Ask** “Point to the space around the axle. Now go straight through the center from wall to wall. Tap each time you enter that space.” Start with an 8 mm axle. Give it 0.15 mm on each side. Predict a diameter before editing Hole1.
 
-**Hint** “Gap, axle, gap. Can you show me each piece?” Adding a single gap gives only half the requested room. **Show** Replay Measure for the tool controls. On the practice part, pick the round wall and compare its diameter with the width of the axle plus two paper strips.
+**Hint** “Gap, axle, gap. Can you show me each piece?” Adding a single gap gives only half the requested room. **Show me** In Measure, switch to **Trace diameter**. Hold a fingertip over the middle of the opening. “Which part of that path would a piece of string use to draw this circle?” Switch back to **Trace radius**, then close Measure.
+
+**Check** After the edit, use **Measure rim**. Close Measure and find the spacing of the compass tips. If they correctly point halfway across but give the whole length, ask which label went with the shorter path. If they choose the little gap, draw the string from the center of the axle first.
 
 **Entry** Acknowledge one ring of space. Trace a line across it and tap twice. Put one strip on each side of a paper axle. Remove the counters before pushing the axle to one side. **Stretch** Work out the actual centered gaps for an 8.15 mm hole. **Try another** Choose **End lesson** and make a separate copy. “This axle is 12 mm across and needs a quarter millimeter on each side. What opening would you draw?” Edit, measure and explain. Now ask for a quarter millimeter extra **in all** on the same axle.
 
 <details>
 <summary>Parent key · C2</summary>
 
-**No change**, then **10.2 mm** for the in-app 10 mm axle with 0.2 mm extra in all. If the order says 0.2 mm on each side instead, use 10.4 mm. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The practice variation needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
+**No change**, then **4.15 mm** for the compass (4 mm to the axle edge and 0.15 mm more to the wall), then **10.2 mm** for the in-app 10 mm axle with 0.2 mm extra in all. If the order says 0.2 mm on each side instead, use 10.4 mm. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The practice variation needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
 
 </details>
 
