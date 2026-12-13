@@ -73,7 +73,20 @@ impl Trial {
     fn ui(&mut self, action: &str, mut args: Value) -> Value {
         args["action"] = json!(action);
         args["session_id"] = json!(self.session);
-        let r = self.tool("cad_interface", args);
+        let deadline = Instant::now() + Duration::from_secs(20);
+        let r = loop {
+            let r = self.tool("cad_interface", args.clone());
+            if action == "inspect"
+                && r["error"]
+                    .as_str()
+                    .is_some_and(|e| e.contains("modeling operation is still running"))
+                && Instant::now() < deadline
+            {
+                pause(100);
+                continue;
+            }
+            break r;
+        };
         assert_eq!(r["status"], "applied", "{} {}", action, r["error"]);
         r
     }

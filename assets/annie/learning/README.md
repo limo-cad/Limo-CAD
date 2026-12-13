@@ -23,9 +23,11 @@ The desktop embeds both JSON files at build time. The [catalog reader](../../../
 | top | An existing Top view or a demonstration requires a new attempt. After success let the learner compare another view. |
 | measure | A face can carry a parent body ID. Require a whole pick, then a matching measurement on the installed revision. |
 | depth | Check the 30 × 20 sketch, the linked straight extrusion and the target distance. Renaming a sketch must preserve the link. |
+| width | Start with two 25 × 25 × 10 solids. Check the origin, sketch relations and driving dimensions. After a 27 mm width edit the lid must be 27 deep and the shelf 25 deep. |
+| diameter | Match the drawing on a centered rectangular through-hole. Do not invent a mating pin or promise a sliding fit. |
 | bore | Require a centered through-hole on the expected plate. The target equals pin diameter plus twice the centered gap. Zero gap means nominal equality. |
 
-The six starters use the same 30 × 20 × 8 mm stock. New stock, additional features or a different topology need an explicit evidence check. When changing a target, update the worked values, the starter, the retry and the parent key together. Follow [the Windows checks](../../../docs/agentic/annie-windows.md) on a fresh profile. Run the desktop library tests, including the course, Help, selection and MCP history tests. Reopen copies and confirm the actual solid with **solid_scene** and **cad_compare_solids**.
+Six starters use 30 × 20 × 8 mm stock. The two square starters differ in their sketch constraints. New stock, additional features or a different topology need an explicit evidence check. When changing a target, update the worked values, the starter, the retry and the parent key together. Follow [the Windows checks](../../../docs/agentic/annie-windows.md) on a fresh profile. Run the desktop library tests, including the course, Help, selection and MCP history tests. Reopen copies and confirm the actual solid with **solid_scene** and **cad_compare_solids**.
 
 ## Review record
 
