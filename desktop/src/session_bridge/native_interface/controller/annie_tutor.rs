@@ -3,10 +3,12 @@ use super::*;
 use workspace::DocumentReceipt;
 mod assessment;
 mod content;
+mod questions;
 pub(crate) use assessment::Topic;
 pub(super) use assessment::{discuss, feedback, Evidence};
 use content::Task;
 pub(super) use content::{recipes, Activity, Demonstration};
+pub(super) use questions::{reply, Query};
 
 pub(super) type Progress = (Activity, Phase);
 

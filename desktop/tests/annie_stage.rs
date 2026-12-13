@@ -405,6 +405,53 @@ impl Trial {
         }
         eprintln!("Verified {expected:?} in completed solids");
     }
+    // Keep the reply visible so the caller can test either returning or
+    // invalidating it by editing the design under discussion.
+    fn typed(&mut self, name: &str, question: &str, expected: &str, enter: bool) {
+        let before = self.ui("inspect", json!({}))["state"]["annie"].clone();
+        let initial = self.model();
+        self.click(&["Questions"]);
+        self.click(&["Type a question"]);
+        let field = self
+            .control(&["Your question"], Some("textbox"))
+            .expect("typed question");
+        self.ui("set_value", json!({"target":field,"value":question}));
+        if enter {
+            self.capture("typing");
+            self.ui("key", json!({"target":field,"key":"Enter"}));
+        } else {
+            self.click(&["Ask locally"]);
+        }
+        self.capture(name);
+        let state = self.ui("inspect", json!({}));
+        let current = &state["state"]["annie"];
+        assert_eq!(current["revision"], before["revision"]);
+        let lesson = &current["workbench"]["lesson"];
+        assert_eq!(lesson["question"], "reply", "{lesson}");
+        for k in [
+            "phase",
+            "first_prediction_correct",
+            "first_transfer_correct",
+            "muted",
+        ] {
+            assert_eq!(lesson[k], before["workbench"]["lesson"][k], "{k}");
+        }
+        assert!(lesson["visible_step"].is_null());
+        assert!(!current.to_string().contains(question));
+        assert_eq!(self.model(), initial);
+        let note = state["ui"]["surfaces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == "annie/review")
+            .unwrap();
+        assert!(note["text"].as_str().unwrap().contains(expected), "{note}");
+        assert!(!self.controls().contains(&"Next lesson".into()));
+        eprintln!(
+            "Local question {name} verified at revision {}",
+            current["revision"]
+        );
+    }
     fn ask(&mut self, button: &str, topic: &str, contains: &str, phase: &str) {
         self.click(&[button]);
         self.capture(topic);
@@ -658,6 +705,13 @@ fn course(t: &mut Trial) {
     );
     t.click(&["Different"]);
     t.capture("curious");
+    t.typed(
+        "why-again",
+        "Why was I wrong?",
+        "real difference in height",
+        true,
+    );
+    t.click(&["Back to task"]);
     t.click(&["Questions"]);
     t.ask("Try by hand", "hands", "hand flat", "retry_prediction");
     t.click(&["Back to task"]);
@@ -726,6 +780,13 @@ fn course(t: &mut Trial) {
     t.await_step("B1", "practice");
     t.depth(12.);
     t.await_step("B1", "adjust");
+    t.typed(
+        "stack-what-if",
+        "What if I extrude to 13 mm?",
+        "12 mm tall",
+        false,
+    );
+    t.click(&["Back to task"]);
     t.depth(16.);
     t.await_step("B1", "transfer");
     t.click(&["Extrude"]);
@@ -740,6 +801,14 @@ fn course(t: &mut Trial) {
     t.click(&["Questions"]);
     t.ask("My part", "width", "26 mm", "edit");
     t.click(&["Back to task"]);
+    t.typed(
+        "lid-what-if",
+        "What if I change the width to 29 mm?",
+        "neighboring side to 29 mm",
+        false,
+    );
+    t.resize(true, false, 29, [29., 29., 10.]);
+    t.await_step("B2", "adjust");
     t.resize(true, false, 27, [27., 27., 10.]);
     t.await_step("B2", "transfer");
     t.capture("equal-sides");
@@ -760,6 +829,14 @@ fn course(t: &mut Trial) {
     t.capture("door-blocked");
     t.resize(false, true, 25, [25., 25., 10.]);
     t.await_step("B2b", "practice");
+    t.typed(
+        "shelf-what-if",
+        "What if I change the width to 29 mm?",
+        "stay 25 mm",
+        false,
+    );
+    t.resize(false, false, 29, [29., 25., 10.]);
+    t.await_step("B2b", "adjust");
     t.resize(false, false, 27, [27., 25., 10.]);
     t.await_step("B2b", "transfer");
     t.click(&["No"]);
@@ -796,8 +873,31 @@ fn course(t: &mut Trial) {
         .flat_map(|s| s["controls"].as_array().into_iter().flatten())
         .any(|c| c["label"] == "Finish the lesson to see ideas" && c["disabled"] == true));
     t.capture("half");
+    t.typed(
+        "ask-units",
+        "Will a 6.1 cm pin fit?",
+        "one new size in mm",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.typed(
+        "pin-before",
+        "Would a 6.1 mm pin fit?",
+        "0.025 mm per side",
+        false,
+    );
     t.bore(6.3);
     t.await_step("C1", "transfer");
+    t.typed(
+        "pin-after",
+        "Would a 6.1 mm pin fit?",
+        "0.1 mm per side",
+        false,
+    );
+    t.click(&["Back to task"]);
+    t.click(&["Pin A did it"]);
+    t.typed("partners", "Why was that wrong?", "swapped both", false);
+    t.click(&["Back to task"]);
     t.click(&["Can’t tell"]);
     t.await_step("C1", "complete");
     t.bore(6.6);

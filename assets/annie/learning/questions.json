@@ -1,0 +1,590 @@
+{
+  "open": {
+    "top": "Why can’t I see the height?",
+    "measure": "What’s the difference between a body and a face?",
+    "depth": "What if I extrude to 13 mm?",
+    "width": "What if I change the width to 29 mm?",
+    "diameter": "What if I make a 7 mm hole?",
+    "bore": "Would a 6.1 mm pin fit?"
+  },
+  "routes": [
+    {
+      "intent": "origin",
+      "phrases": [
+        "invent cad",
+        "cad invented",
+        "why cad",
+        "use cad",
+        "before cad",
+        "history of cad",
+        "instead of paper",
+        "why computers",
+        "why not draw",
+        "what is cad",
+        "whats cad",
+        "why do we need cad",
+        "people make cad",
+        "people create cad",
+        "cad exist",
+        "computer aided design"
+      ]
+    },
+    {
+      "intent": "browser",
+      "phrases": [
+        "what is the browser",
+        "browser",
+        "bodies",
+        "body1",
+        "what is a body",
+        "whats a body",
+        "face",
+        "faces",
+        "edge",
+        "edges",
+        "body and a face",
+        "select",
+        "selection",
+        "selected",
+        "pick",
+        "click on"
+      ]
+    },
+    {
+      "intent": "history",
+      "phrases": [
+        "design history",
+        "history",
+        "feature tree",
+        "timeline",
+        "rebuild",
+        "what is a feature",
+        "whats a feature",
+        "why did it break",
+        "failed",
+        "error",
+        "red mark"
+      ]
+    },
+    {
+      "intent": "sketch",
+      "phrases": [
+        "sketch",
+        "sketches",
+        "profile",
+        "closed loop",
+        "closed shape"
+      ]
+    },
+    {
+      "intent": "constraint",
+      "phrases": [
+        "constraint",
+        "constraints",
+        "constrained",
+        "underconstrained",
+        "locked",
+        "wont it move",
+        "cant i move",
+        "why cant i drag",
+        "design intent",
+        "dimension"
+      ]
+    },
+    {
+      "intent": "diameter",
+      "phrases": [
+        "what is a diameter",
+        "what is diameter",
+        "diameter mean",
+        "whats diameter",
+        "whats a diameter",
+        "radius",
+        "radii",
+        "diameter and depth",
+        "depth and diameter",
+        "across mean"
+      ]
+    },
+    {
+      "intent": "height",
+      "phrases": [
+        "why cant i see the height",
+        "top view",
+        "look flat",
+        "missing height",
+        "view cube",
+        "view dial",
+        "orbit",
+        "zoom",
+        "rotate",
+        "see the height",
+        "why is it flat",
+        "where did the height go"
+      ]
+    },
+    {
+      "intent": "clearance",
+      "phrases": [
+        "clearance",
+        "gap mean",
+        "what is a gap",
+        "whats a gap",
+        "why a gap",
+        "why extra",
+        "too loose",
+        "wobbles",
+        "wobble",
+        "why leave space"
+      ]
+    },
+    {
+      "intent": "orientation",
+      "phrases": [
+        "orientation",
+        "sideways",
+        "print it flat",
+        "on its side",
+        "layers",
+        "overhang",
+        "supports",
+        "which way up",
+        "upright",
+        "print direction"
+      ]
+    },
+    {
+      "intent": "print",
+      "phrases": [
+        "print",
+        "printer",
+        "printed",
+        "printing",
+        "plastic",
+        "fdm",
+        "material",
+        "made of",
+        "jammed",
+        "sticks",
+        "stuck pin",
+        "wont slide",
+        "too tight",
+        "real life",
+        "shrink"
+      ]
+    },
+    {
+      "intent": "safety",
+      "phrases": [
+        "break it",
+        "undo",
+        "save",
+        "saved",
+        "lost",
+        "mistake",
+        "mess up",
+        "original",
+        "ruin"
+      ]
+    },
+    {
+      "intent": "tool",
+      "phrases": [
+        "what tool",
+        "which tool",
+        "where do i",
+        "what do i click",
+        "how do i change",
+        "how do i edit",
+        "how do i make",
+        "how do i use",
+        "what do i do",
+        "how do i start",
+        "what next",
+        "how do i measure",
+        "how can i measure",
+        "how to measure"
+      ]
+    },
+    {
+      "intent": "hands",
+      "phrases": [
+        "im lost",
+        "i dont get it",
+        "i dont understand",
+        "confused",
+        "too hard",
+        "simpler",
+        "easier",
+        "easy",
+        "help",
+        "stuck",
+        "hint",
+        "show me",
+        "try by hand",
+        "its hard",
+        "can you help me"
+      ]
+    },
+    {
+      "intent": "wonder",
+      "phrases": [
+        "why did both sides change",
+        "both sides",
+        "both edges",
+        "equal",
+        "same length",
+        "other side",
+        "change together",
+        "why cant i drag it"
+      ]
+    },
+    {
+      "intent": "part",
+      "phrases": [
+        "how big",
+        "how wide",
+        "how tall",
+        "how high",
+        "measure",
+        "measurement",
+        "my part",
+        "does it fit",
+        "will it fit",
+        "what changed",
+        "my hole",
+        "my pin",
+        "my width",
+        "my height",
+        "whats wrong",
+        "what went wrong",
+        "diameter",
+        "rim",
+        "gap",
+        "width",
+        "height",
+        "depth",
+        "my size",
+        "the size",
+        "how much space",
+        "would it fit",
+        "does my pin fit",
+        "will my pin fit",
+        "hole size",
+        "how big is the hol",
+        "what is wrong"
+      ]
+    },
+    {
+      "intent": "harder",
+      "phrases": [
+        "harder",
+        "another example",
+        "challenge",
+        "another way",
+        "what else",
+        "too easy",
+        "can we try"
+      ]
+    },
+    {
+      "intent": "extrude",
+      "phrases": [
+        "extrude",
+        "extrusion",
+        "what is a pull",
+        "pull mean"
+      ]
+    },
+    {
+      "intent": "units_mean",
+      "phrases": [
+        "what is mm",
+        "mm mean",
+        "millimeter",
+        "millimeters",
+        "millimetre",
+        "millimetres"
+      ]
+    },
+    {
+      "intent": "why",
+      "phrases": [
+        "why did it change",
+        "why is that",
+        "explain",
+        "why did that happen",
+        "why is it wrong",
+        "why was i wrong",
+        "why is this wrong",
+        "why am i wrong",
+        "why didnt it change",
+        "why did that change",
+        "how come",
+        "why is my answer wrong",
+        "i guessed",
+        "why not",
+        "i was wrong",
+        "why was that wrong",
+        "why did i get it wrong"
+      ]
+    }
+  ],
+  "cards": {
+    "write": {
+      "title": "Ask me about this part",
+      "observation": "Try “{example}” I can check one size in mm.",
+      "action": "Type a short question here. Press Enter or Ask locally. Your turn in the lesson will wait."
+    },
+    "unknown": {
+      "title": "Help me narrow it down",
+      "observation": "I don’t recognize that one. Try “{example}”",
+      "action": "Or ask “What tool do I need?” For a clue without typing, choose Questions, then Try by hand."
+    },
+    "units": {
+      "title": "Which size should I change?",
+      "observation": "Use one new size in mm, from 0.001 to 999 mm. I won’t guess a unit or add a change.",
+      "action": "For example, use 6.1 mm. Choose a pin, hole, width or height that belongs to this lesson."
+    },
+    "unsupported": {
+      "title": "Let’s check one thing",
+      "observation": "I can’t test that change with this part. Try “{example}”",
+      "action": "Choose Questions, then My part to see what I can check right now."
+    },
+    "origin": {
+      "title": "Why make a drawing remember?",
+      "observation": "CAD means computer-aided design. On paper, a new hole size meant hunting for every view that showed it.",
+      "action": "A computer can rebuild views from one model. Sketch two views. If the hole moves, which marks must follow?"
+    },
+    "browser": {
+      "title": "One piece or one patch?",
+      "observation": "A body is the whole solid. A face is one patch of its skin. An edge is a border. The Browser lists bodies.",
+      "action": "Trace a face with one finger. Now pretend to lift the part. Which pick would include the bottom too?"
+    },
+    "history": {
+      "title": "Find the first step that changed",
+      "observation": "The Browser lists what I have. Design History tells me how I got it. Later steps can borrow an earlier face.",
+      "action": "Look for the first failed step. Which earlier step supplied its shape? Check that before deleting anything."
+    },
+    "sketch": {
+      "title": "A fence for a shape",
+      "observation": "A sketch can fence in a flat patch. Extrude pulls it into a solid. A tiny gap can spoil the fence.",
+      "action": "Trace the loop without lifting your finger. Where should the last end meet the first? Zoom in to check."
+    },
+    "constraint": {
+      "title": "A promise the sketch keeps",
+      "observation": "A constraint limits movement. A length controls size. Equal lets one side borrow another side’s length.",
+      "action": "Imagine a stick of fixed length. Can it slide? Can it turn? Which extra promise would pin one end down?"
+    },
+    "diameter": {
+      "title": "Across or along?",
+      "observation": "Diameter runs all the way across a circle through its center. Radius makes half that trip. Depth goes into the part.",
+      "action": "Use a cup. Trace across its mouth through the middle, then down to the bottom. Which trip would a wider lid change?"
+    },
+    "height": {
+      "title": "I’d look around the corner",
+      "observation": "In Top, points above one another line up. Zoom makes the picture larger. It can’t pull them apart.",
+      "action": "Stack two coins. Look straight down, then from table height. Which view gives away the second coin?"
+    },
+    "clearance": {
+      "title": "Room for a trip",
+      "observation": "Clearance is spare room between parts. More room can help a pin slide. Too much can let a wheel wander.",
+      "action": "Slide a pencil through a wide paper tube. Wiggle it. When would you trade some wiggle for easier assembly?"
+    },
+    "orientation": {
+      "title": "Which way does the hole point?",
+      "observation": "Upright, a hole grows ring by ring. On its side, the roof can sag into the path. That’s my prediction.",
+      "action": "Have a parent vary only print direction. Label the cooled parts. Use one pin and stop at a catch."
+    },
+    "print": {
+      "title": "What the drawing can’t promise",
+      "observation": "I can see the design. I can’t tell how the plastic cooled. One tight spot can stop a whole trip.",
+      "action": "Have a parent try a cool pair gently. Log material, printer, settings, direction and any catch. Never force it."
+    },
+    "safety": {
+      "title": "Keep a way back",
+      "observation": "This lesson opens a practice copy. To keep two versions, use Save As and give each one its own name.",
+      "action": "Check the active name first. Undo only a change you recognize. Then measure the size you expected to get back."
+    },
+    "linked": {
+      "title": "Try that width in your head",
+      "observation": "Right now the width is {actual} mm. At {new} mm, Equal would take the neighboring side to {new} mm too.",
+      "action": "The pull would still be 10 mm. Point to the side you didn’t type. How could you prove it followed?"
+    },
+    "free": {
+      "title": "Same edit, different promise",
+      "observation": "The width would go from {actual} to {new} mm. The separate depth would stay 25 mm. The shelf stays 10 mm tall.",
+      "action": "Trace the edge that must pass the 26 mm doorway. Which direction would you send through first?"
+    },
+    "pull": {
+      "title": "A different stack",
+      "observation": "The tile is {actual} mm tall. A straight pull to {new} mm would keep the 30 by 20 mm foot.",
+      "action": "Stack paper on a book. Which outline stays the same? Which view could tell the two heights apart?"
+    },
+    "rim": {
+      "title": "What will be left?",
+      "observation": "From {actual} to {new} mm across? I’d expect a {radius} mm radius and a {rim} mm rim at the thin edges.",
+      "action": "Trace 10 mm from the center to the edge. Cross off one radius. Which edge has the same strip left?"
+    },
+    "wall": {
+      "title": "We’d reach the outside",
+      "observation": "Only 10 mm separates the center from the nearest edge. A {new} mm opening reaches {radius} mm from the center.",
+      "action": "That leaves no continuous rim there. If the pin needs a closed hole, could you grow the plate instead?"
+    },
+    "clash": {
+      "title": "I’d expect a clash",
+      "observation": "A {hole} mm hole is {difference} mm narrower than a {pin} mm pin. Rigid circles can’t pass like that.",
+      "action": "Sketch the two circles with one center. Trace the pin outside the hole. Which size would you change?"
+    },
+    "equal": {
+      "title": "An exact match on paper",
+      "observation": "A {hole} mm opening and a {pin} mm pin leave no spare width. Even a small bump could catch.",
+      "action": "If it needs to slide, try another pin size. What would leave room on both sides?"
+    },
+    "space": {
+      "title": "Room on the drawing",
+      "observation": "A {hole} mm hole and a {pin} mm pin leave {difference} mm across. Centered, that’s {side} mm per side.",
+      "action": "A real pair can still catch. Ask a parent to try the cooled parts gently. Stop at a snag. Where did it happen?"
+    },
+    "extrude": {
+      "title": "Pull a patch into a solid",
+      "observation": "Extrude sweeps a flat patch along a direction. For a straight pull, its outline makes the sides of the solid.",
+      "action": "Slide a card straight up. Watch one corner travel. Which edge would its path leave behind?"
+    },
+    "units_mean": {
+      "title": "Tiny ticks",
+      "observation": "mm means millimeters. Ten of those short steps make one centimeter. We use them to compare small gaps.",
+      "action": "Find a centimeter on a ruler. Count the spaces from zero. Which unit is closer to a card’s thickness?"
+    }
+  },
+  "tools": {
+    "top": {
+      "title": "Turn the view",
+      "observation": "Find the dial at the top right. +Z looks down. The part keeps its sizes while you change where you stand.",
+      "action": "Try to predict which two corners will line up. Back to task keeps your turn, and Show me can turn the view."
+    },
+    "measure": {
+      "title": "Choose the whole piece",
+      "observation": "Open Bodies in the Browser. Pick Body1. A surface pick can leave the far side out of the measurement.",
+      "action": "When it’s your turn, choose Inspect. Tell me which number runs from the bottom of the parcel to the top."
+    },
+    "depth": {
+      "title": "Which step owns the pull?",
+      "observation": "The sketch sets the footprint here. The pull belongs to Extrude1. Find it in Design History.",
+      "action": "When it’s your turn, double-click Extrude1. Try changing only its distance. What will you measure afterward?"
+    },
+    "width": {
+      "title": "Look for the driving number",
+      "observation": "Open Box stock under Sketches. Find the bottom number. It sets width. The side can have a rule of its own.",
+      "action": "On your edit turn, double-click the width. Finish Sketch and check all three sizes. Which one surprised you?"
+    },
+    "diameter": {
+      "title": "Across or through?",
+      "observation": "Find Hole1 in Design History. Diameter controls the opening. Depth controls how far it goes into the part.",
+      "action": "On your edit turn, double-click Hole1. Before applying, check that the center is still in the same place."
+    },
+    "bore": {
+      "title": "Start at the part that moves",
+      "observation": "Point to the opening the pin must pass through. In Design History, Hole1 sets the diameter of that path.",
+      "action": "On your edit turn, double-click Hole1. Predict the spare width. Compare it with what you get after Apply."
+    }
+  },
+  "rethink": {
+    "A1": {
+      "prediction": {
+        "title": "Tall still matters",
+        "observation": "You noticed a real difference in height. Our puzzle asks if this one picture can show it.",
+        "action": "Look down at a cup. Put another cup under it. Did the top edge spread out?"
+      },
+      "transfer": {
+        "title": "Look for two edges",
+        "observation": "From straight above, the upper edge can cover the lower one.",
+        "action": "Place one hand over the other. Move your head until you see the gap. Where are your eyes now?"
+      }
+    },
+    "A2": {
+      "prediction": {
+        "title": "A drawing can fool my fingers",
+        "observation": "The line around a sketch looks like a border on a box. Only one has another face underneath.",
+        "action": "Pretend to put a sticker on the bottom. Which thing could you turn over?"
+      },
+      "transfer": {
+        "title": "Two limits at once",
+        "observation": "Extra room across the door cannot make up for a low ceiling. We promised to keep the parcel flat.",
+        "action": "Cover the widths with a finger. Check the heights first. Then uncover the widths. Does your choice still work?"
+      }
+    },
+    "B1": {
+      "prediction": {
+        "title": "Which parts of double?",
+        "observation": "Doubling every size would push the bottom corners outside their tracing. We need those corners to stay put.",
+        "action": "Place a book on its own outline. Put a twin on top. What changed for the bottom corners?"
+      },
+      "transfer": {
+        "title": "Stand the sketch up",
+        "observation": "This time the starting outline is the end of a rail. Think of a train moving away from you.",
+        "action": "With one hand, draw a circle in the air. Move it away along the rail. Which step controls the trip?"
+      }
+    },
+    "B2": {
+      "prediction": {
+        "title": "What does Equal remember?",
+        "observation": "You’d be right with two independent sizes. Here one number feeds a promise between two edges.",
+        "action": "I have two equal ribbons. I trade one for a longer ribbon. What must I do to keep my promise?"
+      },
+      "transfer": {
+        "title": "Two ways to get a square",
+        "observation": "My square could have two separate numbers that happen to match. Yours could have one shared rule.",
+        "action": "What small edit on a spare copy would tell our squares apart?"
+      }
+    },
+    "B2b": {
+      "prediction": {
+        "title": "Same start, new rules",
+        "observation": "That’s a good rule for the lid. This shelf has its own number for each direction, even when both say 25.",
+        "action": "Put a finger on each number. Change just the front one. Which finger still covers the original number?"
+      },
+      "transfer": {
+        "title": "Move the labels with the part",
+        "observation": "The door stays put while the shelf turns. The two edges trade jobs.",
+        "action": "Draw the shelf on paper. Label each edge. Turn the paper and read the edge pointing into the cupboard."
+      }
+    },
+    "B3": {
+      "prediction": {
+        "title": "A longer tunnel",
+        "observation": "A deeper tunnel can still be too narrow. We already see daylight at the far end.",
+        "action": "Roll up paper around a pencil. Slide the paper along the pencil. Did it get any wider?"
+      },
+      "transfer": {
+        "title": "Follow one wall",
+        "observation": "The center stayed still. A line through the opening grew at both ends.",
+        "action": "Stretch a band equally to the left and right. If each end moved 2 mm, how much longer would it get?"
+      }
+    },
+    "C1": {
+      "prediction": {
+        "title": "Same plan, two experiments",
+        "observation": "The first slide is useful evidence. The second print may have one little ridge the first one escaped.",
+        "action": "Can you point to a real place where we still need to check?"
+      },
+      "transfer": {
+        "title": "Who changed partners?",
+        "observation": "I can swap a pin, or I can swap a guide. This comparison swapped both at once.",
+        "action": "Draw a box around guide one. What would trying pin B in that guide let you compare?"
+      }
+    },
+    "C2": {
+      "prediction": {
+        "title": "I see the gap you lost",
+        "observation": "When the axle touches the left wall, the gap there disappears. Look all the way across before you decide.",
+        "action": "Slide a coin between two books without moving the books. What happens on the far side?"
+      },
+      "transfer": {
+        "title": "Listen to the order",
+        "observation": "Our first order used the words each side. The new one says in all.",
+        "action": "Make one strip of paper for the whole allowance. If you split it down the middle, how much paper do you have?"
+      }
+    }
+  }
+}
