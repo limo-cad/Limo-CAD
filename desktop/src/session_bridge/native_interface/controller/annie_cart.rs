@@ -8,11 +8,10 @@ const ORDER: f64 = 12.;
 const GAP: f64 = 0.30;
 const EPS: f64 = 1e-6;
 
-pub(super) fn studies(plate: &PlateHole) -> impl Iterator<Item = Idea> {
-    let mut proposals = Vec::new();
+pub(super) fn coupon(plate: &PlateHole) -> bool {
     // Recognise only the fit coupon envelope. Never infer a real printer
     // correction from a random hole in someone's part.
-    if plate
+    plate
         .size
         .into_iter()
         .chain(plate.center)
@@ -20,7 +19,11 @@ pub(super) fn studies(plate: &PlateHole) -> impl Iterator<Item = Idea> {
         .all(|(a, b)| (a - b).abs() < EPS)
         && (6.1..=10.0).contains(&plate.diameter)
         && (plate.diameter * 100. - (plate.diameter * 100.).round()).abs() < EPS
-    {
+}
+
+pub(super) fn studies(plate: &PlateHole) -> impl Iterator<Item = Idea> {
+    let mut proposals = Vec::new();
+    if coupon(plate) {
         let bore = (plate.diameter * 100.).round() / 100.;
         proposals.extend(wheel(bore));
         proposals.extend(pin(bore));
@@ -29,7 +32,7 @@ pub(super) fn studies(plate: &PlateHole) -> impl Iterator<Item = Idea> {
     proposals.into_iter()
 }
 
-fn turn(
+pub(super) fn turn(
     engine: &AppState,
     name: &str,
     diameter: f64,

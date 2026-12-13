@@ -1116,6 +1116,116 @@ fn annie_history_demonstration() {
     private_run("axle", history_demo);
 }
 
+#[test]
+#[ignore = "opens a private Windows CAD window for visual review"]
+fn annie_wheel_order() {
+    private_run("axle", order_lesson);
+}
+
+fn order_lesson(t: &mut Trial) {
+    t.click(&["Turn Annie on"]);
+    t.click(&["Help"]);
+    t.click(&["Annie’s workshop"]);
+    t.sheet("C1 · The bump nobody drew", "order-sheet");
+    t.click(&["Open CAD job"]);
+    t.click(&["Run in new design"]);
+    t.attach_new();
+    t.await_step("C1", "predict");
+    t.click(&["Mute lesson"]);
+    t.click(&["No"]);
+    t.await_step("C1", "practice");
+    assert!(t.control(&["Wheel order"], None).is_none());
+    t.bore(6.3);
+    t.await_step("C1", "transfer");
+    t.click(&["Can’t tell"]);
+    t.await_step("C1", "complete");
+    t.save("Coupon");
+    let session = t.session.clone();
+    let coupon = t.model();
+    let path = t.directory.join("Coupon.limo");
+    let original = fs::read(&path).unwrap();
+    t.click(&["Wheel order"]);
+    let field = |t: &mut Trial, label: &str, value: &str| {
+        let id = t.control(&[label], Some("textbox")).expect("wheel input");
+        t.ui("set_value", json!({"target":id,"value":value}));
+    };
+    field(t, "Outside limit (mm)", "18");
+    field(t, "Minimum rim (mm)", "3");
+    field(t, "Between stops (mm)", "1");
+    t.click(&["Check order"]);
+    t.capture("short-stops");
+    assert!(t.control(&["Build in Creative"], None).is_none());
+    t.click(&["Edit order"]);
+    field(t, "Between stops (mm)", "5.4");
+    t.capture("order");
+    t.click(&["Check order"]);
+    t.capture("predict-volume");
+    t.click(&["Build in Creative"]);
+    let back = |t: &mut Trial| {
+        for _ in 0..6 {
+            let tabs = ["Coupon", "Coupon.limo", "Give a printed pin room"];
+            if t.control(&tabs, None).is_some() {
+                t.click(&tabs);
+            } else {
+                t.click(&["Previous document"]);
+            }
+            t.attach_new();
+            if t.session == session {
+                break;
+            }
+        }
+        assert_eq!(t.session, session);
+        assert_eq!(t.model(), coupon);
+        assert_eq!(fs::read(&path).unwrap(), original);
+        t.await_step("C1", "complete");
+    };
+    t.proposal("Full tread", "FullTread", [18., 18., 5.], [18., 6.3]);
+    back(t);
+    t.proposal(
+        "Narrow tread with hub",
+        "GuideHub",
+        [18., 18., 5.],
+        [18., 6.3],
+    );
+    let hub = t.model();
+    assert_eq!(hub["extrudes"].as_array().unwrap().len(), 2);
+    assert_eq!(hub["extrudes"][0]["extent"]["distance"], 2.5);
+    assert_eq!(hub["extrudes"][1]["extent"]["distance"], 5.);
+    assert!(t.scene()["faces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|face| face["cylinder"]["radius"]
+            .as_f64()
+            .is_some_and(|r| (r - 6.15).abs() < 1e-6)));
+    back(t);
+    t.click(&["Wheel order"]);
+    field(t, "Outside limit (mm)", "13");
+    field(t, "Minimum rim (mm)", "3.5");
+    field(t, "Between stops (mm)", "4.4");
+    t.click(&["Check order"]);
+    t.capture("two-promises");
+    t.click(&["Build in Creative"]);
+    t.proposal(
+        "Raise the wheel limit",
+        "RaiseLimit",
+        [13.3, 13.3, 4.],
+        [13.3, 6.3],
+    );
+    back(t);
+    t.proposal("Change the axle", "ChangeAxle", [13., 13., 4.], [13., 6.]);
+    back(t);
+    t.bore(6.5);
+    t.await_step("C1", "adjust");
+    assert!(t.control(&["Wheel order"], None).is_none());
+    assert!(!t
+        .controls()
+        .iter()
+        .any(|s| s.starts_with("Open Annie idea:")));
+    t.save("Changed");
+    assert_eq!(fs::read(path).unwrap(), original);
+}
+
 fn history_demo(t: &mut Trial) {
     t.click(&["Turn Annie on"]);
     t.click(&["Help"]);

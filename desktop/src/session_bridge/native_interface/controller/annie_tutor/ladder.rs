@@ -130,6 +130,17 @@ pub(in super::super) fn verified(
     }
 }
 
+pub(in super::super) fn coupon(
+    world: &World,
+    receipt: &DocumentReceipt,
+    body: u64,
+    bore: u16,
+) -> bool {
+    installed(world, receipt)
+        .and_then(|scene| through(scene, body, 8., 10., [15.], [f64::from(bore) / 100.]))
+        .is_some()
+}
+
 fn restored(scene: &SolidSceneDto, body: u64) -> Option<EdgeId> {
     let [edge] = through(scene, body, 8., 10., [15.], [6.])?;
     Some(edge)

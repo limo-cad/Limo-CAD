@@ -1,0 +1,312 @@
+//! Local wheel studies for a completed bore lesson. The order follows the
+//! source receipt. No text or shape is sent to an inference provider.
+use super::*;
+use limo_cad_occt::measurement::{MeasurementRequest, MeasurementSelection, MeasurementTarget};
+use serde::Deserialize;
+use std::sync::LazyLock;
+
+const EPS: f64 = 1e-6;
+// Dimensions are in hundredths of a mm until the CAD boundary. This keeps
+// the exact-fit decision stable, including on the 12.30 mm limit.
+const END_PLAY: u16 = 40;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in super::super) struct Brief {
+    outside: u16,
+    rim: u16,
+    stops: u16,
+    bore: u16,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Words {
+    title: String,
+    observation: String,
+    action: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Book {
+    fields: [String; 3],
+    start: Words,
+    invalid: [Words; 3],
+    conflict: Words,
+    impossible: Words,
+    boundary: Words,
+    compare: Words,
+    flat: Words,
+    stepped: Words,
+    taller: Words,
+    smaller: Words,
+}
+
+static BOOK: LazyLock<Book> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../assets/annie/learning/wheel-order.json"
+    )))
+    .expect("validated wheel lesson")
+});
+
+pub(in super::super) fn fields() -> &'static [String; 3] {
+    &BOOK.fields
+}
+
+pub(in super::super) fn number(input: &str) -> Option<u16> {
+    let s = input.trim();
+    if s.is_empty() || s.len() > 6 || !s.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        return None;
+    }
+    let (whole, frac) = s.split_once('.').unwrap_or((s, ""));
+    if whole.is_empty() || s.ends_with('.') || frac.len() > 2 || frac.contains('.') {
+        return None;
+    }
+    let fraction = if frac.is_empty() {
+        0
+    } else {
+        frac.parse::<u16>().ok()? * if frac.len() == 1 { 10 } else { 1 }
+    };
+    whole
+        .parse::<u16>()
+        .ok()?
+        .checked_mul(100)?
+        .checked_add(fraction)
+}
+fn mm(n: u16) -> f64 {
+    f64::from(n) / 100.
+}
+
+pub(in super::super) fn quote(
+    bore: u16,
+    values: [Option<u16>; 3],
+    editing: bool,
+) -> (super::super::annie::Finding, Option<Brief>) {
+    let invalid = [1000..=8000, 50..=1200, 240..=2040]
+        .iter()
+        .zip(values)
+        .position(|(range, v)| v.is_none_or(|n| !range.contains(&n)));
+    let [outside, rim, stops] = values.map(Option::unwrap_or_default);
+    let required = bore.saturating_add(rim.saturating_mul(2));
+    let remaining = outside.saturating_sub(2 * rim.min(1200));
+    let mut brief = None;
+    let card = if editing {
+        &BOOK.start
+    } else if let Some(i) = invalid {
+        &BOOK.invalid[i]
+    } else if remaining < 230 {
+        &BOOK.impossible
+    } else {
+        brief = Some(Brief {
+            outside,
+            rim,
+            stops,
+            bore,
+        });
+        match outside.cmp(&required) {
+            std::cmp::Ordering::Less => &BOOK.conflict,
+            std::cmp::Ordering::Equal => &BOOK.boundary,
+            std::cmp::Ordering::Greater => &BOOK.compare,
+        }
+    };
+    let render = |s: &str| {
+        s.replace("{bore}", &mm(bore).to_string())
+            .replace("{limit}", &mm(outside).to_string())
+            .replace("{need}", &mm(required).to_string())
+            .replace("{rim}", &mm(rim).to_string())
+            .replace("{width}", &mm(stops.saturating_sub(END_PLAY)).to_string())
+            .replace("{shaft}", &mm(remaining.saturating_sub(30)).to_string())
+    };
+    (
+        super::super::annie::Finding {
+            title: card.title.clone(),
+            observation: render(&card.observation),
+            action: render(&card.action),
+            body_id: None,
+            lesson: None,
+        },
+        brief,
+    )
+}
+
+struct Wheel {
+    engine: AppState,
+    volume: f64,
+}
+
+fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, String> {
+    let engine = AppState::new();
+    let tread = if hub.is_some() { width / 2. } else { width };
+    cart::turn(&engine, "Tread", outer, tread, false)?;
+    if let Some(d) = hub {
+        cart::turn(&engine, "Guide hub", d, width, true)?;
+    }
+    drill(&engine, 0., 0., bore)?;
+    let scene = engine.solid_scene_snapshot();
+    let [body] = scene.bodies.as_slice() else {
+        return Err("Expected a single wheel".into());
+    };
+    if !scene.errors.is_empty() {
+        return Err("Could not rebuild wheel".into());
+    }
+    // A blind hole (or a buried creation plane) can have the right diameter.
+    // Require both exact circular rims on the same coaxial cylindrical face.
+    let span = |d: f64, low: f64, high: f64| {
+        body.faces.iter().any(|f| {
+            f.outer_shell == Some(true)
+                && f.cylinder.as_ref().is_some_and(|c| {
+                    (c.radius * 2. - d).abs() < EPS
+                        && c.origin.x.hypot(c.origin.y) < EPS
+                        && (c.axis.z.abs() - 1.).abs() < EPS
+                })
+                && [low, high].iter().all(|z| {
+                    body.edges.iter().any(|e| {
+                        f.edge_keys.contains(&e.key)
+                            && e.circle.as_ref().is_some_and(|c| {
+                                c.closed
+                                    && (c.radius * 2. - d).abs() < EPS
+                                    && (c.normal.z.abs() - 1.).abs() < EPS
+                                    && c.center.x.hypot(c.center.y) < EPS
+                                    && (c.center.z - z).abs() < EPS
+                            })
+                    })
+                })
+        })
+    };
+    if !span(bore, 0., width)
+        || !span(outer, 0., tread)
+        || hub.is_some_and(|d| !span(d, tread, width))
+    {
+        return Err("Wheel sections did not match".into());
+    }
+    let report = engine
+        .prepare_measurement_review(&MeasurementRequest {
+            selections: vec![MeasurementSelection {
+                body_id: body.id,
+                occurrence_id: None,
+                target: MeasurementTarget::Body,
+            }],
+        })?
+        .inspect()?;
+    engine.validate_measurement_review(&report)?;
+    let measured = &report.report().selections[0];
+    let volume = measured.volume.ok_or("Wheel volume unavailable")?;
+    let expected = std::f64::consts::FRAC_PI_4
+        * ((outer * outer - bore * bore) * tread
+            + hub.map_or(0., |d| (d * d - bore * bore) * (width - tread)));
+    if !volume.is_finite()
+        || (volume - expected).abs() > EPS
+        || !measured.size.is_some_and(|size| {
+            size.into_iter()
+                .zip([outer, outer, width])
+                .all(|(a, b)| (a - b).abs() < EPS)
+        })
+    {
+        return Err("Wheel dimensions or volume differ".into());
+    }
+    Ok(Wheel { engine, volume })
+}
+
+impl Brief {
+    fn compare(self) -> Result<Vec<Idea>, String> {
+        let outside = mm(self.outside);
+        let width = mm(self.stops - END_PLAY);
+        let bore = mm(self.bore);
+        let need = self.bore + 2 * self.rim;
+        let minimum = mm(need);
+        let reduced = mm(self.outside - 2 * self.rim);
+        let shaft = mm((self.outside - 2 * self.rim).saturating_sub(30));
+        let mut ideas = Vec::new();
+        let full = build(outside.max(minimum), bore, width, None)?;
+        let reference = full.volume;
+        let offer = |wheel: Wheel, words: &'static Words| {
+            let evidence = words
+                .observation
+                .replace("{bore}", &bore.to_string())
+                .replace("{limit}", &outside.to_string())
+                .replace("{need}", &minimum.to_string())
+                .replace("{width}", &width.to_string())
+                .replace("{reduced}", &reduced.to_string())
+                .replace("{shaft}", &shaft.to_string())
+                .replace("{volume}", &format!("{:.2}", wheel.volume))
+                .replace(
+                    "{saving}",
+                    &format!("{:.1}", 100. * (1. - wheel.volume / reference)),
+                );
+            finish(wheel.engine, &words.title, evidence, &words.action)
+        };
+        if self.outside < need {
+            ideas.push(offer(full, &BOOK.taller)?);
+            ideas.push(offer(build(outside, reduced, width, None)?, &BOOK.smaller)?);
+        } else {
+            ideas.push(offer(full, &BOOK.flat)?);
+            if self.outside > need {
+                ideas.push(offer(
+                    build(outside, bore, width, Some(minimum))?,
+                    &BOOK.stepped,
+                )?);
+            }
+        }
+        Ok(ideas)
+    }
+
+    pub(super) fn studies(
+        self,
+        plate: &limo_cad_session_publication::annie::finding::PlateHole,
+    ) -> Result<Vec<Arc<Idea>>, &'static str> {
+        if (plate.diameter - mm(self.bore)).abs() > EPS || !cart::coupon(plate) {
+            return Err("Check the coupon again");
+        }
+        self.compare()
+            .map(|v| v.into_iter().map(Arc::new).collect())
+            .map_err(|_| "Wheel did not pass Measure")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn enter(bore: u16, outside: &str, rim: &str, stops: &str) -> Option<Brief> {
+        quote(bore, [outside, rim, stops].map(number), false).1
+    }
+    #[test]
+    fn annie_order_rejects_ambiguous_sizes_and_makes_the_boundary_explicit() {
+        for input in [
+            "", "2 mm", "-1", "0.005", "1.2.3", "1e1", "655.36", "NaN", "12.",
+        ] {
+            assert_eq!(number(input), None, "{input}");
+        }
+        for (d, r, z) in [
+            ("9.99", "1", "5"),
+            ("12", "0.4", "3"),
+            ("18", "3", "2"),
+            ("12", "5", "5"),
+        ] {
+            assert!(enter(630, d, r, z).is_none());
+        }
+        let flat = enter(630, "12.30", "3", "4.4").unwrap().compare().unwrap();
+        assert_eq!(flat.len(), 1);
+        let trade = enter(830, "13", "3", "4.4").unwrap().compare().unwrap();
+        assert_eq!(trade.len(), 2);
+        assert!(trade[0].evidence.contains("14.3"));
+        assert!(trade[1].evidence.contains("6.7 mm"));
+    }
+    #[test]
+    fn annie_order_measures_the_hub_before_promising_a_saving() {
+        for (bore, d, r, z) in [
+            (630, "18", "3", "5.4"),
+            (830, "22.5", "2.25", "6.4"),
+            (630, "12.31", "3", "2.40"),
+        ] {
+            let brief = enter(bore, d, r, z).unwrap();
+            let wheel = brief.compare().unwrap();
+            assert_eq!(wheel.len(), 2);
+            assert!(wheel.iter().all(|i| !i.evidence.contains('{')));
+            let full = mm(brief.outside).powi(2) - mm(bore).powi(2);
+            let cut = mm(brief.outside).powi(2) - mm(bore + 2 * brief.rim).powi(2);
+            let saving = 50. * cut / full;
+            assert!((0.0..50.).contains(&saving));
+            assert!(wheel[1].evidence.contains(&format!("{saving:.1}%")));
+        }
+    }
+}

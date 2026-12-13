@@ -139,6 +139,8 @@ struct Visual {
     inspectable: bool,
     openings: bool,
     restored_rim: bool,
+    wheel_order: bool,
+    can_build: bool,
     practice: bool,
     tutor: bool,
     choices: Option<([&'static str; 2], Step)>,
@@ -173,6 +175,8 @@ pub(crate) enum Command {
     ExplainLesson,
     Discuss(Option<Topic>),
     QuestionInput,
+    OrderInput(usize),
+    BuildOrder,
     Ask,
     Page(usize),
     TutorAudio,
@@ -184,6 +188,8 @@ pub(crate) enum Command {
 
 #[derive(Resource, Default)]
 struct Interaction {
+    coupon: Option<(u64, u16)>,
+    order: [Option<u16>; 3],
     query: annie_tutor::Query,
     topic: Option<Topic>,
     page: usize,
@@ -261,6 +267,8 @@ impl Interaction {
     }
 
     fn reset(&mut self) {
+        self.order = [None; 3];
+        self.coupon = None;
         self.topic = None;
         self.query = Default::default();
         self.extra = None;
@@ -334,7 +342,10 @@ pub(crate) fn reduce(
     if !super::super::is_activation(&action.control.input)
         && !matches!(
             (command, &action.control.input),
-            (Command::QuestionInput, ControlInput::SetValue(_))
+            (
+                Command::QuestionInput | Command::OrderInput(_),
+                ControlInput::SetValue(_)
+            )
         )
     {
         return Err("Activate an Annie note control".into());
@@ -407,11 +418,33 @@ pub(crate) fn reduce(
     }
     if matches!(
         command,
-        Command::Discuss(_) | Command::QuestionInput | Command::Ask
+        Command::Discuss(_)
+            | Command::QuestionInput
+            | Command::Ask
+            | Command::OrderInput(_)
+            | Command::BuildOrder
     ) {
         let (shown, _) = current.assessment.ok_or("The task has changed")?;
         if tutor != Some(shown.1) || rejected.is_some() || current.page != 0 {
             return Err("Return to the current task first".into());
+        }
+        if command == Command::BuildOrder {
+            let (body, bore) = current.coupon.ok_or("Check your coupon again")?;
+            if current.topic != Some(Topic::Quote) || shown.1 != annie_tutor::Phase::Complete {
+                return Err("Review the current order first".into());
+            }
+            let (_, order) = annie_creative::order::quote(bore, current.order, false);
+            let receipt = workspace::DocumentReceipt {
+                owner: action.context.clone(),
+                revision,
+            };
+            if !annie_tutor::ladder::coupon(world, &receipt, body, bore) {
+                return Err("Check the opening again".into());
+            }
+            let result =
+                annie_creative::submit(world, receipt, order.ok_or("Check the wheel sizes")?)?;
+            panel::discuss(world, handle, action, Command::Discuss(None))?;
+            return Ok(result);
         }
         return panel::discuss(world, handle, action, command);
     }
@@ -845,6 +878,13 @@ impl State {
             interaction.page = 0;
         }
         interaction.assessment = assessment;
+        let coupon = assessment.and_then(|((a, phase), step)| {
+            (a.fit_coupon() && phase == annie_tutor::Phase::Complete && step == Step::Complete)
+                .then_some(part)
+                .flatten()
+                .map(|p| (p.body, (p.actual * 100.).round() as u16))
+        });
+        interaction.coupon = coupon;
         let extra = coaching.as_ref().filter(|_| in_lesson && !has_rejection);
         if interaction.extra.as_ref() != extra {
             if interaction.page > 0 {
@@ -855,8 +895,14 @@ impl State {
             interaction.page = 0;
         }
         let topic = interaction.topic;
+        let mut can_build = false;
         let aside = progress.zip(topic).map(|(p, q)| {
-            if assessment.is_some_and(|(_, step)| step == Step::Repair)
+            if let (Some((_, bore)), Topic::Order | Topic::Quote) = (coupon, q) {
+                let (note, study) =
+                    annie_creative::order::quote(bore, interaction.order, q == Topic::Order);
+                can_build = study.is_some();
+                note
+            } else if assessment.is_some_and(|(_, step)| step == Step::Repair)
                 && (q == Topic::Part
                     || (q == Topic::Reply
                         && matches!(
@@ -926,7 +972,10 @@ impl State {
                 .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),
             teaching: in_lesson,
             viseme: interaction.job.as_ref().and_then(annie_voice::Job::viseme),
-            expression: if matches!(topic, Some(Topic::Menu | Topic::Challenge | Topic::Write)) {
+            expression: if matches!(
+                topic,
+                Some(Topic::Menu | Topic::Challenge | Topic::Write | Topic::Order)
+            ) {
                 AnnieExpression::Question
             } else if topic.is_some() || page > 0 {
                 AnnieExpression::Explain
@@ -960,7 +1009,7 @@ impl State {
         };
         // Reserve enough space for the answer chooser and a running voice.
         let height: f32 = if tutor.is_some() {
-            if page_count > 1 || topic == Some(Topic::Menu) {
+            if page_count > 1 || matches!(topic, Some(Topic::Menu | Topic::Order)) {
                 394.
             } else {
                 362.
@@ -979,6 +1028,8 @@ impl State {
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
             lines,
             lesson,
+            wheel_order: coupon.is_some(),
+            can_build,
             restored_rim: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.restore()),
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             inspectable: (!has_rejection
@@ -1013,7 +1064,7 @@ impl State {
         };
         // Keep focus, composition and unsent text through a window resize.
         if let Some(card) = self.card.as_mut().filter(|c| {
-            visual.topic == Some(Topic::Write)
+            matches!(visual.topic, Some(Topic::Write | Topic::Order))
                 && c.visual.topic == visual.topic
                 && c.visual.bounds != visual.bounds
         }) {

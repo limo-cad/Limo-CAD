@@ -13,9 +13,30 @@ pub(super) fn discuss(
 ) -> Result<Value, String> {
     let mut current = world.resource_mut::<Interaction>();
     let topic = match command {
+        Discuss(Some(Topic::Order)) if current.coupon.is_none() => {
+            return Err("Finish a fit coupon first".into())
+        }
         Discuss(t) => {
             current.query = Default::default();
             t
+        }
+        Ask if current.topic == Some(Topic::Order) && current.coupon.is_some() => {
+            Some(Topic::Quote)
+        }
+        OrderInput(index) if current.topic == Some(Topic::Order) => {
+            let ControlInput::SetValue(value) = &action.control.input else {
+                return Ok(json!({"draft":true}));
+            };
+            let entry = current.order.get_mut(index).ok_or("Unknown wheel size")?;
+            *entry = annie_creative::order::number(value);
+            let mut control = world
+                .get_mut::<InterfaceControl>(Entity::from_bits(action.control.key.0))
+                .ok_or("Order closed")?;
+            let Field::Text { value: field, .. } = &mut control.field else {
+                return Err("Wheel field changed".into());
+            };
+            field.clone_from(value);
+            return Ok(json!({"draft":true}));
         }
         QuestionInput | Ask if current.topic == Some(Topic::Write) => {
             if let ControlInput::SetValue(value) = &action.control.input {
@@ -36,7 +57,7 @@ pub(super) fn discuss(
     current.job = None;
     current.status = "";
     current.topic = topic;
-    current.auto_read = topic.is_some() && topic != Some(Topic::Write);
+    current.auto_read = topic.is_some() && !matches!(topic, Some(Topic::Write | Topic::Order));
     handle.request_redraw();
     Ok(json!({"question":topic}))
 }
@@ -97,6 +118,12 @@ pub(super) fn pages(
 type Row = Vec<(&'static str, NativeCommand)>;
 pub(super) fn controls(v: &Visual) -> Vec<Row> {
     let mut rows = Vec::new();
+    if v.topic == Some(Topic::Order) {
+        return vec![vec![
+            ("Check order", Annie(Ask)),
+            ("Back to task", Annie(Discuss(None))),
+        ]];
+    }
     if v.topic == Some(Topic::Write) {
         return vec![vec![
             ("Ask locally", Annie(Ask)),
@@ -135,6 +162,15 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
     if let Some(topic) = v.topic {
         let ask = |topic| Annie(Discuss(Some(topic)));
         match topic {
+            Topic::Quote => {
+                if v.can_build {
+                    rows.push(vec![("Build in Creative", Annie(BuildOrder))]);
+                }
+                rows.push(vec![
+                    ("Edit order", ask(Topic::Order)),
+                    ("Back to task", Annie(Discuss(None))),
+                ]);
+            }
             Topic::Menu => {
                 rows.push(vec![
                     ("My part", ask(Topic::Part)),
@@ -215,6 +251,9 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
     }
     if !actions.is_empty() {
         rows.push(actions);
+    }
+    if v.wheel_order && v.page == 0 {
+        rows.push(vec![("Wheel order", Annie(Discuss(Some(Topic::Order))))]);
     }
     if let Some(demo) = v.demonstration {
         let mut help = vec![("Questions", Annie(Discuss(Some(Topic::Menu))))];
@@ -299,11 +338,37 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             bevy::picking::Pickable::IGNORE,
         ));
     }
-    if visual.topic == Some(Topic::Write) {
-        let mut control = InterfaceControl::button(SURFACE, "Your question");
-        control.owned_keys = vec![KeyChord::plain("Enter")];
+    let order = visual.topic == Some(Topic::Order);
+    let count = if order {
+        3
+    } else {
+        usize::from(visual.topic == Some(Topic::Write))
+    };
+    for index in 0..count {
+        let (mut control, command, value) = if order {
+            let label = &annie_creative::order::fields()[index];
+            world.spawn((
+                ChildOf(panel),
+                Text::new(label.clone()),
+                theme.text(&assets, 12., FontWeight::NORMAL),
+                TextColor(theme.ink),
+                bevy::picking::Pickable::IGNORE,
+            ));
+            let number = world.resource::<Interaction>().order[index];
+            (
+                InterfaceControl::button(SURFACE, label.as_str()),
+                OrderInput(index),
+                number
+                    .map(|v| (f64::from(v) / 100.).to_string())
+                    .unwrap_or_default(),
+            )
+        } else {
+            let mut control = InterfaceControl::button(SURFACE, "Your question");
+            control.owned_keys = vec![KeyChord::plain("Enter")];
+            (control, QuestionInput, String::new())
+        };
         control.field = Field::Text {
-            value: String::new(),
+            value,
             selection: None,
             read_only: false,
         };
@@ -326,11 +391,12 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
         .expect("question is a text field");
         world.flush();
         world.entity_mut(input).insert(ChildOf(panel));
-        if bind_command(world, input, Annie(QuestionInput)).is_err() {
+        if bind_command(world, input, Annie(command)).is_err() {
             world.despawn(input);
         } else if let Some(owner) = world
             .resource::<NativeInterfaceHandle>()
             .presented_context()
+            .filter(|_| index == 0)
         {
             interface_shell::fields::request_focus(world, input, &owner);
         }

@@ -362,6 +362,8 @@ pub(in super::super) fn feedback(
 pub(crate) enum Topic {
     Menu,
     Write,
+    Order,
+    Quote,
     Reply,
     Part,
     Hands,
@@ -385,7 +387,7 @@ pub(in super::super) fn discuss(
         _ => None,
     };
     let card = match topic {
-        Topic::Write | Topic::Reply => {
+        Topic::Order | Topic::Quote | Topic::Write | Topic::Reply => {
             return super::questions::reply((activity, phase), part, Query::Lesson("write"))
         }
         Topic::Menu => &dialogue.menu,
