@@ -2964,6 +2964,21 @@ fn standard_help_walkthroughs() {
                 "Solid · Measure distance along an axis",
                 "axis-span",
             ),
+            (
+                "local axes",
+                "Solid · Measure distance along an axis",
+                "local-axes",
+            ),
+            (
+                "hidden body",
+                "Everyday · Browser and visibility",
+                "body-visibility",
+            ),
+            (
+                "missing hole",
+                "Everyday · Design History and rollback",
+                "missing-hole",
+            ),
             ("joint", "Assembly · Joint", "joint"),
             ("pocket", "CAM · 2D pocket", "pocket"),
             (
@@ -3034,6 +3049,59 @@ fn standard_help_walkthroughs() {
         t.click(&["Back to guided examples"]);
         t.click(&["Back to Help"]);
         t.click(&["Close example"]);
+        assert_eq!(t.model(), before);
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
+
+#[test]
+#[ignore = "compares complete local MCP responses with the same sources as the Finder"]
+fn standard_help_articles() {
+    use limo_cad_help::{guides, lessons};
+    private_run("axle", |t| {
+        let before = t.model();
+        for (query, id) in [
+            ("secondary units", "measure_precision"),
+            ("local axes", "measure_delta"),
+            ("missing hole", "history"),
+            ("hidden body", "browser"),
+        ] {
+            let result = t.tool(
+                "cad_help",
+                json!({"action":"search","query":query,"limit":5}),
+            );
+            assert!(
+                result["hits"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|hit| { hit["id"] == format!("guides.{id}") }),
+                "Missing {id} for {query}"
+            );
+        }
+        let pages = guides::all()
+            .iter()
+            .map(|g| g.page())
+            .chain(lessons::ALL.map(|id| lessons::page("en", id)));
+        let mut checked = std::collections::BTreeSet::new();
+        let mut bytes = 0;
+        for source in pages {
+            let response = t.tool("cad_help", json!({"action":"get","id":source.id}));
+            assert_eq!(response["id"], source.id);
+            assert_eq!(response["truncated"], false, "{}", source.id);
+            assert_eq!(response["body"], source.body, "{}", source.id);
+            for section in ["get stuck", "Try a change", "Compare your reasoning"] {
+                assert!(
+                    source.body.contains(section),
+                    "{} lacks {section}",
+                    source.id
+                );
+            }
+            bytes += source.body.len();
+            assert!(checked.insert(source.id));
+        }
+        assert_eq!(checked.len(), guides::all().len() + lessons::ALL.len());
+        eprintln!("{} complete local articles, {bytes} bytes", checked.len());
         assert_eq!(t.model(), before);
         assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
     });
@@ -3267,6 +3335,300 @@ fn standard_help_measure_choices() {
     }
 }
 
+fn group_control<'a>(ui: &'a Value, name: &str) -> &'a Value {
+    ui["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        .find(|c| {
+            c["label"]
+                .as_str()
+                .is_some_and(|s| s.eq_ignore_ascii_case(name))
+                && c["expanded"].is_boolean()
+                && c["disabled"] != true
+        })
+        .unwrap_or_else(|| panic!("Missing ribbon menu {name}"))
+}
+
+#[test]
+#[ignore = "solid ribbon overflow and menu commands on an isolated Windows copy"]
+fn standard_help_ribbon_input() {
+    for (theme, scale) in [("dark", 1.75), ("light", 1.5)] {
+        private_display("print-fit", theme, scale, |t| {
+            let original = t.model();
+            t.capture("before-menu");
+            for (name, item) in [
+                ("Repeat", "Rectangular Pattern"),
+                ("Reference", "Offset Plane"),
+                ("Assembly", "Joint"),
+                ("Check", "Measure"),
+            ] {
+                let current = t.ui("inspect", json!({}));
+                let group = group_control(&current["ui"], name);
+                assert_eq!(group["expanded"], false);
+                let target = &group["id"];
+                t.ui("key", json!({"target":target,"key":"Enter"}));
+                pause(350);
+                t.capture(name);
+                let opened = t.ui("inspect", json!({}));
+                assert_eq!(group_control(&opened["ui"], name)["expanded"], true);
+                let entry = opened["ui"]["surfaces"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|s| s["name"] == "workbench-menu")
+                    .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+                    .find(|c| c["label"] == item && c["disabled"] != true)
+                    .unwrap_or_else(|| panic!("Missing {item} in {name}"));
+                if name == "Check" {
+                    t.ui("click", json!({"target":entry["id"]}));
+                    t.click(&["Close Measure"]);
+                } else {
+                    t.ui("key", json!({"target":entry["id"],"key":"Escape"}));
+                }
+                pause(300);
+                let closed = t.ui("inspect", json!({}));
+                assert_eq!(group_control(&closed["ui"], name)["expanded"], false);
+            }
+            assert_eq!(original, t.model());
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+#[test]
+#[ignore = "verify both published assemblies independently of the creation session"]
+fn standard_help_reopen_frames() {
+    for (name, points, distance, x, y) in [
+        (
+            "frames/QuarterTurn",
+            [[0., 20., 8.], [20., 35., 8.]],
+            25,
+            15,
+            -20,
+        ),
+        (
+            "frames/TwoStops",
+            [[27., 0., 10.], [36., 12., 10.]],
+            15,
+            -12,
+            9,
+        ),
+    ] {
+        private_run(name, |t| {
+            let before = t.model();
+            let document = t.tool("assembly_document", json!({}));
+            let pair = document["component_structure"]["occurrences"]
+                .as_array()
+                .unwrap();
+            assert_eq!(pair.len(), 2);
+            assert_ne!(pair[0]["id"], pair[1]["id"]);
+            assert_eq!(pair[0]["component_id"], pair[1]["component_id"]);
+            t.click(&["Top", "Top view"]);
+            pause(680);
+            t.click(&["Fit"]);
+            pause(600);
+            t.click(&["Measure"]);
+            measure_choice(t, "Selection filter", "vertex");
+            for point in points {
+                t.ui("viewport", json!({"gesture":"click","world":point}));
+                pause(400);
+            }
+            measure_choice(t, "XYZ delta", "second");
+            t.capture("reopened");
+            expect_reading(t, &format!("Copy Minimum distance: {distance}.000 mm"));
+            expect_reading(t, &format!("Copy Δ X: {x}.000 mm"));
+            expect_reading(t, &format!("Copy Δ Y: {y}.000 mm"));
+            t.click(&["Close Measure"]);
+            assert_eq!(before, t.model());
+            let changed = t.tool("assembly_set_occurrence_pose", json!({"occurrence_id":pair[1]["id"],"local_pose":{"translation":[60.,0.,0.],"rotation":[0.,0.,0.,1.]}}));
+            assert!(!changed.is_null());
+            pause(500);
+            let new = t.tool("assembly_document", json!({}));
+            let updated = &new["component_structure"]["occurrences"];
+            assert_eq!(updated[0], pair[0]);
+            assert_eq!(
+                updated[1]["local_pose"]["translation"][0].as_f64(),
+                Some(60.)
+            );
+            t.save("Moved");
+        });
+    }
+}
+
+#[test]
+#[ignore = "Measure on a Browser body, miss a vertex, recover and roll history both ways"]
+fn standard_help_measure_history() {
+    private_display("print-fit", "dark", 1.75, |t| {
+        let original = t.model();
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        t.click(&["Body1", "Body 1"]);
+        t.click(&["Measure"]);
+        t.capture("from-browser");
+        expect_reading(t, "Copy Size X: 30.000 mm");
+        measure_choice(t, "Selection filter", "vertex");
+        for (i, point) in [[0., 0., 8.], [9., 6., 8.], [0., 20., 8.]]
+            .into_iter()
+            .enumerate()
+        {
+            t.ui("viewport", json!({"gesture":"click","world":point}));
+            pause(480);
+            if i == 1 {
+                t.capture("missed-vertex");
+                expect_reading(t, "Copy Position X: 0.000 mm");
+                assert!(!t
+                    .controls()
+                    .iter()
+                    .any(|s| s.starts_with("Copy Minimum distance")));
+            }
+        }
+        expect_reading(t, "Copy Minimum distance: 20.000 mm");
+        t.capture("recovered");
+        t.click(&["Close Measure"]);
+        pause(350);
+        t.capture("restored-pick");
+        assert_eq!(original, t.model());
+        t.click(&["Hide Body1", "Hide Body 1"]);
+        pause(400);
+        t.capture("hidden-body");
+        assert_eq!(
+            original["document"]["history"],
+            t.model()["document"]["history"]
+        );
+        t.click(&["Show Body1", "Show Body 1"]);
+        pause(400);
+        t.capture("visible-body");
+        assert_eq!(
+            original["document"]["history"],
+            t.model()["document"]["history"]
+        );
+        t.click(&["Previous feature"]);
+        pause(550);
+        assert_eq!(t.model()["document"]["history"]["rollback_index"], 2);
+        assert!(!t.scene()["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["circle"].is_object()));
+        t.capture("earlier");
+        t.click(&["Next feature"]);
+        pause(550);
+        assert_eq!(t.model()["document"]["history"]["rollback_index"], 3);
+        assert!(t.scene()["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["circle"]["radius"] == 3.15));
+        t.capture("returned");
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.save("Returned");
+    });
+}
+
+#[test]
+#[ignore = "create a second, independently editable challenge with a different turn"]
+fn standard_help_frame_transfer() {
+    private_run("independent-square", |t| {
+        t.click(&["Turn Annie on"]);
+        t.resize(false, false, 27, [27., 25., 10.]);
+        t.click(&["Turn Annie off"]);
+        let assembly = t.tool("assembly_document", json!({}));
+        let original = &assembly["component_structure"]["occurrences"][0];
+        let q = std::f64::consts::FRAC_1_SQRT_2;
+        let turned = t.tool(
+            "assembly_create_occurrence",
+            json!({
+                "component_id":original["component_id"],"name":"Clockwise",
+                "local_pose":{"translation":[36.,39.,0.],"rotation":[0.,0.,-q,q]}
+            }),
+        );
+        assert_ne!(original["id"], turned["id"]);
+        pause(650);
+        t.save("TwoStops");
+        let original = t.model();
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        t.click(&["Fit"]);
+        pause(650);
+        t.click(&["Measure"]);
+        measure_choice(t, "Selection filter", "vertex");
+        for point in [[27., 0., 10.], [36., 12., 10.]] {
+            t.ui("viewport", json!({"gesture":"click","world":point}));
+            pause(420);
+        }
+        for (frame, x, y) in [("global", 9, 12), ("second", -12, 9)] {
+            measure_choice(t, "XYZ delta", frame);
+            t.capture(frame);
+            expect_reading(t, "Copy Minimum distance: 15.000 mm");
+            expect_reading(t, &format!("Copy Δ X: {x}.000 mm"));
+            expect_reading(t, &format!("Copy Δ Y: {y}.000 mm"));
+        }
+        t.click(&["Close Measure"]);
+        assert_eq!(original, t.model());
+    });
+}
+
+#[test]
+#[ignore = "two instances of the same editable part in an isolated Windows window"]
+fn standard_help_rotated_frame() {
+    private_run("print-fit", |t| {
+        let assembly = t.tool("assembly_document", json!({}));
+        let original = &assembly["component_structure"]["occurrences"][0];
+        assert!(original["component_id"].is_number());
+        let q = std::f64::consts::FRAC_1_SQRT_2;
+        let turned = t.tool(
+            "assembly_create_occurrence",
+            json!({
+                "component_id":original["component_id"],"name":"Quarter turn",
+                "local_pose":{"translation":[20.,35.,0.],"rotation":[0.,0.,q,q]}
+            }),
+        );
+        assert_ne!(original["id"], turned["id"]);
+        pause(650);
+        t.save("QuarterTurn");
+        let before = t.model();
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        t.click(&["Fit"]);
+        pause(650);
+        t.capture("two-frames");
+        t.click(&["Measure"]);
+        measure_choice(t, "Selection filter", "vertex");
+        // Same 20 by 15 offset, expressed in either occurrence's coordinates.
+        let points = [[0., 20., 8.], [20., 35., 8.]];
+        for (reverse, global, local) in
+            [(false, [20, 15], [15, -20]), (true, [-20, -15], [-15, 20])]
+        {
+            t.click(&["Clear measurement selections"]);
+            for index in [usize::from(reverse), usize::from(!reverse)] {
+                t.ui(
+                    "viewport",
+                    json!({"gesture":"click", "world":points[index]}),
+                );
+                pause(420);
+            }
+            for (frame, expected) in [
+                ("global", global),
+                ("first", if reverse { local } else { global }),
+                ("second", if reverse { global } else { local }),
+            ] {
+                measure_choice(t, "XYZ delta", frame);
+                let order = if reverse { "return" } else { "out" };
+                t.capture(&format!("{order}-{frame}"));
+                expect_reading(t, "Copy Minimum distance: 25.000 mm");
+                for (axis, value) in ["X", "Y"].into_iter().zip(expected) {
+                    expect_reading(t, &format!("Copy Δ {axis}: {value}.000 mm"));
+                }
+            }
+        }
+        t.click(&["Close Measure"]);
+        assert_eq!(before, t.model());
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
+
 #[test]
 #[ignore = "consistency between local coaching context and rendered choices"]
 fn annie_visible_readings() {
@@ -3374,10 +3736,47 @@ fn annie_scaled_ask_here() {
         t.click(&["Explain the digits"]);
         check_local(t, "6.100 mm (0.240 in)");
         t.capture("compact-digits");
+        // The report survives closing Measure, but a point picked inside it
+        // is not a current selection. Don't guess whether this is a bore.
+        ask_local(t, "Would a 6 mm pin fit?", "inner circular rim");
+        t.capture("compact-no-pick");
+        t.click(&["Close answer"]);
+        t.ui(
+            "viewport",
+            json!({"gesture":"click","world":[18.05,10.,8.]}),
+        );
+        pause(350);
+        t.click(&["Ask Annie about this design locally"]);
+        ask_local(t, "Would a 6 mm pin fit?", "0.05 mm on each side");
+        t.capture("compact-fit");
+        let source = t.session.clone();
+        t.click(&["Read aloud"]);
+        pause(300);
+        assert!(t.control(&["Stop voice"], None).is_some());
+        t.capture("compact-speaking");
+        t.click(&["Stop voice"]);
         ask_local(t, "Why does it say zero inches?", "6.100 mm (0.240 in)");
         t.click(&["Close answer"]);
         pause(300);
         assert!(t.control(&["Type a question"], None).is_none());
+        t.click(&["Ask Annie about this design locally"]);
+        t.click(&["Last measure"]);
+        t.click(&["Read aloud"]);
+        pause(350);
+        t.ui("file", json!({"command":"new"}));
+        t.attach_published(false);
+        assert_ne!(source, t.session);
+        assert!(t.control(&["Close answer", "Stop voice"], None).is_none());
+        t.click(&[
+            "Give a printed pin room",
+            "Practice.limo",
+            "Practice",
+            "Previous document",
+        ]);
+        t.attach_new();
+        assert_eq!(source, t.session);
+        assert!(t.control(&["Close answer", "Stop voice"], None).is_none());
+        t.capture("compact-back");
         assert_eq!(t.model(), original);
     });
 }
@@ -3393,6 +3792,12 @@ fn annie_rounding_sheet() {
         t.sheet("A2c · Both say six", "number-line");
         assert!(t.control(&["Save 3D kit"], None).is_some());
         assert!(t.control(&["Open CAD job"], None).is_none());
+        t.click(&["Next sheet"]);
+        pause(550);
+        t.capture("turn-axes");
+        assert!(t.control(&["Save 3D kit"], None).is_some());
+        assert!(t.control(&["Open CAD job"], None).is_none());
+        assert!(t.control(&["Print sheet"], None).is_some());
         t.click(&["Next sheet"]);
         pause(450);
         assert!(t.control(&["Save 3D kit"], None).is_none());
