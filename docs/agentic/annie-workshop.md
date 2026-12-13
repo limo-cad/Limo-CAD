@@ -26,7 +26,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid, then B2b shelf |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
-| [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Material around a mounting hole |
+| [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Separate copy of the completed B3 plate |
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
@@ -34,9 +34,9 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
 
-**Guided lessons.** A1, A2, B1, B2, B2b, B3, C1 and C2 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
+**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, C1 and C2 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
 
-**Other cards.** B4 and C4 use scripts that check their own results. B4 adds live practice. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
+**Other cards.** C4 uses a script that checks its own results. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
 
 ## How to tell what a learner learned
 
@@ -149,20 +149,20 @@ For the paired exercise, copy the [linked square](../../examples/annie/square-li
 
 </details>
 
-### B4 · Leave a 3 mm rim
+### B4 · Leave at least a 3 mm rim
 
 **Goal** Meet an edge-distance requirement without changing the bore.
 
-**Ask** “Can we leave more material here and still use the same pin?” Run [edge practice](../../examples/scripts/annie-hole-edge-clearance.limo.jsonc). After the worked example resets, change just the hole center along X to leave 3 mm at the left edge.
+**Ask** “Can we leave more material here and still use the same pin?” Open [Save the mount](../../examples/scripts/annie-rim.limo.jsonc) and predict before the edit. Change just the hole center along X to leave at least 3 mm at the left edge. Use **Questions → My part** to compare the two rulers. A child who tries a smaller opening has protected the strip. Give them credit for that idea and have them check the mating pin.
 
-**Hint** “Start at the edge. Stop at the near wall of the hole.” The center distance includes the radius. **Show** Pause the replay before the diameter edit and again before the position edit. Have the child show the two different ways the rim changed.
+**Hint** “Start at the edge. Stop at the near wall of the hole.” The center distance includes the radius. **Show** Use **Show me** to open the separate [worked example](../../examples/scripts/annie-hole-edge-clearance.limo.jsonc). Pause the replay before the diameter edit and again before the position edit. Have the child show the two different ways the rim changed.
 
-**Entry** Point to the thicker strip. **Stretch** Explain why shrinking the hole could spoil the fit. **Try another** Choose **End practice**, then use a separate copy. “A different pin needs an 8 mm hole. Where would its center go for the same rim?” Predict and check. Then restore Ø10 and X = 6. “The mating pin cannot move. Can we still get three millimeters?”
+**Entry** Point to the thicker strip. **Stretch** Explain why shrinking the hole could spoil the fit. **Try another** Choose **End lesson**, then use a separate copy. “A different pin needs an 8 mm hole. Where would its center go for the same rim?” Predict and check. Then restore Ø10 and X = 6. “The mating pin cannot move. Can we still get three millimeters?”
 
 <details>
 <summary>Parent key · B4</summary>
 
-On the 60 × 40 × 6 mm plate hold Y = 20 and Ø10 fixed. Initial X = 6 leaves 1 mm. Moving to X = 8 leaves 8 − 5 = 3 mm. For Ø8, X = 7 gives 7 − 4 = 3 mm. With a fixed pin extend the left edge outward 2 mm if allowed. If the outline is fixed too, the requirements conflict. Strength under load remains unknown.
+On the 60 × 40 × 6 mm plate hold Y = 20 and Ø10 fixed. Initial X = 6 leaves 1 mm. On this top face, Position U measures from X = 30 and V measures from Y = 20. Moving U from −24 to −22 with V = 0 puts the center at X = 8 and leaves 8 − 5 = 3 mm. X = 9 leaves 4 mm and also works. **At least** allows extra material. For Ø8, X = 7 gives 7 − 4 = 3 mm. With a fixed pin extend the left edge outward 2 mm if allowed. If the outline is fixed too, the requirements conflict. Strength under load remains unknown.
 
 </details>
 
@@ -325,4 +325,4 @@ Future, unscheduled work. Developer checks do not establish what either child le
 
 ## For course authors
 
-Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the six guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.
+Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the nine guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.

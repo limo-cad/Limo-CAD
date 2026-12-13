@@ -92,9 +92,17 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 
 **The other half of the joint.** A 10 mm opening has its center 6 mm from the left edge. Put a dot six squares in, then count five back toward the edge. Ask what remains. Give the learner two paper pieces with matching dots. “Now the shop wants three squares of material outside this hole. Which piece can we change?”
 
-**When movement is allowed** shift the center 2 mm inward. From the left the chain becomes 3 of rim, 5 to center. X = 8 with Y = 20 in the practice plate. Check against the actual side of the hole. A learner who measures to the center has included the radius. Have them cover the five squares inside the opening.
+**When movement is allowed** keep a solution that moves the center 3 mm inward. Ask the learner to show the 4 mm strip. Does it pass the words *at least*? Now ask for the smallest shift. A 2 mm move is enough. From the left the chain becomes 3 of rim, 5 to center. X = 8 with Y = 20 in the practice plate. Check against the actual side of the hole. A learner who measures to the center has included the radius. Have them cover the five squares inside the opening.
+
+**“Why is the number negative?”** Put a ruler across the 60 mm plate. Mark zero on a paper strip at the halfway point. Write minus signs to its left. The **Position U** box counts from that middle mark on this face. “Start at −24. Walk two ticks right. What does each ruler say now?” A learner who enters 8 in U put the hole 8 mm **past the middle**. Measure from the edge again before deciding how to repair it.
+
+**New order, same picture.** Your partner offers a 4 mm strip. Ask for a thumbs-up or a change under each of three orders. “At least three.” “Exactly three.” “Between three and five, including both ends.” Ask the child to change one word in an order to make a good drawing fail. If reading is hard, show the allowed region on a ruler with blocks. One spare millimeter is allowed in the first and third orders.
+
+**Try to fool the check.** Keep the old center and draw a 6 mm circle. The left strip is exactly 3 mm. Try to trace the old 10 mm pin inside it. This is a reason to check both sizes, even if you already got a number you liked.
 
 **When the pin is fixed** keep the two dots together. “You caught something I missed. Moving the hole alone would make the parts miss.” Allow the child to extend the left edge 2 mm outward, keeping the physical center fixed. If the old edge was X = 0 it becomes X = −2, while the center stays X = 6 in the old coordinates. If the edge, axis and diameter are all fixed, a 3 mm rim is impossible. Ask which promise the customer can change. Do not accept shrinking the hole if the mating pin still needs Ø10.
+
+**“Can I use any pin that fits?”** “What do we want it to do?” On paper, draw a small pin centered in a much larger hole. Let it drift to one side. That space might help when threading the pin through. If this pin has to locate a wheel in exactly the same place every time, ask the child to demonstrate the problem with the same picture. For this order, 10 mm is the required *opening*. We still need a separate decision about the pin and how the pair should move. See [fastener roles](../../../../knowledge/machine-design/concepts/fastener-clearance-counterbore.md).
 
 **“Will three be strong enough?”** “Three is the strip we promised to draw. I need to know what pulls on it, how hard, and what it’s made of.” Have the learner draw a load direction. A different material or layer direction could change the outcome. No load rating follows from the rim check.
 

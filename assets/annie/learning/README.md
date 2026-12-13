@@ -1,6 +1,6 @@
 # Reviewing Annie’s lessons
 
-See the [integrated Windows run](../../../docs/agentic/annie-cart-windows.md) for the eight guided jobs and the [kit](../../../examples/annie/print/README.md) for five matched CAD and mesh examples. Review the `rejection` cards in `course.json` with the lesson text. A missing face should identify which reference failed and give a concrete next action on one page. Do not read raw kernel diagnostics aloud.
+See the [Windows questions and mounting trial](../../../docs/agentic/annie-questions-windows.md) for the nine guided jobs and the [kit](../../../examples/annie/print/README.md) for five matched CAD and mesh examples. Review the `rejection` cards in `course.json` with the lesson text. A missing face should identify which reference failed and give a concrete next action on one page. Do not read raw kernel diagnostics aloud.
 
 Read the [workshop](../../../docs/agentic/annie-workshop.md) first. The learner should make a decision, change or inspect a real part and explain a changed example. A passing script only tells us the model can be made.
 
@@ -18,7 +18,7 @@ Start a review with the [book cart workbook](output/pdf/annie-workshop.pdf) and 
 
 ## Review the implementation independently
 
-The desktop embeds both JSON files at build time. The [catalog reader](../../../desktop/src/session_bridge/native_interface/controller/annie_tutor/content.rs) checks typed entries. The [assessment](../../../desktop/src/session_bridge/native_interface/controller/annie_tutor/assessment.rs) reads the completed feature chain. The [session controller](../../../desktop/src/session_bridge/native_interface/controller/annie_tutor.rs) owns the current document, camera, selection, measurement, attempts and narration. [Native inspection](../../../desktop/src/session_bridge/native_interface/controller/annie_live.rs) exposes evidence for verification. Keep new UI actions keyed to typed steps. Changing a title must never enable a control.
+The desktop embeds the course, concept cards and local questions at build time. The [catalog reader](../../../desktop/src/session_bridge/native_interface/controller/annie_tutor/content.rs) checks typed entries. The [assessment](../../../desktop/src/session_bridge/native_interface/controller/annie_tutor/assessment.rs) reads the completed feature chain. The [session controller](../../../desktop/src/session_bridge/native_interface/controller/annie_tutor.rs) owns the current document, camera, selection, measurement, attempts and narration. [Native inspection](../../../desktop/src/session_bridge/native_interface/controller/annie_live.rs) exposes evidence for verification. Keep new UI actions keyed to typed steps. Changing a title must never enable a control.
 
 | Task | Contract to test |
 | --- | --- |
@@ -27,10 +27,22 @@ The desktop embeds both JSON files at build time. The [catalog reader](../../../
 | depth | Check the 30 × 20 sketch, the linked straight extrusion and the target distance. Renaming a sketch must preserve the link. |
 | width | Start with two 25 × 25 × 10 solids. Check the origin, sketch relations and driving dimensions. After a 27 mm width edit the lid must be 27 deep and the shelf 25 deep. |
 | diameter | Match the drawing on a centered rectangular through-hole. Do not invent a mating pin or promise a sliding fit. |
+| rim | At Y = 20, the Ø10 opening must leave **at least** 3 mm at the left. Check U = −23, −22 and −21 on the original face. Only the latter two pass. A Ø6 opening at U = −24 gives 3 mm but violates the bore requirement. |
 | bore | Require a centered through-hole on the expected plate. The target equals pin diameter plus twice the centered gap. Zero gap means nominal equality. |
 
-Six starters use 30 × 20 × 8 mm stock. The two square starters differ in their sketch constraints. New stock, additional features or a different topology need an explicit evidence check. When changing a target, update the worked values, the starter, the retry and the parent key together. Follow [the Windows checks](../../../docs/agentic/annie-windows.md) on a fresh profile. Run the desktop library tests, including the course, Help, selection and MCP history tests. Reopen copies and confirm the actual solid with **solid_scene** and **cad_compare_solids**.
+Six starters use 30 × 20 × 8 mm stock. The two square starters differ in their sketch constraints. The mounting plate starts at 60 × 40 × 6 mm. Verify both the edge ruler and the local origin of the support face. New stock, additional features or a different topology need an explicit evidence check. When changing a target, update the worked values, the starter, the retry and the parent key together. Follow [the Windows checks](../../../docs/agentic/annie-windows.md) on a fresh profile. Run the desktop library tests, including the course, Help, selection and MCP history tests. Reopen copies and confirm the actual solid with **solid_scene** and **cad_compare_solids**.
 
 ## Review record
 
 For a counterexample, record the lesson ID, what the learner could do without understanding, model revision or view, expected decision, actual behavior, proposed change and one fresh case that might still fail. Use [the review log](../../../docs/agentic/annie-teaching-notes.md) for product and course issues. Keep family records private.
+
+## Review questions as a learner
+
+Edit [questions.json](questions.json) alongside [concepts.json](concepts.json). The task chooses the opening example and tool guidance. The lesson ID chooses the two second hints under `rethink`. Preserve both when reordering. Each answer gets one short spoken turn. Use the longest numbers you expect when checking the visible words.
+
+1. Ask in everyday language before the first guess. If the phrasing gives away the transfer answer, replace it with a physical comparison.
+2. After a wrong guess, ask “Why was I wrong?” Test a different wrong rule at transfer. Listen for a clue about the new case. No question should count as an answer.
+3. Give the same number to two designs. Use an incorrect dimension, mixed units and a sentence outside the workshop. Never use a plausible number as evidence when the unit, subject or completed model is missing.
+4. Edit the part with a reply showing. Check that the old reply closes. Ask again, then independently measure. A correct arithmetic example is still a prediction until checked.
+
+The Rust matcher uses complete words and gives longer matching phrases priority. Keep specific phrases ahead of generic interpretations in your tests. New geometry reasoning belongs with the CAD checks. Text edits and alternative ways to ask an existing question belong in the question book. A person still needs to judge explanations, open-ended designs and real fit.
