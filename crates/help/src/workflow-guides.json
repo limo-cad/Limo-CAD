@@ -1,0 +1,767 @@
+[
+  {
+    "id": "cam_return_model",
+    "group": "CAM",
+    "title": "Return to Model",
+    "goal": "Change the design without confusing it with stock.",
+    "steps": [
+      "In CAM, compare the rough stock envelope to the part. Identify the design edge that needs to move.",
+      "Finish or reset pending edits. Use the workspace switcher to return to the solid model. Edit a practice copy.",
+      "Return to CAM. Check the setup and toolpath status after the geometry changes. Regenerate and inspect the result."
+    ],
+    "fix": "Changing stock dimensions cannot move a design hole. Edit the feature that owns the hole.",
+    "change": "If you move a hole, which drilling selections should you revisit?",
+    "art": "model",
+    "answer": "Check linked cylinder picks and any manually entered centers. Regenerate the affected paths."
+  },
+  {
+    "id": "cam_new_setup",
+    "group": "CAM",
+    "title": "New setup",
+    "goal": "Locate the stock and coordinate frame for this job.",
+    "steps": [
+      "Choose CAM and Setups. Identify the intended body and the corner that will represent zero in this study.",
+      "Choose New setup. Review the included body, stock envelope, machine and work coordinate system. Apply the draft.",
+      "Compare the axis directions and origin against the part. The stock should cover the intended material."
+    ],
+    "fix": "If the preview looks offset, check stock offsets and the work origin separately before editing the solid.",
+    "change": "If you turn the part over, which direction now points away from the stock?",
+    "art": "setup",
+    "answer": "Check the setup axes in the new pose. The outward normal of the new top can oppose the old one."
+  },
+  {
+    "id": "cam_tool_library",
+    "group": "CAM",
+    "title": "Project tools and library",
+    "goal": "Choose a tool record that matches the space in the design.",
+    "steps": [
+      "In CAM open Project tools. Compare a 6 mm cutter to a 5 mm slot in the model.",
+      "Inspect a project tool or choose a library entry. Check type, diameter, units and reach. Apply the intended project record.",
+      "Look at the tool assigned to the operation. A 6 mm circle cannot travel inside a 5 mm slot."
+    ],
+    "fix": "If a library edit seems missing, compare the project record and the operation tool ID. Recheck generated paths.",
+    "change": "Is a smaller diameter enough if the recess is deeper than the cutting length?",
+    "art": "tool",
+    "answer": "No. Check cutting length, reach and holder clearance independently of diameter."
+  },
+  {
+    "id": "cam_toolpaths",
+    "group": "CAM",
+    "title": "Create and generate a toolpath",
+    "goal": "Separate an operation from the path computed for it.",
+    "steps": [
+      "In CAM, confirm a setup, included body and project tool. Open Toolpaths and look at the operation list.",
+      "Choose New toolpath. Review the operation kind, geometry and heights. Apply changes, then Generate.",
+      "Inspect the current result and simulation. A saved operation can exist without a current generated path."
+    ],
+    "fix": "For an empty preview, check enabled state, geometry and status before changing cutting parameters.",
+    "change": "After changing stock or a tool, which results do you need to regenerate?",
+    "art": "paths",
+    "answer": "Regenerate affected operations, inspect the new stock simulation, then review any new posted output."
+  },
+  {
+    "id": "cam_face",
+    "group": "CAM",
+    "title": "Face milling",
+    "goal": "Plan a level top surface on the stock.",
+    "steps": [
+      "In CAM under Toolpaths compare the stock top with the intended finished plane. Locate the strip of excess material.",
+      "Choose Face for the operation. Review the setup, tool, top, bottom and pass spacing. Apply and Generate.",
+      "Inspect the simulated top and both ends of each pass. Look for an uncut ridge or a pass below the intended plane."
+    ],
+    "fix": "A stripe may mean incomplete coverage. Compare the stock boundary, tool diameter and stepover in the preview.",
+    "change": "What changes if the stock grows on just one side?",
+    "art": "face",
+    "answer": "The path must cover the extra strip on that side. Inspect the outermost pass against the new stock."
+  },
+  {
+    "id": "cam_adaptive3d",
+    "group": "CAM",
+    "title": "3D adaptive",
+    "goal": "Rough out a region while protecting the part.",
+    "steps": [
+      "Find the island that must remain. Check which stock and model bodies the setup includes.",
+      "In Toolpaths choose High-speed roughing. Inspect the boundary, depth range and stock to leave. Apply and Generate.",
+      "Step through stock removal. Does the path clear around the island while leaving the intended material for later passes?"
+    ],
+    "fix": "If the path disappears in a narrow channel, compare the channel width and tool envelope. Check the selected region.",
+    "change": "Which corners would a larger tool leave for a second operation?",
+    "art": "adaptive",
+    "answer": "Look for inside radii tighter than the tool radius and channels narrower than its diameter."
+  },
+  {
+    "id": "cam_flat3d",
+    "group": "CAM",
+    "title": "3D flat",
+    "goal": "Find horizontal shelves that the roughing pass left behind.",
+    "steps": [
+      "Look for a flat floor, a second level and a sloped wall. Predict which regions are horizontal.",
+      "In CAM Toolpaths choose Flat finishing. Check selected model, heights and tool. Apply and Generate.",
+      "Compare the paths on each level. Review the unmachined slope separately. A flat floor does not establish wall finish."
+    ],
+    "fix": "For a missing shelf, check its height against the range and whether the tool fits across it.",
+    "change": "What should happen if the upper shelf moves outside the height range?",
+    "art": "flat",
+    "answer": "That operation should skip it. Check the remaining stock before deciding how to include it."
+  },
+  {
+    "id": "cam_contour2d",
+    "group": "CAM",
+    "title": "2D contour",
+    "goal": "Follow the correct side of a boundary.",
+    "steps": [
+      "Choose an outside outline. Point to the material that should remain before selecting the chain.",
+      "In Toolpaths choose 2D contour. Review connected edges, closure, compensation and depth. Apply and Generate.",
+      "Compare the center path with the intended side. The tool envelope should meet the boundary without erasing the kept side."
+    ],
+    "fix": "If a path looks undersized, check inside versus outside and inspect any gap in the chain.",
+    "change": "For a hole instead of an outside profile, which side would you keep?",
+    "art": "contour",
+    "answer": "Keep the material outside the hole. Review the tool center on the inside of its boundary."
+  },
+  {
+    "id": "cam_pocket2d",
+    "group": "CAM",
+    "title": "2D pocket",
+    "goal": "Clear the inside of a closed outline.",
+    "steps": [
+      "Identify the recess floor and the rim to preserve. Check the smallest inside corner against tool radius.",
+      "Choose 2D pocket in Toolpaths. Select a closed outline and inspect depth, tool and pass spacing. Apply and Generate.",
+      "Follow the passes through the interior in stock simulation. Check remaining corner material and floor depth."
+    ],
+    "fix": "A single perimeter pass suggests a contour or no room for another pass. Check the operation kind and available width.",
+    "change": "Can a round cutter clear a perfectly sharp inside corner?",
+    "art": "pocket",
+    "answer": "A round cutter leaves a radius. Change the corner design or consider a different finishing process."
+  },
+  {
+    "id": "cam_chamfer2d",
+    "group": "CAM",
+    "title": "2D chamfer",
+    "goal": "Follow the intended edge with a bevel.",
+    "steps": [
+      "Pick a rim and identify which side is the wall. Compare the design bevel to the tool profile.",
+      "Choose Chamfer in Toolpaths. Review the chain, chamfer tool, wall side, width and tip offset. Apply and Generate.",
+      "Inspect a cross section of the intended cut in your review. Check which edge is touched and whether the opposite wall clears."
+    ],
+    "fix": "An offset path alone does not establish bevel width. Compare the tool angle, tip offset and side together.",
+    "change": "Would the same side setting work on the inside of a bore?",
+    "art": "cambevel",
+    "answer": "Check the chosen wall and chain direction again. The material to keep is now outside the bore."
+  },
+  {
+    "id": "cam_drill",
+    "group": "CAM",
+    "title": "Drilling",
+    "goal": "Match one center and depth to each intended hole.",
+    "steps": [
+      "Count the holes. Separate through holes from blind holes even when the top rings look alike.",
+      "Choose Holemaking in Toolpaths. Inspect the selected cylinders or center points and the depth range. Apply and Generate.",
+      "Count distinct plunge locations in simulation and check where each one ends relative to the stock bottom."
+    ],
+    "fix": "A missing location can be an unselected cylinder. An extra one can be a duplicate manual point. Review both lists.",
+    "change": "What if two top circles belong to one counterbore?",
+    "art": "drill",
+    "answer": "Count one axis. The larger recess and smaller bore may require separate depths and operations."
+  },
+  {
+    "id": "cam_thread",
+    "group": "CAM",
+    "title": "Thread milling",
+    "goal": "Check the helix against the intended thread.",
+    "steps": [
+      "Identify the hole axis. Write down the pitch and major and minor diameters from the design.",
+      "Choose Thread milling in Toolpaths. Inspect centers, tool, diameters, pitch and depth. Apply and Generate.",
+      "Follow one turn in the preview. Compare axial travel with the pitch for this single-start example. Check the intended side."
+    ],
+    "fix": "A circular top view can hide a pitch error. Inspect the side and compare the thread record to the design.",
+    "change": "How many turns span 6 mm at a 1.5 mm pitch?",
+    "art": "thread",
+    "answer": "Four turns. Each full turn advances 1.5 mm in the single-start example."
+  },
+  {
+    "id": "cam_cam_sim",
+    "group": "CAM",
+    "title": "Simulate toolpaths",
+    "goal": "Find what the planned paths leave behind.",
+    "steps": [
+      "Generate the current operations. Pick one pocket corner where you expect excess material.",
+      "Choose Simulate. Start at the beginning, step forward and switch between Stock, Model and Compare.",
+      "Pause just after the pocket pass. Check the corner, the floor and the report. This preview describes the planned paths."
+    ],
+    "fix": "If nothing changes, check generated status and selected operation. A previous result may belong to an earlier revision.",
+    "change": "Which difference would you expect before the final pass but not afterward?",
+    "art": "sim",
+    "answer": "Material left deliberately for finishing should still appear before that pass. Check for any left afterward."
+  },
+  {
+    "id": "cam_nc_sim",
+    "group": "CAM",
+    "title": "Simulate NC",
+    "goal": "Check the interpreted program against the planned path.",
+    "steps": [
+      "Identify the exact NC program and setup under review. Note a distinctive first motion in the planned simulation.",
+      "Use NC simulation. Check the loaded source, units and diagnostics. Step through the interpreted moves on screen.",
+      "Compare start location, extents and retracts with the plan. Review unsupported records separately. Simulation cannot qualify a machine."
+    ],
+    "fix": "A scale mismatch calls for a units check. Verify the program revision and post before relying on the display.",
+    "change": "If only the post changes, which simulation needs a fresh review?",
+    "art": "nc",
+    "answer": "Recheck the posted NC simulation. The generated paths may match while their translation differs."
+  },
+  {
+    "id": "cam_post_nc",
+    "group": "CAM",
+    "title": "Post NC",
+    "goal": "Review the text produced for a specific machine profile.",
+    "steps": [
+      "Check generated status, setup and post identity. Use a disposable job. This example stops at preview.",
+      "Open Post NC. Review program settings and machine information. Prepare the preview without sending anything to equipment.",
+      "Compare units, tool calls and sequence with the simulation. Resolve diagnostics before considering any output."
+    ],
+    "fix": "Unexpected text can indicate a different post, machine or operation order. Return to settings and verify each one.",
+    "change": "If two machines use the same toolpath, why might their program text differ?",
+    "art": "post",
+    "answer": "The selected post can express the same motion with different syntax, units and machine conventions."
+  },
+  {
+    "id": "cam_post_events",
+    "group": "CAM",
+    "title": "Post events",
+    "goal": "Trace where a change enters the output.",
+    "steps": [
+      "Choose an operation with an obvious transition, such as the start of a second tool. Note its position in the job.",
+      "Open Post events in CAM. Prepare the event preview. Find that operation and follow the records just before and after it.",
+      "Compare event order with the setup and with Post NC. Events describe the input to translation, not a machine program."
+    ],
+    "fix": "If the order already differs here, check the enabled operations and setup before investigating a post formatter.",
+    "change": "What would you inspect next if the event order is right but the program order is wrong?",
+    "art": "events",
+    "answer": "Compare post selection and settings with the event stream. Find the first translated record that differs."
+  },
+  {
+    "id": "assembly_workspace",
+    "group": "Assembly",
+    "title": "Assembly structure",
+    "goal": "Tell two placements of the same design apart.",
+    "steps": [
+      "Open Assembly and look at Structure. Find a part definition and the occurrences that use it.",
+      "Select one occurrence and toggle its visibility. Compare its name, placement and parent to a second instance.",
+      "Only the chosen occurrence should hide. Restore it. Editing the shared definition is a different change."
+    ],
+    "fix": "If more than one part vanishes, check whether you hid the parent group. Expand the tree one level.",
+    "change": "How many occurrences would you expect to change after a shared definition edit?",
+    "art": "instances",
+    "answer": "Every occurrence using the changed definition should show the edit. Check each placement separately."
+  },
+  {
+    "id": "assembly_joint",
+    "group": "Assembly",
+    "title": "Joint",
+    "goal": "Let one part turn while its support stays still.",
+    "steps": [
+      "Use two occurrences. Ground the support and locate the matching pivot on each part. Predict the remaining motion.",
+      "Choose Joint. Pick references on the two occurrences. Check the joint type, axes and alignment before applying.",
+      "Try motion on the joint. With a revolute joint the arm should rotate about the pin while its center stays put."
+    ],
+    "fix": "If the whole assembly travels, check grounding. If the arm orbits the wrong point, check both origins.",
+    "change": "What motion would a slider permit instead?",
+    "art": "pivot",
+    "answer": "A slider permits translation along its axis. The pivot in this example permits rotation around its axis."
+  },
+  {
+    "id": "assembly_move",
+    "group": "Assembly",
+    "title": "Move an occurrence",
+    "goal": "Place a component without changing its shape.",
+    "steps": [
+      "In Structure find two instances of one part. Note the parent of the one you want to move.",
+      "Choose Move on that occurrence. Review translation and rotation relative to its parent, then apply the placement.",
+      "Compare positions and lengths. Its sibling should stay where it was and both should keep the same size."
+    ],
+    "fix": "If several parts move, check the selected parent and joint relationships. Reset any uncommitted fields.",
+    "change": "How would the same local move look under a rotated parent?",
+    "art": "translate",
+    "answer": "The parent rotates the local axes. A local rightward move can point upward in the larger assembly."
+  },
+  {
+    "id": "assembly_motion",
+    "group": "Assembly",
+    "title": "Joint motion and positions",
+    "goal": "Compare two poses of a mechanism.",
+    "steps": [
+      "Choose a movable joint in Assembly. Record the starting pose and a clearance you want to check.",
+      "Open Motion. Change one joint value within its limits. Compare the two poses and keep a named position to revisit.",
+      "Return to the starting position. Check the same gap and which parts stayed fixed."
+    ],
+    "fix": "A locked value may reflect a limit or a grounded part. Check the joint type and limits before editing geometry.",
+    "change": "Where between open and closed could the gap get smaller?",
+    "art": "motion",
+    "answer": "Check the arc where the tip passes closest to the frame. The smallest gap can lie between saved poses."
+  },
+  {
+    "id": "assembly_study",
+    "group": "Assembly",
+    "title": "Motion study",
+    "goal": "Look for trouble between the end positions.",
+    "steps": [
+      "Choose a moving joint and identify two poses that both appear clear. Think of the swept space between them.",
+      "In a motion study review the joint and its range over time. Step through intermediate positions, including halfway.",
+      "Compare intermediate gaps with the ends. A clear start and finish can still hide a collision in the middle."
+    ],
+    "fix": "If a quick review misses a narrow crossing, inspect smaller intervals near the closest approach.",
+    "change": "What changes if the handle is twice as long but rotates through the same angle?",
+    "art": "study",
+    "answer": "The tip travels twice as far along its arc. Recheck obstacles farther from the pivot."
+  },
+  {
+    "id": "assembly_inspect",
+    "group": "Assembly",
+    "title": "Inspect interference",
+    "goal": "Distinguish an overlap from two parts just touching.",
+    "steps": [
+      "In Assembly choose Inspect and identify the occurrences you expect to meet. Check their current pose.",
+      "Review the pair at the suspected position. Locate any shared volume, contact or gap reported for those occurrences.",
+      "An overlap occupies space in both solids. Face contact alone has no positive overlap volume. Check clearance separately."
+    ],
+    "fix": "If a pair seems absent, inspect the selected scope and current position before concluding there is room.",
+    "change": "If the parts just touch here, what might happen after adding paint?",
+    "art": "overlap",
+    "answer": "Coating adds thickness to the mating surfaces and can turn zero clearance into interference."
+  },
+  {
+    "id": "startup",
+    "group": "Everyday",
+    "title": "Start and recover work",
+    "goal": "Resume the right version of a design.",
+    "steps": [
+      "At launch, check which document and revision are active. Read any recovery message before dismissing it.",
+      "If a recovery copy is offered, compare its history with the last saved file. Save recovered work under a separate name.",
+      "Reopen the separate copy and find your last intended edit before deciding which version to continue."
+    ],
+    "fix": "If launch fails, record the message and runtime path. Keep the project and recovery files intact for diagnosis.",
+    "change": "Two tabs have similar names. Which recent edit could identify the newer design?",
+    "art": "recover",
+    "answer": "Look for a specific new feature and measure its changed size. A filename alone cannot identify the revision."
+  },
+  {
+    "id": "files_new",
+    "group": "Everyday",
+    "title": "New, open and switch tabs",
+    "goal": "Keep a practice design separate.",
+    "steps": [
+      "Find the active tab and note any unsaved indicator. Locate one recognizable feature on the current model.",
+      "Use File to create a new document or open a saved .limo project. Select its tab before making a change.",
+      "Switch back and find the original feature. Each tab should show its own Browser and history."
+    ],
+    "fix": "If a dialog blocks switching, finish or cancel the pending edit first. Check the active name again.",
+    "change": "Which model will Save update after you switch tabs?",
+    "art": "tabs",
+    "answer": "Save acts on the active tab. Confirm its destination if you just switched between similar names."
+  },
+  {
+    "id": "files_save",
+    "group": "Everyday",
+    "title": "Save, Save As and rename",
+    "goal": "Make a variation you can reopen independently.",
+    "steps": [
+      "Check the tab and its file location. Decide whether the existing design should keep its current geometry.",
+      "Choose Save As for a new file and use a distinct name. Confirm the new location before editing. Save the variation.",
+      "Open both files and compare one changed dimension. Renaming a document alone does not make a second copy."
+    ],
+    "fix": "If the destination already exists, cancel the overwrite and choose a fresh path.",
+    "change": "Which file should get the next change if the first version has already been printed?",
+    "art": "save",
+    "answer": "Keep the printed revision for comparison. Apply the next change to the separately named variation."
+  },
+  {
+    "id": "files_close",
+    "group": "Everyday",
+    "title": "Close a dirty document",
+    "goal": "Keep a change when closing a tab.",
+    "steps": [
+      "On a practice copy, make one obvious edit. Find the changed tab before closing it.",
+      "Choose Close. Read the file name and choose Cancel first. Reopen Close and save if you want to keep the edit.",
+      "Reopen the saved file and verify the changed dimension. Discard would abandon the unsaved edit."
+    ],
+    "fix": "A canceled file chooser may leave the tab open. Check its status before exiting.",
+    "change": "If two tabs are dirty, which changes have you actually saved?",
+    "art": "close",
+    "answer": "Only documents whose save completed. Check each remaining dirty indicator before exiting."
+  },
+  {
+    "id": "files_step",
+    "group": "Everyday",
+    "title": "Import STEP",
+    "goal": "Check the size of an exchanged solid.",
+    "steps": [
+      "Find a reliable span in the sender's drawing. Start on a separate document and choose File, Import STEP.",
+      "Select a copy of the STEP file. Inspect the imported bodies and fit the view. Look for the expected openings.",
+      "Measure the known span and compare body count. Imported geometry may have no original sketch or feature history."
+    ],
+    "fix": "If the span differs by a scale factor, verify source units before resizing anything.",
+    "change": "Can the right bounding box hide a missing hole?",
+    "art": "step",
+    "answer": "Yes. An internal hole can disappear without moving any outside face. Count and measure the openings."
+  },
+  {
+    "id": "files_export",
+    "group": "Everyday",
+    "title": "Export a model or mesh",
+    "goal": "Deliver only the intended geometry.",
+    "steps": [
+      "Identify which bodies belong in the output. Note one known distance and save the editable project first.",
+      "Select a format under File. Choose the relevant body scope if offered. Review warnings and export to a fresh path.",
+      "Open the result separately. Check body count, units, the known distance and the smallest curve."
+    ],
+    "fix": "A coarse mesh can make a round hole look polygonal. Inspect the export representation before editing the sketch.",
+    "change": "Which would you send for later feature edits, the mesh or the .limo project?",
+    "art": "mesh",
+    "answer": "The .limo project preserves the sketches and operation history needed for later parameter changes."
+  },
+  {
+    "id": "browser",
+    "group": "Everyday",
+    "title": "Browser and visibility",
+    "goal": "Locate the part behind an edge.",
+    "steps": [
+      "Find the object tree at the side. Expand a group and compare its children with the solids on screen.",
+      "Choose one body in the Browser. Hide it briefly to see what was behind it, then restore visibility.",
+      "Look for the same body name and geometry after restoring it. Hiding a part keeps its history."
+    ],
+    "fix": "If nothing highlights, check the active tab and parent visibility. Fit the view before assuming a body is gone.",
+    "change": "Which item would you hide to reach an inner face without deleting anything?",
+    "art": "visible",
+    "answer": "Temporarily hide the obstructing outer body. Keep its parent visible so the inner part stays accessible."
+  },
+  {
+    "id": "history",
+    "group": "Everyday",
+    "title": "Design History and rollback",
+    "goal": "Trace a shape back to the operation that made it.",
+    "steps": [
+      "Choose a part with a block and a later hole. Find both entries in Design History. Predict what the block looked like first.",
+      "On a copy, move the history position back before the hole, then return to the end. Watch the body at both positions.",
+      "The bore disappears and returns. Check the active position before making a new feature."
+    ],
+    "fix": "An inactive later entry can look like lost work. Restore the end of history before recreating the hole.",
+    "change": "If a fillet follows the hole, which details are visible one step before the fillet?",
+    "art": "history",
+    "answer": "The block and bore remain. The rounded edge has not yet been applied at that position."
+  },
+  {
+    "id": "history_edit",
+    "group": "Everyday",
+    "title": "Edit, reorder and delete features",
+    "goal": "Protect the operations that depend on an earlier choice.",
+    "steps": [
+      "Save a copy. Look for a sketch, its extrusion and a hole on the new face. Predict which later features use that face.",
+      "Use the history entry to edit the source. Check dependent features before trying to reorder or remove their parent.",
+      "Wait for completion. Inspect the first affected feature and measure the changed solid. A name change alone leaves its shape."
+    ],
+    "fix": "If an edit fails, start at the earliest failing reference. Restore the parent or repair the pick before retrying downstream.",
+    "change": "Can the hole move before the face it lives on exists?",
+    "art": "depend",
+    "answer": "The supporting face must exist first. Reordering across that dependency requires a different reference."
+  },
+  {
+    "id": "undo",
+    "group": "Everyday",
+    "title": "Undo and redo",
+    "goal": "Reverse the right modeling change.",
+    "steps": [
+      "Read the last completed history entry. Note its visible effect and a dimension you can verify.",
+      "Use Undo once. Compare the solid and history. Try Redo before making a different edit.",
+      "Verify the original dimension and last feature again. View changes can be separate from modeling history."
+    ],
+    "fix": "If Redo is unavailable, check whether a new edit started a different branch. Keep the saved original.",
+    "change": "How could you tell an undone cut from a hidden body?",
+    "art": "undo",
+    "answer": "Check the history position and visibility separately. An undone cut changes the visible solid itself."
+  },
+  {
+    "id": "navigate",
+    "group": "Everyday",
+    "title": "Orbit, pan, zoom and fit",
+    "goal": "Find a feature without changing the part.",
+    "steps": [
+      "Pick an edge you can recognize. Use Fit to bring the model into view. Note which face is toward you.",
+      "Use Orbit to look around the edge, Pan to recenter, and Zoom or the wheel to inspect it. Try the orientation dial.",
+      "Measure the same edge after changing views. Its apparent length can change on screen while the model length stays fixed."
+    ],
+    "fix": "Lost the part? Fit again and check visibility. Return to Select before trying to pick an edge.",
+    "change": "Which view would make the narrow end of a long slot easiest to inspect?",
+    "art": "orbit",
+    "answer": "Look straight at the slot plane for its width. Use a section if you also need the depth."
+  },
+  {
+    "id": "settings",
+    "group": "Everyday",
+    "title": "Settings, units and appearance",
+    "goal": "Separate the size on screen from the size of a part.",
+    "steps": [
+      "Measure a 25.4 mm edge. Note the unit badge in the Browser and the current display size.",
+      "Use Settings to inspect theme, language and interface size. Change one display choice, then measure the same edge.",
+      "The same edge still measures 25.4 mm, or 1 inch. Larger labels do not change the design or the export units."
+    ],
+    "fix": "Check the units on the field or export. Interface size affects labels and controls. It cannot convert the part.",
+    "change": "What value would a 50.8 mm span have in inches?",
+    "art": "units",
+    "answer": "2 inches. Divide the millimeter reading by 25.4 to express the same length in inches."
+  },
+  {
+    "id": "appearance",
+    "group": "Everyday",
+    "title": "Body appearance and material",
+    "goal": "Tell a color change from a material choice.",
+    "steps": [
+      "Pick one body and note a recognizable face and the current material information, if present.",
+      "Use its appearance controls to distinguish the body from its neighbors. Check the material record separately.",
+      "The highlighted body should keep its dimensions. Color alone establishes neither density nor print material."
+    ],
+    "fix": "If all parts change, check selection scope. Inspect the assigned material before using a mass result.",
+    "change": "Would changing only the color change your estimate of weight?",
+    "art": "color",
+    "answer": "Color alone changes neither volume nor density. Both are needed to estimate mass."
+  },
+  {
+    "id": "views",
+    "group": "Everyday",
+    "title": "Named views",
+    "goal": "Return to the same inspection angle.",
+    "steps": [
+      "Orbit until a suspect gap is easy to see. Identify an edge that tells you the orientation.",
+      "Open Named Views in the Browser. Capture and save the view under a new name. Turn the model, then recall it.",
+      "Find the same near edge again. Compare the current geometry in this orientation. A view preserves no earlier shape."
+    ],
+    "fix": "If a gap changed, check model history and assembly position as well as the camera.",
+    "change": "Would a named view alone restore a closed hinge after it opened?",
+    "art": "view",
+    "answer": "Check the saved placement as well as the camera. The same angle can show different joint positions."
+  },
+  {
+    "id": "scripts",
+    "group": "Everyday",
+    "title": "Scripts and example builds",
+    "goal": "Inspect an example before running it.",
+    "steps": [
+      "Open Scripts and browse a bundled example. Read the expected end shape and whether it uses a new document.",
+      "Inspect the source and validate it. Use the isolated preview when offered. Read the target before choosing Run.",
+      "For an actual run on a separate practice design, compare completed history and one dimension with the example."
+    ],
+    "fix": "If validation fails, start at the first reported step. A successful preview alone leaves your own design unchanged.",
+    "change": "Which action would you use just to study the shape without editing a file?",
+    "art": "script",
+    "answer": "Use the isolated example preview. Running a script is a separate decision with a document target."
+  },
+  {
+    "id": "mcp",
+    "group": "Everyday",
+    "title": "MCP and desktop control",
+    "goal": "Know which window a tool can address.",
+    "steps": [
+      "Read the MCP status in the header. Identify the active document and whether an external client is attached.",
+      "Open the status details. Compare the target window and session with the document you expect before requesting a read.",
+      "Check a known body name and revision against the window. A separate headless document can have a different history."
+    ],
+    "fix": "If a tool describes a different model, stop editing and verify the selected session and tab.",
+    "change": "If two windows show the same filename, what else could identify the right one?",
+    "art": "mcp",
+    "answer": "Match the session, active tab, revision and a distinctive body before continuing."
+  },
+  {
+    "id": "print_prep",
+    "group": "Everyday",
+    "title": "3D print layout and preflight",
+    "goal": "Check a plate before handing it to a slicer.",
+    "steps": [
+      "Identify the intended bodies, printer, material and one critical gap. Record the modeled clearance.",
+      "Review plate placement, orientation, modifiers and effective settings in the print workflow. Run the available layout checks.",
+      "Inspect bounds, overlaps and warnings. Reopen the resulting project in the intended slicer and compare settings."
+    ],
+    "fix": "A portable export may lose slicer-specific settings. Verify the receiving application before trusting the preview.",
+    "change": "Would rotating the part change the modeled gap or only how it prints?",
+    "art": "plate",
+    "answer": "Turning both parts together preserves the geometric gap. Printed surfaces can vary with orientation."
+  },
+  {
+    "id": "print_fit",
+    "group": "Everyday",
+    "title": "FDM fit check",
+    "goal": "Decide whether to print a full pair.",
+    "steps": [
+      "Compare a 10 mm pin with a 10.4 mm hole in the same units. Choose a small coupon before making the whole part.",
+      "Use Measure on the cylindrical faces. Subtract diameters, then split the difference across the two sides of a centered pin.",
+      "That gives 0.4 mm across and 0.2 mm per side. Record material, printer, setup, orientation and the actual supervised fit."
+    ],
+    "fix": "A positive CAD gap can still bind. Compare printed dimensions and orientation before changing both pieces at once.",
+    "change": "Which coupon would you try next if the hole printed 0.3 mm smaller?",
+    "art": "fit",
+    "answer": "Try adjacent gap sizes on the same setup. A 10.1 mm hole leaves just 0.1 mm across a true 10 mm pin."
+  },
+  {
+    "id": "annie",
+    "group": "Everyday",
+    "title": "Annie and the workshop",
+    "goal": "Ask about a pick or practice on a separate part.",
+    "steps": [
+      "Annie starts off. In a saved solid, pick an edge, face or body. Decide what you need to know about it.",
+      "Turn on Annie and choose Ask here for local questions. For a lesson use Help, Annie’s workshop, then a sheet or Open CAD job.",
+      "Change the pick and ask again. Compare the response with Measure. For practice check the new tab before making edits."
+    ],
+    "fix": "If the button is missing, finish any active operation and widen the window. The workshop is available with Annie off.",
+    "change": "Would a previous measurement describe your new pick?",
+    "art": "annie",
+    "answer": "Only if it describes that exact geometry at the same revision. Check again after changing the pick."
+  },
+  {
+    "id": "files_step_out",
+    "group": "Everyday",
+    "title": "Export STEP",
+    "goal": "Hand off an editable solid shape for another CAD system.",
+    "steps": [
+      "Identify the intended solids and a known span. Save your .limo document to keep its construction history.",
+      "Choose the STEP AP242 export under File for the model or selection. Write a fresh exchange file.",
+      "Import that file separately. Count the bodies and measure the known span, including the placement of repeated parts."
+    ],
+    "fix": "For a missing body, check selection and export scope. Expect the exchanged shape to differ from an editable feature tree.",
+    "change": "Would you exchange a faceted mesh to preserve a precisely round bore?",
+    "art": "stepout",
+    "answer": "Use a solid exchange format such as STEP. A faceted boundary is an approximation of the circle."
+  },
+  {
+    "id": "files_stl",
+    "group": "Everyday",
+    "title": "STL mesh",
+    "goal": "Send the shape of a single printed part.",
+    "steps": [
+      "Select the intended body. Note a known length and any small circular openings.",
+      "Use File and choose STL for the model or selection. Limo writes millimeter coordinates. Save a new mesh.",
+      "In the slicer confirm millimeters, span and number of parts. Inspect the triangles around the smallest hole."
+    ],
+    "fix": "STL does not carry appearance or printer settings. A 25.4 times size error suggests an inch interpretation.",
+    "change": "If a colored logo matters, which information is missing from this mesh?",
+    "art": "stl",
+    "answer": "This STL contains geometry without body colors or materials. Check a compatible 3MF workflow for color."
+  },
+  {
+    "id": "files_3mf",
+    "group": "Everyday",
+    "title": "3MF and slicer handoff",
+    "goal": "Carry a plate to a slicer with fewer surprises.",
+    "steps": [
+      "Check body appearances and a named print layout. Identify the slicer that will read the project.",
+      "Choose the 3MF export under File. Review the target, plate, printer and selection. Check any Bambu project options when offered.",
+      "Open the copy in the target slicer. Compare scale, plate count, colors, placements and effective overrides."
+    ],
+    "fix": "If a setting is missing, check the selected export target and receiving profile. Portable geometry alone cannot establish a process setting.",
+    "change": "What would you compare again after switching printer profiles?",
+    "art": "three",
+    "answer": "Recheck bed size, placement, tool or material mapping and the effective settings in the slicer."
+  },
+  {
+    "id": "print_modifier",
+    "group": "Everyday",
+    "title": "Print modifiers",
+    "goal": "Apply a local setting to a region of one part.",
+    "steps": [
+      "Choose the body in Print settings. Find the small region that needs a different setting. Start with a visible reference edge.",
+      "Create a modifier. Inspect its shape, dimensions and placement with overlays on. Set the intended override and apply.",
+      "Review the intersection with the body. Compare a slice inside the modifier and one outside in a compatible slicer."
+    ],
+    "fix": "If everything changed, check whether you edited the body default. An enabled modifier outside the part may affect nothing.",
+    "change": "What must move if you want the local setting around a different hole?",
+    "art": "modifier",
+    "answer": "Move the modifier volume to overlap the new hole region. Recheck the layers where it begins and ends."
+  },
+  {
+    "id": "print_height",
+    "group": "Everyday",
+    "title": "Height ranges and layer profile",
+    "goal": "Change a print setting over part of the build height.",
+    "steps": [
+      "Confirm the print layout and which way is up on the plate. Locate the band in print Z.",
+      "In the height controls, inspect the bound layout, lower and upper values and requested override or profile points.",
+      "Review the affected layers in a supported slicer. Compare layers below, inside and above the band."
+    ],
+    "fix": "After a rotation, recheck the height binding. Model coordinates and build direction can differ.",
+    "change": "If you turn the object on its side, will this band still reach the same feature?",
+    "art": "band",
+    "answer": "Possibly not. Inspect the feature in the new build direction and adjust the band in that layout."
+  },
+  {
+    "id": "print_presets",
+    "group": "Everyday",
+    "title": "Print presets and inheritance",
+    "goal": "Find out which setting a body will actually use.",
+    "steps": [
+      "Select a body with a saved preset. Note the inherited value before adding a local change.",
+      "Review the preset, override and effective setting. On a copy, use Inherit to return a local field to its parent value.",
+      "Compare the effective result before and after. Check another body that uses the same preset separately."
+    ],
+    "fix": "For an unexpected value, inspect the target, preset and local override in sequence before changing a shared preset.",
+    "change": "Would changing the parent affect a field that still has its own override?",
+    "art": "preset",
+    "answer": "A local override usually keeps its own value. Check the effective setting after restoring inheritance."
+  },
+  {
+    "id": "mouse",
+    "group": "Everyday",
+    "title": "3D mouse navigation",
+    "goal": "Check which window responds to a navigation device.",
+    "steps": [
+      "Read the 3D mouse status in the window you intend to use. Keep the device centered while connecting.",
+      "Use the connection control and wait for its status. Focus the practice view and make one small movement, then release.",
+      "The camera should settle. Check a known body dimension to distinguish a camera motion from a modeling edit."
+    ],
+    "fix": "If the camera stays still, check the driver status and active window. Use Orbit and Fit while the device is unavailable.",
+    "change": "Which window should move after you change focus?",
+    "art": "mouse",
+    "answer": "The focused eligible CAD view should respond. A background window should keep its camera still."
+  },
+  {
+    "id": "kernel",
+    "group": "Everyday",
+    "title": "Geometry kernel preference",
+    "goal": "Know which geometry engine handled an operation.",
+    "steps": [
+      "Read the running kernel in Settings. Keep a copy of any design you want to compare.",
+      "Inspect the OCCT and Limo choices. A saved preference is for the next start. Keep the current session open during this tour.",
+      "After a normal fully saved restart, verify the running kernel and the document backend before comparing a feature."
+    ],
+    "fix": "Changing a preference alone leaves the current kernel running. Record the engine and the first failing operation if results differ.",
+    "change": "Can two documents with similar views have different modeling histories?",
+    "art": "kernel",
+    "answer": "Yes. Check the source operations and document backend. A similar silhouette proves neither is identical."
+  },
+  {
+    "id": "present",
+    "group": "Everyday",
+    "title": "Presentation controls",
+    "goal": "Follow a demonstration at your own pace.",
+    "steps": [
+      "Identify the active presentation and read its current note. Pick one change you expect at the next step.",
+      "Use Pause before the change. Step once and compare the visible result with your prediction before you resume.",
+      "Read the current status. Distinguish a paused presentation from a completed operation or a stopped run."
+    ],
+    "fix": "If the current action is busy, wait for its receipt. Stop and inspect the document before trying another presentation.",
+    "change": "What would you check in history to tell whether that step made a feature?",
+    "art": "present",
+    "answer": "Look for a new completed entry and a matching change in geometry. A camera step alone adds no feature."
+  },
+  {
+    "id": "drawing_svg",
+    "group": "Drawings",
+    "title": "Export drawing SVG",
+    "goal": "Inspect a scalable drawing outside CAD.",
+    "steps": [
+      "Choose the intended drawing sheet. Find a small leader, a curved edge and a text label as reference points.",
+      "Use File to export a drawing SVG. Choose a separate path and open the copy in a vector viewer.",
+      "Zoom in on the curve and the label. Check the page boundary, line styles and positioning against the sheet."
+    ],
+    "fix": "If text changes width, compare another viewer and font availability. Keep the original drawing for edits.",
+    "change": "Would you use a page with labels and borders for a single manufacturing profile?",
+    "art": "svg",
+    "answer": "Use a manufacturing profile export. Decorative lines and labels can be mistaken for cutting boundaries."
+  }
+]

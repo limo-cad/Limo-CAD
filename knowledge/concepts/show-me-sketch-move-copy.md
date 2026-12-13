@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-edit
 3. The center is now (24,16). Select it, enable Copy, and set X 0 and Y 12.
 
 4. Apply the copy. Two equal circles remain at (24,16) and (24,28); moving had kept only one.
+
+Try this if you get stuck
+If two circles now sit on top of each other, check the displacement and Copy setting.
+
+Try a change
+How many circles should remain if you move one and then copy it twice?
+
+Compare your reasoning
+Three. Move relocates the original, then each copy adds one. Count the centers to check for overlap.

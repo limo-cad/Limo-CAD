@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "inventory_complete": false,
-  "inventory_note": "Sketch and Solid Modeling are the first rollout; Drawings, Assembly and CAM follow. Catalog controls are inventoried; non-ribbon workflow entries still require reconciliation. Authored means source and bundled geometry exist; native interaction, visual evidence and performance acceptance are separate gates. The broader surface qualification campaign remains paused. Selection is split by actual native command: Solid select -> selection_solid; Sketch select -> selection_sketch. Assembly browser/joints and remaining workflow audits stay deferred.",
+  "inventory_note": "Authored means a model preview with replayable geometry. Illustrated means an interactive diagram in Help. Menu aliases share a lesson. A guide does not establish button availability, geometry support or native qualification. Dynamic workflow controls still need independent reconciliation.",
   "guides": [
     {
       "id": "sketch",
@@ -258,7 +258,7 @@
     },
     {
       "id": "assembly_workspace",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "solid",
@@ -269,7 +269,7 @@
     },
     {
       "id": "assembly_joint",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "solid",
@@ -697,7 +697,7 @@
     },
     {
       "id": "drawing_sheet",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -708,7 +708,7 @@
     },
     {
       "id": "drawing_auto_layout",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -719,7 +719,7 @@
     },
     {
       "id": "drawing_projected_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -760,7 +760,7 @@
     },
     {
       "id": "drawing_section_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -776,7 +776,7 @@
     },
     {
       "id": "drawing_detail_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -787,7 +787,7 @@
     },
     {
       "id": "drawing_auxiliary_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -798,7 +798,7 @@
     },
     {
       "id": "drawing_broken_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -809,7 +809,7 @@
     },
     {
       "id": "drawing_removed_section",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -820,7 +820,7 @@
     },
     {
       "id": "drawing_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -836,7 +836,7 @@
     },
     {
       "id": "drawing_chain_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -847,7 +847,7 @@
     },
     {
       "id": "drawing_baseline_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -858,7 +858,7 @@
     },
     {
       "id": "drawing_continued_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -869,7 +869,7 @@
     },
     {
       "id": "drawing_ordinate_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -880,7 +880,7 @@
     },
     {
       "id": "drawing_diameter",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -891,7 +891,7 @@
     },
     {
       "id": "drawing_radius",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -902,7 +902,7 @@
     },
     {
       "id": "drawing_arc_length",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -913,7 +913,7 @@
     },
     {
       "id": "drawing_jogged_radius",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -924,7 +924,7 @@
     },
     {
       "id": "drawing_angle",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -935,7 +935,7 @@
     },
     {
       "id": "drawing_center_line",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -951,7 +951,7 @@
     },
     {
       "id": "drawing_hole_note",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -967,7 +967,7 @@
     },
     {
       "id": "drawing_note",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -983,7 +983,7 @@
     },
     {
       "id": "drawing_center_mark",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -994,7 +994,7 @@
     },
     {
       "id": "drawing_symmetry_axis",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1005,7 +1005,7 @@
     },
     {
       "id": "drawing_bolt_circle",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1016,7 +1016,7 @@
     },
     {
       "id": "drawing_chamfer_note",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1027,7 +1027,7 @@
     },
     {
       "id": "drawing_datum",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1043,7 +1043,7 @@
     },
     {
       "id": "drawing_gdt",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1059,7 +1059,7 @@
     },
     {
       "id": "drawing_surface_texture",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1070,7 +1070,7 @@
     },
     {
       "id": "drawing_edge_requirement",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1081,7 +1081,7 @@
     },
     {
       "id": "drawing_weld",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1092,7 +1092,7 @@
     },
     {
       "id": "drawing_balloon",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1103,7 +1103,7 @@
     },
     {
       "id": "drawing_revision_cloud",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1114,7 +1114,7 @@
     },
     {
       "id": "drawing_export_drawing_dxf",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1125,7 +1125,7 @@
     },
     {
       "id": "drawing_print_drawing",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1136,7 +1136,7 @@
     },
     {
       "id": "drawing_export_dxf",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1147,7 +1147,7 @@
     },
     {
       "id": "drawing_export_profile_dxf",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1158,7 +1158,7 @@
     },
     {
       "id": "drawing_print",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1169,7 +1169,7 @@
     },
     {
       "id": "cam_return_model",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1180,7 +1180,7 @@
     },
     {
       "id": "cam_new_setup",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1191,7 +1191,7 @@
     },
     {
       "id": "cam_tool_library",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1202,7 +1202,7 @@
     },
     {
       "id": "cam_face",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1213,7 +1213,7 @@
     },
     {
       "id": "cam_adaptive3d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1224,7 +1224,7 @@
     },
     {
       "id": "cam_flat3d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1235,7 +1235,7 @@
     },
     {
       "id": "cam_contour2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1246,7 +1246,7 @@
     },
     {
       "id": "cam_pocket2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1268,7 +1268,7 @@
     },
     {
       "id": "cam_chamfer2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1279,7 +1279,7 @@
     },
     {
       "id": "cam_drill",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1290,7 +1290,7 @@
     },
     {
       "id": "cam_thread",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1301,7 +1301,7 @@
     },
     {
       "id": "cam_cam_sim",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-simulate",
@@ -1312,7 +1312,7 @@
     },
     {
       "id": "cam_nc_sim",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-simulate",
@@ -1323,7 +1323,7 @@
     },
     {
       "id": "cam_post_nc",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-output",
@@ -1334,7 +1334,7 @@
     },
     {
       "id": "cam_post_events",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-output",

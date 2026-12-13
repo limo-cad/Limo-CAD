@@ -16,3 +16,12 @@ related_recipes: show-me-section-analysis
 3. Reverse the retained side. A probe at Z = 20 mm crosses 8 mm of upright material in either view.
 
 4. Close Section analysis to restore the complete body. The original geometry and history stay intact.
+
+Try this if you get stuck
+A blank slice may miss the part. Move the cut into its interior and check which way you are looking.
+
+Try a change
+What changes when the plane crosses a hole rather than solid material?
+
+Compare your reasoning
+The opening interrupts the material in the section. Move the section away and the original hole is still there.

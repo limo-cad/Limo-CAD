@@ -1,4 +1,4 @@
-﻿# Limo CAD runtime identity
+# Limo CAD runtime identity
 
 The Bevy desktop and MCP share the same Rust engine. The desktop workspace is
 `desktop/`; all engine crates use `limo-cad-*` package names and `limo_cad_*`
@@ -22,8 +22,20 @@ at level 3 with incremental compilation. `--release` selects full optimization.
 `--restart` explicitly terminates canonical GUI processes without saving. Before
 stopping any GUI, deployment checks every selected canonical process. A headless
 worker or unavailable launch arguments blocks that whole stop pass; the owning
-client must preserve its document and close the worker first. Without `--restart`,
-a changed build cannot replace a running installation.
+client must preserve its document and close the worker first. A normal deployment refuses to replace a running installation without `--restart`.
+
+For an executable-only update of a managed release with active headless
+documents, use `cargo xtask deploy-native --release --update-only`. The task
+checks the source binding, channel, native control mode, profile, SDK, every
+installed hash and the entire non-executable payload. Close GUI windows first.
+An unknown process or changed dependency blocks this path. The task never
+stops workers, launches the app or rewrites client settings. New launches use
+the new image. Already running workers keep the old image until their clients
+save and close them. The two file renames are separate operations. Avoid
+launching during promotion. A failed verification restores the old image and
+manifest. After an interruption, preserve the printed `.native-previous-*`
+directory with `previous.bin` and `runtime-manifest.json` for recovery.
+Keep it until the update is verified and the previous workers have exited.
 `--jobs N` controls build concurrency and `CARGO_TARGET_DIR` retains the shared cache.
 
 The managed installation's `runtime-manifest.json` binds the executable to its

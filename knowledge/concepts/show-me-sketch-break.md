@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-edit
 3. Click (20,20). Break inserts a shared endpoint without removing length.
 
 4. The two segments meet at (20,20); select either half independently for later edits.
+
+Try this if you get stuck
+If no gap appears, try selecting the two sides separately. Breaking creates two pieces at one location.
+
+Try a change
+Which tool would remove the middle span instead?
+
+Compare your reasoning
+Add two crossing boundaries to define the middle span. Trim between them. Break leaves both pieces in place.

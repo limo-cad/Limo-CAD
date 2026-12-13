@@ -9,6 +9,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+pub mod guides;
 pub mod lessons;
 
 /// Default search hit count.
@@ -288,6 +289,7 @@ impl HelpStore {
         let catalog = Catalog::from_pages(
             embedded_pages()
                 .into_iter()
+                .chain(guides::all().iter().map(guides::Guide::page))
                 .chain(lessons::ALL.into_iter().map(|id| lessons::page("en", id))),
         );
         let index = Box::new(Bm25Index::build(&catalog));

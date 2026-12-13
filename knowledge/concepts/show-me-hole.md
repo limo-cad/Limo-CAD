@@ -16,3 +16,12 @@ related_recipes: show-me-hole
 3. Set 7 mm diameter and Through all to pass through the 8 mm base.
 
 4. Apply Hole. Both bores belong to one editable Hole feature.
+
+Try this if you get stuck
+A blind floor can hide in a top view. Inspect the underside or section before trusting the opening.
+
+Try a change
+What should happen to both holes if you edit their shared diameter?
+
+Compare your reasoning
+Both bores should change together. Their centers stay 16 mm apart. Inspect the feature again if only one size changes.

@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-edit
 3. Click (20,20). Trim uses the surrounding intersections as its limits.
 
 4. The span x=16…24 is removed. Segments x=12…16 and x=24…28 remain; both crossing lines stay.
+
+Try this if you get stuck
+If too much disappears, inspect the intersections on either side of the span you clicked.
+
+Try a change
+What changes when one of the crossing lines stops just short?
+
+Compare your reasoning
+A missing intersection removes a trim boundary. Extend the short line to the crossing first and check the highlighted span.

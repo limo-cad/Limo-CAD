@@ -286,6 +286,22 @@ impl Draft {
     }
 }
 
+/// Look up the kind in the same displayed snapshot as the CAM row.
+/// No engine snapshot or simulation is requested by Help.
+pub(crate) fn guide(world: &World, id: u64) -> Option<&'static str> {
+    use CamOperationDto::*;
+    Some(match operation(&world.get_resource::<Editor>()?.cam, id)? {
+        Face { .. } => "cam_face",
+        Adaptive3d { .. } => "cam_adaptive3d",
+        Flat3d { .. } => "cam_flat3d",
+        Contour2d { .. } => "cam_contour2d",
+        Pocket2d { .. } => "cam_pocket2d",
+        Chamfer2d { .. } => "cam_chamfer2d",
+        Thread { .. } => "cam_thread",
+        Drill { .. } => "cam_drill",
+    })
+}
+
 fn operation(cam: &CamDocumentDto, id: u64) -> Option<&CamOperationDto> {
     cam.setups
         .iter()

@@ -2873,3 +2873,136 @@ fn annie_intent_formula_twin() {
         t.save("Wider");
     });
 }
+
+#[test]
+#[ignore = "Opens a private Windows desktop with a copy of a sample"]
+fn standard_help_walkthroughs() {
+    private_run("axle", |t| {
+        let before = t.model();
+        t.click(&["Help"]);
+        t.click(&["Find a tool"]);
+        t.capture("finder");
+        t.click(&["Clear"]);
+        for (query, label, file) in [
+            (
+                "nonsense-no-match",
+                "Drawings · Baseline dimension",
+                "baseline",
+            ),
+            ("joint", "Assembly · Joint", "joint"),
+            ("pocket", "CAM · 2D pocket", "pocket"),
+            (
+                "rollback",
+                "Everyday · Design History and rollback",
+                "rollback",
+            ),
+        ] {
+            let set = |t: &mut Trial, s: &str| {
+                let field = t
+                    .control(&["Search Help"], Some("textbox"))
+                    .expect("Search field");
+                t.ui("set_value", json!({"target":field,"value":s}));
+                pause(240);
+            };
+            set(t, query);
+            if file == "baseline" {
+                assert!(t.control(&[label], None).is_none());
+                t.click(&["Clear"]);
+                t.click(&["Drawings"]);
+                set(t, "baseline");
+            }
+            t.click(&[label]);
+            if file == "baseline" {
+                t.capture("before");
+            }
+            t.click(&["Show me"]);
+            if file == "baseline" {
+                t.capture("action");
+            }
+            t.click(&["Check result"]);
+            t.capture(file);
+            t.click(&["Try a change"]);
+            t.click(&["Compare"]);
+            if file == "baseline" {
+                t.capture("compare");
+            }
+            t.click(&["Stuck?"]);
+            if file == "baseline" {
+                t.capture("hint");
+            }
+            t.click(&["Start again"]);
+            t.click(&["All tools"]);
+            t.click(&["Clear"]);
+            assert_eq!(t.model(), before);
+        }
+        t.click(&["Solid"]);
+        t.click(&["Solid · Bevel the bracket top rim"]);
+        pause(1100);
+        t.click(&["Instructions"]);
+        t.capture("chamfer");
+        t.click(&["Back to guided examples"]);
+        t.click(&["Guided examples"]);
+        t.click(&["Close example"]);
+        assert_eq!(t.model(), before);
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
+
+#[test]
+#[ignore = "Walks every finder entry in a private Windows desktop"]
+fn standard_help_catalog() {
+    private_run("axle", |t| {
+        let before = t.model();
+        t.click(&["Help"]);
+        t.click(&["Find a tool"]);
+        pause(500);
+        let mut illustrated = 0;
+        let mut titles = std::collections::BTreeSet::new();
+        loop {
+            let shown = t.controls();
+            let old = titles.len();
+            for s in &shown {
+                if matches!(
+                    s.split_once(" · ").map(|(group, _)| group),
+                    Some("Drawings" | "CAM" | "Assembly" | "Sketch" | "Solid" | "Everyday")
+                ) {
+                    assert!(titles.insert(s.clone()), "Repeated result {s}");
+                    t.click(&[s]);
+                    if s.starts_with("Sketch · ") || s.starts_with("Solid · ") {
+                        t.click(&["Instructions"]);
+                        t.click(&["Back to guided examples"]);
+                    } else {
+                        for label in [
+                            "Show me",
+                            "Check result",
+                            "Try a change",
+                            "Compare",
+                            "Stuck?",
+                            "Back to tools",
+                        ] {
+                            t.click(&[label]);
+                        }
+                        illustrated += 1;
+                    }
+                }
+            }
+            assert!(titles.len() > old, "No new results on this page");
+            assert_eq!(t.model(), before);
+            if !shown.iter().any(|s| s == "More") {
+                break;
+            }
+            t.click(&["More"]);
+            pause(260);
+        }
+        eprintln!(
+            "{} distinct tool entries from the native finder",
+            titles.len()
+        );
+        assert_eq!(titles.len(), 149);
+        assert_eq!(illustrated, 91);
+        t.click(&["Guided examples"]);
+        t.click(&["Close example"]);
+        assert_eq!(t.model(), before);
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
