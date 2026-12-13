@@ -30,7 +30,7 @@ Compare the ladder lying flat with its holes pointing up to a copy turned on edg
 
 An adult operates the printer, handles the cooled small parts and holds the gauge. Keep loose parts away from young children. Work over a tray. Try a gentle straight slide. Stop at resistance. Use paper pieces if needed. No print is required to work through the CAD questions.
 
-Agree on a test before trying it. For example, require three gentle passes plus side play below a limit you choose and can measure. Record catches, a free slide and wobble separately. The answer may be **none** or **we need a measurement**. Repeat the selected hole in the deeper coupon. Its location and surrounding material also differ. To isolate depth, edit only the ladder's extrusion from 4 to 8 mm in a new design and repeat the same hole.
+Agree on a test before trying it. For example, require three gentle passes plus side play below a limit you choose and can measure. Record catches, a free slide and wobble separately. The answer may be **none** or **we need a measurement**. Repeat the selected hole in the deeper coupon. Its location and surrounding material also differ. To isolate depth, edit only the ladder's extrusion from 4 to 8 mm in a new design and repeat the same hole. Check all three openings from both ends before exporting. The supplied ladder starts its cuts at the bottom so the starting face stays put as the guide grows. A previous version started on the 4 mm top. If an older copy grows a solid cap, keep it as a counterexample and start again from C3 in Help.
 
 Copy this record for each build. Leave unmeasured values blank.
 

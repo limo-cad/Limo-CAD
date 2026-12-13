@@ -663,7 +663,7 @@
         "inspect": {
           "title": "Which opening would you measure?",
           "observation": "All three go through 8 mm. From the left in Top view they’re 6, 6.3 and 6.6 mm across.",
-          "action": "For a 6 mm pin, find 0.3 mm extra in all. Pick a rim to measure. Close Measure to tell me."
+          "action": "For a 6 mm pin, find 0.3 mm extra in all. Pick a rim. Read Diameter, then close Measure."
         },
         "retry": {
           "title": "Let’s read your rim",
@@ -690,13 +690,13 @@
       },
       "practice": {
         "title": "A longer trip for our pin",
-        "observation": "The slicer sets the build direction. Here I want to try a deeper guide with the same three openings.",
+        "observation": "In the slicer we can turn the guide. In CAD, let’s test a deeper guide with the same three openings.",
         "action": "Double the 4 mm trip. Edit Extrude1 in Design History. Leave all three holes alone."
       },
       "transfer": {
         "prompt": {
           "title": "A call from the shop",
-          "observation": "You found 6.3 mm. A new print slides three times. We allow 0.3 mm of wiggle. Nobody checked it.",
+          "observation": "You found 6.3 mm. A new print slides three times. We allow up to 0.3 mm of wiggle. Nobody checked it.",
           "action": "What would you do before taking this part?"
         },
         "retry": {

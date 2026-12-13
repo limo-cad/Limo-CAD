@@ -1109,6 +1109,24 @@ fn fit_lesson(t: &mut Trial) {
         assert_eq!(measure["report"]["selections"][0]["radius"], r);
         t.click(&["Close Measure"]);
         t.await_step("C3", step);
+        if step == "inspect" {
+            let ui = t.ui("inspect", json!({}));
+            let expected = if pick == "Right" {
+                "0.6 mm extra"
+            } else {
+                "0 mm extra"
+            };
+            let review = ui["ui"]["surfaces"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|s| s["name"] == "annie/review")
+                .unwrap();
+            assert!(
+                review["text"].as_str().unwrap().contains(expected),
+                "{review}"
+            );
+        }
         if pick == "Right" {
             t.capture("too-roomy");
         }
@@ -1126,7 +1144,14 @@ fn fit_lesson(t: &mut Trial) {
     check_ladder(t, 8.);
     t.capture("new-measurement");
     t.click(&["Middle"]);
-    pause(1000);
+    for _ in 0..40 {
+        if t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["measure"]["report"]
+            .is_object()
+        {
+            break;
+        }
+        pause(100);
+    }
     t.click(&["Close Measure"]);
     t.await_step("C3", "transfer");
     t.click(&["Check play"]);
@@ -1168,7 +1193,13 @@ fn check_ladder(t: &mut Trial, depth: f64) {
     assert_eq!(rims.len(), 6);
     for [x, y, d] in holes {
         for z in [0., depth] {
-            assert!(rims.contains(&[x, y, z, d]), "{rims:?}");
+            assert!(
+                rims.iter().any(|rim| rim
+                    .iter()
+                    .zip([x, y, z, d])
+                    .all(|(a, b)| (a - b).abs() < 1e-6)),
+                "{rims:?}"
+            );
         }
     }
     eprintln!("Native through guide at {depth} mm {rims:?}");
