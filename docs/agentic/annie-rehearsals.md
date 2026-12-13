@@ -63,6 +63,19 @@ These are further content challenges by the author. The figures come from [the w
 | “3.09 is close enough.” | Rounding 3.088 up to two decimals hides a miss at a hard limit. A learner may also be proposing a sensible renegotiation. | Ask which builder can approve a change. Then keep the file and change only the threshold to 3.08. |
 | “Annie is wrong. The heavy wheel is better.” | The volume comparison never set the value of bridging a gap. | Move the tread over a slot. Reward asking for its width and position before choosing. |
 
+## Print direction · What would a correct guess miss?
+
+These are content challenges for [C3b](../../assets/annie/learning/tutor/fit.md#c3b), written before a family trial.
+
+| Shortcut or objection | How it can fool the teacher | Revision and independent check |
+|---|---|---|
+| “There’s a gap in both.” | The middle section hides the material on either side. A child who points out the gap has spotted a real ambiguity. | Let a finger leave the sheet. Draw one complete upright ring on another page. Ask which part the section left out. |
+| “I turned it.” | True after spinning on the bed. A generic “try again” would deny the edit. | Ask the same question after a camera change, a spin and a tilt. Locate both ends. Try an extra spin after tipping the block, too. |
+| “I got the pin through. Can we go on?” | Changing the diameter solves a different job. A recovery note about copying a block distracts from the size edit. | Ask about the same 6.4 mm pin either side of a 6.3 to 6.6 mm change. Call out the verified size. Restore the bore before comparing directions. |
+| “The one with a roof always sticks.” | Even the wording of a bet can imply failure is certain. | The sheet allows both or neither. Find support in a preview. Agree in advance what would overturn the bet. |
+| “They both printed the same.” | The slicer may have laid both flat. Even if the poses differ, a repeat from one printer has limits. | Read both heights and inspect the bed before accepting the comparison. Change the test if a control moved. |
+| “Second hole.” | The answer can be memorized. | Switch the jobs of the two passages without moving them. Ask which direction matters for the pin, then for the string. Require a gesture or explanation. |
+
 ## What remains open
 
-The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [eleven guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
+The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [twelve guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.

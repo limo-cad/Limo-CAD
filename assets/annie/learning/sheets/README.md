@@ -22,6 +22,7 @@
 | C1 | [Dodge the bump](C1.svg) · 9 | [Disk](P1.svg) · 17 | 21 | Distinguishes matching, travel and wiggle. |
 | C2 | [One ring, two visits](C2.svg) · 10 | [Rods](P1.svg) · 17 | 21 | Preserves the total. Distinguishes “at least” from “exactly”. |
 | C3 | [Spend one print](C3.svg) · 11 | [Hidden reports](P2.svg) · 18 | 22 | Asks for only the evidence that might change the order. |
+| C3b | [Which way is the tunnel?](C3b.svg) · separate printable Help sheet | [Two print orientations](../../../../examples/annie/orientation/README.md) | [Guide](../tutor/fit.md#c3b) | Traces support for one layer and moves the roof to a second hole. |
 | C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
 | D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |
 | E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |

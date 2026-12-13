@@ -658,6 +658,19 @@ mod tests {
             let pixels = image.data.unwrap();
             let (rgba, remainder) = pixels.as_chunks::<4>();
             assert!(remainder.is_empty(), "partial RGBA pixel on {}", s.key);
+            // C3b passed the ink-count test with the ends of sentences cut
+            // off. Check the rendered page after font substitution. Leave
+            // at least 12 points (20 px at this preview scale) clear.
+            for (index, p) in rgba.iter().enumerate() {
+                if p[0] < 100 && p[3] > 128 {
+                    let (x, y) = (index % 1020, index / 1020);
+                    assert!(
+                        (20..1000).contains(&x) && (20..1300).contains(&y),
+                        "ink at ({x}, {y}) in the print margin on {}",
+                        s.key
+                    );
+                }
+            }
             assert!(
                 rgba.iter().filter(|p| p[0] < 100).count() > 1000,
                 "{}",

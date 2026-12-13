@@ -136,6 +136,28 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 **New case.** In the same kit, a 6.6 mm opening accepts a centered circle about 6.575 mm across. Can it still wobble even though it lost a little room during export? Ask the learner to choose which pair to print first and say what would change their mind.
 
+## C3b
+
+### Does a printer see what I see?
+
+Use the [two pictures](../sheets/C3b.svg). Cover B. Say “I’m following the green line on A. I ran into air. Could my printer go around the hole?” Allow a finger to leave the page. The picture is a cut through the middle. There is still plastic in front of us and behind us. Draw a ring on a second scrap and hold it flat like one layer. The next ring can sit on it. A gap on the page alone doesn’t prove a bridge.
+
+Uncover B. “Try the same trick near the top of the circle.” This time the tunnel comes out toward us. Trace down from just inside the top curve. What was under that bit on the previous layer? Let the learner add one line to the picture. Ask whether a warm strand has to fall. It might reach from a neighbor, stretch across, or get support. A roof gives us a reason to check. Both prints could work.
+
+| What happens | Try next | Listen for |
+|---|---|---|
+| “I turned it already.” | Ask Annie “Did I turn the block?” after a view change and again after a spin in MoveCopy1. | The first changes our eyes. The second changes the part, yet leaves the two ends at different heights. |
+| “You can see the hole now.” | Keep the solid still. Change Front to Top. | A view can hide an opening. Find where a pin would come out. |
+| “I’ll use a bigger hole.” | Offer the 6.3 mm and 8.3 mm examples. “Could I tell if turning helped if I also swapped the size?” | Compare one size and one pin before changing another variable. |
+| “Sideways is better because it fits now.” | Ask which of smooth travel and sideways play they checked. | Measure both. A loose fit can pass the first test. |
+| “They both slid. Was my guess bad?” | Ask what evidence would make them keep the prediction for a new printer. | Accept the result for this pair. Look for support, material and setup differences before generalizing. |
+
+**Try to trick my test.** Start from a verified sideways hole and ask “Would a 6.4 mm pin fit?” Try a 6.6 mm bore in Hole1. Ask the same question again. “You beat my pin puzzle. Did we learn what turning does?” The first drawing had 0.1 mm of interference. The second leaves 0.2 mm in all. It solves a different problem. Set Hole1 back to 6.3 mm to compare directions. If both drawings might catch on the real printer, does that make the two drawings equal?
+
+**Second chance with a new job.** Two holes meet at right angles in a toy block. A blue pin must turn easily. A red passage just carries string. Both can’t point up together. “Which would you stand up first? What would make you change your mind?” Switch the jobs without changing the colors. If the same color always wins, ask the learner to demonstrate the route of the pin. A five-year-old can point with two fingers. An older learner can draw the two views, label the bed, and suggest a way to test the red passage too.
+
+**Check the comparison itself.** Open the [two 3MF files](../../../../examples/annie/orientation/README.md) separately with a parent. If both previews are 8 mm high, what did the slicer do? Restore one to 20 mm high before comparing. Check support and the first layer independently. A smaller base, a change of placement or automatic supports can change the outcome along with the roof. If the sideways hole binds, ask for the location before explaining the cause. A mark at the mouth and a catch at the upper curve suggest different next checks. Do not infer sag from a failed fit alone.
+
 ## F1
 
 ### Each pin fits. Why does the lid jam?
