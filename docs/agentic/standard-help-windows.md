@@ -78,6 +78,14 @@ Release `d3607e2bc59518bc95aa1f1beb6b1f5586d502bc` · SHA-256 `df5192c1357b2cccc
 - **Local answers.** [Explain the rounded diameter](../qualification/annie/help/explain-rounding.png) uses a previous pick on the same revision. Picking a face does not silently rename that reading. A change in history retires it. In the [smaller opening](../qualification/annie/help/too-tight.png) the pin is 0.1 mm too wide. In the [larger opening](../qualification/annie/help/nominal-room.png) it has 0.05 mm nominal space on each side when centered. Neither result predicts a printed fit by itself.
 - **Reproduce.** In `desktop/tests/annie_stage.rs`, run the ignored Windows cases `standard_help_walkthroughs`, `standard_help_measure`, `standard_help_measure_choices`, `annie_large_measure`, `annie_ask_here` and `annie_rounding_transfer` serially with native computer control. The last saves the two challenge designs. The additional `annie_reopen_rounding_pair` checks the shared examples at both ends and edits each one through the other diameter. These are software checks. Independent learner explanations and a supervised print remain open.
 
+## Printable practice in the application
+
+[Find the sheet](../qualification/annie/help/kit-contents.png) · [Both say six](../qualification/annie/help/number-line.png)
+
+On Windows release `0b546504bdd7b076d4de85c8eb38c7de62c81485` (SHA-256 `ebb7c2441a2998bf79a18c3a42b9f5b4a22cc113b0bb232b99c35a33b6281702`), the native finder opened 152 distinct entries. The trial ran through the prompts of 94 illustrated guides and opened Instructions for 58 model previews. It checked that the active model and source files were unchanged. A separate local MCP check read all 152 full articles. The workshop opened the sheet with Annie off. Copies of both saved examples reopened and supported an edit that reversed the decision. Tests generated a Letter PDF in memory and verified the exported kit on disk, including overwrite protection. No print job was sent.
+
+**Why does it say zero inches?** At zero decimal places the coupon shows 6 mm (0 in). Even an opening of exactly 6 mm would appear to be zero inches at this setting. Try three decimal places before making a decision. The 6.3 mm opening shows 0.248 in. The 6 mm pin shows 0.236 in. Only compare values expressed in the same unit.
+
 ## Review a native Bevy interface
 
 Use a real design and one decision to make. For example, “Can I dimension both steps from the same stop?” Follow it from the ribbon or Help to the example and back to the part. Check the result in the native window at normal and enlarged scale.

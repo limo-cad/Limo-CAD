@@ -125,6 +125,8 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 
 **Check in CAD.** At three places, Diameter should be 6.300 mm on the hole and 6.000 mm on the pin. Selecting Inches as a second unit adds 0.248 in and 0.236 in. A change of display leaves the two model histories alone. Ask which pair of readings the learner would subtract and why. Use the values in the same units and keep extra digits through the subtraction.
 
+**When inches say zero.** On the coupon, choose Inches under Secondary units with Precision at zero. “I see 6 mm and 0 in. Is the hole gone?” Ask which unit is larger. One inch is 25.4 mm. The opening is less than half an inch, so to the nearest whole inch the reading is zero. Let the learner find the first setting where it stops looking like zero. At three places the same rim shows 6.300 mm and 0.248 in. After closing Measure, ask Annie “Why does it say zero inches?” Try a second example on the pin. A 6.000 mm shaft is 0.236 in to three places. Even an exact whole number in one unit can round to zero in another.
+
 **Easier start.** Hide and reveal the labels. Let the learner operate Precision while a partner manages the two tabs. Accept “I need another digit” with a demonstration. No subtraction is required.
 
 **Stretch.** Slide a paper pin all the way to one side of a drawn opening. Where is the whole 0.300 mm now? Centre the pin again. Each side has 0.150 mm of nominal room. Why could a real pair still stick? A physical verdict needs a cooled pair checked with an adult and a record of the print settings.

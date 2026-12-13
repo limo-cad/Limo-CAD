@@ -30,8 +30,26 @@ fn number(value: f64, precision: usize) -> String {
     };
     format!("{value:.precision$}")
 }
+fn secondary_units(state: &State) -> Option<UnitSystem> {
+    match state.secondary.as_str() {
+        "mm" => Some(UnitSystem::Mm),
+        "cm" => Some(UnitSystem::Cm),
+        "in" => Some(UnitSystem::In),
+        _ => None,
+    }
+}
+
 pub(super) fn format_value(value: f64, power: i32, units: UnitSystem, state: &State) -> String {
-    let precision = state.precision.parse().unwrap_or(3);
+    formatted(
+        value,
+        power,
+        units,
+        state,
+        state.precision.parse().unwrap_or(3),
+    )
+}
+
+fn formatted(value: f64, power: i32, units: UnitSystem, state: &State, precision: usize) -> String {
     if power == 0 {
         return format!("{}°", number(value, precision));
     }
@@ -45,13 +63,7 @@ pub(super) fn format_value(value: f64, power: i32, units: UnitSystem, state: &St
         "{} {unit}{suffix}",
         number(value / factor.powi(power), precision)
     );
-    let secondary = match state.secondary.as_str() {
-        "mm" => Some(UnitSystem::Mm),
-        "cm" => Some(UnitSystem::Cm),
-        "in" => Some(UnitSystem::In),
-        _ => None,
-    };
-    if let Some(secondary) = secondary.filter(|s| *s != units) {
+    if let Some(secondary) = secondary_units(state).filter(|s| *s != units) {
         let (factor, unit) = scale(secondary);
         text.push_str(&format!(
             " ({} {unit}{suffix})",
@@ -68,6 +80,9 @@ pub(in super::super) struct Reading {
     pub shown: String,
     pub metric: String,
     pub rounded: bool,
+    /// A displayable counterexample when a nonzero quantity reads zero.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub finer: Option<String>,
 }
 
 pub(super) fn reading(state: &State) -> Option<Reading> {
@@ -97,7 +112,22 @@ pub(super) fn reading(state: &State) -> Option<Reading> {
     } else {
         shown.trim_end_matches('0') != fine.trim_end_matches('0')
     };
+    // A whole number of millimeters can be less than half an inch. Check
+    // both scales, even when the primary measurement lost no information.
+    let zero_on_either_scale = |digits| {
+        std::iter::once(state.units)
+            .chain(secondary_units(state))
+            .any(|units| number(value / scale(units).0.powi(power), digits) == number(0., digits))
+    };
+    let finer = if value > 0. && zero_on_either_scale(precision) {
+        ((precision + 1).max(3)..=6)
+            .find(|&places| !zero_on_either_scale(places))
+            .map(|places| formatted(value, power, state.units, state, places))
+    } else {
+        None
+    };
     Some(Reading {
+        finer,
         label,
         shown: format_value(value, power, state.units, state),
         metric: format!(
