@@ -9,9 +9,37 @@ use limo_cad_solid::{BodyDto, EdgeDto, Point3Dto};
 use std::{collections::BTreeMap, sync::LazyLock};
 use workspace::DocumentReceipt;
 
+#[path = "annie_intent.rs"]
+mod intent;
+pub(super) use intent::{observe, Pending};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Turn {
+    Offer,
+    Choose,
+    Track,
+    Check,
+}
+
+#[derive(Clone)]
+pub(super) struct Response {
+    pub(super) text: Finding,
+    pub(super) cue: AnnieExpression,
+}
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Cue {
+    Rest,
+    Question,
+    Curious,
+    Encourage,
+    Explain,
+}
+
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Book {
+    cues: BTreeMap<String, Cue>,
     routes: BTreeMap<String, Vec<String>>,
     cards: BTreeMap<String, annie_tutor::Card>,
 }
@@ -23,21 +51,29 @@ static BOOK: LazyLock<Book> = LazyLock::new(|| {
     .expect("validated local workbench questions")
 });
 
-fn card(key: &str, body_id: Option<u64>, vars: &[(&str, String)]) -> Finding {
+fn card(key: &str, body_id: Option<u64>, vars: &[(&str, String)]) -> Response {
     let c = &BOOK.cards[key];
     let render = |s: &str| {
         vars.iter()
             .fold(s.to_owned(), |line, (key, v)| line.replace(key, v))
     };
-    Finding {
+    let text = Finding {
         title: render(&c.title),
         observation: render(&c.observation),
         action: render(&c.action),
         body_id,
         lesson: None,
-    }
+    };
+    let cue = match BOOK.cues.get(key) {
+        Some(Cue::Question) => AnnieExpression::Question,
+        Some(Cue::Curious) => AnnieExpression::Curious,
+        Some(Cue::Encourage) => AnnieExpression::Encourage,
+        Some(Cue::Rest) => AnnieExpression::Rest,
+        _ => AnnieExpression::Explain,
+    };
+    Response { text, cue }
 }
-fn simple(key: &str) -> Finding {
+fn simple(key: &str) -> Response {
     card(key, None, &[])
 }
 
@@ -72,6 +108,12 @@ pub(crate) enum Local {
     Report,
     History,
     Measure,
+    Predict,
+    Both,
+    Only,
+    Track,
+    Compare,
+    Forget,
     Close,
 }
 #[derive(Resource)]
@@ -81,10 +123,12 @@ pub(super) struct Session {
     page: Local,
     answers: Arc<Answers>,
 }
+#[derive(Clone)]
 pub(super) struct Answers {
-    pick: Finding,
-    report: Finding,
-    history: Finding,
+    study: intent::Study,
+    pick: Response,
+    report: Response,
+    history: Response,
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
 }
@@ -170,7 +214,7 @@ struct Circle {
     channel: Option<Channel>,
 }
 impl Circle {
-    fn answer(self, id: u64, q: Query) -> Finding {
+    fn answer(self, id: u64, q: Query) -> Response {
         let r = self.radius;
         let width = 2. * r;
         let mut vars = vec![("{diameter}", mm(width)), ("{radius}", mm(r))];
@@ -237,21 +281,38 @@ impl Circle {
         };
         let mut answer = card(key, Some(id), &vars);
         if let Some(key) = end.filter(|_| matches!(key, "positive" | "zero" | "ring")) {
-            answer.action = card(key, Some(id), &vars).observation;
+            let end = card(key, Some(id), &vars);
+            answer.text.action = end.text.observation;
+            if key == "floor" {
+                answer.cue = end.cue;
+            }
         }
         answer
     }
 }
 impl Answers {
-    pub(super) fn reply(&self, q: Query) -> Finding {
+    pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
+        self.study.turn(page, topic, query)
+    }
+    pub(super) fn reply(&self, q: Query) -> Response {
         match q {
+            Query::Size(Size::Width, n) => self
+                .study
+                .block
+                .map(|b| b.answer(Some(n)))
+                .unwrap_or_else(|| simple("need_block")),
+            Query::Lesson("intent") => self
+                .study
+                .block
+                .map(|b| b.answer(None))
+                .unwrap_or_else(|| simple("need_block")),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
             Query::Lesson("history" | "missing") => self.history.clone(),
             Query::Reading { .. }
             | Query::Size(Size::Pin, _)
             | Query::Lesson("diameter" | "around" | "two_radii" | "passage") => {
-                match self.circle.zip(self.pick.body_id) {
+                match self.circle.zip(self.pick.text.body_id) {
                     Some((c, id)) => c.answer(id, q),
                     None if matches!(q, Query::Size(..)) => simple("unknown_bore"),
                     None => simple("need_circle"),
@@ -261,7 +322,7 @@ impl Answers {
             _ => simple("unknown"),
         }
     }
-    pub(super) fn aside(&self, topic: Topic, q: Query) -> Option<Finding> {
+    pub(super) fn aside(&self, topic: Topic, q: Query) -> Option<Response> {
         match topic {
             Topic::Write => Some(simple("write")),
             Topic::Reply => Some(self.reply(q)),
@@ -270,7 +331,7 @@ impl Answers {
     }
 }
 
-fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Finding {
+fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Response {
     let at = tree.rollback_index;
     let total = tree.features.len();
     if at > total || total == 0 {
@@ -318,7 +379,7 @@ fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Finding {
     card(key, None, &vars)
 }
 
-fn measured(targets: &[MeasurementSelection], report: &MeasurementReport) -> Finding {
+fn measured(targets: &[MeasurementSelection], report: &MeasurementReport) -> Response {
     if targets.len() == 2 && report.selections.len() == 2 {
         if let Some(d) = report.distance.filter(|d| d.is_finite()) {
             return card("report_pair", None, &[("{distance}", mm(d))]);
@@ -354,7 +415,7 @@ fn measured(targets: &[MeasurementSelection], report: &MeasurementReport) -> Fin
     card(key, None, &vars)
 }
 
-fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Finding, Option<Circle>)> {
+fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Response, Option<Circle>)> {
     let id = selection.body_id.0;
     let scene = native_viewport::interface_geometry(world).scene;
     let b = scene.bodies.iter().find(|b| b.id.0 == id)?;
@@ -416,6 +477,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         .map(|(t, s)| history_answer(t, s))
         .unwrap_or_else(|| simple("no_history"));
     let mut result = Answers {
+        study: default(),
         pick: simple("none"),
         history,
         report,
@@ -486,14 +548,17 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     })
 }
 
-pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Finding)> {
+pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)> {
     let s = world.get_resource::<Session>()?;
+    if let Some(text) = s.answers.study.page(s.page) {
+        return Some((s.answers.clone(), text, s.page));
+    }
     let answer = match s.page {
         Local::Report => &s.answers.report,
         Local::History => &s.answers.history,
         _ => &s.answers.pick,
     };
-    Some((s.answers.clone(), answer.clone()))
+    Some((s.answers.clone(), answer.clone(), s.page))
 }
 
 pub(super) fn act(
@@ -509,12 +574,32 @@ pub(super) fn act(
         }
         let focus =
             annie_live::Focus::read(world, &receipt).ok_or("Wait for the model to finish")?;
-        let answers = Arc::new(read(world, &receipt));
+        let mut answers = read(world, &receipt);
+        let block = answers
+            .selection
+            .as_ref()
+            .and_then(|pick| intent::Block::read(world, engine, bridge, &receipt, pick));
+        answers.study = intent::Study::open(world, &receipt, block);
+        if block.is_none()
+            && answers
+                .selection
+                .as_ref()
+                .is_some_and(|s| matches!(s.target, MeasurementTarget::Body))
+            && world.remove_resource::<Pending>().is_some()
+        {
+            answers.pick = simple("different_block");
+        }
+        let page = if answers.study.report().is_some() {
+            Local::Compare
+        } else {
+            Local::Pick
+        };
+        let answers = Arc::new(answers);
         world.insert_resource(Session {
             receipt,
             focus,
             answers,
-            page: Local::Pick,
+            page,
         });
     } else {
         if !valid(world, &receipt) {
@@ -539,7 +624,8 @@ pub(super) fn act(
         if action == Local::Close {
             world.remove_resource::<Session>();
         } else {
-            world.resource_mut::<Session>().page = action;
+            let page = intent::set(world, action)?;
+            world.resource_mut::<Session>().page = page;
         }
     }
     if let Some(mut state) = world.get_resource_mut::<Interaction>() {
@@ -560,6 +646,7 @@ mod tests {
                 channel: opening.then_some(Channel::Exit(8.)),
             }
             .answer(1, parse(q))
+            .text
             .title
         };
         for (q, key) in [
@@ -585,6 +672,7 @@ mod tests {
                 channel,
             }
             .answer(1, parse(q))
+            .text
         };
         let passage = "Does this hole go all the way through?";
         for (end, key) in [
@@ -615,7 +703,7 @@ mod tests {
             rollback_index: 2,
         };
         let check = |t: &FeatureTree, id, key: &str| {
-            assert_eq!(history_answer(t, id).title, BOOK.cards[key].title)
+            assert_eq!(history_answer(t, id).text.title, BOOK.cards[key].title)
         };
         check(&tree, None, "history");
         check(&tree, Some(1), "selected");
