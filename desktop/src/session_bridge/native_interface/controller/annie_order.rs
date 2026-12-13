@@ -37,6 +37,7 @@ struct Book {
     compare: Words,
     flat: Words,
     stepped: Words,
+    faceted: Words,
     taller: Words,
     smaller: Words,
 }
@@ -132,6 +133,7 @@ pub(in super::super) fn quote(
 struct Wheel {
     engine: AppState,
     volume: f64,
+    end_wall: Option<f64>,
 }
 
 fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, String> {
@@ -209,7 +211,17 @@ fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, S
     {
         return Err("Wheel dimensions or volume differ".into());
     }
-    Ok(Wheel { engine, volume })
+    // Only this privately generated wheel is exported. Do not infer the
+    // thickness of an arbitrary print or inspect a user's files.
+    let end_wall = hub.and_then(|diameter| {
+        let bytes = engine.export_3mf(r#"{"slicer_target":"standard"}"#).ok()?;
+        limo_cad_export::exported_annular_wall(&bytes, width, bore, diameter)
+    });
+    Ok(Wheel {
+        engine,
+        volume,
+        end_wall,
+    })
 }
 
 impl Brief {
@@ -225,6 +237,10 @@ impl Brief {
         let full = build(outside.max(minimum), bore, width, None)?;
         let reference = full.volume;
         let offer = |wheel: Wheel, words: &'static Words| {
+            let (words, wall) = match wheel.end_wall {
+                Some(value) => (&BOOK.faceted, format!("{value:.3}")),
+                None => (words, String::new()),
+            };
             let evidence = words
                 .observation
                 .replace("{bore}", &bore.to_string())
@@ -233,6 +249,8 @@ impl Brief {
                 .replace("{width}", &width.to_string())
                 .replace("{reduced}", &reduced.to_string())
                 .replace("{shaft}", &shaft.to_string())
+                .replace("{rim}", &mm(self.rim).to_string())
+                .replace("{wall}", &wall)
                 .replace("{volume}", &format!("{:.2}", wheel.volume))
                 .replace(
                     "{saving}",
@@ -312,6 +330,13 @@ mod tests {
             let saving = 50. * cut / full;
             assert!((0.0..50.).contains(&saving));
             assert!(wheel[1].evidence.contains(&format!("{saving:.1}%")));
+            if d == "18" {
+                assert!(
+                    wheel[1].evidence.contains("2.989 mm"),
+                    "{}",
+                    wheel[1].evidence
+                );
+            }
         }
     }
 }

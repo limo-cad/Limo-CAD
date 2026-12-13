@@ -258,3 +258,17 @@ fn annie_custom_wheels_keep_the_guide_length_and_save_less_than_half() {
     let (_, smaller) = wheel!("ChangeAxle", 13., 4., 6.);
     assert!(larger > 6. && smaller < 6.);
 }
+
+#[test]
+fn the_native_wall_reading_belongs_to_the_exported_pair_of_rings() {
+    use limo_cad_export::exported_annular_wall as wall;
+    let hub = include_bytes!("../../../examples/annie/wheel-orders/GuideHub.3mf");
+    let revised = include_bytes!("../../../examples/annie/wheel-orders/MarginHub.3mf");
+    let full = include_bytes!("../../../examples/annie/wheel-orders/FullTread.3mf");
+    assert!((wall(hub, 5., 6.3, 12.3).unwrap() - 2.988584).abs() < 1e-6);
+    assert!((wall(revised, 5., 6.3, 12.5).unwrap() - 3.088204).abs() < 1e-6);
+    assert_eq!(wall(hub, 5., 6.3, 12.5), None);
+    assert_eq!(wall(hub, 2.5, 6.3, 18.), None);
+    assert_eq!(wall(full, 5., 6.3, 12.3), None);
+    assert_eq!(wall(&hub[..100], 5., 6.3, 12.3), None);
+}
