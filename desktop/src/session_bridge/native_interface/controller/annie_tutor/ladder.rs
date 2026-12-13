@@ -107,12 +107,12 @@ pub(in super::super) fn openings(
 }
 
 fn pending(world: &World, receipt: &DocumentReceipt) -> Option<f64> {
-    let progress @ (a, phase) = active(world, &receipt.owner)?;
+    let (a, phase) = active(world, &receipt.owner)?;
     let Task::Ladder { target_mm, .. } = a.plan().task else {
         return None;
     };
     (matches!(phase, Phase::Edit | Phase::Sample(_))
-        && annie::visible_step(world, receipt, progress) == Some(Step::Inspect))
+        && !annie::has_rejection(world, &receipt.owner, receipt.revision))
     .then_some(target_mm)
 }
 
@@ -122,6 +122,11 @@ pub(in super::super) fn pick(
     body: u64,
     index: usize,
 ) -> Option<EdgeId> {
+    // Opening Measure hides the lesson panel. Check its command here only.
+    // The async report has its own revision, target and geometry checks.
+    if annie::visible_step(world, receipt, active(world, &receipt.owner)?) != Some(Step::Inspect) {
+        return None;
+    }
     openings(world, receipt, body, pending(world, receipt)?)?
         .get(index)
         .copied()
@@ -164,5 +169,59 @@ pub(in super::super) fn repair(activity: Activity) -> annie::Finding {
         action: repair.action.clone(),
         body_id: None,
         lesson: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn annie_ladder_archives_need_every_healthy_feature_and_a_new_measurement() {
+        let a = Activity::for_recipe("annie-ladder").unwrap();
+        let archives = [
+            (
+                include_bytes!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../examples/annie/pin-fit-ladder.limo"
+                ))
+                .as_slice(),
+                Step::Practice,
+            ),
+            (
+                include_bytes!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../examples/annie/deep-pin-fit-ladder.limo"
+                ))
+                .as_slice(),
+                Step::Inspect,
+            ),
+        ];
+        for (data, step) in archives {
+            let archive = limo_cad_project_file::ProjectArchive::decode(data.to_vec()).unwrap();
+            let model: serde_json::Map<String, Value> =
+                serde_json::from_str(archive.model_json()).unwrap();
+            let grade = |m: &serde_json::Map<String, Value>, p| feedback(m, (a, p)).1;
+            assert_eq!(grade(&model, Phase::Edit), step);
+            for hole in 0..3 {
+                let h = &model["holes"][hole];
+                assert_eq!(h["face_basis"]["origin"][2], 0.);
+                assert_eq!(h["face_basis"]["normal"][2], -1.);
+                let mut bad = model.clone();
+                bad.get_mut("holes").unwrap()[hole]["diameter"] = json!(6.1);
+                assert_eq!(grade(&bad, Phase::Complete), Step::Repair);
+                let mut off = model.clone();
+                off.get_mut("document").unwrap()["history"]["features"][hole + 2]["suppressed"] =
+                    json!(true);
+                assert_eq!(grade(&off, Phase::Observed), Step::Repair);
+            }
+            if step == Step::Inspect {
+                for (index, expected) in [(0, "0 mm extra"), (2, "0.6 mm extra")] {
+                    let (hint, step, _) = feedback(&model, (a, Phase::Sample(index)));
+                    assert_eq!(step, Step::Inspect);
+                    assert!(hint.observation.contains(expected), "{}", hint.observation);
+                }
+                assert_eq!(grade(&model, Phase::Observed), Step::Transfer);
+            }
+        }
     }
 }

@@ -30,11 +30,11 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Separate copy of the completed B3 plate |
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
-| [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Blank tab → Creative → Pin fit ladder |
+| [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Help → Annie’s workshop → C3 → Open CAD job |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
 
-**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, C1 and C2 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
+**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, C1, C2 and C3 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
 
 **Other cards.** C4 uses a script that checks its own results. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
 
@@ -229,16 +229,28 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 Use **Help → Annie’s workshop → Save 3D kit** to get the [plate, test pin, ladder, two wheel designs and record](../../examples/annie/print/README.md) in one folder. Before printing, try [Did the printer shrink it?](../../assets/annie/learning/tutor/fit.md#did-the-printer-shrink-it) to test the assumption that only the printer can change a size.
 
-**Goal** Choose a useful experiment and allow the result to rule out every candidate.
+**Goal** Decide what the drawing can settle and what needs a real test. Start after C1. A learner may expect a camera turn to change the print, or a three-pass slide to prove the guide will hold a wheel steady.
 
-**Ask** “We can try three holes with the same 6 mm pin. What would you like to learn?” Invite a sketch before showing proposals. Compare searching for a useful size with checking variation at one size. In a blank design enable **Creative**. Open the compact plate, wide plate and pin fit ladder, returning to the blank tab each time. Save the ladder separately or open the [editable ladder](../../examples/annie/pin-fit-ladder.limo). Decide what counts as sliding freely and how much sideways play is acceptable **before** testing.
+**Guided job** Open [C3](../../examples/scripts/annie-ladder.limo.jsonc) from the workshop. “What would you turn to make the printer build a roof?” Try orbiting the CAD model. Then have the adult put a copy on its side in the slicer. Compare a layer through the upper curve with the upright case. Find plastic that would need to span air. Ask what could happen if it sagged. Return to CAD for a separate test. Keep the orientation fixed.
+
+**Do** “Will the openings still be there if the guide grows twice as deep?” Save a 4 mm copy. Change only Extrude1. At 8 mm, pick one of Annie’s three buttons for a 6 mm pin with 0.3 mm extra across. Read Diameter and close Measure. If the learner wants to test a different pin, type “Would a 6.1 mm pin fit?” Compare the spare widths and check which has a minus sign. Retain any wrong first answer in your notes. A corrected answer after a hint is useful progress.
+
+**Check** Require the finished sketch, extrusion and three Hole features on one solid. Find each cylinder and a complete circular opening on each outside end, with the same axis and size. The selected top rim must actually measure Ø6.3 on this revision. Ask the learner to show where that leaves 0.15 on each side of a centered pin. A new revision needs a new reading.
+
+**Show me** Before the edit, watch Extrude make a solid from a profile. After the edit, watch Measure, then use the rim controls on this guide. The camera and the slicer remain separate. The adult can operate the controls while the child decides what to check.
+
+**Change the problem** “Now the shop says it slid three times. May I buy it?” Place [the report](../../assets/annie/learning/sheets/C3.svg) on the table and hide [the endings](../../assets/annie/learning/sheets/P2.svg). Ask for the one observation that could change the order. Let the learner reject every size. For a harder round, explain how changing the limit can make an incomplete report matter again.
+
+**Invent your own coupon** “We can try three holes with the same 6 mm pin. What would you like to learn?” Invite a sketch before showing proposals. Compare searching for a useful size with checking variation at one size. In a blank design enable **Creative**. Open the compact plate, wide plate and pin fit ladder, returning to the blank tab each time. Save the ladder separately or open the [editable ladder](../../examples/annie/pin-fit-ladder.limo). Decide what counts as sliding freely and how much sideways play is acceptable **before** testing.
 
 **Hint** “What if the easiest one to slide also rattles?” **Show** Turn to Top. Measure the holes left to right. In the slicer compare upright and sideways bore axes. Look for a roof that may need support. Orbiting the camera in CAD leaves the print setup unchanged.
 
-**Entry** Order the holes from smallest to largest. Play the [shopkeeper game](../../assets/annie/learning/tutor/fit.md#play-the-shopkeeper-without-a-printer) with fictional measurements. Let the learner uncover a missing observation. **Stretch** Explain why a short hole might hide a problem. **Try another** “Would the same pin still slide in a guide twice as deep?” Duplicate the ladder and change only the Extrude distance from 4 to 8 mm, or compare with the [deep ladder](../../examples/annie/deep-pin-fit-ladder.limo). Confirm all three holes still go through and have the same centers and diameters. Test the same hole on both copies with the same long pin, orientation, material and print settings. Use **Previous document** if the starting tab has moved out of sight. If no size qualifies, propose one change and predict the effect before another trial.
+**Entry** Order the holes from smallest to largest. Play the [shopkeeper game](../../assets/annie/learning/tutor/fit.md#play-the-shopkeeper-without-a-printer) with fictional measurements. Let the learner uncover a missing observation. **Stretch** Explain why a short hole might hide a problem. **Try another** “Would the same pin still slide in a guide twice as deep?” Compare your edit with the [deep ladder](../../examples/annie/deep-pin-fit-ladder.limo). Confirm all three holes still go through and have the same centers and diameters. Test the same hole on both copies with the same long pin, orientation, material and print settings. Use **Previous document** if the starting tab has moved out of sight. If no size qualifies, propose one change and predict the effect before another trial.
 
 <details>
 <summary>Parent key · C3</summary>
+
+**Slicer** changes build direction. **Middle** measures a 3.15 mm radius. **Check play** asks for the missing observation. In the pin swap a 6.1 mm pin gives −0.1, +0.2 and +0.5 mm diameter differences. The first pair overlaps on paper. The others still need a real test.
 
 The mounting plates compare 24 and 50 mm spacing. Their paired Ø5.5 holes are too small on paper for a Ø6 pin. The 48 × 18 × 4 mm ladder places Ø6, Ø6.3 and Ø6.6 holes at X = 8, 24 and 40 with Y = 9. This compares three clearances in one build. Each size occupies a different position. Repeating the same size in several places explores consistency instead.
 
@@ -325,4 +337,4 @@ Future, unscheduled work. Developer checks do not establish what either child le
 
 ## For course authors
 
-Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the nine guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.
+Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the ten guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.

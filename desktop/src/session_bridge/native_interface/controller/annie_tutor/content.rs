@@ -317,7 +317,12 @@ mod tests {
                     minimum_rim_mm,
                     ..
                 } => (*start_mm, minimum_rim_mm + 5.),
-                Task::Width {
+                Task::Ladder {
+                    start_mm,
+                    target_mm,
+                    ..
+                }
+                | Task::Width {
                     start_mm,
                     target_mm,
                     ..

@@ -90,6 +90,16 @@ For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod
 - **Check consistency.** “Three 6.3s in different places” is a good answer to a different question. It can expose position effects within one build. Three passes through one opening test repeat motion in one specimen. Neither gives three independent builds.
 - **Challenge the ladder.** Each size also occupies a different position. A local flaw at the left hole could look like a size effect. Swap the left and right sizes on another coupon or repeat one size at several positions. One build can suggest a candidate before it establishes a general rule.
 
+### Did we make a tunnel or a cup?
+
+Ask for a prediction before doubling the thickness in the [guided job](../../../../examples/scripts/annie-ladder.limo.jsonc). “I can see three circles underneath. Could something still stop my pin?” A hole can have the right width and a floor. Try a large cardboard tube on a book. Look down through it. Lift it off the book. What changed about the opening at the far end? Ask a younger child to point at the end they would check next.
+
+**A real design surprise.** Our first 8 mm guide had three cylinders of exactly the sizes we ordered. Every one ended halfway through. The cut began where the old top used to be. The word *through* asked it to keep cutting in one direction. It could not reach the new material behind it. The new openings start at the bottom. Hold the bottom of a stack still, add a layer on top and trace the new trip with a finger.
+
+**Can we just use the biggest?** Ask for the job first. A loose guide may be fine for feeding a cord. A wheel that wanders into the frame is a different problem. Ask which observation would change the choice in each case. A proposal to change the pin counts as a new design. Ask which other parts would now need checking.
+
+**The pin changes.** On the practice tab ask Annie about a 6.1 mm pin. Mark the pin against three width strips. It sticks out by one tenth in the first, leaving two and five tenths of spare width in the others. A minus sign means the drawings overlap. Ask which opening would have exactly three tenths spare now. None would. A new 6.4 opening is a prediction to test.
+
 ### Play the shopkeeper without a printer
 
 **Fictional reports.** Decide the rule before revealing the evidence. The same pin must pass freely three times and move at most **0.30 mm total sideways** at a marked point under the same gentle side-to-side check. Choose the smallest qualifying opening. Play here is observed sideways travel, separate from the drawn diameter difference. For a nonreader, draw the travel from one extreme to the other on a paper strip. Line up its start with the start of a strip showing the allowed travel. Check again after moving both strips across the page. Let the child point to the missing strip and request it.
