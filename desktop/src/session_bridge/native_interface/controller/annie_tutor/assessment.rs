@@ -191,6 +191,7 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
 
 fn pose_response<'a>(task: &'a Task, part: &Evidence) -> Option<(Step, &'a Card)> {
     let Task::Pose {
+        changed,
         spin,
         tilt,
         edge,
@@ -201,7 +202,11 @@ fn pose_response<'a>(task: &'a Task, part: &Evidence) -> Option<(Step, &'a Card)
         return None;
     };
     use pose::Position::*;
-    match part.pose?.position() {
+    let current = part.pose?;
+    if (current.diameter - pose::TEST_DIAMETER).abs() > EPS {
+        return Some((Step::Repair, changed));
+    }
+    match current.position() {
         Flat => None,
         Spin => Some((Step::Adjust, spin)),
         Tilt => Some((Step::Adjust, tilt)),
@@ -230,6 +235,9 @@ fn choose<'a>(
         );
     };
     let pose = pose_response(task, part);
+    if let Some((Step::Repair, card)) = pose {
+        return (Step::Repair, card);
+    }
     let at_start = pose.is_none() && (part.actual - part.start).abs() <= EPS;
     if matches!(phase, Phase::Predict | Phase::RetryPrediction) {
         if !at_start {
@@ -376,6 +384,13 @@ pub(in super::super) fn feedback(
         card
     };
     let render = |s: &str| match &part {
+        Some(Evidence {
+            pose: Some(pose),
+            actual,
+            ..
+        }) => s
+            .replace("{diameter}", &mm(pose.diameter))
+            .replace("{actual}", &mm(*actual)),
         Some(_) if matches!(plan.task, Task::Ladder { .. }) && step == Step::Inspect => {
             if let Phase::Sample(index) = phase {
                 let diameter = ladder::DIAMETERS[index];
@@ -482,6 +497,9 @@ pub(in super::super) fn discuss(
             return line.to_owned();
         };
         let mut text = line.replace("{actual}", &mm(p.actual));
+        if let Some(pose) = p.pose {
+            text = text.replace("{diameter}", &mm(pose.diameter));
+        }
         if let Some(pin) = pin {
             let spare = p.actual - pin;
             text = text

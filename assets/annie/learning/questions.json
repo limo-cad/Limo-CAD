@@ -607,6 +607,21 @@
       "title": "Is the step still there?",
       "observation": "Look at Design History. A step past the marker is waiting. A step with an error needs a different check.",
       "action": "If the step is active and healthy, check the view and visibility before making another cut."
+    },
+    "turn_gap": {
+      "title": "Hold a pencil through the hole",
+      "observation": "With X at {angle}° and other turns zero, one end would be {rise} mm above the other on an 8 mm trip.",
+      "action": "Try that slant with a pencil. Which way would you tip it to bring the two ends level?"
+    },
+    "turn_level": {
+      "title": "Level with the table",
+      "observation": "At X = 90° with the other turns at zero, both ends would be 10 mm above the bed. I haven’t moved it.",
+      "action": "Imagine a pencil through the hole. Point to the bit of plastic that would sit above it."
+    },
+    "angle_units": {
+      "title": "Which way should we tip it?",
+      "observation": "Try a whole number from 0 to 90 degrees about X. I’ll keep the other turns at zero.",
+      "action": "Ask “What if I set X to 60 degrees?” To test a pin instead, include mm."
     }
   },
   "tools": {

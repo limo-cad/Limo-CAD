@@ -9,6 +9,7 @@ type Point = [f64; 3];
 
 struct Mesh {
     volume: f64,
+    bed_area: f64,
     vertices: Vec<Point>,
     edges: BTreeMap<(usize, usize), (usize, usize)>,
 }
@@ -75,9 +76,16 @@ impl Mesh {
         let mut edges = BTreeMap::new();
         let mut triangles = 0i64;
         let mut volume = 0.;
+        let mut bed_area = 0.;
         for n in part.descendants().filter(|n| n.has_tag_name("triangle")) {
             let tri = ["v1", "v2", "v3"].map(|k| n.attribute(k).unwrap().parse::<usize>().unwrap());
             let [a, b, c] = tri.map(|i| vertices[i]);
+            if [a, b, c].iter().all(|v| v[2].abs() < 1e-6) {
+                // Sum triangles on the bed only. An opening removes material
+                // where its perimeter crosses the bottom support plane.
+                bed_area +=
+                    ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])).abs() / 2.;
+            }
             volume += (0..3)
                 .map(|i| {
                     let j = (i + 1) % 3;
@@ -112,6 +120,7 @@ impl Mesh {
             vertices,
             edges,
             volume,
+            bed_area,
         }
     }
 
@@ -271,4 +280,64 @@ fn the_native_wall_reading_belongs_to_the_exported_pair_of_rings() {
     assert_eq!(wall(hub, 2.5, 6.3, 18.), None);
     assert_eq!(wall(full, 5., 6.3, 12.3), None);
     assert_eq!(wall(&hub[..100], 5., 6.3, 12.3), None);
+}
+
+#[test]
+fn annie_same_tunnel_gets_a_roof_on_its_long_edge() {
+    let flat = Mesh::read(
+        "Flat",
+        include_bytes!("../../../examples/annie/orientation/Flat.3mf"),
+        [30., 20., 8.],
+        1,
+    );
+    let mut side = Mesh::read(
+        "Side",
+        include_bytes!("../../../examples/annie/orientation/Side.3mf"),
+        [30., 8., 20.],
+        1,
+    );
+    eprintln!(
+        "Bed area in square mm. Flat {:.3}, side {:.3}",
+        flat.bed_area, side.bed_area
+    );
+    assert!((flat.bed_area - flat.volume / 8.).abs() < 1e-4);
+    assert!((side.bed_area - 30. * 8.).abs() < 1e-4);
+    assert!((flat.volume - side.volume).abs() < 0.01);
+
+    // Compare the actual end polygons in the same local coordinates.
+    // Undo only the rotation about X and the 8 mm offset in the side file.
+    let a = flat.inscribed_diameter(15., 18., 6.3);
+    for point in &mut side.vertices {
+        let [x, y, z] = *point;
+        *point = [x, z, 8. - y];
+    }
+    let b = side.inscribed_diameter(15., 10., 6.3);
+    assert!((a - b).abs() < 1e-4 && a > 6.);
+    // A horizontal line in the XZ projection cuts the two sides of
+    // the opening. Measure free span, not an actual slicer toolpath.
+    for end in [0., 8.] {
+        let section = side.ring(15., 10., end, 6.3);
+        let span = |z: f64| {
+            let mut cuts = section.iter().filter_map(|&([x0, z0], [x1, z1])| {
+                if (z0 <= z && z < z1) || (z1 <= z && z < z0) {
+                    Some(x0 + (x1 - x0) * (z - z0) / (z1 - z0))
+                } else {
+                    None
+                }
+            });
+            let width = match (cuts.next(), cuts.next()) {
+                (None, None) => 0.,
+                (Some(x), Some(y)) => (y - x).abs(),
+                _ => panic!("open section at z = {z}"),
+            };
+            assert!(cuts.next().is_none());
+            width
+        };
+        let widths = [10., 12., 13., 13.2].map(span);
+        eprintln!("Side, end {end}. Empty spans at z = 10, 12, 13, 13.2 mm: {widths:.4?}");
+        assert!((6.24..=6.301).contains(&widths[0]));
+        assert!((4.7..4.95).contains(&widths[1]));
+        assert!((1.7..2.).contains(&widths[2]));
+        assert_eq!(widths[3], 0.);
+    }
 }
