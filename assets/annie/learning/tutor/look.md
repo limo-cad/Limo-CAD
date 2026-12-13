@@ -33,6 +33,24 @@
 
 **First tool choice.** “Would you like to find the piece, find out how it was made, or see how big it is?” Browser for the piece, Design History for the steps, Inspect for the size. Use the names after the child names the job. If a face lights up, ask what lies behind it. A side face may indeed tell the height. Picking Body1 gives all three outside sizes together. Ask the learner which number they would leave out for a straight trip through a thin wall.
 
+### The wrong parcel
+
+Take two books with the **same cover size**. Set one aside. Give the partner three jobs, in any order. Say “Pick the smallest thing that answers my question.” Let a finger do the talking. Use one book for the first round.
+
+| Job | Entry by touch | What would settle it in CAD? |
+| --- | --- | --- |
+| I want a ribbon along this one straight side. | Walk one finger from corner to corner. | Pick the edge. Read Length in mm. |
+| I want paper to cover the top. | Sweep a palm across the cover. | Pick the face. Area in square mm tells how much surface to cover. You still need the outline to cut an exact piece. |
+| I want to send the parcel through a slot. | Lift the parcel as one piece and turn its leading end toward the slot. | Pick Body1, then Inspect. Choose the two sizes across the opening in this pose. |
+
+**The switch.** Lift the first book and slip the second underneath. “Did I spoil your ribbon? Your paper? Your delivery?” Let the learner set a gate with their hands that admits one book but stops two. Check that both covers still line up. A child who measures the end face to settle the door question has a valid shortcut when that face shows both relevant sizes.
+
+**Show me in A2.** After the prediction, pick a broad face on the tile. Ask “What did I pick?” Go back to the task and pick a single border. Ask again. In both cases Body1 lights up because it owns that surface or line. Ask the learner to find a clue that actually changed. Look at the highlight on the tile and the word **Face** or **Edge**. Click empty space. Choose Body1 in the Browser and repeat the question. Choose **Back to task → Inspect**. Find the thickness before closing Measure. None of the picks adds a feature.
+
+**Challenge my rule.** “I got the same area, so I can use the very same paper.” Draw a 6 by 4 rectangle and an 8 by 3 rectangle on a square grid. Count 24 squares on each. Try to cover one with the other without folding, stretching, trimming or piecing it. Ask for one more measurement that would have prevented the mistake. For rectangles that are free to turn, one matching side length and equal positive area would determine the other side.
+
+**Take the words away.** In Top view on the [three-hole guide](../../../../examples/annie/pin-fit-ladder.limo), ask “Which bit would you touch to find out if this pin has room?” Accept pointing. The outside of the guide and the flat top cannot give a hole diameter by themselves. Pick a circular edge. If the learner reads Length, lead a finger around the rim, then draw a trip straight through its center. Look for Radius. Try the other end of the row. “I found a radius of 3.3 mm. Will a 6 mm pin fit on the drawing?” Ask where the missing half is. A diameter of 6.6 leaves 0.6 mm across. A real fit remains a separate test.
+
 **If the ruler is the puzzle.** Draw nine equal spaces between ten marks. Use the same unit for the tile and the door. “Walk from zero to one. That little trip counts as one.” Have the learner cover eight spaces, then cover seven starting at the same mark. Let them point to the overhang.
 
 ~~~text
