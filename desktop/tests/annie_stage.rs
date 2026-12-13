@@ -1122,6 +1122,7 @@ fn course(t: &mut Trial) {
     fit_lesson(t);
     t.next_lesson("C3b");
     check_pose(t, 8., 6.3);
+    t.save("NextBlock");
 }
 #[test]
 #[ignore = "launches isolated Windows CAD and exercises the print orientation lesson"]
@@ -1203,6 +1204,7 @@ fn pose_lesson(t: &mut Trial) {
     pause(2500);
     check_pose(t, 20., 8.3);
     t.capture("pose-demo");
+    t.save("Demo83");
     t.click(&["Previous document"]);
     t.attach_new();
     t.await_step("C3b", "predict");
@@ -1258,10 +1260,26 @@ fn pose_lesson(t: &mut Trial) {
     let l = t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"].clone();
     assert_eq!(l["first_prediction_correct"], false);
     assert_eq!(l["first_transfer_correct"], false);
+    // Still sideways, but the changed opening spoils the comparison.
+    for (diameter, step) in [("6.6", "repair"), ("6.3", "transfer")] {
+        t.open_feature("Hole1");
+        let labels = ["Diameter", "Diameter (mm)"];
+        if t.control(&labels, Some("textbox")).is_none() {
+            t.click(&["Scroll feature down"]);
+        }
+        let id = t.control(&labels, Some("textbox")).expect("diameter");
+        t.ui("set_value", json!({"target":id,"value":diameter}));
+        t.click(&["Apply Hole", "Apply"]);
+        t.await_step("C3b", step);
+        if step == "repair" {
+            t.capture("pose-repair");
+        }
+    }
     turn_block(t, "45", "0", "adjust");
     turn_block(t, "90", "0", "transfer");
     t.click(&["Second hole"]);
     t.await_step("C3b", "complete");
+    t.save("SideRetested");
     assert_eq!(fs::read(t.directory.join("Flat.limo")).unwrap(), bytes);
 }
 
@@ -1757,4 +1775,34 @@ fn motion(t: &mut Trial) {
         assert_eq!(t.model(), before);
     }
     t.capture("stop");
+}
+
+#[test]
+#[ignore = "edits private copies of both orientation examples on Windows"]
+fn annie_reopen_prints() {
+    private_run("orientation/Flat", |t| {
+        swap_pose(t, 8., 20., "90");
+    });
+    private_run("orientation/Side", |t| {
+        swap_pose(t, 20., 8., "0");
+    });
+}
+
+fn swap_pose(t: &mut Trial, before: f64, after: f64, angle: &str) {
+    check_pose(t, before, 6.3);
+    assert_eq!(t.model()["document"]["history"]["rollback_index"], 4);
+    t.open_feature("MoveCopy1");
+    let id = t.control(&["Rotation X"], Some("textbox")).unwrap();
+    t.ui("set_value", json!({"target":id,"value":angle}));
+    t.click(&["Apply Move/Copy"]);
+    pause(600);
+    check_pose(t, after, 6.3);
+    t.save("Turned");
+    assert_eq!(
+        t.model()["document"]["history"]["features"]
+            .as_array()
+            .unwrap()
+            .len(),
+        4
+    );
 }

@@ -196,6 +196,19 @@
       "equals": 4.15
     },
     {
+      "call": {
+        "group": "document/appearance",
+        "operation": "project_set_visibility",
+        "arguments": {
+          "hidden_body_ids": [],
+          "hidden_datum_plane_ids": [],
+          "hidden_sketch_names": [
+            "Tile outline"
+          ]
+        }
+      }
+    },
+    {
       "view": "isometric",
       "fit": true,
       "duration_ms": 180
