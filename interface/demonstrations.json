@@ -1515,8 +1515,8 @@
     },
     {
       "id": "browser-history",
-      "scope": "Selection, visibility, context menus, feature edit/rename/delete/reorder/rollback, Undo/Redo",
-      "state": "pending_entry_audit"
+      "scope": "Body selection, Measure return, visibility and previous/next feature exercised in standard-help-windows.md. Context menus, edit/rename/delete/reorder, Undo/Redo and recovery remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "navigation-picking",
@@ -1560,8 +1560,8 @@
     },
     {
       "id": "measure",
-      "scope": "Native solid Measure controls and disposable result presentation; source inventory awaiting fresh rendered control reconciliation.",
-      "state": "pending_entry_audit"
+      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. External clipboard and assistive technology remain open.",
+      "state": "partial_entry_audit"
     }
   ]
 }
