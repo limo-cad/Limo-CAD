@@ -1649,14 +1649,25 @@ pub(crate) fn reduce_control_input(
     handle: &NativeInterfaceHandle,
     action: &NativeInterfaceAction,
 ) -> Result<Value, String> {
-    // Note controls have no business committing a focused CAD field.
-    if matches!(
-        world
-            .get::<NativeCommandBinding>(Entity::from_bits(action.control.key.0))
-            .map(|binding| &binding.command),
-        Some(NativeCommand::Annie(_))
-    ) {
-        return reduce_action(engine, bridge, world, handle, action);
+    // Only the question editor and its submit button need the usual text
+    // transaction. A note must never apply an unrelated CAD field on blur.
+    if let Some(NativeCommand::Annie(command)) = world
+        .get::<NativeCommandBinding>(Entity::from_bits(action.control.key.0))
+        .map(|binding| &binding.command)
+    {
+        if !matches!(command, annie::Command::QuestionInput | annie::Command::Ask) {
+            return reduce_action(engine, bridge, world, handle, action);
+        }
+        if !handle.focused_key().is_some_and(|key| {
+            matches!(
+                world
+                    .get::<NativeCommandBinding>(Entity::from_bits(key.0))
+                    .map(|b| &b.command),
+                Some(NativeCommand::Annie(annie::Command::QuestionInput))
+            )
+        }) {
+            interface_shell::fields::guard_document_close(world, &action.context)?;
+        }
     }
     use crate::native_viewport::interface_shell::fields;
     if let ControlInput::Key(key) = &action.control.input {

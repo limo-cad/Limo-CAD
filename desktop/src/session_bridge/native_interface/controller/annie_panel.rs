@@ -2,7 +2,44 @@
 //! taking more space from the model or cutting off a word at a hard limit.
 use super::Command::*;
 use super::*;
+use limo_cad_interface::{Field, KeyChord};
 use NativeCommand::Annie;
+
+pub(super) fn discuss(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    action: &NativeInterfaceAction,
+    command: Command,
+) -> Result<Value, String> {
+    let mut current = world.resource_mut::<Interaction>();
+    let topic = match command {
+        Discuss(t) => {
+            current.query = Default::default();
+            t
+        }
+        QuestionInput | Ask if current.topic == Some(Topic::Write) => {
+            if let ControlInput::SetValue(value) = &action.control.input {
+                current.query = annie_tutor::Query::read(value);
+                let mut control = world
+                    .get_mut::<InterfaceControl>(Entity::from_bits(action.control.key.0))
+                    .ok_or("Question field closed")?;
+                let Field::Text { value: field, .. } = &mut control.field else {
+                    return Err("Question field changed".into());
+                };
+                field.clone_from(value);
+                return Ok(json!({"draft":true}));
+            }
+            Some(Topic::Reply)
+        }
+        _ => return Err("That question has closed".into()),
+    };
+    current.job = None;
+    current.status = "";
+    current.topic = topic;
+    current.auto_read = topic.is_some() && topic != Some(Topic::Write);
+    handle.request_redraw();
+    Ok(json!({"question":topic}))
+}
 
 fn split(text: &str, limit: usize) -> Vec<&str> {
     let mut rest = text;
@@ -60,6 +97,12 @@ pub(super) fn pages(
 type Row = Vec<(&'static str, NativeCommand)>;
 pub(super) fn controls(v: &Visual) -> Vec<Row> {
     let mut rows = Vec::new();
+    if v.topic == Some(Topic::Write) {
+        return vec![vec![
+            ("Ask locally", Annie(Ask)),
+            ("Back to task", Annie(Discuss(None))),
+        ]];
+    }
     let mut voice = Vec::new();
     if !v.tutor && !v.practice {
         voice.push(("Dismiss", Annie(Dismiss)));
@@ -97,6 +140,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     ("My part", ask(Topic::Part)),
                     ("Try by hand", ask(Topic::Hands)),
                 ]);
+                rows.push(vec![("Type a question", ask(Topic::Write))]);
                 rows.push(vec![(v.wonder, ask(Topic::Wonder))]);
                 rows.push(vec![
                     ("Harder case", ask(Topic::Challenge)),
@@ -104,6 +148,9 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 ]);
             }
             _ => {
+                if topic == Topic::Reply {
+                    rows.push(vec![("Ask another", ask(Topic::Write))]);
+                }
                 if topic == Topic::Challenge {
                     rows.push(vec![("Compare ideas", ask(Topic::Compare))]);
                 }
@@ -243,6 +290,42 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             TextColor(theme.mute),
             bevy::picking::Pickable::IGNORE,
         ));
+    }
+    if visual.topic == Some(Topic::Write) {
+        let mut control = InterfaceControl::button(SURFACE, "Your question");
+        control.owned_keys = vec![KeyChord::plain("Enter")];
+        control.field = Field::Text {
+            value: String::new(),
+            selection: None,
+            read_only: false,
+        };
+        let input = interface_shell::fields::spawn_text_field(
+            &mut world.commands(),
+            visual.camera,
+            Node {
+                width: percent(100.),
+                height: px(32.),
+                flex_shrink: 0.,
+                border: UiRect::all(px(1.)),
+                padding: UiRect::all(px(5.)),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            control,
+            theme,
+            &assets,
+        )
+        .expect("question is a text field");
+        world.flush();
+        world.entity_mut(input).insert(ChildOf(panel));
+        if bind_command(world, input, Annie(QuestionInput)).is_err() {
+            world.despawn(input);
+        } else if let Some(owner) = world
+            .resource::<NativeInterfaceHandle>()
+            .presented_context()
+        {
+            interface_shell::fields::request_focus(world, input, &owner);
+        }
     }
     for buttons in controls(visual) {
         let row = world

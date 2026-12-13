@@ -169,6 +169,8 @@ pub(crate) enum Command {
     ShowTop,
     ExplainLesson,
     Discuss(Option<Topic>),
+    QuestionInput,
+    Ask,
     Page(usize),
     TutorAudio,
     Dismiss,
@@ -179,6 +181,7 @@ pub(crate) enum Command {
 
 #[derive(Resource, Default)]
 struct Interaction {
+    query: annie_tutor::Query,
     topic: Option<Topic>,
     page: usize,
     pages: usize,
@@ -256,6 +259,7 @@ impl Interaction {
 
     fn reset(&mut self) {
         self.topic = None;
+        self.query = Default::default();
         self.extra = None;
         self.page = 0;
         self.pages = 0;
@@ -324,7 +328,12 @@ pub(crate) fn reduce(
     action: &NativeInterfaceAction,
     command: Command,
 ) -> Result<Value, String> {
-    if !super::super::is_activation(&action.control.input) {
+    if !super::super::is_activation(&action.control.input)
+        && !matches!(
+            (command, &action.control.input),
+            (Command::QuestionInput, ControlInput::SetValue(_))
+        )
+    {
         return Err("Activate an Annie note control".into());
     }
     handle.validate_action(action)?;
@@ -393,17 +402,15 @@ pub(crate) fn reduce(
         current.reset();
         return Err("Annie is waiting for the current design".into());
     }
-    if let Command::Discuss(topic) = command {
+    if matches!(
+        command,
+        Command::Discuss(_) | Command::QuestionInput | Command::Ask
+    ) {
         let (shown, _) = current.assessment.ok_or("The task has changed")?;
         if tutor != Some(shown.1) || rejected.is_some() || current.page != 0 {
             return Err("Return to the current task first".into());
         }
-        current.job = None;
-        current.status = "";
-        current.topic = topic;
-        current.auto_read = topic.is_some();
-        handle.request_redraw();
-        return Ok(json!({"question":topic}));
+        return panel::discuss(world, handle, action, command);
     }
     if let Command::Page(page) = command {
         if page >= current.pages
@@ -779,6 +786,7 @@ impl State {
         }
         if interaction.assessment != assessment {
             interaction.topic = None;
+            interaction.query = Default::default();
             interaction.page = 0;
         }
         interaction.assessment = assessment;
@@ -792,9 +800,13 @@ impl State {
             interaction.page = 0;
         }
         let topic = interaction.topic;
-        let aside = progress
-            .zip(topic)
-            .map(|(p, q)| annie_tutor::discuss(p, part, q));
+        let aside = progress.zip(topic).map(|(p, q)| {
+            if q == Topic::Reply {
+                annie_tutor::reply(p, part, interaction.query)
+            } else {
+                annie_tutor::discuss(p, part, q)
+            }
+        });
         let finding = aside.as_ref().unwrap_or(finding);
         let pages = panel::pages(
             finding,
@@ -848,7 +860,7 @@ impl State {
                 .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),
             teaching: in_lesson,
             viseme: interaction.job.as_ref().and_then(annie_voice::Job::viseme),
-            expression: if topic == Some(Topic::Menu) || topic == Some(Topic::Challenge) {
+            expression: if matches!(topic, Some(Topic::Menu | Topic::Challenge | Topic::Write)) {
                 AnnieExpression::Question
             } else if topic.is_some() || page > 0 {
                 AnnieExpression::Explain
@@ -882,7 +894,7 @@ impl State {
         };
         // Reserve enough space for the answer chooser and a running voice.
         let height: f32 = if tutor.is_some() {
-            if page_count > 1 {
+            if page_count > 1 || topic == Some(Topic::Menu) {
                 394.
             } else {
                 362.

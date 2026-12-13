@@ -9,8 +9,8 @@ const EPS: f64 = 1e-6;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in super::super) struct Evidence {
-    body: u64,
-    actual: f64,
+    pub(super) body: u64,
+    pub(super) actual: f64,
     start: f64,
     target: f64,
 }
@@ -164,7 +164,7 @@ fn choose<'a>(
     )
 }
 
-fn mm(value: f64) -> String {
+pub(super) fn mm(value: f64) -> String {
     format!("{value:.6}")
         .trim_end_matches('0')
         .trim_end_matches('.')
@@ -220,6 +220,8 @@ pub(in super::super) fn feedback(
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Topic {
     Menu,
+    Write,
+    Reply,
     Part,
     Hands,
     Wonder,
@@ -242,6 +244,9 @@ pub(in super::super) fn discuss(
         _ => None,
     };
     let card = match topic {
+        Topic::Write | Topic::Reply => {
+            return super::questions::reply((activity, phase), part, Query::Lesson("write"))
+        }
         Topic::Menu => &dialogue.menu,
         Topic::Hands => &questions.hands,
         Topic::Wonder => &questions.wonder,
@@ -375,6 +380,71 @@ mod tests {
             start: 8.,
             target: 8.3,
         })
+    }
+
+    #[test]
+    fn annie_numeric_questions_are_predictions_not_edits_or_grades() {
+        for (recipe, actual, ask, expected) in [
+            (
+                "annie-lid",
+                26.,
+                "What if I change the width to 29 mm?",
+                "neighboring side to 29 mm",
+            ),
+            (
+                "annie-shelf",
+                26.,
+                "What if I change the width to 29 mm?",
+                "stay 25 mm",
+            ),
+            (
+                "annie-first-design",
+                12.,
+                "What if I extrude to 13 mm?",
+                "13 mm would keep the 30 by 20",
+            ),
+            ("annie-hole-size", 5., "7 mm hole", "6.5 mm rim"),
+            (
+                "annie-hole-size",
+                5.,
+                "21 mm hole",
+                "10.5 mm from the center",
+            ),
+            (
+                "annie-print-fit",
+                6.15,
+                "Would a 6.1 mm pin fit?",
+                "0.025 mm per side",
+            ),
+            (
+                "annie-print-fit",
+                6.3,
+                "Would a 6.1 mm pin fit?",
+                "0.1 mm per side",
+            ),
+            ("annie-print-fit", 6.1, "6.1 mm pin", "no spare width"),
+            ("annie-print-fit", 6., "6.1 mm pin", "0.1 mm narrower"),
+            (
+                "annie-wheel",
+                8.3,
+                "what about a 8.1 mm bore?",
+                "0.05 mm per side",
+            ),
+            ("annie-wheel", 8.3, "9 mm wide", "can’t test"),
+        ] {
+            let progress = (Activity::for_recipe(recipe).unwrap(), Phase::Edit);
+            let query = Query::read(ask);
+            let answer = reply(progress, sample(actual), query);
+            assert!(
+                answer.observation.contains(expected),
+                "{ask} => {}",
+                answer.observation
+            );
+            assert!(!answer.action.contains('{'));
+            let absent = reply(progress, None, query);
+            assert_eq!(absent.body_id, None);
+            assert!(!absent.observation.contains(expected));
+        }
     }
 
     #[test]

@@ -1,0 +1,329 @@
+//! Short local questions. A draft exists only in the native textbox. Keep only
+//! a known intent or an explicit test size, never a learner transcript.
+use super::{
+    annie,
+    assessment::{discuss, mm},
+    content::{Card, Task},
+    Activity, Evidence, Phase, Progress, Topic,
+};
+use serde::Deserialize;
+use std::{collections::HashMap, sync::LazyLock};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Route {
+    intent: String,
+    phrases: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rethink {
+    prediction: Card,
+    transfer: Card,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Book {
+    rethink: HashMap<String, Rethink>,
+    open: HashMap<String, String>,
+    routes: Vec<Route>,
+    cards: HashMap<String, Card>,
+    tools: HashMap<String, Card>,
+}
+
+static BOOK: LazyLock<Book> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../assets/annie/learning/questions.json"
+    )))
+    .expect("validated local questions")
+});
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in super::super) enum Query {
+    Lesson(&'static str),
+    Size(Size, f64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in super::super) enum Size {
+    Pin,
+    Hole,
+    Width,
+    Height,
+}
+
+impl Default for Query {
+    fn default() -> Self {
+        Self::Lesson("unknown")
+    }
+}
+
+impl Query {
+    pub(in super::super) fn read(text: &str) -> Self {
+        if text.len() > 512 {
+            return Self::default();
+        }
+        let lower = text.trim().to_lowercase().replace(['’', '\''], "");
+        if lower
+            .split(|c: char| !c.is_alphanumeric())
+            .any(|word| word != "body1" && word.chars().any(char::is_numeric))
+        {
+            // Parse the original string so signs, quotes and units cannot disappear.
+            return size(&text.trim().to_lowercase()).unwrap_or(Self::Lesson("units"));
+        }
+        let words: Vec<_> = lower
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if words == ["why"] {
+            return Self::Lesson("why");
+        }
+        let sentence = format!(" {} ", words.join(" "));
+        BOOK.routes
+            .iter()
+            .flat_map(|r| r.phrases.iter().map(move |p| (r, p)))
+            .filter(|(_, p)| sentence.contains(&format!(" {p} ")))
+            .max_by_key(|(_, p)| (p.split_whitespace().count(), p.len()))
+            .map(|(r, _)| Self::Lesson(&r.intent))
+            .unwrap_or_default()
+    }
+}
+
+// Accept an absolute dimension, never an increment, a conversion or two
+// simultaneous changes. Reject unrecognized words in numerical questions.
+fn size(text: &str) -> Option<Query> {
+    use Size::*;
+    let mut subject = None;
+    let mut words = text.trim_end_matches(['?', '!', '.']).split_whitespace();
+    let mut value = None;
+    while let Some(word) = words.next() {
+        let kind = match word {
+            "hole" | "bore" | "opening" => Hole,
+            "axle" | "pin" | "rod" | "peg" => Pin,
+            "width" | "wide" | "widen" => Width,
+            "height" | "tall" | "extrude" | "pull" | "high" => Height,
+            "what" | "if" | "i" | "we" | "my" | "the" | "this" | "would" | "will" | "could"
+            | "can" | "a" | "an" | "fit" | "use" | "were" | "is" | "was" | "it" | "make" | "to"
+            | "set" | "change" | "at" | "try" | "be" | "of" | "have" | "had" | "instead"
+            | "work" | "slide" | "through" | "in" | "for" | "about" => continue,
+            _ => {
+                if value.is_some() {
+                    return None;
+                }
+                let number = if let Some(raw) = word.strip_suffix("mm") {
+                    raw
+                } else if matches!(words.next(), Some("mm" | "millimeters" | "millimetres")) {
+                    word
+                } else {
+                    return None;
+                };
+                if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+                    || number
+                        .split_once('.')
+                        .is_some_and(|(_, f)| f.len() > 3 || f.is_empty())
+                {
+                    return None;
+                }
+                let n = number.parse::<f64>().ok()?;
+                if !(0.001..=999.).contains(&n) {
+                    return None;
+                }
+                value = Some(n);
+                continue;
+            }
+        };
+        if subject.replace(kind).is_some_and(|s| s != kind) {
+            return None;
+        }
+    }
+    Some(Query::Size(subject?, value?))
+}
+
+fn key(activity: Activity) -> &'static str {
+    match activity.plan().task {
+        Task::Top { .. } => "top",
+        Task::Measure { .. } => "measure",
+        Task::Depth { .. } => "depth",
+        Task::Width { .. } => "width",
+        Task::Diameter { .. } => "diameter",
+        Task::Bore { .. } => "bore",
+    }
+}
+
+pub(in super::super) fn reply(
+    progress: Progress,
+    part: Option<Evidence>,
+    query: Query,
+) -> annie::Finding {
+    let activity = progress.0;
+    let goal = key(activity);
+    let mut vars = vec![("{example}", BOOK.open[goal].clone())];
+    let card = match query {
+        Query::Lesson("tool") => &BOOK.tools[goal],
+        Query::Lesson("why") => match progress.1 {
+            Phase::RetryPrediction => &BOOK.rethink[&activity.plan().id].prediction,
+            Phase::RetryTransfer => &BOOK.rethink[&activity.plan().id].transfer,
+            _ => &activity.concept().why,
+        },
+        Query::Lesson("wonder") if matches!(activity.plan().task, Task::Width { .. }) => {
+            return discuss(progress, part, Topic::Part)
+        }
+        Query::Lesson("wonder") => return discuss(progress, part, Topic::Wonder),
+        Query::Lesson("hands") => return discuss(progress, part, Topic::Hands),
+        Query::Lesson("harder") => return discuss(progress, part, Topic::Challenge),
+        Query::Lesson("part") => return discuss(progress, part, Topic::Part),
+        Query::Lesson(name) => &BOOK.cards[name],
+        Query::Size(size, n) => {
+            let Some(p) = part else {
+                return discuss(progress, part, Topic::Part);
+            };
+            vars.extend([("{actual}", mm(p.actual)), ("{new}", mm(n))]);
+            let name = match (&activity.plan().task, size) {
+                (Task::Width { linked: true, .. }, Size::Width) => "linked",
+                (Task::Width { linked: false, .. }, Size::Width) => "free",
+                (Task::Depth { .. }, Size::Height) => "pull",
+                (Task::Diameter { .. } | Task::Bore { .. }, Size::Hole) if n >= 20. => {
+                    vars.push(("{radius}", mm(n / 2.)));
+                    "wall"
+                }
+                (Task::Diameter { .. }, Size::Hole) => {
+                    vars.extend([("{radius}", mm(n / 2.)), ("{rim}", mm(10. - n / 2.))]);
+                    "rim"
+                }
+                (Task::Diameter { .. } | Task::Bore { .. }, Size::Pin) => {
+                    compare(p.actual, n, &mut vars)
+                }
+                (Task::Bore { pin_mm, .. }, Size::Hole) => compare(n, *pin_mm, &mut vars),
+                _ => "unsupported",
+            };
+            &BOOK.cards[name]
+        }
+    };
+    let render = |s: &str| {
+        vars.iter()
+            .fold(s.to_owned(), |line, (key, v)| line.replace(key, v))
+    };
+    annie::Finding {
+        title: card.title.clone(),
+        observation: render(&card.observation),
+        action: render(&card.action),
+        body_id: part.map(|p| p.body),
+        lesson: None,
+    }
+}
+
+fn compare(hole: f64, pin: f64, vars: &mut Vec<(&'static str, String)>) -> &'static str {
+    let spare = hole - pin;
+    vars.extend([
+        ("{hole}", mm(hole)),
+        ("{pin}", mm(pin)),
+        ("{difference}", mm(spare.abs())),
+        ("{side}", mm(spare / 2.)),
+    ]);
+    if spare.abs() <= 1e-6 {
+        "equal"
+    } else if spare < 0. {
+        "clash"
+    } else {
+        "space"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn annie_parses_words_and_absolute_sizes_without_guessing_units() {
+        for (words, intent) in [
+            (
+                "What’s the difference between a body and a face?",
+                "browser",
+            ),
+            ("Why can’t I see the height?", "height"),
+            ("Where is Body1?", "browser"),
+            ("Why did people invent CAD?", "origin"),
+            ("Why did both sides change?", "wonder"),
+            ("how big is the hol", "part"),
+            ("Why was I wrong?", "why"),
+            ("What tool do I need?", "tool"),
+            ("Do we print it sideways?", "orientation"),
+            ("What is design history?", "history"),
+            ("What is a radius?", "diameter"),
+            ("Can a butterfly sleep?", "unknown"),
+            ("Why is the sky blue?", "unknown"),
+            ("outfit imprint window", "unknown"),
+            ("", "unknown"),
+        ] {
+            assert_eq!(Query::read(words), Query::Lesson(intent), "{words}")
+        }
+        for words in [
+            "6 pin",
+            "pin 6 cm",
+            "6 in pin",
+            "6.1\" pin",
+            "pin 3/4 mm",
+            "-6 mm pin",
+            "−6 mm pin",
+            "0 mm pin",
+            "6,1 mm pin",
+            "height 3e2 mm",
+            "pin 6..1 mm",
+            "width 1000 mm",
+            "width 2.1259 mm",
+            "width 2 mm more",
+            "add 4 mm width",
+            "Hole 7 mm pin 6 mm",
+            "6 mm pin and axle 8 mm",
+            "6 mm gap",
+            "pin 6 mm radius",
+            "6 mm",
+            "hole 6 mm deep",
+        ] {
+            assert_eq!(Query::read(words), Query::Lesson("units"), "{words}")
+        }
+        assert_eq!(
+            Query::read("Would a 6.1mm pin fit?"),
+            Query::Size(Size::Pin, 6.1)
+        );
+        assert_eq!(
+            Query::read("What if I set the width to 29 mm?"),
+            Query::Size(Size::Width, 29.)
+        );
+        assert_eq!(Query::read("pin .015 mm"), Query::Size(Size::Pin, 0.015));
+    }
+
+    #[test]
+    fn annie_examples_and_second_hints_work_in_every_lesson() {
+        use super::super::content::recipes;
+        for id in recipes() {
+            let a = Activity::for_recipe(id).unwrap();
+            let example = &BOOK.open[key(a)];
+            assert!(
+                !matches!(Query::read(example), Query::Lesson("unknown" | "units")),
+                "{example}"
+            );
+            for phase in [Phase::Predict, Phase::RetryPrediction, Phase::RetryTransfer] {
+                let explain = reply((a, phase), None, Query::read("why?"));
+                for s in [explain.observation, explain.action] {
+                    assert!(!s.contains('{') && s.chars().count() <= 110, "{s}");
+                }
+            }
+            for r in &BOOK.routes {
+                let answer = reply((a, Phase::Edit), None, Query::Lesson(&r.intent));
+                assert!(!answer.observation.contains('{'), "{}", answer.observation);
+            }
+            for k in ["write", "unknown", "units", "unsupported"] {
+                let intro = reply((a, Phase::Edit), None, Query::Lesson(k));
+                assert!(
+                    !intro.observation.contains('{') && intro.observation.chars().count() <= 110,
+                    "{}",
+                    intro.observation
+                );
+            }
+        }
+    }
+}
