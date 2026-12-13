@@ -1460,26 +1460,31 @@ pub(crate) fn synchronize(
             None,
             42,
         )?;
-        if enabled && width >= 790. {
+        // Keep one complete tab (68 + 192) to the left of the action.
+        // Ask here fits before there is room for the Creative toggle too.
+        let tab_end = 68. + 192.;
+        if enabled && width - 453. >= tab_end {
             let status = super::super::annie_creative::status(world, owner);
-            let label = if status.is_some() {
-                "Turn Annie creative mode off"
-            } else {
-                "Turn Annie creative mode on"
-            };
-            let mut control = InterfaceControl::button("annie/creative", label);
-            control.selected = Some(status.is_some());
-            state.chrome.button(
-                world,
-                camera,
-                "annie-creative",
-                control,
-                Some("Creative"),
-                NativeCommand::Annie(super::super::annie::Command::ToggleCreative),
-                node(width - 539., 0., 82., 28.),
-                None,
-                42,
-            )?;
+            if width - 539. >= tab_end {
+                let label = if status.is_some() {
+                    "Turn Annie creative mode off"
+                } else {
+                    "Turn Annie creative mode on"
+                };
+                let mut control = InterfaceControl::button("annie/creative", label);
+                control.selected = Some(status.is_some());
+                state.chrome.button(
+                    world,
+                    camera,
+                    "annie-creative",
+                    control,
+                    Some("Creative"),
+                    NativeCommand::Annie(super::super::annie::Command::ToggleCreative),
+                    node(width - 539., 0., 82., 28.),
+                    None,
+                    42,
+                )?;
+            }
             if let Some(status) = status {
                 let (label, caption, disabled) = match status {
                     Ok((label, count)) => (label, format!("Ideas ({count})"), false),

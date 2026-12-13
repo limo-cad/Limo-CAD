@@ -86,6 +86,12 @@ On Windows release `0b546504bdd7b076d4de85c8eb38c7de62c81485` (SHA-256 `ebb7c244
 
 **Why does it say zero inches?** At zero decimal places the coupon shows 6 mm (0 in). Even an opening of exactly 6 mm would appear to be zero inches at this setting. Try three decimal places before making a decision. The 6.3 mm opening shows 0.248 in. The 6 mm pin shows 0.236 in. Only compare values expressed in the same unit.
 
+## Ask here on a scaled display
+
+During a Windows trial at 150%, choosing **Ask here** after closing Measure initially produced no panel. The visibility rule for unsolicited suggestions hid a requested response. A second test at 175% found that the title bar also tied **Ask here** to space for **Creative**. The two controls now have independent space checks. A requested answer can use the compact Browser layout used by a lesson. Closing it restores the space to the Browser.
+
+The regression cases `annie_visible_readings` and `annie_scaled_ask_here` use a 1360 × 860 window. The former compares the text of a measured edge with Annie’s local record at all seven precision settings in each secondary-unit mode, then checks the snap toggle and four XYZ frame choices on a pair of vertices. The latter checks the smaller layout with a second part. Neither copies a result to the clipboard. The frame example uses aligned vertices. An assembly whose axes are rotated is a separate test.
+
 ## Review a native Bevy interface
 
 Use a real design and one decision to make. For example, “Can I dimension both steps from the same stop?” Follow it from the ribbon or Help to the example and back to the part. Check the result in the native window at normal and enlarged scale.

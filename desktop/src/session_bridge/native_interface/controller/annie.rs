@@ -1191,7 +1191,7 @@ impl State {
         let available = if local.is_some() && sidebar.height() < 462. {
             // On a short display leave the title and document accessible above
             // Ask here. Closing it immediately gives the Browser its rows back.
-            sidebar.height() - 58.
+            sidebar.height() - 72.
         } else {
             (sidebar.height() - 106.)
                 .max(242.)
