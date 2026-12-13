@@ -561,6 +561,71 @@ pub fn rectangular_profile_bounds(snapshot: &Value) -> Option<[f64; 4]> {
     rectangle(snapshot).map(|(bounds, _)| bounds)
 }
 
+/// Verify the two width experiments from the actual line directions, relation
+/// endpoints and dimension modes. Matching extents alone do not prove intent.
+/// This intentionally accepts only the two teaching profiles, not arbitrary
+/// constraint systems that might also produce a square.
+pub fn workshop_width_profile(snapshot: &Value, linked: bool) -> Option<[f64; 4]> {
+    let (bounds, (points, sides)) = rectangle(snapshot)?;
+    let [x0, y0, x1, y1] = bounds;
+    let modes = snapshot["dim_modes"].as_object()?;
+    let mut anchors = 0;
+    let mut guides = BTreeSet::new();
+    let mut equality = 0;
+    let mut driven = BTreeSet::new();
+    let mut ids = BTreeSet::new();
+    for row in snapshot["constraints"].as_array()? {
+        let (id, c) = pair(row)?;
+        if !ids.insert(id) {
+            return None;
+        }
+        match c["type"].as_str()? {
+            "origin_coincident" => {
+                let &(x, y) = points.get(&c["entity"].as_u64()?)?;
+                if x.abs() > TOLERANCE_MM || y.abs() > TOLERANCE_MM {
+                    return None;
+                }
+                anchors += 1;
+            }
+            kind @ ("horizontal" | "vertical") => {
+                let line = c["entity"].as_u64()?;
+                if *sides.get(&line)? != kind || !guides.insert(line) {
+                    return None;
+                }
+            }
+            "equal" if linked => {
+                let a = sides.get(&c["a"].as_u64()?)?;
+                let b = sides.get(&c["b"].as_u64()?)?;
+                if a == b || ((x1 - x0) - (y1 - y0)).abs() > TOLERANCE_MM {
+                    return None;
+                }
+                equality += 1;
+            }
+            "distance" if c["to"].is_null() => {
+                let direction = *sides.get(&c["from"].as_u64()?)?;
+                let span = if direction == "horizontal" {
+                    x1 - x0
+                } else {
+                    y1 - y0
+                };
+                if modes.get(&id.to_string())? != "driving"
+                    || (span - c["value"].as_f64()?).abs() > TOLERANCE_MM
+                    || !driven.insert(direction)
+                {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+    }
+    (anchors == 1
+        && guides.len() == 4
+        && equality == usize::from(linked)
+        && driven.contains("horizontal")
+        && driven.contains("vertical") != linked)
+        .then_some(bounds)
+}
+
 type PointMap = BTreeMap<u64, (f64, f64)>;
 type SideMap = BTreeMap<u64, &'static str>;
 

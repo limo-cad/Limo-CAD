@@ -124,6 +124,56 @@ impl Trial {
         )
         .unwrap()
     }
+    fn await_step(&mut self, lesson_id: &str, step: &str) {
+        for _ in 0..90 {
+            let r = self.ui("inspect", json!({}));
+            let l = &r["state"]["annie"]["workbench"]["lesson"];
+            if l["id"] == lesson_id && l["visible_step"] == step {
+                return;
+            }
+            pause(150);
+        }
+        self.capture("unexpected-step");
+        panic!(
+            "Missing {lesson_id} {step} {:?}",
+            self.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
+        );
+    }
+    fn resize(&mut self, linked: bool, side: bool, n: u64, expected: [f64; 3]) {
+        let sketch = self.tool("sketch_edit", json!({"name":"Box stock"}));
+        let active = self.ui("inspect", json!({}));
+        let facts = &active["state"]["annie"]["workbench"]["active_sketch"];
+        assert_eq!(
+            facts["relations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c["type"] == "equal"),
+            linked
+        );
+        let dimension = &sketch["dimensions"][usize::from(side)];
+        assert_eq!(dimension["mode"], "driving");
+        self.tool(
+            "sketch_edit_dimension",
+            json!({"constraint_id":dimension["constraint_id"],"text":n.to_string()}),
+        );
+        self.tool("sketch_finish", json!({}));
+        self.tool("solid_recompute", json!({}));
+        let check = self.tool("cad_compare_solids", json!({}));
+        assert_eq!(check["body_count"], 1);
+        assert_eq!(check["error_count"], 0);
+        for (index, n) in expected.iter().enumerate() {
+            assert!((check["bodies"][0]["bbox_max"][index].as_f64().unwrap() - n).abs() < 1e-5);
+            assert!(
+                check["bodies"][0]["bbox_min"][index]
+                    .as_f64()
+                    .unwrap()
+                    .abs()
+                    < 1e-5
+            );
+        }
+        eprintln!("Verified {expected:?} in completed solids");
+    }
     fn ask(&mut self, button: &str, topic: &str, contains: &str, phase: &str) {
         self.click(&[button]);
         self.capture(topic);
@@ -131,7 +181,10 @@ impl Trial {
         let lesson = &state["state"]["annie"]["workbench"]["lesson"];
         assert_eq!(lesson["phase"], phase);
         assert!(lesson["visible_step"].is_null(), "{lesson}");
-        assert_eq!(lesson["question"], topic);
+        assert_eq!(
+            lesson["question"],
+            if topic == "width" { "part" } else { topic }
+        );
         assert_eq!(lesson["muted"], true);
         let note = state["ui"]["surfaces"]
             .as_array()
@@ -379,6 +432,56 @@ fn annie_performance() {
     t.ui(
         "file",
         json!({"command":"save","path":t.directory.join("Result.limo")}),
+    );
+    t.click(&["Turn Annie on"]);
+    t.click(&["Help"]);
+    t.click(&["Annie’s workshop"]);
+    t.sheet("B2 · Twins with a secret", "twins");
+    t.click(&["Open CAD job"]);
+    t.click(&["Run in new design"]);
+    t.attach_new();
+    t.await_step("B2", "predict");
+    t.click(&["Stays put"]);
+    t.click(&["Grows"]);
+    t.await_step("B2", "practice");
+    t.resize(true, false, 26, [26., 26., 10.]);
+    t.await_step("B2", "adjust");
+    t.click(&["Questions"]);
+    t.ask("My part", "width", "26 mm", "edit");
+    t.click(&["Back to task"]);
+    t.resize(true, false, 27, [27., 27., 10.]);
+    t.await_step("B2", "transfer");
+    t.capture("equal-sides");
+    t.click(&["Need a test"]);
+    t.await_step("B2", "complete");
+    t.ui(
+        "file",
+        json!({"command":"save","path":t.directory.join("Lid.limo")}),
+    );
+    t.click(&["Next lesson"]);
+    t.click(&["Run in new design"]);
+    t.attach_new();
+    t.await_step("B2b", "predict");
+    t.click(&["25 mm"]);
+    t.await_step("B2b", "practice");
+    t.resize(false, true, 27, [25., 27., 10.]);
+    t.await_step("B2b", "repair");
+    t.capture("door-blocked");
+    t.resize(false, true, 25, [25., 25., 10.]);
+    t.await_step("B2b", "practice");
+    t.resize(false, false, 27, [27., 25., 10.]);
+    t.await_step("B2b", "transfer");
+    t.click(&["No"]);
+    t.await_step("B2b", "complete");
+    t.capture("shelf");
+    t.ui(
+        "file",
+        json!({"command":"save","path":t.directory.join("Shelf.limo")}),
+    );
+    assert_eq!(fs::read(&fixture).unwrap(), data);
+    assert_eq!(
+        fs::read(repo.join("examples/annie/axle.limo")).unwrap(),
+        data
     );
     t.ui("window", json!({"mode":"close"}));
     t.app.stdin.take();

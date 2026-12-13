@@ -214,6 +214,140 @@
       }
     },
     {
+      "id": "B2",
+      "recipe": "annie-lid",
+      "goal": "Test whether a relation can carry a width edit to an adjacent side. Distinguish an edit rule from an outline.",
+      "concept": "linked_lid",
+      "show": "sketch_equal",
+      "task": {
+        "kind": "width",
+        "linked": true,
+        "start_mm": 25,
+        "target_mm": 27,
+        "adjust": {
+          "title": "Is that the width we need?",
+          "observation": "Width and depth both reached {actual} mm. The thickness stayed 10 mm.",
+          "action": "The frame calls for 27 mm across. Check the number under the front edge of Box stock."
+        },
+        "repair": {
+          "title": "Keep the promise",
+          "observation": "I need a finished 10 mm thick lid with a width driver and Equal on two neighboring sides.",
+          "action": "If you removed the link, restore it or undo that edit. A square picture alone can fool me."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "A lid with a promise",
+          "observation": "Our 25 mm lid has a rule called Equal between the front and a side. I need more width.",
+          "action": "If I widen the front, what happens to the side?"
+        },
+        "retry": {
+          "title": "Trade me a stick",
+          "observation": "Lay two equal sticks in an L. Replace the front stick with a longer one. Keep the lengths matching.",
+          "action": "What must happen to the other stick?"
+        },
+        "options": [
+          "Stays put",
+          "Grows"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Grow the lid",
+        "observation": "Open Box stock from Sketches. Find the 25 under the front edge.",
+        "action": "Double-click that dimension, enter 27 mm, then Finish Sketch. Watch the side you leave alone."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "The second lid",
+          "observation": "Your lid grew to 27 by 27 mm. On another lid I can see two equal lengths today, but no rules.",
+          "action": "Can I promise its sides will grow together?"
+        },
+        "retry": {
+          "title": "A photograph of twins",
+          "observation": "I can get the same picture with two separate lengths or with one length and a link.",
+          "action": "Does the picture tell me which rule I have?"
+        },
+        "options": [
+          "Need a test",
+          "Yes"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "One edit did two jobs",
+        "observation": "Your width drove the side too. A still picture can hide the promise between them.",
+        "action": "Try the cabinet shelf next. This time the door needs the side to stay put."
+      }
+    },
+    {
+      "id": "B2b",
+      "recipe": "annie-shelf",
+      "goal": "Choose an independent width edit that preserves depth. Check the limiting dimension against a door.",
+      "concept": "separate_shelf",
+      "show": "sketch_dimension",
+      "task": {
+        "kind": "width",
+        "linked": false,
+        "start_mm": 25,
+        "target_mm": 27,
+        "adjust": {
+          "title": "Is that the width we need?",
+          "observation": "Width is {actual} mm. The other rule held the shelf at 25 mm deep.",
+          "action": "The frame calls for 27 mm across. Check the number under the front edge of Box stock."
+        },
+        "repair": {
+          "title": "Save room for the door",
+          "observation": "I need a finished 10 mm thick shelf with two separate drivers. Depth must stay at 25 mm.",
+          "action": "Check the side dimension first. Restore 25 there, then try the width under the front edge."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "The door needs a turn",
+          "observation": "This shelf is 25 by 25 mm too. Each side has its own driving size. The door swings past a 26 mm limit.",
+          "action": "If I widen the front to 27, how deep should the shelf be?"
+        },
+        "retry": {
+          "title": "Give each builder a ruler",
+          "observation": "You set the front width. I hold a second ruler on the side, still set at 25.",
+          "action": "You change your ruler to 27. What does mine say?"
+        },
+        "options": [
+          "25 mm",
+          "27 mm"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Wider without a bump",
+        "observation": "Find Box stock in Sketches. The bottom number is width. The one at the side is depth.",
+        "action": "Double-click the width, set 27 mm and Finish Sketch. Check which size the door has to clear."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Turn the shelf",
+          "observation": "The finished shelf is 27 wide and 25 deep. Turn it a quarter turn on the table. The slot is wide enough.",
+          "action": "The door still allows 26 mm of depth. Will it close?"
+        },
+        "retry": {
+          "title": "Point into the cupboard",
+          "observation": "After the turn the long edge runs from the door toward the back. Trace those 27 mm.",
+          "action": "Can that edge stay inside 26 mm?"
+        },
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "Two sizes, two jobs",
+        "observation": "The 25 mm depth leaves 1 mm for the door. Turn the shelf and it sticks out 1 mm.",
+        "action": "Both sketches can be fully constrained. Predicting an edit takes knowing which rule holds what."
+      }
+    },
+    {
       "id": "B3",
       "recipe": "annie-hole-size",
       "goal": "Choose diameter over depth on a through-hole. Predict how a fixed center shares a change between opposite rims.",

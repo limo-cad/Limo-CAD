@@ -214,5 +214,77 @@
         "action": "Show a little room along the axle. How is that different from the room across the hole?"
       }
     }
+  },
+  "linked_lid": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "sketch dimensions equal constraints design intent",
+    "why": {
+      "title": "What did Equal do?",
+      "observation": "A driving size is an instruction. Equal tells another edge to use that length too.",
+      "action": "I would keep it for a square lid. What would you want for a shelf that has to clear a door?"
+    },
+    "ask": {
+      "part": {
+        "title": "Which edge followed?",
+        "observation": "The completed sketch has a driving width of {actual} mm. Equal holds the side at {actual} mm too.",
+        "action": "Find the Equal marks in Box stock. Which size belongs to Extrude instead?"
+      },
+      "hands": {
+        "title": "Make a paper square",
+        "observation": "Fold a corner so a short edge lies along the next edge. Mark where they match.",
+        "action": "Pick a longer edge. Point to where the other one must now end to keep the match."
+      },
+      "wonder": {
+        "title": "Why can’t I drag it?",
+        "observation": "The size and Equal may already decide where the edges go. A locked sketch can still have editable rules.",
+        "action": "Try changing the size written below the edge. A new instruction can move what a drag cannot."
+      },
+      "challenge": {
+        "title": "A sign for a narrow post",
+        "observation": "A square sign must grow taller. It also has to stay exactly as wide as its post.",
+        "action": "Can an Equal rule between the top and the side keep both promises? Offer a different rule."
+      },
+      "compare": {
+        "title": "Pick the keeper",
+        "observation": "Equal would widen the sign. I’d give the width its own size, then tell the height how much to grow.",
+        "action": "Would you keep that plan for a square floor tile that comes in several sizes?"
+      }
+    }
+  },
+  "separate_shelf": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "sketch dimensions equal constraints design intent",
+    "why": {
+      "title": "Did we break the square?",
+      "observation": "The shelf had two separate instructions. They happened to ask for the same length at first.",
+      "action": "I want the door to work after the edit. Show me which number guards that promise."
+    },
+    "ask": {
+      "part": {
+        "title": "Does my door still clear?",
+        "observation": "Your shelf measures {actual} mm across. A separate dimension holds 25 mm of depth. The door allows 26.",
+        "action": "Point to the 1 mm left for the door. Which direction would use up that space?"
+      },
+      "hands": {
+        "title": "Lay out a shelf",
+        "observation": "Make an L with two books. Mark the far end of each on the table with a scrap.",
+        "action": "Move just one scrap. Which reach changed? Which one did you leave alone?"
+      },
+      "wonder": {
+        "title": "Can zero still move?",
+        "observation": "Zero free movements means a drag has no choice left. You can still change the rule itself.",
+        "action": "Tell me what to expect before you change just one number."
+      },
+      "challenge": {
+        "title": "A drawer that can turn",
+        "observation": "A tray measures 29 by 24 mm. The drawer is 30 wide and 26 deep.",
+        "action": "Can you turn the tray a quarter turn and still close the drawer? Show the edge that decides."
+      },
+      "compare": {
+        "title": "Follow both directions",
+        "observation": "Before turning, both lengths fit. After turning, the 29 mm edge needs to go into only 26 mm.",
+        "action": "A deeper drawer might help. How deep would it have to be for 1 mm to spare?"
+      }
+    }
   }
 }
