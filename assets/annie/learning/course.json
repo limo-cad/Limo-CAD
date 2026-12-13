@@ -1019,23 +1019,23 @@
       "transfer": {
         "prompt": {
           "title": "Less overlap. Still a clash!",
-          "observation": "The lid still shares {volume} cubic mm with the second pin. Now imagine the pin is too far to the left.",
-          "action": "Which way would you stretch the opening to make room?"
+          "observation": "This pin still overlaps by {volume} cubic mm. On a new box the pin misses toward the top of the page.",
+          "action": "Which way would you stretch a round opening on the new box?"
         },
         "retry": {
           "title": "Trace the way it missed",
-          "observation": "Slide your finger left from the center of a drawn circle. Add a bit of space above it.",
+          "observation": "Slide your finger up from the center of a drawn circle. Add a bit of space on the left.",
           "action": "Would your finger use that space? Which way should the slot run?"
         },
         "options": [
-          "Left–right",
-          "Up–down"
+          "Up–down",
+          "Left–right"
         ],
         "answer": 0
       },
       "complete": {
         "title": "You caught my shortcut",
-        "observation": "Making the lid thinner took away some overlap. The pin still needs room in the direction it missed.",
+        "observation": "The new box needs room above the hole. Our lid needs room to the left. Thinner didn’t fix that.",
         "action": "In F1, use Save lids. Compare B and C in Inspect. Same slot size. Which way would you turn it?"
       }
     }

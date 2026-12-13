@@ -789,6 +789,21 @@
       "observation": "A round pin can move farther along the long direction of a slot. A wider round hole adds play both ways.",
       "action": "Slide a coin along a paper slot. Turn the slot a quarter turn. Which way can the coin go now?"
     },
+    "pins_guess": {
+      "title": "My bet for a {lid} mm lid",
+      "observation": "I predict about {guess} cubic mm of overlap. The same tiny crescent repeats through the lid.",
+      "action": "Change only Extrude1 on a copy and check. Where would this rule stop working?"
+    },
+    "pins_taller": {
+      "title": "Would a {lid} mm lid be worse?",
+      "observation": "The pins stop at 4 mm. I expect about {guess} cubic mm of overlap even if the lid grows taller.",
+      "action": "Sketch a pin from the side. Where does it end? Test your idea on a copy."
+    },
+    "pins_need": {
+      "title": "I need a measurement first",
+      "observation": "I can estimate overlap for another thickness from a checked lid. I need a fresh number.",
+      "action": "Choose Check current at the requested thickness. Then ask me about a 3 mm lid."
+    },
     "pins_hit": {
       "title": "Watch the right pin",
       "observation": "Check current found {volume} cubic mm of overlap there. At the left pin I measured a {gap} mm gap.",
@@ -1034,8 +1049,8 @@
         "action": "Which word goes with cubic millimeters?"
       },
       "transfer": {
-        "title": "The pin is off to the left",
-        "observation": "Move a coin left on paper. Draw the smallest opening that could cover the coin in both places.",
+        "title": "The new pin is too high",
+        "observation": "Move a coin up on paper. Draw the smallest opening that could cover the coin in both places.",
         "action": "Which direction did the opening grow?"
       }
     }

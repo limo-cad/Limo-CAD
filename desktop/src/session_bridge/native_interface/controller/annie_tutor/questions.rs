@@ -59,6 +59,7 @@ pub(in super::super) enum Query {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in super::super) enum Size {
+    Lid,
     Pin,
     Hole,
     Width,
@@ -184,6 +185,7 @@ fn size(text: &str) -> Option<Query> {
     while let Some(word) = words.next() {
         let kind = match word {
             "center" | "centre" => Center,
+            "lid" | "thick" | "thickness" => Lid,
             "hole" | "bore" | "opening" => Hole,
             "axle" | "pin" | "rod" | "peg" => Pin,
             "width" | "wide" | "widen" => Width,
@@ -385,6 +387,7 @@ pub(in super::super) fn reply(
                     }
                     "ladder_pin"
                 }
+                (Task::Pins { .. }, Size::Lid) => "pins_need",
                 (Task::Ladder { .. }, Size::Height) => "guide",
                 (Task::Depth { .. }, Size::Height) => "pull",
                 (Task::Rim { .. }, Size::Center) if n <= 5. || n >= 55. => "cross",
@@ -608,7 +611,7 @@ mod tests {
                 !matches!(Query::read(example), Query::Lesson("unknown" | "units")),
                 "{example}"
             );
-            if a.fit_coupon() {
+            if a.fit_coupon() || a.pins() {
                 let clue = reply((a, Phase::RetryReading), None, Query::read("why?"));
                 assert_eq!(
                     clue.title,

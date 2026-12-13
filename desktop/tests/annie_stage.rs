@@ -2136,6 +2136,26 @@ fn annie_inspect_lid() {
         t.attach_new();
         t.await_step("F1", "predict");
         t.click(&["Mute lesson"]);
+        let verify_prediction = |t: &mut Trial, depth: f64, expected: f64| {
+            t.tool("cad_refresh", json!({}));
+            let m = t.model();
+            assert_eq!(m["extrudes"][0]["extent"]["distance"], depth);
+            let check = t.tool(
+                "assembly_interference_check",
+                json!({"clearance_threshold_mm":0.4}),
+            );
+            assert_eq!(check["exact"], true);
+            let right = check["pairs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["body_a"] == 1 && p["body_b"] == 3)
+                .unwrap();
+            let measured = right["overlap_volume_mm3"].as_f64().unwrap();
+            assert!((measured - expected).abs() < 1e-6, "{check}");
+            eprintln!("F1 lid {depth} mm, actual overlap {measured} mm3");
+            assert_eq!(m, t.model());
+        };
         let original = t.model();
         t.click(&["Yes"]);
         t.await_step("F1", "predict");
@@ -2148,6 +2168,13 @@ fn annie_inspect_lid() {
         t.click(&["Check current interference", "Check current"]);
         t.await_step("F1", "reading");
         t.capture("first-result");
+        t.typed(
+            "predict-three",
+            "What if the lid is 3 mm thick?",
+            "1.4024",
+            false,
+        );
+        t.click(&["Back to task"]);
         t.typed("flag", "Why is it red?", "0.4 mm limit flags", false);
         t.click(&["Back to task"]);
         let id = t
@@ -2172,20 +2199,28 @@ fn annie_inspect_lid() {
         t.edit_depth(3.);
         t.await_step("F1", "adjust");
         t.capture("too-thick");
+        verify_prediction(t, 3., 1.402440);
+        t.typed("no-reading", "3 mm lid", "fresh number", false);
+        t.click(&["Back to task"]);
         t.edit_depth(2.);
         t.await_step("F1", "inspect");
         t.click(&["Show me"]);
         t.click(&["Check current interference", "Check current"]);
         t.await_step("F1", "transfer");
         t.capture("less-overlap");
+        t.typed("predict-six", "6 mm lid", "1.8699", false);
+        t.click(&["Back to task"]);
         t.typed("compare", "Why does it still jam?", "0.935", false);
         t.click(&["Back to task"]);
-        t.click(&["Up–down"]);
+        t.click(&["Left–right"]);
         t.await_step("F1", "transfer");
         t.capture("along");
-        t.click(&["Left–right"]);
+        t.click(&["Up–down"]);
         t.await_step("F1", "complete");
+        t.capture("caught");
+        t.click(&["Why?"]);
         t.capture("explain");
+        t.click(&["Back"]);
         let s = t.ui("inspect", json!({}));
         let l = &s["state"]["annie"]["workbench"]["lesson"];
         for key in [
@@ -2195,6 +2230,9 @@ fn annie_inspect_lid() {
         ] {
             assert_eq!(l[key], false, "{l}");
         }
+        t.edit_depth(6.);
+        t.await_step("F1", "adjust");
+        verify_prediction(t, 6., 1.869920);
         t.edit_depth(4.);
         t.await_step("F1", "practice");
         t.edit_depth(2.);
@@ -2202,7 +2240,7 @@ fn annie_inspect_lid() {
         t.click(&["Show me"]);
         t.click(&["Check current interference", "Check current"]);
         t.await_step("F1", "transfer");
-        t.click(&["Left–right"]);
+        t.click(&["Up–down"]);
         t.await_step("F1", "complete");
         t.save("PinLid");
     });
