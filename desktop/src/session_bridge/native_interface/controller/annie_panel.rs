@@ -1,0 +1,321 @@
+//! The sidebar is shared with the Browser. Keep answers readable without
+//! taking more space from the model or cutting off a word at a hard limit.
+use super::Command::*;
+use super::*;
+use NativeCommand::Annie;
+
+fn split(text: &str, limit: usize) -> Vec<&str> {
+    let mut rest = text;
+    let mut chunks = Vec::new();
+    while let Some((end, _)) = rest.char_indices().nth(limit) {
+        let cut = rest[..end]
+            .rfind(char::is_whitespace)
+            .filter(|&n| n >= end / 2)
+            .unwrap_or(end);
+        chunks.push(&rest[..cut]);
+        rest = rest[cut..].trim_start();
+    }
+    chunks.push(rest);
+    chunks
+}
+
+pub(super) fn pages(
+    finding: &Finding,
+    in_lesson: bool,
+    coaching: Option<&Finding>,
+) -> Vec<Vec<String>> {
+    let mut pages = Vec::new();
+    if in_lesson {
+        pages.push(vec![
+            "Annie".into(),
+            finding.title.clone(),
+            finding.observation.clone(),
+            finding.action.clone(),
+        ]);
+    }
+    if let Some(note) = if in_lesson { coaching } else { Some(finding) } {
+        for (heading, sentence) in [
+            ("Observed", &note.observation),
+            ("Next check", &note.action),
+        ] {
+            let text = format!("{heading} · {sentence}");
+            for piece in split(&text, 86) {
+                if pages.last().is_some_and(|p| p.len() == 3) {
+                    pages.last_mut().unwrap().push(piece.into());
+                } else {
+                    pages.push(vec!["Annie".into(), note.title.clone(), piece.into()]);
+                }
+            }
+        }
+    }
+    let n = pages.len();
+    if n > 1 {
+        for (i, page) in pages.iter_mut().enumerate() {
+            page[0] = format!("Annie  ·  {} / {n}", i + 1);
+        }
+    }
+    pages
+}
+
+type Row = Vec<(&'static str, NativeCommand)>;
+pub(super) fn controls(v: &Visual) -> Vec<Row> {
+    let mut rows = Vec::new();
+    let mut voice = Vec::new();
+    if !v.tutor && !v.practice {
+        voice.push(("Dismiss", Annie(Dismiss)));
+    }
+    if annie_voice::AVAILABLE {
+        if v.voice_active {
+            voice.push(("Stop voice", Annie(Stop)));
+        } else if v.tutor {
+            voice.push(("Read aloud", Annie(Read)));
+        } else {
+            voice.push(("Read note", Annie(Read)));
+            if !v.practice && voice_input_enabled() {
+                voice.push(("Listen", Annie(Listen)));
+            }
+        }
+        if v.tutor {
+            voice.push((
+                if v.muted {
+                    "Unmute lesson"
+                } else {
+                    "Mute lesson"
+                },
+                Annie(TutorAudio),
+            ));
+        }
+    }
+    if !voice.is_empty() {
+        rows.push(voice);
+    }
+    if let Some(topic) = v.topic {
+        let ask = |topic| Annie(Discuss(Some(topic)));
+        match topic {
+            Topic::Menu => {
+                rows.push(vec![
+                    ("My part", ask(Topic::Part)),
+                    ("Try by hand", ask(Topic::Hands)),
+                ]);
+                rows.push(vec![(v.wonder, ask(Topic::Wonder))]);
+                rows.push(vec![
+                    ("Harder case", ask(Topic::Challenge)),
+                    ("Back to task", Annie(Discuss(None))),
+                ]);
+            }
+            _ => {
+                if topic == Topic::Challenge {
+                    rows.push(vec![("Compare ideas", ask(Topic::Compare))]);
+                }
+                rows.push(vec![
+                    ("Questions", ask(Topic::Menu)),
+                    ("Back to task", Annie(Discuss(None))),
+                ]);
+            }
+        }
+        return rows;
+    }
+    if v.pages > 1 {
+        let mut turn = Vec::new();
+        if v.page > 0 {
+            turn.push(("Previous", Annie(Page(v.page - 1))));
+        }
+        if v.page + 1 < v.pages {
+            turn.push((
+                if v.tutor && v.page == 0 {
+                    "Coach reply"
+                } else {
+                    "More text"
+                },
+                Annie(Page(v.page + 1)),
+            ));
+        }
+        rows.push(turn);
+        if v.tutor && v.page > 0 {
+            rows.push(vec![("Back to task", Annie(Page(0)))]);
+            return rows;
+        }
+    }
+    let mut actions = Vec::new();
+    if v.interrupted {
+        actions.push(("Back to lesson", Annie(ResumeLesson)));
+    } else if let Some(([left, right], step)) = v.choices {
+        actions.extend([
+            (left, Annie(TutorAnswer(step, 0))),
+            (right, Annie(TutorAnswer(step, 1))),
+        ]);
+    } else if v.inspectable {
+        actions.push(("Inspect", Annie(Inspect)));
+    }
+    if !v.tutor {
+        actions.push(if v.practice {
+            ("End practice", Annie(EndPractice))
+        } else {
+            ("Copy feedback", Annie(CopyFeedback))
+        });
+    }
+    let open = |id: &'static str| NativeCommand::File(files::FileCommand::OpenExample(id.into()));
+    if let Some(id) = v.next_lesson {
+        actions.push(("Next lesson", open(id)));
+    }
+    if !actions.is_empty() {
+        rows.push(actions);
+    }
+    if let Some(demo) = v.demonstration {
+        let mut help = vec![("Questions", Annie(Discuss(Some(Topic::Menu))))];
+        if let Some(label) = v.explanation {
+            help.push((label, Annie(ExplainLesson)));
+        }
+        if !v.interrupted {
+            rows.push(help);
+        }
+        rows.push(vec![
+            ("Show me", demo.command()),
+            ("End lesson", Annie(EndPractice)),
+        ]);
+    }
+    if let Some(id) = v.lesson {
+        rows.push(vec![("Open practice lesson", open(id))]);
+    }
+    rows
+}
+
+pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> Entity {
+    let assets = world.resource::<ViewportUiAssets>().clone();
+    let panel = world
+        .spawn((
+            Name::new("Annie review"),
+            UiTargetCamera(visual.camera),
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(visual.bounds.min.x),
+                top: px(visual.bounds.min.y),
+                width: px(visual.bounds.width()),
+                height: px(visual.bounds.height()),
+                border: UiRect::all(px(1.)),
+                padding: UiRect::all(px(10.)),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(5.),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(theme.header.with_alpha(1.)),
+            BorderColor::all(theme.edge),
+            ZIndex(18),
+            bevy::picking::Pickable::IGNORE,
+        ))
+        .id();
+    for (index, line) in visual.lines.iter().enumerate() {
+        let emphasized = index <= 1;
+        world.spawn((
+            ChildOf(panel),
+            Node {
+                overflow: Overflow::clip(),
+                flex_shrink: 0.,
+                max_height: px([18., 36., 78., 78.][index]),
+                ..default()
+            },
+            Text::new(line.clone()),
+            TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
+            theme.text(
+                &assets,
+                if emphasized { 13. } else { 12. },
+                if emphasized {
+                    FontWeight::SEMIBOLD
+                } else {
+                    FontWeight::NORMAL
+                },
+            ),
+            TextColor(if index == 0 { theme.mute } else { theme.ink }),
+            bevy::picking::Pickable::IGNORE,
+        ));
+    }
+    if !visual.voice_status.is_empty() {
+        world.spawn((
+            ChildOf(panel),
+            Node {
+                flex_shrink: 0.,
+                ..default()
+            },
+            Text::new(visual.voice_status),
+            TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
+            theme.text(&assets, 11., FontWeight::NORMAL),
+            TextColor(theme.mute),
+            bevy::picking::Pickable::IGNORE,
+        ));
+    }
+    for buttons in controls(visual) {
+        let row = world
+            .spawn((
+                ChildOf(panel),
+                Node {
+                    width: percent(100.),
+                    column_gap: px(4.),
+                    flex_shrink: 0.,
+                    ..default()
+                },
+                bevy::picking::Pickable::IGNORE,
+            ))
+            .id();
+        for (label, command) in buttons {
+            let button = spawn_button(
+                &mut world.commands(),
+                visual.camera,
+                Node {
+                    flex_grow: 1.,
+                    height: px(27.),
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    border: UiRect::all(px(1.)),
+                    ..default()
+                },
+                InterfaceControl::button(SURFACE, label),
+                theme,
+                &assets,
+            );
+            world.flush();
+            world.entity_mut(button).insert(ChildOf(row));
+            if bind_command(world, button, command).is_err() {
+                world.despawn(button);
+            }
+        }
+    }
+    panel
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn annie_every_word_of_a_long_answer_is_reachable_without_audio() {
+        let note=Finding{
+            title:"Annie’s suggestion".into(),
+            observation:"The 10 mm bore runs through the plate. Its center is 6 mm from the X = 0 face. Subtract the 5 mm radius to find the 1 mm strip of material at that edge.".into(),
+            action:"Measure from the cylindrical wall to the outside face. Compare that strip with the material your job requires. A dimension alone cannot tell us how much load it can take.".into(),
+            body_id:None,lesson:None,
+        };
+        let normal = pages(&note, false, None);
+        assert!(normal.len() > 1);
+        let text = normal
+            .iter()
+            .flat_map(|p| p[2..].iter())
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert_eq!(
+            text,
+            format!(
+                "Observed · {} Next check · {}",
+                note.observation, note.action
+            )
+        );
+        let with_task = pages(&note, true, Some(&note));
+        assert_eq!(with_task.len(), normal.len() + 1);
+        assert_eq!(
+            &with_task.last().unwrap()[1..],
+            &normal.last().unwrap()[1..]
+        );
+        let token = "測".repeat(280);
+        assert_eq!(split(&token, 86).concat(), token);
+    }
+}

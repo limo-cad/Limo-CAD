@@ -83,6 +83,26 @@ pub(super) struct Concept {
     help_id: String,
     query: String,
     pub why: Card,
+    pub ask: Questions,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Questions {
+    pub part: Card,
+    pub hands: Card,
+    pub wonder: Card,
+    pub challenge: Card,
+    pub compare: Card,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Conversation {
+    pub menu: Card,
+    pub interference: Card,
+    pub measured: Card,
+    pub partial: Card,
 }
 
 static CONCEPTS: LazyLock<std::collections::HashMap<String, Concept>> = LazyLock::new(|| {
@@ -97,6 +117,7 @@ static CONCEPTS: LazyLock<std::collections::HashMap<String, Concept>> = LazyLock
 #[serde(deny_unknown_fields)]
 pub(super) struct Course {
     pub lessons: Vec<Plan>,
+    pub conversation: Conversation,
     pub recover: Card,
     pub open_practice: Card,
     pub baseline: Card,
@@ -141,6 +162,9 @@ impl Activity {
     }
     pub(super) fn concept(self) -> &'static Concept {
         &CONCEPTS[&self.plan().concept]
+    }
+    pub(in super::super) fn wonder(self) -> &'static str {
+        &self.concept().ask.wonder.title
     }
     pub(in super::super) fn help_id(self) -> &'static str {
         &self.concept().help_id

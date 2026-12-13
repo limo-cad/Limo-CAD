@@ -399,5 +399,27 @@
     "title": "Explore this copy",
     "observation": "I don’t have a rim measurement for this version.",
     "action": "Check the hole and its nearest edge, or end practice to try your own design."
+  },
+  "conversation": {
+    "menu": {
+      "title": "What are you wondering?",
+      "observation": "We can look at your part, use our hands or try a tougher job.",
+      "action": "Pick a question or go back to your design. I’ll keep your place."
+    },
+    "interference": {
+      "title": "There’s an overlap",
+      "observation": "The {actual} mm hole is smaller than the {pin} mm rod by {overlap} mm across.",
+      "action": "Draw them on top of each other. Where would the two parts try to share the same space?"
+    },
+    "measured": {
+      "title": "What did we measure?",
+      "observation": "Your whole-body report found 30 by 20 by 8 mm. A face by itself can miss how far the parcel goes.",
+      "action": "Push the parcel straight ahead, 20 wide. Show me which size points along the trip."
+    },
+    "partial": {
+      "title": "Why didn’t that count?",
+      "observation": "You picked part of the surface. One edge can tell me its length. It can’t tell me all three sizes.",
+      "action": "In the Browser, open Bodies and pick Body1. Then ask me to inspect the parcel."
+    }
   }
 }

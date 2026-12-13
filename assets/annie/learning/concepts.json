@@ -6,6 +6,33 @@
       "title": "Why keep several views?",
       "observation": "A builder could make two different heights from the same top outline. Front adds the missing size.",
       "action": "Imagine the front stays the same but the back sticks out farther. Top could catch that change."
+    },
+    "ask": {
+      "part": {
+        "title": "What can I see?",
+        "observation": "Our tile is 30 by 20 mm and {actual} mm tall. I can turn the view without changing a single size.",
+        "action": "Find a corner. Follow it into Top. Which corner do you think sits right under it?"
+      },
+      "hands": {
+        "title": "Let your hand be the roof",
+        "observation": "Hold one hand flat above a book. Look straight down. Lift the hand a little, keeping it flat.",
+        "action": "Bring your eyes level with the book. Show me the empty space that just appeared."
+      },
+      "wonder": {
+        "title": "Why did people invent CAD?",
+        "observation": "On paper, a taller step could get a new side view while an old view went to the shop by mistake.",
+        "action": "With one model we can turn the same part. Imagine two drawings disagree. How could we settle it?"
+      },
+      "challenge": {
+        "title": "Two mystery boxes",
+        "observation": "Two boxes look the same from the front. One hides a second row of books behind the first.",
+        "action": "Choose a new view that could expose the trick. Can you find two good answers?"
+      },
+      "compare": {
+        "title": "Both inspectors get the job",
+        "observation": "Top shows the extra depth. A side view can show it too. Front looks along that depth and hides it.",
+        "action": "Turn a book so its spine faces you. Show which size disappeared this time."
+      }
     }
   },
   "extent": {
@@ -15,6 +42,33 @@
       "title": "Which size can I ignore?",
       "observation": "For a thin doorway I check across and up. If the parcel must fit inside a box, I need the length too.",
       "action": "Imagine sliding it into a shoe box. Point to the end that might keep the lid from closing."
+    },
+    "ask": {
+      "part": {
+        "title": "Why the whole body?",
+        "observation": "A face is one patch of skin. Our package includes the far side too. The body is the entire parcel.",
+        "action": "Look in Bodies for Body1. Inspect the whole parcel and find the two sizes facing the door."
+      },
+      "hands": {
+        "title": "Pretend you are the door",
+        "observation": "Make a doorway with your hands. Ask someone to slide a closed book straight through, flat.",
+        "action": "Narrow the door until it catches. Now lower the top. Show me the two different catches."
+      },
+      "wonder": {
+        "title": "Can I turn the parcel?",
+        "observation": "You can if the job allows it. Rolling a parcel swaps which side reaches the lintel above the door.",
+        "action": "Show me a door where that trick helps. Our delivery asks for flat and straight. What changes?"
+      },
+      "challenge": {
+        "title": "A tunnel with a back wall",
+        "observation": "A flat parcel is 30 mm long, 20 wide and 8 high. The opening is 22 wide and 9 high. The tunnel ends at 27.",
+        "action": "Will it start going in? Can we close a lid across the entrance with it all the way inside?"
+      },
+      "compare": {
+        "title": "The door works. The tunnel fails.",
+        "observation": "Across and up both fit. Along the path we have 27 mm for 30 mm. The last 3 mm still sticks out.",
+        "action": "Make the tunnel longer. Which doorway sizes stayed exactly the same?"
+      }
     }
   },
   "extrusion": {
@@ -24,6 +78,33 @@
       "title": "Could both builders be right?",
       "observation": "Yes. Draw a floor and pull up, or draw an end and pull along. Both can give the same block.",
       "action": "Find the first sketch before an edit. A size in its outline and a size along its pull have different jobs."
+    },
+    "ask": {
+      "part": {
+        "title": "What did my edit do?",
+        "observation": "The sketch still gives a 30 by 20 mm foot. The completed pull makes it {actual} mm tall.",
+        "action": "The shelf has to fit that foot. Point to the step in History that you would leave alone."
+      },
+      "hands": {
+        "title": "Make a tower",
+        "observation": "Put one closed book on an identical book. Trace the edge where the bottom one touches the table.",
+        "action": "Slide the top book off. What changed about the tower? What happened to the line you traced?"
+      },
+      "wonder": {
+        "title": "Could I change the sketch?",
+        "observation": "Yes, if height lives in that sketch. Our sketch lies on the floor. Its lines run across and back.",
+        "action": "Stand a book on its end. Draw that end instead. Where could you put a height rule now?"
+      },
+      "challenge": {
+        "title": "The square that refused to grow",
+        "observation": "Two square lids look alike. One has an equal-sides rule. The other has separate width and depth rules.",
+        "action": "A builder changes just the width from 20 to 25 mm. Draw a top view for each lid. What could prove it?"
+      },
+      "compare": {
+        "title": "Look for the promise",
+        "observation": "With equality, the second side follows to 25 mm. With separate sizes it stays at 20 mm.",
+        "action": "A picture before the edit cannot tell us. Ask for the rule or try the edit on a copy."
+      }
     }
   },
   "rim": {
@@ -33,6 +114,33 @@
       "title": "Can I trust two pictures?",
       "observation": "A circle on each face could be two shallow pockets with material between them.",
       "action": "Imagine a slice through the center. Look for a path from one face to the other before promising a passage."
+    },
+    "ask": {
+      "part": {
+        "title": "What stayed around the hole?",
+        "observation": "The finished opening is {actual} mm across. Its center is 10 mm from the nearest edge.",
+        "action": "Half the opening reaches toward that edge. The strip left on that side is {rim} mm. Find its twin."
+      },
+      "hands": {
+        "title": "Mark one dot and two walls",
+        "observation": "Keep one finger on the middle of a drawn circle. Move its left wall out one square.",
+        "action": "Keep my finger in the middle. Show what you must do to the right wall. Count the whole change."
+      },
+      "wonder": {
+        "title": "Why not drill deeper?",
+        "observation": "The path already reaches the other side. Imagine pushing a fat pencil into a long, narrow tube.",
+        "action": "Which would help the pencil enter, a longer tube or a wider doorway?"
+      },
+      "challenge": {
+        "title": "A pin that must line up",
+        "observation": "A hole is 10 mm across. Its middle is 6 mm from the edge. I need 3 mm of material there.",
+        "action": "Keep the pin in the same place and keep the hole size. Which boundary can still move, and how far?"
+      },
+      "compare": {
+        "title": "Move the outside edge",
+        "observation": "The radius takes 5 of our 6 mm. Only 1 mm remains. Move the outside edge 2 mm farther away.",
+        "action": "If the outside must stay fixed too, what promise would you ask me to change?"
+      }
     }
   },
   "print_test": {
@@ -42,6 +150,33 @@
       "title": "Why test the whole trip?",
       "observation": "A ruler at the opening can miss a tight spot farther down. A pin can change size along its length too.",
       "action": "If both pins catch in just one guide instead, I’d look inside that guide first."
+    },
+    "ask": {
+      "part": {
+        "title": "Will my print slide?",
+        "observation": "Bore {actual} mm, pin {pin} mm. The drawing leaves {total} mm extra across the opening.",
+        "action": "That is the drawing. A parent can try a cooled pair along the whole path. Stop at the first catch."
+      },
+      "hands": {
+        "title": "A bump we didn’t draw",
+        "observation": "Place a paper disk inside a bigger circle. Put a scrap over one edge so it pokes into the path.",
+        "action": "Can the disk dodge it? Try another scrap opposite. Did either drawing change?"
+      },
+      "wonder": {
+        "title": "Why not always go bigger?",
+        "observation": "I like easy turning too. A roomy wheel can also wobble until it rubs the cart.",
+        "action": "Slide a book between two rows of books. Spread them apart. Show the motion you gained by accident."
+      },
+      "challenge": {
+        "title": "The roof above the hole",
+        "observation": "One hole points up. Another runs sideways and has a roof of plastic laid over empty space.",
+        "action": "How could we test whether direction matters, using one pin? Name two things you would keep alike."
+      },
+      "compare": {
+        "title": "Let one difference speak",
+        "observation": "Print matching guides in the two directions. Keep the material, settings and pin the same.",
+        "action": "Have a parent record catches and wobble after cooling. Repeat with swapped bed positions. What changed?"
+      }
     }
   },
   "radial_gap": {
@@ -51,6 +186,33 @@
       "title": "One ring or two gaps?",
       "observation": "Both make sense. One ring surrounds a centered rod. A straight trip through the middle visits it twice.",
       "action": "Trace that trip. If the rod rests on one wall, all the spare width along that line is on the other side."
+    },
+    "ask": {
+      "part": {
+        "title": "Where is my spare width?",
+        "observation": "Bore {actual} mm, axle {pin} mm. That leaves {total} mm in all. Centered, that’s {side} mm each side.",
+        "action": "Slide the axle to one wall in your drawing. Trace the spare width along that same line again."
+      },
+      "hands": {
+        "title": "Borrow two hands",
+        "observation": "Make a wide ring with one hand and poke a finger through. Look along a line across the middle.",
+        "action": "Slide the finger to one side. Can you park all the spare space on the other side?"
+      },
+      "wonder": {
+        "title": "But there’s only one ring!",
+        "observation": "You’re right. The empty space goes all the way around. My ruler crosses it on the way in and out.",
+        "action": "Draw one straight trip through the center. Color only the pieces of that line in empty space."
+      },
+      "challenge": {
+        "title": "The wheel still falls off",
+        "observation": "I gave my wheel enough space to spin. It rolled down the aisle without the cart. What did I forget?",
+        "action": "Sketch a way to stop it sliding off the end while it still turns. Where could your new part rub?"
+      },
+      "compare": {
+        "title": "Two motions, two promises",
+        "observation": "A wider end cap can block the trip off the axle. Clamp the wheel tight between cap and cart and it can drag.",
+        "action": "Show a little room along the axle. How is that different from the room across the hole?"
+      }
     }
   }
 }

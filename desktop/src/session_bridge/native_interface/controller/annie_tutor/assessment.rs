@@ -7,7 +7,8 @@ use limo_cad_session_publication::annie::finding::{
 
 const EPS: f64 = 1e-6;
 
-struct Evidence {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in super::super) struct Evidence {
     body: u64,
     actual: f64,
     start: f64,
@@ -128,7 +129,7 @@ fn mm(value: f64) -> String {
 pub(in super::super) fn feedback(
     model: &serde_json::Map<String, Value>,
     (activity, phase): Progress,
-) -> (annie::Finding, Step) {
+) -> (annie::Finding, Step, Option<Evidence>) {
     let plan = activity.plan();
     let part = evidence(model, &plan.task);
     let (step, card) = choose(&plan.task, phase, part.as_ref(), &plan.practice);
@@ -166,7 +167,81 @@ pub(in super::super) fn feedback(
             lesson: None,
         },
         step,
+        part,
     )
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Topic {
+    Menu,
+    Part,
+    Hands,
+    Wonder,
+    Challenge,
+    Compare,
+}
+
+// A learner may interrupt a prediction, a correction or a transfer. This
+// operation reads the same evidence as the grader and cannot change a grade.
+pub(in super::super) fn discuss(
+    (activity, phase): Progress,
+    part: Option<Evidence>,
+    topic: Topic,
+) -> annie::Finding {
+    let dialogue = &COURSE.conversation;
+    let questions = &activity.concept().ask;
+    let task = &activity.plan().task;
+    let pin = match task {
+        Task::Bore { pin_mm, .. } => Some(*pin_mm),
+        _ => None,
+    };
+    let card = match topic {
+        Topic::Menu => &dialogue.menu,
+        Topic::Hands => &questions.hands,
+        Topic::Wonder => &questions.wonder,
+        Topic::Challenge => &questions.challenge,
+        Topic::Compare => &questions.compare,
+        Topic::Part => match (task, part) {
+            (_, None) => &COURSE.recover,
+            (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
+            (Task::Measure { .. }, _)
+                if matches!(
+                    phase,
+                    Phase::Observed | Phase::RetryTransfer | Phase::Complete | Phase::Explain
+                ) =>
+            {
+                &dialogue.measured
+            }
+            (_, Some(p)) if pin.is_some_and(|d| d > p.actual + EPS) => &dialogue.interference,
+            _ => &questions.part,
+        },
+    };
+    let render = |line: &str| {
+        let Some(p) = part else {
+            return line.to_owned();
+        };
+        let mut text = line.replace("{actual}", &mm(p.actual));
+        if let Some(pin) = pin {
+            let spare = p.actual - pin;
+            text = text
+                .replace("{pin}", &mm(pin))
+                .replace("{total}", &mm(spare.max(0.)))
+                .replace("{side}", &mm(spare.max(0.) / 2.))
+                .replace("{overlap}", &mm((-spare).max(0.)))
+                // Bore evidence requires the center to be at (15, 10)
+                // on 30 by 20 stock. The two closest rims are symmetric.
+                .replace("{rim}", &mm(10. - p.actual / 2.));
+        }
+        text
+    };
+    annie::Finding {
+        title: card.title.clone(),
+        observation: render(&card.observation),
+        action: render(&card.action),
+        body_id: part.map(|p| p.body),
+        lesson: None,
+    }
 }
 
 fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
@@ -219,6 +294,73 @@ fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn sample(actual: f64) -> Option<Evidence> {
+        Some(Evidence {
+            body: 1,
+            actual,
+            start: 8.,
+            target: 8.3,
+        })
+    }
+
+    #[test]
+    fn annie_interruption_checks_the_actual_part_and_respects_missing_evidence() {
+        let ask = |recipe, actual: Option<f64>| {
+            discuss(
+                (Activity::for_recipe(recipe).unwrap(), Phase::Edit),
+                actual.and_then(sample),
+                Topic::Part,
+            )
+            .observation
+        };
+        let answer = ask("annie-wheel", Some(8.15));
+        for size in ["8.15 mm", "0.15 mm", "0.075 mm"] {
+            assert!(answer.contains(size), "{answer}");
+        }
+        assert!(!answer.contains("8.3 mm"));
+        assert!(ask("annie-wheel", Some(7.87)).contains("smaller than the 8 mm rod by 0.13 mm"));
+        assert_eq!(ask("annie-wheel", None), COURSE.recover.observation);
+        assert!(ask("annie-first-design", Some(13.)).contains("13 mm tall"));
+        assert!(ask("annie-hole-size", Some(5.)).contains("5 mm across"));
+        let a = Activity::for_recipe("annie-select").unwrap();
+        assert_eq!(
+            discuss((a, Phase::Partial), sample(8.), Topic::Part).title,
+            COURSE.conversation.partial.title
+        );
+        assert_eq!(
+            discuss((a, Phase::Observed), sample(8.), Topic::Part).title,
+            COURSE.conversation.measured.title
+        );
+    }
+
+    #[test]
+    fn annie_learner_questions_have_complete_spoken_turns() {
+        for recipe in content::recipes() {
+            let a = Activity::for_recipe(recipe).unwrap();
+            for topic in [
+                Topic::Menu,
+                Topic::Part,
+                Topic::Wonder,
+                Topic::Hands,
+                Topic::Challenge,
+                Topic::Compare,
+            ] {
+                let reply = discuss((a, Phase::Edit), sample(8.375), topic);
+                assert!(
+                    !reply.title.is_empty() && reply.title.chars().count() <= 40,
+                    "{}",
+                    reply.title
+                );
+                for s in [reply.observation, reply.action] {
+                    assert!(
+                        !s.is_empty() && !s.contains(['{', '}']) && s.chars().count() <= 110,
+                        "{s}"
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn annie_grading_survives_rewording_and_rejects_early_or_stale_edits() {
         let mut course: content::Course = serde_json::from_str(include_str!(concat!(
