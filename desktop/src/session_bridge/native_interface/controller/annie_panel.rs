@@ -326,6 +326,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
 
 pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> Entity {
     let assets = world.resource::<ViewportUiAssets>().clone();
+    let compact = visual.tutor && visual.bounds.height() < 340.;
     let panel = world
         .spawn((
             Name::new("Annie review"),
@@ -337,10 +338,10 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
                 width: px(visual.bounds.width()),
                 height: px(visual.bounds.height()),
                 border: UiRect::all(px(1.)),
-                padding: UiRect::all(px(10.)),
+                padding: UiRect::all(px(if compact { 6. } else { 10. })),
                 border_radius: BorderRadius::all(px(9.)),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(5.),
+                row_gap: px(if compact { 2. } else { 5. }),
                 overflow: Overflow::clip(),
                 ..default()
             },
@@ -351,6 +352,9 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
         ))
         .id();
     for (index, line) in visual.lines.iter().enumerate() {
+        if compact && index == 0 {
+            continue;
+        }
         let emphasized = index <= 1;
         world.spawn((
             ChildOf(panel),
@@ -377,7 +381,13 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
             theme.text(
                 &assets,
-                if index == 1 {
+                if compact {
+                    if index == 1 {
+                        14.
+                    } else {
+                        12.
+                    }
+                } else if index == 1 {
                     15.
                 } else if index == 0 {
                     12.
@@ -507,7 +517,13 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
                 visual.camera,
                 Node {
                     flex_grow: 1.,
-                    height: px(if decision {
+                    height: px(if compact {
+                        if decision {
+                            27.
+                        } else {
+                            23.
+                        }
+                    } else if decision {
                         33.
                     } else if voice {
                         25.

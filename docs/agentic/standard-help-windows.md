@@ -26,6 +26,17 @@ To test an edit, work on a copy. For example, start with the spacer in **Revolve
 
 In the workbench, pause on a supported tool or give it keyboard focus. The book entry opens the matching example. Choose the book instead of activating the tool. If a dialog has focus, finish or cancel the dialog first. You can always return to the finder from Help.
 
+## Measure the edge of a real opening
+
+Open a copy of [the fitting sample](../../examples/annie/print-fit.limo), switch to **Top**, and open **Measure**. Choose the circular rim, then check that the selection says **Edge**. A face gives a different set of properties. **Clear** lets you pick again.
+
+- For a pin that must go through the opening, use **Diameter**. The 6.300 mm opening around a centered 6 mm pin leaves 0.300 mm across, or 0.150 mm per side.
+- **Radius** is 3.150 mm from the center to the rim. **Length** follows the rim once around. Its 19.792 mm reading is the circumference. Which of those three would you need for a strip around the rim?
+- Change **Precision** to control rounding or **Secondary units** for a second reading. Neither changes the hole. For two points, compare the straight distance with **XYZ delta** in the selected frame. Use the arrows to reach more readings. Click a value to copy it.
+- To see both spans on the part, open **Annie’s workshop → C1 → Open CAD job** in a new design. At the inspection prompt choose **Show me**, then switch between **Trace radius** and **Trace diameter**. A trace is a demonstration. Close Measure and make your own reading to continue. The physical fit still needs a printed check.
+
+The isolated Windows tests `standard_help_measure` and `annie_large_measure` exercise the same rim pick at 100%, 150% and 175% and a separate guided edit at 150%. They check dimensions and clearing results. They leave the system clipboard alone.
+
 ## What the examples do
 
 | Examples | What to look for |

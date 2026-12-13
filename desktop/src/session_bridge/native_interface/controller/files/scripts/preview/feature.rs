@@ -415,7 +415,10 @@ fn paint_scoped_hint(
 ) -> Result<(), String> {
     world.init_resource::<Hint>();
     let scope = active_scope_with_menu(world, detached_menu);
-    let allowed = !world.resource::<Files>().script.preview.open
+    // The Measure inspector occupies the same edge at a higher layer.
+    // Do not leave a book for a ribbon control peeking out behind it.
+    let allowed = !super::super::super::super::measure::active(world)
+        && !world.resource::<Files>().script.preview.open
         && scope::allows(scope, scope)
         && world
             .get_resource::<NativeInterfaceHandle>()
@@ -884,6 +887,14 @@ pub(super) fn guide_icon(id: lesson::Id) -> interface_shell::ribbon::Icon {
     }
 }
 
+pub(super) fn index_intro(available: f32, width: f32) -> f32 {
+    if available >= 370. && width >= 380. {
+        58.
+    } else {
+        16.
+    }
+}
+
 pub(super) fn paint_index(
     world: &mut World,
     camera: Entity,
@@ -904,11 +915,7 @@ pub(super) fn paint_index(
     if world.resource::<Files>().script.preview.directory.open {
         return directory::paint(world, camera, widgets, width, height, theme);
     }
-    let intro = if available >= 370. && w >= 380. {
-        58.
-    } else {
-        16.
-    };
+    let intro = index_intro(available, w);
     let (page, range) = index_range(
         world.resource::<Files>().script.preview.index_page,
         lesson::ALL.len(),
