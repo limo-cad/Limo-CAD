@@ -685,6 +685,11 @@ fn read_bore(t: &mut Trial, id: &str, challenge: bool) {
         rim_report(t, radius, Some("radius"));
         t.click(&["Close Measure"]);
         t.await_step(id, "inspect");
+        let state = t.ui("inspect", json!({}));
+        assert_eq!(
+            state["state"]["annie"]["workbench"]["last_measurement"]["from_show_me"],
+            true
+        );
         assert_eq!(model, t.model());
     }
     t.click(&["Measure rim"]);
@@ -694,11 +699,26 @@ fn read_bore(t: &mut Trial, id: &str, challenge: bool) {
     }
     t.click(&["Close Measure"]);
     t.await_step(id, "reading");
+    let live = t.ui("inspect", json!({}));
+    assert!(live["state"]["annie"]["workbench"]["last_measurement"]
+        .get("from_show_me")
+        .is_none());
     if challenge {
         t.click(&[wrong]);
         t.await_step(id, "reading");
         t.capture(&format!("{id}-retry"));
         t.typed(&format!("{id}-gesture"), "Why was I wrong?", gesture, false);
+        t.click(&["Back to task"]);
+        if id == "C1" {
+            t.typed("circumference", "Why is Length so big?", "19.792 mm", false);
+        } else {
+            t.typed(
+                "halves",
+                "Can I use two radii?",
+                "pin radius of 4 mm",
+                false,
+            );
+        }
         t.click(&["Back to task"]);
         t.typed(&format!("{id}-readback"), question, expected, false);
         t.click(&["Back to task"]);
@@ -1162,6 +1182,11 @@ fn course(t: &mut Trial) {
     t.capture("revised");
     t.bore(6.3);
     read_bore(t, "C1", false);
+    assert_eq!(
+        t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
+            ["first_reading_correct"],
+        false
+    );
     t.click(&["Can’t tell"]);
     t.await_step("C1", "complete");
     t.save("FitCoupon");
@@ -1473,6 +1498,11 @@ fn order_lesson(t: &mut Trial) {
     assert!(t.control(&["Wheel order"], None).is_none());
     t.bore(6.3);
     read_bore(t, "C1", false);
+    assert_eq!(
+        t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
+            ["first_reading_correct"],
+        true
+    );
     t.click(&["Can’t tell"]);
     t.await_step("C1", "complete");
     t.save("Coupon");

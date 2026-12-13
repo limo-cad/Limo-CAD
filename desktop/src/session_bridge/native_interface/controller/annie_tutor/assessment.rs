@@ -848,6 +848,14 @@ mod tests {
                 "0.1 mm per side",
             ),
             ("annie-print-fit", 6.15, "What is a radius?", "3.075 mm"),
+            ("annie-print-fit", 6.3, "Why is Length so big?", "19.792 mm"),
+            (
+                "annie-wheel",
+                8.3,
+                "Can I use two radii?",
+                "pin radius of 4 mm",
+            ),
+            ("annie-wheel", 8.3, "What is circumference?", "26.075 mm"),
             (
                 "annie-print-fit",
                 6.3,

@@ -93,31 +93,24 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     _ => false,
                 };
                 if include {
-                    if let (Some(diameter), Some(c), Some(p), Some(radius)) = (
+                    if let (Some(diameter), Some(c), Some(radius)) = (
                         state.rim_trace,
                         edge.circle.filter(|c| c.closed),
-                        edge.points.first(),
                         state
                             .report
                             .as_ref()
                             .and_then(|r| r.selections.first()?.radius),
                     ) {
                         let center = at(&c.center);
-                        let delta = (at(p) - center).normalize_or_zero() * radius as f32;
+                        // These two coupons have verified XY circles. The diagonal
+                        // reads horizontally in the starting isometric view.
+                        let delta =
+                            transform.rotation * Vec3::new(1., 1., 0.).normalize() * radius as f32;
                         let start = if diameter { center - delta } else { center };
                         let end = center + delta;
-                        let (name, length) = if diameter {
-                            ("Diameter", 2. * radius)
-                        } else {
-                            ("Radius", radius)
-                        };
-                        let value = readout::format_value(length, 1, state.units, state);
-                        line(
-                            start,
-                            end,
-                            [1., 0.18, 0.62, 1.],
-                            Some(format!("{name} {value}")),
-                        );
+                        // A normal centered length tag hides the short segment's
+                        // endpoint. The panel names the path and shows the units.
+                        line(start, end, [1., 0.19, 0.67, 1.], None);
                         points.push(center.to_array());
                         points.push(end.to_array());
                         if diameter {

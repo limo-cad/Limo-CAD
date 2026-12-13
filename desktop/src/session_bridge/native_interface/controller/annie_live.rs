@@ -5,6 +5,7 @@ use workspace::DocumentReceipt;
 
 #[derive(Resource)]
 struct LastMeasurement {
+    from_show_me: bool,
     receipt: DocumentReceipt,
     targets: Vec<MeasurementSelection>,
     report: MeasurementReport,
@@ -20,6 +21,7 @@ pub(super) fn measured(
     if !annie_cloud::enabled(world) {
         return;
     }
+    let from_show_me = measure::tracing(world);
     if let ([target], [properties]) = (targets.as_slice(), report.selections.as_slice()) {
         if matches!(target.target, MeasurementTarget::Body) {
             if let Some(size) = properties.size {
@@ -28,7 +30,7 @@ pub(super) fn measured(
         } else if let (MeasurementTarget::Edge { edge_id }, Some(radius)) =
             (&target.target, properties.radius)
         {
-            if !measure::tracing(world) {
+            if !from_show_me {
                 annie_tutor::ladder::measured(world, &receipt, target.body_id.0, *edge_id, radius);
             }
         }
@@ -37,6 +39,7 @@ pub(super) fn measured(
         .get_resource::<LastMeasurement>()
         .map_or(1, |last| last.generation.wrapping_add(1));
     world.insert_resource(LastMeasurement {
+        from_show_me,
         generation,
         receipt,
         targets,
@@ -50,7 +53,13 @@ pub(super) fn clear(world: &mut World) {
 
 fn measurement(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let last = world.get_resource::<LastMeasurement>()?;
-    (last.receipt == *receipt).then(|| json!({"targets":last.targets,"report":last.report}))
+    (last.receipt == *receipt).then(|| {
+        let mut m = json!({"targets":last.targets,"report":last.report});
+        if last.from_show_me {
+            m["from_show_me"] = json!(true);
+        }
+        m
+    })
 }
 
 // The viewport revision counts rendering updates independently of CAD edits.
