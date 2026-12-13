@@ -26,7 +26,14 @@ struct Rethink {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct EndNotes {
+    capped: String,
+    open: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Book {
+    entrance: EndNotes,
     rethink: HashMap<String, Rethink>,
     open: HashMap<String, String>,
     routes: Vec<Route>,
@@ -226,6 +233,78 @@ fn key(activity: Activity) -> &'static str {
     }
 }
 
+// Use the same arithmetic whether the guide is complete or needs repair.
+// Never infer a through path from a measurable entrance.
+fn rim_card(
+    query: Query,
+    actual: f64,
+    pin_mm: f64,
+    vars: &mut Vec<(&'static str, String)>,
+) -> Option<&'static Card> {
+    let radius = actual / 2.;
+    let key = match query {
+        Query::Lesson("around") => {
+            vars.push(("{loop}", format!("{:.3}", std::f64::consts::PI * actual)));
+            "measured_loop"
+        }
+        Query::Lesson("two_radii") => {
+            vars.push(("{pin_r}", mm(pin_mm / 2.)));
+            "halves"
+        }
+        Query::Lesson("diameter") => "live_rim",
+        Query::Reading { diameter, mm: n } => {
+            let (name, other, value, opposite) = if diameter {
+                ("diameter", "radius", actual, radius)
+            } else {
+                ("radius", "diameter", radius, actual)
+            };
+            vars.extend([
+                ("{name}", name.into()),
+                ("{other}", other.into()),
+                ("{value}", mm(value)),
+                ("{new}", mm(n)),
+            ]);
+            if (n - value).abs() < 1e-6 {
+                "right_rim"
+            } else if (n - opposite).abs() < 1e-6 {
+                "switch_rim"
+            } else {
+                "other_rim"
+            }
+        }
+        _ => return None,
+    };
+    vars.extend([("{radius}", mm(radius)), ("{diameter}", mm(actual))]);
+    Some(&BOOK.cards[key])
+}
+
+impl ladder::Entrance {
+    pub(in super::super) fn answer(
+        self,
+        activity: Activity,
+        query: Query,
+        body_id: Option<u64>,
+    ) -> Option<annie::Finding> {
+        let Task::Bore { pin_mm, .. } = &activity.plan().task else {
+            return None;
+        };
+        let mut vars = Vec::new();
+        let card = match query {
+            Query::Size(Size::Pin, n) => &BOOK.cards[compare(self.diameter, n, &mut vars)],
+            Query::Size(Size::Hole, n) => &BOOK.cards[compare(n, *pin_mm, &mut vars)],
+            _ => rim_card(query, self.diameter, *pin_mm, &mut vars)?,
+        };
+        let end = if self.capped {
+            &BOOK.entrance.capped
+        } else {
+            &BOOK.entrance.open
+        };
+        let mut answer = render(card, &vars, body_id);
+        answer.action = end.replace("{depth}", &mm(self.depth));
+        Some(answer)
+    }
+}
+
 pub(in super::super) fn reply(
     progress: Progress,
     part: Option<Evidence>,
@@ -254,53 +333,13 @@ pub(in super::super) fn reply(
         Query::Lesson("ruler") if matches!(activity.plan().task, Task::Rim { .. }) => {
             return discuss(progress, part, Topic::Wonder)
         }
-        Query::Lesson("around" | "two_radii") if activity.fit_coupon() => {
+        Query::Reading { .. } | Query::Lesson("diameter" | "around" | "two_radii")
+            if activity.fit_coupon() =>
+        {
             let (Some(p), Task::Bore { pin_mm, .. }) = (part, &activity.plan().task) else {
                 return discuss(progress, part, Topic::Part);
             };
-            if query == Query::Lesson("around") {
-                vars.extend([
-                    ("{loop}", format!("{:.3}", std::f64::consts::PI * p.actual)),
-                    ("{diameter}", mm(p.actual)),
-                ]);
-                &BOOK.cards["measured_loop"]
-            } else {
-                vars.extend([
-                    ("{radius}", mm(p.actual / 2.)),
-                    ("{pin_r}", mm(pin_mm / 2.)),
-                ]);
-                &BOOK.cards["halves"]
-            }
-        }
-        Query::Reading { .. } | Query::Lesson("diameter") if activity.fit_coupon() => {
-            let Some(p) = part else {
-                return discuss(progress, part, Topic::Part);
-            };
-            let radius = p.actual / 2.;
-            vars.extend([("{radius}", mm(radius)), ("{diameter}", mm(p.actual))]);
-            if let Query::Reading { diameter, mm: n } = query {
-                let (name, other, value, opposite) = if diameter {
-                    ("diameter", "radius", p.actual, radius)
-                } else {
-                    ("radius", "diameter", radius, p.actual)
-                };
-                vars.extend([
-                    ("{name}", name.into()),
-                    ("{other}", other.into()),
-                    ("{value}", mm(value)),
-                    ("{new}", mm(n)),
-                ]);
-                let card = if (n - value).abs() < 1e-6 {
-                    "right_rim"
-                } else if (n - opposite).abs() < 1e-6 {
-                    "switch_rim"
-                } else {
-                    "other_rim"
-                };
-                &BOOK.cards[card]
-            } else {
-                &BOOK.cards["live_rim"]
-            }
+            rim_card(query, p.actual, *pin_mm, &mut vars).unwrap_or(&BOOK.cards["unsupported"])
         }
         Query::Reading { .. } => &BOOK.cards["unsupported"],
         Query::Lesson("tool") => &BOOK.tools[goal],
@@ -376,6 +415,10 @@ pub(in super::super) fn reply(
             &BOOK.cards[name]
         }
     };
+    render(card, &vars, part.map(|p| p.body))
+}
+
+fn render(card: &Card, vars: &[(&str, String)], body_id: Option<u64>) -> annie::Finding {
     let render = |s: &str| {
         vars.iter()
             .fold(s.to_owned(), |line, (key, v)| line.replace(key, v))
@@ -384,7 +427,7 @@ pub(in super::super) fn reply(
         title: card.title.clone(),
         observation: render(&card.observation),
         action: render(&card.action),
-        body_id: part.map(|p| p.body),
+        body_id,
         lesson: None,
     }
 }
@@ -506,6 +549,48 @@ mod tests {
         ] {
             assert_eq!(Query::read(line), Query::RotationX(None), "{line}");
         }
+    }
+
+    #[test]
+    fn annie_entrance_answers_keep_the_measurement_and_the_obstruction_separate() {
+        let job = Activity::for_recipe("annie-wheel").unwrap();
+        let mut guide = ladder::Entrance {
+            diameter: 8.3,
+            depth: 10.5,
+            capped: true,
+        };
+        for (question, want) in [
+            ("What is a radius?", "4.15 mm"),
+            ("Is my radius 4.15 mm?", "Yes, 4.15 mm"),
+            ("Is my radius 8.3 mm?", "belongs to the diameter"),
+            ("Is my radius 3.15 mm?", "4.15 mm for the radius"),
+            ("What if I use a 9 mm axle?", "0.7 mm narrower"),
+            ("Would an 8 mm axle fit?", "0.3 mm across"),
+            ("Why is Length so big?", "26.075 mm"),
+            ("Can I use two radii?", "pin radius of 4 mm"),
+        ] {
+            let a = guide
+                .answer(job, Query::read(question), Some(7))
+                .expect(question);
+            assert!(
+                a.observation.contains(want),
+                "{question}: {}",
+                a.observation
+            );
+            assert!(!a.observation.contains('{') && !a.observation.contains("8 mm into"));
+            assert!(a.action.contains("10.5 mm plate has a solid top"));
+            assert_eq!(a.body_id, Some(7));
+        }
+        guide.depth = 7.25;
+        guide.capped = false;
+        let a = guide
+            .answer(job, Query::read("Is my diameter 8.3 mm?"), Some(7))
+            .unwrap();
+        assert!(a.observation.contains("Yes, 8.3 mm"));
+        assert!(a.action.contains("open") && a.action.contains("7.25 mm"));
+        assert!(guide
+            .answer(job, Query::read("Is my radius 4 cm?"), Some(7))
+            .is_none());
     }
 
     #[test]
