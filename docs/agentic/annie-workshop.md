@@ -27,14 +27,14 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid, then B2b shelf |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
-| [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Separate copy of the completed B3 plate |
+| [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
 | [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Help → Annie’s workshop → C3 → Open CAD job |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
 
-**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, C1, C2 and C3 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
+**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, B5, C1, C2 and C3 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
 
 **Other cards.** C4 uses a script that checks its own results. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
 
@@ -168,13 +168,21 @@ On the 60 × 40 × 6 mm plate hold Y = 20 and Ø10 fixed. Initial X = 6 leaves 1
 
 ### B5 · What broke first?
 
-**Goal** Use the history and the actual error to decide whether an edit needs undoing.
+**Goal** Decide whether a missing opening needs a repair. Start after B3. It is easy to mistake a paused feature for a deletion and cut a second hole. Undo can also remove good work after an edit was refused.
 
-**Ask** “What holds the hole in place? If the hole disappears, what should we check first?” Save the finished B3 plate, end the lesson and work in a separate copy. Note the good history. Have the adult try removing the supporting extrusion. Read any warning together and compare the new history with the original before choosing a repair.
+**Guided case** Open [Where did the hole go?](../../examples/scripts/annie-history.limo.jsonc). “This looks like a plain plate. Does the list tell a different story?” Keep hands off the controls until the learner predicts what advancing one step will do. Ask for a way to bring the hole back **without adding a step**.
+
+**Show me** Run [Watch the history marker](../../examples/scripts/annie-history-show.limo.jsonc) in its own tab. A 4 mm hole disappears and returns. Follow the last card in the list, then use **Previous document** to return. In the learner’s tab use the single right arrow in Design History. Ask “Is our hole the same width as mine?” Press **Measure rim** and find Diameter. If the learner reads 3, trace the radius and ask how many such trips cross the opening. Close Measure.
+
+**Check** At 2 of 3, only Sketch and Extrude have played. At 3 of 3, require a centered Ø6 through-hole in the 30 × 20 × 8 mm tile and a fresh measurement of its top rim. Count the steps again. For an extra test step back twice. Predict which click will bring back the solid and which will bring back the cut. Read the marker aloud if it helps.
+
+**Change the problem** “CAD refused my new size. The original hole is still there and the size in history is unchanged. Do I want Undo?” Ask the learner to name the last good thing that could disappear. Take the choices away and try the [picture experiment](../../assets/annie/learning/tutor/shape.md#keep-the-picture-count-honest).
+
+**Optional parent investigation** “What holds the hole in place? If the hole disappears, what should we check first?” Save the finished B3 plate, end the lesson and work in a separate copy. Note the good history. Have the adult try removing the supporting extrusion. Read any warning together and compare the new history with the original before choosing a repair.
 
 **Hint** “Did a step change? Look for the first problem.” A missing hole can have several causes. **Show** In another copy, try an invalid diameter and cancel the unaccepted edit. Compare this with a deleted support. If deletion is blocked or removes the dependent feature too, describe exactly what happened.
 
-**Entry** Point to the step that made the missing solid. **Stretch** Explain why a diameter change cannot repair a missing support face. **Try another** “The hole is gone again. Do we need to repair it?” Have the adult roll back before Hole1. Ask the learner to inspect the timeline and choose the next action.
+**Entry** Point to the step that made the missing solid. **Stretch** Explain why a diameter change cannot repair a missing support face. **Try another** Turn a good plate edge-on. “The hole is gone again. Do we need to repair it?” Let the learner compare the completed history with the view and find a less expensive check.
 
 <details>
 <summary>Parent key · B5</summary>
@@ -337,4 +345,4 @@ Future, unscheduled work. Developer checks do not establish what either child le
 
 ## For course authors
 
-Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the ten guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.
+Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the eleven guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.

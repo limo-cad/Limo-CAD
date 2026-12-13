@@ -1072,6 +1072,65 @@ fn course(t: &mut Trial) {
     fit_lesson(t);
 }
 
+#[test]
+#[ignore = "opens a private Windows CAD window for visual review"]
+fn annie_history_demonstration() {
+    private_run("axle", history_demo);
+}
+
+fn history_demo(t: &mut Trial) {
+    t.click(&["Turn Annie on"]);
+    t.click(&["Help"]);
+    t.click(&["Annie’s workshop"]);
+    t.sheet("B5 · My hole disappeared!", "history-sheet");
+    t.click(&["Open CAD job"]);
+    t.click(&["Run in new design"]);
+    t.attach_new();
+    t.await_step("B5", "predict");
+    t.click(&["Mute lesson"]);
+    t.capture("paused");
+    let source = t.session.clone();
+    let before = t.model();
+    t.click(&["Show me"]);
+    t.click(&["Run in new design"]);
+    t.attach_new();
+    // The first completed Hole precedes the animation. Saving on that
+    // revision races the rollback and can freeze the demo at Extrude.
+    let mut trace = Vec::new();
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < deadline {
+        let snapshot = t.model();
+        let history = &snapshot["document"]["history"];
+        if history["features"].as_array().unwrap().len() == 3 {
+            let position = history["rollback_index"].as_u64().unwrap();
+            if trace.last() != Some(&position) {
+                trace.push(position);
+                eprintln!("Demo positions {trace:?}");
+            }
+            if trace.ends_with(&[2, 3]) {
+                break;
+            }
+        }
+        pause(80);
+    }
+    assert!(trace.ends_with(&[2, 3]), "{trace:?}");
+    t.capture("history-demonstration");
+    let demo = t.model();
+    assert_eq!(demo["document"]["history"]["rollback_index"], 3);
+    assert_eq!(demo["holes"][0]["diameter"], 4.);
+    assert!(t.scene()["faces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f["cylinder"]["radius"] == 2.));
+    t.save("Demonstration");
+    t.click(&["Previous document"]);
+    t.attach_new();
+    assert_eq!(source, t.session);
+    assert_eq!(before, t.model());
+    history_lesson(t);
+}
+
 fn history_lesson(t: &mut Trial) {
     t.await_step("B5", "predict");
     let paused = t.model();
