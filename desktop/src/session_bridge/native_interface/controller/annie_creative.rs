@@ -6,6 +6,9 @@ use limo_cad_project_file::{ProjectSnapshot, PublicationReceipt};
 use limo_cad_session_publication::{committed_receipt, read_committed};
 use std::{path::Path, sync::mpsc, time::Instant};
 
+#[path = "annie_cart.rs"]
+mod cart;
+
 const SETTLE: Duration = Duration::from_secs(2);
 
 #[derive(Resource, Default)]
@@ -248,6 +251,12 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
         {
             return Err("Try a single straight extrusion with at most one hole");
         }
+        if let Some(plate) = model
+            .as_object()
+            .and_then(limo_cad_session_publication::annie::finding::plate_through_hole)
+        {
+            results.extend(cart::studies(&plate).map(Arc::new));
+        }
         for (name, ratio) in [("Thinner stock", 0.8), ("Thicker stock", 1.25)] {
             let revised = (thickness * ratio * 100.).round() / 100.;
             results.extend(
@@ -296,25 +305,7 @@ fn build_plate(
         None => vec![(8., 6.), (24., 6.3), (40., 6.6)],
     };
     for (x, diameter) in bores {
-        let scene = engine.solid_scene_snapshot();
-        let body = scene.bodies.first().ok_or("Cannot locate the plate")?;
-        let (face, plane) = body
-            .faces
-            .iter()
-            .filter_map(|face| Some((face, face.plane?)))
-            .find(|(_, plane)| plane.normal[2] > 0.9999 && (plane.origin[2] - depth).abs() < 1e-6)
-            .ok_or("Cannot locate the top face")?;
-        let [u, v] = plane.to_2d([x, height / 2., depth]);
-        call(
-            &engine,
-            "solid_hole",
-            json!({
-            "body_id":body.id, "face_id":face.id, "position":{"x":u,"y":v},
-            "diameter":diameter,"extent":{"type":"through_all"},"style":"simple","flip":false,
-                "counterbore_diameter":0,"counterbore_depth":0,"countersink_diameter":0,
-                "countersink_angle_deg":90,"bottom_style":"flat","drill_point_angle_deg":118,"thread":null
-            }),
-        )?;
+        drill(&engine, x, height / 2., depth, diameter)?;
     }
     let Some(spacing) = spacing else {
         return finish(engine, name,
@@ -329,6 +320,30 @@ fn build_plate(
         ),
         "Measure the hole spacing against the mating part's mounting points.",
     )
+}
+
+fn drill(engine: &AppState, x: f64, y: f64, depth: f64, diameter: f64) -> Result<(), String> {
+    let scene = engine.solid_scene_snapshot();
+    let body = scene.bodies.first().ok_or("Cannot locate the part")?;
+    let (face, plane) = body
+        .faces
+        .iter()
+        .filter_map(|face| Some((face, face.plane?)))
+        .find(|(_, plane)| plane.normal[2] > 0.9999 && (plane.origin[2] - depth).abs() < 1e-6)
+        .ok_or("Cannot locate the top face")?;
+    let [u, v] = plane.to_2d([x, y, depth]);
+    call(
+        engine,
+        "solid_hole",
+        json!({
+        "body_id":body.id, "face_id":face.id, "position":{"x":u,"y":v},
+        "diameter":diameter,"extent":{"type":"through_all"},"style":"simple","flip":false,
+            "counterbore_diameter":0,"counterbore_depth":0,"countersink_diameter":0,
+            "countersink_angle_deg":90,"bottom_style":"flat","drill_point_angle_deg":118,"thread":null
+        }),
+    )?;
+
+    Ok(())
 }
 
 fn edit_stock(
