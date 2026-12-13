@@ -1,0 +1,47 @@
+# The cart shop
+
+Use the editable .limo files to change the design. Use the matching .3mf files to inspect the print mesh in a slicer at 100% scale, in millimeters. These are plain models. The adult chooses the machine and print profile. Nothing in this kit runs a printer.
+
+| File stem | What to check in CAD | Decision |
+| --- | --- | --- |
+| FitPin | One joined solid. A 6 mm shaft projects 20 mm above a 24 × 3 mm round handle. | Use the same pin throughout the comparison. |
+| FitLadder | In Top view with the 48 mm edge horizontal, the three through-holes run left to right at 6, 6.3 and 6.6 mm. Depth is 4 mm. | Decide how much wobble is acceptable before testing. |
+| FitCoupon | Centered 6.3 mm through-hole, 30 × 20 × 8 mm block. | Can the same pin slide through twice the depth? |
+| CartWheel | 12.3 mm outside, 6.3 mm bore, 4 mm thick. | Keep the 6 mm pin and the 3 mm rim. Allow room for a taller wheel. |
+| LowWheel | 12 mm outside, 6 mm bore, 4 mm thick. | Keep the low wheel and the 3 mm rim. The nominal 6 mm pin loses its allowance. |
+
+The ladder's editable file is named `pin-fit-ladder.limo`. The two wheel designs answer different orders. The pin is a handheld test gauge. The kit has no second stop to retain a wheel.
+
+## First, make a bet
+
+**Little hands.** Take the large paper rod and ring from P1. Have an adult hold the parts for you. Point to the hole you think will work. Draw a line around the hole you would try next if the first one catches. Is the loosest one always best?
+
+**Design challenge.** A customer wants a wheel at most 12 mm across, the same hole as FitCoupon and at least 3 mm of material all around. Draw a line across the center, color the two strips and measure them. What can you promise? Build one proposal before opening the alternatives. Change just one demand. Ask a partner which change they would accept.
+
+**Check afterward.** The original leaves (12 − 6.3) ÷ 2 = 2.85 mm. CartWheel recovers the missing 0.15 mm on each side by adding 0.30 mm in all. LowWheel protects the outside size. For the same 0.30 mm total allowance in its 6 mm bore, propose a 5.7 mm shaft. Ask what else would have to change. The 3 mm rule is a dimension requested for this exercise. It does not establish strength.
+
+## What did the printer change?
+
+Before blaming the printer, zoom in on the sliced preview. In these saved files the straight sides between points on a nominal 6.3 mm circle leave room for a centered circle about 6.276 mm across. The pin's largest span is still 6 mm. The difference between a circle and the mesh exists before a print starts. It does not predict the cooled size. A nominally equal hole and pin may even depend on how their polygon corners line up.
+
+Compare the ladder lying flat with its holes pointing up to a copy turned on edge in the slicer. Trace the first layer crossing the roof of the sideways hole. What might sag? Choose one orientation for the first comparison. Keep the pin upright on its wide foot. Check the layer preview and the bed placement before printing. For an orientation experiment keep the pin fixed and change only the ladder orientation. Record any required support changes.
+
+## A parent runs the physical check
+
+An adult operates the printer, handles the cooled small parts and holds the gauge. Keep loose parts away from young children. Work over a tray. Try a gentle straight slide. Stop at resistance. Use paper pieces if needed. No print is required to work through the CAD questions.
+
+Agree on a test before trying it. For example, require three gentle passes plus side play below a limit you choose and can measure. Record catches, a free slide and wobble separately. The answer may be **none** or **we need a measurement**. Repeat the selected hole in the deeper coupon. Its location and surrounding material also differ. To isolate depth, edit only the ladder's extrusion from 4 to 8 mm in a new design and repeat the same hole.
+
+Copy this record for each build. Leave unmeasured values blank.
+
+| Test record | Entry |
+| --- | --- |
+| Date, file revision, part, hole and orientation | |
+| Material and spool, printer, nozzle and layer height | |
+| Slicer and profile, support, compensation, other settings changed | |
+| Prediction and acceptable play, units and how measured | |
+| Cooled pin spans, bore measurements and instrument | |
+| First, second and third gentle pass, catch location and measured play | |
+| Decision, what might also explain it and one change for next time | |
+
+**Return job.** Without looking at the table, draw the smallest wheel that keeps a 3 mm rim around an 8.3 mm opening. Tell your customer how much higher the center would sit compared with the low wheel. A partner can check 14.3 mm across and 1.15 mm higher on the same flat road.
