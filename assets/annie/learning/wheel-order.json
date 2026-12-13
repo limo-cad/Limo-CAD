@@ -43,7 +43,7 @@
   },
   "compare": {
     "title": "Make a prediction",
-    "observation": "I can keep your hole. A {limit} mm wheel can be {width} mm wide with 0.4 mm to slide.",
+    "observation": "I can keep your hole. At Ø{limit} we get {width} mm of width and 0.4 mm to slide.",
     "action": "I’ll halve the tread width. Will I save half the solid? Open each idea from this tab."
   },
   "flat": {

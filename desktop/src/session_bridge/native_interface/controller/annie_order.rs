@@ -142,7 +142,8 @@ fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, S
         cart::turn(&engine, "Guide hub", d, width, true)?;
     }
     drill(&engine, 0., 0., bore)?;
-    let scene = engine.solid_scene_snapshot();
+    let frame = engine.viewport_frame();
+    let scene = &frame.document.scene;
     let [body] = scene.bodies.as_slice() else {
         return Err("Expected a single wheel".into());
     };
@@ -183,7 +184,11 @@ fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, S
         .prepare_measurement_review(&MeasurementRequest {
             selections: vec![MeasurementSelection {
                 body_id: body.id,
-                occurrence_id: None,
+                occurrence_id: frame
+                    .instance_body_poses
+                    .iter()
+                    .find(|p| p.body_id == body.id && p.visible)
+                    .map(|p| p.occurrence_id.0),
                 target: MeasurementTarget::Body,
             }],
         })?

@@ -369,11 +369,10 @@ impl Trial {
             if let Some(idea) = self.controls().into_iter().find(|v| v.starts_with(&label)) {
                 break idea;
             }
-            assert!(
-                now.elapsed() < Duration::from_secs(20),
-                "Expected {label}. Got {:?}",
-                self.controls()
-            );
+            if now.elapsed() >= Duration::from_secs(20) {
+                self.capture("missing-proposal");
+                panic!("Expected {label}. Got {:?}", self.controls());
+            }
             pause(150);
         };
         self.click(&[&idea]);
