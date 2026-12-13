@@ -1,0 +1,21 @@
+# Annie’s workshop in Limo CAD
+
+**Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/workshop/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
+
+**Open CAD job** appears on sheets with a practice script. Turn on Annie if you want the guided prompts. Review the script and choose **Run in new design**. A drawing on a worksheet can be enlarged for pointing or cutting. The values on the actual CAD part govern the CAD exercise.
+
+## When a learner interrupts
+
+Use **Questions** during a prediction, a retry, an edit or the changed example. **My part** reads the last completed practice shape on this revision. **Try by hand** gives a different way to see the idea. The longer button asks a question specific to the task. **Harder case** leaves a new problem open. **Compare ideas** gives one possible argument to challenge. **Back to task** restores the interrupted turn. The questions are local, authored choices. They do not grade a learner’s spoken reasoning. An adult can listen for an explanation or ask to see a counterexample.
+
+- **A1.** A learner can look at the [two deliveries](../qualification/annie/workshop/worksheet.png), then ask [why CAD developed](../qualification/annie/workshop/wonder.png) and return to the untouched prediction. For a learner who can already identify the front, [hide another row of books](../qualification/annie/workshop/challenge.png). Top and a side view can both help. Ask why.
+- **C2.** A learner who defends “one ring” is pointing out a real property. Trace a line across the center. A bore of 8.15 mm for an 8 mm axle gives 0.15 mm in total, or 0.075 mm each side when centered. If the learner draws 7.87 mm, the rod is wider by 0.13 mm. No physical fit follows from either calculation. Try the [paper pieces](../qualification/annie/workshop/cutouts.png).
+- **B3.** A drawing that calls for a 6 mm diameter does not supply a mating pin. My part describes the actual diameter and remaining rim. A hole of 5 mm on the centered 30 × 20 mm plate leaves 7.5 mm on the closest sides.
+
+## Windows trial
+
+Windows x64 release application **63b8fce03e122e35c4191bf434b9f5168c34763a**, SHA-256 **4781cb15046e0053650b466c7b4eb44636233e00c8cc7a218a0d5359e42940bf**. Private preferences, sessions and axle copy. The [Rust driver](../../desktop/tests/annie_stage.rs) used the application’s MCP and native controls. A separate test prepared every one of the 18 SVG pages at Letter size, checked rendered ink and PDF output, and resolved all linked recipes. The book export test compared the bytes and refused to overwrite a file. All 19 focused library tests and the native trial passed.
+
+In the native window I opened A1, switched to P1, checked the absence of a CAD job there, returned to A1 and ran the lesson in a separate design. Before answering I asked about the part and the history of CAD. I chose Different, asked for a hands-on explanation, then tried Alike. After choosing Top I opened the harder case and compared ideas before answering Front. The original prediction stayed ungraded until the first answer, then stayed recorded as a miss. I opened Why, returned, turned Annie off and saved the trial result. The tile model remained identical and both axle files were byte-identical. The app exited normally.
+
+A test of the earlier candidate caught a spurious pin interference warning in B3. Splitting a diameter requirement from a mating-pin requirement fixed it. A separate long-caption test reconstructs the full observation and recommendation across pages without a new provider request. The desktop trial did not operate a printer or submit a print job. No family session or physical fit result is implied.
