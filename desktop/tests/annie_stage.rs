@@ -2312,3 +2312,114 @@ fn annie_compare_lid_edits() {
         });
     }
 }
+
+#[test]
+#[ignore = "asks about real picks on an ordinary saved part in a private Windows process"]
+fn annie_ask_here() {
+    private_run("print-fit", |t| {
+        let open = ["Ask Annie about this design locally"];
+        let check = |t: &mut Trial, expected: &str| {
+            let s = t.ui("inspect", json!({}));
+            let a = &s["state"]["annie"];
+            assert!(a["workbench"]["lesson"].is_null());
+            let text = s["ui"]["surfaces"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|s| s["name"] == "annie/review")
+                .and_then(|s| s["text"].as_str())
+                .unwrap_or_default();
+            assert!(
+                text.contains(expected) && !text.contains(['{', '}']),
+                "expected {expected}: {text}"
+            );
+            assert!(t.control(&["Stop voice"], None).is_none());
+            eprintln!(
+                "Local design answer on revision {} includes {expected}",
+                a["revision"]
+            );
+        };
+        let ask = |t: &mut Trial, question: &str, expected: &str| {
+            let m = t.model();
+            t.click(&["Type a question"]);
+            let field = t.control(&["Your question"], Some("textbox")).unwrap();
+            t.ui("set_value", json!({"target":field,"value":question}));
+            t.click(&["Ask locally"]);
+            check(t, expected);
+            assert_eq!(m, t.model());
+            assert!(!t.ui("inspect", json!({}))["state"]["annie"]
+                .to_string()
+                .contains(question));
+        };
+        let pick = |t: &mut Trial, point: [f64; 3]| {
+            t.ui("viewport", json!({"gesture":"click","world":point}));
+            pause(300);
+            assert!(t.control(&["Close answer"], None).is_none());
+            t.click(&open);
+        };
+        assert!(t.control(&open, None).is_none());
+        t.click(&["Turn Annie on"]);
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        let m = t.model();
+        let rev = t.ui("inspect", json!({}))["state"]["annie"]["revision"].clone();
+        pick(t, [9., 6., 8.]);
+        check(t, "flat face");
+        t.capture("picked-face");
+        ask(t, "Would a 6 mm pin fit?", "inner circular rim");
+        pick(t, [15., 0., 8.]);
+        check(t, "caught an edge");
+        t.capture("picked-edge");
+        pick(t, [18.15, 10., 8.]);
+        check(t, "6.3 mm across");
+        t.capture("picked-ring");
+        ask(t, "Is my diameter 3.15 mm?", "belongs to the radius");
+        ask(t, "What is the circumference?", "19.792");
+        ask(t, "Would a 6.1 mm pin fit?", "0.1 mm on each side");
+        t.capture("trial-size");
+        ask(t, "6 mm pin and 7 mm pin", "one size");
+        t.click(&["History"]);
+        check(t, "3 of 3");
+        t.click(&["Last measure"]);
+        check(t, "no completed measurement");
+        t.click(&["My pick"]);
+        t.click(&["Measure pick"]);
+        rim_report(t, 3.15, None);
+        t.click(&["Close Measure"]);
+        pick(t, [9., 6., 8.]);
+        check(t, "flat face");
+        ask(t, "What did I measure?", "radius was 3.15");
+        t.capture("earlier-ring");
+        t.click(&["My pick"]);
+        check(t, "flat face");
+        assert_eq!(
+            rev,
+            t.ui("inspect", json!({}))["state"]["annie"]["revision"]
+        );
+        assert_eq!(m, t.model());
+        t.click(&["Previous feature"]);
+        pause(500);
+        assert!(t.control(&["Close answer"], None).is_none());
+        t.click(&open);
+        ask(t, "Where did my hole go?", "beyond the marker");
+        t.capture("rolled");
+        t.click(&["Last measure"]);
+        check(t, "no completed measurement");
+        t.click(&["Next feature"]);
+        pause(400);
+        t.bore(6.);
+        t.click(&["Top", "Top view"]);
+        pause(580);
+        pick(t, [18., 10., 8.]);
+        ask(t, "Would a 6.1 mm pin fit?", "0.1 mm wider");
+        t.capture("rejected-size");
+        t.click(&["Close answer"]);
+        t.capture("quiet");
+        assert!(t.control(&["Close answer"], None).is_none());
+        t.click(&open);
+        t.click(&["Turn Annie off"]);
+        assert!(t.control(&open, None).is_none());
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.save("BenchCoupon");
+    });
+}

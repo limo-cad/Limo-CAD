@@ -7,11 +7,13 @@ pub(super) mod ladder;
 pub(super) mod pins;
 mod pose;
 mod questions;
+pub(super) use assessment::mm;
 pub(crate) use assessment::Topic;
 pub(super) use assessment::{discuss, feedback, Evidence};
+pub(super) use content::Card;
 use content::Task;
 pub(super) use content::{recipes, Activity, Demonstration};
-pub(super) use questions::{reply, Query};
+pub(super) use questions::{reply, Query, Size};
 
 pub(super) type Progress = (Activity, Phase);
 

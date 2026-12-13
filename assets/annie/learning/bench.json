@@ -1,0 +1,255 @@
+{
+  "routes": {
+    "last": [
+      "what did i measure",
+      "my last measurement",
+      "what was the measurement",
+      "last measure",
+      "what did measure find",
+      "what did we measure",
+      "how big was it",
+      "what was the size",
+      "what was the length",
+      "what was the area"
+    ],
+    "history": [
+      "which step",
+      "what step",
+      "which feature",
+      "what feature",
+      "history",
+      "where is my hole",
+      "where did my hole go",
+      "why is my hole gone",
+      "why is it missing",
+      "what did i change",
+      "where is the marker",
+      "what failed"
+    ],
+    "picked": [
+      "what is this",
+      "what did i select",
+      "what did i pick",
+      "what am i looking at",
+      "what is selected",
+      "what is that",
+      "what am i touching",
+      "what is lit up",
+      "why is the whole body",
+      "what have i picked",
+      "what did i click",
+      "what is highlighted"
+    ],
+    "diameter": [
+      "radius",
+      "diameter",
+      "how wide is this circle",
+      "how wide is this hole"
+    ],
+    "around": [
+      "around",
+      "circumference",
+      "why is length",
+      "why is the length",
+      "why so long",
+      "why is it so long"
+    ]
+  },
+  "cards": {
+    "none": {
+      "title": "Which part are you wondering about?",
+      "observation": "I don’t see a solid pick. Try a flat patch, the line around it or a whole body in the Browser.",
+      "action": "Then choose Ask here again. Which pick could tell you how much paint to buy?"
+    },
+    "several": {
+      "title": "Let’s isolate one thing",
+      "observation": "More than one item is in play. A face and its parent body can also light up together.",
+      "action": "Clear the selection. Choose one item. For the gap between two things use Measure."
+    },
+    "missing": {
+      "title": "I can’t isolate that pick",
+      "observation": "I need one visible solid, face or edge in the current model. Copies can share a body.",
+      "action": "Choose one visible part. Use Measure directly for a specific copy."
+    },
+    "failed": {
+      "title": "Check the build first",
+      "observation": "A feature failed. The shape left on screen may be missing a later cut.",
+      "action": "Choose History. Find the first failed step before trusting a measurement."
+    },
+    "body": {
+      "title": "You picked the whole solid",
+      "observation": "Body {body} has {faces} faces and {edges} edges. Spin it around. Which ones were hidden?",
+      "action": "Predict its three spans. Choose Measure pick and compare them with the space it has to fit."
+    },
+    "plane": {
+      "title": "That’s one flat face",
+      "observation": "This patch belongs to Body {body}. The Browser can light up the whole parent when you touch one face.",
+      "action": "Imagine covering this patch with paper. Choose Measure pick. Which number describes the paper?"
+    },
+    "cylinder": {
+      "title": "That face curves around an axis",
+      "observation": "Its cylinder has radius {radius} mm. An inside wall and an outside post can have the same radius.",
+      "action": "Try a circular edge. Can you show where material stops and empty space begins?"
+    },
+    "surface": {
+      "title": "That’s one surface",
+      "observation": "I see a face on Body {body}. It may curve. The body owns this face and the other surfaces.",
+      "action": "For surface area try Measure pick. For the whole part choose its body in the Browser."
+    },
+    "edge": {
+      "title": "You caught an edge",
+      "observation": "This border belongs to Body {body}. A piece of string could follow it.",
+      "action": "Choose Measure pick for the length. Would that also tell us the area on either side?"
+    },
+    "arc": {
+      "title": "Part of a circle",
+      "observation": "The curve has a radius of {radius} mm. This edge stops before it closes.",
+      "action": "Measure pick follows just that arc. Would twice its radius give the distance along the arc?"
+    },
+    "ring": {
+      "title": "You picked a circular opening",
+      "observation": "The rim in this flat face is {diameter} mm across and {radius} mm from center to rim.",
+      "action": "A plug could still stop inside. Turn the part over. What do you see at the other end?"
+    },
+    "circle": {
+      "title": "That’s a complete circle",
+      "observation": "I get {diameter} mm across and {radius} mm from center to rim. A post can have a round edge too.",
+      "action": "Which side has material? Try Measure pick. Predict whether Length goes across or around."
+    },
+    "diameter": {
+      "title": "Across or halfway?",
+      "observation": "This circle is {diameter} mm across. A compass would open to {radius} mm for the same circle.",
+      "action": "Show me the endpoints you would use for a pin. Where would you start for a compass?"
+    },
+    "around": {
+      "title": "Imagine a thread around the rim",
+      "observation": "Once around is about {around} mm. Straight across the center is {diameter} mm.",
+      "action": "The thread follows the edge. Choose Measure pick and compare Length with twice the radius."
+    },
+    "right": {
+      "title": "You’ve got the right span",
+      "observation": "Yes. The {name} is {span} mm for this circle. Its {other} is {second} mm.",
+      "action": "Trace each path. Which one would you use to choose a rod?"
+    },
+    "swap": {
+      "title": "Look at the other label",
+      "observation": "That number belongs to the {other}. The {name} of this circle is {span} mm.",
+      "action": "Put one finger at the center and one on the rim. Now move the first to the opposite rim."
+    },
+    "wrong": {
+      "title": "Try the two paths",
+      "observation": "I get {span} mm for the {name} and {second} mm for the {other} of this circle.",
+      "action": "Check your units. Which line were you following?"
+    },
+    "positive": {
+      "title": "At this entrance",
+      "observation": "A {pin} mm round pin leaves {gap} mm across. Centered, it leaves {side} mm on each side.",
+      "action": "What could stop it farther in? Check the rest of the path and test a real print with an adult."
+    },
+    "zero": {
+      "title": "Exactly the same width",
+      "observation": "A {pin} mm round pin would use the entire opening at this face. That leaves zero room for a bump.",
+      "action": "Try a slightly smaller pin size. Before printing, decide how much play you can accept."
+    },
+    "negative": {
+      "title": "Too wide at the rim",
+      "observation": "A {pin} mm round pin is {gap} mm wider than this opening. A straight rigid pin won’t start squarely.",
+      "action": "Which size can you change? Check the material left around the hole if you make it bigger."
+    },
+    "unknown_bore": {
+      "title": "Is this a place for a pin?",
+      "observation": "A round edge on a post can look just like the edge of a hole from above.",
+      "action": "Pick the inner circular rim of a flat face. Then ask again with the pin width in mm."
+    },
+    "need_circle": {
+      "title": "Which circle?",
+      "observation": "For a radius or a diameter I need a complete circular edge. A whole face can have several borders.",
+      "action": "Pick the rim. If it lights up the whole patch, move to the edge and try again."
+    },
+    "empty_report": {
+      "title": "What shall we measure?",
+      "observation": "I have no completed measurement for this version of the design.",
+      "action": "Choose one face, edge or solid. Choose Ask here, then Measure pick. Close Measure and ask again."
+    },
+    "report_body": {
+      "title": "Last check · whole solid",
+      "observation": "Measure found spans of {x} × {y} × {z} mm on Body {body}.",
+      "action": "Make a box that size in the air. Would turning the part change the space it needs?"
+    },
+    "report_edge": {
+      "title": "Last check · edge",
+      "observation": "On Body {body}, Measure followed one edge for {length} mm.",
+      "action": "Try a neighboring edge. Which length would you cut a strip to match?"
+    },
+    "report_circle": {
+      "title": "Last check · round edge",
+      "observation": "Measure followed {length} mm of edge. The radius was {radius} mm. Twice that is {diameter} mm.",
+      "action": "Length follows the curve. The diameter crosses the full circle. Which would you use for a shaft?"
+    },
+    "report_face": {
+      "title": "Last check · face",
+      "observation": "That face on Body {body} covers {area} square mm. A square millimeter is a tiny patch.",
+      "action": "Where would you put two more of those patches? For a border length pick an edge instead."
+    },
+    "report_pair": {
+      "title": "Last check · two picks",
+      "observation": "The distance between the two measured items was {distance} mm.",
+      "action": "Show where you expected the tool to measure. Does a center spacing ask the same question?"
+    },
+    "other_report": {
+      "title": "Let’s read this in Measure",
+      "observation": "I have a result for this revision, but I can’t reduce this combination to a single size.",
+      "action": "Open Measure and check both the targets and the units. What decision depends on it?"
+    },
+    "no_history": {
+      "title": "Where did this shape come from?",
+      "observation": "I can’t verify an active Design History step here.",
+      "action": "Look at the strip at the bottom. A sketch lays out a shape. Extrude gives it depth."
+    },
+    "history": {
+      "title": "Read the steps from left to right",
+      "observation": "History is at {at} of {total}. The last active step is {kind}, at position {index}.",
+      "action": "That step may have changed a different part. On a copy, step back once. What disappears?"
+    },
+    "selected": {
+      "title": "A step in Design History",
+      "observation": "You chose {kind}, step {index} of {total}. The history marker is at {at}.",
+      "action": "What had to exist before this step? On a copy, move the marker and test your idea."
+    },
+    "rollback": {
+      "title": "A later step is waiting",
+      "observation": "History is at {at} of {total}. Step {index} is {kind}. It’s beyond the marker.",
+      "action": "Predict what will appear. Try Next feature on a copy, then check the result."
+    },
+    "suppressed": {
+      "title": "That step is switched off",
+      "observation": "Step {index} is {kind}. It is suppressed. Moving the marker past it leaves it switched off.",
+      "action": "Check the suppression setting before editing the dimensions."
+    },
+    "error": {
+      "title": "Find the first failed step",
+      "observation": "The first active failure is {kind} at position {index}. History is at {at} of {total}.",
+      "action": "Look one step earlier. Is the face, sketch or body that this step needs still there?"
+    },
+    "write": {
+      "title": "What do you want to find out?",
+      "observation": "Try “What did I pick?”, “What did I measure?” or “Where is my hole?”",
+      "action": "For a round rim try “Would a 6 mm pin fit?” I use this design here on the desktop."
+    },
+    "unknown": {
+      "title": "Let’s make that testable",
+      "observation": "I can explain the current pick, the last Measure result or a step in Design History.",
+      "action": "Choose one below. For a circular edge, ask about a diameter or try a pin size in mm."
+    },
+    "units": {
+      "title": "Which size do you mean?",
+      "observation": "Try one size in millimeters. For example, “Would a 6 mm pin fit?” or “Is my radius 3 mm?”",
+      "action": "I’ll compare it with the picked rim. This question won’t edit your part."
+    },
+    "buried": {
+      "title": "Check the position of the marker",
+      "observation": "History is at {at} of {total}. No step before the marker is active.",
+      "action": "Look ahead in Design History. On a copy move the marker forward one step. What comes back?"
+    }
+  }
+}

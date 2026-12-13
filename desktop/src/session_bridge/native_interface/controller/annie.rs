@@ -10,8 +10,14 @@ use std::{path::Path, time::Instant};
 pub(super) use limo_cad_session_publication::annie::Finding;
 
 use annie_tutor::{Progress, Step, Topic};
+#[path = "annie_bench.rs"]
+mod bench;
 #[path = "annie_panel.rs"]
 mod panel;
+pub(crate) use bench::Local;
+pub(super) fn can_ask_here(world: &World, owner: &DocumentContext) -> bool {
+    bench::offered(world, owner)
+}
 
 #[derive(Clone, PartialEq)]
 struct Note {
@@ -137,6 +143,7 @@ struct Visual {
     palette: [Color; 4],
     lines: Vec<String>,
     lesson: Option<&'static str>,
+    local: bool,
     inspectable: bool,
     openings: bool,
     restored_rim: bool,
@@ -161,6 +168,7 @@ struct Visual {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
     Toggle,
+    Here(Local),
     CloudApprove,
     CloudExplain,
     CloudReconnect,
@@ -360,6 +368,7 @@ pub(crate) fn reduce(
         bridge.native_document_receipt(engine, &action.context)?;
         let result = annie_cloud::toggle(world);
         if !annie_cloud::enabled(world) {
+            world.remove_resource::<bench::Session>();
             world.remove_resource::<Rejection>();
             world.remove_resource::<PracticeDocument>();
             annie_tutor::finish(world);
@@ -395,9 +404,17 @@ pub(crate) fn reduce(
         handle.request_redraw();
         return result;
     }
-    let revision = bridge
-        .native_document_receipt(engine, &action.context)?
-        .revision;
+    let receipt = bridge.native_document_receipt(engine, &action.context)?;
+    if let Command::Here(local) = command {
+        let result = bench::act(world, engine, bridge, receipt, local);
+        handle.request_redraw();
+        return result;
+    }
+    let local = world.contains_resource::<bench::Session>();
+    if local && !bench::valid(world, &receipt) {
+        return Err("The workbench changed. Choose Ask here again.".into());
+    }
+    let revision = receipt.revision;
     let rejected = world
         .get_resource::<Rejection>()
         .filter(|note| note.owner == action.context && note.generation == revision)
@@ -413,7 +430,8 @@ pub(crate) fn reduce(
         .as_ref()
         .ok_or("Annie has no current note")?;
     if revision != review.generation
-        || (rejected.as_ref() != review.finding.as_ref()
+        || (!local
+            && rejected.as_ref() != review.finding.as_ref()
             && draft.as_ref() != review.finding.as_ref()
             && cloud.as_ref() != review.finding.as_ref()
             && !bridge.annie_model_is_current(&action.context, &review.session_id, revision))
@@ -429,6 +447,15 @@ pub(crate) fn reduce(
             | Command::OrderInput(_)
             | Command::BuildOrder
     ) {
+        if local {
+            if !matches!(
+                command,
+                Command::Discuss(None | Some(Topic::Write)) | Command::Ask | Command::QuestionInput
+            ) {
+                return Err("Choose a local question".into());
+            }
+            return panel::discuss(world, handle, action, command);
+        }
         let (shown, _) = current.assessment.ok_or("The task has changed")?;
         if tutor != Some(shown.1) || rejected.is_some() || current.page != 0 {
             return Err("Return to the current task first".into());
@@ -639,7 +666,7 @@ What worked or needs improvement?
             current.status = "";
         }
         Command::Read if annie_voice::AVAILABLE && current.job.is_none() => {
-            if tutor.is_some() {
+            if tutor.is_some() || local {
                 let words = current.words.clone();
                 current.start(annie_voice::Request::Speak(words), "Speaking…", handle);
             } else {
@@ -832,6 +859,18 @@ impl State {
         camera: Entity,
         sidebar: Rect,
     ) -> (f32, Option<Surface>) {
+        if world.contains_resource::<bench::Session>()
+            && !bench::valid(
+                world,
+                &workspace::DocumentReceipt {
+                    owner: owner.clone(),
+                    revision: generation,
+                },
+            )
+        {
+            self.hide(world);
+        }
+        let local = bench::displayed(world);
         // Give model/browser controls priority on compact windows.
         let rejection = world
             .get_resource::<Rejection>()
@@ -840,9 +879,10 @@ impl State {
         let coaching = annie_cloud::finding(world, owner, generation);
         let progress = annie_tutor::active(world, owner);
         let in_lesson = progress.is_some();
-        let local_note = (!in_lesson)
-            .then(|| coaching.clone())
-            .flatten()
+        let local_note = local
+            .as_ref()
+            .map(|(_, f)| f.clone())
+            .or_else(|| (!in_lesson).then(|| coaching.clone()).flatten())
             .or_else(|| rejection.map(|note| note.finding.clone()))
             .or_else(|| annie_creative::draft_note(world, owner, generation));
         let mut note = if let Some(finding) = local_note {
@@ -988,49 +1028,53 @@ impl State {
         }
         let topic = interaction.topic;
         let mut can_build = false;
-        let aside = progress.zip(topic).map(|(p, q)| {
-            if let (Some((_, bore)), Topic::Order | Topic::Quote) = (coupon, q) {
-                let (note, study) =
-                    annie_creative::order::quote(bore, interaction.order, q == Topic::Order);
-                can_build = study.is_some();
-                note
-            } else if assessment.is_some_and(|(_, step)| step == Step::Repair)
-                && (q == Topic::Part
-                    || (q == Topic::Reply
-                        && entrance.is_some()
-                        && interaction.query == annie_tutor::Query::Lesson("why"))
-                    || (q == Topic::Reply
-                        && matches!(
-                            interaction.query,
-                            annie_tutor::Query::Lesson("history" | "missing" | "part")
-                        )))
-            {
-                // Keep the specific failed feature or marker position when
-                // the learner asks what happened to this part.
-                finding.clone()
-            } else if q == Topic::Wonder && p.0.pins() {
-                pin_reading
-                    .filter(|_| part.is_some())
-                    .and_then(|s| s.answer(annie_tutor::Query::Lesson("pins_warning")))
-                    .unwrap_or_else(|| annie_tutor::discuss(p, part, q))
-            } else if q == Topic::Reply {
-                pin_reading
-                    .filter(|_| part.is_some())
-                    .and_then(|study| study.answer(interaction.query))
-                    .or_else(|| {
-                        entrance.and_then(|opening| {
-                            opening.answer(p.0, interaction.query, finding.body_id)
+        let aside = if let Some((answers, _)) = &local {
+            topic.and_then(|t| answers.aside(t, interaction.query))
+        } else {
+            progress.zip(topic).map(|(p, q)| {
+                if let (Some((_, bore)), Topic::Order | Topic::Quote) = (coupon, q) {
+                    let (note, study) =
+                        annie_creative::order::quote(bore, interaction.order, q == Topic::Order);
+                    can_build = study.is_some();
+                    note
+                } else if assessment.is_some_and(|(_, step)| step == Step::Repair)
+                    && (q == Topic::Part
+                        || (q == Topic::Reply
+                            && entrance.is_some()
+                            && interaction.query == annie_tutor::Query::Lesson("why"))
+                        || (q == Topic::Reply
+                            && matches!(
+                                interaction.query,
+                                annie_tutor::Query::Lesson("history" | "missing" | "part")
+                            )))
+                {
+                    // Keep the specific failed feature or marker position when
+                    // the learner asks what happened to this part.
+                    finding.clone()
+                } else if q == Topic::Wonder && p.0.pins() {
+                    pin_reading
+                        .filter(|_| part.is_some())
+                        .and_then(|s| s.answer(annie_tutor::Query::Lesson("pins_warning")))
+                        .unwrap_or_else(|| annie_tutor::discuss(p, part, q))
+                } else if q == Topic::Reply {
+                    pin_reading
+                        .filter(|_| part.is_some())
+                        .and_then(|study| study.answer(interaction.query))
+                        .or_else(|| {
+                            entrance.and_then(|opening| {
+                                opening.answer(p.0, interaction.query, finding.body_id)
+                            })
                         })
-                    })
-                    .unwrap_or_else(|| annie_tutor::reply(p, part, interaction.query))
-            } else {
-                annie_tutor::discuss(p, part, q)
-            }
-        });
+                        .unwrap_or_else(|| annie_tutor::reply(p, part, interaction.query))
+                } else {
+                    annie_tutor::discuss(p, part, q)
+                }
+            })
+        };
         let finding = aside.as_ref().unwrap_or(finding);
         let pages = panel::pages(
             finding,
-            in_lesson && !has_rejection,
+            (in_lesson || local.is_some()) && !has_rejection,
             extra.filter(|_| topic.is_none()),
         );
         interaction.pages = pages.len();
@@ -1085,7 +1129,7 @@ impl State {
                 Some(Topic::Menu | Topic::Challenge | Topic::Write | Topic::Order)
             ) {
                 AnnieExpression::Question
-            } else if topic.is_some() || page > 0 {
+            } else if topic.is_some() || page > 0 || local.is_some() {
                 AnnieExpression::Explain
             } else if has_rejection
                 || annie_tutor::phase(world, owner).is_some_and(|phase| {
@@ -1118,7 +1162,7 @@ impl State {
             _ => None,
         };
         // Reserve enough space for the answer chooser and a running voice.
-        let height: f32 = if tutor.is_some() {
+        let height: f32 = if tutor.is_some() || local.is_some() {
             if page_count > 1 || matches!(topic, Some(Topic::Menu | Topic::Order)) {
                 394.
             } else {
@@ -1143,15 +1187,20 @@ impl State {
             restored_rim: step == Some(Step::Inspect)
                 && tutor.is_some_and(|a| a.restore() || a.fit_coupon()),
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
-            inspectable: (!has_rejection
-                && finding.body_id.is_none()
-                && history::annie_has_failure(world, owner, generation))
-                || (tutor.is_none_or(|a| !a.pins())
-                    && (step == Some(Step::Inspect)
-                        || tutor.is_none_or(|a| !a.needs_measurement()))
-                    && finding.body_id.is_some_and(|id| {
-                        native_viewport::interface_visible_occurrences(world, id).len() == 1
-                    })),
+            local: local.is_some(),
+            inspectable: if let Some((answers, _)) = &local {
+                answers.selection.is_some()
+            } else {
+                (!has_rejection
+                    && finding.body_id.is_none()
+                    && history::annie_has_failure(world, owner, generation))
+                    || (tutor.is_none_or(|a| !a.pins())
+                        && (step == Some(Step::Inspect)
+                            || tutor.is_none_or(|a| !a.needs_measurement()))
+                        && finding.body_id.is_some_and(|id| {
+                            native_viewport::interface_visible_occurrences(world, id).len() == 1
+                        }))
+            },
             interrupted: has_rejection && in_lesson,
             explanation: passed.map(|_| {
                 if matches!(progress, Some((_, annie_tutor::Phase::Explain))) {
@@ -1227,6 +1276,7 @@ impl State {
     }
 
     pub(super) fn hide(&mut self, world: &mut World) {
+        world.remove_resource::<bench::Session>();
         if let Some(mut review) = world.get_resource_mut::<Interaction>() {
             review.reset();
         }

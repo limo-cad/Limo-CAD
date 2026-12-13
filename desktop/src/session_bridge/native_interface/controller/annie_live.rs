@@ -51,6 +51,14 @@ pub(super) fn clear(world: &mut World) {
     world.remove_resource::<LastMeasurement>();
 }
 
+pub(super) fn last_report<'a>(
+    world: &'a World,
+    receipt: &DocumentReceipt,
+) -> Option<(&'a [MeasurementSelection], &'a MeasurementReport)> {
+    let last = world.get_resource::<LastMeasurement>()?;
+    (last.receipt == *receipt && !last.from_show_me).then_some((&last.targets, &last.report))
+}
+
 fn measurement(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let last = world.get_resource::<LastMeasurement>()?;
     (last.receipt == *receipt).then(|| {

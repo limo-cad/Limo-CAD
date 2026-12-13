@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Card {
+pub(in super::super) struct Card {
     pub title: String,
     pub observation: String,
     pub action: String,
