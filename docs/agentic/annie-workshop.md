@@ -336,6 +336,8 @@ Try [Half the tread, half the plastic?](../../assets/annie/learning/tutor/cart.m
 | Did the design keep the axle promise? | Enter 18, 3 and 5.4 in **Wheel order**. Measure both ends of the hole and the guide length. Use a side view to explain the step. Which wall is the thinnest? |
 | Will the explanation travel? | Use the larger C2 bore. Ask what happens to the paper scrap. Check that prediction against [the measured results](annie-order-windows.md). Give the learner a limit that forces a trade. Accept a refusal with evidence. |
 
+**Change the customer, keep the file.** Use the revised hub. Offer the learner three promises. Can they guarantee a 3.0 mm wall in the file? A 3.1 mm wall in that same file? A 3.0 mm wall after printing? Listen for which evidence changes their answer. See the [content challenge](annie-rehearsals.md#wheel-order--could-the-right-answer-hide-the-wrong-idea).
+
 ## F1 · The lid with two pins
 
 Use the [last puzzle](../../assets/annie/learning/sheets/F1.svg) and the [worked experiments](../../assets/annie/learning/tutor/fit.md#f1) after C2. One pin fits either opening by itself. Why would the lid jam? Have the learner slide the two marks **together** along the dotted line, then invent one change that preserves side-to-side guidance.

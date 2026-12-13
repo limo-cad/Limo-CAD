@@ -51,6 +51,18 @@ A different reviewer then answered seven short turns from the revised pages. Sel
 | “I put the shelf out in front of the cupboard.” | “You found room out front! Can you still shut the cupboard door?” | The second boundary made the tradeoff testable. |
 | “I jumped over your rail stops.” | “Straight out of the picture, along the rail! We were looking at it end-on.” | Consistent with the intended perpendicular move. If the gesture is unclear, ask which direction they moved before naming it. |
 
+## Wheel order · Could the right answer hide the wrong idea?
+
+These are further content challenges by the author. The figures come from [the wheel comparison](annie-order-windows.md). No learner answers or gestures were observed. Use the [partner prompts](../../assets/annie/learning/tutor/cart.md#half-the-tread-half-the-plastic) before looking at the solution.
+
+| Plausible response | Why it deserves another question | Change to the lesson |
+|---|---|---|
+| “Half. You cut away the top.” | This is true if the whole layer goes. The guide would then be too short. | Remove the entire paper layer first. Let the learner identify which end lost support. |
+| “Make it wider.” | The words could refer to guide length, tread width or hub diameter. Two of those edits leave the wall alone. | Move the shoulder, compare the end circles, then change the wall. Have the learner name what stayed put. |
+| “It passes. Annie says 3.1.” | This confuses the designer’s allowance with the customer’s requirement. It may also confuse a model, an export and a cooled part. | Offer the same file to three customers. Ask what evidence each one needs and accept “unknown” when no physical part exists. |
+| “3.09 is close enough.” | Rounding 3.088 up to two decimals hides a miss at a hard limit. A learner may also be proposing a sensible renegotiation. | Ask which builder can approve a change. Then keep the file and change only the threshold to 3.08. |
+| “Annie is wrong. The heavy wheel is better.” | The volume comparison never set the value of bridging a gap. | Move the tread over a slot. Reward asking for its width and position before choosing. |
+
 ## What remains open
 
-The six short guided activities still admit guesses and repetition. Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
+The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [eleven guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
