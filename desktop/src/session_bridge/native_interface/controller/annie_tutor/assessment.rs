@@ -17,7 +17,9 @@ pub(in super::super) struct Evidence {
 
 fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evidence> {
     if let Task::Rim {
-        start_mm, rim_mm, ..
+        start_mm,
+        minimum_rim_mm,
+        ..
     } = task
     {
         // The position editor uses the support face's U and V coordinates.
@@ -51,7 +53,7 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             body: plate.body_id,
             actual: plate.center[0],
             start: *start_mm,
-            target: 5. + rim_mm,
+            target: 5. + minimum_rim_mm,
         });
     }
     let dimensions = match task {
@@ -173,6 +175,9 @@ fn choose<'a>(
         ) => (),
         (Task::Top { .. } | Task::Measure { .. }, _) => return (Step::Practice, practice),
         _ if at_start => return (Step::Practice, practice),
+        // The mounting worksheet specifies a minimum left strip. A wider
+        // strip with an intact bore also satisfies the customer's order.
+        (Task::Rim { .. }, _) if part.actual >= part.target - EPS => (),
         _ if (part.actual - part.target).abs() > EPS => {
             let small = part.actual < part.target;
             let card = match task {
@@ -259,7 +264,7 @@ pub(in super::super) fn feedback(
         card
     };
     let render = |s: &str| match &part {
-        Some(p) if step == Step::Adjust => s
+        Some(p) if step == Step::Adjust || matches!(plan.task, Task::Rim { .. }) => s
             .replace("{actual}", &mm(p.actual))
             .replace("{strip}", &mm(p.actual - 5.))
             .replace("{difference}", &mm((p.actual - p.target).abs())),
@@ -443,6 +448,14 @@ mod tests {
         assert!(part.is_none());
         assert_eq!(run(&change(-24., 0., 10.)).1, Step::Practice);
         assert_eq!(run(&change(-23., 0., 10.)).1, Step::Adjust);
+        let extra = change(-21., 0., 10.);
+        assert_eq!(run(&extra).1, Step::Transfer);
+        let (msg, step, _) = feedback(&extra, (a, Phase::Complete));
+        assert_eq!(step, Step::Complete);
+        assert!(msg
+            .observation
+            .contains("9 mm from the left, leaving a 4 mm strip"));
+        assert_eq!(run(&change(-22.001, 0., 10.)).1, Step::Adjust);
         assert_eq!(run(&change(-22., 1., 10.)).1, Step::Repair);
         let mut mirrored = change(22., 0., 10.);
         mirrored.get_mut("holes").unwrap()[0]["face_basis"]["u"] = json!([-1., 0., 0.]);

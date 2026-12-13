@@ -448,17 +448,17 @@
     {
       "id": "B4",
       "recipe": "annie-rim",
-      "goal": "Hold the pin size while relocating a hole. Reconcile coordinates on the face with a distance from an edge.",
+      "goal": "Meet a minimum strip width while keeping the pin size. Compare distances from the face center and the plate edge.",
       "concept": "mount",
       "show": "rim_practice",
       "task": {
         "kind": "rim",
         "start_mm": 6,
-        "rim_mm": 3,
+        "minimum_rim_mm": 3,
         "adjust": {
           "title": "Check the thin strip",
           "observation": "The center is {actual} mm from the left. Take away the 5 mm radius. Your strip is {strip} mm.",
-          "action": "We want 3 mm. Move the center {difference} mm. Decide which way by tracing the strip."
+          "action": "We need at least 3 mm. Which way would you move the center to add {difference} mm or more?"
         },
         "repair": {
           "title": "Which promise changed?",
@@ -490,13 +490,13 @@
       },
       "practice": {
         "title": "Mark a new center",
-        "observation": "Leave a 3 mm strip on the left. Keep the opening 10 mm across. The center starts 6 mm from that edge.",
+        "observation": "Keep a strip of at least 3 mm on the left. Keep the 10 mm hole. Its center starts 6 mm from the left.",
         "action": "Open Hole1. Position U starts at −24 mm from the middle. Move right toward zero. Leave V alone."
       },
       "transfer": {
         "prompt": {
           "title": "Now the pin is fixed",
-          "observation": "Start again with the 1 mm strip. The mating pin can’t move. We can change the outline of the plate.",
+          "observation": "You left {strip} mm. New job! Start with the old 1 mm strip. The pin is fixed. The outline can change.",
           "action": "Which way can we gain 2 mm on the left and keep the pin lined up?"
         },
         "retry": {
@@ -512,8 +512,8 @@
       },
       "complete": {
         "title": "Three promises kept",
-        "observation": "Your hole is still 10 mm across. Its center is 8 mm from the left, leaving 3 mm of material.",
-        "action": "That settles the drawing. What else would you need to know before trusting it to carry a load?"
+        "observation": "Your hole is 10 mm across. Its center is {actual} mm from the left, leaving a {strip} mm strip.",
+        "action": "That meets the minimum. Where is the thinnest strip now? What else would you check before adding a load?"
       }
     },
     {
