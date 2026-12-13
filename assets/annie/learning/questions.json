@@ -8,7 +8,8 @@
     "bore": "Would a 6.1 mm pin fit?",
     "rim": "What if the center is 9 mm from the left?",
     "ladder": "Would a 6.1 mm pin fit?",
-    "restore": "Where did my hole go?"
+    "restore": "Where did my hole go?",
+    "pose": "Did I turn the block?"
   },
   "routes": [
     {
@@ -214,7 +215,17 @@
         "supports",
         "which way up",
         "upright",
-        "print direction"
+        "print direction",
+        "did i turn",
+        "did i spin",
+        "did i tilt",
+        "did i rotate",
+        "which way is",
+        "where is the roof",
+        "where is the ceiling",
+        "did i move the camera",
+        "turn the block",
+        "move copy"
       ]
     },
     {
@@ -643,6 +654,11 @@
       "title": "Which arrow?",
       "observation": "The single arrows by Design History move one step. The arrows with a bar go all the way to an end.",
       "action": "Try one step at a time. Watch the count change. Leave the Hole tool alone while we test the marker."
+    },
+    "pose": {
+      "title": "Move the solid",
+      "observation": "MoveCopy1 keeps the same hole in the same block. The Rotation fields turn it. A view only moves our eyes.",
+      "action": "Double-click MoveCopy1. Set Rotation X to 90. Leave Y travel at 8 mm. Choose Apply Move/Copy."
     }
   },
   "rethink": {
@@ -776,6 +792,18 @@
         "title": "Look for a new step",
         "observation": "If CAD refused a number, is that number in the model? Check the last accepted size first.",
         "action": "We want to keep the accepted size. Choose the action that leaves history alone."
+      }
+    },
+    "C3b": {
+      "prediction": {
+        "title": "Think like a printer",
+        "observation": "Trace circles on a stack of paper. A new ring can rest on the one below. A roof needs to cross a gap.",
+        "action": "Which direction would a pencil point through those stacked circles?"
+      },
+      "transfer": {
+        "title": "Keep the two holes apart",
+        "observation": "Use two scraps of paper as arrows. Put one along the table and point one up. Hold the corner they make.",
+        "action": "Turn the flat arrow up. Which arrow points along the table now?"
       }
     }
   }

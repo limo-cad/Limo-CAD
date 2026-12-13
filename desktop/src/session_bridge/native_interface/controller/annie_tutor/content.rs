@@ -58,6 +58,13 @@ pub(super) enum Task {
         inspect: Card,
         restored: Card,
     },
+    Pose {
+        repair: Card,
+        spin: Card,
+        tilt: Card,
+        edge: Card,
+        side: Card,
+    },
     Ladder {
         start_mm: f64,
         target_mm: f64,
@@ -84,6 +91,7 @@ pub(in super::super) enum Demonstration {
     TopView,
     RimPractice,
     HistoryPractice,
+    PosePractice,
     #[serde(untagged)]
     Example(Id),
 }
@@ -91,6 +99,11 @@ pub(in super::super) enum Demonstration {
 impl Demonstration {
     pub(in super::super) fn command(self) -> NativeCommand {
         let preview = match self {
+            Self::PosePractice => {
+                return NativeCommand::File(files::FileCommand::OpenExample(
+                    "annie-pose-show".into(),
+                ))
+            }
             Self::HistoryPractice => {
                 return NativeCommand::File(files::FileCommand::OpenExample(
                     "annie-history-show".into(),
@@ -232,6 +245,9 @@ impl Activity {
     }
     pub(in super::super) fn fit_coupon(self) -> bool {
         matches!(self.plan().task, Task::Bore { .. })
+    }
+    pub(in super::super) fn pose(self) -> bool {
+        matches!(self.plan().task, Task::Pose { .. })
     }
     pub(in super::super) fn ladder(self) -> bool {
         matches!(self.plan().task, Task::Ladder { .. })

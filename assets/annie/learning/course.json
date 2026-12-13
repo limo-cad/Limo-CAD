@@ -804,6 +804,85 @@
         "observation": "Your measured opening leaves 0.3 mm on paper. That tells me what we drew. The shop still owes us a test.",
         "action": "Try the pretend reports on C3. If every hole catches or wobbles too much, you can turn them all down."
       }
+    },
+    {
+      "id": "C3b",
+      "recipe": "annie-print-pose",
+      "goal": "Turn the same bore across the layers, find its roof and predict what changes in a second passage.",
+      "concept": "pose",
+      "show": "pose_practice",
+      "task": {
+        "kind": "pose",
+        "repair": {
+          "title": "Let’s get our test piece back",
+          "observation": "I need one 30 by 20 by 8 mm block with a 6.3 mm tunnel. Moving a copy gives us two blocks.",
+          "action": "Undo the extra change. In MoveCopy1 keep Move, pivot at zero and Y travel 8 mm. Change only Rotation X."
+        },
+        "spin": {
+          "title": "A spin! What stayed put?",
+          "observation": "Your block did turn. Both openings still face up and down. Each new ring has a ring underneath.",
+          "action": "Trace a line through the holes. Edit MoveCopy1. Set Rotation Z and Y to 0. Try Rotation X instead."
+        },
+        "tilt": {
+          "title": "Follow the middle of the tunnel",
+          "observation": "I get {actual}° from upright. One opening is still higher than the other.",
+          "action": "Can you bring them level? Try a quarter turn about X in MoveCopy1. Set the other turns to 0."
+        },
+        "edge": {
+          "title": "Which edge touches the bed?",
+          "observation": "I can see a sideways passage. For our test I want the long edge down with the block above the bed.",
+          "action": "Start with zero rotations in MoveCopy1. Try positive 90° for Rotation X. Keep Y travel at 8 mm."
+        },
+        "side": {
+          "title": "Look over the empty space",
+          "observation": "Both openings are level, 10 mm off the bed at their centers. The top of the tunnel is a roof.",
+          "action": "In Front view trace the top arc. What could happen if a soft strand drooped into the path?"
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Where might a strand droop?",
+          "observation": "Build up from the table, one thin layer at a time. A soft strand needs something underneath.",
+          "action": "Which way would you point this hole to give it a roof over empty space?"
+        },
+        "retry": {
+          "title": "Make a tube with your hand",
+          "observation": "Look straight down through it. Now tip it to look across the room. Trace the top with a finger.",
+          "action": "Which way makes a little ceiling inside?"
+        },
+        "options": [
+          "Sideways",
+          "Straight up"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Let’s make that roof",
+        "observation": "I see a hole pointing up. Tip the block onto its long edge. We’ll keep our 6.3 mm opening.",
+        "action": "Double-click MoveCopy1 in Design History. Try 90 in Rotation X. Choose Apply Move/Copy."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Now imagine a second tunnel",
+          "observation": "Your 6.3 mm tunnel lies sideways. Imagine a second hole straight down near one end. Tip the block back flat.",
+          "action": "Which hole gets a roof when you tip it back?"
+        },
+        "retry": {
+          "title": "Hold two fingers like an L",
+          "observation": "Aim one finger across the room for our first hole. Point the other up. Turn the first one upright.",
+          "action": "Which finger points across the room now?"
+        },
+        "options": [
+          "First hole",
+          "Second hole"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "One turn, two different jobs",
+        "observation": "You moved the roof to the other hole in your mind. I’d put the fussiest fit upright for my first try.",
+        "action": "Ask a parent to check both layer previews. Compare cooled prints with the same pin. Stop at a catch."
+      }
     }
   ],
   "open_practice": {

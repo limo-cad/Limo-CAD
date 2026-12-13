@@ -394,5 +394,41 @@
         "action": "If both steps look healthy, check visibility, the marker and whether you’re looking down the opening."
       }
     }
+  },
+  "pose": {
+    "help_id": "machine-design.concepts.am-fdm-holes-fit-allowances",
+    "query": "FDM horizontal hole roof overhang print orientation",
+    "why": {
+      "title": "What holds the next line?",
+      "observation": "A printer can stack rings around an upright hole. Near the roof of a tunnel, each line reaches farther in.",
+      "action": "Find that reach in a slicer preview with a parent. I wonder if the cooled hole will let our pin through."
+    },
+    "ask": {
+      "part": {
+        "title": "I checked the openings",
+        "observation": "One is at bed height and one is 8 mm up. Your hole points straight up, even if we walk around it.",
+        "action": "Look at the block from the front. What would have to move to bring the openings level?"
+      },
+      "hands": {
+        "title": "Make a tiny tunnel",
+        "observation": "Curl a card into a tube. Stand it up. Touch the whole bottom rim to the table.",
+        "action": "Lay it down. What part touches the table now? Which part has air underneath?"
+      },
+      "wonder": {
+        "title": "Will the pin stick?",
+        "observation": "It might. A loose strand is one suspect. A bulge where the print touched the bed could also catch the pin.",
+        "action": "Ask a parent to compare the cooled openings from each end. Stop at a catch. Where does it start?"
+      },
+      "challenge": {
+        "title": "What would change my mind?",
+        "observation": "I expect a pin to catch sooner in the sideways print. You think it could slide in both. How can we tell?",
+        "action": "Choose one pin. What else must stay the same? Decide what to count before a parent prints the pair."
+      },
+      "compare": {
+        "title": "Try to prove me wrong",
+        "observation": "Use the same material and settings. Confirm each pose in the slicer. Have a parent label the cooled parts.",
+        "action": "Try three gentle trips from each end. Record where the pin catches and how much it wiggles. Both may pass."
+      }
+    }
   }
 }

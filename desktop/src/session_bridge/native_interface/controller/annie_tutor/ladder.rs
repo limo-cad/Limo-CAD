@@ -121,6 +121,7 @@ pub(in super::super) fn verified(
         return false;
     };
     match activity.plan().task {
+        Task::Pose { .. } => part.pose.is_some_and(|p| p.matches(scene, part.body)),
         Task::Restore { .. } if part.actual == 2. => {
             through(scene, part.body, 8., 10., [], []).is_some()
         }
@@ -214,7 +215,9 @@ pub(in super::super) fn measured(
 }
 
 pub(in super::super) fn repair(activity: Activity) -> annie::Finding {
-    let (Task::Ladder { repair, .. } | Task::Restore { repair, .. }) = &activity.plan().task else {
+    let (Task::Pose { repair, .. } | Task::Ladder { repair, .. } | Task::Restore { repair, .. }) =
+        &activity.plan().task
+    else {
         unreachable!()
     };
     annie::Finding {

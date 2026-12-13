@@ -827,7 +827,7 @@ impl State {
             review,
         }) = &mut note
         {
-            if activity.ladder() || activity.restore() {
+            if activity.ladder() || activity.restore() || activity.pose() {
                 let receipt = workspace::DocumentReceipt {
                     owner: owner.clone(),
                     revision: generation,

@@ -330,6 +330,22 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-print-pose",
+        source: include_str!("../../../examples/scripts/annie-print-pose.limo.jsonc"),
+        summary: "Tip a block onto its long edge and see which opening needs a roof.",
+        kind: "lesson",
+        focus_operations: &["solid_move_copy"],
+        preview: false,
+    },
+    Recipe {
+        id: "annie-pose-show",
+        source: include_str!("../../../examples/scripts/annie-pose-show.limo.jsonc"),
+        summary: "See how a quarter turn changes the roof over an 8.3 mm opening.",
+        kind: "lesson",
+        focus_operations: &["solid_move_copy"],
+        preview: false,
+    },
+    Recipe {
         id: "hole-edge-clearance",
         source: include_str!("../../../examples/scripts/annie-hole-edge-clearance.limo.jsonc"),
         summary: "Predict and measure how a mounting hole's diameter and center affect the material left at the plate edge.",

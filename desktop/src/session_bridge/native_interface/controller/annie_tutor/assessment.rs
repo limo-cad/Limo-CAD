@@ -11,11 +11,32 @@ const EPS: f64 = 1e-6;
 pub(in super::super) struct Evidence {
     pub(in super::super) body: u64,
     pub(in super::super) actual: f64,
+    pub(super) pose: Option<pose::Pose>,
     start: f64,
     target: f64,
 }
 
 fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evidence> {
+    if matches!(task, Task::Pose { .. }) {
+        let (body, depth) = checked_extrusion(model, 2, 4)?;
+        let bounds = rectangular_profile_bounds(&model.get("sketches")?[0]["snapshot"])?;
+        if (depth - 8.).abs() > EPS
+            || bounds
+                .into_iter()
+                .zip([0., 0., 30., 20.])
+                .any(|(a, b)| (a - b).abs() > EPS)
+        {
+            return None;
+        }
+        let pose = pose::Pose::read(model, body)?;
+        return Some(Evidence {
+            body,
+            actual: pose.angle(),
+            pose: Some(pose),
+            start: 0.,
+            target: 90.,
+        });
+    }
     if matches!(task, Task::Restore { .. }) {
         return history_plate(model);
     }
@@ -53,6 +74,7 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             return None;
         }
         return Some(Evidence {
+            pose: None,
             body: plate.body_id,
             actual: plate.center[0],
             start: *start_mm,
@@ -88,6 +110,7 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             return None;
         }
         return Some(Evidence {
+            pose: None,
             body: plate.body_id,
             actual: plate.diameter,
             start,
@@ -117,6 +140,7 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             return None;
         }
         return Some(Evidence {
+            pose: None,
             body,
             actual: x1 - x0,
             start: *start_mm,
@@ -134,6 +158,7 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             return None;
         }
         return Some(Evidence {
+            pose: None,
             body,
             actual: depth,
             start: *start_mm,
@@ -156,11 +181,33 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
         8.
     };
     Some(Evidence {
+        pose: None,
         body,
         actual: depth,
         start: 8.,
         target,
     })
+}
+
+fn pose_response<'a>(task: &'a Task, part: &Evidence) -> Option<(Step, &'a Card)> {
+    let Task::Pose {
+        spin,
+        tilt,
+        edge,
+        side,
+        ..
+    } = task
+    else {
+        return None;
+    };
+    use pose::Position::*;
+    match part.pose?.position() {
+        Flat => None,
+        Spin => Some((Step::Adjust, spin)),
+        Tilt => Some((Step::Adjust, tilt)),
+        OtherEdge => Some((Step::Adjust, edge)),
+        LongEdge => Some((Step::Transfer, side)),
+    }
 }
 
 fn choose<'a>(
@@ -173,7 +220,8 @@ fn choose<'a>(
         return (
             Step::Repair,
             match task {
-                Task::Width { repair, .. }
+                Task::Pose { repair, .. }
+                | Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
                 | Task::Restore { repair, .. }
                 | Task::Ladder { repair, .. } => repair,
@@ -181,7 +229,8 @@ fn choose<'a>(
             },
         );
     };
-    let at_start = (part.actual - part.start).abs() <= EPS;
+    let pose = pose_response(task, part);
+    let at_start = pose.is_none() && (part.actual - part.start).abs() <= EPS;
     if matches!(phase, Phase::Predict | Phase::RetryPrediction) {
         if !at_start {
             if let Task::Restore { reset, .. } = task {
@@ -190,6 +239,9 @@ fn choose<'a>(
             return (Step::Repair, &COURSE.baseline);
         }
         return (Step::Predict, practice);
+    }
+    if let Some((Step::Adjust, card)) = pose {
+        return (Step::Adjust, card);
     }
     match (task, phase) {
         (Task::Top { reset } | Task::Measure { reset, .. }, Phase::Reset) => {
@@ -397,12 +449,16 @@ pub(in super::super) fn discuss(
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
             (
-                Task::Width { repair, .. }
+                Task::Pose { repair, .. }
+                | Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
                 | Task::Ladder { repair, .. }
                 | Task::Restore { repair, .. },
                 None,
             ) => repair,
+            (Task::Pose { .. }, Some(p)) => {
+                pose_response(task, &p).map_or(&questions.part, |(_, card)| card)
+            }
             (Task::Restore { restored, .. }, Some(p)) if p.actual == 3. => restored,
             (_, None) => &COURSE.recover,
             (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
@@ -520,6 +576,7 @@ fn history_plate(model: &serde_json::Map<String, Value>) -> Option<Evidence> {
         _ => return None,
     };
     Some(Evidence {
+        pose: None,
         body,
         actual: position as f64,
         start: 2.,
@@ -708,6 +765,7 @@ mod tests {
     }
     fn sample(actual: f64) -> Option<Evidence> {
         Some(Evidence {
+            pose: None,
             body: 1,
             actual,
             start: 8.,
@@ -891,6 +949,7 @@ mod tests {
             p.practice.title = p.complete.title.clone();
             let grade = |actual, phase| {
                 let evidence = Evidence {
+                    pose: None,
                     body: 1,
                     actual,
                     start: 8.,
