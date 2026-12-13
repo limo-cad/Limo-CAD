@@ -46,6 +46,7 @@ macro_rules! sheet {
 static SHEETS: &[Sheet] = &[
     sheet!("A1", 2, Some("annie-look-around")),
     sheet!("A2", 3, Some("annie-select")),
+    sheet!("A2c", None, None),
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B2b", None, Some("annie-shelf")),
@@ -197,6 +198,7 @@ pub(super) fn choose(
                 return Err("Return to the worksheet first".into());
             }
             let export = match sheet(i)?.key {
+                "A2c" => Export::Cart,
                 "F1" => Export::Lids,
                 "B2b" => Export::Shelves,
                 _ => return Err("Choose a worksheet with companion models".into()),
@@ -482,6 +484,8 @@ pub(super) fn paint(
                     let top = y + 30. + row as f32 * pitch;
                     let (mode, glyph) = if SHEETS[i].recipe.is_some() {
                         ("CAD job", interface_shell::ribbon::Icon::Box)
+                    } else if SHEETS[i].key == "A2c" {
+                        ("3D kit", interface_shell::ribbon::Icon::Box)
                     } else if SHEETS[i].key.starts_with('P') {
                         ("Cutout", interface_shell::ribbon::Icon::Scissors)
                     } else {
@@ -576,7 +580,7 @@ pub(super) fn paint(
                 "workshop-save-status",
                 rect(x, foot + 61., w, 23.),
                 if message.is_empty() {
-                    "26 pages  ·  5 editable parts with print meshes"
+                    "26 pages  ·  7 editable parts  ·  5 print meshes"
                 } else {
                     &message
                 },
@@ -683,10 +687,10 @@ pub(super) fn paint(
                     rect(x, foot + 32., col, 28.),
                 )?;
             }
-            let (caption, choice) = if entry.key == "B2b" {
-                ("Save shelves", Choice::Companions(i))
-            } else {
-                ("Save book", Choice::Save)
+            let (caption, choice) = match entry.key {
+                "B2b" => ("Save shelves", Choice::Companions(i)),
+                "A2c" => ("Save 3D kit", Choice::Companions(i)),
+                _ => ("Save book", Choice::Save),
             };
             button(
                 world,
@@ -708,6 +712,8 @@ pub(super) fn paint(
             }
             let info = if !message.is_empty() {
                 message
+            } else if entry.key == "A2c" {
+                "Open OpeningA and OpeningB from Annie Cart Shop.".into()
             } else if let Some(page) = entry.page {
                 format!("Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces.")
             } else {

@@ -8,6 +8,10 @@
 
 **Save 3D kit** on Contents writes a new **Annie Cart Shop** folder. Open the [guide](../../examples/annie/print/README.md) before showing the two alternatives. A learner can make a good decision by rejecting both. The 3MF files are printable geometry. The adult chooses the profile and controls the printer.
 
+## Both say six
+
+Open **A2c · Both say six** with Annie off. Choose **Print sheet** for the [number line](../../assets/annie/learning/sheets/A2c.svg). This supplement prints separately from the 26-page book. **Save 3D kit** on the sheet also creates the cart folder. Use copies of OpeningA, OpeningB and FitPin in ordinary tabs. A partner can manage the files while the learner points to a mark and explains the choice. See [the teaching notes](../../assets/annie/learning/tutor/look.md#a2c) for prompts, alternate sizes and what to record. This exercise has no automatic score.
+
 ## When a learner interrupts
 
 Use **Questions** during a prediction, a retry, an edit or the changed example. **My part** reads the last completed practice shape on this revision. **Try by hand** gives a different way to see the idea. The longer button asks a question specific to the task. **Harder case** leaves a new problem open. **Compare ideas** gives one possible argument to challenge. **Back to task** restores the interrupted turn. The questions are local, authored choices. They do not grade a learner’s spoken reasoning. An adult can listen for an explanation or ask to see a counterexample.

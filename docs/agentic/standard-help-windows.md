@@ -32,7 +32,7 @@ In **Find a tool**, search for `secondary units` and choose **Measure precision 
 
 Search for `radius diameter` to compare a path from the centre, a path across the hole and a path around its edge. For corners, search for `XYZ delta`. Try reversing the order of the picks in your design. In a fixed frame each nonzero delta changes sign while the straight distance stays positive.
 
-Try [Opening A](../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../examples/annie/rounding/OpeningB.limo) with the [pin](../../examples/annie/print/FitPin.limo). Open copies, set Precision to zero and measure the circular edges. Which opening would you try first? For a hint, turn Annie on before measuring and use **Ask here → Last measure → Explain the digits** after closing Measure. To test the decision, edit Hole1 on a copy and remeasure. [Partner exercise and answers](../../assets/annie/learning/tutor/look.md#a2c)
+In **Help → Annie’s workshop → A2c · Both say six**, choose **Save 3D kit**. Try [Opening A](../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../examples/annie/rounding/OpeningB.limo) with the [pin](../../examples/annie/print/FitPin.limo). Open copies, set Precision to zero and measure the circular edges. Which opening would you try first? For a hint, turn Annie on before measuring and use **Ask here → Last measure → Explain the digits** after closing Measure. To test the decision, edit Hole1 on a copy and remeasure. [Partner exercise and answers](../../assets/annie/learning/tutor/look.md#a2c)
 
 ## Measure the edge of a real opening
 

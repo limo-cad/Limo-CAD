@@ -3268,6 +3268,29 @@ fn standard_help_measure_choices() {
 }
 
 #[test]
+#[ignore = "checks the printable partner challenge in ordinary Help with Annie off"]
+fn annie_rounding_sheet() {
+    private_run("axle", |t| {
+        let original = t.model();
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.capture("kit-contents");
+        t.sheet("A2c · Both say six", "number-line");
+        assert!(t.control(&["Save 3D kit"], None).is_some());
+        assert!(t.control(&["Open CAD job"], None).is_none());
+        t.click(&["Next sheet"]);
+        pause(450);
+        assert!(t.control(&["Save 3D kit"], None).is_none());
+        t.click(&["Previous sheet"]);
+        t.click(&["Contents"]);
+        t.click(&["Help guides"]);
+        t.click(&["Close example"]);
+        assert_eq!(t.model(), original);
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
+
+#[test]
 #[ignore = "reopens the two published diameter challenges and reverses each decision"]
 fn annie_reopen_rounding_pair() {
     for (part, initial, changed) in [
