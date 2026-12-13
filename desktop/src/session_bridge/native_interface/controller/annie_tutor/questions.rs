@@ -20,6 +20,7 @@ struct Route {
 #[serde(deny_unknown_fields)]
 struct Rethink {
     prediction: Card,
+    reading: Option<Card>,
     transfer: Card,
 }
 
@@ -45,6 +46,7 @@ static BOOK: LazyLock<Book> = LazyLock::new(|| {
 pub(in super::super) enum Query {
     Lesson(&'static str),
     Size(Size, f64),
+    Reading { diameter: bool, mm: f64 },
     RotationX(Option<u8>),
 }
 
@@ -78,7 +80,9 @@ impl Query {
             if original.contains("degree") || original.contains('°') {
                 return Self::RotationX(rotation_x(&original));
             }
-            return size(&original).unwrap_or(Self::Lesson("units"));
+            return reading(&original)
+                .or_else(|| size(&original))
+                .unwrap_or(Self::Lesson("units"));
         }
         let words: Vec<_> = lower
             .split(|c: char| !c.is_alphanumeric())
@@ -127,6 +131,42 @@ fn rotation_x(text: &str) -> Option<u8> {
 
 // Accept an absolute dimension, never an increment, a conversion or two
 // simultaneous changes. Reject unrecognized words in numerical questions.
+fn magnitude(number: &str) -> Option<f64> {
+    if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+        || number
+            .split_once('.')
+            .is_some_and(|(_, f)| f.len() > 3 || f.is_empty())
+    {
+        return None;
+    }
+    let n = number.parse::<f64>().ok()?;
+    if !(0.001..=999.).contains(&n) {
+        return None;
+    }
+    Some(n)
+}
+
+// A proposed reading is a question about the current circle, never an edit.
+fn reading(text: &str) -> Option<Query> {
+    let rest = text.trim_end_matches(['?', '!', '.']).strip_prefix("is ")?;
+    for (diameter, name) in [(false, "radius"), (true, "diameter")] {
+        for article in ["the ", "my ", ""] {
+            let Some(measure) = rest
+                .strip_prefix(&format!("{article}{name} "))
+                .or_else(|| rest.strip_suffix(&format!(" {article}{name}")))
+            else {
+                continue;
+            };
+            let number = measure.strip_suffix("mm")?.trim_end();
+            return Some(Query::Reading {
+                diameter,
+                mm: magnitude(number)?,
+            });
+        }
+    }
+    None
+}
+
 fn size(text: &str) -> Option<Query> {
     use Size::*;
     let mut subject = None;
@@ -156,17 +196,7 @@ fn size(text: &str) -> Option<Query> {
                 } else {
                     return None;
                 };
-                if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
-                    || number
-                        .split_once('.')
-                        .is_some_and(|(_, f)| f.len() > 3 || f.is_empty())
-                {
-                    return None;
-                }
-                let n = number.parse::<f64>().ok()?;
-                if !(0.001..=999.).contains(&n) {
-                    return None;
-                }
+                let n = magnitude(number)?;
                 value = Some(n);
                 continue;
             }
@@ -224,9 +254,44 @@ pub(in super::super) fn reply(
         Query::Lesson("ruler") if matches!(activity.plan().task, Task::Rim { .. }) => {
             return discuss(progress, part, Topic::Wonder)
         }
+        Query::Reading { .. } | Query::Lesson("diameter") if activity.fit_coupon() => {
+            let Some(p) = part else {
+                return discuss(progress, part, Topic::Part);
+            };
+            let radius = p.actual / 2.;
+            vars.extend([("{radius}", mm(radius)), ("{diameter}", mm(p.actual))]);
+            if let Query::Reading { diameter, mm: n } = query {
+                let (name, other, value, opposite) = if diameter {
+                    ("diameter", "radius", p.actual, radius)
+                } else {
+                    ("radius", "diameter", radius, p.actual)
+                };
+                vars.extend([
+                    ("{name}", name.into()),
+                    ("{other}", other.into()),
+                    ("{value}", mm(value)),
+                    ("{new}", mm(n)),
+                ]);
+                let card = if (n - value).abs() < 1e-6 {
+                    "right_rim"
+                } else if (n - opposite).abs() < 1e-6 {
+                    "switch_rim"
+                } else {
+                    "other_rim"
+                };
+                &BOOK.cards[card]
+            } else {
+                &BOOK.cards["live_rim"]
+            }
+        }
+        Query::Reading { .. } => &BOOK.cards["unsupported"],
         Query::Lesson("tool") => &BOOK.tools[goal],
         Query::Lesson("why") => match progress.1 {
             Phase::RetryPrediction => &BOOK.rethink[&activity.plan().id].prediction,
+            Phase::RetryReading => BOOK.rethink[&activity.plan().id]
+                .reading
+                .as_ref()
+                .unwrap_or(&activity.concept().why),
             Phase::RetryTransfer => &BOOK.rethink[&activity.plan().id].transfer,
             _ => &activity.concept().why,
         },
@@ -390,6 +455,15 @@ mod tests {
             Query::read("What if I set the width to 29 mm?"),
             Query::Size(Size::Width, 29.)
         );
+        for bad in [
+            "Is the radius 2?",
+            "Is the diameter 3 cm?",
+            "Is -3 mm the radius?",
+            "Is my radius 2 mm or 3 mm?",
+            "Is the diameter 3.0001 mm?",
+        ] {
+            assert_eq!(Query::read(bad), Query::Lesson("units"), "{bad}");
+        }
         assert_eq!(Query::read("pin .015 mm"), Query::Size(Size::Pin, 0.015));
     }
 

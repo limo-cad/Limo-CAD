@@ -121,6 +121,7 @@ pub(in super::super) fn verified(
         return false;
     };
     match activity.plan().task {
+        Task::Bore { .. } => through(scene, part.body, 8., 10., [15.], [part.actual]).is_some(),
         Task::Pose { .. } => part.pose.is_some_and(|p| p.matches(scene, part.body)),
         Task::Restore { .. } if part.actual == 2. => {
             through(scene, part.body, 8., 10., [], []).is_some()
@@ -147,7 +148,22 @@ fn restored(scene: &SolidSceneDto, body: u64) -> Option<EdgeId> {
     Some(edge)
 }
 
+pub(in super::super) fn demonstration(
+    world: &World,
+    receipt: &DocumentReceipt,
+    body: u64,
+    diameter: f64,
+) -> Option<EdgeId> {
+    let progress = active(world, &receipt.owner)?;
+    if !progress.0.fit_coupon() || annie::visible_step(world, receipt, progress).is_none() {
+        return None;
+    }
+    let [edge] = through(installed(world, receipt)?, body, 8., 10., [15.], [diameter])?;
+    Some(edge)
+}
+
 enum Target {
+    Bore(EdgeId, f64),
     Guide([EdgeId; 3]),
     Restored(EdgeId),
 }
@@ -160,6 +176,11 @@ fn pending(world: &World, receipt: &DocumentReceipt, body: u64) -> Option<Target
         return None;
     }
     match a.plan().task {
+        Task::Bore { pin_mm, gap_mm, .. } => {
+            let d = pin_mm + 2. * gap_mm;
+            let [edge] = through(installed(world, receipt)?, body, 8., 10., [15.], [d])?;
+            Some(Target::Bore(edge, d))
+        }
         Task::Ladder { target_mm, .. } => {
             mouths(installed(world, receipt)?, body, target_mm).map(Target::Guide)
         }
@@ -181,7 +202,7 @@ pub(in super::super) fn pick(
     }
     match pending(world, receipt, body)? {
         Target::Guide(ids) => ids.get(index).copied(),
-        Target::Restored(id) => (index == 0).then_some(id),
+        Target::Restored(id) | Target::Bore(id, _) => (index == 0).then_some(id),
     }
 }
 
@@ -193,6 +214,7 @@ pub(in super::super) fn measured(
     radius: f64,
 ) {
     let phase = match pending(world, receipt, body) {
+        Some(Target::Bore(id, d)) if edge == id && near(2. * radius, d) => Phase::Observed,
         Some(Target::Restored(id)) if edge == id && near(radius, 3.) => Phase::Observed,
         Some(Target::Guide(ids)) => {
             let Some(i) = ids.iter().position(|id| *id == edge) else {
@@ -215,8 +237,10 @@ pub(in super::super) fn measured(
 }
 
 pub(in super::super) fn repair(activity: Activity) -> annie::Finding {
-    let (Task::Pose { repair, .. } | Task::Ladder { repair, .. } | Task::Restore { repair, .. }) =
-        &activity.plan().task
+    let (Task::Bore { repair, .. }
+    | Task::Pose { repair, .. }
+    | Task::Ladder { repair, .. }
+    | Task::Restore { repair, .. }) = &activity.plan().task
     else {
         unreachable!()
     };

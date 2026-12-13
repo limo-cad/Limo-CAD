@@ -33,6 +33,7 @@ pub(crate) enum Command {
     Close,
     Clear,
     SnapPoints,
+    Trace(bool),
     Field(Field),
     Copy(usize),
     Scroll(i32),
@@ -52,6 +53,7 @@ struct State {
     snaps: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
+    rim_trace: Option<bool>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
     instances: Arc<Vec<limo_cad_sketch::InstanceBodyPoseDto>>,
     hover_points: Vec<[f32; 3]>,
@@ -85,6 +87,7 @@ impl Default for State {
             snaps: true,
             selections: vec![],
             report: None,
+            rim_trace: None,
             bodies: Arc::default(),
             instances: Arc::default(),
             hover_points: vec![],
@@ -102,6 +105,7 @@ impl State {
     fn invalidate(&mut self) {
         self.generation = self.generation.saturating_add(1);
         self.report = None;
+        self.rim_trace = None;
         self.hover_points.clear();
         self.scroll = 0;
         self.message.clear();
@@ -290,6 +294,34 @@ fn open(
     Ok(())
 }
 
+// Show me uses the ordinary measurement queue. Tag this selection until a
+// learner picks something else or the presentation loses its receipt.
+pub(super) fn show_rim(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    body: u64,
+    edge: limo_cad_core::EdgeId,
+) -> Result<Value, String> {
+    let result = inspect(
+        world,
+        engine,
+        bridge,
+        owner,
+        body,
+        MeasurementTarget::Edge { edge_id: edge },
+    )?;
+    world.resource_mut::<State>().rim_trace = Some(false);
+    Ok(result)
+}
+
+pub(super) fn tracing(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && s.rim_trace.is_some())
+}
+
 pub(super) fn inspect(
     world: &mut World,
     engine: &AppState,
@@ -399,6 +431,10 @@ pub(crate) fn reduce(
                     state.clear();
                 }
                 Command::Clear => state.clear(),
+                Command::Trace(diameter) if state.rim_trace.is_some() && state.report.is_some() => {
+                    state.rim_trace = Some(*diameter);
+                    state.generation = state.generation.saturating_add(1);
+                }
                 Command::SnapPoints => {
                     state.snaps = !state.snaps;
                     state.hover_points.clear();
@@ -416,7 +452,10 @@ pub(crate) fn reduce(
             } else {
                 if matches!(
                     command,
-                    Command::Close | Command::Clear | Command::Field(Field::Filter)
+                    Command::Close
+                        | Command::Clear
+                        | Command::Trace(_)
+                        | Command::Field(Field::Filter)
                 ) {
                     if *command == Command::Close {
                         restore_selection(world, &action.context)?;
@@ -517,7 +556,9 @@ pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentRecei
 }
 pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Value> {
     let state = for_annie(world, receipt)?;
-    Some(json!({"targets":state.selections,"report":state.report}))
+    Some(
+        json!({"targets":state.selections,"report":state.report,"rim_trace":state.rim_trace.map(|d|if d{"diameter"}else{"radius"})}),
+    )
 }
 
 fn pick(
@@ -739,6 +780,9 @@ pub(crate) fn synchronize(
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     state.widgets.begin();
     let result = (|| {
+        if state.rim_trace.is_some() && !annie_cloud::enabled(world) {
+            state.clear();
+        }
         if state.owner.as_ref() != Some(owner) || state.visible && !allowed {
             state.visible = false;
             state.clear();

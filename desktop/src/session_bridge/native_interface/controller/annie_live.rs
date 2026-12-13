@@ -28,7 +28,9 @@ pub(super) fn measured(
         } else if let (MeasurementTarget::Edge { edge_id }, Some(radius)) =
             (&target.target, properties.radius)
         {
-            annie_tutor::ladder::measured(world, &receipt, target.body_id.0, *edge_id, radius);
+            if !measure::tracing(world) {
+                annie_tutor::ladder::measured(world, &receipt, target.body_id.0, *edge_id, radius);
+            }
         }
     }
     let generation = world

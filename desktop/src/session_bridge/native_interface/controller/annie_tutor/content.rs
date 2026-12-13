@@ -83,6 +83,9 @@ pub(super) enum Task {
         pin_mm: f64,
         gap_mm: f64,
         half_gap: Option<Card>,
+        repair: Card,
+        inspect: Card,
+        reading: Box<Question>,
     },
 }
 
@@ -90,6 +93,7 @@ pub(super) enum Task {
 #[serde(rename_all = "snake_case")]
 pub(in super::super) enum Demonstration {
     TopView,
+    MeasureRim,
     RimPractice,
     HistoryPractice,
     PosePractice,
@@ -115,6 +119,7 @@ impl Demonstration {
                     "hole-edge-clearance".into(),
                 ))
             }
+            Self::MeasureRim => return NativeCommand::Annie(annie::Command::ShowRim),
             Self::TopView => return NativeCommand::Annie(annie::Command::ShowTop),
             Self::Example(Id::Extrude) => files::TutorPreviewAction::Extrude,
             Self::Example(id) => files::TutorPreviewAction::Lesson(id),
@@ -192,7 +197,14 @@ pub(super) struct Recovery {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+pub(super) struct Trace {
+    pub radius: String,
+    pub diameter: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct Course {
+    pub rim_trace: Trace,
     pub rejection: Recovery,
     pub lessons: Vec<Plan>,
     pub conversation: Conversation,
@@ -238,7 +250,7 @@ impl Activity {
     pub(in super::super) fn needs_measurement(self) -> bool {
         matches!(
             self.plan().task,
-            Task::Measure { .. } | Task::Ladder { .. } | Task::Restore { .. }
+            Task::Measure { .. } | Task::Ladder { .. } | Task::Restore { .. } | Task::Bore { .. }
         )
     }
     pub(in super::super) fn restore(self) -> bool {
@@ -267,6 +279,7 @@ impl Activity {
     }
     pub(in super::super) fn demonstration(self, step: Option<Step>) -> Demonstration {
         match (&self.plan().task, step) {
+            (Task::Bore { .. }, Some(Step::Repair)) => Demonstration::Example(Id::Hole),
             (
                 Task::Measure { .. } | Task::Ladder { .. },
                 Some(Step::Inspect | Step::Transfer | Step::Complete),
@@ -277,6 +290,10 @@ impl Activity {
     pub(super) fn question(self, step: Step) -> Option<&'static Question> {
         match step {
             Step::Predict => Some(&self.plan().prediction),
+            Step::Reading => match &self.plan().task {
+                Task::Bore { reading, .. } => Some(reading),
+                _ => None,
+            },
             Step::Transfer => Some(&self.plan().transfer),
             _ => None,
         }
@@ -333,7 +350,10 @@ mod tests {
                     assert!(!line.is_empty() && line.chars().count() <= 110, "{}", p.id);
                 }
             }
-            for q in [&p.prediction, &p.transfer] {
+            for q in [&p.prediction, &p.transfer]
+                .into_iter()
+                .chain(activity.question(Step::Reading))
+            {
                 assert!(q.answer < 2 && q.options[0] != q.options[1]);
                 assert!(q
                     .options
@@ -380,7 +400,17 @@ mod tests {
                     pin_mm,
                     gap_mm,
                     half_gap,
+                    reading,
+                    ..
                 } => {
+                    assert_eq!(p.show, Demonstration::MeasureRim);
+                    let diameter = pin_mm + 2. * gap_mm;
+                    let choices = reading
+                        .options
+                        .each_ref()
+                        .map(|s| s.trim_end_matches(" mm").parse::<f64>().unwrap());
+                    assert!(choices.iter().any(|x| (x - diameter).abs() < 1e-6));
+                    assert!(choices.iter().any(|x| (x - diameter / 2.).abs() < 1e-6));
                     assert!(*gap_mm >= 0. && half_gap.is_some() == (*gap_mm > 0.));
                     (*start_mm, pin_mm + 2. * gap_mm)
                 }

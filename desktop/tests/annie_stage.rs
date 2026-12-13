@@ -493,6 +493,7 @@ impl Trial {
         for k in [
             "phase",
             "first_prediction_correct",
+            "first_reading_correct",
             "first_transfer_correct",
             "muted",
         ] {
@@ -634,6 +635,88 @@ fn annie_performance() {
     private_run("pin-fit-ladder", ladder);
     private_run("deep-pin-fit-ladder", |t| check_ladder(t, 8.));
     private_run("slider-stop", motion);
+}
+
+fn rim_report(t: &mut Trial, radius: f64, trace: Option<&str>) {
+    for _ in 0..80 {
+        let state = t.ui("inspect", json!({}));
+        let m = &state["state"]["annie"]["workbench"]["measure"];
+        if let Some(actual) = m["report"]["selections"][0]["radius"].as_f64() {
+            assert!((actual - radius).abs() < 1e-6, "{m}");
+            assert_eq!(m["targets"][0]["target"]["kind"], "edge");
+            assert_eq!(m["rim_trace"], json!(trace));
+            return;
+        }
+        pause(100);
+    }
+    t.capture("missing-report");
+    panic!("Missing circular measurement");
+}
+fn read_bore(t: &mut Trial, id: &str, challenge: bool) {
+    let (radius, right, wrong, gesture, question, expected) = if id == "C1" {
+        (
+            3.15,
+            "6.3 mm",
+            "3.15 mm",
+            "two fingers",
+            "Is 3.15 mm the diameter?",
+            "belongs to the radius",
+        )
+    } else {
+        (
+            4.15,
+            "4.15 mm",
+            "8.3 mm",
+            "end of a string",
+            "Is 8.3 mm the radius?",
+            "belongs to the diameter",
+        )
+    };
+    t.await_step(id, "inspect");
+    let model = t.model();
+    if challenge {
+        t.click(&["Show me"]);
+        rim_report(t, radius, Some("radius"));
+        t.capture(&format!("{id}-radius"));
+        t.click(&["Trace diameter"]);
+        rim_report(t, radius, Some("diameter"));
+        t.capture(&format!("{id}-diameter"));
+        t.click(&["Trace radius"]);
+        rim_report(t, radius, Some("radius"));
+        t.click(&["Close Measure"]);
+        t.await_step(id, "inspect");
+        assert_eq!(model, t.model());
+    }
+    t.click(&["Measure rim"]);
+    rim_report(t, radius, None);
+    if challenge {
+        t.capture(&format!("{id}-measured"));
+    }
+    t.click(&["Close Measure"]);
+    t.await_step(id, "reading");
+    if challenge {
+        t.click(&[wrong]);
+        t.await_step(id, "reading");
+        t.capture(&format!("{id}-retry"));
+        t.typed(&format!("{id}-gesture"), "Why was I wrong?", gesture, false);
+        t.click(&["Back to task"]);
+        t.typed(&format!("{id}-readback"), question, expected, false);
+        t.click(&["Back to task"]);
+    }
+    t.click(&[right]);
+    t.await_step(id, "transfer");
+    assert_eq!(model, t.model());
+    let state = t.ui("inspect", json!({}));
+    let lesson = &state["state"]["annie"]["workbench"]["lesson"];
+    if challenge {
+        assert_eq!(lesson["first_reading_correct"], false);
+    } else {
+        assert!(lesson["first_reading_correct"].is_boolean());
+    }
+    eprintln!(
+        "Verified {id} radius {radius}, first reading {}, challenge {challenge}",
+        lesson["first_reading_correct"]
+    );
 }
 
 fn private_run(name: &str, exercise: fn(&mut Trial)) {
@@ -1041,6 +1124,8 @@ fn course(t: &mut Trial) {
         .flat_map(|s| s["controls"].as_array().into_iter().flatten())
         .any(|c| c["label"] == "Finish the lesson to see ideas" && c["disabled"] == true));
     t.capture("half");
+    t.typed("radius-before", "What is a radius?", "3.075 mm", false);
+    t.click(&["Back to task"]);
     t.typed(
         "ask-units",
         "Will a 6.1 cm pin fit?",
@@ -1055,7 +1140,7 @@ fn course(t: &mut Trial) {
         false,
     );
     t.bore(6.3);
-    t.await_step("C1", "transfer");
+    read_bore(t, "C1", true);
     t.typed(
         "pin-after",
         "Would a 6.1 mm pin fit?",
@@ -1076,7 +1161,7 @@ fn course(t: &mut Trial) {
         .any(|c| c.starts_with("Open Annie idea:")));
     t.capture("revised");
     t.bore(6.3);
-    t.await_step("C1", "transfer");
+    read_bore(t, "C1", false);
     t.click(&["Can’t tell"]);
     t.await_step("C1", "complete");
     t.save("FitCoupon");
@@ -1113,7 +1198,7 @@ fn course(t: &mut Trial) {
     t.bore(8.6);
     t.await_step("C2", "adjust");
     t.bore(8.3);
-    t.await_step("C2", "transfer");
+    read_bore(t, "C2", true);
     t.click(&["10.2 mm"]);
     t.await_step("C2", "complete");
     t.capture("axle-order");
@@ -1387,7 +1472,7 @@ fn order_lesson(t: &mut Trial) {
     t.await_step("C1", "practice");
     assert!(t.control(&["Wheel order"], None).is_none());
     t.bore(6.3);
-    t.await_step("C1", "transfer");
+    read_bore(t, "C1", false);
     t.click(&["Can’t tell"]);
     t.await_step("C1", "complete");
     t.save("Coupon");

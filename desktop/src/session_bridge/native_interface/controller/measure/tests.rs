@@ -394,3 +394,16 @@ fn measure_connection_labels_match_panel_units_precision_and_signed_local_deltas
         Some("127.000001 mm")
     );
 }
+
+#[test]
+fn rim_demo_ends_on_reselection_or_invalidation() {
+    let mut state = State {
+        rim_trace: Some(true),
+        ..default()
+    };
+    state.select(selected(None));
+    assert_eq!(state.rim_trace, None);
+    state.rim_trace = Some(false);
+    state.invalidate();
+    assert_eq!(state.rim_trace, None);
+}

@@ -225,7 +225,8 @@ fn choose<'a>(
         return (
             Step::Repair,
             match task {
-                Task::Pose { repair, .. }
+                Task::Bore { repair, .. }
+                | Task::Pose { repair, .. }
                 | Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
                 | Task::Restore { repair, .. }
@@ -288,6 +289,10 @@ fn choose<'a>(
                 _ => &COURSE.more,
             };
             return (Step::Adjust, card);
+        }
+        (Task::Bore { inspect, .. }, Phase::Edit) => return (Step::Inspect, inspect),
+        (Task::Bore { reading, .. }, Phase::Observed | Phase::RetryReading) => {
+            return (Step::Reading, &reading.prompt)
         }
         (Task::Ladder { retry, .. }, Phase::Sample(_)) => return (Step::Inspect, retry),
         (Task::Restore { inspect, .. } | Task::Ladder { inspect, .. }, Phase::Edit) => {
@@ -371,7 +376,10 @@ pub(in super::super) fn feedback(
     }
     let question = activity.question(step);
     let card = if let Some(q) = question {
-        if matches!(phase, Phase::RetryPrediction | Phase::RetryTransfer) {
+        if matches!(
+            phase,
+            Phase::RetryPrediction | Phase::RetryReading | Phase::RetryTransfer
+        ) {
             &q.retry
         } else {
             &q.prompt
@@ -464,7 +472,8 @@ pub(in super::super) fn discuss(
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
             (
-                Task::Pose { repair, .. }
+                Task::Bore { repair, .. }
+                | Task::Pose { repair, .. }
                 | Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
                 | Task::Ladder { repair, .. }
@@ -838,6 +847,21 @@ mod tests {
                 "Would a 6.1 mm pin fit?",
                 "0.1 mm per side",
             ),
+            ("annie-print-fit", 6.15, "What is a radius?", "3.075 mm"),
+            (
+                "annie-print-fit",
+                6.3,
+                "Is 3.15 mm the diameter?",
+                "belongs to the radius",
+            ),
+            ("annie-print-fit", 6.3, "Is the diameter 6.15 mm?", "6.3 mm"),
+            ("annie-wheel", 8.3, "Is my radius 4.15mm?", "Yes, 4.15 mm"),
+            (
+                "annie-wheel",
+                8.3,
+                "Is 8.3 mm the radius?",
+                "belongs to the diameter",
+            ),
             ("annie-print-fit", 6.1, "6.1 mm pin", "no spare width"),
             ("annie-print-fit", 6., "6.1 mm pin", "0.1 mm narrower"),
             (
@@ -913,7 +937,7 @@ mod tests {
         }
         assert!(!answer.contains("8.3 mm"));
         assert!(ask("annie-wheel", Some(7.87)).contains("smaller than the 8 mm rod by 0.13 mm"));
-        assert_eq!(ask("annie-wheel", None), COURSE.recover.observation);
+        assert!(ask("annie-wheel", None).contains("round path"));
         assert!(ask("annie-first-design", Some(13.)).contains("13 mm tall"));
         assert!(ask("annie-hole-size", Some(5.)).contains("5 mm across"));
         let a = Activity::for_recipe("annie-select").unwrap();
@@ -987,7 +1011,12 @@ mod tests {
             }
             assert_eq!(grade(8.3, Phase::Predict), Step::Repair);
             assert_eq!(grade(8.15, Phase::Complete), Step::Adjust);
-            if matches!(p.task, Task::Restore { .. } | Task::Ladder { .. }) {
+            if matches!(p.task, Task::Bore { .. }) {
+                assert_eq!(grade(8.3, Phase::Edit), Step::Inspect);
+                assert_eq!(grade(8.3, Phase::Observed), Step::Reading);
+                assert_eq!(grade(8.3, Phase::RetryReading), Step::Reading);
+                assert_eq!(grade(8.3, Phase::ReadRim), Step::Transfer);
+            } else if matches!(p.task, Task::Restore { .. } | Task::Ladder { .. }) {
                 assert_eq!(grade(8.3, Phase::Edit), Step::Inspect);
                 if matches!(p.task, Task::Ladder { .. }) {
                     assert_eq!(grade(8.3, Phase::Sample(0)), Step::Inspect);

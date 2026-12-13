@@ -610,7 +610,7 @@
       "recipe": "annie-print-fit",
       "goal": "Distinguish designed clearance from evidence of free travel. Use a controlled swap to choose what to inspect first.",
       "concept": "print_test",
-      "show": "measure",
+      "show": "measure_rim",
       "task": {
         "kind": "bore",
         "start_mm": 6,
@@ -620,6 +620,33 @@
           "title": "Where does the extra go?",
           "observation": "At {actual} mm you’ve added 0.15 mm in all. The plan asks for 0.3 mm in all.",
           "action": "Two steps of 0.15 make 0.3. Take one more step from here."
+        },
+        "inspect": {
+          "title": "Read the rim like an engineer",
+          "observation": "I see both ends of your opening. The inspector needs a number to compare with the whole pin.",
+          "action": "Choose Measure rim. Look for Radius and Diameter. Close Measure when you’re ready."
+        },
+        "reading": {
+          "prompt": {
+            "title": "One trip across",
+            "observation": "The report gives two numbers in mm. I want the opening from one wall to the other through the center.",
+            "action": "Which distance should I compare with our 6 mm pin?"
+          },
+          "retry": {
+            "title": "Where did your finger stop?",
+            "observation": "That trip starts at the center. The pin fills space on both sides of that dot.",
+            "action": "Trace to the dot and keep going straight. How far in all?"
+          },
+          "options": [
+            "3.15 mm",
+            "6.3 mm"
+          ],
+          "answer": 1
+        },
+        "repair": {
+          "title": "I need to see the whole passage",
+          "observation": "I can’t verify a round path through this plate. An opening on top can hide a floor underneath.",
+          "action": "Check both faces. Keep one centered, plain Through All hole in the 30 by 20 by 8 mm plate."
         }
       },
       "prediction": {
@@ -672,7 +699,7 @@
       "recipe": "annie-wheel",
       "goal": "Conserve total spare width when a rod shifts. Distinguish a total allowance from a per-side requirement.",
       "concept": "radial_gap",
-      "show": "measure",
+      "show": "measure_rim",
       "task": {
         "kind": "bore",
         "start_mm": 8,
@@ -682,6 +709,33 @@
           "title": "Room for the other side",
           "observation": "At {actual} mm there’s just one strip of extra width to share. That’s 0.15 mm in all.",
           "action": "We need a whole strip on each side. Add the missing strip to your drawing first."
+        },
+        "inspect": {
+          "title": "A different job for our ruler",
+          "observation": "Our new axle guide has two openings on the same path. I want to draw its circle starting at the center.",
+          "action": "Measure rim. Find the distance from the center to the wall. Remember it and close Measure."
+        },
+        "reading": {
+          "prompt": {
+            "title": "Start at the dot",
+            "observation": "I’m drawing this circle with a compass. One leg stays in the center and the other touches the wall.",
+            "action": "How far apart should the tips be?"
+          },
+          "retry": {
+            "title": "One leg stays put",
+            "observation": "That number reaches all the way across. I’m putting one tip on the dot in the middle.",
+            "action": "Which length will get my other tip to the wall?"
+          },
+          "options": [
+            "4.15 mm",
+            "8.3 mm"
+          ],
+          "answer": 0
+        },
+        "repair": {
+          "title": "I need to see the whole passage",
+          "observation": "I can’t verify a round path through this plate. An opening on top can hide a floor underneath.",
+          "action": "Check both faces. Keep one centered, plain Through All hole in the 30 by 20 by 8 mm plate."
         }
       },
       "prediction": {
@@ -931,5 +985,9 @@
       "observation": "I see several edges or faces. Which one could tell you how high the parcel stands?",
       "action": "For all three sizes together, clear the picks. In the Browser, open Bodies and pick Body1."
     }
+  },
+  "rim_trace": {
+    "radius": "Radius goes from the dot to one wall.",
+    "diameter": "Diameter crosses the dot to the far wall."
   }
 }
