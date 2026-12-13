@@ -1,4 +1,22 @@
 {
+  "measure_rim": {
+    "base": "M10 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M118 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M226 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M47 64h10M52 59v10M155 64h10M160 59v10",
+    "pick": "M52 64H94M86 59l8 5 -8 5M268 22a42 42 0 1 1 -7 .6M254 19l7 4 -4 7",
+    "result": "M118 64H202M126 59l-8 5 8 5M194 59l8 5 -8 5",
+    "caption": "Radius · Diameter · Edge length"
+  },
+  "measure_precision": {
+    "base": "M21 24H299V50H21ZM21 78H299V104H21ZM40 24v17M80 24v9M120 24v17M160 24v9M200 24v17M240 24v9M280 24v17M40 78v17M80 78v9M120 78v17M160 78v9M200 78v17M240 78v9M280 78v17",
+    "pick": "M200 13V61M224 13V61M200 68V115M224 68V115",
+    "result": "M208 78v9M216 78v9M232 78v9M248 78v9M256 78v9M264 78v9M272 78v9M184 78v9M192 78v9M200 111H224M205 107l-5 4 5 4M219 107l5 4 -5 4",
+    "caption": "Same endpoints · finer scale below"
+  },
+  "measure_delta": {
+    "base": "M40 14H280V114H40ZM113 104a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M173 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M62 91V41M56 48l6 -7 6 7M62 91h35M90 85l7 6 -7 6",
+    "pick": "M116 104H176V24M166 104V94H176M136 101v6M156 101v6M173 84h6M173 64h6M173 44h6",
+    "result": "M116 104L176 24M167 27l9 -3 -1 10",
+    "caption": "Two axis steps · one straight span"
+  },
   "sheet": {
     "base": "M20 20H135V106H20ZM27 27H128V98H27Z",
     "pick": "M145 62h28m-14-7 8 7-8 7",

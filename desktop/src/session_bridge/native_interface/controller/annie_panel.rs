@@ -150,6 +150,9 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::ExplainReading => {
+                    vec![("Explain the digits", Annie(Here(Local::ExplainReading)))]
+                }
                 bench::Turn::Offer => vec![("Predict edit", Annie(Here(Local::Predict)))],
                 bench::Turn::Choose => vec![
                     ("Both change", Annie(Here(Local::Both))),

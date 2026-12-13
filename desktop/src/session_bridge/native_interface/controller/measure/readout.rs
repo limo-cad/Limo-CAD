@@ -60,6 +60,48 @@ pub(super) fn format_value(value: f64, power: i32, units: UnitSystem, state: &St
     }
     text
 }
+/// A single, named comparison for local explanation. Keep the display string
+/// identical to the control. Never estimate a dimension from rounded text.
+#[derive(Clone, Debug, serde::Serialize)]
+pub(in super::super) struct Reading {
+    pub label: &'static str,
+    pub shown: String,
+    pub metric: String,
+    pub rounded: bool,
+}
+
+pub(super) fn reading(state: &State) -> Option<Reading> {
+    let report = state.report.as_ref()?;
+    let (label, value, power) = match (state.selections.as_slice(), report.selections.as_slice()) {
+        ([_, _], [_, _]) => ("Minimum distance", report.distance?, 1),
+        ([target], [p]) => match target.target {
+            MeasurementTarget::Edge { .. } if p.radius.is_some() => ("Diameter", p.radius? * 2., 1),
+            MeasurementTarget::Edge { .. } => ("Length", p.length?, 1),
+            MeasurementTarget::Face { .. } => ("Area", p.area?, 2),
+            MeasurementTarget::Body => ("Size X", p.size?[0], 1),
+            _ => return None,
+        },
+        _ => return None,
+    };
+    if !value.is_finite() {
+        return None;
+    }
+    let precision = state.precision.parse().unwrap_or(3);
+    let primary = value / scale(state.units).0.powi(power);
+    let rounded = precision < 6
+        && (primary * 1_000_000.).round()
+            != (primary * 10f64.powi(precision)).round() * 10f64.powi(6 - precision);
+    Some(Reading {
+        label,
+        shown: format_value(value, power, state.units, state),
+        metric: format!(
+            "{} {}",
+            annie_tutor::mm(value),
+            if power == 2 { "mm²" } else { "mm" }
+        ),
+        rounded,
+    })
+}
 pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
     let Some(report) = &state.report else {
         return vec![];

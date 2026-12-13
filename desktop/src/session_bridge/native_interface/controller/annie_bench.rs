@@ -15,6 +15,7 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    ExplainReading,
     Offer,
     Choose,
     Track,
@@ -125,6 +126,7 @@ pub(crate) enum Local {
     Open,
     Pick,
     Report,
+    ExplainReading,
     History,
     Measure,
     Predict,
@@ -147,6 +149,7 @@ pub(super) struct Answers {
     study: intent::Study,
     pick: Response,
     report: Response,
+    display: Option<Response>,
     history: Response,
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
@@ -311,7 +314,15 @@ impl Circle {
 }
 impl Answers {
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
-        self.study.turn(page, topic, query)
+        let turn = self.study.turn(page, topic, query);
+        if page == Local::Report
+            && topic.is_none()
+            && self.display.is_some()
+            && turn != Some(Turn::Check)
+        {
+            return Some(Turn::ExplainReading);
+        }
+        turn
     }
     pub(super) fn reply(&self, q: Query) -> Response {
         match q {
@@ -337,6 +348,10 @@ impl Answers {
                 .unwrap_or_else(|| simple("need_block")),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson("precision") => self
+                .display
+                .clone()
+                .unwrap_or_else(|| simple("try_precision")),
             Query::Lesson("history" | "missing") => self.history.clone(),
             Query::Reading { .. }
             | Query::Size(Size::Pin, _)
@@ -496,6 +511,23 @@ fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Response
     };
     Some((card(key, Some(id), &vars), None))
 }
+fn explain_display(reading: &measure::Reading) -> Response {
+    let key = if reading.rounded {
+        "rounded"
+    } else {
+        "display"
+    };
+    card(
+        key,
+        None,
+        &[
+            ("{label}", reading.label.into()),
+            ("{shown}", reading.shown.clone()),
+            ("{metric}", reading.metric.clone()),
+        ],
+    )
+}
+
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     let (_, _, view, _) = native_viewport::interface_view(world);
     let scene = native_viewport::interface_geometry(world).scene;
@@ -510,6 +542,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         pick: simple("none"),
         history,
         report,
+        display: annie_live::last_reading(world, receipt).map(explain_display),
         selection: None,
         circle: None,
     };
@@ -584,6 +617,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     }
     let answer = match s.page {
         Local::Report => &s.answers.report,
+        Local::ExplainReading => s.answers.display.as_ref()?,
         Local::History => &s.answers.history,
         _ => &s.answers.pick,
     };

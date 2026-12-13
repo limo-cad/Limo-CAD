@@ -756,6 +756,9 @@ pub(super) fn paint(
         let title = format!("{} · {}", row.group, label);
         let icon = match row.action {
             Action::Lesson(id) => feature::guide_icon(id),
+            Action::Directory(Choice::Guide(
+                "measure_rim" | "measure_precision" | "measure_delta",
+            )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,
             Action::Directory(Choice::Guide("history" | "history_edit")) => Icon::History,
@@ -993,6 +996,9 @@ mod tests {
         }
         state.group = None;
         for (q, id) in [
+            ("secondary units", "measure_precision"),
+            ("radius diameter", "measure_rim"),
+            ("XYZ delta", "measure_delta"),
             ("bolt circle", "drawing_bolt_circle"),
             ("poCKet", "cam_pocket2d"),
             ("chain dimension", "drawing_chain_dimension"),

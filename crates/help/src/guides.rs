@@ -87,6 +87,9 @@ mod tests {
             assert!(result.demonstrations.is_empty());
         }
         for (query, id) in [
+            ("secondary units", "measure_precision"),
+            ("XYZ delta", "measure_delta"),
+            ("round opening", "measure_rim"),
             ("bolt circle", "drawing_bolt_circle"),
             ("baseline dimension", "drawing_baseline_dimension"),
             ("thread milling", "cam_thread"),

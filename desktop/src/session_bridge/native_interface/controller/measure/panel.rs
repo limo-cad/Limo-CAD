@@ -234,9 +234,18 @@ pub(super) fn paint(
     // Keep results above the footer and leave the CAD navigation bar clear.
     // At 175% a short panel still needs its heading and all three rim
     // readings on the same page. Use this pitch for layout and paging alike.
-    let row_height = if compact { 22. } else { 24. };
+    // Both units belong to a single copy button. A second baseline keeps the
+    // conversion visible at high scale, without covering more of the part.
+    let paired = row_list.iter().any(|row| row.value.contains(" ("));
+    let row_height = if paired {
+        36.
+    } else if compact {
+        22.
+    } else {
+        24.
+    };
     let capacity = ((h - rows_y - 56. - offset) / row_height).floor().max(1.) as usize;
-    let col = if narrow { 91. } else { 124. };
+    let col = if narrow { 86. } else { 119. };
     state.scroll = state.scroll.min(row_list.len().saturating_sub(capacity));
     if row_list.is_empty() {
         let prompt = if state.message.is_empty() {
@@ -281,8 +290,13 @@ pub(super) fn paint(
                 world,
                 camera,
                 &format!("measure-label-{index}"),
-                chrome::rect(x + 10., top + 4., col - 12., row_height - 4.),
-                &row.label,
+                chrome::rect(x + 10., top + (row_height - 14.) * 0.5, col - 12., 16.),
+                match row.label.as_str() {
+                    "Minimum distance" if narrow => "Min distance",
+                    "Maximum distance" if narrow => "Max distance",
+                    "Center distance" if narrow => "Center span",
+                    _ => &row.label,
+                },
                 if narrow { 10. } else { 12. },
                 72,
             );
@@ -295,7 +309,7 @@ pub(super) fn paint(
                 camera,
                 &format!("measure-row-{index}"),
                 control,
-                Some(&row.value),
+                Some(&row.value.replace(" (", "\n(")),
                 NativeCommand::Measure(state.generation, Command::Copy(index)),
                 chrome::rect(x + col, top, w - col - 10., row_height),
                 None,

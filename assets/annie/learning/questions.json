@@ -18,6 +18,14 @@
   },
   "routes": [
     {
+      "intent": "precision",
+      "phrases": [
+        "precision", "rounding", "rounded", "decimal places", "fewer digits",
+        "more digits", "secondary units", "two units", "also show", "why two numbers",
+        "why did the number change", "where did the decimal go", "did the hole shrink"
+      ]
+    },
+    {
       "intent": "pins_warning",
       "phrases": [
         "why is it red",
@@ -544,6 +552,11 @@
     }
   ],
   "cards": {
+    "precision": {
+      "title": "A different ruler",
+      "observation": "Measure can round two different sizes to the same number. More digits won’t make a printer more accurate.",
+      "action": "Keep the same picks. Change Precision from zero to three. Did the model change or just the reading?"
+    },
     "write": {
       "title": "Ask me about this part",
       "observation": "Try “{example}” I can check one size in mm.",

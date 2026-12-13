@@ -493,3 +493,38 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
         }
     }
 }
+
+#[test]
+fn measure_display_changes_do_not_cancel_a_pending_pick_or_change_the_answer() {
+    let mut state = State::default();
+    state.select(selected(None));
+    let pending = state.selection_generation;
+    let old_controls = state.generation;
+    state.message = "Measuring…".into();
+    state.choose(Field::Precision, "0".into());
+    state.choose(Field::Secondary, "in".into());
+    state.choose(Field::Delta, "none".into());
+    assert_eq!(pending, state.selection_generation);
+    assert_ne!(old_controls, state.generation);
+    assert_eq!(state.message, "Measuring…");
+    state.report = Some(MeasurementReport {
+        selections: vec![MeasurementProperties {
+            radius: Some(3.15),
+            ..default()
+        }],
+        ..default()
+    });
+    let whole = readout::reading(&state).unwrap();
+    assert_eq!(whole.shown, "6 mm (0 in)");
+    assert!(whole.rounded);
+    assert_eq!(whole.metric, "6.3 mm");
+    state.choose(Field::Precision, "3".into());
+    let precise = readout::reading(&state).unwrap();
+    assert_eq!(precise.shown, "6.300 mm (0.248 in)");
+    assert!(!precise.rounded);
+    assert_eq!(precise.metric, whole.metric);
+    state.choose(Field::Filter, "body".into());
+    assert_ne!(pending, state.selection_generation);
+    assert!(readout::reading(&state).is_none());
+    assert!(state.selections.is_empty());
+}
