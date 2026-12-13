@@ -232,7 +232,10 @@ pub(super) fn paint(
     }
     let row_list = rows(state, units);
     // Keep results above the footer and leave the CAD navigation bar clear.
-    let capacity = ((h - rows_y - 56. - offset) / 24.).floor().max(1.) as usize;
+    // At 175% a short panel still needs its heading and all three rim
+    // readings on the same page. Use this pitch for layout and paging alike.
+    let row_height = if compact { 22. } else { 24. };
+    let capacity = ((h - rows_y - 56. - offset) / row_height).floor().max(1.) as usize;
     let col = if narrow { 91. } else { 124. };
     state.scroll = state.scroll.min(row_list.len().saturating_sub(capacity));
     if row_list.is_empty() {
@@ -262,13 +265,13 @@ pub(super) fn paint(
         .take(capacity)
         .enumerate()
     {
-        let top = y + rows_y + offset + visible as f32 * 24.;
+        let top = y + rows_y + offset + visible as f32 * row_height;
         if row.value.is_empty() {
             state.widgets.text(
                 world,
                 camera,
                 &format!("measure-section-{index}"),
-                chrome::rect(x + 12., top, w - 24., 24.),
+                chrome::rect(x + 12., top, w - 24., row_height),
                 &row.label,
                 12.,
                 72,
@@ -278,7 +281,7 @@ pub(super) fn paint(
                 world,
                 camera,
                 &format!("measure-label-{index}"),
-                chrome::rect(x + 10., top + 4., col - 12., 21.),
+                chrome::rect(x + 10., top + 4., col - 12., row_height - 4.),
                 &row.label,
                 if narrow { 10. } else { 12. },
                 72,
@@ -294,7 +297,7 @@ pub(super) fn paint(
                 control,
                 Some(&row.value),
                 NativeCommand::Measure(state.generation, Command::Copy(index)),
-                chrome::rect(x + col, top, w - col - 10., 24.),
+                chrome::rect(x + col, top, w - col - 10., row_height),
                 None,
                 72,
             )?;

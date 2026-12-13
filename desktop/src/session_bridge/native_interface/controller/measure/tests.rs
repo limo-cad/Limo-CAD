@@ -428,6 +428,31 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
     };
     for scale in [1., 1.5, 1.75] {
         let (width, height) = (1360. / scale, 860. / scale);
+        state.rim_trace = None;
+        state.widgets.begin();
+        paint(
+            &mut world,
+            camera,
+            &mut state,
+            UnitSystem::Mm,
+            width,
+            height,
+        )
+        .unwrap();
+        state.widgets.finish(&mut world);
+        for label in ["Length", "Radius", "Diameter"] {
+            let index = rows(&state, UnitSystem::Mm)
+                .iter()
+                .position(|row| row.label == label)
+                .unwrap();
+            assert!(
+                state
+                    .widgets
+                    .entity(&format!("measure-row-{index}"))
+                    .is_some(),
+                "{label} belongs on the first page at {scale}"
+            );
+        }
         for diameter in [false, true, false] {
             state.rim_trace = Some(diameter);
             state.widgets.begin();
