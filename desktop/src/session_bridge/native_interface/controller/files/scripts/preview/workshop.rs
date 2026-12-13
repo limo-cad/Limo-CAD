@@ -652,8 +652,10 @@ mod tests {
             assert!(page.pdf.starts_with(b"%PDF-") && page.pdf.len() > 1000);
             assert_eq!((image.width(), image.height()), (1020, 1320));
             let pixels = image.data.unwrap();
+            let (rgba, remainder) = pixels.as_chunks::<4>();
+            assert!(remainder.is_empty(), "partial RGBA pixel on {}", s.key);
             assert!(
-                pixels.chunks_exact(4).filter(|p| p[0] < 100).count() > 1000,
+                rgba.iter().filter(|p| p[0] < 100).count() > 1000,
                 "{}",
                 s.key
             );

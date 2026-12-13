@@ -1159,6 +1159,11 @@ fn fit_lesson(t: &mut Trial) {
     let l = t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"].clone();
     assert_eq!(l["first_prediction_correct"], false);
     assert_eq!(l["first_transfer_correct"], false);
+    t.save("RetestedLadder");
+    assert_eq!(
+        fs::read(t.directory.join("ShortLadder.limo")).unwrap(),
+        source
+    );
 }
 
 fn check_ladder(t: &mut Trial, depth: f64) {
