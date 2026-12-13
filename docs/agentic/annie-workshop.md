@@ -31,10 +31,11 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
 | [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Help → Annie’s workshop → C3 → Open CAD job |
+| [C3b](../../assets/annie/learning/tutor/fit.md#c3b) | Where will the printer have to make a roof? | A1 and C1 | Help → Annie’s workshop → C3b → Open CAD job |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
 
-**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, B5, C1, C2 and C3 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
+**Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, B5, C1, C2, C3 and C3b use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In the other lessons, close the demonstration before working on your design. A demonstration may teach a single skill on a different part.
 
 **Other cards.** C4 uses a script that checks its own results. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
 
@@ -268,6 +269,24 @@ For example, a parent can require three free passes and sideways play at or belo
 
 </details>
 
+### C3b · Which way is the tunnel?
+
+**Idea and entry** Start after A1 and C1, or bring a learner who can point through a hole. We’re making a guide for a cart pin. A hole with the same drawing diameter can need a roof in one build direction. Keep the diameter, pin and travel fixed this time. Use the [separate sheet](../../assets/annie/learning/sheets/C3b.svg) from **Help → Annie’s workshop → C3b → Print sheet**. This supplement is outside the 26-page PDF.
+
+**Prediction** “Build up from the table, one thin layer at a time. Which way would you point this hole to give it a roof over empty space?” Ask the learner to show what holds the next strand before offering choices. A learner may see a round opening on the screen and conclude the printer will draw complete circles either way.
+
+**Action** Choose **Open CAD job → Run in new design**. Save the starting block separately. Switch to Front. Ask Annie “Did I turn the block?” Then try a 90° spin about Z in MoveCopy1. Ask again. Ask for a gesture that brings the two openings level. Set Z back to zero and try X at 45°, then 90°. Keep the Y translation at 8 mm. Apply each edit. Save the last result under a second name.
+
+**Hint** “Can you touch both ends of the tunnel at the same height?” The camera can see something new without moving the hole. A spin can move the block without changing the direction of the tunnel. At 45° one end is still higher. Ask “What if I set X to 60 degrees?” On this 8 mm trip the two ends would differ in height by 4 mm. The question leaves the model alone. After the quarter turn ask “Where is the roof?” Let the learner trace it.
+
+**Show me** [Watch a different block](../../examples/scripts/annie-pose-show.limo.jsonc) turn in a separate design. Its 8.3 mm hole belongs to a different pin. Find the edge that ends up on the bed. Return with **Previous document** and check the original opening.
+
+**CAD check** The [practice script](../../examples/scripts/annie-print-pose.limo.jsonc) starts one 30 × 20 × 8 mm solid. The unsuppressed steps must be sketch, extrude, simple 6.3 mm through hole and one Move/Copy on the same body, all rebuilt. The [check](../../desktop/src/session_bridge/native_interface/controller/annie_tutor/pose.rs) compares the six oriented planes, two circular inner edges and connecting wall with the committed transform on the current document and revision. To pass, the original 20 mm direction must point up. The two centers then sit 10 mm above the bed, 8 mm apart. Rotation around the vertical after tipping is fine. Orbiting, spinning the flat block, a preview, a copied body or a changed bore cannot earn transfer.
+
+**Easier** Put a paper tube on the table. The learner points down it, then across it. The adult handles the fields. Let a gesture count as a prediction. **Stretch** Find how far the empty span reaches at three heights in the [two exports](../../examples/annie/orientation/README.md). Decide if a slicer adding support would change the comparison.
+
+**Transfer** Imagine a second hole straight down near one end of the standing block. Point both ways before tipping it back. Which tunnel gets the roof? Ask for a reason before crediting the choice. Use [the follow-up cases](../../assets/annie/learning/tutor/fit.md#c3b) to distinguish a remembered answer from a usable explanation. Check the actual poses in the slicer before recording a physical trial below. A predicted catch can be wrong.
+
 ### Parent bench check
 
 A parent operates the printer, handles small parts and holds the pin. Use cooled parts and stop at resistance. Check the slicer toolpaths and supports first. For an orientation comparison use identical coupons and the same pin. Change only the bore axis relative to the bed and record any unavoidable support changes. Test longer engagement separately. Record each specimen, including failures. Leave unmeasured values blank.
@@ -359,4 +378,4 @@ Future, unscheduled work. Developer checks do not establish what either child le
 
 ## For course authors
 
-Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the eleven guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.
+Follow the [review guide](../../assets/annie/learning/README.md). Edit guided order, goals, words, choices and demonstrations in the [course file](../../assets/annie/learning/course.json). Keep stable lesson IDs when moving entries. The [recipe registry](../../crates/recipes/src/lib.rs) bundles the [editable scripts](../../examples/scripts). Keep the twelve guided checks distinct from the fresh cases in this guide. After an edit, test both choices, a wrong model change, corrected geometry and the next tab. Compare the spoken words with the on-screen choices.
