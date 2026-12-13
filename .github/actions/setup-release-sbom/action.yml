@@ -36,7 +36,9 @@ runs:
           printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
         fi
         if [[ "$asset" == *.zip ]]; then
-          unzip -q "$archive" -d "$tool_dir"
+          LIMO_SBOM_ARCHIVE="$archive" LIMO_SBOM_TOOL_DIR="$tool_dir" \
+            powershell.exe -NoLogo -NoProfile -NonInteractive -Command \
+              'Expand-Archive -LiteralPath $env:LIMO_SBOM_ARCHIVE -DestinationPath $env:LIMO_SBOM_TOOL_DIR -Force -ErrorAction Stop'
         else
           tar -xJf "$archive" -C "$tool_dir"
         fi

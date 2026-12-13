@@ -624,6 +624,11 @@ impl OcctKernel {
         Self::on(limo_kernel_selected())
     }
 
+    /// Create an empty temporary kernel using this document's backend.
+    pub fn empty_same_kind(&self) -> Result<Self, OcctError> {
+        Self::on(self.uses_limo_kernel())
+    }
+
     /// A kernel of the kind asked for, whatever the process has selected.
     fn on(limo: bool) -> Result<Self, OcctError> {
         static NEXT_GEOMETRY_OWNER: AtomicU64 = AtomicU64::new(1);
@@ -667,7 +672,7 @@ impl OcctKernel {
         if let Some(limo) = &self.limo {
             // Bodies of the Limo kernel are plain shared values: a
             // snapshot is another kernel holding the same ones.
-            let mut result = Self::new()?;
+            let mut result = self.empty_same_kind()?;
             result.limo = Some(Box::new(limo.snapshot(&ids)));
             return Ok(DetachedDrawingKernel(result));
         }
@@ -675,7 +680,7 @@ impl OcctKernel {
             .shapes()?
             .drawing_snapshot(&ids)
             .map_err(|error| OcctError(error.to_string()))?;
-        let mut result = Self::new()?;
+        let mut result = self.empty_same_kind()?;
         result.inner = inner;
         Ok(DetachedDrawingKernel(result))
     }
@@ -896,12 +901,12 @@ impl OcctKernel {
             if let Some(error) = failed(&after) {
                 return Err(error);
             }
-            let mut branch = Self::new()?;
+            let mut branch = self.empty_same_kind()?;
             branch.limo = Some(Box::new(replay));
             branch.successful_jobs = Some(next);
             return Ok((branch, consumer_id, keys));
         }
-        let mut branch = Self::new()?;
+        let mut branch = self.empty_same_kind()?;
         for job in &jobs[..at] {
             branch
                 .inner
