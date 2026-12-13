@@ -78,7 +78,11 @@ impl Sheet {
             .map_or(self.key, |(s, _)| s)
     }
     fn prepare(&self) -> Result<(Page, Image), String> {
-        Page::prepare_with_preview(self.title().into(), self.svg, |tree| {
+        Self::render(self.title(), self.svg)
+    }
+
+    fn render(title: &str, svg: &str) -> Result<(Page, Image), String> {
+        Page::prepare_workbook(title.into(), svg, |tree| {
             let (width, height) = (1020, 1320);
             let mut pixels = resvg::tiny_skia::Pixmap::new(width, height)
                 .ok_or("Workbook image allocation failed")?;
@@ -649,33 +653,50 @@ mod tests {
                     "{id}"
                 );
             }
-            let (page, image) = s.prepare().unwrap_or_else(|e| panic!("{}: {e}", s.key));
-            assert!(
-                (page.size_mm[0] - 215.9).abs() < 0.01 && (page.size_mm[1] - 279.4).abs() < 0.01
-            );
-            assert!(page.pdf.starts_with(b"%PDF-") && page.pdf.len() > 1000);
-            assert_eq!((image.width(), image.height()), (1020, 1320));
-            let pixels = image.data.unwrap();
-            let (rgba, remainder) = pixels.as_chunks::<4>();
-            assert!(remainder.is_empty(), "partial RGBA pixel on {}", s.key);
-            // C3b passed the ink-count test with the ends of sentences cut
-            // off. Check the rendered page after font substitution. Leave
-            // at least 12 points (20 px at this preview scale) clear.
-            for (index, p) in rgba.iter().enumerate() {
-                if p[0] < 100 && p[3] > 128 {
-                    let (x, y) = (index % 1020, index / 1020);
-                    assert!(
-                        (20..1000).contains(&x) && (20..1300).contains(&y),
-                        "ink at ({x}, {y}) in the print margin on {}",
-                        s.key
-                    );
-                }
-            }
-            assert!(
-                rgba.iter().filter(|p| p[0] < 100).count() > 1000,
-                "{}",
-                s.key
-            );
+            check_page(s, s.svg);
         }
+    }
+
+    #[test]
+    fn annie_workbook_keeps_lines_on_paper_with_wide_fallback_fonts() {
+        // Reproduce a machine without the three faces used for layout,
+        // including pages that need multiple font runs for one line.
+        for s in SHEETS {
+            let fallback = s
+                .svg
+                .replace("Calibri,", "Fira Mono,")
+                .replace("Corbel,", "Fira Mono,")
+                .replace("Consolas,", "Fira Mono,");
+            check_page(s, &fallback);
+        }
+    }
+
+    fn check_page(s: &Sheet, svg: &str) {
+        let (page, image) =
+            Sheet::render(s.title(), svg).unwrap_or_else(|e| panic!("{}: {e}", s.key));
+        assert!((page.size_mm[0] - 215.9).abs() < 0.01 && (page.size_mm[1] - 279.4).abs() < 0.01);
+        assert!(page.pdf.starts_with(b"%PDF-") && page.pdf.len() > 1000);
+        assert_eq!((image.width(), image.height()), (1020, 1320));
+        let pixels = image.data.unwrap();
+        let (rgba, remainder) = pixels.as_chunks::<4>();
+        assert!(remainder.is_empty(), "partial RGBA pixel on {}", s.key);
+        // C3b passed the ink-count test with the ends of sentences cut
+        // off. Check the rendered page after font substitution. Leave
+        // at least 12 points (20 px at this preview scale) clear.
+        for (index, p) in rgba.iter().enumerate() {
+            if p[0] < 100 && p[3] > 128 {
+                let (x, y) = (index % 1020, index / 1020);
+                assert!(
+                    (20..1000).contains(&x) && (20..1300).contains(&y),
+                    "ink at ({x}, {y}) in the print margin on {}",
+                    s.key
+                );
+            }
+        }
+        assert!(
+            rgba.iter().filter(|p| p[0] < 100).count() > 1000,
+            "{}",
+            s.key
+        );
     }
 }
