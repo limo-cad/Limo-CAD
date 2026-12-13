@@ -984,6 +984,11 @@ pub fn caption(locale: &str, key: &str) -> String {
     }
 }
 pub fn page(locale: &str, id: Id) -> Page {
+    let locale = if LOCALES.contains(&locale) {
+        locale
+    } else {
+        "en"
+    };
     let key = format!("{}.instructions", id.key());
     let values = catalog()[locale][&key]
         .as_array()
