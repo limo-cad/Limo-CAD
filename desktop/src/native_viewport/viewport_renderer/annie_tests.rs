@@ -74,6 +74,14 @@ fn wrong_prediction_and_explanation_change_the_silhouette_and_eyes() {
     let curious = hold(AnnieExpression::Curious);
     let verified = hold(AnnieExpression::Encourage);
     let why = hold(AnnieExpression::Explain);
+    // Test the visible silhouette in casting space, with the same shoulder
+    // and elbow offsets as the rig. A changed joint alone can be imperceptible.
+    let height = |j: &[Transform; COUNT]| {
+        let arm = j[ARMS + 1].rotation;
+        (arm * (Vec3::X * 16. + j[ELBOWS + 1].rotation * Vec3::new(0., -21., 1.5))).y
+    };
+    assert!(height(&verified) - height(&question) > 24.);
+    assert!(verified[PUPILS].translation.x > question[PUPILS].translation.x);
     assert_ne!(question[LIDS + 1], curious[LIDS + 1]);
     assert_ne!(question[ELBOWS + 1], curious[ELBOWS + 1]);
     assert_ne!(question[PUPILS], curious[PUPILS]);

@@ -1130,7 +1130,7 @@ impl State {
             body_id: finding
                 .body_id
                 .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),
-            teaching: in_lesson,
+            teaching: in_lesson || turn.is_some(),
             viseme: interaction.job.as_ref().and_then(annie_voice::Job::viseme),
             expression: if matches!(
                 topic,

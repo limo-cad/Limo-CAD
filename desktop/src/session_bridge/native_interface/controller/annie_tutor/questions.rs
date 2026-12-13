@@ -65,6 +65,7 @@ pub(in super::super) enum Size {
     Width,
     Height,
     Center,
+    Cupboard,
 }
 
 impl Default for Query {
@@ -139,7 +140,7 @@ fn rotation_x(text: &str) -> Option<u8> {
 
 // Accept an absolute dimension, never an increment, a conversion or two
 // simultaneous changes. Reject unrecognized words in numerical questions.
-fn magnitude(number: &str) -> Option<f64> {
+pub(in super::super) fn magnitude(number: &str) -> Option<f64> {
     if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
         || number
             .split_once('.')
