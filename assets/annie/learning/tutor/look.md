@@ -106,3 +106,36 @@ Try this after A2 or with a partner who can drive Measure. Bring a scrap of stri
 On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the length around it is about 19.792 mm. A 6.1 mm pin would leave 0.1 mm per side when centered at this entrance. A 6 mm opening is 0.1 mm too small across for that same pin. An exterior rim on a post gives no evidence of a hole. The low wheel leaves no nominal space around the 6 mm pin. The larger wheel gives 0.15 mm per side at the mouth. An 8 mm axle has the same 0.15 mm of space on either side in B and C when centered. A [capped guide](../../../../examples/annie/guide-ends/GuideB.limo) can still stop a pin. Check the other end, the route and the cooled pair with an adult.
 
 </details>
+
+### A2c
+
+#### The gap that went missing
+
+**Start after A2 or with a partner who can pick a rim.** Use copies of the [coupon](../../../../examples/annie/print-fit.limo) and [pin](../../../../examples/annie/print/FitPin.limo) in ordinary tabs. The job is to decide whether the pin has any room at the entrance. A rounded number can hide the very difference you are looking for. This is a partner check. Leave the guided CAD job closed.
+
+**Ask before showing the second reading.** “Both of these say six. Would you send them to the printer yet? What else would you want to see?” Give the learner time to disagree. Ask them to point to the two places that must pass each other.
+
+**Try.** In Top view, open Measure. Pick the rim of the coupon away from the seam. Find Diameter. Change Precision to zero decimal places. Repeat for the pin in its tab. Write one number for each. Leave the hole and the pin features alone.
+
+- **If the learner says they are the same size**, cover the digits after the decimal on two paper labels reading 6.000 and 6.300. “What could I be hiding?” Uncover just one more digit on each.
+- **If the learner uses Length**, walk a finger around the rim. “That’s the walk around. Which trip would the pin have to fit across?” Wait for them to pick the reading.
+- **If they say three places makes the hole wider**, point to the last feature in Design History. Predict what would be added there by a real edit. Switch Precision back and forth without changing the selection.
+
+**Show me.** With Annie off, use **Help → Find a tool** and search for `secondary units`. Open **Measure precision and units**. Choose **Show me**, then **Check result**. Two marks stay put as the scale gains divisions. Return to the coupon. With Annie on before your own measurement, close Measure and choose **Ask here → Last measure → Explain the digits**. Pick a different face and ask again. Which earlier reading is Annie talking about?
+
+**Check in CAD.** At three places, Diameter should be 6.300 mm on the hole and 6.000 mm on the pin. Selecting Inches as a second unit adds 0.248 in and 0.236 in. A change of display leaves the two model histories alone. Ask which pair of readings the learner would subtract and why. Use the values in the same units and keep extra digits through the subtraction.
+
+**Easier start.** Hide and reveal the labels. Let the learner operate Precision while a partner manages the two tabs. Accept “I need another digit” with a demonstration. No subtraction is required.
+
+**Stretch.** Slide a paper pin all the way to one side of a drawn opening. Where is the whole 0.300 mm now? Centre the pin again. Each side has 0.150 mm of nominal room. Why could a real pair still stick? A physical verdict needs a cooled pair checked with an adult and a record of the print settings.
+
+**Transfer without a hint.** Hand over copies of [Opening A](../../../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../../../examples/annie/rounding/OpeningB.limo) in either order. Leave the pin alone. At zero places both holes read 6 mm. Ask the learner to pick a test, identify the one that can admit the rigid pin on diameter alone, and demonstrate how to reverse their test without undoing an edit.
+
+<details>
+<summary>What counts as independent evidence?</summary>
+
+To make a fresh pair, edit Hole1 on two separate copies of the coupon. Pick diameters on opposite sides of 6 mm that both round to 6 mm, for example 5.8 mm and 6.2 mm. Swap their order. Ask the learner to show you a way to reverse the decision by changing just one part.
+
+The learner requests a finer reading or checks the two driving dimensions before declaring a fit. They identify 5.900 mm as 0.100 mm too small and 6.100 mm as having 0.100 mm of room across. A child can point to the bigger opening and explain which digit gave it away. Record which hint or action a partner supplied. Finding the answer after seeing **Compare** is supported practice. Use a new pair for an independent check.
+
+</details>
