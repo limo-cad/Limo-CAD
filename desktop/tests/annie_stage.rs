@@ -12,6 +12,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "annie_stage/cupboard.rs"]
+mod cupboard;
+
 struct Trial {
     app: Child,
     replies: mpsc::Receiver<String>,
@@ -2562,7 +2565,12 @@ fn annie_body_and_tab() {
         t.attach_published(false);
         assert_ne!(source, t.session);
         assert!(t.control(&["Close answer"], None).is_none());
-        t.click(&["Previous document"]);
+        t.click(&[
+            "Give a printed pin room",
+            "Practice.limo",
+            "Practice",
+            "Previous document",
+        ]);
         t.attach_new();
         assert_eq!(source, t.session);
         assert!(t.control(&["Close answer"], None).is_none());

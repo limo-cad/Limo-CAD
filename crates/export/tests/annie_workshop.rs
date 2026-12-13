@@ -341,3 +341,56 @@ fn annie_same_tunnel_gets_a_roof_on_its_long_edge() {
         assert_eq!(widths[3], 0.);
     }
 }
+
+#[test]
+fn a_quarter_turn_changes_which_shelf_edge_must_clear_the_frame() {
+    let shelf = Mesh::read(
+        "Shelf",
+        include_bytes!("../../../examples/annie/cupboard/Shelf.3mf"),
+        [27., 25., 10.],
+        0,
+    );
+    let frame = Mesh::read(
+        "Frame",
+        include_bytes!("../../../examples/annie/cupboard/Frame.3mf"),
+        [39., 34., 4.],
+        1,
+    );
+    assert!((shelf.volume - 6750.).abs() < 1e-4);
+    assert!((frame.volume - 2080.).abs() < 1e-4);
+    assert!((frame.bed_area - 520.).abs() < 1e-4);
+    // Read both rectangle loops at the bed and the top. A misplaced or
+    // tapered aperture could preserve the bounding box and the hole count.
+    let span = |mesh: &Mesh, i: usize| {
+        let mut xx: Vec<f64> = mesh.vertices.iter().map(|v| v[i]).collect();
+        xx.sort_by(f64::total_cmp);
+        xx.dedup_by(|x, y| (*x - *y).abs() < 1e-5);
+        xx
+    };
+    let mut room = [0.; 2];
+    for (i, inner) in [31., 26.].into_iter().enumerate() {
+        let edges = span(&frame, i);
+        assert_eq!(edges.len(), 4);
+        assert!((edges[1] - edges[0] - 4.).abs() < 1e-5);
+        assert!((edges[3] - edges[2] - 4.).abs() < 1e-5);
+        room[i] = edges[2] - edges[1];
+        assert!((room[i] - inner).abs() < 1e-5);
+    }
+    for z in [0., 4.] {
+        let x = span(&frame, 0);
+        let y = span(&frame, 1);
+        for [i, j] in [[1, 1], [2, 1], [2, 2], [1, 2]] {
+            assert!(frame.vertices.iter().any(|p| (p[0] - x[i]).abs() < 1e-5
+                && (p[1] - y[j]).abs() < 1e-5
+                && (p[2] - z).abs() < 1e-5));
+        }
+    }
+    let [width, depth] = [0, 1].map(|i| {
+        let sides = span(&shelf, i);
+        assert_eq!(sides.len(), 2);
+        sides[1] - sides[0]
+    });
+    assert!(room[0] > width && room[0] > depth);
+    assert!((room[1] - depth - 1.).abs() < 1e-5);
+    assert!((room[1] - width + 1.).abs() < 1e-5);
+}

@@ -74,3 +74,35 @@ tile     |-------------------------------|
 **“I’ll turn it sideways.”** “Let’s find a door where your idea wins.” Give a 9 wide by 21 high opening. Roll the tile onto the long edge, leading with a face now 8 wide by 20 high. Ask the child to draw which way is up. This move changes the part’s pose. Orbiting the camera leaves that job undone.
 
 **“What about exactly 20 by 8?”** The ideal rectangles match edge to edge. There is zero spare room. If “fits” means positive clearance, it fails. If it means no overlap in an exact drawing, it meets that test. Agree on the meaning before scoring. Save the physical question for C1.
+
+## A2b
+
+### Whose number is it?
+
+Try this after A2 or with a partner who can drive Measure. Bring a scrap of string, a paper disk and a copy of the [coupon](../../../../examples/annie/print-fit.limo). The disk can be any size. The screen has its own numbers. Start in Top with Annie on and Creative off. Use the everyday workbench. Leave the guided lesson closed.
+
+**First promise.** “I want a strip around a circle and a rod that goes across it. Can I use the same number for both?” Let the learner choose one job first. Invite them to point before touching a control.
+
+**Show me.** Put one end of the string at the center of the disk. Reach the rim. Walk the same distance again on the other side of the center. Put a second piece around the edge. Now choose the circle around the opening on the coupon. In **Ask here** try **My pick**, then **Measure pick**. Show the radius beside the full length. Which trip did each number describe? Close Measure.
+
+**Switch the target without changing the part.** Pick the broad flat face beside the opening. Choose **Ask here** again. The learner may expect every number on the screen to describe the face now. “Could we have two true answers about two different things?” Toggle **My pick** and **Last measure**. Have the learner point to the target of each answer. Only the earlier rim reading used Measure. Hand control back before choosing what to measure next.
+
+| If the learner says | Try this next | Look for |
+|---|---|---|
+| “It says Body1 so it’s all of it.” | Touch just one edge. Ask whether the name belongs to the edge or its owner. | A border traced with string, a patch covered with paper, a whole solid picked in the Browser. |
+| “The big number is the rod.” | Unwrap the string. “Can I fit this straight across the circle?” | The learner chooses two opposite ends with the center on the way. |
+| “The flat face is 3.15.” | Ask them to place the start and finish of the 3.15 mm trip. Choose Measure pick on the face. | They attach the old radius to the rim. A flat face has an area in square units. |
+| “I changed the size but I know the old number.” | Change Hole1 to 6 mm on a copy. Try Last measure before doing anything else. | They ask to measure again and predict a smaller radius. |
+
+**Try it without reading.** The learner can hold a loop, stretch a line or cover the paper disk. The adult names the units and clicks only where directed. Let the learner correct a deliberate mix-up of the loop and line.
+
+**Stretch.** Inspect [a 6 mm pin](../../../../examples/annie/print/FitPin.limo) and [a wheel with a 6 mm opening](../../../../examples/annie/print/LowWheel.limo) from above. At the same radius, which side of the line has material? What else would you need to know before promising a slide? Try the [second wheel](../../../../examples/annie/print/CartWheel.limo). Ask locally about a 6 mm pin, then change the pin size in the question alone. Find a question the entrance cannot settle.
+
+**Try to fool me.** Draw a circle and let the learner decide if it’s a tunnel, a cup or the end of a post. Accept “turn it over.” Open copies of [B](../../../../examples/annie/guide-ends/GuideB.limo) and [C](../../../../examples/annie/guide-ends/GuideC.limo) from underneath with **−Z**. Have them draw what a slice through the middle might show. On each one choose the lower rim and use **Ask here → Type a question**. “Would an 8 mm axle fit?” Give them two jobs. Point to the sentence that stays true on both parts. Find the clue that changes the answer for a long axle. Check with **+Z** and a section through the center. If they say “Annie says so,” offer to draw the slice incorrectly and let them correct it.
+
+<details>
+<summary>Partner check after the learner points</summary>
+
+On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the length around it is about 19.792 mm. A 6.1 mm pin would leave 0.1 mm per side when centered at this entrance. A 6 mm opening is 0.1 mm too small across for that same pin. An exterior rim on a post gives no evidence of a hole. The low wheel leaves no nominal space around the 6 mm pin. The larger wheel gives 0.15 mm per side at the mouth. An 8 mm axle has the same 0.15 mm of space on either side in B and C when centered. A [capped guide](../../../../examples/annie/guide-ends/GuideB.limo) can still stop a pin. Check the other end, the route and the cooled pair with an adult.
+
+</details>

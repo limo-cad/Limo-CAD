@@ -27,6 +27,8 @@ Open a matching desktop build and select **Annie** in the top bar. The switch is
 
 Annie gives one **Observed** statement and one **Next check**. **Inspect** opens Measure with the relevant body when it has a unique visible occurrence, or reveals the failed feature in Design History. The modeling tools remain authoritative. **Copy feedback** prepares the finding in the clipboard for you to annotate and share. Try that when a note is useful, unspecific, or poorly timed.
 
+**Ask here** works on the active solid when Annie is on and the workbench is idle. Try it on a saved part outside a lesson. The designer can request a local explanation of a pick, an existing measurement or the history marker. Only **Measure pick** starts Measure. An assumed pin size in a question leaves the model alone. The [Windows record](annie-bench-windows.md) and [editable answer cards](../../assets/annie/learning/bench.json) describe how to challenge these answers. Closing the answer leaves Annie available for the next request.
+
 The separate CLI remains useful for terminal reports and optional Grok review. A matching `--publish` watcher can send a completed review to the enabled desktop. The desktop provides its own local findings, including during practice. The legacy `LIMO_CAD_ANNIE_PREVIEW=1` variable supplies a launch default when the preference has yet to be saved.
 
 Local checks cover a free rectangular profile, reference-only dimensions on active extruded sketches, a supported hole-to-edge measurement, and the first active rebuild error. The card sits beside the document tree and Annie can look toward the relevant visible part. A newer edit clears the old card. If the current design has no relevant finding, the card stays clear.

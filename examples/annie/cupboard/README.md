@@ -1,0 +1,55 @@
+# Will the cupboard close?
+
+**The customer wants a shelf 27 mm wide, 25 mm deep and 10 mm thick.** The closed door starts 26 mm from the back. A second builder says “I made mine with just as much wood.” Do you have enough evidence to send theirs too?
+
+Open [A](CupboardA.limo) and [B](CupboardB.limo) on separate tabs. Try [C](CupboardC.limo) when everyone has a rule. Save changes under fresh names. Each example has a shelf and a closed door. The back is the line at Y = 0. Assume plenty of width. No hinge moves in these studies.
+
+## Before you check
+
+1. Choose **Top**. Point from the back toward the closed door. Which edge of each shelf runs that way? Cover the numbers. A partner can point or read aloud.
+2. Ask “If we cut the shelf from the same rectangle of wood and turned it, which measurement would change jobs?” Pick a winner. Describe what would persuade you to change your mind.
+3. Choose **Body1**. With Annie on outside a lesson, use **Ask here → Measure pick**. Close Measure, then **Ask here → Last measure**. Which span decides the door? Does that check the customer's full order?
+4. In Assembly Inspect set the clearance threshold to **2 mm** and check the current arrangement. A small gap and an overlap can both attract attention. Ask someone to point to air or show where both parts want the same space. Decide separately whether the closed door clears the shelf and whether the shelf is the one ordered.
+5. Open **Box stock** on a working copy. Read the two drivers before editing. Correct the front and depth independently, finish the sketch and check again. Leave **Closed door** alone. Try to keep one wrong answer long enough to explain it.
+
+| Copy | My prediction | Front × depth | Gap or collision? | Send, change or ask? |
+|---|---|---|---|---|
+| A | | | | |
+| B | | | | |
+| C | | | | |
+
+**Try another job.** A neighbor has a deeper cupboard. They want a shelf 25 across the front and 27 from back to front. Use [D](CupboardD.limo). Ask the learner to choose the smallest set of measurements they need to give a verdict. Would moving the camera help change a clearance?
+
+**A puzzle with no parts moved.** On a separate copy of D, try the first customer’s 27 × 25 shelf. Check the closed position with a 2 mm clearance threshold. If the pair disappears, does that tell you the exact distance? Ask what the inspector should look for before you try 4 mm. Run a fresh check without editing anything. Which number did you change, the size of a part or the range of a report?
+
+## Hold it in your hands
+
+Use the **same piece twice**. On paper draw a rectangle 31 wide by 26 deep and a second one 27 by 25. Enlarge both by the same amount if useful. Have an adult cut out the second one. A learner can keep one edge along the back and try the short and long sides front to back. Turning the paper is the experiment. The CAD comparisons hold the back fixed and exchange the two sizes in the sketch.
+
+For a three-dimensional version use [the shelf](Shelf.3mf) and [the test frame](Frame.3mf). The separate editable files are [Shelf.limo](Shelf.limo) and [Frame.limo](Frame.limo). **Only print the two separate pieces.** The A–D studies intentionally include close or overlapping parts. They are for inspection. The frame replaces the back and door with a fixed opening. It tests a rectangle held flat and square to the opening. It cannot establish how a real door swings.
+
+An adult handles printing, cutting and the small pieces. Inspect both models in the slicer, keep millimeters at 100%, and use the broad flat faces on the bed. With the cooled pieces, compare the outside of the shelf with the inside opening. Keep the 31 mm direction across the front. Try each orientation straight down without pushing. If a print surprises you, record which face touched, the actual dimensions near both ends and the bed side. Keep it separate from the drawing result.
+
+| Material and machine | Nozzle, layer, temperatures, slicer profile and scale | Orientation, measured shelf and opening | Result both ways, contact and next test |
+|---|---|---|---|
+| | | | |
+
+<details>
+<summary>Partner check after the prediction</summary>
+
+| Copy | Shelf in mm | Closed door | CAD result | Decision |
+|---|---|---|---|---|
+| A | 27 × 25 × 10 | 26 | 1 mm gap | Clears and matches. |
+| B | 25 × 27 × 10 | 26 | 250 mm³ overlap | Turned size. One mm of intrusion over 25 × 10. |
+| C | 29 × 25 × 10 | 26 | 1 mm gap | Clears but misses the width order. |
+| D | 25 × 27 × 10 | 28 | 1 mm gap | Matches the neighbor’s order. |
+
+A and B each contain 6,750 mm³ of shelf. B and D use identical shelves. A and C have the same gap. Each pair challenges a different shortcut. If a learner says “one millimeter,” ask which way and where. If they say “the red part,” ask which dimension they would change first. Accept a finger tracing a side or a drawing of the contact.
+
+A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. At 2 mm the inspector omits the 3 mm gap in D. At 4 mm it reports the pair again. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.
+
+The frame is 39 × 34 × 4 mm with a 31 × 26 mm opening. The nominal space in depth changes from 1 mm available to 1 mm short. The loose physical gauge and two-body inspection are different experiments. The frame's thickness does not reproduce the 12 mm high door's overlap volume. A cooled print needs its own measurements.
+
+</details>
+
+[Guided shelf task](../../../assets/annie/learning/tutor/shape.md#b2b) · [Windows evidence](../../../docs/agentic/annie-bench-windows.md) · [A fresh starter](../independent-square.limo)

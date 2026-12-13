@@ -127,3 +127,21 @@ If the learner says “I can just read Extrude1,” agree that it verifies lid t
 ## What remains open
 
 The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [thirteen guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
+
+## Can a true answer send the learner to the wrong part?
+
+A content rehearsal for [A2b](../../assets/annie/learning/tutor/look.md#a2b), B5 and C2. These are objections to try on a lesson, with a proposed response and a way to tell if it helped. No child responses have been collected. The [Windows record](annie-bench-windows.md) tests the desktop separately.
+
+**“I picked the face. It says 3.15.”** Both observations can be true. Have a partner write “3.15” on one scrap and trace the picked surface on another. Ask the learner to put the number next to the trip it describes. If they ask for the units, give them mm. Then ask what tool result would belong on the other scrap. A child who chooses the old reading just because it is on the screen still needs a chance to switch targets. Hide both scraps. Try with a straight length followed by the whole body.
+
+**“It's the right size because I tried my pin in Annie.”** Ask what moved. Change only the number in the question. The drawing does not change. Let the learner make a prediction that the first question cannot settle. Can a longer pin go right through? Two guides have the same measured entrance. Look for what differs in the center. Ask the learner to request the cheapest useful second look. Someone who says “look from above” can direct the adult. A section through the axis can settle a dispute that two end views leave open.
+
+**“B is bad. It stopped.”** Offer a new job. A peg must stop before it can scratch a table. Keep the diameter fixed. Which way does the decision move when the stop becomes useful? For the next visit, change the requirement again so the underside of a shoulder has to touch the rim. Compare a peg reaching 7 mm below the shoulder with one reaching 9. Accept a drawing of two different first contacts. “Pick B again” alone carries no evidence that the idea transferred.
+
+**“You said holes are circles.”** On a pin and a wheel of equal nominal size, cover the titles and use the same view. Have the learner color the solid side of each outline. If they color both centers, turn a sheet with a circular cutout edge-on. Keep the disk and the leftover paper. A learner who can give the disk and the paper different jobs has supplied stronger evidence than one who repeats the word “diameter.”
+
+**“My hole vanished. I’ll make another.”** Stop before the next operation. Ask the learner to count the steps and point to the marker. If they say “always go forward,” show a fully played design with a suppressed step or a rejected edit. Which clue changed? Let them ask for the missing evidence. Try no hint on the second part.
+
+**“I put just as much wood in it.”** With [the cupboard files](../../examples/annie/cupboard/README.md), compare A with B. Keep the left and back edges in the same place. If the learner starts asking which one weighs more, offer one paper rectangle and let them use it twice. Then compare A with C. The same door test passes both, so ask for the order slip. Give the fourth part to someone who can say why two different customers would choose differently.
+
+**Silence test.** Once the learner asks to see the other face or points to the marker, give them control. A partner can move the view on request. Keep the answer closed. If they resolve it, ask what they would tell the next builder. If they want to keep making, let them.
