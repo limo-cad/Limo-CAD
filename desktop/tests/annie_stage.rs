@@ -199,6 +199,10 @@ impl Trial {
         assert_eq!(b["bodies"][0]["bbox_max"], json!([w, h, d]));
     }
     fn set_depth(&mut self, d: f64) {
+        self.edit_depth(d);
+        self.scene();
+    }
+    fn edit_depth(&mut self, d: f64) {
         self.open_feature("Extrude1");
         let input = self
             .control(&["Distance (mm)", "Side 1 distance"], Some("textbox"))
@@ -212,7 +216,6 @@ impl Trial {
             pause(100);
         }
         assert_eq!(self.model()["extrudes"][0]["extent"]["distance"], d);
-        self.scene();
     }
     fn next_lesson(&mut self, id: &str) {
         self.click(&["Next lesson"]);
@@ -825,7 +828,7 @@ fn read_bore(t: &mut Trial, id: &str, challenge: bool) {
     );
 }
 
-fn private_run(name: &str, exercise: fn(&mut Trial)) {
+fn private_run(name: &str, exercise: impl FnOnce(&mut Trial)) {
     let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -2030,4 +2033,91 @@ fn swap_pose(t: &mut Trial, before: f64, after: f64, angle: &str) {
             .len(),
         4
     );
+}
+
+#[test]
+#[ignore = "opens six private two-pin studies and edits local copies"]
+fn annie_two_pins() {
+    // First align the left pin. D and E share the error between both pins.
+    // Each expected wall gives the center of a circle or of a slot end.
+    for (lid, second, offset, gap, overlap) in [
+        ("A", &[(36.4, 10.)][..], 0., 0., 4.738579),
+        ("B", &[(35.9, 10.), (36.9, 10.)], 0., 0.15, 0.),
+        ("C", &[(36.4, 9.5), (36.4, 10.5)], 0., 0., 1.869920),
+        ("D", &[(36.2, 10.)], 0.1, 0.05, 0.),
+        ("E", &[(36.4, 10.)], 0.2, 0., 0.),
+        ("F", &[(36., 10.)], 0., 0.15, 0.),
+    ] {
+        private_run(&format!("two-pins/Lid{lid}"), |t| {
+            let radius = if lid == "E" { 3.2 } else { 3.15 };
+            let near = |a: f64, b: f64| (a - b).abs() < 1e-6;
+            t.click(&["Top", "Top view"]);
+            t.capture(&format!("Lid{lid}"));
+            for depth in [4., 2.] {
+                t.tool("cad_refresh", json!({}));
+                let before = t.model();
+                assert_eq!(before["document"]["history"]["rollback_index"], 6);
+                assert_eq!(before["extrudes"][0]["extent"]["distance"], depth);
+                let scene = t.tool("solid_scene", json!({}));
+                assert_eq!(scene["errors"], json!([]));
+                let bodies = scene["bodies"].as_array().unwrap();
+                assert_eq!(bodies.len(), 3);
+                for b in bodies {
+                    let walls = b["faces"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter_map(|f| f["cylinder"].as_object())
+                        .collect::<Vec<_>>();
+                    let (expected, r) = match b["id"].as_u64().unwrap() {
+                        1 => ([&[(12., 10.)][..], second].concat(), radius),
+                        2 => (vec![(12. + offset, 10.)], 3.),
+                        3 => (vec![(36. + offset, 10.)], 3.),
+                        id => panic!("Unexpected body {id}"),
+                    };
+                    assert_eq!(walls.len(), expected.len());
+                    for (x, y) in expected {
+                        assert!(
+                            walls.iter().any(|c| near(c["radius"].as_f64().unwrap(), r)
+                                && near(c["origin"]["x"].as_f64().unwrap(), x)
+                                && near(c["origin"]["y"].as_f64().unwrap(), y)
+                                && near(c["axis"]["z"].as_f64().unwrap().abs(), 1.)),
+                            "{walls:?}"
+                        );
+                    }
+                }
+                let check = t.tool(
+                    "assembly_interference_check",
+                    json!({"clearance_threshold_mm":0.4}),
+                );
+                assert_eq!(check["exact"], true);
+                let pairs = check["pairs"].as_array().unwrap();
+                assert_eq!(pairs.len(), 2);
+                for (id, clearance, volume) in [
+                    (2, if lid == "A" || lid == "C" { 0.15 } else { gap }, 0.),
+                    (3, gap, overlap * depth / 4.),
+                ] {
+                    let pair = pairs
+                        .iter()
+                        .find(|p| p["body_a"] == 1 && p["body_b"] == id)
+                        .unwrap();
+                    eprintln!(
+                        "Lid {lid} thickness {depth} pin {id} gap {} overlap {}",
+                        pair["minimum_clearance_mm"], pair["overlap_volume_mm3"]
+                    );
+                    assert_eq!(pair["interfering"], volume > 0.);
+                    assert!(near(
+                        pair["minimum_clearance_mm"].as_f64().unwrap(),
+                        clearance
+                    ));
+                    assert!(near(pair["overlap_volume_mm3"].as_f64().unwrap(), volume));
+                }
+                assert_eq!(before, t.model());
+                if depth == 4. {
+                    t.edit_depth(2.);
+                }
+            }
+            t.save("ThinnerLid");
+        });
+    }
 }

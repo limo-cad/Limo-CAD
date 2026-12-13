@@ -53,6 +53,8 @@ Use a separate copy of the 6.3 mm guide after C1. Predict first. “I’m going 
 
 **If they say “it’s broken”** ask which job failed. The 7 mm guide has an open passage and fails the thickness order. At 9 mm both requirements fail. At 8 mm both drawing requirements pass. Sliding a real pin still needs a physical check.
 
+**Keep the good part of the answer.** Ask “Is my radius 3.15 mm?” on a 12 mm copy. Acknowledge that number at the entrance. “If I made your opening wider down here, what would happen to the material up there?” Look for a hand pointing above the original start of the cut. An adult can read the number without giving away the direction.
+
 **Try a different design.** Start a copy of C3 with the three cuts entering from the fixed bottom. Double the length of the guide in the direction the cuts travel. Let the learner decide which two faces to inspect first. Compare the [older capped and revised open design](../../../../docs/agentic/annie-ladder-windows.md). The result depends on the reference and direction.
 
 ### Which piece follows the trouble?
@@ -224,6 +226,8 @@ Uncover B. “Try the same trick near the top of the circle.” This time the tu
 | Correct the spacing | Place the holes at the required 24. Measure **center to center**. A wall-to-wall reading omits the radii. | Keeps circular location in both directions. Demands control of spacing on both parts. |
 | Grow both holes | At 6.4 diameter each gives 0.2 radial room. The 24.4 drawing just meets the boundary with no spare along that line. | A further opening can increase play across the line too. Check the rim. |
 | Use one slot | Keep the first hole. Sketch a rounded slot 6.3 wide, 7.3 long overall at the second center, long axis along the pin pair. Cut through. | A pin can shift 0.5 along the straight portion from the midpoint in either direction, plus the clearance at the ends. Check the nearby edge. |
+
+**Try the [six editable lid studies](../../../../examples/annie/two-pins/README.md).** Start with A and F to check spacing, then hold the hole widths and the spacing fixed in B and C. “I cut away the same amount on both. Why did only one work?” Wait for the learner to point. On E compare “no overlap” with “room to slide.” A learner who asks about a bump has found a limit of the drawing.
 
 **Disprove a favorite solution.** Turn just the slot a quarter turn on a copy. The available freedom along the original line is reduced to the width clearance. The original 0.4 mismatch remains too big with the first pin constrained by its round hole and the lid orientation held fixed. Invite the learner to invent another way to locate the lid without letting it wag. [Location and freedom of movement](../../../../knowledge/machine-design/concepts/locating-scheme-dof.md) gives the engineering background.
 

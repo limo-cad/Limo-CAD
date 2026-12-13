@@ -52,6 +52,8 @@ Predict, try the change in CAD, then use what you observed to answer a different
 
 In A2, **Show me** changes from selection to Measure after picking the body. B1 and B3 demonstrate Extrude and Hole. In B4, **Show me** opens the worked mounting example. Run it in its own design and return to the original tab to do the edit. B5 compares a 4 mm [demonstration](../../examples/scripts/annie-history-show.limo.jsonc) with a 6 mm practice opening. Ask “Where did my hole go?” at 1, 2 and 3 of 3. The marker changes what Annie can say. After a rejected operation, use **Back to lesson** and check the unchanged part before retrying.
 
+**Try the F1 workshop sheet with [six lid designs](../../examples/annie/two-pins/README.md).** In Top view choose the blocks icon for **ASSEMBLY → Inspect → Check current**. Start with the two slot directions. Change the clearance setting on B without touching the part. What does a red message mean? These separate assemblies have no guided score.
+
 **Compare the two ends.** In C1 set Hole1 to 6.3 mm. Before answering the reading question, change Extrude1 to 9 mm. Ask “Where did my hole go?” Choose **Back to task** and press **Show me** twice. Predict before turning it over. What changes at 7 mm? Restore 8 mm, then try the [three unmarked guides](../../examples/annie/guide-ends/README.md) without Annie’s hints.
 
 **Trace the opening in C1 or C2.** Open **Show me** on your own part. Switch between **Trace radius** and **Trace diameter**. Which end moves? Close Measure. At the target diameter choose **Measure rim** and look at the two labels. Close Measure and make your choice. The demonstration leaves the job open. If you edit the hole and change it back, take a new measurement.
