@@ -33,13 +33,13 @@
     "id": "measure_delta",
     "group": "Solid",
     "title": "Measure distance along an axis",
-    "goal": "Distinguish the straight distance from the change along X or Y.",
+    "goal": "Compare straight distance with X and Y along global or local axes.",
     "steps": [
       "In Measure choose Vertices. Pick two corners, first the lower left, then one 3 mm right and 4 mm higher in XY.",
-      "Set XYZ delta to Global. Follow the change in X and then Y. Predict the length of the direct line.",
-      "The direct distance is 5 mm. The legs are 3 and 4 mm. Their sum is the walk around the corner."
+      "Set XYZ delta to Global. Try Selection 2 for local axes on a rotated part. Did the corners move?",
+      "The direct distance stays 5 mm. In Global the legs are 3 and 4 mm. Their sum is the walk around the corner."
     ],
-    "fix": "Clear both picks and check the filter. If the delta rows are missing, choose Global and scroll down.",
+    "fix": "If you miss, check Selection 1. If it is right, pick the second corner again. Choose Global and scroll for deltas.",
     "change": "Pick the same corners in reverse order, still in Global. Which readings should change sign?",
     "art": "measure_delta",
     "answer": "X and Y become −3 and −4 mm. The distance stays 5 mm. Selection frames can turn the axes, so check the frame."
@@ -468,10 +468,10 @@
     "id": "browser",
     "group": "Everyday",
     "title": "Browser and visibility",
-    "goal": "Locate the part behind an edge.",
+    "goal": "Find a hidden body or check which solid you picked.",
     "steps": [
-      "Find the object tree at the side. Expand a group and compare its children with the solids on screen.",
-      "Choose one body in the Browser. Hide it briefly to see what was behind it, then restore visibility.",
+      "Expand Bodies in the Browser. Select one visible body. Open Measure to check its size, then close Measure.",
+      "Use the eye beside that body to hide it. Can you still find the name? Use the same eye to bring it back.",
       "Look for the same body name and geometry after restoring it. Hiding a part keeps its history."
     ],
     "fix": "If nothing highlights, check the active tab and parent visibility. Fit the view before assuming a body is gone.",
@@ -483,11 +483,11 @@
     "id": "history",
     "group": "Everyday",
     "title": "Design History and rollback",
-    "goal": "Trace a shape back to the operation that made it.",
+    "goal": "Find a missing hole before you cut a second one.",
     "steps": [
-      "Choose a part with a block and a later hole. Find both entries in Design History. Predict what the block looked like first.",
-      "On a copy, move the history position back before the hole, then return to the end. Watch the body at both positions.",
-      "The bore disappears and returns. Check the active position before making a new feature."
+      "On a copy with a hole as the last feature, find the end of Design History. What did the block look like first?",
+      "Close Measure. Choose Previous feature once. Check the position count and the block. Choose Next feature.",
+      "The bore disappears and returns. Check the count is back at the end, then measure the rim again."
     ],
     "fix": "An inactive later entry can look like lost work. Restore the end of history before recreating the hole.",
     "change": "If a fillet follows the hole, which details are visible one step before the fillet?",

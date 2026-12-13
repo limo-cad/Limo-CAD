@@ -135,6 +135,21 @@ impl State {
         self.selections.clear();
         self.invalidate();
     }
+    fn missed_pick(&mut self) {
+        // Do not hide a pending calculation or its diagnostic.
+        if self.report.is_none() && !self.message.is_empty() {
+            return;
+        }
+        self.message = match (self.filter.as_str(), self.selections.len()) {
+            ("vertex", 0) => "No vertex there. Pick a corner.",
+            ("body", 0) => "No body there. Pick a solid.",
+            (_, 0) => "Missed. Pick a face, edge or point.",
+            ("vertex", 1) => "Missed. First corner kept.",
+            (_, 1) => "Missed. First pick kept.",
+            _ => "Missed. Both picks kept.",
+        }
+        .into();
+    }
     fn select(&mut self, selection: MeasurementSelection) {
         if let Some(index) = self.selections.iter().position(|s| *s == selection) {
             self.selections.remove(index);
@@ -374,6 +389,20 @@ pub(super) fn inspect(
     queue(world, engine, bridge, owner)
 }
 
+fn copy_result(
+    state: &State,
+    units: UnitSystem,
+    index: usize,
+    write: impl FnOnce(String) -> Result<(), String>,
+) -> Result<(), String> {
+    let row = rows(state, units)
+        .into_iter()
+        .nth(index)
+        .filter(|row| !row.value.is_empty())
+        .ok_or("The measurement result changed")?;
+    write(row.value)
+}
+
 pub(crate) fn reduce(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -422,17 +451,15 @@ pub(crate) fn reduce(
                 return Err("Activate a Measure control".into());
             }
             if let Command::Copy(index) = command {
-                let rows = rows(state, engine.document_units());
-                let row = rows
-                    .get(*index)
-                    .filter(|r| !r.value.is_empty())
-                    .ok_or("The measurement result changed")?;
-                let value = row.value.clone();
-                world
-                    .get_resource_mut::<bevy::clipboard::Clipboard>()
-                    .ok_or("Native clipboard unavailable")?
-                    .set_text(value)
-                    .map_err(|e| format!("Cannot copy measurement: {e:?}"))?;
+                world.resource_scope(|world, state: Mut<State>| {
+                    copy_result(&state, engine.document_units(), *index, |value| {
+                        world
+                            .get_resource_mut::<bevy::clipboard::Clipboard>()
+                            .ok_or("Native clipboard unavailable")?
+                            .set_text(value)
+                            .map_err(|e| format!("Cannot copy measurement: {e:?}"))
+                    })
+                })?;
                 world.resource_mut::<State>().message = "Measurement copied".into();
                 return Ok(json!({"copied":true}));
             }
@@ -734,6 +761,9 @@ pub(crate) fn canvas(
             world.resource_mut::<State>().select(selection);
             present(world, owner)?;
             return queue(world, &services.engine, &services.bridge, owner).map(Some);
+        }
+        if cursor.is_some() {
+            world.resource_mut::<State>().missed_pick();
         }
     }
     world.resource_mut::<State>().hover_points = hover_points;

@@ -351,10 +351,14 @@ pub(super) fn paint(
             w - if row_list.len() > capacity { 86. } else { 20. },
             42.,
         ),
-        if !state.message.is_empty() {
+        if row_list.is_empty() {
+            match state.filter.as_str() {
+                "vertex" => "Pick a highlighted corner.",
+                "body" => "Only solids can be picked.",
+                _ => "Hold Ctrl to snap. Hold Shift to hide snap points.",
+            }
+        } else if !state.message.is_empty() {
             &state.message
-        } else if row_list.is_empty() {
-            "Hold Ctrl to snap. Hold Shift to hide snap points."
         } else if state.selections.len() == 1 {
             "Pick a second item or click a value to copy."
         } else {
