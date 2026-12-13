@@ -270,6 +270,7 @@ mod tests {
             ("Do we print it sideways?", "orientation"),
             ("What is design history?", "history"),
             ("What is a radius?", "diameter"),
+            ("Will the rim be strong enough?", "load"),
             ("Can a butterfly sleep?", "unknown"),
             ("Why is the sky blue?", "unknown"),
             ("outfit imprint window", "unknown"),

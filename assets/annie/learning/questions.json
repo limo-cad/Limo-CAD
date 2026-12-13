@@ -343,6 +343,24 @@
         "what is v",
         "what does u mean"
       ]
+    },
+    {
+      "intent": "load",
+      "phrases": [
+        "strong",
+        "strength",
+        "how much weight",
+        "hold weight",
+        "would it break",
+        "will it break",
+        "carry a load",
+        "support a load",
+        "hold a load",
+        "strong enough",
+        "can i stand on it",
+        "will it hold",
+        "can it hold"
+      ]
     }
   ],
   "cards": {
@@ -485,6 +503,11 @@
       "title": "Where does the ruler start?",
       "observation": "U and V are two directions along a support face. Zero may be in the middle of a face. It can change with the face.",
       "action": "Look at a preview before applying. Watch which way one small change moves the center."
+    },
+    "load": {
+      "title": "A size isn’t a load test",
+      "observation": "I can check a drawing. For strength I’d need the material, how it’s held and how hard it’s pulled.",
+      "action": "Draw an arrow where the load acts. What if it pulls the other way? Keep real loads off the practice model."
     }
   },
   "tools": {
