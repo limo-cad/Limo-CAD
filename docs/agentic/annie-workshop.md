@@ -373,6 +373,10 @@ Use the [last puzzle](../../assets/annie/learning/sheets/F1.svg) and the [worked
 
 **Entry** Count the spaces between the closest legal centers. **Stretch** Compare correcting the spacing, enlarging both holes and cutting one slot. **Show** Hold the first mark still, test the second, then share a small miss between them. **Check** On paper or a new CAD lid, compare center spacing with the sum of the two radial clearances. Verify the slot direction, through path and remaining material. Record an ideal drawing prediction separately from any physical trial.
 
+**Try [six real lids](../../examples/annie/two-pins/README.md).** Open B and C. Both slots removed the same amount of material. Which one makes room in the direction of the mistake? **Hint** “Keep one finger still. Where is the second one trying to go?” **Show me with an adult** In Top view choose the blocks icon for **ASSEMBLY**, then **Inspect**. Enter 0.4 mm clearance and choose **Check current**. Ask the learner to find a volume in one report and a length in the other. Try E before opening the key.
+
+**Check** B leaves 0.15 mm at each pin. C has a 1.870 mm³ clash with the second pin. E touches both without overlap. **Stretch** Change only the clearance setting to 0.1 mm. What disappeared in B? Try a 2 mm lid on a copy of C. Defend or reject the idea that less overlap makes a good fit. **Another day** Have the learner draw a remedy for an error across the pin line. Keep the lid orientation fixed. Accept a drawing or a gesture if they can show which way the second pin needs room.
+
 ## Supervised rounds
 
 Future, unscheduled work. Developer checks do not establish what either child learned. Use an isolated local setup with sample designs, microphone and cloud off. Let each child choose who drives and when to stop. Keep notes local and anonymous, without recordings or images of either child.

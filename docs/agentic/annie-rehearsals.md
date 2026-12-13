@@ -103,6 +103,17 @@ Give the learner the [three unlabeled guide designs](../../examples/annie/guide-
 
 A useful explanation names a measurement that could overturn it. A younger learner can cover an exit, change the tube and point. If the adult turned the model, record who chose the second view. An adult showing both views has supplied one of the decisions we wanted to observe.
 
+## Two pins · Does red mean it hits?
+
+A shortcut that survived the paper problem was “check the CAD and fix anything red.” Test that rule on the [six lid studies](../../examples/annie/two-pins/README.md). Use the same file, alignment and view for the first two observations.
+
+1. On B the two red numbers at 0.4 mm are **clearances**. The closest surfaces are 0.15 mm apart. At a 0.1 mm threshold the warnings disappear. Ask what physically changed. A learner who says “we fixed it” may have learned to satisfy the control.
+2. On C a red number is **overlap**. Put a fingertip where the two solids demand the same space. Making the lid thinner halves the overlap volume while leaving the conflict. A smaller red number can still mean a jam.
+3. On E, “no overlap” sounds reassuring. The measured clearance is zero on both pins. Ask what a dust speck would change. Accept “I don’t know if the print will work” with an explanation of the missing evidence.
+4. Offer the customer a choice of a 0.1 or 0.2 mm minimum. Ask the learner to speak for B under both orders with the same measured result. Change the displacement to a different direction on paper before offering the slot again.
+
+Record who chose the check, who read the units, and who decided whether the part could ship. Reading a number aloud for someone is a different intervention from choosing the test for them.
+
 ## What remains open
 
 The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [twelve guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
