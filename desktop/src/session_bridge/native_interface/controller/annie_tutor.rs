@@ -3,7 +3,8 @@ use super::*;
 use workspace::DocumentReceipt;
 mod assessment;
 mod content;
-pub(super) use assessment::feedback;
+pub(crate) use assessment::Topic;
+pub(super) use assessment::{discuss, feedback, Evidence};
 use content::Task;
 pub(super) use content::{recipes, Activity, Demonstration};
 
@@ -81,7 +82,7 @@ pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Val
     let step = annie::visible_step(world, receipt, progress);
     Some(
         json!({"id":activity.plan().id,"goal":activity.plan().goal,"recipe":activity.recipe(),
-        "phase":phase,"visible_step":step,"help":activity.help_query(),"help_id":activity.help_id(),"concept":activity.plan().concept,"muted":muted(world),
+        "phase":phase,"visible_step":step,"question":annie::question(world,receipt,progress),"help":activity.help_query(),"help_id":activity.help_id(),"concept":activity.plan().concept,"muted":muted(world),
         "first_prediction_correct":lesson.first_prediction,"first_transfer_correct":lesson.first_transfer}),
     )
 }

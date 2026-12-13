@@ -124,6 +124,31 @@ impl Trial {
         )
         .unwrap()
     }
+    fn ask(&mut self, button: &str, topic: &str, contains: &str, phase: &str) {
+        self.click(&[button]);
+        self.capture(topic);
+        let state = self.ui("inspect", json!({}));
+        let lesson = &state["state"]["annie"]["workbench"]["lesson"];
+        assert_eq!(lesson["phase"], phase);
+        assert!(lesson["visible_step"].is_null(), "{lesson}");
+        assert_eq!(lesson["question"], topic);
+        assert_eq!(lesson["muted"], true);
+        let note = state["ui"]["surfaces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == "annie/review")
+            .unwrap();
+        assert!(note["text"].as_str().unwrap().contains(contains), "{note}");
+        assert!(!note["controls"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| matches!(
+                c["label"].as_str(),
+                Some("Alike" | "Different" | "Next lesson")
+            )));
+    }
     fn click(&mut self, labels: &[&str]) {
         eprintln!("Choosing {labels:?}");
         for _ in 0..65 {
@@ -253,12 +278,39 @@ fn annie_performance() {
     assert_eq!(initial["extrudes"][0]["extent"]["distance"], 8.0);
     t.click(&["Mute lesson"]);
     t.capture("question");
+    t.ask("Questions", "menu", "keep your place", "predict");
+    t.ask("My part", "part", "8 mm tall", "predict");
+    t.click(&["Questions"]);
+    t.ask(
+        "Why did people invent CAD?",
+        "wonder",
+        "On paper",
+        "predict",
+    );
+    t.click(&["Back to task"]);
+    assert!(
+        t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
+            ["first_prediction_correct"]
+            .is_null()
+    );
     t.click(&["Different"]);
     t.capture("curious");
+    t.click(&["Questions"]);
+    t.ask("Try by hand", "hands", "hand flat", "retry_prediction");
+    t.click(&["Back to task"]);
+    assert_eq!(
+        t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"]
+            ["first_prediction_correct"],
+        false
+    );
     t.click(&["Alike"]);
     t.capture("inspect");
     t.click(&["Top", "Top view"]);
     t.capture("transfer");
+    t.click(&["Questions"]);
+    t.ask("Harder case", "challenge", "second row", "observed");
+    t.ask("Compare ideas", "compare", "extra depth", "observed");
+    t.click(&["Back to task"]);
     t.click(&["Front"]);
     t.capture("encourage");
     t.click(&["Why?"]);

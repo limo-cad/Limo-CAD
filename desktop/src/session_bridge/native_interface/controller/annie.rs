@@ -9,10 +9,13 @@ use std::{path::Path, time::Instant};
 
 pub(super) use limo_cad_session_publication::annie::Finding;
 
-use annie_tutor::{Progress, Step};
+use annie_tutor::{Progress, Step, Topic};
+#[path = "annie_panel.rs"]
+mod panel;
 
 #[derive(Clone, PartialEq)]
 struct Note {
+    part: Option<annie_tutor::Evidence>,
     review: Arc<Review>,
     assessment: Option<(Progress, Step)>,
 }
@@ -179,7 +182,10 @@ struct Visual {
     next_lesson: Option<&'static str>,
     demonstration: Option<annie_tutor::Demonstration>,
     muted: bool,
-    coaching: Option<String>,
+    topic: Option<Topic>,
+    wonder: &'static str,
+    page: usize,
+    pages: usize,
     voice_status: &'static str,
     voice_active: bool,
 }
@@ -199,6 +205,8 @@ pub(crate) enum Command {
     ResumeLesson,
     ShowTop,
     ExplainLesson,
+    Discuss(Option<Topic>),
+    Page(usize),
     TutorAudio,
     Dismiss,
     Read,
@@ -208,11 +216,30 @@ pub(crate) enum Command {
 
 #[derive(Resource, Default)]
 struct Interaction {
+    topic: Option<Topic>,
+    page: usize,
+    pages: usize,
+    words: String,
+    auto_read: bool,
+    extra: Option<Finding>,
     current: Option<Arc<Review>>,
     assessment: Option<(Progress, Step)>,
     dismissed: VecDeque<Arc<Review>>,
     job: Option<annie_voice::Job>,
     status: &'static str,
+}
+
+pub(super) fn question(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+    progress: Progress,
+) -> Option<Topic> {
+    let state = world.get_resource::<Interaction>()?;
+    (state.assessment?.0 == progress
+        && state.current.as_ref()?.generation == receipt.revision
+        && !has_rejection(world, &receipt.owner, receipt.revision))
+    .then_some(state.topic)
+    .flatten()
 }
 
 pub(super) fn visible_step(
@@ -223,7 +250,9 @@ pub(super) fn visible_step(
     let interaction = world.get_resource::<Interaction>()?;
     let review = interaction.current.as_ref()?;
     let (shown, step) = interaction.assessment?;
-    (shown == progress
+    (interaction.topic.is_none()
+        && interaction.page == 0
+        && shown == progress
         && review.generation == receipt.revision
         && !has_rejection(world, &receipt.owner, receipt.revision))
     .then_some(step)
@@ -263,6 +292,12 @@ impl Interaction {
     }
 
     fn reset(&mut self) {
+        self.topic = None;
+        self.extra = None;
+        self.page = 0;
+        self.pages = 0;
+        self.words.clear();
+        self.auto_read = false;
         self.current = None;
         self.assessment = None;
         self.job = None;
@@ -395,6 +430,31 @@ pub(crate) fn reduce(
         current.reset();
         return Err("Annie is waiting for the current design".into());
     }
+    if let Command::Discuss(topic) = command {
+        let (shown, _) = current.assessment.ok_or("The task has changed")?;
+        if tutor != Some(shown.1) || rejected.is_some() || current.page != 0 {
+            return Err("Return to the current task first".into());
+        }
+        current.job = None;
+        current.status = "";
+        current.topic = topic;
+        current.auto_read = topic.is_some();
+        handle.request_redraw();
+        return Ok(json!({"question":topic}));
+    }
+    if let Command::Page(page) = command {
+        if page >= current.pages
+            || current.topic.is_some()
+            || (tutor.is_some() && cloud != current.extra)
+        {
+            return Err("The answer has changed".into());
+        }
+        current.job = None;
+        current.status = "";
+        current.page = page;
+        handle.request_redraw();
+        return Ok(json!({"page":page+1}));
+    }
     if command == Command::ExplainLesson {
         current.job = None;
         current.status = "";
@@ -511,15 +571,8 @@ What worked or needs improvement?
             current.status = "";
         }
         Command::Read if annie_voice::AVAILABLE && current.job.is_none() => {
-            if let Some(finding) = review.finding.as_ref().filter(|_| tutor.is_some()) {
-                let mut words = format!(
-                    "{} {} {}",
-                    finding.title, finding.observation, finding.action
-                );
-                if let Some(extra) = &cloud {
-                    words.push(' ');
-                    words.push_str(&lesson_caption(extra));
-                }
+            if tutor.is_some() {
+                let words = current.words.clone();
                 current.start(annie_voice::Request::Speak(words), "Speaking…", handle);
             } else {
                 current.speak(annie_voice::Intent::Read, handle);
@@ -570,6 +623,7 @@ impl Watch {
                 external
                     .filter(|review| review.finding.is_some())
                     .map(|review| Note {
+                        part: None,
                         review: Arc::new(review),
                         assessment: None,
                     })
@@ -607,19 +661,21 @@ impl Watch {
             return None;
         }
         let model = serde_json::from_str(publication.snapshot().model_json()).ok()?;
-        let (finding, assessment) = match tutor {
+        let (finding, assessment, part) = match tutor {
             Some(progress) => {
-                let (finding, step) = annie_tutor::feedback(&model, progress);
-                (Some(finding), Some((progress, step)))
+                let (finding, step, part) = annie_tutor::feedback(&model, progress);
+                (Some(finding), Some((progress, step)), part)
             }
             None => (
                 finding::for_model(&model, practice)
                     .map(finding::Candidate::into_finding)
                     .or_else(|| practice.then(annie_tutor::open_practice)),
                 None,
+                None,
             ),
         };
         let note = Note {
+            part,
             review: Arc::new(Review {
                 session_id: receipt.session_id.clone(),
                 generation: receipt.engine_revision,
@@ -720,6 +776,7 @@ impl State {
                 .ok()
                 .flatten()
                 .map(|session_id| Note {
+                    part: None,
                     assessment: None,
                     review: Arc::new(Review {
                         session_id,
@@ -730,6 +787,7 @@ impl State {
         } else {
             self.feed.current(services, owner, generation, progress)
         };
+        let part = note.as_ref().and_then(|n| n.part);
         let assessment = note.as_ref().and_then(|n| n.assessment);
         let review = note.map(|n| n.review);
         let finding = review.as_deref().and_then(|review| review.finding.as_ref());
@@ -756,7 +814,37 @@ impl State {
             self.hide(world);
             return (0., None);
         }
+        if interaction.assessment != assessment {
+            interaction.topic = None;
+            interaction.page = 0;
+        }
         interaction.assessment = assessment;
+        let extra = coaching.as_ref().filter(|_| in_lesson && !has_rejection);
+        if interaction.extra.as_ref() != extra {
+            if interaction.page > 0 {
+                interaction.job = None;
+                interaction.status = "";
+            }
+            interaction.extra = extra.cloned();
+            interaction.page = 0;
+        }
+        let topic = interaction.topic;
+        let aside = progress
+            .zip(topic)
+            .map(|(p, q)| annie_tutor::discuss(p, part, q));
+        let finding = aside.as_ref().unwrap_or(finding);
+        let pages = panel::pages(
+            finding,
+            in_lesson && !has_rejection,
+            extra.filter(|_| topic.is_none()),
+        );
+        interaction.pages = pages.len();
+        let page = interaction.page.min(pages.len() - 1);
+        interaction.page = page;
+        let lines = pages.into_iter().nth(page).unwrap();
+        let words = lines[1..].join(" ");
+        interaction.words.clone_from(&words);
+        let auto_read = interaction.auto_read;
         let tutor = progress.map(|(activity, _)| activity);
         let step = assessment.map(|(_, step)| step);
         let choices = tutor
@@ -771,11 +859,13 @@ impl State {
             && !camera_motion_active(world)
             && annie_voice::AVAILABLE
         {
-            let words = format!(
-                "{} {} {}",
-                finding.title, finding.observation, finding.action
-            );
-            if annie_tutor::narration(world, &words) {
+            world.resource_mut::<Interaction>().auto_read = false;
+            let speak = if topic.is_some() {
+                auto_read && !annie_tutor::muted(world)
+            } else {
+                page == 0 && annie_tutor::narration(world, &words)
+            };
+            if speak {
                 world.resource_mut::<Interaction>().start(
                     annie_voice::Request::Speak(words),
                     "Speaking…",
@@ -786,6 +876,7 @@ impl State {
         let interaction = world.resource::<Interaction>();
         let voice_status = interaction.status;
         let voice_active = interaction.job.is_some();
+        let page_count = interaction.pages;
 
         let target = AnnieTarget {
             document: owner.document_id.clone(),
@@ -794,7 +885,11 @@ impl State {
                 .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),
             teaching: in_lesson,
             viseme: interaction.job.as_ref().and_then(annie_voice::Job::viseme),
-            expression: if has_rejection
+            expression: if topic == Some(Topic::Menu) || topic == Some(Topic::Challenge) {
+                AnnieExpression::Question
+            } else if topic.is_some() || page > 0 {
+                AnnieExpression::Explain
+            } else if has_rejection
                 || annie_tutor::phase(world, owner).is_some_and(|phase| {
                     matches!(
                         phase,
@@ -822,16 +917,17 @@ impl State {
             Some("hole-edge-clearance") => Some("hole-edge-clearance"),
             _ => None,
         };
-        let lesson_coaching = coaching
-            .as_ref()
-            .filter(|_| tutor.is_some())
-            .map(lesson_caption);
-        let height: f32 = if lesson_coaching.is_some() {
-            388.
-        } else if lesson.is_some() || tutor.is_some() {
-            310.
+        // Reserve enough space for the answer chooser and a running voice.
+        let height: f32 = if tutor.is_some() {
+            if page_count > 1 {
+                394.
+            } else {
+                362.
+            }
+        } else if page_count > 1 || lesson.is_some() {
+            330.
         } else {
-            278.
+            288.
         };
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
@@ -840,16 +936,7 @@ impl State {
             bounds,
             camera,
             palette: [theme.header, theme.edge, theme.ink, theme.mute],
-            lines: if tutor.is_some() && !has_rejection {
-                vec![
-                    "Annie".into(),
-                    finding.title.clone(),
-                    finding.observation.clone(),
-                    finding.action.clone(),
-                ]
-            } else {
-                card_lines(finding)
-            },
+            lines,
             lesson,
             inspectable: (!has_rejection
                 && finding.body_id.is_none()
@@ -874,13 +961,16 @@ impl State {
                 .map(annie_tutor::Activity::recipe),
             demonstration: tutor.map(|a| a.demonstration(step)),
             muted: tutor.is_some() && annie_tutor::muted(world),
-            coaching: lesson_coaching.clone(),
+            page,
+            pages: page_count,
+            topic,
+            wonder: tutor.map_or("", annie_tutor::Activity::wonder),
             voice_status,
             voice_active,
         };
         if self.card.as_ref().is_none_or(|card| card.visual != visual) {
             self.remove_panel(world);
-            let entity = spawn_panel(world, theme, &visual);
+            let entity = panel::spawn_panel(world, theme, &visual);
             self.card = Some(Card { entity, visual });
         }
         (
@@ -892,9 +982,8 @@ impl State {
                         "{}\nObserved · {}\nNext check · {}",
                         finding.title, finding.observation, finding.action
                     );
-                    if let Some(extra) = lesson_coaching.as_deref() {
-                        text.push('\n');
-                        text.push_str(extra);
+                    if let Some(extra) = extra.filter(|_| topic.is_none()) {
+                        text.push_str(&format!("\n{}\n{}", extra.observation, extra.action));
                     }
                     if !voice_status.is_empty() {
                         text.push('\n');
@@ -929,313 +1018,4 @@ impl State {
             world.despawn(card.entity);
         }
     }
-}
-
-// Use exactly the same bounded words for the extra caption and Read aloud.
-fn lesson_caption(note: &Finding) -> String {
-    format!(
-        "{} {}",
-        compact(&note.observation, 55),
-        compact(&note.action, 70)
-    )
-}
-
-fn card_lines(finding: &Finding) -> Vec<String> {
-    vec![
-        "Annie".into(),
-        compact(&finding.title, 50),
-        format!("Observed · {}", compact(&finding.observation, 117)),
-        format!("Next check · {}", compact(&finding.action, 109)),
-    ]
-}
-
-fn compact(value: &str, limit: usize) -> String {
-    let Some((end, _)) = value.char_indices().nth(limit) else {
-        return value.to_owned();
-    };
-    let prefix = &value[..end];
-    let prefix = prefix
-        .rsplit_once(char::is_whitespace)
-        .filter(|(before, _)| before.chars().count() >= limit / 2)
-        .map_or(prefix, |(before, _)| before);
-    format!("{prefix}…")
-}
-
-fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> Entity {
-    let assets = world.resource::<ViewportUiAssets>().clone();
-    let panel = world
-        .spawn((
-            Name::new("Annie review"),
-            UiTargetCamera(visual.camera),
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(visual.bounds.min.x),
-                top: px(visual.bounds.min.y),
-                width: px(visual.bounds.width()),
-                height: px(visual.bounds.height()),
-                border: UiRect::all(px(1.)),
-                padding: UiRect::all(px(10.)),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(5.),
-                overflow: Overflow::clip(),
-                ..default()
-            },
-            BackgroundColor(theme.header.with_alpha(1.)),
-            BorderColor::all(theme.edge),
-            ZIndex(18),
-            bevy::picking::Pickable::IGNORE,
-        ))
-        .id();
-    for (index, line) in visual.lines.iter().enumerate() {
-        let emphasized = index <= 1;
-        world.spawn((
-            ChildOf(panel),
-            Node {
-                overflow: Overflow::clip(),
-                flex_shrink: 0.,
-                max_height: px([16., 35., 66., 65.][index]),
-                ..default()
-            },
-            Text::new(line.clone()),
-            TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
-            theme.text(
-                &assets,
-                if emphasized { 13. } else { 12. },
-                if emphasized {
-                    FontWeight::SEMIBOLD
-                } else {
-                    FontWeight::NORMAL
-                },
-            ),
-            TextColor(if index == 0 { theme.mute } else { theme.ink }),
-            bevy::picking::Pickable::IGNORE,
-        ));
-    }
-    if let Some(coaching) = &visual.coaching {
-        world.spawn((
-            ChildOf(panel),
-            Node {
-                flex_shrink: 0.,
-                overflow: Overflow::clip(),
-                max_height: px(82.),
-                ..default()
-            },
-            Text::new(coaching.clone()),
-            TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
-            theme.text(&assets, 12., FontWeight::NORMAL),
-            TextColor(theme.ink),
-            bevy::picking::Pickable::IGNORE,
-        ));
-    }
-    if !visual.voice_status.is_empty() {
-        world.spawn((
-            ChildOf(panel),
-            Node {
-                flex_shrink: 0.,
-                ..default()
-            },
-            Text::new(visual.voice_status),
-            TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
-            theme.text(&assets, 11., FontWeight::NORMAL),
-            TextColor(theme.mute),
-            bevy::picking::Pickable::IGNORE,
-        ));
-    }
-    let row = world
-        .spawn((
-            ChildOf(panel),
-            Node {
-                width: percent(100),
-                column_gap: px(4.),
-                flex_shrink: 0.,
-                ..default()
-            },
-            bevy::picking::Pickable::IGNORE,
-        ))
-        .id();
-    let mut buttons = if visual.tutor || visual.practice {
-        Vec::new()
-    } else {
-        vec![("Dismiss", Command::Dismiss)]
-    };
-    if annie_voice::AVAILABLE {
-        if visual.voice_active {
-            buttons.push(("Stop voice", Command::Stop));
-        } else if visual.tutor {
-            buttons.push(("Read aloud", Command::Read));
-        } else {
-            buttons.push(("Read note", Command::Read));
-            if !visual.practice && voice_input_enabled() {
-                buttons.push(("Listen", Command::Listen));
-            }
-        }
-        if visual.tutor {
-            buttons.push((
-                if visual.muted {
-                    "Unmute lesson"
-                } else {
-                    "Mute lesson"
-                },
-                Command::TutorAudio,
-            ));
-        }
-    }
-    for (label, command) in buttons {
-        let button = spawn_button(
-            &mut world.commands(),
-            visual.camera,
-            Node {
-                flex_grow: 1.,
-                height: px(27.),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1.)),
-                ..default()
-            },
-            InterfaceControl::button(SURFACE, label),
-            theme,
-            &assets,
-        );
-        world.flush();
-        world.entity_mut(button).insert(ChildOf(row));
-        if bind_command(world, button, NativeCommand::Annie(command)).is_err() {
-            world.despawn(button);
-        }
-    }
-
-    let mut actions = vec![("Copy feedback", NativeCommand::Annie(Command::CopyFeedback))];
-    if visual.tutor {
-        actions.clear();
-        if visual.interrupted {
-            actions.push((
-                "Back to lesson",
-                NativeCommand::Annie(Command::ResumeLesson),
-            ));
-        } else if let Some(([left, right], step)) = visual.choices {
-            actions.extend([
-                (left, NativeCommand::Annie(Command::TutorAnswer(step, 0))),
-                (right, NativeCommand::Annie(Command::TutorAnswer(step, 1))),
-            ]);
-        } else if visual.inspectable {
-            actions.push(("Inspect", NativeCommand::Annie(Command::Inspect)));
-        }
-    } else if visual.practice {
-        actions.push(("End practice", NativeCommand::Annie(Command::EndPractice)));
-    }
-    if visual.inspectable && !visual.tutor {
-        actions.insert(0, ("Inspect", NativeCommand::Annie(Command::Inspect)));
-    }
-    if let Some(id) = visual.next_lesson {
-        actions.push((
-            "Next lesson",
-            NativeCommand::File(files::FileCommand::OpenExample(id.into())),
-        ));
-    }
-    let action_row = world
-        .spawn((
-            ChildOf(panel),
-            Node {
-                width: percent(100.),
-                column_gap: px(4.),
-                flex_shrink: 0.,
-                ..default()
-            },
-            bevy::picking::Pickable::IGNORE,
-        ))
-        .id();
-    for (label, command) in actions {
-        let button = spawn_button(
-            &mut world.commands(),
-            visual.camera,
-            Node {
-                flex_grow: 1.,
-                height: px(27.),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1.)),
-                ..default()
-            },
-            InterfaceControl::button(SURFACE, label),
-            theme,
-            &assets,
-        );
-        world.flush();
-        world.entity_mut(button).insert(ChildOf(action_row));
-        if bind_command(world, button, command).is_err() {
-            world.despawn(button);
-        }
-    }
-
-    if let Some(demonstration) = visual.demonstration {
-        let row = world
-            .spawn((
-                ChildOf(panel),
-                Node {
-                    width: percent(100.),
-                    column_gap: px(4.),
-                    flex_shrink: 0.,
-                    ..default()
-                },
-                bevy::picking::Pickable::IGNORE,
-            ))
-            .id();
-        let mut controls = vec![("Show me", demonstration.command())];
-        if let Some(label) = visual.explanation {
-            controls.push((label, NativeCommand::Annie(Command::ExplainLesson)));
-        }
-        controls.push(("End lesson", NativeCommand::Annie(Command::EndPractice)));
-        for (label, command) in controls {
-            let button = spawn_button(
-                &mut world.commands(),
-                visual.camera,
-                Node {
-                    flex_grow: 1.,
-                    height: px(27.),
-                    align_items: AlignItems::Center,
-                    justify_content: JustifyContent::Center,
-                    border: UiRect::all(px(1.)),
-                    ..default()
-                },
-                InterfaceControl::button(SURFACE, label),
-                theme,
-                &assets,
-            );
-            world.flush();
-            world.entity_mut(button).insert(ChildOf(row));
-            if bind_command(world, button, command).is_err() {
-                world.despawn(button);
-            }
-        }
-    }
-
-    if let Some(lesson) = visual.lesson {
-        let button = spawn_button(
-            &mut world.commands(),
-            visual.camera,
-            Node {
-                width: percent(100),
-                height: px(27.),
-                flex_shrink: 0.,
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1.)),
-                ..default()
-            },
-            InterfaceControl::button(SURFACE, "Open practice lesson"),
-            theme,
-            &assets,
-        );
-        world.flush();
-        world.entity_mut(button).insert(ChildOf(panel));
-        if bind_command(
-            world,
-            button,
-            NativeCommand::File(files::FileCommand::OpenExample(lesson.into())),
-        )
-        .is_err()
-        {
-            world.despawn(button);
-        }
-    }
-    panel
 }
