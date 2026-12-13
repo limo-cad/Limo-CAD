@@ -45,7 +45,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B3", 6, Some("annie-hole-size")),
-    sheet!("B4", 7, Some("hole-edge-clearance")),
+    sheet!("B4", 7, Some("annie-rim")),
     sheet!("B5", 8, None),
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C2", 10, Some("annie-wheel")),

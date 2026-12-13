@@ -943,6 +943,20 @@ impl State {
             voice_status,
             voice_active,
         };
+        // Keep focus, composition and unsent text through a window resize.
+        if let Some(card) = self.card.as_mut().filter(|c| {
+            visual.topic == Some(Topic::Write)
+                && c.visual.topic == visual.topic
+                && c.visual.bounds != visual.bounds
+        }) {
+            if let Some(mut node) = world.get_mut::<Node>(card.entity) {
+                card.visual.bounds = visual.bounds;
+                node.left = px(visual.bounds.min.x);
+                node.top = px(visual.bounds.min.y);
+                node.width = px(visual.bounds.width());
+                node.height = px(visual.bounds.height());
+            }
+        }
         if self.card.as_ref().is_none_or(|card| card.visual != visual) {
             self.remove_panel(world);
             let entity = panel::spawn_panel(world, theme, &visual);

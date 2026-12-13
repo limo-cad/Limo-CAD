@@ -53,6 +53,7 @@ pub(in super::super) enum Size {
     Hole,
     Width,
     Height,
+    Center,
 }
 
 impl Default for Query {
@@ -97,10 +98,13 @@ impl Query {
 fn size(text: &str) -> Option<Query> {
     use Size::*;
     let mut subject = None;
-    let mut words = text.trim_end_matches(['?', '!', '.']).split_whitespace();
+    let sentence = text.trim_end_matches(['?', '!', '.']);
+    let left = sentence.strip_suffix(" from the left");
+    let mut words = left.unwrap_or(sentence).split_whitespace();
     let mut value = None;
     while let Some(word) = words.next() {
         let kind = match word {
+            "center" | "centre" => Center,
             "hole" | "bore" | "opening" => Hole,
             "axle" | "pin" | "rod" | "peg" => Pin,
             "width" | "wide" | "widen" => Width,
@@ -139,6 +143,9 @@ fn size(text: &str) -> Option<Query> {
             return None;
         }
     }
+    if left.is_some() && subject != Some(Center) {
+        return None;
+    }
     Some(Query::Size(subject?, value?))
 }
 
@@ -150,6 +157,7 @@ fn key(activity: Activity) -> &'static str {
         Task::Width { .. } => "width",
         Task::Diameter { .. } => "diameter",
         Task::Bore { .. } => "bore",
+        Task::Rim { .. } => "rim",
     }
 }
 
@@ -162,6 +170,9 @@ pub(in super::super) fn reply(
     let goal = key(activity);
     let mut vars = vec![("{example}", BOOK.open[goal].clone())];
     let card = match query {
+        Query::Lesson("ruler") if matches!(activity.plan().task, Task::Rim { .. }) => {
+            return discuss(progress, part, Topic::Wonder)
+        }
         Query::Lesson("tool") => &BOOK.tools[goal],
         Query::Lesson("why") => match progress.1 {
             Phase::RetryPrediction => &BOOK.rethink[&activity.plan().id].prediction,
@@ -185,6 +196,12 @@ pub(in super::super) fn reply(
                 (Task::Width { linked: true, .. }, Size::Width) => "linked",
                 (Task::Width { linked: false, .. }, Size::Width) => "free",
                 (Task::Depth { .. }, Size::Height) => "pull",
+                (Task::Rim { .. }, Size::Center) if n <= 5. || n >= 55. => "cross",
+                (Task::Rim { .. }, Size::Center) => {
+                    vars.extend([("{u}", mm(n - 30.)), ("{strip}", mm(n - 5.))]);
+                    "shift"
+                }
+                (Task::Rim { .. }, Size::Pin) => compare(10., n, &mut vars),
                 (Task::Diameter { .. } | Task::Bore { .. }, Size::Hole) if n >= 20. => {
                     vars.push(("{radius}", mm(n / 2.)));
                     "wall"

@@ -42,6 +42,13 @@ pub(super) enum Task {
         adjust: Card,
         repair: Card,
     },
+    Rim {
+        start_mm: f64,
+        rim_mm: f64,
+        bore_changed: Card,
+        adjust: Card,
+        repair: Card,
+    },
     Diameter {
         start_mm: f64,
         target_mm: f64,
@@ -58,6 +65,7 @@ pub(super) enum Task {
 #[serde(rename_all = "snake_case")]
 pub(in super::super) enum Demonstration {
     TopView,
+    RimPractice,
     #[serde(untagged)]
     Example(Id),
 }
@@ -65,6 +73,11 @@ pub(in super::super) enum Demonstration {
 impl Demonstration {
     pub(in super::super) fn command(self) -> NativeCommand {
         let preview = match self {
+            Self::RimPractice => {
+                return NativeCommand::File(files::FileCommand::OpenExample(
+                    "hole-edge-clearance".into(),
+                ))
+            }
             Self::TopView => return NativeCommand::Annie(annie::Command::ShowTop),
             Self::Example(Id::Extrude) => files::TutorPreviewAction::Extrude,
             Self::Example(id) => files::TutorPreviewAction::Lesson(id),
@@ -287,6 +300,9 @@ mod tests {
             }
             let (start, target) = match &p.task {
                 Task::Depth { target_mm } => (8., *target_mm),
+                Task::Rim {
+                    start_mm, rim_mm, ..
+                } => (*start_mm, rim_mm + 5.),
                 Task::Width {
                     start_mm,
                     target_mm,

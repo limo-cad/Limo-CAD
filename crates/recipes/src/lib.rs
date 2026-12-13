@@ -258,6 +258,14 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-rim",
+        source: include_str!("../../../examples/scripts/annie-rim.limo.jsonc"),
+        summary: "Move a mounting hole without changing the pin size. Check the edge distance against the face coordinates.",
+        kind: "lesson",
+        focus_operations: &["solid_edit_hole"],
+        preview: false,
+    },
+    Recipe {
         id: "annie-lid",
         source: include_str!("../../../examples/scripts/annie-lid.limo.jsonc"),
         summary: "Change the width of a sliding lid. Can it still cover a square opening?",
