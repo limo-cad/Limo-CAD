@@ -235,6 +235,10 @@ pub(crate) fn prepare_runtime(repo_root: &Path, options: &BuildOptions) -> Resul
         ensure!(options.rebind_source || manifest.source.checkout == source.checkout,
             "Automatic builds must use the managed source checkout; only explicit deploy-native may rebind it");
     }
+    ensure!(
+        !options.update_only || managed.is_some(),
+        "--update-only needs an existing managed installation"
+    );
     let computer_control = options.computer_control.unwrap_or_else(|| {
         managed
             .as_ref()
@@ -682,6 +686,18 @@ fn build(
         "profile.release.opt-level=3",
     ]);
     command.args(["--target", target]);
+    // The resource manager provides a canonical Windows path. MSVC rejects
+    // verbatim CXX bridge filenames. Use the ordinary spelling only when the
+    // OS confirms it names the very same registered target directory.
+    if let Some(dir) = env::var_os("CARGO_TARGET_DIR") {
+        let full = Path::new(&dir);
+        if let Some(plain) = full.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
+            let path = Path::new(plain);
+            if path.is_absolute() && path.canonicalize().is_ok_and(|p| p == full) {
+                command.arg("--target-dir").arg(path);
+            }
+        }
+    }
     if computer_control {
         command.args(["--features", "native-computer-control"]);
     }

@@ -10,7 +10,7 @@ pub(crate) struct NavigationRectangle(pub Option<InterfaceRect>);
 pub(crate) mod cam;
 pub(crate) mod cam_export;
 pub(crate) mod cam_view;
-mod drawing_authoring;
+pub(super) mod drawing_authoring;
 pub(crate) mod drawing_editor;
 mod drawing_navigation;
 mod drawing_navigation_input;

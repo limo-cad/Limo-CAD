@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Equal. The solver adjusts their radii to a shared size.
 
 4. The circles remain separate but have equal radii. A later size change can drive both through this relation.
+
+Try this if you get stuck
+If only one circle responds, inspect the equality relation and competing dimensions.
+
+Try a change
+Will equal radii keep the centers together when you drag one?
+
+Compare your reasoning
+Equal controls size. Use Concentric to share a center, then move one center and check the other.

@@ -7,6 +7,27 @@ use crate::native_editor::{
 use crate::session_bridge::native_interface::feature::{FeatureCommand, SolidFormKind};
 use std::sync::OnceLock;
 
+#[derive(Clone, Copy)]
+enum Offer {
+    Model(lesson::Id),
+    Illustrated(&'static str),
+}
+impl Offer {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Model(id) => id.key(),
+            Self::Illustrated(key) => key,
+        }
+    }
+    fn items(&self) -> impl Iterator<Item = Self> + '_ {
+        let (models, guide) = match self {
+            Self::Model(id) => (entries(id), None),
+            Self::Illustrated(_) => (&[][..], Some(*self)),
+        };
+        models.iter().copied().map(Self::Model).chain(guide)
+    }
+}
+
 const HOVER_DELAY: Duration = Duration::from_millis(700);
 fn entries(id: &lesson::Id) -> &[lesson::Id] {
     match id {
@@ -287,18 +308,22 @@ fn contains(point: Vec2, bounds: [f32; 4]) -> bool {
         && point.y <= bounds[1] + bounds[3]
 }
 fn keep_hint(point: Vec2, anchor: [f32; 4], card: [f32; 4], open: bool) -> bool {
-    contains(point, anchor)
-        || (open
-            && (contains(point, card)
-                || contains(
-                    point,
-                    [
-                        anchor[0],
-                        anchor[1] + anchor[3],
-                        anchor[2],
-                        (card[1] - anchor[1] - anchor[3]).max(0.),
-                    ],
-                )))
+    let gap = if card[1] < anchor[1] {
+        [
+            anchor[0],
+            card[1] + card[3],
+            anchor[2],
+            (anchor[1] - card[1] - card[3]).max(0.),
+        ]
+    } else {
+        [
+            anchor[0],
+            anchor[1] + anchor[3],
+            anchor[2],
+            (card[1] - anchor[1] - anchor[3]).max(0.),
+        ]
+    };
+    contains(point, anchor) || (open && (contains(point, card) || contains(point, gap)))
 }
 fn ready_hint(
     hint: &mut Hint,
@@ -411,6 +436,7 @@ fn paint_scoped_hint(
         .query_filtered::<&Window, With<PrimaryWindow>>()
         .iter(world)
         .next();
+    let height = window.map_or(f32::INFINITY, |w| w.height() / scale);
     let point = window
         .filter(|w| w.focused)
         .and_then(Window::cursor_position)
@@ -430,7 +456,10 @@ fn paint_scoped_hint(
         {
             continue;
         }
-        let Some(id) = command_lesson(&binding.command) else {
+        let Some(id) = command_lesson(&binding.command)
+            .map(Offer::Model)
+            .or_else(|| routes::guide(world, &binding.command).map(Offer::Illustrated))
+        else {
             continue;
         };
         let (Val::Px(x), Val::Px(y), Val::Px(w), Val::Px(h)) =
@@ -441,21 +470,26 @@ fn paint_scoped_hint(
         let anchor = [x, y, w, h];
         let cw = (width - 24.).clamp(260., 280.);
         let cx = x.min((width - cw - 8.).max(4.));
-        let cy = y + h + 6.;
-        let entries = entries(&id);
+        let ch = 44. + id.items().count() as f32 * 36.;
+        let cy = if y + h + 6. + ch > height && y >= ch + 6. {
+            y - ch - 6.
+        } else {
+            y + h + 6.
+        };
         let keyboard = focused.is_some_and(|key| {
             key.0 == entity.to_bits()
-                || entries.iter().any(|id| {
-                    widgets
-                        .entity(&format!("{}-show-me", id.key()))
-                        .is_some_and(|e| e.to_bits() == key.0)
-                })
+                || (world.resource::<Hint>().anchor == Some(entity)
+                    && id.items().any(|id| {
+                        widgets
+                            .entity(&format!("{}-show-me", id.key()))
+                            .is_some_and(|e| e.to_bits() == key.0)
+                    }))
         });
         let hovered = point.is_some_and(|p| {
             keep_hint(
                 p,
                 anchor,
-                [cx, cy, cw, 44. + entries.len() as f32 * 36.],
+                [cx, cy, cw, ch],
                 world.resource::<Hint>().anchor == Some(entity) && world.resource::<Hint>().open,
             )
         });
@@ -503,7 +537,7 @@ fn paint_scoped_hint(
         Node {
             border: UiRect::all(px(1.)),
             border_radius: BorderRadius::all(px(6.)),
-            ..rect(x, y, w, 44. + entries(&id).len() as f32 * 36.)
+            ..rect(x, y, w, 44. + id.items().count() as f32 * 36.)
         },
         theme.panel.with_alpha(1.),
         65,
@@ -517,7 +551,6 @@ fn paint_scoped_hint(
         12.,
         66,
     );
-    let entries = entries(&id);
     widgets.panel(
         world,
         camera,
@@ -527,8 +560,19 @@ fn paint_scoped_hint(
         66,
     );
     let mut previous = anchor;
-    for (index, id) in entries.iter().enumerate() {
-        let caption = t(&format!("{}.example", id.key()));
+    for (index, id) in id.items().enumerate() {
+        let (caption, action) = match id {
+            Offer::Model(id) => (t(&format!("{}.example", id.key())), Action::Lesson(id)),
+            Offer::Illustrated(key) => {
+                let Some(guide) = limo_cad_help::guides::find(key) else {
+                    continue;
+                };
+                (
+                    guide.title.as_str(),
+                    Action::Directory(directory::Choice::Guide(key)),
+                )
+            }
+        };
         let mut control = InterfaceControl::button("document/scripts", caption);
         control.disabled = available(world).is_err();
         // Book is a sibling of its command in this menu's modal/tab scope.
@@ -546,7 +590,7 @@ fn paint_scoped_hint(
             &format!("{}-show-me", id.key()),
             control,
             Some(caption),
-            NativeCommand::File(FileCommand::ScriptPreview(Action::Lesson(*id))),
+            NativeCommand::File(FileCommand::ScriptPreview(action)),
             rect(x + 8., y + 40. + index as f32 * 36., w - 16., 32.),
             Some(interface_shell::ribbon::Icon::Book),
             66,
@@ -829,6 +873,9 @@ pub(super) fn paint_index(
     if let Some(view) = world.resource::<Files>().script.preview.workbook {
         return workshop::paint(world, camera, widgets, width, height, theme, view);
     }
+    if world.resource::<Files>().script.preview.directory.open {
+        return directory::paint(world, camera, widgets, width, height, theme);
+    }
     let (page, range) = index_range(
         world.resource::<Files>().script.preview.index_page,
         lesson::ALL.len(),
@@ -850,13 +897,26 @@ pub(super) fn paint_index(
     widgets.button(
         world,
         camera,
+        "help-tools",
+        InterfaceControl::button("document/scripts", "Find a tool"),
+        Some("Find a tool"),
+        NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(
+            directory::Choice::Open,
+        ))),
+        rect(x + 8., y + 44., w * 0.43 - 11., 28.),
+        Some(interface_shell::ribbon::Icon::Book),
+        61,
+    )?;
+    widgets.button(
+        world,
+        camera,
         "help-workshop",
         InterfaceControl::button("document/scripts", "Annie’s workshop"),
-        Some("Annie’s workshop  ·  Lessons and printing"),
+        Some("Annie’s workshop"),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(
             workshop::Choice::Contents(0),
         ))),
-        rect(x + 8., y + 44., w - 16., 28.),
+        rect(x + w * 0.43 + 3., y + 44., w * 0.57 - 11., 28.),
         Some(interface_shell::ribbon::Icon::Book),
         61,
     )?;
@@ -1408,6 +1468,10 @@ mod tests {
         assert!(!keep_hint(Vec2::new(250., 50.), anchor, card, true));
         assert!(!keep_hint(Vec2::new(600., 180.), anchor, card, true));
         assert!(!keep_hint(Vec2::new(250., 180.), anchor, card, false));
+        // Controls near the bottom open upwards. Keep the six pixel gap traversable.
+        let low = [110., 212., 48., 30.];
+        assert!(keep_hint(Vec2::new(125., 209.), low, card, true));
+        assert!(!keep_hint(Vec2::new(180., 209.), low, card, true));
     }
 
     #[test]

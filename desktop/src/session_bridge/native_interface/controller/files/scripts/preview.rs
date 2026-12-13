@@ -15,6 +15,8 @@ use std::time::{Duration, Instant};
 mod annotations;
 mod blend;
 mod card;
+mod diagrams;
+mod directory;
 mod feature;
 mod hover;
 mod images;
@@ -24,6 +26,7 @@ mod lesson;
 mod navigation;
 mod panel;
 mod prepared;
+mod routes;
 mod scope;
 mod steps;
 mod workshop;
@@ -51,6 +54,7 @@ pub(crate) enum Action {
     Read(limo_cad_mcp::lessons::Id),
     Index,
     IndexPage(bool),
+    Directory(directory::Choice),
     Workshop(workshop::Choice),
     Back,
     FullBuild,
@@ -206,6 +210,7 @@ pub(crate) struct State {
     lesson: Option<lesson::Id>,
     scenario: lesson::CutScenario,
     index_open: bool,
+    directory: directory::Directory,
     workbook: Option<workshop::View>,
     index_page: usize,
     index_focus: Option<lesson::Id>,
@@ -264,6 +269,7 @@ impl Default for State {
             lesson: None,
             scenario: lesson::CutScenario::default(),
             index_open: false,
+            directory: directory::Directory::default(),
             workbook: None,
             index_page: 0,
             index_focus: None,
@@ -713,6 +719,7 @@ fn close(world: &mut World) {
         let preview = &mut world.resource_mut::<Files>().script.preview;
         preview.open = false;
         preview.workbook = None;
+        preview.directory.frame = None;
         preview.preparation = None;
         preview.project = false;
         preview.render = None;
@@ -744,6 +751,7 @@ fn close(world: &mut World) {
 }
 
 fn close_to_origin(world: &mut World) {
+    world.resource_mut::<Files>().script.preview.directory = directory::Directory::default();
     let previous = world.resource::<Files>().script.preview.return_to;
     close(world);
     if let Some((scripts, editor, library, chapters)) = previous {
@@ -763,6 +771,9 @@ pub(crate) fn command(
     mut action: Action,
     input: &ControlInput,
 ) -> Result<Value, String> {
+    if let Action::Directory(choice) = action {
+        return directory::choose(world, handle, choice, input);
+    }
     if let (Action::HelpBody, ControlInput::Key(key)) = (action, input) {
         feature::scroll_help_key(world, key)?;
         handle.request_redraw();
@@ -802,6 +813,7 @@ pub(crate) fn command(
         handle.request_redraw();
         return result;
     } else if action == Action::Index {
+        world.resource_mut::<Files>().script.preview.directory = directory::Directory::default();
         open_lesson(world, handle, None, true)?;
     } else if action == Action::Back {
         let mut history = world.resource::<Files>().script.preview.history;
