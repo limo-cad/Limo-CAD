@@ -342,7 +342,8 @@ pub const RECIPES: &[Recipe] = &[
         source: include_str!("../../../examples/scripts/annie-two-pins.limo.jsonc"),
         summary: "Check two pins together and test a thinner lid in Assembly Inspect.",
         kind: "lesson",
-        focus_operations: &["solid_extrude", "assembly_interference_check"],
+        // The learner requests interference separately after predicting.
+        focus_operations: &["sketch_add_slot", "solid_extrude", "cad_compare_solids"],
         preview: false,
     },
     Recipe {
