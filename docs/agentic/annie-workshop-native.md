@@ -10,7 +10,7 @@
 
 ## Both say six
 
-Open **A2c · Both say six** with Annie off. Choose **Print sheet** for the [number line](../../assets/annie/learning/sheets/A2c.svg). This supplement prints separately from the 26-page book. **Save 3D kit** on the sheet also creates the cart folder. Use copies of OpeningA, OpeningB and FitPin in ordinary tabs. A partner can manage the files while the learner points to a mark and explains the choice. See [the teaching notes](../../assets/annie/learning/tutor/look.md#a2c) for prompts, alternate sizes and what to record. This exercise has no automatic score.
+Open **A2c · Both say six** with Annie off. Choose **Print sheet** for the [number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). This supplement prints separately from the 26-page book. **Save 3D kit** on the sheet also creates the cart folder. Use copies of OpeningA, OpeningB and FitPin in ordinary tabs. A partner can manage the files while the learner points to a mark and explains the choice. See [the teaching notes](../../assets/annie/learning/tutor/look.md#a2c) for prompts, alternate sizes and what to record. This exercise has no automatic score.
 
 ## When a learner interrupts
 
