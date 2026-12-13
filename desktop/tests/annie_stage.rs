@@ -3228,6 +3228,8 @@ fn standard_help_measure_choices() {
             measure_choice(t, "Secondary units", "in");
             t.capture("dual");
             expect_reading(t, "Copy Length: 19.792034 mm (0.779214 in)");
+            expect_reading(t, "Copy Radius: 3.150000 mm (0.124016 in)");
+            expect_reading(t, "Copy Diameter: 6.300000 mm (0.248031 in)");
             measure_choice(t, "Precision", "3");
             measure_choice(t, "Secondary units", "none");
             measure_choice(t, "Selection filter", "body");
@@ -3237,6 +3239,7 @@ fn standard_help_measure_choices() {
             t.ui("viewport", json!({"gesture":"click","world":[9.,6.,8.]}));
             pause(450);
             t.capture("body");
+            expect_reading(t, "Copy Size X: 30.000 mm");
             measure_choice(t, "Selection filter", "vertex");
             for y in [0., 20.] {
                 t.ui("viewport", json!({"gesture":"click","world":[0.,y,8.]}));
@@ -3248,9 +3251,57 @@ fn standard_help_measure_choices() {
             measure_choice(t, "XYZ delta", "none");
             assert!(t.control(&["Copy Δ Y: 20.000 mm"], None).is_none());
             expect_reading(t, "Copy Minimum distance: 20.000 mm");
+            t.click(&["Clear measurement selections"]);
+            measure_choice(t, "XYZ delta", "global");
+            for y in [20., 0.] {
+                t.ui("viewport", json!({"gesture":"click","world":[0.,y,8.]}));
+                pause(420);
+            }
+            expect_reading(t, "Copy Minimum distance: 20.000 mm");
+            expect_reading(t, "Copy Δ Y: -20.000 mm");
+            t.capture("reverse");
             t.click(&["Close Measure"]);
             assert_eq!(before, t.model());
             assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+#[test]
+#[ignore = "compares independent edits that round to the same displayed diameter"]
+fn annie_rounding_transfer() {
+    for (d, answer, name) in [
+        (5.9, "0.1 mm wider", "Small"),
+        (6.1, "0.05 mm on each side", "Large"),
+    ] {
+        private_run("print-fit", |t| {
+            t.click(&["Turn Annie on"]);
+            t.bore(d);
+            t.click(&["Top", "Top view"]);
+            pause(680);
+            let before = t.model();
+            t.ui(
+                "viewport",
+                json!({"gesture":"click","world":[15. + d/2.,10.,8.]}),
+            );
+            pause(350);
+            t.click(&["Ask Annie about this design locally"]);
+            t.click(&["Measure pick"]);
+            expect_reading(t, &format!("Copy Diameter: {d:.3} mm"));
+            measure_choice(t, "Precision", "0");
+            expect_reading(t, "Copy Diameter: 6 mm");
+            t.click(&["Close Measure"]);
+            t.click(&["Ask Annie about this design locally"]);
+            t.click(&["Last measure"]);
+            t.click(&["Explain the digits"]);
+            check_local(t, "Last Diameter showed 6 mm");
+            check_local(t, &format!("{d} mm"));
+            t.capture("rounded");
+            ask_local(t, "Would a 6 mm pin fit?", answer);
+            t.capture("verdict");
+            assert_eq!(before, t.model());
+            t.click(&["Close answer"]);
+            t.save(name);
         });
     }
 }
