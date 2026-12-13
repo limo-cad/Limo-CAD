@@ -2245,3 +2245,70 @@ fn annie_inspect_lid() {
         t.save("PinLid");
     });
 }
+
+#[test]
+#[ignore = "opens unmarked F1 samples, measures both and restores the original heights on copies"]
+fn annie_compare_lid_edits() {
+    for (letter, feature, heights) in [
+        ("J", "Extrude3", [4., 4., 2.]),
+        ("K", "Extrude1", [2., 4., 4.]),
+    ] {
+        private_run(&format!("two-pins/Sample{letter}"), |t| {
+            t.click(&["Top", "Top view"]);
+            t.capture(&format!("top-{letter}"));
+            let verify = |t: &mut Trial, expected: [f64; 3], volume: f64| {
+                t.tool("cad_refresh", json!({}));
+                let m = t.model();
+                assert_eq!(m["document"]["history"]["rollback_index"], 6);
+                let s = t.tool("cad_compare_solids", json!({}));
+                assert_eq!(s["bodies"].as_array().unwrap().len(), 3);
+                for (i, h) in expected.into_iter().enumerate() {
+                    let b = &s["bodies"][i];
+                    assert!((b["bbox_max"][2].as_f64().unwrap() - h).abs() < 1e-5, "{s}");
+                    assert!(b["bbox_min"][2].as_f64().unwrap().abs() < 1e-5);
+                    assert_eq!(m["extrudes"][i]["extent"]["distance"], h);
+                }
+                let check = t.tool(
+                    "assembly_interference_check",
+                    json!({"clearance_threshold_mm":0.4}),
+                );
+                let pair = |id| {
+                    check["pairs"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|p| p["body_a"] == 1 && p["body_b"] == id)
+                        .unwrap()
+                };
+                assert_eq!(check["exact"], true);
+                let gap = pair(2)["minimum_clearance_mm"].as_f64().unwrap();
+                let overlap = pair(3)["overlap_volume_mm3"].as_f64().unwrap();
+                assert!((gap - 0.15).abs() < 1e-6 && (overlap - volume).abs() < 1e-6);
+                eprintln!("Study {letter} {expected:?} gap {gap}, overlap {overlap}");
+                assert_eq!(t.model(), m);
+            };
+            verify(t, heights, 0.934960);
+            t.click(&["Front", "Front view"]);
+            t.capture(&format!("front-{letter}"));
+            t.open_feature(feature);
+            let field = t
+                .control(&["Distance (mm)", "Side 1 distance"], Some("textbox"))
+                .unwrap();
+            t.ui("set_value", json!({"target":field,"value":"4"}));
+            t.click(&["Apply Extrude", "Apply"]);
+            for _ in 0..60 {
+                if t.model()["extrudes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|e| e["extent"]["distance"] == 4.)
+                {
+                    break;
+                }
+                pause(100);
+            }
+            verify(t, [4.; 3], 1.869920);
+            t.save("Restored");
+        });
+    }
+}

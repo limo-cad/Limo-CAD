@@ -2,7 +2,7 @@
 
 **What counts as a fit?** A small box has two rigid Ø6 mm pins exactly 24 mm apart. The lid must drop straight down over both together. Its long edge stays parallel to the pin pair. We want a little room on both pins. We also want the lid to stay in line. A design with a huge hole could do one job and fail the other.
 
-Start with the [pin strip in the workbook](../../../assets/annie/learning/sheets/F1.svg) under **Help → Annie’s workshop → F1**. Then open local copies of the studies below in Limo CAD. The letters below identify a new set of six designs. They are independent practice files with no Annie score. An adult can drive the controls while the learner chooses which result to check. Keep all three bodies visible for inspection. These models show the pins **inside** the lid at a particular alignment. Do not print the three bodies as one piece.
+Start with the [pin strip in the workbook](../../../assets/annie/learning/sheets/F1.svg) under **Help → Annie’s workshop → F1**. Choose **Save lids** there and open copies from the new **Annie Lids** folder. For guidance, turn Annie on and choose **Open CAD job → Run in new design** on F1. It builds an editable version of C. Predict together, then use **Show me** and **Check current**. The letters below identify a new set of six designs. They are independent practice files with no Annie score. An adult can drive the controls while the learner chooses which result to check. Keep all three bodies visible for inspection. These models show the pins **inside** the lid at a particular alignment. Do not print the three bodies as one piece.
 
 ## Make a prediction before opening each pair
 
@@ -27,6 +27,33 @@ The 0.4 mm setting asks the inspector to flag even small positive gaps. It does 
 | A or F | | | |
 | B or C | | | |
 | D or E | | | |
+
+## Which change did we order?
+
+A helper was asked to make **only the lid** half as thick as C. Two copies arrived. Each report says **0.150 mm clearance** and **0.935 mm³ overlap**. One helper cut the wrong part. Does either lid fit? Can you tell which helper followed the order from those numbers?
+
+Open [Sample J](SampleJ.limo) and [Sample K](SampleK.limo) on separate tabs. These are extra challenges in the repository. In the app you can also have a partner prepare them from two copies of C using the key below.
+
+1. Start in Top. Tell your partner what you want to see before you move the camera. Ask them to operate it if you like.
+2. Look from another direction. Draw or point to what you learned. What is still hidden?
+3. Check each height separately with Measure or open the three Extrude steps in Design History. Record your evidence before changing a value. Which copy followed the order? Who can promise the lid will go on?
+4. On copies, restore the changed dimension in each. Predict what will happen to both numbers. Use **Check current** again. Then sketch a repair that keeps **both pins** unchanged.
+
+<details>
+<summary>Partner key for J and K · open after the learner chooses a check</summary>
+
+Start with two copies of C. In [J](../../../docs/qualification/annie/pins/front-J.png) change only Extrude3 to 2 mm. In [K](../../../docs/qualification/annie/pins/front-K.png) change only Extrude1 to 2 mm. Front reveals two pins sticking up on K. A flush outline in J cannot tell you whether the second pin reaches the top. Check its own extrusion or temporarily hide the lid to see it. Restore visibility before Inspect.
+
+| Sample | Lid | Left pin | Right pin | Followed the order? | Can it drop straight on? |
+|---|---:|---:|---:|---|---|
+| J | 4 mm | 4 mm | 2 mm | No | No |
+| K | 2 mm | 4 mm | 4 mm | Yes | No |
+
+Both have 2 mm of height where the right pin and the lid try to occupy the same crescent. Restoring either changed extrusion to 4 mm doubles the overlap to 1.870 mm³. The left gap stays 0.150 mm. A correct edit can test an idea that fails. Ask what direction the second pin needs, then compare B with C.
+
+**One more try.** If the lid gets thicker than the pins, where does the overlap stop growing? Draw the side view before trying a 6 mm lid on a copy of C.
+
+</details>
 
 <details>
 <summary>Parent key · check the explanation as well as the answer</summary>
@@ -55,5 +82,7 @@ The plate is 48 × 20 × 4 mm. Round openings are Ø6.3 mm except on E. The firs
 ## Reproduce the checks
 
 The [Windows Rust trial](../../../desktop/tests/annie_stage.rs) named `annie_two_pins` reopens all six files in private profiles. It identifies the actual cylindrical walls in `solid_scene`, verifies both pin centers and radii and calls `assembly_interference_check` with a reporting distance of 0.4 mm before and after the thickness change. It checks both pairs, saves a separate copy and compares the source bytes. These are static placements. No motion constraint joins the two separate pin bodies. If editing the positions, keep their separation fixed.
+
+The second Rust trial, `annie_compare_lid_edits`, reopens J and K, checks the three heights against the history and the solids and repeats the inspection after restoring the changed feature. See [F1 on Windows](../../../docs/agentic/annie-pins-windows.md).
 
 [Lesson](../../../docs/agentic/annie-workshop.md#f1--the-lid-with-two-pins) · [Why sharing the error can work](../../../assets/annie/learning/tutor/fit.md#f1) · [Windows trial](../../../docs/agentic/annie-rim-windows.md#two-pins)

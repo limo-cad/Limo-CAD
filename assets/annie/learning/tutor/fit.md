@@ -227,6 +227,18 @@ Uncover B. “Try the same trick near the top of the circle.” This time the tu
 | Grow both holes | At 6.4 diameter each gives 0.2 radial room. The 24.4 drawing just meets the boundary with no spare along that line. | A further opening can increase play across the line too. Check the rim. |
 | Use one slot | Keep the first hole. Sketch a rounded slot 6.3 wide, 7.3 long overall at the second center, long axis along the pin pair. Cut through. | A pin can shift 0.5 along the straight portion from the midpoint in either direction, plus the clearance at the ends. Check the nearby edge. |
 
+### A smaller number can still mean a jam
+
+Start a new example with **Open CAD job** on F1. In the paper puzzle the letters describe patches on a grid. In the CAD folder they identify a different family of lids. Use the labels **left pin** and **right pin** first.
+
+**If someone says “Red means it broke.”** “I might have asked for too much space. Shall we ask for less and leave both pins still?” In Inspect, compare the same part at clearance limits of 0.4 and 0.1 mm. Pause between changing the limit and checking again. Ask what evidence you have right now. After **Check current**, ask Annie “Why is it red?” The left pin has a 0.15 mm gap under either rule. Only the right one shares solid material with the lid.
+
+**If they say “The number got smaller. We fixed it.”** Draw a tiny crescent on two paper cards in the same place. Stack them. Lift one away. “How many crescents are left? What would make the last one disappear?” The overlap in a straight 2 mm lid is half the volume in a 4 mm lid. Its outline viewed from above is unchanged. Ask “Why does it still jam?” after the second check.
+
+**If they say “twice as thick always means twice as much in the way.”** Keep both pins fixed. After checking at 4 mm ask “What if the lid is 3 mm thick?” Take a guess and try that thickness. At 2 mm, check again and ask “6 mm lid?” Draw a line where each pin ends. The same sliver repeats up to 4 mm. Above that, the pin has ended. Keep the top of this sketch visible when you test the thicker lid.
+
+**If they turn the lid instead.** “Show me what happens to the first pin and to the long edge of the box.” A new angle is a new design question. Our order keeps that edge parallel. Invite them to draw a latch that would make the constraint real. For a stretch, hand them a drawing with the pin too high. Have them choose a slot direction without naming either direction yourself.
+
 **Try the [six editable lid studies](../../../../examples/annie/two-pins/README.md).** Start with A and F to check spacing, then hold the hole widths and the spacing fixed in B and C. “I cut away the same amount on both. Why did only one work?” Wait for the learner to point. On E compare “no overlap” with “room to slide.” A learner who asks about a bump has found a limit of the drawing.
 
 **Disprove a favorite solution.** Turn just the slot a quarter turn on a copy. The available freedom along the original line is reduced to the width clearance. The original 0.4 mismatch remains too big with the first pin constrained by its round hole and the lid orientation held fixed. Invite the learner to invent another way to locate the lid without letting it wag. [Location and freedom of movement](../../../../knowledge/machine-design/concepts/locating-scheme-dof.md) gives the engineering background.

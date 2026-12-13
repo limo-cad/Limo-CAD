@@ -112,8 +112,18 @@ A shortcut that survived the paper problem was “check the CAD and fix anything
 3. On E, “no overlap” sounds reassuring. The measured clearance is zero on both pins. Ask what a dust speck would change. Accept “I don’t know if the print will work” with an explanation of the missing evidence.
 4. Offer the customer a choice of a 0.1 or 0.2 mm minimum. Ask the learner to speak for B under both orders with the same measured result. Change the displacement to a different direction on paper before offering the slot again.
 
+**Try to pass by guessing.** In F1 a learner can repeat the second choice, copy the edit and try both directions. Withhold credit for an explanation until they show the miss on a drawing with the choices covered. Rotate only the error and keep the slot loose on the page. Ask whether they still want that same slot. Then offer the same part under a new minimum clearance. Someone who can change the answer without changing the part can tell you what the warning means.
+
 Record who chose the check, who read the units, and who decided whether the part could ship. Reading a number aloud for someone is a different intervention from choosing the test for them.
+
+## Can the right number prove I edited the lid?
+
+The tempting rule is “the overlap halved, so the lid must be half as thick.” That conclusion survived checking the number, the units and the left gap. Shortening only the **right pin** produced exactly the same observations as shortening the lid. The lesson now asks for a separate check of what changed.
+
+Use [the two unmarked jobs](../../examples/annie/two-pins/README.md#which-change-did-we-order). Cover the key. Ask which change you ordered, which part you received and whether it will work. Three decisions can have three different answers. Let a child direct an adult to a view and then to the hidden height. Record whether the child asked for the second check or the adult volunteered it.
+
+If the learner says “I can just read Extrude1,” agree that it verifies lid thickness. Then ask how to check the promise **only** the lid changed. If the learner says “Front shows both pins are the same,” ask them to show a shorter pin hidden by a book. Accept a new way of checking. A learner who questions whether this alignment represents the entire route has found a limit of a static inspection.
 
 ## What remains open
 
-The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [twelve guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
+The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [thirteen guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
