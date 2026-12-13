@@ -159,6 +159,7 @@ fn key(activity: Activity) -> &'static str {
         Task::Bore { .. } => "bore",
         Task::Rim { .. } => "rim",
         Task::Ladder { .. } => "ladder",
+        Task::Restore { .. } => "restore",
     }
 }
 
@@ -171,6 +172,9 @@ pub(in super::super) fn reply(
     let goal = key(activity);
     let mut vars = vec![("{example}", BOOK.open[goal].clone())];
     let card = match query {
+        Query::Lesson("history" | "missing") if activity.restore() => {
+            return discuss(progress, part, Topic::Part)
+        }
         Query::Lesson("ruler") if matches!(activity.plan().task, Task::Rim { .. }) => {
             return discuss(progress, part, Topic::Wonder)
         }

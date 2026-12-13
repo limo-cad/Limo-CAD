@@ -16,6 +16,9 @@ pub(in super::super) struct Evidence {
 }
 
 fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evidence> {
+    if matches!(task, Task::Restore { .. }) {
+        return history_plate(model);
+    }
     if let Task::Rim {
         start_mm,
         minimum_rim_mm,
@@ -91,14 +94,12 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             target,
         });
     }
-    let (body, depth) = checked_extrusion(
-        model,
-        if matches!(task, Task::Ladder { .. }) {
-            3
-        } else {
-            0
-        },
-    )?;
+    let holes = if matches!(task, Task::Ladder { .. }) {
+        3
+    } else {
+        0
+    };
+    let (body, depth) = checked_extrusion(model, holes, 2 + holes)?;
     let sketch = &model.get("sketches")?[0]["snapshot"];
     if let Task::Width {
         linked,
@@ -174,6 +175,7 @@ fn choose<'a>(
             match task {
                 Task::Width { repair, .. }
                 | Task::Rim { repair, .. }
+                | Task::Restore { repair, .. }
                 | Task::Ladder { repair, .. } => repair,
                 _ => &COURSE.recover,
             },
@@ -182,6 +184,9 @@ fn choose<'a>(
     let at_start = (part.actual - part.start).abs() <= EPS;
     if matches!(phase, Phase::Predict | Phase::RetryPrediction) {
         if !at_start {
+            if let Task::Restore { reset, .. } = task {
+                return (Step::Repair, reset);
+            }
             return (Step::Repair, &COURSE.baseline);
         }
         return (Step::Predict, practice);
@@ -223,7 +228,9 @@ fn choose<'a>(
             return (Step::Adjust, card);
         }
         (Task::Ladder { retry, .. }, Phase::Sample(_)) => return (Step::Inspect, retry),
-        (Task::Ladder { inspect, .. }, Phase::Edit) => return (Step::Inspect, inspect),
+        (Task::Restore { inspect, .. } | Task::Ladder { inspect, .. }, Phase::Edit) => {
+            return (Step::Inspect, inspect)
+        }
         _ => (),
     }
     (
@@ -249,6 +256,28 @@ pub(in super::super) fn feedback(
 ) -> (annie::Finding, Step, Option<Evidence>) {
     let plan = activity.plan();
     let part = evidence(model, &plan.task);
+    if part.is_none() {
+        if let Some(error) = limo_cad_session_publication::annie::finding::for_model(model, false)
+            .filter(|c| c.id() == "first_rebuild_error")
+        {
+            return (error.into_finding(), Step::Repair, None);
+        }
+        if let Task::Restore { early, .. } = &plan.task {
+            if let Some(n) = before_stock(model) {
+                return (
+                    annie::Finding {
+                        title: early.title.clone(),
+                        observation: early.observation.replace("{position}", &n.to_string()),
+                        action: early.action.clone(),
+                        body_id: None,
+                        lesson: None,
+                    },
+                    Step::Repair,
+                    None,
+                );
+            }
+        }
+    }
     let (step, card) = choose(&plan.task, phase, part.as_ref(), &plan.practice);
     // A correct strip made by shrinking the bore breaks a second requirement.
     // Explain that specific result, but withhold credit and numeric scenarios.
@@ -364,9 +393,13 @@ pub(in super::super) fn discuss(
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
             (
-                Task::Width { repair, .. } | Task::Rim { repair, .. } | Task::Ladder { repair, .. },
+                Task::Width { repair, .. }
+                | Task::Rim { repair, .. }
+                | Task::Ladder { repair, .. }
+                | Task::Restore { repair, .. },
                 None,
             ) => repair,
+            (Task::Restore { restored, .. }, Some(p)) if p.actual == 3. => restored,
             (_, None) => &COURSE.recover,
             (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
             (Task::Measure { .. }, _)
@@ -414,9 +447,83 @@ pub(in super::super) fn discuss(
     }
 }
 
+fn before_stock(model: &serde_json::Map<String, Value>) -> Option<u64> {
+    let history = &model.get("document")?["history"];
+    let n = history["rollback_index"].as_u64()?;
+    let features = history["features"].as_array()?;
+    (n <= 1
+        && features.len() == 3
+        && features
+            .iter()
+            .zip(["sketch", "extrude", "hole"])
+            .all(|(f, kind)| {
+                f["kind"] == kind && f["suppressed"] == false && f["status"]["state"] == "ok"
+            }))
+    .then_some(n)
+}
+
+// Hole1 is still saved beyond the marker. A paused definition is not
+// evidence of an opening. Only the completed branch can claim that.
+fn history_plate(model: &serde_json::Map<String, Value>) -> Option<Evidence> {
+    let history = &model.get("document")?["history"];
+    let position = history["rollback_index"].as_u64()?;
+    let body = match position {
+        2 => {
+            let (body, depth) = checked_extrusion(model, 1, 2)?;
+            let [hole] = model.get("holes")?.as_array()?.as_slice() else {
+                return None;
+            };
+            let step = &history["features"][2];
+            let bounds = rectangular_profile_bounds(&model.get("sketches")?[0]["snapshot"])?;
+            if (depth - 8.).abs() > EPS
+                || bounds
+                    .into_iter()
+                    .zip([0., 0., 30., 20.])
+                    .any(|(a, b)| (a - b).abs() > EPS)
+                || step["kind"] != "hole"
+                || !step["id"].is_u64()
+                || step["id"] != hole["feature_id"]
+                || hole["body_id"] != body
+                || hole["style"] != "simple"
+                || hole["extent"]["type"] != "through_all"
+                || (hole["diameter"].as_f64()? - 6.).abs() > EPS
+            {
+                return None;
+            }
+            body
+        }
+        3 => {
+            let plate = plate_through_hole(model)?;
+            if plate
+                .size
+                .into_iter()
+                .zip([30., 20., 8.])
+                .any(|(a, b)| (a - b).abs() > EPS)
+                || plate
+                    .center
+                    .into_iter()
+                    .zip([15., 10.])
+                    .any(|(a, b)| (a - b).abs() > EPS)
+                || (plate.diameter - 6.).abs() > EPS
+            {
+                return None;
+            }
+            plate.body_id
+        }
+        _ => return None,
+    };
+    Some(Evidence {
+        body,
+        actual: position as f64,
+        start: 2.,
+        target: 3.,
+    })
+}
+
 fn checked_extrusion(
     model: &serde_json::Map<String, Value>,
     hole_count: usize,
+    active: usize,
 ) -> Option<(u64, f64)> {
     let [sketch] = model.get("sketches")?.as_array()?.as_slice() else {
         return None;
@@ -430,7 +537,7 @@ fn checked_extrusion(
         return None;
     };
     if holes.len() != hole_count
-        || history["rollback_index"] != features.len()
+        || history["rollback_index"] != active
         || shape_step["kind"] != "sketch"
         || solid_step["kind"] != "extrude"
         || shape_step["id"].as_u64().is_none()
@@ -461,6 +568,52 @@ fn checked_extrusion(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn annie_recovery_distinguishes_paused_suppressed_failed_and_deleted() {
+        let archive = limo_cad_project_file::ProjectArchive::decode(
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../examples/annie/print-fit.limo"
+            ))
+            .to_vec(),
+        )
+        .unwrap();
+        let mut m: serde_json::Map<String, Value> =
+            serde_json::from_str(archive.model_json()).unwrap();
+        let a = Activity::for_recipe("annie-history").unwrap();
+        let run = |m: &serde_json::Map<String, Value>, phase| feedback(m, (a, phase));
+        m.get_mut("holes").unwrap()[0]["diameter"] = json!(6.);
+        let set = |m: &mut serde_json::Map<String, Value>, i| {
+            m.get_mut("document").unwrap()["history"]["rollback_index"] = json!(i)
+        };
+        set(&mut m, 2);
+        assert_eq!(run(&m, Phase::Predict).1, Step::Predict);
+        assert_eq!(run(&m, Phase::Complete).1, Step::Practice);
+        for n in [0, 1] {
+            set(&mut m, n);
+            let (hint, step, part) = run(&m, Phase::Edit);
+            assert_eq!(step, Step::Repair);
+            assert!(part.is_none() && hint.observation.contains(&format!("{n} of 3")));
+        }
+        set(&mut m, 3);
+        assert_eq!(run(&m, Phase::Predict).1, Step::Repair);
+        assert_eq!(run(&m, Phase::Edit).1, Step::Inspect);
+        assert_eq!(run(&m, Phase::Observed).1, Step::Transfer);
+        m.get_mut("document").unwrap()["history"]["features"][2]["suppressed"] = json!(true);
+        assert_eq!(run(&m, Phase::Complete).1, Step::Repair);
+        let last = &mut m.get_mut("document").unwrap()["history"]["features"][2];
+        last["suppressed"] = json!(false);
+        last["status"] = json!({"state":"error","message":"hole target body is missing"});
+        let (finding, step, _) = run(&m, Phase::Complete);
+        assert_eq!(step, Step::Repair);
+        assert!(finding.observation.contains("target body is missing"));
+        m.get_mut("document").unwrap()["history"]["features"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
+        set(&mut m, 2);
+        assert_eq!(run(&m, Phase::Edit).1, Step::Repair);
+    }
     #[test]
     fn annie_mount_checks_the_mating_size_the_frame_and_completed_history() {
         let bytes = include_bytes!(concat!(
@@ -723,9 +876,11 @@ mod tests {
             }
             assert_eq!(grade(8.3, Phase::Predict), Step::Repair);
             assert_eq!(grade(8.15, Phase::Complete), Step::Adjust);
-            if matches!(p.task, Task::Ladder { .. }) {
+            if matches!(p.task, Task::Restore { .. } | Task::Ladder { .. }) {
                 assert_eq!(grade(8.3, Phase::Edit), Step::Inspect);
-                assert_eq!(grade(8.3, Phase::Sample(0)), Step::Inspect);
+                if matches!(p.task, Task::Ladder { .. }) {
+                    assert_eq!(grade(8.3, Phase::Sample(0)), Step::Inspect);
+                }
                 assert_eq!(grade(8.3, Phase::Observed), Step::Transfer);
             } else {
                 assert_eq!(grade(8.3, Phase::Edit), Step::Transfer);

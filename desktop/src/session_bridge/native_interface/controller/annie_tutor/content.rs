@@ -49,6 +49,13 @@ pub(super) enum Task {
         adjust: Card,
         repair: Card,
     },
+    Restore {
+        reset: Card,
+        early: Card,
+        repair: Card,
+        inspect: Card,
+        restored: Card,
+    },
     Ladder {
         start_mm: f64,
         target_mm: f64,
@@ -74,6 +81,7 @@ pub(super) enum Task {
 pub(in super::super) enum Demonstration {
     TopView,
     RimPractice,
+    HistoryPractice,
     #[serde(untagged)]
     Example(Id),
 }
@@ -81,6 +89,11 @@ pub(in super::super) enum Demonstration {
 impl Demonstration {
     pub(in super::super) fn command(self) -> NativeCommand {
         let preview = match self {
+            Self::HistoryPractice => {
+                return NativeCommand::File(files::FileCommand::OpenExample(
+                    "annie-history-show".into(),
+                ))
+            }
             Self::RimPractice => {
                 return NativeCommand::File(files::FileCommand::OpenExample(
                     "hole-edge-clearance".into(),
@@ -204,7 +217,13 @@ impl Activity {
         COURSE.lessons.get(self.0 + 1).map(|_| Self(self.0 + 1))
     }
     pub(in super::super) fn needs_measurement(self) -> bool {
-        matches!(self.plan().task, Task::Measure { .. } | Task::Ladder { .. })
+        matches!(
+            self.plan().task,
+            Task::Measure { .. } | Task::Ladder { .. } | Task::Restore { .. }
+        )
+    }
+    pub(in super::super) fn restore(self) -> bool {
+        matches!(self.plan().task, Task::Restore { .. })
     }
     pub(in super::super) fn ladder(self) -> bool {
         matches!(self.plan().task, Task::Ladder { .. })

@@ -191,6 +191,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             (left, Annie(TutorAnswer(step, 0))),
             (right, Annie(TutorAnswer(step, 1))),
         ]);
+    } else if v.restored_rim && v.inspectable {
+        actions.push(("Measure rim", Annie(Opening(0))));
     } else if v.openings && v.inspectable {
         actions.extend([
             ("Left", Annie(Opening(0))),

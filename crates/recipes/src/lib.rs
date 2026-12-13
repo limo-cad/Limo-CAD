@@ -282,6 +282,22 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-history",
+        source: include_str!("../../../examples/scripts/annie-history.limo.jsonc"),
+        summary: "Find the missing opening by reading the Design History marker.",
+        kind: "lesson",
+        focus_operations: &["solid_set_rollback"],
+        preview: false,
+    },
+    Recipe {
+        id: "annie-history-show",
+        source: include_str!("../../../examples/scripts/annie-history-show.limo.jsonc"),
+        summary: "Watch a smaller opening disappear and return without deleting its feature.",
+        kind: "lesson",
+        focus_operations: &["solid_set_rollback"],
+        preview: false,
+    },
+    Recipe {
         id: "annie-print-fit",
         source: include_str!("../../../examples/scripts/annie-print-fit.limo.jsonc"),
         summary: "Compare nominal CAD size to an FDM fit sample with room for a pin.",
