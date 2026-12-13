@@ -24,6 +24,7 @@ const EXECUTABLE: &str = if cfg!(windows) {
 #[derive(Debug, Default)]
 pub(crate) struct BuildOptions {
     pub restart: bool,
+    update_only: bool,
     pub release: bool,
     pub occt_root: Option<PathBuf>,
     pub jobs: Option<usize>,
@@ -344,6 +345,16 @@ pub(crate) fn prepare_runtime(repo_root: &Path, options: &BuildOptions) -> Resul
             ordinary_file(&path)?;
             Ok(same && crate::hash::file(&path)? == file.sha256)
         })?;
+    if !unchanged && options.update_only {
+        let previous = managed
+            .as_ref()
+            .context("--update-only needs a managed installation")?;
+        verify_payload(previous)?;
+        update_image::compatible(previous, &manifest)?;
+        let (_, processes) = runtime_processes(&executable.canonicalize()?)?;
+        update_image::allow_workers(&processes)?;
+        return update_image::promote(directory, stage.path(), verify_runtime);
+    }
     if !unchanged {
         stop_runtime(&executable, options.restart)?;
         for file in &manifest.payload {
@@ -371,6 +382,7 @@ pub(crate) fn run(mut args: impl Iterator<Item = String>) -> Result<()> {
     let mut launch = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "--update-only" if !options.update_only => options.update_only = true,
             "--restart" if !options.restart => options.restart = true,
             "--release" if !options.release => options.release = true,
             "--computer-control" if options.computer_control.is_none() => {
@@ -398,11 +410,20 @@ pub(crate) fn run(mut args: impl Iterator<Item = String>) -> Result<()> {
                 )
             }
             "--help" | "-h" => {
-                println!("cargo xtask deploy-native [--restart] [--release] [--computer-control | --no-computer-control] [--occt-root PATH] [--jobs N] [--clients LIST] [--launch]\n\nBuilds and installs one Windows GUI/MCP executable. Default: incremental local crates opt1, third-party dependencies opt3.\nNative computer control defaults off for initial deployments; later builds preserve the installed mode unless explicitly toggled.\n--restart terminates only canonical GUI processes, discarding their unsaved work. Canonical headless workers or unavailable launch arguments block promotion; their owners must save and close them first.\nClient registration defaults to codex,cursor,vscode,claude,opencode. Launch occurs after verification and registration.");
+                println!("cargo xtask deploy-native [--restart | --update-only] [--release] [--computer-control | --no-computer-control] [--occt-root PATH] [--jobs N] [--clients LIST] [--launch]\n\nBuilds and installs one Windows GUI/MCP executable. Default: incremental local crates opt1, third-party dependencies opt3.\nNative computer control defaults off for initial deployments; later builds preserve the installed mode unless explicitly toggled.\n--update-only retains headless sessions on the old image, requires unchanged dependencies and skips client registration.\n--restart terminates only canonical GUI processes, discarding their unsaved work. Canonical headless workers or unavailable launch arguments block promotion; their owners must save and close them first.\nClient registration defaults to codex,cursor,vscode,claude,opencode. Launch occurs after verification and registration.");
                 return Ok(());
             }
             _ => bail!("Unknown or duplicate deploy-native option {arg}"),
         }
+    }
+    if options.update_only {
+        ensure!(
+            !options.restart && !launch && clients.is_none(),
+            "--update-only cannot restart, launch, or change clients"
+        );
+        let installed = prepare_runtime(crate::build_tools::root(), &options)?;
+        println!("Verified updated runtime {}", installed.display());
+        return Ok(());
     }
     let clients = clients.unwrap_or_else(|| "codex,cursor,vscode,claude,opencode".into());
     options.rebind_source = true;
@@ -982,10 +1003,10 @@ fn stop_selected_runtime(
     Ok(())
 }
 
-fn stop_runtime(executable: &Path, restart: bool) -> Result<()> {
-    let Ok(canonical) = executable.canonicalize() else {
-        return Ok(());
-    };
+#[path = "update_image.rs"]
+mod update_image;
+
+fn runtime_processes(canonical: &Path) -> Result<(System, Vec<RuntimeProcess>)> {
     let mut system = System::new().context("Cannot inspect installed runtime processes")?;
     system.refresh_processes_specifics(
         ProcessesToUpdate::All,
@@ -1009,6 +1030,14 @@ fn stop_runtime(executable: &Path, restart: bool) -> Result<()> {
             command: process.cmd().to_vec(),
         })
         .collect::<Vec<_>>();
+    Ok((system, processes))
+}
+
+fn stop_runtime(executable: &Path, restart: bool) -> Result<()> {
+    let Ok(canonical) = executable.canonicalize() else {
+        return Ok(());
+    };
+    let (mut system, processes) = runtime_processes(&canonical)?;
     stop_selected_runtime(&processes, restart, |selected| {
         let pid = selected.pid;
         let process = system.process(pid).context("Runtime process disappeared")?;
