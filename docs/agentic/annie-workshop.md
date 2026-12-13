@@ -24,8 +24,10 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 |---|---|---|---|
 | [A1](../../assets/annie/learning/tutor/look.md#a1) | Which view shows the missing side? | None | Learn or Scripts → Look around a part |
 | [A2](../../assets/annie/learning/tutor/look.md#a2) | Which measurement decides the fit? | A1 or prior navigation | Find the solid |
+| [A2b](../../assets/annie/learning/tutor/look.md#a2b) | Does the last reading belong to what I just picked? | A2 or a partner | Open the [coupon](../../examples/annie/print-fit.limo) as a file → Ask here |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
-| [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid, then B2b shelf |
+| [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
+| [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Next lesson after the lid or run [Shelf](../../examples/scripts/annie-shelf.limo.jsonc) |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
@@ -35,6 +37,9 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C3b](../../assets/annie/learning/tutor/fit.md#c3b) | Where will the printer have to make a roof? | A1 and C1 | Help → Annie’s workshop → C3b → Open CAD job |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
+| [E1](../../assets/annie/learning/tutor/cart.md#1--find-the-missing-job) | How can a wheel turn and stay on? | A1 or a gesture | Help → Annie’s workshop → E1 and [cart wheel](../../examples/annie/print/CartWheel.limo) |
+| [E2](../../assets/annie/learning/tutor/cart.md#2--a-wheel-from-a-blank-page) | Which order would I refuse and why? | B1, B3, B4 and C2 | E2 and Wheel order on a verified coupon |
+| [E3](../../assets/annie/learning/tutor/cart.md#3--a-customer-returns) | Did the cap take away the room to turn? | E1, C1 and C3 | E3 and [two wheels](../../examples/annie/print/README.md) |
 | [F1](../../assets/annie/learning/tutor/fit.md#f1) | Can the lid fit both pins together? | C2 or work with a partner | Help → Annie’s workshop → F1 → Open CAD job |
 
 **Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, B5, C1, C2, C3, C3b and F1 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In F1 it shows the lid from above and opens Inspect. You run the check. Close any separate demonstration before working on your design. A demonstration may teach a single skill on a different part.
@@ -97,6 +102,14 @@ The guided answers are **Alike**, then **Front**. Top looks down the Z axis on t
 
 </details>
 
+### A2b · Whose number is it?
+
+**Purpose** Learn to attach a measurement to its target. Start after A2. In the ordinary workbench use [the saved coupon](../../examples/annie/print-fit.limo). An adult can drive. The learner chooses the target.
+
+**Ask** “I just touched this face. Does the last number belong to it?” **Try** In Top choose the circular rim. Choose **Ask here → Measure pick** and close Measure. Pick the flat face and reopen Ask here. Compare **My pick** with **Last measure**. **Hint** “Show me where the ruler started and stopped.” **Show me** Lay string around a disk, mark one radius, then cover a face with paper. Follow [the three trips](../../assets/annie/learning/tutor/look.md#a2b).
+
+**Check** The current target is a flat face. The earlier report belongs to a circular edge with radius 3.15 mm. Both picks can highlight Body1 on the same revision. Change Hole1 to 6 mm on a copy. The earlier report must disappear. Ask for a fresh measurement. **Entry** Point or trace while a partner reads. **Stretch** Distinguish a round post from a round hole of the same diameter. **Transfer** Ask whether the pin can go right through [Guide B](../../examples/annie/guide-ends/GuideB.limo) after inspecting just its lower rim. Accept “I need to see the other end” before testing. This is an independent exercise with a partner, outside the guided scoring sequence.
+
 ## B · Designing parts
 
 ### B1 · Make a stack without changing its footprint
@@ -118,7 +131,7 @@ The guided answers are **Alike**, then **Front**. Top looks down the Z axis on t
 
 ### B2 · Square lid or rectangular shelf?
 
-Open **Twins with a secret** in Help and run the CAD job. On the lid, try 26 first. Ask **My part** which sides changed. Then make the width 27. Before **Next lesson**, cover the Browser and ask whether the next square will behave the same way. Try to fit the shelf through a door with just 25 mm of depth. If it catches, restore its depth before changing the width. Ask a partner to choose a rule for a picture frame that must stay square.
+Open **Twins with a secret** in Help and run the CAD job. On the lid, try 26 first. Ask **My part** which sides changed. Then make the width 27. Before **Next lesson**, cover the Browser and ask whether the next square will behave the same way. The shelf must stay 25 mm deep. The closed cupboard has 26 mm of usable depth. Ask a partner to choose a rule for a picture frame that must stay square.
 
 **Goal** Distinguish a geometric rule from two measurements that happen to match.
 
@@ -136,6 +149,18 @@ The script starts at 20 × 20 × 10 mm, reaches 25 × 25 × 10 with Equal and th
 For the paired exercise, copy the [linked square](../../examples/annie/square-lid.limo) and [independent square](../../examples/annie/independent-square.limo). Both start at 25 × 25 × 10. A 27 mm width gives 27 × 27 × 10 with Equal and 27 × 25 × 10 with independent drivers. Only the 25 mm depth clears the door. Zero degrees of freedom in both sketches does not tell you which relationship they use. The [20 mm shelf](../../examples/annie/shelf.limo) is a further contrast.
 
 </details>
+
+### B2b · The door needs a turn
+
+**Goal** Choose which dimension to edit when one edge must stay put. After B1 try the shelf alone, or come from B2. Start with two independent 25 mm drivers. A square starting shape often tempts a learner to predict that both edges will grow.
+
+**Ask** “I need 27 across the front. Will my door hit?” Set a folded-paper door 26 mm from a back line. Let the learner draw the shelf. **Hint** “Stand at the door. Which edge reaches from you to the back?” **Show me** Use Annie’s dimension example. Back on the practice tab find Box stock in Sketches. Point to each driving number. Double-click the one below the front edge, set 27 and Finish Sketch. Wait for the completed solid.
+
+**Check** The guided result has two independent drivers, one solid, no errors and spans 27 × 25 × 10 mm. Reversing width and depth gives the wrong part with exactly the same volume. Restore the side to 25 before changing the front. A 29 mm width with 25 mm depth is a second near miss. It clears the door but misses the frame order.
+
+**Entry** Have a partner drive. Tap the edge that must grow. **Stretch** Work out how the still-closed door can miss by a millimeter in one orientation and collide by a millimeter in another. **Transfer** Give the cupboard ample width and physically turn the paper shelf a quarter turn. Now try a different cupboard with 28 mm of usable depth. [Partner dialogue and independent copy](../../assets/annie/learning/tutor/shape.md#b2b).
+
+**Try to break that rule.** [Four editable arrangements and a printable frame](../../examples/annie/cupboard/README.md) test three claims. Does equal volume mean equal fit? Does clearing the door prove the order is right? Will the same shelf fail in every cupboard? Use the two-body inspector and compare with the separate paper or printed pieces. The models test the closed position only.
 
 ### B3 · Make room without growing the plate
 
@@ -239,10 +264,12 @@ After recovery, verify one solid, no rebuild errors and the original centered Ø
 
 **Try a different failure.** The cart maker has sent [three guides](../../examples/annie/guide-ends/README.md) with matching openings. Can you reject a part after measuring the correct diameter? Ask for the smallest change that could save it. Each guide has a separate editable history.
 
+**Ask the part a second question.** First sketch a cut through the middle of B and C from the lower view. Turn Annie on outside a lesson. On each lower rim try **Ask here → Type a question**. “Would an 8 mm axle fit?” Ask “Does it go all the way through?” Check both claims with the other view and a central section. **Hint** “If I cover one end of a tube, do I need a smaller axle, or a way out?” **Transfer** Replace the axle with a short locating peg. Defend a job where a floor helps. Choose the next dimension to check.
+
 <details>
 <summary>Parent key · C2</summary>
 
-In the [inspection puzzle](../../examples/annie/guide-ends/README.md) record two decisions separately. Does the axle have a path? Does the part match the ordered thickness? Let the learner change the thickness requirement and decide again. The key is folded into the puzzle.
+In the [inspection puzzle](../../examples/annie/guide-ends/README.md) record two decisions separately. Does the axle have a path? Does the part match the ordered thickness? Let the learner change the thickness requirement and decide again. The key is folded into the puzzle. A floor can stop a short peg at a repeatable depth. If the peg must rest on its shoulder instead, leave room under the tip. Invite a side drawing showing what touches first.
 
 **No change**, then **4.15 mm** for the compass (4 mm to the axle edge and 0.15 mm more to the wall), then **10.2 mm** for the in-app 10 mm axle with 0.2 mm extra in all. If the order says 0.2 mm on each side instead, use 10.4 mm. The practice bore is Ø8.3 at (15, 10) in 30 × 20 × 8 mm stock. Ø8.15 leaves just 0.075 mm per side, and Ø8.6 leaves 0.3 per side. The practice variation needs 12 + 0.25 + 0.25 = 12.5 mm. For a quarter extra in all use Ø12.25, leaving 0.125 per side when centered. Ask for clarification if the order only says “a quarter clearance.”
 

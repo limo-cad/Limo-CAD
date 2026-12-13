@@ -4,6 +4,8 @@
 
 This is teaching material for a human partner or an AI tutor given these pages. The [guided cards](../course.json) and [short explanations](../concepts.json) stand alone. The conversations here are examples of how to teach around those cards. They are available to read and rehearse, with no claim that the desktop can hear a child or hold these conversations.
 
+**For a learner who already has a part open**, try [Whose number is it?](look.md#a2b). Choose a single edge and ask what a measurement would mean. In the ordinary workbench turn Annie on and use **Ask here**. Leave the card closed when the learner has a way to check. The [desktop questions](../bench.json) have a smaller vocabulary than these partner conversations.
+
 ## Your first five minutes
 
 Open [one learner sheet](../sheets/README.md). The [workbook](../output/pdf/annie-workshop.pdf) has a separate partner key. Set aside the other pages. A child who is already making something can bring their own question.

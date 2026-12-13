@@ -17,6 +17,8 @@ A cart maker needs an **8 mm thick guide**. An 8 mm axle must go all the way thr
 | B | | | | |
 | C | | | | |
 
+**Ask Annie after your prediction.** These files also work outside a lesson. Turn Annie on. Choose the lower circular edge in **−Z**, then **Ask here → Type a question**. Try “Would an 8 mm axle fit?” Find one sentence you can check with a ruler. Ask “Does it go all the way through?” Check with a section through the center. Try the other guides in a different order. A learner can point to where an imaginary axle would stop while a partner drives. A verified path on one part leaves two open questions. Will anything else get in the way in the assembly? What happens on the real print?
+
 **Start with your hands.** An adult holds a cardboard tube. Cover one end with a card. Look at the open end. “I can see a circle. Can my pretend axle get out?” Let the learner turn the tube around. Take away the card. Compare a long open tube with a short open one. Which test did we forget?
 
 **Challenge the order.** Suppose the maker needs **10.5 mm** of guidance instead. Is picking the longest guide enough? Keep the diameter fixed. Sketch the starting face and an arrow showing where the cutter travels. Choose a face that will stay put when material is added on top. Compare with the [three-hole guide](../deep-pin-fit-ladder.limo) before opening the key.

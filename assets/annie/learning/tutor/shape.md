@@ -53,6 +53,24 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 
 **New job.** “A photo frame has to fit a picture twice as wide as it is tall. Should both sides copy each other?” A learner can arrange two identical strips end to end across and one up. If the height goes from 10 to 12, width should go from 20 to 24. Neither Equal nor two forgotten numbers keeps the ratio. Express the rule in words or a drawing. Check both sizes after editing. A proposed link must actually be present before claiming automatic updates.
 
+## B2b
+
+**A square that needs to forget a rule.** Start with the [shelf on a copy](../../../../examples/annie/independent-square.limo) or **Next lesson** from the guided lid. Give one person the front order and another the door. Only the front order changes. “Make my shelf wider. Can you do it without asking the person at the door to move?”
+
+Have a learner lay a paper rectangle between a back line and a folded door. Leave plenty of room left to right. Label one edge **front** before any turn. Put a little mark on the *cupboard* for the closed position of the door. Keep the mark still.
+
+| A tempting answer | The next move |
+|---|---|
+| “I’ll type 27 here.” | Ask them to touch the two ends of the dimension before they type. If it was the side, fold the door against the new drawing. Restore the depth. Let the learner choose the next driver. |
+| “I made it 29. It works.” | Close the door together. Then invite the person who ordered a 27 mm front to inspect it. Which customer did we satisfy? |
+| “There’s just as much wood.” | Compare 27 × 25 and 25 × 27 rectangles. Lay one over the other. Keep the cupboard still when turning a shelf. Which edge sticks out now? |
+| “I turned the view and it broke.” | Watch one end of the dimension while orbiting. Which part moved relative to the door? Test that claim by turning only the paper shelf. |
+| “Now the door won’t ever close.” | Keep the turned shelf and move the door mark to 28. Invite a new judgment without resizing the shelf. |
+
+**Partner key.** Start at 25 × 25 × 10 mm. Keep 25 front to back and change the independent width to 27. In the first cupboard 26 − 25 leaves 1 mm. Turned, the shelf needs 27 mm, so 1 mm sticks out. The deeper cupboard leaves 28 − 27 or 1 mm after the turn. The guided question changes the orientation in words. The child can test it in paper. The CAD check is on the unturned solid. After the lesson open [the four cupboards and the printable shelf](../../../../examples/annie/cupboard/README.md). Try choosing Body1 and using **Ask here → Measure pick**. Ask the learner which two spans you would swap on a drawing of the turned shelf. Offer no answer card unless they request one.
+
+**“There’s nothing there.”** On the changed copy of D let the learner decide what an empty inspection list means. Ask for a prediction before changing the clearance threshold from 2 to 4 mm. If they expect the shelf to move, let them put a finger beside its front edge. Ask which size changed. Then ask where to set the threshold to look for a 5 mm gap. A value greater than 5 includes it. Ask for a measurement before accepting a particular gap as fact.
+
 ## B3
 
 [B3 · page 6](../sheets/B3.svg) · If “bigger” is ambiguous, invite a finger trip around the opening and a different trip to the edge.
@@ -111,6 +129,8 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 ## B5
 
 [B5 · page 8](../sheets/B5.svg) · Cover the sentences to the right. If asked for the warning, read the sentence for that row. “Show me one thing that changed and one thing that didn’t.”
+
+**Try it outside a lesson.** Open a copy of the [saved coupon](../../../../examples/annie/print-fit.limo) with Annie on. Ask which part of the story would disappear if you went back one step. Choose **Previous feature**, then **Ask here → History**. “Where did my hole go?” Look at the marker together. Have the learner choose whether to edit the sketch or move the marker. Choose **Next feature**. The hole reappears without a second cut. Ask how a switched-off step would change the diagnosis. Check the suppression setting before changing dimensions.
 
 ### Keep the picture count honest
 

@@ -97,8 +97,18 @@ The first two loops can take up two of the three missing squares, so the closest
 
 </details>
 
+**A later visit after A2b.** Draw a disk with a 4 mm radius and put a rectangular patch beside it. “I wrote down 4, then picked up the patch. Can you tell how much paper covers the patch?” Let the learner reject the number or ask for the missing measurements. Then give them a different task. Which number would you keep if a compass needed to draw the disk again? Hide the cards. Ask the learner to give you a problem in which the number 4 is true and still useless.
+
 ### What did the learner decide?
 
 Imagine three learners all say “two” on the curtain problem. One echoes a neighbor. One gestures three jumps and points to the first one that runs into the light. One first says “three”, draws the path and independently revises to two. The first supplies no evidence of the rule. The second shows an independent comparison. The third shows independent checking and revision after a missed prediction. Keep both parts of that last observation.
 
 If the adult gave away the rule, ask what changed **after** help. If they read a number, held a piece or worked the mouse, name that separately. Don't treat an unattempted problem as failure or insist that the child keep explaining after a clear demonstration.
+
+**A new job for a rejected guide.** Give the learner a paper cup and a cardboard tube. “Yesterday I wanted the axle to come out. Today I want the flagpole to stop so it won’t poke through the table. Which part would you take back from the reject bin?” Accept a drawing. Then hand over a pole with a wide shoulder. “Can you make this shoulder touch the rim before the tip hits the bottom?” Ask which two distances to compare and what should be longer. Save the new drawing separately. Look for a change of decision when the stop moves.
+
+<details><summary>Partner check</summary>
+
+[Guide B](../../../../examples/annie/guide-ends/GuideB.limo) has a floor about 8 mm in. A straight peg extending 7 mm below a wide shoulder leaves about 1 mm above the floor when the shoulder rests on the rim. A 9 mm peg reaches the floor first. Try a different pair of distances. A matching diameter does not settle either question. Ask separately how the flagpole stays upright.
+
+</details>
