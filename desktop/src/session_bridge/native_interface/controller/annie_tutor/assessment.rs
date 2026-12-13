@@ -411,6 +411,48 @@ fn checked_extrusion(model: &serde_json::Map<String, Value>) -> Option<(u64, f64
 mod tests {
     use super::*;
     #[test]
+    fn annie_mount_checks_the_mating_size_the_frame_and_completed_history() {
+        let bytes = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/mount.limo"
+        ));
+        let archive = limo_cad_project_file::ProjectArchive::decode(bytes.to_vec()).unwrap();
+        let saved: serde_json::Map<String, Value> =
+            serde_json::from_str(archive.model_json()).unwrap();
+        let a = Activity::for_recipe("annie-rim").unwrap();
+        let run = |m: &serde_json::Map<String, Value>| feedback(m, (a, Phase::Edit));
+        let (_, step, part) = run(&saved);
+        assert_eq!(step, Step::Transfer);
+        let numbers = discuss((a, Phase::Edit), part, Topic::Part);
+        assert!(numbers.observation.contains("U reads -22 mm"));
+        assert!(numbers.action.contains("3 mm"));
+        let change = |u: f64, v: f64, d: f64| {
+            let mut m = saved.clone();
+            let h = &mut m.get_mut("holes").unwrap()[0];
+            h["position"] = json!({"x":u,"y":v});
+            h["positions"][0]["position"] = h["position"].clone();
+            h["diameter"] = json!(d);
+            m
+        };
+        let trick = change(-24., 0., 6.);
+        let (hint, step, part) = run(&trick);
+        assert!(hint
+            .observation
+            .contains("3 mm at the left by using a 6 mm opening"));
+        assert_eq!(step, Step::Repair);
+        assert!(part.is_none());
+        assert_eq!(run(&change(-24., 0., 10.)).1, Step::Practice);
+        assert_eq!(run(&change(-23., 0., 10.)).1, Step::Adjust);
+        assert_eq!(run(&change(-22., 1., 10.)).1, Step::Repair);
+        let mut mirrored = change(22., 0., 10.);
+        mirrored.get_mut("holes").unwrap()[0]["face_basis"]["u"] = json!([-1., 0., 0.]);
+        assert_eq!(run(&mirrored).1, Step::Repair);
+        let mut rolled = saved;
+        rolled.get_mut("document").unwrap()["history"]["rollback_index"] = json!(1);
+        assert_eq!(run(&rolled).1, Step::Repair);
+    }
+
+    #[test]
     fn annie_two_squares_need_different_rules_and_driving_sizes() {
         let linked = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),

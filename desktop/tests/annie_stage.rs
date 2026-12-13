@@ -933,6 +933,15 @@ fn course(t: &mut Trial) {
     t.click(&["Extend left"]);
     t.await_step("B4", "complete");
     t.capture("mount");
+    t.typed(
+        "mount-load",
+        "Will the rim be strong enough?",
+        "how hard it’s pulled",
+        false,
+    );
+    t.click(&["Ask another"]);
+    t.click(&["Back to task"]);
+    t.await_step("B4", "complete");
     t.save("Mount");
     t.next_lesson("C1");
     t.click(&["Yes"]);
