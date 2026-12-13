@@ -1461,7 +1461,7 @@ pub(crate) fn synchronize(
             42,
         )?;
         if enabled && width >= 790. {
-            let status = super::super::annie_creative::status(world, &owner.document_id);
+            let status = super::super::annie_creative::status(world, owner);
             let label = if status.is_some() {
                 "Turn Annie creative mode off"
             } else {
@@ -1486,6 +1486,8 @@ pub(crate) fn synchronize(
                     Err(label) => {
                         let caption = match label {
                             "Exploring ideas" => "Exploring",
+                            "Finish the lesson to see ideas" => "Finish lesson",
+                            "Creative mode is paused here" => "Paused",
                             "Draft open" => "Draft open",
                             "Ideas opened" => "All opened",
                             _ => "No ideas",
