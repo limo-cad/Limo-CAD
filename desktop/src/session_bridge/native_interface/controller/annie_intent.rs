@@ -198,6 +198,27 @@ impl Block {
         };
         self.explain(key, width.unwrap_or(self.goal()))
     }
+    // This is a one-direction envelope supplied by the learner. It says
+    // nothing about hinges, motion, a real print or clearance in other axes.
+    pub(super) fn fence(self, room: f64) -> Response {
+        let gap = room - self.depth;
+        let key = if near(room, self.depth) {
+            "touch_fence"
+        } else if gap < 0. {
+            "cross_fence"
+        } else {
+            "clear_fence"
+        };
+        card(
+            key,
+            Some(self.id),
+            &[
+                ("{d}", mm(self.depth)),
+                ("{room}", mm(room)),
+                ("{gap}", mm(gap.abs())),
+            ],
+        )
+    }
     fn eligible(self) -> bool {
         self.rule != Rule::Free && self.goal() <= 999.
     }
@@ -427,6 +448,45 @@ mod tests {
             assert_eq!(answer.text.title, BOOK.cards[key].title);
             assert!(!answer.text.observation.contains('{'));
             assert!(!answer.text.action.contains('{'));
+        }
+    }
+    #[test]
+    fn compare_the_measured_side_only_with_an_explicit_depth_limit() {
+        for p in &BOOK.cupboard {
+            assert_eq!(
+                parse(&p.replace("{room}", "25.5 mm")),
+                Query::Size(Size::Cupboard, 25.5)
+            );
+            for bad in [
+                "25",
+                "25 m",
+                "25 mm or 26 mm",
+                "-5 mm",
+                "1000 mm",
+                "0.0001 mm",
+            ] {
+                assert!(!matches!(
+                    parse(&p.replace("{room}", bad)),
+                    Query::Size(Size::Cupboard, _)
+                ));
+            }
+        }
+        let shelf = Block {
+            width: 40.,
+            ..block(Rule::Separate)
+        };
+        for (room, key) in [
+            (23.5, "cross_fence"),
+            (25., "touch_fence"),
+            (26.5, "clear_fence"),
+        ] {
+            let r = shelf.fence(room).text;
+            assert_eq!(r.title, BOOK.cards[key].title);
+            assert!(r.observation.contains("25 mm"));
+            assert!(!r.observation.contains('{'));
+            if room != 25. {
+                assert!(r.observation.contains("1.5 mm"));
+            }
         }
     }
     #[test]

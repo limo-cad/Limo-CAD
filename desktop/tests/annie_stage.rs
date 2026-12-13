@@ -2641,6 +2641,21 @@ fn annie_intent_on_an_ordinary_body() {
             t.capture("after-width");
             ask_local(
                 t,
+                "Will the door close with 26 mm of depth?",
+                if linked { "1 mm past" } else { "1 mm left" },
+            );
+            t.capture(if linked { "past-door" } else { "room-left" });
+            ask_local(
+                t,
+                if linked {
+                    "Cupboard depth 27 mm"
+                } else {
+                    "Cupboard depth 25 mm"
+                },
+                "zero room",
+            );
+            ask_local(
+                t,
                 "Will it stay square?",
                 if linked { "Equal ties" } else { "own 25 mm" },
             );
@@ -2654,6 +2669,21 @@ fn annie_intent_on_an_ordinary_body() {
                 },
             );
             t.capture("next-width");
+            // A hypothetical width cannot change the shelf under the ruler.
+            ask_local(
+                t,
+                "The cupboard is 26 mm deep",
+                if linked { "1 mm past" } else { "1 mm left" },
+            );
+            ask_local(
+                t,
+                "Width 29 mm",
+                if linked {
+                    "29 × 29 × 10 mm"
+                } else {
+                    "29 × 25 × 10 mm"
+                },
+            );
             t.click(&["Track width"]);
             check_local(t, "front to 29 mm");
             t.click(&["Close answer"]);

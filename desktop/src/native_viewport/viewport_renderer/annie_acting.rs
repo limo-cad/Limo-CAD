@@ -128,9 +128,9 @@ fn pose(cue: Cue, blink: f32) -> Joints {
     // angles below are in the casting frame so shoulders can turn independently.
     let (lean, brows, lids, smile, reach, curl) = match cue.expression {
         Rest => (0., [0., 0.7], [0.65, 0.70], 0.65, -0.23, 0.26),
-        Question => (0.047, [0.15, 3.9], [0.63, 0.83], 0.83, 0.13, 1.68),
+        Question => (0.065, [0.15, 4.1], [0.63, 0.83], 0.83, -0.14, 1.22),
         Curious => (-0.074, [3.2, -1.1], [0.78, 0.36], 0.27, -0.18, -1.82),
-        Encourage => (0.026, [2., 2.], [0.82, 0.86], 1.25, 0.19, 2.13),
+        Encourage => (-0.019, [2., 2.], [0.82, 0.86], 1.25, 0.45, 2.58),
         Explain => (0.015, [-0.35, 1.3], [0.62, 0.74], 0.66, 0.20, 1.66),
     };
     j[BODY].rotation = Quat::from_rotation_z(lean);
@@ -139,7 +139,8 @@ fn pose(cue: Cue, blink: f32) -> Joints {
         let side = sign(i);
         let look = cue.gaze
             * match cue.expression {
-                Question | Encourage => 0.40,
+                Question => 0.16,
+                Encourage => 0.56,
                 Rest if !cue.tracking => 0.55,
                 _ => 1.,
             };

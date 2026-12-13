@@ -39,6 +39,7 @@ enum Cue {
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Book {
+    cupboard: Vec<String>,
     cues: BTreeMap<String, Cue>,
     routes: BTreeMap<String, Vec<String>>,
     cards: BTreeMap<String, annie_tutor::Card>,
@@ -80,7 +81,25 @@ fn simple(key: &str) -> Response {
 pub(super) fn parse(input: &str) -> Query {
     // Share the lesson reader's strict size and unit rules. Never save a
     // sentence, or reinterpret a malformed numerical request as a valid one.
-    if input.len() > 512 || input.chars().any(char::is_numeric) {
+    if input.len() > 512 {
+        return Query::default();
+    }
+    if input.chars().any(char::is_numeric) {
+        let lower = input.trim().to_lowercase();
+        let sentence = lower.trim_end_matches(['?', '!', '.']);
+        for pattern in &BOOK.cupboard {
+            let Some((prefix, suffix)) = pattern.split_once("{room}") else {
+                continue;
+            };
+            if let Some(n) = sentence
+                .strip_prefix(prefix)
+                .and_then(|s| s.strip_suffix(suffix))
+                .and_then(|s| s.strip_suffix("mm"))
+                .and_then(|s| annie_tutor::magnitude(s.trim_end()))
+            {
+                return Query::Size(Size::Cupboard, n);
+            }
+        }
         return Query::read(input);
     }
     let words = input.to_lowercase().replace(['’', '\''], "");
@@ -301,6 +320,16 @@ impl Answers {
                 .block
                 .map(|b| b.answer(Some(n)))
                 .unwrap_or_else(|| simple("need_block")),
+            Query::Size(Size::Cupboard, room) => self
+                .study
+                .block
+                .map(|b| b.fence(room))
+                .unwrap_or_else(|| simple("need_block")),
+            Query::Lesson("why") => self
+                .study
+                .block
+                .map(|b| b.answer(None))
+                .unwrap_or_else(|| self.pick.clone()),
             Query::Lesson("intent") => self
                 .study
                 .block

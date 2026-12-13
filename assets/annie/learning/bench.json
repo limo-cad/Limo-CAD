@@ -347,9 +347,9 @@
       "action": "They can match by chance. Change just the front. Will the side follow?"
     },
     "guess_width": {
-      "title": "Make a bet with me",
-      "observation": "Here’s the puzzle. Front {w} mm, side {d} mm. I’ll leave the pull alone.",
-      "action": "If we set the front to {new} mm, will both change or just the width?"
+      "title": "Which lengths will change?",
+      "observation": "Front {w} mm, side {d} mm. Let’s keep the pull the same.",
+      "action": "Set the front to {new} mm in your head. Will both change or just the width?"
     },
     "try_separate": {
       "title": "You picked both",
@@ -389,12 +389,12 @@
     "verified_equal": {
       "title": "Look at those two edges",
       "observation": "I checked {w} × {d} × {h} mm. Equal brought the side along.",
-      "action": "Would a second ruler let you widen a tray without making it deeper?"
+      "action": "Try “Cupboard depth 26 mm”. Will the door have room?"
     },
     "verified_separate": {
-      "title": "You changed one edge length",
+      "title": "The side stayed put",
       "observation": "I checked {w} × {d} × {h} mm. The side’s own ruler held it still.",
-      "action": "What rule would make the side follow next time?"
+      "action": "Try “Cupboard depth 26 mm”. Which length will you compare?"
     },
     "unexpected_equal": {
       "title": "The side came too",
@@ -405,6 +405,21 @@
       "title": "The side stayed put",
       "observation": "You expected both. I checked {w} × {d} × {h} mm. The side has its own ruler.",
       "action": "Good thing we tested. What rule would keep a lid square next time?"
+    },
+    "clear_fence": {
+      "title": "Room at the front",
+      "observation": "Back against the wall, the side takes {d} mm of {room} mm. That’s {gap} mm left.",
+      "action": "That checks depth alone. What else could stop the door?"
+    },
+    "cross_fence": {
+      "title": "The shelf sticks out",
+      "observation": "With the back against the wall, {d} mm reaches {gap} mm past a {room} mm limit.",
+      "action": "Shorten the side. Would the front still reach the hooks?"
+    },
+    "touch_fence": {
+      "title": "Just touching",
+      "observation": "The side is {d} mm. A {room} mm space leaves zero room at the front.",
+      "action": "A little paint could spoil that plan. Where could you leave a gap?"
     }
   },
   "cues": {
@@ -443,6 +458,21 @@
     "report_circle": "rest",
     "report_pair": "rest",
     "test_waiting": "rest",
-    "same_block": "rest"
-  }
+    "same_block": "rest",
+    "touch_fence": "curious",
+    "cross_fence": "curious"
+  },
+  "cupboard": [
+    "cupboard depth {room}",
+    "shelf space {room}",
+    "the cupboard is {room} deep",
+    "my cupboard is {room} deep",
+    "will the door close with {room} of depth",
+    "will it fit in a cupboard {room} deep",
+    "will this fit in a cupboard {room} deep",
+    "will it fit in a {room} deep cupboard",
+    "will the door close at {room}",
+    "will it fit with {room} of depth",
+    "will it fit if the cupboard is {room} deep"
+  ]
 }
