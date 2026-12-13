@@ -195,6 +195,8 @@ fn choose<'a>(
         (Task::Top { reset } | Task::Measure { reset, .. }, Phase::Reset) => {
             return (Step::Practice, reset)
         }
+        (Task::Measure { face, .. }, Phase::Face) => return (Step::Practice, face),
+        (Task::Measure { edge, .. }, Phase::Edge) => return (Step::Practice, edge),
         (Task::Measure { partial, .. }, Phase::Partial) => return (Step::Practice, partial),
         (Task::Measure { inspect, .. }, Phase::Inspect(id)) if id == part.body => {
             return (Step::Inspect, inspect)
@@ -402,6 +404,9 @@ pub(in super::super) fn discuss(
             (Task::Restore { restored, .. }, Some(p)) if p.actual == 3. => restored,
             (_, None) => &COURSE.recover,
             (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
+            (Task::Measure { .. }, _) if phase == Phase::Face => &dialogue.face,
+            (Task::Measure { .. }, _) if phase == Phase::Edge => &dialogue.edge,
+            (Task::Measure { .. }, Some(p)) if phase == Phase::Inspect(p.body) => &dialogue.whole,
             (Task::Measure { .. }, _)
                 if matches!(
                     phase,
@@ -784,6 +789,33 @@ mod tests {
             let absent = reply(progress, None, query);
             assert_eq!(absent.body_id, None);
             assert!(!absent.observation.contains(expected));
+        }
+    }
+
+    #[test]
+    fn annie_same_question_follows_the_pick_and_never_grants_measurement() {
+        let a = Activity::for_recipe("annie-select").unwrap();
+        let p = sample(8.).unwrap();
+        for (phase, step, card) in [
+            (Phase::Edge, Step::Practice, &COURSE.conversation.edge),
+            (Phase::Face, Step::Practice, &COURSE.conversation.face),
+            (Phase::Partial, Step::Practice, &COURSE.conversation.partial),
+            (
+                Phase::Inspect(p.body),
+                Step::Inspect,
+                &COURSE.conversation.whole,
+            ),
+        ] {
+            let question = Query::read("What did I pick?");
+            assert_eq!(reply((a, phase), Some(p), question).title, card.title);
+            assert_eq!(
+                reply((a, phase), None, question).title,
+                COURSE.recover.title
+            );
+            assert_eq!(
+                choose(&a.plan().task, phase, Some(&p), &a.plan().practice).0,
+                step
+            );
         }
     }
 

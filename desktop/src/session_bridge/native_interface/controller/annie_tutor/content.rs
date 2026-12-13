@@ -31,6 +31,8 @@ pub(super) enum Task {
         reset: Card,
         inspect: Card,
         partial: Card,
+        face: Card,
+        edge: Card,
     },
     Depth {
         target_mm: f64,
@@ -148,6 +150,9 @@ pub(super) struct Conversation {
     pub interference: Card,
     pub measured: Card,
     pub partial: Card,
+    pub face: Card,
+    pub edge: Card,
+    pub whole: Card,
 }
 
 static CONCEPTS: LazyLock<std::collections::HashMap<String, Concept>> = LazyLock::new(|| {

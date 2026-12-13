@@ -33,6 +33,8 @@ pub(super) enum Phase {
     Reset,
     Edit,
     Partial,
+    Face,
+    Edge,
     Inspect(u64),
     Sample(usize),
     Observed,
@@ -140,6 +142,20 @@ fn whole_body(view: &native_viewport::ViewportPresentation) -> Option<u64> {
         && view.selected_surface_point.is_none())
     .then_some(*body)
 }
+// A viewport hit also lights up its owner in the Browser. The two
+// selections can share the same document, revision and body ID.
+fn selection_phase(view: &native_viewport::ViewportPresentation) -> Phase {
+    match (
+        view.selected_face_ids.as_slice(),
+        view.selected_edge_ids.as_slice(),
+    ) {
+        ([_], []) => Phase::Face,
+        ([], [_]) => Phase::Edge,
+        ([], []) => whole_body(view).map_or(Phase::Edit, Phase::Inspect),
+        _ => Phase::Partial,
+    }
+}
+
 fn selected(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
     let (document, _, view, _) = native_viewport::interface_view(world);
     let id = whole_body(view)?;
@@ -228,7 +244,12 @@ pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision:
             if !measure::active(world)
                 && matches!(
                     phase,
-                    Phase::Edit | Phase::Partial | Phase::Reset | Phase::Inspect(_)
+                    Phase::Edit
+                        | Phase::Partial
+                        | Phase::Face
+                        | Phase::Edge
+                        | Phase::Reset
+                        | Phase::Inspect(_)
                 ) =>
         {
             let receipt = DocumentReceipt {
@@ -236,16 +257,23 @@ pub(super) fn observe_view(world: &mut World, owner: &DocumentContext, revision:
                 revision,
             };
             let (document, _, view, _) = native_viewport::interface_view(world);
-            let partial = document == owner.document_id
-                && annie_live::installed(world, &receipt)
-                && (!view.selected_face_ids.is_empty() || !view.selected_edge_ids.is_empty());
-            match (phase, selected(world, &receipt)) {
-                (Phase::Partial, None) if partial => return,
-                (_, None) if partial => Phase::Partial,
-                (Phase::Reset | Phase::Partial | Phase::Inspect(_), None) => Phase::Edit,
-                (Phase::Edit | Phase::Partial, Some(id)) => Phase::Inspect(id),
-                _ => return,
+            if document != owner.document_id
+                || !annie_live::installed(world, &receipt)
+                || native_viewport::interface_transient(world)
+            {
+                return;
             }
+            let pick = selection_phase(view);
+            if pick == phase {
+                return;
+            }
+            if let Phase::Inspect(id) = pick {
+                // A demonstration or a preselected body must be cleared first.
+                if phase == Phase::Reset || selected(world, &receipt) != Some(id) {
+                    return;
+                }
+            }
+            pick
         }
         _ => return,
     };
@@ -400,6 +428,26 @@ mod tests {
             }
         }
         assert!(rejection("cad_refresh", None).is_none());
+    }
+
+    #[test]
+    fn annie_same_owner_can_change_pick_without_a_model_edit() {
+        let mut view = native_viewport::ViewportPresentation {
+            selected_body_ids: vec![7],
+            ..Default::default()
+        };
+        assert_eq!(selection_phase(&view), Phase::Inspect(7));
+        view.selected_face_ids.push(4);
+        assert_eq!(selection_phase(&view), Phase::Face);
+        view.selected_edge_ids.push(8);
+        assert_eq!(selection_phase(&view), Phase::Partial);
+        view.selected_face_ids.clear();
+        assert_eq!(selection_phase(&view), Phase::Edge);
+        view.selected_edge_ids.push(9);
+        assert_eq!(selection_phase(&view), Phase::Partial);
+        view.selected_edge_ids.clear();
+        view.selected_body_ids.clear();
+        assert_eq!(selection_phase(&view), Phase::Edit);
     }
 
     #[test]
