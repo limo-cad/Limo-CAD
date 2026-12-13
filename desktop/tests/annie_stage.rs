@@ -839,6 +839,10 @@ fn read_bore(t: &mut Trial, id: &str, challenge: bool) {
 }
 
 fn private_run(name: &str, exercise: impl FnOnce(&mut Trial)) {
+    private_display(name, "dark", 1., exercise);
+}
+
+fn private_display(name: &str, theme: &str, scale: f64, exercise: impl FnOnce(&mut Trial)) {
     let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -859,7 +863,10 @@ fn private_run(name: &str, exercise: impl FnOnce(&mut Trial)) {
     }
     fs::write(
         directory.join("config/app-preferences.json"),
-        br#"{"schema_version":1,"theme":"dark","locale":"en","ui_scale":1,"annie":false}"#,
+        serde_json::to_vec(
+            &json!({"schema_version":1,"theme":theme,"locale":"en","ui_scale":scale,"annie":false}),
+        )
+        .unwrap(),
     )
     .unwrap();
     let sample = repo.join("examples/annie").join(format!("{name}.limo"));
@@ -2752,6 +2759,7 @@ fn annie_shelf_sheet() {
         let m = t.model();
         t.click(&["Help"]);
         t.click(&["Annie’s workshop"]);
+        t.capture("workshop");
         t.sheet("B2b · Will the door close?", "shelf-sheet");
         assert!(t.control(&["Save shelves"], None).is_some());
         assert!(t.control(&["Open CAD job"], None).is_some());
@@ -2766,6 +2774,7 @@ fn annie_shelf_sheet() {
         t.click(&["Run in new design"]);
         t.attach_new();
         t.await_step("B2b", "predict");
+        t.capture("choice");
         t.click(&["25 mm"]);
         t.await_step("B2b", "practice");
         t.resize(false, false, 27, [27., 25., 10.]);
@@ -2875,11 +2884,44 @@ fn annie_intent_formula_twin() {
 }
 
 #[test]
+#[ignore = "checks large text and light theme on a private Windows desktop"]
+fn standard_help_large_text() {
+    private_display("axle", "light", 1.5, |t| {
+        let before = t.model();
+        t.click(&["Help"]);
+        t.capture("help-light");
+        t.click(&["Find a tool"]);
+        t.capture("finder-light");
+        t.click(&["Drawings"]);
+        t.click(&["Drawings · Baseline dimension"]);
+        t.click(&["Show me"]);
+        t.click(&["Stuck?"]);
+        t.click(&["Resume"]);
+        t.click(&["Check result"]);
+        t.capture("base-light");
+        t.click(&["Try a change"]);
+        t.click(&["Compare"]);
+        t.capture("compare-light");
+        t.click(&["Back to results"]);
+        t.click(&["Clear"]);
+        t.click(&["Next"]);
+        pause(240);
+        t.click(&["Previous"]);
+        pause(240);
+        assert!(t
+            .control(&["Everyday · Orbit, pan, zoom and fit"], None)
+            .is_some());
+        assert_eq!(t.model(), before);
+    });
+}
+
+#[test]
 #[ignore = "Opens a private Windows desktop with a copy of a sample"]
 fn standard_help_walkthroughs() {
     private_run("axle", |t| {
         let before = t.model();
         t.click(&["Help"]);
+        t.capture("help-home");
         t.click(&["Find a tool"]);
         t.capture("finder");
         t.click(&["Clear"]);
@@ -2907,6 +2949,7 @@ fn standard_help_walkthroughs() {
             set(t, query);
             if file == "baseline" {
                 assert!(t.control(&[label, "CAM · Post events"], None).is_none());
+                t.capture("no-results");
                 set(t, "smooth shoulder");
                 assert!(t
                     .controls()
@@ -2915,6 +2958,7 @@ fn standard_help_walkthroughs() {
                 t.click(&["Clear"]);
                 t.click(&["Drawings"]);
                 set(t, "baseline");
+                t.capture("filter");
             }
             t.click(&[label]);
             if file == "baseline" {
@@ -2923,6 +2967,11 @@ fn standard_help_walkthroughs() {
             t.click(&["Show me"]);
             if file == "baseline" {
                 t.capture("action");
+                t.click(&["Stuck?"]);
+                t.capture("pick-tip");
+                t.click(&["Resume"]);
+                t.capture("resumed");
+                assert!(t.control(&["Check result"], None).is_some());
             }
             t.click(&["Check result"]);
             t.capture(file);
@@ -2934,9 +2983,13 @@ fn standard_help_walkthroughs() {
             t.click(&["Stuck?"]);
             if file == "baseline" {
                 t.capture("hint");
+                t.click(&["Resume"]);
+                pause(250);
+                assert!(t.control(&["Replay"], None).is_some());
+                t.click(&["Stuck?"]);
             }
             t.click(&["Start again"]);
-            t.click(&["All tools"]);
+            t.click(&["Back to results"]);
             t.click(&["Clear"]);
             assert_eq!(t.model(), before);
         }
@@ -2946,7 +2999,7 @@ fn standard_help_walkthroughs() {
         t.click(&["Instructions"]);
         t.capture("chamfer");
         t.click(&["Back to guided examples"]);
-        t.click(&["Guided examples"]);
+        t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);
         assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
@@ -2983,7 +3036,7 @@ fn standard_help_catalog() {
                             "Try a change",
                             "Compare",
                             "Stuck?",
-                            "Back to tools",
+                            "Back to results",
                         ] {
                             t.click(&[label]);
                         }
@@ -2993,10 +3046,10 @@ fn standard_help_catalog() {
             }
             assert!(titles.len() > old, "No new results on this page");
             assert_eq!(t.model(), before);
-            if !shown.iter().any(|s| s == "More") {
+            if !shown.iter().any(|s| s == "Next") {
                 break;
             }
-            t.click(&["More"]);
+            t.click(&["Next"]);
             pause(260);
         }
         eprintln!(
@@ -3005,7 +3058,7 @@ fn standard_help_catalog() {
         );
         assert_eq!(titles.len(), 149);
         assert_eq!(illustrated, 91);
-        t.click(&["Guided examples"]);
+        t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);
         assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());

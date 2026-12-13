@@ -338,12 +338,13 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
                 height: px(visual.bounds.height()),
                 border: UiRect::all(px(1.)),
                 padding: UiRect::all(px(10.)),
+                border_radius: BorderRadius::all(px(9.)),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(5.),
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(theme.header.with_alpha(1.)),
+            BackgroundColor(theme.panel.with_alpha(1.)),
             BorderColor::all(theme.edge),
             ZIndex(18),
             bevy::picking::Pickable::IGNORE,
@@ -359,11 +360,30 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
                 max_height: px([18., 36., 78., 78.][index]),
                 ..default()
             },
-            Text::new(line.clone()),
+            Text::new(if index == 0 && visual.tutor && visual.topic.is_none() {
+                format!(
+                    "{line}   ·   {}",
+                    if visual.next_lesson.is_some() {
+                        "Result"
+                    } else if visual.choices.is_some() {
+                        "Your turn"
+                    } else {
+                        "Practice"
+                    }
+                )
+            } else {
+                line.clone()
+            }),
             TextLayout::new(Justify::Left, bevy::text::LineBreak::WordOrCharacter),
             theme.text(
                 &assets,
-                if emphasized { 13. } else { 12. },
+                if index == 1 {
+                    15.
+                } else if index == 0 {
+                    12.
+                } else {
+                    12.5
+                },
                 if emphasized {
                     FontWeight::SEMIBOLD
                 } else {
@@ -451,7 +471,16 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             interface_shell::fields::request_focus(world, input, &owner);
         }
     }
-    for buttons in controls(visual) {
+    let mut rows = controls(visual);
+    if visual.tutor
+        && rows
+            .first()
+            .is_some_and(|row| row.iter().any(|(_, cmd)| matches!(cmd, Annie(TutorAudio))))
+    {
+        // Keep audio available without putting it before the learner's decision.
+        rows.rotate_left(1);
+    }
+    for buttons in rows {
         let row = world
             .spawn((
                 ChildOf(panel),
@@ -465,12 +494,27 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             ))
             .id();
         for (label, command) in buttons {
+            let decision = matches!(&command, Annie(TutorAnswer(..)));
+            let primary = decision
+                || matches!(
+                    &command,
+                    Annie(Ask | ResumeLesson | BuildOrder | Here(Local::Predict | Local::Compare))
+                        | NativeCommand::File(files::FileCommand::OpenExample(_))
+                );
+            let voice = matches!(&command, Annie(TutorAudio | Stop | Read));
             let button = spawn_button(
                 &mut world.commands(),
                 visual.camera,
                 Node {
                     flex_grow: 1.,
-                    height: px(27.),
+                    height: px(if decision {
+                        33.
+                    } else if voice {
+                        25.
+                    } else {
+                        28.
+                    }),
+                    border_radius: BorderRadius::all(px(5.)),
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
                     border: UiRect::all(px(1.)),
@@ -482,6 +526,12 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             );
             world.flush();
             world.entity_mut(button).insert(ChildOf(row));
+            if primary {
+                interface_shell::primary_button(world, button);
+            } else if voice {
+                interface_shell::compact_label(world, button, 0.);
+                interface_shell::center_caption(world, button);
+            }
             if bind_command(world, button, command).is_err() {
                 world.despawn(button);
             }

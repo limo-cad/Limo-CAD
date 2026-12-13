@@ -856,6 +856,34 @@ pub(super) fn index_range(
     (page, start..(start + capacity).min(count))
 }
 
+pub(super) fn guide_icon(id: lesson::Id) -> interface_shell::ribbon::Icon {
+    use interface_shell::ribbon::Icon;
+    use lesson::Id;
+    match id {
+        Id::Sketch => Icon::Sketch,
+        Id::Extrude => Icon::Extrude,
+        Id::Cut => Icon::Scissors,
+        Id::Revolve => Icon::Revolve,
+        Id::Sweep => Icon::Sweep,
+        Id::Fillet => Icon::Fillet,
+        Id::Chamfer => Icon::Chamfer,
+        Id::Hole => Icon::Hole,
+        Id::Measure => Icon::Measure,
+        Id::Loft => Icon::Loft,
+        Id::Rib => Icon::Rib,
+        Id::Shell => Icon::Shell,
+        Id::SketchPoint => Icon::Point,
+        Id::SketchLine => Icon::Line,
+        Id::SketchRectangle => Icon::Rectangle,
+        Id::SketchArc => Icon::Arc,
+        Id::SketchCircle => Icon::Circle,
+        Id::SketchSlot => Icon::Slot,
+        Id::SketchSpline => Icon::Spline,
+        _ if id.key().starts_with("sketch") => Icon::PenLine,
+        _ => Icon::Box,
+    }
+}
+
 pub(super) fn paint_index(
     world: &mut World,
     camera: Entity,
@@ -866,7 +894,7 @@ pub(super) fn paint_index(
 ) -> Result<(), String> {
     let language = lesson::language(world);
     let t = |key: &str| limo_cad_mcp::lessons::text(language, key);
-    let card = card::Card::new(width);
+    let card = card::Card::library(width, height);
     let navigation_height = card::navigation_height(world);
     let (x, y, w) = (card.x, card.y + navigation_height, card.width);
     let available = (height - y - 12.).max(186.);
@@ -876,25 +904,59 @@ pub(super) fn paint_index(
     if world.resource::<Files>().script.preview.directory.open {
         return directory::paint(world, camera, widgets, width, height, theme);
     }
+    let intro = if available >= 370. && w >= 380. {
+        58.
+    } else {
+        16.
+    };
     let (page, range) = index_range(
         world.resource::<Files>().script.preview.index_page,
         lesson::ALL.len(),
-        available,
+        available - intro,
     );
     world.resource_mut::<Files>().script.preview.index_page = page;
     let paged = range.start > 0 || range.end < lesson::ALL.len();
     let rows = range.len();
-    let footer = y + 84. + rows as f32 * 62.;
+    let footer = y + 84. + intro + rows as f32 * 62.;
+    let panel_height =
+        124. + intro + rows as f32 * 62. + if paged { 36. } else { 0. } + navigation_height;
+    let capacity = range.start.checked_div(page).unwrap_or(rows);
+    directory::remember_list(
+        world,
+        directory::Library::Examples,
+        [x, card.y, w, panel_height],
+        capacity,
+        range.start,
+        lesson::ALL.len(),
+    );
     card.paint(
         world,
         camera,
         widgets,
         "index",
-        124. + rows as f32 * 62. + if paged { 36. } else { 0. } + navigation_height,
-        t("ui.guidedExamples"),
+        panel_height,
+        if language == "en" {
+            "Help & learning"
+        } else {
+            t("ui.guidedExamples")
+        },
         theme,
     )?;
-    widgets.button(
+    let roomy = intro > 16.;
+    let line = y + if roomy { 70. } else { 44. };
+    if roomy {
+        widgets.colored_text(
+            world,
+            camera,
+            "help-intro",
+            rect(x + 16., y + 40., w - 32., 24.),
+            "Look up a tool or try a hands-on CAD project.",
+            14.,
+            61,
+            theme.mute,
+        );
+    }
+    let find = widgets.button(
         world,
         camera,
         "help-tools",
@@ -903,11 +965,12 @@ pub(super) fn paint_index(
         NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(
             directory::Choice::Open,
         ))),
-        rect(x + 8., y + 44., w * 0.43 - 11., 28.),
-        Some(interface_shell::ribbon::Icon::Book),
+        card::action(rect(x + 16., line, (w - 40.) * 0.45, 36.)),
+        None,
         61,
     )?;
-    widgets.button(
+    interface_shell::primary_button(world, find);
+    let workshop = widgets.button(
         world,
         camera,
         "help-workshop",
@@ -916,16 +979,47 @@ pub(super) fn paint_index(
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(
             workshop::Choice::Contents(0),
         ))),
-        rect(x + w * 0.43 + 3., y + 44., w * 0.57 - 11., 28.),
-        Some(interface_shell::ribbon::Icon::Book),
+        card::action(rect(
+            x + 24. + (w - 40.) * 0.45,
+            line,
+            (w - 40.) * 0.55,
+            36.,
+        )),
+        None,
         61,
     )?;
+    if w >= 380. {
+        interface_shell::caption_size(world, find, 14.);
+        interface_shell::caption_size(world, workshop, 14.);
+    }
+    if roomy {
+        widgets.colored_text(
+            world,
+            camera,
+            "help-chapter",
+            rect(x + 16., line + 47., w - 32., 22.),
+            "3D examples",
+            13.,
+            61,
+            theme.mute,
+        );
+        card::emphasize(world, widgets, "help-chapter");
+    }
+    card::divider(
+        world,
+        camera,
+        widgets,
+        "guide-rule",
+        x + 16.,
+        y + intro + 77.,
+        w - 32.,
+    );
     let restored_focus = world.resource::<Files>().script.preview.index_focus;
     let focus_visible =
         restored_focus.is_some_and(|id| range.clone().any(|i| lesson::ALL[i] == id));
     for (row, index) in range.clone().enumerate() {
         let id = lesson::ALL[index];
-        let top = y + 80. + row as f32 * 62.;
+        let top = y + 80. + intro + row as f32 * 62.;
         let entry = widgets.button(
             world,
             camera,
@@ -933,24 +1027,61 @@ pub(super) fn paint_index(
             InterfaceControl::button("document/scripts", t(&format!("{}.example", id.key()))),
             Some(t(&format!("{}.example", id.key()))),
             NativeCommand::File(FileCommand::ScriptPreview(Action::Lesson(id))),
-            rect(x + 8., top, w - 16., 28.),
-            Some(interface_shell::ribbon::Icon::Book),
+            rect(x + 10., top, w - 20., 60.),
+            None,
             61,
         )?;
+        interface_shell::caption_node(world, entry, rect(36., 5., w - 83., 20.));
+        interface_shell::caption_size(world, entry, 14.);
+        interface_shell::caption_weight(world, entry, FontWeight::SEMIBOLD);
+        widgets.glyph(
+            (world, camera),
+            &format!("lesson-icon-{row}"),
+            rect(x + 18., top + 9., 18., 18.),
+            guide_icon(id),
+            theme.ink,
+            62,
+        );
+        widgets.glyph(
+            (world, camera),
+            &format!("lesson-arrow-{row}"),
+            rect(x + w - 35., top + 19., 14., 14.),
+            interface_shell::ribbon::Icon::ChevronRight,
+            theme.mute,
+            62,
+        );
+        let summary = format!("help-summary-{}", id.key());
         widgets.colored_text(
             world,
             camera,
-            &format!("help-summary-{}", id.key()),
-            rect(x + 12., top + 28., w - 24., 28.),
+            &summary,
+            rect(x + 46., top + 26., w - 86., 32.),
             t(&format!("{}.outcome", id.key())),
-            11.,
-            61,
+            13.,
+            62,
             theme.mute,
         );
-        if restored_focus == Some(id) || (!focus_visible && row == 0) {
+        if let Some(id) = widgets.entity(&summary) {
+            world
+                .entity_mut(id)
+                .insert_if_new(bevy::picking::Pickable::IGNORE);
+        }
+        if restored_focus == Some(id) || (!focus_visible && row == 0 && page > 0) {
             focus_control(world, entry);
         }
     }
+    if !focus_visible && page == 0 {
+        focus_control(world, find);
+    }
+    card::divider(
+        world,
+        camera,
+        widgets,
+        "guide-footer-rule",
+        x + 16.,
+        footer - 4.,
+        w - 32.,
+    );
     if paged {
         let label = format!(
             "{}\u{2013}{} / {}",
@@ -962,7 +1093,7 @@ pub(super) fn paint_index(
             world,
             camera,
             "help-index-page",
-            rect(x + 68., footer, w - 136., 28.),
+            rect(x + w * 0.5 - 32., footer + 8., 78., 22.),
             &label,
             12.,
             61,
@@ -990,9 +1121,14 @@ pub(super) fn paint_index(
                 camera,
                 key,
                 control,
-                Some(if next { ">" } else { "<" }),
+                Some(t(caption)),
                 NativeCommand::File(FileCommand::ScriptPreview(Action::IndexPage(next))),
-                rect(left, footer, 48., 28.),
+                card::action(rect(
+                    if next { left - 40. } else { left + 8. },
+                    footer + 2.,
+                    80.,
+                    28.,
+                )),
                 None,
                 61,
             )?;
@@ -1005,7 +1141,12 @@ pub(super) fn paint_index(
         InterfaceControl::button("document/scripts", t("ui.fullBuild")),
         Some(t("ui.fullBuild")),
         NativeCommand::File(FileCommand::ScriptPreview(Action::FullBuild)),
-        rect(x + 8., footer + if paged { 36. } else { 0. }, w - 16., 32.),
+        card::action(rect(
+            x + 16.,
+            footer + if paged { 36. } else { 0. },
+            w - 32.,
+            32.,
+        )),
         None,
         61,
     )?;

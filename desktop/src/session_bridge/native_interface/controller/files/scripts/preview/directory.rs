@@ -28,8 +28,169 @@ pub(super) struct Directory {
     query: String,
     group: Option<&'static str>,
     offset: usize,
+    scroll: f32,
+    hint_from: usize,
+    list: Option<List>,
     guide: Option<(&'static str, usize)>,
     pub(super) frame: Option<diagrams::Frame>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Library {
+    Examples,
+    Finder,
+    Workshop,
+}
+
+#[derive(Clone, Copy)]
+struct List {
+    library: Library,
+    bounds: [f32; 4],
+    rows: usize,
+    len: usize,
+    start: usize,
+}
+
+impl List {
+    fn page(self, forward: bool) -> usize {
+        if forward && self.start + self.rows < self.len {
+            self.start + self.rows
+        } else if !forward {
+            self.start.saturating_sub(self.rows)
+        } else {
+            self.start
+        }
+    }
+}
+
+impl Directory {
+    pub(super) fn escape(&self) -> Choice {
+        if self.guide.is_some() {
+            Choice::Results
+        } else if self.group.is_some() || !self.query.is_empty() {
+            Choice::Clear
+        } else {
+            Choice::Exit
+        }
+    }
+}
+
+/// Use the same page boundaries as the rendered list. Never take wheel or
+/// Page keys from another view, a retired document, or a modal dialog.
+pub(super) fn remember_list(
+    world: &mut World,
+    library: Library,
+    bounds: [f32; 4],
+    rows: usize,
+    start: usize,
+    len: usize,
+) {
+    let d = &mut world.resource_mut::<Files>().script.preview.directory;
+    if !d
+        .list
+        .is_some_and(|old| old.library == library && old.start == start && old.rows == rows)
+    {
+        d.scroll = 0.;
+    }
+    d.list = Some(List {
+        library,
+        bounds,
+        rows,
+        start,
+        len,
+    });
+}
+
+fn active_list(world: &World) -> Option<List> {
+    let p = &world.resource::<Files>().script.preview;
+    if !p.index_open {
+        return None;
+    }
+    let library = match p.workbook {
+        Some(workshop::View::Contents(_)) => Library::Workshop,
+        Some(workshop::View::Sheet(_)) => return None,
+        None if p.directory.guide.is_some() => return None,
+        None if p.directory.open => Library::Finder,
+        None => Library::Examples,
+    };
+    p.directory.list.filter(|l| l.library == library)
+}
+
+fn page(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    list: List,
+    forward: bool,
+    keyboard: bool,
+) {
+    let next = list.page(forward);
+    if next == list.start {
+        return;
+    }
+    let p = &mut world.resource_mut::<Files>().script.preview;
+    match list.library {
+        Library::Examples => {
+            p.index_page = next / list.rows;
+            p.index_focus = None;
+        }
+        Library::Workshop => p.workbook = Some(workshop::View::Contents(next)),
+        Library::Finder => p.directory.offset = next,
+    }
+    if keyboard {
+        p.focus_owner = handle.presented_context();
+    }
+    handle.request_redraw();
+}
+
+pub(super) fn page_key(world: &mut World, handle: &NativeInterfaceHandle, forward: bool) -> bool {
+    let Some(list) = active_list(world) else {
+        return false;
+    };
+    page(world, handle, list, forward, true);
+    true
+}
+
+pub(super) fn scroll(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    event: &NativeHostInput,
+) -> bool {
+    let WindowEvent::MouseWheel(wheel) = &event.event else {
+        return false;
+    };
+    let Some(list) = active_list(world) else {
+        return false;
+    };
+    let [x, y, w, h] = list.bounds;
+    if !event
+        .cursor
+        .is_some_and(|p| p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h)
+        || !handle
+            .presented_pointer_context()
+            .is_some_and(|(owner, empty, _)| empty && event.context.as_ref() == Some(&owner))
+    {
+        return false;
+    }
+    let amount = match wheel.unit {
+        bevy::input::mouse::MouseScrollUnit::Line => wheel.y * 40.,
+        bevy::input::mouse::MouseScrollUnit::Pixel => {
+            wheel.y
+                / (world
+                    .get::<Window>(wheel.window)
+                    .map_or(1., |w| w.resolution.scale_factor())
+                    * handle.presented_ui_scale())
+        }
+    };
+    let d = &mut world.resource_mut::<Files>().script.preview.directory;
+    if amount.is_finite() {
+        d.scroll += amount;
+        if d.scroll.abs() >= 38. {
+            let forward = d.scroll < 0.;
+            d.scroll = 0.;
+            page(world, handle, list, forward, false);
+        }
+    }
+    true
 }
 
 struct Entry {
@@ -128,6 +289,25 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
                 !in_summary,
             )
         });
+    } else if directory.group.is_none() {
+        // Put common design decisions first. Each entry still appears exactly once.
+        hits.sort_by_key(|row| match row.action {
+            Action::Directory(Choice::Guide("navigate")) => 0,
+            Action::Lesson(lesson::Id::Measure) => 1,
+            Action::Directory(Choice::Guide("browser")) => 2,
+            Action::Lesson(lesson::Id::Sketch) => 3,
+            Action::Lesson(lesson::Id::Extrude) => 4,
+            Action::Lesson(lesson::Id::Hole) => 5,
+            Action::Directory(Choice::Guide("history_edit")) => 6,
+            Action::Directory(Choice::Guide("print_fit")) => 7,
+            Action::Lesson(lesson::Id::Fillet) => 8,
+            Action::Lesson(lesson::Id::Chamfer) => 9,
+            Action::Directory(Choice::Guide("assembly_joint")) => 10,
+            Action::Directory(Choice::Guide("drawing_baseline_dimension")) => 11,
+            Action::Directory(Choice::Guide("cam_pocket2d")) => 12,
+            Action::Lesson(lesson::Id::Revolve) => 13,
+            _ => 14,
+        });
     }
     hits
 }
@@ -157,6 +337,7 @@ pub(super) fn choose(
     if !d.open && !matches!(choice, Choice::Open | Choice::Guide(_)) {
         return Err("Open the tool finder first".into());
     }
+    d.scroll = 0.;
     match choice {
         Choice::Open => d.open = true,
         Choice::Exit => *d = Directory::default(),
@@ -188,6 +369,9 @@ pub(super) fn choose(
         Choice::Step(id, step) => {
             if step > 5 || d.guide.map(|g| g.0) != Some(id) {
                 return Err("The open guide changed".into());
+            }
+            if step == 3 {
+                d.hint_from = d.guide.map_or(0, |(_, n)| n);
             }
             d.guide = Some((id, step));
         }
@@ -224,7 +408,17 @@ fn button(
                 == group,
         );
     }
-    widgets.button(
+    let primary = matches!(choice, Choice::Step(..))
+        && matches!(
+            label,
+            "Show me" | "Check result" | "Try a change" | "Compare" | "Replay" | "Resume"
+        );
+    let bounds = if matches!(choice, Choice::Exit) {
+        bounds
+    } else {
+        card::action(bounds)
+    };
+    let entity = widgets.button(
         world,
         camera,
         &format!("tool-help-{choice:?}-{label}"),
@@ -232,9 +426,13 @@ fn button(
         Some(label),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(choice))),
         bounds,
-        None,
+        (choice == Choice::Exit).then_some(interface_shell::ribbon::Icon::ArrowLeft),
         61,
-    )
+    )?;
+    if primary {
+        interface_shell::primary_button(world, entity);
+    }
+    Ok(entity)
 }
 
 pub(super) fn paint(
@@ -245,21 +443,32 @@ pub(super) fn paint(
     height: f32,
     theme: ViewportUiTheme,
 ) -> Result<(), String> {
-    let mut card = card::Card::new(width);
-    card.width = (width - 32.).clamp(280., 420.);
-    card.x = (width - card.width - 16.).max(4.);
+    let card = card::Card::library(width, height);
     let nav = card::navigation_height(world);
-    let (x, y, w) = (card.x + 12., card.y + nav + 43., card.width - 24.);
+    let (x, y, w) = (card.x + 16., card.y + nav + 48., card.width - 32.);
     let space = (height - y - 12.).max(220.);
     let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
-        let compact = space < 355.;
-        let img_h = (space - if compact { 203. } else { 248. }).clamp(36., w * 0.4);
+        let back = d.hint_from;
+        let compact = space < 380.;
+        let compare = step == 5 || (step == 3 && matches!(back, 4 | 5));
+        let question_h = if compare {
+            if w < 340. {
+                68.
+            } else {
+                52.
+            }
+        } else if compact {
+            0.
+        } else {
+            42.
+        };
+        let img_h = (space - question_h - if compact { 224. } else { 242. }).clamp(36., w * 0.4);
         let img_w = img_h * 2.5;
-        let top = y + if compact { 0. } else { 42. };
+        let top = y + question_h;
         let below = top + img_h;
-        let foot = below + if compact { 122. } else { 134. };
+        let foot = below + if compact { 138. } else { 158. };
         card.paint(
             world,
             camera,
@@ -269,18 +478,18 @@ pub(super) fn paint(
             &g.title,
             theme,
         )?;
-        if !compact {
+        if question_h > 0. {
             widgets.text(
                 world,
                 camera,
                 "task-aim",
-                rect(x, y, w, 41.),
-                &g.goal,
+                rect(x, y, w, question_h - 2.),
+                if compare { &g.change } else { &g.goal },
                 13.,
                 61,
             );
         }
-        let (image, caption) = diagrams::frame(world, &g.art, step)?;
+        let (image, caption) = diagrams::frame(world, &g.art, if step == 3 { back } else { step })?;
         widgets.illustration(
             world,
             camera,
@@ -292,12 +501,24 @@ pub(super) fn paint(
             world,
             camera,
             "task-caption",
-            rect(x, below + 3., w, 28.),
+            rect(x, below + 6., w, 28.),
             caption,
-            11.,
+            12.,
             61,
             theme.mute,
         );
+        let stage = if step == 3 { back } else { step };
+        let segment = (w - 12.) / 3.;
+        for i in 0..3 {
+            widgets.panel(
+                world,
+                camera,
+                &format!("task-progress-{i}"),
+                rect(x + i as f32 * (segment + 6.), below + 32., segment, 3.),
+                if i <= stage { theme.accent } else { theme.edge },
+                61,
+            );
+        }
         let label = [
             "1 / 3    Before you start",
             "2 / 3    What to do",
@@ -310,11 +531,12 @@ pub(super) fn paint(
             world,
             camera,
             "task-stage",
-            rect(x, below + 30., w, 23.),
+            rect(x, below + 44., w, 23.),
             label,
-            14.,
+            15.,
             61,
         );
+        card::emphasize(world, widgets, "task-stage");
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
@@ -325,9 +547,9 @@ pub(super) fn paint(
             world,
             camera,
             "task-step",
-            rect(x, below + 54., w, foot - below - 54.),
+            rect(x, below + 70., w, foot - below - 70.),
             body,
-            13.,
+            if compact || w < 340. { 13. } else { 14. },
             61,
         );
         let left = if step == 0 {
@@ -335,24 +557,35 @@ pub(super) fn paint(
         } else {
             Choice::Step(id, if step == 5 { 4 } else { (step - 1).min(2) })
         };
-        let left_label = if step == 0 { "All tools" } else { "Previous" };
-        let next = [1, 2, 4, 0, 5, 0][step];
+        let left_label = if step == 0 {
+            "Back to results"
+        } else {
+            "Previous"
+        };
+        let next = [1, 2, 4, back, 5, 0][step];
         let next_label = [
             "Show me",
             "Check result",
             "Try a change",
-            "Start again",
+            "Resume",
             "Compare",
             "Replay",
         ][step];
-        let third = if step == 3 { "Try a change" } else { "Stuck?" };
+        let third = if step == 3 { "Start again" } else { "Stuck?" };
         let gap = 6.;
         let col = (w - 2. * gap) / 3.;
         let mut focus = None;
         for (i, (label, choice)) in [
-            (left_label, left),
+            (
+                if step == 3 {
+                    "Back to results"
+                } else {
+                    left_label
+                },
+                if step == 3 { Choice::Results } else { left },
+            ),
+            (third, Choice::Step(id, if step == 3 { 0 } else { 3 })),
             (next_label, Choice::Step(id, next)),
-            (third, Choice::Step(id, if step == 3 { 4 } else { 3 })),
         ]
         .into_iter()
         .enumerate()
@@ -363,20 +596,20 @@ pub(super) fn paint(
                 camera,
                 label,
                 choice,
-                rect(x + i as f32 * (col + gap), foot, col, 30.),
+                rect(x + i as f32 * (col + gap), foot, col, 34.),
             )?;
-            if i == 1 {
+            if i == 2 {
                 focus = Some(e);
             }
         }
-        if step > 0 {
+        if step > 0 && step != 3 {
             button(
                 world,
                 widgets,
                 camera,
-                "Back to tools",
+                "Back to results",
                 Choice::Results,
-                rect(x, foot + 36., w, 30.),
+                rect(x, foot + 41., w, 28.),
             )?;
         } else {
             widgets.colored_text(
@@ -397,16 +630,30 @@ pub(super) fn paint(
     }
     let results = results(d);
     let query = d.query.clone();
-    let rows = (((space - 163.) / 33.).floor() as usize).clamp(1, 13);
+    let empty_query = query.trim().is_empty();
+    let grouped = d.group.is_some();
+    let compact = space < 390.;
+    let pitch = if compact { 33. } else { 38. };
+    let list_y = y + if compact { 140. } else { 158. };
+    let rows = (((height - list_y - 73.) / pitch).floor() as usize).clamp(1, 14);
     let start = (d.offset.min(results.len().saturating_sub(1)) / rows) * rows;
     let end = (start + rows).min(results.len());
-    let foot = y + 114. + (end - start).max(1) as f32 * 33.;
+    let foot =
+        list_y + (end - start).max(if results.is_empty() { 2 } else { 1 }) as f32 * pitch + 10.;
+    let list = List {
+        library: Library::Finder,
+        rows,
+        len: results.len(),
+        start,
+        bounds: [card.x, card.y, card.width, foot - card.y + 48.],
+    };
+    world.resource_mut::<Files>().script.preview.directory.list = Some(list);
     card.paint(
         world,
         camera,
         widgets,
         "tools",
-        foot - card.y + 55.,
+        list.bounds[3],
         "Find a tool or task",
         theme,
     )?;
@@ -425,35 +672,81 @@ pub(super) fn paint(
         NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(
             Choice::Search,
         ))),
-        rect(x, y, w - 68., 31.),
+        Node {
+            padding: UiRect::axes(px(10.), px(9.)),
+            border: UiRect::all(px(1.)),
+            border_radius: BorderRadius::all(px(6.)),
+            ..rect(x, y, w - 74., 36.)
+        },
         None,
         61,
     )?;
+    world
+        .entity_mut(field)
+        .insert_if_new(interface_shell::fields::LiveValue);
+    if empty_query {
+        widgets.colored_text(
+            world,
+            camera,
+            "tool-search-hint",
+            rect(x + 15., y + 10., w - 95., 20.),
+            if w < 330. {
+                "Search tools…"
+            } else {
+                "Try “measure”, “fit” or “pocket”"
+            },
+            13.,
+            62,
+            theme.mute,
+        );
+        if let Some(id) = widgets.entity("tool-search-hint") {
+            world
+                .entity_mut(id)
+                .insert_if_new(bevy::picking::Pickable::IGNORE);
+        }
+    }
     button(
         world,
         widgets,
         camera,
         "Clear",
         Choice::Clear,
-        rect(x + w - 62., y, 62., 31.),
+        rect(x + w - 66., y, 66., 36.),
     )?;
     for (i, group) in GROUPS.into_iter().enumerate() {
-        let n = if i < 4 { 4. } else { 3. };
-        let col = (w + 4.) / n;
+        let col = (w + 6.) / if i < 4 { 4. } else { 3. };
+        let top = y + if compact { 43. } else { 48. } + (i / 4) as f32 * 34.;
         button(
             world,
             widgets,
             camera,
             group,
             Choice::Group(group),
-            rect(
-                x + (i % 4) as f32 * col,
-                y + 38. + (i / 4) as f32 * 33.,
-                col - 4.,
-                28.,
-            ),
+            rect(x + (i % 4) as f32 * col, top, col - 6., 28.),
         )?;
     }
+    let summary = if results.is_empty() {
+        "No matching guides".to_owned()
+    } else if results.len() == 1 {
+        "1 guide".into()
+    } else if empty_query && !grouped && start == 0 {
+        format!("Start here     ·     {} guides", results.len())
+    } else {
+        format!("Guides   {}–{} of {}", start + 1, end, results.len())
+    };
+    widgets.colored_text(
+        world,
+        camera,
+        "matches",
+        rect(x + 2., list_y - 27., w, 22.),
+        &summary,
+        12.,
+        61,
+        theme.mute,
+    );
+    card::emphasize(world, widgets, "matches");
+    card::divider(world, camera, widgets, "results-rule", x, list_y - 4., w);
+    use interface_shell::ribbon::Icon;
     for (i, row) in results[start..end].iter().enumerate() {
         let label = if let Action::Lesson(id) = row.action {
             id.title(lesson::language(world))
@@ -461,78 +754,225 @@ pub(super) fn paint(
             row.title
         };
         let title = format!("{} · {}", row.group, label);
-        widgets.button(
+        let icon = match row.action {
+            Action::Lesson(id) => feature::guide_icon(id),
+            Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
+            Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,
+            Action::Directory(Choice::Guide("history" | "history_edit")) => Icon::History,
+            _ => match row.group {
+                "Sketch" => Icon::Sketch,
+                "Solid" => Icon::Box,
+                "Drawings" => Icon::FileText,
+                "Assembly" => Icon::Joint,
+                "CAM" => Icon::Activity,
+                _ => Icon::Book,
+            },
+        };
+        let top = list_y + i as f32 * pitch;
+        let hit = widgets.button(
             world,
             camera,
             &format!("help-hit-{i}"),
             InterfaceControl::button("document/scripts", &title),
-            Some(&title),
+            Some(label),
             NativeCommand::File(FileCommand::ScriptPreview(row.action)),
-            rect(x, y + 111. + 33. * i as f32, w, 29.),
-            Some(interface_shell::ribbon::Icon::Book),
+            rect(x, top, w, pitch - 2.),
+            None,
             61,
         )?;
+        widgets.glyph(
+            (world, camera),
+            &format!("row-icon-{i}"),
+            rect(x + 4., top + (pitch - 18.) * 0.5, 16., 16.),
+            icon,
+            theme.ink,
+            62,
+        );
+        let show_group = !grouped && w >= 350.;
+        interface_shell::clip_caption(world, hit, 28., if show_group { 88. } else { 20. });
+        interface_shell::caption_size(world, hit, 13.);
+        if show_group {
+            let key = format!("row-group-{i}");
+            widgets.colored_text(
+                world,
+                camera,
+                &key,
+                rect(x + w - 85., top + (pitch - 18.) * 0.5, 63., 20.),
+                row.group,
+                12.,
+                62,
+                theme.mute,
+            );
+            if let Some(id) = widgets.entity(&key) {
+                world
+                    .entity_mut(id)
+                    .insert_if_new(bevy::picking::Pickable::IGNORE);
+            }
+        }
+        widgets.glyph(
+            (world, camera),
+            &format!("row-arrow-{i}"),
+            rect(x + w - 17., top + (pitch - 16.) * 0.5, 14., 14.),
+            Icon::ChevronRight,
+            theme.mute,
+            62,
+        );
     }
     if results.is_empty() {
+        let message = if grouped {
+            "Try All to search every workspace, or clear the search."
+        } else {
+            "Try a shorter phrase like “hole” or “clearance”."
+        };
         widgets.text(
             world,
             camera,
             "help-none",
-            rect(x, y + 108., w, 36.),
-            "No match. Try All or clear the search.",
-            12.,
+            rect(x + 2., list_y + 8., w - 4., 54.),
+            message,
+            14.,
             61,
         );
     }
+    card::divider(world, camera, widgets, "tools-foot-line", x, foot - 8., w);
     button(
         world,
         widgets,
         camera,
-        "Guided examples",
+        "Back to Help",
         Choice::Exit,
-        rect(x, foot, w * 0.41, 31.),
+        rect(x, foot, 110., 32.),
     )?;
     if start > 0 {
         button(
             world,
             widgets,
             camera,
-            "Earlier",
-            Choice::Page(start - rows),
-            rect(x + w * 0.43, foot, w * 0.18, 31.),
+            "Previous",
+            Choice::Page(list.page(false)),
+            rect(x + w - 151., foot, 79., 32.),
         )?;
     }
-    let count = if results.is_empty() {
-        "0".to_owned()
-    } else {
-        format!("{} / {}", start / rows + 1, results.len().div_ceil(rows))
-    };
-    widgets.text(
-        world,
-        camera,
-        "help-pages",
-        rect(x + w * 0.63, foot + 7., w * 0.18, 23.),
-        &count,
-        12.,
-        61,
-    );
     if end < results.len() {
         button(
             world,
             widgets,
             camera,
-            "More",
-            Choice::Page(end),
-            rect(x + w * 0.82, foot, w * 0.18, 31.),
+            "Next",
+            Choice::Page(list.page(true)),
+            rect(x + w - 66., foot, 66., 32.),
         )?;
     }
-    feature::focus_control(world, field);
+    let preview = &mut world.resource_mut::<Files>().script.preview;
+    if let Some(owner) = preview.focus_owner.take() {
+        preview.focus_from_menu = None;
+        interface_shell::fields::request_focus(world, field, &owner);
+    }
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_wheel_belongs_only_to_the_visible_help_list_in_its_current_document() {
+        use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
+        let (mut app, handle, _, _) = interface_shell::tests::fixture();
+        let world = app.world_mut();
+        initialize(world, Arc::new(Mutex::new(DocumentWorkspace::default())));
+        {
+            let p = &mut world.resource_mut::<Files>().script.preview;
+            p.open = true;
+            p.index_open = true;
+            p.directory.open = true;
+        }
+        let bounds = [200., 100., 360., 460.];
+        remember_list(world, Library::Finder, bounds, 4, 0, 12);
+        let mut event = NativeHostInput {
+            ui_scale: 1.,
+            context: handle.presented_context(),
+            cursor: Some(Vec2::new(40., 240.)),
+            modifiers: default(),
+            event: WindowEvent::MouseWheel(MouseWheel {
+                window: Entity::PLACEHOLDER,
+                unit: MouseScrollUnit::Line,
+                phase: bevy::input::touch::TouchPhase::Moved,
+                x: 0.,
+                y: -1.,
+            }),
+            consumed: false,
+            actions: vec![],
+        };
+        assert!(!scroll(world, &handle, &event));
+        event.cursor = Some(Vec2::new(300., 240.));
+        let owner = event.context.take();
+        assert!(!scroll(world, &handle, &event));
+        event.context = owner;
+        assert_eq!(world.resource::<Files>().script.preview.directory.offset, 0);
+        assert!(scroll(world, &handle, &event));
+        assert_eq!(world.resource::<Files>().script.preview.directory.offset, 4);
+
+        world.resource_mut::<Files>().script.preview.workbook = Some(workshop::View::Contents(0));
+        assert!(
+            !scroll(world, &handle, &event),
+            "The old finder bounds have retired"
+        );
+        remember_list(world, Library::Workshop, bounds, 3, 0, 12);
+        assert!(page_key(world, &handle, true));
+        assert_eq!(
+            world.resource::<Files>().script.preview.workbook,
+            Some(workshop::View::Contents(3))
+        );
+        world.resource_mut::<Files>().script.preview.workbook = Some(workshop::View::Sheet(3));
+        assert!(!scroll(world, &handle, &event));
+        {
+            let p = &mut world.resource_mut::<Files>().script.preview;
+            p.workbook = None;
+            p.directory.open = false;
+        }
+        remember_list(world, Library::Examples, bounds, 4, 0, 12);
+        assert!(scroll(world, &handle, &event));
+        assert_eq!(world.resource::<Files>().script.preview.index_page, 1);
+        let mut frame = handle.frame().unwrap();
+        frame.surfaces.push(limo_cad_interface::Surface {
+            name: "modal".into(),
+            text: None,
+        });
+        frame.modal_stack = vec!["modal".into()];
+        handle.present(frame).unwrap();
+        assert!(!scroll(world, &handle, &event));
+    }
+
+    #[test]
+    fn paging_stops_at_both_edges_and_escape_preserves_the_query_first() {
+        let mut list = List {
+            library: Library::Finder,
+            bounds: [0.; 4],
+            rows: 5,
+            len: 11,
+            start: 0,
+        };
+        assert_eq!(list.page(false), 0);
+        list.start = list.page(true);
+        assert_eq!(list.start, 5);
+        list.start = list.page(true);
+        assert_eq!(list.page(true), 10);
+        assert_eq!(list.page(false), 5);
+
+        let mut d = Directory {
+            query: "joint".into(),
+            guide: Some(("assembly_joint", 2)),
+            ..Default::default()
+        };
+        assert_eq!(d.escape(), Choice::Results);
+        d.guide = None;
+        assert_eq!(d.escape(), Choice::Clear);
+        d.query.clear();
+        assert_eq!(d.escape(), Choice::Exit);
+        d.group = Some("Sketch");
+        assert_eq!(d.escape(), Choice::Clear);
+    }
+
     #[test]
     fn every_help_topic_can_be_found_and_the_model_guides_still_open() {
         let mut state = Directory::default();
