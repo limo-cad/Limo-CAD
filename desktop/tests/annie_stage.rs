@@ -456,10 +456,11 @@ impl Trial {
         let initial = self.model();
         self.click(&["Questions"]);
         self.click(&["Type a question"]);
+        assert!(self.control(&["Stop voice"], None).is_none());
+        // Do not inspect a second time between obtaining a control and using it.
         let field = self
             .control(&["Your question"], Some("textbox"))
             .expect("typed question");
-        assert!(self.control(&["Stop voice"], None).is_none());
         self.ui("set_value", json!({"target":field,"value":question}));
         if enter {
             self.capture("typing");
