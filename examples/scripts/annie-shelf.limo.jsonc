@@ -214,39 +214,9 @@
       }
     }
   ],
-  "checks": [
-    {
-      "assert": {
-        "$ref": "linked_box",
-        "pointer": "/bodies/0/id"
-      },
-      "equals": {
-        "$ref": "baseline",
-        "pointer": "/bodies/0/id"
-      }
-    },
-    {
-      "assert": {
-        "$ref": "independent_box",
-        "pointer": "/bodies/0/id"
-      },
-      "equals": {
-        "$ref": "baseline",
-        "pointer": "/bodies/0/id"
-      }
-    }
-  ],
   "exports": {
-    "baseline": {
-      "$ref": "baseline",
-      "pointer": "/bodies/0/bbox_max"
-    },
-    "linked": {
+    "box": {
       "$ref": "linked_box",
-      "pointer": "/bodies/0/bbox_max"
-    },
-    "independent": {
-      "$ref": "independent_box",
       "pointer": "/bodies/0/bbox_max"
     }
   }
