@@ -15,6 +15,7 @@ mod pdf;
 #[cfg(target_os = "windows")]
 mod windows;
 
+#[derive(Clone)]
 pub(crate) struct Page {
     pub title: String,
     pub size_mm: [f64; 2],
@@ -24,9 +25,17 @@ pub(crate) struct Page {
 }
 
 impl Page {
-    /// SVG came from drawing_export after its topology/annotation validation.
-    /// Its root millimetre size owns page dimensions, exactly as in SVG export.
+    /// Accept validated drawing exports or bundled workbook art. The SVG root
+    /// owns the physical page size. The preview uses this same resolved tree.
     pub(crate) fn prepare(title: String, svg: &str) -> Result<Self, String> {
+        Self::prepare_with_preview(title, svg, |_| Ok(())).map(|(page, _)| page)
+    }
+
+    pub(crate) fn prepare_with_preview<T>(
+        title: String,
+        svg: &str,
+        preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
+    ) -> Result<(Self, T), String> {
         if svg.len() > 32 * 1024 * 1024 || !svg.starts_with("<svg ") {
             return Err("Drawing exceeds the native print preparation limit".into());
         }
@@ -68,13 +77,17 @@ impl Page {
         if pdf.len() > 64 * 1024 * 1024 {
             return Err("Prepared drawing exceeds the print spool limit".into());
         }
-        Ok(Self {
-            title,
-            size_mm,
-            #[cfg(target_os = "windows")]
-            tree,
-            pdf,
-        })
+        let preview = preview(&tree)?;
+        Ok((
+            Self {
+                title,
+                size_mm,
+                #[cfg(target_os = "windows")]
+                tree,
+                pdf,
+            },
+            preview,
+        ))
     }
 }
 

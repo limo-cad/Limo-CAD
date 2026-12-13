@@ -26,6 +26,7 @@ mod panel;
 mod prepared;
 mod scope;
 mod steps;
+mod workshop;
 #[cfg(test)]
 pub(crate) use feature::paint_hint;
 pub(crate) use feature::paint_workbench_hint;
@@ -50,6 +51,7 @@ pub(crate) enum Action {
     Read(limo_cad_mcp::lessons::Id),
     Index,
     IndexPage(bool),
+    Workshop(workshop::Choice),
     Back,
     FullBuild,
     Help,
@@ -204,6 +206,7 @@ pub(crate) struct State {
     lesson: Option<lesson::Id>,
     scenario: lesson::CutScenario,
     index_open: bool,
+    workbook: Option<workshop::View>,
     index_page: usize,
     index_focus: Option<lesson::Id>,
     history: navigation::History<lesson::Id, lesson::CutScenario>,
@@ -261,6 +264,7 @@ impl Default for State {
             lesson: None,
             scenario: lesson::CutScenario::default(),
             index_open: false,
+            workbook: None,
             index_page: 0,
             index_focus: None,
             history: navigation::History::default(),
@@ -708,6 +712,7 @@ fn close(world: &mut World) {
     let images = {
         let preview = &mut world.resource_mut::<Files>().script.preview;
         preview.open = false;
+        preview.workbook = None;
         preview.preparation = None;
         preview.project = false;
         preview.render = None;
@@ -792,6 +797,10 @@ pub(crate) fn command(
         open_lesson(world, handle, id, false)?;
     } else if let Action::Lesson(id) | Action::Read(id) = action {
         open_lesson(world, handle, Some(id), matches!(action, Action::Read(_)))?;
+    } else if let Action::Workshop(choice) = action {
+        let result = workshop::choose(world, handle, choice);
+        handle.request_redraw();
+        return result;
     } else if action == Action::Index {
         open_lesson(world, handle, None, true)?;
     } else if action == Action::Back {
@@ -1119,6 +1128,7 @@ fn arm_replay(preview: &mut State, now: Instant) {
 }
 
 pub(super) fn poll(world: &mut World) {
+    workshop::poll(world);
     let files = world.resource::<Files>();
     let preview = &files.script.preview;
     if preview.open

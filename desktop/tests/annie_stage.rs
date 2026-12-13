@@ -149,6 +149,40 @@ impl Trial {
                 Some("Alike" | "Different" | "Next lesson")
             )));
     }
+    fn controls(&mut self) -> Vec<String> {
+        let state = self.ui("inspect", json!({}));
+        state["ui"]["surfaces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+            .filter(|b| b["disabled"] != true)
+            .filter_map(|b| b["label"].as_str().map(str::to_owned))
+            .collect()
+    }
+    fn sheet(&mut self, title: &str, name: &str) {
+        for _ in 0..8 {
+            let shown = self.controls();
+            if shown.iter().any(|s| s == title) {
+                break;
+            }
+            if shown.iter().any(|s| s == "Later") {
+                self.click(&["Later"]);
+            }
+            pause(200);
+        }
+        self.click(&[title]);
+        for _ in 0..100 {
+            let shown = self.controls();
+            if shown.iter().any(|s| s == "Print sheet") {
+                self.capture(name);
+                return;
+            }
+            pause(100);
+        }
+        self.capture("unavailable");
+        panic!("The page did not prepare for the print dialog");
+    }
     fn click(&mut self, labels: &[&str]) {
         eprintln!("Choosing {labels:?}");
         for _ in 0..65 {
@@ -173,7 +207,8 @@ impl Trial {
             }
             pause(170);
         }
-        panic!("Control never appeared {labels:?}");
+        self.capture("missing-control");
+        panic!("Control never appeared {labels:?} {:?}", self.controls());
     }
     fn capture(&mut self, name: &str) {
         pause(1170);
@@ -262,7 +297,26 @@ fn annie_performance() {
     assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
     t.click(&["Turn Annie on"]);
     t.capture("dock");
-    t.click(&["Learn with Annie"]);
+    let axle = t.model();
+    t.click(&["Help"]);
+    t.click(&["Annie’s workshop"]);
+    t.capture("contents");
+    assert!(t.controls().iter().any(|s| s == "Save workbook PDF"));
+    t.sheet("A1 · Who sent the tall one?", "worksheet");
+    t.click(&["Contents"]);
+    t.sheet("P1 · Moving pieces", "cutouts");
+    assert!(!t.controls().iter().any(|s| s == "Open CAD job"));
+    t.click(&["Contents"]);
+    for _ in 0..8 {
+        if !t.controls().iter().any(|s| s == "Earlier") {
+            break;
+        }
+        t.click(&["Earlier"]);
+        pause(180);
+    }
+    t.sheet("A1 · Who sent the tall one?", "return-sheet");
+    assert_eq!(t.model(), axle);
+    t.click(&["Open CAD job"]);
     t.click(&["Run in new design"]);
     t.attach_new();
     t.capture("speaking");

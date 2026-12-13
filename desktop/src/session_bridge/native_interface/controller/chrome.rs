@@ -406,6 +406,23 @@ impl Widgets {
         }
         Ok(())
     }
+    pub(crate) fn illustration(
+        &mut self,
+        world: &mut World,
+        camera: Entity,
+        key: &str,
+        bounds: Node,
+        image: Handle<Image>,
+    ) {
+        self.panel(world, camera, key, bounds, Color::WHITE, 61);
+        let entity = self.decoration[key];
+        if world
+            .get::<ImageNode>(entity)
+            .is_none_or(|n| n.image != image)
+        {
+            world.entity_mut(entity).insert(ImageNode::new(image));
+        }
+    }
     pub(crate) fn panel(
         &mut self,
         world: &mut World,
