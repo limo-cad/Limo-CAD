@@ -459,6 +459,7 @@ impl Trial {
         let field = self
             .control(&["Your question"], Some("textbox"))
             .expect("typed question");
+        assert!(self.control(&["Stop voice"], None).is_none());
         self.ui("set_value", json!({"target":field,"value":question}));
         if enter {
             self.capture("typing");
@@ -493,6 +494,9 @@ impl Trial {
             .unwrap();
         assert!(note["text"].as_str().unwrap().contains(expected), "{note}");
         assert!(!self.controls().contains(&"Next lesson".into()));
+        if lesson["muted"] == true {
+            assert!(self.control(&["Stop voice"], None).is_none());
+        }
         eprintln!(
             "Local question {name} verified at revision {}",
             current["revision"]
@@ -732,6 +736,17 @@ fn course(t: &mut Trial) {
     }
     let initial = t.model();
     assert_eq!(initial["extrudes"][0]["extent"]["distance"], 8.0);
+    t.typed(
+        "answer-aloud",
+        "What is CAD?",
+        "computer-aided design",
+        false,
+    );
+    if t.control(&["Stop voice"], None).is_some() {
+        t.click(&["Stop voice"]);
+        assert!(t.control(&["Read aloud"], None).is_some());
+    }
+    t.click(&["Back to task"]);
     t.click(&["Mute lesson"]);
     t.capture("question");
     t.ask("Questions", "menu", "keep your place", "predict");
@@ -926,9 +941,20 @@ fn course(t: &mut Trial) {
         false,
     );
     t.click(&["Back to task"]);
+    // The worksheet says at least 3. Check the learner's alternative
+    // against the actual cylindrical face before testing the boundary.
+    t.mount(-21., 10., false);
+    t.await_step("B4", "transfer");
+    t.capture("four-mm");
+    assert!(t.ui("inspect", json!({}))["ui"]["surfaces"]
+        .to_string()
+        .contains("You left 4 mm."));
     t.mount(-22., 10., false);
     t.await_step("B4", "transfer");
     t.capture("fixed-pin");
+    assert!(t.ui("inspect", json!({}))["ui"]["surfaces"]
+        .to_string()
+        .contains("You left 3 mm."));
     t.click(&["Move hole"]);
     t.click(&["Extend left"]);
     t.await_step("B4", "complete");

@@ -44,7 +44,7 @@ pub(super) enum Task {
     },
     Rim {
         start_mm: f64,
-        rim_mm: f64,
+        minimum_rim_mm: f64,
         bore_changed: Card,
         adjust: Card,
         repair: Card,
@@ -301,8 +301,10 @@ mod tests {
             let (start, target) = match &p.task {
                 Task::Depth { target_mm } => (8., *target_mm),
                 Task::Rim {
-                    start_mm, rim_mm, ..
-                } => (*start_mm, rim_mm + 5.),
+                    start_mm,
+                    minimum_rim_mm,
+                    ..
+                } => (*start_mm, minimum_rim_mm + 5.),
                 Task::Width {
                     start_mm,
                     target_mm,
