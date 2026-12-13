@@ -89,6 +89,9 @@ mod tests {
         for (query, id) in [
             ("secondary units", "measure_precision"),
             ("XYZ delta", "measure_delta"),
+            ("local axes", "measure_delta"),
+            ("missing hole", "history"),
+            ("hidden body", "browser"),
             ("round opening", "measure_rim"),
             ("bolt circle", "drawing_bolt_circle"),
             ("baseline dimension", "drawing_baseline_dimension"),

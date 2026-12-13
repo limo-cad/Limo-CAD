@@ -70,6 +70,65 @@ fn measure_units_scale_area_volume_and_signed_deltas_without_rounding_source_val
 }
 
 #[test]
+fn missed_pick_preserves_the_reading_and_does_not_mask_a_diagnostic() {
+    let mut state = State::default();
+    state.choose(Field::Filter, "vertex".into());
+    state.missed_pick();
+    assert!(state.message.contains("Pick a corner"));
+    let mut corner = selected(None);
+    corner.target = MeasurementTarget::Vertex {
+        edge_id: EdgeId(2),
+        end: false,
+    };
+    state.select(corner.clone());
+    assert!(state.message.is_empty());
+    state.message = "Measuring…".into();
+    state.missed_pick();
+    assert_eq!(state.message, "Measuring…");
+    state.report = Some(MeasurementReport::default());
+    state.message.clear();
+    let generation = state.generation;
+    state.missed_pick();
+    assert_eq!(state.message, "Missed. First corner kept.");
+    assert_eq!(state.generation, generation);
+    assert!(state.report.is_some());
+    assert_eq!(state.selections, [corner]);
+    state.clear();
+    assert!(state.message.is_empty());
+}
+
+#[test]
+fn copy_uses_the_visible_signed_units_and_rejects_stale_or_header_rows() {
+    let mut state = State {
+        selections: vec![selected(Some(3)), selected(Some(4))],
+        report: Some(MeasurementReport {
+            distance: Some(25.4),
+            closest_points: Some([[0., 25.4, 0.], [0.; 3]]),
+            selections: vec![MeasurementProperties::default(); 2],
+            ..default()
+        }),
+        delta: "global".into(),
+        secondary: "in".into(),
+        precision: "2".into(),
+        ..default()
+    };
+    let original = state.report.clone();
+    let mut clipboard = String::from("private");
+    let mut save = |value| {
+        clipboard = value;
+        Ok(())
+    };
+    copy_result(&state, UnitSystem::Mm, 2, &mut save).unwrap();
+    assert!(copy_result(&state, UnitSystem::Mm, 4, &mut save).is_err());
+    let busy = copy_result(&state, UnitSystem::Mm, 0, |_| Err("busy".into()));
+    assert_eq!(busy.unwrap_err(), "busy");
+    assert_eq!(state.report, original);
+    state.clear();
+    assert!(copy_result(&state, UnitSystem::Mm, 2, &mut save).is_err());
+    assert_eq!(clipboard, "-25.40 mm (-1.00 in)");
+}
+
+#[test]
 fn measure_selections_do_not_count_parent_bodies_or_alias_repeated_occurrences() {
     let scene: limo_cad_solid::SolidSceneDto=serde_json::from_value(json!({"bodies":[{"id":1,"feature_id":1,"name":"Part","mesh":{"positions":[],"normals":[],"indices":[]},"faces":[],"edges":[{"id":2,"key":"edge:0","points":[]}]}],"errors":[]})).unwrap();
     let view = ViewportPresentation {
