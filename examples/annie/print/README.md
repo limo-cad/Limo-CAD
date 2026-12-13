@@ -12,6 +12,16 @@ Use the editable .limo files to change the design. Use the matching .3mf files t
 
 The ladder's editable file is named `pin-fit-ladder.limo`. The two wheel designs answer different orders. The pin is a handheld test gauge. The kit has no second stop to retain a wheel.
 
+## Both say six
+
+For a quick CAD challenge, open copies of `OpeningA.limo`, `OpeningB.limo` and `FitPin.limo`. The two openings are extra editable practice parts. They have no matching print meshes. In Help, open **Annie’s workshop → A2c · Both say six** and choose **Print sheet** for the number line.
+
+1. A partner starts with **Measure → Precision** at zero decimal places. Pick a circular edge on each opening and the narrow shaft of the pin. Read Diameter. What information would you ask for before choosing a part?
+2. Test the idea in CAD. Try a finer reading if needed. Mark each opening on the line and point to the pin. How far would you have to move one mark to change the answer?
+3. On a fresh copy, change Hole1 just enough to reverse the decision while both openings still round to six. Measure the other end too. What can a cooled print tell you that a CAD reading cannot?
+
+Ask **Help → Find a tool** for “secondary units” to see the scale change. With Annie enabled before you measure, **Ask here → Last measure → Explain the digits** gives a hint about your own reading. Try a different pair without help after using a hint.
+
 ## First, make a bet
 
 **Little hands.** Take the large paper rod and ring from P1. Have an adult hold the parts for you. Point to the hole you think will work. Draw a line around the hole you would try next if the first one catches. Is the loosest one always best?

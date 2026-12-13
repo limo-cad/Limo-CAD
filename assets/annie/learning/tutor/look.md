@@ -111,7 +111,7 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 
 #### The gap that went missing
 
-**Start after A2 or with a partner who can pick a rim.** Use copies of the [coupon](../../../../examples/annie/print-fit.limo) and [pin](../../../../examples/annie/print/FitPin.limo) in ordinary tabs. The job is to decide whether the pin has any room at the entrance. A rounded number can hide the very difference you are looking for. This is a partner check. Leave the guided CAD job closed.
+**Start after A2 or with a partner who can pick a rim.** Use copies of the [coupon](../../../../examples/annie/print-fit.limo) and [pin](../../../../examples/annie/print/FitPin.limo) in ordinary tabs. In **Help → Annie’s workshop → A2c · Both say six**, use **Print sheet** for the number line and **Save 3D kit** for the parts in Annie Cart Shop. The job is to decide whether the pin has any room at the entrance. A rounded number can hide the very difference you are looking for. This is a partner check. Leave the guided CAD job closed.
 
 **Ask before showing the second reading.** “Both of these say six. Would you send them to the printer yet? What else would you want to see?” Give the learner time to disagree. Ask them to point to the two places that must pass each other.
 

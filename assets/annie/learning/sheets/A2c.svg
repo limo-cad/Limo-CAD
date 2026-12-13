@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2c · Both say six</title>
+<desc>Two openings and one straight pin. Choose what to check, then plot both diameters on a magnified scale. Each step represents one tenth of a millimeter.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="48" height="27" fill="#182F3D"/>
+  <g font-family="Consolas, monospace" font-weight="700" font-size="12">
+    <text x="60" y="48" font-size="15" text-anchor="middle" fill="white">A2c</text>
+    <text x="96" y="47" fill="#047464">ANNIE'S WORKSHOP    /    MEASURE</text>
+    <text x="576" y="47" text-anchor="end">LIMO CAD</text>
+  </g>
+  <text x="36" y="98" font-size="34" font-weight="700">Both say six</text>
+  <text x="36" y="126" font-size="17">One straight pin. Which opening gives it room?</text>
+  <rect x="36" y="144" width="540" height="148" rx="6" fill="#EDF6F4"/>
+  <g stroke="#182F3D" stroke-width="2" fill="white">
+    <rect x="76" y="165" width="116" height="72" rx="4"/>
+    <rect x="420" y="165" width="116" height="72" rx="4"/>
+    <circle cx="134" cy="201" r="26"/>
+    <circle cx="478" cy="201" r="26"/>
+    <path d="M280 182 V229 Q306 247 332 229 V182" fill="#FFDBBC"/>
+    <ellipse cx="306" cy="182" rx="26" ry="10" fill="#FFF6ED"/>
+  </g>
+  <g stroke="#A94214" stroke-width="2" fill="none">
+    <path d="M108 201 H160 M116 195 L108 201 L116 207 M152 195 L160 201 L152 207"/>
+    <path d="M452 201 H504 M460 195 L452 201 L460 207 M496 195 L504 201 L496 207"/>
+    <path d="M280 182 H332 M288 176 L280 182 L288 188 M324 176 L332 182 L324 188"/>
+  </g>
+  <g font-size="16" font-weight="700" text-anchor="middle">
+    <text x="134" y="268">A   6 mm</text>
+    <text x="306" y="268">Pin   6 mm</text>
+    <text x="478" y="268">B   6 mm</text>
+  </g>
+  <text x="36" y="312" font-size="12">Sketches only. Both hole readings are rounded to whole millimeters.</text>
+  <g font-size="18" font-weight="700" fill="#047464">
+    <text x="36" y="350">1   Before you look</text>
+    <text x="36" y="451">2   Test your idea</text>
+    <text x="36" y="664">3   Switch the answer</text>
+  </g>
+  <g font-size="15">
+    <text x="36" y="376">Can you decide yet? Tell a partner what you would check.</text>
+    <path d="M36 407 H576" stroke="#839B9F"/>
+    <text x="36" y="477">Open copies of OpeningA and OpeningB from the 3D kit.</text>
+    <text x="36" y="498">Measure across each rim. Mark A and B on the line.</text>
+  </g>
+  <g stroke="#182F3D" stroke-width="1.65" fill="none">
+    <path d="M66 555 H546 M66 540 V570 M114 547 V563 M162 547 V563 M210 547 V563 M258 547 V563 M354 547 V563 M402 547 V563 M450 547 V563 M498 547 V563 M546 540 V570"/>
+    <path d="M306 524 V573" stroke="#A94214" stroke-width="3"/>
+  </g>
+  <g text-anchor="middle" font-size="15">
+    <text x="66" y="592">5.5</text>
+    <text x="306" y="592" font-weight="700" fill="#A94214">6.0 pin</text>
+    <text x="546" y="592">6.5</text>
+    <text x="306" y="619" font-size="13">Each step is 0.1 mm. Point to the side with room.</text>
+  </g>
+  <g font-size="15">
+    <text x="36" y="691">Edit Hole1 on a copy. Can the decision change while</text>
+    <text x="36" y="712">the whole number stays six? Show how you know.</text>
+    <text x="36" y="751" font-size="13" font-weight="700">What could still stop a real printed pin?</text>
+  </g>
+</g>
+</svg>

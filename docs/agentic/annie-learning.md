@@ -12,7 +12,7 @@
 
 **Try a counterexample.** Open copies of [Guide B and Guide C](../../examples/annie/guide-ends/README.md) from the file menu. Predict before opening Annie’s answer. In **−Z** pick the circular edge away from the seam. In **Ask here → Type a question** try “Would an 8 mm axle fit?” and “Does this hole go all the way through?” Confirm by taking a section. She can follow one straight cylindrical wall on this body. A positive allowance says nothing about a second part in the way or the fit of a print. See the [supported questions and limits](annie-bench-windows.md).
 
-**Help → Annie’s workshop → Save 3D kit** creates a new **Annie Cart Shop** folder in the chosen location. It includes five editable designs, five 3MF files and a [bench guide with a blank test record](../../examples/annie/print/README.md). No printer is contacted. Try C1, then use **Creative** on the verified coupon. Return to its tab after each idea.
+**Help → Annie’s workshop → Save 3D kit** creates a new **Annie Cart Shop** folder in the chosen location. It includes seven editable designs (including the two A2c openings), five 3MF files and a [bench guide with a blank test record](../../examples/annie/print/README.md). No printer is contacted. Try C1, then use **Creative** on the verified coupon. Return to its tab after each idea.
 
 **Compare two print orientations.** Open **Help → Annie’s workshop → C3b**. Print the [extra page](../../assets/annie/learning/sheets/C3b.svg) separately, then **Open CAD job**. Ask “Did I turn the block?” after changing the view and again after applying a rotation in MoveCopy1. See the [flat and standing CAD and 3MF files](../../examples/annie/orientation/README.md). These are additional files outside the cart kit.
 
