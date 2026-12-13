@@ -14,6 +14,7 @@ mod macos;
 mod pdf;
 #[cfg(target_os = "windows")]
 mod windows;
+mod workbook;
 
 #[derive(Clone)]
 pub(crate) struct Page {
@@ -28,12 +29,21 @@ impl Page {
     /// Accept validated drawing exports or bundled workbook art. The SVG root
     /// owns the physical page size. The preview uses this same resolved tree.
     pub(crate) fn prepare(title: String, svg: &str) -> Result<Self, String> {
-        Self::prepare_with_preview(title, svg, |_| Ok(())).map(|(page, _)| page)
+        Self::prepare_with_preview(title, svg, false, |_| Ok(())).map(|(page, _)| page)
     }
 
-    pub(crate) fn prepare_with_preview<T>(
+    pub(crate) fn prepare_workbook<T>(
         title: String,
         svg: &str,
+        preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
+    ) -> Result<(Self, T), String> {
+        Self::prepare_with_preview(title, svg, true, preview)
+    }
+
+    fn prepare_with_preview<T>(
+        title: String,
+        svg: &str,
+        is_workbook: bool,
         preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
     ) -> Result<(Self, T), String> {
         if svg.len() > 32 * 1024 * 1024 || !svg.starts_with("<svg ") {
@@ -62,7 +72,11 @@ impl Page {
             },
             ..Default::default()
         };
-        let tree = resvg::usvg::Tree::from_str(&svg, &options).map_err(|e| e.to_string())?;
+        let tree = if is_workbook {
+            workbook::parse(&svg, &options)?
+        } else {
+            resvg::usvg::Tree::from_str(&svg, &options).map_err(|e| e.to_string())?
+        };
         let size_mm = [
             f64::from(tree.size().width()) * 25.4 / f64::from(options.dpi),
             f64::from(tree.size().height()) * 25.4 / f64::from(options.dpi),
