@@ -47,9 +47,9 @@ Draw a round door on scrap paper and stretch a straight strip between two points
 Use a separate copy of the 6.3 mm guide after C1. Predict first. “I’m going to add a thin layer of material to the block. Will the pin still get through? Can you show me where we should look?”
 
 1. Put a scrap of paper on one end of a cardboard tube. Turn the open end toward the learner. “Can you see a circle? Would a pencil slide out the other end?” Let them move the paper or turn the tube to find out.
-2. In the practice copy change **Extrude1** from 8 to 9 mm. Leave Hole1 alone. Use **−Z** to look underneath and **+Z** for the top. Point to the place where new material appeared. [Compare the two views and sections](../../../../docs/agentic/annie-rim-windows.md#an-opening-on-just-one-side).
+2. In the practice copy change **Extrude1** from 8 to 9 mm. Leave Hole1 alone. In the C1 job use **Show me** twice. Stop after the first view. “If I push from here, where can my pin come out?” In a saved copy use **−Z** and **+Z**. Point to the place where new material appeared. [Compare the two views and sections](../../../../docs/agentic/annie-rim-windows.md#test-both-ends).
 3. Look at the words **Through All** together. Ask where the cut started. In this model it started at the old top and traveled downward. A wider circle at that same starting plane would still leave a cap above it.
-4. Change just the thickness to 7 mm. Ask the learner which two faces touch the cut now. Restore 8 mm and take a new reading.
+4. Change just the thickness to 7 mm. Ask the learner which two faces touch the cut now. “The pin has a way out. Would you send this to someone who needs an 8 mm guide?” Restore 8 mm and take a new reading. Try the [three mystery guides](../../../../examples/annie/guide-ends/README.md) with an axle instead of a pin.
 
 **If they say “it’s broken”** ask which job failed. The 7 mm guide has an open passage and fails the thickness order. At 9 mm both requirements fail. At 8 mm both drawing requirements pass. Sliding a real pin still needs a physical check.
 

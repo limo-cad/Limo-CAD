@@ -42,7 +42,7 @@ For a counterexample, record the lesson ID, what the learner could do without un
 
 ## Review questions as a learner
 
-Edit [questions.json](questions.json) alongside [concepts.json](concepts.json). The task chooses the opening example and tool guidance. The lesson ID chooses the hints under `rethink` for prediction and transfer. C1 and C2 also have a reading hint. Check the two movement prompts under `rim_trace` against the paths in Measure. Preserve both when reordering. Each answer gets one short spoken turn. Use the longest numbers you expect when checking the visible words.
+Edit [questions.json](questions.json) alongside [concepts.json](concepts.json). The task chooses the opening example and tool guidance. The lesson ID chooses the hints under `rethink` for prediction and transfer. C1 and C2 also have a reading hint. Check `capped_stock` and `open_stock` in [course.json](course.json) against the [three editable guides](../../../examples/annie/guide-ends/README.md). A label in history cannot tell the learner which face stopped the pin. At 9 and 7 mm test the two views with Show me. Restore 8 and require another measurement. Check the two movement prompts under `rim_trace` against the paths in Measure. Preserve both when reordering. Each answer gets one short spoken turn. Use the longest numbers you expect when checking the visible words.
 
 1. Ask in everyday language before the first guess. If the phrasing gives away the transfer answer, replace it with a physical comparison.
 2. After a wrong guess, ask “Why was I wrong?” Test a different wrong rule at transfer. Listen for a clue about the new case. No question should count as an answer.

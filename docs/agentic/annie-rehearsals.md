@@ -90,6 +90,19 @@ Try C1 and C2 on paper, without telling the learner what the buttons do. The ear
 
 The new reading step catches one memorized rule. A learner can still guess or copy a number. Ask for the gesture first and record which clue made it possible. Compare [the Windows exercise](annie-rim-windows.md) separately.
 
+## The hole says Through All
+
+Give the learner the [three unlabeled guide designs](../../examples/annie/guide-ends/README.md) and the drawing order. Withhold the parent key. Challenge each convincing shortcut with a case where it predicts the wrong decision.
+
+| Reason to send the part | Where it fails | Follow-up that might change the decision |
+| --- | --- | --- |
+| “I measured 8.3.” | All three agree at the entrance, even the one with a lid. | Cover the far end of a tube. Ask which measurement stayed the same and what the axle would do. |
+| “The computer said Through All.” | In B new material grew behind the starting face. The feature still finished. | Draw the direction from the old top. Predict what happens if you widen the cut without moving its start. Then grow the C3 guide from the other end. |
+| “I looked through it.” | A has a path and is too short. | Change the order to “at least 7 mm.” Reward changing the decision when a requirement changes. |
+| “Always pick C.” | File names carry no engineering evidence. | Give a copy of C an extra 2.5 mm of thickness. Have the learner decide again before looking from above. |
+
+A useful explanation names a measurement that could overturn it. A younger learner can cover an exit, change the tube and point. If the adult turned the model, record who chose the second view. An adult showing both views has supplied one of the decisions we wanted to observe.
+
 ## What remains open
 
 The six guided activities in the original rehearsal admitted guesses and repetition. The same risk remains in the [twelve guided jobs](annie-learning.md). Their answers cannot certify understanding. The longer material requires a partner or a tutor supplied with the pages. These rehearsals establish neither what the shipped companion will say nor what a child will learn. The next useful evidence is a learner's independent choice and explanation on a [different job](../../assets/annie/learning/tutor/return.md), with access help recorded separately. [Family observation and follow-up](annie-workshop.md#supervised-rounds) remain future, unscheduled work.
