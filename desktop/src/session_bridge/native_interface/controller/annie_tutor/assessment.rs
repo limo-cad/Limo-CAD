@@ -2,7 +2,7 @@
 use super::*;
 use content::{Card, Task, COURSE};
 use limo_cad_session_publication::annie::finding::{
-    plate_through_hole, rectangular_profile_bounds,
+    plate_through_hole, rectangular_profile_bounds, workshop_width_profile,
 };
 
 const EPS: f64 = 1e-6;
@@ -51,7 +51,38 @@ fn evidence(model: &serde_json::Map<String, Value>, task: &Task) -> Option<Evide
             target,
         });
     }
-    let (body, depth) = checked_tile(model)?;
+    let (body, depth) = checked_extrusion(model)?;
+    let sketch = &model.get("sketches")?[0]["snapshot"];
+    if let Task::Width {
+        linked,
+        start_mm,
+        target_mm,
+        ..
+    } = task
+    {
+        let [x0, y0, x1, y1] = workshop_width_profile(sketch, *linked)?;
+        if x0.abs() > EPS
+            || y0.abs() > EPS
+            || (depth - 10.).abs() > EPS
+            || (!linked && (y1 - start_mm).abs() > EPS)
+        {
+            return None;
+        }
+        return Some(Evidence {
+            body,
+            actual: x1 - x0,
+            start: *start_mm,
+            target: *target_mm,
+        });
+    }
+    let bounds = rectangular_profile_bounds(sketch)?;
+    if bounds
+        .iter()
+        .zip([0., 0., 30., 20.])
+        .any(|(actual, expected)| (actual - expected).abs() > EPS)
+    {
+        return None;
+    }
     let target = if let Task::Depth { target_mm } = task {
         *target_mm
     } else {
@@ -75,7 +106,13 @@ fn choose<'a>(
     practice: &'a Card,
 ) -> (Step, &'a Card) {
     let Some(part) = part else {
-        return (Step::Repair, &COURSE.recover);
+        return (
+            Step::Repair,
+            match task {
+                Task::Width { repair, .. } => repair,
+                _ => &COURSE.recover,
+            },
+        );
     };
     let at_start = (part.actual - part.start).abs() <= EPS;
     if matches!(phase, Phase::Predict | Phase::RetryPrediction) {
@@ -107,6 +144,7 @@ fn choose<'a>(
                     half_gap: Some(card),
                     ..
                 } if (part.actual - pin_mm - gap_mm).abs() <= EPS => card,
+                Task::Width { adjust, .. } => adjust,
                 Task::Depth { .. } if small => &COURSE.less_height,
                 Task::Depth { .. } => &COURSE.more_height,
                 _ if small => &COURSE.less,
@@ -210,6 +248,7 @@ pub(in super::super) fn discuss(
         Topic::Challenge => &questions.challenge,
         Topic::Compare => &questions.compare,
         Topic::Part => match (task, part) {
+            (Task::Width { repair, .. }, None) => repair,
             (_, None) => &COURSE.recover,
             (Task::Measure { .. }, _) if phase == Phase::Partial => &dialogue.partial,
             (Task::Measure { .. }, _)
@@ -252,7 +291,7 @@ pub(in super::super) fn discuss(
     }
 }
 
-fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
+fn checked_extrusion(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
     let [sketch] = model.get("sketches")?.as_array()?.as_slice() else {
         return None;
     };
@@ -285,14 +324,6 @@ fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
     {
         return None;
     }
-    let bounds = rectangular_profile_bounds(&sketch["snapshot"])?;
-    if bounds
-        .iter()
-        .zip([0., 0., 30., 20.])
-        .any(|(actual, expected)| (actual - expected).abs() > 1e-6)
-    {
-        return None;
-    }
     let [body] = extrude["new_body_ids"].as_array()?.as_slice() else {
         return None;
     };
@@ -302,6 +333,41 @@ fn checked_tile(model: &serde_json::Map<String, Value>) -> Option<(u64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn annie_two_squares_need_different_rules_and_driving_sizes() {
+        let linked = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/square-lid.limo"
+        ));
+        let separate = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/independent-square.limo"
+        ));
+        for (raw, recipe, other) in [
+            (linked.as_slice(), "annie-lid", "annie-shelf"),
+            (separate.as_slice(), "annie-shelf", "annie-lid"),
+        ] {
+            let archive = limo_cad_project_file::ProjectArchive::decode(raw.to_vec()).unwrap();
+            let mut model: serde_json::Map<String, Value> =
+                serde_json::from_str(archive.model_json()).unwrap();
+            let task = &Activity::for_recipe(recipe).unwrap().plan().task;
+            let other = &Activity::for_recipe(other).unwrap().plan().task;
+            assert_eq!(evidence(&model, task).unwrap().actual, 25.);
+            assert!(evidence(&model, other).is_none());
+            let original = model.clone();
+            for mode in model.get_mut("sketches").unwrap()[0]["snapshot"]["dim_modes"]
+                .as_object_mut()
+                .unwrap()
+                .values_mut()
+            {
+                *mode = json!("reference");
+            }
+            assert!(evidence(&model, task).is_none());
+            let mut rolled = original;
+            rolled.get_mut("document").unwrap()["history"]["rollback_index"] = json!(1);
+            assert!(evidence(&rolled, task).is_none());
+        }
+    }
     fn sample(actual: f64) -> Option<Evidence> {
         Some(Evidence {
             body: 1,

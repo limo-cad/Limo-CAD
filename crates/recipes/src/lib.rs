@@ -258,6 +258,22 @@ pub const RECIPES: &[Recipe] = &[
         preview: false,
     },
     Recipe {
+        id: "annie-lid",
+        source: include_str!("../../../examples/scripts/annie-lid.limo.jsonc"),
+        summary: "Change the width of a sliding lid. Can it still cover a square opening?",
+        kind: "lesson",
+        focus_operations: &["sketch_add_constraint", "sketch_edit_dimension", "solid_extrude"],
+        preview: false,
+    },
+    Recipe {
+        id: "annie-shelf",
+        source: include_str!("../../../examples/scripts/annie-shelf.limo.jsonc"),
+        summary: "Fit a wider shelf behind a door. What can change without blocking the door?",
+        kind: "lesson",
+        focus_operations: &["sketch_edit_dimension", "solid_extrude"],
+        preview: false,
+    },
+    Recipe {
         id: "annie-print-fit",
         source: include_str!("../../../examples/scripts/annie-print-fit.limo.jsonc"),
         summary: "Compare nominal CAD size to an FDM fit sample with room for a pin.",
