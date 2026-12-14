@@ -17,6 +17,7 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    Mass,
     Rim,
     Angles,
     Trial(&'static str),
@@ -147,6 +148,7 @@ pub(crate) enum Local {
     History,
     Trace,
     Measure,
+    Mass,
     Predict,
     Both,
     Only,
@@ -343,6 +345,13 @@ impl Circle {
 impl Answers {
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if self.solid().is_some()
+            && ((topic == Some(Topic::Reply)
+                && matches!(query, Query::Lesson("mass" | "print_mass")))
+                || (topic.is_none() && page == Local::Pick && turn.is_none()))
+        {
+            return Some(Turn::Mass);
+        }
         if self.circle.is_some() && turn.is_none() {
             if topic.is_none() && matches!(page, Local::Sight | Local::Square | Local::Tilt) {
                 return Some(Turn::Angles);
@@ -379,6 +388,13 @@ impl Answers {
         }
         turn
     }
+    fn solid(&self) -> Option<u64> {
+        self.selection
+            .as_ref()
+            .filter(|s| matches!(s.target, MeasurementTarget::Body))
+            .map(|s| s.body_id.0)
+    }
+
     pub(super) fn reply(&self, q: Query) -> Response {
         match q {
             Query::Size(Size::Width, n) => self
@@ -410,6 +426,10 @@ impl Answers {
             Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson(key @ ("mass" | "print_mass")) => self
+                .solid()
+                .map(|body| card(key, Some(body), &[("{body}", body.to_string())]))
+                .unwrap_or_else(|| simple("mass_pick")),
             Query::Lesson("rim_angle") => simple(if self.circle.is_some() {
                 "rim_predict"
             } else {
@@ -929,6 +949,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
     annie_cloud::enabled(world)
         && annie_tutor::active(world, owner).is_none()
         && !measure::active(world)
+        && !body_appearance::comparing(world)
         && measure::available(world)
         && !assembly::active(world)
         && !presentation::lesson_running(world, owner)
@@ -1153,6 +1174,19 @@ pub(super) fn act(
             )?;
             world.resource_mut::<Session>().angle = None;
             world.resource_mut::<Session>().page = Local::Pick;
+        }
+        if action == Local::Mass {
+            let body = world
+                .resource::<Session>()
+                .answers
+                .solid()
+                .ok_or("Pick one body in Browser")?;
+            let result = body_appearance::compare_pick(world, &receipt, body)?;
+            world.remove_resource::<Session>();
+            if let Some(mut state) = world.get_resource_mut::<Interaction>() {
+                state.reset();
+            }
+            return Ok(result);
         }
         if action == Local::TryCut {
             let session = world.resource::<Session>();

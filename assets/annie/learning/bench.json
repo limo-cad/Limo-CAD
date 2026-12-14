@@ -1,6 +1,17 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "mass": [
+      "how heavy", "what would it weigh", "how much does it weigh", "what does it weigh",
+      "how much will it weigh", "what is its mass", "compare materials", "compare mass",
+      "what is the mass", "how much does this weigh", "which material is lighter", "does color change mass",
+      "what is the weight", "what is its weight", "how much would this weigh", "what does this weigh",
+      "what is the density", "check my weight limit", "will this be too heavy"
+    ],
+    "print_mass": [
+      "how much filament", "how heavy is my print", "will the print weigh the same",
+      "how much does my print weigh", "what about infill", "how much will the print weigh"
+    ],
     "rim_angle": [
       "why is it oval", "why does it look oval", "why does my hole look flat",
       "why does the hole look smaller", "is this an ellipse", "look straight at it",
@@ -399,6 +410,21 @@
       "observation": "I need a reading from this revision. Precision changes how many decimal places Measure shows.",
       "action": "Pick a rim in Measure. Try zero places, then three. Close Measure and ask about rounding again."
     },
+    "mass_pick": {
+      "title": "Which part would you lift?",
+      "observation": "I need one whole solid. An edge gives me a length. It can’t tell me how much stuff is inside.",
+      "action": "Pick a body under Bodies in Browser. Choose Compare mass, or ask me again."
+    },
+    "mass": {
+      "title": "One shape, two materials",
+      "observation": "I can check the solid volume of Body {body}. Its color doesn’t tell me how much a little cube of it weighs.",
+      "action": "Try Compare materials. Which hand would dip? Pick a density for each side before you look at the grams."
+    },
+    "print_mass": {
+      "title": "What goes inside?",
+      "observation": "I can compare Body {body} as a solid. A printer may leave spaces inside. Even the same outline can hide different walls.",
+      "action": "Try Compare materials first. For a print, check the slicer’s walls and infill. Weigh the part without supports."
+    },
     "report_body": {
       "title": "Last check · whole solid",
       "observation": "Measure found spans of {x} × {y} × {z} mm on Body {body}.",
@@ -681,6 +707,9 @@
     "below_display": "question",
     "rounded": "curious",
     "try_precision": "question",
+    "mass_pick": "curious",
+    "mass": "question",
+    "print_mass": "explain",
     "report_body": "rest",
     "report_face": "rest",
     "report_edge": "rest",

@@ -79,6 +79,10 @@ pub(crate) enum Action {
 }
 
 impl Action {
+    pub(crate) fn appearance_help() -> Self {
+        Self::Directory(directory::Choice::Guide("appearance"))
+    }
+
     pub(crate) fn navigation_help() -> Self {
         Self::Directory(directory::Choice::Guide("navigate"))
     }

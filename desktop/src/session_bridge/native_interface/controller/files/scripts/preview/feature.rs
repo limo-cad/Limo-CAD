@@ -526,6 +526,11 @@ fn paint_scoped_hint(
         else {
             continue;
         };
+        if matches!(id, Offer::Illustrated("appearance"))
+            && matches!(binding.command, NativeCommand::BodyAppearance(..))
+        {
+            continue;
+        }
         let (Val::Px(x), Val::Px(y), Val::Px(w), Val::Px(h)) =
             (node.left, node.top, node.width, node.height)
         else {
@@ -540,7 +545,12 @@ fn paint_scoped_hint(
             continue;
         }
         let anchor = [x, y, w, h];
-        let cw = (width - 24.).clamp(260., 280.);
+        let in_browser = menu.is_none() && x < 240. && matches!(id, Offer::Illustrated("browser"));
+        let cw = if in_browser {
+            232.
+        } else {
+            (width - 24.).clamp(260., 280.)
+        };
         let ch = 44. + id.items().count() as f32 * 36.;
         let [cx, cy, cw] = if let Some(bounds) = menu.or(in_scripts.then_some(anchor)) {
             let Some(placement) = menu_hint(bounds, y, Vec2::new(width, height), Vec2::new(cw, ch))
@@ -554,7 +564,15 @@ fn paint_scoped_hint(
             } else {
                 y + h + 6.
             };
-            [x.min((width - cw - 8.).max(4.)), cy, cw]
+            [
+                if in_browser {
+                    4.
+                } else {
+                    x.min((width - cw - 8.).max(4.))
+                },
+                cy,
+                cw,
+            ]
         };
         let keyboard = focused.is_some_and(|key| {
             key.0 == entity.to_bits()

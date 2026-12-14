@@ -558,16 +558,16 @@
     "id": "appearance",
     "group": "Everyday",
     "title": "Body appearance and material",
-    "goal": "Tell a color change from a material choice.",
+    "goal": "How heavy is this part? Check a weight limit in grams by comparing solid mass for two materials.",
     "steps": [
-      "Pick one body and note a recognizable face and the current material information, if present.",
-      "Use its appearance controls to distinguish the body from its neighbors. Check the material record separately.",
-      "The highlighted body should keep its dimensions. Color alone establishes neither density nor print material."
+      "Select one solid under Bodies in Browser. Choose Compare mass. Read the solid volume, which excludes holes.",
+      "Use the arrows on A or B. Predict first. Try a limit in grams or leave it blank. Show masses checks before rounding. Data explains each estimate.",
+      "Back keeps your appearance draft. Properties lists its sources. Apply saves an appearance. Reset drops the draft."
     ],
-    "fix": "If all parts change, check selection scope. Inspect the assigned material before using a mass result.",
-    "change": "Would changing only the color change your estimate of weight?",
+    "fix": "If Compare mass is missing, select a whole body. With no sourced density, the choices are examples. Check the supplier for your stock.",
+    "change": "Try both Generic ABS sources. Which would you trust near a weight limit? What if you change only the color or print with sparse infill?",
     "art": "color",
-    "answer": "Color alone changes neither volume nor density. Both are needed to estimate mass."
+    "answer": "Volume times density gives mass. ABS records differ. Check your stock. Color alone changes neither factor. Walls and infill matter. Weigh the actual print."
   },
   {
     "id": "views",

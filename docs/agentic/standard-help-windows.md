@@ -164,6 +164,17 @@ Open **Scripts**. An empty **Path** leaves **Load script** disabled. Choose **Br
 
 `standard_help_scripts_entry` uses a private file launch, a locally attached client, light 175% and dark 100%. It checks the unchanged design and library navigation. Blank launch, recovery, off and waiting states need separate checks.
 
+## Will a solid meet a weight limit?
+
+Start with Annie off on a copy of [the fitting sample](../../examples/annie/print-fit.limo). Find **Body appearance and material** through Help or select **Browser → Bodies → Body1** and choose **Help**. The illustrated guide returns to your draft. Close Measure first. An edge pick gives a length. Select one whole visible body to compare mass.
+
+1. Choose **Compare mass**. The solid volume reads 4550.62 mm³. This solid is 30 × 20 × 8 mm with a 6.3 mm through-hole. The separate 4551.885 mm³ display estimate comes from triangles. Compare mass uses the solid and hides that estimate while you work.
+2. Pick a source on each side. The arrows change the record. Home on both sides makes a useful tie. Predict, then choose **Show masses**. **Data** shows which property was used, how the units convert and where the number came from. **More** pages through the complete record. **Back** preserves the comparison. When the body lacks a saved density, the choices are examples.
+3. Go **Back** to appearance. For a close decision try **Generic** for brand and the black **Generic ABS** preset. Use the panel arrows to reach fields. Without applying, choose **Compare mass**. A negative limit disables **Show masses**. Enter **4.80** or clear the field. At 1060 kg/m³ the FreeCAD estimate is about 0.02366 g over. At 1040 the OrcaSlicer estimate is about 0.06735 g under. Check which record represents your stock. These are separate assumptions.
+4. Go **Back**. Check the unsaved preset. Open **Properties** for the data notes. An invalid color such as `#skies` leaves the rejected value beside its correction. Enter six hexadecimal digits or choose **Reset** to discard the whole draft. On the copy change **Hole1** to 6.5 mm, reselect the body and compare again. Look for 4534.54 mm³. The old result has expired.
+
+With Annie on, pick a body and ask **How heavy is this?** locally. Choose **Compare materials**. Try [CartWheel](../../examples/annie/print/CartWheel.limo) with Generic PLA at 1240 kg/m³. A display of 0.43 g can exceed a 0.43 g ceiling. **Data** shows about 0.434746 g. The comparison uses the source values before rounding. For a print, check walls, infill and the mass of an actual sample. See [the two redesigns](annie-workshop-native.md#what-can-we-shave-off) for an order that also limits clearance.
+
 ## Save the angle, then change the hole
 
 Start with Annie off and a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose **Top** and **Fit**. Pick the round rim with Measure and read **Diameter**. Close Measure. A view is useful when you want to inspect that same edge after editing the part.

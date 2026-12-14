@@ -73,9 +73,14 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
             BrowserCommand::Expand(_) | BrowserCommand::Visibility(_) | BrowserCommand::Select(_),
         ) => "browser",
         N::Browser(BrowserCommand::Edit(_)) => "history_edit",
-        N::BodyAppearance(_, Appearance::Details | Appearance::Reset | Appearance::Info) => {
-            "appearance"
-        }
+        N::BodyAppearance(
+            _,
+            Appearance::Details
+            | Appearance::Reset
+            | Appearance::Compare
+            | Appearance::Reveal
+            | Appearance::Info,
+        ) => "appearance",
         N::BodyAppearance(_, Appearance::PrintSettings) | N::NamedView(_, View::PrintSettings) => {
             "print_prep"
         }

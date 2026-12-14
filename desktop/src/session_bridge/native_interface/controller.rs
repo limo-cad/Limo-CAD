@@ -2806,7 +2806,13 @@ fn synchronize(
         height,
         body_appearance_visible,
     )?;
-    crate::native_editor::synchronize_selection_readout(world, body_appearance_visible);
+    let comparing_mass = body_appearance::comparing(world);
+    // The active inspector supplies the solid volume. Keep the selected part
+    // clear of the approximate mesh readout until the comparison is closed.
+    crate::native_editor::synchronize_selection_readout(
+        world,
+        body_appearance_visible && !comparing_mass,
+    );
     named_views::synchronize(world, camera, services, &owner, width, height)?;
     print_intent::synchronize(world, camera, services, &owner, width, height)?;
     let section_sidebar = (width < 1060. || height < 680.) && !assembly::active(world);
@@ -2818,7 +2824,10 @@ fn synchronize(
         !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
     annie_cloud::poll(world, services);
     let annie_enabled = annie_cloud::enabled(world);
-    native_viewport::set_annie_enabled(world, annie_enabled);
+    // The appearance editor occupies the usual resting place. The local
+    // answer and the comparison both make that space available again.
+    let show_companion = annie_enabled && !body_appearance::editing(world);
+    native_viewport::set_annie_enabled(world, show_companion);
     if let Some(annie) = &state.annie {
         annie.feed.creative.configure(
             world,
@@ -2849,6 +2858,7 @@ fn synchronize(
                 .map(|progress| (owner.document_id.as_str(), progress)),
         );
         if annie_enabled
+            && !comparing_mass
             && (browser_visible || assembly::pin_inspector(world, &owner))
             && !presentation::lesson_running(world, &owner)
             && (body_appearance_visible || annie::has_rejection(world, &owner, revision))
@@ -2875,6 +2885,7 @@ fn synchronize(
     };
     if !browser_visible
         || (section_sidebar && section_review::active(world))
+        || body_appearance::comparison_sidebar(world, width)
         || (named_views::active(world) && named_views::uses_sidebar(world, width, height))
     {
         browser::hide(world);
