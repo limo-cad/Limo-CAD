@@ -57,6 +57,17 @@ Enter the pin diameter and symmetric tolerances in millimeters. Each ± applies 
 
 The calculation assumes round, aligned parts and the stated size limits. The limits are examples for a design review. Measure a real set before promising performance. [Try a different order with a partner](../../assets/annie/learning/tutor/fit.md#when-the-numbers-drift).
 
+### Will two pins fit at once?
+
+Use **Help → Find a tool** and search for **lid jam** or **two pins**. The illustration shows the two pin centres closer together than the centres of the holes. To check your own work, start with two straight circular through holes in one flat face. Assume two equal rigid pins, parallel to the hole axes. Their centre line can move sideways as a unit and stays parallel to the line between the holes.
+
+1. Open a copy of [LidA](../../examples/annie/two-pins/LidA.limo). Choose **Top**. Temporarily hide Body2 and Body3 so you can pick the lid. Visibility changes can mark a file modified.
+2. Choose **Measure**. Pick one inner edge away from its centre. If the panel hides the second opening, click the arrow in its title to move it, then pick the other inner edge. **Minimum distance** measures between rims. Use **Center distance** to compare the spacing.
+3. Choose **Two pins**. Enter **6** for the common diameter, **24** for the distance between pin centres and **0.04** for the minimum gap you need at each wall. All three inputs are in millimetres. Make a prediction before choosing **Check pair**.
+4. Try changing just the spacing. **Back** keeps the measurements. Click a selected edge again to release it. To start over choose **Clear**. Restore both pins after closing Measure and check the actual pose in **Assembly → Inspect**.
+
+**Best side gap** is the largest possible minimum gap at the two holes. A negative value means unavoidable overlap with these dimensions. Zero means contact at best. A positive result can still miss your requirement. The calculation allows the two pins to shift together and ignores other bodies, tilt, tolerances and deformation. A fixed first pin removes that freedom. Check slots and blind holes separately.
+
 ## What the examples do
 
 | Examples | What to look for |

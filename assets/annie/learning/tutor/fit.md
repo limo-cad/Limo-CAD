@@ -292,6 +292,16 @@ Uncover B. “Try the same trick near the top of the circle.” This time the tu
 | Grow both holes | At 6.4 diameter each gives 0.2 radial room. The 24.4 drawing just meets the boundary with no spare along that line. | A further opening can increase play across the line too. Check the rim. |
 | Use one slot | Keep the first hole. Sketch a rounded slot 6.3 wide, 7.3 long overall at the second center, long axis along the pin pair. Cut through. | A pin can shift 0.5 along the straight portion from the midpoint in either direction, plus the clearance at the ends. Check the nearby edge. |
 
+### Which lid leaves 0.04 mm at each wall?
+
+**Before you try it.** Use the three buttons on **F1 → Read steps**. Ask someone to be the box, holding two pencils at a fixed distance. One partner moves the paper lid. “You can keep the first one in the middle if you like. Does it have to stay there?” Let the learner point to a wall or move both pencils as a pair. A reason to keep the first pin fixed changes the problem.
+
+Open **LidA** on its own tab. Choose Top and use the eyes in Browser to hide Body2 and Body3. In Measure pick one inside rim, move the panel with its arrow if necessary and pick the other. “I see 18.1 and 24.4. Which would you compare to the distance between the pencil tips?” Try **Two pins**, diameter **6**, spacing **24** and side gap **0.04**. Use **Back** to check the two readings. Show the pins again and use Inspect.
+
+**A hint, then a demonstration.** Ask how far one centred pin can slide before touching. If needed, cover half the 0.30 mm difference across a hole. Each side has only 0.15 mm. On A the 0.40 mm error takes more than both pins can share. Even a balanced shift leaves 0.05 mm of overlap at each pin. Inspect shows a different pose with the first pin centred. Those are different checks.
+
+**New order.** Let the learner choose between D and E before seeing the key. Ask them to find something besides hole size that changes the answer. D shares a 0.20 mm mismatch between two 0.15 mm allowances. E shares 0.40 between two 0.20 allowances. D leaves 0.05 at each tight spot. E just touches. Increase the required side gap to 0.06. Neither works. Invite a proposal and check a saved copy. If you used the hints, record that support on R1. A screen result cannot establish how a print will slide.
+
 ### A smaller number can still mean a jam
 
 Start a new example with **Open CAD job** on F1. In the paper puzzle the letters describe patches on a grid. In the CAD folder they identify a different family of lids. Use the labels **left pin** and **right pin** first.

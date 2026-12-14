@@ -3486,8 +3486,8 @@ fn standard_help_catalog() {
             "{} distinct tool entries from the native finder",
             titles.len()
         );
-        assert_eq!(titles.len(), 152);
-        assert_eq!(illustrated, 94);
+        assert_eq!(titles.len(), 153);
+        assert_eq!(illustrated, 95);
         t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);

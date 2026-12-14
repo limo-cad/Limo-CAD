@@ -176,6 +176,7 @@ pub(super) struct Answers {
     slider: Option<(f64, Response)>,
     pick: Response,
     report: Response,
+    measured_pair: Option<Response>,
     display: Option<Response>,
     history: Response,
     trace: Option<u64>,
@@ -382,6 +383,10 @@ impl Answers {
             Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson("pin_spacing") => self
+                .measured_pair
+                .clone()
+                .unwrap_or_else(|| simple("need_pair")),
             Query::Lesson(key @ ("mass" | "print_mass")) => self
                 .solid()
                 .map(|body| card(key, Some(body), &[("{body}", body.to_string())]))
@@ -875,8 +880,19 @@ fn explain_display(reading: &measure::Reading) -> Response {
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     let (_, _, view, _) = native_viewport::interface_view(world);
     let scene = native_viewport::interface_geometry(world).scene;
-    let report = annie_live::last_report(world, receipt)
-        .map(|(t, r)| measured(t, r))
+    let last = annie_live::last_report(world, receipt);
+    let measured_pair = last.and_then(|(targets, report)| {
+        let distance = report.distance.filter(|d| d.is_finite())?;
+        let pitch = measure::hole_spacing(world, targets)?;
+        Some(card(
+            "pin_spacing",
+            None,
+            &[("{distance}", mm(distance)), ("{pitch}", mm(pitch))],
+        ))
+    });
+    let report = measured_pair
+        .clone()
+        .or_else(|| last.map(|(t, r)| measured(t, r)))
         .unwrap_or_else(|| simple("empty_report"));
     let history = history::for_annie(world, receipt)
         .map(|(t, s)| history_answer(t, s))
@@ -889,6 +905,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         history,
         trace: None,
         cut_end: None,
+        measured_pair,
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,

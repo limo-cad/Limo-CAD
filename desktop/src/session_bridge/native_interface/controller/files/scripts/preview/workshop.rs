@@ -116,6 +116,7 @@ impl Sheet {
             "C3" | "C3b" => &["pin-fit-ladder", "FitPin"],
             "C3c" => &["SlimPlate", "LargerBore"],
             "D1" => &["slider-stop", "Travel390"],
+            "F1" => &["LidA", "LidD", "LidE"],
             _ => &[],
         }
     }

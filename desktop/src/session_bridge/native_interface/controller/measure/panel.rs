@@ -16,7 +16,11 @@ pub(super) fn paint(
         .min((width - 24.).max(200.));
     let narrow = w < 294.;
     let compact = height < 650.;
-    let x = (width - w - 12.).max(0.);
+    let x = if state.on_left {
+        12.
+    } else {
+        (width - w - 12.).max(0.)
+    };
     // Keep the controls stationary as units change. Reserve enough vertical
     // room for a section heading and three paired rim readings at 175%.
     let y = (height - 438.).clamp(38., 128.);
@@ -48,19 +52,24 @@ pub(super) fn paint(
         theme.panel.with_alpha(1.),
         70,
     );
-    state.widgets.text(
+    let title = state.fit.as_ref().map_or("Measure", fit::Study::title);
+    let (direction, heading) = if state.on_left {
+        ("right", format!("{title} →"))
+    } else {
+        ("left", format!("← {title}"))
+    };
+    let move_button = state.widgets.button(
         world,
         camera,
-        "measure-title",
-        chrome::rect(x + 10., y + 10., w - 126., 24.),
-        if state.fit.is_some() {
-            "Pin gap"
-        } else {
-            "Measure"
-        },
-        15.,
+        "measure-side",
+        InterfaceControl::button("solid/measure", format!("Move {title} panel {direction}")),
+        Some(&heading),
+        NativeCommand::Measure(state.generation, Command::MovePanel),
+        outlined(chrome::rect(x + 8., y + 7., w - 131., 26.)),
+        None,
         72,
-    );
+    )?;
+    interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     for (key, label, caption, command, bx, bw) in [
         (
             "clear",
@@ -173,7 +182,8 @@ pub(super) fn paint(
             72,
         )?;
     }
-    let pin_mode = fit::diameter(state).is_some();
+    let two = fit::pair_candidate(state);
+    let pin_mode = two || fit::diameter(state).is_some();
     let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
     snap.field = ControlField::Toggle(state.snaps);
     snap.disabled = state.filter == "body";
@@ -203,8 +213,15 @@ pub(super) fn paint(
             world,
             camera,
             "measure-pin",
-            InterfaceControl::button("solid/measure", "Pin gap and tolerances"),
-            Some("Pin gap"),
+            InterfaceControl::button(
+                "solid/measure",
+                if two {
+                    "Two pins and hole spacing"
+                } else {
+                    "Pin gap and tolerances"
+                },
+            ),
+            Some(if two { "Two pins" } else { "Pin gap" }),
             NativeCommand::Measure(state.generation, Command::Pin),
             outlined(chrome::rect(x + w - 90., y + snap_y, 80., 26.)),
             None,
