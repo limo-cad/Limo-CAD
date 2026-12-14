@@ -81,6 +81,9 @@ impl<'a> Callout<'a> {
             }
         };
         let ends = ends.map(|n| if self.radius { 2. * n } else { n });
+        // Compare in the same decimal representation as the readout. For
+        // example, 6.30 + 0.10 must include a reading of exactly 6.40.
+        let ends = [print(ends[0])?, print(ends[1])?];
         (ends[0] >= 0. && ends[1] >= ends[0] && ends[1].is_finite()).then_some(ends)
     }
 }
@@ -89,6 +92,22 @@ impl<'a> Callout<'a> {
 pub(in super::super) struct Limits {
     pub(in super::super) summary: String,
     pub(in super::super) adjustment: Option<Adjustment>,
+    pub(in super::super) unit: &'static str,
+    pub(in super::super) ranges: [[f64; 2]; 2],
+    pub(in super::super) labels: [String; 2],
+}
+
+impl Limits {
+    // An inclusive extreme is a witness even when the ranges are disjoint.
+    // If only the lower end differs, start there instead.
+    pub(in super::super) fn example(&self) -> f64 {
+        let [[a, b], [c, d]] = self.ranges;
+        if b != d || a == c {
+            b.max(d)
+        } else {
+            a.min(c)
+        }
+    }
 }
 
 pub(in super::super) struct Adjustment {
@@ -124,12 +143,7 @@ pub(in super::super) fn compare(
     let after = draft.ends(radius, units)?;
     let unit = limo_cad_occt::drawing_presentation::text::unit_label(units);
     let label = |[a, b]: [f64; 2], digits: usize| format!("{a:.digits$} – {b:.digits$} {unit}");
-    let same = |bounds: [f64; 2]| {
-        before
-            .iter()
-            .zip(bounds)
-            .all(|(a, b)| (a - b).abs() <= 8. * f64::EPSILON * a.abs().max(b.abs()))
-    };
+    let same = |bounds: [f64; 2]| before == bounds;
     let changed = saved.radius != draft.radius;
     let two_offsets = saved.mode != "symmetric";
     let mut adjustment = None;
@@ -193,5 +207,8 @@ pub(in super::super) fn compare(
     (summary.lines().all(|line| line.chars().count() <= 35)).then_some(Limits {
         summary,
         adjustment,
+        unit,
+        ranges: [before, after],
+        labels: [first, second],
     })
 }

@@ -335,6 +335,11 @@ pub(super) fn paint(
         theme.panel,
         44,
     );
+    let limits = e.radial_limits(state);
+    if let Some(bands) = limits.as_ref().filter(|_| e.trying_size) {
+        return super::trial::paint(world, camera, e, width, bottom, bands);
+    }
+    e.trying_size = false;
     let title = match e.tool {
         Some(Tool::Technical(t)) => t.label(),
         Some(Tool::Note) => "Place note",
@@ -430,35 +435,41 @@ pub(super) fn paint(
         },
         45,
     );
-    let limits = e.radial_limits(state);
-    let offer = limits.as_ref().is_some_and(|l| l.adjustment.is_some());
-    button(
-        (world, camera, e),
-        "annotation-back",
-        "Sheet setup",
-        Command::Cancel,
-        rect(
-            10.,
-            148.,
-            if offer {
-                (width - 26.) / 2.
-            } else {
-                width - 20.
-            },
-            28.,
-        ),
-        false,
-    )?;
-    if offer {
+    let half = (width - 26.) / 2.;
+    if limits.is_some() {
+        button(
+            (world, camera, e),
+            "annotation-try-size",
+            "Try size",
+            Command::TrySize,
+            rect(10., 148., half, 28.),
+            false,
+        )?;
+    }
+    if limits.as_ref().is_some_and(|l| l.adjustment.is_some()) {
         let keep = button(
             (world, camera, e),
             "annotation-keep-limits",
             "Keep limits",
             Command::KeepLimits,
-            rect(width / 2. + 3., 148., (width - 26.) / 2., 28.),
+            rect(width / 2. + 3., 148., half, 28.),
             false,
         )?;
         interface_shell::primary_button(world, keep);
+    } else {
+        let back = if limits.is_some() {
+            rect(16. + half, 148., half, 28.)
+        } else {
+            rect(10., 148., width - 20., 28.)
+        };
+        button(
+            (world, camera, e),
+            "annotation-back",
+            "Sheet setup",
+            Command::Cancel,
+            back,
+            false,
+        )?;
     }
     if e.tool.is_some_and(|tool| tool != Tool::Note) {
         let message = match e.tool {
