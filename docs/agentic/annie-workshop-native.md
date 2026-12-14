@@ -94,7 +94,7 @@ Return to the sheet. In **OpeningA** and **OpeningB**, put the line at Y = 7 mm 
 
 ## Did we pack the right part?
 
-**F1b** can follow the two-pin lesson or stand alone. Use the [paper bed and parts](../../assets/annie/learning/output/pdf/did-we-pack-the-right-part.pdf) to show how two different orders can have the same total. **Read steps → Try in CAD** opens LidD. **New problem** offers TwoLids. Choose **Save lids** for a folder of editable models. The [partner notes](../../assets/annie/learning/tutor/fit.md#f1b--did-we-pack-the-right-part) and [layout controls](standard-help-windows.md#check-which-parts-the-layout-includes) support the same task without speech or Annie.
+**F1b** can follow the two-pin lesson or stand alone. Use the [paper bed and parts](../../assets/annie/learning/output/pdf/did-we-pack-the-right-part.pdf) to show how two different orders can have the same total. **Read steps → Try in CAD** opens LidD. **New problem** offers TwoLids. **See answer** adds [StarOrder](../../examples/annie/two-pins/StarOrder.limo), with a third lid and the saved order for Copy 4. Predict how many parts each STL export choice would send. Compare in the dialog, then cancel. Choose **Save lids** for a folder of editable models. The [partner notes](../../assets/annie/learning/tutor/fit.md#f1b--did-we-pack-the-right-part) and [layout controls](standard-help-windows.md#check-which-parts-the-layout-includes) support the same task without speech or Annie.
 
 ## When a learner interrupts
 

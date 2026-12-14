@@ -2934,6 +2934,9 @@ fn synchronize(
     let show_companion = annie_enabled
         && !editing_on_left
         && !body_appearance::editing(world)
+        && (!named_views::active(world)
+            || !named_views::uses_sidebar(world, width, height)
+            || annie::answering_order(world))
         && history::modal(world).is_none();
     native_viewport::set_annie_enabled(world, show_companion);
     if let Some(annie) = &state.annie {

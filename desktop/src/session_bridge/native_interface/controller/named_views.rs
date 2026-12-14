@@ -13,6 +13,25 @@ use workspace::DocumentReceipt;
 mod panel;
 mod parts;
 pub(super) use panel::printer_choices;
+
+/// Use the same checked mesh extents in Parts and in the local explanation.
+/// The corner of the box need not itself be a point on the solid.
+pub(super) fn mesh_spans(item: &serde_json::Value) -> Option<[[String; 2]; 3]> {
+    if item["included"] != true {
+        return None;
+    }
+    let [min, max]: [[f64; 3]; 2] =
+        serde_json::from_value(item.get("mesh_bounds_mm")?.clone()).ok()?;
+    Some(std::array::from_fn(|i| {
+        [min[i], max[i]].map(|mm| {
+            let rounded = format!("{mm:.3}");
+            match rounded.trim_end_matches('0').trim_end_matches('.') {
+                "-0" => "0".to_string(),
+                v => v.to_string(),
+            }
+        })
+    }))
+}
 #[cfg(test)]
 mod tests;
 

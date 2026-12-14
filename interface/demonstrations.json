@@ -1532,7 +1532,7 @@
     },
     {
       "id": "document-tabs-files",
-      "scope": "Long and short tab names, rename, occupied destination refusal, dirty Close cancellation and save to a new path in standard-help-windows.md. New, open, file pickers, import/export menus and overwrite confirmation remain open.",
+      "scope": "Long and short tab names, rename, occupied destination refusal, dirty Close cancellation and save to a new path in standard-help-windows.md. Export All Bodies as STL compares the current view, a saved order and part coordinates before Cancel. New, file pickers, import, other export routes and overwrite confirmation remain open.",
       "state": "partial_entry_audit"
     },
     {
@@ -1567,7 +1567,7 @@
     },
     {
       "id": "print-intent-handoff",
-      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Parts compares a pin-only draft with a lid-only draft, an empty plate and two placed copies of one body. It reports resolved membership, separately from bed and bounding-box warnings. Modifiers, export dialogs, slicer handoffs and physical checks remain open.",
+      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Parts compares a pin-only draft with a lid-only draft, an empty plate and two placed copies of one body. It reports resolved membership, separately from bed and bounding-box warnings. Also checked Pick copies, reversible preview, Ask here before and after checking, a saved Star order after adding a third lid, STL scope choices and matching STL and 3MF output. Modifiers, other export dialogs, slicer handoffs and physical checks remain open.",
       "state": "partial_entry_audit"
     },
     {

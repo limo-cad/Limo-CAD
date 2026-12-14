@@ -17,8 +17,22 @@ Only the lid needs replacing. With LidD open, choose Named Views, then
 Print layout and a printer bed. Choose Parts. Compare Only on B3 with
 Only on B1. Check layout after each choice. Which order includes the lid?
 Try TwoLids for a new order of two lids and no pins. Does the same choice
-give the same number of copies? Return to Layout to preview the draft.
-Use Back to view and Discard edits. No printer is needed.
+give the same number of copies? Try Pick copies, then Only beside B1,
+Copy 4. Check layout. Use Preview, Back to view and Discard edits.
+
+StarOrder    One new lid arrived. Did it change our saved order?
+
+Use Top. Three lids and two pins are in the design. The star on the
+paper card means Copy 4, the middle lid. It is not a mark on the part.
+In File choose Export All Bodies as STL. Stay in the options dialog.
+Guess how many parts each choice will send. Compare Assembled placement
+in the current view with the saved Star view, then Part coordinates.
+Choose Cancel. Which would you send for a replacement in its exact place?
+
+Current view has five placed copies. Star keeps B1, Copy 4 only.
+Part coordinates gives one of each source body, including both pins.
+It ignores placement, so it loses the middle lid's offset of 28 mm.
+No printer or slicer is needed.
 
 A and F    Measure the distance between centers. Are the widths enough?
 B and C    Same slot, turned. Which pin needs room, and in which direction?

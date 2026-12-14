@@ -173,6 +173,7 @@ pub(super) fn paint(
     let report = state.report.as_ref();
     let mut counts = std::collections::BTreeMap::<u64, (usize, usize)>::new();
     let mut checked = std::collections::BTreeMap::new();
+    let mut spans = std::collections::BTreeMap::new();
     if let Some(items) = report.and_then(|r| r["instances"].as_array()) {
         for item in items {
             if let (Some(body), Some(copy)) =
@@ -183,6 +184,9 @@ pub(super) fn paint(
                 let included = item["included"] == true;
                 *yes += usize::from(included);
                 checked.insert((body, copy), included);
+                if preview && copies && included && item["mesh_bounds_mm"].is_array() {
+                    spans.insert((body, copy), item);
+                }
             }
         }
     }
@@ -272,24 +276,27 @@ pub(super) fn paint(
         )?;
     }
     let bw = (w - 32.) / 3.;
-    press(
-        world,
-        "parts-all",
-        "Include all bodies",
-        "Include all",
-        parts(Action::All),
-        [10., 66., bw],
-        rows.is_empty() || preview,
-    )?;
-    press(
-        world,
-        "parts-check",
-        "Check print layout",
-        "Check layout",
-        NativeCommand::NamedView(generation, Command::Check),
-        [16. + bw, 66., bw],
-        preview,
-    )?;
+    let show_spans = !spans.is_empty();
+    if !show_spans {
+        press(
+            world,
+            "parts-all",
+            "Include all bodies",
+            "Include all",
+            parts(Action::All),
+            [10., 66., bw],
+            rows.is_empty() || preview,
+        )?;
+        press(
+            world,
+            "parts-check",
+            "Check print layout",
+            "Check layout",
+            NativeCommand::NamedView(generation, Command::Check),
+            [16. + bw, 66., bw],
+            preview,
+        )?;
+    }
     press(
         world,
         "parts-preview",
@@ -381,6 +388,13 @@ pub(super) fn paint(
         } else {
             "Chosen · all copies".to_string()
         };
+        if show_spans {
+            let extent = occurrence
+                .and_then(|copy| spans.get(&(id, copy)))
+                .and_then(|row| mesh_spans(row));
+            labels.push((top, key, caption, detail, extent));
+            continue;
+        }
         let scope = if copies { "" } else { "all copies of " };
         press(
             world,
@@ -400,7 +414,7 @@ pub(super) fn paint(
             [w - 66., top + 8., 56.],
             preview,
         )?;
-        labels.push((top, key, caption, detail));
+        labels.push((top, key, caption, detail, None));
     }
     if !can_switch {
         widgets.text(
@@ -426,7 +440,38 @@ pub(super) fn paint(
         12.,
         z,
     );
-    for (top, id, caption, detail) in labels {
+    if show_spans {
+        widgets.text(
+            world,
+            camera,
+            "parts-bound-title",
+            chrome::rect(x + 11., y + 71., 2. * bw, 26.),
+            "Mesh bounds  ·  mm",
+            13.,
+            z,
+        );
+    }
+    for (top, id, caption, detail, extent) in labels {
+        if let Some(limits) = extent {
+            for (i, (axis, [lo, hi])) in ["X", "Y", "Z"].into_iter().zip(limits).enumerate() {
+                let s = format!("{axis}   {lo} to {hi}");
+                let size = if s.len() > 23 { 10. } else { 12. };
+                widgets.text(
+                    world,
+                    camera,
+                    &format!("parts-bound-{id}-{axis}"),
+                    chrome::rect(
+                        x + w * 0.42,
+                        y + top + 2. + i as f32 * 16.,
+                        w * 0.58 - 8.,
+                        17.,
+                    ),
+                    &s,
+                    size,
+                    z,
+                );
+            }
+        }
         widgets.panel(
             world,
             camera,
@@ -439,7 +484,12 @@ pub(super) fn paint(
             world,
             camera,
             &format!("parts-label-{id}"),
-            chrome::rect(x + 12., y + top + 4., w - 163., 23.),
+            chrome::rect(
+                x + 12.,
+                y + top + 4.,
+                if show_spans { w * 0.42 - 15. } else { w - 163. },
+                23.,
+            ),
             &caption,
             13.,
             z,
@@ -448,7 +498,12 @@ pub(super) fn paint(
             world,
             camera,
             &format!("parts-count-{id}"),
-            chrome::rect(x + 12., y + top + 26., w - 163., 21.),
+            chrome::rect(
+                x + 12.,
+                y + top + 26.,
+                if show_spans { w * 0.42 - 15. } else { w - 163. },
+                21.,
+            ),
             &detail,
             12.,
             z,
