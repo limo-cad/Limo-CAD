@@ -6,6 +6,7 @@ pub(super) enum NativeProject {
     Warm(Box<NativeEngine>),
     Cold {
         snapshot: ProjectSnapshot,
+        uses_limo_kernel: bool,
         geometry_revision: u64,
         viewport_revision: u64,
         body_ids: Vec<limo_cad_core::BodyId>,
@@ -30,6 +31,7 @@ impl NativeProject {
     pub(super) fn thaw(&mut self, session_id: &str) -> Result<(), String> {
         let Self::Cold {
             snapshot,
+            uses_limo_kernel,
             geometry_revision,
             viewport_revision,
             body_ids,
@@ -43,7 +45,7 @@ impl NativeProject {
         let next_revision = geometry_revision
             .checked_add(1)
             .ok_or("Geometry revision exhausted")?;
-        let mut next = NativeEngine::new()?;
+        let mut next = NativeEngine::new_on(*uses_limo_kernel)?;
         let plan = next
             .manager
             .prepare_load_project_snapshot(snapshot)
@@ -118,6 +120,7 @@ impl NativeEngineHost {
             .map_err(|error| error.to_string())?;
         *project = NativeProject::Cold {
             snapshot,
+            uses_limo_kernel: engine.kernel.uses_limo_kernel(),
             geometry_revision,
             viewport_revision,
             body_ids,
