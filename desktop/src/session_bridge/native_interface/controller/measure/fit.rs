@@ -6,6 +6,8 @@ use limo_cad_interface::ControlInput;
 
 #[path = "spacing.rs"]
 mod spacing;
+#[path = "swaps.rs"]
+pub(crate) mod swaps;
 
 #[derive(Clone, Copy)]
 enum Target {
@@ -19,6 +21,7 @@ pub(super) struct Study {
     fields: [String; 3],
     revealed: bool,
     fixed: bool,
+    bench: swaps::Bench,
 }
 
 pub(super) fn diameter(state: &State) -> Option<f64> {
@@ -94,6 +97,9 @@ fn depth(path: Channel) -> String {
 pub(in super::super) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
     let study = state.fit.as_ref()?;
+    if study.bench.open() {
+        return Some(study.bench.summary());
+    }
     Some(match study.headings() {
         Ok((title, description)) => {
             let (message, tip) = study.outcome();
@@ -166,8 +172,14 @@ impl Study {
         )
     }
 
+    pub(super) fn back_to_gap(&mut self) -> bool {
+        self.bench.back()
+    }
+
     pub(super) fn title(&self) -> &'static str {
-        if self.two() {
+        if self.bench.open() {
+            "Swaps"
+        } else if self.two() {
             "Two pins"
         } else {
             "Pin gap"
@@ -299,6 +311,7 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
             fields: [String::new(), String::new(), "0".into()],
             revealed: false,
             fixed: false,
+            bench: default(),
         });
     }
     let diameter = diameter(state)?;
@@ -317,6 +330,7 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
         ],
         revealed: false,
         fixed: false,
+        bench: default(),
     })
 }
 
@@ -334,6 +348,9 @@ pub(super) fn act(
         return Ok(json!({"opened":true,"read_only":true}));
     }
     let mut state = world.resource_mut::<State>();
+    if let Command::Swap(action) = command {
+        return swaps::act(&mut state, action, input);
+    }
     let study = state.fit.as_mut().ok_or("Open Pin gap first")?;
     match command {
         Command::BackToMeasure if active => {
@@ -344,6 +361,9 @@ pub(super) fn act(
             if index < 3 && !matches!(study.target, Target::Refused { .. }) =>
         {
             if let ControlInput::SetValue(value) = input {
+                if study.fields[index] != *value {
+                    study.bench = default();
+                }
                 study.fields[index].clone_from(value);
                 study.revealed = false;
                 study.fixed = false;
@@ -372,6 +392,9 @@ pub(super) fn paint(
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
     let study = state.fit.as_ref().ok_or("Open Pin gap")?;
+    if study.bench.open() {
+        return swaps::paint(world, camera, state, [x, y, w, h]);
+    }
     let widgets = &mut state.widgets;
     let box_at = |left, top, width, height| Node {
         border: UiRect::all(px(1.)),
@@ -380,7 +403,15 @@ pub(super) fn paint(
     };
     let row = |top, height| chrome::rect(x + 10., y + top, w - 20., height);
     let compare = study.two() && study.revealed;
-    let button_width = if compare {
+    let swap = study.revealed
+        && matches!(
+            study.target,
+            Target::One {
+                path: Channel::Exit(_),
+                ..
+            }
+        );
+    let button_width = if compare || swap {
         (w - 28.) / 3.
     } else {
         (w - 24.) / 2.
@@ -483,6 +514,20 @@ pub(super) fn paint(
             72,
         )?;
     }
+    if swap {
+        let e = widgets.button(
+            world,
+            camera,
+            "pin-swaps-open",
+            InterfaceControl::button("solid/measure", "Swap pins and guides"),
+            Some("Swaps"),
+            NativeCommand::Measure(state.generation, Command::Swap(swaps::Action::Open)),
+            box_at(14. + button_width, h - 39., button_width, 28.),
+            None,
+            72,
+        )?;
+        interface_shell::caption_size(world, e, 12.);
+    }
     let label = if study.two() {
         if study.revealed {
             "Hide result"
@@ -501,7 +546,11 @@ pub(super) fn paint(
         camera,
         "pin-check",
         reveal,
-        Some(if compare && w < 285. { "Hide" } else { label }),
+        Some(if (compare || swap) && w < 285. {
+            "Hide"
+        } else {
+            label
+        }),
         NativeCommand::Measure(state.generation, Command::CheckGap),
         box_at(w - button_width - 10., h - 39., button_width, 28.),
         None,
