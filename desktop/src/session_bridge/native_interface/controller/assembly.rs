@@ -37,6 +37,8 @@ pub(crate) enum Command {
     Study(studies::Action),
     Tab(Tab),
     Inspect(inspect::Action),
+    ViewSample { generation: u64, earlier: bool },
+    EndSample,
     Joint(joint::Command),
     Show(bool),
     Select(u64),
@@ -200,6 +202,28 @@ impl Browser {
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }
+pub(super) struct Sweep<'a> {
+    pub generation: u64,
+    pub limit: f64,
+    pub rate: f64,
+    pub report: &'a limo_cad_sketch::SweptCollisionReportDto,
+}
+
+pub(super) fn sweep<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Sweep<'a>> {
+    let b = world.get_resource::<Browser>()?;
+    (b.enabled
+        && b.tab == Tab::Inspect
+        && b.owner.as_ref() == Some(owner)
+        && b.revision == revision
+        && b.studies.review.is_none())
+    .then_some(())?;
+    b.inspect.sweep(b.units)
+}
+
 pub(super) fn pin_inspector(world: &World, owner: &DocumentContext) -> bool {
     world
         .get_resource::<Browser>()
@@ -408,7 +432,53 @@ pub(crate) fn reduce(
                 input,
             );
         }
+        if let Command::ViewSample {
+            generation,
+            earlier,
+        } = *command
+        {
+            if state.tab != Tab::Inspect
+                || !super::super::is_activation(input)
+                || feature::panel(world).is_some()
+                || joint::active(world)
+                || super::measure::active(world)
+                || native_viewport::interface_geometry(world)
+                    .active_sketch
+                    .is_some()
+            {
+                return Err("Finish the current tool before viewing the sample".into());
+            }
+            let (study, time) = state.inspect.sample(generation, earlier)?;
+            let result = studies::view_sample(
+                world,
+                &receipt.owner,
+                receipt.revision,
+                &mut state.studies,
+                study,
+                time,
+                state.scroll,
+            );
+            if result.is_ok() {
+                state.scroll = 0.;
+            }
+            return result;
+        }
+        if let Command::EndSample = command {
+            if state.tab != Tab::Inspect || !super::super::is_activation(input) {
+                return Err("Return to the inspection first".into());
+            }
+            let (_, scroll) = state
+                .studies
+                .review
+                .ok_or("Sample preview already closed")?;
+            studies::restore(world, &mut state.studies, &receipt.owner)?;
+            state.scroll = scroll;
+            return Ok(json!({"preview":false}));
+        }
         if let Command::Inspect(command) = command {
+            if state.studies.review.is_some() {
+                return Err("Return to the sweep before editing the inspection".into());
+            }
             if feature::panel(world).is_some()
                 || joint::active(world)
                 || native_viewport::interface_geometry(world)
@@ -734,6 +804,8 @@ pub(crate) fn reduce(
             | Command::Edit(..)
             | Command::Joint(_)
             | Command::Inspect(_)
+            | Command::ViewSample { .. }
+            | Command::EndSample
             | Command::Motion(_)
             | Command::Study(_) => {
                 unreachable!()

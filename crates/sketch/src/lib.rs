@@ -120,8 +120,9 @@ pub use limo_cad_assembly::{
     OccurrencePoseDto, RemoveOccurrenceRequestDto, SampleMotionStudyRequestDto,
     SetJointCoordinatesRequestDto, SetJointEnabledRequestDto, SetJointMotionRequestDto,
     SetOccurrenceGroundedRequestDto, SetOccurrencePoseRequestDto, SweptCollisionEventDto,
-    SweptCollisionReportDto, SweptCollisionRequestDto, UpdateComponentRequestDto,
-    UpdateJointRequestDto, UpdateOccurrenceRequestDto, ViewOccurrenceOffsetDto,
+    SweptCollisionReportDto, SweptCollisionRequestDto, SweptPairSampleDto,
+    UpdateComponentRequestDto, UpdateJointRequestDto, UpdateOccurrenceRequestDto,
+    ViewOccurrenceOffsetDto,
 };
 pub use limo_cad_cam::{
     BoxAnchor, CamArcPlane, CamCommandDto, CamDocumentDto, CamGcodeDialectDto,

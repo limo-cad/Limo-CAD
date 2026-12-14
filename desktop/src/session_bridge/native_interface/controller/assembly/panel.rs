@@ -78,7 +78,10 @@ impl Paint<'_> {
         let mut control = InterfaceControl::button(
             if matches!(command, Command::Study(_)) {
                 "assembly/motion"
-            } else if matches!(command, Command::Inspect(_)) {
+            } else if matches!(
+                command,
+                Command::Inspect(_) | Command::ViewSample { .. } | Command::EndSample
+            ) {
                 "assembly/inspect"
             } else {
                 "assembly/joints"
@@ -146,14 +149,18 @@ impl Paint<'_> {
                 Command::Create(_)
                     | Command::Add(_)
                     | Command::Rename(..)
+                    | Command::Scroll(_)
                     | Command::Remove(_)
                     | Command::ApplyTransform(..)
                     | Command::Study(_)
+                    | Command::ViewSample { .. }
+                    | Command::EndSample
                     | Command::Motion(
                         motion::Action::Demo | motion::Action::Revert | motion::Action::Save
                     )
                     | Command::Inspect(
                         inspect::Action::Check
+                            | inspect::Action::MeasurePair(_)
                             | inspect::Action::Swept
                             | inspect::Action::CreateContact
                             | inspect::Action::ApplyContact(_)
@@ -323,7 +330,11 @@ pub(super) fn paint(
     if state.tab == Tab::Motion {
         y = studies::panel::paint(&mut p, &mut state.studies, a, width, blocked)?;
     } else if state.tab == Tab::Inspect {
-        y = inspect::panel::paint(&mut p, &mut state.inspect, a, state.units, width, blocked)?;
+        y = if state.studies.review.is_some() {
+            inspect::panel::preview(&mut p, &state.inspect, state.studies.sample_time(), width)?
+        } else {
+            inspect::panel::paint(&mut p, &mut state.inspect, a, state.units, width, blocked)?
+        };
     } else {
         p.button(
             ("components", "Components", Some("COMPONENTS")),
@@ -897,30 +908,30 @@ pub(super) fn paint(
     p.scroll = 0.;
     p.top = top + height - 24.;
     p.bottom = top + height;
-    for (key, label, command, x, disabled, icon) in [
-        (
-            "up",
-            "Scroll assembly up",
-            Command::Scroll(-160),
-            width - 48.,
-            state.scroll <= 0.,
-            Icon::ArrowLeft,
-        ),
-        (
-            "down",
-            "Scroll assembly down",
-            Command::Scroll(160),
-            width - 24.,
-            state.scroll >= state.max_scroll,
-            Icon::ArrowRight,
-        ),
-    ] {
-        if state.max_scroll > 0. {
+    if state.max_scroll > 0. {
+        for (key, label, caption, step, x, disabled) in [
+            (
+                "up",
+                "Scroll assembly up",
+                "↑ Scroll up",
+                -160,
+                width - 172.,
+                state.scroll <= 0.,
+            ),
+            (
+                "down",
+                "Scroll assembly down",
+                "↓ Scroll down",
+                160,
+                width - 92.,
+                state.scroll >= state.max_scroll,
+            ),
+        ] {
             p.button(
-                (key, label, Some("")),
-                command,
-                (x, 0., 22., 22.),
-                Some(icon),
+                (key, label, Some(caption)),
+                Command::Scroll(step),
+                (x, 0., 78., 22.),
+                None,
                 (disabled, None),
                 Field::None,
             )?;

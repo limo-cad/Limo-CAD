@@ -147,6 +147,7 @@ struct Visual {
     turn: Option<bench::Turn>,
     inspectable: bool,
     last_cut: bool,
+    sweep: bool,
     openings: bool,
     restored_rim: bool,
     wheel_order: bool,
@@ -1244,6 +1245,7 @@ impl State {
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             local: local.is_some(),
             last_cut: local.as_ref().is_some_and(|(a, _, _)| a.cut.is_some()),
+            sweep: local.as_ref().is_some_and(|(a, _, _)| a.sweep.is_some()),
             turn,
             inspectable: if let Some((answers, _, _)) = &local {
                 answers.selection.is_some()

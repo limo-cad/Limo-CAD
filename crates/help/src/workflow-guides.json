@@ -378,16 +378,16 @@
     "id": "assembly_study",
     "group": "Assembly",
     "title": "Motion study",
-    "goal": "Look for trouble between the end positions.",
+    "goal": "When does the gap get too small? Compare the first warning with the previous sample.",
     "steps": [
-      "Choose a moving joint and identify two poses that both appear clear. Think of the swept space between them.",
-      "In a motion study review the joint and its range over time. Step through intermediate positions, including halfway.",
-      "Compare intermediate gaps with the ends. A clear start and finish can still hide a collision in the middle."
+      "Open Assembly → Motion on a saved study. Check the drive start. The parked pose can differ from time zero.",
+      "In Inspect, set Clearance and Samples / second. Choose Swept study, then View flag. Try View before on the same pair.",
+      "Compare the gaps, then Return to sweep. A later peak overlap can be worse. These are driven poses, without contact stops."
     ],
-    "fix": "If a quick review misses a narrow crossing, inspect smaller intervals near the closest approach.",
-    "change": "What changes if the handle is twice as long but rotates through the same angle?",
+    "fix": "No warning? A quick crossing can fall between samples. Increase the rate. No earlier sample? Check whether the warning starts at zero.",
+    "change": "At 20 samples a second the gap drops from 0.65 to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
-    "answer": "The tip travels twice as far along its arc. Recheck obstacles farther from the pivot."
+    "answer": "That frame is late. For a steady slide the limit lies 0.03 s after the earlier frame. Sample more often. A flag at exactly 0.50 mm still meets “at least”."
   },
   {
     "id": "assembly_inspect",

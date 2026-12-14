@@ -564,6 +564,46 @@
       "observation": "I can explain the current pick, the last Measure result or a step in Design History.",
       "action": "Choose one below. For a circular edge, ask about a diameter or try a pin size in mm."
     },
+    "sweep_clear": {
+      "title": "Between pictures",
+      "observation": "None of the {count} samples flagged a pair at the {limit} mm limit.",
+      "action": "Could a fast part have crossed the gap between two pictures?"
+    },
+    "sweep_missed": {
+      "title": "Look between samples",
+      "observation": "I can’t see every instant from those samples.",
+      "action": "Try more samples per second. Check the narrowest crossing and the full trip."
+    },
+    "sweep_overlap": {
+      "title": "The parts cross",
+      "observation": "At {time} s the first flagged pair shares {volume} mm³ of space.",
+      "action": "Where would you stop the drive? Moving the warning limit leaves that overlap in place."
+    },
+    "sweep_touch": {
+      "title": "No room left",
+      "observation": "At {time} s I see zero gap within tolerance and no measurable overlap for this pair.",
+      "action": "Would a strip of paper still fit? Check a moment earlier."
+    },
+    "sweep_equal": {
+      "title": "Right on the line",
+      "observation": "At {time} s the gap matches the {limit} mm warning limit within tolerance.",
+      "action": "Does the order say “at least” or “more than”? Only one allows equality. What if the cart coasts?"
+    },
+    "sweep_short": {
+      "title": "Still apart",
+      "observation": "At {time} s this pair has {gap} mm left. That’s less than the {limit} mm you asked for.",
+      "action": "I’d check the picture just before this one. Is there room for the banner there?"
+    },
+    "sweep_before": {
+      "title": "One picture earlier",
+      "observation": "At {rate} samples a second, the previous picture is at {time} s. The same pair has {gap} mm left.",
+      "action": "Try View before and View flag. Predict what a finer sweep will find between them."
+    },
+    "sweep_start": {
+      "title": "Start with the drive",
+      "observation": "The very first driven pose already raised a warning. There’s no earlier sample.",
+      "action": "Compare the motor start with the parked picture. Which one did you predict from?"
+    },
     "time_needed": {
       "title": "Which moment?",
       "observation": "I need one time from the study, in seconds. Try “Where is the slider at 0.75 s?”",
@@ -739,6 +779,14 @@
     "none": "question",
     "several": "question",
     "write": "question",
+    "sweep_clear": "curious",
+    "sweep_missed": "rest",
+    "sweep_overlap": "question",
+    "sweep_touch": "curious",
+    "sweep_equal": "question",
+    "sweep_short": "question",
+    "sweep_before": "curious",
+    "sweep_start": "explain",
     "time_needed": "question",
     "need_slider": "question",
     "slider_sample": "curious",

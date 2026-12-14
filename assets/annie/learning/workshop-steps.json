@@ -124,7 +124,7 @@
     "Open slider-stop. In Assembly choose Motion and Travel. Go to time zero. Read the motor start and speed. Try 0.70 s and 0.75 s. Stop and return to Model.",
     "The parked picture can fool us. Use the driven start. At 5 mm each second the gap closes by 0.25 mm every 0.05 s. Count back from contact.",
     "From a 4 mm gap, 0.70 s leaves 0.50 mm. At 0.75 s only 0.25 mm remains. The blocks still look separate but the banner no longer fits.",
-    "Open Travel390. The speed stays the same. Find what changed at the start. Does the old stop still work? Choose the latest safe time for this ideal motion.",
-    "Starting at 3.90 mm, the old stop leaves 0.40 mm. The limit is (3.90 − 0.50) ÷ 5 = 0.68 s. A 0.05 s sweep skips that instant. Which earlier frame protects the banner?"
+    "Try Travel390. Will the old stop work? In Inspect set 0.50 mm and 20 samples per second. Run Swept study. Compare View before and View flag.",
+    "At 0.65 s we have 0.65 mm. At 0.70 s just 0.40 mm. Try 50 samples per second. The flag moves to 0.68 s. Does a gap of exactly 0.50 mm count?"
   ]
 }
