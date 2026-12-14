@@ -182,8 +182,10 @@ pub(super) fn paint(
     } else {
         28.
     };
-    let pitch = if available < 390. { 34. } else { 40. };
-    let rows = (((available - 125. - intro) / pitch).floor() as usize).clamp(1, len);
+    // Fit the entire short list before sending one last choice to another page.
+    let space = available - 125. - intro;
+    let pitch = (space / len as f32).floor().clamp(34., 40.);
+    let rows = ((space / pitch).floor() as usize).clamp(1, len);
     let index = index.min(len - 1);
     let start = index / rows * rows;
     let end = (start + rows).min(len);

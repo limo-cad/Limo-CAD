@@ -11,7 +11,7 @@
     "prompts": [
       "Hold two fingers apart. Turn your hand. Did the gap change or just the view?",
       "Two labels both say six. Before you zoom in, name a reading that could settle the order.",
-      "Pick a width both drawings accept. Can you find one only the first accepts?"
+      "Can a width pass the old order but fail the new one? Try the hole, then the wheel."
     ]
   },
   {
@@ -54,7 +54,7 @@
     ],
     "prompts": [
       "Point to the space beside a pin. Slide it to one side. Where is the space now?",
-      "Predict which pin and opening could jam. What measurement would change your mind?",
+      "Pick a pair that could stick or wobble. Which two measurements would you check first?",
       "Both pins pass one at a time. Move the lid as one piece. What else has to match?"
     ]
   },
@@ -84,20 +84,20 @@
     "prompts": [
       "Hold out your hands like a balance. Which side will dip? What if we swap materials?",
       "Choose a lighter part before checking mass. Name one size that has to stay the same.",
-      "Two changes save material. Check the mating part. Which saving would cost a new pin?"
+      "Two changes save material. Check the pin and the thickness. Can you keep both?"
     ]
   },
   {
-    "question": "Did the scanner miss a collision?",
+    "question": "What happened between frames?",
     "sheets": [
       "D1",
       "D1b",
       "D1c"
     ],
     "prompts": [
-      "Slide one hand past the other. Ask a partner to blink. Could they miss the touch?",
-      "Choose two moments to inspect. Can both be clear even if the parts met in between?",
-      "Try a different sampling rate and the return trip. What can the two reports still miss?"
+      "Bring two fingers close, then apart, while a partner blinks. How close did they get?",
+      "The card never touches the reader. Could it still get too close? Pick a time to check.",
+      "Try a faster scan. Did the card stay in range long enough in one visit? How can you tell?"
     ]
   },
   {

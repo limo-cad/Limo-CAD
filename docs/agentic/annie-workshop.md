@@ -16,6 +16,16 @@ The cart is the continuing job. The CAD tiles, brackets and coupons let the lear
 
 **Want to teach from a question?** Start with [Annie at the bench](../../assets/annie/learning/tutor/README.md). The lesson IDs below lead to worked conversations, alternative explanations and practice without reading. The [cart shop](../../assets/annie/learning/tutor/cart.md) brings the ideas together in a design a learner can challenge. Pick [one unseen job](../../assets/annie/learning/tutor/return.md#second-set) for a later visit.
 
+## Plan a session in the app
+
+In **Help → Annie’s workshop**, choose **By question**. Pick a question and choose a way to start. **Point** invites a gesture. **Predict** asks for a decision before opening the model. **Stretch** asks for a counterexample or a second check. You can switch prompts at any time. Hearing a hint or watching a demonstration is useful practice. Leave the independent result open until a different problem gets an unaided explanation.
+
+For example, open **Can I trust this reading?** Ask a partner to move **C3e** above **A2c** with **Move up**. They can start there. Ask whether a single good part proves the two orders agree. Try 6.40 mm first, then hide the example and let them pick a different size. In **See sheet**, **Next sheet** now leads to **Both say six**. Does a matching display settle that one? A good next move is to ask what precision the display uses.
+
+**Partner check for Stretch.** There is no hole like that. The proposed radius order contains every width the old diameter order accepts. A wheel can do it. The proposed diameter order is narrower, so 12.05 mm meets only the original order. If the learner thinks both answers must be the same, invite them to mark the four ends. Give credit for a reasoned “impossible” even if the question sounded like a request for a number.
+
+**Contents** returns to the plan. Opening a sample makes a separate tab. Return through Help to resume the same step. **Reset order** restores the suggested order for this question. **All sheets** returns to the complete list. Each question keeps its own order during this app session. Printed page numbers stay fixed. [Questions and suggested sequences](../../assets/annie/learning/workshop-paths.json) are separate from [the activity text](../../assets/annie/learning/workshop-steps.json).
+
 ## Movable course map
 
 Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a pin already on the bench, try A2 → B3 → C1 → C3. Stop after one decision and a saved result if that is enough for today. An adult can prepare the more involved models in advance.
@@ -48,6 +58,8 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C3e](../../assets/annie/learning/tutor/fit.md#does-the-shop-still-have-the-same-order) | Did a new label change the order? | A2 or two strips | Help → Annie’s workshop → C3e. Compare [CirclePage](../../examples/annie/CirclePage.limo) with [WheelPage](../../examples/annie/WheelPage.limo). |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Help → Annie’s workshop → D1 → Save 3D kit. Compare [slider stop](../../examples/annie/slider-stop.limo) and [the shorter trip](../../examples/annie/motion/Travel390.limo). |
+| [D1b](../../assets/annie/learning/tutor/motion.md#d1b) | What happened between two pictures? | D1 or show a gap with two fingers | Try Scan A and Scan B at 10 and 20 samples per second. Find a trip that fails without touching. |
+| [D1c](../../assets/annie/learning/tutor/motion.md#d1c) | Did the card stay long enough? | D1b or trace an interval on a strip | Compare Hold short with Slide back. Check whether two visits count as one. |
 | [E1](../../assets/annie/learning/tutor/cart.md#1--find-the-missing-job) | How can a wheel turn and stay on? | A1 or a gesture | Help → Annie’s workshop → E1 and [cart wheel](../../examples/annie/print/CartWheel.limo) |
 | [E2](../../assets/annie/learning/tutor/cart.md#2--a-wheel-from-a-blank-page) | Which order would I refuse and why? | B1, B3, B4 and C2 | E2 and Wheel order on a verified coupon |
 | [E3](../../assets/annie/learning/tutor/cart.md#3--a-customer-returns) | Did the cap take away the room to turn? | E1, C1 and C3 | E3 and [two wheels](../../examples/annie/print/README.md) |
