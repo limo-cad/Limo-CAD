@@ -5,11 +5,11 @@
     "title": "New sheet",
     "goal": "Give the next part its own page.",
     "steps": [
-      "In Drawing, count the sheet tabs first. Adding a page should leave every existing view alone.",
-      "Choose New sheet. Find the new A4 landscape tab and select it before placing a view.",
-      "Switch back. The first sheet still owns its original views. The new tab has room for the next part."
+      "Choose Drawing in the workspace list. With no sheet, create one with New Sheet, then choose Top View.",
+      "Choose New Sheet again. Check the active tab. The new A4 landscape page has zero views.",
+      "Select the first tab. The Top view should return. Check which sheet is active before adding another view."
     ],
-    "fix": "If the paper looks empty, read the active tab before making another sheet.",
+    "fix": "Blank page? Check the tab and view count. Linear dimension stays dim until the sheet has a view.",
     "change": "Which page gets the next Front view if you switch tabs first?",
     "art": "sheet",
     "answer": "The active sheet receives it. Read its tab, then find the new view on that page."

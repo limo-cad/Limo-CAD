@@ -121,6 +121,18 @@ The three linked captures above come from the second layout preview at 1360 × 8
 
 On a copy of [slider stop](../../examples/annie/slider-stop.limo), right-click **Slide** in Design History and choose **Move earlier**. This sketch is on its own plane. It can move in front of Extrude1 because it does not need that solid. The order becomes Base, Slide, Extrude1, Extrude2. Check 4/4 and both bodies, then try Undo, Redo and Undo. The final order should be Base, Extrude1, Slide, Extrude2. The `standard_help_history_undo` check also compares the assembly, both six-face solids and the motion study after reordering.
 
+## Find a missing view on paper
+
+Open a copy of [the coupon](../../examples/annie/print-fit.limo). At the left end of the ribbon, choose **Solid Modeling → Drawing**. **No sheet** means you need a page. Choose **New Sheet**. The first page is A4 landscape. **Linear dimension** needs a view.
+
+Choose **Top View**. Look for the rectangular outline and the circle. Predict what will happen to them if you add another sheet. Choose **New Sheet** again. **Sheet 2** is blank. Select **Sheet 1** to find the view. The view scale is 1∶1 even if the window says 41% beside Fit. That percentage changes how much paper you can see on screen.
+
+Use **Drawing → Solid Modeling** to return. The Windows check `standard_help_drawing_sheets` saves both pages in a private copy, compares the first view and the model history and checks the six view controls at 100% and 175%. It sends no print job.
+
+## Why is Simulate unavailable?
+
+The workspace for CAM is **Manufacture**. Choose it on a copy of the same design. Read **Setups** and count them. With no setup, **New setup** is available while **Simulate**, **Show toolpaths** and **Report** are dim. A model alone supplies no machining sequence. Use **Manufacture → Solid Modeling** to get back to the design. The `standard_help_manufacture` case checks this round trip without creating a setup, generating paths or sending machine output.
+
 ## Check which design is open
 
 On launch, check the tab and the last feature in Design History. The fitting sample should end with **Hole1** at **3/3**. If your local client says the active design is empty, stop before requesting an edit. Two windows can show the same filename.

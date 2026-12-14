@@ -50,9 +50,9 @@
     "title": "Return to Model",
     "goal": "Change the design without confusing it with stock.",
     "steps": [
-      "In CAM, compare the rough stock envelope to the part. Identify the design edge that needs to move.",
-      "Finish or reset pending edits. Use the workspace switcher to return to the solid model. Edit a practice copy.",
-      "Return to CAM. Check the setup and toolpath status after the geometry changes. Regenerate and inspect the result."
+      "In Manufacture, compare stock and part. Identify the design edge that needs to move.",
+      "Finish or reset pending edits. Choose Solid Modeling in the workspace list. Edit a practice copy.",
+      "Return to Manufacture. Check the setup and toolpath status after the edit. Regenerate and inspect the result."
     ],
     "fix": "Changing stock dimensions cannot move a design hole. Edit the feature that owns the hole.",
     "change": "If you move a hole, which drilling selections should you revisit?",
@@ -65,7 +65,7 @@
     "title": "New setup",
     "goal": "Locate the stock and coordinate frame for this job.",
     "steps": [
-      "Choose CAM and Setups. Identify the intended body and the corner that will represent zero in this study.",
+      "Choose Manufacture in the workspace list, then Setups. Which part and corner should define zero?",
       "Choose New setup. Review the included body, stock envelope, machine and work coordinate system. Apply the draft.",
       "Compare the axis directions and origin against the part. The stock should cover the intended material."
     ],

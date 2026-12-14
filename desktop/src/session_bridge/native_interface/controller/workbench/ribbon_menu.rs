@@ -324,7 +324,7 @@ pub(super) fn synchronize(
         return Ok(());
     }
     if state.workspace == Workspace::Drawing {
-        drawing_ribbon(world, camera, workspace_width, services, state)?;
+        drawing_ribbon(world, camera, workspace_width, width, services, state)?;
         if state.menu.as_deref() == Some("workspace") {
             menu((world, camera), width, 4., &[], controls, services, state)?;
         } else if state.menu.as_deref() == Some("drawing-dimensions") {
@@ -813,6 +813,7 @@ fn drawing_ribbon(
     world: &mut World,
     camera: Entity,
     workspace_width: f32,
+    width: f32,
     services: &NativeServices,
     state: &mut Workbench,
 ) -> Result<(), String> {
@@ -951,6 +952,7 @@ fn drawing_ribbon(
     ribbon::decorate(world, more, Icon::ChevronDown);
     ribbon::caption(world, more, more_label);
     let status = match &active {
+        Some((name, 1)) => t("ribbon.drawing.singleView").replace("{name}", name),
         Some((name, count)) => t("ribbon.drawing.sheetStatus")
             .replace("{name}", name)
             .replace("{count}", &count.to_string()),
@@ -1059,17 +1061,44 @@ fn drawing_ribbon(
             None => NativeCommand::Workbench(Command::Dismiss),
         };
         let visible = t(label_key);
+        let left = workspace_width + 410.;
+        // Use the same traversal order in a two-row text grid once the
+        // sixth view would cross the client edge. A compact cell must
+        // never retain the large glyph from a previous wide frame.
+        let compact = width - left < 302.;
+        let pitch = (width - left - 4.) / 3.;
+        let bounds = if compact {
+            rect(
+                left + (index % 3) as f32 * pitch,
+                34. + (index / 3) as f32 * 27.,
+                (pitch - 2.).max(1.),
+                25.,
+            )
+        } else {
+            ribbon::node(left + index as f32 * 50., 34., 48.)
+        };
+        let grid_key;
+        let cell_key = if compact {
+            grid_key = format!("{key}-compact");
+            &grid_key
+        } else {
+            key
+        };
         let entity = centered_button(
             (&mut state.widgets, world, camera),
-            (key, visible, visible),
+            (cell_key, visible, visible),
             command,
-            ribbon::node(workspace_width + 410. + index as f32 * 50., 34., 48.),
+            bounds,
             None,
             active_id.is_none(),
             30,
         )?;
-        ribbon::decorate(world, entity, Icon::Box);
-        ribbon::caption(world, entity, visible);
+        if compact {
+            interface_shell::caption_size(world, entity, if pitch < 72. { 8. } else { 10. });
+        } else {
+            ribbon::decorate(world, entity, Icon::Box);
+            ribbon::caption(world, entity, visible);
+        }
     }
     Ok(())
 }

@@ -421,6 +421,7 @@
       "linearDimension": "Linear dimension",
       "moreDimensions": "More dimensions",
       "noSheet": "No sheet",
+      "singleView": "{name} · 1 view",
       "sheetStatus": "{name} · {count} views",
       "centerLineBetweenEdges": "Centerline between edges"
     },

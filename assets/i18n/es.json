@@ -421,6 +421,7 @@
       "linearDimension": "Cota lineal",
       "moreDimensions": "Más cotas",
       "noSheet": "Sin hoja",
+      "singleView": "{name} · 1 vista",
       "sheetStatus": "{name} · {count} vistas",
       "centerLineBetweenEdges": "Línea de centro entre aristas"
     },

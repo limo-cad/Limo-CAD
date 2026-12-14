@@ -499,7 +499,9 @@ pub(crate) fn synchronize(
             let disabled =
                 worker::busy(world) || cam::editing_dirty(world) || state.draft.is_some();
             let x = (width - 250.).max(side + 12.);
-            let y = if width >= 790. { 36. } else { 98. };
+            // The three workspace tabs end at x=442. Keep both commands
+            // inside the ribbon and above the drawing surface.
+            let y = if x >= 448. { 36. } else { 76. };
             for (index, (label, command)) in [
                 ("Post NC", Command::Open),
                 ("Post events", Command::OpenEvents),
