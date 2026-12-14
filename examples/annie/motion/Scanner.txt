@@ -1,0 +1,22 @@
+D1b    Did the scanner miss it?
+
+A pretend reader sits on the fixed block. The other block carries a card.
+The reader needs the card within 0.80 mm at least once. Keep at least 0.50 mm
+between them throughout. Equality counts for both rules.
+
+Use copies of ScanA.limo, ScanB.limo and ScanC.limo. Reserve ScanD.limo for
+a new prediction. Keep an idea you disagree with until you can test it.
+
+1. Open Assembly, then Inspect. Enter 0.80 mm for Clearance and 10 for
+   Samples / second. Leave Stop at first flagged sample off. Run Swept study.
+2. Compare the times 0.50 s and 0.60 s. What could happen in between?
+   Pick a new rate and check. Compare View before and View flag. Return to sweep.
+3. To see a larger gap, try a 1.10 mm limit. Read the smallest gap over the
+   whole sweep. Does a warning always mean the trip failed?
+4. In Motion, compare the linear keyframes. Make a prediction on D before
+   opening the partner answer in the workshop. What would a faster check find?
+5. Change a turning value in one copy. Apply the study and run Inspect again.
+   Save your own design under a new name. What would you check on a real reader?
+
+Model exercise only. The drive makes ideal turns. A real mechanism takes time
+to reverse. These checks cannot establish that a physical reader works.

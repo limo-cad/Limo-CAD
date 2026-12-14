@@ -531,7 +531,8 @@ pub(in super::super) fn paint(
         p.text(
             "swept-result-title",
             &format!(
-                "SWEEP · {} {} SAMPLES",
+                "SWEEP · {} Hz · {} {} SAMPLES",
+                s.sample_rate.trim(),
                 report.sample_count,
                 if report.exact { "EXACT" } else { "MESH" }
             ),
@@ -541,7 +542,15 @@ pub(in super::super) fn paint(
         y += 24.;
         p.text(
             "swept-result-summary",
-            &swept_summary(report.events.len()),
+            &if compare && report.events.len() <= 8 {
+                format!(
+                    "{} · {} mm",
+                    swept_summary(report.events.len()),
+                    quantity(s.clearance(units)?)
+                )
+            } else {
+                swept_summary(report.events.len())
+            },
             (10., y, width - 20., 24.),
             10.,
         );
@@ -552,6 +561,30 @@ pub(in super::super) fn paint(
             y += 98.;
         }
         for (i, event) in report.events.iter().take(rows).enumerate() {
+            if compare && report.events.len() == 1 {
+                let result = if event.maximum_overlap_volume_mm3 > 1e-7 {
+                    format!(
+                        "Peak overlap {} mm³",
+                        quantity(event.maximum_overlap_volume_mm3)
+                    )
+                } else {
+                    format!("Min gap {} mm", quantity(event.minimum_clearance_mm))
+                };
+                p.text(
+                    "sweep-extreme",
+                    &format!("Whole sweep · {result}"),
+                    (12., y, width - 24., 20.),
+                    10.,
+                );
+                p.text(
+                    "sweep-last",
+                    &format!("Last flag at {:.4} s", event.last_time_seconds),
+                    (12., y + 22., width - 24., 20.),
+                    10.,
+                );
+                y += 56.;
+                continue;
+            }
             p.text(
                 &format!("swept-event-{i}"),
                 &swept_sample(event),

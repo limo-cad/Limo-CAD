@@ -587,17 +587,17 @@
     "sweep_equal": {
       "title": "Right on the line",
       "observation": "At {time} s the gap matches the {limit} mm warning limit within tolerance.",
-      "action": "Does the order say “at least” or “more than”? Only one allows equality. What if the cart coasts?"
+      "action": "Does the order say “at least” or “more than”? Only one allows equality. Does the gap shrink again?"
     },
     "sweep_short": {
       "title": "Still apart",
       "observation": "At {time} s this pair has {gap} mm left. That’s less than the {limit} mm you asked for.",
-      "action": "I’d check the picture just before this one. Is there room for the banner there?"
+      "action": "Is that a gap you must keep, or a range you want to enter? Check the closest point of the trip."
     },
     "sweep_before": {
       "title": "One picture earlier",
       "observation": "At {rate} samples a second, the previous picture is at {time} s. The same pair has {gap} mm left.",
-      "action": "Try View before and View flag. Predict what a finer sweep will find between them."
+      "action": "Close this answer. Compare View before and View flag. What might a faster check find between them?"
     },
     "sweep_start": {
       "title": "Start with the drive",

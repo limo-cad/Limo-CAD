@@ -119,6 +119,14 @@
     "The maker needs at least 0.04 mm at every wall. Compare LidD with LidE. Would you bet on the bigger holes? Choose before checking both copies.",
     "D shares 0.20 mm and keeps 0.05 mm at each tight spot. E has bigger holes but uses all its room. Try a 0.06 mm order. Which parts would you change?"
   ],
+  "D1b": [
+    "The reader needs a gap of 0.80 mm or less at least once. Never go below 0.50 mm. Point to where you would turn the card back. Can it go too far without touching?",
+    "Open A, B or C. In Assembly → Inspect, set 0.80 mm. Leave Stop at first off. Try Swept study at 10, then 20 samples per second. Which trip would you choose?",
+    "Quiet at 10? Put a finger at 0.50 s and another at 0.60 s. The card could turn between them. Try 20. To find a larger gap, raise the search limit to 1.10 mm.",
+    "At 0.55 s, A leaves just 0.25 mm. B reaches 0.65 mm and turns. C stays 0.90 mm away. B works for this rule. Check all the turns in Motion. Did you choose it for that reason?",
+    "Try D with a 0.80 mm limit at 20. Its report looks like C’s. Are they the same? Pick a time to look at before you try another rate. You can disagree.",
+    "At 40 samples per second, D leaves 0.50 mm at 0.525 s. That just counts. C never gets close enough. If the order said more than 0.50 mm, would D still work?"
+  ],
   "D1": [
     "A banner needs at least 0.50 mm between two moving blocks. When would you stop? A partner can move two hands together while you call out the stop.",
     "Open slider-stop. In Assembly choose Motion and Travel. Go to time zero. Read the motor start and speed. Try 0.70 s and 0.75 s. Stop and return to Model.",

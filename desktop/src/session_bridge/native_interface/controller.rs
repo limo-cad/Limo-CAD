@@ -2967,7 +2967,10 @@ fn synchronize(
         );
         if annie_enabled
             && !comparing_mass
-            && (browser_visible || assembly::pin_inspector(world, &owner))
+            && (browser_visible
+                || assembly::pin_inspector(world, &owner)
+                || (annie::answering_pick(world)
+                    && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
             && (body_appearance_visible || annie::has_rejection(world, &owner, revision))
             && visible
