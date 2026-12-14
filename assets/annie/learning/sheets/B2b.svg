@@ -2,9 +2,6 @@
 <title>B2b · Will the door close?</title>
 <desc>Top view. Cut out the 27 by 25 shelf. Try both turns with an edge against the same back wall. Each square represents one millimeter in CAD.</desc>
 <defs>
-  <pattern id="grid" x="42" y="202" width="8" height="8" patternUnits="userSpaceOnUse">
-    <path d="M0 .25 H8 M.25 0 V8" stroke="#B5D9D1" stroke-width=".52" fill="none"/>
-  </pattern>
   <pattern id="stop" width="6" height="6" patternUnits="userSpaceOnUse">
     <path d="M-1 1 L1 -1 M0 6 L6 0 M5 7 L7 5" stroke="#E6A074" stroke-width="1.2"/>
   </pattern>
@@ -36,7 +33,21 @@
     <text x="290" y="192" text-anchor="end">TOP VIEW</text>
     <text x="458" y="192" text-anchor="middle">27 across</text>
   </g>
-  <rect id="space" x="42" y="202" width="248" height="208" fill="url(#grid)" stroke="#047464" stroke-width="1"/>
+  <!-- Use the same point coordinates as the cutout. A tiling pattern can
+       acquire a different pitch when the print pipeline converts units. -->
+  <path id="grid" stroke="#B5D9D1" stroke-width=".52" fill="none" d="
+    M50 202V410 M58 202V410 M66 202V410 M74 202V410 M82 202V410
+    M90 202V410 M98 202V410 M106 202V410 M114 202V410 M122 202V410
+    M130 202V410 M138 202V410 M146 202V410 M154 202V410 M162 202V410
+    M170 202V410 M178 202V410 M186 202V410 M194 202V410 M202 202V410
+    M210 202V410 M218 202V410 M226 202V410 M234 202V410 M242 202V410
+    M250 202V410 M258 202V410 M266 202V410 M274 202V410 M282 202V410
+    M42 210H290 M42 218H290 M42 226H290 M42 234H290 M42 242H290
+    M42 250H290 M42 258H290 M42 266H290 M42 274H290 M42 282H290
+    M42 290H290 M42 298H290 M42 306H290 M42 314H290 M42 322H290
+    M42 330H290 M42 338H290 M42 346H290 M42 354H290 M42 362H290
+    M42 370H290 M42 378H290 M42 386H290 M42 394H290 M42 402H290"/>
+  <rect id="space" x="42" y="202" width="248" height="208" fill="none" stroke="#047464" stroke-width="1"/>
   <path d="M40 200 H292" stroke="#182F3D" stroke-width="4"/>
   <rect x="42" y="410" width="248" height="14" fill="url(#stop)"/>
   <path d="M42 410 H290" stroke="#A43B11" stroke-width="2"/>
