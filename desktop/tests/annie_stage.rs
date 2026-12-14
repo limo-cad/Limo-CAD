@@ -2011,23 +2011,7 @@ fn annie_motion_samples() {
     private_run("motion/Travel390", |t| {
         check_shorter_trip(t);
         let unchanged = t.model();
-        let current = t.ui("inspect", json!({}));
-        let menu = group_control(&current["ui"], "Assembly");
-        t.ui("key", json!({"target":menu["id"],"key":"Enter"}));
-        pause(350);
-        let opened = t.ui("inspect", json!({}));
-        let assembly = opened["ui"]["surfaces"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|s| s["name"] == "workbench-menu")
-            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
-            .find(|c| {
-                c["label"] == "ASSEMBLY" && c["disabled"] != true && !c["expanded"].is_boolean()
-            })
-            .unwrap();
-        t.ui("click", json!({"target":assembly["id"]}));
-        pause(300);
+        open_assembly_panel(t);
         t.click(&["Assembly Motion"]);
         t.capture("motion");
         let times = t
@@ -2043,6 +2027,107 @@ fn annie_motion_samples() {
 
         assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
     });
+}
+
+fn open_assembly_panel(t: &mut Trial) {
+    let current = t.ui("inspect", json!({}));
+    let menu = group_control(&current["ui"], "Assembly");
+    t.ui("key", json!({"target":menu["id"],"key":"Enter"}));
+    pause(350);
+    let opened = t.ui("inspect", json!({}));
+    let assembly = opened["ui"]["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["name"] == "workbench-menu")
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        .find(|c| c["label"] == "ASSEMBLY" && c["disabled"] != true && !c["expanded"].is_boolean())
+        .unwrap();
+    t.ui("click", json!({"target":assembly["id"]}));
+    pause(300);
+}
+
+#[test]
+#[ignore = "Windows Inspect distinguishes a positive gap from contact and overlap at two sample rates"]
+fn standard_help_swept_clearance() {
+    for (theme, scale) in [("light", 1.), ("dark", 1.75)] {
+        private_display("motion/Travel390", theme, scale, |t| {
+            let before = t.model();
+            open_assembly_panel(t);
+
+            t.click(&["Assembly Inspect"]);
+            pause(350);
+            let set = |t: &mut Trial, label: &str, value: &str| {
+                let target = t.control(&[label], None).expect("Inspection field");
+                t.ui("set_value", json!({"target":target,"value":value}));
+                pause(250);
+            };
+            set(t, "Inspection clearance", "0.50");
+            set(t, "Inspection sample rate", "0");
+            assert!(t.control(&["Check swept collisions"], None).is_none());
+            t.capture("bad-rate");
+            set(t, "Inspection sample rate", "20");
+            t.click(&["Stop at first flagged sample"]);
+            for (index, (hz, gap, expected, distance, overlap)) in [
+                (20, 0.5, 0.70, 0.40, 0.),
+                (50, 0.5, 0.68, 0.50, 0.),
+                (50, 0., 0.78, 0., 0.),
+                (20, 0., 0.80, 0., 8.),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                if index == 1 {
+                    set(t, "Inspection sample rate", "50");
+                }
+                if index == 2 {
+                    set(t, "Inspection clearance", "0");
+                }
+                if index == 3 {
+                    set(t, "Inspection sample rate", "20");
+                }
+                t.click(&["Check swept collisions"]);
+                pause(500);
+                let down = scale > 1. && t.control(&["Scroll assembly down"], None).is_some();
+                if down {
+                    t.click(&["Scroll assembly down"]);
+                }
+                t.capture(&format!("swept{index}"));
+                if down {
+                    t.click(&["Scroll assembly up"]);
+                }
+                let request = json!({"study_id":before["assembly"]["motion_studies"][0]["id"],"sample_rate_hz":hz,"clearance_threshold_mm":gap,"stop_at_first":true});
+                let check = t.tool("assembly_swept_collision_check", request.clone());
+                fs::write(
+                    t.directory.join(format!("swept{index}.json")),
+                    serde_json::to_vec_pretty(&json!({"request":request,"report":check})).unwrap(),
+                )
+                .unwrap();
+                assert_eq!(check["exact"], true);
+                let first = &check["events"][0];
+                for (key, value) in [
+                    ("first_time_seconds", expected),
+                    ("last_time_seconds", expected),
+                    ("minimum_clearance_mm", distance),
+                    ("maximum_overlap_volume_mm3", overlap),
+                ] {
+                    assert!(
+                        (first[key].as_f64().unwrap() - value).abs() < 1e-6,
+                        "{key} at {hz} Hz"
+                    );
+                }
+                eprintln!(
+                    "Check {index} {hz}Hz threshold {gap} time {:?} gap {:?} overlap {:?}",
+                    first["first_time_seconds"],
+                    first["minimum_clearance_mm"],
+                    first["maximum_overlap_volume_mm3"]
+                );
+            }
+            t.click(&["Back to model browser"]);
+            pause(350);
+            assert_eq!(before, t.model());
+        });
+    }
 }
 
 fn check_shorter_trip(t: &mut Trial) {
@@ -3647,6 +3732,52 @@ fn standard_help_history_undo() {
         }
         t.capture("undo-complete");
         t.save("Returned");
+    });
+}
+
+#[test]
+#[ignore = "pan and orbit on the scaled native canvas, then recover the pick through Top and Fit"]
+fn standard_help_navigation() {
+    private_display("print-fit", "light", 1.5, |t| {
+        let before = t.model();
+        let initial = t.ui("inspect", json!({}));
+        // Input uses logical client coordinates. Stay inside the reported
+        // canvas and away from the dial and bottom toolbar at 150%.
+        let canvas = initial["ui"]["canvases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "viewport")
+            .unwrap();
+        let x = canvas["x"].as_f64().unwrap() + canvas["width"].as_f64().unwrap() * 0.375;
+        let y = canvas["y"].as_f64().unwrap() + canvas["height"].as_f64().unwrap() * 0.4;
+        t.click(&["Top", "Top view"]);
+        pause(800);
+        t.click(&["Fit"]);
+        t.capture("top");
+        for (shift, name) in [(false, "panned"), (true, "orbited")] {
+            let reply=t.ui("viewport",json!({"gesture":"drag","button":"middle","shift":shift,"point":[x,y],"to":[x+75.,y+45.]}));
+            assert_eq!(reply["value"]["navigation"], true, "{name}");
+            t.capture(name);
+            assert_eq!(before, t.model());
+        }
+        t.click(&["Front", "Front view"]);
+        t.capture("front");
+        t.click(&["Top", "Top view"]);
+        pause(750);
+        t.click(&["Fit"]);
+        t.capture("return-top");
+        t.click(&["Measure"]);
+        t.ui("viewport", json!({"gesture":"move","world":[18.15,10.,8.]}));
+        t.capture("hover");
+        t.ui(
+            "viewport",
+            json!({"gesture":"click","world":[18.15,10.,8.]}),
+        );
+        expect_reading(t, "Copy Diameter: 6.300 mm");
+        t.click(&["Close Measure"]);
+        assert_eq!(before, t.model());
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
     });
 }
 
