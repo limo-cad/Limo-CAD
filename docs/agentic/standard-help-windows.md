@@ -140,7 +140,7 @@ The new guidance is in English. Existing localized model instructions remain ava
 
 ## Coverage and reproducibility
 
-- [The control inventory](../../interface/demonstrations.json) maps 137 enabled catalog controls to 117 guide records. Measure has one model and four illustrated examples. Extrude and Sketch Dimension each have two examples. Two drawing menu aliases share the same material as the corresponding ribbon commands. The finder also includes 39 guides outside those records. The 154 distinct entries include 96 illustrated guides and 58 model examples.
+- [The control inventory](../../interface/demonstrations.json) maps 137 distinct enabled catalog controls to 117 guide records. A control can have several lessons. The Measure command has one model and four illustrated examples in that table. Two drawing aliases share their ribbon lessons. Another 46 illustrated guides cover workflows and context, including rim width, cam lift and print layout parts. The 161 distinct entries are 103 illustrated guides and 58 model examples.
 - Disabled catalog commands (18) are excluded. The inventory tracks 12 areas where dynamic controls still need independent reconciliation. Coverage of an entry in the finder does not establish that every menu, dialog or dynamically created widget offers a book shortcut. Guides describing a feature do not enable that feature.
 - [Shared content](../../crates/help/src/guides.rs) serves the local Help index and MCP. [Drawing](../../crates/help/src/drawing-guides.json) and [workflow](../../crates/help/src/workflow-guides.json) pages keep goals, steps, recovery and comparison answers separate from [native rendering](../../desktop/src/session_bridge/native_interface/controller/files/scripts/preview/diagrams.rs). The 58 model examples use the corresponding [knowledge pages](../../knowledge/concepts) for the additional English material.
 - The Help tests check the enabled and unavailable sets against the catalog. Desktop tests render each illustration at three stages and check that successive layers change visible pixels. The search test looks up every title in its own group.
@@ -333,6 +333,20 @@ Try X **1000 mm** and Y **10 mm**. Predict whether the circle is still 6.3 mm ac
 - Change X to **10 mm** and check again. Or read **Proposed correction**. The signed X, Y and Z amounts tell you how far the group would move along the world axes in millimeters. They are changes to the current placement. Apply the move to the draft and check again.
 - Look for **No layout issues found**. This result concerns the placement. It cannot establish printed clearance, surface quality or a slicer's settings.
 - Choose **Discard edits**, then **Close**. The Windows case `standard_help_print_layout` compares the model before, during and after each route. No slicer or printer is required.
+
+### Check which parts the layout includes
+
+Open a copy of [LidD](../../examples/annie/two-pins/LidD.limo) without Annie. Imagine the two pins are still good. **Named Views → View purpose → Print layout** makes **Parts** available. Choose a printer bed for the check. The exercise uses a local bed and needs no device.
+
+| Decision | Smallest useful action | How to tell |
+| --- | --- | --- |
+| Is one part enough information? | Try **Only** beside B3, then **Check layout**. | One copy is in and two are out. The included copy is a pin. |
+| What if the last part is removed? | **Exclude** B3 and check. Return to **Layout**. | The plate is empty. Moving a group cannot put a missing body back. |
+| Which part replaces the lid? | In **Parts**, include B1 alone and check. | The total matches the pin trial. This time the B1 row accounts for the included copy. |
+| Is that what I see on screen? | Choose **Preview** in Parts. | Look for the two holes and no pins. Choose **Back to view** before changing membership again. |
+| What if one body appears twice? | In [TwoLids](../../examples/annie/two-pins/TwoLids.limo), choose **Only** on B1. | The two lid placements share a body. Check that both copies are included. |
+
+**Include all** requests every body. **Check layout** counts copies using the resolved visibility and mesh selection. A checked count measures membership. Use the main layout report for bed and overlap warnings. Two overlapping bounding boxes may contain separated solids. Compare with Assembly → Inspect before treating the warning as interference. **Discard edits** returns to the original view settings. **Parts → Help** or **Find a tool → reprint** opens the illustrated comparison, also available locally as `guides.print_parts`.
 
 ## Check a moving gap
 

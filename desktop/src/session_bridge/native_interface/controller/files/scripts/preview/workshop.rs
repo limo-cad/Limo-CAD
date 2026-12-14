@@ -106,6 +106,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("P2", 18, None),
     sheet!("R1", None, None),
     sheet!("F1", 25, Some("annie-two-pins")),
+    sheet!("F1b", None, None),
 ];
 impl Sheet {
     fn offers_kit(&self) -> bool {
@@ -143,6 +144,8 @@ impl Sheet {
             "D1c" if matches!(step, Some(4 | 5)) => &["TwoPasses", "Back"],
             "D1c" => &["Hold", "Back"],
             "F1" => &["LidA", "LidD", "LidE"],
+            "F1b" if matches!(step, Some(4 | 5)) => &["TwoLids"],
+            "F1b" => &["LidD"],
             _ => &[],
         }
     }
@@ -384,7 +387,7 @@ pub(super) fn choose(
             let entry = sheet(i)?;
             let export = match entry.key {
                 "B2b" | "B2c" => Export::Shelves,
-                "F1" => Export::Lids,
+                "F1" | "F1b" => Export::Lids,
                 _ if entry.offers_kit() => Export::Cart,
                 _ => return Err("Choose a worksheet with companion models".into()),
             };
@@ -1117,6 +1120,7 @@ pub(super) fn paint(
                     )?;
                 }
                 let (caption, choice) = match entry.key {
+                    "F1b" => ("Save lids", Choice::Companions(i)),
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
                     "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),

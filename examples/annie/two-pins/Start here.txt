@@ -3,13 +3,22 @@ F1    Can the lid drop straight down over BOTH pins?
 Keep your fingers a fixed distance apart. Have someone move the paper lid
 under them. Which way would you lengthen the opening for your second finger?
 Try the sheet in Help > Annie’s workshop > F1. Open CAD job starts a guided
-copy of C when Annie is on. The six files here are for your own experiments.
+copy of C when Annie is on. The six lid studies are for your own experiments.
 
 Open each pair in Limo CAD. Save your changes under new names.
 Choose +Z for Top, ASSEMBLY (blocks beside Joint), Inspect. Keep all three
 bodies visible. Set Clearance to 0.4 mm. Choose Check current. Body1 is the
 lid. Body2 and Body3 are the pins. The models already show them together.
 Do not print all three as a single part.
+
+F1b    Did we pack the right part?
+
+Only the lid needs replacing. With LidD open, choose Named Views, then
+Print layout and a printer bed. Choose Parts. Compare Only on B3 with
+Only on B1. Check layout after each choice. Which order includes the lid?
+Try TwoLids for a new order of two lids and no pins. Does the same choice
+give the same number of copies? Return to Layout to preview the draft.
+Use Back to view and Discard edits. No printer is needed.
 
 A and F    Measure the distance between centers. Are the widths enough?
 B and C    Same slot, turned. Which pin needs room, and in which direction?

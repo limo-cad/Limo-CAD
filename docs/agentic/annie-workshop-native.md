@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, D1, D1b, D1c and F1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, D1, D1b, D1c, F1 and F1b. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -91,6 +91,10 @@ In **C3** choose **Read steps**, open **pin-fit-ladder** and measure an inner ri
 Choose **C1b → FitCoupon**. Look from **Top**. In **Check → Section Analysis**, choose XY at Z = 4 mm and **Compare → Mid Y → Keep line**. Before each move, ask where a finger following the line would reach empty space. Press **Y −** twice, pausing each time. Did the hole change? Choose **Restore**. Close the cut and use **Measure** on a round edge. The shortest path you saw is a poor guide to the diameter.
 
 Return to the sheet. In **OpeningA** and **OpeningB**, put the line at Y = 7 mm on the same cut. Let the learner argue for “both”, “neither” or just one before checking. [Partner notes and the geometric check](../../assets/annie/learning/tutor/fit.md#can-a-line-miss-a-hole) explain why a tiny difference matters near the rim. A printed fit still needs a supervised trial.
+
+## Did we pack the right part?
+
+**F1b** can follow the two-pin lesson or stand alone. Use the [paper bed and parts](../../assets/annie/learning/output/pdf/did-we-pack-the-right-part.pdf) to show how two different orders can have the same total. **Read steps → Try in CAD** opens LidD. **New problem** offers TwoLids. Choose **Save lids** for a folder of editable models. The [partner notes](../../assets/annie/learning/tutor/fit.md#f1b--did-we-pack-the-right-part) and [layout controls](standard-help-windows.md#check-which-parts-the-layout-includes) support the same task without speech or Annie.
 
 ## When a learner interrupts
 

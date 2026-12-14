@@ -1567,7 +1567,7 @@
     },
     {
       "id": "print-intent-handoff",
-      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Modifiers, multi-part exclusion, export dialogs, slicer handoffs and physical checks remain open.",
+      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Parts compares a pin-only draft with a lid-only draft, an empty plate and two placed copies of one body. It reports resolved membership, separately from bed and bounding-box warnings. Modifiers, export dialogs, slicer handoffs and physical checks remain open.",
       "state": "partial_entry_audit"
     },
     {
@@ -1582,7 +1582,7 @@
     },
     {
       "id": "measure",
-      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. Section Analysis includes menu and ribbon entry, one-body recovery, keeping and restoring probes, on-part comparisons and checking sampled gaps against a measured rim. Pin gap covers circular edge entry, a rejected post, a blind floor, limits, changed tolerances, a revised hole and return from Ask here. Two pins includes moving the panel between picks, sharing an offset, holding pin one centred, rejecting posts and checking the saved pose in Inspect. Multi-body sections, external clipboard and assistive technology remain open.",
+      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. Section Analysis includes menu and ribbon entry, one-body recovery, keeping and restoring probes, on-part comparisons and checking sampled gaps against a measured rim. Pin gap covers circular edge entry, a rejected post, a blind floor, limits, changed tolerances, a revised hole and return from Ask here. Two pins includes moving the panel between picks, sharing an offset, holding pin one centred, rejecting posts and checking the saved pose in Inspect. A flat through-bored disk offers rim widths and a reversible Cam lift diagram. Check fixed-axis extrema, a full turn, dual units and the edge-only recovery in standard-help-windows.md. Multi-body sections, external clipboard and assistive technology remain open.",
       "state": "partial_entry_audit"
     }
   ]

@@ -742,7 +742,7 @@
     "steps": [
       "Open Named Views in Browser. Set View purpose to Print layout and pick a bed. Choose Parts. Which body is the lid? Check the names before choosing.",
       "Choose Only on the lid row. This requests every copy of that body. Check layout. One copy in and two out could also mean you picked just one pin.",
-      "Read the checked number beside each body. Return to Layout for warnings. Preview draft to see what is visible. Go back and discard the edits to undo."
+      "Read the count beside each body. Choose Preview. Do you see the holes? Use Back to view, then Layout for warnings. Discard edits to undo."
     ],
     "fix": "Empty plate? Choose Include beside the missing body and check again. If a copy stays hidden, check its parent in the assembly. Moving parts cannot restore it.",
     "change": "You need both pins. One design uses two bodies. Another repeats one pin body twice. Will Only on a pin give you both copies in each design?",
