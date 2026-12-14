@@ -25,8 +25,8 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [A1](../../assets/annie/learning/tutor/look.md#a1) | Which view shows the missing side? | None | Learn or Scripts → Look around a part |
 | [A2](../../assets/annie/learning/tutor/look.md#a2) | Which measurement decides the fit? | A1 or prior navigation | Find the solid |
 | [A2b](../../assets/annie/learning/tutor/look.md#a2b) | Does the last reading belong to what I just picked? | A2 or a partner | Open the [coupon](../../examples/annie/print-fit.limo) as a file → Ask here |
-| [A2c](../../assets/annie/learning/tutor/look.md#a2c) | Both say six. Will the pin go in? | A2 or a partner | Help → Annie’s workshop → A2c → Save 3D kit. [Print the number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). |
-| [A2d](../../assets/annie/learning/tutor/look.md#a2d) | Which way is X? Does a link need replacing? | Pick a corner, or point while a partner drives | [Mark the endpoints](../../assets/annie/learning/sheets/A2d.svg). Help → Annie’s workshop → A2d → Save 3D kit. Try QuarterTurn, then TwoStops. |
+| [A2c](../../assets/annie/learning/tutor/look.md#a2c) | Both say six. Will the pin go in? | A2 or a partner | Choose OpeningA, OpeningB and FitPin on A2c. [Print the number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). |
+| [A2d](../../assets/annie/learning/tutor/look.md#a2d) | Which way is X? Does a link need replacing? | Pick a corner, or point while a partner drives | [Mark the endpoints](../../assets/annie/learning/sheets/A2d.svg). On A2d choose QuarterTurn, then return for TwoStops. |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
 | [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Help → Annie’s workshop → B2b or Next lesson after B2 |
@@ -34,6 +34,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
+| [C1b](../../assets/annie/learning/tutor/fit.md#can-a-line-miss-a-hole) | Does a short gap mean we should widen the hole? | A2 or a partner | [Open FitCoupon from C1b](annie-workshop-native.md#should-we-widen-it). Move one line. Challenge the answer with OpeningA and OpeningB. |
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
 | [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Help → Annie’s workshop → C3 → Open CAD job |
 | [C3b](../../assets/annie/learning/tutor/fit.md#c3b) | Where will the printer have to make a roof? | A1 and C1 | Help → Annie’s workshop → C3b → Open CAD job |

@@ -4,13 +4,21 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
+**Try a part.** Some sheets show a row of model names. Choose a name to open an editable copy in its own tab. Your starting tab stays open. Save the copy under a new filename to keep changes. Choose **Help → Annie’s workshop** to return to that sheet for the next part. Choose **Contents** for another activity. A fresh copy lets two people try different edits without having to agree first. Opening a part gives no course credit.
+
 **Open CAD job** appears on sheets with a practice script. Turn on Annie if you want the guided prompts. Review the script and choose **Run in new design**. A drawing on a worksheet can be enlarged for pointing or cutting. The values on the actual CAD part govern the CAD exercise.
 
 **Save 3D kit** on Contents writes a new **Annie Cart Shop** folder. Open the [guide](../../examples/annie/print/README.md) before showing the two alternatives. A learner can make a good decision by rejecting both. The 3MF files are printable geometry. The adult chooses the profile and controls the printer.
 
 ## Both say six
 
-Open **A2c · Both say six** with Annie off. Choose **Print sheet** for the [number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). This supplement prints separately from the 26-page book. **Save 3D kit** on the sheet also creates the cart folder. Use copies of OpeningA, OpeningB and FitPin in ordinary tabs. A partner can manage the files while the learner points to a mark and explains the choice. See [the teaching notes](../../assets/annie/learning/tutor/look.md#a2c) for prompts, alternate sizes and what to record. This exercise has no automatic score.
+Open **A2c · Both say six** with Annie off. Choose **Print sheet** for the [number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). This supplement prints separately from the 26-page book. **Save 3D kit** on the sheet also creates the cart folder. Choose **OpeningA** on the sheet. Return to the sheet for **OpeningB** and **FitPin**. Each gets its own tab. A partner can manage the files while the learner points to a mark and explains the choice. See [the teaching notes](../../assets/annie/learning/tutor/look.md#a2c) for prompts, alternate sizes and what to record. This exercise has no automatic score.
+
+## Should we widen it?
+
+Choose **C1b → FitCoupon**. Look from **Top**. In **Check → Section Analysis**, choose XY at Z = 4 mm and **Compare → Mid Y → Keep line**. Before each move, ask where a finger following the line would reach empty space. Press **Y −** twice, pausing each time. Did the hole change? Choose **Restore**. Close the cut and use **Measure** on a round edge. The shortest path you saw is a poor guide to the diameter.
+
+Return to the sheet. In **OpeningA** and **OpeningB**, put the line at Y = 7 mm on the same cut. Let the learner argue for “both”, “neither” or just one before checking. [Partner notes and the geometric check](../../assets/annie/learning/tutor/fit.md#can-a-line-miss-a-hole) explain why a tiny difference matters near the rim. A printed fit still needs a supervised trial.
 
 ## When a learner interrupts
 

@@ -43,6 +43,16 @@ const KIT: &[(&str, &[u8])] = &[
     ),
 ];
 
+/// Use exactly the archives that Save 3D kit writes. The worksheet chooses
+/// the names. No file path or learner document is used as a template.
+pub(super) fn model(stem: &str) -> Result<&'static [u8], String> {
+    KIT.iter()
+        .chain(SHELVES)
+        .find(|(name, _)| name.strip_suffix(".limo") == Some(stem))
+        .map(|(_, bytes)| *bytes)
+        .ok_or_else(|| "Choose a model from this worksheet".into())
+}
+
 pub(super) fn summary() -> String {
     let count = |extension: &str| {
         KIT.iter()

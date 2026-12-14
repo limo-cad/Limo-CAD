@@ -231,6 +231,73 @@ fn remember_view(world: &mut World, owner: &DocumentContext) {
     }
 }
 
+/// Rebuild a bundled model before changing the active document. Just like
+/// Creative drafts, these copies start unsaved and have no project path.
+fn open_workshop_copy(
+    world: &mut World,
+    owner: &DocumentContext,
+    name: &'static str,
+    bytes: &'static [u8],
+    opened: impl FnOnce(&mut World) + Send + 'static,
+) -> Result<Value, String> {
+    require_idle_model(world)?;
+    workbench::drawing_editor::guard_document_switch(world, owner)?;
+    let files = world.resource::<Files>();
+    if files.dialog.is_some() || files.picker.is_some() {
+        return Err("Finish the current File dialog first".into());
+    }
+    let receipt = current(world, world.resource::<NativeServices>(), owner)?;
+    let workspace = files.workspace.clone();
+    files.portable_operation.revoke();
+    invalidate_clean_sketch(world, owner);
+    remember_view(world, owner);
+    worker::enqueue_transaction(
+        world,
+        "workshop_copy".into(),
+        move |services, guard| {
+            let archive = limo_cad_project_file::ProjectArchive::decode(bytes.to_vec())
+                .map_err(|e| e.to_string())?;
+            let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
+            let prepared = AppState::new();
+            crate::session_bridge::parse_engine_envelope(
+                prepared.project_load_snapshot(&snapshot),
+            )?;
+            let scene = prepared.solid_scene_snapshot();
+            if !scene.errors.is_empty() || scene.bodies.is_empty() {
+                return Err(format!(
+                    "{name} could not rebuild. The original tab is unchanged."
+                ));
+            }
+            super::annie_creative::call(&prepared, "cad_set_document_name", json!({"name":name}))?;
+            let tab = workspace
+                .lock()
+                .map_err(|_| "Document workspace lock poisoned")?
+                .open_idea_guarded(
+                    &services.bridge,
+                    &services.engine,
+                    &receipt,
+                    &prepared,
+                    || guard.validate(),
+                )?;
+            Ok(NativeMutationResult {
+                context: tab.owner,
+                engine_revision: tab.revision,
+                value: json!({"workshop_copy":name}),
+            })
+        },
+        move |world, services, result| {
+            let result = result?;
+            opened(world);
+            Ok(finish_document_transition(
+                world,
+                services,
+                "workshop_copy",
+                result,
+            ))
+        },
+    )
+}
+
 pub(super) fn open_annie_idea(
     world: &mut World,
     receipt: DocumentReceipt,
