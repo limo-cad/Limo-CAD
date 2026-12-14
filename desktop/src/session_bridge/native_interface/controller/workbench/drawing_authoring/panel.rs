@@ -759,7 +759,9 @@ pub(super) fn paint(
     let message = if !e.message.is_empty() {
         &e.message
     } else if e.dirty() {
-        if reading.is_some() {
+        if let Some(hint) = super::fields::radial_tolerance_hint(&e.fields) {
+            hint
+        } else if reading.is_some() {
             "Apply to change the sheet label or Reset to go back."
         } else {
             "Apply or reset before editing another item"

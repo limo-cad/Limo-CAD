@@ -476,6 +476,33 @@ fn get(fields: &[Field], id: Id) -> Result<&Field, String> {
 fn text(fields: &[Field], id: Id) -> Result<&str, String> {
     Ok(&get(fields, id)?.text)
 }
+/// The editor keeps tolerances as offsets in the dimension's own direction.
+/// Switching to a radius changes the corresponding diametral limits.
+pub(super) fn radial_tolerance_hint(fields: &[Field]) -> Option<&'static str> {
+    let mode = get(fields, Id::Mode).ok()?;
+    if !matches!(mode.kind, Kind::Choice(Choice::Radial(_))) || mode.text == mode.original {
+        return None;
+    }
+    let tolerance = get(fields, Id::Tolerance).ok()?;
+    if tolerance.text == "none"
+        || tolerance.text != tolerance.original
+        || fields
+            .iter()
+            .any(|f| matches!(f.id, Id::Upper | Id::Lower) && f.text != f.original)
+    {
+        return None;
+    }
+    let upper = number(fields, Id::Upper).ok()?;
+    if upper == 0. && (tolerance.text == "symmetric" || number(fields, Id::Lower).ok()? == 0.) {
+        return None;
+    }
+    Some(if mode.text == "radius" {
+        "Same hole limits? Halve the tolerance in More fields."
+    } else {
+        "Same hole limits? Double the tolerance in More fields."
+    })
+}
+
 pub(super) fn visible(fields: &[Field]) -> Vec<usize> {
     let tolerance = text(fields, Id::Tolerance).is_ok_and(|v| v != "none");
     let dual = text(fields, Id::Dual) == Ok("true");

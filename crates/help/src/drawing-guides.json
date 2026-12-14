@@ -213,7 +213,7 @@
     "id": "drawing_diameter",
     "group": "Drawings",
     "title": "Diameter dimension",
-    "goal": "Show the full width of a hole on paper. Would changing the label to Radius make the hole smaller?",
+    "goal": "Show the full width of a hole on paper. Why is there no circle to label in the front view?",
     "steps": [
       "In Drawing, choose New Sheet if needed. Add a view looking straight into the hole. If the radius is 4 mm, predict the width.",
       "Choose Diameter. Pick the highlighted circular edge on paper. Read On sheet in the editor, then follow the leader to check which ring it measures.",
@@ -222,7 +222,7 @@
     "fix": "No highlighted ring? A side view can hide the circle. Use Sheet setup and add a face-on view. Reset annotation drops a field change before you apply it.",
     "change": "A new drawing says R5. A second drawing says diameter 10 mm. Must the holes be different? What if the first one said R4?",
     "art": "diameter",
-    "answer": "R5 and diameter 10 specify the same width. R4 means 8 mm across. Zooming the paper changes neither reading."
+    "answer": "R5 and diameter 10 give the same nominal width. R4 means 8 mm across. For the same limits, diameter ±0.10 needs radius ±0.05."
   },
   {
     "id": "drawing_radius",

@@ -172,6 +172,16 @@ For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod
 
 **A fresh order.** Skip hints and answers. Use [LargerBore](../../../../examples/annie/mass/LargerBore.limo), a 6.30 mm pin and ±0.05 mm on both diameters. Ask for a decision about mixed parts under the original rule. Have a partner check the limiting pairs privately. The interval runs from 0.20 to 0.40 mm inclusive. Ask what evidence could overturn a promise about real prints. Keep a demonstration, a supported try and an independent explanation on separate lines of [the partner record](../output/pdf/partner-record.pdf). Leave the last one open if the partner already showed this order.
 
+### Does the shop still have the same order?
+
+Open a copy of [CirclePage](../../../../examples/annie/CirclePage.limo) in Drawing. Find the round opening in the Top view. Trace across it with one finger, then go from the middle to the edge. “If I tell the shop about only half the trip, which numbers should I halve?” Wait for a prediction. Accept pointing, crossing out a number or sketching a line.
+
+Select the arrow's dimension. Read **On sheet** together. Change **Dimension type** from Diameter to Radius. Try **Reset annotation** to keep the old order, then switch again and apply. The circle stays put. Ask whether both orders would accept a 6.48 mm hole. If someone thinks they must agree, try drawing two radii end to end. If needed, show the largest allowed radius and let the learner finish the trip.
+
+**Partner check.** ⌀6.30 ±0.10 allows 6.20 through 6.40 mm. R3.15 ±0.10 allows 3.05 through 3.25 mm from centre to rim, so 6.10 through 6.50 mm across. Only the second accepts 6.48. In **More fields**, change **Upper tolerance** to 0.05 and apply. Check both ends again. The shop has the old limits back. The model never changed.
+
+**Another order.** A wheel drawing says R4.00 ±0.03 mm. A vendor offers ⌀8.00 ±0.03 mm instead. Who could use a wheel measuring 8.05 mm across? Ask for an explanation before revealing that only the first order accepts it. Let the learner argue for the tighter order if they can explain why they want it. Keep the example separate from any real printer measurements.
+
 ### When the numbers drift
 
 After C1 or C2c, ask “The pin and the hole can each be a little different. Which two would you pick if you wanted to catch a problem?” We’re testing a proposed limit. The values below are invented for this order. No printer measurements are implied.
