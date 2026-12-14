@@ -397,7 +397,7 @@
     "steps": [
       "In Assembly → Inspect, set Clearance. Choose Check current for this pose or Swept study for a saved motion.",
       "Read the gap for each measured pair. A 0.40 mm gap trips a limit of 0.40 or 0.50 mm. The parts are still apart.",
-      "Positive overlap means shared volume. First and last are sampled times. The parts can move apart in between."
+      "Positive overlap means shared volume. For time in range, turn off Stop at first. Compare flagged runs. Each run spans consecutive samples."
     ],
     "fix": "Missing pair? Show both parts. Choose them under Body pair and use Measure pair. Zero distance? Check current for overlap volume.",
     "change": "A 3 mm gap can disappear at a 2 mm limit. Predict the reading at 4 mm. Would that change the size of the parts?",

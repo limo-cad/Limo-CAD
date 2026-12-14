@@ -6,7 +6,7 @@ use limo_cad_sketch::{
 };
 use limo_cad_solid::SolidSceneDto;
 
-pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 3] {
+pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
     let quantity = |value: f64| {
         if value > 0. && value < 0.000001 {
             "under 0.000001".to_string()
@@ -26,18 +26,45 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 3] {
             ),
             simple("sweep_missed"),
             simple("sweep_unseen"),
+            simple("sweep_missed"),
         ];
     };
     let pair = first.pair;
     // The first event in ID order can belong to a different pair.
-    let trip = if s.stop_first {
-        simple("sweep_stopped")
-    } else if let Some(event) = s.report.events.iter().find(|e| {
+    let event = s.report.events.iter().find(|e| {
         e.occurrence_a == pair.occurrence_a
             && e.body_a == pair.body_a
             && e.occurrence_b == pair.occurrence_b
             && e.body_b == pair.body_b
-    }) {
+    });
+    let timing = if s.stop_first {
+        simple("sweep_stopped")
+    } else if let Some(runs) = event.and_then(|event| event.runs) {
+        let first = runs.longest_start_seconds;
+        let last = runs.longest_end_seconds;
+        let key = if last == first {
+            "sweep_isolated"
+        } else if runs.run_count > 1 {
+            "sweep_visits"
+        } else {
+            "sweep_run"
+        };
+        card(
+            key,
+            None,
+            &[
+                ("{count}", runs.run_count.to_string()),
+                ("{first}", format!("{first:.4}")),
+                ("{last}", format!("{last:.4}")),
+                ("{span}", format!("{:.4}", last - first)),
+            ],
+        )
+    } else {
+        simple("sweep_missed")
+    };
+    let trip = if s.stop_first {
+        simple("sweep_stopped")
+    } else if let Some(event) = event {
         if event.maximum_overlap_volume_mm3 > 0. {
             card(
                 "sweep_peak",
@@ -89,6 +116,7 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 3] {
         ),
         next,
         trip,
+        timing,
     ]
 }
 
