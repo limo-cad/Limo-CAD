@@ -48,6 +48,10 @@ Open **Help → Annie’s workshop → A2d · Which way is X?** for the partner 
 2. Try Global and Selection 2 under XYZ delta. Point along each positive arrow before calling out your steps. Which number would you send to the person cutting the link?
 3. Start again in `TwoStops.limo`. The link goes from the bottom right corner of the left block to the bottom left corner of the right block, both on top. Decide whether a 20 mm link spans the two marks exactly.
 
+## Which trip will the reader catch?
+
+Use **Help → Annie’s workshop → D1b**. Read the two rules in **Scanner.txt**. The four Scan models in the kit are editable motion studies. Keep D for a new prediction. These are model checks only. No print is needed.
+
 ## Room for the banner
 
 Open **Help → Annie’s workshop → D1 · Room for the banner** for the paper trip. Make copies of `slider-stop.limo` and `Travel390.limo`. Both are editable CAD studies with no print mesh.

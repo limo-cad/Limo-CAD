@@ -323,6 +323,11 @@ pub(super) fn paint(
     }
     #[cfg(feature = "experimental-ui-widgets")]
     p.widgets.tab_group(p.world, &["tab-0", "tab-1", "tab-2"]);
+    // Compact Ask here leaves room for the title and tabs. Keep the
+    // current inspection page and never layer scroll buttons over the tabs.
+    if height < 90. {
+        return Ok(());
+    }
     p.top += 64.;
     p.bottom -= 24.;
     p.scroll = state.scroll;

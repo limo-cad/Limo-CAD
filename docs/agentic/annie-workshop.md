@@ -397,6 +397,12 @@ The driven gap closes at 5 mm per second from 4 mm. The latest ideal stop with 0
 
 </details>
 
+### D1b · Did the scanner miss it?
+
+Open [the four scanner studies](../../examples/annie/motion/Scanner.txt) on separate copies or choose **Help → Annie’s workshop → D1b**. Start with A, B and C. Keep D for **New problem**. Use [the sheet](../../assets/annie/learning/output/pdf/did-the-scanner-miss-it.pdf) before the [partner key](../../assets/annie/learning/tutor/motion.md#d1b).
+
+Choose a card trip that gets within 0.80 mm at least once and never closer than 0.50 mm. Use **Assembly → Inspect → Swept study**. At 10 samples per second the same two pictures can hide very different moves. Try a faster sweep and check the turning keyframes. When would a warning mean trouble? When might that same warning be good news?
+
 ## E · The cart shop
 
 After C1, use **Creative** on the verified coupon. Save separate designs for each idea. [Change the promise](../../assets/annie/learning/tutor/cart.md#change-the-promise-then-check-it-in-limo-cad) includes a counterexample in which Annie’s nominal rim passes but a displaced hole fails.

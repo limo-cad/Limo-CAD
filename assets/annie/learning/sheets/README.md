@@ -32,6 +32,7 @@
 | C3c | [Can we mix the boxes?](C3c.svg) · [PDF](../output/pdf/can-we-mix-the-boxes.pdf) | Four strips on the page, SlimPlate and LargerBore | [Guide](../tutor/fit.md#c3c--can-we-mix-the-boxes) | Distinguishes matched sets from interchangeable parts. |
 | C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
 | D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |
+| D1b | [Did the scanner miss it?](D1b.svg) · [PDF](../output/pdf/did-the-scanner-miss-it.pdf) | Two fingers and a pencil | [Partner](../tutor/motion.md#d1b) | Tests a hidden turnaround against two limits. |
 | E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |
 | E2 | [Question the order](E2.svg) · 15 | [Three strips](P2.svg) · 18 | 23 | Explains an impossible order and negotiates one change. |
 | E3 | [The tight cap](E3.svg) · 16 | [Thickness strips](P2.svg) · 18 | 23 | Tests end spacing separately from bore diameter. |
