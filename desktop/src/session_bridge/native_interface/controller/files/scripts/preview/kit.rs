@@ -145,6 +145,7 @@ const LIDS: &[(&str, &[u8])] = &[
     companion!("two-pins", "LidD.limo"),
     companion!("two-pins", "LidE.limo"),
     companion!("two-pins", "LidF.limo"),
+    companion!("two-pins", "TwoLids.limo"),
     companion!("two-pins", "Start here.txt"),
 ];
 
@@ -198,12 +199,12 @@ mod tests {
         std::fs::remove_dir(root).unwrap();
     }
     #[test]
-    fn annie_lids_keep_six_editable_assemblies_and_never_replace_an_edit() {
+    fn annie_lids_keep_editable_assemblies_and_never_replace_an_edit() {
         let root = std::env::temp_dir().join(format!("annie-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&root).unwrap();
         save_lids(&root).unwrap();
         let folder = root.join("Annie Lids");
-        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 7);
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), LIDS.len());
         for (name, bytes) in LIDS {
             let copy = std::fs::read(folder.join(name)).unwrap();
             assert_eq!(&copy, bytes);

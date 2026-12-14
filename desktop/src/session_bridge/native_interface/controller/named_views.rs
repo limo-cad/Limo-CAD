@@ -139,6 +139,13 @@ pub(crate) fn cancel(
             owner: owner.clone(),
             revision,
         };
+        if world
+            .get_resource::<State>()
+            .is_some_and(|s| s.owner.as_ref() == Some(owner) && s.parts.is_some() && s.previewing)
+        {
+            let restored = restore_preview(world, &receipt)?;
+            return Ok(json!({"preview_restored":restored,"draft_retained":true}));
+        }
         if let Some(mut state) = world
             .get_resource_mut::<State>()
             .filter(|s| s.owner.as_ref() == Some(owner) && s.parts.is_some())

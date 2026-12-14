@@ -13,10 +13,12 @@ pub(crate) enum Action {
 }
 
 pub(super) fn choose(state: &mut State, engine: &AppState, choice: Action) -> Result<(), String> {
-    if state.previewing
-        || state.draft.is_none()
-        || state.parts.is_some() == (choice == Action::Open)
-    {
+    let allowed = match choice {
+        Action::Open => state.parts.is_none() && !state.previewing,
+        Action::Page(_) => state.parts.is_some(),
+        _ => state.parts.is_some() && !state.previewing,
+    };
+    if !allowed || state.draft.is_none() {
         return Err("Return to the current print layout".into());
     }
     match choice {
@@ -63,6 +65,8 @@ pub(super) fn paint(
 ) -> Result<(), String> {
     let theme = native_viewport::ui::theme(world);
     let busy = worker::busy(world);
+    let preview = state.previewing;
+    let locked = presentation_locked(world);
     let scene = engine.solid_scene_snapshot();
     let bodies = &scene.bodies;
     let draft = state.draft.as_ref().ok_or("Create a named view")?;
@@ -88,7 +92,7 @@ pub(super) fn paint(
         error.clone()
     } else if let Some(r) = report {
         format!(
-            "Checked copies   ·   {} in   ·   {} out",
+            "Checked   ·   {} included   ·   {} excluded",
             r["printable_instances"], r["excluded_instances"]
         )
     } else {
@@ -135,7 +139,7 @@ pub(super) fn paint(
         "← Layout",
         parts(Action::Back),
         [10., 7., 86.],
-        false,
+        preview,
     )?;
     press(
         world,
@@ -148,7 +152,7 @@ pub(super) fn paint(
         [w - 65., 7., 55.],
         false,
     )?;
-    let bw = (w - 26.) * 0.5;
+    let bw = (w - 32.) / 3.;
     press(
         world,
         "parts-all",
@@ -156,7 +160,7 @@ pub(super) fn paint(
         "Include all",
         parts(Action::All),
         [10., 66., bw],
-        bodies.is_empty(),
+        bodies.is_empty() || preview,
     )?;
     press(
         world,
@@ -165,7 +169,27 @@ pub(super) fn paint(
         "Check layout",
         NativeCommand::NamedView(generation, Command::Check),
         [16. + bw, 66., bw],
-        false,
+        preview,
+    )?;
+    press(
+        world,
+        "parts-preview",
+        if preview {
+            "Restore view from parts preview"
+        } else {
+            "Preview layout parts"
+        },
+        if preview { "Back to view" } else { "Preview" },
+        NativeCommand::NamedView(
+            generation,
+            if preview {
+                Command::Back
+            } else {
+                Command::Preview
+            },
+        ),
+        [22. + 2. * bw, 66., bw],
+        locked,
     )?;
     let stop = (first + capacity).min(bodies.len());
     let footer = h - 36.;
@@ -213,11 +237,11 @@ pub(super) fn paint(
         press(
             world,
             &format!("parts-switch-{id}"),
-            &format!("{change} all copies of {name}"),
+            &format!("{change} all copies of {name} · {detail}"),
             change,
             parts(Action::Include(id, !included)),
             [w - 145., top + 8., 73.],
-            false,
+            preview,
         )?;
         press(
             world,
@@ -226,7 +250,7 @@ pub(super) fn paint(
             "Only",
             parts(Action::Only(id)),
             [w - 66., top + 8., 56.],
-            false,
+            preview,
         )?;
         labels.push((top, id, caption, detail));
     }
@@ -235,7 +259,11 @@ pub(super) fn paint(
         camera,
         "parts-title",
         chrome::rect(x + 103., y + 11., w - 176., 22.),
-        "Layout parts",
+        if preview {
+            "Draft preview"
+        } else {
+            "Layout parts"
+        },
         14.,
         z,
     );
@@ -278,8 +306,10 @@ pub(super) fn paint(
     }
     let (pad, message) = if bodies.len() > capacity {
         (95., format!("{}–{} of {}", first + 1, stop, bodies.len()))
+    } else if preview {
+        (12., "Back to view restores the assembly.".into())
     } else if report.is_some() {
-        (12., "Back to Layout for warnings and placement.".into())
+        (12., "Preview the parts. Layout shows warnings.".into())
     } else {
         (12., "Only keeps all copies of one body.".into())
     };

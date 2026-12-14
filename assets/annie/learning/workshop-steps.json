@@ -143,6 +143,14 @@
     "Now send spare pins for LargerBore. The hole is 6.6 mm and the pin is 6.3 mm. Both can vary by 0.05 mm either way. Do all pairs meet the same gap rule? The ends count.",
     "The tightest pair leaves 6.55 − 6.35 = 0.20 mm. The loosest leaves 6.65 − 6.25 = 0.40 mm. Every pair meets this size rule. What could still stop a real pin?"
   ],
+  "F1b": [
+    "A lid cracked. The pins are fine. The shop says one part is on the plate. Do we have what we need? What could you check before saying yes?",
+    "Open LidD. In Named Views set View purpose to Print layout. Pick a bed. Open Parts. Choose Only beside one body. Check layout. Which body is in?",
+    "A pin can count as one too. Try Preview in Parts. Look for the two holes. Back to view lets you keep trying. Can you leave the good pins out?",
+    "Only on B1 keeps one lid. Only on B3 keeps one pin. Both give one copy in and two out. To try again, open Parts, change the choice and check the rows.",
+    "Open TwoLids. The shop needs two lids and no pins. How many bodies will you choose? Predict before you check. Then try an order for both pins and no lids.",
+    "Only on B1 includes both copies of the lid. For both pins choose Only on B2 and Include on B3. Both orders give two in and two out. What else needs checking?"
+  ],
   "F1": [
     "Hold two fingers still like pins. Each fits on its own. Can they both go in together? Try the paper strip. For the CAD job, use the three lids below.",
     "Open LidA. In Top, hide Body2 and Body3. Measure both inside rims. Choose Two pins. Enter 6 mm, spacing 24 mm and gap 0. Show the pins again before Inspect.",

@@ -367,3 +367,19 @@ Start a new example with **Open CAD job** on F1. In the paper puzzle the letters
 - “Let's make every hole a little bigger.” The tight case improves. The loose case gets worse. Let them suggest sorting matched pairs, tightening the allowed range or asking for a change of requirement. With holes limited to 6.25 through 6.35 and the same pins, the extremes are 0.20 and 0.40 exactly. We have no allowance left for errors outside these assumptions.
 
 Keep interchangeability, observed fit and manufacturing capability separate. Matching selected pairs could be useful if the customer accepts it. It gives up the promise that *any* pair works. See [combining size variations](../../../../knowledge/machine-design/concepts/tolerance-stackup-intro.md).
+
+### F1b · Did we pack the right part?
+
+Use F1 or point out the flat lid and two round pins on LidD first. **Body** means the shape we made. A placed copy is an **occurrence**. Several occurrences can use the same body. The decision is what to include in a replacement order.
+
+**Offer a job.** “I kept the two pins. I broke the lid. The shop packed one part. Should I pay for it?” Let the learner ask what is in the box. Make room for a “maybe.” At five, use the first three [paper cards](../output/pdf/did-we-pack-the-right-part.pdf) and play shop. A partner picks a card and hides it. Can the buyer find out what they got by counting? At eight, record an independent prediction before opening Parts. Invite the learner to propose the smallest check that could prove them wrong.
+
+**Follow their rule.** If the learner trusts a total of one, put a pin on the plate. If they want to delete both pins, ask how we would check the assembled fit tomorrow. If they count only the shapes they can see, leave the original assembly on screen and change the layout draft. Which picture belongs to this order? Choose **Preview** in Parts, then **Back to view** to compare.
+
+**Show me.** On a copy of LidD, open **Browser → Named Views**. Set **View purpose** to **Print layout**, select a virtual bed, then open **Parts**. Choose **Only** for B3. **Check layout** includes one pin and leaves out the other pin and the lid. **Exclude** the remaining pin and check the empty result. Now **Include** B1 and check again. Both single-part orders count one copy in and two out. The row and the two holes in the preview identify the lid. Discard the draft after the comparison.
+
+**Hand over a different job.** Give the partner the star card. Ask for two lids with no pins, then for two pins with no lids. They can answer by pointing to body numbers, drawing a delivery note or using **New problem → TwoLids**. Ask before showing the next paragraph. Record what they noticed first, their reason, and exactly which clue helped. If they saw the solution, keep independent transfer for a fresh order.
+
+In TwoLids the two copies of B1 share a definition. **Only** on B1 includes both. For the pin order choose **Only** on B2 and **Include** on B3. Check for zero lids and both pins. Either order counts two in and two out. For a stretch, ask for just one lid. The body switch affects both copies. Return to LidD for that order. Could a design with two separate lid bodies give a different answer?
+
+**Question the evidence.** A placement check can flag overlapping boxes even when a pin sits inside a hole. Compare the result with **Assembly → Inspect** on the assembled LidD. The boxes alone cannot prove solid interference. Included parts may still need moving or reorienting. Keep any later adult-supervised print separate on R1 with material, machine, settings, orientation, actual fit and what to change. These exercises send no jobs.
