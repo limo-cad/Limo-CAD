@@ -129,6 +129,7 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::History(HistoryCommand::Rollback(_) | HistoryCommand::RollbackMarker) => "history",
         N::History(
             HistoryCommand::Edit(_)
+            | HistoryCommand::Trace(_)
             | HistoryCommand::Rename(_)
             | HistoryCommand::Reorder { .. }
             | HistoryCommand::Delete(_),

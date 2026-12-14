@@ -162,6 +162,18 @@ Have a learner lay a paper rectangle between a back line and a folded door. Leav
 
 **Try it outside a lesson.** Open a copy of the [saved coupon](../../../../examples/annie/print-fit.limo) with Annie on. Ask which part of the story would disappear if you went back one step. Choose **Previous feature**, then **Ask here → History**. “Where did my hole go?” Look at the marker together. Have the learner choose whether to edit the sketch or move the marker. Choose **Next feature**. The hole reappears without a second cut. Ask how a switched-off step would change the diagnosis. Check the suppression setting before changing dimensions.
 
+### What has to come first?
+
+Take the outline, block and hole drawings from the activity below. Add a fourth card showing a different part. “Give me a job I can start while I’m waiting for the block.” Let a young builder act out drawing, growing and making a hole. An older builder can shuffle the cards and defend two possible orders. If someone says the hole can come first because they can draw a circle, keep that idea. A sketch can mark a center before a solid exists. Removing material needs material.
+
+**Show me.** On a copy of [the fitting sample](../../../../examples/annie/print-fit.limo), right-click the body in the Browser. Follow **Needs** from Hole1 to Extrude1 and on to the sketch. **Back** returns one step. **Find step** points to it in Design History. To start from a feature, right-click it and choose **Trace dependencies**. Annie can also take you there from **Ask here → History**.
+
+**Your call.** “If I make the plate thicker, will the opening get wider too?” Put a finger on the step you would edit and another on the step you would check. If stuck, ask which step owns the circle. Then follow **Used by** once. Agree on a prediction before trying the edit. A step can need the block while keeping its own diameter.
+
+**Check a surprising result.** Use the 30 × 20 × 8 mm sample. Record the 6.3 mm mouth and the view from each end. Change only the extrusion to 9 mm. The original entrance still measures 6.3 mm. The cut starts at the old top and leaves a cap above it. Use XY sections at Z = 4 and 8.5 mm with Probe Y = 10 mm. Keep the first line and compare. Should we widen the hole? Ask the learner which measurement would expose the cap. Restore the extrusion to 8 mm, then check both ends and thickness. [Explore a different starting face](fit.md#a-hole-that-lost-its-exit).
+
+**Fresh challenge.** On a separate copy of [the slider stop](../../../../examples/annie/slider-stop.limo), would moving the Slide sketch earlier cross a required input? Ask for a prediction before opening the trace. Check for a route between the neighbors. Try **Move earlier** on the copy, check the order and use Undo only after a successful move. A refused move adds nothing to undo. A missing direct link alone cannot guarantee success. Ask the learner to show a second legal order or explain what would prevent it. Record help separately from an independent prediction.
+
 ### Keep the picture count honest
 
 Use the [paused design](../../../../examples/scripts/annie-history.limo.jsonc) and three drawings. Draw just an outline on the first, a thick block on the next and the block with an opening on the last. Keep one finger beside the last drawing you can use. Take turns hiding an ending.

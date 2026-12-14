@@ -31,6 +31,9 @@ pub(crate) fn synchronize(
                 state.scroll = 0;
                 state.drag = None;
             }
+            if state.trace.take().is_some() {
+                state.menu = None;
+            }
             let previous = state
                 .snapshot
                 .as_ref()
@@ -365,7 +368,9 @@ pub(crate) fn synchronize(
                 26,
             )?;
         }
-        if let Some(target) = &state.menu {
+        if state.trace.is_some() {
+            trace::paint(world, camera, &mut state, &document, width, height)?;
+        } else if let Some(target) = &state.menu {
             if let Ok(feature) = feature(&document, target.id) {
                 let index = document
                     .features
@@ -373,7 +378,7 @@ pub(crate) fn synchronize(
                     .position(|f| f.id.0 == target.id)
                     .unwrap();
                 let x = target.anchor[0].min((width - 244.).max(4.));
-                let y = (target.anchor[1] - 243.).max(4.);
+                let y = (target.anchor[1] - 272.).max(4.);
                 let scope = "history-menu";
                 state.widgets.backdrop(
                     (world, camera),
@@ -383,7 +388,7 @@ pub(crate) fn synchronize(
                     rect(0., 0., width, height),
                     59,
                 )?;
-                let mut menu_bounds = rect(x, y, 240., 241.);
+                let mut menu_bounds = rect(x, y, 240., 270.);
                 menu_bounds.border = UiRect::all(px(1.));
                 state.widgets.panel(
                     world,
@@ -417,6 +422,11 @@ pub(crate) fn synchronize(
                             || (feature.kind != FeatureKind::Sketch
                                 && super::feature::SolidFormKind::from_feature_kind(feature.kind)
                                     .is_none()),
+                    ),
+                    (
+                        "Trace dependencies",
+                        HistoryCommand::Trace(trace::Action::Open(target.id)),
+                        false,
                     ),
                     (
                         "Rename feature",

@@ -153,6 +153,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::Trace => vec![("Trace dependencies", Annie(Here(Local::Trace)))],
                 bench::Turn::ExplainReading => {
                     vec![("Explain the digits", Annie(Here(Local::ExplainReading)))]
                 }

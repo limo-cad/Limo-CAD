@@ -138,7 +138,7 @@ pub use limo_cad_cam::{
     Siemens828dToolChangePositioning, SpindleDirection, StockBoxDto, WcsOriginSpecDto,
     WorkCoordinateSystemDto, WorkOffset,
 };
-pub use manager::{construction_plane_basis, RetainedSketchSessions, SketchManager};
+pub use manager::{construction_plane_basis, HistoryLinks, RetainedSketchSessions, SketchManager};
 pub use params::{ParamId, ParamKind, ParamTable, Parameter};
 pub use plane::{FaceId, OriginPlane, PlaneBasis, PlaneError, PlaneRef};
 pub use session::{SessionError, SketchSession};

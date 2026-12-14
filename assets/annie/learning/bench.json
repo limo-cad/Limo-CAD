@@ -29,6 +29,14 @@
       "what was the area"
     ],
     "history": [
+      "what uses this",
+      "what depends on this",
+      "what does this depend on",
+      "trace dependencies",
+      "what came first",
+      "what needs this sketch",
+      "why cant i move it earlier",
+      "which step shaped this body",
       "which step",
       "what step",
       "which feature",
@@ -117,6 +125,31 @@
     ]
   },
   "cards": {
+    "links_body": {
+      "title": "Follow this body",
+      "observation": "The last active step that shaped the picked body is {step}.",
+      "action": "Trace its inputs before changing a dimension."
+    },
+    "links_both": {
+      "title": "Follow the links",
+      "observation": "One input is {before}. A later step that needs this one is {after}.",
+      "action": "What would you check after changing this step? Trace one link each way, then measure the result on a copy."
+    },
+    "links_after": {
+      "title": "Where does it lead?",
+      "observation": "One step that needs this one is {after}.",
+      "action": "Predict which part of the result could change. Follow Used by, then check the feature on a copy. A link alone can’t say how much it will move."
+    },
+    "links_before": {
+      "title": "What had to come first?",
+      "observation": "One input is {before}.",
+      "action": "Could you do these two jobs in the opposite order? Follow Needs to find what the earlier step supplies."
+    },
+    "links_none": {
+      "title": "No direct link found",
+      "observation": "I found no direct order links for this step.",
+      "action": "That leaves other questions open. Would the same face still be there after an edit? Check the solid on a copy."
+    },
     "try_section": {
       "title": "Where would you slice it?",
       "observation": "I don’t have a probe reading for this version. Pick a body and open Check → Section Analysis.",
