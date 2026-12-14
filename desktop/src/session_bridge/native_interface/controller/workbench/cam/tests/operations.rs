@@ -288,6 +288,12 @@ fn native_cam_operation_parameter_edits_preserve_geometry_and_unedited_records()
             "conventional",
         ),
         (
+            "plunge2d",
+            json!({"outline":[{"x":0.,"y":0.},{"x":20.,"y":0.},{"x":20.,"y":10.},{"x":0.,"y":10.}],"islands":[],"bottom_z":-2.,"step_down":1.,"step_over":3.,"radial_stock_to_leave":0.2,"axial_stock_to_leave":0.1}),
+            "/radial_stock_to_leave",
+            "0.5",
+        ),
+        (
             "drill",
             json!({"points":[{"x":10.,"y":10.}],"bottom_z":-2.}),
             "/dwell_seconds",

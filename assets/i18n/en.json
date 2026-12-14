@@ -442,6 +442,7 @@
       "flat": "Flat",
       "contour": "2D Contour",
       "pocket": "2D Pocket",
+      "plunge": "Plunge milling",
       "chamfer": "2D Chamfer",
       "drill": "Drill",
       "thread": "Thread",
@@ -1051,6 +1052,12 @@
     }
   },
   "cam": {
+    "plunge": {
+      "loopCount": "Loop count including islands",
+      "loopNumber": "Loop 1 is the outer wall. Others are islands.",
+      "radialStock": "Radial stock to leave",
+      "axialStock": "Axial stock to leave"
+    },
     "workspace": {
       "operationFallback": "Operation {id}",
       "preparingCamMoves": "Preparing CAM moves…",

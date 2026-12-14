@@ -81,10 +81,14 @@ impl Context {
     }
 }
 
+pub(super) fn is_pocket(record: &Value) -> bool {
+    matches!(record["kind"].as_str(), Some("pocket2d" | "plunge2d"))
+}
+
 pub(super) fn supports(record: &Value) -> bool {
     matches!(
         record["kind"].as_str(),
-        Some("contour2d" | "pocket2d" | "chamfer2d" | "drill" | "thread")
+        Some("contour2d" | "pocket2d" | "plunge2d" | "chamfer2d" | "drill" | "thread")
     )
 }
 
@@ -94,7 +98,7 @@ pub(super) fn extend(
     context: &Context,
 ) -> Result<(), String> {
     match draft.record["kind"].as_str().unwrap_or("") {
-        "contour2d" | "pocket2d" | "chamfer2d" => chains::extend(draft, cam, context),
+        "contour2d" | "pocket2d" | "plunge2d" | "chamfer2d" => chains::extend(draft, cam, context),
         "drill" | "thread" => holes::extend(draft, cam, context),
         _ => Ok(()),
     }
@@ -145,7 +149,9 @@ pub(super) fn apply(
         return Err("Resolve model errors before editing CAM geometry".into());
     }
     match record["kind"].as_str().unwrap_or("") {
-        "contour2d" | "pocket2d" | "chamfer2d" => chains::apply(draft, record, units, context)?,
+        "contour2d" | "pocket2d" | "plunge2d" | "chamfer2d" => {
+            chains::apply(draft, record, units, context)?
+        }
         _ => return Ok(false),
     }
     Ok(true)

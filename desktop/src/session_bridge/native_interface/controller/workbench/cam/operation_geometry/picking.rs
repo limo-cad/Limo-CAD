@@ -247,7 +247,7 @@ pub(in super::super) fn snapshot(draft: &Draft) -> Result<SelectionState, String
     if form::text(draft, "/native/ui/operation_section")? != "geometry"
         || !matches!(
             draft.record["kind"].as_str(),
-            Some("contour2d" | "chamfer2d" | "pocket2d")
+            Some("contour2d" | "chamfer2d" | "pocket2d" | "plunge2d")
         )
     {
         return Err("Open contour, chamfer or pocket geometry".into());
@@ -289,7 +289,7 @@ pub(in super::super) fn snapshot(draft: &Draft) -> Result<SelectionState, String
         },
         keys: draft_keys(draft, chain)?,
         reversed: form::text(draft, &format!("{prefix}/reversed"))? == "true",
-        pocket: draft.record["kind"] == "pocket2d",
+        pocket: is_pocket(&draft.record),
         claimed,
         source_epoch: source_epoch(draft, chain)?,
     })

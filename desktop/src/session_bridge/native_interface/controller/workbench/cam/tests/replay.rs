@@ -131,3 +131,156 @@ fn native_cam_cylindrical_model_generation_survives_project_replay() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// Run under LIMO_CAD_KERNEL=limo to exercise named B-rep edges. The same
+/// workflow also has to accept the other backend's numbered edges.
+#[test]
+fn native_cam_plunge_milling_rebuilds_both_loops_and_posts_after_reopen() {
+    let host = AppState::new();
+    // Machine the underside, so the test covers setup-space projection too.
+    for (index, (x0, y0, x1, y1, depth, op)) in [
+        (0., 0., 30., 20., 10., "new_body"),
+        (2., 2., 28., 18., 6., "cut"),
+        (14., 9., 16., 9., 10., "join"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        call(
+            &host,
+            "begin_sketch",
+            json!({"type":"origin_plane","plane":"xy"}),
+        );
+        call(&host, "set_grid_snap", json!({"enabled":false}));
+        let (command, mode) = if index == 2 {
+            ("add_circle", "center_diameter")
+        } else {
+            ("add_rectangle", "two_point")
+        };
+        call(
+            &host,
+            command,
+            json!({"mode":mode,"p1":{"x":x0,"y":y0},"p2":{"x":x1,"y":y1},"ctrl_held":true}),
+        );
+        result(host.engine_call("end_sketch", ""));
+        let targets = if index == 0 { vec![] } else { vec![1] };
+        result(
+            host.solid_extrude(
+                &json!({
+                    "sketch_name":format!("Sketch{}",index+1),"profile_indices":[0],
+                    "operation":op,"extent":{"type":"distance","distance":depth},
+                    "taper_angle_deg":0.,"flip":false,"target_body_ids":targets
+                })
+                .to_string(),
+            ),
+        );
+    }
+    let scene = host.viewport_snapshot().2;
+    assert!(scene.errors.is_empty(), "{:?}", scene.errors);
+    let body = &scene.bodies[0];
+    let mut cam = job();
+    cam.setups[0].body_ids = vec![body.id];
+    cam.setups[0].operations.clear();
+    cam.height_expressions.clear();
+    cam.setups[0].stock.min.z = -10.;
+    cam.setups[0].wcs.origin.y = 20.;
+    cam.setups[0].wcs.y_axis = [0., -1., 0.];
+    cam.setups[0].wcs.z_axis = [0., 0., -1.];
+    cam.tools[0].diameter = 3.;
+    cam.tools[0].name = "3 mm flat end mill".into();
+    let mut draft = creation::draft(
+        Tab::Toolpaths,
+        &cam,
+        creation::Context::new(&scene, &cam).unwrap(),
+    );
+    set(&mut draft, "/native/create/kind", "plunge2d");
+    set(&mut draft, "/native/create/setup_id", "3");
+    set(&mut draft, "/tool_id", "5");
+    creation::seed_choices(&mut draft, &cam).unwrap();
+    for index in 0..=1 {
+        let edge = body
+            .edges
+            .iter()
+            .find(|e| {
+                e.points.iter().all(|p| p.z.abs() < 1e-6)
+                    && if index == 0 {
+                        e.points.iter().all(|p| (p.x - 2.).abs() < 1e-6)
+                    } else {
+                        e.circle.is_some_and(|c| c.closed)
+                    }
+            })
+            .unwrap();
+        if limo_cad_occt::limo_kernel_selected() {
+            assert!(!edge
+                .key
+                .strip_prefix("edge:")
+                .is_some_and(|s| s.parse::<u64>().is_ok()));
+        }
+        if index == 1 {
+            geometry::edit(&mut draft, &cam, "/native/geometry/chain_count", "2");
+        }
+        let prefix = format!("/native/geometry/chains/{index}");
+        geometry::edit(&mut draft, &cam, &format!("{prefix}/source"), "model");
+        geometry::edit(&mut draft, &cam, &format!("{prefix}/mode"), "closed");
+        geometry::edit(
+            &mut draft,
+            &cam,
+            &format!("{prefix}/keys/0"),
+            &format!("edge:{}:{}", body.id.0, edge.key),
+        );
+    }
+    set(&mut draft, "/native/heights/bottom/offset", "4");
+    set(&mut draft, "/step_down", "3");
+    set(&mut draft, "/radial_stock_to_leave", "0.25");
+    set(&mut draft, "/axial_stock_to_leave", "0.25");
+    let (mut cam, selection) = creation::create(&draft, &cam).unwrap();
+    assert_eq!(selection, Selection::Operation(8));
+    let CamOperationDto::Plunge2d {
+        outline, islands, ..
+    } = &mut cam.setups[0].operations[0]
+    else {
+        unreachable!()
+    };
+    assert_eq!(islands.len(), 1);
+    let rim = outline.clone();
+    let island = islands[0].outline.clone();
+    for (a, b) in island.iter().zip(island.iter().cycle().skip(1)) {
+        let clearance = ((a.x + b.x) * 0.5 - 14.).hypot((a.y + b.y) * 0.5 - 11.);
+        assert!((clearance - 2.).abs() < 1e-6, "{clearance}");
+    }
+    // Force the two independent references to replace stale baked points.
+    outline[0].x += 0.1;
+    islands[0].outline[0].x += 0.1;
+    call(&host, "cam_set_document", json!(cam));
+    let generated = call(&host, "cam_regenerate_operation", json!(8));
+    let op = &generated["setups"][0]["operations"][0];
+    assert_eq!(op["outline"], json!(rim));
+    assert_eq!(op["islands"][0]["outline"], json!(island));
+    assert_eq!(op["bottom_z"], -6.);
+    let plan = call(&host, "cam_plan", json!(3));
+    assert!(plan["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["kind"] == "linear" && c["to"]["z"] == -5.75));
+    let project = result(host.engine_call("project_export_model", ""));
+    let replay = AppState::new();
+    result(replay.project_load(&project.to_string()));
+    assert_eq!(
+        result(replay.engine_call("cam_toolpath_statuses", ""))[0]["state"],
+        "current"
+    );
+    assert_eq!(call(&replay, "cam_plan", json!(3)), plan);
+    let posted = call(&replay, "cam_post", json!({"setup_id":3}));
+    assert!(!posted["nc"].as_str().unwrap().is_empty());
+
+    let mut broken = generated;
+    broken["setups"][0]["operations"][0]["islands"][0]["chain_ref"]["keys"][0] =
+        json!("edge:1:missing");
+    call(&replay, "cam_set_document", broken);
+    let before = result(replay.engine_call("cam_document", ""));
+    let err = parse_engine_envelope(replay.engine_call("cam_regenerate_setup", "3")).unwrap_err();
+    assert!(err.contains("island 1"), "{err}");
+    assert_eq!(result(replay.engine_call("cam_document", "")), before);
+    assert!(parse_engine_envelope(replay.engine_call("cam_post", r#"{"setup_id":3}"#)).is_err());
+}
