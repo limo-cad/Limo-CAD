@@ -741,10 +741,10 @@
     "goal": "Reprint just the broken lid. Keep the two good pins off this plate without deleting anything from the design.",
     "steps": [
       "Open Named Views in Browser. Set View purpose to Print layout and pick a bed. Choose Parts. Which body is the lid? Check the names before choosing.",
-      "Choose Only on the lid row. This requests every copy of that body. Check layout. One copy in and two out could also mean you picked just one pin.",
-      "Read the count beside each body. Choose Preview. Do you see the holes? Use Back to view, then Layout for warnings. Discard edits to undo."
+      "Only on a body row asks for all its copies. For a repeated lid choose Pick copies, then Only on one numbered row. Check layout.",
+      "Read the total for each body. Preview. One pin counts as one too. Look for the two holes. Use Back to view and Layout for warnings."
     ],
-    "fix": "Empty plate? Choose Include beside the missing body and check again. If a copy stays hidden, check its parent in the assembly. Moving parts cannot restore it.",
+    "fix": "Empty? Include a missing copy and check again. Still hidden? Check the parent in Assembly. Include all clears copy choices. Discard edits restores the draft.",
     "change": "You need both pins. One design uses two bodies. Another repeats one pin body twice. Will Only on a pin give you both copies in each design?",
     "answer": "Only chooses a body. With two bodies, include the second pin too. With a repeated body, check for two included copies in that row. Check placement separately.",
     "art": "print_parts"

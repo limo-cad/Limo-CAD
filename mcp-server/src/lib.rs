@@ -2419,6 +2419,10 @@ fn named_view_schema() -> Value {
             "visible_body_ids": {"type":"array","items":{"type":"integer","minimum":1}},
             "print_layout": {"type":"boolean","default":false},
             "print_bed": print_bed_schema(),
+            "copy_selections": {"type":"array","description":"Restrict a visible body to these specific assembly occurrences. Omit a body here to request all of its visible copies.","items":object_schema(json!({
+                "body_id":{"type":"integer","minimum":1},
+                "occurrence_ids":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"integer","minimum":1}}
+            }), &["body_id", "occurrence_ids"])},
             "occurrence_offsets": {"type":"array","items":occurrence_offset_schema()},
             "part_offsets": {"type":"array","items":object_schema(json!({
                 "body_id":{"type":"integer","minimum":1},"translation":vector
