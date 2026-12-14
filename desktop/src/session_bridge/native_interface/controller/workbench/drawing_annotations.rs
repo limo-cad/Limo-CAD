@@ -272,6 +272,7 @@ impl CheckedArt {
         }
         let mut mark = super::AnnotationMark {
             id: annotation.id(),
+            label_index,
             part: 0,
             center: [0.; 2],
             size: [0.; 2],
@@ -414,6 +415,7 @@ impl CheckedArt {
             };
             let mut mark = mark.clone();
             mark.part = part;
+            mark.label_index = index;
             mark.center = [label.x as f64, label.y as f64];
             mark.size = [label.width_mm as f64, label.height_mm as f64];
             mark.angle = label.angle;

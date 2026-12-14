@@ -213,16 +213,16 @@
     "id": "drawing_diameter",
     "group": "Drawings",
     "title": "Diameter dimension",
-    "goal": "Specify the full width across a round feature.",
+    "goal": "Show the full width of a hole on paper. Would changing the label to Radius make the hole smaller?",
     "steps": [
-      "Choose a view that shows a circular edge face-on. Predict the width of a hole with a 4 mm radius.",
-      "Choose Diameter and pick the projected circle. Move the saved label outside the hole.",
-      "The diameter symbol should go with 8 mm. Trace the leader back to the intended ring."
+      "In Drawing, choose New Sheet if needed. Add a view looking straight into the hole. If the radius is 4 mm, predict the width.",
+      "Choose Diameter. Pick the highlighted circular edge on paper. Read On sheet in the editor, then follow the leader to check which ring it measures.",
+      "The full width is 8 mm. Try Radius under Dimension type. Apply annotation to show 4 mm. The same edge stays put. Return to Diameter and apply again."
     ],
-    "fix": "A 4 mm reading suggests Radius. With two rings, also check whether you selected the smaller edge.",
-    "change": "What diameter would you expect if the radius grew by 1 mm?",
+    "fix": "No highlighted ring? A side view can hide the circle. Use Sheet setup and add a face-on view. Reset annotation drops a field change before you apply it.",
+    "change": "A new drawing says R5. A second drawing says diameter 10 mm. Must the holes be different? What if the first one said R4?",
     "art": "diameter",
-    "answer": "The radius becomes 5 mm, so the diameter grows by 2 mm to 10 mm."
+    "answer": "R5 and diameter 10 specify the same width. R4 means 8 mm across. Zooming the paper changes neither reading."
   },
   {
     "id": "drawing_radius",
