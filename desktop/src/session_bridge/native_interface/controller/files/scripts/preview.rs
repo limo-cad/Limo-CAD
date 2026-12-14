@@ -79,6 +79,10 @@ pub(crate) enum Action {
 }
 
 impl Action {
+    pub(crate) fn assembly_help(page: &'static str) -> Self {
+        Self::Directory(directory::Choice::Guide(page))
+    }
+
     pub(crate) fn appearance_help() -> Self {
         Self::Directory(directory::Choice::Guide("appearance"))
     }

@@ -26,7 +26,7 @@ A child ready to challenge Annie can start at [Both pins fit](../sheets/F1.svg).
 | “My wheel needs a hole.” | [B3 · draw a hole](shape.md#b3), [B4 · keep a rim](shape.md#b4) | Distinguishes center, radius and diameter. Try C1. |
 | “I broke it.” | [B5 · find what changed](shape.md#b5) | Can ask for evidence that would change the repair. Return to the interrupted job. |
 | “Why won’t it slide?” | [C1 · swap one part](fit.md#c1), [C2 · share the space](fit.md#c2) | Separates a drawing from a test. Can point to the space, then describe whose size changed. |
-| “Can we make a better one?” | [C3 · spend one print](fit.md#c3), [C4 · trap a rail](motion.md#c4), [D1 · leave a margin](motion.md#d1), [D1b · catch a hidden turn](motion.md#d1b) | Chooses a test that could change a decision. Traces allowed and unwanted motion. |
+| “Can we make a better one?” | [C3 · spend one print](fit.md#c3), [C4 · trap a rail](motion.md#c4), [D1 · leave a margin](motion.md#d1), [D1b · catch a hidden turn](motion.md#d1b), [D1c · time a visit](motion.md#d1c) | Chooses a test that could change a decision. Traces allowed and unwanted motion. |
 | “I already know.” | [Cart shop](cart.md) or [a job with the clues removed](return.md) | Accept a new solution if it survives the customer's constraints. Return to one small experiment only where needed. |
 
 For questions about the book box, use [F1 and the two-pin lid](fit.md#f1). For any wheel paired with any rod, try [mixing parts from a box](fit.md#does-one-passing-pair-cover-a-whole-box-of-parts).

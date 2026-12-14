@@ -294,7 +294,34 @@ pub(super) fn paint(
         (false, None),
         Field::None,
     )?;
-    p.text("title", "ASSEMBLY", (width - 110., 5., 100., 22.), 10.);
+    p.text("title", "ASSEMBLY", (110., 5., width - 184., 22.), 10.);
+    let (label, page) = match state.tab {
+        Tab::Structure => ("Assembly structure help", "assembly_workspace"),
+        Tab::Motion if a.motion_studies.is_empty() => ("Assembly motion help", "assembly_motion"),
+        Tab::Motion => ("Motion study help", "assembly_study"),
+        Tab::Inspect if state.studies.review.is_some() => ("Sweep preview help", "assembly_study"),
+        Tab::Inspect => ("Interference and clearance help", "assembly_inspect"),
+    };
+    let surface = match state.tab {
+        Tab::Structure => "assembly/joints",
+        Tab::Motion => "assembly/motion",
+        Tab::Inspect => "assembly/inspect",
+    };
+    let mut help = InterfaceControl::button(surface, label);
+    help.disabled = worker::busy(p.world);
+    p.widgets.button(
+        p.world,
+        p.camera,
+        "assembly-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::assembly_help(page),
+        )),
+        chrome::rect(p.x + width - 68., p.top + 3., 64., 26.),
+        Some(Icon::Book),
+        35,
+    )?;
     for (i, (tab, label)) in [
         (Tab::Structure, "Structure"),
         (Tab::Motion, "Motion"),

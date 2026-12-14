@@ -26,5 +26,16 @@ by 1 s. Build in Creative opens the model browser. Choose Ideas, save the
 draft under a fresh name, return to A and open the other idea. Try a third
 plan by adding a pause before the return. Which key would you move?
 
+D1c    Did it stay long enough?
+
+Hold.limo and Back.limo are separately editable Creative proposals from A.
+Check the first and last keys. Home means the same position as the first key.
+Can a label stay between 0.50 and 0.80 mm away for one continuous 0.10 s
+visit, never get closer, and return home by 1 s? Use a 0.80 mm sweep at
+200 samples per second and inspect the longest run. What could the check miss?
+
+Try TwoPasses.limo with a 0.20 s requirement. Make your bet before you
+check it. Try to repair one copy without changing the outside time limit.
+
 Model exercise only. The drive makes ideal turns. A real mechanism takes time
 to reverse. These checks cannot establish that a physical reader works.

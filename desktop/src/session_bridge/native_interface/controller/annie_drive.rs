@@ -152,11 +152,11 @@ impl Brief {
             json!({"name":format!("Annie · {name}")}),
         )?;
         let evidence = format!(
-            "At {:.4} s, {}. Smallest sampled gap {:.4} mm at {} Hz.",
-            self.turn,
-            if back { "start back" } else { "stay put" },
-            gap,
-            self.rate
+            "The slide {} at {} s. At {} Hz the smallest gap I saw was {} mm.",
+            if back { "turns" } else { "stops" },
+            annie_tutor::mm(self.turn),
+            annie_tutor::mm(self.rate),
+            annie_tutor::mm(gap)
         );
         Ok(Idea {
             motion: true,

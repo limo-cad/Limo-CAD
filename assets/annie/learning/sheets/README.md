@@ -33,6 +33,7 @@
 | C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
 | D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |
 | D1b | [Did the scanner miss it?](D1b.svg) · [PDF](../output/pdf/did-the-scanner-miss-it.pdf) | Two fingers and a pencil | [Partner](../tutor/motion.md#d1b) | Tests a hidden turnaround against two limits. |
+| D1c | [Did it stay long enough?](D1c.svg) · [PDF](../output/pdf/did-it-stay-long-enough.pdf) | Two fingers and a pencil | [Partner](../tutor/motion.md#d1c) | Separates visits and checks the return. |
 | E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |
 | E2 | [Question the order](E2.svg) · 15 | [Three strips](P2.svg) · 18 | 23 | Explains an impossible order and negotiates one change. |
 | E3 | [The tight cap](E3.svg) · 16 | [Thickness strips](P2.svg) · 18 | 23 | Tests end spacing separately from bore diameter. |
