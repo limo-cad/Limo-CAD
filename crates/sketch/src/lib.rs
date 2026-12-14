@@ -84,8 +84,8 @@ pub use dto::{
     ReferenceMidpointDto, ScaleRequest, SegmentRequest, SetDimensionModeRequest,
     SetDimensionStyleRequest, SetGridSnapRequest, SetGridStepRequest, SketchDto, SlotMode,
     SlotRequest, SnapTarget, SplineRequest, ToggleFixBatchRequest, ToolResult, TrackingAxis,
-    TrackingGuideDto, TrimPreviewDto, TrimRequest, UndoResult, ViewCameraDto, ViewPartOffsetDto,
-    ViewportSnapContext,
+    TrackingGuideDto, TrimPreviewDto, TrimRequest, UndoResult, ViewCameraDto, ViewCopySelectionDto,
+    ViewPartOffsetDto, ViewportSnapContext,
 };
 pub use dto::{DimensionPreviewRequest, DimensionTargetRequest};
 pub use edge_selection::{

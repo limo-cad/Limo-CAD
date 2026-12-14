@@ -1738,6 +1738,35 @@ impl SketchManager {
         self.set_named_views(views)
     }
 
+    fn has_view_copy(&self, body: u64, occurrence: u64) -> bool {
+        let structure = &self.assembly.component_structure;
+        structure
+            .occurrences
+            .iter()
+            .find(|o| o.id.0 == occurrence)
+            .and_then(|o| {
+                structure
+                    .definitions
+                    .iter()
+                    .find(|d| d.id == o.component_id)
+            })
+            .is_some_and(|d| d.body_ids.contains(&limo_cad_core::BodyId(body)))
+    }
+
+    fn check_view_copies(&self, view: &NamedViewConfigurationDto) -> Result<(), SessionError> {
+        for order in &view.copy_selections {
+            for &id in &order.occurrence_ids {
+                if !self.has_view_copy(order.body_id, id) {
+                    return Err(SessionError::Solid(format!(
+                        "Occurrence {id} has no body {}. Choose the copies again in Parts.",
+                        order.body_id
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Replace the saved review views. Unknown bodies reject the whole list.
     /// Solid definitions are not modified.
     pub fn set_named_views(
@@ -1755,6 +1784,11 @@ impl SketchManager {
         for view in &mut views {
             view.visible_body_ids.sort_unstable();
             view.visible_body_ids.dedup();
+            self.check_view_copies(view)?;
+            view.copy_selections.sort_by_key(|order| order.body_id);
+            for order in &mut view.copy_selections {
+                order.occurrence_ids.sort_unstable();
+            }
             view.part_offsets.sort_by_key(|offset| offset.body_id);
             view.occurrence_offsets
                 .sort_by_key(|offset| offset.occurrence_id.0);
@@ -1949,6 +1983,7 @@ impl SketchManager {
     ) -> Result<AssemblySolutionDto, SessionError> {
         crate::dto::validate_named_views(std::slice::from_ref(view))
             .map_err(SessionError::Solid)?;
+        self.check_view_copies(view)?;
         let mut solution = limo_cad_assembly::resolve_view_layout(
             &self.assembly.component_structure,
             &self.assembly_solution(),
@@ -1957,7 +1992,8 @@ impl SketchManager {
         .map_err(SessionError::Solid)?;
         let visible: BTreeSet<_> = view.visible_body_ids.iter().copied().collect();
         for pose in &mut solution.instance_body_poses {
-            pose.visible &= visible.contains(&pose.body_id.0);
+            pose.visible &= visible.contains(&pose.body_id.0)
+                && view.includes_copy(pose.body_id.0, pose.occurrence_id.0);
             if let Some(offset) = view
                 .part_offsets
                 .iter()
@@ -3461,6 +3497,18 @@ impl SketchManager {
                     .collect::<Vec<_>>();
                 visible_body_ids.sort_unstable();
                 visible_body_ids.dedup();
+                let mut copy_selections = Vec::new();
+                for mut order in view.copy_selections.iter().cloned() {
+                    order
+                        .occurrence_ids
+                        .retain(|&id| self.has_view_copy(order.body_id, id));
+                    if order.occurrence_ids.is_empty() {
+                        // Never substitute a different copy for a missing one.
+                        visible_body_ids.retain(|&body| body != order.body_id);
+                    } else if retained.contains(&limo_cad_core::BodyId(order.body_id)) {
+                        copy_selections.push(order);
+                    }
+                }
                 let mut part_offsets = view
                     .part_offsets
                     .iter()
@@ -3473,6 +3521,7 @@ impl SketchManager {
                     name: view.name.clone(),
                     camera: view.camera.clone(),
                     visible_body_ids,
+                    copy_selections,
                     part_offsets,
                     occurrence_offsets: view
                         .occurrence_offsets
@@ -7690,6 +7739,7 @@ mod project_tests {
             },
             visible_body_ids: Vec::new(),
             part_offsets: Vec::new(),
+            copy_selections: Vec::new(),
             occurrence_offsets: Vec::new(),
             print_layout: true,
             print_bed: Default::default(),
@@ -7806,6 +7856,7 @@ mod project_tests {
                 body_id: clip.0,
                 translation: [0.0, 14.0, 0.0],
             }],
+            copy_selections: Vec::new(),
             occurrence_offsets: vec![limo_cad_assembly::ViewOccurrenceOffsetDto {
                 occurrence_id: manager.assembly_document().component_structure.occurrences[0].id,
                 translation: [3., 0., 2.],

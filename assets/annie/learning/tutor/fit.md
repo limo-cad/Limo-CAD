@@ -380,6 +380,10 @@ Use F1 or point out the flat lid and two round pins on LidD first. **Body** mean
 
 **Hand over a different job.** Give the partner the star card. Ask for two lids with no pins, then for two pins with no lids. They can answer by pointing to body numbers, drawing a delivery note or using **New problem → TwoLids**. Ask before showing the next paragraph. Record what they noticed first, their reason, and exactly which clue helped. If they saw the solution, keep independent transfer for a fresh order.
 
-In TwoLids the two copies of B1 share a definition. **Only** on B1 includes both. For the pin order choose **Only** on B2 and **Include** on B3. Check for zero lids and both pins. Either order counts two in and two out. For a stretch, ask for just one lid. The body switch affects both copies. Return to LidD for that order. Could a design with two separate lid bodies give a different answer?
+In TwoLids the two copies of B1 share a definition. **Only** on B1 includes both. For the pin order choose **Only** on B2 and **Include** on B3. Check for zero lids and both pins. Either order counts two in and two out.
+
+**Change the order again.** “One lid was in the other box after all. Can we keep just the one with the star?” Invite a prediction. Does it matter which one we keep? The solids are linked, but the placements can differ. In **Pick copies**, use **Only** on B1 · Copy 4. Check layout and preview. In the top view with both lid locations in sight, the upper lid should stay. **By body** should say one of two on B1 and none on B2 or B3. Try Copy 1 instead. What changed and what stayed the same?
+
+Mark one corner of the paper bed as off limits. If one lid is there, can we ship the other without moving it? Ask for one lid and one pin without pointing to a row. Look for the chosen copy, the correct hole pattern and a separate placement check. If you showed a choice first, mark the next try as supported.
 
 **Question the evidence.** A placement check can flag overlapping boxes even when a pin sits inside a hole. Compare the result with **Assembly → Inspect** on the assembled LidD. The boxes alone cannot prove solid interference. Included parts may still need moving or reorienting. Keep any later adult-supervised print separate on R1 with material, machine, settings, orientation, actual fit and what to change. These exercises send no jobs.
