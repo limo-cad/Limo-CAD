@@ -167,7 +167,26 @@ pub(in super::super) fn compare(
     let summary = if !same(after) {
         format!("Sheet Ø   {first}\nDraft Ø    {second}")
     } else if changed {
-        format!("Same Ø limits   {second}\nApply to change the label.")
+        let mut primary = super::presentation(fields).ok()?;
+        primary.dual_units = None;
+        let (size, mark) = if draft.radius {
+            (radius, "R")
+        } else {
+            (2. * radius, "Ø")
+        };
+        let callout = limo_cad_occt::drawing_presentation::text::dimension(
+            size,
+            draft.digits as u8,
+            mark,
+            "",
+            units,
+            &primary,
+        );
+        if callout.chars().count() <= 27 {
+            format!("Draft   {callout}\nSame Ø limits   {second}")
+        } else {
+            format!("Same Ø limits   {second}\nApply to change the label.")
+        }
     } else {
         format!("Diameter limits   {first}\nDrag the label to move it.")
     };

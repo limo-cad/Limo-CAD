@@ -103,6 +103,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3e": [
+    "A hole is 6.48 mm across. One order says Ø6.30 ±0.10. Another says R3.15 ±0.10. Which order lets it through? Point to one, both or neither.",
+    "Open CirclePage. In Drawing choose the label on the round view. Try Radius under Dimension type. Read Sheet Ø and Draft Ø before applying anything.",
+    "Touch the two centre dots on the strips. Trace the trip from edge to edge. How many shaded tips did you pass? What if both tips got shorter?",
+    "Only R3.15 ±0.10 accepts 6.48. It allows 6.10 to 6.50 mm across. Keep limits stages R3.15 ±0.05 to keep 6.20 to 6.40. Try Reset annotation too.",
+    "WheelPage has an outside radius of 6.00 ±0.03 mm. A new offer says Ø12.00 ±0.03. Which takes a wheel 12.05 mm across? Predict, then check the outside rim.",
+    "The first takes 11.94 to 12.06 mm. The offer takes 11.97 to 12.03. Only the first accepts 12.05. To match it, use Ø12.00 ±0.06. Would you want a tighter rule?"
+  ],
   "C3d": [
     "A pin catches in a guide. I was about to widen the hole. Would you? Point to the part you’d keep still and the one you’d swap. Say what would change your mind.",
     "Open FitCoupon. In Top view, use Measure to pick the inside rim. Choose Pin gap. Try a 6 mm pin with both ± fields at zero. Check gaps, then Swaps. The reports are invented.",
