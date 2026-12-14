@@ -69,6 +69,12 @@ Enter the pin diameter and symmetric tolerances in millimeters. Each ± applies 
 
 The calculation assumes round, aligned parts and the stated size limits. The limits are examples for a design review. Measure a real set before promising performance. [Try a different order with a partner](../../assets/annie/learning/tutor/fit.md#when-the-numbers-drift).
 
+### Check a gap rule
+
+Search **mix the parts** or **gap rule**. After **Check gaps** on a single opening, choose **Gap rule**. Enter the least and most acceptable clearance **across the diameter** in millimeters. Both limits count. The trial uses the same hole and the same two tolerances. **Compare** shows the starting range above the trial range. **Pin gap** returns to the measured pair. The proposed pin never changes a sketch or a saved observation.
+
+On a 6.30 mm opening with a 6 mm pin and ±0.10 on each diameter, try 0.20 through 0.40. Increasing the trial pin to 6.10 changes the gap range from 0.10–0.50 to 0–0.40. Lowering it to 5.90 gives 0.20–0.60. Both ranges are too wide. Return to **Pin gap**. With ±0.05 on each diameter, 6.10 is still too tight. A 6 mm pin now meets both limits exactly. This checks sizes only. A blind hole may still be too shallow.
+
 ### Will two pins fit at once?
 
 Use **Help → Find a tool** and search for **lid jam** or **two pins**. The illustration shows the two pin centres closer together than the centres of the holes. To check your own work, start with two straight circular through holes in one flat face. Assume two equal rigid pins, parallel to the hole axes. Their centre line can move sideways as a unit and stays parallel to the line between the holes.

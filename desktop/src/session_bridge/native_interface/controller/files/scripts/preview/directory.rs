@@ -870,7 +870,7 @@ pub(super) fn paint(
             Action::Lesson(id) => feature::guide_icon(id),
             Action::Directory(Choice::Guide(
                 "measure_rim" | "measure_precision" | "measure_delta" | "measure_two_pins"
-                | "measure_swaps" | "measure_trials",
+                | "measure_swaps" | "measure_trials" | "measure_gap_rule",
             )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,
