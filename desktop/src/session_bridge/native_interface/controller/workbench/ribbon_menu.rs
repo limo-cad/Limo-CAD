@@ -150,13 +150,7 @@ fn group_layout(panels: &[Value], titles: &[f32], available: f32) -> Vec<(usize,
     }
     layout(&counts)
 }
-fn references(
-    world: &World,
-    services: &NativeServices,
-) -> Result<(NativeCommand, bool, bool), String> {
-    let mut visibility = crate::session_bridge::parse_engine_envelope(
-        services.engine.engine_call("project_visibility", ""),
-    )?;
+pub(in super::super) fn reference_geometry(engine: &AppState) -> (Vec<String>, Vec<u64>) {
     let mut names = Vec::new();
     let mut planes = Vec::new();
     fn collect(
@@ -181,9 +175,17 @@ fn references(
             collect(&node.children, names, planes);
         }
     }
-    services
-        .engine
-        .with_document(|document| collect(document.browser(), &mut names, &mut planes));
+    engine.with_document(|document| collect(document.browser(), &mut names, &mut planes));
+    (names, planes)
+}
+fn references(
+    world: &World,
+    services: &NativeServices,
+) -> Result<(NativeCommand, bool, bool), String> {
+    let mut visibility = crate::session_bridge::parse_engine_envelope(
+        services.engine.engine_call("project_visibility", ""),
+    )?;
+    let (names, planes) = reference_geometry(&services.engine);
     let (_, _, view, _) = native_viewport::interface_view(world);
     let showing = names
         .iter()

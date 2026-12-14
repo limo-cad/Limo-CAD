@@ -16,6 +16,7 @@ mod drawing_navigation;
 mod drawing_navigation_input;
 mod drawing_paper;
 mod ribbon_menu;
+pub(super) use ribbon_menu::reference_geometry;
 #[cfg(test)]
 mod tests;
 mod viewport;

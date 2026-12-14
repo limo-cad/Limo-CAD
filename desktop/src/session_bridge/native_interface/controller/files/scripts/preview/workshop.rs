@@ -733,7 +733,7 @@ fn read_step(
         camera,
         "workshop-step-body",
         rect(left, start + 30., width, text_end - start - 32.),
-        message,
+        &message.replace(" mm", "\u{a0}mm"),
         size,
         61,
     );
