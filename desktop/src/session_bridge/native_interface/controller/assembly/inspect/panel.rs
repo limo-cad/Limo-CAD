@@ -2,6 +2,7 @@ use super::super::panel::Paint;
 use super::*;
 use crate::native_viewport::interface_shell::ribbon::Icon;
 use limo_cad_interface::ChoiceOption;
+use limo_cad_sketch::SweptCollisionEventDto;
 
 fn button(
     p: &mut Paint<'_>,
@@ -90,6 +91,49 @@ fn choice(
     }
     Ok(())
 }
+// The sampler aggregates by occurrence/body pair. The same pair may leave
+// and re-enter the limit between its first and last flagged samples.
+fn swept_summary(count: usize) -> String {
+    match count {
+        0 => "No sample reached the limit.".into(),
+        1 => "1 pair reached the limit".into(),
+        2..=8 => format!("{count} pairs reached the limit"),
+        _ => format!("{count} pairs reached the limit · First 8"),
+    }
+}
+
+fn swept_sample(event: &SweptCollisionEventDto) -> String {
+    let first = event.first_time_seconds;
+    let last = event.last_time_seconds;
+    let when = if first == last {
+        format!("Sample at {first:.4} s")
+    } else {
+        format!("First {first:.4} s · Last {last:.4} s")
+    };
+    let quantity = |n: f64| {
+        if n > 0. && n < 0.001 {
+            "<0.001".to_owned()
+        } else {
+            format!("{n:.3}")
+        }
+    };
+    let result = if event.maximum_overlap_volume_mm3 > 1e-7 {
+        format!(
+            "Peak overlap {} mm³",
+            quantity(event.maximum_overlap_volume_mm3)
+        )
+    } else {
+        format!(
+            "Min gap {} mm · No overlap found",
+            quantity(event.minimum_clearance_mm)
+        )
+    };
+    format!(
+        "O{}/B{} ↔ O{}/B{}\n{when}\n{result}",
+        event.occurrence_a.0, event.body_a.0, event.occurrence_b.0, event.body_b.0
+    )
+}
+
 pub(in super::super) fn paint(
     p: &mut Paint<'_>,
     s: &mut State,
@@ -151,8 +195,8 @@ pub(in super::super) fn paint(
             p,
             (
                 "inspect-stop",
-                "Stop at first collision",
-                "Stop at first collision",
+                "Stop at first flagged sample",
+                "Stop at first flagged sample",
             ),
             Action::StopFirst,
             (10., y, width - 20.),
@@ -261,12 +305,12 @@ pub(in super::super) fn paint(
             "swept-result-card",
             y - 4.,
             width,
-            60. + 42. * report.events.len().min(8) as f32,
+            56. + 56. * report.events.len().min(8) as f32,
         );
         p.text(
             "swept-result-title",
             &format!(
-                "SWEPT RESULT · {} {} SAMPLES",
+                "SWEEP · {} {} SAMPLES",
                 report.sample_count,
                 if report.exact { "EXACT" } else { "MESH" }
             ),
@@ -276,31 +320,19 @@ pub(in super::super) fn paint(
         y += 24.;
         p.text(
             "swept-result-summary",
-            &if report.events.is_empty() {
-                "No swept collisions.".into()
-            } else {
-                format!("{} collision intervals", report.events.len())
-            },
-            (10., y, width - 20., 28.),
+            &swept_summary(report.events.len()),
+            (10., y, width - 20., 24.),
             10.,
         );
-        y += 32.;
+        y += 28.;
         for (i, event) in report.events.iter().take(8).enumerate() {
             p.text(
                 &format!("swept-event-{i}"),
-                &format!(
-                    "O{}/B{} ↔ O{}/B{}\n{:.4}–{:.4} s",
-                    event.occurrence_a.0,
-                    event.body_a.0,
-                    event.occurrence_b.0,
-                    event.body_b.0,
-                    event.first_time_seconds,
-                    event.last_time_seconds
-                ),
-                (10., y, width - 20., 38.),
-                10.,
+                &swept_sample(event),
+                (10., y, width - 20., 52.),
+                11.,
             );
-            y += 42.;
+            y += 56.;
         }
     }
     y += 12.;
@@ -449,4 +481,42 @@ pub(in super::super) fn paint(
         y += 44.;
     }
     Ok(y)
+}
+
+#[cfg(test)]
+mod sampled_limits {
+    use super::*;
+    use limo_cad_core::BodyId;
+    use limo_cad_sketch::OccurrenceId;
+
+    #[test]
+    fn a_flagged_pair_can_have_a_gap_and_separate_visits() {
+        let mut event = SweptCollisionEventDto {
+            occurrence_a: OccurrenceId(1),
+            body_a: BodyId(1),
+            occurrence_b: OccurrenceId(2),
+            body_b: BodyId(2),
+            first_time_seconds: 0.7,
+            last_time_seconds: 0.7,
+            minimum_clearance_mm: 0.4,
+            maximum_overlap_volume_mm3: 0.,
+        };
+        assert_eq!(swept_summary(0), "No sample reached the limit.");
+        assert_eq!(swept_summary(1), "1 pair reached the limit");
+        assert!(swept_summary(9).contains("First 8"));
+        assert_eq!(
+            swept_sample(&event),
+            "O1/B1 ↔ O2/B2\nSample at 0.7000 s\nMin gap 0.400 mm · No overlap found"
+        );
+        event.minimum_clearance_mm = 0.0002;
+        assert!(swept_sample(&event).contains("<0.001 mm"));
+        event.minimum_clearance_mm = 0.;
+        assert!(swept_sample(&event).contains("0.000 mm · No overlap found"));
+        event.last_time_seconds = 1.;
+        event.maximum_overlap_volume_mm3 = 88.;
+        assert_eq!(
+            swept_sample(&event),
+            "O1/B1 ↔ O2/B2\nFirst 0.7000 s · Last 1.0000 s\nPeak overlap 88.000 mm³"
+        );
+    }
 }
