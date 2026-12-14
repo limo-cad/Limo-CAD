@@ -30,6 +30,21 @@
     "answer": "Nominally 0.10 mm per side. But a 6.20 mm hole and 6.20 mm pin leave no gap. Check the depth and try a cooled print."
   },
   {
+    "id": "measure_gap_rule",
+    "group": "Solid",
+    "title": "Check a gap rule",
+    "goal": "Can I mix the parts? Check minimum and maximum clearance across a hole. Try a different pin without changing the drawing.",
+    "steps": [
+      "In Measure pick the inside rim of a 6.30 mm hole. Choose Pin gap. Enter 6 for the pin and 0.10 in both ± fields.",
+      "Choose Check gaps → Gap rule. Enter 0.20 for Least and 0.40 for Most. Both ends count. Compare. The gaps run from 0.10 to 0.50 mm.",
+      "Try a 6.10 mm pin. Compare again. The high end fits now. Where did the missing room go? Pin gap restores the first pair."
+    ],
+    "fix": "If Compare is dim, check that Most is at least Least and the trial pin exceeds its ± value. Gap rule appears after Check gaps on a single opening.",
+    "change": "Go back to Pin gap. Set both ± values to 0.05. Check again. Which pin can work in any allowed hole, 6 or 6.10 mm?",
+    "answer": "Only 6 mm. It leaves 0.20 to 0.40 mm. The larger pin leaves 0.10 to 0.30 mm. Check shape and depth separately. Real prints still need a supervised trial.",
+    "art": "measure_gap_rule"
+  },
+  {
     "id": "measure_swaps",
     "group": "Solid",
     "title": "Swap pins and guides",

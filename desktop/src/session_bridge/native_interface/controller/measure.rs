@@ -39,6 +39,7 @@ pub(crate) enum Command {
     Pin,
     Allowance(usize),
     CheckGap,
+    Rule,
     Swap(fit::swaps::Action),
     AnchorFirst,
     BackToMeasure,
@@ -545,6 +546,7 @@ pub(crate) fn reduce(
                 Command::Pin
                     | Command::Allowance(_)
                     | Command::CheckGap
+                    | Command::Rule
                     | Command::Swap(_)
                     | Command::AnchorFirst
                     | Command::BackToMeasure

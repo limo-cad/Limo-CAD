@@ -170,6 +170,10 @@ For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod
 
 **Someone proposes a different spare.** “What if we make just one pin size?” Let them draw a new strip. A 6.00 mm pin leaves 0.20 in A and 0.40 in B. Both count. Let that pin vary by even 0.01 and find a pair that would fail. Is there another way to help the customer, such as marking the matching set or sending both pieces together?
 
+**Rescue one end.** In **Check gaps → Gap rule**, set Least to 0.20 and Most to 0.40. Count both ends. Before Compare, put two fingers on the one and five marks. “I can fix that big gap with a thicker pin.” Try 6.10 on screen. Move both fingers left by one box. The high end reaches four. Where did the other finger land? Repeat with a 5.90 pin. Let the learner disagree with the idea that changing one size can rescue both ends.
+
+**Change the process.** Ask which marks need to move towards each other. Choose **Pin gap**. Keep the 6 mm pin and try 0.04 and 0.05 for the two ± values. Compare again under the same rule. The ends are 0.21 and 0.39 mm. Would the shop agree to those tolerances? A number typed in CAD cannot promise a manufacturing process.
+
 **A fresh order.** Skip hints and answers. Use [LargerBore](../../../../examples/annie/mass/LargerBore.limo), a 6.30 mm pin and ±0.05 mm on both diameters. Ask for a decision about mixed parts under the original rule. Have a partner check the limiting pairs privately. The interval runs from 0.20 to 0.40 mm inclusive. Ask what evidence could overturn a promise about real prints. Keep a demonstration, a supported try and an independent explanation on separate lines of [the partner record](../output/pdf/partner-record.pdf). Leave the last one open if the partner already showed this order.
 
 ### Does the shop still have the same order?
