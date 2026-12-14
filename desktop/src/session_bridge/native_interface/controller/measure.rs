@@ -77,6 +77,7 @@ struct State {
     report: Option<MeasurementReport>,
     requested_fit: Option<RequestedFit>,
     rim_trace: Option<bool>,
+    rim: Option<passage::Rim>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
     instances: Arc<Vec<limo_cad_sketch::InstanceBodyPoseDto>>,
@@ -115,6 +116,7 @@ impl Default for State {
             report: None,
             requested_fit: None,
             rim_trace: None,
+            rim: None,
             fit: None,
             bodies: Arc::default(),
             instances: Arc::default(),
@@ -152,6 +154,7 @@ impl State {
         self.generation = self.generation.saturating_add(1);
         self.report = None;
         self.rim_trace = None;
+        self.rim = None;
         self.fit = None;
         self.requested_fit = None;
         self.hover_points.clear();
@@ -673,6 +676,24 @@ pub(crate) fn reduce(
         })
 }
 
+fn single_rim(world: &World, state: &State) -> Option<passage::Rim> {
+    let [pick] = state.selections.as_slice() else {
+        return None;
+    };
+    if !matches!(
+        pick.target,
+        MeasurementTarget::Edge { .. } | MeasurementTarget::Face { .. }
+    ) {
+        return None;
+    }
+    let scene = native_viewport::interface_geometry(world).scene;
+    if !scene.errors.is_empty() {
+        return None;
+    }
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    passage::Rim::read(body, &pick.target)
+}
+
 fn queue(
     world: &mut World,
     engine: &AppState,
@@ -717,7 +738,13 @@ fn queue(
                 )?;
                 Ok(finished.into_report())
             });
+            let rim = if result.is_ok() {
+                single_rim(world, world.resource::<State>())
+            } else {
+                None
+            };
             let mut state = world.resource_mut::<State>();
+            state.rim = rim;
             match result {
                 Ok(report) => {
                     state.report = Some(report);
@@ -787,6 +814,38 @@ pub(super) fn help_on_left(world: &World, width: f32, card_width: f32) -> bool {
         .get_resource::<State>()
         .is_some_and(|s| s.visible && !s.on_left)
         && width >= card_width + panel::panel_width(width) + 44.
+}
+
+pub(super) fn rim_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<passage::Rim> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref()? != owner
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+        || state.fit.is_some()
+        || worker::busy(world)
+        || state.report.is_none()
+    {
+        return None;
+    }
+    state.rim
+}
+
+impl passage::Rim {
+    pub(super) fn guidance(self, step: usize) -> String {
+        use annie_tutor::mm;
+        let remaining = self.minimum() - 0.5;
+        match step {
+            0 => format!("The two ends of this strip are material. The gap is your {} mm bore. Its center is {} mm from the disk center.",mm(2.*self.inner),mm(self.offset)),
+            1 => format!("Here the two sides are {} and {} mm. If the bore grows by 1 mm across, what will be left on the thinner side?",mm(self.minimum()),mm(self.opposite())),
+            _ if remaining < -1e-6 => format!("The radius grows 0.5 mm. The hole would break out by {} mm. Choose a smaller bore or a larger outside.",mm(-remaining)),
+            _ if remaining <= 1e-6 => "The radius grows 0.5 mm. The circles would touch. There would be no material left at that point.".into(),
+            _ => format!("Each side loses 0.5 mm. The smallest width would be {} mm on this face. Try the edit on a copy and measure again.",mm(remaining)),
+        }
+    }
 }
 
 pub(super) fn depth_guide(

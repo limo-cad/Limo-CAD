@@ -8,6 +8,7 @@ pub(super) enum Guide {
     Objects,
     Selection(usize),
     Delta(usize),
+    Rim(usize),
     None,
 }
 pub(super) struct Row {
@@ -207,15 +208,17 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
             value: String::new(),
             guide: Guide::None,
         });
-        let mut add = |label: &str, value: Option<f64>, power| {
+        let mut push = |label: &str, value: Option<f64>, power, guide| {
             if let Some(value) = value.filter(|v| v.is_finite()) {
                 rows.push(Row {
                     label: label.into(),
                     value: format_value(value, power, units, state),
-                    guide: Guide::Selection(index),
+                    guide,
                 });
             }
         };
+        let mut add =
+            |label: &str, value, power| push(label, value, power, Guide::Selection(index));
         add("Length", p.length, 1);
         add(
             if matches!(state.selections[index].target, MeasurementTarget::Body) {
@@ -230,6 +233,18 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         add("Volume", p.volume, 3);
         add("Radius", p.radius, 1);
         add("Diameter", p.radius.map(|r| r * 2.), 1);
+        if let Some(rim) = state.rim {
+            for (i, (label, value)) in [
+                ("Min rim", rim.minimum()),
+                ("Max rim", rim.opposite()),
+                ("Bore offset", rim.offset),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                push(label, Some(value), 1, Guide::Rim(i));
+            }
+        }
         for (position, prefix) in [
             (p.position, "Position"),
             (p.center, "Center"),
@@ -237,7 +252,12 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         ] {
             if let Some(position) = position {
                 for (i, axis) in ["X", "Y", "Z"].iter().enumerate() {
-                    add(&format!("{prefix} {axis}"), Some(position[i]), 1);
+                    push(
+                        &format!("{prefix} {axis}"),
+                        Some(position[i]),
+                        1,
+                        Guide::Selection(index),
+                    );
                 }
             }
         }

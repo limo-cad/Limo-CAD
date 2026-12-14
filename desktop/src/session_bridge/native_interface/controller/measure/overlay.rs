@@ -66,6 +66,25 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
             let at = |p: &limo_cad_solid::Point3Dto| {
                 transform.transform_point(Vec3::new(p.x as f32, p.y as f32, p.z as f32))
             };
+            if let Some(rim) = state
+                .rim
+                .filter(|_| state.fit.is_none() && state.rim_trace.is_none())
+            {
+                for (i, [a, b]) in rim.spans().into_iter().enumerate() {
+                    // The offset is a separate comparison, across empty space.
+                    if match hovered {
+                        Some(Guide::Rim(n)) => i != n,
+                        _ => i == 2,
+                    } {
+                        continue;
+                    }
+                    let a = transform.transform_point(a.as_vec3());
+                    let b = transform.transform_point(b.as_vec3());
+                    line(a, b, [1., 0.19, 0.67, 1.], None);
+                    points.push(a.to_array());
+                    points.push(b.to_array());
+                }
+            }
             for edge in &body.edges {
                 let include = match s.target {
                     MeasurementTarget::Body => true,
