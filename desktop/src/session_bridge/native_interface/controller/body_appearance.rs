@@ -505,9 +505,11 @@ pub(super) fn synchronize(
             state.reading = None;
             state.key = Some(key);
         }
-        // Keep the unsaved fields but retire all their hit targets while
-        // Ask here is explaining the selected part.
-        if !annie::answering_pick(world) || state.comparison.is_some() {
+        // Retire the controls during a history inspection without losing
+        // the draft, scroll position or comparison when the menu closes.
+        if history::modal(world).is_none()
+            && (!annie::answering_pick(world) || state.comparison.is_some())
+        {
             panel::paint(world, camera, &mut state, width, height)?;
         }
         state.visible = true;
@@ -539,7 +541,10 @@ fn slicer_choices() -> Vec<ChoiceOption> {
 
 pub(crate) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>()?;
-    if !state.visible || (annie::answering_pick(world) && state.comparison.is_none()) {
+    if !state.visible
+        || history::modal(world).is_some()
+        || (annie::answering_pick(world) && state.comparison.is_none())
+    {
         return None;
     }
     state.key.as_ref()?;

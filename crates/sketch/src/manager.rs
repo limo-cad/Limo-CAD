@@ -99,10 +99,35 @@ pub struct FinishedSketch {
     feature_id: FeatureId,
 }
 
+/// Authoring settings on the same revision as the links. These are inputs
+/// to a rebuild, even for a step beyond the cursor. They are not measurements.
+#[derive(Debug, Clone, Copy)]
+pub enum HistorySetting {
+    Sketch {
+        entities: usize,
+        constraints: usize,
+    },
+    Extrude(ExtrudeOperation, ExtrudeExtent),
+    Hole {
+        diameter: f64,
+        extent: limo_cad_solid::HoleExtent,
+    },
+    Revolve {
+        degrees: f64,
+    },
+    Fillet {
+        radius: f64,
+    },
+    Chamfer {
+        distance: f64,
+    },
+}
+
 /// Direct ordering constraints, including steps beyond the build cursor.
 /// Body lookup is narrower and covers only successful active steps.
 #[derive(Debug, Default)]
 pub struct HistoryLinks {
+    pub settings: BTreeMap<FeatureId, HistorySetting>,
     pub inputs: BTreeMap<FeatureId, BTreeSet<FeatureId>>,
     pub last_active_writer: BTreeMap<BodyId, FeatureId>,
 }
@@ -4718,7 +4743,52 @@ impl SketchManager {
                 .collect::<Vec<_>>();
             last_active_writer = self.timeline_dependencies_and_body_writers(&prefix).1;
         }
+        // Keep just the few values the inspector can explain. No profile,
+        // position or edge arrays are needed to inspect a long timeline.
+        let mut settings = BTreeMap::new();
+        for s in &self.finished {
+            let sketch = s.session.sketch();
+            settings.insert(
+                s.feature_id,
+                HistorySetting::Sketch {
+                    entities: sketch.entity_count(),
+                    constraints: sketch.constraint_count(),
+                },
+            );
+        }
+        for e in self.solids.definitions() {
+            settings.insert(e.feature_id, HistorySetting::Extrude(e.operation, e.extent));
+        }
+        for h in self.solids.hole_definitions() {
+            settings.insert(
+                h.feature_id,
+                HistorySetting::Hole {
+                    diameter: h.diameter,
+                    extent: h.extent,
+                },
+            );
+        }
+        for r in self.solids.revolve_definitions() {
+            settings.insert(
+                r.feature_id,
+                HistorySetting::Revolve {
+                    degrees: r.angle_deg,
+                },
+            );
+        }
+        for f in self.solids.fillet_definitions() {
+            settings.insert(f.feature_id, HistorySetting::Fillet { radius: f.radius });
+        }
+        for c in self.solids.chamfer_definitions() {
+            settings.insert(
+                c.feature_id,
+                HistorySetting::Chamfer {
+                    distance: c.distance,
+                },
+            );
+        }
         HistoryLinks {
+            settings,
             inputs,
             last_active_writer,
         }
