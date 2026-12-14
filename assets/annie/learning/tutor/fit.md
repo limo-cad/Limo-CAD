@@ -266,6 +266,22 @@ Uncover B. “Try the same trick near the top of the circle.” This time the tu
 
 **Check the comparison itself.** Open the [two 3MF files](../../../../examples/annie/orientation/README.md) separately with a parent. If both previews are 8 mm high, what did the slicer do? Restore one to 20 mm high before comparing. Check support and the first layer independently. A smaller base, a change of placement or automatic supports can change the outcome along with the roof. If the sideways hole binds, ask for the location before explaining the cause. A mark at the mouth and a catch at the upper curve suggest different next checks. Do not infer sag from a failed fit alone.
 
+## C3d
+
+[Which piece would you check?](../output/pdf/which-piece-would-you-check.pdf) follows C1. The builder should already be able to point to the pin and the inner rim. Bring two tokens to stand for pins and two loops drawn on paper. No printer is needed.
+
+**Decision.** Inspect a pin, a guide or a particular pair before changing a drawing. “I’m ready to widen both holes. Would you stop me?” Leave room for a different first check. If someone suspects alignment, ask them to show how they would keep the start angle the same each time.
+
+**Age 5.** Let them hold one token still and point to a new partner. Read one square at a time. Say “caught” or move the token all the way through. A child can point to a whole row or column without saying “tolerance.” If they swap both, accept the move. “That one went through! Which change helped us?” Offer a finger to hold just one token in place.
+
+**Age 8.** On a fresh copy of FitCoupon, measure the inside edge from Top. Check that the 6.30 mm opening goes through all 8 mm. Set a 6 mm pin and zero variation. Ask for a prediction before revealing 0.30 mm across. In **Swaps** the reports are imaginary observations. Cover the prompts and let the learner choose the test order. “Show me a result that could prove your idea wrong.” If they say A is too wide because A caught twice, keep the useful part. A deserves a closer look. A ridge, a bent shaft or a tilted approach could also explain the catches. Compare A with B at more than one height.
+
+**Show me.** Trace the two cells for A, then the two cells for B on report 1. Keep the same pin on one finger. In report 2 follow each guide down its column. These are demonstrations. After a hint or a worked swap, record supported practice separately.
+
+**Fresh order.** Before showing the answer, use LargerBore with a 6.30 mm pin. The new 6.60 mm opening still leaves 0.30 mm across. On report 3 only A in 1 catches. Ask for a second explanation and a repeat that could separate them. On report 4 two diagonally opposite pairs catch. Could fixed round diameters alone explain that? If A were bigger than B, any opening that passes A should pass B too. Switch the roles. Ask what could vary between tests. Mark independent evidence only when the learner chooses, predicts and explains on a fresh problem before help. A completed table carries no credit.
+
+**If a family chooses to test later.** An adult handles the process. Mark two pins A and B and two copies of one guide 1 and 2. Keep alignment and setup consistent. Stop at resistance. Under **Real parts**, name the printer and material, describe the setup including nozzle, layer and any compensation, and record the print direction of both parts. Confirm supervision and cooling. In **My trials**, each tap cycles through pass, catch and blank. Save before changing setup or dimensions. Keep a second record for a second orientation. Add a separate note on wobble, deformation, repeated tries and what you would change. A pass means a passage on one try. It says nothing by itself about retention or print capability.
+
 ## F1
 
 ### Each pin fits. Why does the lid jam?

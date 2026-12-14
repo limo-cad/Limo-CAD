@@ -6,6 +6,16 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## A pin catches in the guide
+
+Search **swap pins** or **fit trial**. With Annie off, use **Measure** to pick the inside circular edge of a straight through hole. In **Pin gap** enter the pin diameter and both tolerances in mm. **Check gaps → Swaps** compares the measured drawing with invented reports. Finish the first row, then the second. Switch reports. Look for a change of column. **Pin gap** returns to the same reading. A post or a blind hole cannot run this through test.
+
+**Real parts** starts a separate table. Record a single setup. Use only supervised observations of cooled parts. Tap a pair to cycle through pass, catch or blank. **Save locally** creates a new text file in the application settings folder under `fit-trials`. On standard Windows profiles this is `%APPDATA%\org.limocad.desktop\fit-trials`. A configured app directory takes precedence. It records dimensions, the CAD revision, settings, outcomes and a suggested check. Save before changing the setup, reading or model. Nothing is written to the part.
+
+## Return to a motion key
+
+Open **Assembly → Motion** on a study. If two time entries coincide, choose the book in the Assembly header. Compare the two positions and select **Stuck?**. An edit button returns to each visible time field without applying the draft. For a pause, keep the same position at two distinct times. For a turn, choose when to reverse. Close the guide to return to its opener. Check the study again after applying a change.
+
 ## Try two ways of measuring the same step
 
 Imagine an inspector who pushes the left end of a part against a stop. One shoulder is 10 mm from the stop. The far edge is 30 mm from it. If the shoulder moves right by 2 mm, should the far dimension change?

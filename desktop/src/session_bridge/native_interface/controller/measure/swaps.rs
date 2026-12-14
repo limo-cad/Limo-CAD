@@ -9,6 +9,7 @@ pub(crate) enum Action {
     Try(usize),
     Next,
     Setup,
+    Review,
     Entry(usize),
     Adult,
     Observe,
@@ -21,6 +22,7 @@ enum Page {
     Closed,
     Practice,
     Setup,
+    Review,
     Trials,
 }
 
@@ -30,6 +32,7 @@ pub(super) struct Bench {
     example: usize,
     revealed: [bool; 4],
     last: Option<usize>,
+    compare: Option<usize>,
     setup: [String; 4],
     supervised: bool,
     results: [Option<bool>; 4],
@@ -78,6 +81,7 @@ impl Bench {
     pub(super) fn back(&mut self) -> bool {
         self.page = match self.page {
             Page::Closed => return false,
+            Page::Review => Page::Trials,
             Page::Practice => Page::Closed,
             Page::Setup | Page::Trials => Page::Practice,
         };
@@ -89,6 +93,16 @@ impl Bench {
     }
 
     fn instruction(&self) -> &str {
+        if self.page == Page::Practice {
+            if let Some(i) = self.compare {
+                return [
+                    "Keep A. Compare the top row. Then follow guide 1 down. Do the clues agree?",
+                    "Keep guide 2. Compare the right column. Then look at A with guide 1. Which part changed?",
+                    "Keep B. Compare the bottom row. Then look up at A with the same guide. What changed?",
+                    "Keep guide 2 and compare pins. Would you draw the same conclusion from just the bottom row?",
+                ][i];
+            }
+        }
         match self.page {
             Page::Trials => self.receipt.as_deref().unwrap_or_else(|| {
                 if self.results.iter().all(Option::is_none) {
@@ -116,6 +130,7 @@ impl Bench {
         match self.page {
             Page::Practice => format!("Practice {} · invented results", self.example + 1),
             Page::Trials => "Your trials · tap to change".into(),
+            Page::Review => "Your setup · one batch".into(),
             _ => "Cooled parts · one setup".into(),
         }
     }
@@ -194,12 +209,19 @@ pub(super) fn act(
             b.example = (b.example + 1) % REPORTS.len();
             b.revealed = [false; 4];
             b.last = None;
+            b.compare = None;
         }
-        (Page::Practice, Action::Try(i @ 1..=3)) => {
-            b.revealed[i] = true;
-            b.last = Some(i);
+        (Page::Practice, Action::Try(i @ 0..=3)) => {
+            if b.story()[i].is_some() {
+                b.compare = (b.compare != Some(i)).then_some(i);
+            } else {
+                b.revealed[i] = true;
+                b.last = Some(i);
+                b.compare = None;
+            }
         }
-        (Page::Practice | Page::Trials, Action::Setup) => b.page = Page::Setup,
+        (Page::Practice | Page::Review, Action::Setup) => b.page = Page::Setup,
+        (Page::Trials, Action::Review) => b.page = Page::Review,
         (Page::Setup, Action::Entry(i @ 0..=3)) => {
             let ControlInput::SetValue(text) = input else {
                 return Err("Use the setup field".into());
@@ -268,6 +290,10 @@ pub(super) fn paint(
         control.disabled = !enabled;
         if act == Action::Adult {
             control.selected = Some(b.supervised);
+        } else if let Action::Try(i) = act {
+            if b.page == Page::Practice && b.story()[i].is_some() {
+                control.selected = Some(b.compare == Some(i));
+            }
         }
         let e = widgets.button(
             world,
@@ -292,10 +318,10 @@ pub(super) fn paint(
         12.,
         72,
     );
-    let back = if b.page == Page::Practice {
-        "Pin gap"
-    } else {
-        "Practice"
+    let back = match b.page {
+        Page::Practice => "Pin gap",
+        Page::Review => "My trials",
+        _ => "Practice",
     };
     button(
         world,
@@ -306,21 +332,54 @@ pub(super) fn paint(
         bounds(10., h - 39., half, 28.),
         true,
     )?;
+    if b.page == Page::Review {
+        let pitch = (h - 104.) / 4.;
+        for (i, label) in SETUP.iter().enumerate() {
+            let top = 60. + pitch * i as f32;
+            let value = format!("{label} · {}", b.setup[i].trim());
+            widgets.text(
+                world,
+                camera,
+                &format!("swap-full-{i}"),
+                row(top, pitch - 2.),
+                &value,
+                10.5,
+                72,
+            );
+        }
+        button(
+            world,
+            widgets,
+            Action::Setup,
+            "Edit trial setup",
+            "Edit setup",
+            bounds(16. + half, h - 39., half, 28.),
+            true,
+        )?;
+        return Ok(());
+    }
     if b.page == Page::Setup {
         let note = if b.results.iter().any(Option::is_some) {
-            "Changing setup starts a blank table. Save previous trials first."
+            "An edit clears prior results."
         } else {
-            "Use two pins and two guides. Record layer height and how both parts stood."
+            "Use two pins and two guides."
         };
-        widgets.text(world, camera, "swap-explain", row(60., 43.), note, 10.5, 72);
+        widgets.text(world, camera, "swap-explain", row(58., 18.), note, 10.5, 72);
+        let pitch = (h - 150.) / 4.;
         for (i, label) in SETUP.iter().enumerate() {
-            let top = 106. + i as f32 * 32.;
+            let top = 76. + i as f32 * pitch;
+            let prompt = [
+                "Printer",
+                "Material",
+                "Setup · nozzle and layer height",
+                "Orientation · pin and guide",
+            ][i];
             widgets.text(
                 world,
                 camera,
                 &format!("swap-label-{i}"),
-                chrome::rect(x + 10., y + top + 7., 68., 19.),
-                label,
+                row(top, 15.),
+                prompt,
                 10.5,
                 72,
             );
@@ -338,7 +397,7 @@ pub(super) fn paint(
                 c,
                 None,
                 NativeCommand::Measure(generation, Command::Swap(Action::Entry(i))),
-                bounds(79., top, w - 89., 28.),
+                bounds(10., top + 15., w - 20., (pitch - 19.).min(29.)),
                 None,
                 72,
             )?;
@@ -353,7 +412,7 @@ pub(super) fn paint(
             } else {
                 "Adult present · parts cool?"
             },
-            bounds(10., 238., w - 20., 30.),
+            bounds(10., h - 73., w - 20., 28.),
             true,
         )?;
         button(
@@ -382,7 +441,11 @@ pub(super) fn paint(
         };
         let short = format!("{part} · {value}");
         let label = if practice {
-            format!("Try pin {part} · {value}")
+            if result.is_some() {
+                format!("Compare pin {part} · {value}")
+            } else {
+                format!("Try pin {part} · {value}")
+            }
         } else {
             format!("Record pin {part} · {value}")
         };
@@ -398,19 +461,37 @@ pub(super) fn paint(
                 half,
                 32.,
             ),
-            !practice || result.is_none(),
+            true,
         )?;
     }
     widgets.text(
         world,
         camera,
         "swap-explain",
-        row(165., h - 250.),
+        row(
+            165.,
+            if practice && h >= 350. {
+                h - 275.
+            } else {
+                h - 250.
+            },
+        ),
         b.instruction(),
         11.,
         72,
     );
     if practice {
+        if h >= 350. && b.story().iter().all(Option::is_some) {
+            widgets.text(
+                world,
+                camera,
+                "swap-revisit",
+                row(h - 109., 27.),
+                "Tap a result to compare. Tap again to return.",
+                10.5,
+                72,
+            );
+        }
         button(
             world,
             widgets,
@@ -433,7 +514,7 @@ pub(super) fn paint(
         button(
             world,
             widgets,
-            Action::Setup,
+            Action::Review,
             "Review trial setup",
             "Review setup",
             bounds(10., h - 78., w - 20., 30.),
