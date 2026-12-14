@@ -121,6 +121,16 @@ The three linked captures above come from the second layout preview at 1360 × 8
 
 On a copy of [slider stop](../../examples/annie/slider-stop.limo), right-click **Slide** in Design History and choose **Move earlier**. This sketch is on its own plane. It can move in front of Extrude1 because it does not need that solid. The order becomes Base, Slide, Extrude1, Extrude2. Check 4/4 and both bodies, then try Undo, Redo and Undo. The final order should be Base, Extrude1, Slide, Extrude2. The `standard_help_history_undo` check also compares the assembly, both six-face solids and the motion study after reordering.
 
+## Check which design is open
+
+On launch, check the tab and the last feature in Design History. The fitting sample should end with **Hole1** at **3/3**. If your local client says the active design is empty, stop before requesting an edit. Two windows can show the same filename.
+
+Pause over **MCP** or give it focus. Read the status above **MCP and desktop control**. Attached tells you a client is connected. The book opens an illustration. Compare your client's selected session and active tab with the expected window and a distinctive feature. Close the example to return.
+
+Open **Scripts**. An empty **Path** leaves **Load script** disabled. Choose **Browse examples**. In **Sketch, extrude, ease the edges**, predict which edges get rounded. Check the description for the top rim. Try **Next examples** and **Previous examples**. Choose **Back to Scripts** and close with **Scripts**. This tour needs no script execution.
+
+`standard_help_scripts_entry` uses a private file launch, a locally attached client, light 175% and dark 100%. It checks the unchanged design and library navigation. Blank launch, recovery, off and waiting states need separate checks.
+
 ## Bring a part back onto the plate
 
 With Annie off, open **Help → Find a tool → 3D print layout and preflight**. On a copy of [the fitting sample](../../examples/annie/print-fit.limo), open **Named Views** in the Browser. Use the arrows at the bottom of the panel to reach the next fields. Choose **Print layout** for **View purpose**. Choose **Bambu X2D** from the local list and select **Body1** under **CAD occurrence or body**.
