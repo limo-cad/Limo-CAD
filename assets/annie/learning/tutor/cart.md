@@ -190,6 +190,27 @@ All lengths are mm. Widening a hole by 1 mm takes 0.5 mm from each strip. Taking
 
 **Hand over CartWheel.** Before giving clues, ask for a 7 mm hole and at least 2.6 mm of material around it. LowWheel leaves 2.5. The centered 12.3 mm CartWheel leaves 2.65 after editing. Ask the learner to show a reading that could overturn the answer. Later, try a 14 mm disk with the hole 1 mm off center. Can it take the same order? Only 2.5 mm remains. Record the initial reason and any help on R1. Keep a demonstration, supported practice and an independent check separate. If the solution was visible, leave independent transfer open for a fresh part.
 
+### C2e · Will the bird bump its head?
+
+Use C2d or show how a flat card follows a disk that turns around its hole. Keep the axle fixed. Imagine the card stays level and always rests on the disk. The toymaker has already allowed space for the bird and card thickness. The marked stop is the limit for the **bottom** of the card. It must always stay below 7.6 mm above the axle. The bird needs at least 2 mm of rise.
+
+**Invite a refusal.** “I’ve got two cams. Can I put one in the toy, or should I take both back to the shop?” Offer a finger on either disk, both palms out for neither, or a request for more information. At five, play the bird with a flat hand. Hold the other hand still as the stop. At eight, ask for two marks on the page and a reason before measuring. A partner can turn the disk while the learner watches the gap.
+
+**Follow the reason.** If a learner picks the highest point as the rise, ask them to show where the bird started. If they say the big one hits because it’s big, offer a 14 mm centered disk. Its highest point is 7 mm and it gives no lift. If they worry the card might jump, let them lift the card away from the paper. Which assumption just changed? Keep that objection in the record. If both picks are rejected, ask what would rescue just one.
+
+**Show me.** Use the [paper disks](../output/pdf/will-the-bird-bump-its-head.pdf) with a straight card. The gauge and disks share an enlarged scale. Make a mark beside each end of the card at Low and High. Paper can make a close call hard to judge. In **C2e → Read steps → Try in CAD**, open a separate copy of each disk. Select the flat end, then **Measure → Cam lift**. Advance by 45° past High. Compare Low and High before **Check lift**. Back returns to the rim.
+
+| Disk | Low to high above axle | Rise | Choose it? |
+| --- | --- | --- | --- |
+| KeepLift | 5.25 to 7.75 mm | 2.50 mm | No. The top passes the stop by 0.15 mm. |
+| KeepSize | 5.25 to 6.75 mm | 1.50 mm | No. It falls short by 0.50 mm. |
+
+**Build the two ideas yourself.** Start again on an unedited OffsetCam. This customer wants to keep the full 1.75 mm thin side, a stricter order than C2d. With Annie enabled, select a flat end. Use **Ask here → Rim width → Try a 1 mm wider hole → Keep my rim → Build in Creative**. Open one idea, choose **Test cam lift** and save under a fresh name. Return to OffsetCam for the other. A 7.6 mm hole changes both designs. One needs a 13.6 mm disk. The 12 mm alternative gives just 0.9 mm rise. Ask which change affects the high point, which affects the travel and which affects both.
+
+**Hand over the night shift.** Hide the worked answers. In **New problem**, open NightCam. The hole is now 7.5 mm across and displaced in another direction. Ask for a choice and two independent checks. Its radius of 6.5 mm and offset of 1 mm give 5.5 to 7.5 mm. Exactly 2 mm of rise counts. Exactly touching a lower 7.5 mm stop would fail. The narrow strip measures 6.5 − 3.75 − 1 = 1.75 mm. Moving the hole around the center changes the starting pose. Cam lift always starts at Low.
+
+**Stretch.** Keep a 7 mm hole and 1.75 mm rim. Try a 12.5 mm disk with 1 mm offset. It reaches 7.25 mm and rises 2 mm. Ask why a larger diameter alone cannot rescue a short rise. For radius R and offset e the two extreme heights are R − e and R + e, so the rise is 2e. The model assumes a wide, level follower in contact. It cannot show whether a real guide binds or the follower bounces. Record a demonstration, a prompted decision and an independent decision separately on R1. A revealed answer leaves the independent question open.
+
 ## 3 · A customer returns
 
 Needs C1 and C3. “The wheel stays on now. It spins until I tighten the cap.” Ask the learner for two plausible causes and one observation that could separate them. Try the paper tube with fingers squeezing its ends and then with a little space. If the child immediately enlarges the bore, hold the ends together again. The bore already allowed rotation before tightening. That gives a reason to inspect the end faces first. A changed alignment could also matter.

@@ -6,6 +6,7 @@ use super::*;
 pub(super) struct Cam {
     step: u8,
     checked: bool,
+    visited: u16,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -36,11 +37,14 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<(), String> {
     match (action, &mut state.cam) {
         (Action::Open, None) => state.cam = Some(Cam::default()),
         (Action::Start, Some(cam)) => cam.step = 0,
-        (Action::Turn, Some(cam)) => cam.step = (cam.step + 1) % 8,
+        (Action::Turn, Some(cam)) => cam.step = cam.step % 8 + 1,
         (Action::High, Some(cam)) => cam.step = 4,
         (Action::Check, Some(cam)) => cam.checked = !cam.checked,
         (Action::Back, Some(_)) => state.cam = None,
         _ => return Err("Return to the current cam reading".into()),
+    }
+    if let Some(cam) = state.cam.as_mut() {
+        cam.visited |= 1 << cam.step;
     }
     state.generation = state.generation.saturating_add(1);
     Ok(())
@@ -52,7 +56,6 @@ pub(super) fn paint(
     state: &mut State,
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
-    use annie_tutor::mm;
     let cam = state.cam.ok_or("Open Cam lift")?;
     let r = state.rim.ok_or("Measure a disk first")?;
     let theme = native_viewport::ui::theme(world);
@@ -60,7 +63,6 @@ pub(super) fn paint(
     let angle = cam.step as f64 * std::f64::consts::FRAC_PI_4;
     let (sin, cos) = angle.sin_cos();
     let high = r.outer + r.offset;
-    let low = r.outer - r.offset;
     let height = r.outer - r.offset * cos;
     let compact = w < 294.;
     let foot = y + h - 74.;
@@ -95,7 +97,13 @@ pub(super) fn paint(
         );
     };
     disk("lift-disk", center, radius, theme.accent, 0);
-    disk("lift-bore", pivot, r.inner as f32 * k, theme.panel, 1);
+    disk(
+        "lift-bore",
+        pivot,
+        r.inner as f32 * k,
+        theme.panel.with_alpha(1.),
+        1,
+    );
     disk("lift-axle", pivot, 3., theme.ink, 2);
     // A mark on the thick side shows rotation even on a centered wheel.
     disk(
@@ -113,24 +121,95 @@ pub(super) fn paint(
         theme.ink,
         z + 1,
     );
+    // Build the trace from visited positions, so a prediction remains possible.
+    // The axle is the zero line. Do not exaggerate a small offset by rescaling.
+    let trace_height = (foot - 60. - top - space).min(160.);
+    if trace_height >= 100. {
+        let start = y + 68. + space + (foot - 60. - top - space - trace_height) * 0.5;
+        let scale = (trace_height - 56.) / high as f32;
+        let base = start + trace_height - 24.;
+        let pitch = (w - 32.) / 9.;
+        state.widgets.text(
+            world,
+            camera,
+            "trace-heading",
+            chrome::rect(x + 12., start, w - 24., 24.),
+            if cam.checked {
+                "Height above axle · one turn"
+            } else {
+                "Turn by 45° to trace the height"
+            },
+            13.,
+            z,
+        );
+        state.widgets.panel(
+            world,
+            camera,
+            "trace-axis",
+            chrome::rect(x + 12., base, w - 24., 1.),
+            theme.mute,
+            z,
+        );
+        for step in 0u8..=8 {
+            let cx = x + 16. + pitch * (step as f32 + 0.5);
+            if step % 4 == 0 {
+                let left = (cx - 12.).clamp(x + 10., x + w - 44.);
+                state.widgets.text(
+                    world,
+                    camera,
+                    &format!("trace-degree-{step}"),
+                    chrome::rect(left, base + 2., 36., 20.),
+                    &format!("{}°", 45 * step as u16),
+                    12.,
+                    z,
+                );
+            }
+            if step == 0 || cam.checked || cam.visited & (1 << step) != 0 {
+                let height =
+                    (r.outer - r.offset * (step as f64 * std::f64::consts::FRAC_PI_4).cos()) as f32
+                        * scale;
+                let color = if step == cam.step {
+                    theme.accent
+                } else {
+                    theme.mute
+                };
+                state.widgets.panel(
+                    world,
+                    camera,
+                    &format!("trace-{step}"),
+                    chrome::rect(cx - pitch * 0.32, base - height, pitch * 0.64, height),
+                    color,
+                    z,
+                );
+                if step == cam.step {
+                    state.widgets.panel(
+                        world,
+                        camera,
+                        "trace-tip",
+                        chrome::rect(cx - 3., base - height - 7., 6., 4.),
+                        theme.ink,
+                        z,
+                    );
+                }
+            }
+        }
+    }
+    let reading = |value| readout::format_value(value, 1, state.units, state);
     let status = if cam.checked {
-        format!(
-            "{} → {} mm  ·  Lift {} mm",
-            mm(low),
-            mm(high),
-            mm(2. * r.offset)
-        )
+        format!("Lift  {}", reading(2. * r.offset))
     } else if cam.step == 0 {
         "Predict the rise before turning.".into()
     } else if cam.step == 4 {
-        "At the top. How far did it rise?".into()
+        "How far did the card rise?".into()
+    } else if cam.step == 8 {
+        "One turn. Back at the start?".into()
     } else {
         "Will the next turn raise the card?".into()
     };
     let now = format!(
-        "{}°   ·   Above axle {} mm",
+        "{}°  ·  Above axle {}",
         cam.step as u16 * 45,
-        mm(height)
+        reading(height)
     );
     for (key, yy, text) in [
         ("lift-height", foot - 56., now),

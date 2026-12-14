@@ -95,6 +95,14 @@
     "Keep the 7 mm hole. Now we need 2.6 mm all around. Do you have to turn down this order? Open CartWheel. Decide before you edit. Explain why a round outline could fool us.",
     "CartWheel has a 12.3 mm outside and a centered hole. After the edit each side has 2.65 mm. LowWheel misses by 0.1 mm. Neither calculation tells us whether a printed wheel will run freely."
   ],
+  "C2e": [
+    "Our bird rides on a level card. Can you make the card rise at least 2 mm and keep its lower edge below 7.6 mm above the axle? Choose KeepLift, KeepSize or neither.",
+    "Pick a flat end. In Measure choose Cam lift. Start at Low. Try +45° until the card drops again. Write down the highest reading and the rise. Try the other disk.",
+    "Show the highest spot with one hand. With the other show where you started. Which gap tells you how far the bird moved? Which reading tells you if it hit the stop?",
+    "Both start at 5.25 mm. KeepLift reaches 7.75 mm. It goes too high. KeepSize reaches 6.75 mm. It rises only 1.5 mm. Would raising the stop rescue both?",
+    "The night bird has a 7.5 mm hole. Same two rules. Open NightCam. Make your own call before turning it. Would a lower stop at 7.5 mm change your answer?",
+    "NightCam moves from 5.5 to 7.5 mm. Exactly 2 mm counts. Its edge stays below 7.6 mm. At a 7.5 mm stop it touches. How could a real bird move differently?"
+  ],
   "C3": [
     "Which hole would you try with a 6 mm pin if it must slide but wobble very little? Pick a first test. What result would change your mind?",
     "Open pin-fit-ladder. From Top, measure each inner rim. Choose Pin gap. Enter 6 for Pin Ø. What changes if both sizes can vary by 0.1 mm? Try Check gaps.",
