@@ -105,6 +105,10 @@ Try **Roll back before** from the same menu. Check which commands are now unavai
 
 The three linked captures above come from the second layout preview at 1360 × 860 and 175% (SHA-256 `154f995bf0eddb17a2cb87a5d7ce05bfc955919b63e569d542c313b9f121b660`).
 
+### Move an independent sketch
+
+On a copy of [slider stop](../../examples/annie/slider-stop.limo), right-click **Slide** in Design History and choose **Move earlier**. This sketch is on its own plane. It can move in front of Extrude1 because it does not need that solid. The order becomes Base, Slide, Extrude1, Extrude2. Check 4/4 and both bodies, then try Undo, Redo and Undo. The final order should be Base, Extrude1, Slide, Extrude2. The `standard_help_history_undo` check also compares the assembly, both six-face solids and the motion study after reordering.
+
 ## Check a moving gap
 
 Open a copy of [Travel390](../../examples/annie/motion/Travel390.limo). Open the **Assembly** group and choose **ASSEMBLY**, then **Motion** in the left panel. Look for **Travel** and a one-second duration. The parked pose is separate from the first driven pose. If the time bar is disabled, check for an unapplied study edit. Keep your edits and use a fresh copy for this exercise.
@@ -112,6 +116,8 @@ Open a copy of [Travel390](../../examples/annie/motion/Travel390.limo). Open the
 - With the motor enabled, check Start 3.9, Speed −5 and Accel 0. Move the time bar to 0.75 s. The remaining space is 3.9 − 5 × 0.75 = 0.15 mm. The two nearly coincident edges cannot establish the gap by eye.
 - Use the square **Stop** control, then **Model**. Check the four completed features. Playback requires no changes to the saved study. Compare [the other drive](../../examples/annie/slider-stop.limo) at the same time. That gap is 0.25 mm.
 - The Windows case `annie_motion_samples` exercises the menu, timeline and return. Separately, local `assembly_evaluate_motion_study` checks individual poses. `assembly_swept_collision_check` with a zero threshold first reports the shorter trip at 0.80 s at 20 Hz and 0.78 s at 50 Hz. Each check measures geometry at its sample times. Neither predicts how quickly a machine brakes.
+
+**Optional local check with Annie.** Return to Model. With Annie on, try **Ask here → Type a question → Where is the slider at 0.75 s?** The single driven slider in Travel390 reads 0.15 mm at that time. Try an incomplete question, a time past the end and a different start setting. The offset is relative to the joint zero. A separate check must establish which faces are close. This local question samples one pose in a two-part study and awards no lesson credit.
 
 ## Windows measurement trials, 13 December 2026
 

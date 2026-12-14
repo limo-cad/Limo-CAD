@@ -1515,7 +1515,7 @@
     },
     {
       "id": "browser-history",
-      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. Successful reorder, Undo/Redo and broader recovery remain open.",
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Broader recovery remains open.",
       "state": "partial_entry_audit"
     },
     {

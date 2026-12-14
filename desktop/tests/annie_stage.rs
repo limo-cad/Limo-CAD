@@ -2092,6 +2092,59 @@ fn check_shorter_trip(t: &mut Trial) {
     }
 }
 
+#[test]
+#[ignore = "sample the active slider locally and invalidate the response after an edit"]
+fn annie_slider_question() {
+    private_display("motion/Travel390", "light", 1.5, |t| {
+        let before = t.model();
+        t.click(&["Turn Annie on"]);
+        let open = ["Ask Annie about this design locally"];
+        t.click(&open);
+        ask_local(t, "Where is the slider?", "one time");
+        ask_local(t, "Where is the slider at 0.75 s?", "0.15 mm");
+        t.capture("slider-offset");
+        ask_local(t, "When does it touch?", "when two faces first touch");
+        ask_local(t, "slider at 1.1 seconds", "runs from 0 to 1 s");
+        ask_local(t, "slider at 0.75 mm", "one time");
+        ask_local(t, "slider at 0.8 s", "-0.1 mm");
+        assert_eq!(before, t.model());
+        let old = t.ui("inspect", json!({}))["state"]["annie"]["revision"].clone();
+        let mut study = before["assembly"]["motion_studies"][0].clone();
+        study["name"] = json!("Parcel return");
+        study["drivers"][0]["law"]["initial_value"] = json!(4.25);
+        t.tool("assembly_update_motion_study", study.clone());
+        pause(850);
+        assert_ne!(
+            old,
+            t.ui("inspect", json!({}))["state"]["annie"]["revision"]
+        );
+        assert!(t.control(&["Close answer"], None).is_none());
+        let pose = t.tool(
+            "assembly_evaluate_motion_study",
+            json!({"study_id":study["id"],"time_seconds":0.75}),
+        );
+        assert_eq!(pose["sample"]["solution"]["solved"], true);
+        assert_eq!(pose["sample"]["joint_motions"][0]["linear_offset_mm"], 0.5);
+        t.click(&open);
+        ask_local(t, "Where is the slider at 0.75 s?", "0.5 mm");
+        t.capture("slider-revised");
+        t.click(&["Close answer"]);
+        study["drivers"][0]["enabled"] = json!(false);
+        t.tool("assembly_update_motion_study", study);
+        pause(850);
+        t.click(&open);
+        ask_local(t, "slider at 0.75 s", "one active drive");
+        t.click(&["Close answer"]);
+        t.save("ChangedDrive");
+    });
+    private_run("print-fit", |t| {
+        t.click(&["Turn Annie on"]);
+        t.click(&["Ask Annie about this design locally"]);
+        ask_local(t, "slider at 0 s", "one active drive");
+        t.click(&["Close answer"]);
+    });
+}
+
 fn motion(t: &mut Trial) {
     let before = t.model();
     let study = &before["assembly"]["motion_studies"][0];
@@ -3544,6 +3597,56 @@ fn standard_help_save_recovery() {
         assert_eq!(fs::read(&occupied).unwrap(), bytes);
         assert_eq!(t.model()["holes"][0]["diameter"], 5.8);
         t.capture("new-file");
+    });
+}
+
+#[test]
+#[ignore = "reorder two independent steps and restore both components across Undo and Redo"]
+fn standard_help_history_undo() {
+    private_display("slider-stop", "dark", 1.5, |t| {
+        let before = t.model();
+        let original = &before["document"]["history"];
+        open_history_menu(t, "Slide");
+        t.capture("slide-menu");
+        t.click(&["Move earlier"]);
+        pause(700);
+        t.capture("slide-ahead");
+        let changed = t.model();
+        let history = &changed["document"]["history"];
+        let order = |h: &Value| {
+            h["features"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| s["name"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(order(history), ["Base", "Slide", "Extrude1", "Extrude2"]);
+        assert_eq!(history["rollback_index"], 4);
+        assert_eq!(changed["assembly"], before["assembly"]);
+        motion(t);
+        for (prefix, expected) in [("Undo", original), ("Redo", history), ("Undo", original)] {
+            t.click(&[prefix]);
+            // Undo and Redo replace the published session. The earlier id is stale.
+            t.attach_new();
+            pause(350);
+            let state = t.model();
+            let result = &state["document"]["history"];
+            eprintln!("After {prefix} order {:?}", order(result));
+            assert_eq!(order(result), order(expected));
+            assert_eq!(result["rollback_index"], 4);
+            assert_eq!(state["assembly"], before["assembly"]);
+            let scene = t.tool("solid_scene", json!({}));
+            assert_eq!(scene["errors"], json!([]));
+            let bodies = scene["bodies"].as_array().unwrap();
+            assert_eq!(bodies.len(), 2);
+            for body in bodies {
+                assert_eq!(body["faces"].as_array().unwrap().len(), 6);
+                assert_eq!(body["edges"].as_array().unwrap().len(), 12);
+            }
+        }
+        t.capture("undo-complete");
+        t.save("Returned");
     });
 }
 
