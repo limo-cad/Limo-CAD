@@ -622,10 +622,10 @@ impl Trial {
                         "cad_interface",
                         json!({"action":"click","session_id":self.session,"target":button["id"]}),
                     );
-                    if r["status"] == "applied" {
-                        return;
-                    }
-                    break;
+                    // Retry discovery only. Once submitted, a click might have
+                    // changed the model even if its presentation failed.
+                    assert_eq!(r["status"], "applied", "Click {labels:?}: {}", r["error"]);
+                    return;
                 }
             }
             pause(170);
@@ -3395,6 +3395,148 @@ fn standard_help_ribbon_input() {
             assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
         });
     }
+}
+
+#[test]
+#[ignore = "long document title, occupied destination and dirty Close on a disposable model"]
+fn standard_help_save_recovery() {
+    private_display("print-fit", "light", 1.5, |t| {
+        let original = t.model();
+        let occupied = t.directory.join("Another part.limo");
+        fs::copy(t.directory.join("Practice.limo"), &occupied).unwrap();
+        let bytes = fs::read(&occupied).unwrap();
+        t.bore(5.8);
+        pause(400);
+        let name = "Pin guide — clearance comparison — version 02";
+        t.ui("file", json!({"command":"rename","name":name}));
+        t.capture("long-tab");
+        assert!(t.control(&[name], Some("tab")).is_some());
+        t.ui("file", json!({"command":"rename","name":"Guide 02"}));
+        pause(350);
+        assert!(t.control(&["Guide 02"], Some("tab")).is_some());
+        assert!(t.control(&[name], Some("tab")).is_none());
+        let edited = t.model();
+        assert_ne!(edited, original);
+        assert_eq!(edited["holes"][0]["diameter"], 5.8);
+        let r = t.tool(
+            "cad_interface",
+            json!({"session_id":t.session,"action":"file","command":"save","path":occupied}),
+        );
+        assert_eq!(r["status"], "failed");
+        assert!(
+            r["error"]
+                .as_str()
+                .is_some_and(|e| e.contains("destination exists")),
+            "{}",
+            r["error"]
+        );
+        assert_eq!(fs::read(&occupied).unwrap(), bytes);
+        assert_eq!(edited, t.model());
+        t.capture("save-refused");
+        t.ui("file", json!({"command":"close"}));
+        pause(450);
+        t.capture("unsaved");
+        assert!(t.control(&["Save"], None).is_some());
+        t.click(&["Cancel"]);
+        pause(300);
+        assert_eq!(edited, t.model());
+        t.save("Recovered580");
+        assert!(t.directory.join("Recovered580.limo").is_file());
+        assert_eq!(fs::read(&occupied).unwrap(), bytes);
+        assert_eq!(t.model()["holes"][0]["diameter"], 5.8);
+        t.capture("new-file");
+    });
+}
+
+fn open_history_menu(t: &mut Trial, label: &str) {
+    let target = t.control(&[label], None).expect("feature chip");
+    t.ui("context_menu", json!({"target":target}));
+    pause(350);
+}
+#[test]
+#[ignore = "real History menu rejection and return in a private Windows copy"]
+fn standard_help_history_recovery() {
+    private_display("print-fit", "light", 1.75, |t| {
+        let before = t.model();
+        t.click(&["Collapse Bodies"]);
+        assert!(t.control(&["Body1"], None).is_none());
+        t.click(&["Expand Bodies"]);
+        assert!(t.control(&["Body1"], None).is_some());
+        open_history_menu(t, "Hole1");
+        t.capture("end-menu");
+        assert!(t
+            .control(
+                &["Roll forward after", "Roll forward to end", "Move later"],
+                None
+            )
+            .is_none());
+        t.click(&["Delete feature…"]);
+        t.capture("warn");
+        t.click(&["Cancel"]);
+        assert_eq!(before, t.model());
+        open_history_menu(t, "Hole1");
+        t.click(&["Rename feature"]);
+        let field = t.control(&["Feature name"], Some("textbox")).unwrap();
+        t.ui("set_value", json!({"target":field,"value":"  "}));
+        t.capture("blank-name");
+        assert!(t.control(&["Rename"], None).is_none());
+        let field = t.control(&["Feature name"], Some("textbox")).unwrap();
+        t.ui(
+            "set_value",
+            json!({"target":field,"value":"Pin entrance — leave room for the printed shaft"}),
+        );
+        t.capture("long-name");
+        t.click(&["Cancel"]);
+        assert_eq!(before, t.model());
+        open_history_menu(t, "Hole1");
+        t.click(&["Roll back before"]);
+        pause(650);
+        assert_eq!(t.model()["document"]["history"]["rollback_index"], 2);
+        open_history_menu(t, "Hole1");
+        t.capture("earlier-menu");
+        assert!(t
+            .control(&["Move earlier", "Roll back before"], None)
+            .is_none());
+        t.click(&["Roll forward to end"]);
+        pause(650);
+        assert_eq!(
+            before["document"]["history"],
+            t.model()["document"]["history"]
+        );
+        open_history_menu(t, "Hole1");
+        let target = t.control(&["Move earlier"], None).expect("move one place");
+        let r = t.tool(
+            "cad_interface",
+            json!({"action":"click","target":target,"session_id":t.session}),
+        );
+        assert_eq!(r["status"], "failed");
+        assert!(
+            r["error"].as_str().is_some_and(
+                |reason| reason.contains("cannot move Hole1 before its dependency Extrude1")
+            ),
+            "{}",
+            r["error"]
+        );
+        assert_eq!(r["presented"], false);
+        assert_eq!(r["active_session_id"], t.session);
+        pause(900);
+        t.capture("dependency");
+        t.click(&["Close menu"]);
+        pause(350);
+        assert!(t.control(&["Move earlier"], None).is_none());
+        assert!(t.scene()["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["circle"]["radius"] == 3.15));
+        t.capture("dependency-return");
+        assert_eq!(
+            t.model()["document"]["history"],
+            before["document"]["history"]
+        );
+        assert_eq!(t.model()["holes"], before["holes"]);
+        t.save("Recovered");
+    });
 }
 
 #[test]
