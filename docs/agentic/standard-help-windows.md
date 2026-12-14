@@ -105,6 +105,14 @@ Try **Roll back before** from the same menu. Check which commands are now unavai
 
 The three linked captures above come from the second layout preview at 1360 × 860 and 175% (SHA-256 `154f995bf0eddb17a2cb87a5d7ce05bfc955919b63e569d542c313b9f121b660`).
 
+## Check a moving gap
+
+Open a copy of [Travel390](../../examples/annie/motion/Travel390.limo). Open the **Assembly** group and choose **ASSEMBLY**, then **Motion** in the left panel. Look for **Travel** and a one-second duration. The parked pose is separate from the first driven pose. If the time bar is disabled, check for an unapplied study edit. Keep your edits and use a fresh copy for this exercise.
+
+- With the motor enabled, check Start 3.9, Speed −5 and Accel 0. Move the time bar to 0.75 s. The remaining space is 3.9 − 5 × 0.75 = 0.15 mm. The two nearly coincident edges cannot establish the gap by eye.
+- Use the square **Stop** control, then **Model**. Check the four completed features. Playback requires no changes to the saved study. Compare [the other drive](../../examples/annie/slider-stop.limo) at the same time. That gap is 0.25 mm.
+- The Windows case `annie_motion_samples` exercises the menu, timeline and return. Separately, local `assembly_evaluate_motion_study` checks individual poses. `assembly_swept_collision_check` with a zero threshold first reports the shorter trip at 0.80 s at 20 Hz and 0.78 s at 50 Hz. Each check measures geometry at its sample times. Neither predicts how quickly a machine brakes.
+
 ## Windows measurement trials, 13 December 2026
 
 Release `d3607e2bc59518bc95aa1f1beb6b1f5586d502bc` · SHA-256 `df5192c1357b2cccc7eca67f5cf7c385adf73ccddbe4e520084fda20f2425a6d`. Six isolated desktop trials passed. The local Help interface returned all 152 full articles. These captures show the release before the subsequent Windows profile fix.
