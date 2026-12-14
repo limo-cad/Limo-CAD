@@ -13,7 +13,7 @@ use limo_cad_occt::section_review::{
 };
 mod preview;
 mod reading;
-pub(super) use reading::{last_cut, LastCut};
+pub(super) use reading::{last_cut, try_line, LastCut, Trial};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Field {

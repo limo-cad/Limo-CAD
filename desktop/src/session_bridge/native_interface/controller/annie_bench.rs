@@ -17,6 +17,8 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    Trial(&'static str),
+    Gap,
     Trace,
     ExplainReading,
     Offer,
@@ -135,6 +137,8 @@ pub(crate) enum Local {
     Report,
     ExplainReading,
     LastCut,
+    TryCut,
+    Gap,
     History,
     Trace,
     Measure,
@@ -163,6 +167,8 @@ pub(super) struct Answers {
     history: Response,
     trace: Option<u64>,
     pub(super) cut: Option<Response>,
+    gap: Response,
+    trial: Option<section_review::Trial>,
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
 }
@@ -327,6 +333,20 @@ impl Circle {
 impl Answers {
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if (page == Local::Gap && topic.is_none())
+            || (topic == Some(Topic::Reply) && matches!(query, Query::Lesson("gap")))
+        {
+            return self.trial.map(|trial| {
+                Turn::Trial(match trial {
+                    section_review::Trial::Center(_) => "Try the center",
+                    section_review::Trial::OffCenter(_) => "Try off center",
+                    section_review::Trial::Depth(_) => "Try halfway down",
+                })
+            });
+        }
+        if page == Local::LastCut && topic.is_none() && self.cut.is_some() {
+            return Some(Turn::Gap);
+        }
         if page == Local::History && topic.is_none() && self.trace.is_some() {
             return Some(Turn::Trace);
         }
@@ -370,6 +390,7 @@ impl Answers {
             Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson("gap") => self.gap.clone(),
             Query::Lesson("section") => self.cut.clone().unwrap_or_else(|| simple("try_section")),
             Query::Lesson("precision") => self
                 .display
@@ -621,6 +642,133 @@ fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Response
     };
     Some((card(key, Some(id), &vars), None))
 }
+// Compare a sampled material gap with an independently measured circular edge.
+// Position and direction come from source topology. Only the scalar radius
+// crosses from Measure, so a placed occurrence cannot rotate the section axes.
+fn compare_rim(
+    world: &World,
+    receipt: &DocumentReceipt,
+    trial: &mut Option<section_review::Trial>,
+) -> Response {
+    use limo_cad_occt::section_review::SectionPlane;
+    use section_review::Trial;
+    const EPS: f64 = 1e-6;
+    let Some(cut) = section_review::last_cut(world, receipt) else {
+        return simple("try_section");
+    };
+    let Some((request, spans)) = cut.single_probe() else {
+        return simple("gap_several");
+    };
+    let Some(([target], report)) = annie_live::last_report(world, receipt) else {
+        return simple("gap_pick");
+    };
+    if target.body_id != request.body_id {
+        return simple("gap_other");
+    }
+    let (MeasurementTarget::Edge { edge_id }, [properties]) =
+        (&target.target, report.selections.as_slice())
+    else {
+        return simple("gap_pick");
+    };
+    let scene = native_viewport::interface_geometry(world).scene;
+    if !scene.errors.is_empty()
+        || history::annie_has_failure(world, &receipt.owner, receipt.revision)
+    {
+        return simple("failed");
+    }
+    let Some(body) = scene.bodies.iter().find(|b| b.id == target.body_id) else {
+        return simple("gap_other");
+    };
+    let Some(edge) = body.edges.iter().find(|e| e.id == *edge_id) else {
+        return simple("gap_pick");
+    };
+    let (Some(rim), Some(radius)) = (&edge.circle, properties.radius) else {
+        return simple("gap_pick");
+    };
+    let Some(depth) = channel(body, edge) else {
+        return simple("gap_unknown");
+    };
+    if !radius.is_finite() || radius <= EPS || (radius - rim.radius).abs() > EPS {
+        return simple("gap_unknown");
+    }
+
+    let (u, v, n) = match request.plane {
+        SectionPlane::Xy => (0, 1, 2),
+        SectionPlane::Xz => (0, 2, 1),
+        SectionPlane::Yz => (1, 2, 0),
+    };
+    let direction = [rim.normal.x, rim.normal.y, rim.normal.z];
+    if direction[u].hypot(direction[v]) > EPS {
+        return simple("gap_tilt");
+    }
+    let Some(plane) = body
+        .faces
+        .iter()
+        .find(|face| {
+            face.outer_shell == Some(true) && face.planar_inner_ring_edge_keys.contains(&edge.key)
+        })
+        .and_then(|face| face.plane)
+    else {
+        return simple("gap_unknown");
+    };
+    let center = [rim.center.x, rim.center.y, rim.center.z];
+    let travel = (center[n] - request.offset_mm) * plane.normal[n].signum();
+    let (depth, end) = match depth {
+        Channel::Floor(d) => (d, "floor"),
+        Channel::Exit(d) => (d, "exit"),
+    };
+    let [_, vertical, normal] = request.plane.labels();
+    let shift = (request.probe_mm.unwrap() - center[v]).abs();
+    let middle = center[n] - plane.normal[n].signum() * depth * 0.5;
+    let mut vars = vec![
+        ("{diameter}", mm(2. * radius)),
+        ("{radius}", mm(radius)),
+        ("{axis}", vertical.to_string()),
+        ("{center}", mm(center[v])),
+        ("{normal}", normal.to_string()),
+        ("{middle}", mm(middle)),
+        ("{shift}", mm(shift)),
+        ("{end}", end.into()),
+    ];
+    if travel <= EPS || travel >= depth - EPS {
+        *trial = Some(Trial::Depth(middle));
+        return card("gap_depth", None, &vars);
+    }
+    *trial = Some(if shift <= EPS {
+        Trial::OffCenter(center[v] + radius * 0.5)
+    } else {
+        Trial::Center(center[v])
+    });
+    if (shift - radius).abs() <= EPS {
+        return card("gap_touch", None, &vars);
+    }
+    if shift > radius {
+        return card("gap_miss", None, &vars);
+    }
+    let half = ((radius - shift) * (radius + shift)).sqrt();
+    vars.push(("{chord}", mm(2. * half)));
+    // A multi-hole plate can have many gaps. Never attribute a different
+    // gap elsewhere along the same probe to this particular rim.
+    let Some(pair) = spans
+        .windows(2)
+        .find(|p| p[0].end_mm < center[u] && center[u] < p[1].start_mm)
+    else {
+        return card("gap_unresolved", None, &vars);
+    };
+    vars.push((
+        "{sample}",
+        format!("{:.3}", pair[1].start_mm - pair[0].end_mm),
+    ));
+    let key = if shift <= EPS {
+        "gap_center"
+    } else if radius - shift < request.deflection_mm {
+        "gap_near"
+    } else {
+        "gap_chord"
+    };
+    card(key, None, &vars)
+}
+
 fn explain_display(reading: &measure::Reading) -> Response {
     let key = if reading.below_display {
         "below_display"
@@ -662,6 +810,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     let history = history::for_annie(world, receipt)
         .map(|(t, s)| history_answer(t, s))
         .unwrap_or_else(|| simple("no_history"));
+    let mut trial = None;
     let mut result = Answers {
         study: default(),
         slider: None,
@@ -669,6 +818,8 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         history,
         trace: None,
         report,
+        gap: compare_rim(world, receipt, &mut trial),
+        trial,
         cut: section_review::last_cut(world, receipt).map(|cut| Response {
             text: Finding {
                 title: cut.title.clone(),
@@ -773,6 +924,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::History => &s.answers.history,
         Local::LastCut => s.answers.cut.as_ref()?,
+        Local::Gap => &s.answers.gap,
         _ => &s.answers.pick,
     };
     Some((s.answers.clone(), answer.clone(), s.page))
@@ -822,6 +974,29 @@ pub(super) fn act(
     } else {
         if !valid(world, &receipt) {
             return Err("The workbench changed. Choose Ask here again.".into());
+        }
+        if action == Local::TryCut {
+            let session = world.resource::<Session>();
+            let (topic, query) = world
+                .get_resource::<Interaction>()
+                .map(|i| (i.topic, i.query))
+                .unwrap_or_default();
+            if !matches!(
+                session.answers.turn(session.page, topic, query),
+                Some(Turn::Trial(_))
+            ) {
+                return Err("Review the rim comparison again".into());
+            }
+            let trial = session
+                .answers
+                .trial
+                .ok_or("Review the measured rim first")?;
+            return bridge.with_native_document_receipt(engine, &receipt.owner, |current| {
+                if current != receipt.revision {
+                    return Err("The model changed. Measure the rim again.".into());
+                }
+                section_review::try_line(world, &receipt, trial)
+            });
         }
         if action == Local::Trace {
             let feature = world

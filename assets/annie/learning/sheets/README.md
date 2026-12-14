@@ -23,6 +23,7 @@
 | B4 | [A pin that must line up](B4.svg) · 7 | A pencil | 20 | Keeps one dot fixed when the brief changes. |
 | B5 | [The missing hole](B5.svg) · 8 | Cover clues with a hand | 21 | Asks what changed before prescribing a repair. |
 | C1 | [Dodge the bump](C1.svg) · 9 | [Disk](P1.svg) · 17 | 21 | Distinguishes matching, travel and wiggle. |
+| C1b | [Should we widen it?](C1b.svg) · [PDF](../output/pdf/should-we-widen-it.pdf) | Moving strip on the page, FitCoupon and the two openings in Save 3D kit | [Partner prompts](../tutor/fit.md#can-a-line-miss-a-hole) | Chooses a second line and measures the rim before changing a hole. |
 | C2 | [One ring, two visits](C2.svg) · 10 | [Rods](P1.svg) · 17 | 21 | Preserves the total. Distinguishes “at least” from “exactly”. |
 | C3 | [Spend one print](C3.svg) · 11 | [Hidden reports](P2.svg) · 18 | 22 | Asks for only the evidence that might change the order. |
 | C3b | [Which way is the tunnel?](C3b.svg) · [separate printable sheet](../output/pdf/which-way-is-the-tunnel.pdf) | [Two print orientations](../../../../examples/annie/orientation/README.md) | [Guide](../tutor/fit.md#c3b) | Traces support for one layer and moves the roof to a second hole. |
@@ -45,6 +46,7 @@ The SVGs are editable vector documents with live text and a 612 × 792 point pag
 | A2 and P1 | End 180 × 72, pitch 9. |
 | B2b | Shelf 216 × 200, space 248 × 208, pitch 8. Only cut the shelf. |
 | C1 and P1 | Pin and exact opening both 112 across. |
+| C1b | Plate and strip marks 390 apart. The 6.3 mm circle is 81.9 across at 13 points per mm. Each step moves the line 26 points. |
 | C2 and P1 | Lower opening 460 across, rods 276, 368 and 460. |
 | C3 and P2 | Six-square limit and short ticket both 144. Long ticket 168. |
 | E2 and P2 | Diameter 360. The three strips span 90 + 189 + 90 = 369. That deliberate overrun is part of the problem. |

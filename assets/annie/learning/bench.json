@@ -1,6 +1,16 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "gap": [
+      "is the gap the diameter",
+      "why is the gap shorter",
+      "why is the gap smaller",
+      "check against rim",
+      "compare with the rim",
+      "does the gap match",
+      "did i measure a chord",
+      "where should the probe go"
+    ],
     "section": [
       "last section",
       "my section",
@@ -10,7 +20,6 @@
       "why did the gap disappear",
       "why did the hole disappear in my section",
       "did the probe miss the hole",
-      "is the gap the diameter",
       "how do i look inside",
       "why only one span",
       "why two spans"
@@ -149,6 +158,66 @@
       "title": "No direct link found",
       "observation": "I found no direct order links for this step.",
       "action": "That leaves other questions open. Would the same face still be there after an edit? Check the solid on a copy."
+    },
+    "gap_pick": {
+      "title": "Which rim shall we check?",
+      "observation": "I need one measurement of the circular edge where the opening begins. A face or two picks give me a different question.",
+      "action": "Close this answer. Measure just that round edge. Close Measure, then choose Ask here, Last section and Check against rim."
+    },
+    "gap_other": {
+      "title": "Two different parts",
+      "observation": "The last measured edge and the section belong to different bodies. Equal sizes wouldn’t tell us which part we checked.",
+      "action": "Measure just the rim on the body you sectioned. Or take a fresh section of the measured body."
+    },
+    "gap_several": {
+      "title": "Separate the parts",
+      "observation": "This cut combines several bodies. A second part can fill a space that belongs to the first.",
+      "action": "Choose only the body with the measured rim. Set the same plane, offset and probe again."
+    },
+    "gap_unknown": {
+      "title": "What lies beyond that circle?",
+      "observation": "I can’t trace that rim along a single straight cylindrical wall to a floor or exit. A round edge can belong to a post or a step.",
+      "action": "Try a section along the axis. Trace the wall with your finger. Where does it change direction or width?"
+    },
+    "gap_tilt": {
+      "title": "A slant changes the picture",
+      "observation": "The measured rim and the section plane tilt relative to each other in the source part. An angled slice can make a circle look oval.",
+      "action": "Look straight down the opening. Choose a section parallel to the rim if one is available. Keep the rim measurement for diameter."
+    },
+    "gap_depth": {
+      "title": "Which layer did we cut?",
+      "observation": "This plane is at or beyond an end of the measured passage. I can trace the straight wall from the rim to its {end}.",
+      "action": "Try Offset {normal} = {middle} mm in the same plane. That’s halfway along the wall. What should a line through {axis} = {center} mm find?"
+    },
+    "gap_touch": {
+      "title": "Just brushing the edge",
+      "observation": "The line is about one radius from the center, {radius} mm. A tiny change can make a gap appear or disappear.",
+      "action": "Try the center at {axis} = {center} mm. What do you expect to see? The rim measures {diameter} mm across."
+    },
+    "gap_miss": {
+      "title": "The line goes beside it",
+      "observation": "The line runs {shift} mm from the center. The measured radius is {radius} mm. That puts this opening out of reach of the line.",
+      "action": "Keep the plane. Try Probe {axis} = {center} mm. The diameter there should be {diameter} mm. Could another opening explain a gap elsewhere?"
+    },
+    "gap_unresolved": {
+      "title": "I can’t match the gap",
+      "observation": "The circle predicts a crossing of about {chord} mm here. I can’t find a gap bounded by material around the expected position on that line.",
+      "action": "Try Probe {axis} = {center} mm. Look for both sides on the diagram. A near miss can be hard to see on a sampled curve."
+    },
+    "gap_center": {
+      "title": "You crossed the center",
+      "observation": "That line passes through the center. The rim measures {diameter} mm across. The sampled gap at this opening is about {sample} mm.",
+      "action": "The diagram uses short straight segments along a curve. Predict the gap half a radius off center, then try it. Which is wider?"
+    },
+    "gap_near": {
+      "title": "Close to the rim",
+      "observation": "The line barely enters the circle. I predict about {chord} mm across. The sampled gap here is about {sample} mm.",
+      "action": "Near the rim a tiny change in the curve moves the endpoints a long way. Try the center at {axis} = {center} mm. The rim measures {diameter} mm across."
+    },
+    "gap_chord": {
+      "title": "A shorter way across",
+      "observation": "The rim measures {diameter} mm across. Your line is {shift} mm off center. The circle predicts about {chord} mm here. The sampled gap is about {sample} mm.",
+      "action": "That shorter crossing is a chord. The diagram follows small straight segments. Before widening the hole, predict the gap at Probe {axis} = {center} mm."
     },
     "try_section": {
       "title": "Where would you slice it?",

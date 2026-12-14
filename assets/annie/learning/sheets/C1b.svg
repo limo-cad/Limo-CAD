@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C1b · Should we widen it?</title>
+<desc>A line crosses less than 5 mm of a 6.3 mm opening. Move the strip across the same hole. Decide what to check before changing the design.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="white">C1b</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-family="Consolas, sans-serif" font-weight="700" textLength="230" lengthAdjust="spacingAndGlyphs">ANNIE’S WORKSHOP    /    FIT</text>
+<text x="519" y="47" font-family="Consolas, sans-serif" font-size="12" font-weight="700" textLength="56" lengthAdjust="spacingAndGlyphs">LIMO CAD</text>
+<text x="36" y="98" font-family="Corbel, sans-serif" font-size="34" font-weight="700" textLength="367" lengthAdjust="spacingAndGlyphs">Should we widen it?</text>
+<text font-family="Calibri, sans-serif" x="37" y="127" font-size="17" textLength="521" lengthAdjust="spacingAndGlyphs">“I found less than 5 mm of space across a 6.3 mm hole.”</text>
+<text font-family="Calibri, sans-serif" x="37" y="148" font-size="17" textLength="533" lengthAdjust="spacingAndGlyphs">Can both be true? Point to where you would check first.</text>
+<text font-family="Calibri, sans-serif" x="37" y="181" fill="#047464" font-size="13" font-weight="700" textLength="144" lengthAdjust="spacingAndGlyphs">1   MOVE THE STRIP</text>
+<text font-family="Calibri, sans-serif" x="188" y="181" font-size="14" textLength="383" lengthAdjust="spacingAndGlyphs">Line up its top edge with matching Y marks.</text>
+<!-- The section is enlarged by 13 points per model millimeter. Y increases upward. -->
+<rect x="110" y="204" width="390" height="260" fill="#E1F1ED" stroke="#182F3D" stroke-width="1.8"/>
+<circle cx="305" cy="334" r="40.95" fill="white" stroke="#182F3D" stroke-width="1.8"/>
+<path d="M300 334h10 M305 329v10" fill="none" stroke="#254F60" stroke-width="1.2"/>
+<g fill="#254F60" font-size="13">
+<text font-family="Calibri, sans-serif" font-size="13" x="124" y="226" textLength="170" lengthAdjust="spacingAndGlyphs">30 × 20 mm   /   TOP VIEW</text>
+<text font-family="Calibri, sans-serif" font-size="13" x="124" y="450" textLength="156" lengthAdjust="spacingAndGlyphs">Tinted area is material.</text>
+<text font-family="Calibri, sans-serif" font-size="13" x="370" y="450" textLength="113" lengthAdjust="spacingAndGlyphs">Drawing enlarged</text>
+<text font-family="Calibri, sans-serif" font-size="13" x="40" y="303" textLength="52" lengthAdjust="spacingAndGlyphs">Y in mm</text>
+</g>
+<g fill="none" stroke="#182F3D" stroke-width="1.75">
+<path d="M91 334h19 M500 334h19 M91 360h19 M500 360h19 M91 386h19 M500 386h19"/>
+</g>
+<g font-family="Consolas, sans-serif" font-size="15" font-weight="700" xml:space="preserve">
+<text font-family="Consolas, sans-serif" font-size="15" font-weight="700" x="65" y="339">10</text>
+<text font-family="Consolas, sans-serif" font-size="15" font-weight="700" x="74" y="365">8</text>
+<text font-family="Consolas, sans-serif" font-size="15" font-weight="700" x="74" y="391">6</text>
+<text font-family="Consolas, sans-serif" font-size="15" font-weight="700" x="527" y="339">10</text>
+<text font-family="Consolas, sans-serif" font-size="15" font-weight="700" x="527" y="365">8</text>
+<text font-family="Consolas, sans-serif" font-size="15" font-weight="700" x="527" y="391">6</text>
+</g>
+<text font-family="Calibri, sans-serif" x="37" y="492" font-size="15" textLength="533" lengthAdjust="spacingAndGlyphs">Predict before you slide. Mark each gap on the strip and label it.</text>
+<text font-family="Calibri, sans-serif" x="37" y="512" font-size="15" textLength="527" lengthAdjust="spacingAndGlyphs">Which path has the most space? Could one miss the opening?</text>
+<text font-family="Calibri, sans-serif" x="37" y="545" fill="#047464" font-size="13" font-weight="700" textLength="138" lengthAdjust="spacingAndGlyphs">2   CHECK IN CAD</text>
+<text font-family="Calibri, sans-serif" x="179" y="545" font-size="14" textLength="387" lengthAdjust="spacingAndGlyphs">FitCoupon   /   Section Analysis   /   XY   /   Offset Z = 4 mm</text>
+<text font-family="Calibri, sans-serif" x="37" y="570" font-size="15" textLength="528" lengthAdjust="spacingAndGlyphs">Set Probe Y to 10, 8 and 6 mm. Close the cut. Measure the round rim.</text>
+<text font-family="Calibri, sans-serif" x="37" y="592" font-size="15" textLength="526" lengthAdjust="spacingAndGlyphs">Before the next job, circle a decision. Show your partner the evidence.</text>
+<g fill="none" stroke="#254F60" stroke-width="1.2">
+<rect x="37" y="607" width="140" height="35" rx="17"/>
+<rect x="190" y="607" width="142" height="35" rx="17"/>
+<rect x="345" y="607" width="230" height="35" rx="17"/>
+</g>
+<g font-size="15" font-weight="700">
+<text font-family="Calibri, sans-serif" font-size="15" font-weight="700" x="61" y="629" textLength="92" lengthAdjust="spacingAndGlyphs">Make it wider</text>
+<text font-family="Calibri, sans-serif" font-size="15" font-weight="700" x="237" y="629" textLength="48" lengthAdjust="spacingAndGlyphs">Keep it</text>
+<text font-family="Calibri, sans-serif" font-size="15" font-weight="700" x="382" y="629" textLength="155" lengthAdjust="spacingAndGlyphs">I need one more check</text>
+</g>
+<text font-family="Calibri, sans-serif" x="37" y="668" font-size="14" textLength="529" lengthAdjust="spacingAndGlyphs">At Y = 7 mm, try Opening A and Opening B. Which has a gap?</text>
+<text font-family="Calibri, sans-serif" x="37" y="698" font-size="12" font-weight="700" fill="#047464" textLength="526" lengthAdjust="spacingAndGlyphs">AN ADULT CUTS THE STRIP   /   A straight paper edge works too.</text>
+<rect x="37" y="711" width="538" height="46" fill="white" stroke="#182F3D" stroke-dasharray="5 3" stroke-width="1.2"/>
+<path d="M110 711v14 M500 711v14" stroke="#182F3D" stroke-width="1.4"/>
+<text font-family="Calibri, sans-serif" x="52" y="742" font-size="13" font-weight="700" textLength="44" lengthAdjust="spacingAndGlyphs">LEFT</text>
+<text font-family="Calibri, sans-serif" x="152" y="742" font-size="14" textLength="312" lengthAdjust="spacingAndGlyphs">Keep the two marks at the sides of the plate.</text>
+<text font-family="Calibri, sans-serif" x="518" y="742" font-size="13" font-weight="700" textLength="45" lengthAdjust="spacingAndGlyphs">RIGHT</text>
+</g>
+</svg>
