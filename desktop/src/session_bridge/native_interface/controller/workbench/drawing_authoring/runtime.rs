@@ -1055,6 +1055,20 @@ pub(in super::super) fn reduce(
                     .radial_limits(world.resource::<Workbench>())
                     .and_then(|l| l.adjustment)
                     .ok_or("The dimension changed. Check the draft limits again.")?;
+                // Keep limits goes away. Return to the choice that prompted it,
+                // or the page control if that field is now off screen.
+                if let Some(target) = ["annotation-field-Mode", "annotation-fields-prev"]
+                    .iter()
+                    .filter_map(|key| e.widgets.entity(key))
+                    .filter_map(|entity| {
+                        handle
+                            .resolve_retained(limo_cad_interface::ControlKey(entity.to_bits()))
+                            .ok()
+                    })
+                    .find(|target| target.context == stamp.owner)
+                {
+                    handle.prepare_activation(&target)?;
+                }
                 adjustment.stage(&mut e.fields);
             }
             Command::Reset => {

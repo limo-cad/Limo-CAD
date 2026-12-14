@@ -178,6 +178,8 @@ For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod
 
 ### Does the shop still have the same order?
 
+After one rim reading, choose **Help → Annie’s workshop → C3e** or use the [separate sheet](../output/pdf/same-circle-same-order.pdf). An adult can cut out the two strips. The dot on each strip is the centre. The two orange ends show the largest allowed radius twice. Ask a younger learner to put a fingertip on each shaded end. “How many little extras did you find?” Fold both extras away for the middle size. The strips are schematic.
+
 Open a copy of [CirclePage](../../../../examples/annie/CirclePage.limo) in Drawing. Find the round opening in the Top view. Trace across it with one finger, then go from the middle to the edge. “If I tell the shop about only half the trip, which numbers should I halve?” Wait for a prediction. Accept pointing, crossing out a number or sketching a line.
 
 **Before changing the label.** Point to the arrow. Read **On sheet** together. A shop offers a hole measuring 6.48 mm across. Can you accept it? Would switching to radius while keeping the same ± number change your answer? If someone thinks the orders must agree, lay two paper radii end to end. How many times did the extra bit travel?
@@ -188,7 +190,9 @@ Open a copy of [CirclePage](../../../../examples/annie/CirclePage.limo) in Drawi
 
 **Partner check.** ⌀6.30 ±0.10 allows 6.20 through 6.40 mm. R3.15 ±0.10 allows 3.05 through 3.25 mm from centre to rim, so 6.10 through 6.50 mm across. Only the second accepts 6.48. **Keep limits** stages ±0.05 on the radius. Applying that draft keeps the same diameter limits. The model never changed.
 
-**Another order.** A wheel drawing says R4.00 ±0.03 mm. A vendor offers ⌀8.00 ±0.03 mm instead. Who could use a wheel measuring 8.05 mm across? Ask for an explanation before revealing that only the first order accepts it. Let the learner argue for the tighter order if they can explain why they want it. Keep the example separate from any real printer measurements.
+**Another order.** Hide the first page. On [WheelPage](../../../../examples/annie/WheelPage.limo), the arrow meets the **outside** of the wheel. The order is R6.00 ±0.03 mm. A vendor offers Ø12.00 ±0.03 mm instead. Would you accept a wheel measuring 12.05 mm across? Record an unaided prediction before using Drawing. A learner can make a case for tightening the rule, for example to avoid rubbing a cover. What evidence would settle that?
+
+**Partner check.** The first order accepts 11.94–12.06 mm across. The proposed diameter accepts 11.97–12.03. The 12.05 wheel meets only the first. A 12.00 wheel would meet both, so one successful sample could hide the change. To preserve the order, switch to Diameter and use **Keep limits**. Look for Ø12.00 ±0.06 once applied. Save the proposal separately. If a partner showed the range, record supported practice on [R1](../output/pdf/partner-record.pdf) and leave independent transfer open.
 
 ### When the numbers drift
 
