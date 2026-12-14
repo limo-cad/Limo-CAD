@@ -190,9 +190,13 @@ pub(super) fn paint(
         error.clone()
     } else if let Some(r) = report {
         format!(
-            "Checked   ·   {} included   ·   {} excluded",
-            r["printable_instances"], r["excluded_instances"]
+            "{}   ·   {} included   ·   {} excluded",
+            if preview { "Preview" } else { "Checked" },
+            r["printable_instances"],
+            r["excluded_instances"]
         )
+    } else if preview {
+        "Preview   ·   No layout check".to_string()
     } else if copies {
         "Draft   ·   Pick copies, then check".to_string()
     } else {

@@ -349,6 +349,10 @@ Open a copy of [LidD](../../examples/annie/two-pins/LidD.limo) without Annie. Im
 
 The number in **Pick copies** identifies a placement in the assembly. It can skip numbers. A saved choice of Copy 4 keeps that specific placement even if more copies are added later. The assembly can still hide it. Use **By body → Only** on B1 to request every lid instead. **Include all** requests every body and clears individual choices. **Check layout** counts copies using the resolved visibility and mesh selection. A checked count measures membership. Use the main layout report for bed and overlap warnings. Two overlapping bounding boxes may contain separated solids. Compare with Assembly → Inspect before treating the warning as interference. **Discard edits** returns to the original view settings. **Parts → Help** or **Find a tool → reprint** opens the illustrated comparison, also available locally as `guides.print_parts`.
 
+**Ask here** in Parts is optional. Predict the contents, run **Check layout**, then compare the count with **On the plate**. **Placement** interprets a bed or overlap warning. Close the answer to return to the same page. Ask again after a change. A checked list alone is not a preview. Use **Preview** to see it.
+
+When exporting a saved print layout, compare both quantity and location. For TwoLids, Copy 1 starts at Y = 0 mm and Copy 4 starts at Y = 28 mm. An STL reader sees the translated vertices. A 3MF reader must apply the build transform. Both files can represent one lid with two holes even if a reader ignores its placement. For STL, Limo writes binary only when the vertex coordinates are exact in single precision. The writer uses ASCII for coordinates that need more precision. Confirm units and position in the receiving application.
+
 ## Check a moving gap
 
 In Assembly, use the **Help** book beside the title. Structure opens the occurrence guide. Motion opens the joint guide when there is no study, otherwise it opens Motion study. Inspect opens the interference guide. In a sweep preview the same book explains how to compare samples. Close the guide to return to the current work.

@@ -816,10 +816,10 @@
     "goal": "Send the shape of a single printed part.",
     "steps": [
       "Select the intended body. Note a known length and any small circular openings.",
-      "Use File and choose STL for the model or selection. Limo writes millimeter coordinates. Save a new mesh.",
+      "Choose STL under File. Confirm the selection or saved layout. Save a new mesh. Its coordinates are in millimeters.",
       "In the slicer confirm millimeters, span and number of parts. Inspect the triangles around the smallest hole."
     ],
-    "fix": "STL does not carry appearance or printer settings. A 25.4 times size error suggests an inch interpretation.",
+    "fix": "Missing color is expected. A 25.4× size error suggests inches. A reader expecting binary STL may reject a precise ASCII mesh. Try 3MF.",
     "change": "If a colored logo matters, which information is missing from this mesh?",
     "art": "stl",
     "answer": "This STL contains geometry without body colors or materials. Check a compatible 3MF workflow for color."
@@ -830,7 +830,7 @@
     "title": "3MF and slicer handoff",
     "goal": "Carry a plate to a slicer with fewer surprises.",
     "steps": [
-      "Check body appearances and a named print layout. Identify the slicer that will read the project.",
+      "Check Parts in a saved print layout. Note the copy numbers and positions. Which slicer will read the file?",
       "Choose the 3MF export under File. Review the target, plate, printer and selection. Check any Bambu project options when offered.",
       "Open the copy in the target slicer. Compare scale, plate count, colors, placements and effective overrides."
     ],

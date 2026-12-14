@@ -2874,7 +2874,8 @@ fn synchronize(
                 // Measure keeps the right panel. Only an explicit local
                 // question about the current comparison may use the Browser.
                 || (annie::answering_pick(world)
-                    && measure::fit_question(world, &owner, revision).is_some()))
+                    && measure::fit_question(world, &owner, revision).is_some())
+                || (annie::answering_order(world) && named_views::order(world,&owner,revision).is_some()))
             && visible
             && !state.close_pending
             && files::modal(world).is_none()

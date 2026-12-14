@@ -780,6 +780,21 @@ fn queue_layout_check(
     let DialogKind::Export(intent) = dialog.kind else {
         return Err("Not an export dialog".into());
     };
+    if intent.format == io::Format::Stl {
+        let contents = io::stl_contents(&services.engine, &intent);
+        let dialog = world
+            .resource_mut::<Files>()
+            .into_inner()
+            .dialog
+            .as_mut()
+            .ok_or("Export dialog closed")?;
+        let DialogKind::Export(active) = &mut dialog.kind else {
+            return Err("Export options changed".into());
+        };
+        dialog.error = contents.as_ref().err().cloned();
+        Arc::make_mut(active).stl_contents = contents.unwrap_or_default();
+        return Ok(json!({"changed":true}));
+    }
     if !io::needs_layout_check(&intent) {
         return Ok(json!({"changed":true}));
     }

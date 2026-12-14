@@ -42,6 +42,7 @@ pub(super) struct ExportIntent {
     pub named_view: Option<String>,
     pub print_bed: Option<limo_cad_core::PrintBedDto>,
     pub layout_report: Option<Value>,
+    pub stl_contents: String,
     pub allow_layout_issues: bool,
     pub(super) bambu: super::bambu::Settings,
     pub(super) body_ids: Vec<BodyId>,
@@ -95,6 +96,7 @@ pub(super) fn capture(
                 named_view: None,
                 print_bed: None,
                 layout_report: None,
+                stl_contents: String::new(),
                 allow_layout_issues: false,
                 bambu: default(),
                 body_ids,
@@ -137,6 +139,56 @@ pub(super) fn layout_has_issues(intent: &ExportIntent) -> bool {
                 .layout_report
                 .as_ref()
                 .is_some_and(|r| r["issues"].as_array().is_some_and(|v| !v.is_empty())))
+}
+
+/// Resolve the same placements as the STL writer when an export option
+/// changes. Definition scope intentionally bypasses the saved order.
+pub(super) fn stl_contents(engine: &AppState, intent: &ExportIntent) -> Result<String, String> {
+    if intent.scope == MeshExportScope::Definition {
+        return Ok(format!(
+            "{} {} at original part coordinates. Saved copy choices do not apply.",
+            intent.body_ids.len(),
+            if intent.body_ids.len() == 1 {
+                "source body"
+            } else {
+                "source bodies"
+            }
+        ));
+    }
+    let solution: limo_cad_sketch::AssemblySolutionDto =
+        serde_json::from_value(parse_engine_envelope(engine.engine_call(
+            "named_view_solution",
+            &json!({"name":intent.named_view}).to_string(),
+        ))?)
+        .map_err(|e| e.to_string())?;
+    if !solution.solved {
+        return Err("Resolve assembly errors before checking the STL order.".into());
+    }
+    let parts = solution
+        .instance_body_poses
+        .iter()
+        .filter(|p| p.visible && intent.body_ids.contains(&p.body_id));
+    let count = parts.clone().count();
+    if count == 0 {
+        return Ok(
+            "No visible copies. Choose another view or go back and check the selected bodies."
+                .into(),
+        );
+    }
+    let list = parts
+        .take(3)
+        .map(|p| format!("B{} · Copy {}", p.body_id.0, p.occurrence_id.0))
+        .collect::<Vec<_>>()
+        .join("   /   ");
+    let more = if count > 3 {
+        format!("   + {} more", count - 3)
+    } else {
+        String::new()
+    };
+    Ok(format!(
+        "{count} {}    {list}{more}",
+        if count == 1 { "copy" } else { "copies" }
+    ))
 }
 
 pub(super) fn view_key(intent: &ExportIntent) -> String {

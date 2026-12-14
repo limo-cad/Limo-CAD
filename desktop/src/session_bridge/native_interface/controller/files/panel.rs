@@ -75,6 +75,16 @@ enum DialogShape {
     Profile,
 }
 
+fn dialog_height(dialog: &Dialog, height: f32) -> f32 {
+    match &dialog.kind {
+        DialogKind::Export(intent) if intent.bambu.enabled => 650_f32.min(height - 24.).max(220.),
+        DialogKind::Export(intent) if intent.format == io::Format::ThreeMf => 484.,
+        DialogKind::Export(_) if dialog.error.is_some() => 390.,
+        DialogKind::Export(_) => 280.,
+        _ => 220.,
+    }
+}
+
 fn dialog_decoration(dialog: &Dialog, document_name: &str) -> DialogDecoration {
     DialogDecoration {
         token: dialog.token,
@@ -459,18 +469,7 @@ pub(crate) fn synchronize(
                     .min(width - 24.)
                     .max(120.);
                 let x = (width - w) / 2.;
-                let dialog_height = if matches!(&dialog.kind, DialogKind::Export(i) if i.format == io::Format::ThreeMf)
-                {
-                    if is_bambu {
-                        650_f32.min(height - 24.).max(220.)
-                    } else {
-                        484.
-                    }
-                } else if matches!(dialog.kind, DialogKind::Export(_)) && dialog.error.is_some() {
-                    360.
-                } else {
-                    220.
-                };
+                let dialog_height = dialog_height(dialog, height);
                 let y = (height - dialog_height).max(0.) / 2.;
                 rectangle(
                     world,
@@ -1042,18 +1041,7 @@ pub(crate) fn synchronize(
                 .min(width - 24.)
                 .max(120.);
             let x = (width - w) / 2.;
-            let dialog_height = if matches!(&dialog.kind, DialogKind::Export(i) if i.format == io::Format::ThreeMf)
-            {
-                if is_bambu {
-                    650_f32.min(height - 24.).max(220.)
-                } else {
-                    484.
-                }
-            } else if matches!(dialog.kind, DialogKind::Export(_)) && dialog.error.is_some() {
-                360.
-            } else {
-                220.
-            };
+            let dialog_height = dialog_height(dialog, height);
             let y = (height - dialog_height).max(0.) / 2.;
             let token = dialog.token;
             if let Some(error) = &dialog.error {
@@ -1064,7 +1052,7 @@ pub(crate) fn synchronize(
                         (272., dialog_height - 336.)
                     }
                     DialogKind::Export(intent) if !intent.bambu.enabled => {
-                        (120., dialog_height - 184.)
+                        (158., dialog_height - 222.)
                     }
                     _ => (dialog_height - 92., 40.),
                 };
@@ -1282,50 +1270,54 @@ pub(crate) fn synchronize(
                             picker,
                         )?;
                     }
-                    if intent.format == io::Format::ThreeMf {
-                        for (key, label, value, options, command, offset) in [
-                            (
-                                "export-view",
-                                "3MF view",
-                                io::view_key(intent),
-                                io::view_choices(&services.engine)?,
-                                FileCommand::ExportView(token),
-                                120.,
-                            ),
-                            (
-                                "export-bed",
-                                "Printer bed for layout checks",
-                                io::bed_key(intent),
-                                io::bed_choices(),
-                                FileCommand::ExportPrinter(token),
-                                160.,
-                            ),
-                        ] {
-                            let caption = options
-                                .iter()
-                                .find(|o| o.value == value)
-                                .map(|o| o.label.clone());
-                            let mut control = InterfaceControl::button("file-dialog", label);
-                            control.role = "combobox".into();
-                            control.modal_scope = Some("file-dialog".into());
-                            control.disabled = picker
-                                || intent.scope == limo_cad_export::MeshExportScope::Definition;
-                            control.owned_keys = ["ArrowUp", "ArrowDown", "Home", "End"]
-                                .map(limo_cad_interface::KeyChord::plain)
-                                .into();
-                            control.field = Field::Choice { value, options };
-                            state.chrome.button(
-                                world,
-                                camera,
-                                key,
-                                control,
-                                caption.as_deref(),
-                                NativeCommand::File(command),
-                                node(x + 16., y + shift + offset, w - 32., 30.),
-                                None,
-                                73,
-                            )?;
+                    let three_mf = intent.format == io::Format::ThreeMf;
+                    for (key, label, value, options, command, offset) in [
+                        (
+                            "export-view",
+                            if three_mf { "3MF view" } else { "STL view" },
+                            io::view_key(intent),
+                            io::view_choices(&services.engine)?,
+                            FileCommand::ExportView(token),
+                            120.,
+                        ),
+                        (
+                            "export-bed",
+                            "Printer bed for layout checks",
+                            io::bed_key(intent),
+                            io::bed_choices(),
+                            FileCommand::ExportPrinter(token),
+                            160.,
+                        ),
+                    ] {
+                        if !three_mf && key == "export-bed" {
+                            continue;
                         }
+                        let caption = options
+                            .iter()
+                            .find(|o| o.value == value)
+                            .map(|o| o.label.clone());
+                        let mut control = InterfaceControl::button("file-dialog", label);
+                        control.role = "combobox".into();
+                        control.modal_scope = Some("file-dialog".into());
+                        control.disabled =
+                            picker || intent.scope == limo_cad_export::MeshExportScope::Definition;
+                        control.owned_keys = ["ArrowUp", "ArrowDown", "Home", "End"]
+                            .map(limo_cad_interface::KeyChord::plain)
+                            .into();
+                        control.field = Field::Choice { value, options };
+                        state.chrome.button(
+                            world,
+                            camera,
+                            key,
+                            control,
+                            caption.as_deref(),
+                            NativeCommand::File(command),
+                            node(x + 16., y + shift + offset, w - 32., 30.),
+                            None,
+                            73,
+                        )?;
+                    }
+                    if three_mf {
                         let summary = if dialog.error.is_some() && !worker::busy(world) {
                             if io::needs_layout_check(intent) && intent.layout_report.is_none() {
                                 "Print layout check failed. Review the details below; change export options or cancel.".into()
@@ -1397,20 +1389,21 @@ pub(crate) fn synchronize(
                             )?;
                         }
                     } else if dialog.error.is_none() {
-                        let export_description = if intent.format == io::Format::Stl {
-                            "STL uses millimetres; colours and materials are not included.".into()
-                        } else {
-                            format!(
-                                "3MF uses millimetres and includes body appearance. Target: {}.",
-                                body_appearance::preferences::label(intent.slicer_target)
-                            )
-                        };
+                        state.chrome.text(
+                            world,
+                            camera,
+                            "export-stl-order",
+                            node(x + 16., y + 161., w - 32., 42.),
+                            &intent.stl_contents,
+                            13.,
+                            73,
+                        );
                         state.chrome.text(
                             world,
                             camera,
                             "export-units",
-                            node(x + 16., y + 120., w - 32., 40.),
-                            &export_description,
+                            node(x + 16., y + 205., w - 32., 24.),
+                            "STL · Millimetres · Geometry only · No bed or colour data",
                             11.,
                             73,
                         );
@@ -2006,6 +1999,7 @@ mod tests {
                 named_view: None,
                 print_bed: None,
                 layout_report: None,
+                stl_contents: String::new(),
                 allow_layout_issues: false,
                 bambu,
                 body_ids: vec![],
