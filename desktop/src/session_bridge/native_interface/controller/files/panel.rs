@@ -164,6 +164,9 @@ fn button(
         world.entity_mut(entity).insert(ZIndex(z));
     }
     let mut control = world.get::<InterfaceControl>(entity).unwrap().clone();
+    if key.starts_with("tab-") && control.label != label {
+        world.entity_mut(entity).remove::<InterfaceCaption>();
+    }
     control.label = label;
     control.surface = surface.into();
     control.modal_scope = scope.map(str::to_owned);
@@ -200,7 +203,7 @@ fn button(
         }
     }
     if key.starts_with("tab-") {
-        interface_shell::compact_label(world, entity, 34.);
+        interface_shell::compact_label(world, entity, 28.);
         interface_shell::control_colors(
             world,
             entity,
@@ -637,7 +640,7 @@ pub(crate) fn synchronize(
                 label,
                 None,
                 FileCommand::Activate(tab.owner.clone()),
-                node(x + 10., 2., 152., 26.),
+                node(x + 10., 2., 156., 26.),
                 None,
                 42,
                 Some(tab.active),
