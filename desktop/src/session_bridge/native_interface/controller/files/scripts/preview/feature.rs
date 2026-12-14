@@ -508,11 +508,14 @@ fn paint_scoped_hint(
     // Typed Sketch variants and Solid forms share this scan and hover worker.
     let mut anchors = world.query::<(Entity, &NativeCommandBinding, &InterfaceControl, &Node)>();
     for (entity, binding, control, node) in anchors.iter(world) {
-        // Named Views keeps its book in the header. A second flyout here
-        // would hide the draft, the result of the check or the paging arrows.
+        // These panels have their own book. A second flyout can obscure
+        // the target of a pick after a view change, or the active draft.
         if !control.visible
             || control.disabled
-            || matches!(binding.command, NativeCommand::NamedView(..))
+            || matches!(
+                binding.command,
+                NativeCommand::NamedView(..) | NativeCommand::Orient(_)
+            )
             || !scope::allows(scope, control.modal_scope.as_deref())
         {
             continue;
