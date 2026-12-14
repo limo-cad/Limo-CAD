@@ -156,7 +156,7 @@ pub(super) fn paint(
         }
     }
     let result = match value {
-        None if sample.is_empty() => "Which rule will accept it?",
+        None if e.trial_diameter.trim().is_empty() => "Which rule will accept it?",
         None => "Enter a size like 6.48.",
         Some(x) => match (
             (saved[0]..=saved[1]).contains(&x),
