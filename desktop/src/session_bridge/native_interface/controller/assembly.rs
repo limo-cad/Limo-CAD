@@ -203,6 +203,7 @@ pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }
 pub(super) struct Sweep<'a> {
+    pub document: &'a AssemblyDocumentDto,
     pub generation: u64,
     pub limit: f64,
     pub rate: f64,
@@ -222,7 +223,7 @@ pub(super) fn sweep<'a>(
         && b.revision == revision
         && b.studies.review.is_none())
     .then_some(())?;
-    b.inspect.sweep(b.units)
+    b.inspect.sweep(b.units, b.assembly.as_deref()?)
 }
 
 pub(super) fn pin_inspector(world: &World, owner: &DocumentContext) -> bool {

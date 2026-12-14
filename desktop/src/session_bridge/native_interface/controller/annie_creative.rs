@@ -8,6 +8,14 @@ use std::{path::Path, sync::mpsc, time::Instant};
 
 #[path = "annie_cart.rs"]
 mod cart;
+#[path = "annie_drive.rs"]
+pub(super) mod drive;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Brief {
+    Wheel(order::Brief),
+    Drive(drive::Brief),
+}
 #[path = "annie_order.rs"]
 pub(super) mod order;
 
@@ -17,13 +25,13 @@ const SETTLE: Duration = Duration::from_secs(2);
 pub(super) struct Mode {
     pub enabled: bool,
     pass: u64,
-    order: Option<(DocumentReceipt, order::Brief)>,
+    order: Option<(DocumentReceipt, Brief)>,
     drafts: HashMap<String, (u64, super::annie::Finding)>,
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq)]
 struct Request {
-    order: Option<order::Brief>,
+    order: Option<Brief>,
     pass: u64,
     owner: DocumentContext,
     revision: u64,
@@ -81,8 +89,7 @@ impl Feed {
             world.insert_resource(Display(self.clone()));
         }
         let next = world.get_resource::<Mode>().and_then(|mode| {
-            // Never silently trade an explicit wheel order for a stock
-            // suggestion on a later revision of the very same coupon.
+            // Never replace an explicit brief with a generic suggestion after an edit.
             if mode.order.as_ref().is_some_and(|(receipt, _)| {
                 receipt.owner.document_id == owner.document_id
                     && (receipt.owner != *owner || receipt.revision != revision)
@@ -217,6 +224,16 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
     if !snapshot.intents().is_empty() {
         return Err("Ideas are available for geometry-only designs");
     }
+    if let Some(Brief::Drive(plan)) = request.order {
+        if model["document"]["history"]["rollback_index"].as_u64() != Some(features.len() as u64)
+            || features
+                .iter()
+                .any(|f| f["suppressed"] == true || f["status"]["state"] != "ok")
+        {
+            return Err("Finish the history and fix failed features first");
+        }
+        return plan.studies(snapshot);
+    }
     let sketches = model["sketches"].as_array().ok_or("Cannot read sketches")?;
     if features.is_empty() && sketches.is_empty() {
         for (name, width, height, depth, spacing) in [
@@ -269,7 +286,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
         let coupon = model
             .as_object()
             .and_then(limo_cad_session_publication::annie::finding::plate_through_hole);
-        if let Some(order) = request.order {
+        if let Some(Brief::Wheel(order)) = request.order {
             return order.studies(&coupon.ok_or("Check the coupon again")?);
         }
         if let Some(plate) = coupon {
@@ -437,12 +454,20 @@ pub(super) fn submit(
     if !annie_cloud::enabled(world) || !annie_live::installed(world, &receipt) {
         return Err("Check the current coupon first".into());
     }
+    start(world, receipt, Brief::Wheel(order));
+    Ok(json!({"creative":true,"wheel_order":true}))
+}
+
+pub(super) fn plan_drives(world: &mut World, receipt: DocumentReceipt, plan: drive::Brief) {
+    start(world, receipt, Brief::Drive(plan));
+}
+
+fn start(world: &mut World, receipt: DocumentReceipt, order: Brief) {
     world.init_resource::<Mode>();
     let mut mode = world.resource_mut::<Mode>();
     mode.enabled = true;
     mode.order = Some((receipt, order));
     mode.pass = mode.pass.wrapping_add(1);
-    Ok(json!({"creative":true,"wheel_order":true}))
 }
 
 pub(super) fn toggle(world: &mut World) -> Result<Value, String> {

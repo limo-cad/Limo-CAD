@@ -145,6 +145,7 @@ pub(crate) enum Local {
     Sweep,
     BeforeFlag,
     TripResult,
+    PlanDrives,
     TryCut,
     Sight,
     Square,
@@ -190,6 +191,7 @@ pub(super) struct Answers {
     cut_end: Option<(u64, Response)>,
     pub(super) cut: Option<Response>,
     pub(super) sweep: Option<[Response; 3]>,
+    pub(super) plan: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
     pub(super) selection: Option<MeasurementSelection>,
@@ -928,6 +930,19 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         gap: compare_rim(world, receipt, &mut trial),
         trial,
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
+        plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
+            annie_creative::drive::Brief::read(&s)?;
+            let p = s.report.previous_sample?;
+            Some(card(
+                "sweep_plan",
+                None,
+                &[
+                    ("{time}", format!("{:.4}", p.time_seconds)),
+                    ("{gap}", mm(p.pair.minimum_clearance_mm)),
+                    ("{limit}", mm(s.limit)),
+                ],
+            ))
+        }),
         cut: section_review::last_cut(world, receipt).map(|cut| Response {
             text: Finding {
                 title: cut.title.clone(),
@@ -1079,6 +1094,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::Sweep => &s.answers.sweep.as_ref()?[0],
         Local::BeforeFlag => &s.answers.sweep.as_ref()?[1],
         Local::TripResult => &s.answers.sweep.as_ref()?[2],
+        Local::PlanDrives => s.answers.plan.as_ref()?,
         Local::Gap => &s.answers.gap,
         _ => &s.answers.pick,
     };

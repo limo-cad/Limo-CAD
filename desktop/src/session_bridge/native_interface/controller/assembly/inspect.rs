@@ -90,9 +90,14 @@ impl State {
         ))
     }
 
-    pub(super) fn sweep(&self, units: UnitSystem) -> Option<Sweep<'_>> {
+    pub(super) fn sweep<'a>(
+        &'a self,
+        units: UnitSystem,
+        document: &'a AssemblyDocumentDto,
+    ) -> Option<Sweep<'a>> {
         let report = self.swept.as_ref().filter(|report| report.exact)?;
         Some(Sweep {
+            document,
             generation: self.swept_generation,
             report,
             limit: self.clearance(units).ok()?,

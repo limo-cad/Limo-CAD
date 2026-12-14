@@ -19,5 +19,12 @@ a new prediction. Keep an idea you disagree with until you can test it.
 5. Change a turning value in one copy. Apply the study and run Inspect again.
    Save your own design under a new name. What would you check on a real reader?
 
+Designer challenge    Start from A. This time set Clearance to 0.50 mm and
+check at 40 samples per second. Turn Annie on, choose Ask here, then Plan
+two drives. Predict which one could read for 0.10 s and which could return
+by 1 s. Build in Creative opens the model browser. Choose Ideas, save the
+draft under a fresh name, return to A and open the other idea. Try a third
+plan by adding a pause before the return. Which key would you move?
+
 Model exercise only. The drive makes ideal turns. A real mechanism takes time
 to reverse. These checks cannot establish that a physical reader works.
