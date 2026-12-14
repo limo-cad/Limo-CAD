@@ -17,7 +17,10 @@ pub(super) fn paint(
     let theme = crate::native_viewport::ui::theme(world);
     let [saved, draft] = limits.ranges;
     let changed = saved != draft;
-    let sample = e.trial_diameter.trim();
+    let previous = e.widgets.entity("trial-diameter");
+    let typing =
+        previous.is_some_and(|entity| interface_shell::fields::has_uncommitted_edit(world, entity));
+    let sample = if typing { "" } else { e.trial_diameter.trim() };
     let value = sample.parse::<f64>().ok().filter(|v| {
         v.is_finite()
             && *v >= 0.
@@ -43,12 +46,12 @@ pub(super) fn paint(
     e.widgets.panel(
         world,
         camera,
-        "trial-box",
-        rect(124., 116., width - 134., 28.),
-        theme.header,
+        "trial-underline",
+        rect(124., 144., width - 134., 1.),
+        theme.mute,
         45,
     );
-    e.widgets.button(
+    let field = e.widgets.button(
         world,
         camera,
         "trial-diameter",
@@ -59,6 +62,11 @@ pub(super) fn paint(
         None,
         46,
     )?;
+    if previous.is_none() {
+        if let Some(stamp) = &e.stamp {
+            interface_shell::fields::request_focus(world, field, &stamp.owner);
+        }
+    }
     let half = (width - 26.) / 2.;
     button(
         (world, camera, e),
@@ -96,11 +104,22 @@ pub(super) fn paint(
     let row = if graph { 60. } else { 40. };
     for (i, label) in ["Sheet", "Draft"].into_iter().enumerate() {
         let [a, b] = limits.ranges[i];
+        let places = |s: &str| s.split_once('.').map_or(0, |(_, tail)| tail.len());
+        let precision = places(e.trial_diameter.trim()).max(limits.digits[i]);
+        let difference = |amount: f64, side: &str| {
+            let distance = limo_cad_occt::drawing_presentation::text::trim(amount, precision);
+            if distance == "0" || distance.len() > 12 {
+                format!("{side} limit")
+            } else {
+                format!("{distance} {} {side}", limits.unit)
+            }
+        };
         let result = match value {
-            Some(x) if x < a => "too small",
-            Some(x) if x > b => "too large",
-            Some(_) => "in range",
-            None => "diameter limits",
+            Some(x) if x < a => difference(a - x, "below"),
+            Some(x) if x > b => difference(x - b, "above"),
+            Some(x) if x == a || x == b => "on the limit".into(),
+            Some(_) => "in range".into(),
+            None => "diameter limits".into(),
         };
         let y = 181. + i as f32 * row;
         e.widgets.text(
@@ -156,6 +175,7 @@ pub(super) fn paint(
         }
     }
     let result = match value {
+        None if typing => "Press Enter to check this size.",
         None if e.trial_diameter.trim().is_empty() => "Which rule will accept it?",
         None => "Enter a size like 6.48.",
         Some(x) => match (
@@ -183,8 +203,12 @@ pub(super) fn paint(
             &e.message
         } else if value.is_none() {
             "Enter a size across the circle.\nUse the drawing units. Press Enter."
+        } else if value.is_some_and(|x| {
+            (saved[0]..=saved[1]).contains(&x) != (draft[0]..=draft[1]).contains(&x)
+        }) {
+            "This size crosses one limit.\nWhich order would you choose?"
         } else if changed {
-            "The allowed sizes differ. Try an end\nwhere the two bands disagree."
+            "One size can hide a change. Try\nFind a difference to see where."
         } else {
             "Both ends match. Size alone cannot\ntell us whether parts will slide."
         };
