@@ -71,6 +71,7 @@ pub(super) struct State {
 pub(in super::super) struct TimeConflict {
     pub driver: u64,
     pub seconds: f64,
+    pub positions: [String; 2],
     pub revision: u64,
     pub rows: [(usize, Option<Entity>); 2],
 }
@@ -109,8 +110,19 @@ pub(in super::super) fn time_conflict(
                 let name = format!("driver-{driver}-key-{i}-time");
                 (i + 1, b.widgets.entity(&name))
             });
+            use limo_cad_sketch::MotionCoordinateDto::*;
+            let unit = match d.record.coordinate {
+                PrimaryLinear | SecondaryLinear => "mm",
+                PrimaryAngle | SecondaryAngle | TertiaryAngle => "°",
+            };
+            let positions = rows.map(|(row, _)| match form::number(&d.keys[row - 1].value) {
+                Ok(value) if value.to_string().len() <= 12 => format!("{value} {unit}"),
+                Ok(_) => "See value".into(),
+                Err(_) => "Check value".into(),
+            });
             return Some(TimeConflict {
                 driver,
+                positions,
                 seconds: pair[0].1,
                 revision: b.revision,
                 rows,
