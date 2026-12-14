@@ -620,11 +620,11 @@
     "title": "3D print layout and preflight",
     "goal": "Check a plate before handing it to a slicer.",
     "steps": [
-      "Identify the intended bodies, printer, material and one critical gap. Record the modeled clearance.",
-      "Review plate placement, orientation, modifiers and effective settings in the print workflow. Run the available layout checks.",
-      "Inspect bounds, overlaps and warnings. Reopen the resulting project in the intended slicer and compare settings."
+      "In Browser, open Named Views. Choose Print layout under View purpose and select the intended printer bed.",
+      "Choose the body or occurrence. Set its offsets and run Check print layout. Read the issue and the group count.",
+      "Check again after any move. Save the view to keep it or discard the edits. Verify orientation and settings in the slicer."
     ],
-    "fix": "A portable export may lose slicer-specific settings. Verify the receiving application before trusting the preview.",
+    "fix": "Outside the bed? Review the proposed move before applying it to the draft. If the group is too big, check its size and the bed.",
     "change": "Would rotating the part change the modeled gap or only how it prints?",
     "art": "plate",
     "answer": "Turning both parts together preserves the geometric gap. Printed surfaces can vary with orientation."

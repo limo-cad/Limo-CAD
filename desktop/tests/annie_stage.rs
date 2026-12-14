@@ -3302,6 +3302,7 @@ fn standard_help_articles() {
             ("local axes", "measure_delta"),
             ("missing hole", "history"),
             ("hidden body", "browser"),
+            ("outside the bed", "print_prep"),
         ] {
             let result = t.tool(
                 "cad_help",
@@ -3567,6 +3568,146 @@ fn standard_help_measure_choices() {
             t.capture("reverse");
             t.click(&["Close Measure"]);
             assert_eq!(before, t.model());
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+fn layout_controls(t: &mut Trial) -> Vec<Value> {
+    let s = t.ui("inspect", json!({}));
+    s["ui"]["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        .filter(|c| c["surface"] == "document/views")
+        .cloned()
+        .collect()
+}
+fn layout_row(t: &mut Trial, label: &str) -> Value {
+    let mut start = true;
+    for _ in 0..20 {
+        let rows = layout_controls(t);
+        if let Some(row) = rows.iter().find(|c| {
+            c["label"].as_str().is_some_and(|s| s.starts_with(label)) && c["disabled"] != true
+        }) {
+            return row.clone();
+        }
+        let can = |s: &str| {
+            rows.iter()
+                .any(|c| c["label"] == s && c["disabled"] != true)
+        };
+        if start && can("Previous named-view fields") {
+            t.click(&["Previous named-view fields"]);
+        } else if can("More named-view fields") {
+            start = false;
+            t.click(&["More named-view fields"]);
+        } else {
+            break;
+        }
+        pause(300);
+    }
+    t.capture("missing-view-field");
+    let last: Vec<_> = layout_controls(t)
+        .into_iter()
+        .map(|c| c["label"].to_string())
+        .collect();
+    panic!("Missing {label} {last:?}")
+}
+fn layout_value(t: &mut Trial, label: &str, value: &str) {
+    let id = layout_row(t, label)["id"].clone();
+    t.ui("set_value", json!({"target":id,"value":value}));
+    pause(280);
+}
+fn layout_report(t: &mut Trial, name: &str, issue: bool) {
+    t.click(&["Check print layout"]);
+    // A check must reveal its result without hunting through unrelated fields.
+    for _ in 0..50 {
+        if t.control(&["Layout diagnostic summary"], None).is_some() {
+            break;
+        }
+        pause(100);
+    }
+    t.capture(name);
+    let rows = layout_controls(t);
+    fs::write(
+        t.directory.join(format!("{name}.json")),
+        serde_json::to_vec_pretty(&rows).unwrap(),
+    )
+    .unwrap();
+    let result = |label: &str| {
+        rows.iter()
+            .find(|r| r["label"] == label)
+            .unwrap_or_else(|| panic!("Missing {label} after {name}"))["value"]
+            .as_str()
+            .unwrap()
+    };
+    assert_eq!(
+        result("Layout diagnostic summary"),
+        "Instances 1 · Print groups 1 · Excluded 0"
+    );
+    if issue {
+        let detail = result("Layout issue 1 · outside_bed");
+        assert_eq!(detail.matches("Body1 (occurrence 1)").count(), 1);
+        assert!(detail.contains("usable envelope"));
+        let proposal = layout_row(t, "Proposed correction");
+        assert!(proposal["value"]
+            .as_str()
+            .unwrap()
+            .ends_with("Check the draft again."));
+        t.capture(&format!("{name}-proposal"));
+    } else {
+        assert_eq!(result("Layout check"), "No layout issues found");
+        assert!(!rows.iter().any(|r| r["label"] == "Proposed correction"));
+    }
+}
+
+#[test]
+#[ignore = "Named Views on a private Windows print layout, no printer or slicer"]
+fn standard_help_print_layout() {
+    for (theme, scale, automatic) in [("dark", 1.75, true), ("light", 1., false)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            t.click(&["Named Views"]);
+            pause(450);
+            layout_value(t, "View name", "Check the plate without moving the hole");
+            layout_value(t, "View purpose", "true");
+            let field = layout_row(t, "Printer bed");
+            let bed = field["options"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find_map(|o| {
+                    o["value"]
+                        .as_str()
+                        .filter(|&k| k == "bambu-studio-x2d:main")
+                })
+                .unwrap();
+            layout_value(t, "Printer bed", bed);
+            eprintln!("Embedded virtual bed {bed}");
+            layout_value(t, "CAD occurrence or body", "body:1");
+            layout_value(t, "View offset X", "1000");
+            layout_value(t, "View offset Y", "10");
+            layout_row(t, "Check print layout");
+            layout_report(t, "outside", true);
+            assert_eq!(t.model(), before);
+            if automatic {
+                t.click(&["Apply proposed group corrections to draft"]);
+                pause(450);
+                assert!(t.control(&["Check print layout"], None).is_some());
+            } else {
+                layout_value(t, "View offset X", "10");
+                layout_row(t, "Check print layout");
+            }
+            assert!(t.control(&["Layout diagnostic summary"], None).is_none());
+            layout_report(t, "inside", false);
+            assert_eq!(t.model(), before);
+            t.click(&["Discard edits"]);
+            pause(400);
+            assert!(t.control(&["Discard edits"], None).is_none());
+            t.click(&["Close named views"]);
+            pause(350);
+            assert_eq!(t.model(), before);
             assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
         });
     }

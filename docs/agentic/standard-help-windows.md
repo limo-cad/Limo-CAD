@@ -121,6 +121,16 @@ The three linked captures above come from the second layout preview at 1360 × 8
 
 On a copy of [slider stop](../../examples/annie/slider-stop.limo), right-click **Slide** in Design History and choose **Move earlier**. This sketch is on its own plane. It can move in front of Extrude1 because it does not need that solid. The order becomes Base, Slide, Extrude1, Extrude2. Check 4/4 and both bodies, then try Undo, Redo and Undo. The final order should be Base, Extrude1, Slide, Extrude2. The `standard_help_history_undo` check also compares the assembly, both six-face solids and the motion study after reordering.
 
+## Bring a part back onto the plate
+
+With Annie off, open **Help → Find a tool → 3D print layout and preflight**. On a copy of [the fitting sample](../../examples/annie/print-fit.limo), open **Named Views** in the Browser. Use the arrows at the bottom of the panel to reach the next fields. Choose **Print layout** for **View purpose**. Choose **Bambu X2D** from the local list and select **Body1** under **CAD occurrence or body**.
+
+Try X **1000 mm** and Y **10 mm**. Predict whether the circle is still 6.3 mm across and whether this placement will work. Choose **Check print layout**. Look for one instance and the `outside_bed` issue. A change to the view can put the body outside the usable bed without changing the hole.
+
+- Change X to **10 mm** and check again. Or read **Proposed correction**, apply the group move to the draft and check it again.
+- Look for **No layout issues found**. This result concerns the placement. It cannot establish printed clearance, surface quality or a slicer's settings.
+- Choose **Discard edits**, then **Close**. The Windows case `standard_help_print_layout` compares the model before, during and after each route. No slicer or printer is required.
+
 ## Check a moving gap
 
 Open a copy of [Travel390](../../examples/annie/motion/Travel390.limo). Open the **Assembly** group and choose **ASSEMBLY**, then **Motion** in the left panel. Look for **Travel** and a one-second duration. The parked pose is separate from the first driven pose. If the time bar is disabled, check for an unapplied study edit. Keep your edits and use a fresh copy for this exercise.

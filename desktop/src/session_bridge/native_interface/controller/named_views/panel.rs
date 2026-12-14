@@ -168,6 +168,33 @@ pub(super) fn choices(
     })
 }
 
+pub(super) fn correction_advice(report: &Value) -> Option<&'static str> {
+    // The packer can return translations even if only visibility changed.
+    // Moving printable groups cannot bring an excluded occurrence back.
+    let placement_issue = report["issues"].as_array()?.iter().any(|issue| {
+        matches!(
+            issue["code"].as_str(),
+            Some(
+                "outside_bed"
+                    | "below_bed"
+                    | "above_bed"
+                    | "possible_overlap"
+                    | "arrangement_does_not_fit"
+            )
+        )
+    });
+    if !placement_issue {
+        return None;
+    }
+    if report["proposal_fits"] != true {
+        return Some("This layout did not fit. Check the group sizes or choose a different bed.");
+    }
+    if report["proposed_translations"].as_array()?.is_empty() {
+        return None;
+    }
+    Some("Move whole groups. Parts keep their angles and stay aligned. Check the draft again.")
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -310,39 +337,22 @@ pub(super) fn paint(
             Some(Command::Check),
             None,
         ),
-        (
-            "Apply proposed group corrections to draft".into(),
-            None,
-            Some(Command::ApplyCorrections),
-            None,
-        ),
-        ("Save view".into(), None, Some(Command::Save), None),
-        (
-            "Rename saved view".into(),
-            None,
-            Some(Command::Rename),
-            None,
-        ),
-        (
-            "Delete saved view".into(),
-            None,
-            Some(Command::Delete),
-            None,
-        ),
-        (
-            "Reset to assembled placement".into(),
-            None,
-            Some(Command::Reset),
-            None,
-        ),
     ]);
+    // Reveal a completed check once. Subsequent scrolling belongs to the user.
+    if std::mem::take(&mut state.reveal_check) {
+        state.scroll = if state.report.is_some() {
+            rows.len()
+        } else {
+            rows.len() - 1
+        };
+    }
     if let Some(report) = &state.report {
         rows.push((
             "Layout diagnostic summary".into(),
             None,
             None,
             Some(format!(
-                "{} instances · {} multipart groups · {} excluded",
+                "Instances {} · Print groups {} · Excluded {}",
                 report["printable_instances"],
                 report["printable_groups"],
                 report["excluded_instances"]
@@ -370,10 +380,42 @@ pub(super) fn paint(
                 ));
             }
         }
-        rows.push(("Proposed correction".into(), None, None, Some(if report["proposal_fits"] == true {
-            "Whole CAD groups fit after the proposed translations; rotations and part alignment are retained."
-        } else { "The proposed arrangement does not fit. Review group size or bed choice." }.into())));
+        if let Some(advice) = correction_advice(report) {
+            rows.push((
+                "Proposed correction".into(),
+                None,
+                None,
+                Some(advice.into()),
+            ));
+        }
     }
+    rows.extend([
+        (
+            "Apply proposed group corrections to draft".into(),
+            None,
+            Some(Command::ApplyCorrections),
+            None,
+        ),
+        ("Save view".into(), None, Some(Command::Save), None),
+        (
+            "Rename saved view".into(),
+            None,
+            Some(Command::Rename),
+            None,
+        ),
+        (
+            "Delete saved view".into(),
+            None,
+            Some(Command::Delete),
+            None,
+        ),
+        (
+            "Reset to assembled placement".into(),
+            None,
+            Some(Command::Reset),
+            None,
+        ),
+    ]);
     let per_page = (((h - fields_top - 42.) / 51.).floor() as usize).clamp(1, 8);
     state.scroll = state.scroll.min(rows.len().saturating_sub(per_page));
     let total = rows.len();
@@ -403,6 +445,7 @@ pub(super) fn paint(
         } else {
             None
         };
+        let diagnostic = information.is_some();
         let mut caption = None;
         if let Some(options) = options {
             let value = field_text(state, field.unwrap());
@@ -437,14 +480,12 @@ pub(super) fn paint(
             };
         }
         if command == Some(Command::ApplyCorrections) {
-            control.disabled |= state.report.as_ref().is_none_or(|r| {
-                r["proposal_fits"] != true
-                    || r["proposed_translations"]
-                        .as_array()
-                        .is_none_or(Vec::is_empty)
-            });
+            control.disabled |= state
+                .report
+                .as_ref()
+                .is_none_or(|r| r["proposal_fits"] != true || correction_advice(r).is_none());
         }
-        state.widgets.button(
+        let row = state.widgets.button(
             world,
             camera,
             &format!("named-view-{label}"),
@@ -457,10 +498,31 @@ pub(super) fn paint(
                     .or(command)
                     .unwrap_or(Command::Info),
             ),
-            chrome::rect(x + 12., ry + 17., w - 24., 28.),
+            chrome::rect(
+                x + 12.,
+                ry + 17.,
+                w - 24.,
+                if diagnostic { 31. } else { 28. },
+            ),
             None,
             50,
         )?;
+        // Read-only results share the accessible text widget. Let Bevy wrap
+        // their value in the two available lines, leaving editors single-line.
+        if diagnostic {
+            let layout = TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter);
+            if world
+                .get::<TextLayout>(row)
+                .is_none_or(|old| old.linebreak != layout.linebreak)
+            {
+                world
+                    .entity_mut(row)
+                    .insert((layout, bevy::text::LineHeight::Px(14.)));
+                if let Some(mut font) = world.get_mut::<TextFont>(row) {
+                    font.font_size = bevy::text::FontSize::Px(12.);
+                }
+            }
+        }
     }
     for (label, caption, command, offset, disabled) in [
         (
