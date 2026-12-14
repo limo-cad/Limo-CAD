@@ -10,6 +10,39 @@ struct Reach {
     gaps: Gaps,
 }
 
+pub(in super::super::super) struct Insertion {
+    pub wanted: String,
+    pub end: String,
+    pub floor: bool,
+    pub delta: f64,
+    pub distance: String,
+    pub across: String,
+    pub tight: String,
+    pub blocked: bool,
+    pub can_bind: bool,
+}
+
+pub(in super::super) fn reading(study: &Study) -> Option<Insertion> {
+    if !study.rule.depth || !study.rule.tried {
+        return None;
+    }
+    let r = Reach::read(study).ok()?;
+    let delta = r.delta();
+    let across = r.gaps.nominal.gap();
+    let tight = r.gaps.small.gap();
+    Some(Insertion {
+        wanted: number(r.wanted),
+        end: number(r.end),
+        floor: r.floor,
+        delta,
+        distance: number(delta.abs()),
+        across: number(across),
+        tight: number(tight),
+        blocked: across < 0.,
+        can_bind: tight <= 0.,
+    })
+}
+
 impl Reach {
     fn read(study: &Study) -> Result<Self, &'static str> {
         let Target::One { path, .. } = study.target else {
@@ -31,12 +64,12 @@ impl Reach {
         })
     }
 
+    fn delta(&self) -> f64 {
+        difference(self.wanted, self.end)
+    }
+
     fn explain(&self) -> String {
-        let delta = Pair {
-            hole: self.wanted,
-            pin: self.end,
-        }
-        .gap();
+        let delta = self.delta();
         if self.gaps.nominal.gap() < 0. {
             return "The trial pin is wider than the hole. Go back to Gap rule and try a smaller diameter.".into();
         }
@@ -55,7 +88,9 @@ impl Reach {
             (true, _) => "The tip touches the floor. No room left.".into(),
             (false, _) => "The tip ends flush with the far face.".into(),
         };
-        let limits = if self.gaps.small.gap() <= 0. {
+        let limits = if delta != 0. && delta.abs() < 0.001 && self.gaps.small.gap() > 0. {
+            "Too small to see here. Check the real parts separately."
+        } else if self.gaps.small.gap() <= 0. {
             "At the size limits a pin may bind."
         } else {
             "Assumes a straight, aligned pin."

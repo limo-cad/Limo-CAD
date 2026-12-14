@@ -52,7 +52,7 @@
     "steps": [
       "Measure the inside rim of one straight hole. In Pin gap enter the pin diameter. Choose Check gaps → Gap rule → Depth.",
       "Enter the distance the tip must travel from the opening. Predict where it stops. Try shows an axial section. The line is the goal.",
-      "A 9 mm insertion stops 1 mm short at an 8 mm floor. Reset and try 8 mm. The tip touches the floor. It still has no way out."
+      "A 9 mm insertion stops at a floor 8.0001 mm inside. Reset and try 8 mm. The picture looks like contact. The numbers still leave 0.0001 mm."
     ],
     "fix": "No depth? Start with one inside rim. Use a positive insertion. To change diameter, return to Gap rule. A wider pin may stop at the entrance.",
     "change": "Remove the floor. Two through guides are 8 and 7.25 mm long. The tip travels 9 mm. Which leaves exactly 1 mm outside?",

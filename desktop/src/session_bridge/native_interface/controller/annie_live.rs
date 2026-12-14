@@ -121,7 +121,7 @@ pub(super) struct Focus {
     editor: Option<(feature::SolidFormKind, u64, u64)>,
     preview: bool,
     rejection: Option<u64>,
-    measurement_generation: Option<u64>,
+    measurement_generation: Option<(u64, bool)>,
     last_measurement: Option<u64>,
     last_cut: Option<u64>,
     sweep_generation: Option<u64>,

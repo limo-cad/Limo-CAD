@@ -725,17 +725,33 @@ fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Opti
         && state.revision == receipt.revision)
         .then_some(state)
 }
-pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentReceipt) -> Option<u64> {
-    Some(for_annie(world, receipt)?.generation)
+pub(super) fn annie_generation(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+) -> Option<(u64, bool)> {
+    let state = for_annie(world, receipt)?;
+    // A field edit retires a checked insertion while keeping the textbox focused.
+    Some((
+        state.generation,
+        state
+            .fit
+            .as_ref()
+            .is_some_and(fit::Study::insertion_visible),
+    ))
+}
+pub(super) use fit::reach::Insertion;
+pub(super) enum FitQuestion {
+    Swaps(Comparison),
+    Depth(Insertion),
 }
 pub(super) use fit::swaps::Comparison;
 pub(super) use readout::Reading;
 
-pub(super) fn swap_comparison(
+pub(super) fn fit_question(
     world: &World,
     owner: &DocumentContext,
     revision: u64,
-) -> Option<Comparison> {
+) -> Option<FitQuestion> {
     let state = world.get_resource::<State>()?;
     if !state.visible
         || state.on_left
@@ -744,7 +760,11 @@ pub(super) fn swap_comparison(
     {
         return None;
     }
-    fit::swaps::comparison(state.fit.as_ref()?)
+    let study = state.fit.as_ref()?;
+    if let Some(r) = fit::reach::reading(study) {
+        return Some(FitQuestion::Depth(r));
+    }
+    fit::swaps::comparison(study).map(FitQuestion::Swaps)
 }
 
 pub(super) fn reading(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Reading> {

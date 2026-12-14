@@ -142,12 +142,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             });
         }
         rows.push(first);
-        if v.swaps {
+        if let Some([result, limits, next]) = v.fit {
             rows.push(vec![
-                ("My pairs", Annie(Here(Local::Swaps))),
-                ("Size limits", Annie(Here(Local::SwapLimits))),
+                (result, Annie(Here(Local::FitResult))),
+                (limits, Annie(Here(Local::FitLimits))),
             ]);
-            rows.push(vec![("What can we tell?", Annie(Here(Local::SwapCause)))]);
+            rows.push(vec![(next, Annie(Here(Local::FitNext)))]);
             return rows;
         }
         if let Some(sweep) = v.sweep {
