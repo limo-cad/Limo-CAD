@@ -66,7 +66,7 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 
 **“Do the sides always move separately when there are two rulers?”** Give both helpers a length card. Write “whatever the other helper says” on the second. They have two cards, yet only one choice. A formula can do that. Annie needs plain driving lengths for this experiment. If she cannot read the link, inspect the rules and test the edit on a copy. If all a learner sees is “square,” their best answer is “show me the sketch.”
 
-**One more mystery, after the paper slips.** Open a copy of [Sample 3](../../../../examples/annie/cupboard/Sample3.limo) from the repository. Ask the learner to try to catch the builder who says “I see two numbers. There’s no Equal. Only the front can change.” First let them ask for another clue. Choose a new front length together. Keep the door still. Test it by changing the *front* only. Let the younger learner show which edge came along. Ask the older learner to find the other order hidden inside the second size.
+**One more mystery, after the paper slips.** Open a copy of [Sample 3](../../../../examples/annie/cupboard/Sample3.limo) from **B2b → Read steps → New problem** or the saved shelf kit. Keep it aside until you want to try a new case. Ask the learner to try to catch the builder who says “I see two numbers. There’s no Equal. Only the front can change.” First let them ask for another clue. Choose a new front length together. Keep the door still. Test it by changing the *front* only. Let the younger learner show which edge came along. Ask the older learner to find the other order hidden inside the second size.
 
 <details>
 <summary>Partner evidence for Sample 3</summary>
@@ -104,6 +104,16 @@ Have a learner lay a paper rectangle between a back line and a folded door. Leav
 **Partner key.** Start at 25 × 25 × 10 mm. Keep 25 front to back and change the independent width to 27. In the first cupboard 26 − 25 leaves 1 mm. Turned, the shelf needs 27 mm, so 1 mm sticks out. The deeper cupboard leaves 28 − 27 or 1 mm after the turn. The guided question changes the orientation in words. The child can test it in paper. The CAD check is on the unturned solid. After the lesson open [the four cupboards and the printable shelf](../../../../examples/annie/cupboard/README.md). Try choosing Body1 and using **Ask here → Measure pick**. Ask the learner which two spans you would swap on a drawing of the turned shelf. Offer no answer card unless they request one.
 
 **“There’s nothing there.”** On the changed copy of D let the learner decide what an empty inspection list means. Ask for a prediction before changing the clearance threshold from 2 to 4 mm. If they expect the shelf to move, let them put a finger beside its front edge. Ask which size changed. Then ask where to set the threshold to look for a 5 mm gap. A value greater than 5 includes it. Ask for a measurement before accepting a particular gap as fact.
+
+## B2c
+
+**Would you send it?** After A2, use a top view and two checks on a copy. Show [the order slip](../output/pdf/would-you-send-it.pdf). Ask “The door shuts. Can I wrap it up?” Let a partner disagree. A younger learner can be the door and walk two fingers toward the back. Another hand holds the shelf in place. An older learner can predict two verdicts before seeing a measurement. First, can the door sit there? Second, is it the shelf we asked for?
+
+**If they point to the warning.** “Is that space or two things trying to be in one place?” In B2c open Door A and Door B. In Assembly Inspect choose 2 mm and Check current. Both attract attention. A leaves air. B shares a 25 × 1 × 10 mm strip of space with the door. Ask for a picture of where to take the strip away. Would that alone make B 27 across?
+
+**If they send every shelf with air.** Let them inspect Door C with the order face down. Turn the order over. If needed, give one clue at a time. “What have we checked?” Then “Can you measure the front?” Show me on a fresh copy only if requested. C is 29 × 25 × 10 mm. Edit the horizontal driver in Box stock to 27. The rechecked gap stays at 1 mm. Move a finger along the edge that changed and another along the one that stayed put.
+
+**A different customer.** Put the first order away. Give D first to a learner who has only seen A and C. A 25 × 27 × 10 shelf has 1 mm to spare here. That same shelf overlaps the door in B. Ask what changed in the cupboard. A child who points to the extra 2 mm of room may have a better explanation than someone who says “D is green.” The checks cover the closed position only. Invite a drawing of a hinge that could change the answer during motion. On R1 separate a shown repair, a prompted check and an independent decision. If you already showed D, use another order.
 
 ## B3
 

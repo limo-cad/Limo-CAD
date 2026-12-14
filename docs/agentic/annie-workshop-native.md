@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B5b, B5c, C1, C1b, C2, C2b, C2c, C3, C3b, C3c and D1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C3, C3b, C3c, D1 and F1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -25,6 +25,14 @@ Try **B5b → Read steps**. The [one-page sheet](../../assets/annie/learning/out
 With Annie off, use **Bottom → Measure**. Click the circular edge and choose **Pin gap**. Read the path before entering a diameter. Close Measure, then right-click Body1. Compare the setting on Hole1 with the path you just found. Follow **Needs** to the extrusion. **Edit** opens the feature. Try one change on a copy and check both ends again.
 
 With Annie on, select the rim outside Measure. Ask “Why is there a floor?” Try this on an open guide as well. Follow **Trace dependencies**. Use **Close** to return to your question or **Edit** to try a change. After a change, pick the rim again for a fresh answer. Use the [partner notes](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) after making a prediction.
+
+## Would you send it?
+
+In **B2b → Read steps → New problem** try the third sample only after making a prediction. Two numbers can follow each other through a formula. Click each number to trace it. **Save shelves** includes all three working files. Set aside Sample 3 for later if you are preparing a surprise.
+
+In **B2c** choose [the record sheet](../../assets/annie/learning/output/pdf/would-you-send-it.pdf) or **Read steps**. Open the four [door studies](../../examples/annie/cupboard/README.md) in separate tabs. In Top view the closed door runs across the far end of the shelf. The dark wall line on paper marks Y = 0. The CAD file contains only the shelf and door. Check Body1 in Measure and both parts in **Assembly → Inspect → Check current**. Write down which order you used. A clearance result alone cannot tell you the front width.
+
+Try changing one dimension in **Box stock** on a copy of C. Keep **Closed door** fixed. Check the whole order before and after. A second customer needs a different depth. For D, put the first order away and decide afresh. A drawing of a moving door would need hinge and travel information.
 
 ## Which face stays put?
 

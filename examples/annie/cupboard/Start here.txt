@@ -17,7 +17,7 @@ The horizontal sketch edge is the front. The other direction is depth.
 The pull goes up. The back must stay on the same line.
 
 Turn Annie on. Pick Body1 in the Browser. Choose Ask here, Predict edit.
-Make a guess. Close the answer. Edit Box stock and change the horizontal
+Make a guess. Choose Edit sketch in the answer. Change the horizontal
 length to 27 mm. Finish the sketch. Pick Body1 and choose Ask here again.
 Which length surprised you? Did you have to type a second number?
 
@@ -29,7 +29,13 @@ Try Type a question, then Ask locally with one question at a time.
 Which questions describe the part you have? Which describe an idea?
 Choose Track width if you want to test a proposed width on your copy.
 
+A new problem
+Set Sample 3.limo aside until both guesses are in. Open it on a copy.
+Will two sizes and no Equal rule keep the side still? Point to a clue in
+the sketch. Try a 31 mm front. Check both directions on the finished part.
+
 Bring in the door
+Open Would you send it.pdf or choose B2c in Annie's workshop.
 Open CupboardA and CupboardB on separate tabs. Each has two solids.
 Choose Top. Point to the gap or the overlap. Check both solids with
 Assembly Inspect, clearance threshold 2 mm. Try CupboardC. Can the
