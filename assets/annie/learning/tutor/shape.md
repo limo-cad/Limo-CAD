@@ -190,6 +190,26 @@ After B3 and one rim reading, use [the sheet](../output/pdf/where-did-the-axle-s
 
 Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, trying it with help and defending a new choice independently. Using **Show me** or the partner answer makes that attempt a demonstration. Give another example before recording transfer.
 
+### B5c · Which face stays put?
+
+**Decision.** The maker wants a guide that can get thicker without stopping the axle. Start after checking one through hole. [Maple](../../../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../../../examples/annie/guide-ends/Cedar.limo) both begin at 30 × 20 × 10.5 mm. Each has a straight Ø8.3 mm opening at X 15, Y 10. Both fit the first drawing. You can pick neither. Ask which face the maker will move.
+
+**Age five.** An adult cuts out the [two strips](../output/pdf/which-face-stays-put.pdf). “Your finger can travel from the dot along the arrow. Show me where it goes.” Lay a strip above each guide. Have the learner mark a strip only where the finger reaches it. Let them point or act as the moving axle. Let a partner do the clicking.
+
+**Age eight.** Predict what each lower rim will lead to if the top rises 1 mm. Draw the last 1 mm before trying **Top +1**. On each fresh copy follow Hole1 to Extrude1 in Design History. Set Distance to 11.5 mm. Leave Hole1 alone. Compare the lower rims with Measure → Pin gap. Is there a difference even if both diameters are right?
+
+**If they get stuck.** “Both holes say Through all. Where does each one begin?” If they expect the cut to follow a moving face, put a finger on the saved dot and move the strip. If they think the arrow means the axle can only go in one way, ask them to push a pretend axle through an open tube from either end. The arrow describes making the hole.
+
+**Show me.** In Maple the saved start is at Z = 10.5 and the cut goes down. The lower rim leads to a floor about 10.5 mm away. Almost the whole new layer stays above the start. In Cedar the cut runs up from Z = 0 through all 11.5 mm. Both entrances still measure Ø8.3. Ask for a repair that keeps the extra material. Save any proposals separately.
+
+**New order.** Use fresh copies and turn the strips over. Leave the top at Z = 10.5 and extend the underside to Z = −1. Before reading the key choose **Two sides** on Extrude1, with distances 10.5 and 1 mm. Measure from the top this time. Maple stays open and Cedar has a floor. A learner who always picks Cedar can get the first answer right for the wrong reason.
+
+**Someone spotted 10.5001.** Good catch. The saved start is still 10.5 mm from the rim. Limo CAD starts the cutter 0.0001 mm behind it to clear the face. When that start is inside the part, you can measure the extra sliver. Here, 11.5 − 10.5001 leaves 0.9999 mm of solid. Let a partner round that to “about a millimeter.” Does either reading give the axle an exit?
+
+**Stretch.** Grow both ends at once. Which proposal survives? Each original start now has material behind it. Invite a change to the process or a different part layout. A credible proposal needs a fresh edit and another check. CAD alone cannot promise that a printed axle will slide.
+
+Use [R1](../output/pdf/partner-record.pdf). Keep a prediction, a prompted attempt and an unfamiliar unaided explanation separate. Opening the diagram or answer provides help. An adult driving the pointer can still record exactly what the learner asked them to do.
+
 ### Keep the picture count honest
 
 Use the [paused design](../../../../examples/scripts/annie-history.limo.jsonc) and three drawings. Draw just an outline on the first, a thick block on the next and the block with an opening on the last. Keep one finger beside the last drawing you can use. Take turns hiding an ending.

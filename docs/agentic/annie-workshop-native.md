@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B5b, C1, C1b, C2, C2b, C2c, C3, C3b, C3c and D1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B5b, B5c, C1, C1b, C2, C2b, C2c, C3, C3b, C3c and D1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -25,6 +25,18 @@ Try **B5b → Read steps**. The [one-page sheet](../../assets/annie/learning/out
 With Annie off, use **Bottom → Measure**. Click the circular edge and choose **Pin gap**. Read the path before entering a diameter. Close Measure, then right-click Body1. Compare the setting on Hole1 with the path you just found. Follow **Needs** to the extrusion. **Edit** opens the feature. Try one change on a copy and check both ends again.
 
 With Annie on, select the rim outside Measure. Ask “Why is there a floor?” Try this on an open guide as well. Follow **Trace dependencies**. Use **Close** to return to your question or **Edit** to try a change. After a change, pick the rim again for a fresh answer. Use the [partner notes](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) after making a prediction.
+
+## Which face stays put?
+
+Open **B5c → Read steps**. Before trying the diagram, point to the guide that you think will still work. Choose **Top +1** to add the strip in the picture. Try **Original** to take it away. The picture is an explanation. To test a design, open [Maple](../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../examples/annie/guide-ends/Cedar.limo) in separate tabs. Keep the originals for a second order.
+
+1. Right-click Body1 in each copy. Compare the saved starts of Hole1. Both request Ø8.3 mm and Through all.
+2. Follow **Needs → Extrude1 → Edit**. Set **Distance** to 11.5 mm. Leave Hole1 alone. Check the lower rim with **Measure → Pin gap**. Turn the part over and check the opposite side.
+3. Try **New problem** before opening the key. For the second order start with fresh copies, keep 10.5 mm on the first side and add 1 mm on the other. Check the upper rim. If you cannot see the opening from one side, turn the part over before assuming the hole disappeared.
+
+You can do all of this with Annie off. To ask her for a clue before editing, select the circular edge and ask **Which face can move?** She compares the rim with the position and direction of the last hole. If she cannot match a single saved centre, compare the locations yourself before trusting the arrow.
+
+[Cutout sheet](../../assets/annie/learning/output/pdf/which-face-stays-put.pdf) · [Prompts and key](../../assets/annie/learning/tutor/shape.md#b5c--which-face-stays-put)
 
 ## Which hand dips?
 

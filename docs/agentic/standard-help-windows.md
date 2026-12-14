@@ -146,6 +146,15 @@ The choice appears when the saved plane and the rebuilt support differ. **Saved*
 
 With Annie on and Measure closed, select the rim and ask “Why does the pin stop?” The local answer compares the last active hole operation on the body with the wall at the current edge when the diameters agree. Another hole can have the same diameter. Check the support and a section before attributing a particular edge to an operation.
 
+### Add thickness on the other side
+
+When a part must grow past the sketch in both directions, use **Extrude → Extent → Two sides**. The two distances are measured from the sketch. Try [Maple](../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../examples/annie/guide-ends/Cedar.limo). Make a prediction before applying the change.
+
+- For 1 mm above the original top, use **Distance** at 11.5 mm. Measure from the bottom.
+- On fresh copies, use **Two sides** at 10.5 mm and 1 mm. Expect the same 11.5 mm total thickness. Measure from the top. Setting 11.5 and 1 would give 12.5 mm.
+- A highlighted rim may still show through the back. Read **Pin gap** at the entrance. On Cedar the floor is 10.5001 mm from the upper rim. The cutter overlaps its start by 0.0001 mm to clear the face, leaving 0.9999 mm of solid. Maple has an exit 11.5 mm away.
+- Inspect Hole1 in both files. A through cut removes material ahead of its start. Check which way each cut goes before deciding which face can move. If you change the wrong end, cancel the draft or undo that change on the copy.
+
 ### When a feature refuses to move
 
 On a **copy** of the fitting sample, right-click **Hole1** at the end of Design History. Which feature provides the face that carries the hole? Try **Move earlier** once. Extrude1 has to create the solid first. **Close menu** returns to Hole1. Check for 3/3 and measure the rim again. An unchanged diameter alone cannot establish that the order stayed the same.

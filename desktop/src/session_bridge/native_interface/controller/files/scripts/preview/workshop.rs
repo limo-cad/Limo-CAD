@@ -9,6 +9,8 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
 
+#[path = "growth.rs"]
+mod growth;
 #[path = "kit.rs"]
 mod kit;
 #[path = "spares.rs"]
@@ -75,6 +77,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B4", 7, Some("annie-rim")),
     sheet!("B5", 8, Some("annie-history")),
     sheet!("B5b", None, None),
+    sheet!("B5c", None, None),
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C1b", None, None),
     sheet!("C2", 10, Some("annie-wheel")),
@@ -104,6 +107,7 @@ impl Sheet {
             "A2d" => &["QuarterTurn", "TwoStops"],
             "B2b" => &["Sample 1", "Sample 2", "Shelf"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
+            "B5c" => &["Maple", "Cedar"],
             "C1" => &["FitCoupon", "FitPin"],
             "C1b" => &["FitCoupon", "OpeningA", "OpeningB"],
             "C2" => &["CartWheel", "LowWheel", "FitPin"],
@@ -171,6 +175,7 @@ pub(crate) enum Choice {
     Sample(usize, usize),
     Read(usize, Option<usize>),
     Pair(usize, usize),
+    Grow(usize, usize),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -189,6 +194,7 @@ struct Library {
     step: Option<usize>,
     before_challenge: Option<usize>,
     order: Option<usize>,
+    growth: usize,
     ready: Option<Prepared>,
     loading: Option<ResultChannel<(Page, Image)>>,
     pending: Option<usize>,
@@ -222,6 +228,15 @@ pub(super) fn choose(
     }
     world.init_resource::<Library>();
     let next = match choice {
+        Choice::Grow(i, order) => {
+            if previous != Some(View::Sheet(i))
+                || !growth::available(sheet(i)?.key, world.resource::<Library>().step, order)
+            {
+                return Err("Return to the guide comparison first".into());
+            }
+            world.resource_mut::<Library>().growth = order;
+            return Ok(json!({"diagram":order,"read_only":true}));
+        }
         Choice::Pair(i, order) => {
             if previous != Some(View::Sheet(i)) {
                 return Err("Return to the worksheet first".into());
@@ -244,6 +259,11 @@ pub(super) fn choose(
             } else if step == Some(0) && library.step == Some(5) {
                 library.order = None;
             }
+            library.growth = match step {
+                Some(3) => 1,
+                Some(5) => 2,
+                _ => 0,
+            };
             library.step = step;
             Some(View::Sheet(i))
         }
@@ -336,6 +356,7 @@ pub(super) fn choose(
         library.step = None;
         library.before_challenge = None;
         library.order = None;
+        library.growth = 0;
     }
     library.failed = None;
     library.message.clear();
@@ -544,6 +565,9 @@ fn button(
         label.to_owned()
     };
     let mut control = InterfaceControl::button("document/scripts", &accessible);
+    if let Choice::Grow(_, n) = choice {
+        control.selected = Some(world.resource::<Library>().growth == n);
+    }
     if let Choice::Pair(_, n) = choice {
         control.selected = Some(world.resource::<Library>().order == Some(n));
     }
@@ -583,7 +607,8 @@ fn read_step(
     let left = x + margin;
     let width = w - 2. * margin;
     let strips = h >= 264. && width >= 290. && spares::active(sheet(i)?.key, Some(step));
-    let size = if strips {
+    let guides = h >= 264. && width >= 290. && growth::available(sheet(i)?.key, Some(step), 0);
+    let size = if strips || guides {
         14.
     } else if h > 280. && w >= 380. {
         18.
@@ -592,7 +617,7 @@ fn read_step(
     } else {
         13.
     };
-    let start = if strips {
+    let start = if strips || guides {
         y
     } else {
         y + ((h - 260.) * 0.30).max(0.)
@@ -609,7 +634,11 @@ fn read_step(
         theme.ink,
     );
     card::emphasize(world, widgets, "workshop-step-heading");
-    let text_end = if strips {
+    let text_end = if guides {
+        let top = bottom - 110.;
+        growth::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if strips {
         let top = bottom - 108.;
         spares::paint(world, widgets, camera, [left, top, width], i)?;
         top

@@ -197,6 +197,7 @@ fn setting_text(setting: HistorySetting) -> String {
             diameter,
             extent,
             saved_start,
+            ..
         } => {
             let mut value = match extent {
                 HoleExtent::ThroughAll => format!("Ø{diameter} mm · Through all"),
@@ -221,7 +222,7 @@ fn setting_text(setting: HistorySetting) -> String {
                 ExtrudeExtent::TwoSides {
                     distance,
                     second_distance,
-                } => format!("{distance} and {second_distance} mm"),
+                } => format!("Two sides · {distance} and {second_distance} mm"),
                 ExtrudeExtent::Symmetric { distance } => format!("Symmetric {distance} mm"),
                 ExtrudeExtent::ThroughAll => "Through all".into(),
                 ExtrudeExtent::ToFace { .. } => "To face".into(),
