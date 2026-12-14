@@ -436,6 +436,9 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             return Ok(action)
         }
         (Local::Gap, Some(Turn::Gap)) => return Ok(action),
+        (Local::Swaps | Local::SwapLimits | Local::SwapCause, _) if s.answers.swaps.is_some() => {
+            return Ok(action)
+        }
         (Local::PlanDrives, _) if s.answers.plan.is_some() => return Ok(action),
         (Local::Sweep | Local::BeforeFlag | Local::TripResult | Local::HowLong, _)
             if s.answers.sweep.is_some() =>

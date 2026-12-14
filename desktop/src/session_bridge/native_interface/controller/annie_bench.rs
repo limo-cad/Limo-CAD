@@ -143,6 +143,9 @@ pub(crate) enum Local {
     ExplainReading,
     LastCut,
     Sweep,
+    Swaps,
+    SwapLimits,
+    SwapCause,
     BeforeFlag,
     TripResult,
     HowLong,
@@ -192,6 +195,7 @@ pub(super) struct Answers {
     cut_end: Option<(u64, Response)>,
     pub(super) cut: Option<Response>,
     pub(super) sweep: Option<[Response; 4]>,
+    pub(super) swaps: Option<[Response; 3]>,
     pub(super) plan: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -898,6 +902,81 @@ fn explain_display(reading: &measure::Reading) -> Response {
     )
 }
 
+fn swaps(table: measure::Comparison) -> [Response; 3] {
+    let [gap, tight, loose] = table.gaps;
+    let cells = table.outcomes;
+    let known = cells.into_iter().flatten().count();
+    let caught = cells.into_iter().filter(|v| *v == Some(false)).count();
+    let source = if table.practice {
+        "Practice"
+    } else {
+        "Your entries"
+    };
+    let next = match cells {
+        [None, None, None, None] => "Which pair will you try first?",
+        [Some(_), None, _, _] => "Keep A. What might guide 2 change?",
+        [Some(_), _, None, _] => "Keep guide 1. What might B change?",
+        [_, Some(_), _, None] => "Keep guide 2. What do you predict for B?",
+        [None, _, Some(_), _] => "Keep guide 1. What do you predict for A?",
+        [Some(_), Some(_), Some(_), Some(_)] => {
+            "What’s the strongest clue against your first idea?"
+        }
+        _ => "Try a blank square next to one you know.",
+    };
+    let limit = if loose < 0. {
+        "Even the loosest pair overlaps."
+    } else if tight < 0. {
+        "A tight pair can overlap."
+    } else if tight == 0. {
+        "A tight pair has no room."
+    } else {
+        "A ridge can still catch."
+    };
+    let vars = &[
+        ("{source}", source.into()),
+        ("{known}", known.to_string()),
+        ("{caught}", caught.to_string()),
+        ("{move}", next.into()),
+        ("{gap}", mm(gap)),
+        ("{tight}", mm(tight)),
+        ("{loose}", mm(loose)),
+        ("{limit}", limit.into()),
+    ];
+    let clue = match cells {
+        [Some(a), Some(b), Some(c), Some(d)] if a == b && c == d && a != c => card(
+            "swaps_pin",
+            None,
+            &[
+                ("{source}", source.into()),
+                ("{pin}", if a { "B" } else { "A" }.into()),
+            ],
+        ),
+        [Some(a), Some(b), Some(c), Some(d)] if a == c && b == d && a != b => card(
+            "swaps_guide",
+            None,
+            &[
+                ("{source}", source.into()),
+                ("{guide}", if a { "2" } else { "1" }.into()),
+            ],
+        ),
+        _ if known < 4 => card("swaps_unknown", None, vars),
+        _ => simple(
+            [
+                "swaps_pass",
+                "swaps_one",
+                "swaps_cross",
+                "swaps_few",
+                "swaps_all",
+            ][caught],
+        ),
+    };
+    [
+        card("swaps_observe", None, vars),
+        card("swaps_limits", None, vars),
+        clue,
+    ]
+}
+
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     let (_, _, view, _) = native_viewport::interface_view(world);
     let scene = native_viewport::interface_geometry(world).scene;
@@ -931,6 +1010,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         gap: compare_rim(world, receipt, &mut trial),
         trial,
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
+        swaps: measure::swap_comparison(world, &receipt.owner, receipt.revision).map(swaps),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             annie_creative::drive::Brief::read(&s)?;
             let p = s.report.previous_sample?;
@@ -1019,7 +1099,6 @@ pub(super) fn sample_requested(
 pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
     annie_cloud::enabled(world)
         && annie_tutor::active(world, owner).is_none()
-        && !measure::active(world)
         && !body_appearance::comparing(world)
         && measure::available(world)
         && !presentation::lesson_running(world, owner)
@@ -1029,6 +1108,8 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
             .get_resource::<NativeRenderedDocument>()
             .is_some_and(|d| {
                 d.owner == *owner
+                    && (!measure::active(world)
+                        || measure::swap_comparison(world, owner, d.revision).is_some())
                     && !has_rejection(world, owner, d.revision)
                     && (!assembly::active(world)
                         || assembly::sweep(world, owner, d.revision).is_some())
@@ -1088,6 +1169,9 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         return Some((s.answers.clone(), answer, s.page));
     }
     let answer = match s.page {
+        Local::Swaps => &s.answers.swaps.as_ref()?[0],
+        Local::SwapLimits => &s.answers.swaps.as_ref()?[1],
+        Local::SwapCause => &s.answers.swaps.as_ref()?[2],
         Local::Report => &s.answers.report,
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::History => &s.answers.history,
@@ -1230,7 +1314,9 @@ pub(super) fn act(
         let focus =
             annie_live::Focus::read(world, &receipt).ok_or("Wait for the model to finish")?;
         let mut answers = read(world, &receipt);
-        let page = if answers.sweep.is_some() {
+        let page = if answers.swaps.is_some() {
+            Local::Swaps
+        } else if answers.sweep.is_some() {
             Local::Sweep
         } else {
             trace_history(world, engine, bridge, &receipt, &mut answers)?;
