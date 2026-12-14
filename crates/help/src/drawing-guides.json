@@ -217,12 +217,12 @@
     "steps": [
       "In Drawing, choose New Sheet if needed. Add a view looking straight into the hole. If the radius is 4 mm, predict the width.",
       "Choose Diameter. Pick the highlighted circular edge on paper. Read On sheet in the editor, then follow the leader to check which ring it measures.",
-      "The full width is 8 mm. Try Radius under Dimension type. Apply annotation to show 4 mm. The same edge stays put. Return to Diameter and apply again."
+      "The full width is 8 mm. Try Radius under Dimension type. With a tolerance, compare Sheet Ø and Draft Ø. Keep limits can match them before Apply annotation."
     ],
     "fix": "No highlighted ring? A side view can hide the circle. Use Sheet setup and add a face-on view. Reset annotation drops a field change before you apply it.",
     "change": "A new drawing says R5. A second drawing says diameter 10 mm. Must the holes be different? What if the first one said R4?",
     "art": "diameter",
-    "answer": "R5 and diameter 10 give the same nominal width. R4 means 8 mm across. For the same limits, diameter ±0.10 needs radius ±0.05."
+    "answer": "R5 and diameter 10 give the same width. R4 means 8 mm across. To keep diameter ±0.10 use radius ±0.05. Check both ends after rounding."
   },
   {
     "id": "drawing_radius",

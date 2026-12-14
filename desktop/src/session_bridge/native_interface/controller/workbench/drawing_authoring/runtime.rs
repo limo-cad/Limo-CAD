@@ -31,6 +31,7 @@ pub(crate) enum Command {
     RepairRecord,
     RepairReference,
     Apply,
+    KeepLimits,
     Reset,
     Delete,
     Select(u64),
@@ -126,6 +127,16 @@ impl Editor {
         }
         self.stamp = None;
     }
+    pub(super) fn radial_limits(&self, state: &Workbench) -> Option<fields::limits::Limits> {
+        let selected = self.selected?;
+        let rim = drawing_paper::annotation_marks(state)
+            .iter()
+            .find(|m| m.id == selected)?
+            .radial?;
+        let units = state.paper_key.as_ref()?.2;
+        fields::limits::compare(&self.fields, rim.model_radius, units)
+    }
+
     pub fn dirty(&self) -> bool {
         self.repair.pending.is_some()
             || ((self.draft.is_some() || self.tool == Some(Tool::Note))
@@ -1038,6 +1049,13 @@ pub(in super::super) fn reduce(
                         e.fields = fields::from_annotation(draft.annotation());
                     }
                 }
+            }
+            Command::KeepLimits => {
+                let adjustment = e
+                    .radial_limits(world.resource::<Workbench>())
+                    .and_then(|l| l.adjustment)
+                    .ok_or("The dimension changed. Check the draft limits again.")?;
+                adjustment.stage(&mut e.fields);
             }
             Command::Reset => {
                 if let Some(id) = e.selected {

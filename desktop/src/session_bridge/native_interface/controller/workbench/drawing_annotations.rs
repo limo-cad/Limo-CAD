@@ -108,6 +108,7 @@ pub(super) fn radial_drag_geometry(
         .then_some(super::RadialDrag {
             center: c.center,
             paper_radius: c.radius,
+            model_radius: c.model_radius,
             shoulder,
         })
 }
