@@ -436,8 +436,11 @@ fn trace_history(
     // Compare two independent facts about the same body. Matching the
     // diameter never proves which operation authored the selected edge.
     if let (Some(id), Some(circle)) = (writer, answers.circle) {
-        if let Some(limo_cad_sketch::HistorySetting::Hole { diameter, extent }) =
-            links.settings.get(&id)
+        if let Some(limo_cad_sketch::HistorySetting::Hole {
+            diameter,
+            extent,
+            saved_start,
+        }) = links.settings.get(&id)
         {
             if let Some(path) = circle
                 .channel
@@ -456,6 +459,15 @@ fn trace_history(
                     distance
                 };
                 let mut vars = vec![("{travel}", mm(travel))];
+                let mut key = key;
+                if key == "through_floor" {
+                    if let Some(start) = saved_start.and_then(|(origin, direction)| {
+                        crate::native_forms::SolidForm::hole_start_text(origin, direction)
+                    }) {
+                        key = "floor_start";
+                        vars.push(("{start}", start));
+                    }
+                }
                 if let HoleExtent::Distance { depth } = extent {
                     vars.push(("{request}", mm(*depth)));
                 }

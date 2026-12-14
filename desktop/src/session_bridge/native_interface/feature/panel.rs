@@ -190,9 +190,12 @@ fn synchronize_owned(
         // A history edit already has a profile. Leave the centre of the
         // viewport clear on compact windows without moving the camera.
         state.left = area.x < 720.
-            && panel
-                .as_ref()
-                .is_some_and(|p| p.kind == super::SolidFormKind::Extrude)
+            && panel.as_ref().is_some_and(|p| {
+                matches!(
+                    p.kind,
+                    super::SolidFormKind::Extrude | super::SolidFormKind::Hole
+                )
+            })
             && world
                 .get_resource::<super::NativeFeature>()
                 .and_then(|s| s.editor.as_ref())
@@ -763,7 +766,7 @@ fn synchronize_owned(
             theme,
             &assets,
         )?;
-        y += 40.;
+        y += field_pitch(panel.kind);
         choice_options(
             world,
             state,
@@ -884,7 +887,10 @@ fn synchronize_owned(
         BackgroundColor(theme.header),
         BorderColor::all(theme.edge),
     ));
-    let can_move = panel.kind == super::SolidFormKind::Extrude && width >= 208.;
+    let can_move = matches!(
+        panel.kind,
+        super::SolidFormKind::Extrude | super::SolidFormKind::Hole
+    ) && width >= 208.;
     let button_space = if can_move { width - 40. } else { width };
     let apply_width = footer_button_width(
         translated::caption(world, "apply").unwrap_or("OK"),
@@ -1580,6 +1586,16 @@ fn floating_distance(
     Ok(())
 }
 
+// Leave room for the extent label above Distance, Taper and Flip when
+// scrolled to the end of the compact extrusion form.
+fn field_pitch(kind: super::SolidFormKind) -> f32 {
+    if kind == super::SolidFormKind::Extrude {
+        37.
+    } else {
+        40.
+    }
+}
+
 fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
     let mut height = 24. + panel.notes.iter().map(|s| note_height(s)).sum::<f32>();
     for row in panel.fields.iter().filter(|row| row.visible) {
@@ -1625,9 +1641,9 @@ fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
             continue;
         }
         height += match row.value {
-            Field::Toggle(_) => 40.,
+            Field::Toggle(_) => field_pitch(panel.kind),
             Field::None => selection::height(panel, row, inner),
-            _ => 60.,
+            _ => field_pitch(panel.kind) + 20.,
         };
         if panel.choice_field == Some(row.field) {
             if let Field::Choice { options, .. } = &row.value {

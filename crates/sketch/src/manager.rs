@@ -111,6 +111,7 @@ pub enum HistorySetting {
     Hole {
         diameter: f64,
         extent: limo_cad_solid::HoleExtent,
+        saved_start: Option<([f64; 3], [f64; 3])>,
     },
     Revolve {
         degrees: f64,
@@ -4126,12 +4127,7 @@ impl SketchManager {
         self.validate_active_sketch_references()?;
         let active = self.active_feature_ids();
         self.solids
-            .prepare_edit_hole(
-                request.feature_id,
-                request.hole,
-                &self.profile_catalog(),
-                &active,
-            )
+            .prepare_edit_hole(request, &self.profile_catalog(), &active)
             .map_err(|error| SessionError::Solid(error.to_string()))
     }
 
@@ -4765,6 +4761,16 @@ impl SketchManager {
                 HistorySetting::Hole {
                     diameter: h.diameter,
                     extent: h.extent,
+                    saved_start: h.face_basis.map(|b| {
+                        (
+                            b.origin,
+                            if h.flip {
+                                b.normal
+                            } else {
+                                b.normal.map(|n| -n)
+                            },
+                        )
+                    }),
                 },
             );
         }

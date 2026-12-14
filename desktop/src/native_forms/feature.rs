@@ -221,6 +221,7 @@ pub(crate) enum SolidField {
     ToPoint,
     PivotPoint,
     HoleSupport,
+    HoleStart,
     HolePositions,
     HolePositionSelection,
     HolePositionU(u64),

@@ -182,6 +182,11 @@
       "observation": "This edge is a circle {diameter} mm across. Your view can hide part of it. A circle could also be the top of a post.",
       "action": "Which way will the rim look thinner? Try a tilt. Use Measure pick to check the diameter."
     },
+    "floor_start": {
+      "title": "Where did the cut start?",
+      "observation": "The last hole says Through all, from {start}. I found a floor about {travel} mm in from this rim.",
+      "action": "Trace the hole. Is there material behind its start? If the block must stay thick, which face would you start from?"
+    },
     "through_floor": {
       "title": "Through all, but a floor?",
       "observation": "The last step on this body says Through all. I found a floor about {travel} mm in from this rim.",
@@ -719,6 +724,7 @@
     "rollback": "curious",
     "suppressed": "curious",
     "error": "curious",
+    "floor_start": "curious",
     "through_floor": "curious",
     "depth_exit": "curious",
     "floor": "curious",

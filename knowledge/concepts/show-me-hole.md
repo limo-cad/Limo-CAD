@@ -18,7 +18,7 @@ related_recipes: show-me-hole
 4. Apply Hole. Both bores belong to one editable Hole feature.
 
 Try this if you get stuck
-A blind floor can hide in a top view. Inspect the underside or section before trusting the opening.
+A floor can hide in a top view. Check both ends. If the block grew, edit Hole and look for Start of cut. Saved keeps the old plane. Face moves the start to the current face. Cancel to keep the part as it was.
 
 Try a change
 What should happen to both holes if you edit their shared diameter?

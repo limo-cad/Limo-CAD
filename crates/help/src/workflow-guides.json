@@ -502,12 +502,12 @@
     "steps": [
       "On a copy, right-click a hole in Design History or press Shift+F10. Choose Trace dependencies. Which step supplied the solid?",
       "Follow Needs to the extrusion and sketch. Check Setting at each step. Used by goes the other way. Back retraces the route. Find step selects it.",
-      "Choose Edit at the extrusion. Predict whether a thicker block could cover one end. Apply on a copy. Check both ends and use Measure on the rim."
+      "Choose Edit at the extrusion. Could a thicker block cover one end? Try a copy. Check both ends and measure the rim."
     ],
     "fix": "If Move earlier is refused, leave the order intact. Trace the required input. If a rebuild fails, inspect the first failed step and its inputs before editing later ones.",
     "change": "A hole says Through all. Must a pin come out? Could you move the hole before the solid?",
     "art": "depend",
-    "answer": "A cut starts somewhere and travels in a direction. Material behind its start can block a pin. The extrusion must first supply the solid. Check the start face and a section."
+    "answer": "The extrusion must supply the solid first. Material behind the cut can block a pin. Edit the hole. If Start of cut appears, compare Saved with Face. Check a section before and after."
   },
   {
     "id": "undo",

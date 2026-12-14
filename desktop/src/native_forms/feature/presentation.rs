@@ -334,6 +334,7 @@ impl SolidField {
         Some(match self {
             ThreadClass
             | Designation
+            | HoleStart
             | HolePositionSelection
             | HolePositionAdd
             | HolePositionRemove(_)
