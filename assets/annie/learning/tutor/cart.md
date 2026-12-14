@@ -123,6 +123,46 @@ Now use **15, 3.5, 6.4**. Can you keep the axle, wall and outside limit together
 
 **Check for transfer.** Hand the partner the two drawings without prices or volumes. Give them a cart with a narrow track and a wide slot. See whether they ask where the tread needs support before choosing the lighter design. Record the reason, the measurement they chose, and any hint that was needed.
 
+### C2b · Which hand dips?
+
+After selecting whole bodies, decide which two samples to pack in a box that allows 1 g of parts. Use the separate C2b sheet and **Read steps**. Keep the check out of sight until the learner has chosen. Ask “What would make you switch hands?” Accept a gesture, a tie or a request for evidence. A paper wheel stands for a part. Weighing two paper circles cannot settle the order.
+
+**Point or act.** Put out two identical rings. Call one plastic and one metal. Let a partner switch the labels. Ask the learner to lower one palm. If they say “same”, ask what about the wheels really is the same. Wait. If they still want help, imagine filling two equal cups, one with feathers and one with pebbles. Which cup would you rather carry? Ask what is missing from this analogy. A wheel has a hole, and a print can have spaces between its walls.
+
+**Try it together.** Open CartWheel, then choose a body in Browser and **Compare mass**. With Annie on, try **Ask here → Type a question → How heavy is this? → Compare materials**. Use the FreeCAD entries throughout. Ask for a prediction before **Show masses**. Change the color in a copy and compare again. Do the grams or only the color change? If an arrow moved the source instead, check its name and density. Back keeps an unsaved draft. Reset returns it to its stored values.
+
+**Check the cause.** CartWheel is a ring 4 mm thick. Its volume is π × (12.3² − 6.3²) × 4 ÷ 4, about 350.60 mm³. The bore is empty. To get grams, multiply cubic millimeters by kg/m³ and divide by a million. PLA at 1240 gives 0.43475 g. Aluminum at 2700 gives 0.94662 g. Two solid PLA wheels fit the mass budget. A mixed pair exceeds it. Keep the unrounded values to check a close call. Try the A2c puzzle again in grams. Set **Limit (g)** to **0.43** for one wheel. Ask “Both numbers say 0.43. Can it go in the box?” Choose **Show masses**, then **Data** beside PLA. The solid estimate is over by about 0.00475 g. Let the learner move the limit to 0.44 and explain what changed without touching the shape. The extra digits describe the calculation. An estimate alone cannot guarantee delivery within a tight limit.
+
+**Invite a counterexample.** Someone might say “the smaller wheel is lighter” or “metal always wins”. Shrink only the metal wheel to LowWheel, 339.29 mm³. At about 0.92 g it is still heavier than the larger PLA wheel. Now hand over the separate **New problem** without pointing to either answer. The solid PLA FitCoupon has about 4550.62 mm³ of material, enough to outweigh that metal wheel. If the learner has seen the check, use a different part and keep that result under supported practice.
+
+**Stretch.** A customer allows 4.80 g for the coupon. Compare the two Generic ABS entries, one from FreeCAD and one from OrcaSlicer. Enter **4.80** as the limit. Compare **Data** on A and B. The estimates are about 4.82 g and 4.73 g. The model hasn't changed. Which record describes the actual stock? Refusing to promise is a defensible answer. The two values come from different sources. They do not establish a tolerance interval. Ask what measuring the stock or a sample could resolve.
+
+**Record separately.** Log the first guess and reason, any hint or Show me, then the fresh prediction and independent check. A correct choice because “metal always wins” still needs the reversal. For any future supervised print record material, printer, setup, orientation, wall count, infill and measured mass with supports removed. Leave those blank until there is a physical observation.
+
+### C2c · What can we shave off?
+
+Needs C1 and C2b or equivalent experience with a fit and a material record. Ask “Could we make the guide lighter and still keep the pin steady?” Offer the three rules on the sheet. A 6 mm pin needs 0.2 to 0.4 mm total clearance across the diameter. The plate must be at least 7.8 mm thick. Both **solid** ABS estimates must be at most 4.80 g. These are design targets for this order. Agree on them before comparing.
+
+**Point or act.** Make a loop around a finger with your other hand. Widen it. Bring your hands back. Imagine making the loop shorter along the finger instead. Point to the dashed strip you could take away. Ask “What still has to touch or guide the pin?” Let a partner describe another cut. The drawings exaggerate changes. Never measure them for the answer.
+
+**Predict and edit.** Keep the two ready-made designs closed. Ask for a proposal on paper or in a copy of FitCoupon. If the choice rests on feeling light, ask “Which number would tell me how much room the pin has?” If the learner doubles the gap, slide the pin to one side. All the room appears on the other. If they use one density only, ask a partner to be the other supplier.
+
+**Show me.** Double-click Hole1 in Design History. Use its down arrow until you see Diameter. Change 6.3 to 6.6 mm. Rebuild and measure the rim. On a second starting copy leave Hole1 alone. Open Extrude1 and change the distance from 8 to 7.8 mm. Check for one solid, a through opening and 3/3. In each file choose the whole body, Generic brand and black Generic ABS, then **Compare mass** before applying anything. Use both sources. Choose **Back → Reset** to discard the material experiment. The [bench guide](../../../../examples/annie/print/README.md#what-can-we-shave-off) has the full route.
+
+**Check the geometry.** For this 30 by 20 rectangle subtract π times the squared hole radius from 600, then multiply by the thickness. Multiply the volume in mm³ by 1060 or 1040 and divide by a million for grams. A 6.5 mm hole still gives about 4.807 g at 1060. The two alternatives are deliberately different.
+
+| Design | Total gap with 6 mm pin | Thickness | Volume | Grams at 1060 and 1040 |
+| --- | --- | --- | --- | --- |
+| FitCoupon | 0.3 mm | 8 mm | 4550.62 mm³ | 4.824 and 4.733 |
+| LargerBore | 0.6 mm | 8 mm | 4526.30 mm³ | 4.798 and 4.707 |
+| SlimPlate | 0.3 mm | 7.8 mm | 4436.85 mm³ | 4.703 and 4.614 |
+
+Only SlimPlate meets all three nominal rules. “It's the lightest” doesn't test the fit. A larger opening removes material but also changes how far the pin can move. Thinning the plate shortens the guiding length. Ask what else a designer might check before promising performance.
+
+**Hand over a new order.** Replace only the pin with one 6.3 mm across. Leave the answers covered. Now LargerBore gives 0.3 mm and SlimPlate gives zero. A partner who learned “always pick the lighter one” needs another chance. With a 6.15 mm pin the gaps are 0.45 and 0.15 mm. Neither works. A new 6.45 mm hole on the thinner plate is one possible recovery. Invite another and verify all three rules. A real fit and mass still need the supervised test record.
+
+Record the first reason and any help. Keep a demonstrated edit and supported checks separate from an independent decision on an unseen order. If the answers were open, swap in fresh numbers and ask for a prediction before touching CAD.
+
 ## 3 · A customer returns
 
 Needs C1 and C3. “The wheel stays on now. It spins until I tighten the cap.” Ask the learner for two plausible causes and one observation that could separate them. Try the paper tube with fingers squeezing its ends and then with a little space. If the child immediately enlarges the bore, hold the ends together again. The bore already allowed rotation before tightening. That gives a reason to inspect the end faces first. A changed alignment could also matter.

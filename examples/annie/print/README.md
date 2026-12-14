@@ -12,6 +12,22 @@ Use the editable .limo files to change the design. Use the matching .3mf files t
 
 The ladder's editable file is named `pin-fit-ladder.limo`. The two wheel designs answer different orders. The pin is a handheld test gauge. The kit has no second stop to retain a wheel.
 
+## Which hand dips?
+
+In **Help → Annie’s workshop → C2b**, use **Read steps** or **Save sheet PDF**. Start with CartWheel in two materials. Keep both hands level until you have a prediction. Then try LowWheel and finally FitCoupon. Use **Compare mass** on each whole body in Browser. The comparisons leave your files and color choices alone.
+
+Choose the same density records each time. The activity uses FreeCAD’s Generic PLA and Aluminum 6061-T6 references. The rough volume near the viewport comes from the display mesh. Compare mass measures the solid, including the effect of the hole. Weighing a real print is a separate check. Save a copy before changing the bore or thickness.
+
+## What can we shave off?
+
+Use **C2c** after trying C2b. Open FitCoupon and decide where to remove material. Two other editable files let you test separate changes. LargerBore changes Hole1. SlimPlate changes Extrude1. They are CAD proposals only. Keep a fresh copy of each.
+
+For a 6 mm pin, allow a total gap of 0.2 to 0.4 mm across the hole. Keep the plate at least 7.8 mm thick. Both solid estimates must be at most 4.80 g. Which proposal meets all three rules? Try a third idea before looking at either proposal. Say what you want to protect.
+
+In Browser select the body. Set **Material brand** to **Generic** and **Material preset** to **Generic ABS** in black. Use the up and down arrows at the foot of the panel to find fields. Choose **Compare mass** with the draft still open. Check 1060 and 1040 kg/m³. Enter 4.80 for the limit and choose **Show masses**. Try **Data** on each side. Choose **Back** and **Reset** if you only wanted to compare. The two ABS records describe different assumptions. Neither can promise a real print's weight.
+
+Give your partner a second order for a 6.3 mm pin. Which measurements do they repeat? What can they reuse? Change one plate and show how you know the other stayed the same.
+
 ## Should we widen it?
 
 Open **Help → Annie’s workshop → C1b** and a copy of `FitCoupon.limo`. The printed line is a movable paper edge. The CAD line is a section probe. Will either one always measure the diameter?

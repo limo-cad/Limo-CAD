@@ -47,6 +47,22 @@
     "The shelf allows at most 12 mm. The axle and gaps stay the same. How much rim would remain? You can turn down the order if an important rule fails.",
     "Each rim would be (12 − 6.3) ÷ 2 = 2.85 mm. Neither wheel meets every rule. Ask which requirement can change before you choose a new layout."
   ],
+  "C2b": [
+    "Imagine one CartWheel in each hand. Same shape and color. One is solid PLA plastic and one is solid aluminum. Lower the heavier hand, or ask for a clue.",
+    "Open CartWheel. Pick its body in Browser. Choose Compare mass. Try Generic PLA and Aluminum 6061-T6 from FreeCAD. Predict first, then Show masses.",
+    "Picture two tiny cubes of equal size. Which packs more mass into that space? Look for the higher density. What if the metal wheel shrinks a little?",
+    "CartWheel is about 0.43 g in PLA. Try 0.43 as the limit. Why does it go over? Open Data. Even the smaller aluminum LowWheel is heavier at about 0.92 g.",
+    "Keep the aluminum LowWheel. Trade the PLA wheel for a solid PLA FitCoupon. Which hand dips now? Check both bodies. Can you promise that result for a print?",
+    "The PLA coupon is about 5.64 g. It contains enough material to outweigh the metal wheel. For a real print check the walls and infill, then weigh the finished piece."
+  ],
+  "C2c": [
+    "Lighten FitCoupon for a 6 mm pin. Keep 0.2 to 0.4 mm total gap and at least 7.8 mm thickness. Both ABS estimates must be at most 4.80 g. Which strip would you remove?",
+    "Open LargerBore or SlimPlate. Pick the body. Compare mass. Use Generic ABS at 1060 and 1040 kg/m³. Set the limit to 4.80. Check the hole and thickness with Measure.",
+    "Try wiggling your finger in a loop. Which edit leaves the loop the same size? Subtract the width of the pin from the width of the hole. Count the whole gap once.",
+    "SlimPlate keeps 0.3 mm of gap. It is 7.8 mm thick. Both estimates fit. LargerBore also meets the mass limit, but its 0.6 mm gap is too large for this order.",
+    "Another customer brings a pin 6.3 mm across. Keep every other rule. Which plate, if any, would you send now? Check your choice without changing the pin.",
+    "LargerBore leaves 0.3 mm. SlimPlate leaves no gap. The same plates still meet the mass limit. Try a 6.15 mm pin. Can you defend turning both plates down?"
+  ],
   "C3": [
     "Which hole would you try with a 6 mm pin if it must slide but wobble very little? Pick a first test. What result would change your mind?",
     "Choose pin-fit-ladder. From Top, measure each opening from left to right with the long edge horizontal. Use the same shaft on FitPin throughout.",

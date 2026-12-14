@@ -75,6 +75,8 @@ static SHEETS: &[Sheet] = &[
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C1b", None, None),
     sheet!("C2", 10, Some("annie-wheel")),
+    sheet!("C2b", None, None),
+    sheet!("C2c", None, None),
     sheet!("C3", 11, Some("annie-ladder")),
     sheet!("C3b", None, Some("annie-print-pose")),
     sheet!("C4", 12, Some("d-screw-vise-fit")),
@@ -96,6 +98,8 @@ impl Sheet {
             "C1" => &["FitCoupon", "FitPin"],
             "C1b" => &["FitCoupon", "OpeningA", "OpeningB"],
             "C2" => &["CartWheel", "LowWheel", "FitPin"],
+            "C2b" => &["CartWheel", "LowWheel", "FitCoupon"],
+            "C2c" => &["FitCoupon", "LargerBore", "SlimPlate"],
             "C3" | "C3b" => &["pin-fit-ladder", "FitPin"],
             "D1" => &["slider-stop", "Travel390"],
             _ => &[],
@@ -285,7 +289,7 @@ pub(super) fn choose(
                 return Err("Return to the worksheet first".into());
             }
             let export = match sheet(i)?.key {
-                "A2c" | "A2d" | "C1b" | "D1" => Export::Cart,
+                "A2c" | "A2d" | "C1b" | "C2b" | "C2c" | "D1" => Export::Cart,
                 "F1" => Export::Lids,
                 "B2b" => Export::Shelves,
                 _ => return Err("Choose a worksheet with companion models".into()),
@@ -702,7 +706,8 @@ pub(super) fn paint(
                     let top = y + 30. + row as f32 * pitch;
                     let (mode, glyph) = if SHEETS[i].recipe.is_some() {
                         ("CAD job", interface_shell::ribbon::Icon::Box)
-                    } else if matches!(SHEETS[i].key, "A2c" | "A2d" | "C1b" | "D1") {
+                    } else if matches!(SHEETS[i].key, "A2c" | "A2d" | "C1b" | "C2b" | "C2c" | "D1")
+                    {
                         ("3D kit", interface_shell::ribbon::Icon::Box)
                     } else if SHEETS[i].key.starts_with('P') {
                         ("Cutout", interface_shell::ribbon::Icon::Scissors)
@@ -946,7 +951,9 @@ pub(super) fn paint(
                 }
                 let (caption, choice) = match entry.key {
                     "B2b" => ("Save shelves", Choice::Companions(i)),
-                    "A2c" | "A2d" | "C1b" | "D1" => ("Save 3D kit", Choice::Companions(i)),
+                    "A2c" | "A2d" | "C1b" | "C2b" | "C2c" | "D1" => {
+                        ("Save 3D kit", Choice::Companions(i))
+                    }
                     "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
                     _ => ("Save book", Choice::Save),
                 };
@@ -960,7 +967,7 @@ pub(super) fn paint(
                         rect(x + col + 4., foot + 32., col, 28.),
                     )?;
                 }
-                if ready && matches!(entry.key, "A2c" | "A2d" | "C1b") {
+                if ready && matches!(entry.key, "A2c" | "A2d" | "C1b" | "C2b" | "C2c") {
                     button(
                         world,
                         widgets,

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C2c · What can we shave off?</title>
+<desc>Keep a pin steady while taking material away. Which edit meets all three rules? Try a second order with a different pin.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="white">C2c</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700" textLength="216" lengthAdjust="spacingAndGlyphs">ANNIE’S WORKSHOP   /   REDESIGN</text>
+<text x="513" y="47" font-size="12" font-weight="700" textLength="60" lengthAdjust="spacingAndGlyphs">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="33" font-weight="700" textLength="391" lengthAdjust="spacingAndGlyphs">What can we shave off?</text>
+<text x="37" y="124" font-size="16" textLength="529" lengthAdjust="spacingAndGlyphs">Help a friend lighten a pin guide. Point to a strip you could take away.</text>
+<text x="37" y="148" font-size="15" textLength="507" lengthAdjust="spacingAndGlyphs">Start with FitCoupon. The pin is 6 mm across. Can you keep it steady?</text>
+<rect x="36" y="167" width="540" height="60" rx="6" fill="#E4F2EF"/>
+<g font-size="13" fill="#075E56" font-weight="700">
+<text x="49" y="188">TOTAL GAP</text><text x="239" y="188">THICKNESS</text><text x="429" y="188">SOLID MASS</text>
+</g>
+<g font-size="16">
+<text x="49" y="211">0.2 to 0.4 mm</text><text x="239" y="211">at least 7.8 mm</text><text x="429" y="211">at most 4.80 g</text>
+</g>
+<g font-weight="700" font-size="16">
+<text x="67" y="261">A   /   Widen the hole</text>
+<text x="341" y="261">B   /   Thin the plate</text>
+</g>
+<g stroke="#182F3D" stroke-width="1.6" fill="#DFE8EE">
+<path d="M45 299H118V357H45ZM199 299H272V357H199ZM340 311H425V357H340ZM482 311H567V357H482Z"/>
+<path d="M118 299H130V357H118ZM187 299H199V357H187ZM340 299H425V311H340ZM482 299H567V311H482Z" fill="#F8D5AC" stroke="#A54618" stroke-dasharray="3 2"/>
+<path d="M137 280H180V375H137ZM432 280H475V375H432Z" fill="#FFF"/>
+</g>
+<g font-size="14" font-weight="700">
+<text x="149" y="333">pin</text><text x="444" y="333">pin</text>
+</g>
+<g font-size="14">
+<text x="69" y="398">6.6 mm hole, 8 mm thick</text>
+<text x="355" y="398">6.3 mm hole, 7.8 mm thick</text>
+<text x="46" y="425" fill="#8E3F1A" textLength="512" lengthAdjust="spacingAndGlyphs">Side cuts, gaps exaggerated. The dashed strips show what comes off.</text>
+</g>
+<path d="M36 443H576" stroke="#98ACB1"/>
+<text x="37" y="469" font-size="13" fill="#047464" font-weight="700">1   BEFORE YOU CHECK</text>
+<text x="37" y="495" font-size="15" textLength="510" lengthAdjust="spacingAndGlyphs">Which would you send? Pick A, B, both or neither. Tell a partner why.</text>
+<path d="M37 524H574M37 650H574M37 730H574" stroke="#182F3D" fill="none"/>
+<text x="37" y="555" font-size="13" fill="#047464" font-weight="700">2   CHECK ALL THREE RULES</text>
+<text x="37" y="578" font-size="14" textLength="515" lengthAdjust="spacingAndGlyphs">Measure the hole. Subtract the pin diameter for the total gap. Check thickness.</text>
+<text x="37" y="600" font-size="14" textLength="521" lengthAdjust="spacingAndGlyphs">Choose Compare mass. Try Generic ABS at 1060 and 1040 kg/m³. Keep both results.</text>
+<text x="37" y="627" font-weight="700" font-size="14">A   LargerBore</text><text x="306" y="627" font-weight="700" font-size="14">B   SlimPlate</text>
+<text x="37" y="678" font-size="13" fill="#047464" font-weight="700">3   ANOTHER ORDER</text>
+<text x="37" y="701" font-size="15" textLength="514" lengthAdjust="spacingAndGlyphs">A new pin is 6.3 mm across. The same rules apply. Would you switch?</text>
+<text x="37" y="758" font-size="12" font-weight="700" textLength="491" lengthAdjust="spacingAndGlyphs">A drawing gives nominal sizes. How could a real pin prove you wrong?</text>
+</g>
+</svg>

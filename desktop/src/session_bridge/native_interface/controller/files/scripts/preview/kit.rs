@@ -27,6 +27,8 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("LowWheel.3mf"),
     companion!("FitPin.limo"),
     companion!("FitPin.3mf"),
+    companion!("mass", "LargerBore.limo"),
+    companion!("mass", "SlimPlate.limo"),
     companion!("rounding", "OpeningA.limo"),
     companion!("rounding", "OpeningB.limo"),
     companion!("frames", "QuarterTurn.limo"),
@@ -191,10 +193,10 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         save_kit(&root).unwrap();
         let folder = root.join("Annie Cart Shop");
-        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 17);
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 19);
         assert_eq!(
             summary(),
-            "26 pages  ·  11 editable designs  ·  5 print meshes"
+            "26 pages  ·  13 editable designs  ·  5 print meshes"
         );
         for name in [
             "OpeningA.limo",
