@@ -45,6 +45,21 @@
     "art": "measure_gap_rule"
   },
   {
+    "id": "measure_depth",
+    "group": "Solid",
+    "title": "Check insertion depth",
+    "goal": "Will the pin go all the way through? Find a blind hole, check how far the tip can go and see how much sticks out.",
+    "steps": [
+      "Measure the inside rim of one straight hole. In Pin gap enter the pin diameter. Choose Check gaps → Gap rule → Depth.",
+      "Enter the distance the tip must travel from the opening. Predict where it stops. Try shows an axial section. The line is the goal.",
+      "A 9 mm insertion stops 1 mm short at an 8 mm floor. Reset and try 8 mm. The tip touches the floor. It still has no way out."
+    ],
+    "fix": "No depth? Start with one inside rim. Use a positive insertion. To change diameter, return to Gap rule. A wider pin may stop at the entrance.",
+    "change": "Remove the floor. Two through guides are 8 and 7.25 mm long. The tip travels 9 mm. Which leaves exactly 1 mm outside?",
+    "answer": "The 8 mm guide. The other leaves 1.75 mm. Check the space beyond the exit separately. The sketch shows axial distances and exaggerates the side gap.",
+    "art": "measure_depth"
+  },
+  {
     "id": "measure_swaps",
     "group": "Solid",
     "title": "Swap pins and guides",

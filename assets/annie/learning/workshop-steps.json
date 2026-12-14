@@ -40,12 +40,12 @@
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
   ],
   "B5b": [
-    "An 8 mm axle must go through an 8 mm thick guide. Three guides have the same 8.3 mm opening underneath. Can we send all three? Point to the place you would check first.",
-    "Open GuideB. Choose Bottom. In Measure pick the round rim and choose Pin gap. Look for an exit or a floor. Close Measure. Right-click Body1 to trace the steps.",
+    "Push an axle 9 mm in. Its tip must stick out exactly 1 mm. The axle is 8 mm across. All three guides have an 8.3 mm opening underneath. Can we send all three?",
+    "Open GuideB. In Bottom view measure the inner rim. In Pin gap try 8. Check gaps → Gap rule → Depth. Enter 9. Will it reach the line? Choose Try.",
     "Try a tube with a card over one end. From the open end you still see a circle. Find the start of the cut on the sheet. Does it travel toward the new material?",
-    "GuideB has a floor. Hole1 says Through all. Follow Needs to Extrude1, choose Edit and change 10.5 to 8 mm. Choose OK. Look from both ends, then check the rim again.",
+    "A floor stops it at 8. Close Measure. Right-click Body1. Trace Hole1 to Extrude1 via Needs. Edit 10.5 to 8 mm. Choose OK. Check Depth again. Where is the tip?",
     "Try GuideA and GuideC. What if both have a way out? Can you send both? Show a partner what to measure before you choose. You can reject both if you explain why.",
-    "Both have an exit. GuideC is 8 mm thick. GuideA is 7.25 mm, so it falls short by 0.75 mm. Try a copy at 8 mm, then at 9 mm. Recheck both ends."
+    "GuideC leaves 9 − 8 = 1 mm outside. GuideA leaves 9 − 7.25 = 1.75 mm. Too far! Try GuideA at 8 mm, then at 9 mm. Check both ends after each change."
   ],
   "C1": [
     "A 6 mm pin should slide into a 6.3 mm hole. Show the space with your hands. If the pin sits in the middle, where is the 0.3 mm?",

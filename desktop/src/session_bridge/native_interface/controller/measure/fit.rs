@@ -4,6 +4,8 @@ use super::super::passage::{channel, Channel};
 use super::*;
 use limo_cad_interface::ControlInput;
 
+#[path = "reach.rs"]
+mod reach;
 #[path = "spacing.rs"]
 mod spacing;
 #[path = "swaps.rs"]
@@ -101,6 +103,9 @@ pub(in super::super) fn caption(world: &World) -> Option<String> {
     if study.bench.open() {
         return Some(study.bench.summary());
     }
+    if study.rule.depth {
+        return Some(reach::answer(study));
+    }
     if study.rule.open {
         return Some(study.rule_answer());
     }
@@ -159,6 +164,9 @@ struct Rule {
     open: bool,
     fields: [String; 3],
     checked: bool,
+    depth: bool,
+    length: String,
+    tried: bool,
 }
 
 struct Comparison {
@@ -192,7 +200,7 @@ impl Comparison {
         })
     }
 
-    fn explain(&self, baseline: &Gaps) -> String {
+    fn explain(&self, baseline: &Gaps, target: Target) -> String {
         let range = |g: &Gaps| format!("{} … {}", number(g.small.gap()), number(g.large.gap()));
         let tight = self.proposed.small.gap() + self.eps < self.low;
         let loose = self.proposed.large.gap() - self.eps > self.high;
@@ -206,11 +214,20 @@ impl Comparison {
         let goal = self.proposed.nominal.hole - (self.low + total);
         let pin_tol = self.proposed.nominal.pin - self.proposed.large.pin;
         let tip = if !tight && !loose {
-            "Check depth, shape and a real pair too.".into()
+            match target {
+                Target::One {
+                    path: Channel::Floor(d),
+                    ..
+                } => format!(
+                    "Floor at {} mm. Try Depth before choosing this pin.",
+                    number(d)
+                ),
+                _ => "Try Depth. Check shape and a real pair too.".into(),
+            }
         } else if self.spread > total + self.eps {
             format!(
-                "Changing pin size alone can’t work. Combined ± must be at most {} mm.",
-                number(total)
+                "A new pin size alone can’t fix it. Hole ± and pin ± add to {} mm. Aim for {} mm or less.",
+                number(self.spread), number(total)
             )
         } else if self.proposed.small.hole - self.low <= 2. * pin_tol {
             "No pin with this ± can work. Check the hole and the limits.".into()
@@ -242,7 +259,7 @@ impl Study {
     fn rule_answer(&self) -> String {
         match (Comparison::check(self), self.gaps()) {
             (Err(problem), _) => format!("{problem}\nTry 0.20 and 0.40 mm. Both ends count."),
-            (Ok(check), Ok(start)) if self.rule.checked => check.explain(&start),
+            (Ok(check), Ok(start)) if self.rule.checked => check.explain(&start, self.target),
             _ => "Will every pair meet the rule? Predict which end could fail. \
                   Changing only the pin shifts both gaps together."
                 .into(),
@@ -273,11 +290,15 @@ impl Study {
     }
 
     pub(super) fn back_to_gap(&mut self) -> bool {
-        std::mem::take(&mut self.rule.open) || self.bench.back()
+        std::mem::take(&mut self.rule.depth)
+            || std::mem::take(&mut self.rule.open)
+            || self.bench.back()
     }
 
     pub(super) fn title(&self) -> &'static str {
-        if self.rule.open {
+        if self.rule.depth {
+            "Depth"
+        } else if self.rule.open {
             "Gap rule"
         } else if self.bench.open() {
             "Swaps"
@@ -450,6 +471,15 @@ pub(super) fn act(
     }
     let mut state = world.resource_mut::<State>();
     if let Some(study) = state.fit.as_mut() {
+        if study.rule.open && command == Command::Reach && active {
+            study.rule.depth = !study.rule.depth;
+            state.generation = state.generation.saturating_add(1);
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
+        if study.rule.depth {
+            reach::act(study, command, input)?;
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
         if command == Command::Rule
             && active
             && !study.bench.open()
@@ -466,6 +496,7 @@ pub(super) fn act(
         if study.rule.open {
             match (command, input) {
                 (Command::Allowance(i @ 0..=2), ControlInput::SetValue(value)) => {
+                    study.rule.tried = false;
                     study.rule.fields[i].clone_from(value);
                     study.rule.checked = false;
                 }
@@ -496,6 +527,7 @@ pub(super) fn act(
                 if study.fields[index] != *value {
                     study.bench = default();
                     study.rule.checked = false;
+                    study.rule.tried = false;
                     study.rule.fields[2].clear();
                 }
                 study.fields[index].clone_from(value);
@@ -526,6 +558,9 @@ pub(super) fn paint(
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
     let study = state.fit.as_ref().ok_or("Open Pin gap")?;
+    if study.rule.depth {
+        return reach::paint(world, camera, state, [x, y, w, h]);
+    }
     if study.bench.open() {
         return swaps::paint(world, camera, state, [x, y, w, h]);
     }
@@ -547,7 +582,7 @@ pub(super) fn paint(
                 ..
             }
         );
-    let button_width = if compare || swap {
+    let button_width = if compare || swap || rule {
         (w - 28.) / 3.
     } else {
         (w - 24.) / 2.
@@ -724,6 +759,20 @@ pub(super) fn paint(
         )?;
         interface_shell::caption_size(world, e, 12.);
     }
+    if rule {
+        let e = widgets.button(
+            world,
+            camera,
+            "gap-depth",
+            InterfaceControl::button("solid/measure", "Check insertion depth"),
+            Some("Depth"),
+            NativeCommand::Measure(state.generation, Command::Reach),
+            box_at(14. + button_width, h - 39., button_width, 28.),
+            None,
+            72,
+        )?;
+        interface_shell::caption_size(world, e, 12.);
+    }
     let label = if rule {
         if study.rule.checked {
             "Hide result"
@@ -747,21 +796,26 @@ pub(super) fn paint(
     } else {
         !study.ready()
     };
-    widgets.button(
+    let check = widgets.button(
         world,
         camera,
         "pin-check",
         reveal,
-        Some(if (compare || swap) && w < 285. {
-            "Hide"
-        } else {
-            label
-        }),
+        Some(
+            if (compare || swap || (rule && study.rule.checked)) && w < 285. {
+                "Hide"
+            } else {
+                label
+            },
+        ),
         NativeCommand::Measure(state.generation, Command::CheckGap),
         box_at(w - button_width - 10., h - 39., button_width, 28.),
         None,
         72,
     )?;
+    if rule {
+        interface_shell::caption_size(world, check, 11.);
+    }
     let top = 87. + spacing * 3.;
     if rule {
         widgets.text(

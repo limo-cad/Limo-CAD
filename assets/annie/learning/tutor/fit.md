@@ -206,6 +206,10 @@ A gap range assumes round, aligned parts within the stated diameter limits. It g
 
 Ask for a prediction before doubling the thickness in the [guided job](../../../../examples/scripts/annie-ladder.limo.jsonc). “I can see three circles underneath. Could something still stop my pin?” A hole can have the right width and a floor. Try a large cardboard tube on a book. Look down through it. Lift it off the book. What changed about the opening at the far end? Ask a younger child to point at the end they would check next.
 
+**Try a stop.** On a copy of GuideB in Bottom view measure the inner rim. Use **Pin gap** with 8 mm across. Choose **Check gaps → Gap rule → Depth**. Mark 9 mm from the tip on a paper strip and slide it along the tube. Stop at the card. Predict before **Try**. The card stands for a floor 8 mm inside. Could a thinner pin get through that floor? Try a smaller diameter in Gap rule. Then try an 8 mm insertion. Touching the floor and reaching an exit are different outcomes.
+
+**Another order.** Keep the insertion at 9 mm. A cap needs exactly 1 mm of axle outside. Choose GuideA or GuideC without help. Check the far end and the difference between 9 and the distance to the exit. GuideA leaves 1.75 mm and GuideC leaves 1 mm. Now ask for 1.75 mm instead. Which choice reverses? Neither check sees the cap itself. Ask where interference could still occur.
+
 **A real design surprise.** Our first 8 mm guide had three cylinders of exactly the sizes we ordered. Every one ended halfway through. The cut began where the old top used to be. The word *through* asked it to keep cutting in one direction. It could not reach the new material behind it. The new openings start at the bottom. Hold the bottom of a stack still, add a layer on top and trace the new trip with a finger.
 
 **Can we just use the biggest?** Ask for the job first. A loose guide may be fine for feeding a cord. A wheel that wanders into the frame is a different problem. Ask which observation would change the choice in each case. A proposal to change the pin counts as a new design. Ask which other parts would now need checking.

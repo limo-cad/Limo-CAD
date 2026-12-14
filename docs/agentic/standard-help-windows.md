@@ -75,6 +75,12 @@ Search **mix the parts** or **gap rule**. After **Check gaps** on a single openi
 
 On a 6.30 mm opening with a 6 mm pin and ±0.10 on each diameter, try 0.20 through 0.40. Increasing the trial pin to 6.10 changes the gap range from 0.10–0.50 to 0–0.40. Lowering it to 5.90 gives 0.20–0.60. Both ranges are too wide. Return to **Pin gap**. With ±0.05 on each diameter, 6.10 is still too tight. A 6 mm pin now meets both limits exactly. This checks sizes only. A blind hole may still be too shallow.
 
+### Will the pin reach the mark?
+
+In **Gap rule** choose **Depth**. You can try a depth before entering the two limits. Enter how far the tip must travel from the opening. **Try** shows a side view. The vertical line is your goal. The walls, pin thickness and colours are schematic. The lengths use one scale. **Reset** brings the pin back. Return to **Gap rule** to change the trial diameter.
+
+Try 9 mm on [GuideB](../../examples/annie/guide-ends/GuideB.limo) and [GuideC](../../examples/annie/guide-ends/GuideC.limo) from **Bottom**. In each, measure the inside rim and try an 8 mm pin in the 8.30 mm opening. The first tip stops 1 mm short at a flat floor. The second projects 1 mm beyond the exit. Check the space outside the guide before counting on that projection. The section checks an ideal straight, aligned pin and one passage. Other bodies, real deformation and a shoulder on the pin can change the answer.
+
 ### Will two pins fit at once?
 
 Use **Help → Find a tool** and search for **lid jam** or **two pins**. The illustration shows the two pin centres closer together than the centres of the holes. To check your own work, start with two straight circular through holes in one flat face. Assume two equal rigid pins, parallel to the hole axes. Their centre line can move sideways as a unit and stays parallel to the line between the holes.

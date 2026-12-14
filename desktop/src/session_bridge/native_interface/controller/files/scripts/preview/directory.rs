@@ -574,8 +574,16 @@ pub(super) fn paint(
             }
             "Current draft   ·   Time and position"
         } else {
-            let (image, caption) =
-                diagrams::frame(world, &g.art, if step == 3 { back } else { step })?;
+            let stage = if step == 3 { back } else { step };
+            // The short, passing range is the answer to a new question.
+            // Keep it out of the failed comparison until the reveal.
+            let gap = g.art == "measure_gap_rule";
+            let layer = if gap && stage != 5 {
+                stage.min(1)
+            } else {
+                stage
+            };
+            let (image, caption) = diagrams::frame(world, &g.art, layer)?;
             widgets.illustration(
                 world,
                 camera,
@@ -583,7 +591,15 @@ pub(super) fn paint(
                 rect(x + (w - img_w) * 0.5, top, img_w, img_h),
                 image,
             );
-            caption
+            if gap {
+                match stage {
+                    0 => "Gap limits    0.20 to 0.40 mm",
+                    5 => "Bottom    6 mm with both ±0.05",
+                    _ => "Top    6 mm     ·     Below    6.10 mm",
+                }
+            } else {
+                caption
+            }
         };
         widgets.colored_text(
             world,
@@ -870,7 +886,7 @@ pub(super) fn paint(
             Action::Lesson(id) => feature::guide_icon(id),
             Action::Directory(Choice::Guide(
                 "measure_rim" | "measure_precision" | "measure_delta" | "measure_two_pins"
-                | "measure_swaps" | "measure_trials" | "measure_gap_rule",
+                | "measure_swaps" | "measure_trials" | "measure_gap_rule" | "measure_depth",
             )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,
