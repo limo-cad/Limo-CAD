@@ -106,6 +106,7 @@ pub(super) fn with_projections<T>(
 #[derive(Clone)]
 pub(super) struct AnnotationMark {
     pub id: u64,
+    pub label_index: usize,
     pub part: usize,
     pub center: [f64; 2],
     pub size: [f64; 2],

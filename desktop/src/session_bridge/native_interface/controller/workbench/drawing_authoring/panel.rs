@@ -380,13 +380,54 @@ pub(super) fn paint(
             _ => "Edit annotation",
         },
     };
+    // The same published frame owns the annotation marks and the sheet text.
+    // Do not reconstruct a dimension from zoomed pixels, a saved fallback
+    // radius, or unsaved field values.
+    let reading = if e.tool.is_none() {
+        use limo_cad_sketch::DrawingAnnotationDto::*;
+        e.draft.as_ref().and_then(|draft| {
+            let note = draft.annotation();
+            if !matches!(
+                note,
+                RadialDimension { .. }
+                    | LinearDimension { .. }
+                    | LineDimension { .. }
+                    | PointLineDimension { .. }
+                    | AngularDimension { .. }
+                    | OrdinateDimension { .. }
+                    | ArcLengthDimension { .. }
+                    | JoggedRadiusDimension { .. }
+            ) {
+                return None;
+            }
+            let selected = e.selected?;
+            let mark = drawing_paper::annotation_marks(state)
+                .iter()
+                .find(|m| m.id == selected)?;
+            let label = state.paper_labels.get(mark.label_index)?;
+            if label.text.chars().count() > 32 {
+                return Some("Long dimension · Zoom in to read".to_owned());
+            }
+            Some(format!("On sheet   {}", label.text))
+        })
+    } else {
+        None
+    };
+    let heading = reading.as_deref().unwrap_or(title);
+    let two_lines = reading.is_some() && heading.chars().count() > 25;
     e.widgets.text(
         world,
         camera,
         "annotation-title",
-        rect(12., 121., width - 24., 20.),
-        title,
-        12.,
+        rect(12., if two_lines { 114. } else { 120. }, width - 24., 33.),
+        heading,
+        if two_lines {
+            11.
+        } else if reading.is_some() {
+            14.
+        } else {
+            12.
+        },
         45,
     );
     button(
@@ -430,7 +471,11 @@ pub(super) fn paint(
                 _ => "Choose an endpoint on the second angular ray in the same view.",
             },
             Some(Tool::Radial(limo_cad_sketch::DrawingRadialDimensionMode::Diameter)) => {
-                "Choose a closed circular edge on the paper."
+                if e.circles.is_empty() {
+                    "No full circle available yet. Wait for the view, or try a view looking straight into the hole."
+                } else {
+                    "Pick the highlighted rim, away from the center. Diameter gives the full width. Use Radius for half."
+                }
             }
             _ => "Choose a circular edge or open arc on the paper.",
         };
@@ -714,7 +759,11 @@ pub(super) fn paint(
     let message = if !e.message.is_empty() {
         &e.message
     } else if e.dirty() {
-        "Apply or reset before editing another item"
+        if reading.is_some() {
+            "Apply to change the sheet label or Reset to go back."
+        } else {
+            "Apply or reset before editing another item"
+        }
     } else if e.tool == Some(Tool::Note) {
         "Click the paper or enter a paper position, then Place note."
     } else if e.straight.active() && !e.straight.valid() {
