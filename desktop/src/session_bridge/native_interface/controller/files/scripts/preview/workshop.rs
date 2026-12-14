@@ -11,6 +11,8 @@ use bevy::{
 
 #[path = "kit.rs"]
 mod kit;
+#[path = "spares.rs"]
+mod spares;
 use kit::save_kit;
 use std::{collections::BTreeMap, sync::LazyLock};
 
@@ -166,6 +168,7 @@ pub(crate) enum Choice {
     Companions(usize),
     Sample(usize, usize),
     Read(usize, Option<usize>),
+    Pair(usize, usize),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -183,6 +186,7 @@ struct Library {
     resume: Option<usize>,
     step: Option<usize>,
     before_challenge: Option<usize>,
+    order: Option<usize>,
     ready: Option<Prepared>,
     loading: Option<ResultChannel<(Page, Image)>>,
     pending: Option<usize>,
@@ -216,6 +220,12 @@ pub(super) fn choose(
     }
     world.init_resource::<Library>();
     let next = match choice {
+        Choice::Pair(i, order) => {
+            if previous != Some(View::Sheet(i)) {
+                return Err("Return to the worksheet first".into());
+            }
+            return spares::pick(world, i, order);
+        }
         Choice::Read(i, step) => {
             if previous != Some(View::Sheet(i))
                 || !STEPS.contains_key(sheet(i)?.key)
@@ -226,6 +236,11 @@ pub(super) fn choose(
             let mut library = world.resource_mut::<Library>();
             if step == Some(4) && library.step.is_some_and(|s| s < 4) {
                 library.before_challenge = library.step;
+            }
+            if step == Some(3) && spares::active(sheet(i)?.key, step) {
+                library.order = Some(1);
+            } else if step == Some(0) && library.step == Some(5) {
+                library.order = None;
             }
             library.step = step;
             Some(View::Sheet(i))
@@ -318,6 +333,7 @@ pub(super) fn choose(
     {
         library.step = None;
         library.before_challenge = None;
+        library.order = None;
     }
     library.failed = None;
     library.message.clear();
@@ -560,14 +576,21 @@ fn read_step(
     let margin = if w >= 380. { 20. } else { 8. };
     let left = x + margin;
     let width = w - 2. * margin;
-    let size = if h > 280. && w >= 380. {
+    let strips = h >= 264. && width >= 290. && spares::active(sheet(i)?.key, Some(step));
+    let size = if strips {
+        14.
+    } else if h > 280. && w >= 380. {
         18.
     } else if h >= 204. {
         15.
     } else {
         13.
     };
-    let start = y + ((h - 260.) * 0.30).max(0.);
+    let start = if strips {
+        y
+    } else {
+        y + ((h - 260.) * 0.30).max(0.)
+    };
     let bottom = y + h - 36.;
     widgets.colored_text(
         world,
@@ -580,11 +603,18 @@ fn read_step(
         theme.ink,
     );
     card::emphasize(world, widgets, "workshop-step-heading");
+    let text_end = if strips {
+        let top = bottom - 108.;
+        spares::paint(world, widgets, camera, [left, top, width], i)?;
+        top
+    } else {
+        bottom
+    };
     widgets.text(
         world,
         camera,
         "workshop-step-body",
-        rect(left, start + 30., width, bottom - start - 32.),
+        rect(left, start + 30., width, text_end - start - 32.),
         &STEPS[sheet(i)?.key][step],
         size,
         61,
