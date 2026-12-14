@@ -168,10 +168,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 ],
             });
         }
-        rows.push(vec![(
-            "Type a question",
-            Annie(Discuss(Some(Topic::Write))),
-        )]);
+        let mut questions = vec![("Type a question", Annie(Discuss(Some(Topic::Write))))];
+        if v.last_cut {
+            questions.push(("Last section", Annie(Here(Local::LastCut))));
+        }
+        rows.push(questions);
         return rows;
     }
     if v.topic == Some(Topic::Order) {
