@@ -570,8 +570,8 @@ pub(crate) fn synchronize(
     camera: Entity,
     services: &NativeServices,
     owner: &DocumentContext,
-    width: f32,
-    height: f32,
+    (width, height): (f32, f32),
+    sidebar: Option<Rect>,
 ) -> Result<(), String> {
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     state.widgets.begin();
@@ -637,7 +637,7 @@ pub(crate) fn synchronize(
         } else {
             native_viewport::section_view::clear(world);
         }
-        paint(world, camera, &mut state, width, height)
+        paint(world, camera, &mut state, width, height, sidebar)
     })();
     state.widgets.finish(world);
     world.insert_resource(state);
@@ -677,11 +677,23 @@ fn paint(
     state: &mut State,
     width: f32,
     height: f32,
+    sidebar: Option<Rect>,
 ) -> Result<(), String> {
-    let w = (width - 24.).clamp(240., 312.);
-    let x = (width - w - 16.).max(12.);
-    let y = 130.;
-    let rows = ((height - y - 392.) / 28.).clamp(1., 6.) as usize;
+    let compact = sidebar.is_some();
+    let (x, y, w, available) = if let Some(area) = sidebar {
+        (area.min.x, area.min.y, area.width(), area.height())
+    } else {
+        let w = (width - 24.).clamp(240., 312.);
+        ((width - w - 16.).max(12.), 130., w, height - 146.)
+    };
+
+    // On a small display, use the Browser column for one task at a time.
+    // Keep the toggle in the same place when switching to the diagram.
+    let rows = if compact {
+        ((available - 180.) / 28.).clamp(1., 6.) as usize
+    } else {
+        ((available - 376.) / 28.).clamp(1., 6.) as usize
+    };
     let pages = state.bodies.len().div_ceil(rows).max(1);
     state.body_page = state.body_page.min(pages - 1);
     let shown = state
@@ -694,18 +706,42 @@ fn paint(
     } else {
         0.
     };
-    let preview_height = if state.show_diagram && state.image.is_some() {
-        ((w - 24.) * 0.75).min((height - y - 16. - 368. - body_extra).max(0.))
+    let diagram =
+        state.show_diagram && state.image.is_some() && (!compact || !state.choosing_bodies);
+    let short = compact && available < 300.;
+    let (bodies, plane, offset, slider, side, probe, actions) = if short {
+        (32., 62., 92., 122., 150., 180., 210.)
+    } else if compact {
+        (36., 68., 100., 132., 174., 206., 238.)
+    } else {
+        (44., 80., 116., 148., 200., 236., 274.)
+    };
+    let actions = if compact {
+        actions
+    } else {
+        actions + body_extra
+    };
+    let preview_top = if compact { 38. } else { 354. + body_extra };
+    let preview_height = if diagram {
+        let end = if compact {
+            actions - 24.
+        } else {
+            available - 14.
+        };
+        ((w - 24.) * 0.75).min((end - preview_top).max(0.))
     } else {
         0.
     };
-    let h = 356.
-        + body_extra
-        + if preview_height > 20. {
-            preview_height + 12.
-        } else {
-            0.
-        };
+    let h = if compact {
+        available
+    } else {
+        356. + body_extra
+            + if preview_height > 20. {
+                preview_height + 12.
+            } else {
+                0.
+            }
+    };
     let theme = native_viewport::ui::theme(world);
     state.widgets.panel(
         world,
@@ -735,16 +771,137 @@ fn paint(
         None,
         72,
     )?;
-    let labels = match state.plane.as_str() {
-        "xy" => ["X", "Y", "Z"],
-        "xz" => ["X", "Z", "Y"],
-        _ => ["Y", "Z", "X"],
+    let column = SectionColumn { x, y, w };
+    if !(compact && diagram) {
+        paint_bodies(world, camera, state, column, bodies, (rows, pages, shown))?;
+        if !compact || !state.choosing_bodies {
+            let fields = SectionFields {
+                plane,
+                offset,
+                slider,
+                side,
+                probe,
+                short,
+            };
+            paint_cut(world, camera, state, column, fields, body_extra)?;
+        }
+    }
+    if !compact || !state.choosing_bodies {
+        let half = (w - 30.) * 0.5;
+        let has_section =
+            state.report_current() && state.report.as_ref().is_some_and(|r| !r.svg.is_empty());
+        let mut mode = control("Show or hide section diagram");
+        mode.disabled = !state.show_diagram && !has_section;
+        mode.selected = Some(state.show_diagram);
+        state.widgets.button(
+            world,
+            camera,
+            "section-mode",
+            mode,
+            Some(if compact && diagram {
+                "Back to cut"
+            } else if compact {
+                "2D diagram"
+            } else if state.show_diagram {
+                "Hide 2D diagram"
+            } else {
+                "Show 2D diagram"
+            }),
+            NativeCommand::SectionReview(state.controls_generation, Command::ToggleView),
+            chrome::rect(x + 12., y + actions, half, 28.),
+            None,
+            72,
+        )?;
+        let mut copy = control("Copy section SVG");
+        copy.disabled = !has_section;
+        state.widgets.button(
+            world,
+            camera,
+            "section-copy",
+            copy,
+            Some("Copy SVG"),
+            NativeCommand::SectionReview(state.controls_generation, Command::CopySvg),
+            chrome::rect(x + 18. + half, y + actions, half, 28.),
+            None,
+            72,
+        )?;
+    }
+    let message_y = if compact && state.choosing_bodies {
+        80. + body_extra
+    } else {
+        actions + if compact && h < 300. { 30. } else { 36. }
     };
     state.widgets.text(
         world,
         camera,
+        "section-message",
+        chrome::rect(x + 12., y + message_y, w - 24., (h - message_y).max(1.)),
+        &state.message,
+        10.,
+        72,
+    );
+    if preview_height > 20. {
+        if let Some(image) = &state.image {
+            if compact {
+                if let Some(report) = state.report.as_ref().filter(|_| state.report_current()) {
+                    let request = &report.request;
+                    let [_, vertical, normal] = request.plane.labels();
+                    let mut note = format!("{normal} = {:.3} mm", request.offset_mm);
+                    if let Some(probe) = request.probe_mm {
+                        note.push_str(&format!("  ·  Probe {vertical} = {probe:.3} mm"));
+                    }
+                    state.widgets.text(
+                        world,
+                        camera,
+                        "section-coordinates",
+                        chrome::rect(x + 12., y + preview_top + preview_height + 3., w - 24., 20.),
+                        &note,
+                        10.,
+                        72,
+                    );
+                }
+            }
+            let iw = preview_height * 4. / 3.;
+            state.widgets.panel(
+                world,
+                camera,
+                "section-preview",
+                chrome::rect(x + (w - iw) / 2., y + preview_top, iw, preview_height),
+                Color::WHITE,
+                71,
+            );
+            if let Some(entity) = state.widgets.entity("section-preview") {
+                world
+                    .entity_mut(entity)
+                    .insert(ImageNode::new(image.clone()));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+struct SectionColumn {
+    x: f32,
+    y: f32,
+    w: f32,
+}
+
+fn paint_bodies(
+    world: &mut World,
+    camera: Entity,
+    state: &mut State,
+    column: SectionColumn,
+    bodies: f32,
+    (rows, pages, shown): (usize, usize, usize),
+) -> Result<(), String> {
+    let SectionColumn { x, y, w } = column;
+
+    state.widgets.text(
+        world,
+        camera,
         "section-label-0",
-        chrome::rect(x + 12., y + 44., 72., 28.),
+        chrome::rect(x + 12., y + bodies + 5., 72., 22.),
         "Bodies",
         11.,
         72,
@@ -769,7 +926,7 @@ fn paint(
         bodies_control,
         Some(&caption),
         NativeCommand::SectionReview(state.controls_generation, Command::Bodies),
-        chrome::rect(x + 88., y + 44., w - 100., 28.),
+        chrome::rect(x + 88., y + bodies, w - 100., 28.),
         None,
         72,
     )?;
@@ -848,28 +1005,68 @@ fn paint(
             }
         }
     }
+    Ok(())
+}
+
+struct SectionFields {
+    plane: f32,
+    offset: f32,
+    slider: f32,
+    side: f32,
+    probe: f32,
+    short: bool,
+}
+
+fn paint_cut(
+    world: &mut World,
+    camera: Entity,
+    state: &mut State,
+    column: SectionColumn,
+    fields: SectionFields,
+    body_extra: f32,
+) -> Result<(), String> {
+    let SectionColumn { x, y, w } = column;
+    let SectionFields {
+        plane,
+        offset,
+        slider,
+        side,
+        probe,
+        short,
+    } = fields;
+    let labels = match state.plane.as_str() {
+        "xy" => ["X", "Y", "Z"],
+        "xz" => ["X", "Z", "Y"],
+        _ => ["Y", "Z", "X"],
+    };
     for (index, field, label, caption, row_y) in [
-        (1, Field::Plane, "Section plane".into(), "Plane".into(), 80.),
+        (
+            1,
+            Field::Plane,
+            "Section plane".into(),
+            "Plane".into(),
+            plane,
+        ),
         (
             2,
             Field::Offset,
             format!("{} offset (document units or explicit mm/in)", labels[2]),
             format!("Offset {}", labels[2]),
-            116.,
+            offset,
         ),
         (
             4,
             Field::Side,
             "Retained side".into(),
             "Keep side".into(),
-            200.,
+            side,
         ),
         (
             3,
             Field::Probe,
             format!("Probe {} coordinate (optional)", labels[1]),
             format!("Probe {}", labels[1]),
-            236.,
+            probe,
         ),
     ] {
         let row_y = row_y + body_extra;
@@ -877,7 +1074,7 @@ fn paint(
             world,
             camera,
             &format!("section-label-{index}"),
-            chrome::rect(x + 12., y + row_y, 72., 28.),
+            chrome::rect(x + 12., y + row_y + 5., 72., 22.),
             &caption,
             11.,
             72,
@@ -925,6 +1122,7 @@ fn paint(
     }
     let range = state.range();
     let (min, max) = range.unwrap_or((-1., 1.));
+    let slider_y = y + slider + body_extra;
     let mut slider = control(&format!("Section {} position slider (mm)", labels[2]));
     slider.disabled = range.is_none();
     slider.field = ControlField::Range {
@@ -942,93 +1140,43 @@ fn paint(
         slider,
         None,
         NativeCommand::SectionReview(state.controls_generation, Command::Field(Field::Position)),
-        chrome::rect(x + 12., y + 148. + body_extra, w - 24., 26.),
+        chrome::rect(x + 12., slider_y, w - 24., 26.),
         None,
         72,
     )?;
-    for (key, value, left) in [
-        ("section-min", min, x + 12.),
-        ("section-max", max, x + w * 0.5),
-    ] {
-        let text = if range.is_some() {
-            let value = MeasurementInput::new(DimensionKind::Length, value, state.units);
-            format!(
-                "{} {}",
-                value.text(),
-                match state.units {
-                    UnitSystem::Mm => "mm",
-                    UnitSystem::Cm => "cm",
-                    UnitSystem::In => "in",
-                }
-            )
-        } else {
-            "".into()
-        };
-        state.widgets.text(
-            world,
-            camera,
-            key,
-            chrome::rect(left, y + 174. + body_extra, w * 0.5 - 12., 16.),
-            &text,
-            9.,
-            72,
-        );
-    }
-    let half = (w - 30.) * 0.5;
-    state.widgets.button(
-        world,
-        camera,
-        "section-mode",
-        control("Show or hide section diagram"),
-        Some(if state.show_diagram {
-            "Hide 2D diagram"
-        } else {
-            "Show 2D diagram"
-        }),
-        NativeCommand::SectionReview(state.controls_generation, Command::ToggleView),
-        chrome::rect(x + 12., y + 274. + body_extra, half, 28.),
-        None,
-        72,
-    )?;
-    let mut copy = control("Copy section SVG");
-    copy.disabled =
-        !state.report_current() || state.report.as_ref().is_none_or(|r| r.svg.is_empty());
-    state.widgets.button(
-        world,
-        camera,
-        "section-copy",
-        copy,
-        Some("Copy SVG"),
-        NativeCommand::SectionReview(state.controls_generation, Command::CopySvg),
-        chrome::rect(x + 18. + half, y + 274. + body_extra, half, 28.),
-        None,
-        72,
-    )?;
-    state.widgets.text(
-        world,
-        camera,
-        "section-message",
-        chrome::rect(x + 12., y + 310. + body_extra, w - 24., 34.),
-        &state.message,
-        10.,
-        72,
-    );
-    if preview_height > 20. {
-        if let Some(image) = &state.image {
-            let iw = preview_height * 4. / 3.;
-            state.widgets.panel(
+    if !short {
+        for (key, value, left) in [
+            ("section-min", min, x + 12.),
+            ("section-max", max, x + w * 0.5),
+        ] {
+            let text = if range.is_some() {
+                let value = MeasurementInput::new(DimensionKind::Length, value, state.units);
+                format!(
+                    "{} {}",
+                    value.text(),
+                    match state.units {
+                        UnitSystem::Mm => "mm",
+                        UnitSystem::Cm => "cm",
+                        UnitSystem::In => "in",
+                    }
+                )
+            } else {
+                "".into()
+            };
+            state.widgets.text(
                 world,
                 camera,
-                "section-preview",
-                chrome::rect(x + (w - iw) / 2., y + 354. + body_extra, iw, preview_height),
-                Color::WHITE,
-                71,
+                key,
+                chrome::rect(left, slider_y + 26., w * 0.5 - 12., 16.),
+                &text,
+                9.,
+                72,
             );
-            if let Some(entity) = state.widgets.entity("section-preview") {
-                world
-                    .entity_mut(entity)
-                    .insert(ImageNode::new(image.clone()));
-            }
+        }
+        if let Some(entity) = state.widgets.entity("section-max") {
+            world
+                .entity_mut(entity)
+                .insert(TextLayout::justify(Justify::Right));
         }
     }
     Ok(())
@@ -1126,7 +1274,7 @@ pub(crate) fn paint_capture(
         native_viewport::apply_interface_view(world, &session, Some(view), None)?;
     }
     state.widgets.begin();
-    paint(world, camera, &mut state, width, height)?;
+    paint(world, camera, &mut state, width, height, None)?;
     state.widgets.finish(world);
     world.insert_resource(state);
     Ok(())
@@ -1135,6 +1283,80 @@ pub(crate) fn paint_capture(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn section_diagram_and_body_picker_fit_the_browser_at_enlarged_scales() {
+        let mut world = World::new();
+        world.init_resource::<ViewportUiAssets>();
+        let camera = world.spawn_empty().id();
+        let mut state = State {
+            visible: true,
+            plane: "xy".into(),
+            body: "1".into(),
+            bodies: (1..=12).map(|id| (id, format!("Block {id}"))).collect(),
+            offset: "4".into(),
+            side: "negative".into(),
+            probe: "10".into(),
+            image: Some(Handle::default()),
+            ..Default::default()
+        };
+        for (width, height, scale) in [(1360., 860., 1.75), (1360., 860., 1.5), (1200., 760., 1.75)]
+        {
+            let bottom = height / scale - 48_f32.min(height / scale * 0.1);
+            let area = Rect::from_corners(Vec2::new(0., 120.), Vec2::new(240., bottom));
+            for (picker, diagram) in [(false, false), (false, true), (false, false), (true, false)]
+            {
+                state.choosing_bodies = picker;
+                state.show_diagram = diagram;
+                state.widgets.begin();
+                paint(
+                    &mut world,
+                    camera,
+                    &mut state,
+                    width / scale,
+                    height / scale,
+                    Some(area),
+                )
+                .unwrap();
+                state.widgets.finish(&mut world);
+                assert_eq!(
+                    state.widgets.entity("section-field-3").is_some(),
+                    !picker && !diagram
+                );
+                assert_eq!(
+                    state.widgets.entity("section-bodies-done").is_some(),
+                    picker
+                );
+                assert_eq!(state.widgets.entity("section-mode").is_some(), !picker);
+                assert_eq!(state.widgets.entity("section-preview").is_some(), diagram);
+                for key in [
+                    "section-card",
+                    "section-mode",
+                    "section-message",
+                    "section-field-3",
+                    "section-bodies-next",
+                    "section-preview",
+                ] {
+                    if let Some(entity) = state.widgets.entity(key) {
+                        let node = world.get::<Node>(entity).unwrap();
+                        let (Val::Px(top), Val::Px(h)) = (node.top, node.height) else {
+                            panic!("{key}")
+                        };
+                        assert!(
+                            top >= area.min.y && top + h <= bottom + 0.01,
+                            "{key}: {top} + {h} > {bottom}"
+                        );
+                        if key == "section-preview" {
+                            assert!(h >= 145.);
+                        }
+                        if key == "section-message" {
+                            assert!(h >= 28.);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn multi_body_picker_has_independent_checkboxes_and_one_shared_slider_range() {
         let mut world = World::new();
@@ -1181,7 +1403,7 @@ mod tests {
         );
         assert!(requests.iter().all(|r| r.offset_mm == 1.));
         state.widgets.begin();
-        paint(&mut world, camera, &mut state, 1200., 900.).unwrap();
+        paint(&mut world, camera, &mut state, 1200., 900., None).unwrap();
         state.widgets.finish(&mut world);
         for (id, checked) in [(1, true), (2, true), (3, false)] {
             let entity = state.widgets.entity(&format!("section-body-{id}")).unwrap();
@@ -1219,7 +1441,7 @@ mod tests {
             ..Default::default()
         };
         state.widgets.begin();
-        paint(&mut world, camera, &mut state, 1200., 800.).unwrap();
+        paint(&mut world, camera, &mut state, 1200., 800., None).unwrap();
         state.widgets.finish(&mut world);
         let card = world
             .get::<Node>(state.widgets.entity("section-card").unwrap())
@@ -1238,7 +1460,7 @@ mod tests {
         state.set_position(38.1).unwrap();
         assert!((state.request(UnitSystem::In).unwrap().offset_mm - 38.1).abs() < 1e-10);
         state.widgets.begin();
-        paint(&mut world, camera, &mut state, 1200., 800.).unwrap();
+        paint(&mut world, camera, &mut state, 1200., 800., None).unwrap();
         state.widgets.finish(&mut world);
         assert_eq!(state.widgets.entity("section-slider"), Some(slider));
         assert_eq!(
@@ -1480,7 +1702,7 @@ mod tests {
             ..Default::default()
         };
         state.widgets.begin();
-        paint(app.world_mut(), camera, &mut state, 1000., 800.).unwrap();
+        paint(app.world_mut(), camera, &mut state, 1000., 800., None).unwrap();
         state.widgets.finish(app.world_mut());
         let offset = state.widgets.entity("section-field-2").unwrap();
         let probe = state.widgets.entity("section-field-3").unwrap();
@@ -1547,7 +1769,7 @@ mod tests {
         state.set_value(Field::Offset, "180".into());
         fields::acknowledge_control_input(app.world_mut(), &commits[0], true);
         state.widgets.begin();
-        paint(app.world_mut(), camera, &mut state, 1000., 800.).unwrap();
+        paint(app.world_mut(), camera, &mut state, 1000., 800., None).unwrap();
         state.widgets.finish(app.world_mut());
         app.update();
         assert_eq!(handle.focused_key(), Some(ControlKey(probe.to_bits())));
@@ -1636,7 +1858,7 @@ mod tests {
             ..Default::default()
         };
         state.widgets.begin();
-        paint(&mut world, camera, &mut state, 1200., 900.).unwrap();
+        paint(&mut world, camera, &mut state, 1200., 900., None).unwrap();
         state.widgets.finish(&mut world);
         let field = state.widgets.entity("section-field-2").unwrap();
         let probe = state.widgets.entity("section-field-3").unwrap();
@@ -1647,7 +1869,7 @@ mod tests {
         state.offset = "4 mm".into();
         state.invalidate("changed");
         state.widgets.begin();
-        paint(&mut world, camera, &mut state, 1200., 900.).unwrap();
+        paint(&mut world, camera, &mut state, 1200., 900., None).unwrap();
         state.widgets.finish(&mut world);
         assert_eq!(state.widgets.entity("section-field-2"), Some(field));
         assert_eq!(

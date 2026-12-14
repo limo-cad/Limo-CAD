@@ -1627,8 +1627,8 @@ fn process_modal_keys(
                 "section-review" => {
                     section_review::escape(world);
                 }
-                "workbench-menu"
-                | "cam-export"
+                "workbench-menu" => workbench::dismiss_menu(world),
+                "cam-export"
                 | "cam-report"
                 | "cam-simulation-settings"
                 | "cam-nc-source"
@@ -1717,8 +1717,8 @@ fn dispatch_control_input(
                     "section-review" => {
                         section_review::escape(world);
                     }
-                    "workbench-menu"
-                    | "cam-export"
+                    "workbench-menu" => workbench::dismiss_menu(world),
+                    "cam-export"
                     | "cam-report"
                     | "cam-simulation-settings"
                     | "cam-nc-source"
@@ -1809,7 +1809,9 @@ fn dispatch_control_input(
         });
     let result = reduce_action(engine, bridge, world, handle, &adapted);
     if result.is_ok() && dismiss_menu {
-        workbench::escape(world);
+        // The command may have just opened a review or editor. Only the
+        // originating menu belongs to this activation.
+        workbench::dismiss_menu(world);
     }
     world.remove_resource::<worker::ActiveControl>();
     fields::acknowledge_control_input(world, &adapted, result.is_ok());
@@ -2909,7 +2911,10 @@ fn synchronize(
     crate::native_editor::synchronize_selection_readout(world, body_appearance_visible);
     named_views::synchronize(world, camera, services, &owner, width, height)?;
     print_intent::synchronize(world, camera, services, &owner, width, height)?;
-    section_review::synchronize(world, camera, services, &owner, width, height)?;
+    let section_sidebar = (width < 1060. || height < 680.) && !assembly::active(world);
+    let sidebar = section_sidebar
+        .then(|| Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)));
+    section_review::synchronize(world, camera, services, &owner, (width, height), sidebar)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
     let browser_visible =
         !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
@@ -2970,7 +2975,7 @@ fn synchronize(
     } else {
         (0., None)
     };
-    if !browser_visible {
+    if !browser_visible || (section_sidebar && section_review::active(world)) {
         browser::hide(world);
     } else {
         browser::synchronize(
