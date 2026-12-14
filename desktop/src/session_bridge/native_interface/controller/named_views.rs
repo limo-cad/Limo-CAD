@@ -11,6 +11,7 @@ use limo_cad_sketch::{
 use workspace::DocumentReceipt;
 
 mod panel;
+mod parts;
 pub(super) use panel::printer_choices;
 #[cfg(test)]
 mod tests;
@@ -29,6 +30,7 @@ pub(crate) enum Field {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     Field(Field),
+    Parts(parts::Action),
     Create,
     Capture,
     Save,
@@ -66,6 +68,7 @@ struct State {
     preview_origin: Option<PreviewOrigin>,
     report: Option<Value>,
     reveal_check: bool,
+    parts: Option<usize>,
     error: Option<String>,
     scroll: usize,
     widgets: chrome::Widgets,
@@ -136,6 +139,14 @@ pub(crate) fn cancel(
             owner: owner.clone(),
             revision,
         };
+        if let Some(mut state) = world
+            .get_resource_mut::<State>()
+            .filter(|s| s.owner.as_ref() == Some(owner) && s.parts.is_some())
+        {
+            state.parts = None;
+            state.generation = state.generation.saturating_add(1);
+            return Ok(json!({"layout":true,"draft_retained":true}));
+        }
         let restored = restore_preview(world, &receipt)?;
         let mut state = world.resource_mut::<State>();
         state.visible = false;
@@ -428,6 +439,7 @@ fn select(state: &mut State, view: NamedViewConfigurationDto, saved: bool) {
     state.error = None;
     state.refresh_pending = false;
     state.scroll = 0;
+    state.parts = None;
     state.reveal_check = false;
     state.generation = state.generation.saturating_add(1);
 }
@@ -1004,6 +1016,13 @@ fn reduce_inner(
             world.resource_mut::<State>().visible = false;
             return Ok(json!({"closed":true}));
         }
+        Command::Parts(choice) => {
+            if state.revision != Some(receipt.revision) {
+                return Err("The document changed. Reopen the parts list.".into());
+            }
+            parts::choose(&mut world.resource_mut::<State>(), engine, *choice)?;
+            return Ok(json!({"draft":true}));
+        }
         Command::Info => return Ok(json!({"read_only":true})),
         Command::PrintSettings => {
             let body = world
@@ -1434,6 +1453,7 @@ pub(super) fn synchronize(
             }
             state.views = views.views;
             state.revision = Some(receipt.revision);
+            state.parts = None;
             state.previewing = false;
             state.preview_origin = None;
             state.report = None;

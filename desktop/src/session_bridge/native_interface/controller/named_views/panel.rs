@@ -255,6 +255,9 @@ pub(super) fn paint(
         4.,
         48,
     );
+    if state.parts.is_some() {
+        return parts::paint(world, camera, state, engine, [x, y, w, h]);
+    }
     state.widgets.text(
         world,
         camera,
@@ -347,7 +350,8 @@ pub(super) fn paint(
         };
         interface_shell::control_colors(world, primary, theme.accent, theme.panel);
     }
-    let slots = 1 + usize::from(dirty) + usize::from(state.previewing);
+    let show_parts = print && !state.previewing && state.draft.is_some();
+    let slots = 1 + usize::from(dirty) + usize::from(state.previewing) + usize::from(show_parts);
     let step = (w - 18.) / slots as f32;
     let mut preview = InterfaceControl::button("document/views", "Preview draft");
     preview.disabled = blocked || state.draft.is_none();
@@ -366,6 +370,21 @@ pub(super) fn paint(
         None,
         50,
     )?;
+    if show_parts {
+        let mut list = InterfaceControl::button("document/views", "Review print layout parts");
+        list.disabled = blocked;
+        state.widgets.button(
+            world,
+            camera,
+            "layout-parts",
+            list,
+            Some("Parts"),
+            NativeCommand::NamedView(state.generation, Command::Parts(parts::Action::Open)),
+            chrome::rect(x + 12. + step, y + 68., step - 6., 28.),
+            None,
+            50,
+        )?;
+    }
     if state.previewing {
         let mut back = InterfaceControl::button("document/views", "Back to view");
         back.disabled = blocked;
@@ -500,7 +519,12 @@ pub(super) fn paint(
                     ),
                     None,
                     None,
-                    Some(issue_message(engine, issue)?),
+                    Some(match issue["code"].as_str() {
+                        Some("excluded_instances")=>"Check the list in Parts. Include any missing body and check again.".into(),
+                        Some("empty_layout")=>"No parts are included. Open Parts and choose Only beside the body you need.".into(),
+                        Some("possible_overlap")=>format!("Bounds overlap for {}. Check the solids for contact.",issue["occurrence_ids"].as_array().into_iter().flatten().map(|id|format!("O{id}")).collect::<Vec<_>>().join(" and ")),
+                        _=>issue_message(engine, issue)?
+                    }),
                 ));
             }
         }
@@ -719,6 +743,12 @@ pub(super) fn paint(
         error.as_str()
     } else if state.previewing {
         "Back to view keeps your draft. Discard edits resets it."
+    } else if state
+        .report
+        .as_ref()
+        .is_some_and(|r| r["excluded_instances"].as_u64().is_some_and(|n| n > 0))
+    {
+        "Parts shows what the check included."
     } else if state.report.is_some() {
         "Check again after moving any group."
     } else if state

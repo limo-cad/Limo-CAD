@@ -37,8 +37,19 @@ pub struct LayoutTranslation {
     /// Additional world-axis translation; add to the saved view's current offset.
     pub translation: [f64; 3],
 }
+/// One resolved body placement. An occurrence can carry several bodies and
+/// a body may appear in more than one occurrence.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LayoutInstance {
+    pub body_id: u64,
+    pub occurrence_id: u64,
+    pub included: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PrintLayoutReport {
+    #[serde(default)]
+    pub instances: Vec<LayoutInstance>,
     pub bed: PrintBedDto,
     pub printable_instances: usize,
     pub printable_groups: usize,
@@ -98,6 +109,7 @@ pub fn analyze_print_layout(
         id.0
     };
     let mut report = PrintLayoutReport {
+        instances: Vec::with_capacity(solution.instance_body_poses.len()),
         bed: bed.clone(), printable_instances: 0, printable_groups: 0, excluded_instances: 0,
         issues: vec![], proposed_translations: vec![], proposal_fits: true, clearance_mm: 2.,
         overlap_check: "Conservative transformed mesh bounds; warnings are possible intersections, not exact solid collisions.".into(),
@@ -106,16 +118,17 @@ pub fn analyze_print_layout(
     let mut parts = Vec::new();
     let mut excluded_occurrences = BTreeSet::new();
     for pose in &solution.instance_body_poses {
-        let Some(mesh) = sources.get(&pose.body_id) else {
+        let printable = sources.get(&pose.body_id).filter(|_| pose.visible);
+        report.instances.push(LayoutInstance {
+            body_id: pose.body_id.0,
+            occurrence_id: pose.occurrence_id.0,
+            included: printable.is_some(),
+        });
+        let Some(mesh) = printable else {
             report.excluded_instances += 1;
             excluded_occurrences.insert(pose.occurrence_id.0);
             continue;
         };
-        if !pose.visible {
-            report.excluded_instances += 1;
-            excluded_occurrences.insert(pose.occurrence_id.0);
-            continue;
-        }
         crate::mesh_weld::validate_mesh_buffers(mesh)?;
         if mesh.positions.is_empty() {
             return Err(ExportError(
@@ -180,7 +193,18 @@ pub fn analyze_print_layout(
         report.proposal_fits = false;
     }
     if report.excluded_instances > 0 {
-        report.issues.push(issue("excluded_instances", format!("{} body occurrences are excluded by visibility or body selection. Repeated included occurrences are all preserved.", report.excluded_instances), excluded_occurrences.into_iter().collect()));
+        report.issues.push(issue(
+            "excluded_instances",
+            if report.excluded_instances == 1 {
+                "One body occurrence is excluded by visibility or body selection.".into()
+            } else {
+                format!(
+                    "{} body occurrences are excluded by visibility or body selection.",
+                    report.excluded_instances
+                )
+            },
+            excluded_occurrences.into_iter().collect(),
+        ));
     }
     for (i, (id_a, body_a, a)) in parts.iter().enumerate() {
         for (id_b, body_b, b) in &parts[i + 1..] {
