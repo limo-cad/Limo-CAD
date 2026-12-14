@@ -280,6 +280,10 @@ Try X **1000 mm** and Y **10 mm**. Predict whether the circle is still 6.3 mm ac
 
 ## Check a moving gap
 
+In Assembly, use the **Help** book beside the title. Structure opens the occurrence guide. Motion opens the joint guide when there is no study, otherwise it opens Motion study. Inspect opens the interference guide. In a sweep preview the same book explains how to compare samples. Close the guide to return to the current work.
+
+Try [Two passes](../../examples/annie/motion/TwoPasses.limo) at 0.80 mm and 100 samples per second with stopping off. The first flag at 0.09 s and last flag at 0.86 s belong to different visits. The longest run of consecutive flags spans 0.12 s. Check the keys at 0.25 and 0.65 s. They place the slide outside the reader’s range. At 10 samples per second each visit is just one flag. The duration is unknown from those samples.
+
 Open a copy of [Travel390](../../examples/annie/motion/Travel390.limo). Open the **Assembly** group and choose **ASSEMBLY**, then **Motion** in the left panel. Look for **Travel** and a one-second duration. The parked pose is separate from the first driven pose. If the time bar is disabled, check for an unapplied study edit. Keep your edits and use a fresh copy for this exercise.
 
 - With the motor enabled, check Start 3.9, Speed −5 and Accel 0. Move the time bar to 0.75 s. The remaining space is 3.9 − 5 × 0.75 = 0.15 mm. The two nearly coincident edges cannot establish the gap by eye.

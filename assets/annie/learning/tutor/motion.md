@@ -86,3 +86,19 @@ On the shorter trip the gap at 0.65 s is 0.65 mm. At 0.70 s it is only 0.40. The
 **Try a new one without prompts.** Compare C and D at 20 and 0.80 mm before disclosing the changed time. Ask for a check that could make a difference. At 40 the solver catches D’s 0.50 mm gap at 0.525 s. That meets “at least.” It fails “more than.” A last challenge changes both limits. If the closest gap must be from 0.70 through 0.95 mm, C is the only suitable trip. Save a proposed repair separately and check all of its turns.
 
 **Record the help.** Put the initial gesture or prediction and its reason under “My first guess”. Record an adult demonstration, a retry after a clue and an independent decision on D separately. Seeing Annie’s comparison is support. Keep “insufficient information” on the record when it came with a useful next check.
+
+## D1c
+
+[Time strip and record](../output/pdf/did-it-stay-long-enough.pdf) · [Hold](../../../../examples/annie/motion/Hold.limo) · [Back](../../../../examples/annie/motion/Back.limo) · [Two passes](../../../../examples/annie/motion/TwoPasses.limo)
+
+**Choose a drive.** After D1b, or after pointing out a step between pictures, try a label that needs a little time to read. One uninterrupted visit must last at least 0.10 s with a gap of 0.50 to 0.80 mm. Never come closer. Be home at the starting position by 1 s. “I can hold still for the reader. What will happen when the next label comes?”
+
+**Try it with hands.** Hold your palms apart. A fingertip enters the space and waits while your partner says “read it.” If it leaves halfway, start the words again. Try two short visits. Let the other person be the reader and change how slowly they say the words. On the strip, touch adjacent dark dots. If someone multiplies the number of pictures by 0.05, cover all but one. “How much time can you see with just that one picture?” Two dots span one step. Three span two. This strip is a separate example.
+
+**First prediction.** Put a mark beside each idea before trying either. Can the card move while the reader reads? Accept disagreement. If someone says it must stop, ask which part of the order says that. In Inspect choose Clearance 0.80 mm, 200 samples per second and a whole sweep. If stuck, point first to the minimum gap and then to the time of the last key. Ask what each can tell you.
+
+**Show me.** Both proposals reach 0.625 mm at 0.525 s. In Hold short the card stays there. View its last key and its first. Slide back has a shorter sampled span of 0.145 s and is home on time. In these files only one block translates between parallel faces. Its linear approach crosses 0.80 mm at about 0.447 s and the return at 0.596 s. The turn and these two crossings establish one visit of about 0.149 s in the ideal model. A rotating part needs a fresh check. The sampled result alone cannot prove continuous time.
+
+**New order.** Keep Two passes for an independent try. Allow 0.20 s for one read. Ask for a prediction and a reason before opening the answer. At 200 Hz the first and last flags lie 0.77 s apart. Count neither the time away nor two visits added together. The longer run spans 0.120 s. The straight ramps cover 0.90 mm in 0.10 s, so each adds about 0.011 s in range to the 0.10 s pause. Even this visit is too short. The same design passes a 0.10 s read. Can you show a different repair from the one below?
+
+**Repair.** In a copy of Slide back add a key at 0.675 s with the same value, 0.625 mm, as the turning key. Keep the segments linear. Predict what happens to the return speed. Apply, sweep again, and compare the end positions. The return now covers 1.175 mm in 0.325 s instead of 0.475 s. A physical machine also needs time to accelerate, reverse and settle. Record demonstrations, clues and an independent attempt separately. Save the change as a new design.

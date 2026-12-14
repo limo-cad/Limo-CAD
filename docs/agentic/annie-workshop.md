@@ -403,6 +403,10 @@ Open [the four scanner studies](../../examples/annie/motion/Scanner.txt) on sepa
 
 Choose a card trip that gets within 0.80 mm at least once and never closer than 0.50 mm. Use **Assembly → Inspect → Swept study**. At 10 samples per second the same two pictures can hide very different moves. Try a faster sweep and check the turning keyframes. When would a warning mean trouble? When might that same warning be good news?
 
+### D1c · Did it stay long enough?
+
+Use [the time strip](../../assets/annie/learning/output/pdf/did-it-stay-long-enough.pdf) after D1b or whenever a learner can point to the gap between two pictures. Take the reader from “close enough once” to “close enough for the whole read.” Compare [Hold short](../../examples/annie/motion/Hold.limo) with [Slide back](../../examples/annie/motion/Back.limo). Cover the [partner answer](../../assets/annie/learning/tutor/motion.md#d1c). Keep [Two passes](../../examples/annie/motion/TwoPasses.limo) for a different order. Each design opens separately from the workshop.
+
 ## E · The cart shop
 
 After C1, use **Creative** on the verified coupon. Save separate designs for each idea. [Change the promise](../../assets/annie/learning/tutor/cart.md#change-the-promise-then-check-it-in-limo-cad) includes a counterexample in which Annie’s nominal rim passes but a displaced hole fails.

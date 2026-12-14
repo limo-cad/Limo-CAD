@@ -1566,7 +1566,7 @@
     },
     {
       "id": "assembly-dynamic-panels",
-      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Structure, joint definition, named positions, study edits and contact sets remain open.",
+      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Separate sampled runs, keyframe editing, a duplicate-time rejection, restoring parked geometry and Help from the panel are covered on the two-body slide. Structure editing, joint definition, named positions, multi-driver studies and contact sets remain open.",
       "state": "partial_entry_audit"
     },
     {
