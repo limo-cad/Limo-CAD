@@ -90,7 +90,7 @@ The new guidance is in English. Existing localized model instructions remain ava
 
 ## Coverage and reproducibility
 
-- [The control inventory](../../interface/demonstrations.json) maps 137 enabled catalog controls to 115 guide records. Measure has one model and three illustrated examples. Extrude has two examples. Two drawing menu aliases share the same material as the corresponding ribbon commands. The finder also includes 39 guides outside those records. All 152 finder entries are distinct.
+- [The control inventory](../../interface/demonstrations.json) maps 137 enabled catalog controls to 116 guide records. Measure has one model and three illustrated examples. Extrude has two examples. Two drawing menu aliases share the same material as the corresponding ribbon commands. The finder also includes 40 guides outside those records. The 154 distinct entries include 96 illustrated guides and 58 model examples.
 - Disabled catalog commands (18) are excluded. The inventory tracks 12 areas where dynamic controls still need independent reconciliation. Coverage of an entry in the finder does not establish that every menu, dialog or dynamically created widget offers a book shortcut. Guides describing a feature do not enable that feature.
 - [Shared content](../../crates/help/src/guides.rs) serves the local Help index and MCP. [Drawing](../../crates/help/src/drawing-guides.json) and [workflow](../../crates/help/src/workflow-guides.json) pages keep goals, steps, recovery and comparison answers separate from [native rendering](../../desktop/src/session_bridge/native_interface/controller/files/scripts/preview/diagrams.rs). The 58 model examples use the corresponding [knowledge pages](../../knowledge/concepts) for the additional English material.
 - The Help tests check the enabled and unavailable sets against the catalog. Desktop tests render each illustration at three stages and check that successive layers change visible pixels. The search test looks up every title in its own group.
@@ -127,7 +127,7 @@ Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Sta
 
 ### A pair is missing from Inspect
 
-Open [Cupboard D](../../examples/annie/cupboard/CupboardD.limo) on a copy. Use **Assembly → Inspect**. At zero clearance **Check current** can skip separated parts. An empty list gives no distance. Show the shelf and door, choose both under **Body pair** and use **Measure pair**. Read Minimum distance, then close Measure. The pair and warning limit stay in Inspect. The original gap is 1 mm.
+Open [Cupboard D](../../examples/annie/cupboard/CupboardD.limo) on a copy. Use **Assembly → Inspect**. At zero clearance **Check current** can skip separated parts. An empty list gives no distance. Show the shelf and door, choose both under **Body pair** and use **Measure pair**. Read the minimum distance. Point to a Δ row to trace one component. Move away for the gap again, then close Measure. The pair and warning limit stay in Inspect. The original gap is 1 mm.
 
 Try editing the shelf to 27 × 25 × 10 mm without moving the door. Compare the new 3 mm gap at 2 and 4 mm limits. Use **Measure pair** to see the distance without changing a limit. If the minimum is zero on another example, check the overlap volume before calling it a touch. This is the current pose only.
 
