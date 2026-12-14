@@ -3075,8 +3075,18 @@ fn annie_guided_attempts() {
         pause(900);
         t.capture("front");
         assert_eq!(initial, t.model());
+        let solids = t.tool("cad_compare_solids", json!({}));
+        let body = &solids["bodies"][0];
+        for (i, span) in [30., 20., 8.].into_iter().enumerate() {
+            let extent =
+                body["bbox_max"][i].as_f64().unwrap() - body["bbox_min"][i].as_f64().unwrap();
+            assert!((extent - span).abs() < 1e-5);
+        }
         t.click(&["Turn Annie off"]);
         assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        // The guided recipe opened a dirty tab. Leave the close guard intact.
+        t.save("Tile");
+        assert_eq!(initial, t.model());
     });
 }
 
@@ -4838,6 +4848,7 @@ fn annie_partner_sheet() {
             t.click(&["Previous sheet"]);
             pause(750);
             assert!(t.control(&["Save sheet PDF"], None).is_some());
+            t.capture("partner-return");
             t.click(&["Contents"]);
             t.click(&["Help guides"]);
             t.click(&["Close example"]);
