@@ -2870,7 +2870,11 @@ fn synchronize(
                 || (annie::answering_pick(world)
                     && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
-            && (body_appearance_visible || annie::has_rejection(world, &owner, revision))
+            && (body_appearance_visible || annie::has_rejection(world, &owner, revision)
+                // Measure keeps the right panel. Only an explicit local
+                // question about the current table may use the Browser.
+                || (annie::answering_pick(world)
+                    && measure::swap_comparison(world, &owner, revision).is_some()))
             && visible
             && !state.close_pending
             && files::modal(world).is_none()
