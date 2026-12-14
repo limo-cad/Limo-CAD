@@ -144,7 +144,8 @@ impl Sheet {
             "D1c" if matches!(step, Some(4 | 5)) => &["TwoPasses", "Back"],
             "D1c" => &["Hold", "Back"],
             "F1" => &["LidA", "LidD", "LidE"],
-            "F1b" if matches!(step, Some(4 | 5)) => &["TwoLids"],
+            "F1b" if step == Some(5) => &["TwoLids", "StarOrder"],
+            "F1b" if step == Some(4) => &["TwoLids"],
             "F1b" => &["LidD"],
             _ => &[],
         }

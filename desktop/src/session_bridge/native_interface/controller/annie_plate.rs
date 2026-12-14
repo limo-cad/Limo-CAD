@@ -35,7 +35,21 @@ pub(super) fn explain(order: &named_views::Order<'_>) -> FitAdvice {
             missing = Some((body, copy));
         }
     }
+    let single = ids
+        .first()
+        .filter(|_| ids.len() == 1)
+        .and_then(|&(body, _)| {
+            let rows = report["instances"].as_array()?;
+            if !rows
+                .iter()
+                .any(|r| r["body_id"] == body && r["included"] == false)
+            {
+                return None;
+            }
+            rows.iter().find_map(named_views::mesh_spans)
+        });
     let result = match ids.as_slice() {
+        [_] if single.is_some() => "plate_twin",
         [] => "plate_empty",
         [_] => "plate_one",
         [(a, _), (b, _)] if a == b => "plate_pair",
@@ -78,7 +92,12 @@ pub(super) fn explain(order: &named_views::Order<'_>) -> FitAdvice {
     let (body, copy) = ids.first().copied().unwrap_or_default();
     let (second, other) = ids.get(1).copied().unwrap_or_default();
     let (hidden, absent) = missing.unwrap_or_default();
+    let [[x0, x1], [y0, y1], _] = single.unwrap_or_default();
     let vars = &[
+        ("{xmin}", x0),
+        ("{xmax}", x1),
+        ("{ymin}", y0),
+        ("{ymax}", y1),
         ("{body}", body.to_string()),
         ("{copy}", copy.to_string()),
         ("{second}", second.to_string()),

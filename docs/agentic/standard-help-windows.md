@@ -353,6 +353,20 @@ The number in **Pick copies** identifies a placement in the assembly. It can ski
 
 When exporting a saved print layout, compare both quantity and location. For TwoLids, Copy 1 starts at Y = 0 mm and Copy 4 starts at Y = 28 mm. An STL reader sees the translated vertices. A 3MF reader must apply the build transform. Both files can represent one lid with two holes even if a reader ignores its placement. For STL, Limo writes binary only when the vertex coordinates are exact in single precision. The writer uses ASCII for coordinates that need more precision. Confirm units and position in the receiving application.
 
+### Why would this STL contain five parts?
+
+Open [StarOrder](../../examples/annie/two-pins/StarOrder.limo) and choose **File → Export All Bodies as STL**. You can compare the following choices without writing a file. Start with **Assembled placement**.
+
+| Choice | What the shop would get | When it makes sense |
+| --- | --- | --- |
+| Current displayed view, with the file just opened | Five placements. Three lids and two pins. | Inspect how the design was put together. Check for overlapping parts before considering a print. |
+| Saved view **Star** | B1 · Copy 4. A lid at Y = 28 to 48 mm. | Keep the placement the customer ordered. |
+| **Part coordinates** | Three source bodies, each at its original coordinates. | Send one of each source to lay out elsewhere. The saved placement no longer applies. |
+
+To verify the position, open **Named Views → Star → Parts → Pick copies**. Choose **Check layout**, then **Preview**. The included row shows the minimum and maximum X, Y and Z of the transformed mesh in millimetres, rounded to three decimal places. These are the extents of the mesh. Two parts can have identical extents and different holes. Use **Back to view** before changing the order.
+
+If the view selector is unavailable, return to **Assembled placement**. If a selected-body export has no copies in the chosen view, cancel and check that the selected body belongs to the order. Choose **Cancel** to keep working. A receiving application may arrange the parts again. Inspect its placement before printing.
+
 ## Check a moving gap
 
 In Assembly, use the **Help** book beside the title. Structure opens the occurrence guide. Motion opens the joint guide when there is no study, otherwise it opens Motion study. Inspect opens the interference guide. In a sweep preview the same book explains how to compare samples. Close the guide to return to the current work.

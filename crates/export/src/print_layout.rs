@@ -44,6 +44,10 @@ pub struct LayoutInstance {
     pub body_id: u64,
     pub occurrence_id: u64,
     pub included: bool,
+    /// World-axis minimum and maximum of this copy's transformed mesh, in mm.
+    /// Hidden copies have no checked geometry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mesh_bounds_mm: Option<[[f64; 3]; 2]>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -119,12 +123,14 @@ pub fn analyze_print_layout(
     let mut excluded_occurrences = BTreeSet::new();
     for pose in &solution.instance_body_poses {
         let printable = sources.get(&pose.body_id).filter(|_| pose.visible);
-        report.instances.push(LayoutInstance {
+        let instance = LayoutInstance {
             body_id: pose.body_id.0,
             occurrence_id: pose.occurrence_id.0,
             included: printable.is_some(),
-        });
+            mesh_bounds_mm: None,
+        };
         let Some(mesh) = printable else {
+            report.instances.push(instance);
             report.excluded_instances += 1;
             excluded_occurrences.insert(pose.occurrence_id.0);
             continue;
@@ -154,6 +160,10 @@ pub fn analyze_print_layout(
         for v in mesh.positions.as_chunks::<3>().0.iter() {
             bounds.add(transform.transform_point(*v));
         }
+        report.instances.push(LayoutInstance {
+            mesh_bounds_mm: Some([bounds.min, bounds.max]),
+            ..instance
+        });
         let group = groups
             .entry(root(pose.occurrence_id))
             .or_insert_with(Bounds::empty);

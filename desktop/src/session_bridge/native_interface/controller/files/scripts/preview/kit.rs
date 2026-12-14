@@ -146,6 +146,7 @@ const LIDS: &[(&str, &[u8])] = &[
     companion!("two-pins", "LidE.limo"),
     companion!("two-pins", "LidF.limo"),
     companion!("two-pins", "TwoLids.limo"),
+    companion!("two-pins", "StarOrder.limo"),
     companion!("two-pins", "Start here.txt"),
 ];
 

@@ -742,7 +742,7 @@
     "steps": [
       "Open Named Views in Browser. Set View purpose to Print layout and pick a bed. Choose Parts. Which body is the lid? Check the names before choosing.",
       "Only on a body row asks for all its copies. For a repeated lid choose Pick copies, then Only on one numbered row. Check layout.",
-      "Read the total for each body. Preview. One pin counts as one too. Look for the two holes. Use Back to view and Layout for warnings."
+      "Preview. Check the lid has two holes. In Pick copies compare its X, Y and Z bounds in mm. Identical lids can sit in different places. Back to view restores the assembly."
     ],
     "fix": "Empty? Include a missing copy and check again. Still hidden? Check the parent in Assembly. Include all clears copy choices. Discard edits restores the draft.",
     "change": "You need both pins. One design uses two bodies. Another repeats one pin body twice. Will Only on a pin give you both copies in each design?",
@@ -813,11 +813,11 @@
     "id": "files_stl",
     "group": "Everyday",
     "title": "STL mesh",
-    "goal": "Send the shape of a single printed part.",
+    "goal": "Choose which copies to send to a slicer, and where they sit.",
     "steps": [
-      "Select the intended body. Note a known length and any small circular openings.",
-      "Choose STL under File. Confirm the selection or saved layout. Save a new mesh. Its coordinates are in millimeters.",
-      "In the slicer confirm millimeters, span and number of parts. Inspect the triangles around the smallest hole."
+      "Choose File → Export All Bodies as STL. For copies in place, keep Assembled placement. Which view does the order name?",
+      "Compare the current view with a saved print layout. Read the copy numbers. Part coordinates sends each source once in its original position.",
+      "Wrong count? Cancel and check Parts. Otherwise continue to a new file. Confirm millimeters, overall size and the smallest hole in the slicer."
     ],
     "fix": "Missing color is expected. A 25.4× size error suggests inches. A reader expecting binary STL may reject a precise ASCII mesh. Try 3MF.",
     "change": "If a colored logo matters, which information is missing from this mesh?",

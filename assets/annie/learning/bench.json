@@ -184,10 +184,15 @@
       "observation": "The check found no included copies. Moving the parts won’t fill an empty order.",
       "action": "Choose Only beside a body you need. Check again. If it stays out, look at the parent in Assembly."
     },
+    "plate_twin": {
+      "title": "Same shape. Which spot?",
+      "observation": "Only B{body}, Copy {copy} is in. Its mesh spans about X {xmin} to {xmax} mm and Y {ymin} to {ymax} mm.",
+      "action": "Another copy has the same shape. Would it matter if it sat somewhere else? Check the order."
+    },
     "plate_one": {
       "title": "One copy made the list",
       "observation": "The layout includes B{body}, Copy {copy}. I count {excluded} left out.",
-      "action": "Would a different part give the same count? Look for a feature only the part you need has."
+      "action": "Would a different part give the same count? Check the shape and the position against the order."
     },
     "plate_pair": {
       "title": "Two copies, one body",
@@ -232,7 +237,7 @@
     "plate_copy": {
       "title": "Change just one copy",
       "observation": "A body row can switch several copies at once. A numbered row controls one placement.",
-      "action": "Try Pick copies. Choose Only beside one copy, then Check layout and Preview. Can you swap its position without changing the count?"
+      "action": "Leave Preview first. Choose Only on another numbered row. Check layout and Preview. Did X, Y or Z change? Could all three stay the same?"
     },
     "plate_swap": {
       "title": "Trade one part for another",
@@ -1070,6 +1075,7 @@
     "plate_guess_limits": "question",
     "plate_empty": "curious",
     "plate_one": "question",
+    "plate_twin": "question",
     "plate_pair": "question",
     "plate_mixed": "question",
     "plate_many": "question",
