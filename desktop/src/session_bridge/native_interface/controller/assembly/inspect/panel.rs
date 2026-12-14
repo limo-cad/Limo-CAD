@@ -155,6 +155,23 @@ pub(in super::super) fn paint(
         width,
     );
     y += 28.;
+    let has_study = !a.motion_studies.is_empty();
+    let pair = s.first.zip(s.second).filter(|(a, b)| a != b);
+    let measure_pair = |p: &mut Paint<'_>, x, y| {
+        let (first, second) = pair.unwrap_or_default();
+        button(
+            p,
+            ("inspect-measure", "Measure pair", "Measure pair"),
+            Action::MeasurePair([first, second]),
+            (x, y, half),
+            blocked
+                || pair.is_none()
+                || super::super::super::measure::active(p.world)
+                || !super::super::super::measure::available(p.world),
+            Field::None,
+            None,
+        )
+    };
     let clearance_label = match units {
         UnitSystem::Mm => "CLEARANCE (mm)",
         UnitSystem::In => "CLEARANCE (in)",
@@ -163,7 +180,11 @@ pub(in super::super) fn paint(
     p.text("clearance-label", clearance_label, (10., y, half, 18.), 9.);
     p.text(
         "rate-label",
-        "SAMPLES / SECOND",
+        if has_study {
+            "SAMPLES / SECOND"
+        } else {
+            "SELECTED PAIR"
+        },
         (16. + half, y, half, 18.),
         9.,
     );
@@ -177,17 +198,30 @@ pub(in super::super) fn paint(
         (10., y, half),
         blocked,
     )?;
-    input(
-        p,
-        "inspect-rate",
-        "Inspection sample rate",
-        &s.sample_rate,
-        Edit::SampleRate,
-        (16. + half, y, half),
-        blocked,
-    )?;
+    if has_study {
+        input(
+            p,
+            "inspect-rate",
+            "Inspection sample rate",
+            &s.sample_rate,
+            Edit::SampleRate,
+            (16. + half, y, half),
+            blocked,
+        )?;
+    } else {
+        let label = match pair {
+            Some(((oa, ba), (ob, bb))) => format!("O{oa}/B{ba} ↔ O{ob}/B{bb}"),
+            None => "Pick two bodies below".into(),
+        };
+        p.text(
+            "inspect-pair-label",
+            &label,
+            (16. + half, y, half, 28.),
+            10.,
+        );
+    }
     y += 36.;
-    if !a.motion_studies.is_empty() {
+    if has_study {
         choice(
             p,
             (s, a, &placed),
@@ -226,19 +260,29 @@ pub(in super::super) fn paint(
         Field::None,
         None,
     )?;
-    button(
-        p,
-        ("inspect-swept", "Check swept collisions", "Swept study"),
-        Action::Swept,
-        (16. + half, y, half),
-        blocked || clearance.is_err() || s.sample_rate().is_err() || s.study.is_none(),
-        Field::None,
-        None,
-    )?;
+    if has_study {
+        button(
+            p,
+            ("inspect-swept", "Check swept collisions", "Swept study"),
+            Action::Swept,
+            (16. + half, y, half),
+            blocked || clearance.is_err() || s.sample_rate().is_err() || s.study.is_none(),
+            Field::None,
+            None,
+        )?;
+    } else {
+        measure_pair(p, 16. + half, y)?;
+    }
     y += 38.;
     if let Some(error) = clearance
         .err()
-        .or_else(|| s.sample_rate().err())
+        .or_else(|| {
+            if has_study {
+                s.sample_rate().err()
+            } else {
+                None
+            }
+        })
         .or_else(|| s.error.clone())
     {
         p.text("inspect-error", &error, (10., y, width - 20., 42.), 10.);
@@ -315,7 +359,7 @@ pub(in super::super) fn paint(
             if placed.len() < 2 {
                 "Show two bodies, then check again.".into()
             } else {
-                "No gap measured. Try Measure pair.".into()
+                "No pair in this search range.".into()
             }
         } else if report.pairs.len() > rows.len() {
             format!(
@@ -416,25 +460,17 @@ pub(in super::super) fn paint(
         width,
         blocked,
     )?;
-    let pair = s.first.zip(s.second).filter(|(a, b)| a != b);
-    let (first, second) = pair.unwrap_or_default();
-    button(
-        p,
-        ("inspect-measure", "Measure pair", "Measure pair"),
-        Action::MeasurePair([first, second]),
-        (10., y, half),
-        blocked
-            || pair.is_none()
-            || super::super::super::measure::active(p.world)
-            || !super::super::super::measure::available(p.world),
-        Field::None,
-        None,
-    )?;
+    let stop_rect = if has_study {
+        measure_pair(p, 10., y)?;
+        (16. + half, y, half)
+    } else {
+        (10., y, width - 20.)
+    };
     button(
         p,
         ("contact-create", "Create physical stop", "Create stop"),
         Action::CreateContact,
-        (16. + half, y, half),
+        stop_rect,
         blocked || pair.is_none() || s.clearance(units).is_err(),
         Field::None,
         None,
