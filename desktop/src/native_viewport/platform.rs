@@ -5342,6 +5342,19 @@ pub(crate) fn project_world_point(
     Ok(pixel.iter().all(|value| value.is_finite()).then_some(pixel))
 }
 
+// Snap the two boundaries to one pixel grid. Rounding the start and width
+// separately can push the camera scissor one pixel beyond the render target.
+fn physical_canvas(rect: limo_cad_interface::Rect, scale_factor: f32) -> bevy::camera::Viewport {
+    let pixel = |p: f64| (p * f64::from(scale_factor)).round() as u32;
+    let origin = UVec2::new(pixel(rect.x), pixel(rect.y));
+    let end = UVec2::new(pixel(rect.x + rect.width), pixel(rect.y + rect.height));
+    bevy::camera::Viewport {
+        physical_position: origin,
+        physical_size: (end - origin).max(UVec2::ONE),
+        ..default()
+    }
+}
+
 /// The full window renders UI while the CAD cameras/picker use its inner
 /// logical canvas. Winit supplies the OS scale factor, not a webview estimate.
 pub(crate) fn apply_interface_viewport(
@@ -5361,17 +5374,7 @@ pub(crate) fn apply_interface_viewport(
     {
         return Err("Native CAD canvas needs finite positive bounds and scale".into());
     }
-    let viewport = bevy::camera::Viewport {
-        physical_position: UVec2::new(
-            (rect.x * f64::from(scale_factor)).round() as u32,
-            (rect.y * f64::from(scale_factor)).round() as u32,
-        ),
-        physical_size: UVec2::new(
-            (rect.width * f64::from(scale_factor)).round().max(1.0) as u32,
-            (rect.height * f64::from(scale_factor)).round().max(1.0) as u32,
-        ),
-        ..default()
-    };
+    let viewport = physical_canvas(rect, scale_factor);
     for mut camera in world
         .query_filtered::<&mut Camera, With<NativeViewportCamera>>()
         .iter_mut(world)
@@ -6621,6 +6624,29 @@ mod tests {
             (unsupported - Vec3::new(3.0, -2.0, 0.05)).length() < 1e-4,
             "{unsupported:?}"
         );
+    }
+
+    #[test]
+    fn fractional_sidebar_ends_at_the_window_boundary() {
+        for scale in [1.0_f32, 1.25, 1.5, 1.75, 2.0, 2.625] {
+            for width in [1279., 1360., 1361., 1920.] {
+                let view = physical_canvas(
+                    limo_cad_interface::Rect {
+                        x: 286.,
+                        y: 120.,
+                        width: f64::from(width / scale - 286.),
+                        height: f64::from(860. / scale - 120. - 48.),
+                    },
+                    scale,
+                );
+                let end = view.physical_position + view.physical_size;
+                assert_eq!(end.x, width as u32);
+                assert_eq!(end.y, (860. - 48. * scale).round() as u32);
+                if scale == 1.75 && width == 1360. {
+                    assert_eq!((view.physical_position.x, view.physical_size.x), (501, 859));
+                }
+            }
+        }
     }
 
     #[test]
