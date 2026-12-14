@@ -16,6 +16,7 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    Pair { digits: bool },
     Pin,
     Mass,
     Rim,
@@ -148,6 +149,7 @@ pub(crate) enum Local {
     History,
     Trace,
     Measure,
+    Pair,
     Pin,
     Mass,
     Predict,
@@ -335,6 +337,16 @@ impl Answers {
         }
         if page == Local::History && topic.is_none() && self.trace.is_some() {
             return Some(Turn::Trace);
+        }
+        if self.measured_pair.is_some()
+            && turn != Some(Turn::Check)
+            && ((page == Local::Report && topic.is_none())
+                || (topic == Some(Topic::Reply)
+                    && matches!(query, Query::Lesson("pin_spacing" | "last"))))
+        {
+            return Some(Turn::Pair {
+                digits: self.display.is_some(),
+            });
         }
         if page == Local::Report
             && topic.is_none()
@@ -1210,6 +1222,20 @@ pub(super) fn act(
             )?;
             world.resource_mut::<Session>().angle = None;
             world.resource_mut::<Session>().page = Local::Pick;
+        }
+        if action == Local::Pair {
+            let session = world.resource::<Session>();
+            let (topic, query) = world
+                .get_resource::<Interaction>()
+                .map(|i| (i.topic, i.query))
+                .unwrap_or_default();
+            if !matches!(
+                session.answers.turn(session.page, topic, query),
+                Some(Turn::Pair { .. })
+            ) {
+                return Err("Choose Last measure to review those two rims".into());
+            }
+            return measure::inspect_pair(world, engine, bridge, &receipt);
         }
         if action == Local::Pin {
             let session = world.resource::<Session>();

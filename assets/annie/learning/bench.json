@@ -507,7 +507,7 @@
     "pin_spacing": {
       "title": "Two holes, two distances",
       "observation": "Last check. The rims were {distance} mm apart at their closest. Their centres were {pitch} mm apart.",
-      "action": "Which would you compare with the pin spacing? In Measure, try Two pins. Can both pins shift together?"
+      "action": "Which distance goes with the pin spacing? Try both pins. What changes if the first one has to stay centred?"
     },
     "need_pair": {
       "title": "Which two holes?",

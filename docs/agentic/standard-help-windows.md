@@ -69,6 +69,8 @@ Use **Help → Find a tool** and search for **lid jam** or **two pins**. The ill
 
 Inspect labels occurrences **O** and bodies **B**. Set Clearance to **0.04 mm** and choose **Check current**. LidD should show two clear gaps of 0.050 mm. At **0.05 mm** both are flagged. The warning includes equality within kernel tolerance. A flag may mean a small gap, touching, or an overlap. Only the last has an overlap volume. Inspect can skip distant pairs. Check visibility if you expected a missing body.
 
+With Annie enabled before measuring, close Measure and choose **Ask here → Last measure → Try both pins**. You can also ask “Will both pins fit?” Annie reopens the rims in the order you picked them and checks the geometry again. Supply your own pin sizes. An edit or another document requires a new measurement.
+
 **Best side gap** is the largest possible minimum gap at the two holes. A negative value means unavoidable overlap with these dimensions. Zero means contact at best. A positive result can still miss your requirement. The calculation allows the two pins to shift together and ignores other bodies, tilt, tolerances and deformation. A fixed first pin removes that freedom. Check slots and blind holes separately.
 
 ## What the examples do

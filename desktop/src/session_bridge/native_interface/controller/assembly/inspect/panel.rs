@@ -102,6 +102,14 @@ fn swept_summary(count: usize) -> String {
     }
 }
 
+fn quantity(n: f64) -> String {
+    if n > 0. && n < 0.001 {
+        "<0.001".into()
+    } else {
+        format!("{n:.3}")
+    }
+}
+
 fn swept_sample(event: &SweptCollisionEventDto) -> String {
     let first = event.first_time_seconds;
     let last = event.last_time_seconds;
@@ -109,13 +117,6 @@ fn swept_sample(event: &SweptCollisionEventDto) -> String {
         format!("Sample at {first:.4} s")
     } else {
         format!("First {first:.4} s · Last {last:.4} s")
-    };
-    let quantity = |n: f64| {
-        if n > 0. && n < 0.001 {
-            "<0.001".to_owned()
-        } else {
-            format!("{n:.3}")
-        }
     };
     let result = if event.maximum_overlap_volume_mm3 > 1e-7 {
         format!(
@@ -255,13 +256,17 @@ pub(in super::super) fn paint(
             .pairs
             .iter()
             .filter(|p| !p.interfering && !p.below_clearance);
-        let amount = |v: f64| {
-            if v > 0. && v < 0.001 {
-                "<0.001".into()
-            } else {
-                format!("{v:.3}")
-            }
-        };
+        let limit = s.clearance(units).ok();
+        let overlap = report.pairs.iter().any(|pair| pair.interfering);
+        let touching = report
+            .pairs
+            .iter()
+            .any(|pair| pair.minimum_clearance_mm == 0.);
+        let equality = |gap: f64| limit.is_some_and(|v| (v - gap).abs() <= 1e-7);
+        let on_limit = report
+            .pairs
+            .iter()
+            .any(|pair| equality(pair.minimum_clearance_mm));
         let rows = flagged
             .chain(clear)
             .take(20)
@@ -271,14 +276,19 @@ pub(in super::super) fn paint(
                     pair.occurrence_a.0, pair.body_a.0, pair.occurrence_b.0, pair.body_b.0
                 );
                 let result = if pair.interfering {
-                    format!("Overlap {} mm³", amount(pair.overlap_volume_mm3))
+                    format!("Overlap {} mm³", quantity(pair.overlap_volume_mm3))
                 } else {
-                    let kind = if pair.below_clearance {
-                        "Flag"
+                    let gap = pair.minimum_clearance_mm;
+                    let kind = if gap == 0. {
+                        "Zero gap"
+                    } else if pair.below_clearance && equality(gap) {
+                        "At limit"
+                    } else if pair.below_clearance {
+                        "Gap below limit"
                     } else {
-                        "Clear"
+                        "Clearance"
                     };
-                    format!("{kind} · {} mm", amount(pair.minimum_clearance_mm))
+                    format!("{kind} · {} mm", quantity(gap))
                 };
                 if width >= 260. && names.chars().count() + result.chars().count() <= 36 {
                     (format!("{names}    {result}"), 24.)
@@ -291,8 +301,16 @@ pub(in super::super) fn paint(
             format!("{} flagged · first {} shown", count, rows.len())
         } else if count > 0 && report.pairs.len() > rows.len() {
             format!("{count} flagged · some clear pairs omitted")
+        } else if !report.exact && !rows.is_empty() {
+            "Approximate. Verify small gaps on solids.".into()
+        } else if overlap {
+            "Shared volume. Changing the limit won’t fix it.".into()
+        } else if touching {
+            "Zero gap. No overlap volume detected.".into()
+        } else if on_limit && count > 0 {
+            "The warning includes equality.".into()
         } else if count > 0 {
-            "Flags include gaps at the limit.".into()
+            "A gap remains. It falls short of the limit.".into()
         } else if rows.is_empty() {
             "No pair near the limit. Check visibility.".into()
         } else if report.pairs.len() > rows.len() {
@@ -302,7 +320,7 @@ pub(in super::super) fn paint(
                 report.pairs.len()
             )
         } else {
-            "No overlap or clearance violations.".into()
+            "Clear here. Check motion separately.".into()
         };
         p.card(
             "static-result-card",
