@@ -218,15 +218,37 @@ pub(super) fn paint(
         11.5,
         72,
     );
-    let half = (w - 24.) / 2.;
+    let width = if shown {
+        (w - 28.) / 3.
+    } else {
+        (w - 24.) / 2.
+    };
+    if shown {
+        let e = widgets.button(
+            world,
+            camera,
+            "reach-history",
+            InterfaceControl::button("solid/measure", "Trace the measured body in Design History"),
+            Some("History"),
+            NativeCommand::Measure(state.generation, Command::BodyHistory),
+            bounds(14. + width, h - 39., width),
+            None,
+            72,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    }
     widgets.button(
         world,
         camera,
         "reach-back",
         InterfaceControl::button("solid/measure", "Back to Gap rule"),
-        Some("Gap rule"),
+        Some(if shown && w < 285. {
+            "Back"
+        } else {
+            "Gap rule"
+        }),
         NativeCommand::Measure(state.generation, Command::Reach),
-        bounds(10., h - 39., half),
+        bounds(10., h - 39., width),
         None,
         72,
     )?;
@@ -246,7 +268,7 @@ pub(super) fn paint(
         check,
         Some(if shown { "Reset" } else { "Try" }),
         NativeCommand::Measure(state.generation, Command::CheckGap),
-        bounds(w - 10. - half, h - 39., half),
+        bounds(w - 10. - width, h - 39., width),
         None,
         72,
     )?;

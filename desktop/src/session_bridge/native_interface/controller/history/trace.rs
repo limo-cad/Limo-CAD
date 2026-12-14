@@ -379,6 +379,7 @@ pub(super) fn paint(
     );
     let mut top = y + 115. + extra;
     let locked = idle(world).is_err();
+    let from_depth = measure::depth_in_view(world);
     let mut button = |key: &str,
                       label: &str,
                       caption: &str,
@@ -477,8 +478,12 @@ pub(super) fn paint(
     }
     button(
         "trace-close",
-        "Close dependency trace",
-        "Close",
+        if from_depth {
+            "Return to insertion depth"
+        } else {
+            "Close dependency trace"
+        },
+        if from_depth { "Depth" } else { "Close" },
         HistoryCommand::Cancel,
         false,
         footer(count - 1.),
