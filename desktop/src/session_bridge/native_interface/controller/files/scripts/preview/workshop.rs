@@ -12,6 +12,24 @@ use bevy::{
 #[path = "kit.rs"]
 mod kit;
 use kit::save_kit;
+use std::{collections::BTreeMap, sync::LazyLock};
+
+// This is a reader, independent of the scored lesson and the print proof.
+static STEPS: LazyLock<BTreeMap<String, [String; 6]>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../assets/annie/learning/workshop-steps.json"
+    )))
+    .expect("embedded workshop activities")
+});
+const STAGES: [&str; 6] = [
+    "Predict",
+    "Try in CAD",
+    "Hint",
+    "Show me · starter parts",
+    "New problem",
+    "Check the result",
+];
 
 const BOOK: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -137,6 +155,7 @@ pub(crate) enum Choice {
     Kit,
     Companions(usize),
     Sample(usize, usize),
+    Read(usize, Option<usize>),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -152,6 +171,8 @@ struct Prepared {
 #[derive(Resource, Default)]
 struct Library {
     resume: Option<usize>,
+    step: Option<usize>,
+    before_challenge: Option<usize>,
     ready: Option<Prepared>,
     loading: Option<ResultChannel<(Page, Image)>>,
     pending: Option<usize>,
@@ -185,6 +206,20 @@ pub(super) fn choose(
     }
     world.init_resource::<Library>();
     let next = match choice {
+        Choice::Read(i, step) => {
+            if previous != Some(View::Sheet(i))
+                || !STEPS.contains_key(sheet(i)?.key)
+                || step.is_some_and(|s| s >= STAGES.len())
+            {
+                return Err("Return to the worksheet first".into());
+            }
+            let mut library = world.resource_mut::<Library>();
+            if step == Some(4) && library.step.is_some_and(|s| s < 4) {
+                library.before_challenge = library.step;
+            }
+            library.step = step;
+            Some(View::Sheet(i))
+        }
         Choice::Sample(i, slot) => {
             if previous != Some(View::Sheet(i)) {
                 return Err("Return to the worksheet first".into());
@@ -267,6 +302,12 @@ pub(super) fn choose(
     preview.workbook = next;
     preview.focus_owner = handle.presented_context();
     let mut library = world.resource_mut::<Library>();
+    if matches!(choice, Choice::Sheet(_) | Choice::Guides)
+        || matches!(next, Some(View::Contents(_)))
+    {
+        library.step = None;
+        library.before_challenge = None;
+    }
     library.failed = None;
     library.message.clear();
     let info = if let Some(View::Sheet(i)) = next {
@@ -496,6 +537,95 @@ fn button(
     Ok(hit)
 }
 
+fn read_step(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, w, h]: [f32; 4],
+    i: usize,
+    step: usize,
+) -> Result<Entity, String> {
+    let theme = native_viewport::ui::theme(world);
+    let margin = if w >= 380. { 20. } else { 8. };
+    let left = x + margin;
+    let width = w - 2. * margin;
+    let size = if h > 280. && w >= 380. {
+        18.
+    } else if h >= 204. {
+        15.
+    } else {
+        13.
+    };
+    let start = y + ((h - 260.) * 0.30).max(0.);
+    let bottom = y + h - 36.;
+    widgets.colored_text(
+        world,
+        camera,
+        "workshop-step-heading",
+        rect(left, start, width, 26.),
+        &format!("{} / {}    {}", step + 1, STAGES.len(), STAGES[step]),
+        14.,
+        61,
+        theme.ink,
+    );
+    card::emphasize(world, widgets, "workshop-step-heading");
+    widgets.text(
+        world,
+        camera,
+        "workshop-step-body",
+        rect(left, start + 30., width, bottom - start - 32.),
+        &STEPS[sheet(i)?.key][step],
+        size,
+        61,
+    );
+    let col = (w - 8.) / 3.;
+    if step > 0 {
+        let previous = if step == 4 {
+            world.resource::<Library>().before_challenge.unwrap_or(3)
+        } else {
+            step - 1
+        };
+        button(
+            world,
+            widgets,
+            camera,
+            "Go back",
+            Choice::Read(i, Some(previous)),
+            rect(x, bottom, col, 28.),
+        )?;
+    }
+    // A learner can skip the hints and the demonstration entirely.
+    if step < 3 {
+        button(
+            world,
+            widgets,
+            camera,
+            "New problem",
+            Choice::Read(i, Some(4)),
+            rect(x + col + 4., bottom, col, 28.),
+        )?;
+    }
+    let next = (step + 1) % STAGES.len();
+    let caption = [
+        "Start again",
+        "Try in CAD",
+        "Get a hint",
+        "Show me",
+        "New problem",
+        "See answer",
+    ][next];
+    let advance = button(
+        world,
+        widgets,
+        camera,
+        caption,
+        Choice::Read(i, Some(next)),
+        rect(x + 2. * (col + 4.), bottom, col, 28.),
+    )?;
+    interface_shell::primary_button(world, advance);
+    Ok(advance)
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -682,6 +812,11 @@ pub(super) fn paint(
         View::Sheet(i) => {
             let entry = sheet(i)?;
             let samples = entry.samples();
+            let readable = STEPS.contains_key(entry.key);
+            let step = world
+                .get_resource::<Library>()
+                .and_then(|l| l.step)
+                .filter(|_| readable);
             let extra = if samples.is_empty() { 0. } else { 32. };
             let h = (available - 152. - extra)
                 .min((width - 58.) * 22. / 17.)
@@ -691,13 +826,20 @@ pub(super) fn paint(
             card.x = (width - card.width - 16.).max(4.);
             let x = card.x + 10.;
             let w = card.width - 20.;
+            // During a reading, leave room for the current problem and the
+            // models. See sheet returns to print, kit and page navigation.
+            let h = if step.is_some() {
+                (available - 122.).clamp(166., 314.)
+            } else {
+                h
+            };
             let foot = y + h + 6.;
             card.paint(
                 world,
                 camera,
                 widgets,
                 "sheet",
-                foot - card.y + 98. + extra,
+                foot - card.y + if step.is_some() { 72. } else { 98. + extra },
                 entry.title(),
                 theme,
             )?;
@@ -707,7 +849,11 @@ pub(super) fn paint(
                 .filter(|s| s.index == i)
                 .map(|r| r.image.clone());
             let ready = image.is_some();
-            if let Some(image) = image {
+
+            let mut focus = None;
+            if let Some(s) = step {
+                focus = Some(read_step(world, widgets, camera, [x, y, w, h], i, s)?);
+            } else if let Some(image) = image {
                 widgets.illustration(
                     world,
                     camera,
@@ -739,82 +885,104 @@ pub(super) fn paint(
                 Choice::Contents(i),
                 rect(x, foot, col, 28.),
             )?;
-            if i > 0 {
+            if step.is_some() {
                 button(
                     world,
                     widgets,
                     camera,
-                    "Previous sheet",
-                    Choice::Sheet(i - 1),
+                    "See sheet",
+                    Choice::Read(i, None),
                     rect(x + col + 4., foot, col, 28.),
                 )?;
-            }
-            if i + 1 < SHEETS.len() {
-                button(
+                widgets.colored_text(
                     world,
-                    widgets,
                     camera,
-                    "Next sheet",
-                    Choice::Sheet(i + 1),
-                    rect(x + 2. * col + 8., foot, col, 28.),
-                )?;
-            } else if entry.key == "F1" {
-                button(
-                    world,
-                    widgets,
-                    camera,
-                    "Save lids",
-                    Choice::Companions(i),
-                    rect(x + 2. * col + 8., foot, col, 28.),
-                )?;
-            }
-            if ready {
-                button(
-                    world,
-                    widgets,
-                    camera,
-                    "Print sheet",
-                    Choice::Print(i),
-                    rect(x, foot + 32., col, 28.),
-                )?;
-            }
-            let (caption, choice) = match entry.key {
-                "B2b" => ("Save shelves", Choice::Companions(i)),
-                "A2c" | "A2d" | "C1b" | "D1" => ("Save 3D kit", Choice::Companions(i)),
-                "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
-                _ => ("Save book", Choice::Save),
-            };
-            if ready || !matches!(choice, Choice::SaveSheet(_)) {
-                button(
-                    world,
-                    widgets,
-                    camera,
-                    caption,
-                    choice,
-                    rect(x + col + 4., foot + 32., col, 28.),
-                )?;
-            }
-            if ready && matches!(entry.key, "A2c" | "A2d" | "C1b") {
-                button(
-                    world,
-                    widgets,
-                    camera,
-                    "Save sheet PDF",
-                    Choice::SaveSheet(i),
-                    rect(x + 2. * col + 8., foot + 32., col, 28.),
-                )?;
-            }
-            if entry.recipe.is_some() {
-                button(
-                    world,
-                    widgets,
-                    camera,
-                    "Open CAD job",
-                    Choice::Model(i),
-                    rect(x + 2. * col + 8., foot + 32., col, 28.),
-                )?;
+                    "workshop-new-tab",
+                    rect(x + 2. * (col + 4.), foot, col, 28.),
+                    "Open a copy ↓",
+                    11.,
+                    61,
+                    theme.ink,
+                );
+            } else {
+                if i > 0 {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Previous sheet",
+                        Choice::Sheet(i - 1),
+                        rect(x + col + 4., foot, col, 28.),
+                    )?;
+                }
+                if i + 1 < SHEETS.len() {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Next sheet",
+                        Choice::Sheet(i + 1),
+                        rect(x + 2. * col + 8., foot, col, 28.),
+                    )?;
+                } else if entry.key == "F1" {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Save lids",
+                        Choice::Companions(i),
+                        rect(x + 2. * col + 8., foot, col, 28.),
+                    )?;
+                }
+                if ready {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Print sheet",
+                        Choice::Print(i),
+                        rect(x, foot + 32., col, 28.),
+                    )?;
+                }
+                let (caption, choice) = match entry.key {
+                    "B2b" => ("Save shelves", Choice::Companions(i)),
+                    "A2c" | "A2d" | "C1b" | "D1" => ("Save 3D kit", Choice::Companions(i)),
+                    "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
+                    _ => ("Save book", Choice::Save),
+                };
+                if ready || !matches!(choice, Choice::SaveSheet(_)) {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        caption,
+                        choice,
+                        rect(x + col + 4., foot + 32., col, 28.),
+                    )?;
+                }
+                if ready && matches!(entry.key, "A2c" | "A2d" | "C1b") {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Save sheet PDF",
+                        Choice::SaveSheet(i),
+                        rect(x + 2. * col + 8., foot + 32., col, 28.),
+                    )?;
+                }
+                if entry.recipe.is_some() {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Open CAD job",
+                        Choice::Model(i),
+                        rect(x + 2. * col + 8., foot + 32., col, 28.),
+                    )?;
+                }
             }
             if !samples.is_empty() {
+                let model_y = foot + if step.is_some() { 32. } else { 64. };
                 let pitch = (w + 4.) / samples.len() as f32;
                 for (slot, name) in samples.iter().enumerate() {
                     button(
@@ -823,32 +991,50 @@ pub(super) fn paint(
                         camera,
                         name,
                         Choice::Sample(i, slot),
-                        rect(x + slot as f32 * pitch, foot + 64., pitch - 4., 28.),
+                        rect(x + slot as f32 * pitch, model_y, pitch - 4., 28.),
                     )?;
                 }
             }
-            let info = if !message.is_empty() {
-                message
-            } else if entry.key == "R1" {
-                "Blank partner record. Keep notes private.".into()
-            } else if !samples.is_empty() {
-                "Choose a part to open a copy in a new tab. Return here through Help.".into()
-            } else if let Some(page) = entry.page {
-                format!("Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces.")
-            } else {
-                "Extra sheet   ·   Letter   ·   Print separately from the book.".into()
-            };
-            widgets.colored_text(
-                world,
-                camera,
-                "workshop-caption",
-                rect(x, foot + 63. + extra, w, 27.),
-                &info,
-                11.,
-                61,
-                theme.mute,
-            );
-            Some(contents)
+            if step.is_none() {
+                let info = if !message.is_empty() {
+                    message
+                } else if entry.key == "R1" {
+                    "Blank partner record. Keep notes private.".into()
+                } else if !samples.is_empty() {
+                    "Choose a part for a new tab. Return here through Help.".into()
+                } else if let Some(page) = entry.page {
+                    format!(
+                        "Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces."
+                    )
+                } else {
+                    "Extra sheet   ·   Letter   ·   Print separately from the book.".into()
+                };
+                let inset = if readable {
+                    let toggle = button(
+                        world,
+                        widgets,
+                        camera,
+                        "Read steps",
+                        Choice::Read(i, Some(0)),
+                        rect(x, foot + 64. + extra, col, 28.),
+                    )?;
+                    focus.get_or_insert(toggle);
+                    col + 8.
+                } else {
+                    0.
+                };
+                widgets.colored_text(
+                    world,
+                    camera,
+                    "workshop-caption",
+                    rect(x + inset, foot + 63. + extra, w - inset, 29.),
+                    &info,
+                    11.,
+                    61,
+                    theme.mute,
+                );
+            }
+            Some(focus.unwrap_or(contents))
         }
     };
     if let Some(entity) = action {
