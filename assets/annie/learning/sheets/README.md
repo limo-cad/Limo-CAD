@@ -25,8 +25,11 @@
 | C1 | [Dodge the bump](C1.svg) · 9 | [Disk](P1.svg) · 17 | 21 | Distinguishes matching, travel and wiggle. |
 | C1b | [Should we widen it?](C1b.svg) · [PDF](../output/pdf/should-we-widen-it.pdf) | Moving strip on the page, FitCoupon and the two openings in Save 3D kit | [Partner prompts](../tutor/fit.md#can-a-line-miss-a-hole) | Chooses a second line and measures the rim before changing a hole. |
 | C2 | [One ring, two visits](C2.svg) · 10 | [Rods](P1.svg) · 17 | 21 | Preserves the total. Distinguishes “at least” from “exactly”. |
+| C2b | [Which hand dips?](C2b.svg) · [PDF](../output/pdf/which-hand-dips.pdf) | CartWheel, LowWheel and FitCoupon | [Guide](../tutor/cart.md#c2b--which-hand-dips) | Compares volume and density before deciding. |
+| C2c | [What can we shave off?](C2c.svg) · [PDF](../output/pdf/what-can-we-shave-off.pdf) | FitCoupon, LargerBore and SlimPlate | [Guide](../tutor/cart.md#c2c--what-can-we-shave-off) | Keeps a clearance rule while reducing mass. |
 | C3 | [Spend one print](C3.svg) · 11 | [Hidden reports](P2.svg) · 18 | 22 | Asks for only the evidence that might change the order. |
 | C3b | [Which way is the tunnel?](C3b.svg) · [separate printable sheet](../output/pdf/which-way-is-the-tunnel.pdf) | [Two print orientations](../../../../examples/annie/orientation/README.md) | [Guide](../tutor/fit.md#c3b) | Traces support for one layer and moves the roof to a second hole. |
+| C3c | [Can we mix the boxes?](C3c.svg) · [PDF](../output/pdf/can-we-mix-the-boxes.pdf) | Four strips on the page, SlimPlate and LargerBore | [Guide](../tutor/fit.md#c3c--can-we-mix-the-boxes) | Distinguishes matched sets from interchangeable parts. |
 | C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
 | D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |
 | E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |
@@ -48,6 +51,7 @@ The SVGs are editable vector documents with live text and a 612 × 792 point pag
 | C1 and P1 | Pin and exact opening both 112 across. |
 | C1b | Plate and strip marks 390 apart. The 6.3 mm circle is 81.9 across at 13 points per mm. Each step moves the line 26 points. |
 | C2 and P1 | Lower opening 460 across, rods 276, 368 and 460. |
+| C3c | All strips start at X = 66. Box pitch 7.5 points. Widths A, B, X and Y are 465, 480, 457.5 and 442.5 points. |
 | C3 and P2 | Six-square limit and short ticket both 144. Long ticket 168. |
 | E2 and P2 | Diameter 360. The three strips span 90 + 189 + 90 = 369. That deliberate overrun is part of the problem. |
 | E3 and P2 | Inner faces 374 apart. Widths 340 and 382.5. |

@@ -153,6 +153,25 @@ For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod
 - **Check consistency.** “Three 6.3s in different places” is a good answer to a different question. It can expose position effects within one build. Three passes through one opening test repeat motion in one specimen. Neither gives three independent builds.
 - **Challenge the ladder.** Each size also occupies a different position. A local flaw at the left hole could look like a size effect. Swap the left and right sizes on another coupon or repeat one size at several positions. One build can suggest a candidate before it establishes a general rule.
 
+### C3c · Can we mix the boxes?
+
+[Open the four strips](../output/pdf/can-we-mix-the-boxes.pdf) or use **Help → Annie’s workshop → C3c**. Start after C1, or have a partner point to the two widths. The numbers on the strips are pretend inspection reports. The drawings are enlarged. Each box at a strip’s right end represents a tenth of a millimeter.
+
+**Pack two sets.** “I want to send a spare in the mail. Does it matter which one I send?” Let the learner try matching first. A younger partner can point or put a pin strip under each hole. An adult can cut along the dashed lines. The dots line up vertically like the zeros on two rulers. If they line up the right ends, leave them there and look at the other end together. If they center the strips, count the room at both ends. All three comparisons can work.
+
+**Set a rule.** Leave two, three or four boxes across in total. At eight, ask for a prediction for each possible pairing. Ask for a reason before sharing the check. “The pin goes in” leaves room for disagreement. The job also limits how far it can wander. If needed, keep one hole strip still and trade just the pin. Ask which end moved and what stayed put.
+
+| Box | X · 6.10 mm pin | Y · 5.90 mm pin |
+| --- | --- | --- |
+| A · 6.20 mm hole | 0.10 mm, too little | 0.30 mm, within limits |
+| B · 6.40 mm hole | 0.30 mm, within limits | 0.50 mm, too much |
+
+**Show me.** Put A with Y, then B with X. Both leave three boxes. Ask the learner to switch the pins. On [SlimPlate](../../../../examples/annie/mass/SlimPlate.limo), use **Measure → Pin gap** with 6 for the pin and 0.10 in each ± field. Which strips make the two results at the limits? The CAD hole is the middle size. Its diameter has stayed at 6.30 mm. The two paper holes represent possible extremes. These four parts can ship as marked sets on this rule. A mixed box of the same parts fails.
+
+**Someone proposes a different spare.** “What if we make just one pin size?” Let them draw a new strip. A 6.00 mm pin leaves 0.20 in A and 0.40 in B. Both count. Let that pin vary by even 0.01 and find a pair that would fail. Is there another way to help the customer, such as marking the matching set or sending both pieces together?
+
+**A fresh order.** Skip hints and answers. Use [LargerBore](../../../../examples/annie/mass/LargerBore.limo), a 6.30 mm pin and ±0.05 mm on both diameters. Ask for a decision about mixed parts under the original rule. Have a partner check the limiting pairs privately. The interval runs from 0.20 to 0.40 mm inclusive. Ask what evidence could overturn a promise about real prints. Keep a demonstration, a supported try and an independent explanation on separate lines of [the partner record](../output/pdf/partner-record.pdf). Leave the last one open if the partner already showed this order.
+
 ### When the numbers drift
 
 After C1 or C2c, ask “The pin and the hole can each be a little different. Which two would you pick if you wanted to catch a problem?” We’re testing a proposed limit. The values below are invented for this order. No printer measurements are implied.

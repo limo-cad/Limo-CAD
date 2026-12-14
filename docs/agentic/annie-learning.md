@@ -16,6 +16,8 @@
 
 **Choose a link length.** Open **Help → Annie’s workshop → A2d**. Give the builder [the sheet](../../assets/annie/learning/output/pdf/which-way-is-x.pdf) and keep [the partner prompts](../../assets/annie/learning/tutor/look.md#a2d) separate. Open QuarterTurn from **Save 3D kit**. Change only the arrows in Measure, then try the second part in TwoStops. What would make you cut a longer link?
 
+**Send a spare.** Try [C3c · Can we mix the boxes?](annie-workshop-native.md#can-we-mix-the-boxes). Match pairs with paper strips. Swap the pins. Use **Measure → Pin gap** on a real opening to find out whether checking two good pairs settles a whole order.
+
 **Choose a material.** Try [C2b · Which hand dips?](annie-workshop-native.md#which-hand-dips). On any single solid in Browser, use **Compare mass**. Choose two density sources. Predict which sample will feel heavier. Between comparisons, trade one shape for another. A measured CAD volume and a catalog density can predict solid mass. What would change for a real print? In [C2c](annie-workshop-native.md#what-can-we-shave-off), test two ways to lighten the same pin guide. Change the pin and check which proposal still works.
 
 **Compare two print orientations.** Open **Help → Annie’s workshop → C3b**. Print the [extra page](../../assets/annie/learning/output/pdf/which-way-is-the-tunnel.pdf) separately, then **Open CAD job**. Ask “Did I turn the block?” after changing the view and again after applying a rotation in MoveCopy1. See the [flat and standing CAD and 3MF files](../../examples/annie/orientation/README.md). These are additional files outside the cart kit.

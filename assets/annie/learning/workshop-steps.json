@@ -79,6 +79,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3c": [
+    "Pack two sets. Holes A and B are 6.2 and 6.4 mm. Pins X and Y are 6.1 and 5.9 mm. Leave 0.2 to 0.4 mm across each. Can you swap the pins after packing?",
+    "Point to two pairs on the sheet. Then open SlimPlate. Measure the inner rim. Try Pin gap with a 6 mm pin and 0.1 in each ± box. Predict both ends before Check gaps.",
+    "Line up the dots on a hole strip and a pin strip. Count the extra boxes on the hole. We want two, three or four. Would the other pin leave more room or less?",
+    "Pack A with Y and B with X. Each leaves three boxes. Swap and A with X has only one. B with Y has five. The sets work on paper if we keep them together.",
+    "Now send spare pins for LargerBore. The hole is 6.6 mm and the pin is 6.3 mm. Both can vary by 0.05 mm either way. Do all pairs meet the same gap rule? The ends count.",
+    "The tightest pair leaves 6.55 − 6.35 = 0.20 mm. The loosest leaves 6.65 − 6.25 = 0.40 mm. Every pair meets this size rule. What could still stop a real pin?"
+  ],
   "D1": [
     "A banner needs at least 0.50 mm between two moving blocks. When would you stop? A partner can move two hands together while you call out the stop.",
     "Open slider-stop. In Assembly choose Motion and Travel. Go to time zero. Read the motor start and speed. Try 0.70 s and 0.75 s. Stop and return to Model.",
