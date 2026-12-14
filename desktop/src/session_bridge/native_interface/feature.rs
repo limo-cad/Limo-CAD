@@ -1356,7 +1356,16 @@ fn reduce_owned(
     let FeatureCommand::Control { form_id, action } = command else {
         unreachable!()
     };
-    if matches!(action, FeatureControl::Apply) {
+    // Inspecting the saved start must not replay a cut, mark the tab
+    // dirty or consume an Undo step. A new hole still needs its first Apply.
+    let untouched_hole = matches!(action, FeatureControl::Apply)
+        && state.editor.as_ref().is_some_and(|editor| {
+            editor.id == *form_id
+                && editor.form.kind() == SolidFormKind::Hole
+                && editor.form.is_feature_edit()
+                && editor.form.edit_generation() == 0
+        });
+    if matches!(action, FeatureControl::Apply) && !untouched_hole {
         return apply::begin(
             engine,
             bridge,
@@ -1378,7 +1387,13 @@ fn reduce_owned(
     let mut close = false;
     let result = with_receipt(bridge, engine, owner, |receipt| {
         validate_control()?;
-        if matches!(action, FeatureControl::Cancel) {
+        if untouched_hole {
+            check_revision(editor, &receipt)?;
+            if let Some(placement) = editor.hole_placement {
+                placement.validate(world, &editor.snapshot)?;
+            }
+        }
+        if untouched_hole || matches!(action, FeatureControl::Cancel) {
             let owns_preview =
                 native_viewport::interface_preview_revision(world) == editor.preview_revision;
             let can_restore = receipt == editor.snapshot.receipt && owns_preview;
@@ -1410,7 +1425,7 @@ fn reduce_owned(
             };
             close = true;
             return Ok(
-                json!({"form_id":form_id,"cancelled":true,"preview_restored":can_restore && restoration.is_ok(),"preview_error":restoration.err()}),
+                json!({"form_id":form_id,"cancelled":!untouched_hole,"unchanged":untouched_hole,"preview_restored":can_restore && restoration.is_ok(),"preview_error":restoration.err()}),
             );
         }
         check_revision(editor, &receipt)?;

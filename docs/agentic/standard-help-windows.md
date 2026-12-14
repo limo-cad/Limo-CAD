@@ -142,6 +142,8 @@ Predict the result before following **Edit**. On the copy, set the extrusion dis
 
 **Keep the full thickness.** Open a second GuideB. Trace Hole1 and choose **Edit**. The saved cut starts at Z = 8 mm and travels toward −Z. Point to the 2.5 mm above it. In **Start of cut**, compare **Saved** and **Face**. Choose Face and try **Cancel** first. Check the floor again. Reopen Hole1, choose **Face** at Z = 10.5 mm and confirm with **OK**. Check for a second opening, the same Ø8.3 mm and a full 10.5 mm path. Keep the two solutions in separate files.
 
+Open **Edit Hole** to inspect the saved start. If you leave every input untouched, **OK** closes the editor without adding a revision. After trying another setting, use **Cancel** to discard the draft.
+
 The choice appears when the saved plane and the rebuilt support differ. **Saved** keeps the original local coordinates and axes. **Face** uses the current face's axes, so inspect the center as well as the depth. Choosing a different support replaces the position list. The new starting plane is captured at this edit. If the block grows again, check it again.
 
 With Annie on and Measure closed, select the rim and ask “Why does the pin stop?” The local answer compares the last active hole operation on the body with the wall at the current edge when the diameters agree. Another hole can have the same diameter. Check the support and a section before attributing a particular edge to an operation.
