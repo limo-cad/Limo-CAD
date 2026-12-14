@@ -569,6 +569,33 @@ fn text(
         });
         container
     });
+    let value = if let ("document", Val::Px(width)) = (key, bounds.width) {
+        // The measured caption is shorter than the source on subsequent frames.
+        // Invalidate it on resize, scale change or rename before measuring again.
+        let scale = world
+            .get::<bevy::text::TextLayoutInfo>(entity)
+            .map_or(1., |layout| layout.scale_factor);
+        if let Some(cached) = world
+            .get::<DocumentCaption>(entity)
+            .filter(|c| c.source == value && c.width == width && c.scale == scale)
+        {
+            cached.shown.clone()
+        } else if let Some(shown) =
+            interface_shell::shortened_document_title(world, entity, &value, width)
+        {
+            world.entity_mut(entity).insert(DocumentCaption {
+                source: value,
+                width,
+                scale,
+                shown: shown.clone(),
+            });
+            shown
+        } else {
+            value
+        }
+    } else {
+        value
+    };
     if world.get::<Node>(container) != Some(&bounds) {
         world.entity_mut(container).insert(bounds);
     }
@@ -578,6 +605,14 @@ fn text(
     if world.get::<TextColor>(entity) != Some(&TextColor(theme.ink)) {
         world.entity_mut(entity).insert(TextColor(theme.ink));
     }
+}
+
+#[derive(Component)]
+struct DocumentCaption {
+    source: String,
+    width: f32,
+    scale: f32,
+    shown: String,
 }
 
 pub(crate) fn synchronize(
