@@ -10,6 +10,8 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 Search **swap pins** or **fit trial**. With Annie off, use **Measure** to pick the inside circular edge of a straight through hole. In **Pin gap** enter the pin diameter and both tolerances in mm. **Check gaps → Swaps** compares the measured drawing with invented reports. Finish the first row, then the second. Switch reports. Look for a change of column. **Pin gap** returns to the same reading. A post or a blind hole cannot run this through test.
 
+If you enable Annie, leave Swaps on the right. **Ask here → What can we tell?** uses only the results already visible. **Size limits** compares the tightest and loosest ideal sizes. Change one report or reveal another square. Ask again. The next suggestion can change without an edit to the solid.
+
 **Real parts** starts a separate table. Record a single setup. Use only supervised observations of cooled parts. Tap a pair to cycle through pass, catch or blank. **Save locally** creates a new text file in the application settings folder under `fit-trials`. On standard Windows profiles this is `%APPDATA%\org.limocad.desktop\fit-trials`. A configured app directory takes precedence. It records dimensions, the CAD revision, settings, outcomes and a suggested check. Save before changing the setup, reading or model. Nothing is written to the part.
 
 ## Return to a motion key
