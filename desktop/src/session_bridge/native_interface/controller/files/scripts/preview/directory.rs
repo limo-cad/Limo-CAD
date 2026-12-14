@@ -500,6 +500,17 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
+        let rim = if id == "measure_wall" && step < 3 {
+            world
+                .resource::<Files>()
+                .script
+                .preview
+                .menu_opener
+                .as_ref()
+                .and_then(|(owner, book)| measure::rim_guide(world, owner, *book))
+        } else {
+            None
+        };
         let back = d.hint_from;
         let entry = if step == 3 && back >= 4 {
             None
@@ -524,7 +535,7 @@ pub(super) fn paint(
         let available = space - question_h - if compact { 224. } else { 242. };
         let img_h = if section.is_some() {
             available.clamp(53., 90.)
-        } else if conflict.is_some() {
+        } else if conflict.is_some() || rim.is_some() {
             available.clamp(52., 90.)
         } else {
             available.clamp(36., w * 0.4)
@@ -550,6 +561,8 @@ pub(super) fn paint(
                 rect(x, y, w, question_h - 2.),
                 if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
+                } else if rim.is_some() {
+                    "Keep the outside and both centers fixed. How much can we open the hole?"
                 } else if conflict.is_some() {
                     "Can this driver follow both instructions at the same instant?"
                 } else if compare {
@@ -577,6 +590,43 @@ pub(super) fn paint(
             depth.draw(world, camera, widgets, [x, top, w, img_h], 61);
             current = depth.label();
             current.as_str()
+        } else if let Some(r) = rim {
+            // Section along the line of centers, with the smaller strip first.
+            let px = w / (2. * r.outer) as f32;
+            let a = r.minimum() as f32 * px;
+            let b = r.opposite() as f32 * px;
+            let mid = top + img_h * 0.5;
+            for (i, (left, length, color)) in [
+                (x, w, theme.edge),
+                (x, a, theme.accent),
+                (x + w - b, b, theme.accent),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("rim-part-{i}"),
+                    rect(left, mid - 10., length, 20.),
+                    color,
+                    61,
+                );
+            }
+            for (i, at) in [x + w * 0.5, x + a + r.inner as f32 * px]
+                .into_iter()
+                .enumerate()
+            {
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("rim-mid-{i}"),
+                    rect(at - 1., if i == 0 { mid - 23. } else { mid + 10. }, 2., 13.),
+                    theme.ink,
+                    61,
+                );
+            }
+            "Disk center above   ·   Hole center below"
         } else if let Some(pair) = &conflict {
             for (i, (row, _)) in pair.rows.iter().enumerate() {
                 let line = top + i as f32 * img_h * 0.5;
@@ -663,12 +713,16 @@ pub(super) fn paint(
             );
         }
         let label = [
-            if section.is_some() {
+            if rim.is_some() {
+                "1 / 3    Across this face"
+            } else if section.is_some() {
                 "1 / 3    Follow the pin"
             } else {
                 "1 / 3    Before you start"
             },
-            if section.is_some() {
+            if rim.is_some() {
+                "2 / 3    Try a wider hole"
+            } else if section.is_some() {
                 "2 / 3    Compare the lengths"
             } else {
                 "2 / 3    What to do"
@@ -696,6 +750,7 @@ pub(super) fn paint(
                 format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
         });
+        let local = rim.map(|r| r.guidance(step)).or(local);
         let local=match (section,prompt) {
             (Some(check),_)=>Some(check.guidance(step)),
             (_,Some(_))=>Some("In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.".into()),
@@ -797,7 +852,9 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., w, 28.),
-                if section.is_some() {
+                if rim.is_some() {
+                    "Current section   ·   Your part stays unchanged"
+                } else if section.is_some() {
                     "Live reading   ·   Close to return to Depth"
                 } else {
                     "Illustrated example   ·   Your design stays unchanged"
@@ -942,7 +999,8 @@ pub(super) fn paint(
             Action::Lesson(id) => feature::guide_icon(id),
             Action::Directory(Choice::Guide(
                 "measure_rim" | "measure_precision" | "measure_delta" | "measure_two_pins"
-                | "measure_swaps" | "measure_trials" | "measure_gap_rule" | "measure_depth",
+                | "measure_swaps" | "measure_trials" | "measure_gap_rule" | "measure_depth"
+                | "measure_wall",
             )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,

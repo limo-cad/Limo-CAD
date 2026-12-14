@@ -1,7 +1,89 @@
 //! Is the picked circle an entrance? Use the same topological proof in
 //! Measure and in the local tutor, independently of the display mesh.
 use bevy::math::DVec3;
+use limo_cad_occt::measurement::MeasurementTarget;
 use limo_cad_solid::{BodyDto, EdgeDto, Point3Dto};
+
+// Material across this planar face. No mesh estimates or claim about another depth.
+#[derive(Clone, Copy)]
+pub(super) struct Rim {
+    pub(super) body: u64,
+    pub(super) outer: f64,
+    pub(super) inner: f64,
+    pub(super) offset: f64,
+    outside: DVec3,
+    bore: DVec3,
+    axis: DVec3,
+}
+
+impl Rim {
+    pub(super) fn read(body: &BodyDto, target: &MeasurementTarget) -> Option<Self> {
+        // The selected edge must actually bound this face. A second
+        // coaxial circle on the other end of a shaft tells us nothing.
+        let mut faces = body.faces.iter().filter(|face| {
+            face.outer_shell == Some(true)
+                && face.plane.is_some()
+                && face.edge_keys.len() == 2
+                && match target {
+                    MeasurementTarget::Face { face_id } => face.id == *face_id,
+                    MeasurementTarget::Edge { edge_id } => body
+                        .edges
+                        .iter()
+                        .any(|edge| edge.id == *edge_id && face.edge_keys.contains(&edge.key)),
+                    _ => false,
+                }
+        });
+        let face = faces.next()?;
+        if faces.next().is_some() {
+            return None;
+        }
+        let [key] = face.planar_inner_ring_edge_keys.as_slice() else {
+            return None;
+        };
+        if !face.edge_keys.contains(key) {
+            return None;
+        }
+        let edge = |k: &String| body.edges.iter().find(|e| &e.key == k);
+        let bore = edge(key)?;
+        channel(body, bore)?;
+        let inner = bore.circle.as_ref()?;
+        let outside = face.edge_keys.iter().find(|other| *other != key)?;
+        let outer = edge(outside)?.circle.as_ref().filter(|c| c.closed)?;
+        let point = |p: &Point3Dto| DVec3::new(p.x, p.y, p.z);
+        let offset = point(&outer.center).distance(point(&inner.center));
+        let outside = point(&outer.center);
+        let bore = point(&inner.center);
+        let axis = if offset > 1e-6 {
+            (bore - outside) / offset
+        } else {
+            point(&outer.normal)
+                .try_normalize()?
+                .any_orthonormal_vector()
+        };
+        let rim = Self {
+            outside,
+            bore,
+            axis,
+            body: body.id.0,
+            outer: outer.radius,
+            inner: inner.radius,
+            offset,
+        };
+        let width = rim.minimum();
+        (width.is_finite() && width > 1e-6 && rim.inner > 1e-6).then_some(rim)
+    }
+
+    pub(super) fn minimum(self) -> f64 {
+        self.outer - self.inner - self.offset
+    }
+    pub(super) fn opposite(self) -> f64 {
+        self.outer - self.inner + self.offset
+    }
+    pub(super) fn spans(self) -> [[DVec3; 2]; 3] {
+        let side = |d: DVec3| [self.bore + d * self.inner, self.outside + d * self.outer];
+        [side(self.axis), side(-self.axis), [self.outside, self.bore]]
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Channel {

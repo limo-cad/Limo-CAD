@@ -45,6 +45,21 @@
     "art": "measure_gap_rule"
   },
   {
+    "id": "measure_wall",
+    "group": "Solid",
+    "title": "Measure rim width",
+    "goal": "How much material is left around an off-center hole? Find the thinnest wall on one flat face before enlarging the bore.",
+    "steps": [
+      "Pick the flat end of a plain round wheel. Open Measure. Hover over Min rim and Max rim to trace each strip. Bore offset shows how far apart the centers are.",
+      "Both disks are 12 mm across with a 6 mm hole. Only the right hole moves, by 1.25 mm. Will a 7 mm hole leave at least 1.5 mm all around each face?",
+      "Subtract the radii and then the offset. The centered disk keeps 2.5 mm. The other keeps only 1.25 mm on its thin side. Edit Hole1 on a copy and pick again."
+    ],
+    "fix": "Clear the picks. Select just the flat ring between two full circles. A post or a second opening won’t work here. Check other depths and strength separately.",
+    "change": "Keep the 12 mm disk and 1.25 mm offset. Can you save a 1.5 mm rim by choosing a smaller hole? Find the largest diameter that works.",
+    "answer": "A 6.5 mm hole leaves exactly 1.5 mm. A larger hole would leave less. To keep the 7 mm hole instead, move its center 0.25 mm closer to the disk center.",
+    "art": "measure_wall"
+  },
+  {
     "id": "measure_depth",
     "group": "Solid",
     "title": "Check insertion depth",

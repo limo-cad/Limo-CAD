@@ -17,6 +17,12 @@
     "result": "M115 90H215M115 83V97M215 83V97M237 89l7 7 13-15",
     "caption": "Gap limits · Shift · Narrow"
   },
+  "measure_wall": {
+    "base": "M24 64a54 54 0 1 0 108 0a54 54 0 1 0-108 0M184 64a54 54 0 1 0 108 0a54 54 0 1 0-108 0M74 64h8M78 60v8M234 64h8M238 60v8",
+    "pick": "M51 64a27 27 0 1 0 54 0a27 27 0 1 0-54 0M222.25 64a27 27 0 1 0 54 0a27 27 0 1 0-54 0M246 64h7M249.25 60v8",
+    "result": "M24 64H51M105 64H132M184 64H222.25M276.25 64H292",
+    "caption": "Same diameter   ·   Different centers"
+  },
   "measure_depth": {
     "base": "M50 15H210V54H50M50 76H210M50 114H210M230 6V60M230 68V121",
     "pick": "M14 27H210V42H14M14 88H50M212 63H228M218 58L212 63L218 68M222 58L228 63L222 68",

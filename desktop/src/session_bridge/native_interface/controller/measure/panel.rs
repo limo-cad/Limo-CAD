@@ -5,6 +5,13 @@ fn guide(state: &State) -> &'static str {
         study.guide()
     } else if fit::pair_candidate(state) {
         "measure_two_pins"
+    } else if state.rim.is_some()
+        && state
+            .selections
+            .first()
+            .is_some_and(|s| matches!(s.target, MeasurementTarget::Face { .. }))
+    {
+        "measure_wall"
     } else if fit::diameter(state).is_some() {
         "measure_rim"
     } else if state.selections.len() == 2 {
