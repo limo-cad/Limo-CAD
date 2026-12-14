@@ -20,6 +20,14 @@ Open **Help → Annie’s workshop → A2d · Which way is X?** for the partner 
 2. Try Global and Selection 2 under XYZ delta. Point along each positive arrow before calling out your steps. Which number would you send to the person cutting the link?
 3. Start again in `TwoStops.limo`. The link goes from the bottom right corner of the left block to the bottom left corner of the right block, both on top. Decide whether a 20 mm link spans the two marks exactly.
 
+## Room for the banner
+
+Open **Help → Annie’s workshop → D1 · Room for the banner** for the paper trip. Make copies of `slider-stop.limo` and `Travel390.limo`. Both are editable CAD studies with no print mesh.
+
+1. In the first copy open **Assembly → ASSEMBLY → Motion**. Choose **Travel**. Look at the motor’s Start, Speed and Accel fields. The parked picture can be misleading. Move the time slider to the start of the trip.
+2. A banner needs at least 0.50 mm between the blocks. Mark the latest stop you would allow before you move the slider. Try 0.70 s, then 0.75 s. Use the start gap minus 5 mm for each second of travel. A thin line on the screen is hard to measure by eye.
+3. Press the square Stop button, then **Model** to return. Try the second copy. Which motor number changed? Will your first stop still work? Compare your calculation with a sweep sampled every 0.05 s. What might have happened between two pictures?
+
 ## Both say six
 
 For a quick CAD challenge, open copies of `OpeningA.limo`, `OpeningB.limo` and `FitPin.limo`. The two openings are extra editable practice parts. They have no matching print meshes. In Help, open **Annie’s workshop → A2c · Both say six** and choose **Print sheet** for the number line.

@@ -38,7 +38,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Help → Annie’s workshop → C3 → Open CAD job |
 | [C3b](../../assets/annie/learning/tutor/fit.md#c3b) | Where will the printer have to make a roof? | A1 and C1 | Help → Annie’s workshop → C3b → Open CAD job |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
-| [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Open [slider stop](../../examples/annie/slider-stop.limo) |
+| [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Help → Annie’s workshop → D1 → Save 3D kit. Compare [slider stop](../../examples/annie/slider-stop.limo) and [the shorter trip](../../examples/annie/motion/Travel390.limo). |
 | [E1](../../assets/annie/learning/tutor/cart.md#1--find-the-missing-job) | How can a wheel turn and stay on? | A1 or a gesture | Help → Annie’s workshop → E1 and [cart wheel](../../examples/annie/print/CartWheel.limo) |
 | [E2](../../assets/annie/learning/tutor/cart.md#2--a-wheel-from-a-blank-page) | Which order would I refuse and why? | B1, B3, B4 and C2 | E2 and Wheel order on a verified coupon |
 | [E3](../../assets/annie/learning/tutor/cart.md#3--a-customer-returns) | Did the cap take away the room to turn? | E1, C1 and C3 | E3 and [two wheels](../../examples/annie/print/README.md) |
@@ -373,8 +373,12 @@ The 28 mm head cannot translate straight through a 12.8 mm throat but can leave 
 
 **Entry** Hold up a hand when there is still daylight. **Stretch** Estimate the overlap volume after one second. **Try another** “We want at least half a millimeter left. How far can we travel? When should we stop?” Make the prediction, then evaluate the study at that time and check the gap before choosing the limit.
 
+**A changed drive** From **D1 → Save 3D kit**, open a copy of **Travel390**. Use **Assembly → ASSEMBLY → Motion**. Read the motor settings before moving the time slider. Ask for a new stop with the same half-millimeter promise. Would a stop signal at 0.60 s still work if the cart travels for one more little step? What about two? Press the square Stop button and use **Model** to return. Keep the prediction separate from any answer made with help.
+
 <details>
 <summary>Parent key · D1</summary>
+
+For Travel390, the gap at 0.60 s is 0.90 mm. One extra 0.05 s step leaves 0.65 mm. Two leave 0.40 mm. Check the first sample at or below 0.50 mm, then repeat at zero. At 20 Hz these are 0.70 and 0.80 s. At 50 Hz they are 0.68 and 0.78 s. Only the latter pair falls exactly on both boundaries for this drive. The original study has different limits.
 
 The driven gap closes at 5 mm per second from 4 mm. The latest ideal stop with 0.5 remaining is after 3.5 mm of travel, at 0.70 s. The later 0.75 s pose still has daylight but misses that requirement. Run two more sweeps, stopping at the first threshold. At 20 Hz the native study reported 0.25 mm at 0.75 s and 0.5 mm at 0.70 s. Record each new run separately. The reference sweep has 21 samples including both endpoints. First contact is at 0.8 s. Final offset is −1 mm with peak overlap of 1 × 10 × 8 = 80 mm³. Try the [between-frame puzzle](../../assets/annie/learning/tutor/motion.md#d1) with a 3.9 mm initial gap. Samples can miss events between frames. This checks geometry only.
 
