@@ -189,9 +189,24 @@ pub(super) struct Answers {
 #[derive(Clone, Copy)]
 struct Circle {
     radius: f64,
+    center: [f64; 3],
+    normal: [f64; 3],
     channel: Option<Channel>,
 }
 impl Circle {
+    // Compare in part coordinates, even when looking at a rotated occurrence.
+    // An equal diameter on a neighbouring axis is a different opening.
+    fn on_axis(self, center: [f64; 3], direction: [f64; 3]) -> bool {
+        use bevy::math::DVec3;
+        let Some(axis) = DVec3::from_array(direction).try_normalize() else {
+            return false;
+        };
+        let offset = DVec3::from_array(self.center) - DVec3::from_array(center);
+        offset.cross(axis).length() <= 1e-6
+            && DVec3::from_array(self.normal).cross(axis).length() <= 1e-6
+            && offset.dot(axis) >= -1e-6
+    }
+
     fn answer(self, id: u64, q: Query) -> Response {
         let r = self.radius;
         let width = 2. * r;
@@ -440,6 +455,7 @@ fn trace_history(
             diameter,
             extent,
             saved_start,
+            explicit_center,
         }) = links.settings.get(&id)
         {
             if let Some(path) = circle
@@ -460,13 +476,25 @@ fn trace_history(
                 };
                 let mut vars = vec![("{travel}", mm(travel))];
                 let mut key = key;
-                if key == "through_floor" {
-                    if let Some(start) = saved_start.and_then(|(origin, direction)| {
-                        crate::native_forms::SolidForm::hole_start_text(origin, direction)
-                    }) {
-                        key = "floor_start";
+                let aligned = saved_start
+                    .zip(*explicit_center)
+                    .filter(|((_, direction), center)| circle.on_axis(*center, *direction));
+                if let Some(((origin, direction), _)) = aligned {
+                    if let (HoleExtent::ThroughAll, Some(start)) = (
+                        extent,
+                        crate::native_forms::SolidForm::hole_start_text(origin, direction),
+                    ) {
+                        key = match path {
+                            Channel::Floor(_) => "floor_start",
+                            Channel::Exit(_) => "exit_start",
+                        };
                         vars.push(("{start}", start));
                     }
+                } else {
+                    key = match path {
+                        Channel::Floor(_) => "unlinked_floor",
+                        Channel::Exit(_) => "unlinked_exit",
+                    };
                 }
                 if let HoleExtent::Distance { depth } = extent {
                     vars.push(("{request}", mm(*depth)));
@@ -665,6 +693,8 @@ fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Response
                 if c.closed {
                     let circle = Circle {
                         radius: c.radius,
+                        center: [c.center.x, c.center.y, c.center.z],
+                        normal: [c.normal.x, c.normal.y, c.normal.z],
                         channel: if scene.errors.is_empty() {
                             channel(b, edge)
                         } else {
@@ -1266,6 +1296,8 @@ mod tests {
         let ask = |opening: bool, q| {
             Circle {
                 radius: 3.15,
+                center: [0.; 3],
+                normal: [0., 0., 1.],
                 channel: opening.then_some(Channel::Exit(8.)),
             }
             .answer(1, parse(q))
@@ -1292,6 +1324,8 @@ mod tests {
         let answer = |channel, q| {
             Circle {
                 radius: 4.15,
+                center: [0.; 3],
+                normal: [0., 0., 1.],
                 channel,
             }
             .answer(1, parse(q))

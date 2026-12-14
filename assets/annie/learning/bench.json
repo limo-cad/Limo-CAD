@@ -6,7 +6,9 @@
       "why is the hole blocked", "why does the pin stop", "why did the pin stop",
       "does through all mean it goes through", "why didnt through all work",
       "why is it blind", "why is this hole blind", "why is there a cap",
-      "why is my hole blind", "why doesnt it go all the way through"
+      "why is my hole blind", "why doesnt it go all the way through",
+      "which face can move", "which face stays put", "where does the cut start",
+      "where did the cut start", "what if i make it thicker", "will it stay open"
     ],
     "mass": [
       "how heavy", "what would it weigh", "how much does it weigh", "what does it weigh",
@@ -186,6 +188,21 @@
       "title": "Where did the cut start?",
       "observation": "The last hole says Through all, from {start}. I found a floor about {travel} mm in from this rim.",
       "action": "Trace the hole. Is there material behind its start? If the block must stay thick, which face would you start from?"
+    },
+    "exit_start": {
+      "title": "Which face can move?",
+      "observation": "I found another opening about {travel} mm away. The last hole lines up. It cuts from {start}.",
+      "action": "Point along the cut. If you add a layer behind its start, will it still get through? Try both ends on copies."
+    },
+    "unlinked_floor": {
+      "title": "A floor, but which cut?",
+      "observation": "I found a floor about {travel} mm in. I can’t match this rim to a single saved centre on the last hole step.",
+      "action": "Trace that step. Does its centre line up with this rim? Equal diameters can fool us."
+    },
+    "unlinked_exit": {
+      "title": "An exit, but which cut?",
+      "observation": "I found another opening about {travel} mm away. I can’t match this rim to a single saved centre on the last hole step.",
+      "action": "Trace that step. Check its centre before using its direction to predict a change."
     },
     "through_floor": {
       "title": "Through all, but a floor?",
@@ -726,6 +743,9 @@
     "error": "curious",
     "floor_start": "curious",
     "through_floor": "curious",
+    "exit_start": "question",
+    "unlinked_exit": "curious",
+    "unlinked_floor": "curious",
     "depth_exit": "curious",
     "floor": "curious",
     "negative": "curious",

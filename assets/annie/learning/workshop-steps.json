@@ -23,6 +23,14 @@
     "New order. Cover a 27 mm square recess exactly. Which rule would you keep? Can someone get the right number on the wrong edge?",
     "The linked square now helps. For the door job, try changing only the side of Sample 1. A reading of 27 on that edge misses the front order. Undo and check both edges."
   ],
+  "B5c": [
+    "Maple and Cedar look alike. Add 1 mm on top. Which axle paths will stay open? Pick one, both or neither. Point before you try the picture.",
+    "Open a copy of each guide. Trace Hole1. Read its saved start and direction. Follow Needs to Extrude1. Change 10.5 to 11.5 mm. In Bottom, measure the rim and choose Pin gap.",
+    "Make an arrow with your hand. Start at the dot on the sheet. Can you reach the new material without moving your finger backwards?",
+    "Cedar cuts up from the bottom. Maple starts at the old top and cuts down. At 11.5 mm Maple has a thin roof. Can you keep the full height and open it?",
+    "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
+    "Maple cuts down through the extra layer. Cedar leaves a floor below its start. Check the upper rim. What if you added material to both ends?"
+  ],
   "B5b": [
     "An 8 mm axle must go through an 8 mm thick guide. Three guides have the same 8.3 mm opening underneath. Can we send all three? Point to the place you would check first.",
     "Open GuideB. Choose Bottom. In Measure pick the round rim and choose Pin gap. Look for an exit or a floor. Close Measure. Right-click Body1 to trace the steps.",

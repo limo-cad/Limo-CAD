@@ -4,6 +4,12 @@ A cart maker needs an **8 mm thick guide**. An 8 mm axle must go all the way thr
 
 **Pick a part to defend.** Open local copies of [Guide A](GuideA.limo), [Guide B](GuideB.limo) and [Guide C](GuideC.limo) in Limo CAD. Keep a tab for each. These editable examples have no saved lesson score. For Annie’s guided version, turn her on and open **Help → Annie’s workshop → C2 → Open CAD job → Run in new design**.
 
+## Two matching repairs
+
+[Maple](Maple.limo) and [Cedar](Cedar.limo) are independent edits of Guide B. Both are 10.5 mm thick with a centred Ø8.3 mm passage. Their names are just labels. Put one more millimeter on top by changing Extrude1 to 11.5 mm. Does it matter which file you start from? Inspect the **saved start** on Hole1 before deciding.
+
+Open fresh copies and add the millimeter to the bottom instead. In Extrude1 choose **Two sides**. Keep the first distance at 10.5 mm and set the second to 1 mm. Check the top and bottom and the wall between them. [Try the paper version](../../../assets/annie/learning/output/pdf/which-face-stays-put.pdf).
+
 ## One clue at a time
 
 1. Start underneath each part with **−Z**. Measure a circular edge. Which files can you rule out so far? Show where one tip of a compass would go and where the other one would go.

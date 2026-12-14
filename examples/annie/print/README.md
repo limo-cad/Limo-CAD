@@ -1,5 +1,7 @@
 # The cart shop
 
+**B5c · Which face stays put?** Maple and Cedar are two separate edits of GuideB. Their names identify designs. Both are 10.5 mm thick, with a centred Ø8.3 mm passage. Try adding 1 mm at the top of each and check where the axle stops. Keep a fresh pair for the bottom change. These are CAD examples.
+
 **B5b · Where did the axle stop?** Open GuideA, GuideB and GuideC in separate tabs. An 8 mm axle needs a way through an 8 mm thick guide. Allow 0.15 mm on each side of the centred axle. Look underneath first. Can a circle tell you whether there is a way out? Try **Measure → Pin gap**, then right-click the body to trace the steps. Repair one copy without widening the hole. Save under a fresh name. These guides are editable CAD examples only.
 
 Use the editable .limo files to change the design. Use the matching .3mf files to inspect the print mesh in a slicer at 100% scale, in millimeters. These are plain models. The adult chooses the machine and print profile. Nothing in this kit runs a printer.

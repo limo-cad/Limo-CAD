@@ -112,6 +112,7 @@ pub enum HistorySetting {
         diameter: f64,
         extent: limo_cad_solid::HoleExtent,
         saved_start: Option<([f64; 3], [f64; 3])>,
+        explicit_center: Option<[f64; 3]>,
     },
     Revolve {
         degrees: f64,
@@ -4790,6 +4791,16 @@ impl SketchManager {
                 HistorySetting::Hole {
                     diameter: h.diameter,
                     extent: h.extent,
+                    // A reference can move with its source sketch. Do not
+                    // reconstruct a point from its old editable coordinates.
+                    explicit_center: h.face_basis.and_then(|basis| {
+                        let uv = match h.positions.as_slice() {
+                            [] if h.position_reference.is_none() => h.position,
+                            [p] if p.position_reference.is_none() => p.position,
+                            _ => return None,
+                        };
+                        Some(basis.to_3d([uv.x, uv.y]))
+                    }),
                     saved_start: h.face_basis.map(|b| {
                         (
                             b.origin,
