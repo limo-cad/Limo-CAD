@@ -13,6 +13,10 @@ use bevy::{
 mod growth;
 #[path = "kit.rs"]
 mod kit;
+#[path = "plans.rs"]
+mod plans;
+use plans::Browse;
+
 #[path = "spares.rs"]
 mod spares;
 use kit::save_kit;
@@ -181,6 +185,7 @@ impl Sheet {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Choice {
     Guides,
+    Browse(Browse),
     Contents(usize),
     Sheet(usize),
     Print(usize),
@@ -207,6 +212,7 @@ struct Prepared {
 }
 #[derive(Resource, Default)]
 struct Library {
+    plans: plans::Plans,
     resume: Option<usize>,
     step: Option<usize>,
     before_challenge: Option<usize>,
@@ -245,6 +251,20 @@ pub(super) fn choose(
     }
     world.init_resource::<Library>();
     let next = match choice {
+        Choice::Browse(command) => {
+            let Some(View::Contents(index)) = previous else {
+                return Err("Return to workshop contents first".into());
+            };
+            let at = world
+                .resource_mut::<Library>()
+                .plans
+                .choose(command, index)?;
+            if matches!(command, Browse::Prompt(_)) {
+                handle.request_redraw();
+                return Ok(json!({"workshop":true}));
+            }
+            Some(View::Contents(at))
+        }
         Choice::Grow(i, order) => {
             if previous != Some(View::Sheet(i))
                 || !growth::available(sheet(i)?.key, world.resource::<Library>().step, order)
@@ -317,7 +337,12 @@ pub(super) fn choose(
         ),
         Choice::Contents(i) => {
             sheet(i)?;
-            Some(View::Contents(i))
+            let at = if matches!(previous, Some(View::Sheet(_))) {
+                world.resource::<Library>().plans.position(i)
+            } else {
+                i
+            };
+            Some(View::Contents(at))
         }
         Choice::Sheet(i) => {
             sheet(i)?;
@@ -577,13 +602,24 @@ fn button(
     let row = matches!(choice, Choice::Sheet(_)) && matches!(open(world), Some(View::Contents(_)));
     // The same Sheet choice can be a contents row or a Previous/Next
     // button. Only rows have a clip reserving 94 px for the type badge.
-    let role = if row { "row" } else { "action" };
+    let role = if row && plans::active(world) {
+        "plan"
+    } else if row {
+        "row"
+    } else {
+        "action"
+    };
     let accessible = if matches!(choice, Choice::Sample(_, _)) {
         format!("Open a copy of {label} in a new tab")
+    } else if let Choice::Browse(Browse::Raise(id)) = choice {
+        format!("Move {} up", sheet(id)?.key)
     } else {
         label.to_owned()
     };
     let mut control = InterfaceControl::button("document/scripts", &accessible);
+    if let Choice::Browse(Browse::Prompt(n)) = choice {
+        control.selected = Some(world.resource::<Library>().plans.prompt == n);
+    }
     if let Choice::Grow(_, n) = choice {
         control.selected = Some(world.resource::<Library>().growth == n);
     }
@@ -740,6 +776,9 @@ fn read_step(
     Ok(advance)
 }
 
+pub(super) fn escape_contents(world: &World) -> Choice {
+    plans::escape(world)
+}
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -763,6 +802,9 @@ pub(super) fn paint(
     let (x, y, w) = (card.x + 10., card.y + nav + 44., card.width - 20.);
     let action = match view {
         View::Contents(index) => {
+            if plans::active(world) {
+                return plans::paint(world, camera, widgets, &card, index, available, theme);
+            }
             let x = x + 6.;
             let w = w - 12.;
             let pitch = if w >= 350. { 40. } else { 34. };
@@ -791,16 +833,25 @@ pub(super) fn paint(
                 world,
                 camera,
                 "workshop-info",
-                rect(x, y, w, 28.),
+                rect(x, y, w - 116., 28.),
                 if w >= 350. {
-                    "Choose a sheet to preview, print or open in CAD."
+                    "Choose a sheet or plan a lesson."
                 } else {
-                    "Choose a sheet to preview."
+                    "Choose a sheet."
                 },
                 13.,
                 61,
                 theme.mute,
             );
+            let by_question = button(
+                world,
+                widgets,
+                camera,
+                "By question",
+                Choice::Browse(Browse::Questions),
+                rect(x + w - 110., y - 6., 110., 27.),
+            )?;
+            interface_shell::primary_button(world, by_question);
             card::divider(world, camera, widgets, "workshop-top", x, y + 24., w);
             let mut first = None;
             for (row, i) in (start..end).enumerate() {
@@ -1019,23 +1070,24 @@ pub(super) fn paint(
                     theme.ink,
                 );
             } else {
-                if i > 0 {
+                let (prev, next) = world.resource::<Library>().plans.neighbors(i);
+                if let Some(id) = prev {
                     button(
                         world,
                         widgets,
                         camera,
                         "Previous sheet",
-                        Choice::Sheet(i - 1),
+                        Choice::Sheet(id),
                         rect(x + col + 4., foot, col, 28.),
                     )?;
                 }
-                if i + 1 < SHEETS.len() {
+                if let Some(id) = next {
                     button(
                         world,
                         widgets,
                         camera,
                         "Next sheet",
-                        Choice::Sheet(i + 1),
+                        Choice::Sheet(id),
                         rect(x + 2. * col + 8., foot, col, 28.),
                     )?;
                 } else if entry.key == "F1" {
@@ -1059,6 +1111,7 @@ pub(super) fn paint(
                     )?;
                 }
                 let (caption, choice) = match entry.key {
+                    "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
                     "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
                     "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
