@@ -420,10 +420,13 @@ fn button(
     bounds: Node,
 ) -> Result<Entity, String> {
     let row = matches!(choice, Choice::Sheet(_)) && matches!(open(world), Some(View::Contents(_)));
+    // The same Sheet choice can be a contents row or a Previous/Next
+    // button. Only rows have a clip reserving 94 px for the type badge.
+    let role = if row { "row" } else { "action" };
     let hit = widgets.button(
         world,
         camera,
-        &format!("annie-workshop-{choice:?}"),
+        &format!("annie-workshop-{role}-{choice:?}"),
         InterfaceControl::button("document/scripts", label),
         Some(label),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
