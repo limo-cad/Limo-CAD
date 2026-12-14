@@ -216,6 +216,13 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     row
                 }
                 bench::Turn::Band => vec![("Rim width", Annie(Here(Local::Band)))],
+                bench::Turn::Cams => vec![
+                    ("Rim width", Annie(Here(Local::Band))),
+                    ("Keep my rim", Annie(Here(Local::PlanCams))),
+                ],
+                bench::Turn::BuildCams => {
+                    vec![("Build in Creative", Annie(Here(Local::BuildCams)))]
+                }
                 bench::Turn::Widen => vec![("Try a 1 mm wider hole", Annie(Here(Local::Widen)))],
                 bench::Turn::Angles => vec![
                     ("Look straight", Annie(Here(Local::Square))),

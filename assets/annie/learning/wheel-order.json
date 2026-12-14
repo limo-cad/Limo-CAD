@@ -66,6 +66,21 @@
     "observation": "Ø{need} keeps your Ø{bore} hole but exceeds {limit} mm. Width {width} mm.",
     "action": "Check overhead space. How much would the center rise on a level floor?"
   },
+  "choice": {
+    "title": "Which promise can change?",
+    "observation": "Let’s try a {bore} mm hole and keep at least {rim} mm all around. I can make two new disks. One grows. One moves the hole inward.",
+    "action": "A flat card follows the rim. Which disk keeps the same lift? Which keeps the outside diameter?"
+  },
+  "keep_lift": {
+    "title": "Keep the lift",
+    "observation": "Outside {size} mm. Hole {bore} mm, offset {offset} mm. Minimum rim {rim} mm. Ideal lift {lift} mm.",
+    "action": "Turn it about the hole. Will the larger disk still clear the frame? Save a copy, then go back for the other idea."
+  },
+  "keep_size": {
+    "title": "Keep the diameter",
+    "observation": "Outside {size} mm. Hole {bore} mm, offset {offset} mm. Minimum rim {rim} mm. Ideal lift {lift} mm.",
+    "action": "The hole is closer to the middle. Is that enough travel for the bird? Check both sides in Measure."
+  },
   "smaller": {
     "title": "Change the axle",
     "observation": "Ø{limit} keeps the limit. Our new Ø{reduced} hole needs a {shaft} mm axle for 0.3 mm across.",

@@ -14,6 +14,7 @@ pub(super) mod drive;
 #[derive(Clone, Copy, PartialEq)]
 enum Brief {
     Wheel(order::Brief),
+    Cam(order::Cam),
     Drive(drive::Brief),
 }
 #[path = "annie_order.rs"]
@@ -231,7 +232,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
     if !snapshot.intents().is_empty() {
         return Err("Ideas are available for geometry-only designs");
     }
-    if let Some(Brief::Drive(plan)) = request.order {
+    if let Some(brief) = request.order {
         if model["document"]["history"]["rollback_index"].as_u64() != Some(features.len() as u64)
             || features
                 .iter()
@@ -239,7 +240,11 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
         {
             return Err("Finish the history and fix failed features first");
         }
-        return plan.studies(snapshot);
+        match brief {
+            Brief::Drive(plan) => return plan.studies(snapshot),
+            Brief::Cam(cam) => return cam.studies(),
+            Brief::Wheel(_) => {}
+        }
     }
     let sketches = model["sketches"].as_array().ok_or("Cannot read sketches")?;
     if features.is_empty() && sketches.is_empty() {
@@ -464,6 +469,10 @@ pub(super) fn submit(
     }
     start(world, receipt, Brief::Wheel(order));
     Ok(json!({"creative":true,"wheel_order":true}))
+}
+
+pub(super) fn plan_cams(world: &mut World, receipt: DocumentReceipt, plan: order::Cam) {
+    start(world, receipt, Brief::Cam(plan));
 }
 
 pub(super) fn plan_drives(world: &mut World, receipt: DocumentReceipt, plan: drive::Brief) {

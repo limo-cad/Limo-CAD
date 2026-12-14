@@ -24,6 +24,8 @@ pub(super) enum Turn {
     Rim { width: bool },
     Band,
     Widen,
+    Cams,
+    BuildCams,
     Angles,
     Trial(&'static str),
     Gap,
@@ -158,6 +160,8 @@ pub(crate) enum Local {
     Sight,
     Band,
     Widen,
+    PlanCams,
+    BuildCams,
     Square,
     Tilt,
     Gap,
@@ -182,6 +186,7 @@ pub(super) struct Session {
     focus: annie_live::Focus,
     page: Local,
     answers: Arc<Answers>,
+    cam: Option<annie_creative::order::Cam>,
     // The camera belongs to this short comparison, never to another tab.
     angle: Option<(
         native_viewport::ViewportCamera,
@@ -307,6 +312,20 @@ impl Circle {
     }
 }
 impl Answers {
+    fn cam(
+        &self,
+        page: Local,
+        topic: Option<Topic>,
+        query: Query,
+    ) -> Option<annie_creative::order::Cam> {
+        let r = self.rim?;
+        let bore = match (page, topic, query) {
+            (Local::Widen, None, _) => r.inner * 2. + 1.,
+            (_, Some(Topic::Reply), Query::Size(Size::Hole, diameter)) => diameter,
+            _ => return None,
+        };
+        annie_creative::order::Cam::plan(r, bore)
+    }
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
         if topic == Some(Topic::Reply)
@@ -323,6 +342,12 @@ impl Answers {
             return Some(Turn::Mass);
         }
         if self.rim.is_some() && turn.is_none() {
+            if page == Local::PlanCams && topic.is_none() {
+                return Some(Turn::BuildCams);
+            }
+            if self.cam(page, topic, query).is_some() {
+                return Some(Turn::Cams);
+            }
             if (topic.is_none() && page == Local::Band)
                 || (topic == Some(Topic::Reply) && query == Query::Lesson("rim_width"))
             {
@@ -1246,6 +1271,13 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     if let Some(text) = s.answers.study.page(s.page) {
         return Some((s.answers.clone(), text, s.page));
     }
+    if s.page == Local::PlanCams {
+        let answer = Response {
+            text: s.cam?.question(),
+            cue: AnnieExpression::Question,
+        };
+        return Some((s.answers.clone(), answer, s.page));
+    }
     if matches!(s.page, Local::Band | Local::Widen) {
         let rim = s.answers.rim?;
         let response = if s.page == Local::Band {
@@ -1450,6 +1482,7 @@ pub(super) fn act(
             focus,
             answers,
             page,
+            cam: None,
             angle: None,
         });
     } else {
@@ -1468,6 +1501,33 @@ pub(super) fn act(
             )?;
             world.resource_mut::<Session>().angle = None;
             world.resource_mut::<Session>().page = Local::Pick;
+        }
+        if matches!(action, Local::PlanCams | Local::BuildCams) {
+            let session = world.resource::<Session>();
+            let (topic, q) = world
+                .get_resource::<Interaction>()
+                .map(|i| (i.topic, i.query))
+                .unwrap_or_default();
+            let turn = session.answers.turn(session.page, topic, q);
+            if action == Local::PlanCams {
+                let plan = session
+                    .answers
+                    .cam(session.page, topic, q)
+                    .filter(|_| turn == Some(Turn::Cams))
+                    .ok_or("Try widening the hole on a disk with an offset bore first")?;
+                let mut s = world.resource_mut::<Session>();
+                s.cam = Some(plan);
+                s.page = Local::PlanCams;
+            } else {
+                let plan = session
+                    .cam
+                    .filter(|_| turn == Some(Turn::BuildCams))
+                    .ok_or("Review the two disk ideas first")?;
+                world.remove_resource::<Session>();
+                annie_creative::plan_cams(world, receipt, plan);
+            }
+            world.resource_mut::<Interaction>().reset();
+            return Ok(json!({"local":true,"creative":action==Local::BuildCams}));
         }
         if action == Local::Pair {
             let session = world.resource::<Session>();

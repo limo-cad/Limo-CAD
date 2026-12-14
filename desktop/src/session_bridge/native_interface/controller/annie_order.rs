@@ -40,6 +40,9 @@ struct Book {
     faceted: Words,
     taller: Words,
     smaller: Words,
+    choice: Words,
+    keep_size: Words,
+    keep_lift: Words,
 }
 
 static BOOK: LazyLock<Book> = LazyLock::new(|| {
@@ -137,13 +140,23 @@ struct Wheel {
 }
 
 fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, String> {
+    build_disk(outer, bore, width, hub, 0.)
+}
+
+fn build_disk(
+    outer: f64,
+    bore: f64,
+    width: f64,
+    hub: Option<f64>,
+    offset: f64,
+) -> Result<Wheel, String> {
     let engine = AppState::new();
     let tread = if hub.is_some() { width / 2. } else { width };
     cart::turn(&engine, "Tread", outer, tread, false)?;
     if let Some(d) = hub {
         cart::turn(&engine, "Guide hub", d, width, true)?;
     }
-    drill(&engine, 0., 0., bore)?;
+    drill(&engine, offset, 0., bore)?;
     let frame = engine.viewport_frame();
     let scene = &frame.document.scene;
     let [body] = scene.bodies.as_slice() else {
@@ -154,12 +167,12 @@ fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, S
     }
     // A blind hole (or a buried creation plane) can have the right diameter.
     // Require both exact circular rims on the same coaxial cylindrical face.
-    let span = |d: f64, low: f64, high: f64| {
+    let span = |d: f64, low: f64, high: f64, x: f64| {
         body.faces.iter().any(|f| {
             f.outer_shell == Some(true)
                 && f.cylinder.as_ref().is_some_and(|c| {
                     (c.radius * 2. - d).abs() < EPS
-                        && c.origin.x.hypot(c.origin.y) < EPS
+                        && (c.origin.x - x).hypot(c.origin.y) < EPS
                         && (c.axis.z.abs() - 1.).abs() < EPS
                 })
                 && [low, high].iter().all(|z| {
@@ -169,16 +182,16 @@ fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, S
                                 c.closed
                                     && (c.radius * 2. - d).abs() < EPS
                                     && (c.normal.z.abs() - 1.).abs() < EPS
-                                    && c.center.x.hypot(c.center.y) < EPS
+                                    && (c.center.x - x).hypot(c.center.y) < EPS
                                     && (c.center.z - z).abs() < EPS
                             })
                     })
                 })
         })
     };
-    if !span(bore, 0., width)
-        || !span(outer, 0., tread)
-        || hub.is_some_and(|d| !span(d, tread, width))
+    if !span(bore, 0., width, offset)
+        || !span(outer, 0., tread, 0.)
+        || hub.is_some_and(|d| !span(d, tread, width, 0.))
     {
         return Err("Wheel sections did not match".into());
     }
@@ -222,6 +235,92 @@ fn build(outer: f64, bore: f64, width: f64, hub: Option<f64>) -> Result<Wheel, S
         volume,
         end_wall,
     })
+}
+
+// These are new straight disks, dimensioned from the selected ring.
+// No attempt is made to duplicate its file, attached studies or assemblies.
+#[derive(Clone, Copy, PartialEq)]
+pub(in super::super) struct Cam {
+    outer: f64,
+    offset: f64,
+    bore: f64,
+    width: f64,
+    extra: f64,
+    strip: f64,
+}
+impl Cam {
+    pub(in super::super) fn plan(r: passage::Rim, bore: f64) -> Option<Self> {
+        let extra = bore - 2. * r.inner;
+        let width = r.disk_depth?;
+        // An inward shift cannot pass the center and preserve the same strip.
+        if !(extra > EPS && extra <= 2. * r.offset + EPS && r.minimum() > EPS) {
+            return None;
+        }
+        Some(Self {
+            outer: 2. * r.outer,
+            offset: r.offset,
+            bore,
+            width,
+            extra,
+            strip: r.minimum(),
+        })
+    }
+    pub(in super::super) fn question(self) -> super::super::annie::Finding {
+        super::super::annie::Finding {
+            title: BOOK.choice.title.clone(),
+            observation: BOOK
+                .choice
+                .observation
+                .replace("{bore}", &annie_tutor::mm(self.bore))
+                .replace("{rim}", &annie_tutor::mm(self.strip)),
+            action: BOOK.choice.action.clone(),
+            body_id: None,
+            lesson: None,
+        }
+    }
+    pub(super) fn studies(self) -> Result<Vec<Arc<Idea>>, &'static str> {
+        let propose = |outer: f64, offset: f64, words: &'static Words| {
+            let wheel = build_disk(outer, self.bore, self.width, None, offset)
+                .map_err(|_| "Could not verify both disks in Measure")?;
+            let scene = wheel.engine.solid_scene_snapshot();
+            let [body] = scene.bodies.as_slice() else {
+                return Err("Recheck both disk models");
+            };
+            let faces = body.faces.iter().filter_map(|f| {
+                passage::Rim::read(body, &MeasurementTarget::Face { face_id: f.id })
+            });
+            let checked = faces
+                .filter(|ring| {
+                    (ring.minimum() - self.strip).abs() < EPS
+                        && (ring.offset - offset).abs() < EPS
+                        && ring
+                            .disk_depth
+                            .is_some_and(|d| (d - self.width).abs() < EPS)
+                })
+                .count();
+            if checked != 2 {
+                return Err("Could not confirm the strip at both ends");
+            }
+            let evidence = words
+                .observation
+                .replace("{size}", &annie_tutor::mm(outer))
+                .replace("{bore}", &annie_tutor::mm(self.bore))
+                .replace("{rim}", &annie_tutor::mm(self.strip))
+                .replace("{lift}", &annie_tutor::mm(2. * offset))
+                .replace("{offset}", &annie_tutor::mm(offset));
+            finish(wheel.engine, &words.title, evidence, &words.action)
+                .map(Arc::new)
+                .map_err(|_| "Check the disk geometry again")
+        };
+        Ok(vec![
+            propose(self.outer + self.extra, self.offset, &BOOK.keep_lift)?,
+            propose(
+                self.outer,
+                (self.offset - self.extra / 2.).max(0.),
+                &BOOK.keep_size,
+            )?,
+        ])
+    }
 }
 
 impl Brief {

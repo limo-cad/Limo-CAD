@@ -562,7 +562,7 @@ pub(super) fn paint(
                 if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
                 } else if rim.is_some() {
-                    "Keep both centers and the outside fixed. What if the bore grows by 1 mm?"
+                    "Widen the hole by 1 mm. Keep both centers and the outside fixed."
                 } else if conflict.is_some() {
                     "Can this driver follow both instructions at the same instant?"
                 } else if compare {
