@@ -153,6 +153,12 @@ pub(crate) fn cancel_pointer(world: &mut World) {
     crate::session_bridge::native_interface::feature::cancel_pointer(world);
 }
 
+/// Leave the 34 point navigation bar, its 12 point inset and a little
+/// breathing room below the editable area. Keep tiny windows usable.
+pub(crate) fn navigation_reserve(height: f32) -> f32 {
+    52_f32.min((height - 192.).max(0.))
+}
+
 pub(crate) fn status(world: &World) -> Option<String> {
     let editor = world.get_resource::<Editor>()?;
     if !editor.error.is_empty() {
@@ -164,6 +170,10 @@ pub(crate) fn status(world: &World) -> Option<String> {
     } else if editor.draft.tool.is_some() {
         Some(editor.draft.instruction().into())
     } else {
+        if editor.interaction.dimension_id.is_some() {
+            // An existing dimension has its own contextual card beside the value.
+            return None;
+        }
         editor.interaction.instruction()
     }
 }
@@ -652,6 +662,8 @@ fn queue_mutation(
                             editor.interaction.dimension_position = None;
                             editor.interaction.dimension_id = None;
                             editor.interaction.dimension_reference = false;
+                            editor.interaction.dimension_equal.clear();
+                            editor.interaction.dimension_actions = false;
                             editor.interaction.dimension_tool = false;
                             editor.interaction.dimension_edge = None;
                             editor.interaction.dimension_preview = None;
@@ -671,7 +683,7 @@ fn queue_mutation(
                     interaction::present(world,&owner,&editor.interaction)?;
                     support::present(world, &owner, &editor.support)?;
                     if matches!(kind, Completion::Begin) {
-                        look_at_sketch(world, engine, bridge, &owner, true)?;
+                        look_at_sketch(world, engine, bridge, &owner)?;
                     } else if matches!(kind, Completion::Finish) {
                         let receipt = bridge.native_document_receipt(engine, &owner)?;
                         crate::session_bridge::native_interface::restore_model_view(world, &owner, receipt.revision)?;
@@ -735,7 +747,6 @@ fn look_at_sketch(
     engine: &AppState,
     bridge: &SessionBridgeState,
     owner: &DocumentContext,
-    fit_authored: bool,
 ) -> Result<(), String> {
     bridge.with_native_document_owner(engine, owner, || {
         let Some(sketch) = active(engine)? else {
@@ -753,15 +764,13 @@ fn look_at_sketch(
             up: sketch.basis.v.map(|v| v as f32),
             ..camera
         };
-        if fit_authored {
-            if let Some(fitted) = crate::session_bridge::native_interface::fit_sketch_begin_camera(
-                &sketch,
-                camera,
-                size,
-                palette::WIDTH,
-            )? {
-                camera = fitted;
-            }
+        if let Some(fitted) = crate::session_bridge::native_interface::fit_sketch_begin_camera(
+            &sketch,
+            camera,
+            size,
+            palette::WIDTH,
+        )? {
+            camera = fitted;
         }
         native_viewport::apply_interface_view(world, &owner.document_id, Some(camera), None)
     })

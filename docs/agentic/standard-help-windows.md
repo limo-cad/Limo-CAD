@@ -125,6 +125,17 @@ Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Sta
 | Design History at 3/3 | Step back once with Previous feature. At 2/3 the circular rim is gone. Next feature restores the 3.15 mm radius. | If a body is visible but a hole is missing, check the history position. Return to the end and remeasure before cutting again. |
 | Optional Annie → Ask here | Last measure → Explain the digits explains the report on this revision. A separate fit question needs a live inner rim. [Check the selected edge and pin allowance](../qualification/annie/help/compact-fit.png). | A report alone cannot establish a bore. Close the answer, pick the inner rim in the document and ask again. Stop voice or switch documents. A revision change retires the old reading. |
 
+### A sketch number won’t change
+
+In **Help → Find a tool**, search for **reference dimension**. The illustrated guide explains existing labels. The separate **Sketch Dimension** example starts with a line and adds a dimension.
+
+Use copies of [Sample 1](../../examples/annie/independent-square.limo) and [Sample 2](../../examples/annie/square-lid.limo). Both start at 25 × 25 × 10 mm. In Design History right-click **Box stock** and choose **Edit sketch**. If you lose the outline, use **Return to Flat View**. If you lose the numbers, look for **Dimensions** under **More options** in Sketch Palette.
+
+1. Click the width below the square. **Driving** means it helps set the size. A direct **Equal** link also highlights its partner. Other constraints and expressions can still affect the result.
+2. On Sample 1 open **… → Make reference**. Pick the reading again. It reports the current length. Releasing a rule can leave a part free to move even when the picture looks unchanged. Restore **Make driving** before resizing.
+3. Set the horizontal driving dimension to **27 mm**. Press Enter, finish the sketch and measure both sides. Sample 1 should be 27 × 25 mm. Repeat the width edit on Sample 2 and check for 27 × 27 mm. Keep thickness at 10 mm in both cases.
+4. If the number is in the wrong place, use **Reposition Dimension** and click a new label position. Check that the length stayed put. Cancel an uncommitted edit with Escape. Undo a committed experiment on your copy.
+
 ### Look inside without making a cut
 
 Open a copy of [the fitting sample](../../examples/annie/print-fit.limo) with Annie off. **Help → Find a tool → look inside** opens a bracket example. In **Instructions**, focus the text and press **End** to see the comparison. To check your own part, close Help and choose **Check → Section Analysis**. There is also a direct ribbon button when it fits.

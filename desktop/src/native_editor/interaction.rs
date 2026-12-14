@@ -91,6 +91,7 @@ pub(super) struct Interaction {
     pub dimension_position: Option<SketchPoint>,
     pub dimension_id: Option<ConstraintId>,
     pub dimension_reference: bool,
+    pub dimension_equal: Vec<u64>,
     pub dimension_actions: bool,
     pub reposition_dimension: Option<ConstraintId>,
     pub constraint: Option<limo_cad_sketch::ConstraintDto>,
@@ -125,7 +126,11 @@ impl Interaction {
                 } else if self.dimension_tool {
                     "Select geometry to dimension; Escape cancels"
                 } else if self.dimension_id.is_some() {
-                    "Edit the dimension, or reposition its label"
+                    if self.dimension_reference {
+                        "Reference follows the geometry. Use Dimension actions to make it driving."
+                    } else {
+                        "Driving sets the size. Enter applies the value. Escape cancels."
+                    }
                 } else {
                     "Type a value and press Enter; Escape cancels"
                 }
@@ -161,7 +166,13 @@ pub(super) fn present(
                 .map(|id| id.0)
                 .collect()
         })
-        .unwrap_or_default();
+        .unwrap_or_else(|| {
+            if state.dimension_id.is_some() {
+                state.dimension_equal.clone()
+            } else {
+                vec![]
+            }
+        });
     if view.selected_sketch_entity_ids != selected
         || view.constraint_related_sketch_entity_ids != related
     {
@@ -406,7 +417,22 @@ pub(super) fn execute(
                 .iter()
                 .find(|d| d.constraint_id == id)
                 .ok_or("The dimension no longer exists")?;
+            // Only show direct Equal partners of the measured entity. Equal
+            // numbers, shared vertices and formulas do not establish this link.
+            let dimension_equal = match dim.entities.as_slice() {
+                [entity] if dim.reference_edge.is_none() => sketch
+                    .constraints
+                    .iter()
+                    .filter_map(|row| match row.constraint {
+                        limo_cad_sketch::Constraint::Equal { a, b } if a == *entity => Some(b.0),
+                        limo_cad_sketch::Constraint::Equal { a, b } if b == *entity => Some(a.0),
+                        _ => None,
+                    })
+                    .collect(),
+                _ => vec![],
+            };
             editor.interaction = Interaction {
+                dimension_equal,
                 dimension_id: Some(id),
                 dimension_reference: dim.mode == limo_cad_sketch::DimensionMode::Reference,
                 dimension_position: Some(dim.text_pos),
@@ -493,7 +519,7 @@ pub(super) fn execute(
         InteractionCommand::DimensionText(text) => {
             if editor.interaction.dimension_reference {
                 return Err(
-                    "Reference dimensions measure geometry; switch to Driving to change its size"
+                    "Reference follows the geometry. Use Dimension actions to make it driving."
                         .into(),
                 );
             }
@@ -514,6 +540,7 @@ pub(super) fn execute(
             editor.interaction.dimension_position = None;
             editor.interaction.dimension_id = None;
             editor.interaction.dimension_actions = false;
+            editor.interaction.dimension_equal.clear();
             editor.interaction.dimension_tool = false;
             editor.interaction.dimension_edge = None;
             editor.interaction.dimension_preview = None;

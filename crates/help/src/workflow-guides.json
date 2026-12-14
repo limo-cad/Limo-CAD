@@ -1,5 +1,20 @@
 [
   {
+    "id": "sketch_dimension_role",
+    "group": "Sketch",
+    "title": "Driving and reference dimensions",
+    "goal": "Why can’t I change a number? A driving dimension sets a size. A reference dimension reads the result. Equal can link two edges.",
+    "steps": [
+      "Use a copy. Right-click the sketch in Design History and choose Edit sketch. If the sizes are hidden, turn on Dimensions in Sketch Palette.",
+      "Click a dimension. Read its role above the value. A direct Equal link highlights its partner. Which other edge might move?",
+      "Change a driving length and press Enter. Finish sketch. Measure the solid in both directions. Use Undo to restore the old shape."
+    ],
+    "fix": "A reference is read-only. Use … to see Make driving. If another rule already sets the size, edit that rule instead. Escape closes the field.",
+    "change": "Two squares have 25 mm sides. One uses Equal. The other has two separate driving lengths. Set each front to 27. Which fits a shelf space 26 mm deep?",
+    "answer": "The separate side stays at 25. The linked side reaches 27. Matching numbers alone cannot tell you the rule. Would you choose differently for a square lid?",
+    "art": "sketch_dimension_role"
+  },
+  {
     "id": "measure_rim",
     "group": "Solid",
     "title": "Measure a round opening",
