@@ -3572,6 +3572,118 @@ fn standard_help_measure_choices() {
     }
 }
 
+fn check_file_menu(t: &mut Trial) {
+    let frame = t.ui("inspect", json!({}));
+    let ui = &frame["ui"];
+    let rows: Vec<_> = ui["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        .filter(|c| c["surface"] == "file-menu" && c["role"] == "menuitem")
+        .collect();
+    assert_eq!(rows.len(), 19);
+    for row in rows {
+        let b = &row["bounds"];
+        for (axis, dimension) in [("x", "width"), ("y", "height")] {
+            let end = b[axis].as_f64().unwrap() + b[dimension].as_f64().unwrap();
+            assert!(
+                end <= ui["client"][dimension].as_f64().unwrap() + 0.5,
+                "{row}"
+            );
+        }
+        assert!(b["height"].as_f64().unwrap() >= 23., "Clipped {row}");
+    }
+    for (from, key, expected) in [
+        ("Settings", "End", "Exit"),
+        ("Exit", "ArrowUp", "Settings"),
+        ("Settings", "Home", "Open…"),
+        ("Open…", "ArrowDown", "Save"),
+    ] {
+        let target = t.control(&[from], Some("menuitem")).expect("File command");
+        t.ui("key", json!({"target":target, "key":key}));
+        pause(200);
+        let next = t.ui("inspect", json!({}));
+        let ui = &next["ui"];
+        let focused = ui["surfaces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+            .find(|c| c["id"] == ui["focused_control"])
+            .expect("focused menu command");
+        assert_eq!(focused["label"], expected, "{key} from {from}");
+    }
+}
+
+#[test]
+#[ignore = "Windows File menu, private preferences and invariant bore after changing scale"]
+fn standard_help_settings() {
+    private_display("print-fit", "dark", 1., |t| {
+        let initial = t.model();
+        let file = t.directory.join("config/app-preferences.json");
+        let read = || serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap();
+        for (size, theme, next, previous) in [
+            ("175%", "Light", 1.75, 1.),
+            ("150%", "Dark", 1.5, 1.75),
+            ("100%", "Light", 1., 1.5),
+        ] {
+            assert_eq!(read()["ui_scale"], previous);
+            t.click(&["File"]);
+            t.capture(&format!("file-{previous}"));
+            check_file_menu(t);
+            t.click(&["Settings"]);
+            t.capture(&format!("settings-{previous}"));
+            for _ in 0..8 {
+                if t.control(&[theme], None).is_some() {
+                    break;
+                }
+                t.click(&["Previous settings"]);
+                pause(320);
+            }
+            t.click(&[theme]);
+            pause(550);
+            for _ in 0..8 {
+                if t.control(&[size], None).is_some() {
+                    break;
+                }
+                t.click(&["More settings"]);
+                pause(320);
+            }
+            t.capture(&format!("size-{previous}"));
+            t.click(&[size]);
+            t.capture(&format!("changed-{next}"));
+            assert_eq!(read()["ui_scale"], next);
+            assert_eq!(read()["theme"], theme.to_ascii_lowercase());
+            for _ in 0..9 {
+                if !t.controls().iter().any(|s| s == "More settings") {
+                    break;
+                }
+                t.click(&["More settings"]);
+                pause(340);
+            }
+            t.capture(&format!("units-{next}"));
+            t.click(&["Close settings"]);
+            pause(460);
+            assert_eq!(initial, t.model());
+            t.click(&["Top", "Top view"]);
+            pause(750);
+            t.click(&["Fit"]);
+            pause(500);
+            t.click(&["Measure"]);
+            t.ui(
+                "viewport",
+                json!({"gesture":"click","world":[18.15,10.,8.]}),
+            );
+            expect_reading(t, "Copy Diameter: 6.300 mm");
+            t.capture(&format!("same-opening-{next}"));
+            t.click(&["Close Measure"]);
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            assert_eq!(initial, t.model());
+        }
+    });
+}
+
 fn group_control<'a>(ui: &'a Value, name: &str) -> &'a Value {
     ui["surfaces"]
         .as_array()

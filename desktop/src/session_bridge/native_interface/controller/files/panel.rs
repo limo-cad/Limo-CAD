@@ -6,6 +6,43 @@ use bevy::text::{LetterSpacing, LineHeight};
 use limo_cad_interface::Field;
 use std::collections::HashSet;
 
+/// Use logical client bounds for both the backdrop and the command targets.
+/// Keep each pair of export commands together across the column break.
+struct FileMenuLayout {
+    split: bool,
+    column_width: f32,
+    row_height: f32,
+    width: f32,
+    footer_y: f32,
+}
+
+impl FileMenuLayout {
+    const BREAK: usize = 10;
+    const COUNT: usize = 19;
+    const GUTTER: f32 = 12.;
+
+    fn new(width: f32, height: f32) -> Self {
+        let split = height < 126. + Self::COUNT as f32 * 24. && width >= 492.;
+        let (rows, gaps, columns, gutter) = if split {
+            (Self::BREAK, 2., 2., Self::GUTTER)
+        } else {
+            (Self::COUNT, 4., 1., 0.)
+        };
+        let column_width = ((width - 14. - gutter) / columns).clamp(1., 304.);
+        let top_and_gaps = 33. + gaps * 9.;
+        let row_height = ((height - top_and_gaps - 57.) / rows as f32)
+            .floor()
+            .clamp(16., 32.);
+        Self {
+            split,
+            column_width,
+            row_height,
+            width: columns * column_width + gutter,
+            footer_y: top_and_gaps + row_height * rows as f32,
+        }
+    }
+}
+
 #[derive(Resource, Default)]
 struct Widgets {
     controls: HashMap<String, (Entity, FileCommand)>,
@@ -302,6 +339,7 @@ pub(crate) fn synchronize(
     let locale = localization::locale(world);
     let t = |key| dictionary::translate(locale, key);
     let menu = world.resource::<Files>().menu;
+    let layout = FileMenuLayout::new(width, height);
     if world
         .resource::<Files>()
         .dialog
@@ -373,7 +411,7 @@ pub(crate) fn synchronize(
                 document_name,
             )
         }) {
-            let layout = LayoutKey {
+            let layout_key = LayoutKey {
                 size: [width, height],
                 menu,
                 appearance,
@@ -394,8 +432,7 @@ pub(crate) fn synchronize(
                 40,
             );
             if menu {
-                let row_height = ((height - 132.) / 19.).clamp(24., 32.);
-                let mut menu_bounds = node(6., 28., 256., 90. + 19. * row_height);
+                let mut menu_bounds = node(6., 28., layout.width + 2., layout.footer_y + 51. - 28.);
                 menu_bounds.border = UiRect::all(px(1.));
                 rectangle(
                     world,
@@ -508,7 +545,7 @@ pub(crate) fn synchronize(
                     );
                 }
             }
-            state.layout = Some(layout);
+            state.layout = Some(layout_key);
         }
         let menu_scope = match super::modal(world) {
             Some("file-menu") => Some("file-menu"),
@@ -728,14 +765,26 @@ pub(crate) fn synchronize(
                     .iter()
                     .any(|sheet| Some(sheet.id) == drawing.active_sheet_id)
             }) || !geometry.scene.errors.is_empty();
-            let row_height = ((height - 132.) / 19.).clamp(24., 32.);
+            let row_height = layout.row_height;
+            let column = layout.column_width;
+            let mut x = 7.;
+            if layout.split {
+                state.chrome.panel(
+                    world,
+                    camera,
+                    "file-column-divider",
+                    node(x + column + 5., 33., 1., layout.footer_y - 33.),
+                    theme.edge,
+                    62,
+                );
+            }
             let primary = if cfg!(target_os = "macos") {
                 "⌘"
             } else {
                 "Ctrl+"
             };
             let mut y = 33.;
-            for (i, (label_key, command, icon, shortcut, disabled)) in [
+            let entries: [_; FileMenuLayout::COUNT] = [
                 (
                     "file.open",
                     FileCommand::Open,
@@ -876,16 +925,20 @@ pub(crate) fn synchronize(
                     String::new(),
                     false,
                 ),
-            ]
-            .into_iter()
-            .enumerate()
+            ];
+            for (i, (label_key, command, icon, shortcut, disabled)) in
+                entries.into_iter().enumerate()
             {
+                if layout.split && i == FileMenuLayout::BREAK {
+                    x += column + FileMenuLayout::GUTTER;
+                    y = 33.;
+                }
                 if matches!(i, 5 | 6 | 12 | 16) {
                     state.chrome.panel(
                         world,
                         camera,
                         &format!("file-separator-{i}"),
-                        node(7., y + 4., 254., 1.),
+                        node(x, y + 4., column, 1.),
                         theme.edge,
                         62,
                     );
@@ -902,7 +955,7 @@ pub(crate) fn synchronize(
                     t(label_key).into(),
                     Some(t(label_key)),
                     command,
-                    node(7., y, 254., row_height),
+                    node(x, y, column, row_height),
                     Some("file-menu"),
                     62,
                     None,
@@ -911,7 +964,7 @@ pub(crate) fn synchronize(
                 state.chrome.glyph(
                     (world, camera),
                     &format!("file-icon-{i}"),
-                    node(19., y + (row_height - 14.) / 2., 14., 14.),
+                    node(x + 12., y + (row_height - 14.) / 2., 14., 14.),
                     icon,
                     if disabled { theme.edge } else { theme.mute },
                     63,
@@ -921,7 +974,7 @@ pub(crate) fn synchronize(
                         world,
                         camera,
                         &format!("file-shortcut-{i}"),
-                        node(191., y + (row_height - 14.) / 2., 58., 14.),
+                        node(x + column - 70., y + (row_height - 14.) / 2., 58., 14.),
                         &shortcut,
                         10.,
                         63,
@@ -936,7 +989,7 @@ pub(crate) fn synchronize(
                 world,
                 camera,
                 "file-footer-edge",
-                node(7., y + 4., 254., 1.),
+                node(7., layout.footer_y + 4., layout.width, 1.),
                 theme.edge,
                 62,
             );
@@ -944,7 +997,7 @@ pub(crate) fn synchronize(
                 world,
                 camera,
                 "file-footer",
-                node(19., y + 13., 230., 32.),
+                node(19., layout.footer_y + 13., layout.width - 24., 32.),
                 t("file.zipHint"),
                 9.,
                 63,

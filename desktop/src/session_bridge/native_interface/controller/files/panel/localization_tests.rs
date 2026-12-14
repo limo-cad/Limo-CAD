@@ -18,6 +18,61 @@ fn entity(world: &World, key: &str) -> Entity {
 }
 
 #[test]
+fn file_menu_targets_survive_reflow_without_rebinding_commands() {
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let (mut app, services, _) = panel(&fixture);
+    let world = app.world_mut();
+    world.resource_mut::<Files>().menu = true;
+    let mut original = Vec::new();
+    for (w, h, split) in [
+        (1360., 860., false),
+        (1360. / 1.5, 860. / 1.5, true),
+        (1360. / 1.75, 860. / 1.75, true),
+        (1024. / 1.75, 720. / 1.75, true),
+        (1360., 860., false),
+    ] {
+        synchronize(world, &services, &fixture.owner(), w, h).unwrap();
+        let mut boxes = Vec::new();
+        let mut items = Vec::new();
+        for i in 0..19 {
+            let id = entity(world, &format!("file-item-{i}"));
+            let node = world.get::<Node>(id).unwrap();
+            let (Val::Px(x), Val::Px(y), Val::Px(width), Val::Px(height)) =
+                (node.left, node.top, node.width, node.height)
+            else {
+                panic!("Expected absolute file command")
+            };
+            assert!(x >= 0. && y >= 28. && x + width <= w && y + height <= h && height >= 24.);
+            assert_eq!(x > 7., split && i >= 10);
+            for &(l, t, r, b) in &boxes {
+                assert!(x >= r || x + width <= l || y >= b || y + height <= t);
+            }
+            boxes.push((x, y, x + width, y + height));
+            items.push((
+                id,
+                world.get::<NativeCommandBinding>(id).unwrap().generation,
+            ));
+        }
+        if original.is_empty() {
+            original = items;
+        } else {
+            assert_eq!(original, items);
+        }
+        let footer = world
+            .resource::<Widgets>()
+            .chrome
+            .entity("file-footer")
+            .unwrap();
+        let node = world.get::<Node>(footer).unwrap();
+        let (Val::Px(y), Val::Px(height)) = (node.top, node.height) else {
+            panic!("Expected footer bounds")
+        };
+        assert!(boxes.iter().all(|&(_, _, _, b)| b <= y) && y + height <= h);
+    }
+}
+
+#[test]
 fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_document_names() {
     let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();

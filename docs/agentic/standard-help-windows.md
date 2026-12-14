@@ -70,6 +70,14 @@ The new guidance is in English. Existing localized model instructions remain ava
 - Run `annie_shelf_sheet` separately to turn on Annie inside an isolated session. Start **Will the door close?** from the workshop and check the [prediction](../qualification/annie/help/predict.png). The two choices carry equal weight. The [verified result](../qualification/annie/help/shelf-result.png) follows an edit and a new question in a separate design.
 - The captures linked above are from the 13 December 2026 Windows preview (SHA-256 `09b0bdb7e912b850f066cb4b669bb0d18cc701dc4a1ca9add5aee32be285fb86`). Compare with the [earlier finder](../qualification/annie/help/finder.png) and [earlier comparison](../qualification/annie/help/compare.png). The [draft PR](https://github.com/limo-cad/Limo-CAD/pull/563) records installed-build results separately.
 
+## Make the controls bigger without changing the part
+
+On a copy of [the fitting sample](../../examples/annie/print-fit.limo), choose **File** (the upper-left logo) → **Settings**. Choose a theme you can read easily. If the interface size is below the visible area, use the down arrow at the bottom of Settings. Try **175%**. Read **Document units** near the end. The part still uses millimeters.
+
+Close Settings. Choose **Top → Fit → Measure** and pick the circular rim. Its diameter should be **6.300 mm** at three decimal places. A radius of 3.150 mm describes the same edge. If you see a face area, clear the pick and try the edge. Changing interface size, fitting the camera and choosing secondary units in Measure all leave the diameter alone. Editing Hole1 can change it.
+
+To return, open File again. On short displays the list continues at the top of a second column. Settings is just above Exit. With focus on a menu command, **End** then **Up** highlights Settings. Check the highlight before pressing Enter. Restore your earlier size and theme. The Windows case `standard_help_settings` uses a private preferences file and checks all 19 menu rows, including disabled commands, at 100%, 150% and 175%.
+
 ## Recover a familiar view
 
 Open a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose **Top** and **Fit**. Drag in the canvas with the middle button to pan. Hold Shift while dragging with that button to orbit. If the view is hard to read, release the button and try **Front**, then **Top → Fit**. The circular rim should face you again. Hover over it in Measure, then pick it and check the 6.300 mm diameter. The Windows case `standard_help_navigation` checks the navigation responses and the original design at 150% with Annie off.

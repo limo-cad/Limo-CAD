@@ -1514,8 +1514,8 @@
     },
     {
       "id": "preferences-units",
-      "scope": "Settings, units, theme, locale, defaults, persistence and readable labels",
-      "state": "pending_entry_audit"
+      "scope": "File menu geometry and keyboard order, Settings theme and interface size, private preferences file, document units and unchanged diameter in standard-help-windows.md. Locale changes, defaults, relaunch and persistence failures remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "appearance-named-views",
