@@ -409,7 +409,26 @@ pub(crate) fn reduce(
     }
     let receipt = bridge.native_document_receipt(engine, &action.context)?;
     if let Command::Here(local) = command {
-        let result = bench::act(world, engine, bridge, receipt, local);
+        let result = if local == Local::Edit {
+            let id = bench::edit_target(world, &receipt)?;
+            let change = history::reduce(
+                world,
+                handle,
+                engine,
+                bridge,
+                action,
+                &history::HistoryCommand::Edit(id),
+            )?;
+            // Only the prediction survives the switch into the real editor.
+            // Never leave a spoken result attached to an editable preview.
+            world.remove_resource::<bench::Session>();
+            if let Some(mut state) = world.get_resource_mut::<Interaction>() {
+                state.reset();
+            }
+            Ok(change)
+        } else {
+            bench::act(world, engine, bridge, receipt, local)
+        };
         handle.request_redraw();
         return result;
     }

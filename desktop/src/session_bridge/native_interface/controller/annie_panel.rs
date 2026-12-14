@@ -183,6 +183,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     ("Width only", Annie(Here(Local::Only))),
                 ],
                 bench::Turn::Track => vec![("Track width", Annie(Here(Local::Track)))],
+                bench::Turn::Edit(label) => vec![
+                    (label, Annie(Here(Local::Edit))),
+                    ("Forget", Annie(Here(Local::Forget))),
+                ],
                 bench::Turn::Check => vec![
                     ("Check edit", Annie(Here(Local::Compare))),
                     ("Forget", Annie(Here(Local::Forget))),

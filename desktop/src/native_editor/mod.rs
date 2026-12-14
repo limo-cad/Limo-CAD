@@ -662,7 +662,7 @@ fn queue_mutation(
                             editor.interaction.dimension_position = None;
                             editor.interaction.dimension_id = None;
                             editor.interaction.dimension_reference = false;
-                            editor.interaction.dimension_equal.clear();
+                            editor.interaction.links = default();
                             editor.interaction.dimension_actions = false;
                             editor.interaction.dimension_tool = false;
                             editor.interaction.dimension_edge = None;

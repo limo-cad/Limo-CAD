@@ -91,7 +91,7 @@ pub(super) struct Interaction {
     pub dimension_position: Option<SketchPoint>,
     pub dimension_id: Option<ConstraintId>,
     pub dimension_reference: bool,
-    pub dimension_equal: Vec<u64>,
+    pub links: dimension::Links,
     pub dimension_actions: bool,
     pub reposition_dimension: Option<ConstraintId>,
     pub constraint: Option<limo_cad_sketch::ConstraintDto>,
@@ -168,7 +168,7 @@ pub(super) fn present(
         })
         .unwrap_or_else(|| {
             if state.dimension_id.is_some() {
-                state.dimension_equal.clone()
+                state.links.related.clone()
             } else {
                 vec![]
             }
@@ -417,22 +417,8 @@ pub(super) fn execute(
                 .iter()
                 .find(|d| d.constraint_id == id)
                 .ok_or("The dimension no longer exists")?;
-            // Only show direct Equal partners of the measured entity. Equal
-            // numbers, shared vertices and formulas do not establish this link.
-            let dimension_equal = match dim.entities.as_slice() {
-                [entity] if dim.reference_edge.is_none() => sketch
-                    .constraints
-                    .iter()
-                    .filter_map(|row| match row.constraint {
-                        limo_cad_sketch::Constraint::Equal { a, b } if a == *entity => Some(b.0),
-                        limo_cad_sketch::Constraint::Equal { a, b } if b == *entity => Some(a.0),
-                        _ => None,
-                    })
-                    .collect(),
-                _ => vec![],
-            };
             editor.interaction = Interaction {
-                dimension_equal,
+                links: dimension::links(&sketch, dim),
                 dimension_id: Some(id),
                 dimension_reference: dim.mode == limo_cad_sketch::DimensionMode::Reference,
                 dimension_position: Some(dim.text_pos),
@@ -540,7 +526,7 @@ pub(super) fn execute(
             editor.interaction.dimension_position = None;
             editor.interaction.dimension_id = None;
             editor.interaction.dimension_actions = false;
-            editor.interaction.dimension_equal.clear();
+            editor.interaction.links = default();
             editor.interaction.dimension_tool = false;
             editor.interaction.dimension_edge = None;
             editor.interaction.dimension_preview = None;

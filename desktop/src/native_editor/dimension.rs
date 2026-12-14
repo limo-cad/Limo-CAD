@@ -3,6 +3,89 @@ use super::*;
 use limo_cad_core::EdgeId;
 use limo_cad_sketch::{DimensionDto, DimensionPreviewRequest, ProjectedEdgeDto};
 
+#[derive(Default)]
+pub(super) struct Links {
+    pub related: Vec<u64>,
+    pub role: String,
+}
+
+fn inputs(dim: &DimensionDto) -> Vec<String> {
+    dim.param_expression
+        .as_deref()
+        .and_then(|expr| limo_cad_sketch::parse_expression(expr).ok())
+        .map(|ast| limo_cad_sketch::referenced_idents(&ast))
+        .unwrap_or_default()
+}
+
+// Only direct links from the committed sketch. An input can occur in a
+// formula without changing its result. Highlight the dependency, never
+// predict the solver's answer from it.
+pub(super) fn links(sketch: &SketchDto, dim: &DimensionDto) -> Links {
+    let mut related = Vec::new();
+    if let [entity] = dim.entities.as_slice() {
+        if dim.reference_edge.is_none() {
+            for row in &sketch.constraints {
+                if let limo_cad_sketch::Constraint::Equal { a, b } = row.constraint {
+                    if a == *entity {
+                        related.push(b.0);
+                    } else if b == *entity {
+                        related.push(a.0);
+                    }
+                }
+            }
+        }
+    }
+    let equal = !related.is_empty();
+    let sources = inputs(dim);
+    let mut users = Vec::new();
+    for other in &sketch.dimensions {
+        if other.constraint_id == dim.constraint_id {
+            continue;
+        }
+        let uses = dim
+            .param_name
+            .as_ref()
+            .is_some_and(|name| inputs(other).contains(name));
+        if uses {
+            users.push(other.param_name.as_deref());
+        }
+        if uses
+            || other
+                .param_name
+                .as_ref()
+                .is_some_and(|name| sources.contains(name))
+        {
+            related.extend(other.entities.iter().map(|e| e.0));
+        }
+    }
+    related.sort_unstable();
+    related.dedup();
+    let short = |s: &str| s.is_ascii() && s.len() <= 5;
+    let mut role = if dim.mode == limo_cad_sketch::DimensionMode::Reference {
+        "Reference".to_owned()
+    } else if let Some(name) = dim.param_name.as_deref().filter(|n| short(n)) {
+        format!("Driving {name}")
+    } else {
+        "Driving".to_owned()
+    };
+    let detail = if equal {
+        "linked by Equal".into()
+    } else if dim.mode == limo_cad_sketch::DimensionMode::Reference {
+        "follows the shape".into()
+    } else if dim.param_expression.is_some() {
+        "formula".into()
+    } else {
+        match users.as_slice() {
+            [Some(name)] if short(name) => format!("used by {name}"),
+            [] => "sets the size".into(),
+            _ => "used in formulas".into(),
+        }
+    };
+    role.push_str(" · ");
+    role.push_str(&detail);
+    Links { related, role }
+}
+
 /// Keep generated values readable in the selected inline field. Preserve the
 /// exact value separately so accepting a rounded suggestion never resizes it.
 pub(super) fn value_label(value: f64) -> String {

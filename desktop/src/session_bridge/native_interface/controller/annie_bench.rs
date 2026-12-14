@@ -28,6 +28,7 @@ pub(super) enum Turn {
     Offer,
     Choose,
     Track,
+    Edit(&'static str),
     Check,
 }
 
@@ -156,6 +157,7 @@ pub(crate) enum Local {
     Both,
     Only,
     Track,
+    Edit,
     Compare,
     Forget,
     Close,
@@ -1016,6 +1018,26 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
                 .is_none_or(|(_, shown)| native_viewport::interface_view(world).1 == shown)
             && annie_live::Focus::read(world, receipt).as_ref() == Some(&s.focus)
     })
+}
+
+pub(super) fn edit_target(world: &World, receipt: &DocumentReceipt) -> Result<u64, String> {
+    if !valid(world, receipt) {
+        return Err("The design changed. Select the body and ask again.".into());
+    }
+    let session = world.resource::<Session>();
+    let study = session.answers.study;
+    if session.page != Local::Compare
+        || world
+            .get_resource::<Interaction>()
+            .is_some_and(|i| i.topic.is_some())
+        || !world.contains_resource::<Pending>()
+    {
+        return Err("Return to the prediction before editing".into());
+    }
+    study
+        .edit()
+        .map(|(_, id)| id)
+        .ok_or_else(|| "Choose a width to test first".into())
 }
 
 pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)> {

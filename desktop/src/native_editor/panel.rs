@@ -647,15 +647,7 @@ pub(super) fn synchronize(
                     theme.panel.with_alpha(1.),
                     40,
                 );
-                let role = match (
-                    editor.interaction.dimension_reference,
-                    editor.interaction.dimension_equal.is_empty(),
-                ) {
-                    (false, true) => "Driving · sets the size",
-                    (true, true) => "Reference · follows the shape",
-                    (false, false) => "Driving · linked by Equal",
-                    (true, false) => "Reference · linked by Equal",
-                };
+                let role = editor.interaction.links.role.as_str();
                 panel.widgets.text(
                     world,
                     camera,

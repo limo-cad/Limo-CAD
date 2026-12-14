@@ -662,17 +662,17 @@
     "try_separate": {
       "title": "You picked both",
       "observation": "I wonder what could hold the side still. Look for a second ruler.",
-      "action": "On a copy set the front to {new} mm. Finish, pick the body and Ask here."
+      "action": "Edit sketch on your copy. Set the front to {new} mm. Finish, pick the body and Ask here."
     },
     "try_equal": {
       "title": "You picked width only",
       "observation": "What could make the side tag along? Look for Equal in the sketch.",
-      "action": "On a copy set the front to {new} mm. Finish, pick the body and Ask here."
+      "action": "Edit sketch on your copy. Set the front to {new} mm. Finish, pick the body and Ask here."
     },
     "test_waiting": {
       "title": "Let’s see what moves",
       "observation": "Watch the side. I’ll remember this test while you edit this design.",
-      "action": "On your copy set the front to {new} mm. Finish, pick the body and Ask here."
+      "action": "Edit sketch on your copy. Set the front to {new} mm. Finish, pick the body and Ask here."
     },
     "check_side": {
       "title": "The other ruler moved",
