@@ -157,6 +157,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::Mass => vec![("Compare materials", Annie(Here(Local::Mass)))],
                 bench::Turn::Rim => vec![("Turn this rim", Annie(Here(Local::Sight)))],
                 bench::Turn::Angles => vec![
                     ("Look straight", Annie(Here(Local::Square))),

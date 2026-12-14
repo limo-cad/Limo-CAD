@@ -7,12 +7,93 @@ pub(super) fn paint(
     width: f32,
     height: f32,
 ) -> Result<(), String> {
-    let w = if state.details { 480. } else { 256. };
-    let x = (width - 156. - w).max(284.);
-    let y = 132.;
-    // The model's size and volume remain visible below this scrollable panel.
-    let h = (height - y - crate::native_viewport::ui::SELECTION_RESERVE).clamp(160., 428.);
-    let per_page = (((h - 102.) / 51.).floor() as usize).clamp(1, 6);
+    let comparing = state.comparison.is_some();
+    let beside_annie = comparing && annie_cloud::enabled(world);
+    let sidebar = comparing && (width < 1060. || beside_annie);
+    let x: f32 = if sidebar {
+        0.
+    } else if assembly::active(world) {
+        290.
+    } else {
+        244.
+    };
+    let y = if sidebar { 120. } else { 126. };
+    let w = if beside_annie {
+        240.
+    } else if comparing {
+        315.
+    } else {
+        ((width - x) * 0.37).clamp(256., 352.)
+    };
+    let w = w.min(width);
+    let x = x.min(width - w);
+    let h = if comparing {
+        277.
+    } else {
+        // A narrow assembly side panel can share x with the mesh readout.
+        let reserve = if x + w > width - 252. {
+            crate::native_viewport::ui::SELECTION_RESERVE
+        } else {
+            100.
+        };
+        (height - y - reserve).clamp(188., 450.)
+    };
+    let theme = crate::native_viewport::ui::theme(world);
+    workbench::card(
+        (&mut state.widgets, world, camera),
+        "appearance-card",
+        rect(x, y, w, h),
+        theme.panel.with_alpha(1.),
+        4.,
+        45,
+    );
+    let mut help = InterfaceControl::button("body/appearance", "Appearance and mass help");
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "appearance-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::appearance_help(),
+        )),
+        rect(x + w - 70., y + 5., 60., 24.),
+        Some(interface_shell::ribbon::Icon::Book),
+        47,
+    )?;
+    state.widgets.text(
+        world,
+        camera,
+        "appearance-title",
+        rect(x + 12., y + 8., w - 86., 18.),
+        if state.reading.is_some() && comparing {
+            "Density record"
+        } else if comparing {
+            "Compare solid mass"
+        } else {
+            "Body appearance"
+        },
+        13.,
+        47,
+    );
+    if let Some((text, line)) = &state.reading {
+        return read_property(
+            world,
+            camera,
+            &mut state.widgets,
+            state.generation,
+            [x, y, w, h],
+            text,
+            *line,
+        );
+    }
+    if comparing {
+        return mass::paint(world, camera, state, [x, y, w, h]);
+    }
+    // A validation message must not page the active editor out of view.
+    let footer = if state.details { 43. } else { 70. };
+    let per_page = (((h - 67. - footer) / 51.).floor() as usize).clamp(1, 6);
     let mut rows: Vec<(Option<Field>, String, Option<String>)> = [
         (None, "3MF slicer target"),
         (Some(Field::Brand), "Material brand"),
@@ -38,29 +119,24 @@ pub(super) fn paint(
     }
     let total = rows.len();
     state.scroll = state.scroll.min(total.saturating_sub(per_page));
-    let theme = crate::native_viewport::ui::theme(world);
-    workbench::card(
-        (&mut state.widgets, world, camera),
-        "appearance-card",
-        rect(x, y, w, h),
-        theme.panel.with_alpha(1.),
-        4.,
-        45,
-    );
-    state.widgets.text(
+    let mut compare = InterfaceControl::button("body/appearance", "Compare mass");
+    compare.disabled = worker::busy(world);
+    state.widgets.button(
         world,
         camera,
-        "appearance-title",
-        rect(x + 12., y + 8., w - 24., 18.),
-        "Body appearance",
-        13.,
+        "appearance-compare",
+        compare,
+        None,
+        NativeCommand::BodyAppearance(state.generation, Command::Compare),
+        rect(x + w - 112., y + 32., 102., 26.),
+        None,
         47,
-    );
+    )?;
     state.widgets.text(
         world,
         camera,
         "appearance-body",
-        rect(x + 12., y + 28., w - 112., 18.),
+        rect(x + 12., y + 37., w - 214., 18.),
         &state.name,
         11.,
         47,
@@ -78,7 +154,7 @@ pub(super) fn paint(
             "Properties"
         }),
         NativeCommand::BodyAppearance(state.generation, Command::Details),
-        rect(x + w - 96., y + 27., 84., 21.),
+        rect(x + w - 199., y + 32., 84., 26.),
         None,
         47,
     )?;
@@ -89,7 +165,48 @@ pub(super) fn paint(
         .take(per_page)
         .enumerate()
     {
-        let field_y = y + 53. + row as f32 * 51.;
+        let field_y = y + 65. + row as f32 * 51.;
+        // Keep short values directly selectable. Open a wrapped, pageable
+        // record for notes and provenance that do not fit on one line.
+        let long_label = label.chars().count() as f32 * 6.2 > w - 24.;
+        let long_value = information
+            .as_deref()
+            .is_some_and(|v| v.chars().count() as f32 * 7.2 > w - 38.);
+        if state.details && (long_label || long_value) {
+            let heading = label.split(" · ").next().unwrap_or(&label);
+            let index = state.scroll + row;
+            let mut control = InterfaceControl::button("body/appearance", format!("Read {label}"));
+            control.disabled = worker::busy(world);
+            let caption = if long_value {
+                "Read full record".to_owned()
+            } else {
+                format!(
+                    "{}   ·   Details",
+                    information.as_deref().unwrap_or_default()
+                )
+            };
+            state.widgets.text(
+                world,
+                camera,
+                &format!("record-heading-{index}"),
+                rect(x + 12., field_y, w - 24., 16.),
+                heading,
+                10.,
+                47,
+            );
+            state.widgets.button(
+                world,
+                camera,
+                &format!("record-{index}"),
+                control,
+                Some(&caption),
+                NativeCommand::BodyAppearance(state.generation, Command::Read(index)),
+                rect(x + 12., field_y + 17., w - 24., 28.),
+                Some(interface_shell::ribbon::Icon::Book),
+                47,
+            )?;
+            continue;
+        }
         state.widgets.text(
             world,
             camera,
@@ -206,25 +323,108 @@ pub(super) fn paint(
             47,
         )?;
     }
-    if let Some(error) = state
-        .errors
-        .values()
-        .next()
-        .map(|error| &error.1)
-        .or(state.preference_error.as_ref())
-    {
-        state.widgets.text(
+    if !state.details {
+        if let Some(error) = state
+            .errors
+            .values()
+            .next()
+            .map(|error| &error.1)
+            .or(state.preference_error.as_ref())
+        {
+            state.widgets.text(
+                world,
+                camera,
+                "appearance-error",
+                rect(x + 12., y + h - 69., w - 24., 28.),
+                error,
+                10.,
+                47,
+            );
+        }
+    }
+    Ok(())
+}
+
+fn read_property(
+    world: &mut World,
+    camera: Entity,
+    widgets: &mut Widgets,
+    generation: u64,
+    [x, y, w, h]: [f32; 4],
+    text: &str,
+    first: usize,
+) -> Result<(), String> {
+    let columns = ((w - 24.) / 7.2) as usize;
+    let mut lines = Vec::new();
+    for mut rest in text.lines() {
+        while let Some((end, _)) = rest.char_indices().nth(columns) {
+            let split = rest[..end].rfind(' ').filter(|&i| i > 0).unwrap_or(end);
+            lines.push(&rest[..split]);
+            rest = rest[split..].trim_start();
+        }
+        lines.push(rest);
+    }
+    let count = ((h - 94.) / 15.).floor().max(1.) as usize;
+    let start = first.min(lines.len().saturating_sub(1));
+    let end = (start + count).min(lines.len());
+    let page = lines[start..end].join("\n");
+    widgets.text(
+        world,
+        camera,
+        "record-text",
+        rect(x + 12., y + 38., w - 24., h - 89.),
+        &page,
+        10.5,
+        47,
+    );
+    widgets.text(
+        world,
+        camera,
+        "record-place",
+        rect(x + 12., y + h - 57., w - 24., 16.),
+        &format!("Lines {}–{} of {}", start + 1, end, lines.len()),
+        10.,
+        47,
+    );
+    for (label, caption, offset, width, action, disabled) in [
+        (
+            "Back to properties",
+            "Back",
+            12.,
+            62.,
+            Command::Return,
+            false,
+        ),
+        (
+            "Previous property lines",
+            "Previous",
+            78.,
+            82.,
+            Command::Scroll(-(count as i32)),
+            start == 0,
+        ),
+        (
+            "More property lines",
+            "More",
+            164.,
+            67.,
+            Command::Scroll(count as i32),
+            end == lines.len(),
+        ),
+    ] {
+        let mut control = InterfaceControl::button("body/appearance", label);
+        control.disabled = disabled || worker::busy(world);
+        widgets.button(
             world,
             camera,
-            "appearance-error",
-            rect(x + 12., y + h - 59., w - 24., 20.),
-            error,
-            10.,
+            label,
+            control,
+            Some(caption),
+            NativeCommand::BodyAppearance(generation, action),
+            rect(x + offset, y + h - 36., width, 26.),
+            None,
             47,
-        );
-        world
-            .entity_mut(state.widgets.entity("appearance-error").unwrap())
-            .insert(TextColor(Color::srgb(0.95, 0.35, 0.3)));
+        )?;
     }
     Ok(())
 }
@@ -235,7 +435,7 @@ pub(super) fn property_rows(draft: &Draft) -> Vec<(Option<Field>, String, Option
         let mut rows = vec![
             row(
                 "Material properties".into(),
-                "Custom or legacy material: no resolved property snapshot.".into(),
+                "No saved property record".into(),
             ),
             row(
                 "Assigned filament diameter".into(),

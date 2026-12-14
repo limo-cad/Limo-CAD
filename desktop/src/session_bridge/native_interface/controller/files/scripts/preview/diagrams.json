@@ -462,10 +462,10 @@
     "caption": "25.4 mm and 1 in describe the same span"
   },
   "color": {
-    "base": "M97 89V41L169 21L222 46V94L150 114ZM97 41L150 66L222 46M150 66V114",
-    "pick": "M97 41L150 66V114L97 89Z",
-    "result": "M150 66L222 46V94L150 114ZM163 64V109M177 59V105M191 55V101M205 51V97",
-    "caption": "Appearance and material are separate"
+    "base": "M127 112H193M144 112L160 62L176 112ZM37 42L283 82M30 42H104M216 82H290M155 62a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
+    "pick": "M49 24a18 18 0 1 0 36 0a18 18 0 1 0 -36 0M59 24a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+    "result": "M235 64a18 18 0 1 0 36 0a18 18 0 1 0 -36 0M245 64a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M201 39V73M194 66l7 7 7 -7M240 53l3 3M249 48l3 3M260 51l5 5M238 64l3 3M245 74l4 4M259 74l3 3M264 63l4 4",
+    "caption": "Equal wheels. The denser one tips the balance."
   },
   "view": {
     "base": "M14 106V22H72L90 40V106ZM32 65a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M22 30h13M22 30v13",

@@ -856,6 +856,10 @@ impl Feed {
     }
 }
 
+pub(super) fn answering_pick(world: &World) -> bool {
+    world.contains_resource::<bench::Session>()
+}
+
 impl State {
     /// Returns the amount of browser space reserved for the current finding
     /// and the corresponding accessible surface caption.
