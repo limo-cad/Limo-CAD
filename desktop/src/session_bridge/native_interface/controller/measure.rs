@@ -41,6 +41,7 @@ pub(crate) enum Command {
     CheckGap,
     Rule,
     Reach,
+    BodyHistory,
     Swap(fit::swaps::Action),
     AnchorFirst,
     BackToMeasure,
@@ -263,6 +264,15 @@ impl State {
 
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
+}
+pub(super) fn depth_in_view(world: &World) -> bool {
+    world.get_resource::<State>().is_some_and(|state| {
+        state.visible
+            && state
+                .fit
+                .as_ref()
+                .is_some_and(fit::Study::insertion_visible)
+    })
 }
 pub(crate) fn available(world: &World) -> bool {
     workbench::workspace(world) == workbench::Workspace::Solid
@@ -524,6 +534,7 @@ pub(crate) fn reduce(
     command: &Command,
 ) -> Result<Value, String> {
     handle.validate_action(action)?;
+    let mut trace = None;
     bridge
         .with_native_document_receipt(engine, &action.context, |revision| {
             if *command == Command::Open {
@@ -541,6 +552,27 @@ pub(crate) fn reduce(
                 || state.generation != generation
             {
                 return Err("The measurement controls or document changed".into());
+            }
+            if *command == Command::BodyHistory {
+                let [rim] = state.selections.as_slice() else {
+                    return Err("Select one inside rim first".into());
+                };
+                if !super::super::is_activation(&action.control.input)
+                    || !state
+                        .fit
+                        .as_ref()
+                        .is_some_and(fit::Study::insertion_visible)
+                {
+                    return Err("Try the insertion first".into());
+                }
+                trace = Some((
+                    workspace::DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                    rim.body_id.0,
+                ));
+                return Ok(json!({"handled":true}));
             }
             if matches!(
                 command,
@@ -614,6 +646,16 @@ pub(crate) fn reduce(
             Ok(json!({"handled":true}))
         })
         .and_then(|value| {
+            // History takes its own revision-checked snapshot. Release the
+            // measurement receipt before following the body's last writer.
+            if let Some((receipt, body)) = trace {
+                let result = history::body_history(world, engine, bridge, receipt, body)?;
+                if history::tracing(world) {
+                    let mut state = world.resource_mut::<State>();
+                    state.generation = state.generation.saturating_add(1);
+                }
+                return Ok(result);
+            }
             if *command == Command::Open && !world.resource::<State>().selections.is_empty() {
                 queue(world, engine, bridge, &action.context)
             } else {
@@ -1035,6 +1077,11 @@ pub(crate) fn synchronize(
             state.bodies = view.body_poses.clone();
             state.instances = view.instance_body_poses.clone();
             state.message = "Model or placement changed. Select objects again.".into();
+        }
+        // Keep this reading under the trace. Closing it returns to the
+        // same position, while opening a feature editor retires Measure.
+        if history::tracing(world) {
+            return Ok(());
         }
         paint(
             world,

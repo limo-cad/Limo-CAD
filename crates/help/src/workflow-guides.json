@@ -54,7 +54,7 @@
       "Enter the distance the tip must travel from the opening. Predict where it stops. Try shows an axial section. The line is the goal.",
       "A 9 mm insertion stops at a floor 8.0001 mm inside. Reset and try 8 mm. The picture looks like contact. The numbers still leave 0.0001 mm."
     ],
-    "fix": "No depth? Start with one inside rim. Use a positive insertion. To change diameter, return to Gap rule. A wider pin may stop at the entrance.",
+    "fix": "Pick one inside rim. Enter a positive insertion. After Try, choose History for the last step on the body. Follow Needs. Depth returns to your result.",
     "change": "Remove the floor. Two through guides are 8 and 7.25 mm long. The tip travels 9 mm. Which leaves exactly 1 mm outside?",
     "answer": "The 8 mm guide. The other leaves 1.75 mm. Check the space beyond the exit separately. The sketch shows axial distances and exaggerates the side gap.",
     "art": "measure_depth"

@@ -83,6 +83,8 @@ Try 9 mm on [GuideB](../../examples/annie/guide-ends/GuideB.limo) and [GuideC](.
 
 Try 8 mm in GuideB. A line in the picture may cover the remaining 0.0001 mm. Try 8.0001 mm and compare the words. With Annie enabled and Measure on the right, choose **Ask here** after **Try**. **The tip** compares the insertion and the far end. **Across** checks diameter limits. **What should I try?** offers another check. Changing the insertion, going back or choosing Reset retires the answer. No new score or model edit results.
 
+After **Try**, choose **History**. The first step shown is the last active writer of this body. A later feature could have left the measured rim untouched. Follow **Needs** to inspect the inputs. **Depth** returns to the same result. On a copy of GuideB, follow Hole1 to Extrude1 and choose **Edit**. Change 10.5 to 8 mm. Apply, pick the inside rim again and repeat the 9 mm insertion. The exit should now be at 8 mm. Recheck the hole diameter. Undo on the copy to recover the original floor.
+
 ### Will two pins fit at once?
 
 Use **Help → Find a tool** and search for **lid jam** or **two pins**. The illustration shows the two pin centres closer together than the centres of the holes. To check your own work, start with two straight circular through holes in one flat face. Assume two equal rigid pins, parallel to the hole axes. Their centre line can move sideways as a unit and stays parallel to the line between the holes.
