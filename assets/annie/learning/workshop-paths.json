@@ -1,0 +1,119 @@
+[
+  {
+    "question": "Can I trust this reading?",
+    "sheets": [
+      "A1",
+      "A2",
+      "A2c",
+      "C3e",
+      "A2d"
+    ],
+    "prompts": [
+      "Hold two fingers apart. Turn your hand. Did the gap change or just the view?",
+      "Two labels both say six. Before you zoom in, name a reading that could settle the order.",
+      "Pick a width both drawings accept. Can you find one only the first accepts?"
+    ]
+  },
+  {
+    "question": "Will the door still close?",
+    "sheets": [
+      "B1",
+      "B2",
+      "B2b",
+      "B2c"
+    ],
+    "prompts": [
+      "Make a door with one hand. Move the shelf with the other. What has to move with it?",
+      "Before widening the shelf, mark which edge must stay put. What else should follow?",
+      "Try an edit that keeps the right width but blocks the door. Show the cause in the sketch."
+    ]
+  },
+  {
+    "question": "Where did my hole go?",
+    "sheets": [
+      "B3",
+      "B4",
+      "B5",
+      "B5b",
+      "B5c"
+    ],
+    "prompts": [
+      "Cover the hole with a thumb. Can you show where the pin ought to come out?",
+      "Before changing the cut, decide whether the hole is gone, hidden or too short.",
+      "Repair the stop on a different guide. Which face must stay still? Check from both ends."
+    ]
+  },
+  {
+    "question": "Will a different pin fit?",
+    "sheets": [
+      "C1",
+      "C1b",
+      "C3c",
+      "C3e",
+      "F1"
+    ],
+    "prompts": [
+      "Point to the space beside a pin. Slide it to one side. Where is the space now?",
+      "Predict which pin and opening could jam. What measurement would change your mind?",
+      "Both pins pass one at a time. Move the lid as one piece. What else has to match?"
+    ]
+  },
+  {
+    "question": "What should we print next?",
+    "sheets": [
+      "C1",
+      "C3b",
+      "C3",
+      "C3d",
+      "R1"
+    ],
+    "prompts": [
+      "Make a roof with your hands. Turn it so a printer can build one wall at a time.",
+      "Predict which pair will slide. Keep material and setup fixed. What will you change?",
+      "Swap one piece at a time with an adult. Record a result that could overturn your rule."
+    ]
+  },
+  {
+    "question": "Can we make it lighter?",
+    "sheets": [
+      "C2",
+      "C2b",
+      "C2c",
+      "C3c"
+    ],
+    "prompts": [
+      "Hold out your hands like a balance. Which side will dip? What if we swap materials?",
+      "Choose a lighter part before checking mass. Name one size that has to stay the same.",
+      "Two changes save material. Check the mating part. Which saving would cost a new pin?"
+    ]
+  },
+  {
+    "question": "Did the scanner miss a collision?",
+    "sheets": [
+      "D1",
+      "D1b",
+      "D1c"
+    ],
+    "prompts": [
+      "Slide one hand past the other. Ask a partner to blink. Could they miss the touch?",
+      "Choose two moments to inspect. Can both be clear even if the parts met in between?",
+      "Try a different sampling rate and the return trip. What can the two reports still miss?"
+    ]
+  },
+  {
+    "question": "How can a wheel spin and stay on?",
+    "sheets": [
+      "E1",
+      "P1",
+      "E2",
+      "C4",
+      "E3",
+      "P2"
+    ],
+    "prompts": [
+      "Use a finger for an axle. Show how a wheel can turn without sliding off the end.",
+      "Before adding the cap, choose a surface it can press without squeezing the wheel.",
+      "Change the assembly order. Can the last part still get into place? Try a second layout."
+    ]
+  }
+]
