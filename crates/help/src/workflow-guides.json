@@ -55,7 +55,7 @@
       "Subtract the radii and then the offset. The centered disk keeps 2.5 mm. The other keeps only 1.25 mm on its thin side. Edit Hole1 on a copy and pick again."
     ],
     "fix": "Clear the picks. Select just the flat ring between two full circles. A post or a second opening won’t work here. Check other depths and strength separately.",
-    "change": "Keep the 12 mm disk and 1.25 mm offset. Can you save a 1.5 mm rim by choosing a smaller hole? Find the largest diameter that works.",
+    "change": "Keep the 12 mm disk and the 1.25 mm offset. What is the largest hole that leaves at least 1.5 mm of material all around?",
     "answer": "A 6.5 mm hole leaves exactly 1.5 mm. A larger hole would leave less. To keep the 7 mm hole instead, move its center 0.25 mm closer to the disk center.",
     "art": "measure_wall"
   },
