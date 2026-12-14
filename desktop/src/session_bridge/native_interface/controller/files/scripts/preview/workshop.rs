@@ -541,11 +541,15 @@ fn button(
     } else {
         label.to_owned()
     };
+    let mut control = InterfaceControl::button("document/scripts", &accessible);
+    if let Choice::Pair(_, n) = choice {
+        control.selected = Some(world.resource::<Library>().order == Some(n));
+    }
     let hit = widgets.button(
         world,
         camera,
         &format!("annie-workshop-{role}-{choice:?}"),
-        InterfaceControl::button("document/scripts", &accessible),
+        control,
         Some(label),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
         if row { bounds } else { card::action(bounds) },

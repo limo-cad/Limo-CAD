@@ -61,9 +61,6 @@ pub(super) fn paint(
             rect(x + (col + 4.) * n as f32, y + 72., col, 27.),
         )?;
         interface_shell::caption_size(world, hit, 12.);
-        if selected == Some(n) {
-            interface_shell::primary_button(world, hit);
-        }
     }
     let heading = match selected {
         None => &PARTS.prompt,
