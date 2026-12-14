@@ -28,6 +28,8 @@ Open **Help → Annie’s workshop → D1 · Room for the banner** for the paper
 2. A banner needs at least 0.50 mm between the blocks. Mark the latest stop you would allow before you move the slider. Try 0.70 s, then 0.75 s. Use the start gap minus 5 mm for each second of travel. A thin line on the screen is hard to measure by eye.
 3. Press the square Stop button, then **Model** to return. Try the second copy. Which motor number changed? Will your first stop still work? Compare your calculation with a sweep sampled every 0.05 s. What might have happened between two pictures?
 
+Optional after predicting, turn on Annie and use **Ask here → Type a question**. Try “Where is the slider at 0.75 s?” on each trip. Annie checks the slider offset in the current study. The zero mark on a joint can be placed away from the faces. Verify where those faces actually meet before you treat a joint number as a gap.
+
 ## Both say six
 
 For a quick CAD challenge, open copies of `OpeningA.limo`, `OpeningB.limo` and `FitPin.limo`. The two openings are extra editable practice parts. They have no matching print meshes. In Help, open **Annie’s workshop → A2c · Both say six** and choose **Print sheet** for the number line.

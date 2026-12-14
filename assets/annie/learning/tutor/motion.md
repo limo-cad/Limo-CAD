@@ -32,6 +32,8 @@
 
 **Where to start.** The [slider study](../../../../examples/annie/slider-stop.limo) has a parked pose and a driven starting pose. If the child points to touching faces in the parked picture, believe that observation. “Let's find the first frame of the trip we were asked about.” Use the 4 mm starting gap from driven time zero. Positive gap means space, zero means touching and negative signed separation represents overlap in this ideal motion.
 
+**Ask Annie after predicting.** Close Motion with **Model**. With Annie on, use **Ask here → Type a question**. “Where is the slider at 0.75 s?” asks about the joint coordinate in the current design. “When does it touch?” needs different evidence. The two blocks in this exercise were set up so the joint zero is where these faces meet. In another model the joint can read zero while the faces are still apart. Ask the learner to draw a joint with a spacer or move the zero on a paper ruler. Which gap changed?
+
 **How fast?** Five millimeters in a second means one millimeter per fifth of a second. Lay five equal time cards across one second. Starting with four spaces, remove a space at each card. Stop before revealing the last card and ask for a prediction.
 
 | Seconds | 0 | 0.2 | 0.4 | 0.6 | 0.7 | 0.75 | 0.8 | 1 |

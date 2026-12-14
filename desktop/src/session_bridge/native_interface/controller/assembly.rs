@@ -214,7 +214,7 @@ pub(super) fn show_pins(world: &mut World) {
     state.scroll = 0.;
 }
 
-fn document(engine: &AppState) -> Result<AssemblyDocumentDto, String> {
+pub(super) fn document(engine: &AppState) -> Result<AssemblyDocumentDto, String> {
     serde_json::from_value(parse_engine_envelope(
         engine.engine_call("assembly_document", ""),
     )?)

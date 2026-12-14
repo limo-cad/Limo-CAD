@@ -11,6 +11,8 @@ use workspace::DocumentReceipt;
 
 #[path = "annie_intent.rs"]
 mod intent;
+#[path = "annie_slider.rs"]
+mod slider;
 pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,6 +43,7 @@ enum Cue {
 #[serde(deny_unknown_fields)]
 struct Book {
     cupboard: Vec<String>,
+    slider: Vec<String>,
     cues: BTreeMap<String, Cue>,
     routes: BTreeMap<String, Vec<String>>,
     cards: BTreeMap<String, annie_tutor::Card>,
@@ -84,6 +87,9 @@ pub(super) fn parse(input: &str) -> Query {
     // sentence, or reinterpret a malformed numerical request as a valid one.
     if input.len() > 512 {
         return Query::default();
+    }
+    if let Some(intent) = slider::question(input) {
+        return intent;
     }
     if input.chars().any(char::is_numeric) {
         let lower = input.trim().to_lowercase();
@@ -147,6 +153,7 @@ pub(super) struct Session {
 #[derive(Clone)]
 pub(super) struct Answers {
     study: intent::Study,
+    slider: Option<(f64, Response)>,
     pick: Response,
     report: Response,
     display: Option<Response>,
@@ -346,6 +353,13 @@ impl Answers {
                 .block
                 .map(|b| b.answer(None))
                 .unwrap_or_else(|| simple("need_block")),
+            Query::SliderTime(time) => self
+                .slider
+                .as_ref()
+                .filter(|(t, _)| *t == time)
+                .map(|(_, answer)| answer.clone())
+                .unwrap_or_else(|| simple("wait_slider")),
+            Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
             Query::Lesson("precision") => self
@@ -542,6 +556,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         .unwrap_or_else(|| simple("no_history"));
     let mut result = Answers {
         study: default(),
+        slider: None,
         pick: simple("none"),
         history,
         report,
@@ -589,6 +604,22 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.circle = circle;
     }
     result
+}
+
+// Only Ask locally samples. Editing the question, painting and speech use
+// the current session without running the solver.
+pub(super) fn sample_requested(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: &DocumentReceipt,
+) {
+    let Query::SliderTime(time) = world.resource::<Interaction>().query else {
+        return;
+    };
+    let answer = slider::answer(world, engine, bridge, receipt, time);
+    let mut session = world.resource_mut::<Session>();
+    Arc::make_mut(&mut session.answers).slider = Some((time, answer));
 }
 
 pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {

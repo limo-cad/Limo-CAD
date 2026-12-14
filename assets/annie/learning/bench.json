@@ -1,5 +1,7 @@
 {
+  "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "contact_time": ["when does it touch", "when do they touch", "when does the slider touch", "when does it hit", "when should i stop the slider"],
     "last": [
       "what did i measure",
       "my last measurement",
@@ -306,6 +308,36 @@
       "observation": "I can explain the current pick, the last Measure result or a step in Design History.",
       "action": "Choose one below. For a circular edge, ask about a diameter or try a pin size in mm."
     },
+    "time_needed": {
+      "title": "Which moment?",
+      "observation": "I need one time from the study, in seconds. Try “Where is the slider at 0.75 s?”",
+      "action": "Open Assembly → Motion to see the duration. Use up to three decimal places."
+    },
+    "need_slider": {
+      "title": "Which motion?",
+      "observation": "I can check two parts with one slider and one active drive in a single study.",
+      "action": "Try the D1 kit with looping off and no contact rules. Ask about one time."
+    },
+    "outside_study": {
+      "title": "Beyond this trip",
+      "observation": "The study runs from 0 to {duration} s. I can’t check that moment.",
+      "action": "Choose a time on the bar. What do you predict near the end?"
+    },
+    "wait_slider": {
+      "title": "I can’t verify this pose",
+      "observation": "I need a finished model and a solved slider position in this revision.",
+      "action": "Check the last History step and joint, then ask again."
+    },
+    "slider_sample": {
+      "title": "One moment in the trip",
+      "observation": "At {seconds} s the solved slider offset is about {offset} mm from its joint zero.",
+      "action": "Does zero mean the faces touch? Check their gap before choosing a stop."
+    },
+    "contact_time": {
+      "title": "What must stay clear?",
+      "observation": "One slider position can’t tell me when two faces first touch.",
+      "action": "Check the moving pair at a finer time step. What gap do you need to keep?"
+    },
     "units": {
       "title": "Which size do you mean?",
       "observation": "Try one size in millimeters. For example, “Would a 6 mm pin fit?” or “Is my radius 3 mm?”",
@@ -446,6 +478,12 @@
     "none": "question",
     "several": "question",
     "write": "question",
+    "time_needed": "question",
+    "need_slider": "question",
+    "slider_sample": "curious",
+    "contact_time": "question",
+    "outside_study": "encourage",
+    "wait_slider": "rest",
     "unknown": "question",
     "need_circle": "question",
     "need_block": "question",
