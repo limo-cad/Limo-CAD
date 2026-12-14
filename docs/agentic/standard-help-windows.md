@@ -162,6 +162,20 @@ Choose **Top View**. Look for the rectangular outline and the circle. Predict wh
 
 Use **Drawing → Solid Modeling** to return. The Windows check `standard_help_drawing_sheets` saves both pages in a private copy, compares the first view and the model history and checks the six view controls at 100% and 175%. It sends no print job.
 
+### Will changing the label change the hole?
+
+Open [CirclePage](../../examples/annie/CirclePage.limo) on a copy. In **Drawing**, find the Front and Top views. At **Fit sheet** the diameter label can be very small. Select the label on the Top view. Read **On sheet** in the editor, including the ± value. On long labels, use **Zoom drawing in** and check the entire line. The page zoom and view scale are separate.
+
+To make the page from scratch, start with [the coupon](../../examples/annie/print-fit.limo). Choose **Drawing → New Sheet → Front View → Diameter**. If you see no ring, ask which way the hole runs. Use **Sheet setup**, add **Top View**, choose **Diameter** again and pick the circular edge. Look for ⌀6.30 mm. Trace the leader to the edge before reading the number.
+
+1. Change **Dimension type** to **Radius**. The sheet still shows the earlier value until you choose **Apply annotation**. Try **Reset annotation** first. Change to Radius again and apply. The new label reads R3.15 mm. The leader still points to the same circular edge.
+2. Switch back to Diameter and apply. Use **More fields** to reach **Tolerance mode**. Choose **Plus/minus**, set **Upper tolerance** to 0.10 mm and apply. The label now reads ⌀6.30 mm ±0.10. Which two hole strips on [C3c](../../assets/annie/learning/output/pdf/can-we-mix-the-boxes.pdf) could the shop supply?
+3. The drawing allows a diameter from 6.20 to 6.40 mm. This annotation neither changes the cut nor measures a printer. In Solid Modeling, try **Measure → Pin gap** with 6 for the pin and 0.10 for each tolerance. Those values are your proposed comparison. Measure does not silently import a drawing tolerance.
+
+**Would you accept a 6.48 mm hole?** On a copy of CirclePage, change the type to Radius. The editor keeps the tolerance number. Apply it once without adjusting the tolerance. R3.15 ±0.10 permits diameters from 6.10 to 6.50 mm, so the same hole now passes. To keep the original limits, use **More fields** and set **Upper tolerance** to 0.05. Apply and check that the diameter limits are back to 6.20 and 6.40 mm.
+
+Try a design change. In Solid Modeling, edit **Hole1** to 6.50 mm and return to the sheet. Look for R3.25 with the same ±0.05, or ⌀6.50 with ±0.10 if you kept the original label. Which edit changed the part? Undo the design change when you finish.
+
 ## Why is Simulate unavailable?
 
 The workspace for CAM is **Manufacture**. Choose it on a copy of the same design. Read **Setups** and count them. With no setup, **New setup** is available while **Simulate**, **Show toolpaths** and **Report** are dim. A model alone supplies no machining sequence. Use **Manufacture → Solid Modeling** to get back to the design. The `standard_help_manufacture` case checks this round trip without creating a setup, generating paths or sending machine output.
