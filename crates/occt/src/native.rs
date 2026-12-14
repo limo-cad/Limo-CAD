@@ -621,16 +621,16 @@ impl OcctKernel {
         })
     }
     pub fn new() -> Result<Self, OcctError> {
-        Self::on(limo_kernel_selected())
+        Self::new_on(limo_kernel_selected())
     }
 
     /// Create an empty temporary kernel using this document's backend.
     pub fn empty_same_kind(&self) -> Result<Self, OcctError> {
-        Self::on(self.uses_limo_kernel())
+        Self::new_on(self.uses_limo_kernel())
     }
 
-    /// A kernel of the kind asked for, whatever the process has selected.
-    fn on(limo: bool) -> Result<Self, OcctError> {
+    /// Create a kernel of the requested kind regardless of the process default.
+    pub fn new_on(limo: bool) -> Result<Self, OcctError> {
         static NEXT_GEOMETRY_OWNER: AtomicU64 = AtomicU64::new(1);
         let geometry_owner = NEXT_GEOMETRY_OWNER
             .try_update(Ordering::Relaxed, Ordering::Relaxed, |owner| {
@@ -3051,7 +3051,7 @@ fn marked_by_the_reference(plan: &RecomputePlanDto) -> Option<RecomputePlanDto> 
     let last = plan.jobs.iter().rposition(asks)?;
     let mut so_far = plan.clone();
     so_far.jobs.truncate(last + 1);
-    let mut reference = OcctKernel::on(false).ok()?;
+    let mut reference = OcctKernel::new_on(false).ok()?;
     reference.recompute_untimed(&so_far, &[]).ok()?;
     let found = reference.feature_keys();
     let mut marked = plan.clone();
