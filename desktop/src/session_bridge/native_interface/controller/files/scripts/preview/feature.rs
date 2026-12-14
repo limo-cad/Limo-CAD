@@ -525,10 +525,18 @@ fn paint_scoped_hint(
         else {
             continue;
         };
+        // The Scripts opener stays focused when it reveals the panel.
+        // Its own book would cover the panel's instructions. Keep contextual
+        // help for controls within the panel beside the active row.
+        let in_scripts =
+            world.resource::<Files>().scripts && matches!(id, Offer::Illustrated("scripts"));
+        if in_scripts && control.selected == Some(true) {
+            continue;
+        }
         let anchor = [x, y, w, h];
         let cw = (width - 24.).clamp(260., 280.);
         let ch = 44. + id.items().count() as f32 * 36.;
-        let [cx, cy, cw] = if let Some(bounds) = menu {
+        let [cx, cy, cw] = if let Some(bounds) = menu.or(in_scripts.then_some(anchor)) {
             let Some(placement) = menu_hint(bounds, y, Vec2::new(width, height), Vec2::new(cw, ch))
             else {
                 continue;
@@ -608,12 +616,21 @@ fn paint_scoped_hint(
         theme.panel.with_alpha(1.),
         65,
     );
+    // The header only has room for MCP and a dot. Repeat the live
+    // accessible name here so the state does not depend on color.
+    let heading = if matches!(id, Offer::Illustrated("mcp")) {
+        world
+            .get::<InterfaceControl>(anchor)
+            .map(|c| c.label.clone())
+    } else {
+        None
+    };
     widgets.text(
         world,
         camera,
         "extrude-help-title",
         rect(x + 12., y + 8., w - 24., 20.),
-        t("ui.guidedExamples"),
+        heading.as_deref().unwrap_or_else(|| t("ui.guidedExamples")),
         12.,
         66,
     );

@@ -1494,8 +1494,8 @@
   "workflow_areas": [
     {
       "id": "app-startup",
-      "scope": "Launch, foreground/control banner, recovery, missing runtime, crash/error messages",
-      "state": "pending_entry_audit"
+      "scope": "File launch in a private configuration, active document, disabled Annie and attached status in standard-help-windows.md. Blank start, control banner, recovery, missing runtime and crash messages remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "document-tabs-files",
@@ -1539,8 +1539,8 @@
     },
     {
       "id": "scripts-help-transport",
-      "scope": "Help/scripts/MCP status/presentation surfaces; restrictions remain explicit and no replay is authorized",
-      "state": "pending_entry_audit"
+      "scope": "Attached MCP book, Scripts with an empty path, examples and paging back in standard-help-windows.md. Other connection states, source validation, editor and presentation remain open. No replay is authorized.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "assembly-dynamic-panels",

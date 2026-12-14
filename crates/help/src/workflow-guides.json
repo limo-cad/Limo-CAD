@@ -590,11 +590,11 @@
     "title": "Scripts and example builds",
     "goal": "Inspect an example before running it.",
     "steps": [
-      "Open Scripts and browse a bundled example. Read the expected end shape and whether it uses a new document.",
-      "Inspect the source and validate it. Use the isolated preview when offered. Read the target before choosing Run.",
-      "For an actual run on a separate practice design, compare completed history and one dimension with the example."
+      "Choose Scripts, then Browse examples. Read the first description. Which edges should be rounded?",
+      "Try Next examples, then Previous examples. Back to Scripts returns without running anything.",
+      "Look for the top rim in the description. Opening a source is for review. Run starts a separate design tab."
     ],
-    "fix": "If validation fails, start at the first reported step. A successful preview alone leaves your own design unchanged.",
+    "fix": "Load script stays dim with an empty path. To study a shape without a file, open Help and choose Find a tool.",
     "change": "Which action would you use just to study the shape without editing a file?",
     "art": "script",
     "answer": "Use the isolated example preview. Running a script is a separate decision with a document target."
@@ -605,11 +605,11 @@
     "title": "MCP and desktop control",
     "goal": "Know which window a tool can address.",
     "steps": [
-      "Read the MCP status in the header. Identify the active document and whether an external client is attached.",
-      "Open the status details. Compare the target window and session with the document you expect before requesting a read.",
+      "Pause over MCP in the header or give it focus. Read attached, waiting or off above the book.",
+      "Check the active tab and Design History. Ask your local client which window and session it is reading.",
       "Check a known body name and revision against the window. A separate headless document can have a different history."
     ],
-    "fix": "If a tool describes a different model, stop editing and verify the selected session and tab.",
+    "fix": "Wrong model? Stop editing. Attached means a client is connected. Check the session and tab before continuing.",
     "change": "If two windows show the same filename, what else could identify the right one?",
     "art": "mcp",
     "answer": "Match the session, active tab, revision and a distinctive body before continuing."

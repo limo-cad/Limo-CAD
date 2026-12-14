@@ -3580,6 +3580,68 @@ fn standard_help_measure_choices() {
     }
 }
 
+#[test]
+#[ignore = "Private file launch, attached MCP book and Scripts library only. No execution."]
+fn standard_help_scripts_entry() {
+    for (theme, scale) in [("light", 1.75), ("dark", 1.0)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            t.capture("start");
+            let status = t.control(&["MCP attached"], Some("status")).unwrap();
+            let response = t.ui("click", json!({"target":status}));
+            assert_eq!(response["session_id"], t.session);
+            assert_eq!(response["value"]["mcp"], "attached");
+            pause(350);
+            t.capture("status");
+            assert!(t.control(&["MCP attached"], Some("status")).is_some());
+            t.click(&["MCP and desktop control"]);
+            t.click(&["Show me"]);
+            t.capture("mcp-action");
+            t.click(&["Close example"]);
+            t.click(&["Scripts"]);
+            t.capture("scripts");
+            assert!(t.control(&["Scripts and example builds"], None).is_none());
+            let list = |t: &mut Trial| {
+                let frame = t.ui("inspect", json!({}));
+                frame["ui"]["surfaces"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+                    .filter(|row| row["surface"] == "document/scripts")
+                    .map(|row| {
+                        (
+                            row["label"].as_str().unwrap().to_owned(),
+                            row["disabled"] == true,
+                        )
+                    })
+                    .collect::<Vec<_>>()
+            };
+            let controls = list(t);
+            assert!(controls.contains(&("Load script".to_string(), true)));
+            t.click(&["Browse examples"]);
+            t.capture("examples");
+            let first = list(t);
+            assert!(first.contains(&("Sketch, extrude, ease the edges".to_string(), false)));
+            assert!(first.contains(&("Previous examples".to_string(), true)));
+            let next = first
+                .iter()
+                .find(|(s, disabled)| s.starts_with("Next examples") && !disabled)
+                .unwrap();
+            t.click(&[next.0.as_str()]);
+            t.capture("next");
+            assert_ne!(first, list(t));
+            t.click(&["Previous examples"]);
+            assert_eq!(first, list(t));
+            t.click(&["Back to Scripts"]);
+            t.click(&["Scripts"]);
+            assert!(t.control(&["Browse examples"], None).is_none());
+            assert_eq!(before, t.model());
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
 fn layout_controls(t: &mut Trial) -> Vec<Value> {
     let s = t.ui("inspect", json!({}));
     s["ui"]["surfaces"]
