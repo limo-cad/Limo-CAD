@@ -307,8 +307,52 @@ fn contains(point: Vec2, bounds: [f32; 4]) -> bool {
         && point.x <= bounds[0] + bounds[2]
         && point.y <= bounds[1] + bounds[3]
 }
+// Open beside the entire menu, including separators and the second drawing
+// column. A card directly below the focused row would hide the next command.
+fn menu_hint([x, y, w, h]: [f32; 4], row_y: f32, window: Vec2, card: Vec2) -> Option<[f32; 3]> {
+    let left = x - 6.;
+    let right = x + w + 6.;
+    let after = window.x - right - 8.;
+    let before = left - 8.;
+    let width = card.x.min(after.max(before));
+    if width < 216. {
+        // A two-column drawing menu can use most of the window width.
+        let cx = x.min(window.x - card.x - 8.).max(0.);
+        if y >= card.y + 10. {
+            return Some([cx, y - card.y - 6., card.x]);
+        }
+        return (y + h + card.y + 10. <= window.y).then_some([cx, y + h + 6., card.x]);
+    }
+    if card.y + 16. > window.y {
+        return None;
+    }
+    let cx = if after >= width { right } else { left - width };
+    Some([cx, row_y.clamp(8., window.y - card.y - 8.), width])
+}
+
 fn keep_hint(point: Vec2, anchor: [f32; 4], card: [f32; 4], open: bool) -> bool {
-    let gap = if card[1] < anchor[1] {
+    // Only bridge the active row. Moving vertically must release the hint.
+    let gap = if card[0] >= anchor[0] + anchor[2]
+        && card[1] < anchor[1] + anchor[3]
+        && card[1] + card[3] > anchor[1]
+    {
+        [
+            anchor[0] + anchor[2],
+            anchor[1],
+            card[0] - anchor[0] - anchor[2],
+            anchor[3],
+        ]
+    } else if card[0] + card[2] <= anchor[0]
+        && card[1] < anchor[1] + anchor[3]
+        && card[1] + card[3] > anchor[1]
+    {
+        [
+            card[0] + card[2],
+            anchor[1],
+            anchor[0] - card[0] - card[2],
+            anchor[3],
+        ]
+    } else if card[1] < anchor[1] {
         [
             anchor[0],
             card[1] + card[3],
@@ -323,7 +367,8 @@ fn keep_hint(point: Vec2, anchor: [f32; 4], card: [f32; 4], open: bool) -> bool 
             (card[1] - anchor[1] - anchor[3]).max(0.),
         ]
     };
-    contains(point, anchor) || (open && (contains(point, card) || contains(point, gap)))
+    contains(point, anchor)
+        || (open && (contains(point, card) || (gap[3] <= anchor[3] && contains(point, gap))))
 }
 fn ready_hint(
     hint: &mut Hint,
@@ -448,6 +493,16 @@ fn paint_scoped_hint(
         .get_resource::<NativeInterfaceHandle>()
         .and_then(NativeInterfaceHandle::focused_key)
         .filter(|_| window.is_none_or(|w| w.focused));
+    let menu = widgets
+        .entity("menu-card")
+        .filter(|_| scope == Some("workbench-menu"))
+        .and_then(|e| world.get::<Node>(e))
+        .and_then(
+            |node| match (node.left, node.top, node.width, node.height) {
+                (Val::Px(x), Val::Px(y), Val::Px(w), Val::Px(h)) => Some([x, y, w, h]),
+                _ => None,
+            },
+        );
     let mut selected = None;
     // One query across visible commands, independent of the number of guides.
     // Typed Sketch variants and Solid forms share this scan and hover worker.
@@ -472,12 +527,20 @@ fn paint_scoped_hint(
         };
         let anchor = [x, y, w, h];
         let cw = (width - 24.).clamp(260., 280.);
-        let cx = x.min((width - cw - 8.).max(4.));
         let ch = 44. + id.items().count() as f32 * 36.;
-        let cy = if y + h + 6. + ch > height && y >= ch + 6. {
-            y - ch - 6.
+        let [cx, cy, cw] = if let Some(bounds) = menu {
+            let Some(placement) = menu_hint(bounds, y, Vec2::new(width, height), Vec2::new(cw, ch))
+            else {
+                continue;
+            };
+            placement
         } else {
-            y + h + 6.
+            let cy = if y + h + 6. + ch > height && y >= ch + 6. {
+                y - ch - 6.
+            } else {
+                y + h + 6.
+            };
+            [x.min((width - cw - 8.).max(4.)), cy, cw]
         };
         let keyboard = focused.is_some_and(|key| {
             key.0 == entity.to_bits()
@@ -1603,6 +1666,35 @@ mod tests {
                 handle.focused_key(),
                 Some(limo_cad_interface::ControlKey(neighbor.to_bits()))
             );
+        }
+    }
+
+    #[test]
+    fn native_script_preview_menu_hint_leaves_other_rows_visible_and_reachable() {
+        let card = Vec2::new(280., 80.);
+        assert_eq!(
+            menu_hint([112., 120., 512., 290.], 180., Vec2::new(686., 430.), card),
+            Some([112., 34., 280.])
+        );
+        for (menu_x, window_width, on_right) in
+            [(60., 776., true), (280., 686., false), (490., 776., false)]
+        {
+            let [x, y, w] = menu_hint(
+                [menu_x, 120., 256., 290.],
+                375.,
+                Vec2::new(window_width, 430.),
+                card,
+            )
+            .unwrap();
+            assert!(x >= 8. && x + w <= window_width - 8. && y + card.y <= 422.);
+            assert_eq!(x >= menu_x + 256., on_right);
+            assert!(on_right || x + w < menu_x);
+            let row = [menu_x + 4., 375., 248., 28.];
+            let bounds = [x, y, w, card.y];
+            let crossing = if on_right { x - 2. } else { x + w + 2. };
+            assert!(keep_hint(Vec2::new(crossing, 385.), row, bounds, true));
+            assert!(!keep_hint(Vec2::new(crossing, 365.), row, bounds, true));
+            assert!(!keep_hint(Vec2::new(crossing, 385.), row, bounds, false));
         }
     }
 
