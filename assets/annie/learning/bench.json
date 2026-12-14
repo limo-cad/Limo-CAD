@@ -26,6 +26,11 @@
       "how much filament", "how heavy is my print", "will the print weigh the same",
       "how much does my print weigh", "what about infill", "how much will the print weigh"
     ],
+    "rim_width": [
+      "rim width", "how wide is the rim", "how thick is the rim", "how thick is this rim",
+      "how thick is this ring", "how much material is left", "how much is left around the hole",
+      "how much wall is left", "how thick is the wall", "thinnest part of the rim"
+    ],
     "rim_angle": [
       "why is it oval", "why does it look oval", "why does my hole look flat",
       "why does the hole look smaller", "is this an ellipse", "look straight at it",
@@ -164,6 +169,46 @@
     ]
   },
   "cards": {
+    "rim_width": {
+      "title": "A strip on each side",
+      "observation": "Here the outside is {outer} mm across and the hole is {hole} mm. They share a center. That leaves {min} mm of material on each side.",
+      "action": "Keep the outside fixed. If the hole gets 1 mm wider, how much does each side lose?"
+    },
+    "rim_offset": {
+      "title": "The hole is off center",
+      "observation": "On this face the centers are {offset} mm apart. The narrow side measures {min} mm. Across the hole it’s {max} mm.",
+      "action": "Keep both centers still. If the hole gets 1 mm wider, which side runs out first?"
+    },
+    "need_rim": {
+      "title": "I need two circles",
+      "observation": "I can’t verify a rim width here. I need one round hole inside one round outside edge on the same flat face.",
+      "action": "Pick the flat end of a plain wheel or one of its two rims. Then ask again."
+    },
+    "rim_thinner": {
+      "title": "A thinner rim",
+      "observation": "With the same centers and outside, a {new} mm hole leaves {min} mm at the narrowest point on this face. That’s {change} mm less.",
+      "action": "I’ve left the part alone. Try that hole on a copy. Pick this face again to check your prediction."
+    },
+    "rim_thicker": {
+      "title": "More material",
+      "observation": "If only the bore changes to {new} mm, the narrowest strip here grows by {change} mm to {min} mm.",
+      "action": "Would the pin still go through? Check it against the smaller hole before you edit."
+    },
+    "rim_break": {
+      "title": "The circle breaks out",
+      "observation": "With the outside and centers fixed, a {new} mm hole would reach {min} mm past the edge of this face.",
+      "action": "That leaves an open side. Could you move the hole, change the outside or choose a smaller pin?"
+    },
+    "rim_touch": {
+      "title": "No strip left there",
+      "observation": "With the same centers and outside, the {new} mm circle reaches the edge of this face. I can’t count on any material there.",
+      "action": "Try a smaller hole. How much material do you want to keep at the narrowest point?"
+    },
+    "rim_same": {
+      "title": "That’s the current hole",
+      "observation": "I already measure {now} mm across this hole. The narrowest part of the ring here is {min} mm.",
+      "action": "Do you need room for a pin, or more material around it? Try another hole size in mm."
+    },
     "rim_predict": {
       "title": "Try it with your hand",
       "observation": "Make a ring with your fingers. Hold it still. Look at it from one side. Did the space inside shrink?",
@@ -926,6 +971,14 @@
     }
   },
   "cues": {
+    "rim_width": "question",
+    "rim_offset": "curious",
+    "need_rim": "curious",
+    "rim_thinner": "explain",
+    "rim_thicker": "question",
+    "rim_break": "curious",
+    "rim_touch": "curious",
+    "rim_same": "question",
     "rim_predict": "question",
     "rim_tilt": "curious",
     "rim_edge": "question",

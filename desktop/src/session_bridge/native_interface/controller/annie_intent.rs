@@ -435,6 +435,8 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
         (Local::ExplainReading, Some(Turn::ExplainReading | Turn::Pair { digits: true })) => {
             return Ok(action)
         }
+        (Local::Band, Some(Turn::Rim { width: true } | Turn::Band))
+        | (Local::Widen, Some(Turn::Widen)) => return Ok(action),
         (Local::Gap, Some(Turn::Gap)) => return Ok(action),
         (Local::FitResult | Local::FitLimits | Local::FitNext, _) if s.answers.fit.is_some() => {
             return Ok(action)
