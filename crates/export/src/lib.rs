@@ -16,7 +16,9 @@ pub mod slicer_verification;
 pub use manufacturing_request::BambuExportRequest;
 mod print_layout;
 mod scene;
-pub use print_layout::{analyze_print_layout, LayoutIssue, LayoutTranslation, PrintLayoutReport};
+pub use print_layout::{
+    analyze_print_layout, LayoutInstance, LayoutIssue, LayoutTranslation, PrintLayoutReport,
+};
 pub use scene::write_3mf_scene;
 mod instances;
 mod materials;

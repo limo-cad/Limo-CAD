@@ -533,6 +533,12 @@
     "result": "M214 49H254V84H214ZM234 84V94M221 94H247",
     "caption": "Confirm the receiving window and revision"
   },
+  "print_parts": {
+    "base": "M14 15H306V113H14ZM43 39H164V89H43ZM58 64a10 10 0 1 0 20 0a10 10 0 1 0-20 0M128 64a10 10 0 1 0 20 0a10 10 0 1 0-20 0M215 64a12 12 0 1 0 24 0a12 12 0 1 0-24 0M254 64a12 12 0 1 0 24 0a12 12 0 1 0-24 0",
+    "pick": "M34 30H173V98H34ZM193 20V108",
+    "result": "M82 63l14 15 26-29M210 47l34 34m-34 0 34-34M249 47l34 34m-34 0 34-34",
+    "caption": "Lid only · Leave both pins out"
+  },
   "plate": {
     "base": "M14 80L156 13L306 56L161 117Z",
     "pick": "M71 68L132 39L168 50L107 80Z",

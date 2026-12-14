@@ -97,6 +97,7 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
             | View::Back
             | View::Discard,
         ) => "views",
+        N::NamedView(_, View::Parts(_)) => "print_parts",
         N::NamedView(_, View::Check | View::ApplyCorrections) => "print_prep",
         N::PrintIntent(_, Print::Modifier(_)) => "print_modifier",
         N::PrintIntent(_, Print::Height(_)) => "print_height",
