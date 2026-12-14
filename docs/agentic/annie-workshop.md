@@ -30,6 +30,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
 | [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Help → Annie’s workshop → B2b or Next lesson after B2 |
+| [B2c](../../assets/annie/learning/tutor/shape.md#b2c) | Can a shelf clear the door and still be the wrong order? | A2 and a top view. B2b helps with repairs. | [Try four closed positions](annie-workshop-native.md#would-you-send-it) |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
@@ -72,7 +73,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B5b, B5c, C1b, C2b, C2c, C3b and C3c, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, C1b, C2b, C2c, C3b and C3c, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 

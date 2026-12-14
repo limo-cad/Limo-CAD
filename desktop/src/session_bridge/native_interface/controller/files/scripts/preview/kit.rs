@@ -89,6 +89,20 @@ const SHELVES: &[(&str, &[u8])] = &[
             "/../examples/annie/square-lid.limo"
         )),
     ),
+    (
+        "Sample 3.limo",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/cupboard/Sample3.limo"
+        )),
+    ),
+    (
+        "Would you send it.pdf",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/output/pdf/would-you-send-it.pdf"
+        )),
+    ),
     companion!("cupboard", "CupboardA.limo"),
     companion!("cupboard", "CupboardB.limo"),
     companion!("cupboard", "CupboardC.limo"),
@@ -147,7 +161,7 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         save_shelves(&root).unwrap();
         let folder = root.join("Annie Shelves");
-        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 12);
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), SHELVES.len());
         for (name, bytes) in SHELVES {
             let data = std::fs::read(folder.join(name)).unwrap();
             assert_eq!(&data, bytes);

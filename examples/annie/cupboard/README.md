@@ -4,7 +4,7 @@
 
 **The customer wants a shelf 27 mm wide, 25 mm deep and 10 mm thick.** The closed door starts 26 mm from the back. A second builder says “I made mine with just as much wood.” Do you have enough evidence to send theirs too?
 
-Open [A](CupboardA.limo) and [B](CupboardB.limo) on separate tabs. Try [C](CupboardC.limo) when everyone has a rule. Save changes under fresh names. Each example has a shelf and a closed door. The back is the line at Y = 0. Assume plenty of width. No hinge moves in these studies.
+Use the [order slip](../../../assets/annie/learning/output/pdf/would-you-send-it.pdf) or choose **Help → Annie’s workshop → B2c**. Open [A](CupboardA.limo) and [B](CupboardB.limo) on separate tabs. Try [C](CupboardC.limo) when everyone has a rule. Save changes under fresh names. Each example has a shelf and a closed door. The back is the line at Y = 0. Assume plenty of width. No hinge moves in these studies.
 
 ## Before you check
 
@@ -22,11 +22,11 @@ Open [A](CupboardA.limo) and [B](CupboardB.limo) on separate tabs. Try [C](Cupbo
 
 **Try another job.** A neighbor has a deeper cupboard. They want a shelf 25 across the front and 27 from back to front. Use [D](CupboardD.limo). Ask the learner to choose the smallest set of measurements they need to give a verdict. Would moving the camera help change a clearance?
 
-**A puzzle with no parts moved.** On a separate copy of D, try the first customer’s 27 × 25 shelf. Check the closed position with a 2 mm clearance threshold. If the pair disappears, does that tell you the exact distance? Ask what the inspector should look for before you try 4 mm. Run a fresh check without editing anything. Which number did you change, the size of a part or the range of a report?
+**A puzzle with no parts moved.** On a separate copy of D, try the first customer’s 27 × 25 shelf. Check the closed position with a 2 mm clearance threshold. Is 3 mm enough to avoid a warning? Ask what the inspector will show before you try 4 mm. Run a fresh check without editing anything. Which number did you change, the size of a part or the range of a report?
 
 ## Can a second dimension fool you?
 
-Take [one more unmarked block](Sample3.limo) from the repository after you play with the two in **Save shelves**. This extra file stays outside the kit so a partner can hold it back. Can two driving dimensions and no Equal relation guarantee that only the front moves? Inspect, predict, test a new width on a copy and use [the partner notes](../../../assets/annie/learning/tutor/shape.md#try-it-without-a-lesson-running) afterward.
+Open [one more unmarked block](Sample3.limo) through **B2b → Read steps → New problem**. In **Save shelves** set Sample 3 aside until both predictions are in. Can two driving dimensions and no Equal relation guarantee that only the front moves? Inspect, predict, test a new width on a copy and use [the partner notes](../../../assets/annie/learning/tutor/shape.md#try-it-without-a-lesson-running) afterward.
 
 ## Hold it in your hands
 
@@ -52,7 +52,7 @@ An adult handles printing, cutting and the small pieces. Inspect both models in 
 
 A and B each contain 6,750 mm³ of shelf. B and D use identical shelves. A and C have the same gap. Each pair challenges a different shortcut. If a learner says “one millimeter,” ask which way and where. If they say “the red part,” ask which dimension they would change first. Accept a finger tracing a side or a drawing of the contact.
 
-A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. At 2 mm the inspector omits the 3 mm gap in D. At 4 mm it reports the pair again. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.
+A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. At a 2 mm threshold the inspector shows the 3 mm gap in D as clear. At 4 mm the same gap triggers a warning. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.
 
 The frame is 39 × 34 × 4 mm with a 31 × 26 mm opening. The nominal space in depth changes from 1 mm available to 1 mm short. The loose physical gauge and two-body inspection are different experiments. The frame's thickness does not reproduce the 12 mm high door's overlap volume. A cooled print needs its own measurements.
 

@@ -73,6 +73,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B2b", None, Some("annie-shelf")),
+    sheet!("B2c", None, None),
     sheet!("B3", 6, Some("annie-hole-size")),
     sheet!("B4", 7, Some("annie-rim")),
     sheet!("B5", 8, Some("annie-history")),
@@ -98,14 +99,17 @@ static SHEETS: &[Sheet] = &[
 ];
 impl Sheet {
     fn offers_kit(&self) -> bool {
-        self.recipe.is_none() && !self.samples().is_empty()
+        self.recipe.is_none() && !self.samples(None).is_empty()
     }
 
-    fn samples(&self) -> &'static [&'static str] {
+    fn samples(&self, step: Option<usize>) -> &'static [&'static str] {
         match self.key {
             "A2c" => &["OpeningA", "OpeningB", "FitPin"],
             "A2d" => &["QuarterTurn", "TwoStops"],
+            // Keep the third rule out of the first prediction.
+            "B2b" if matches!(step, Some(4 | 5)) => &["Sample 1", "Sample 2", "Sample 3"],
             "B2b" => &["Sample 1", "Sample 2", "Shelf"],
+            "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
             "B5c" => &["Maple", "Cedar"],
             "C1" => &["FitCoupon", "FitPin"],
@@ -173,7 +177,7 @@ pub(crate) enum Choice {
     Save,
     Kit,
     Companions(usize),
-    Sample(usize, usize),
+    Sample(usize, &'static str),
     Read(usize, Option<usize>),
     Pair(usize, usize),
     Grow(usize, usize),
@@ -268,17 +272,19 @@ pub(super) fn choose(
             library.step = step;
             Some(View::Sheet(i))
         }
-        Choice::Sample(i, slot) => {
+        Choice::Sample(i, name) => {
             if previous != Some(View::Sheet(i)) {
                 return Err("Return to the worksheet first".into());
             }
             if world.resource::<Library>().saving.is_some() {
                 return Err("Finish the current save first".into());
             }
-            let name = *sheet(i)?
-                .samples()
-                .get(slot)
-                .ok_or("Choose a model on this sheet")?;
+            if !sheet(i)?
+                .samples(world.resource::<Library>().step)
+                .contains(&name)
+            {
+                return Err("Choose a model on this step".into());
+            }
             let owner = handle
                 .presented_context()
                 .ok_or("Return to the current tab")?;
@@ -334,9 +340,9 @@ pub(super) fn choose(
             }
             let entry = sheet(i)?;
             let export = match entry.key {
-                _ if entry.offers_kit() => Export::Cart,
+                "B2b" | "B2c" => Export::Shelves,
                 "F1" => Export::Lids,
-                "B2b" => Export::Shelves,
+                _ if entry.offers_kit() => Export::Cart,
                 _ => return Err("Choose a worksheet with companion models".into()),
             };
             return save_workshop(world, handle, export);
@@ -577,7 +583,13 @@ fn button(
         camera,
         &format!("annie-workshop-{role}-{choice:?}"),
         control,
-        Some(label),
+        Some(match choice {
+            Choice::Sample(_, "CupboardA") => "Door A",
+            Choice::Sample(_, "CupboardB") => "Door B",
+            Choice::Sample(_, "CupboardC") => "Door C",
+            Choice::Sample(_, "CupboardD") => "Door D",
+            _ => label,
+        }),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
         if row { bounds } else { card::action(bounds) },
         None,
@@ -894,12 +906,12 @@ pub(super) fn paint(
         }
         View::Sheet(i) => {
             let entry = sheet(i)?;
-            let samples = entry.samples();
             let readable = STEPS.contains_key(entry.key);
             let step = world
                 .get_resource::<Library>()
                 .and_then(|l| l.step)
                 .filter(|_| readable);
+            let samples = entry.samples(step);
             let extra = if samples.is_empty() { 0. } else { 32. };
             let h = (available - 152. - extra)
                 .min((width - 58.) * 22. / 17.)
@@ -1028,7 +1040,7 @@ pub(super) fn paint(
                     )?;
                 }
                 let (caption, choice) = match entry.key {
-                    "B2b" => ("Save shelves", Choice::Companions(i)),
+                    "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
                     "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
                     _ => ("Save book", Choice::Save),
@@ -1073,7 +1085,7 @@ pub(super) fn paint(
                         widgets,
                         camera,
                         name,
-                        Choice::Sample(i, slot),
+                        Choice::Sample(i, name),
                         rect(x + slot as f32 * pitch, model_y, pitch - 4., 28.),
                     )?;
                 }
