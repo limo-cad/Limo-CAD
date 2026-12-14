@@ -1032,8 +1032,10 @@ fn rim_camera(
     let reach = body
         .mesh
         .positions
-        .chunks_exact(3)
-        .map(|p| local_center.distance_squared(Vec3::from_slice(p)))
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|&p| local_center.distance_squared(Vec3::from_array(p)))
         .fold(0_f32, f32::max)
         .sqrt();
     let half_height = (reach * 1.2).clamp(2.8 * radius, 7. * radius);
