@@ -271,9 +271,23 @@ pub(super) fn paint(
         .get(&focus.id)
         .copied()
         .map(setting_text);
-    let extra = setting
-        .as_ref()
-        .map_or(0., |line| if line.chars().count() > 38 { 36. } else { 21. });
+    let insertion = measure::depth_in_view(world).filter(|_| trace.body);
+    let from_depth = insertion.is_some();
+    let comparison = insertion.as_ref().map(|r| {
+        let end = if r.floor { "Floor" } else { "Exit" };
+        format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
+    });
+    let settings_h = setting.as_ref().map_or(0., |line| {
+        if line.contains('\n') || line.chars().count() > 38 {
+            36.
+        } else {
+            21.
+        }
+    });
+    let extra = settings_h
+        + comparison
+            .as_ref()
+            .map_or(0., |s| if s.chars().count() > 37 { 36. } else { 21. });
     let rows = ((height - 258. - extra) / 32.).clamp(1., 5.) as usize;
     let pages = linked.len().div_ceil(rows).max(1);
     trace.page = trace.page.min(pages - 1);
@@ -345,18 +359,43 @@ pub(super) fn paint(
             world,
             camera,
             "trace-setting",
-            rect(x + 14., y + 55., w - 28., extra),
+            rect(x + 14., y + 55., w - 28., settings_h),
             setting,
             12.,
             61,
         );
     }
+    if let Some(line) = &comparison {
+        widgets.colored_text(
+            world,
+            camera,
+            "trace-goal",
+            rect(x + 14., y + 55. + settings_h, w - 28., extra - settings_h),
+            line,
+            12.,
+            61,
+            theme.ink,
+        );
+    }
+    let floor = insertion.as_ref().is_some_and(|r| r.floor);
     let note = if i >= tree.rollback_index {
         "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
+    } else if floor
+        && matches!(
+            trace.links.settings.get(&focus.id),
+            Some(HistorySetting::Hole {
+                extent: limo_cad_solid::HoleExtent::ThroughAll,
+                ..
+            })
+        )
+    {
+        "Through all cuts from a start in one direction. Is material behind it? Check the rim and follow Needs."
+    } else if floor && focus.kind == FeatureKind::Extrude && !trace.trail.is_empty() {
+        "Did the solid grow past the start of the cut? Compare that start with the face before editing."
     } else if linked.is_empty() {
         "No direct order links found. This alone cannot establish that moving or deleting the step is safe."
     } else if inputs == 0 {
@@ -379,7 +418,6 @@ pub(super) fn paint(
     );
     let mut top = y + 115. + extra;
     let locked = idle(world).is_err();
-    let from_depth = measure::depth_in_view(world);
     let mut button = |key: &str,
                       label: &str,
                       caption: &str,

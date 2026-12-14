@@ -11,6 +11,8 @@ use native_viewport::{
     NativePick, NativePickPurpose, ViewportMeasurementLine, ViewportPresentation,
 };
 
+// Keep the book live under the Help card (60) so Close can restore focus.
+const MEASURE_CONTENT: i32 = 56;
 mod fit;
 pub(super) use fit::{caption as fit_caption, hole_spacing};
 mod overlay;
@@ -265,14 +267,9 @@ impl State {
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
-pub(super) fn depth_in_view(world: &World) -> bool {
-    world.get_resource::<State>().is_some_and(|state| {
-        state.visible
-            && state
-                .fit
-                .as_ref()
-                .is_some_and(fit::Study::insertion_visible)
-    })
+pub(super) fn depth_in_view(world: &World) -> Option<Insertion> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    fit::reach::reading(state.fit.as_ref()?)
 }
 pub(crate) fn available(world: &World) -> bool {
     workbench::workspace(world) == workbench::Workspace::Solid
@@ -781,7 +778,23 @@ pub(super) fn annie_generation(
             .is_some_and(fit::Study::insertion_visible),
     ))
 }
-pub(super) use fit::reach::Insertion;
+pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
+
+pub(super) fn depth_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<DepthGuide> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref()? != owner
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+        || worker::busy(world)
+    {
+        return None;
+    }
+    DepthGuide::checked(state.fit.as_ref()?)
+}
 pub(super) enum FitQuestion {
     Swaps(Comparison),
     Depth(Insertion),

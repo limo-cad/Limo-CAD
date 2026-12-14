@@ -303,6 +303,20 @@ impl Study {
             || self.bench.back()
     }
 
+    pub(super) fn guide(&self) -> &'static str {
+        if self.rule.depth {
+            "measure_depth"
+        } else if self.rule.open {
+            "measure_gap_rule"
+        } else if let Some(id) = self.bench.guide() {
+            id
+        } else if self.two() {
+            "measure_two_pins"
+        } else {
+            "measure_rim"
+        }
+    }
+
     pub(super) fn title(&self) -> &'static str {
         if self.rule.depth {
             "Depth"
@@ -618,7 +632,7 @@ pub(super) fn paint(
         ),
         box_at(10., h - 39., button_width, 28.),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
     let (title, description) = match study.headings() {
         Err(reason) => {
@@ -629,7 +643,7 @@ pub(super) fn paint(
                 row(43., 124.),
                 reason,
                 12.,
-                72,
+                MEASURE_CONTENT,
             );
             return Ok(());
         }
@@ -646,7 +660,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::Rule),
             box_at(w - 84., 37., 74., 24.),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
         interface_shell::caption_size(world, e, 11.);
     }
@@ -669,7 +683,7 @@ pub(super) fn paint(
         },
         &title,
         if offer_rule { 11.5 } else { 12. },
-        72,
+        MEASURE_CONTENT,
     );
     widgets.text(
         world,
@@ -678,7 +692,7 @@ pub(super) fn paint(
         row(60., 22.),
         &description,
         11.,
-        72,
+        MEASURE_CONTENT,
     );
     let spacing = if h < 350. { 28. } else { 32. };
     let labels = if rule {
@@ -709,7 +723,7 @@ pub(super) fn paint(
             chrome::rect(x + 10., y + top + 6., 90., 18.),
             caption,
             11.,
-            72,
+            MEASURE_CONTENT,
         );
         let mut control = InterfaceControl::button("solid/measure", label);
         control.field = ControlField::Text {
@@ -732,7 +746,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::Allowance(index)),
             box_at(100., top, w - 110., spacing - 3.),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
     }
     if compare {
@@ -750,7 +764,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::AnchorFirst),
             box_at(14. + button_width, h - 39., button_width, 28.),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
     }
     if swap {
@@ -763,7 +777,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::Swap(swaps::Action::Open)),
             box_at(14. + button_width, h - 39., button_width, 28.),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
         interface_shell::caption_size(world, e, 12.);
     }
@@ -777,7 +791,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::Reach),
             box_at(14. + button_width, h - 39., button_width, 28.),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
         interface_shell::caption_size(world, e, 12.);
     }
@@ -819,7 +833,7 @@ pub(super) fn paint(
         NativeCommand::Measure(state.generation, Command::CheckGap),
         box_at(w - button_width - 10., h - 39., button_width, 28.),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
     if rule {
         interface_shell::caption_size(world, check, 11.);
@@ -833,7 +847,7 @@ pub(super) fn paint(
             row(top, h - 45. - top),
             &study.rule_answer(),
             11.5,
-            72,
+            MEASURE_CONTENT,
         );
         return Ok(());
     }
@@ -846,7 +860,7 @@ pub(super) fn paint(
         row(top, detail),
         &message,
         11.5,
-        72,
+        MEASURE_CONTENT,
     );
     widgets.text(
         world,
@@ -855,7 +869,7 @@ pub(super) fn paint(
         row(top + detail + 2., h - 46. - top - detail),
         tip,
         10.5,
-        72,
+        MEASURE_CONTENT,
     );
     Ok(())
 }
