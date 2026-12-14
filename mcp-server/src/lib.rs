@@ -4371,7 +4371,8 @@ fn build_tool_specs() -> Vec<ToolSpec> {
             object_schema(
                 json!({
                     "feature_id": {"type": "integer", "minimum": 1},
-                    "hole": hole
+                    "hole": hole,
+                    "keep_saved_plane": {"type":"boolean","default":false,"description":"Keep the original start and local axes on the same support. Otherwise use the current planar face."}
                 }),
                 &["feature_id", "hole"],
             ),

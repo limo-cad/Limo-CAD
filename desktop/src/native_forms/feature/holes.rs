@@ -9,6 +9,8 @@ use limo_cad_solid::{
 #[derive(Debug)]
 pub(super) struct HoleFields {
     support: Option<PlanarFaceSourceDto>,
+    saved_start: Option<PlaneBasis>,
+    use_current: bool,
     positions: Vec<Position>,
     selected: Option<u64>,
     last_position_id: u64,
@@ -127,6 +129,8 @@ impl HoleFields {
     pub fn new(units: UnitSystem) -> Self {
         Self {
             support: None,
+            saved_start: None,
+            use_current: false,
             positions: vec![],
             selected: None,
             last_position_id: 0,
@@ -151,6 +155,13 @@ impl HoleFields {
     ) -> Result<(), String> {
         use SolidField::*;
         match field {
+            HoleStart if self.saved_start.is_some() => {
+                self.use_current = match value {
+                    "saved" => false,
+                    "current" => true,
+                    _ => return Err("Choose the saved start or the current face".into()),
+                };
+            }
             HolePositionSelection => {
                 let id = value
                     .parse::<u64>()
@@ -311,6 +322,14 @@ impl SolidForm {
         self.hole.as_ref()?.support
     }
     pub(crate) fn hole_basis(&self, model: &FormModel<'_>) -> Option<PlaneBasis> {
+        let f = self.hole.as_ref()?;
+        if let Some(saved) = f.saved_start.filter(|_| !f.use_current) {
+            return Some(saved);
+        }
+        self.current_hole_plane(model)
+    }
+
+    fn current_hole_plane(&self, model: &FormModel<'_>) -> Option<PlaneBasis> {
         let s = self.hole_support()?;
         model
             .scene
@@ -367,6 +386,8 @@ impl SolidForm {
             None
         };
         f.support = support;
+        f.saved_start = None;
+        f.use_current = true;
         f.positions.clear();
         f.selected = None;
         if let Some(first) = first {
@@ -489,6 +510,13 @@ impl SolidForm {
             f.thread = ThreadFields::from_thread(t, false, units, false);
         }
         form.hole = Some(f);
+        // Editing rolls the model to just before this cut. The same face ID
+        // can now be on a different plane. Preview and replay must agree.
+        if let (Some(saved), Some(current)) = (d.face_basis, form.current_hole_plane(model)) {
+            if saved != current {
+                form.hole.as_mut().unwrap().saved_start = Some(saved);
+            }
+        }
         form.hole_request(model).map_err(first_error)?;
         Ok(form)
     }
@@ -679,7 +707,14 @@ impl SolidForm {
     ) -> Result<(&'static str, Value), Vec<(SolidField, String)>> {
         let hole = self.hole_request(model)?;
         Ok(if let Some(id) = self.feature {
-            ("solid_edit_hole", json!({"feature_id":id,"hole":hole}))
+            let keep = self
+                .hole
+                .as_ref()
+                .is_some_and(|f| f.saved_start.is_some() && !f.use_current);
+            (
+                "solid_edit_hole",
+                json!({"feature_id":id,"hole":hole,"keep_saved_plane":keep}),
+            )
         } else {
             ("solid_hole", json!(hole))
         })
@@ -715,6 +750,26 @@ impl SolidForm {
         };
         Some((r, basis, depth))
     }
+    pub(crate) fn hole_start_text(origin: [f64; 3], direction: [f64; 3]) -> Option<String> {
+        let axis = direction.iter().position(|v| v.abs() > 0.999999999)?;
+        if direction
+            .iter()
+            .enumerate()
+            .any(|(i, v)| i != axis && v.abs() > 1e-10)
+        {
+            return None;
+        }
+        let name = ["X", "Y", "Z"][axis];
+        let sign = if direction[axis] > 0. { "+" } else { "−" };
+        let x = origin[axis];
+        let reading = if x.to_string().len() <= 9 {
+            x.to_string()
+        } else {
+            format!("≈{x:.3}")
+        };
+        Some(format!("{name} {reading} mm toward {sign}{name}"))
+    }
+
     pub(super) fn hole_fields(&self, model: &FormModel<'_>) -> Vec<SolidFieldView> {
         use SolidField as F;
         let f = self.hole.as_ref().unwrap();
@@ -862,6 +917,33 @@ impl SolidForm {
                 true,
             ),
         ]);
+        if let (Some(saved), Some(current)) = (f.saved_start, self.current_hole_plane(model)) {
+            let describe = |source: &str, plane: PlaneBasis| {
+                let direction = if f.flip {
+                    plane.normal
+                } else {
+                    plane.normal.map(|v| -v)
+                };
+                Self::hole_start_text(plane.origin, direction)
+                    .map_or_else(|| source.to_owned(), |at| format!("{source} · {at}"))
+            };
+            rows.insert(
+                0,
+                (
+                    F::HoleStart,
+                    "Start of cut".into(),
+                    choice(
+                        if f.use_current { "current" } else { "saved" }.into(),
+                        &[
+                            ("saved", &describe("Saved", saved)),
+                            ("current", &describe("Face", current)),
+                        ],
+                    ),
+                    true,
+                    true,
+                ),
+            );
+        }
         let mut fields: Vec<_> = rows
             .drain(..)
             .map(|(field, label, value, visible, enabled)| SolidFieldView {

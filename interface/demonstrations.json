@@ -1515,7 +1515,7 @@
     },
     {
       "id": "browser-history",
-      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. Other feature settings, failures and recovery remain open.",
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. The Hole editor distinguishes a saved start from a changed support face. Other feature settings, failures and recovery remain open.",
       "state": "partial_entry_audit"
     },
     {

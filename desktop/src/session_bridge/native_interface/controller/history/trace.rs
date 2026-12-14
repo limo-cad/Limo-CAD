@@ -193,10 +193,22 @@ fn setting_text(setting: HistorySetting) -> String {
             entities,
             constraints,
         } => format!("Entities {entities} · Constraints {constraints}"),
-        HistorySetting::Hole { diameter, extent } => match extent {
-            HoleExtent::ThroughAll => format!("Ø{diameter} mm · Through all"),
-            HoleExtent::Distance { depth } => format!("Ø{diameter} mm · Depth {depth} mm"),
-        },
+        HistorySetting::Hole {
+            diameter,
+            extent,
+            saved_start,
+        } => {
+            let mut value = match extent {
+                HoleExtent::ThroughAll => format!("Ø{diameter} mm · Through all"),
+                HoleExtent::Distance { depth } => format!("Ø{diameter} mm · Depth {depth} mm"),
+            };
+            if let Some(start) = saved_start.and_then(|(origin, direction)| {
+                crate::native_forms::SolidForm::hole_start_text(origin, direction)
+            }) {
+                value.push_str(&format!("\nSaved start · {start}"));
+            }
+            value
+        }
         HistorySetting::Extrude(operation, extent) => {
             let op = match operation {
                 ExtrudeOperation::NewBody => "New body",

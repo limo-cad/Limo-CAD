@@ -34,7 +34,7 @@ Every lower opening measures Ø8.3 mm. A compass needs 4.15 mm. A through path a
 | B | 10.5 mm thick, closed on top | The lower opening ends inside. About 2.5 mm of material remains above it. A wider hole starting at the same place and cutting down would leave that material. |
 | C | 8 mm thick, open | Meets the drawing. Test the printed pair separately before promising a slide. |
 
-In this saved history **Hole1** starts at the old top, 8 mm from the bottom. **Through All** describes how far the cut goes in its direction. Changing **Extrude1** to 8 mm on A or B restores the order. Changing C to 10.5 mm reproduces B. For the longer order, the C3 design starts from the fixed bottom and cuts upward.
+In this saved history **Hole1** starts at the old top, 8 mm from the bottom. **Through All** describes how far the cut goes in its direction. Changing **Extrude1** to 8 mm on A or B restores the order. Changing C to 10.5 mm reproduces B. For the longer order, keep B at 10.5 mm. In Hole1 compare **Start of cut → Saved** at Z = 8 with **Face** at Z = 10.5. Choose Face and check the new path. Add another millimeter on top and test that repair again. The C3 design starts from the fixed bottom and cuts upward. Which choice tolerates a changing top?
 
 **Check the interior.** For an XY slice half a millimeter below each top, use offsets 6.75, 10 and 7.5 mm for A, B and C respectively. Along Y = 10 the section of B is solid across the entire 30 mm. The other two have a gap around X = 15. Use the circular edge for an accurate diameter. A sampled slice can round the boundary.
 
