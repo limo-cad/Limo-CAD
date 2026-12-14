@@ -604,6 +604,71 @@
       "observation": "No pair came within the limit at those times. I don’t have a smallest gap to show.",
       "action": "Raise Clearance to look farther out. Which turn would you check more closely?"
     },
+    "tip_wide": {
+      "title": "It stops at the entrance",
+      "observation": "The hole minus your trial pin is {gap} mm across. Those nominal sizes overlap.",
+      "action": "Could more depth help? I’d compare diameters first."
+    },
+    "tip_before_floor": {
+      "title": "Room before the floor",
+      "observation": "The floor is {end} mm in. Your tip reaches {reach} mm. That leaves {distance} mm in the model.",
+      "action": "Can the drawing settle what happens on a real print?"
+    },
+    "tip_before_exit": {
+      "title": "Still inside",
+      "observation": "Your tip reaches {reach} mm. The exit is at {end} mm. It needs another {distance} mm to come even.",
+      "action": "What would have to change for the tip to stick out?"
+    },
+    "tip_touches": {
+      "title": "Right at the floor",
+      "observation": "The goal and the floor are both {end} mm in. My pin can’t travel through the floor.",
+      "action": "Where would a little extra length go?"
+    },
+    "tip_flush": {
+      "title": "Even with the far face",
+      "observation": "The exit and your tip are both at {end} mm. Nothing projects beyond the guide.",
+      "action": "Could a cap grab enough axle here?"
+    },
+    "tip_short": {
+      "title": "The floor stops it",
+      "observation": "You asked for {reach} mm. I found a floor at {end} mm. That leaves the tip {distance} mm short.",
+      "action": "Would a thinner pin get through that floor?"
+    },
+    "tip_out": {
+      "title": "Beyond the exit",
+      "observation": "Your tip reaches {reach} mm. The exit is at {end} mm. That leaves {distance} mm outside.",
+      "action": "I haven’t checked the next part. What might the tip hit?"
+    },
+    "tip_retry": {
+      "title": "Change just one size",
+      "observation": "Keep your {reach} mm mark. In Gap rule, try a thinner pin.",
+      "action": "Predict where it will stop before trying Depth again."
+    },
+    "tip_digits": {
+      "title": "Can you see that gap?",
+      "observation": "The two lengths differ by {distance} mm. That can disappear in a picture or a rounded reading.",
+      "action": "Try exactly {end} mm. What changed in the words?"
+    },
+    "tip_floor_test": {
+      "title": "Look for a way out",
+      "observation": "A floor at {end} mm can stop even a narrow pin.",
+      "action": "Check the other face. Could you move the start of the cut and keep the width?"
+    },
+    "tip_change": {
+      "title": "Keep the same guide",
+      "observation": "The exit is {end} mm from the opening.",
+      "action": "Try that distance, then one more millimetre. Does the part outside grow too?"
+    },
+    "tip_bind": {
+      "title": "The tight pair matters",
+      "observation": "Nominally {gap} mm across. At the tight end the gap is {low} mm. Zero leaves no room. Below zero means overlap.",
+      "action": "Would changing the length fix that?"
+    },
+    "tip_room": {
+      "title": "Space across the hole",
+      "observation": "The nominal gap is {gap} mm. Even the tight pair leaves {low} mm across.",
+      "action": "That assumes round, aligned parts. What could make a printed pin stick?"
+    },
     "swaps_observe": {
       "title": "Which part would you keep?",
       "observation": "{source} · {known} of 4 pairs checked. {caught} caught.",
@@ -877,6 +942,10 @@
     "sweep_short": "question",
     "sweep_before": "curious",
     "sweep_unseen": "curious",
+    "tip_wide": "curious",
+    "tip_short": "curious",
+    "tip_digits": "question",
+    "tip_change": "question",
     "swaps_observe": "question",
     "swaps_unknown": "curious",
     "swaps_cross": "curious",

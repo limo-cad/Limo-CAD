@@ -143,9 +143,9 @@ pub(crate) enum Local {
     ExplainReading,
     LastCut,
     Sweep,
-    Swaps,
-    SwapLimits,
-    SwapCause,
+    FitResult,
+    FitLimits,
+    FitNext,
     BeforeFlag,
     TripResult,
     HowLong,
@@ -195,7 +195,7 @@ pub(super) struct Answers {
     cut_end: Option<(u64, Response)>,
     pub(super) cut: Option<Response>,
     pub(super) sweep: Option<[Response; 4]>,
-    pub(super) swaps: Option<[Response; 3]>,
+    pub(super) fit: Option<FitAdvice>,
     pub(super) plan: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -902,6 +902,65 @@ fn explain_display(reading: &measure::Reading) -> Response {
     )
 }
 
+#[derive(Clone)]
+pub(super) struct FitAdvice {
+    pub(super) labels: [&'static str; 3],
+    cards: [Response; 3],
+}
+
+fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
+    match question {
+        measure::FitQuestion::Swaps(table) => FitAdvice {
+            labels: ["My pairs", "Size limits", "What can we tell?"],
+            cards: swaps(table),
+        },
+        measure::FitQuestion::Depth(d) => FitAdvice {
+            labels: ["The tip", "Across", "What should I try?"],
+            cards: insertion(d),
+        },
+    }
+}
+
+fn insertion(d: measure::Insertion) -> [Response; 3] {
+    let key = if d.blocked {
+        "tip_wide"
+    } else if d.delta < 0. {
+        if d.floor {
+            "tip_before_floor"
+        } else {
+            "tip_before_exit"
+        }
+    } else if d.delta == 0. {
+        if d.floor {
+            "tip_touches"
+        } else {
+            "tip_flush"
+        }
+    } else if d.floor {
+        "tip_short"
+    } else {
+        "tip_out"
+    };
+    let next = if d.blocked {
+        "tip_retry"
+    } else if d.delta.abs() < 0.001 && d.delta != 0. {
+        "tip_digits"
+    } else if d.floor {
+        "tip_floor_test"
+    } else {
+        "tip_change"
+    };
+    let limits = if d.can_bind { "tip_bind" } else { "tip_room" };
+    let vars = &[
+        ("{end}", d.end),
+        ("{reach}", d.wanted),
+        ("{distance}", d.distance),
+        ("{gap}", d.across),
+        ("{low}", d.tight),
+    ];
+    [key, limits, next].map(|k| card(k, None, vars))
+}
+
 fn swaps(table: measure::Comparison) -> [Response; 3] {
     let [gap, tight, loose] = table.gaps;
     let cells = table.outcomes;
@@ -1010,7 +1069,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         gap: compare_rim(world, receipt, &mut trial),
         trial,
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
-        swaps: measure::swap_comparison(world, &receipt.owner, receipt.revision).map(swaps),
+        fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             annie_creative::drive::Brief::read(&s)?;
             let p = s.report.previous_sample?;
@@ -1109,7 +1168,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
             .is_some_and(|d| {
                 d.owner == *owner
                     && (!measure::active(world)
-                        || measure::swap_comparison(world, owner, d.revision).is_some())
+                        || measure::fit_question(world, owner, d.revision).is_some())
                     && !has_rejection(world, owner, d.revision)
                     && (!assembly::active(world)
                         || assembly::sweep(world, owner, d.revision).is_some())
@@ -1169,9 +1228,9 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         return Some((s.answers.clone(), answer, s.page));
     }
     let answer = match s.page {
-        Local::Swaps => &s.answers.swaps.as_ref()?[0],
-        Local::SwapLimits => &s.answers.swaps.as_ref()?[1],
-        Local::SwapCause => &s.answers.swaps.as_ref()?[2],
+        Local::FitResult => &s.answers.fit.as_ref()?.cards[0],
+        Local::FitLimits => &s.answers.fit.as_ref()?.cards[1],
+        Local::FitNext => &s.answers.fit.as_ref()?.cards[2],
         Local::Report => &s.answers.report,
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::History => &s.answers.history,
@@ -1314,8 +1373,8 @@ pub(super) fn act(
         let focus =
             annie_live::Focus::read(world, &receipt).ok_or("Wait for the model to finish")?;
         let mut answers = read(world, &receipt);
-        let page = if answers.swaps.is_some() {
-            Local::Swaps
+        let page = if answers.fit.is_some() {
+            Local::FitResult
         } else if answers.sweep.is_some() {
             Local::Sweep
         } else {

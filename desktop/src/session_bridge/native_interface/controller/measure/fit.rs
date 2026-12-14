@@ -5,7 +5,7 @@ use super::*;
 use limo_cad_interface::ControlInput;
 
 #[path = "reach.rs"]
-mod reach;
+pub(super) mod reach;
 #[path = "spacing.rs"]
 mod spacing;
 #[path = "swaps.rs"]
@@ -78,7 +78,7 @@ fn number(value: f64) -> String {
     if value == 0. {
         return "0".into();
     }
-    if !(0.0001..1e5).contains(&value.abs()) {
+    if !(0.000001..1e5).contains(&value.abs()) {
         return format!("{value:.3e}");
     }
     format!("{value:.6}")
@@ -123,14 +123,18 @@ struct Pair {
     pin: f64,
 }
 
+fn difference(a: f64, b: f64) -> f64 {
+    let n = a - b;
+    if n.abs() <= 8. * f64::EPSILON * a.max(b) {
+        0.
+    } else {
+        n
+    }
+}
+
 impl Pair {
     fn gap(&self) -> f64 {
-        let n = self.hole - self.pin;
-        if n.abs() <= 8. * f64::EPSILON * self.hole.max(self.pin) {
-            0.
-        } else {
-            n
-        }
+        difference(self.hole, self.pin)
     }
 
     // Keep a readable result if a worked subtraction would wrap or
@@ -256,6 +260,10 @@ fn dimension(text: &str) -> Option<f64> {
 }
 
 impl Study {
+    pub(super) fn insertion_visible(&self) -> bool {
+        self.rule.depth && self.rule.tried
+    }
+
     fn rule_answer(&self) -> String {
         match (Comparison::check(self), self.gaps()) {
             (Err(problem), _) => format!("{problem}\nTry 0.20 and 0.40 mm. Both ends count."),

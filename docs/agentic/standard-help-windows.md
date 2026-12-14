@@ -79,7 +79,9 @@ On a 6.30 mm opening with a 6 mm pin and ±0.10 on each diameter, try 0.20 throu
 
 In **Gap rule** choose **Depth**. You can try a depth before entering the two limits. Enter how far the tip must travel from the opening. **Try** shows a side view. The vertical line is your goal. The walls, pin thickness and colours are schematic. The lengths use one scale. **Reset** brings the pin back. Return to **Gap rule** to change the trial diameter.
 
-Try 9 mm on [GuideB](../../examples/annie/guide-ends/GuideB.limo) and [GuideC](../../examples/annie/guide-ends/GuideC.limo) from **Bottom**. In each, measure the inside rim and try an 8 mm pin in the 8.30 mm opening. The first tip stops 1 mm short at a flat floor. The second projects 1 mm beyond the exit. Check the space outside the guide before counting on that projection. The section checks an ideal straight, aligned pin and one passage. Other bodies, real deformation and a shoulder on the pin can change the answer.
+Try 9 mm on [GuideB](../../examples/annie/guide-ends/GuideB.limo) and [GuideC](../../examples/annie/guide-ends/GuideC.limo) from **Bottom**. In each, measure the inside rim and try an 8 mm pin in the 8.30 mm opening. GuideB has a floor at 8.0001 mm. The tip stops 0.9999 mm short. The second projects 1 mm beyond the exit. Check the space outside the guide before counting on that projection. The section checks an ideal straight, aligned pin and one passage. Other bodies, real deformation and a shoulder on the pin can change the answer.
+
+Try 8 mm in GuideB. A line in the picture may cover the remaining 0.0001 mm. Try 8.0001 mm and compare the words. With Annie enabled and Measure on the right, choose **Ask here** after **Try**. **The tip** compares the insertion and the far end. **Across** checks diameter limits. **What should I try?** offers another check. Changing the insertion, going back or choosing Reset retires the answer. No new score or model edit results.
 
 ### Will two pins fit at once?
 
