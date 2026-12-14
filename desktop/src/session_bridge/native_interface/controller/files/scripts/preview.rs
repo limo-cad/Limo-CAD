@@ -621,13 +621,11 @@ fn open_location(
     editor::retain_source_error(world);
     // A guide can replace its entire preview while moving between pages.
     // Keep the original return key, never a short-lived book or menu item.
-    let opener = world
-        .resource::<Files>()
-        .script
-        .preview
+    let preview = &world.resource::<Files>().script.preview;
+    let opener = preview
         .menu_opener
         .clone()
-        .or_else(|| handle.guide_menu_opener());
+        .or_else(|| handle.guide_opener(!preview.open));
     let navigation::Location::Lesson(location) = destination else {
         let navigation::Location::Index { page, focus } = destination else {
             unreachable!()

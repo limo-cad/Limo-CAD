@@ -1,5 +1,6 @@
 //! Search the same feature Help with Annie off. Choosing a guide only changes
 //! the preview. It never activates the tool that owns a book button.
+use super::super::super::super::assembly::studies;
 use super::super::super::super::chrome::{self, rect};
 use super::*;
 use limo_cad_help::guides;
@@ -19,6 +20,7 @@ pub(crate) enum Choice {
     Page(usize),
     Guide(&'static str),
     Step(&'static str, usize),
+    EditTime(Entity, u64),
     Results,
 }
 
@@ -312,6 +314,15 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
     hits
 }
 
+fn conflict(world: &World) -> Option<studies::TimeConflict> {
+    let p = &world.resource::<Files>().script.preview;
+    let (owner, book) = p.menu_opener.as_ref()?;
+    if !matches!(p.directory.guide, Some(("assembly_study", 0 | 3))) {
+        return None;
+    }
+    studies::time_conflict(world, owner, *book)
+}
+
 pub(super) fn choose(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -374,6 +385,32 @@ pub(super) fn choose(
                 d.hint_from = d.guide.map_or(0, |(_, n)| n);
             }
             d.guide = Some((id, step));
+        }
+        Choice::EditTime(field, revision) => {
+            if d.guide != Some(("assembly_study", 3)) {
+                return Err("Reopen the Motion study hint".into());
+            }
+            let owner = preview
+                .menu_opener
+                .as_ref()
+                .ok_or("Open Help from Motion")?
+                .0
+                .clone();
+            let live = conflict(world).is_some_and(|pair| {
+                pair.revision == revision && pair.rows.iter().any(|(_, e)| *e == Some(field))
+            });
+            if !live
+                || !handle.presented_focus_matches(&owner, None)
+                || handle
+                    .resolve_retained(limo_cad_interface::ControlKey(field.to_bits()))
+                    .is_err()
+            {
+                return Err("The draft changed. Reopen Motion study Help.".into());
+            }
+            close_to_origin(world);
+            interface_shell::fields::request_focus(world, field, &owner);
+            handle.request_redraw();
+            return Ok(json!({"help_open":false,"changed":false}));
         }
         Choice::Results => {
             d.guide = None;
@@ -450,6 +487,7 @@ pub(super) fn paint(
     let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
+        let conflict = conflict(world);
         let back = d.hint_from;
         let compact = space < 380.;
         let compare = step == 5 || (step == 3 && matches!(back, 4 | 5));
@@ -537,6 +575,14 @@ pub(super) fn paint(
             61,
         );
         card::emphasize(world, widgets, "task-stage");
+        let local = conflict.as_ref().map(|pair| {
+            let [a,b] = pair.rows.map(|(n,_)| n);
+            if step == 0 {
+                format!("Keys {a} and {b} share a time in your draft. Choose Stuck? to compare them. Fix the times, then Apply study.")
+            } else {
+                format!("Driver {} · Keys {a} and {b} both say {} s. For a pause, repeat a position at two times. For a turn, keep one key at that instant.",pair.driver,pair.seconds)
+            }
+        });
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
@@ -548,7 +594,7 @@ pub(super) fn paint(
             camera,
             "task-step",
             rect(x, below + 70., w, foot - below - 70.),
-            body,
+            local.as_ref().unwrap_or(body),
             if compact || w < 340. { 13. } else { 14. },
             61,
         );
@@ -611,6 +657,22 @@ pub(super) fn paint(
                 Choice::Results,
                 rect(x, foot + 41., w, 28.),
             )?;
+        } else if let Some(pair) =
+            conflict.filter(|p| step == 3 && p.rows.iter().any(|(_, e)| e.is_some()))
+        {
+            let half = (w - gap) * 0.5;
+            for (i, (row, field)) in pair.rows.into_iter().enumerate() {
+                if let Some(field) = field {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        &format!("Edit key {row} time"),
+                        Choice::EditTime(field, pair.revision),
+                        rect(x + i as f32 * (half + gap), foot + 41., half, 28.),
+                    )?;
+                }
+            }
         } else {
             widgets.colored_text(
                 world,
