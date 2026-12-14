@@ -1209,7 +1209,7 @@ impl NativeInterfaceHandle {
         let Some(scope) = shared.registry.frame().modal_stack.last() else {
             return Ok(false);
         };
-        let keys: Vec<_> = shared
+        let mut items: Vec<_> = shared
             .registry
             .frame()
             .controls
@@ -1221,22 +1221,32 @@ impl NativeInterfaceHandle {
                     .resolve_key(c.key, ControlInput::Click, &context)
                     .is_ok()
             })
-            .map(|c| c.key)
             .collect();
-        if keys.is_empty() {
+        // The registry is in screen row order. In the compact File menu,
+        // Down should finish the first column before moving to the next.
+        if scope == "file-menu" {
+            items.sort_by(|a, b| {
+                a.bounds
+                    .x
+                    .total_cmp(&b.bounds.x)
+                    .then(a.bounds.y.total_cmp(&b.bounds.y))
+            });
+        }
+        if items.is_empty() {
             return Ok(false);
         }
         let current = shared
             .focused
-            .and_then(|key| keys.iter().position(|candidate| *candidate == key));
+            .and_then(|key| items.iter().position(|item| item.key == key));
         let next = match (key.key.as_str(), current) {
             ("Home", _) | ("ArrowDown", None) => 0,
-            ("End", _) | ("ArrowUp", None) => keys.len() - 1,
-            ("ArrowDown", Some(index)) => (index + 1) % keys.len(),
-            ("ArrowUp", Some(index)) => (index + keys.len() - 1) % keys.len(),
+            ("End", _) | ("ArrowUp", None) => items.len() - 1,
+            ("ArrowDown", Some(index)) => (index + 1) % items.len(),
+            ("ArrowUp", Some(index)) => (index + items.len() - 1) % items.len(),
             _ => unreachable!(),
         };
-        set_focus(&mut shared, Some(keys[next]))?;
+        let target = items[next].key;
+        set_focus(&mut shared, Some(target))?;
         shared.revision = shared.revision.wrapping_add(1);
         drop(shared);
         (self.wake)();
