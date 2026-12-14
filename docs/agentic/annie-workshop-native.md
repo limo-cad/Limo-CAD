@@ -34,7 +34,7 @@ Choose **C2c → Read steps** or use the [one-page challenge](../../assets/annie
 
 ## Can we mix the boxes?
 
-Use **C3c → Read steps** or the [four-strip sheet](../../assets/annie/learning/output/pdf/can-we-mix-the-boxes.pdf). Match each pin to one hole. Before breaking up the sets, predict what will happen if someone sends the wrong spare. Agree on two to four boxes of total room, inclusive.
+Use **C3c → Read steps** or the [four-strip sheet](../../assets/annie/learning/output/pdf/can-we-mix-the-boxes.pdf). Match each pin to one hole. Before breaking up the sets, predict what will happen if someone sends the wrong spare. Agree on two to four boxes of total room, inclusive. In **Read steps**, try **A with X**, then **A with Y**. The squares show just the ends of each strip. Count the empty ones. **6 mm pins** tries two identical spares. On a short display use **See sheet** for the full strips.
 
 Choose **SlimPlate**, then **Top → Measure**. Pick the inner rim. In **Pin gap**, try 6 mm for the pin and 0.10 mm for both tolerances. Keep the measured hole and compare the extreme pairs with the strips. Open **LargerBore** from the same workbook page for the new order. [Partner prompts and counterexamples](../../assets/annie/learning/tutor/fit.md#c3c--can-we-mix-the-boxes) include a spare that can serve both guides.
 
