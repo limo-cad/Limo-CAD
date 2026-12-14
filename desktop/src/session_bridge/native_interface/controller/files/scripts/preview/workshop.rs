@@ -199,7 +199,7 @@ pub(super) fn choose(
                 return Err("Return to the worksheet first".into());
             }
             let export = match sheet(i)?.key {
-                "A2c" | "A2d" => Export::Cart,
+                "A2c" | "A2d" | "D1" => Export::Cart,
                 "F1" => Export::Lids,
                 "B2b" => Export::Shelves,
                 _ => return Err("Choose a worksheet with companion models".into()),
@@ -485,7 +485,7 @@ pub(super) fn paint(
                     let top = y + 30. + row as f32 * pitch;
                     let (mode, glyph) = if SHEETS[i].recipe.is_some() {
                         ("CAD job", interface_shell::ribbon::Icon::Box)
-                    } else if matches!(SHEETS[i].key, "A2c" | "A2d") {
+                    } else if matches!(SHEETS[i].key, "A2c" | "A2d" | "D1") {
                         ("3D kit", interface_shell::ribbon::Icon::Box)
                     } else if SHEETS[i].key.starts_with('P') {
                         ("Cutout", interface_shell::ribbon::Icon::Scissors)
@@ -575,13 +575,14 @@ pub(super) fn paint(
                 Choice::Kit,
                 rect(x + w * 0.70, foot + 30., w * 0.30, 28.),
             )?;
+            let kit_summary = kit::summary();
             widgets.colored_text(
                 world,
                 camera,
                 "workshop-save-status",
                 rect(x, foot + 61., w, 23.),
                 if message.is_empty() {
-                    "26 pages  ·  7 editable parts  ·  5 print meshes"
+                    &kit_summary
                 } else {
                     &message
                 },
@@ -690,7 +691,7 @@ pub(super) fn paint(
             }
             let (caption, choice) = match entry.key {
                 "B2b" => ("Save shelves", Choice::Companions(i)),
-                "A2c" | "A2d" => ("Save 3D kit", Choice::Companions(i)),
+                "A2c" | "A2d" | "D1" => ("Save 3D kit", Choice::Companions(i)),
                 _ => ("Save book", Choice::Save),
             };
             button(
@@ -717,6 +718,8 @@ pub(super) fn paint(
                 "Open OpeningA and OpeningB from Annie Cart Shop.".into()
             } else if entry.key == "A2d" {
                 "Open QuarterTurn from Annie Cart Shop.".into()
+            } else if entry.key == "D1" {
+                "Open slider-stop, then try Travel390.".into()
             } else if let Some(page) = entry.page {
                 format!("Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces.")
             } else {

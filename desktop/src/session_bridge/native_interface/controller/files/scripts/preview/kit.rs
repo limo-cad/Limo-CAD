@@ -31,6 +31,8 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("rounding", "OpeningB.limo"),
     companion!("frames", "QuarterTurn.limo"),
     companion!("frames", "TwoStops.limo"),
+    companion!(".", "slider-stop.limo"),
+    companion!("motion", "Travel390.limo"),
     companion!("FitLadder.3mf"),
     (
         "pin-fit-ladder.limo",
@@ -40,6 +42,19 @@ const KIT: &[(&str, &[u8])] = &[
         )),
     ),
 ];
+
+pub(super) fn summary() -> String {
+    let count = |extension: &str| {
+        KIT.iter()
+            .filter(|(name, _)| name.ends_with(extension))
+            .count()
+    };
+    format!(
+        "26 pages  ·  {} editable designs  ·  {} print meshes",
+        count(".limo"),
+        count(".3mf")
+    )
+}
 
 const SHELVES: &[(&str, &[u8])] = &[
     (
@@ -166,12 +181,18 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         save_kit(&root).unwrap();
         let folder = root.join("Annie Cart Shop");
-        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 15);
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 17);
+        assert_eq!(
+            summary(),
+            "26 pages  ·  11 editable designs  ·  5 print meshes"
+        );
         for name in [
             "OpeningA.limo",
             "OpeningB.limo",
             "QuarterTurn.limo",
             "TwoStops.limo",
+            "slider-stop.limo",
+            "Travel390.limo",
         ] {
             let path = folder.join(name);
             limo_cad_project_file::ProjectArchive::decode(std::fs::read(path).unwrap()).unwrap();
