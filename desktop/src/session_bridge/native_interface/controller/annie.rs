@@ -456,7 +456,13 @@ pub(crate) fn reduce(
             ) {
                 return Err("Choose a local question".into());
             }
-            return panel::discuss(world, handle, action, command);
+            let result = panel::discuss(world, handle, action, command)?;
+            if command == Command::Ask
+                && world.resource::<Interaction>().topic == Some(Topic::Reply)
+            {
+                bench::sample_requested(world, engine, bridge, &receipt);
+            }
+            return Ok(result);
         }
         let (shown, _) = current.assessment.ok_or("The task has changed")?;
         if tutor != Some(shown.1) || rejected.is_some() || current.page != 0 {

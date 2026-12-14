@@ -55,6 +55,7 @@ pub(in super::super) enum Query {
     Size(Size, f64),
     Reading { diameter: bool, mm: f64 },
     RotationX(Option<u8>),
+    SliderTime(f64),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -345,7 +346,7 @@ pub(in super::super) fn reply(
             };
             rim_card(query, p.actual, *pin_mm, &mut vars).unwrap_or(&BOOK.cards["unsupported"])
         }
-        Query::Reading { .. } => &BOOK.cards["unsupported"],
+        Query::Reading { .. } | Query::SliderTime(_) => &BOOK.cards["unsupported"],
         Query::Lesson("tool") => &BOOK.tools[goal],
         Query::Lesson("why") => match progress.1 {
             Phase::RetryPrediction => &BOOK.rethink[&activity.plan().id].prediction,
