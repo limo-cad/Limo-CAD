@@ -2768,8 +2768,21 @@ pub struct SweptCollisionEventDto {
     pub maximum_overlap_volume_mm3: f64,
 }
 
+/// A single placed pair at one sampled pose, distinct from a sweep's extrema.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SweptPairSampleDto {
+    pub time_seconds: f64,
+    pub pair: InterferencePairResultDto,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SweptCollisionReportDto {
+    /// One earliest flagged pair. Tied events remain in the full event list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_flag: Option<SweptPairSampleDto>,
+    /// The same two bodies at the immediately preceding sample, when available.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_sample: Option<SweptPairSampleDto>,
     pub exact: bool,
     pub sample_count: u32,
     pub events: Vec<SweptCollisionEventDto>,

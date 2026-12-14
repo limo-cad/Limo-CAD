@@ -135,6 +135,122 @@ fn swept_sample(event: &SweptCollisionEventDto) -> String {
     )
 }
 
+fn sample_line(label: &str, sample: limo_cad_sketch::SweptPairSampleDto) -> String {
+    let pair = sample.pair;
+    let value = if pair.interfering {
+        format!("overlap {} mm³", quantity(pair.overlap_volume_mm3))
+    } else if pair.minimum_clearance_mm <= 1e-7 {
+        "zero gap within tolerance".into()
+    } else {
+        format!("gap {} mm", quantity(pair.minimum_clearance_mm))
+    };
+    format!("{label} {:.4} s · {value}", sample.time_seconds)
+}
+
+fn comparison(
+    p: &mut Paint<'_>,
+    s: &State,
+    y: f32,
+    width: f32,
+    blocked: bool,
+    showing: Option<f64>,
+) -> Result<(), String> {
+    let Some(report) = &s.swept else {
+        return Ok(());
+    };
+    let Some(first) = report.first_flag else {
+        return Ok(());
+    };
+    let pair = first.pair;
+    let label = format!(
+        "O{}/B{} ↔ O{}/B{}   ·   First warning",
+        pair.occurrence_a.0, pair.body_a.0, pair.occurrence_b.0, pair.body_b.0
+    );
+    p.text("sample-pair", &label, (12., y, width - 24., 18.), 10.);
+    let previous = match report.previous_sample {
+        Some(sample) => sample_line("Before", sample),
+        None if first.time_seconds == 0. => "Already at the limit or closer at the start.".into(),
+        None => "Previous distance unavailable.".into(),
+    };
+    p.text(
+        "sample-before",
+        &previous,
+        (12., y + 20., width - 24., 18.),
+        10.,
+    );
+    p.text(
+        "sample-flag",
+        &sample_line("Flag", first),
+        (12., y + 40., width - 24., 18.),
+        10.,
+    );
+    let half = (width - 30.) / 2.;
+    for (key, label, caption, earlier, x, sample) in [
+        (
+            "previous-sample",
+            "View previous sample",
+            "View before",
+            true,
+            12.,
+            report.previous_sample,
+        ),
+        (
+            "flagged-sample",
+            "View first flagged sample",
+            "View flag",
+            false,
+            18. + half,
+            Some(first),
+        ),
+    ] {
+        p.button(
+            (key, label, Some(caption)),
+            Command::ViewSample {
+                generation: s.swept_generation,
+                earlier,
+            },
+            (x, y + 62., half, 28.),
+            None,
+            (
+                blocked || sample.is_none(),
+                showing.map(|time| sample.is_some_and(|v| v.time_seconds == time)),
+            ),
+            Field::None,
+        )?;
+    }
+    Ok(())
+}
+
+pub(in super::super) fn preview(
+    p: &mut Paint<'_>,
+    s: &State,
+    showing: Option<f64>,
+    width: f32,
+) -> Result<f32, String> {
+    p.heading("sample-title", "SWEEP PREVIEW", Icon::Activity, 8., width);
+    p.button(
+        ("sample-back", "Return to sweep", Some("← Return to sweep")),
+        Command::EndSample,
+        (10., 32., width - 20., 28.),
+        None,
+        (false, None),
+        Field::None,
+    )?;
+    let at = showing.map_or_else(
+        || "Loading pose…".into(),
+        |time| format!("Showing {time:.4} s · Study path only"),
+    );
+    p.text("sample-time", &at, (10., 66., width - 20., 18.), 10.);
+    comparison(p, s, 90., width, false, showing)?;
+    p.text(
+        "sample-note",
+        "These poses follow the drive. Contact stops and braking are outside this sweep.",
+        (10., 190., width - 20., 40.),
+        10.,
+    );
+    Ok(232.)
+}
+
 pub(in super::super) fn paint(
     p: &mut Paint<'_>,
     s: &mut State,
@@ -399,11 +515,18 @@ pub(in super::super) fn paint(
         }
     }
     if let Some(report) = &s.swept {
+        let compare = report.first_flag.is_some();
+        let show_events = !compare || !s.stop_first || report.events.len() > 1;
+        let rows = if show_events {
+            report.events.len().min(8)
+        } else {
+            0
+        };
         p.card(
             "swept-result-card",
             y - 4.,
             width,
-            56. + 56. * report.events.len().min(8) as f32,
+            56. + 56. * rows as f32 + if compare { 98. } else { 0. },
         );
         p.text(
             "swept-result-title",
@@ -423,7 +546,12 @@ pub(in super::super) fn paint(
             10.,
         );
         y += 28.;
-        for (i, event) in report.events.iter().take(8).enumerate() {
+        if compare {
+            let unavailable = blocked || super::super::super::measure::active(p.world);
+            comparison(p, s, y, width, unavailable, None)?;
+            y += 98.;
+        }
+        for (i, event) in report.events.iter().take(rows).enumerate() {
             p.text(
                 &format!("swept-event-{i}"),
                 &swept_sample(event),

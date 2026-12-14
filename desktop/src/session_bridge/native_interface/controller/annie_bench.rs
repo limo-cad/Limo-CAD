@@ -142,6 +142,8 @@ pub(crate) enum Local {
     Report,
     ExplainReading,
     LastCut,
+    Sweep,
+    BeforeFlag,
     TryCut,
     Sight,
     Square,
@@ -186,6 +188,7 @@ pub(super) struct Answers {
     trace: Option<u64>,
     cut_end: Option<(u64, Response)>,
     pub(super) cut: Option<Response>,
+    pub(super) sweep: Option<[Response; 2]>,
     gap: Response,
     trial: Option<section_review::Trial>,
     pub(super) selection: Option<MeasurementSelection>,
@@ -923,6 +926,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
+        sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         cut: section_review::last_cut(world, receipt).map(|cut| Response {
             text: Finding {
                 title: cut.title.clone(),
@@ -1001,13 +1005,17 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
         && !measure::active(world)
         && !body_appearance::comparing(world)
         && measure::available(world)
-        && !assembly::active(world)
         && !presentation::lesson_running(world, owner)
         && native_viewport::annie_review_visible(world, &owner.document_id, None)
         && !worker::busy(world)
         && world
             .get_resource::<NativeRenderedDocument>()
-            .is_some_and(|d| d.owner == *owner && !has_rejection(world, owner, d.revision))
+            .is_some_and(|d| {
+                d.owner == *owner
+                    && !has_rejection(world, owner, d.revision)
+                    && (!assembly::active(world)
+                        || assembly::sweep(world, owner, d.revision).is_some())
+            })
 }
 
 pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
@@ -1067,6 +1075,8 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::History => &s.answers.history,
         Local::LastCut => s.answers.cut.as_ref()?,
+        Local::Sweep => &s.answers.sweep.as_ref()?[0],
+        Local::BeforeFlag => &s.answers.sweep.as_ref()?[1],
         Local::Gap => &s.answers.gap,
         _ => &s.answers.pick,
     };
@@ -1200,25 +1210,29 @@ pub(super) fn act(
         let focus =
             annie_live::Focus::read(world, &receipt).ok_or("Wait for the model to finish")?;
         let mut answers = read(world, &receipt);
-        trace_history(world, engine, bridge, &receipt, &mut answers)?;
-        let block = answers
-            .selection
-            .as_ref()
-            .and_then(|pick| intent::Block::read(world, engine, bridge, &receipt, pick));
-        answers.study = intent::Study::open(world, &receipt, block);
-        if block.is_none()
-            && answers
+        let page = if answers.sweep.is_some() {
+            Local::Sweep
+        } else {
+            trace_history(world, engine, bridge, &receipt, &mut answers)?;
+            let block = answers
                 .selection
                 .as_ref()
-                .is_some_and(|s| matches!(s.target, MeasurementTarget::Body))
-            && world.remove_resource::<Pending>().is_some()
-        {
-            answers.pick = simple("different_block");
-        }
-        let page = if answers.study.report().is_some() {
-            Local::Compare
-        } else {
-            Local::Pick
+                .and_then(|pick| intent::Block::read(world, engine, bridge, &receipt, pick));
+            answers.study = intent::Study::open(world, &receipt, block);
+            if block.is_none()
+                && answers
+                    .selection
+                    .as_ref()
+                    .is_some_and(|s| matches!(s.target, MeasurementTarget::Body))
+                && world.remove_resource::<Pending>().is_some()
+            {
+                answers.pick = simple("different_block");
+            }
+            if answers.study.report().is_some() {
+                Local::Compare
+            } else {
+                Local::Pick
+            }
         };
         let answers = Arc::new(answers);
         world.insert_resource(Session {

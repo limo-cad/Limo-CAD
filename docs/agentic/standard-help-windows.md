@@ -299,6 +299,10 @@ On a copy of Travel390, choose **Assembly → ASSEMBLY → Inspect**. Set **Clea
 | 50 | 0 mm | 0.78 s | Touching within tolerance, no overlap found |
 | 20 | 0 mm | 0.80 s | 8 mm³ overlap |
 
+Use **View before** and **View flag** on the first pair. At 20 Hz compare 0.65 s (0.65 mm) with 0.70 s (0.40 mm). At 50 Hz compare 0.66 s (0.60 mm) with 0.68 s (0.50 mm). The second flag meets a requirement of *at least* 0.50 mm in this model. Preview shows the drive path without contact stops or braking. **Return to sweep** restores the parked geometry and keeps the result. A flag at zero has no earlier sample. When there is no flag, increasing the sample rate can expose a missed crossing.
+
+With Annie enabled, **Ask here** on the completed sweep explains the warning. **What next?** gives the earlier reading when available. Changing a limit, rate, study or document retires the old answer.
+
 With stopping off, a pair can appear at several times. First and last mark sampled observations. They cannot establish uninterrupted contact. Return with **Model**. The `standard_help_swept_clearance` test checks the two rates with the local CAD operation and captures each result.
 
 ## Windows measurement trials, 13 December 2026

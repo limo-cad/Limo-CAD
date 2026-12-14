@@ -1,8 +1,9 @@
 //! One exact swept-interference implementation for desktop and headless MCP.
-use crate::{exact_interference_report, OcctKernel};
+use crate::{exact_interference_report, exact_pair_result, OcctKernel};
 use limo_cad_sketch::{
-    AssemblyDocumentDto, InterferenceCheckRequestDto, SampleMotionStudyRequestDto, SketchManager,
-    SweptCollisionEventDto, SweptCollisionReportDto, SweptCollisionRequestDto,
+    AssemblyDocumentDto, InstanceBodyPoseDto, InterferenceCheckRequestDto,
+    SampleMotionStudyRequestDto, SketchManager, SweptCollisionEventDto, SweptCollisionReportDto,
+    SweptCollisionRequestDto, SweptPairSampleDto,
 };
 use std::collections::BTreeMap;
 
@@ -29,6 +30,9 @@ pub fn exact_swept_collision_document(
     let (count, duration) = validate_swept_source(document, request)?;
     let mut events = BTreeMap::<(u64, u64, u64, u64), SweptCollisionEventDto>::new();
     let mut sample_count = 0;
+    let mut previous: Option<(f64, Vec<InstanceBodyPoseDto>)> = None;
+    let mut first_flag = None;
+    let mut previous_sample = None;
     for index in 0..count {
         let time = (index as f64 / request.sample_rate_hz).min(duration);
         let sample = document.sample_motion_study(
@@ -56,6 +60,27 @@ pub fn exact_swept_collision_document(
             .into_iter()
             .filter(|p| p.interfering || p.below_clearance)
         {
+            if first_flag.is_none() {
+                first_flag = Some(SweptPairSampleDto {
+                    time_seconds: time,
+                    pair,
+                });
+                // The previous pair is commonly outside the broad phase. Measure
+                // it directly on the same detached solids, without widening the
+                // threshold for every other body or guessing from the driver.
+                previous_sample = previous.take().and_then(|(time_seconds, poses)| {
+                    let find = |occurrence, body| {
+                        poses.iter().find(|p| {
+                            p.visible && p.occurrence_id == occurrence && p.body_id == body
+                        })
+                    };
+                    let a = find(pair.occurrence_a, pair.body_a)?;
+                    let b = find(pair.occurrence_b, pair.body_b)?;
+                    let pair =
+                        exact_pair_result(kernel, a, b, request.clearance_threshold_mm).ok()?;
+                    Some(SweptPairSampleDto { time_seconds, pair })
+                });
+            }
             let key = (
                 pair.occurrence_a.0,
                 pair.body_a.0,
@@ -81,6 +106,9 @@ pub fn exact_swept_collision_document(
                     maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
                 });
         }
+        if first_flag.is_none() {
+            previous = Some((time, sample.solution.instance_body_poses));
+        }
         if request.stop_at_first && !events.is_empty() {
             break;
         }
@@ -88,6 +116,8 @@ pub fn exact_swept_collision_document(
     let mut events = events.into_values().collect::<Vec<_>>();
     events.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
     Ok(SweptCollisionReportDto {
+        first_flag,
+        previous_sample,
         exact: true,
         sample_count,
         events,

@@ -142,6 +142,13 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             });
         }
         rows.push(first);
+        if v.sweep {
+            rows.push(vec![
+                ("This sweep", Annie(Here(Local::Sweep))),
+                ("What next?", Annie(Here(Local::BeforeFlag))),
+            ]);
+            return rows;
+        }
         let angles = v.turn == Some(bench::Turn::Angles);
         rows.push(vec![
             (

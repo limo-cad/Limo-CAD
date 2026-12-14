@@ -72,6 +72,34 @@ impl Default for State {
     }
 }
 impl State {
+    pub(super) fn sample(&self, generation: u64, earlier: bool) -> Result<(u64, f64), String> {
+        let report = self
+            .swept
+            .as_ref()
+            .filter(|_| self.swept_generation == generation)
+            .ok_or("Run the sweep again to view a sample")?;
+        let sample = if earlier {
+            report.previous_sample
+        } else {
+            report.first_flag
+        }
+        .ok_or("No sample available at that time")?;
+        Ok((
+            self.study.ok_or("Select a motion study")?,
+            sample.time_seconds,
+        ))
+    }
+
+    pub(super) fn sweep(&self, units: UnitSystem) -> Option<Sweep<'_>> {
+        let report = self.swept.as_ref().filter(|report| report.exact)?;
+        Some(Sweep {
+            generation: self.swept_generation,
+            report,
+            limit: self.clearance(units).ok()?,
+            rate: self.sample_rate().ok()?,
+        })
+    }
+
     pub(super) fn for_pins() -> Self {
         Self {
             clearance: MeasurementInput::new(DimensionKind::Length, 0.4, UnitSystem::Mm),

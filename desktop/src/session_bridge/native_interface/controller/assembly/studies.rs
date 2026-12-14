@@ -50,6 +50,8 @@ struct Picker {
 }
 #[derive(Default)]
 pub(super) struct State {
+    // Inspect borrows playback without replacing the open study or its draft.
+    pub(super) review: Option<(u64, f32)>,
     selected: Option<u64>,
     form: Option<Form>,
     validation: Option<Result<limo_cad_sketch::MotionStudyDto, String>>,
@@ -72,6 +74,7 @@ impl State {
         self.started = None;
         self.next_frame = None;
         self.original = None;
+        self.review = None;
         self.evaluation = None;
         self.time = 0.;
         self.choice = None;
@@ -102,6 +105,7 @@ pub(super) fn restore(
     owner: &DocumentContext,
 ) -> Result<(), String> {
     s.cancel_export();
+    s.review = None;
     if let Some(original) = s.original.take() {
         let (id, _, mut view, _) = native_viewport::interface_view_snapshot(world);
         if id == owner.document_id {
@@ -138,6 +142,37 @@ pub(crate) fn cancel(
     world.insert_resource(b);
     result
 }
+pub(super) fn view_sample(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+    s: &mut State,
+    study: u64,
+    time: f64,
+    scroll: f32,
+) -> Result<Value, String> {
+    s.review.get_or_insert((study, scroll));
+    s.evaluation = None;
+    let result = evaluate(world, owner, revision, s, time);
+    if result.is_err() {
+        restore(world, s, owner)?;
+    }
+    result
+}
+
+impl State {
+    pub(super) fn sample_time(&self) -> Option<f64> {
+        self.evaluation.as_ref().map(|e| e.sample.time_seconds)
+    }
+
+    fn owns_preview(&self, tab: Tab, study: u64) -> bool {
+        match self.review {
+            Some((id, _)) => tab == Tab::Inspect && id == study,
+            None => tab == Tab::Motion && self.selected == Some(study),
+        }
+    }
+}
+
 fn evaluate(
     world: &mut World,
     owner: &DocumentContext,
@@ -145,11 +180,15 @@ fn evaluate(
     s: &mut State,
     time: f64,
 ) -> Result<Value, String> {
-    let study = s.selected.ok_or("Create a motion study")?;
+    let study = s
+        .review
+        .map(|(id, _)| id)
+        .or(s.selected)
+        .ok_or("Create a motion study")?;
     if s.original.is_none() {
         s.original = Some(native_viewport::interface_view_snapshot(world).2);
     }
-    let previous = s.evaluation.as_ref().map(|e| e.sample.time_seconds);
+    let previous = s.sample_time();
     s.serial = s.serial.wrapping_add(1);
     let serial = s.serial;
     let query_owner = owner.clone();
@@ -158,7 +197,7 @@ fn evaluate(
         world,
         owner.clone(),
         revision,
-        json!({"study_id":study,"time_seconds":time,"previous_time_seconds":previous,"enforce_contacts":true}),
+        json!({"study_id":study,"time_seconds":time,"previous_time_seconds":previous,"enforce_contacts":s.review.is_none()}),
         |finished| Ok((finished, ())),
         move |world, services, result| {
             adopt_evaluation(
@@ -186,7 +225,7 @@ fn adopt_evaluation(
         if current!=revision { return Err("Motion study changed during playback".into()); }
         let mut b=world.remove_resource::<Browser>().ok_or("Assembly browser closed")?;
         let result=(|| {
-            if b.owner.as_ref()!=Some(owner)||b.revision!=revision||!b.enabled||b.tab!=Tab::Motion||b.studies.serial!=serial||b.studies.selected!=Some(study) { return Err("Motion preview was superseded".into()); }
+            if b.owner.as_ref()!=Some(owner)||b.revision!=revision||!b.enabled||b.studies.serial!=serial||!b.studies.owns_preview(b.tab,study) { return Err("Motion preview was superseded".into()); }
             let s=&mut b.studies;
             match result {
                 Ok(finished)=> {

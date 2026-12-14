@@ -124,6 +124,7 @@ pub(super) struct Focus {
     measurement_generation: Option<u64>,
     last_measurement: Option<u64>,
     last_cut: Option<u64>,
+    sweep_generation: Option<u64>,
 }
 
 impl Focus {
@@ -166,6 +167,8 @@ impl Focus {
             rejection: annie::rejection_id(world, receipt),
             measurement_generation: measure::annie_generation(world, receipt),
             last_cut: section_review::last_cut(world, receipt).map(|c| c.generation),
+            sweep_generation: assembly::sweep(world, &receipt.owner, receipt.revision)
+                .map(|s| s.generation),
             last_measurement: world
                 .get_resource::<LastMeasurement>()
                 .filter(|last| last.receipt == *receipt)

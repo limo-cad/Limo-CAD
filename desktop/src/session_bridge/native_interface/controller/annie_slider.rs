@@ -6,6 +6,65 @@ use limo_cad_sketch::{
 };
 use limo_cad_solid::SolidSceneDto;
 
+pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 2] {
+    let quantity = |value: f64| {
+        if value > 0. && value < 0.000001 {
+            "under 0.000001".to_string()
+        } else {
+            mm(value)
+        }
+    };
+    let Some(first) = s.report.first_flag else {
+        return [
+            card(
+                "sweep_clear",
+                None,
+                &[
+                    ("{count}", s.report.sample_count.to_string()),
+                    ("{limit}", quantity(s.limit)),
+                ],
+            ),
+            simple("sweep_missed"),
+        ];
+    };
+    let pair = first.pair;
+    let answer = if pair.interfering {
+        "sweep_overlap"
+    } else if pair.minimum_clearance_mm <= 1e-7 {
+        "sweep_touch"
+    } else if (s.limit - pair.minimum_clearance_mm).abs() <= 1e-7 {
+        "sweep_equal"
+    } else {
+        "sweep_short"
+    };
+    let next = match s.report.previous_sample {
+        Some(before) => card(
+            "sweep_before",
+            None,
+            &[
+                ("{time}", format!("{:.4}", before.time_seconds)),
+                ("{gap}", quantity(before.pair.minimum_clearance_mm)),
+                ("{rate}", mm(s.rate)),
+            ],
+        ),
+        None if first.time_seconds == 0. => simple("sweep_start"),
+        None => simple("sweep_missed"),
+    };
+    [
+        card(
+            answer,
+            None,
+            &[
+                ("{time}", format!("{:.4}", first.time_seconds)),
+                ("{gap}", quantity(pair.minimum_clearance_mm)),
+                ("{limit}", quantity(s.limit)),
+                ("{volume}", quantity(pair.overlap_volume_mm3)),
+            ],
+        ),
+        next,
+    ]
+}
+
 pub(super) fn question(input: &str) -> Option<Query> {
     let line = input
         .trim()

@@ -1588,6 +1588,8 @@ impl SketchManager {
                 let mut result = events.into_values().collect::<Vec<_>>();
                 result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
                 return Ok(SweptCollisionReportDto {
+                    first_flag: None,
+                    previous_sample: None,
                     exact: false,
                     sample_count: index + 1,
                     events: result,
@@ -1597,6 +1599,8 @@ impl SketchManager {
         let mut result = events.into_values().collect::<Vec<_>>();
         result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
         Ok(SweptCollisionReportDto {
+            first_flag: None,
+            previous_sample: None,
             exact: false,
             sample_count: count,
             events: result,
