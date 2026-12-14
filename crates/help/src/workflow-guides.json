@@ -625,9 +625,9 @@
       "Check again after any move. Save the view to keep it or discard the edits. Verify orientation and settings in the slicer."
     ],
     "fix": "Outside the bed? Review the proposed move before applying it to the draft. If the group is too big, check its size and the bed.",
-    "change": "Would rotating the part change the modeled gap or only how it prints?",
+    "change": "Turn both parts together as one group. What happens to their gap in CAD? Could the printed fit change?",
     "art": "plate",
-    "answer": "Turning both parts together preserves the geometric gap. Printed surfaces can vary with orientation."
+    "answer": "The CAD gap stays the same. Printed surfaces can vary with orientation. Moving just one part can change the gap."
   },
   {
     "id": "print_fit",

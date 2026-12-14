@@ -127,7 +127,7 @@ With Annie off, open **Help → Find a tool → 3D print layout and preflight**.
 
 Try X **1000 mm** and Y **10 mm**. Predict whether the circle is still 6.3 mm across and whether this placement will work. Choose **Check print layout**. Look for one instance and the `outside_bed` issue. A change to the view can put the body outside the usable bed without changing the hole.
 
-- Change X to **10 mm** and check again. Or read **Proposed correction**, apply the group move to the draft and check it again.
+- Change X to **10 mm** and check again. Or read **Proposed correction**. The signed X, Y and Z amounts tell you how far the group would move along the world axes in millimeters. They are changes to the current placement. Apply the move to the draft and check again.
 - Look for **No layout issues found**. This result concerns the placement. It cannot establish printed clearance, surface quality or a slicer's settings.
 - Choose **Discard edits**, then **Close**. The Windows case `standard_help_print_layout` compares the model before, during and after each route. No slicer or printer is required.
 

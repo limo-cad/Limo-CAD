@@ -3216,6 +3216,11 @@ fn standard_help_walkthroughs() {
                 "Everyday · Design History and rollback",
                 "missing-hole",
             ),
+            (
+                "outside the bed",
+                "Everyday · 3D print layout and preflight",
+                "print-layout",
+            ),
             ("joint", "Assembly · Joint", "joint"),
             ("pocket", "CAM · 2D pocket", "pocket"),
             (
@@ -3264,6 +3269,8 @@ fn standard_help_walkthroughs() {
             t.click(&["Compare"]);
             if file == "baseline" {
                 t.capture("compare");
+            } else if file == "print-layout" {
+                t.capture("print-comparison");
             }
             t.click(&["Stuck?"]);
             if file == "baseline" {
@@ -3655,6 +3662,12 @@ fn layout_report(t: &mut Trial, name: &str, issue: bool) {
             .as_str()
             .unwrap()
             .ends_with("Check the draft again."));
+        let movement = layout_row(t, "Move group by · occurrence 1");
+        let delta = movement["value"].as_str().unwrap();
+        assert_eq!(
+            delta,
+            "World axes (mm)   X -1000.00000   Y -10.00000   Z +0.00000"
+        );
         t.capture(&format!("{name}-proposal"));
     } else {
         assert_eq!(result("Layout check"), "No layout issues found");
@@ -3692,6 +3705,9 @@ fn standard_help_print_layout() {
             layout_report(t, "outside", true);
             assert_eq!(t.model(), before);
             if automatic {
+                t.click(&["More named-view fields"]);
+                pause(300);
+                t.capture("outside-apply");
                 t.click(&["Apply proposed group corrections to draft"]);
                 pause(450);
                 assert!(t.control(&["Check print layout"], None).is_some());
