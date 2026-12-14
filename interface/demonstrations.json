@@ -1555,8 +1555,8 @@
     },
     {
       "id": "assembly-dynamic-panels",
-      "scope": "Explicit native Structure, joint-definition/motion, named positions, motion-study and Inspect behaviors reconciled after fresh rendered UI discovery.",
-      "state": "pending_entry_audit"
+      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Structure, joint definition, named positions, study edits and Inspect still need independent reconciliation.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "measure",

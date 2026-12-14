@@ -1993,6 +1993,105 @@ fn ladder(t: &mut Trial) {
     t.export("FitLadder");
 }
 
+#[test]
+#[ignore = "D1 checks sampled contact times, two editable drives and the native timeline on private copies"]
+fn annie_motion_samples() {
+    private_run("axle", |t| {
+        let before = t.model();
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.sheet("D1 · Room for the banner", "d1");
+        assert!(t.control(&["Save 3D kit"], None).is_some());
+        t.click(&["Contents"]);
+        t.click(&["Help guides"]);
+        t.click(&["Close example"]);
+        assert_eq!(before, t.model());
+    });
+    private_display("slider-stop", "light", 1.5, motion);
+    private_run("motion/Travel390", |t| {
+        check_shorter_trip(t);
+        let unchanged = t.model();
+        let current = t.ui("inspect", json!({}));
+        let menu = group_control(&current["ui"], "Assembly");
+        t.ui("key", json!({"target":menu["id"],"key":"Enter"}));
+        pause(350);
+        let opened = t.ui("inspect", json!({}));
+        let assembly = opened["ui"]["surfaces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|s| s["name"] == "workbench-menu")
+            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+            .find(|c| {
+                c["label"] == "ASSEMBLY" && c["disabled"] != true && !c["expanded"].is_boolean()
+            })
+            .unwrap();
+        t.ui("click", json!({"target":assembly["id"]}));
+        pause(300);
+        t.click(&["Assembly Motion"]);
+        t.capture("motion");
+        let times = t
+            .control(&["Motion study time"], None)
+            .expect("timeline visible");
+        t.ui("set_value", json!({"target":times,"value":"0.75"}));
+        t.capture("time075");
+        t.click(&["Stop motion study"]);
+        pause(300);
+        t.click(&["Back to model browser"]);
+        pause(300);
+        assert_eq!(t.model(), unchanged);
+
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    });
+}
+
+fn check_shorter_trip(t: &mut Trial) {
+    let before = t.model();
+    let study = &before["assembly"]["motion_studies"][0];
+    assert_eq!(study["drivers"][0]["law"]["initial_value"], 3.9);
+    for (when, expected) in [
+        (0.0, 3.9),
+        (0.55, 1.15),
+        (0.58, 1.0),
+        (0.60, 0.90),
+        (0.65, 0.65),
+        (0.68, 0.50),
+        (0.70, 0.40),
+        (0.75, 0.15),
+        (0.78, 0.),
+        (0.80, -0.10),
+        (1., -1.1),
+    ] {
+        let eval = t.tool(
+            "assembly_evaluate_motion_study",
+            json!({"study_id":study["id"],"time_seconds":when}),
+        );
+        let offset = eval["sample"]["joint_motions"][0]["linear_offset_mm"]
+            .as_f64()
+            .unwrap();
+        assert!(
+            (offset - expected).abs() < 1e-6,
+            "time {when} expected {expected} saw {offset}"
+        );
+        assert_eq!(eval["sample"]["solution"]["solved"], true);
+    }
+    for (hz, limit, expected) in [
+        (20, 0.5, 0.70),
+        (50, 0.5, 0.68),
+        (20, 0.0, 0.80),
+        (50, 0.0, 0.78),
+    ] {
+        let check=t.tool("assembly_swept_collision_check",json!({"study_id":study["id"],"sample_rate_hz":hz,"clearance_threshold_mm":limit,"stop_at_first":false}));
+        assert_eq!(check["exact"], true);
+        let first = &check["events"][0];
+        let start = first["first_time_seconds"].as_f64().unwrap();
+        let volume = first["maximum_overlap_volume_mm3"].as_f64().unwrap();
+        eprintln!("{hz} Hz, {limit} mm clearance threshold first sampled at {start} s");
+        assert!((start - expected).abs() < 1e-6 && (volume - 88.).abs() < 1e-5);
+        assert_eq!(t.model(), before);
+    }
+}
+
 fn motion(t: &mut Trial) {
     let before = t.model();
     let study = &before["assembly"]["motion_studies"][0];
