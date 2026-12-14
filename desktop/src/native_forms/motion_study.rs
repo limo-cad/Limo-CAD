@@ -110,8 +110,8 @@ impl Driver {
                 .find(|pair| pair[0].time_seconds == pair[1].time_seconds)
             {
                 return Err(format!(
-                    "Two keys at {} s on {}. Change one time or remove a key.",
-                    pair[0].time_seconds, self.name
+                    "Two keys at {} s. Change one time or remove a key.",
+                    pair[0].time_seconds
                 ));
             }
             MotionDriverLawDto::Keyframes { keyframes }

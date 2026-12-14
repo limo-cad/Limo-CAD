@@ -16,6 +16,10 @@
 
 **Would a faster camera change the decision?** Try **D1b · Did the scanner miss it?** after D1 or before introducing a motor formula. Give the designer [the recording sheet](../../assets/annie/learning/output/pdf/did-the-scanner-miss-it.pdf). Ask a partner to [keep the key out of sight](../../assets/annie/learning/tutor/motion.md#d1b). Each trip opens as a separate editable copy. The fourth changes the timing.
 
+**How long does the reader need?** Take [ScanA](../../examples/annie/motion/ScanA.limo) or a two-body slide of your own. Check a lower clearance limit in Inspect. On A use 0.50 mm and 40 samples per second. Turn on Annie. Choose **Ask here → Plan two drives**. Decide whether staying above that limit solves the whole problem. **Build in Creative** tries two editable copies with a straight approach from the starting position to the sample before the warning. Open one from **Ideas**, use **View motion**, save it under a new name and return to the source for the other. In a narrow window **Exit** turns off Creative.
+
+Compare the drives at 0.80 mm with stopping off and 200 samples per second. Can the reader have 0.10 s in range and still be home by one second? Try 0.20 s. Check the longest run and the turns. For a single active slide with one non-looping study, this proposal needs two distinct solved positions, a clear sample after time zero before the warning, no active contacts or gearing and at most 500 sampling intervals. Results describe the ideal drive. A real reversal needs time.
+
 **Choose a link length.** Open **Help → Annie’s workshop → A2d**. Give the builder [the sheet](../../assets/annie/learning/output/pdf/which-way-is-x.pdf) and keep [the partner prompts](../../assets/annie/learning/tutor/look.md#a2d) separate. Open QuarterTurn from **Save 3D kit**. Change only the arrows in Measure, then try the second part in TwoStops. What would make you cut a longer link?
 
 **Send a spare.** Try [C3c · Can we mix the boxes?](annie-workshop-native.md#can-we-mix-the-boxes). Match pairs with paper strips. Swap the pins. Use **Measure → Pin gap** on a real opening to find out whether checking two good pairs settles a whole order.

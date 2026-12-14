@@ -233,6 +233,12 @@ pub(super) fn pin_inspector(world: &World, owner: &DocumentContext) -> bool {
         && annie_tutor::active(world, owner).is_some_and(|(a, _)| a.pins())
 }
 
+pub(super) fn select_motion(world: &mut World) {
+    let mut state = world.resource_mut::<Browser>();
+    state.tab = Tab::Motion;
+    state.scroll = 0.;
+}
+
 pub(super) fn show_pins(world: &mut World) {
     let mut state = world.get_resource_or_init::<Browser>();
     state.set_enabled(true);

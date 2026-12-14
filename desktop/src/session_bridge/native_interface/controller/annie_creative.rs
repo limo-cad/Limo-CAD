@@ -26,7 +26,13 @@ pub(super) struct Mode {
     pub enabled: bool,
     pass: u64,
     order: Option<(DocumentReceipt, Brief)>,
-    drafts: HashMap<String, (u64, super::annie::Finding)>,
+    drafts: HashMap<String, Draft>,
+}
+
+struct Draft {
+    revision: u64,
+    note: super::annie::Finding,
+    motion: bool,
 }
 
 #[derive(Clone, PartialEq)]
@@ -47,6 +53,7 @@ impl Request {
 }
 
 pub(super) struct Idea {
+    motion: bool,
     pub name: &'static str,
     pub evidence: String,
     next_check: &'static str,
@@ -428,6 +435,7 @@ fn finish(
         json!({"name":format!("Annie · {name}")}),
     )?;
     Ok(Idea {
+        motion: false,
         name,
         evidence,
         next_check,
@@ -498,16 +506,17 @@ pub(super) fn draft(
 ) {
     world.resource_mut::<Mode>().drafts.insert(
         owner.document_id.clone(),
-        (
+        Draft {
             revision,
-            super::annie::Finding {
+            motion: idea.motion,
+            note: super::annie::Finding {
                 title: idea.name.into(),
                 observation: idea.evidence.clone(),
                 action: idea.next_check.into(),
-                body_id,
+                body_id: if idea.motion { None } else { body_id },
                 lesson: None,
             },
-        ),
+        },
     );
 }
 
@@ -516,11 +525,18 @@ pub(super) fn draft_note(
     owner: &DocumentContext,
     revision: u64,
 ) -> Option<super::annie::Finding> {
-    let (built_at, note) = world
+    let draft = world
         .get_resource::<Mode>()?
         .drafts
         .get(&owner.document_id)?;
-    (*built_at == revision).then(|| note.clone())
+    (draft.revision == revision).then(|| draft.note.clone())
+}
+
+pub(super) fn motion_draft(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    world
+        .get_resource::<Mode>()
+        .and_then(|m| m.drafts.get(&owner.document_id))
+        .is_some_and(|draft| draft.motion && draft.revision == revision)
 }
 
 pub(super) fn status(

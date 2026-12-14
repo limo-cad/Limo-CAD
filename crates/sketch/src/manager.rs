@@ -24,9 +24,9 @@ use limo_cad_assembly::{
     MechanismPreviewDto, MotionPathRequestDto, MotionStudyDto, MotionStudyEvaluationDto,
     MotionStudyId, MotionStudySampleDto, RemoveOccurrenceRequestDto, SampleMotionStudyRequestDto,
     SetJointCoordinatesRequestDto, SetJointEnabledRequestDto, SetJointMotionRequestDto,
-    SetOccurrenceGroundedRequestDto, SetOccurrencePoseRequestDto, SweptCollisionEventDto,
-    SweptCollisionReportDto, SweptCollisionRequestDto, UpdateComponentRequestDto,
-    UpdateJointRequestDto, UpdateOccurrenceRequestDto,
+    SetOccurrenceGroundedRequestDto, SetOccurrencePoseRequestDto, SweptCollisionReportDto,
+    SweptCollisionRequestDto, SweptEvent, UpdateComponentRequestDto, UpdateJointRequestDto,
+    UpdateOccurrenceRequestDto,
 };
 use limo_cad_cam::{
     analyze_nbpost, plan_setup, post_event_stream, post_setup, simulate_gcode, simulate_setup,
@@ -1536,7 +1536,7 @@ impl SketchManager {
                 ))
             })?;
         let count = (study.duration_seconds * request.sample_rate_hz).ceil() as u32 + 1;
-        let mut events = HashMap::<(u64, u64, u64, u64), SweptCollisionEventDto>::new();
+        let mut events = HashMap::<(u64, u64, u64, u64), SweptEvent>::new();
         for index in 0..count {
             let time = (index as f64 / request.sample_rate_hz).min(study.duration_seconds);
             let sample = self.sample_motion_study(SampleMotionStudyRequestDto {
@@ -1565,27 +1565,14 @@ impl SketchManager {
                 );
                 events
                     .entry(key)
-                    .and_modify(|event| {
-                        event.last_time_seconds = time;
-                        event.minimum_clearance_mm =
-                            event.minimum_clearance_mm.min(pair.minimum_clearance_mm);
-                        event.maximum_overlap_volume_mm3 = event
-                            .maximum_overlap_volume_mm3
-                            .max(pair.overlap_volume_mm3);
-                    })
-                    .or_insert(SweptCollisionEventDto {
-                        occurrence_a: pair.occurrence_a,
-                        body_a: pair.body_a,
-                        occurrence_b: pair.occurrence_b,
-                        body_b: pair.body_b,
-                        first_time_seconds: time,
-                        last_time_seconds: time,
-                        minimum_clearance_mm: pair.minimum_clearance_mm,
-                        maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
-                    });
+                    .and_modify(|event| event.record(&pair, index, time))
+                    .or_insert_with(|| SweptEvent::first(&pair, index, time));
             }
             if request.stop_at_first && !events.is_empty() {
-                let mut result = events.into_values().collect::<Vec<_>>();
+                let mut result = events
+                    .into_values()
+                    .map(|event| event.result)
+                    .collect::<Vec<_>>();
                 result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
                 return Ok(SweptCollisionReportDto {
                     first_flag: None,
@@ -1596,7 +1583,10 @@ impl SketchManager {
                 });
             }
         }
-        let mut result = events.into_values().collect::<Vec<_>>();
+        let mut result = events
+            .into_values()
+            .map(|event| event.result)
+            .collect::<Vec<_>>();
         result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
         Ok(SweptCollisionReportDto {
             first_flag: None,

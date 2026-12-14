@@ -147,7 +147,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 ("This sweep", Annie(Here(Local::Sweep))),
                 ("What next?", Annie(Here(Local::BeforeFlag))),
             ]);
-            let mut trip = vec![("Trip result", Annie(Here(Local::TripResult)))];
+            let mut trip = vec![if sweep.show_timing {
+                ("How long?", Annie(Here(Local::HowLong)))
+            } else {
+                ("Trip result", Annie(Here(Local::TripResult)))
+            }];
             if let Some(reviewed) = sweep.plan {
                 trip.push(if reviewed {
                     ("Build in Creative", Annie(BuildDrives))
@@ -334,6 +338,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             return rows;
         }
     }
+    if v.motion_draft {
+        rows.push(vec![("View motion", Annie(ViewDrive))]);
+        return rows;
+    }
     let mut actions = Vec::new();
     if v.interrupted {
         actions.push(("Back to lesson", Annie(ResumeLesson)));
@@ -391,7 +399,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
 
 pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> Entity {
     let assets = world.resource::<ViewportUiAssets>().clone();
-    let compact = (visual.tutor || visual.local) && visual.bounds.height() < 340.;
+    let compact =
+        (visual.tutor || visual.local || visual.motion_draft) && visual.bounds.height() < 340.;
     let panel = world
         .spawn((
             Name::new("Annie review"),

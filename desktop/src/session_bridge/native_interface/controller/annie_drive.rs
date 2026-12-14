@@ -104,7 +104,7 @@ impl Brief {
         } else {
             (
                 "Hold short",
-                "View the last key. Is it close enough to read? Who moves the slide back?",
+                "View the last key. Is it close enough to read? Who moves it back?",
             )
         };
         let key = |time_seconds, value| MotionKeyframeDto {
@@ -159,6 +159,7 @@ impl Brief {
             self.rate
         );
         Ok(Idea {
+            motion: true,
             name,
             evidence,
             next_check,

@@ -2,8 +2,8 @@
 use crate::{exact_interference_report, exact_pair_result, OcctKernel};
 use limo_cad_sketch::{
     AssemblyDocumentDto, InstanceBodyPoseDto, InterferenceCheckRequestDto,
-    SampleMotionStudyRequestDto, SketchManager, SweptCollisionEventDto, SweptCollisionReportDto,
-    SweptCollisionRequestDto, SweptPairSampleDto,
+    SampleMotionStudyRequestDto, SketchManager, SweptCollisionReportDto, SweptCollisionRequestDto,
+    SweptEvent, SweptPairSampleDto,
 };
 use std::collections::BTreeMap;
 
@@ -28,7 +28,7 @@ pub fn exact_swept_collision_document(
     request: &SweptCollisionRequestDto,
 ) -> Result<SweptCollisionReportDto, String> {
     let (count, duration) = validate_swept_source(document, request)?;
-    let mut events = BTreeMap::<(u64, u64, u64, u64), SweptCollisionEventDto>::new();
+    let mut events = BTreeMap::<(u64, u64, u64, u64), SweptEvent>::new();
     let mut sample_count = 0;
     let mut previous: Option<(f64, Vec<InstanceBodyPoseDto>)> = None;
     let mut first_flag = None;
@@ -89,22 +89,8 @@ pub fn exact_swept_collision_document(
             );
             events
                 .entry(key)
-                .and_modify(|e| {
-                    e.last_time_seconds = time;
-                    e.minimum_clearance_mm = e.minimum_clearance_mm.min(pair.minimum_clearance_mm);
-                    e.maximum_overlap_volume_mm3 =
-                        e.maximum_overlap_volume_mm3.max(pair.overlap_volume_mm3);
-                })
-                .or_insert(SweptCollisionEventDto {
-                    occurrence_a: pair.occurrence_a,
-                    body_a: pair.body_a,
-                    occurrence_b: pair.occurrence_b,
-                    body_b: pair.body_b,
-                    first_time_seconds: time,
-                    last_time_seconds: time,
-                    minimum_clearance_mm: pair.minimum_clearance_mm,
-                    maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
-                });
+                .and_modify(|event| event.record(&pair, index, time))
+                .or_insert_with(|| SweptEvent::first(&pair, index, time));
         }
         if first_flag.is_none() {
             previous = Some((time, sample.solution.instance_body_poses));
@@ -113,7 +99,10 @@ pub fn exact_swept_collision_document(
             break;
         }
     }
-    let mut events = events.into_values().collect::<Vec<_>>();
+    let mut events = events
+        .into_values()
+        .map(|event| event.result)
+        .collect::<Vec<_>>();
     events.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
     Ok(SweptCollisionReportDto {
         first_flag,

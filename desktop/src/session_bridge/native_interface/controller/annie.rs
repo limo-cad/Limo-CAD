@@ -138,6 +138,7 @@ struct Card {
 
 #[derive(PartialEq, Clone, Copy)]
 struct SweepControls {
+    show_timing: bool,
     plan: Option<bool>,
     generation: u64,
     before: bool,
@@ -159,6 +160,7 @@ struct Visual {
     openings: bool,
     restored_rim: bool,
     wheel_order: bool,
+    motion_draft: bool,
     can_build: bool,
     practice: bool,
     tutor: bool,
@@ -200,6 +202,7 @@ pub(crate) enum Command {
     OrderInput(usize),
     BuildOrder,
     BuildDrives,
+    ViewDrive,
     Ask,
     Page(usize),
     TutorAudio,
@@ -473,6 +476,24 @@ pub(crate) fn reduce(
         .get_resource::<Rejection>()
         .filter(|note| note.owner == action.context && note.generation == revision)
         .map(|note| note.finding.clone());
+    if command == Command::ViewDrive {
+        if !annie_creative::motion_draft(world, &action.context, revision)
+            || !bench::offered(world, &action.context)
+        {
+            return Err("Return to the current drive before opening Motion".into());
+        }
+        let result = assembly::reduce(
+            world,
+            handle,
+            engine,
+            bridge,
+            action,
+            &assembly::Command::Show(true),
+        )?;
+        assembly::select_motion(world);
+        handle.request_redraw();
+        return Ok(result);
+    }
     let draft = annie_creative::draft_note(world, &action.context, revision);
     let cloud = annie_cloud::finding(world, &action.context, revision);
     let tutor = annie_tutor::phase(world, &action.context);
@@ -945,6 +966,11 @@ impl State {
         let coaching = annie_cloud::finding(world, owner, generation);
         let progress = annie_tutor::active(world, owner);
         let in_lesson = progress.is_some();
+        let motion_draft = local.is_none()
+            && !has_rejection
+            && !in_lesson
+            && coaching.is_none()
+            && annie_creative::motion_draft(world, owner, generation);
         let local_note = local
             .as_ref()
             .map(|(_, f, _)| f.text.clone())
@@ -1046,7 +1072,7 @@ impl State {
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
                 && (sidebar.height() >= 462.
-                    || ((in_lesson || local.is_some()) && sidebar.height() >= 310.))
+                    || ((in_lesson || local.is_some() || motion_draft) && sidebar.height() >= 310.))
                 && (has_rejection
                     || native_viewport::annie_review_visible(
                         world,
@@ -1250,7 +1276,7 @@ impl State {
         };
         // Keep the Browser title and document visible, plus a scrollable row
         // whenever the available height allows one.
-        let available = if local.is_some() && sidebar.height() < 462. {
+        let available = if (local.is_some() || motion_draft) && sidebar.height() < 462. {
             // On a short display leave the title and document accessible above
             // Ask here. Closing it immediately gives the Browser its rows back.
             sidebar.height() - 72.
@@ -1270,6 +1296,7 @@ impl State {
             lines,
             lesson,
             wheel_order: coupon.is_some(),
+            motion_draft,
             can_build,
             restored_rim: step == Some(Step::Inspect)
                 && tutor.is_some_and(|a| a.restore() || a.fit_coupon()),
@@ -1280,6 +1307,9 @@ impl State {
                 answers.sweep.as_ref()?;
                 let study = assembly::sweep(world, owner, generation)?;
                 Some(SweepControls {
+                    show_timing: *page == Local::TripResult
+                        && !study.stop_first
+                        && study.report.first_flag.is_some(),
                     plan: answers.plan.as_ref().map(|_| *page == Local::PlanDrives),
                     generation: study.generation,
                     before: study.report.previous_sample.is_some(),

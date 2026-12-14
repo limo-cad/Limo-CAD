@@ -522,11 +522,18 @@ pub(in super::super) fn paint(
         } else {
             0
         };
+        let timing = !s.stop_first
+            && report
+                .events
+                .iter()
+                .take(rows)
+                .any(|event| event.runs.is_some());
+        let row_height = if timing { 94. } else { 56. };
         p.card(
             "swept-result-card",
             y - 4.,
             width,
-            56. + 56. * rows as f32 + if compare { 98. } else { 0. },
+            56. + row_height * rows as f32 + if compare { 98. } else { 0. },
         );
         p.text(
             "swept-result-title",
@@ -582,16 +589,39 @@ pub(in super::super) fn paint(
                     (12., y + 22., width - 24., 20.),
                     10.,
                 );
-                y += 56.;
-                continue;
+            } else {
+                p.text(
+                    &format!("swept-event-{i}"),
+                    &swept_sample(event),
+                    (10., y, width - 20., 52.),
+                    11.,
+                );
             }
-            p.text(
-                &format!("swept-event-{i}"),
-                &swept_sample(event),
-                (10., y, width - 20., 52.),
-                11.,
-            );
-            y += 56.;
+            if let Some(runs) = event.runs.filter(|_| timing) {
+                let first = runs.longest_start_seconds;
+                let last = runs.longest_end_seconds;
+                let label = if last == first {
+                    format!(
+                        "Isolated flags · {}\nNo flags on adjacent samples.",
+                        runs.run_count
+                    )
+                } else {
+                    format!(
+                        "Flagged runs {} · longest {:.4} s\nConsecutive samples {:.4} to {:.4} s",
+                        runs.run_count,
+                        last - first,
+                        first,
+                        last
+                    )
+                };
+                p.text(
+                    &format!("swept-span-{i}"),
+                    &label,
+                    (12., y + 50., width - 24., 40.),
+                    10.,
+                );
+            }
+            y += row_height;
         }
     }
     y += 12.;
@@ -757,6 +787,7 @@ mod sampled_limits {
             last_time_seconds: 0.7,
             minimum_clearance_mm: 0.4,
             maximum_overlap_volume_mm3: 0.,
+            runs: None,
         };
         assert_eq!(swept_summary(0), "No sample reached the limit.");
         assert_eq!(swept_summary(1), "1 pair reached the limit");

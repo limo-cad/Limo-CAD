@@ -609,6 +609,21 @@
       "observation": "At {time} s we had {gap} mm. Should we stay above {limit} mm?",
       "action": "Creative can try two copies from that pose. One holds and one returns. Would either get close enough?"
     },
+    "sweep_isolated": {
+      "title": "Only one at a time",
+      "observation": "Each flag for this pair stands alone. No two are in a row.",
+      "action": "One picture can catch a visit. Can it tell us how long it lasted? Try more pictures per second."
+    },
+    "sweep_visits": {
+      "title": "They moved apart",
+      "observation": "I saw {count} runs of flags. The longest spans {span} s, from {first} to {last} s.",
+      "action": "Don’t count the time away. Could a shorter visit fit between pictures?"
+    },
+    "sweep_run": {
+      "title": "One run of flags",
+      "observation": "This pair flagged from {first} to {last} s. Those samples span {span} s.",
+      "action": "A quick change could hide between samples. Check the turns. Did the gap ever get too small?"
+    },
     "sweep_stopped": {
       "title": "We stopped looking",
       "observation": "This check ended at its first warning. The drive could still move closer.",
@@ -813,6 +828,9 @@
     "sweep_before": "curious",
     "sweep_unseen": "curious",
     "sweep_plan": "curious",
+    "sweep_visits": "question",
+    "sweep_isolated": "curious",
+    "sweep_run": "explain",
     "sweep_stopped": "question",
     "sweep_peak": "question",
     "sweep_min": "explain",

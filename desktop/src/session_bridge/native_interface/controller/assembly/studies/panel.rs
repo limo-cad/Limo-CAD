@@ -524,7 +524,11 @@ pub(in super::super) fn paint(
                 };
                 format!("{reason} at {:.3} s", e.sample.time_seconds)
             } else if invalid {
-                "Fix the study before previewing".into()
+                validation_error
+                    .as_deref()
+                    .filter(|msg| msg.chars().count() <= 58)
+                    .unwrap_or("Check the message by Apply study")
+                    .to_owned()
             } else if dirty {
                 "Apply sorts keys by time".into()
             } else if !d.record.enabled {
@@ -538,6 +542,9 @@ pub(in super::super) fn paint(
                 (14., y, width - 90., 28.),
                 10.,
             );
+            if invalid {
+                p.warning(&format!("{key}-preview"));
+            }
             button(
                 p,
                 (

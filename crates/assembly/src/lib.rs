@@ -2766,6 +2766,70 @@ pub struct SweptCollisionEventDto {
     pub last_time_seconds: f64,
     pub minimum_clearance_mm: f64,
     pub maximum_overlap_volume_mm3: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runs: Option<SweptRunsDto>,
+}
+
+/// A run counts only adjacent flagged samples for one placed body pair.
+/// Its span is between observations. It cannot establish continuous contact.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SweptRunsDto {
+    pub run_count: u32,
+    pub longest_start_seconds: f64,
+    pub longest_end_seconds: f64,
+}
+
+/// Track each pair independently even when a different pair flags in between.
+pub struct SweptEvent {
+    pub result: SweptCollisionEventDto,
+    last_index: u32,
+    run_start: f64,
+}
+
+impl SweptEvent {
+    pub fn first(pair: &InterferencePairResultDto, index: u32, time: f64) -> Self {
+        Self {
+            last_index: index,
+            run_start: time,
+            result: SweptCollisionEventDto {
+                occurrence_a: pair.occurrence_a,
+                body_a: pair.body_a,
+                occurrence_b: pair.occurrence_b,
+                body_b: pair.body_b,
+                first_time_seconds: time,
+                last_time_seconds: time,
+                minimum_clearance_mm: pair.minimum_clearance_mm,
+                maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
+                runs: Some(SweptRunsDto {
+                    run_count: 1,
+                    longest_start_seconds: time,
+                    longest_end_seconds: time,
+                }),
+            },
+        }
+    }
+
+    pub fn record(&mut self, pair: &InterferencePairResultDto, index: u32, time: f64) {
+        let event = &mut self.result;
+        event.last_time_seconds = time;
+        event.minimum_clearance_mm = event.minimum_clearance_mm.min(pair.minimum_clearance_mm);
+        event.maximum_overlap_volume_mm3 = event
+            .maximum_overlap_volume_mm3
+            .max(pair.overlap_volume_mm3);
+        if let Some(runs) = &mut event.runs {
+            if index > self.last_index + 1 {
+                self.run_start = time;
+                runs.run_count += 1;
+            }
+            // The sample at the end of the study can be a partial time step.
+            if time - self.run_start > runs.longest_end_seconds - runs.longest_start_seconds + 1e-12
+            {
+                runs.longest_start_seconds = self.run_start;
+                runs.longest_end_seconds = time;
+            }
+        }
+        self.last_index = index;
+    }
 }
 
 /// A single placed pair at one sampled pose, distinct from a sweep's extrema.
