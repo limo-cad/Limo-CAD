@@ -154,7 +154,12 @@ pub(in super::super) fn paint(
         width,
     );
     y += 28.;
-    p.text("clearance-label", "CLEARANCE", (10., y, half, 18.), 9.);
+    let clearance_label = match units {
+        UnitSystem::Mm => "CLEARANCE (mm)",
+        UnitSystem::In => "CLEARANCE (in)",
+        UnitSystem::Cm => "CLEARANCE (cm)",
+    };
+    p.text("clearance-label", clearance_label, (10., y, half, 18.), 9.);
     p.text(
         "rate-label",
         "SAMPLES / SECOND",
@@ -239,12 +244,26 @@ pub(in super::super) fn paint(
         y += 48.;
     }
     if let Some(report) = &s.report {
-        // Keep both a near miss and a collision in sight in a split sidebar.
-        // Retain two lines for long identifiers and narrower panes.
-        let rows = report
+        // The broad phase may skip distant pairs. Only report distances
+        // the kernel actually measured. Keep warnings ahead of clear pairs.
+        let flagged = report
             .pairs
             .iter()
-            .filter(|p| p.interfering || p.below_clearance)
+            .filter(|p| p.interfering || p.below_clearance);
+        let count = flagged.clone().count();
+        let clear = report
+            .pairs
+            .iter()
+            .filter(|p| !p.interfering && !p.below_clearance);
+        let amount = |v: f64| {
+            if v > 0. && v < 0.001 {
+                "<0.001".into()
+            } else {
+                format!("{v:.3}")
+            }
+        };
+        let rows = flagged
+            .chain(clear)
             .take(20)
             .map(|pair| {
                 let names = format!(
@@ -252,9 +271,14 @@ pub(in super::super) fn paint(
                     pair.occurrence_a.0, pair.body_a.0, pair.occurrence_b.0, pair.body_b.0
                 );
                 let result = if pair.interfering {
-                    format!("Overlap {:.3} mm³", pair.overlap_volume_mm3)
+                    format!("Overlap {} mm³", amount(pair.overlap_volume_mm3))
                 } else {
-                    format!("Clearance {:.3} mm", pair.minimum_clearance_mm)
+                    let kind = if pair.below_clearance {
+                        "Flag"
+                    } else {
+                        "Clear"
+                    };
+                    format!("{kind} · {} mm", amount(pair.minimum_clearance_mm))
                 };
                 if width >= 260. && names.chars().count() + result.chars().count() <= 36 {
                     (format!("{names}    {result}"), 24.)
@@ -263,15 +287,28 @@ pub(in super::super) fn paint(
                 }
             })
             .collect::<Vec<_>>();
+        let summary = if count > rows.len() {
+            format!("{} flagged · first {} shown", count, rows.len())
+        } else if count > 0 && report.pairs.len() > rows.len() {
+            format!("{count} flagged · some clear pairs omitted")
+        } else if count > 0 {
+            "Flags include gaps at the limit.".into()
+        } else if rows.is_empty() {
+            "No pair near the limit. Check visibility.".into()
+        } else if report.pairs.len() > rows.len() {
+            format!(
+                "No flags · showing {} of {} measured",
+                rows.len(),
+                report.pairs.len()
+            )
+        } else {
+            "No overlap or clearance violations.".into()
+        };
         p.card(
             "static-result-card",
             y - 4.,
             width,
-            if rows.is_empty() {
-                64.
-            } else {
-                28. + rows.iter().map(|(_, h)| h).sum::<f32>()
-            },
+            50. + rows.iter().map(|(_, h)| h).sum::<f32>(),
         );
         p.text(
             "inspect-result-title",
@@ -283,20 +320,15 @@ pub(in super::super) fn paint(
             (10., y, width - 20., 20.),
             10.,
         );
+        y += 22.;
+        p.text("inspect-clear", &summary, (10., y, width - 20., 22.), 10.);
         y += 24.;
-        if rows.is_empty() {
-            p.text(
-                "inspect-clear",
-                "No overlap or clearance violations.",
-                (10., y, width - 20., 30.),
-                10.,
-            );
-            y += 36.;
-        }
         for (i, (label, height)) in rows.into_iter().enumerate() {
             let key = format!("inspect-pair-{i}");
             p.text(&key, &label, (10., y, width - 20., height - 4.), 10.);
-            p.warning(&key);
+            if i < count {
+                p.warning(&key);
+            }
             y += height;
         }
     }
