@@ -15,7 +15,7 @@
 | A1 | [Two top views](A1.svg) · 2 | A book | 19 | Repositions the viewer to reveal a missing dimension. |
 | A2 | [Parcel through the door](A2.svg) · 3 | [Parcel end](P1.svg) · 17 | 19 | Aligns the floor and checks both width and height. |
 | A2c | [Both say six](A2c.svg) · [PDF](../output/pdf/both-say-six.pdf) | OpeningA, OpeningB and FitPin from Save 3D kit | [Partner prompts](../tutor/look.md#a2c) | Requests more information and checks which side of the pin mark each opening belongs on. |
-| A2d | [Which way is X?](A2d.svg) | QuarterTurn and TwoStops from Save 3D kit | [Partner prompts](../tutor/look.md#a2d) | Chooses a straight span, traces the signed steps and shows a change that would need another length. |
+| A2d | [Which way is X?](A2d.svg) · [separate printable sheet](../output/pdf/which-way-is-x.pdf) | QuarterTurn and TwoStops from Save 3D kit | [Partner prompts](../tutor/look.md#a2d) | Chooses a straight span, traces the signed steps and shows a change that would need another length. |
 | B1 | [Build up or across](B1.svg) · 4 | Two matching blocks | 19 | Separates a longer pull from a wider outline. |
 | B2 | [Twins with a secret](B2.svg) · 5 | A pencil | 20 | Looks for the link that tells a second edge to move. |
 | B2b | [Will the door close?](B2b.svg) · [separate printable sheet](../output/pdf/turn-the-shelf.pdf) | Shelf cut from the same page | [Guide](../tutor/shape.md#b2b) | Uses a reference edge and distinguishes a gap from contact and overlap. |
@@ -25,7 +25,7 @@
 | C1 | [Dodge the bump](C1.svg) · 9 | [Disk](P1.svg) · 17 | 21 | Distinguishes matching, travel and wiggle. |
 | C2 | [One ring, two visits](C2.svg) · 10 | [Rods](P1.svg) · 17 | 21 | Preserves the total. Distinguishes “at least” from “exactly”. |
 | C3 | [Spend one print](C3.svg) · 11 | [Hidden reports](P2.svg) · 18 | 22 | Asks for only the evidence that might change the order. |
-| C3b | [Which way is the tunnel?](C3b.svg) · separate printable Help sheet | [Two print orientations](../../../../examples/annie/orientation/README.md) | [Guide](../tutor/fit.md#c3b) | Traces support for one layer and moves the roof to a second hole. |
+| C3b | [Which way is the tunnel?](C3b.svg) · [separate printable sheet](../output/pdf/which-way-is-the-tunnel.pdf) | [Two print orientations](../../../../examples/annie/orientation/README.md) | [Guide](../tutor/fit.md#c3b) | Traces support for one layer and moves the roof to a second hole. |
 | C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
 | D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |
 | E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |

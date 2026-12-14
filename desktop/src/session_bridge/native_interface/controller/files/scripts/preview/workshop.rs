@@ -773,9 +773,32 @@ mod tests {
                 .parse::<i32>()
                 .unwrap()
         };
-        let step = measure("grid", "width");
-        assert_eq!(step, 8);
-        assert_eq!(measure("grid", "height"), step);
+        let step = 8;
+        // A pattern declared with the right pitch produced only 21 rows in
+        // the prepared PDF. Check every line in the shared print tree.
+        let x = measure("space", "x");
+        let y = measure("space", "y");
+        Page::prepare_workbook(s.title().into(), s.svg, |tree| {
+            let Some(resvg::usvg::Node::Path(grid)) = tree.node_by_id("grid") else {
+                panic!("The measurable grid must use explicit lines");
+            };
+            let mut expected = Vec::new();
+            for i in 1..31 {
+                let column = x + i * step;
+                expected.extend([[column, y], [column, y + 26 * step]]);
+            }
+            for i in 1..26 {
+                let row = y + i * step;
+                expected.extend([[x, row], [x + 31 * step, row]]);
+            }
+            let actual = grid.data().points();
+            assert_eq!(actual.len(), expected.len());
+            for (point, [x, y]) in actual.iter().zip(expected) {
+                assert_eq!([point.x, point.y], [x as f32, y as f32]);
+            }
+            Ok(())
+        })
+        .unwrap();
         assert_eq!(measure("space", "width"), 31 * step);
         assert_eq!(measure("space", "height"), 26 * step);
         assert_eq!(measure("shelf", "width"), 27 * step);
