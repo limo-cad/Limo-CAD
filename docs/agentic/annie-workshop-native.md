@@ -4,6 +4,10 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
+**Read steps** opens a large-text activity on A2c, A2d, B2b, C1, C1b, C2, C3, C3b and D1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+
+Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
+
 **Try a part.** Some sheets show a row of model names. Choose a name to open an editable copy in its own tab. Your starting tab stays open. Save the copy under a new filename to keep changes. Choose **Help → Annie’s workshop** to return to that sheet for the next part. Choose **Contents** for another activity. A fresh copy lets two people try different edits without having to agree first. Opening a part gives no course credit.
 
 **Open CAD job** appears on sheets with a practice script. Turn on Annie if you want the guided prompts. Review the script and choose **Run in new design**. A drawing on a worksheet can be enlarged for pointing or cutting. The values on the actual CAD part govern the CAD exercise.
