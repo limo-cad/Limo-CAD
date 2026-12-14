@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C3, C3b, C3c, D1 and F1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C3, C3b, C3c, C3d, D1, D1b, D1c and F1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -67,6 +67,12 @@ Choose **C2c → Read steps** or use the [one-page challenge](../../assets/annie
 Use **C3c → Read steps** or the [four-strip sheet](../../assets/annie/learning/output/pdf/can-we-mix-the-boxes.pdf). Match each pin to one hole. Before breaking up the sets, predict what will happen if someone sends the wrong spare. Agree on two to four boxes of total room, inclusive. In **Read steps**, try **A with X**, then **A with Y**. The squares show just the ends of each strip. Count the empty ones. **6 mm pins** tries two identical spares. On a short display use **See sheet** for the full strips.
 
 Choose **SlimPlate**, then **Top → Measure**. Pick the inner rim. In **Pin gap**, try 6 mm for the pin and 0.10 mm for both tolerances. Keep the measured hole and compare the extreme pairs with the strips. Open **LargerBore** from the same workbook page for the new order. [Partner prompts and counterexamples](../../assets/annie/learning/tutor/fit.md#c3c--can-we-mix-the-boxes) include a spare that can serve both guides.
+
+## Which piece would you check?
+
+Use **C3d → Read steps**. [Point to one swap](../../assets/annie/learning/output/pdf/which-piece-would-you-check.pdf) before opening **FitCoupon**. Choose Top, Measure, the inside rim and **Pin gap**. Enter 6 mm for the pin. Keep both tolerances at zero. Choose **Check gaps → Swaps**. You have one result. Try changing both parts at once. What did that settle? Keep the pin and try a different guide. Which part would you examine first?
+
+Open **LargerBore** on the new problem page. Change the pin too. Try **Next case** twice. [Partner prompts](../../assets/annie/learning/tutor/fit.md#c3d) cover the diagonal puzzle and the separate [record for supervised trials](standard-help-windows.md#a-pin-catches-in-the-guide).
 
 ## How much can the sizes drift?
 
