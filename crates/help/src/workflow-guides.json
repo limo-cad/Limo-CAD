@@ -6,12 +6,12 @@
     "goal": "Why can’t I change a number? A driving dimension sets a size. A reference dimension reads the result. Equal can link two edges.",
     "steps": [
       "Use a copy. Right-click the sketch in Design History and choose Edit sketch. If the sizes are hidden, turn on Dimensions in Sketch Palette.",
-      "Click a dimension. Read its role above the value. A direct Equal link highlights its partner. Which other edge might move?",
+      "Click a number. Look above the field for Equal or a formula. If d2 uses d1, changing d1 can affect both. Which other edge lights up?",
       "Change a driving length and press Enter. Finish sketch. Measure the solid in both directions. Use Undo to restore the old shape."
     ],
     "fix": "A reference is read-only. Use … to see Make driving. If another rule already sets the size, edit that rule instead. Escape closes the field.",
     "change": "Two squares have 25 mm sides. One uses Equal. The other has two separate driving lengths. Set each front to 27. Which fits a shelf space 26 mm deep?",
-    "answer": "The separate side stays at 25. The linked side reaches 27. Matching numbers alone cannot tell you the rule. Would you choose differently for a square lid?",
+    "answer": "Only the separate side fits. At 25 mm it leaves 1 mm. Equal takes the other side to 27 mm, 1 mm too far. Which rule would you want for a square lid?",
     "art": "sketch_dimension_role"
   },
   {

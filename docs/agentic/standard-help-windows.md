@@ -131,7 +131,7 @@ In **Help → Find a tool**, search for **reference dimension**. The illustrated
 
 Use copies of [Sample 1](../../examples/annie/independent-square.limo) and [Sample 2](../../examples/annie/square-lid.limo). Both start at 25 × 25 × 10 mm. In Design History right-click **Box stock** and choose **Edit sketch**. If you lose the outline, use **Return to Flat View**. If you lose the numbers, look for **Dimensions** under **More options** in Sketch Palette.
 
-1. Click the width below the square. **Driving** means it helps set the size. A direct **Equal** link also highlights its partner. Other constraints and expressions can still affect the result.
+1. Click the width below the square. **Driving** means it helps set the size. A direct **Equal** link also highlights its partner. On [Sample 3](../../examples/annie/cupboard/Sample3.limo) pick the width. **Driving d1 · used by d2** points you to the side. Click that side to inspect the expression before typing. A formula can link two sizes without Equal. Highlighting shows direct links only. The final size still needs a check.
 2. On Sample 1 open **… → Make reference**. Pick the reading again. It reports the current length. Releasing a rule can leave a part free to move even when the picture looks unchanged. Restore **Make driving** before resizing.
 3. Set the horizontal driving dimension to **27 mm**. Press Enter, finish the sketch and measure both sides. Sample 1 should be 27 × 25 mm. Repeat the width edit on Sample 2 and check for 27 × 27 mm. Keep thickness at 10 mm in both cases.
 4. If the number is in the wrong place, use **Reposition Dimension** and click a new label position. Check that the length stayed put. Cancel an uncommitted edit with Escape. Undo a committed experiment on your copy.

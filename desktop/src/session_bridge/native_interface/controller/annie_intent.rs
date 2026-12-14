@@ -345,12 +345,32 @@ impl Study {
         }
     }
 
+    // Reuse the same two checked history features that support the forecast.
+    // A wrong pull has to be repaired separately before testing the width.
+    pub(super) fn edit(self) -> Option<(&'static str, u64)> {
+        let block = self.block?;
+        let test = self.attempt?;
+        if !self.pending || !test.same_part(block) {
+            return None;
+        }
+        Some(if near(test.before.height, block.height) {
+            ("Edit sketch", block.features[0])
+        } else {
+            ("Edit pull", block.features[1])
+        })
+    }
+
     pub(super) fn turn(self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let block = self.block?;
         if topic == Some(Topic::Write) {
             return None;
         }
         if self.pending {
+            if topic.is_none() && page == Local::Compare {
+                if let Some((label, _)) = self.edit() {
+                    return Some(Turn::Edit(label));
+                }
+            }
             return Some(Turn::Check);
         }
         if block.rule == Rule::Free {
@@ -403,7 +423,7 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             world.insert_resource(Pending { receipt, test });
             Local::Compare
         }
-        (Local::Forget, Some(Turn::Check)) => {
+        (Local::Forget, Some(Turn::Check | Turn::Edit(_))) => {
             world.remove_resource::<Pending>();
             study = Study {
                 block: study.block,
