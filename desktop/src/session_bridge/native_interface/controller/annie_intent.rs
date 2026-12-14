@@ -411,6 +411,7 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
         }
         (Local::Compare, Some(Turn::Check)) => Local::Compare,
         (Local::ExplainReading, Some(Turn::ExplainReading)) => return Ok(action),
+        (Local::Gap, Some(Turn::Gap)) => return Ok(action),
         (Local::LastCut, _) if s.answers.cut.is_some() => return Ok(action),
         (Local::Report | Local::History | Local::Pick, _) => return Ok(action),
         _ => return Err("That prediction has closed".into()),

@@ -12,6 +12,14 @@ Use the editable .limo files to change the design. Use the matching .3mf files t
 
 The ladder's editable file is named `pin-fit-ladder.limo`. The two wheel designs answer different orders. The pin is a handheld test gauge. The kit has no second stop to retain a wheel.
 
+## Should we widen it?
+
+Open **Help → Annie’s workshop → C1b** and a copy of `FitCoupon.limo`. The printed line is a movable paper edge. The CAD line is a section probe. Will either one always measure the diameter?
+
+1. Open **Check → Section Analysis**. Choose XY and set Offset Z to 4 mm. Use **Compare → Mid Y → Keep line**. Point to where you think the gap ends.
+2. Step down with **Y −**. At Y = 8 mm a gap shorter than 5 mm can belong to this same 6.3 mm hole. Decide which dimension to check before changing the part. Another step reaches Y = 6 mm. You can also enter 10, 8 and 6 mm in Probe Y. Use **Restore** to check the original line.
+3. For a fresh decision, open `OpeningA.limo` and `OpeningB.limo` separately. Choose XY at Z = 4 mm and predict which line meets space at Y = 7 mm. Compare each probe with the rim on its own part. Neither check can establish printed fit.
+
 ## Which way is X?
 
 Open **Help → Annie’s workshop → A2d · Which way is X?** for the partner sheet. The two assemblies are for CAD only. Use disposable copies. A link runs straight from one marked corner to another. Would you order a different length if a colleague used different arrows?

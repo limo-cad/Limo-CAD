@@ -224,12 +224,77 @@ pub(crate) struct LastCut {
     pub(crate) title: String,
     pub(crate) observation: String,
     pub(crate) action: String,
+    single: Option<Line>,
+}
+
+impl LastCut {
+    pub(crate) fn single_probe(&self) -> Option<(&SectionReviewRequest, &[SectionSpan])> {
+        let line = self.single.as_ref()?;
+        Some((&line.request, &line.spans))
+    }
 }
 
 pub(crate) fn last_cut<'a>(world: &'a World, receipt: &DocumentReceipt) -> Option<&'a LastCut> {
     world
         .get_resource::<LastCut>()
         .filter(|cut| cut.receipt == *receipt)
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Trial {
+    Depth(f64),
+    Center(f64),
+    OffCenter(f64),
+}
+
+pub(crate) fn try_line(
+    world: &mut World,
+    receipt: &DocumentReceipt,
+    trial: Trial,
+) -> Result<Value, String> {
+    let line = last_cut(world, receipt)
+        .and_then(|c| c.single.as_ref())
+        .cloned()
+        .ok_or("Take a new section of one body first")?;
+    // Closing the panel drops the preview but retains the exact input strings,
+    // including unit suffixes. Change one field and keep the others untouched.
+    let mut state = world
+        .get_resource_mut::<State>()
+        .filter(|s| {
+            !s.visible && s.owner.as_ref() == Some(&receipt.owner) && s.revision == receipt.revision
+        })
+        .ok_or("The section changed. Inspect the current part again.")?;
+    let request = state.request(state.units)?;
+    let saved = &line.request;
+    if state.body.contains(',')
+        || request.body_id != saved.body_id
+        || request.plane != saved.plane
+        || request.offset_mm != saved.offset_mm
+        || request.probe_mm != saved.probe_mm
+        || request.keep_positive != saved.keep_positive
+    {
+        return Err("Take a new probe reading before comparing".into());
+    }
+    let (field, mm) = match trial {
+        Trial::Depth(value) => (Field::Offset, value),
+        Trial::Center(value) | Trial::OffCenter(value) => (Field::Probe, value),
+    };
+    let value = format!("{mm} mm");
+    coordinate(&value, state.units)?;
+    state.reset_controls("Updating section…");
+    state.kept = Some(Kept {
+        line,
+        offset: state.offset.clone(),
+        probe: state.probe.clone(),
+        side: state.side.clone(),
+    });
+    state.set_value(field, value);
+    state.comparing = true;
+    state.choosing_bodies = false;
+    state.show_diagram = false;
+    state.visible = true;
+    world.remove_resource::<LastCut>();
+    Ok(json!({"opened":true,"comparing":true}))
 }
 
 pub(super) fn remember(world: &mut World) {
@@ -286,6 +351,7 @@ pub(super) fn remember(world: &mut World) {
             revision: state.revision,
         },
         generation: state.generation,
+        single: (!state.body.contains(',')).then_some(line),
         title: note.title.clone(),
         observation,
         action: note.ask.clone(),
