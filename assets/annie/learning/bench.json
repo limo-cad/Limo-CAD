@@ -147,7 +147,17 @@
     "rim_tilt": {
       "title": "A 60° tilt",
       "observation": "One direction now points partly away from you, so it looks shorter. I still find a circle {diameter} mm across.",
-      "action": "Look straight at it. If this is a hole, which edit would make it wider?"
+      "action": "I traced this wall to a second opening. Would turning the view help a wider pin through?"
+    },
+    "rim_edge": {
+      "title": "Which side is solid?",
+      "observation": "The circle looks narrow from here. It’s still {diameter} mm across. I can’t trace a straight passage from this edge.",
+      "action": "Find the material. Is this the outside of a part? Choose a different rim if you meant to measure what goes inside."
+    },
+    "rim_floor": {
+      "title": "Can you see the bottom?",
+      "observation": "The rim still measures {diameter} mm across. This wall ends at a floor. Tilting the view can hide it.",
+      "action": "If the pin reaches that floor, will widening the entrance let it slide farther? Check a section."
     },
     "rim_square": {
       "title": "Looking along the axis",
@@ -628,6 +638,8 @@
   "cues": {
     "rim_predict": "question",
     "rim_tilt": "curious",
+    "rim_edge": "question",
+    "rim_floor": "curious",
     "rim_square": "explain",
     "none": "question",
     "several": "question",

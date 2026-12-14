@@ -955,12 +955,15 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         return Some((s.answers.clone(), text, s.page));
     }
     if matches!(s.page, Local::Sight | Local::Square | Local::Tilt) {
-        let key = match s.page {
-            Local::Square => "rim_square",
-            Local::Tilt => "rim_tilt",
+        let circle = s.answers.circle?;
+        let key = match (s.page, circle.channel) {
+            (Local::Square, _) => "rim_square",
+            (Local::Tilt, Some(Channel::Exit(_))) => "rim_tilt",
+            (Local::Tilt, Some(Channel::Floor(_))) => "rim_floor",
+            (Local::Tilt, None) => "rim_edge",
             _ => "rim_predict",
         };
-        let diameter = mm(2. * s.answers.circle?.radius);
+        let diameter = mm(2. * circle.radius);
         let answer = card(
             key,
             s.answers.pick.text.body_id,
@@ -998,11 +1001,12 @@ fn rim_camera(
     let edge = body.edges.iter().find(|e| e.id == edge_id)?;
     let circle = edge.circle.as_ref().filter(|c| c.closed && c.radius > 0.)?;
     let pose = native_viewport::interface_body_transform(world, body.id.0, selection.occurrence_id);
-    let center = pose.transform_point(Vec3::new(
+    let local_center = Vec3::new(
         circle.center.x as f32,
         circle.center.y as f32,
         circle.center.z as f32,
-    ));
+    );
+    let center = pose.transform_point(local_center);
     let axis = Vec3::new(
         circle.normal.x as f32,
         circle.normal.y as f32,
@@ -1021,10 +1025,19 @@ fn rim_camera(
     } else {
         normal
     };
-    // Keep the surrounding part in view. A close-up on the rim alone can
-    // obscure both the near wall and the companion on a narrow canvas.
-    let distance =
-        circle.radius as f32 * 7. / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
+    // Use the same framing for both views. A small hole needs some of the
+    // plate around it, while a large outer rim can fill more of the canvas.
+    // Tessellation guides only the camera. The diameter comes from the curve.
+    let radius = circle.radius as f32;
+    let reach = body
+        .mesh
+        .positions
+        .chunks_exact(3)
+        .map(|p| local_center.distance_squared(Vec3::from_slice(p)))
+        .fold(0_f32, f32::max)
+        .sqrt();
+    let half_height = (reach * 1.2).clamp(2.8 * radius, 7. * radius);
+    let distance = half_height / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
     Some(native_viewport::ViewportCamera {
         position: (center + direction * distance).to_array(),
         target: center.to_array(),
