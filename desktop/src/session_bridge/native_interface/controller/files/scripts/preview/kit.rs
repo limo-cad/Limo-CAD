@@ -25,6 +25,7 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("CartWheel.3mf"),
     companion!("LowWheel.limo"),
     companion!("LowWheel.3mf"),
+    companion!("OffsetCam.limo"),
     companion!("FitPin.limo"),
     companion!("FitPin.3mf"),
     companion!("guide-ends", "GuideA.limo"),
@@ -226,7 +227,7 @@ mod tests {
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), KIT.len());
         assert_eq!(
             summary(),
-            "26 pages  ·  27 editable designs  ·  5 print meshes"
+            "26 pages  ·  28 editable designs  ·  5 print meshes"
         );
         for name in [
             "OpeningA.limo",

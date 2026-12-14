@@ -87,6 +87,14 @@
     "Another customer brings a pin 6.3 mm across. Keep every other rule. Which plate, if any, would you send now? Check your choice without changing the pin.",
     "In the original designs, LargerBore leaves 0.3 mm. SlimPlate leaves no gap. The same plates still meet the mass limit. Try a 6.15 mm pin. Can you defend turning both plates down?"
   ],
+  "C2d": [
+    "A cart needs a smooth ride. A toy bird needs to bob. Both disks are round. Point to a disk for each job. What will happen if you turn each one around its hole?",
+    "Open both copies. Pick a flat ring. In Measure, find Min rim. Can a 7 mm hole leave at least 1.5 mm all around? Try the book beside Measure. Change Hole1 on a copy. Pick again.",
+    "Keep your finger on the dot. Turn the paper disk under a straight card. Which edge pushes the card up? Look for the shortest strip from the hole to the outside.",
+    "LowWheel rides level. OffsetCam lifts the card. Its hole sits 1.25 mm off center. Widen both holes from 6 to 7 mm. Each strip loses 0.5 mm. The smallest widths become 2.5 and 1.25 mm.",
+    "Keep the 7 mm hole. Now we need 2.6 mm all around. Do you have to turn down this order? Open CartWheel. Decide before you edit. Explain why a round outline could fool us.",
+    "CartWheel has a 12.3 mm outside and a centered hole. After the edit each side has 2.65 mm. LowWheel misses by 0.1 mm. Neither calculation tells us whether a printed wheel will run freely."
+  ],
   "C3": [
     "Which hole would you try with a 6 mm pin if it must slide but wobble very little? Pick a first test. What result would change your mind?",
     "Open pin-fit-ladder. From Top, measure each inner rim. Choose Pin gap. Enter 6 for Pin Ø. What changes if both sizes can vary by 0.1 mm? Try Check gaps.",

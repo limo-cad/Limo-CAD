@@ -51,6 +51,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
 | [C2b](../../assets/annie/learning/tutor/cart.md#c2b--which-hand-dips) | Will the smaller wheel feel lighter? | Pick one body or point with a partner | [Compare mass on two wheels and a coupon](annie-workshop-native.md#which-hand-dips). |
 | [C2c](../../assets/annie/learning/tutor/cart.md#c2c--what-can-we-shave-off) | What can we shave off? | C1 and C2b | [Check mass, thickness and pin clearance](annie-workshop-native.md#what-can-we-shave-off). |
+| [C2d](../../assets/annie/learning/tutor/cart.md#c2d--a-wheel-or-a-cam) | Can a round disk lift a bird? | C2 or a paper circle | [Turn the disk](annie-workshop-native.md#a-wheel-or-a-cam), then test the narrowest strip on an editable cam. |
 | [C3](../../assets/annie/learning/tutor/fit.md#c3) | Which fit, if any, earns another print? | C1 | Help → Annie’s workshop → C3 → Open CAD job |
 | [C3b](../../assets/annie/learning/tutor/fit.md#c3b) | Where will the printer have to make a roof? | A1 and C1 | Help → Annie’s workshop → C3b → Open CAD job |
 | [C3c](../../assets/annie/learning/tutor/fit.md#c3c--can-we-mix-the-boxes) | Can we send any spare? | C1 or a partner | [Match two sets and swap their pins](annie-workshop-native.md#can-we-mix-the-boxes). Check a different order with LargerBore. |
@@ -87,7 +88,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, C1b, C2b, C2c, C3b and C3c, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, C1b, C2b, C2c, C2d, C3b, C3c, C3d and C3e, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 

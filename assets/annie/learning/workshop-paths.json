@@ -115,5 +115,18 @@
       "Before adding the cap, choose a surface it can press without squeezing the wheel.",
       "Change the assembly order. Can the last part still get into place? Try a second layout."
     ]
+  },
+  {
+    "question": "Can a round disk lift a bird?",
+    "sheets": [
+      "C2",
+      "C2d",
+      "C3e"
+    ],
+    "prompts": [
+      "Make a circle with one hand. Turn it around a finger in the middle, then near one edge.",
+      "A toymaker wants the bird to bob once each turn. Which center should stay still?",
+      "Keep the same lift. Can you fit a larger hole and still leave a strip all around?"
+    ]
   }
 ]
