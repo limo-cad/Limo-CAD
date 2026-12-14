@@ -49,9 +49,17 @@ impl Paint<'_> {
     }
     pub(super) fn warning(&mut self, key: &str) {
         if let Some(e) = self.widgets.entity(key) {
-            self.world
-                .entity_mut(e)
-                .insert(TextColor(Color::srgb_u8(239, 94, 103)));
+            let light = crate::native_viewport::ui::theme(self.world)
+                .panel
+                .to_srgba()
+                .green
+                > 0.5;
+            let ink = if light {
+                Color::srgb_u8(162, 29, 49)
+            } else {
+                Color::srgb_u8(255, 142, 146)
+            };
+            self.world.entity_mut(e).insert(TextColor(ink));
         }
     }
     pub(super) fn button(

@@ -123,7 +123,14 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 }
             }
         }
-        if let Some(report) = &state.report {
+        if let (Some(study), [pick, _]) = (&state.fit, state.selections.as_slice()) {
+            let transform = native_viewport::interface_body_transform(
+                world,
+                pick.body_id.0,
+                pick.occurrence_id,
+            );
+            study.draw_pair(|p| transform.transform_point(p.as_vec3()), &mut line);
+        } else if let Some(report) = &state.report {
             let (connection, value, prefix) = match hovered {
                 Some(Guide::Centers) => (report.center_points, report.center_distance, "Center: "),
                 Some(Guide::Maximum) => (report.maximum_points, report.maximum_distance, "Max: "),

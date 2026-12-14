@@ -9,6 +9,9 @@ use super::{
 pub(super) struct Holes {
     pub(super) spacing: f64,
     pub(super) radii: [f64; 2],
+    first: DVec3,
+    along: DVec3,
+    across: DVec3,
 }
 
 const PICK: &str = "Pick two different round openings on one flat side of the same part. Use Back to change a pick.";
@@ -68,18 +71,24 @@ pub(super) fn inspect(
     Ok(Holes {
         spacing,
         radii: [left, right],
+        first: p,
+        along: delta / spacing,
+        across: n.cross(delta).normalize(),
     })
 }
 
 pub(super) struct Fit {
-    room: [f64; 2],
-    difference: f64,
-    limit: f64,
+    holes: Holes,
+    radius: f64,
+    pitch: f64,
+    shift: f64,
+    gap: f64,
     goal: f64,
+    fixed: bool,
 }
 
 impl Holes {
-    pub(super) fn check(self, inputs: [Option<f64>; 3]) -> Result<Fit, &'static str> {
+    pub(super) fn check(self, inputs: [Option<f64>; 3], fixed: bool) -> Result<Fit, &'static str> {
         let [pin, spacing, gap] = inputs;
         let d = pin
             .filter(|v| *v > 0.)
@@ -89,52 +98,102 @@ impl Holes {
             .ok_or("Set pin centres at least one pin diameter apart.")?;
         let goal = gap.ok_or("Use 0 or a positive side gap.")?;
         let [a, b] = self.radii.map(|r| r - d / 2.);
-        let difference = (self.spacing - pitch).abs();
-        // At side gap g, the two centre offsets can share a pitch
-        // mismatch up to (a-g)+(b-g). Each allowance must also be ≥ 0.
-        let limit = a.min(b).min((a + b - difference) / 2.);
+        let error = self.spacing - pitch;
+        // Starting with pin 1 centred, moving by t in the direction of
+        // the mismatch leaves gaps a-t and b-(|error|-t). Equalise if
+        // possible, otherwise centre the pin in the tighter hole.
+        let t = if fixed {
+            0.
+        } else {
+            ((a - b + error.abs()) / 2.).clamp(0., error.abs())
+        };
+        let gap = (a - t).min(b - (error.abs() - t));
         Ok(Fit {
-            room: [a, b],
-            difference,
-            limit,
+            holes: self,
+            radius: d / 2.,
+            pitch,
+            shift: t.copysign(error),
+            gap,
             goal,
+            fixed,
         })
     }
 }
 
 impl Fit {
-    pub(super) fn explain(self) -> (String, &'static str) {
-        let [a, b] = self.room;
-        let gap = if self.limit.abs() < 1e-9 {
-            0.
+    pub(super) fn explain(&self) -> (String, &'static str) {
+        let gap = if self.gap.abs() < 1e-9 { 0. } else { self.gap };
+        let diff = (self.holes.spacing - self.pitch).abs();
+        let direction = if self.shift.is_sign_negative() {
+            "away from"
         } else {
-            self.limit
+            "toward"
         };
-        let diff = if self.difference < 1e-9 {
-            0.
+        let position = if self.fixed {
+            "Pin 1 held at centre".into()
+        } else if self.shift.abs() < 1e-9 {
+            "Keep pin 1 centred".into()
         } else {
-            self.difference
+            format!("Pin 1 · {} mm {direction} #2", number(self.shift.abs()))
+        };
+        let label = if self.fixed {
+            "Side gap"
+        } else {
+            "Best side gap"
         };
         let text = format!(
-            "Radial room   {} and {}\nSpacing error   {}\nBest side gap   {} mm",
-            number(a),
-            number(b),
-            number(diff),
+            "Spacing error   {} mm\n{position}\n{label}   {} mm",
+            number(if diff < 1e-9 { 0. } else { diff }),
             number(gap)
         );
-        let tip = if a.min(b) < -1e-9 {
+        let tip = if self.holes.radii.iter().any(|r| *r < self.radius - 1e-9) {
             "A pin is wider than a hole. Moving the pair cannot solve that."
+        } else if gap < 0. && self.fixed {
+            "Pin 2 overlaps the wall. Try Share to let both pins shift."
         } else if gap < 0. {
-            "Overlap even if the pins share the error. Bring the two spacings closer together."
-        } else if gap + 1e-9 < self.goal {
-            "The pair misses your side gap. Shift alone cannot fix it. Try a smaller pin."
+            "Overlap even after shifting. Bring the spacings closer together."
         } else if gap == 0. {
-            "At best a pin touches. There is no spare room to slide."
+            "A pin touches the wall. No room for a coating or a printing error."
+        } else if gap + 1e-9 < self.goal && self.fixed {
+            "Short of your gap. Can sharing the error help?"
+        } else if gap + 1e-9 < self.goal {
+            "Short of your gap even after shifting. Try a smaller pin."
         } else if (gap - self.goal).abs() < 1e-9 {
-            "Just meets your gap. No margin. Check the real position in Assembly → Inspect."
+            "Exactly at your limit. Inspect flags equality too."
         } else {
-            "Possible if both pins can shift together. Check the actual pose in Assembly → Inspect."
+            "Room to spare here. Check the actual pose in Assembly → Inspect."
         };
         (text, tip)
+    }
+
+    // Project the nominal pins in the picked plane. This is a proposal,
+    // independent of any actual occurrence or interference result.
+    pub(super) fn draw(
+        &self,
+        at: impl Fn(DVec3) -> super::Vec3,
+        line: &mut impl FnMut(super::Vec3, super::Vec3, [f32; 4], Option<String>),
+    ) {
+        let h = self.holes;
+        let first = h.first + h.along * self.shift;
+        let second = first + h.along * self.pitch;
+        let ink = [1., 0.19, 0.67, 1.];
+        line(
+            at(first),
+            at(second),
+            ink,
+            Some(format!("Trial pins · {} mm", number(self.pitch))),
+        );
+        for centre in [first, second] {
+            let point = |i: usize| {
+                let (sin, cos) = (std::f64::consts::TAU * i as f64 / 64.).sin_cos();
+                at(centre + (h.along * cos + h.across * sin) * self.radius)
+            };
+            let mut from = point(0);
+            for i in 1..=64 {
+                let to = point(i);
+                line(from, to, ink, None);
+                from = to;
+            }
+        }
     }
 }

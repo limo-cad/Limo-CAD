@@ -1560,7 +1560,7 @@
     },
     {
       "id": "measure",
-      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. Section Analysis includes menu and ribbon entry, one-body recovery, keeping and restoring probes, on-part comparisons and checking sampled gaps against a measured rim. Pin gap covers circular edge entry, a rejected post, a blind floor, limits, changed tolerances, a revised hole and return from Ask here. Multi-body sections, external clipboard and assistive technology remain open.",
+      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. Section Analysis includes menu and ribbon entry, one-body recovery, keeping and restoring probes, on-part comparisons and checking sampled gaps against a measured rim. Pin gap covers circular edge entry, a rejected post, a blind floor, limits, changed tolerances, a revised hole and return from Ask here. Two pins includes moving the panel between picks, sharing an offset, holding pin one centred, rejecting posts and checking the saved pose in Inspect. Multi-body sections, external clipboard and assistive technology remain open.",
       "state": "partial_entry_audit"
     }
   ]

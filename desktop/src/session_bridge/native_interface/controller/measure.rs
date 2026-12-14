@@ -39,6 +39,7 @@ pub(crate) enum Command {
     Pin,
     Allowance(usize),
     CheckGap,
+    AnchorFirst,
     BackToMeasure,
     Trace(bool),
     Field(Field),
@@ -464,7 +465,11 @@ pub(crate) fn reduce(
             }
             if matches!(
                 command,
-                Command::Pin | Command::Allowance(_) | Command::CheckGap | Command::BackToMeasure
+                Command::Pin
+                    | Command::Allowance(_)
+                    | Command::CheckGap
+                    | Command::AnchorFirst
+                    | Command::BackToMeasure
             ) {
                 return fit::act(world, *command, &action.control.input);
             }

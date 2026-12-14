@@ -18,6 +18,7 @@ pub(super) struct Study {
     target: Target,
     fields: [String; 3],
     revealed: bool,
+    fixed: bool,
 }
 
 pub(super) fn diameter(state: &State) -> Option<f64> {
@@ -142,6 +143,22 @@ struct Gaps {
 }
 
 impl Study {
+    pub(super) fn draw_pair(
+        &self,
+        at: impl Fn(DVec3) -> Vec3,
+        line: &mut impl FnMut(Vec3, Vec3, [f32; 4], Option<String>),
+    ) {
+        let Target::Two(holes) = self.target else {
+            return;
+        };
+        if !self.revealed {
+            return;
+        }
+        if let Ok(fit) = holes.check(self.inputs(), self.fixed) {
+            fit.draw(at, line);
+        }
+    }
+
     fn two(&self) -> bool {
         matches!(
             self.target,
@@ -183,9 +200,9 @@ impl Study {
 
     fn outcome(&self) -> (String, &'static str) {
         if let Target::Two(holes) = self.target {
-            return match holes.check(self.inputs()) {
+            return match holes.check(self.inputs(), self.fixed) {
                 Err(e) => (e.into(), "Use two equal, parallel pins. Enter centre spacing and the gap you want at each wall."),
-                Ok(_) if !self.revealed => ("If you centre one pin, will the other fit?".into(),"Move both pins as a pair. How much spacing error can they share?"),
+                Ok(_) if !self.revealed => ("If you centre one pin, will the other fit?".into(), "Move both pins as a pair. How much spacing error can they share?"),
                 Ok(fit) => fit.explain(),
             };
         }
@@ -237,7 +254,7 @@ impl Study {
 
     fn ready(&self) -> bool {
         match self.target {
-            Target::Two(holes) => holes.check(self.inputs()).is_ok(),
+            Target::Two(holes) => holes.check(self.inputs(), self.fixed).is_ok(),
             Target::One { .. } => self.gaps().is_ok(),
             Target::Refused { .. } => false,
         }
@@ -281,6 +298,7 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
             },
             fields: [String::new(), String::new(), "0".into()],
             revealed: false,
+            fixed: false,
         });
     }
     let diameter = diameter(state)?;
@@ -298,6 +316,7 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
             "0".into(),
         ],
         revealed: false,
+        fixed: false,
     })
 }
 
@@ -327,15 +346,22 @@ pub(super) fn act(
             if let ControlInput::SetValue(value) = input {
                 study.fields[index].clone_from(value);
                 study.revealed = false;
+                study.fixed = false;
             } else if matches!(input,ControlInput::Key(k) if k==&KeyChord::plain("Enter")) {
                 study.revealed = study.ready();
             }
         }
+        Command::AnchorFirst if active && study.two() && study.revealed => {
+            study.fixed = !study.fixed;
+        }
         Command::CheckGap if active && study.ready() => {
             study.revealed = !study.revealed;
+            study.fixed = false;
         }
         _ => return Err("Go back to Measure to change the reading".into()),
     }
+    // Editing a field must retire the trial pins without disturbing focus.
+    state.overlay_key = None;
     Ok(json!({"handled":true,"read_only":true}))
 }
 
@@ -353,7 +379,12 @@ pub(super) fn paint(
         ..chrome::rect(x + left, y + top, width, height)
     };
     let row = |top, height| chrome::rect(x + 10., y + top, w - 20., height);
-    let half = (w - 24.) / 2.;
+    let compare = study.two() && study.revealed;
+    let button_width = if compare {
+        (w - 28.) / 3.
+    } else {
+        (w - 24.) / 2.
+    };
     widgets.button(
         world,
         camera,
@@ -361,7 +392,7 @@ pub(super) fn paint(
         InterfaceControl::button("solid/measure", "Back to measurement"),
         Some("Back"),
         NativeCommand::Measure(state.generation, Command::BackToMeasure),
-        box_at(10., h - 39., half, 28.),
+        box_at(10., h - 39., button_width, 28.),
         None,
         72,
     )?;
@@ -434,6 +465,24 @@ pub(super) fn paint(
             72,
         )?;
     }
+    if compare {
+        let (action, text) = if study.fixed {
+            ("Share the spacing error between the pins", "Share")
+        } else {
+            ("Keep the first pin centred", "Fix first")
+        };
+        widgets.button(
+            world,
+            camera,
+            "pin-anchor",
+            InterfaceControl::button("solid/measure", action),
+            Some(text),
+            NativeCommand::Measure(state.generation, Command::AnchorFirst),
+            box_at(14. + button_width, h - 39., button_width, 28.),
+            None,
+            72,
+        )?;
+    }
     let label = if study.two() {
         if study.revealed {
             "Hide result"
@@ -452,9 +501,9 @@ pub(super) fn paint(
         camera,
         "pin-check",
         reveal,
-        Some(label),
+        Some(if compare && w < 285. { "Hide" } else { label }),
         NativeCommand::Measure(state.generation, Command::CheckGap),
-        box_at(14. + half, h - 39., half, 28.),
+        box_at(w - button_width - 10., h - 39., button_width, 28.),
         None,
         72,
     )?;
