@@ -22,7 +22,7 @@ Use the [order slip](../../../assets/annie/learning/output/pdf/would-you-send-it
 
 **Try another job.** A neighbor has a deeper cupboard. They want a shelf 25 across the front and 27 from back to front. Use [D](CupboardD.limo). Ask the learner to choose the smallest set of measurements they need to give a verdict. Would moving the camera help change a clearance?
 
-**A puzzle with no parts moved.** On a separate copy of D, try the first customer’s 27 × 25 shelf. Check the closed position with a 2 mm clearance threshold. Is 3 mm enough to avoid a warning? Ask what the inspector will show before you try 4 mm. Run a fresh check without editing anything. Which number did you change, the size of a part or the range of a report?
+**A puzzle with no parts moved.** On a separate copy of D, try the first customer’s 27 × 25 shelf. Check the closed position with a 2 mm clearance threshold. If the pair disappears, choose the shelf and door under **Body pair**. Use **Measure pair** without changing the threshold. Close Measure. What will **Check current** show at 4 mm? Run a fresh check without editing anything. Which number did you change, the size of a part or the range of a report?
 
 ## Can a second dimension fool you?
 
@@ -52,7 +52,7 @@ An adult handles printing, cutting and the small pieces. Inspect both models in 
 
 A and B each contain 6,750 mm³ of shelf. B and D use identical shelves. A and C have the same gap. Each pair challenges a different shortcut. If a learner says “one millimeter,” ask which way and where. If they say “the red part,” ask which dimension they would change first. Accept a finger tracing a side or a drawing of the contact.
 
-A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. At a 2 mm threshold the inspector shows the 3 mm gap in D as clear. At 4 mm the same gap triggers a warning. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.
+A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. A 2 mm search skips this pair. Measure pair finds 3 mm. At 4 mm the same 3 mm gap triggers a warning. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.
 
 The frame is 39 × 34 × 4 mm with a 31 × 26 mm opening. The nominal space in depth changes from 1 mm available to 1 mm short. The loose physical gauge and two-body inspection are different experiments. The frame's thickness does not reproduce the 12 mm high door's overlap volume. A cooled print needs its own measurements.
 

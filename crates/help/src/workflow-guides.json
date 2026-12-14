@@ -393,16 +393,16 @@
     "id": "assembly_inspect",
     "group": "Assembly",
     "title": "Inspect interference",
-    "goal": "Distinguish an overlap from two parts just touching.",
+    "goal": "Is there a gap between parts? Measure a missing pair and tell a touch from an overlap.",
     "steps": [
       "In Assembly → Inspect, set Clearance. Choose Check current for this pose or Swept study for a saved motion.",
       "Read the gap for each measured pair. A 0.40 mm gap trips a limit of 0.40 or 0.50 mm. The parts are still apart.",
       "Positive overlap means shared volume. First and last are sampled times. The parts can move apart in between."
     ],
-    "fix": "Missing pair? Show both parts and recheck. For a missed crossing, turn off stopping at the first flag. Increase Samples / second (up to 240).",
-    "change": "If the parts just touch here, what might happen after adding paint?",
+    "fix": "Missing pair? Show both parts. Choose them under Body pair and use Measure pair. Zero distance? Check current for overlap volume.",
+    "change": "A 3 mm gap can disappear at a 2 mm limit. Predict the reading at 4 mm. Would that change the size of the parts?",
     "art": "overlap",
-    "answer": "Coating adds thickness to the mating surfaces and can turn zero clearance into interference."
+    "answer": "At 4 mm the 3 mm gap gets a warning. Only the limit moved. For a missed crossing, sample more often and check beyond the first flag."
   },
   {
     "id": "startup",

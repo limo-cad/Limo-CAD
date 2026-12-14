@@ -408,6 +408,13 @@ pub(super) fn paint(
             &state.message
         } else if state.selections.len() == 1 {
             "Pick a second item or click a value to copy."
+        } else if state.report.as_ref().and_then(|r| r.distance) == Some(0.)
+            && state
+                .selections
+                .iter()
+                .all(|s| matches!(s.target, MeasurementTarget::Body))
+        {
+            "Touch or overlap? Check current in Inspect."
         } else {
             "Click a value to copy."
         },

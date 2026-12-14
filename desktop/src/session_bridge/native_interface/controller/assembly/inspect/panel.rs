@@ -312,7 +312,11 @@ pub(in super::super) fn paint(
         } else if count > 0 {
             "A gap remains. It falls short of the limit.".into()
         } else if rows.is_empty() {
-            "No pair near the limit. Check visibility.".into()
+            if placed.len() < 2 {
+                "Show two bodies, then check again.".into()
+            } else {
+                "No gap measured. Try Measure pair.".into()
+            }
         } else if report.pairs.len() > rows.len() {
             format!(
                 "No flags · showing {} of {} measured",
@@ -388,7 +392,7 @@ pub(in super::super) fn paint(
     y += 12.;
     p.heading(
         "contacts-title",
-        "CONTACT STOPS",
+        "BODY PAIR & CONTACT STOPS",
         Icon::TimerReset,
         y,
         width,
@@ -412,20 +416,26 @@ pub(in super::super) fn paint(
         width,
         blocked,
     )?;
+    let pair = s.first.zip(s.second).filter(|(a, b)| a != b);
+    let (first, second) = pair.unwrap_or_default();
     button(
         p,
-        (
-            "contact-create",
-            "Create physical stop",
-            "Create physical stop",
-        ),
-        Action::CreateContact,
-        (10., y, width - 20.),
+        ("inspect-measure", "Measure pair", "Measure pair"),
+        Action::MeasurePair([first, second]),
+        (10., y, half),
         blocked
-            || s.first.is_none()
-            || s.second.is_none()
-            || s.first == s.second
-            || s.clearance(units).is_err(),
+            || pair.is_none()
+            || super::super::super::measure::active(p.world)
+            || !super::super::super::measure::available(p.world),
+        Field::None,
+        None,
+    )?;
+    button(
+        p,
+        ("contact-create", "Create physical stop", "Create stop"),
+        Action::CreateContact,
+        (16. + half, y, half),
+        blocked || pair.is_none() || s.clearance(units).is_err(),
         Field::None,
         None,
     )?;
