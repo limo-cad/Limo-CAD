@@ -47,6 +47,11 @@ pub(crate) enum Command {
     Scroll(i32),
 }
 
+enum RequestedFit {
+    Pin(f64),
+    Pair,
+}
+
 #[derive(Resource)]
 struct State {
     owner: Option<DocumentContext>,
@@ -64,7 +69,7 @@ struct State {
     on_left: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
-    requested_pin: Option<f64>,
+    requested_fit: Option<RequestedFit>,
     rim_trace: Option<bool>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
@@ -102,7 +107,7 @@ impl Default for State {
             on_left: false,
             selections: vec![],
             report: None,
-            requested_pin: None,
+            requested_fit: None,
             rim_trace: None,
             fit: None,
             bodies: Arc::default(),
@@ -142,7 +147,7 @@ impl State {
         self.report = None;
         self.rim_trace = None;
         self.fit = None;
-        self.requested_pin = None;
+        self.requested_fit = None;
         self.hover_points.clear();
         self.scroll = 0;
         self.message.clear();
@@ -417,8 +422,45 @@ pub(super) fn inspect_pin(
     pin: f64,
 ) -> Result<Value, String> {
     let pending = inspect(world, engine, bridge, owner, pick.body_id.0, pick.target)?;
-    world.resource_mut::<State>().requested_pin = Some(pin);
+    world.resource_mut::<State>().requested_fit = Some(RequestedFit::Pin(pin));
     Ok(pending)
+}
+
+/// Remeasure the two original picks in order. A different selection in the
+/// viewport is left intact when Measure closes.
+pub(super) fn inspect_pair(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: &workspace::DocumentReceipt,
+) -> Result<Value, String> {
+    bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
+        let stale = "Measure both visible openings again";
+        let (picks, _) = annie_live::last_report(world, receipt).ok_or(stale)?;
+        if revision != receipt.revision
+            || !available(world)
+            || active(world)
+            || hole_spacing(world, picks).is_none()
+            || !native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
+                .contains(&picks[0].occurrence_id)
+        {
+            return Err(stale.into());
+        }
+        let picks = picks.to_vec();
+        open(
+            world,
+            engine,
+            &receipt.owner,
+            revision,
+            Some(picks[0].clone()),
+        )?;
+        let mut state = world.resource_mut::<State>();
+        state.selections = picks;
+        state.requested_fit = Some(RequestedFit::Pair);
+        state.on_left = true;
+        Ok(())
+    })?;
+    queue(world, engine, bridge, &receipt.owner)
 }
 
 fn copy_result(
@@ -608,8 +650,11 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
-            if let Some(pin) = state.requested_pin.take() {
-                let study = fit::study(world, Some(pin));
+            if let Some(request) = state.requested_fit.take() {
+                let study = match request {
+                    RequestedFit::Pin(pin) => fit::study(world, Some(pin)),
+                    RequestedFit::Pair => fit::study(world, None),
+                };
                 world.resource_mut::<State>().fit = study;
             }
             if annie_cloud::enabled(world) {
