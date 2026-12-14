@@ -34,6 +34,8 @@ Open **B5c → Read steps**. Before trying the diagram, point to the guide that 
 2. Follow **Needs → Extrude1 → Edit**. Set **Distance** to 11.5 mm. Leave Hole1 alone. Check the lower rim with **Measure → Pin gap**. Turn the part over and check the opposite side.
 3. Try **New problem** before opening the key. For the second order start with fresh copies, keep 10.5 mm on the first side and add 1 mm on the other. Check the upper rim. If you cannot see the opening from one side, turn the part over before assuming the hole disappeared.
 
+After comparing both orders, keep the answer open and try **Both +1**. How much longer should each opening be? Use fresh copies with **Two sides** at 11.5 and 1 mm. Check the two ends of the 12.5 mm block before proposing a repair.
+
 You can do all of this with Annie off. To ask her for a clue before editing, select the circular edge and ask **Which face can move?** She compares the rim with the position and direction of the last hole. If she cannot match a single saved centre, compare the locations yourself before trusting the arrow.
 
 [Cutout sheet](../../assets/annie/learning/output/pdf/which-face-stays-put.pdf) · [Prompts and key](../../assets/annie/learning/tutor/shape.md#b5c--which-face-stays-put)

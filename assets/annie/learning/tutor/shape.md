@@ -206,7 +206,7 @@ Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, 
 
 **Someone spotted 10.5001.** Good catch. The saved start is still 10.5 mm from the rim. Limo CAD starts the cutter 0.0001 mm behind it to clear the face. When that start is inside the part, you can measure the extra sliver. Here, 11.5 − 10.5001 leaves 0.9999 mm of solid. Let a partner round that to “about a millimeter.” Does either reading give the axle an exit?
 
-**Stretch.** Grow both ends at once. Which proposal survives? Each original start now has material behind it. Invite a change to the process or a different part layout. A credible proposal needs a fresh edit and another check. CAD alone cannot promise that a printed axle will slide.
+**Stretch.** Grow both ends at once. Which proposal survives? Choose **Both +1** on the last card after the prediction. Try **Two sides** at 11.5 and 1 mm. Each original start now has material behind it. Both openings have a floor 11.5001 mm in, from the bottom on Maple and the top on Cedar. Invite a change to the process or a different part layout. A credible proposal needs a fresh edit and another check. CAD alone cannot promise that a printed axle will slide.
 
 Use [R1](../output/pdf/partner-record.pdf). Keep a prediction, a prompted attempt and an unfamiliar unaided explanation separate. Opening the diagram or answer provides help. An adult driving the pointer can still record exactly what the learner asked them to do.
 

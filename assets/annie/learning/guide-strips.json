@@ -2,8 +2,13 @@
   "labels": [
     "Original",
     "Top +1",
-    "Base +1"
+    "Base +1",
+    "Both +1"
   ],
+  "first_try": "Follow each arrow from its dot. Where does the new strip cover the path? Pick Original to take it off. Then check a copy in CAD.",
+  "original": "Both start open. The dot shows where the cut begins. The arrow shows which way it goes. Which face could you move without burying the dot?",
+  "above": "With 1 mm on top, Cedar cuts up through the strip. Maple cuts away from it. How would you open Maple without shortening the guide?",
+  "both": "Both have a stop. In fresh copies try Two sides at 11.5 and 1 mm. Find the open end on each. Can you get all the way through 12.5 mm?",
   "names": [
     "Maple",
     "Cedar"
