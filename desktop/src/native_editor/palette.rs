@@ -62,9 +62,10 @@ pub(super) fn execute(
     match command {
         PaletteCommand::Scroll(direction) => {
             let mut state = world.resource_mut::<Palette>();
-            state.scroll = (state.scroll + f32::from(direction) * 120.).clamp(0., state.max_scroll);
+            let step = (324. - state.max_scroll - 36.).clamp(24., 120.);
+            state.scroll = (state.scroll + f32::from(direction) * step).clamp(0., state.max_scroll);
         }
-        PaletteCommand::LookAt => look_at_sketch(world, engine, bridge, owner, false)?,
+        PaletteCommand::LookAt => look_at_sketch(world, engine, bridge, owner)?,
         PaletteCommand::Grid => {
             let (_, _, mut presentation, _) = native_viewport::interface_view_snapshot(world);
             presentation.hide_sketch_grid = !presentation.hide_sketch_grid;
@@ -144,7 +145,8 @@ pub(super) fn synchronize(
             let x = (canvas.x + canvas.width - f64::from(WIDTH)) as f32;
             let y = canvas.y as f32;
             let theme = crate::native_viewport::ui::theme(world);
-            let expanded_height = 427_f32.min(canvas.height as f32);
+            let available = canvas.height as f32;
+            let expanded_height = 427_f32.min(available - navigation_reserve(available));
             let height = if state.collapsed {
                 32.
             } else {
@@ -202,7 +204,10 @@ pub(super) fn synchronize(
                 world
                     .entity_mut(state.widgets.entity("options").unwrap())
                     .insert((TextColor(theme.mute), bevy::text::LetterSpacing::Px(0.5)));
-                let body_height = (height - 103.).max(0.);
+                // Only a scrolling palette has the paging buttons. Reserve
+                // their entire row above Finish Sketch before clipping options.
+                let footer = if height < 427. { 67. } else { 44. };
+                let body_height = (height - 59. - footer).max(0.);
                 state.max_scroll = (324. - body_height).max(0.);
                 state.scroll = state.scroll.clamp(0., state.max_scroll);
                 state.area = Some(InterfaceRect {
@@ -260,6 +265,14 @@ pub(super) fn synchronize(
                 ];
                 for (i, (label, command, checked)) in rows.into_iter().enumerate() {
                     let top = i as f32 * 24. + if i > 1 { 12. } else { 0. };
+                    let row_height = if command == Some(PaletteCommand::LookAt) {
+                        32.
+                    } else {
+                        24.
+                    };
+                    if top < state.scroll || top + row_height > state.scroll + body_height {
+                        continue;
+                    }
                     let mut control = InterfaceControl::button("sketch/selection", label);
                     control.disabled = command.is_none();
                     if command != Some(PaletteCommand::LookAt) {
@@ -362,7 +375,7 @@ pub(super) fn synchronize(
                             NativeCommand::Sketch(EditorCommand::Palette(PaletteCommand::Scroll(
                                 direction,
                             ))),
-                            rect(x + offset, y + height - 56., 108., 20.),
+                            rect(x + offset, y + height - 64., 108., 24.),
                             None,
                             25,
                         )?;

@@ -606,17 +606,66 @@ pub(super) fn synchronize(
                         .to_3d([position.x, position.y]),
                 )?
                 .unwrap_or([canvas.width as f32 * 0.5, canvas.height as f32 * 0.5]);
-                (
-                    (canvas.x as f32 + pixel[0] + 10.).clamp(
-                        canvas.x as f32 + 4.,
-                        ((canvas.x + canvas.width) as f32 - 204.).max(canvas.x as f32 + 4.),
-                    ),
-                    (canvas.y as f32 + pixel[1] - 14.).clamp(
-                        canvas.y as f32 + 4.,
-                        (canvas.y + canvas.height) as f32 - 32.,
-                    ),
-                )
+                let x = canvas.x as f32;
+                let y = canvas.y as f32;
+                let bottom = y + canvas.height as f32 - navigation_reserve(canvas.height as f32);
+                let right = x + canvas.width as f32;
+                let start = x + pixel[0];
+                let anchor = y + pixel[1];
+                // Keep the selected number in sight. Allow the menu to open
+                // in either direction without moving the focused input.
+                let left = if start + 250. < right {
+                    start + 34.
+                } else {
+                    start - 238.
+                };
+                let left = left.clamp(x + 8., (right - 212.).max(x + 8.));
+                let min = y + 31.;
+                let max = (bottom - 36.).max(min);
+                let mut top = (anchor - 14.).clamp(min, max);
+                if editor.interaction.dimension_id.is_some()
+                    && bottom - top < 138.
+                    && top - y < 136.
+                {
+                    top = if anchor < (bottom + y) * 0.5 {
+                        min
+                    } else {
+                        max
+                    };
+                }
+                (left, top)
             };
+            if editor.interaction.dimension_id.is_some() {
+                let mut bounds = rect(left - 4., top - 26., 204., 58.);
+                bounds.border = UiRect::all(px(1.));
+                bounds.border_radius = BorderRadius::all(px(6.));
+                panel.widgets.panel(
+                    world,
+                    camera,
+                    "dimension-frame",
+                    bounds,
+                    theme.panel.with_alpha(1.),
+                    40,
+                );
+                let role = match (
+                    editor.interaction.dimension_reference,
+                    editor.interaction.dimension_equal.is_empty(),
+                ) {
+                    (false, true) => "Driving · sets the size",
+                    (true, true) => "Reference · follows the shape",
+                    (false, false) => "Driving · linked by Equal",
+                    (true, false) => "Reference · linked by Equal",
+                };
+                panel.widgets.text(
+                    world,
+                    camera,
+                    "dimension-role",
+                    rect(left + 3., top - 22., 194., 19.),
+                    role,
+                    12.,
+                    41,
+                );
+            }
             let mut control = InterfaceControl::button("sketch/dimension", "Dimension value");
             control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
             control.field = Field::Text {
@@ -688,24 +737,35 @@ pub(super) fn synchronize(
                     41,
                 )?;
                 if editor.interaction.dimension_actions {
+                    let bottom = (canvas.y + canvas.height) as f32
+                        - navigation_reserve(canvas.height as f32);
+                    let menu_top = if top + 138. <= bottom {
+                        top + 36.
+                    } else {
+                        (top - 130.).max(canvas.y as f32 + 2.)
+                    };
                     panel.widgets.panel(
                         world,
                         camera,
                         "dim-menu",
-                        rect(left, top + 32., 220., 100.),
+                        rect(left - 4., menu_top, 204., 98.),
                         theme.header.with_alpha(1.),
                         42,
                     );
                     for (index, (label, command)) in [
-                        ("Delete Dimension", InteractionCommand::DeleteDimension),
                         (
-                            "Toggle Driving / Reference",
+                            if editor.interaction.dimension_reference {
+                                "Make driving"
+                            } else {
+                                "Make reference"
+                            },
                             InteractionCommand::DimensionReference,
                         ),
                         (
                             "Reposition Dimension",
                             InteractionCommand::RepositionDimension,
                         ),
+                        ("Delete Dimension", InteractionCommand::DeleteDimension),
                     ]
                     .into_iter()
                     .enumerate()
@@ -717,7 +777,7 @@ pub(super) fn synchronize(
                             InterfaceControl::button("sketch/dimension", label),
                             None,
                             NativeCommand::Sketch(EditorCommand::Interaction(command)),
-                            rect(left + 4., top + 36. + index as f32 * 30., 212., 28.),
+                            rect(left, menu_top + 4. + index as f32 * 30., 196., 28.),
                             None,
                             43,
                         )?;
