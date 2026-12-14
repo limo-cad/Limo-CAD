@@ -10,6 +10,8 @@ use workspace::DocumentReceipt;
 
 #[path = "annie_intent.rs"]
 mod intent;
+#[path = "annie_rim.rs"]
+mod rim;
 #[path = "annie_slider.rs"]
 mod slider;
 pub(super) use intent::{observe, Pending};
@@ -19,7 +21,9 @@ pub(super) enum Turn {
     Pair { digits: bool },
     Pin,
     Mass,
-    Rim,
+    Rim { width: bool },
+    Band,
+    Widen,
     Angles,
     Trial(&'static str),
     Gap,
@@ -152,6 +156,8 @@ pub(crate) enum Local {
     PlanDrives,
     TryCut,
     Sight,
+    Band,
+    Widen,
     Square,
     Tilt,
     Gap,
@@ -201,6 +207,7 @@ pub(super) struct Answers {
     trial: Option<section_review::Trial>,
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
+    rim: Option<rim::Rim>,
 }
 #[derive(Clone, Copy)]
 struct Circle {
@@ -315,6 +322,19 @@ impl Answers {
         {
             return Some(Turn::Mass);
         }
+        if self.rim.is_some() && turn.is_none() {
+            if (topic.is_none() && page == Local::Band)
+                || (topic == Some(Topic::Reply) && query == Query::Lesson("rim_width"))
+            {
+                return Some(Turn::Widen);
+            }
+            if (topic.is_none()
+                && (page == Local::Widen || (page == Local::Pick && self.circle.is_none())))
+                || (topic == Some(Topic::Reply) && matches!(query, Query::Size(Size::Hole, _)))
+            {
+                return Some(Turn::Band);
+            }
+        }
         if self.circle.is_some() && turn.is_none() {
             if topic.is_none() && matches!(page, Local::Sight | Local::Square | Local::Tilt) {
                 return Some(Turn::Angles);
@@ -322,7 +342,9 @@ impl Answers {
             if (topic.is_none() && page == Local::Pick)
                 || (topic == Some(Topic::Reply) && matches!(query, Query::Lesson("rim_angle")))
             {
-                return Some(Turn::Rim);
+                return Some(Turn::Rim {
+                    width: self.rim.is_some(),
+                });
             }
         }
         if (page == Local::Gap && topic.is_none())
@@ -416,6 +438,14 @@ impl Answers {
                 .solid()
                 .map(|body| card(key, Some(body), &[("{body}", body.to_string())]))
                 .unwrap_or_else(|| simple("mass_pick")),
+            Query::Lesson("rim_width") => self
+                .rim
+                .map(rim::Rim::width)
+                .unwrap_or_else(|| simple("need_rim")),
+            Query::Size(Size::Hole, diameter) => self
+                .rim
+                .map(|r| r.try_hole(Some(diameter)))
+                .unwrap_or_else(|| simple("need_rim")),
             Query::Lesson("rim_angle") => simple(if self.circle.is_some() {
                 "rim_predict"
             } else {
@@ -1096,6 +1126,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         display: annie_live::last_reading(world, receipt).map(explain_display),
         selection: None,
         circle: None,
+        rim: None,
     };
     if !scene.errors.is_empty()
         || history::annie_has_failure(world, &receipt.owner, receipt.revision)
@@ -1135,6 +1166,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.pick = pick;
         result.selection = Some(selection.clone());
         result.circle = circle;
+        result.rim = scene
+            .bodies
+            .iter()
+            .find(|b| b.id.0 == id)
+            .and_then(|b| rim::Rim::read(b, &selection.target));
     }
     result
 }
@@ -1209,6 +1245,15 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     let s = world.get_resource::<Session>()?;
     if let Some(text) = s.answers.study.page(s.page) {
         return Some((s.answers.clone(), text, s.page));
+    }
+    if matches!(s.page, Local::Band | Local::Widen) {
+        let rim = s.answers.rim?;
+        let response = if s.page == Local::Band {
+            rim.width()
+        } else {
+            rim.try_hole(None)
+        };
+        return Some((s.answers.clone(), response, s.page));
     }
     if matches!(s.page, Local::Sight | Local::Square | Local::Tilt) {
         let circle = s.answers.circle?;
@@ -1325,7 +1370,7 @@ fn compare_angle(
         .map(|i| (i.topic, i.query))
         .unwrap_or_default();
     match (session.answers.turn(session.page, topic, query), action) {
-        (Some(Turn::Rim), Local::Sight) => {}
+        (Some(Turn::Rim { .. }), Local::Sight) => {}
         (Some(Turn::Angles), Local::Square | Local::Tilt) => {
             let original = session.angle.map_or_else(
                 || native_viewport::interface_view(world).1,

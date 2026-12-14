@@ -208,7 +208,15 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 }
                 bench::Turn::Pin => vec![("Try tolerances", Annie(Here(Local::Pin)))],
                 bench::Turn::Mass => vec![("Compare materials", Annie(Here(Local::Mass)))],
-                bench::Turn::Rim => vec![("Turn this rim", Annie(Here(Local::Sight)))],
+                bench::Turn::Rim { width } => {
+                    let mut row = vec![("Turn this rim", Annie(Here(Local::Sight)))];
+                    if width {
+                        row.push(("Rim width", Annie(Here(Local::Band))));
+                    }
+                    row
+                }
+                bench::Turn::Band => vec![("Rim width", Annie(Here(Local::Band)))],
+                bench::Turn::Widen => vec![("Try a 1 mm wider hole", Annie(Here(Local::Widen)))],
                 bench::Turn::Angles => vec![
                     ("Look straight", Annie(Here(Local::Square))),
                     ("Tilt 60°", Annie(Here(Local::Tilt))),
