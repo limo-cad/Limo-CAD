@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, C1, C1b, C2, C3, C3b and D1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, C1, C1b, C2, C2b, C2c, C3, C3b and D1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -17,6 +17,20 @@ Keep any record with the partner. Watching an explanation is a demonstration. A 
 ## Both say six
 
 Open **A2c · Both say six** with Annie off. Choose **Print sheet** for the [number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). This supplement prints separately from the 26-page book. **Save 3D kit** on the sheet also creates the cart folder. Choose **OpeningA** on the sheet. Return to the sheet for **OpeningB** and **FitPin**. Each gets its own tab. A partner can manage the files while the learner points to a mark and explains the choice. See [the teaching notes](../../assets/annie/learning/tutor/look.md#a2c) for prompts, alternate sizes and what to record. This exercise has no automatic score.
+
+## Which hand dips?
+
+Choose **C2b → Read steps** or open the [one-page activity](../../assets/annie/learning/output/pdf/which-hand-dips.pdf). Hold two imaginary wheels. Point to the heavier one, keep your hands level or ask what they are made of.
+
+Open **CartWheel**. Select its body in Browser. **Compare mass** works with Annie off. If you turn her on, try **Ask here → Type a question → How heavy is this? → Compare materials**. Use the arrow keys on A or B. Use the two material names and source on the sheet. Commit to a guess before **Show masses**. Try **0.43** for **Limit (g)**. Does seeing 0.43 g on the wheel settle the question? Choose **Show masses** again. Open **Data** beside A to see the calculation with more digits and where its density came from. Go **Back** to compare, then **Back** again to return to the material draft.
+
+Reopen the workshop and swap in **LowWheel**. Then leave the next trade to the learner. Use [the partner notes](../../assets/annie/learning/tutor/cart.md#c2b--which-hand-dips) after the prediction. This supplement has three editable models and no automatic score. Record any print observation separately.
+
+## What can we shave off?
+
+Choose **C2c → Read steps** or use the [one-page challenge](../../assets/annie/learning/output/pdf/what-can-we-shave-off.pdf). Start with **FitCoupon**. Which strip would you remove? Widen the opening on one copy. Make the plate thinner on another. Keep the same 6 mm pin.
+
+**LargerBore** and **SlimPlate** open ready-made alternatives in separate tabs. Check each against all three rules. The [bench guide](../../examples/annie/print/README.md#what-can-we-shave-off) explains how to try both ABS records. **New problem** gives a different customer the same two plates. Keep [the partner notes](../../assets/annie/learning/tutor/cart.md#c2c--what-can-we-shave-off) closed until after the prediction.
 
 ## Should we widen it?
 
