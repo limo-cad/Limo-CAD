@@ -6,6 +6,14 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Check cam lift
+
+Start with a single flat end of a circular disk with one cylindrical through hole. In **Measure → Cam lift**, watch the little mark on the turning rim. The center of the bore stays fixed. The bottom edge of the wide, level card follows the top of the rim. The panel always starts at **Low**. It does not change the orientation of your model.
+
+Predict the rise, then use **+45°** until the card starts to fall. Compare **High** with **Low**. **Check lift** calculates the full rise from the measured offset, before rounding. **Back** or **Escape** returns to the rim readings. Increase precision there to investigate a close call. For a centered wheel compare the rotating mark with the stationary card. Enlarging only the hole leaves the rise unchanged as long as the disk is still intact.
+
+If the button is missing, clear the picks and select the flat face away from the edges. A stepped bore, blind pocket or extra face can rule out this simple disk model. For the illustrated example, open the book inside Cam lift or search **Find a tool** for **flat card**. The local article is `guides.measure_lift`. The picture uses its own dimensions. Close it to resume your measured turn. Try [KeepLift](../../examples/annie/print/KeepLift.limo) and [KeepSize](../../examples/annie/print/KeepSize.limo) side by side. Check actual contact, guide friction, loads and clearances separately.
+
 ## Find the thinnest part of a rim
 
 With Annie off, open [OffsetCam](../../examples/annie/print/OffsetCam.limo) on a copy. In Top view pick one flat ring and open **Measure**. **Min rim** and **Max rim** show the two strips on the line through the centers. Hover over either reading to isolate it. **Bore offset** shows the center separation. Use the arrow in the Measure heading to uncover the other side. Precision and secondary units apply to the widths. A rounded zero can hide a small offset.
