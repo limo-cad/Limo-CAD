@@ -147,7 +147,15 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 ("This sweep", Annie(Here(Local::Sweep))),
                 ("What next?", Annie(Here(Local::BeforeFlag))),
             ]);
-            rows.push(vec![("Trip result", Annie(Here(Local::TripResult)))]);
+            let mut trip = vec![("Trip result", Annie(Here(Local::TripResult)))];
+            if let Some(reviewed) = sweep.plan {
+                trip.push(if reviewed {
+                    ("Build in Creative", Annie(BuildDrives))
+                } else {
+                    ("Plan two drives", Annie(Here(Local::PlanDrives)))
+                });
+            }
+            rows.push(trip);
             if sweep.flag {
                 let pose = |earlier| {
                     NativeCommand::Assembly(assembly::Command::ViewSample {
@@ -565,8 +573,12 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             let primary = decision
                 || matches!(
                     &command,
-                    Annie(Ask | ResumeLesson | BuildOrder | Here(Local::Predict | Local::Compare))
-                        | NativeCommand::File(files::FileCommand::OpenExample(_))
+                    Annie(
+                        Ask | ResumeLesson
+                            | BuildOrder
+                            | BuildDrives
+                            | Here(Local::Predict | Local::Compare)
+                    ) | NativeCommand::File(files::FileCommand::OpenExample(_))
                 );
             let voice = matches!(&command, Annie(TutorAudio | Stop | Read));
             let button = spawn_button(

@@ -1521,7 +1521,15 @@ pub(crate) fn synchronize(
         let tab_end = 68. + 192.;
         if enabled && width - 453. >= tab_end {
             let status = super::super::annie_creative::status(world, owner);
-            if width - 539. >= tab_end {
+            let compact = width - 539. < tab_end;
+            // On short toolbars, an explicit order can still enter Creative.
+            // Reserve an exit even while the worker is finding ideas.
+            let idea_width = if compact {
+                (width - tab_end - 406.).clamp(47., 87.)
+            } else {
+                87.
+            };
+            if !compact || status.is_some() {
                 let label = if status.is_some() {
                     "Turn Annie creative mode off"
                 } else {
@@ -1534,9 +1542,13 @@ pub(crate) fn synchronize(
                     camera,
                     "annie-creative",
                     control,
-                    Some("Creative"),
+                    Some(if compact { "Exit" } else { "Creative" }),
                     NativeCommand::Annie(super::super::annie::Command::ToggleCreative),
-                    node(width - 539., 0., 82., 28.),
+                    if compact {
+                        node(width - 406. - idea_width, 0., 36., 28.)
+                    } else {
+                        node(width - 539., 0., 82., 28.)
+                    },
                     None,
                     42,
                 )?;
@@ -1563,9 +1575,15 @@ pub(crate) fn synchronize(
                     camera,
                     "annie-open-idea",
                     control,
-                    Some(&caption),
+                    Some(if idea_width >= 82. {
+                        &caption
+                    } else if disabled {
+                        "Ideas…"
+                    } else {
+                        "Ideas"
+                    }),
                     NativeCommand::Annie(super::super::annie::Command::OpenIdea),
-                    node(width - 453., 0., 87., 28.),
+                    node(width - 366. - idea_width, 0., idea_width, 28.),
                     None,
                     42,
                 )?;

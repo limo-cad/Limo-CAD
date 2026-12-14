@@ -604,6 +604,11 @@
       "observation": "No pair came within the limit at those times. I don’t have a smallest gap to show.",
       "action": "Raise Clearance to look farther out. Which turn would you check more closely?"
     },
+    "sweep_plan": {
+      "title": "Hold or come back?",
+      "observation": "At {time} s we had {gap} mm. Should we stay above {limit} mm?",
+      "action": "Creative can try two copies from that pose. One holds and one returns. Would either get close enough?"
+    },
     "sweep_stopped": {
       "title": "We stopped looking",
       "observation": "This check ended at its first warning. The drive could still move closer.",
@@ -807,6 +812,7 @@
     "sweep_short": "question",
     "sweep_before": "curious",
     "sweep_unseen": "curious",
+    "sweep_plan": "curious",
     "sweep_stopped": "question",
     "sweep_peak": "question",
     "sweep_min": "explain",

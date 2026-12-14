@@ -388,8 +388,15 @@ pub(in super::super) fn paint(
     if let Some(error) = s.error.as_deref().or(validation_error.as_deref()) {
         p.text("study-error", error, (10., y, width - 20., 44.), 10.);
         p.warning("study-error");
-        y += 50.;
+    } else {
+        p.text("study-guidance", if dirty {
+            "Apply study sorts keys by time. Revert changes restores the last applied drive."
+        } else {
+            "A joint value tells you how far it moves. Use Inspect to check the gap between parts."
+        }, (10., y, width - 20., 44.), 10.);
     }
+    // Keep the active key in place when validation changes as the user types.
+    y += 50.;
     for d in &f.drivers {
         let id = d.record.id.0;
         let key = format!("driver-{id}");

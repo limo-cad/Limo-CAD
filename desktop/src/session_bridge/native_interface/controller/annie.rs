@@ -138,6 +138,7 @@ struct Card {
 
 #[derive(PartialEq, Clone, Copy)]
 struct SweepControls {
+    plan: Option<bool>,
     generation: u64,
     before: bool,
     flag: bool,
@@ -198,6 +199,7 @@ pub(crate) enum Command {
     QuestionInput,
     OrderInput(usize),
     BuildOrder,
+    BuildDrives,
     Ask,
     Page(usize),
     TutorAudio,
@@ -443,6 +445,28 @@ pub(crate) fn reduce(
     let local = world.contains_resource::<bench::Session>();
     if local && !bench::valid(world, &receipt) {
         return Err("The workbench changed. Choose Ask here again.".into());
+    }
+    if command == Command::BuildDrives {
+        if !bench::displayed(world).is_some_and(|(_, _, page)| page == Local::PlanDrives) {
+            return Err("Review the slide plan first".into());
+        }
+        let plan = assembly::sweep(world, &receipt.owner, receipt.revision)
+            .as_ref()
+            .and_then(annie_creative::drive::Brief::read)
+            .ok_or("The sweep changed. Check it again.")?;
+        assembly::reduce(
+            world,
+            handle,
+            engine,
+            bridge,
+            action,
+            &assembly::Command::Show(false),
+        )?;
+        world.remove_resource::<bench::Session>();
+        world.resource_mut::<Interaction>().reset();
+        annie_creative::plan_drives(world, receipt, plan);
+        handle.request_redraw();
+        return Ok(json!({"creative":true,"slide_drives":true}));
     }
     let revision = receipt.revision;
     let rejected = world
@@ -1252,10 +1276,11 @@ impl State {
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             local: local.is_some(),
             last_cut: local.as_ref().is_some_and(|(a, _, _)| a.cut.is_some()),
-            sweep: local.as_ref().and_then(|(answers, _, _)| {
+            sweep: local.as_ref().and_then(|(answers, _, page)| {
                 answers.sweep.as_ref()?;
                 let study = assembly::sweep(world, owner, generation)?;
                 Some(SweepControls {
+                    plan: answers.plan.as_ref().map(|_| *page == Local::PlanDrives),
                     generation: study.generation,
                     before: study.report.previous_sample.is_some(),
                     flag: study.report.first_flag.is_some(),
