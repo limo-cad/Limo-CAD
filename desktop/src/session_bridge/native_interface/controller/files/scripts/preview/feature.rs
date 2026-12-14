@@ -1227,6 +1227,68 @@ mod tests {
     use super::*;
 
     #[test]
+    fn closing_a_guide_returns_to_the_current_menu_opener_without_activating_it() {
+        for case in ["same", "disabled", "new owner", "another modal"] {
+            let (mut app, handle, opener, _) = interface_shell::tests::fixture();
+            initialize(
+                app.world_mut(),
+                Arc::new(Mutex::new(DocumentWorkspace::default())),
+            );
+            assert!(handle.focus_next(false).unwrap());
+            let key = limo_cad_interface::ControlKey(opener.to_bits());
+            assert_eq!(handle.focused_key(), Some(key));
+            let mut frame = handle.frame().unwrap();
+            frame.surfaces.push(limo_cad_interface::Surface {
+                name: "workbench-menu".into(),
+                text: None,
+            });
+            frame.modal_stack.push("workbench-menu".into());
+            handle.present(frame.clone()).unwrap();
+            app.update();
+            open_lesson(app.world_mut(), &handle, None, true).unwrap();
+            frame.modal_stack.clear();
+            handle.present(frame.clone()).unwrap();
+            app.update();
+            // The preview takes keyboard focus from the underlying group.
+            handle.blur();
+            open_lesson(app.world_mut(), &handle, None, true).unwrap();
+            match case {
+                "disabled" => {
+                    app.world_mut()
+                        .get_mut::<InterfaceControl>(opener)
+                        .unwrap()
+                        .disabled = true
+                }
+                "new owner" => frame.context.epoch += 1,
+                "another modal" => frame.modal_stack.push("workbench-menu".into()),
+                _ => {}
+            }
+            handle.present(frame).unwrap();
+            app.update();
+            command(
+                app.world_mut(),
+                &handle,
+                Action::Close,
+                &ControlInput::Click,
+            )
+            .unwrap();
+            assert_eq!(
+                handle.focused_key(),
+                (case == "same").then_some(key),
+                "{case}"
+            );
+            assert!(handle.take_actions().unwrap().is_empty());
+            assert!(app
+                .world()
+                .resource::<Files>()
+                .script
+                .preview
+                .menu_opener
+                .is_none());
+        }
+    }
+
+    #[test]
     fn native_script_preview_book_focus_waits_only_for_its_dismissed_menu() {
         for unrelated in [false, true] {
             let (mut app, handle, target, _) = interface_shell::tests::fixture();
