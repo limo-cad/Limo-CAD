@@ -468,10 +468,10 @@
     "caption": "Appearance and material are separate"
   },
   "view": {
-    "base": "M97 89V41L169 21L222 46V94L150 114ZM97 41L150 66L222 46M150 66V114",
-    "pick": "M67 46V19H102M218 19h35v27",
-    "result": "M67 77v32h34M220 109h33V77M122 56L174 42",
-    "caption": "Return to the same inspection angle"
+    "base": "M14 106V22H72L90 40V106ZM32 65a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M22 30h13M22 30v13",
+    "pick": "M102 65h22m-7 -7 7 7 -7 7M135 106V22H164L173 40V106ZM144 65a10 20 0 1 0 20 0a10 20 0 1 0 -20 0M139 30h6M139 30v13M173 106h11V40l-9 -18h-11M173 40h11",
+    "result": "M196 65h22m-7 -7 7 7 -7 7M230 106V22H288L306 40V106ZM248 65a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M238 30h13M238 30v13",
+    "caption": "Same corner and rim, back at the saved angle"
   },
   "script": {
     "base": "M32 22H119L131 34V104H32ZM185 22H272L284 34V104H185Z",

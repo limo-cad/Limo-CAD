@@ -38,6 +38,7 @@ pub(crate) enum Command {
     Discard,
     Reset,
     Preview,
+    Back,
     Check,
     ApplyCorrections,
     Scroll(i32),
@@ -112,6 +113,10 @@ pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
 
+pub(super) fn uses_sidebar(world: &World, width: f32, height: f32) -> bool {
+    (width < 1060. || height < 680.) && !assembly::active(world) && !print_intent::active(world)
+}
+
 pub(crate) fn displays_error(world: &World, message: &str) -> bool {
     !message.is_empty()
         && !print_intent::active(world)
@@ -176,10 +181,7 @@ pub(crate) fn presentation_locked(world: &World) -> bool {
 
 pub(crate) fn ensure_exportable(world: &World) -> Result<(), String> {
     if world.get_resource::<State>().is_some_and(|s| s.previewing) {
-        Err(
-            "Save and recall the previewed named view, or Reset to assembled placement before continuing"
-                .into(),
-        )
+        Err("Choose Back to view to end the preview, or save and activate the view first.".into())
     } else {
         Ok(())
     }
@@ -914,6 +916,7 @@ fn reduce_inner(
         Command::Recall
             | Command::Discard
             | Command::Preview
+            | Command::Back
             | Command::Save
             | Command::Rename
             | Command::Delete
@@ -971,9 +974,32 @@ fn reduce_inner(
         return Err(error.into());
     }
     match command {
+        Command::Back => {
+            return bridge.with_native_document_receipt(engine, &action.context, |revision| {
+                let state = world.resource::<State>();
+                if !state.previewing
+                    || state.preview_origin.as_ref().is_none_or(|p| {
+                        p.receipt.owner != action.context || p.receipt.revision != revision
+                    })
+                {
+                    return Err("This preview has ended. Preview the current draft again.".into());
+                }
+                restore_preview(
+                    world,
+                    &DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                )?;
+                world.resource_mut::<State>().error = None;
+                Ok(json!({"preview_restored":true,"draft_retained":true}))
+            });
+        }
         Command::Close => {
             if world.resource::<State>().previewing {
-                return Err("Reset or save the draft preview before closing Named Views".into());
+                return Err(
+                    "Choose Back to view to keep editing, or Discard edits to start over.".into(),
+                );
             }
             world.resource_mut::<State>().visible = false;
             return Ok(json!({"closed":true}));
@@ -1035,6 +1061,7 @@ fn reduce_inner(
             let draft = state.draft.as_mut().unwrap();
             draft.camera = current.camera;
             draft.visible_body_ids = current.visible_body_ids;
+            state.error = None;
             state.report = None;
             return Ok(json!({"captured":true}));
         }
@@ -1083,6 +1110,7 @@ fn reduce_inner(
                                     .get_resource::<State>()
                                     .ok_or("Named view editor closed")?;
                                 if current != revision
+                                    || !state.visible
                                     || state.owner.as_ref() != Some(&owner)
                                     || state.generation != generation
                                     || state.draft.as_ref() != Some(&draft)
@@ -1138,10 +1166,13 @@ fn reduce_inner(
                     .as_ref()
                     .is_some_and(|name| name != &draft.name)
                 {
-                    return Err("Use Rename to change the saved view's name".into());
+                    return Err(
+                        "Use Rename saved view for a name change. To keep both, start a new view."
+                            .into(),
+                    );
                 }
                 if state.selected.is_none() && state.views.iter().any(|v| v.name == draft.name) {
-                    return Err("A view with that name already exists; choose it to update".into());
+                    return Err("Name taken. Enter a different view name or discard edits and select the saved view.".into());
                 }
                 operation = "upsert_named_view";
                 arguments = serde_json::to_value(draft).map_err(|e| e.to_string())?;
