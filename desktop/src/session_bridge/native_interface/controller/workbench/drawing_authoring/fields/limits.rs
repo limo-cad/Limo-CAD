@@ -95,6 +95,7 @@ pub(in super::super) struct Limits {
     pub(in super::super) unit: &'static str,
     pub(in super::super) ranges: [[f64; 2]; 2],
     pub(in super::super) labels: [String; 2],
+    pub(in super::super) digits: [usize; 2],
 }
 
 impl Limits {
@@ -210,5 +211,6 @@ pub(in super::super) fn compare(
         unit,
         ranges: [before, after],
         labels: [first, second],
+        digits: [saved.digits, draft.digits],
     })
 }
