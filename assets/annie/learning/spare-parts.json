@@ -6,7 +6,7 @@
     { "button": "A with Y", "pins": [1, 0] },
     { "button": "6 mm pins", "pins": [2, 2] }
   ],
-  "legend": "Empty boxes show room. Each is 0.10 mm.",
-  "prompt": "Try X or Y in A. B gets the other pin.",
-  "spares": "Both pins are exactly 6 mm. Count the gaps."
+  "legend": "Strip ends · Each empty box is 0.10 mm.",
+  "prompt": "Strip ends · Pick a pin for A. B gets the other.",
+  "spares": "Strip ends · Both pins are exactly 6 mm."
 }

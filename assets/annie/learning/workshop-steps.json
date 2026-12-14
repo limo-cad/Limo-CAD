@@ -80,7 +80,7 @@
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
   "C3c": [
-    "Pack two sets. A and B are 6.2 and 6.4 mm across. Pins X and Y are 6.1 and 5.9 mm. Leave 2 to 4 boxes free in each row. Can you swap the pins?",
+    "Pack two sets. Holes A and B are 6.2 and 6.4 mm. Pins X and Y are 6.1 and 5.9 mm. Leave 2 to 4 empty boxes per row. Can you swap the pins?",
     "Point to two pairs on the sheet. Then open SlimPlate. Measure the inner rim. Try Pin gap with a 6 mm pin and 0.1 in each ± box. Predict both ends before Check gaps.",
     "Line up the dots on a hole strip and a pin strip. Count the extra boxes on the hole. We want two, three or four. Would the other pin leave more room or less?",
     "A with Y and B with X leave three boxes each. Swap to get one and five. Could two identical spares work? Try 6 mm pins. What if one is a bit bigger?",
