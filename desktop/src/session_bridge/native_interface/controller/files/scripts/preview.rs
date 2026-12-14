@@ -219,6 +219,7 @@ pub(crate) struct State {
     transition: Option<Retained>,
     focus_owner: Option<DocumentContext>,
     focus_from_menu: Option<&'static str>,
+    menu_opener: Option<(DocumentContext, limo_cad_interface::ControlKey)>,
 }
 pub(in super::super) fn cancel_pointer(world: &mut World) {
     if let Some(mut files) = world.get_resource_mut::<Files>() {
@@ -278,6 +279,7 @@ impl Default for State {
             transition: None,
             focus_owner: None,
             focus_from_menu: None,
+            menu_opener: None,
         }
     }
 }
@@ -595,13 +597,24 @@ fn open_location(
 ) -> Result<(), String> {
     available(world)?;
     editor::retain_source_error(world);
+    // A guide can replace its entire preview while moving between pages.
+    // Keep the original return key, never a short-lived book or menu item.
+    let opener = world
+        .resource::<Files>()
+        .script
+        .preview
+        .menu_opener
+        .clone()
+        .or_else(|| handle.guide_menu_opener());
     let navigation::Location::Lesson(location) = destination else {
         let navigation::Location::Index { page, focus } = destination else {
             unreachable!()
         };
         show_index(world, handle, page, focus, history);
         let menu = feature::dismiss_hint_menu(world);
-        world.resource_mut::<Files>().script.preview.focus_from_menu = menu;
+        let preview = &mut world.resource_mut::<Files>().script.preview;
+        preview.focus_from_menu = menu;
+        preview.menu_opener = opener;
         return Ok(());
     };
     let example = catalog::examples()
@@ -642,7 +655,9 @@ fn open_location(
     preview.restore = restoring.then_some(location);
     preview.focus_owner = handle.presented_context();
     let menu = feature::dismiss_hint_menu(world);
-    world.resource_mut::<Files>().script.preview.focus_from_menu = menu;
+    let preview = &mut world.resource_mut::<Files>().script.preview;
+    preview.focus_from_menu = menu;
+    preview.menu_opener = opener;
     Ok(())
 }
 
@@ -729,6 +744,7 @@ fn close(world: &mut World) {
         preview.help = false;
         preview.focus_owner = None;
         preview.focus_from_menu = None;
+        preview.menu_opener = None;
         preview.retained = None;
         preview.transition = None;
         preview.lesson = None;
@@ -833,7 +849,21 @@ pub(crate) fn command(
     } else if action == Action::Extrude {
         open_extrude(world, handle)?;
     } else if action == Action::Close {
+        // Full build, reload and owner loss must not pull focus back to the ribbon.
+        let opener = world
+            .resource_mut::<Files>()
+            .script
+            .preview
+            .menu_opener
+            .take();
         close_to_origin(world);
+        if let Some((owner, key)) = opener {
+            if let Ok(target) = handle.resolve_retained(key) {
+                if target.context == owner && handle.presented_focus_matches(&owner, None) {
+                    let _ = handle.prepare_activation(&target);
+                }
+            }
+        }
     } else {
         let preview = &mut world.resource_mut::<Files>().script.preview;
         if !preview.open {

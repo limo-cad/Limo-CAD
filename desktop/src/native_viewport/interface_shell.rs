@@ -891,6 +891,18 @@ impl NativeInterfaceHandle {
             .map(|frame| frame.context.clone())
     }
 
+    /// The control beneath a menu is its stable return target. The focused
+    /// menu item and its book both disappear when a guided example opens.
+    pub(crate) fn guide_menu_opener(&self) -> Option<(DocumentContext, ControlKey)> {
+        let shared = self.shared.lock().ok()?;
+        let owner = current_context(&shared).ok()?;
+        let (menu, key) = shared.modal_focus.last()?;
+        match menu.as_str() {
+            "workbench-menu" | "sketch-menu" => Some((owner, (*key)?)),
+            _ => None,
+        }
+    }
+
     /// Requested editor focus belongs to the original presented owner and top
     /// modal scope. Compare both under one lock without copying surface text.
     pub(crate) fn presented_focus_matches(
