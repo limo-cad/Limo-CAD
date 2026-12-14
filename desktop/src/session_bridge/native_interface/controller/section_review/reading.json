@@ -1,0 +1,122 @@
+{
+  "start": {
+    "title": "Where should we look?",
+    "guide": "Predict where a gap might be. Mid {axis} runs a line halfway up this cut. The bars show material along that line.",
+    "ask": ""
+  },
+  "outside": {
+    "title": "Clear of the part",
+    "guide": "The plane misses the selected material. In Controls, slide the offset toward the body. Moving the probe alone cannot move the plane.",
+    "ask": ""
+  },
+  "touch": {
+    "title": "Touching a face",
+    "guide": "The plane just touches the outside. In Controls, move the offset a little into the part, then try Mid {axis}.",
+    "ask": ""
+  },
+  "failed": {
+    "title": "Check the model first",
+    "guide": "A history step failed. The cut shows available geometry. Close Section Analysis and inspect the first error in Design History.",
+    "ask": ""
+  },
+  "waiting": {
+    "title": "Computing",
+    "guide": "Updating the cut. The kept line stays in place while the new result is calculated.",
+    "ask": ""
+  },
+  "invalid": {
+    "title": "Check the cut",
+    "guide": "Open Controls to check the body and field values. Restore can return to a kept line on this plane.",
+    "ask": ""
+  },
+  "edge": {
+    "title": "At the edge",
+    "guide": "This line is at or beyond the section limit. Try Mid {axis}, then step toward the edge. A line on an outline can be ambiguous.",
+    "ask": "Move the line a little inside the outline. Which side of that edge has material?"
+  },
+  "held": {
+    "title": "What will change?",
+    "guide": "Before you press {axis} + or {axis} −, point to where you expect material. Each step is a tenth of this cut’s height.",
+    "ask": "Pick a spot away from that line. Which stretch will change first if you move toward it? Try a step in Compare."
+  },
+  "one": {
+    "title": "One solid stretch",
+    "guide": "The bar shows one stretch of material. Could this line miss an opening? Keep line, then try {axis} + or {axis} −.",
+    "ask": "A window can be above your hand when you run it along a wall. Where else would you look? Move the line across the opening you suspect."
+  },
+  "two": {
+    "title": "What is the space?",
+    "guide": "Two stretches with space between. A slot or a round hole could do this. Keep line and predict what will change one step away.",
+    "ask": "Would a slot give the same reading here? Try a line on either side. For a round opening the widest chord runs through its center. Check the rim with Measure."
+  },
+  "many": {
+    "title": "Several gaps",
+    "guide": "Each bar is material. Count the spaces between bars. Keep line, then step along {axis}. Which space disappears first?",
+    "ask": "Several gaps can belong to one connected opening. Follow one gap on the diagram. How far can you move the line before it closes?"
+  },
+  "union": {
+    "title": "Which body fills it?",
+    "guide": "Overlapping material counts once. In Controls, try one body at a time. Changing the body clears the kept line.",
+    "ask": "Can you tell which part fills the gap? Check one body at a time at the same offset and probe. Use the source positions for this comparison."
+  },
+  "empty": {
+    "title": "An empty line",
+    "guide": "The plane cuts material elsewhere. This line found none. Look at the 2D diagram and try another {axis} coordinate.",
+    "ask": "The cut has material somewhere. Your line may pass between two arms or beside the part. Where would you put a second line to tell?"
+  },
+  "found": {
+    "title": "Back in material",
+    "guide": "The kept line was clear. This one meets material. Can you find the edge between them? Try a probe value halfway between.",
+    "ask": "Can you narrow down where the material starts? Try the probe coordinate halfway between the two readings, then halve the remaining distance."
+  },
+  "closed": {
+    "title": "Did the hole vanish?",
+    "guide": "A gap disappeared on this line. The part stayed the same. Restore the first line, then try a smaller move in Controls.",
+    "ask": "The opening could still be beside the line. Draw the two paths with your finger. Where would you expect the gap to end? Probe between them."
+  },
+  "opened": {
+    "title": "A gap appeared",
+    "guide": "The first line ran through material. This one crosses space too. Restore, then check the other side of the first line.",
+    "ask": "You found a gap without cutting the part. Could the first line have passed beside a notch? Follow its outline in the 2D diagram."
+  },
+  "same": {
+    "title": "Same reading here",
+    "guide": "These lines give the same sampled intervals. Could something lie between? In Controls, probe halfway between them.",
+    "ask": "Two matching lines can straddle a small hole. Try a third line between them. What feature could all three still miss?"
+  },
+  "chord": {
+    "title": "Is that the diameter?",
+    "guide": "Compare the two gaps. A line across a circle gets shorter away from its center. Check the rim before calling a gap a diameter.",
+    "ask": "Is the opening round? If so, the center line gives the longest chord. Measure the rim and check its center. Sampled curves can make small differences."
+  },
+  "changed": {
+    "title": "Count the spaces",
+    "guide": "The number of stretches changed. In Controls, try a probe value halfway between the two lines to locate the transition.",
+    "ask": "Which edges joined or separated? Point to them on the diagram. Try a line halfway between the two you checked."
+  },
+  "shift": {
+    "title": "Follow the ends",
+    "guide": "The bars share a scale. Did one end move, or both? Check the 2D outline for a slope, a curve or a step.",
+    "ask": "Follow one end along the outline. Does it move gradually or jump at a corner? Try a third line to test your idea."
+  },
+  "depth": {
+    "title": "Two depths",
+    "guide": "The plane moved. You sampled a different depth. A pocket can end inside the part. Check another offset before deciding.",
+    "ask": "A recess can have a floor. Where would you expect it? Put a plane on each side of that depth and keep the same probe."
+  },
+  "both": {
+    "title": "Two moves",
+    "guide": "Both the plane and probe moved. Restore, then change only one coordinate. Which move accounts for the difference?",
+    "ask": "Restore the first cut, then change the probe alone. If that leaves the puzzle open, restore again and move only the plane."
+  },
+  "flip": {
+    "title": "The view changed",
+    "guide": "Keep side switches the visible half. The plane, line and sampled material stayed the same. Try moving the probe instead.",
+    "ask": "Imagine looking at the same slice from the other side. Which setting would move the slice itself? Try the offset slider."
+  },
+  "unexpected": {
+    "title": "Check the result",
+    "guide": "The readings differ at the same coordinates. Restore and inspect the 2D outline before drawing a conclusion.",
+    "ask": "I can’t explain a difference at the same coordinates from that view alone. Repeat the cut and compare the outline."
+  }
+}

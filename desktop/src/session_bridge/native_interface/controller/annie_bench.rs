@@ -133,6 +133,7 @@ pub(crate) enum Local {
     Pick,
     Report,
     ExplainReading,
+    LastCut,
     History,
     Measure,
     Predict,
@@ -158,6 +159,7 @@ pub(super) struct Answers {
     report: Response,
     display: Option<Response>,
     history: Response,
+    pub(super) cut: Option<Response>,
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
 }
@@ -362,6 +364,7 @@ impl Answers {
             Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson("section") => self.cut.clone().unwrap_or_else(|| simple("try_section")),
             Query::Lesson("precision") => self
                 .display
                 .clone()
@@ -572,6 +575,16 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         pick: simple("none"),
         history,
         report,
+        cut: section_review::last_cut(world, receipt).map(|cut| Response {
+            text: Finding {
+                title: cut.title.clone(),
+                observation: cut.observation.clone(),
+                action: cut.action.clone(),
+                body_id: None,
+                lesson: None,
+            },
+            cue: AnnieExpression::Curious,
+        }),
         display: annie_live::last_reading(world, receipt).map(explain_display),
         selection: None,
         circle: None,
@@ -665,6 +678,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::Report => &s.answers.report,
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::History => &s.answers.history,
+        Local::LastCut => s.answers.cut.as_ref()?,
         _ => &s.answers.pick,
     };
     Some((s.answers.clone(), answer.clone(), s.page))

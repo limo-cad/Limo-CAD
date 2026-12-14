@@ -1,6 +1,20 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "section": [
+      "last section",
+      "my section",
+      "what did the probe find",
+      "what did the cut show",
+      "how do i read the section",
+      "why did the gap disappear",
+      "why did the hole disappear in my section",
+      "did the probe miss the hole",
+      "is the gap the diameter",
+      "how do i look inside",
+      "why only one span",
+      "why two spans"
+    ],
     "contact_time": ["when does it touch", "when do they touch", "when does the slider touch", "when does it hit", "when should i stop the slider"],
     "last": [
       "what did i measure",
@@ -103,6 +117,11 @@
     ]
   },
   "cards": {
+    "try_section": {
+      "title": "Where would you slice it?",
+      "observation": "I don’t have a probe reading for this version. Pick a body and open Check → Section Analysis.",
+      "action": "Try Compare, then Mid. Keep the line, predict what a step will change and try it. Close the cut and ask me about the last section."
+    },
     "none": {
       "title": "Which part are you wondering about?",
       "observation": "I don’t see a solid pick. Try a flat patch, the line around it or a whole body in the Browser.",

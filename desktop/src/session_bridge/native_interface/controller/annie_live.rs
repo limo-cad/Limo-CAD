@@ -75,6 +75,7 @@ pub(super) fn last_reading<'a>(
 
 pub(super) fn clear(world: &mut World) {
     world.remove_resource::<LastMeasurement>();
+    world.remove_resource::<section_review::LastCut>();
 }
 
 pub(super) fn last_report<'a>(
@@ -122,6 +123,7 @@ pub(super) struct Focus {
     rejection: Option<u64>,
     measurement_generation: Option<u64>,
     last_measurement: Option<u64>,
+    last_cut: Option<u64>,
 }
 
 impl Focus {
@@ -163,6 +165,7 @@ impl Focus {
             preview: native_viewport::interface_transient(world),
             rejection: annie::rejection_id(world, receipt),
             measurement_generation: measure::annie_generation(world, receipt),
+            last_cut: section_review::last_cut(world, receipt).map(|c| c.generation),
             last_measurement: world
                 .get_resource::<LastMeasurement>()
                 .filter(|last| last.receipt == *receipt)

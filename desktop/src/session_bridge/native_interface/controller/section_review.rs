@@ -12,6 +12,8 @@ use limo_cad_occt::section_review::{
     SectionOutcome, SectionPlane, SectionReview, SectionReviewRequest,
 };
 mod preview;
+mod reading;
+pub(super) use reading::{last_cut, LastCut};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Field {
@@ -29,6 +31,7 @@ pub(crate) enum Command {
     CopySvg,
     Close,
     ToggleView,
+    Compare(reading::Action),
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
@@ -52,6 +55,8 @@ struct State {
     probe: String,
     side: String,
     show_diagram: bool,
+    comparing: bool,
+    kept: Option<reading::Kept>,
     cutaway: Option<Arc<native_viewport::section_view::PreparedCutaway>>,
     report: Option<SectionReview>,
     image: Option<Handle<Image>>,
@@ -74,6 +79,8 @@ impl State {
         self.message = message.into();
     }
     fn reset_controls(&mut self, message: &str) {
+        self.kept = None;
+        self.comparing = false;
         self.controls_generation = self.controls_generation.saturating_add(1);
         self.invalidate(message);
     }
@@ -101,6 +108,7 @@ impl State {
             Field::Side => self.side = value,
         }
         if matches!(field, Field::Body | Field::Plane) {
+            self.kept = None;
             self.invalidate("Updating section…");
         } else {
             // Keep the last completed view during a drag. It cannot be copied
@@ -345,6 +353,7 @@ pub(crate) fn reduce(
             .or(scene.bodies.first())
             .ok_or("Create a solid body first")?;
         let mut state = world.remove_resource::<State>().unwrap_or_default();
+        world.remove_resource::<LastCut>();
         state.preview = None;
         state.reset_controls("Updating section…");
         state.owner = Some(receipt.owner);
@@ -472,12 +481,11 @@ pub(crate) fn reduce(
         }
         _ => {}
     }
+    if let Command::Compare(action) = command {
+        return reading::act(&mut world.resource_mut::<State>(), *action);
+    }
     if *command == Command::Close {
-        let mut state = world.resource_mut::<State>();
-        state.visible = false;
-        state.reset_controls("");
-        state.preview = None;
-        native_viewport::section_view::clear(world);
+        escape(world);
         return Ok(json!({"closed":true}));
     }
     if *command == Command::ToggleView {
@@ -575,6 +583,13 @@ pub(crate) fn synchronize(
 ) -> Result<(), String> {
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     state.widgets.begin();
+    if world.get_resource::<LastCut>().is_some_and(|cut| {
+        !annie_live::installed(world, &cut.receipt)
+            || cut.receipt.owner != *owner
+            || workbench::workspace(world) != workbench::Workspace::Solid
+    }) {
+        world.remove_resource::<LastCut>();
+    }
     let result = (|| {
         if state.owner.as_ref() != Some(owner) {
             state.visible = false;
@@ -645,7 +660,9 @@ pub(crate) fn synchronize(
 }
 
 pub(crate) fn escape(world: &mut World) -> bool {
-    if let Some(mut state) = world.get_resource_mut::<State>().filter(|s| s.visible) {
+    if active(world) {
+        reading::remember(world);
+        let mut state = world.resource_mut::<State>();
         state.visible = false;
         state.reset_controls("");
         state.preview = None;
@@ -732,7 +749,9 @@ fn paint(
     } else {
         0.
     };
-    let h = if compact {
+    let h = if state.comparing {
+        available.clamp(260., 356.)
+    } else if compact {
         available
     } else {
         356. + body_extra
@@ -755,9 +774,9 @@ fn paint(
         world,
         camera,
         "section-title",
-        chrome::rect(x + 12., y + 9., w - 62., 22.),
+        chrome::rect(x + 10., y + 9., w - 130., 22.),
         "Section Analysis",
-        14.,
+        if w < 270. { 12. } else { 14. },
         72,
     );
     state.widgets.button(
@@ -772,6 +791,33 @@ fn paint(
         72,
     )?;
     let column = SectionColumn { x, y, w };
+    let mut compare = control(if state.comparing {
+        "Back to section controls"
+    } else {
+        "Compare section probe readings"
+    });
+    compare.selected = Some(state.comparing);
+    state.widgets.button(
+        world,
+        camera,
+        "section-compare",
+        compare,
+        Some(if state.comparing {
+            "Controls"
+        } else {
+            "Compare"
+        }),
+        NativeCommand::SectionReview(
+            state.controls_generation,
+            Command::Compare(reading::Action::Toggle),
+        ),
+        chrome::rect(x + w - 118., y + 6., 74., 24.),
+        None,
+        72,
+    )?;
+    if state.comparing {
+        return reading::paint(world, camera, state, column, h);
+    }
     if !(compact && diagram) {
         paint_bodies(world, camera, state, column, bodies, (rows, pages, shown))?;
         if !compact || !state.choosing_bodies {
