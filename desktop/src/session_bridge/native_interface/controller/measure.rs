@@ -11,6 +11,8 @@ use native_viewport::{
     NativePick, NativePickPurpose, ViewportMeasurementLine, ViewportPresentation,
 };
 
+mod fit;
+pub(super) use fit::caption as fit_caption;
 mod overlay;
 mod panel;
 mod readout;
@@ -33,6 +35,10 @@ pub(crate) enum Command {
     Close,
     Clear,
     SnapPoints,
+    Pin,
+    Allowance(usize),
+    CheckGap,
+    BackToMeasure,
     Trace(bool),
     Field(Field),
     Copy(usize),
@@ -55,7 +61,9 @@ struct State {
     snaps: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
+    requested_pin: Option<f64>,
     rim_trace: Option<bool>,
+    fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
     instances: Arc<Vec<limo_cad_sketch::InstanceBodyPoseDto>>,
     hover_points: Vec<[f32; 3]>,
@@ -90,7 +98,9 @@ impl Default for State {
             snaps: true,
             selections: vec![],
             report: None,
+            requested_pin: None,
             rim_trace: None,
+            fit: None,
             bodies: Arc::default(),
             instances: Arc::default(),
             hover_points: vec![],
@@ -127,6 +137,8 @@ impl State {
         self.generation = self.generation.saturating_add(1);
         self.report = None;
         self.rim_trace = None;
+        self.fit = None;
+        self.requested_pin = None;
         self.hover_points.clear();
         self.scroll = 0;
         self.message.clear();
@@ -389,6 +401,21 @@ pub(super) fn inspect(
     queue(world, engine, bridge, owner)
 }
 
+/// A local question can suggest a pin size. Only show the gap study once
+/// the ordinary measurement worker has verified the picked rim.
+pub(super) fn inspect_pin(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    pick: MeasurementSelection,
+    pin: f64,
+) -> Result<Value, String> {
+    let pending = inspect(world, engine, bridge, owner, pick.body_id.0, pick.target)?;
+    world.resource_mut::<State>().requested_pin = Some(pin);
+    Ok(pending)
+}
+
 fn copy_result(
     state: &State,
     units: UnitSystem,
@@ -430,6 +457,12 @@ pub(crate) fn reduce(
                 || state.generation != generation
             {
                 return Err("The measurement controls or document changed".into());
+            }
+            if matches!(
+                command,
+                Command::Pin | Command::Allowance(_) | Command::CheckGap | Command::BackToMeasure
+            ) {
+                return fit::act(world, *command, &action.control.input);
             }
             if let Command::Field(field) = command {
                 let options = State::options(*field);
@@ -562,6 +595,10 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
+            if let Some(pin) = state.requested_pin.take() {
+                let study = fit::study(world, Some(pin));
+                world.resource_mut::<State>().fit = study;
+            }
             if annie_cloud::enabled(world) {
                 let state = world.resource::<State>();
                 if let Some(report) = state.report.clone() {
@@ -776,6 +813,10 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
         return Ok(false);
     }
     let mut state = world.resource_mut::<State>();
+    if state.fit.take().is_some() {
+        state.generation = state.generation.saturating_add(1);
+        return Ok(true);
+    }
     state.visible = false;
     state.clear();
     restore_selection(world, owner)?;

@@ -3,16 +3,16 @@
     "id": "measure_rim",
     "group": "Solid",
     "title": "Measure a round opening",
-    "goal": "Choose the reading that tells you whether a pin can enter.",
+    "goal": "Will my pin fit? Compare the two diameters. Check clearance at both tolerance limits.",
     "steps": [
       "Set Measure to Faces / Edges / Vertices (Geometry). Pick the circular edge of a hole away from a snap point.",
-      "Find Radius, Diameter and Length. Trace from the centre out, straight across, then once around the rim.",
-      "A 3.15 mm radius gives a 6.30 mm diameter. The 19.79 mm edge length would wrap around it."
+      "Trace Radius out from the centre, Diameter straight across and Length around the rim. A 3.15 mm radius gives a 6.30 mm diameter.",
+      "Choose Pin gap. Enter a pin diameter and both ± values in mm. Check gaps subtracts the pin from the hole. The smallest hole and biggest pin make the tightest pair."
     ],
-    "fix": "If you see Area, you picked a face. Clear the picks. Aim at the rim, away from the centre and seam.",
-    "change": "A 6.10 mm pin meets that 6.30 mm opening. How much room is on each side when centred?",
+    "fix": "Area means a face. An outside rim cannot confirm a hole. Choose Back or Clear and pick one inner rim, away from the centre and seam.",
+    "change": "A 6.10 mm pin meets a 6.30 mm hole. How much room is on each side when centred? Give both diameters ±0.10 mm. Will there always be room?",
     "art": "measure_rim",
-    "answer": "Subtract first. The 0.20 mm across splits into 0.10 mm per side. Check the far end and a cooled print too."
+    "answer": "Nominally 0.10 mm per side. But a 6.20 mm hole and 6.20 mm pin leave no gap. Check the depth and try a cooled print."
   },
   {
     "id": "measure_precision",

@@ -2,6 +2,8 @@
 //! explicit "Ask here" action inspects the model. No solves run during redraw.
 use super::*;
 use limo_cad_session_publication::annie::finding::{unmeasured_rectangle, workshop_width_profile};
+use limo_cad_solid::BodyDto;
+
 const EPS: f64 = 1e-6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
