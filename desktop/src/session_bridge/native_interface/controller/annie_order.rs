@@ -306,10 +306,12 @@ impl Cam {
                 .replace("{size}", &annie_tutor::mm(outer))
                 .replace("{bore}", &annie_tutor::mm(self.bore))
                 .replace("{rim}", &annie_tutor::mm(self.strip))
-                .replace("{lift}", &annie_tutor::mm(2. * offset))
                 .replace("{offset}", &annie_tutor::mm(offset));
             finish(wheel.engine, &words.title, evidence, &words.action)
-                .map(Arc::new)
+                .map(|mut idea| {
+                    idea.kind = Kind::Cam;
+                    Arc::new(idea)
+                })
                 .map_err(|_| "Check the disk geometry again")
         };
         Ok(vec![

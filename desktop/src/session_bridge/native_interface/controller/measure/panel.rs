@@ -1,7 +1,9 @@
 use super::*;
 
 fn guide(state: &State) -> &'static str {
-    if let Some(study) = &state.fit {
+    if state.cam.is_some() && cam::eligible(state) {
+        "measure_lift"
+    } else if let Some(study) = &state.fit {
         study.guide()
     } else if fit::pair_candidate(state) {
         "measure_two_pins"
@@ -150,6 +152,9 @@ pub(super) fn paint(
             interface_shell::caption_size(world, button, 12.);
         }
     }
+    if state.cam.is_some() && cam::eligible(state) {
+        return cam::paint(world, camera, state, [x, y, w, h]);
+    }
     if state.fit.is_some() {
         return fit::paint(world, camera, state, [x, y, w, h]);
     }
@@ -233,7 +238,8 @@ pub(super) fn paint(
         )?;
     }
     let two = fit::pair_candidate(state);
-    let pin_mode = two || fit::diameter(state).is_some();
+    let cam_mode = cam::eligible(state);
+    let pin_mode = two || fit::diameter(state).is_some() || cam_mode;
     let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
     snap.field = ControlField::Toggle(state.snaps);
     snap.disabled = state.filter == "body";
@@ -258,7 +264,19 @@ pub(super) fn paint(
         None,
         MEASURE_CONTENT,
     )?;
-    if pin_mode {
+    if cam_mode {
+        state.widgets.button(
+            world,
+            camera,
+            "measure-cam",
+            InterfaceControl::button("solid/measure", "Cam lift"),
+            Some("Cam lift"),
+            NativeCommand::Measure(state.generation, Command::Cam(cam::Action::Open)),
+            outlined(chrome::rect(x + w - 90., y + snap_y, 80., 26.)),
+            None,
+            MEASURE_CONTENT,
+        )?;
+    } else if pin_mode {
         state.widgets.button(
             world,
             camera,

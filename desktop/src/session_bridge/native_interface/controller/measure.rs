@@ -13,6 +13,7 @@ use native_viewport::{
 
 // Keep the book live under the Help card (60) so Close can restore focus.
 const MEASURE_CONTENT: i32 = 56;
+mod cam;
 mod fit;
 pub(super) use fit::{caption as fit_caption, hole_spacing};
 mod overlay;
@@ -39,6 +40,7 @@ pub(crate) enum Command {
     SnapPoints,
     MovePanel,
     Pin,
+    Cam(cam::Action),
     Allowance(usize),
     CheckGap,
     Rule,
@@ -78,6 +80,7 @@ struct State {
     requested_fit: Option<RequestedFit>,
     rim_trace: Option<bool>,
     rim: Option<passage::Rim>,
+    cam: Option<cam::Cam>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
     instances: Arc<Vec<limo_cad_sketch::InstanceBodyPoseDto>>,
@@ -117,6 +120,7 @@ impl Default for State {
             requested_fit: None,
             rim_trace: None,
             rim: None,
+            cam: None,
             fit: None,
             bodies: Arc::default(),
             instances: Arc::default(),
@@ -155,6 +159,7 @@ impl State {
         self.report = None;
         self.rim_trace = None;
         self.rim = None;
+        self.cam = None;
         self.fit = None;
         self.requested_fit = None;
         self.hover_points.clear();
@@ -393,6 +398,36 @@ pub(super) fn tracing(world: &World) -> bool {
         .is_some_and(|s| s.visible && s.rim_trace.is_some())
 }
 
+pub(super) fn inspect_cam(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    body: u64,
+) -> Result<Value, String> {
+    let model = native_viewport::interface_geometry(world);
+    let part = model
+        .scene
+        .bodies
+        .iter()
+        .find(|b| b.id.0 == body)
+        .ok_or("The disk changed")?;
+    let face = part
+        .faces
+        .iter()
+        .filter(|f| f.plane.is_some())
+        .find_map(|f| {
+            let target = MeasurementTarget::Face { face_id: f.id };
+            passage::Rim::read(part, &target)?
+                .disk_depth
+                .map(|_| target)
+        })
+        .ok_or("Select a plain disk with a through hole")?;
+    let result = inspect(world, engine, bridge, owner, body, face)?;
+    world.resource_mut::<State>().cam = Some(cam::Cam::default());
+    Ok(result)
+}
+
 pub(super) fn inspect(
     world: &mut World,
     engine: &AppState,
@@ -626,6 +661,7 @@ pub(crate) fn reduce(
                     state.clear();
                 }
                 Command::Clear => state.clear(),
+                Command::Cam(action) => cam::act(&mut state, *action)?,
                 Command::MovePanel => {
                     state.on_left = !state.on_left;
                     state.generation = state.generation.saturating_add(1);
@@ -745,6 +781,9 @@ fn queue(
             };
             let mut state = world.resource_mut::<State>();
             state.rim = rim;
+            if !cam::eligible(&state) {
+                state.cam = None;
+            }
             match result {
                 Ok(report) => {
                     state.report = Some(report);
@@ -1083,7 +1122,10 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
         return Ok(false);
     }
     let mut state = world.resource_mut::<State>();
-    if state.fit.as_mut().is_some_and(fit::Study::back_to_gap) || state.fit.take().is_some() {
+    if state.cam.take().is_some()
+        || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
+        || state.fit.take().is_some()
+    {
         state.generation = state.generation.saturating_add(1);
         return Ok(true);
     }

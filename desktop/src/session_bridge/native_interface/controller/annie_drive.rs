@@ -159,7 +159,7 @@ impl Brief {
             annie_tutor::mm(gap)
         );
         Ok(Idea {
-            motion: true,
+            kind: super::Kind::Drive,
             name,
             evidence,
             next_check,

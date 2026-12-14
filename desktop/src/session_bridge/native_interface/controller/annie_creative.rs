@@ -30,10 +30,17 @@ pub(super) struct Mode {
     drafts: HashMap<String, Draft>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Kind {
+    Solid,
+    Drive,
+    Cam,
+}
+
 struct Draft {
     revision: u64,
     note: super::annie::Finding,
-    motion: bool,
+    kind: Kind,
 }
 
 #[derive(Clone, PartialEq)]
@@ -54,7 +61,7 @@ impl Request {
 }
 
 pub(super) struct Idea {
-    motion: bool,
+    kind: Kind,
     pub name: &'static str,
     pub evidence: String,
     next_check: &'static str,
@@ -440,7 +447,7 @@ fn finish(
         json!({"name":format!("Annie · {name}")}),
     )?;
     Ok(Idea {
-        motion: false,
+        kind: Kind::Solid,
         name,
         evidence,
         next_check,
@@ -517,12 +524,16 @@ pub(super) fn draft(
         owner.document_id.clone(),
         Draft {
             revision,
-            motion: idea.motion,
+            kind: idea.kind,
             note: super::annie::Finding {
                 title: idea.name.into(),
                 observation: idea.evidence.clone(),
                 action: idea.next_check.into(),
-                body_id: if idea.motion { None } else { body_id },
+                body_id: if idea.kind == Kind::Drive {
+                    None
+                } else {
+                    body_id
+                },
                 lesson: None,
             },
         },
@@ -541,11 +552,12 @@ pub(super) fn draft_note(
     (draft.revision == revision).then(|| draft.note.clone())
 }
 
-pub(super) fn motion_draft(world: &World, owner: &DocumentContext, revision: u64) -> bool {
-    world
-        .get_resource::<Mode>()
-        .and_then(|m| m.drafts.get(&owner.document_id))
-        .is_some_and(|draft| draft.motion && draft.revision == revision)
+pub(super) fn draft_kind(world: &World, owner: &DocumentContext, revision: u64) -> Option<Kind> {
+    let draft = world
+        .get_resource::<Mode>()?
+        .drafts
+        .get(&owner.document_id)?;
+    (draft.revision == revision).then_some(draft.kind)
 }
 
 pub(super) fn status(
