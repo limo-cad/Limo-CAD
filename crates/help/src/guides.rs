@@ -92,6 +92,7 @@ mod tests {
             ("local axes", "measure_delta"),
             ("missing hole", "history"),
             ("hidden body", "browser"),
+            ("swept study", "assembly_inspect"),
             ("round opening", "measure_rim"),
             ("bolt circle", "drawing_bolt_circle"),
             ("baseline dimension", "drawing_baseline_dimension"),

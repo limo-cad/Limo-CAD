@@ -365,11 +365,11 @@
     "title": "Inspect interference",
     "goal": "Distinguish an overlap from two parts just touching.",
     "steps": [
-      "In Assembly choose Inspect and identify the occurrences you expect to meet. Check their current pose.",
-      "Review the pair at the suspected position. Locate any shared volume, contact or gap reported for those occurrences.",
-      "An overlap occupies space in both solids. Face contact alone has no positive overlap volume. Check clearance separately."
+      "In Assembly → Inspect, set Clearance. Choose Check current for this pose or Swept study for a saved motion.",
+      "Check the flagged pair. A 0.40 mm gap trips a 0.50 mm limit while the parts are still apart.",
+      "Positive overlap means shared volume. First and last are sampled times. The parts can move apart in between."
     ],
-    "fix": "If a pair seems absent, inspect the selected scope and current position before concluding there is room.",
+    "fix": "For a missed crossing, turn off stopping at the first flag. Increase Samples / second (1 to 240) and check again.",
     "change": "If the parts just touch here, what might happen after adding paint?",
     "art": "overlap",
     "answer": "Coating adds thickness to the mating surfaces and can turn zero clearance into interference."
