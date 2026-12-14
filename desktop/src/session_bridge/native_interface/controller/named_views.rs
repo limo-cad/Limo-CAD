@@ -64,6 +64,7 @@ struct State {
     previewing: bool,
     preview_origin: Option<PreviewOrigin>,
     report: Option<Value>,
+    reveal_check: bool,
     error: Option<String>,
     scroll: usize,
     widgets: chrome::Widgets,
@@ -302,7 +303,17 @@ pub(super) fn issue_message(engine: &AppState, issue: &Value) -> Result<String, 
                 })
                 .collect()
         });
-        message.push_str(&format!(" — {}", names.join(", ")));
+        // The mesh diagnostic may already include the exact occurrence.
+        // Still identify a renamed instance if it differs from the body.
+        let missing: Vec<_> = names
+            .iter()
+            .filter(|name| !message.starts_with(name.as_str()))
+            .map(String::as_str)
+            .collect();
+        if !missing.is_empty() {
+            message.push_str(" — ");
+            message.push_str(&missing.join(", "));
+        }
     }
     Ok(message)
 }
@@ -415,6 +426,7 @@ fn select(state: &mut State, view: NamedViewConfigurationDto, saved: bool) {
     state.error = None;
     state.refresh_pending = false;
     state.scroll = 0;
+    state.reveal_check = false;
     state.generation = state.generation.saturating_add(1);
 }
 
@@ -1088,7 +1100,9 @@ fn reduce_inner(
                                     }
                                 };
                                 if checking {
-                                    world.resource_mut::<State>().report = Some(value.clone());
+                                    let mut state = world.resource_mut::<State>();
+                                    state.report = Some(value.clone());
+                                    state.reveal_check = true;
                                     Ok(json!({"checked":true,"report":value}))
                                 } else {
                                     apply_preview(
@@ -1114,6 +1128,7 @@ fn reduce_inner(
                 state.placement = None;
                 state.target.clear();
                 state.report = None;
+                state.reveal_check = true;
                 return Ok(json!({"corrected_draft":true}));
             }
             Command::Save => {

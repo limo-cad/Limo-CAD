@@ -1519,8 +1519,8 @@
     },
     {
       "id": "appearance-named-views",
-      "scope": "Body appearance, materials, component/instance names, visibility, placements and named views",
-      "state": "pending_entry_audit"
+      "scope": "Browser to Named Views, a private layout draft, body placement and discard in standard-help-windows.md. Save, recall, appearance, materials, visibility and occurrence names need further native checks.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "drawing-sheet-dialogs",
@@ -1534,8 +1534,8 @@
     },
     {
       "id": "print-intent-handoff",
-      "scope": "Print settings/modifiers/layouts, preflight, portable exports, supported slicer handoffs and errors",
-      "state": "pending_entry_audit"
+      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Modifiers, multi-part exclusion, export dialogs, slicer handoffs and physical checks remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "scripts-help-transport",
