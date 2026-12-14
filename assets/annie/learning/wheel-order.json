@@ -73,13 +73,13 @@
   },
   "keep_lift": {
     "title": "Keep the lift",
-    "observation": "Outside {size} mm. Hole {bore} mm, offset {offset} mm. Minimum rim {rim} mm. Ideal lift {lift} mm.",
-    "action": "Turn it about the hole. Will the larger disk still clear the frame? Save a copy, then go back for the other idea."
+    "observation": "Outside {size} mm. Hole {bore} mm. Offset {offset} mm. Minimum rim {rim} mm.",
+    "action": "Can the bird rise 2 mm? Check the frame before choosing a bigger disk."
   },
   "keep_size": {
     "title": "Keep the diameter",
-    "observation": "Outside {size} mm. Hole {bore} mm, offset {offset} mm. Minimum rim {rim} mm. Ideal lift {lift} mm.",
-    "action": "The hole is closer to the middle. Is that enough travel for the bird? Check both sides in Measure."
+    "observation": "Outside {size} mm. Hole {bore} mm. Offset {offset} mm. Minimum rim {rim} mm.",
+    "action": "Will the bird still rise 2 mm? Turn the disk to check your prediction."
   },
   "smaller": {
     "title": "Change the axle",

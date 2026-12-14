@@ -45,6 +45,21 @@
     "art": "measure_gap_rule"
   },
   {
+    "id": "measure_lift",
+    "group": "Solid",
+    "title": "Check cam lift",
+    "goal": "How far will a flat card rise as a round disk turns on an off-center axle? Test a cam without editing the part.",
+    "steps": [
+      "Pick one flat end of a plain disk with a through hole. Open Measure → Cam lift. Imagine a wide, level card resting on the rim throughout the turn.",
+      "At Low, note the card height above the axle. Predict the rise. Use +45° to turn the disk. Watch the dot and the card. When does the card start to fall?",
+      "Compare High with Low. For a 6 mm radius and 1.25 mm offset, 7.25 minus 4.75 gives 2.5 mm of lift. Choose Check lift, then Back for the rim widths."
+    ],
+    "fix": "Clear the picks. Select the flat ring, away from edges. A blind pocket, extra face or second hole can rule out this simple model. Check contact separately.",
+    "change": "Try the same disk with just 0.75 mm of offset. Will the card rise at least 2 mm? What happens if the axle is centered?",
+    "answer": "No. The center rises from 0.75 mm below the axle to 0.75 mm above it. That gives 1.5 mm. A centered wheel turns with no rise, even if its radius doubles.",
+    "art": "measure_lift"
+  },
+  {
     "id": "measure_wall",
     "group": "Solid",
     "title": "Measure rim width",

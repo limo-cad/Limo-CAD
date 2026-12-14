@@ -361,7 +361,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             return rows;
         }
     }
-    if v.motion_draft {
+    if v.draft_kind == Some(annie_creative::Kind::Cam) {
+        rows.push(vec![("Test cam lift", Annie(ViewCam))]);
+        return rows;
+    }
+    if v.draft_kind == Some(annie_creative::Kind::Drive) {
         rows.push(vec![("View motion", Annie(ViewDrive))]);
         return rows;
     }
@@ -422,8 +426,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
 
 pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Visual) -> Entity {
     let assets = world.resource::<ViewportUiAssets>().clone();
-    let compact =
-        (visual.tutor || visual.local || visual.motion_draft) && visual.bounds.height() < 340.;
+    let compact = (visual.tutor || visual.local || visual.draft_kind.is_some())
+        && visual.bounds.height() < 340.;
     let panel = world
         .spawn((
             Name::new("Annie review"),

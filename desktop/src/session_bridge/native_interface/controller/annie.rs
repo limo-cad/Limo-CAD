@@ -161,7 +161,7 @@ struct Visual {
     openings: bool,
     restored_rim: bool,
     wheel_order: bool,
-    motion_draft: bool,
+    draft_kind: Option<annie_creative::Kind>,
     can_build: bool,
     practice: bool,
     tutor: bool,
@@ -204,6 +204,7 @@ pub(crate) enum Command {
     BuildOrder,
     BuildDrives,
     ViewDrive,
+    ViewCam,
     Ask,
     Page(usize),
     TutorAudio,
@@ -477,8 +478,23 @@ pub(crate) fn reduce(
         .get_resource::<Rejection>()
         .filter(|note| note.owner == action.context && note.generation == revision)
         .map(|note| note.finding.clone());
+    if command == Command::ViewCam {
+        if !bench::offered(world, &action.context)
+            || annie_creative::draft_kind(world, &action.context, revision)
+                != Some(annie_creative::Kind::Cam)
+        {
+            return Err("Return to the current cam before opening Measure".into());
+        }
+        let body = annie_creative::draft_note(world, &action.context, revision)
+            .and_then(|v| v.body_id)
+            .ok_or("Pick the flat end of the disk in Measure")?;
+        let result = measure::inspect_cam(world, engine, bridge, &action.context, body)?;
+        handle.request_redraw();
+        return Ok(result);
+    }
     if command == Command::ViewDrive {
-        if !annie_creative::motion_draft(world, &action.context, revision)
+        if annie_creative::draft_kind(world, &action.context, revision)
+            != Some(annie_creative::Kind::Drive)
             || !bench::offered(world, &action.context)
         {
             return Err("Return to the current drive before opening Motion".into());
@@ -967,11 +983,9 @@ impl State {
         let coaching = annie_cloud::finding(world, owner, generation);
         let progress = annie_tutor::active(world, owner);
         let in_lesson = progress.is_some();
-        let motion_draft = local.is_none()
-            && !has_rejection
-            && !in_lesson
-            && coaching.is_none()
-            && annie_creative::motion_draft(world, owner, generation);
+        let draft_kind = (local.is_none() && !has_rejection && !in_lesson && coaching.is_none())
+            .then(|| annie_creative::draft_kind(world, owner, generation))
+            .flatten();
         let local_note = local
             .as_ref()
             .map(|(_, f, _)| f.text.clone())
@@ -1073,7 +1087,8 @@ impl State {
         let Some(finding) = finding.filter(|finding| {
             sidebar.width() >= 214.
                 && (sidebar.height() >= 462.
-                    || ((in_lesson || local.is_some() || motion_draft) && sidebar.height() >= 310.))
+                    || ((in_lesson || local.is_some() || draft_kind.is_some())
+                        && sidebar.height() >= 310.))
                 && (has_rejection
                     || native_viewport::annie_review_visible(
                         world,
@@ -1277,7 +1292,7 @@ impl State {
         };
         // Keep the Browser title and document visible, plus a scrollable row
         // whenever the available height allows one.
-        let available = if (local.is_some() || motion_draft) && sidebar.height() < 462. {
+        let available = if (local.is_some() || draft_kind.is_some()) && sidebar.height() < 462. {
             // On a short display leave the title and document accessible above
             // Ask here. Closing it immediately gives the Browser its rows back.
             sidebar.height() - 72.
@@ -1297,7 +1312,7 @@ impl State {
             lines,
             lesson,
             wheel_order: coupon.is_some(),
-            motion_draft,
+            draft_kind,
             can_build,
             restored_rim: step == Some(Step::Inspect)
                 && tutor.is_some_and(|a| a.restore() || a.fit_coupon()),
