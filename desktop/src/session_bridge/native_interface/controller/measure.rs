@@ -12,7 +12,7 @@ use native_viewport::{
 };
 
 mod fit;
-pub(super) use fit::caption as fit_caption;
+pub(super) use fit::{caption as fit_caption, hole_spacing};
 mod overlay;
 mod panel;
 mod readout;
@@ -35,6 +35,7 @@ pub(crate) enum Command {
     Close,
     Clear,
     SnapPoints,
+    MovePanel,
     Pin,
     Allowance(usize),
     CheckGap,
@@ -59,6 +60,7 @@ struct State {
     secondary: String,
     delta: String,
     snaps: bool,
+    on_left: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
     requested_pin: Option<f64>,
@@ -96,6 +98,7 @@ impl Default for State {
             secondary: "none".into(),
             delta: "global".into(),
             snaps: true,
+            on_left: false,
             selections: vec![],
             report: None,
             requested_pin: None,
@@ -325,6 +328,7 @@ fn open(
     state.owner = Some(owner.clone());
     state.revision = revision;
     state.visible = true;
+    state.on_left = false;
     state.units = engine.document_units();
     let (_, _, view, _) = native_viewport::interface_view(world);
     state.selections = selected.map_or_else(
@@ -503,6 +507,10 @@ pub(crate) fn reduce(
                     state.clear();
                 }
                 Command::Clear => state.clear(),
+                Command::MovePanel => {
+                    state.on_left = !state.on_left;
+                    state.generation = state.generation.saturating_add(1);
+                }
                 Command::Trace(diameter) if state.rim_trace.is_some() && state.report.is_some() => {
                     state.rim_trace = Some(*diameter);
                     state.generation = state.generation.saturating_add(1);

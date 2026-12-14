@@ -257,6 +257,17 @@
       ]
     },
     {
+      "id": "measure_two_pins",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
       "id": "measure_precision",
       "state": "illustrated",
       "entry_points": [

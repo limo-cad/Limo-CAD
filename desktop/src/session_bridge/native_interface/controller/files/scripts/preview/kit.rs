@@ -55,6 +55,7 @@ const KIT: &[(&str, &[u8])] = &[
 pub(super) fn model(stem: &str) -> Result<&'static [u8], String> {
     KIT.iter()
         .chain(SHELVES)
+        .chain(LIDS)
         .find(|(name, _)| name.strip_suffix(".limo") == Some(stem))
         .map(|(_, bytes)| *bytes)
         .ok_or_else(|| "Choose a model from this worksheet".into())

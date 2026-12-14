@@ -14,6 +14,10 @@ Start with the [pin strip in the workbook](../../../assets/annie/learning/sheets
 
 **Second visit.** Decide if halving the thickness would rescue a jam. On a copy, open **Extrude1** in Design History, change 4 to 2 mm and apply. Leave Extrude2 and Extrude3 alone. Repeat the check. What changed about the amount of material in the way? What changed about the direction the pin needs to move?
 
+## Compare the two round openings
+
+In **Help → Annie’s workshop → F1**, choose **LidA**, **LidD** or **LidE** to open a copy. Read the [two-pin instructions](../../../docs/agentic/standard-help-windows.md#will-two-pins-fit-at-once) to compare the best possible shift with the current position. For a challenge, ask for 0.04 mm at every wall. Does choosing the biggest openings work? Try the slot examples in Inspect instead.
+
 ## Inspect a copy
 
 Choose **+Z** for Top. Select the **ASSEMBLY** tool with the blocks icon beside Joint. In the left panel choose **Inspect**, set **Clearance** to **0.4 mm** and choose **Check current**. Look at the two lines separately. Body1 is the lid, Body2 the first pin and Body3 the second. **Clearance** measures the nearest gap in millimeters. **Overlap** measures the volume of solid material trying to occupy the same space in cubic millimeters.

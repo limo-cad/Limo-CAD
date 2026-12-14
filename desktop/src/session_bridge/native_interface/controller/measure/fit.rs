@@ -1,12 +1,21 @@
-//! A what-if comparison on a single measured circular edge. The tolerances
-//! belong to this pick only and never edit a sketch or create a constraint.
+//! Local comparisons on one or two measured rims. The entered dimensions
+//! belong to the picks and never edit a sketch or create a constraint.
 use super::super::passage::{channel, Channel};
 use super::*;
 use limo_cad_interface::ControlInput;
 
+#[path = "spacing.rs"]
+mod spacing;
+
+#[derive(Clone, Copy)]
+enum Target {
+    One { diameter: f64, path: Channel },
+    Two(spacing::Holes),
+    Refused { pair: bool, reason: &'static str },
+}
+
 pub(super) struct Study {
-    diameter: f64,
-    path: Option<Channel>,
+    target: Target,
     fields: [String; 3],
     revealed: bool,
 }
@@ -20,6 +29,24 @@ pub(super) fn diameter(state: &State) -> Option<f64> {
     }
     let d = state.report.as_ref()?.selections.first()?.radius? * 2.;
     (d > 0. && d.is_finite()).then_some(d)
+}
+
+pub(in super::super) fn hole_spacing(world: &World, picks: &[MeasurementSelection]) -> Option<f64> {
+    Some(spacing::inspect(world, picks).ok()?.spacing)
+}
+
+pub(super) fn pair_candidate(state: &State) -> bool {
+    state.selections.len() == 2
+        && state
+            .selections
+            .iter()
+            .all(|pick| matches!(pick.target, MeasurementTarget::Edge { .. }))
+        && state.report.as_ref().is_some_and(|r| {
+            r.selections.len() == 2
+                && r.selections
+                    .iter()
+                    .all(|s| s.radius.is_some_and(|v| v.is_finite() && v > 0.))
+        })
 }
 
 fn inspect(world: &World, state: &State, d: f64) -> Option<Channel> {
@@ -66,17 +93,12 @@ fn depth(path: Channel) -> String {
 pub(in super::super) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
     let study = state.fit.as_ref()?;
-    Some(if let Some(path) = study.path {
-        let (message, tip) = study.outcome();
-        format!(
-            "Hole Ø {} mm. {}\n{}\n{}",
-            number(study.diameter),
-            depth(path),
-            message,
-            tip
-        )
-    } else {
-        NOT_A_HOLE.to_owned()
+    Some(match study.headings() {
+        Ok((title, description)) => {
+            let (message, tip) = study.outcome();
+            format!("{title}. {description}\n{message}\n{tip}")
+        }
+        Err(reason) => reason.into(),
     })
 }
 
@@ -120,8 +142,39 @@ struct Gaps {
 }
 
 impl Study {
+    fn two(&self) -> bool {
+        matches!(
+            self.target,
+            Target::Two(_) | Target::Refused { pair: true, .. }
+        )
+    }
+
+    pub(super) fn title(&self) -> &'static str {
+        if self.two() {
+            "Two pins"
+        } else {
+            "Pin gap"
+        }
+    }
+
+    fn headings(&self) -> Result<(String, String), &'static str> {
+        match self.target {
+            Target::One { diameter, path } => {
+                Ok((format!("Hole Ø {} mm", number(diameter)), depth(path)))
+            }
+            Target::Two(holes) => {
+                let [a, b] = holes.radii.map(|r| number(2. * r));
+                Ok((
+                    format!("Centres {} mm", number(holes.spacing)),
+                    format!("Ø{a} and Ø{b} mm"),
+                ))
+            }
+            Target::Refused { reason, .. } => Err(reason),
+        }
+    }
+
     pub(super) fn height(&self, available: f32) -> f32 {
-        if self.path.is_none() {
+        if matches!(self.target, Target::Refused { .. }) {
             210.
         } else {
             available.clamp(325., 362.)
@@ -129,6 +182,13 @@ impl Study {
     }
 
     fn outcome(&self) -> (String, &'static str) {
+        if let Target::Two(holes) = self.target {
+            return match holes.check(self.inputs()) {
+                Err(e) => (e.into(), "Use two equal, parallel pins. Enter centre spacing and the gap you want at each wall."),
+                Ok(_) if !self.revealed => ("If you centre one pin, will the other fit?".into(),"Move both pins as a pair. How much spacing error can they share?"),
+                Ok(fit) => fit.explain(),
+            };
+        }
         match self.gaps() {
             Err(_) if self.fields[0].trim().is_empty() => (
                 "What size pin would you try?".into(),
@@ -156,8 +216,8 @@ impl Study {
                 } else if gaps.small.gap() == 0. {
                     "The tightest pair has no room. Sliding is uncertain."
                 } else {
-                    match self.path {
-                        Some(Channel::Floor(_)) => "Even the tight pair has room across. The floor can still stop the pin.",
+                    match self.target {
+                        Target::One { path: Channel::Floor(_), .. } => "Even the tight pair has room across. The floor can still stop the pin.",
                         _ => "Both have room. Is the loose pair too loose? Test real parts.",
                     }
                 };
@@ -165,24 +225,38 @@ impl Study {
             }
         }
     }
-    fn gaps(&self) -> Result<Gaps, &'static str> {
-        let [pin, hole_tol, pin_tol] = self.fields.each_ref().map(|text| {
+    fn inputs(&self) -> [Option<f64>; 3] {
+        self.fields.each_ref().map(|text| {
             let text = text.trim();
             if text.len() > 14 || !text.bytes().all(|c| c.is_ascii_digit() || c == b'.') {
                 return None;
             }
             text.parse::<f64>().ok().filter(|v| v.is_finite())
-        });
+        })
+    }
+
+    fn ready(&self) -> bool {
+        match self.target {
+            Target::Two(holes) => holes.check(self.inputs()).is_ok(),
+            Target::One { .. } => self.gaps().is_ok(),
+            Target::Refused { .. } => false,
+        }
+    }
+
+    fn gaps(&self) -> Result<Gaps, &'static str> {
+        let Target::One { diameter: hole, .. } = self.target else {
+            return Err(NOT_A_HOLE);
+        };
+        let [pin, hole_tol, pin_tol] = self.inputs();
         let pin = pin
             .filter(|v| *v > 0.)
             .ok_or("Enter a positive pin diameter in mm.")?;
         let hole_tol = hole_tol
-            .filter(|v| *v < self.diameter)
+            .filter(|v| *v < hole)
             .ok_or("Use 0 or a tolerance smaller than the hole.")?;
         let pin_tol = pin_tol
             .filter(|v| *v < pin)
             .ok_or("Use 0 or a tolerance smaller than the pin.")?;
-        let hole = self.diameter;
         Ok(Gaps {
             nominal: Pair { hole, pin },
             small: Pair {
@@ -199,10 +273,25 @@ impl Study {
 
 pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
     let state = world.resource::<State>();
+    if pin.is_none() && pair_candidate(state) {
+        return Some(Study {
+            target: match spacing::inspect(world, &state.selections) {
+                Ok(holes) => Target::Two(holes),
+                Err(reason) => Target::Refused { pair: true, reason },
+            },
+            fields: [String::new(), String::new(), "0".into()],
+            revealed: false,
+        });
+    }
     let diameter = diameter(state)?;
     Some(Study {
-        diameter,
-        path: inspect(world, state, diameter),
+        target: match inspect(world, state, diameter) {
+            Some(path) => Target::One { diameter, path },
+            None => Target::Refused {
+                pair: false,
+                reason: NOT_A_HOLE,
+            },
+        },
         fields: [
             pin.map(|value| value.to_string()).unwrap_or_default(),
             "0".into(),
@@ -219,7 +308,7 @@ pub(super) fn act(
 ) -> Result<Value, String> {
     let active = crate::session_bridge::native_interface::is_activation(input);
     if command == Command::Pin && active {
-        let result = study(world, None).ok_or("Pick one circular edge first")?;
+        let result = study(world, None).ok_or("Pick one or two circular edges first")?;
         let mut state = world.resource_mut::<State>();
         state.fit = Some(result);
         state.generation = state.generation.saturating_add(1);
@@ -232,15 +321,17 @@ pub(super) fn act(
             state.fit = None;
             state.generation = state.generation.saturating_add(1);
         }
-        Command::Allowance(index) if index < 3 && study.path.is_some() => {
+        Command::Allowance(index)
+            if index < 3 && !matches!(study.target, Target::Refused { .. }) =>
+        {
             if let ControlInput::SetValue(value) = input {
                 study.fields[index].clone_from(value);
                 study.revealed = false;
             } else if matches!(input,ControlInput::Key(k) if k==&KeyChord::plain("Enter")) {
-                study.revealed = study.gaps().is_ok();
+                study.revealed = study.ready();
             }
         }
-        Command::CheckGap if active && study.path.is_some() && study.gaps().is_ok() => {
+        Command::CheckGap if active && study.ready() => {
             study.revealed = !study.revealed;
         }
         _ => return Err("Go back to Measure to change the reading".into()),
@@ -274,29 +365,22 @@ pub(super) fn paint(
         None,
         72,
     )?;
-    let Some(path) = study.path else {
-        widgets.text(
-            world,
-            camera,
-            "fit-no-opening",
-            row(43., 124.),
-            NOT_A_HOLE,
-            12.,
-            72,
-        );
-        return Ok(());
+    let (title, description) = match study.headings() {
+        Err(reason) => {
+            widgets.text(
+                world,
+                camera,
+                "fit-no-opening",
+                row(43., 124.),
+                reason,
+                12.,
+                72,
+            );
+            return Ok(());
+        }
+        Ok(values) => values,
     };
-    let d = number(study.diameter);
-    let description = depth(path);
-    widgets.text(
-        world,
-        camera,
-        "pin-rim",
-        row(41., 19.),
-        &format!("Hole Ø {d} mm"),
-        13.,
-        72,
-    );
+    widgets.text(world, camera, "pin-rim", row(41., 19.), &title, 13., 72);
     widgets.text(
         world,
         camera,
@@ -307,14 +391,20 @@ pub(super) fn paint(
         72,
     );
     let spacing = if h < 350. { 28. } else { 32. };
-    for (index, (label, caption)) in [
-        ("Pin diameter in millimeters", "Pin Ø (mm)"),
-        ("Hole diameter tolerance in millimeters", "Hole ± (mm)"),
-        ("Pin diameter tolerance in millimeters", "Pin ± (mm)"),
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    let labels = if study.two() {
+        [
+            ("Pin diameter in millimeters", "Pin Ø (mm)"),
+            ("Pin center spacing in millimeters", "Spacing (mm)"),
+            ("Required side gap in millimeters", "Side gap (mm)"),
+        ]
+    } else {
+        [
+            ("Pin diameter in millimeters", "Pin Ø (mm)"),
+            ("Hole diameter tolerance in millimeters", "Hole ± (mm)"),
+            ("Pin diameter tolerance in millimeters", "Pin ± (mm)"),
+        ]
+    };
+    for (index, (label, caption)) in labels.into_iter().enumerate() {
         let top = 83. + index as f32 * spacing;
         widgets.text(
             world,
@@ -344,14 +434,19 @@ pub(super) fn paint(
             72,
         )?;
     }
-    let result = study.gaps();
-    let label = if study.revealed {
+    let label = if study.two() {
+        if study.revealed {
+            "Hide result"
+        } else {
+            "Check pair"
+        }
+    } else if study.revealed {
         "Hide gaps"
     } else {
         "Check gaps"
     };
     let mut reveal = InterfaceControl::button("solid/measure", label);
-    reveal.disabled = result.is_err();
+    reveal.disabled = !study.ready();
     widgets.button(
         world,
         camera,

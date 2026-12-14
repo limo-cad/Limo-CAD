@@ -1,6 +1,11 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "pin_spacing": [
+      "will both pins fit", "can both pins fit", "why does my lid jam", "why does the lid jam",
+      "how far apart are the holes", "which spacing", "hole spacing", "pin spacing",
+      "why is the distance smaller", "is this center to center", "is this centre to centre"
+    ],
     "cut_end": [
       "why is there a floor", "why is there still a floor", "why is my hole blocked",
       "why is the hole blocked", "why does the pin stop", "why did the pin stop",
@@ -498,6 +503,16 @@
       "title": "Last check · face",
       "observation": "That face on Body {body} covers {area} square mm. A square millimeter is a tiny patch.",
       "action": "Where would you put two more of those patches? For a border length pick an edge instead."
+    },
+    "pin_spacing": {
+      "title": "Two holes, two distances",
+      "observation": "Last check. The rims were {distance} mm apart at their closest. Their centres were {pitch} mm apart.",
+      "action": "Which would you compare with the pin spacing? In Measure, try Two pins. Can both pins shift together?"
+    },
+    "need_pair": {
+      "title": "Which two holes?",
+      "observation": "I need a measurement of two round through holes on the same side of one part.",
+      "action": "Choose Measure and pick both inside rims. Move the panel with its arrow. For a slot, check the actual pins in Inspect."
     },
     "report_pair": {
       "title": "Last check · two picks",
