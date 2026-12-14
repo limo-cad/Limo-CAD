@@ -176,8 +176,8 @@
     },
     "rim_offset": {
       "title": "The hole is off center",
-      "observation": "On this face the centers are {offset} mm apart. The narrow side measures {min} mm. Across the hole it’s {max} mm.",
-      "action": "Keep both centers still. If the hole gets 1 mm wider, which side runs out first?"
+      "observation": "The centers are {offset} mm apart. The rim on this face is {min} mm wide at its thinnest and {max} mm on the opposite side.",
+      "action": "Keep both centers still. If the hole gets 1 mm wider, how much will each side lose?"
     },
     "need_rim": {
       "title": "I need two circles",

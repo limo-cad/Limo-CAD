@@ -11,6 +11,7 @@ pub(super) struct Rim {
     pub(super) outer: f64,
     pub(super) inner: f64,
     pub(super) offset: f64,
+    pub(super) disk_depth: Option<f64>,
     outside: DVec3,
     bore: DVec3,
     axis: DVec3,
@@ -45,12 +46,30 @@ impl Rim {
         }
         let edge = |k: &String| body.edges.iter().find(|e| &e.key == k);
         let bore = edge(key)?;
-        channel(body, bore)?;
+        let end = channel(body, bore)?;
         let inner = bore.circle.as_ref()?;
         let outside = face.edge_keys.iter().find(|other| *other != key)?;
         let outer = edge(outside)?.circle.as_ref().filter(|c| c.closed)?;
         let point = |p: &Point3Dto| DVec3::new(p.x, p.y, p.z);
         let offset = point(&outer.center).distance(point(&inner.center));
+        // A local face measurement can stand on its own. Deriving a cam
+        // also needs a through passage and a straight cylindrical outside.
+        let disk_depth = match end {
+            Channel::Exit(d)
+                if body.faces.len() == 4
+                    && body.faces.iter().any(|f| {
+                        f.outer_shell == Some(true)
+                            && f.edge_keys.contains(outside)
+                            && f.cylinder.as_ref().is_some_and(|wall| {
+                                (wall.radius - outer.radius).abs() < 1e-6
+                                    && point(&wall.axis).cross(point(&outer.normal)).length() < 1e-6
+                            })
+                    }) =>
+            {
+                Some(d)
+            }
+            _ => None,
+        };
         let outside = point(&outer.center);
         let bore = point(&inner.center);
         let axis = if offset > 1e-6 {
@@ -61,6 +80,7 @@ impl Rim {
                 .any_orthonormal_vector()
         };
         let rim = Self {
+            disk_depth,
             outside,
             bore,
             axis,
