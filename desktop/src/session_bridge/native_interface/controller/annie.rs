@@ -157,6 +157,7 @@ struct Visual {
     inspectable: bool,
     last_cut: bool,
     sweep: Option<SweepControls>,
+    swaps: bool,
     openings: bool,
     restored_rim: bool,
     wheel_order: bool,
@@ -1303,6 +1304,9 @@ impl State {
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             local: local.is_some(),
             last_cut: local.as_ref().is_some_and(|(a, _, _)| a.cut.is_some()),
+            swaps: local
+                .as_ref()
+                .is_some_and(|(answers, _, _)| answers.swaps.is_some()),
             sweep: local.as_ref().and_then(|(answers, _, page)| {
                 answers.sweep.as_ref()?;
                 let study = assembly::sweep(world, owner, generation)?;

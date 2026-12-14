@@ -142,6 +142,14 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             });
         }
         rows.push(first);
+        if v.swaps {
+            rows.push(vec![
+                ("My pairs", Annie(Here(Local::Swaps))),
+                ("Size limits", Annie(Here(Local::SwapLimits))),
+            ]);
+            rows.push(vec![("What can we tell?", Annie(Here(Local::SwapCause)))]);
+            return rows;
+        }
         if let Some(sweep) = v.sweep {
             rows.push(vec![
                 ("This sweep", Annie(Here(Local::Sweep))),

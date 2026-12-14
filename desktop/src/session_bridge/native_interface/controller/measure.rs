@@ -724,7 +724,24 @@ fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Opti
 pub(super) fn annie_generation(world: &World, receipt: &workspace::DocumentReceipt) -> Option<u64> {
     Some(for_annie(world, receipt)?.generation)
 }
+pub(super) use fit::swaps::Comparison;
 pub(super) use readout::Reading;
+
+pub(super) fn swap_comparison(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Comparison> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.on_left
+        || state.owner.as_ref() != Some(owner)
+        || state.revision != revision
+    {
+        return None;
+    }
+    fit::swaps::comparison(state.fit.as_ref()?)
+}
 
 pub(super) fn reading(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Reading> {
     readout::reading(for_annie(world, receipt)?)

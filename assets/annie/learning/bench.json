@@ -604,6 +604,56 @@
       "observation": "No pair came within the limit at those times. I don’t have a smallest gap to show.",
       "action": "Raise Clearance to look farther out. Which turn would you check more closely?"
     },
+    "swaps_observe": {
+      "title": "Which part would you keep?",
+      "observation": "{source} · {known} of 4 pairs checked. {caught} caught.",
+      "action": "The drawing leaves {gap} mm across. {move}"
+    },
+    "swaps_limits": {
+      "title": "What does CAD tell us?",
+      "observation": "Across the opening, hole minus pin runs from {tight} to {loose} mm with your ± sizes.",
+      "action": "{limit} Try one change in Pin gap and check again."
+    },
+    "swaps_unknown": {
+      "title": "I need another comparison",
+      "observation": "I can’t fill a blank square from a neighbour. Both parts can vary.",
+      "action": "{move} Tell me what would make you change your guess."
+    },
+    "swaps_pin": {
+      "title": "I’d check pin {pin} first",
+      "observation": "{source} · {pin} catches in both guides. The other pin passes in both.",
+      "action": "I can’t tell if it’s bent or wide. Check it at several heights, then try the same start angle."
+    },
+    "swaps_guide": {
+      "title": "I’d check guide {guide} first",
+      "observation": "{source} · Both pins catch in {guide}. Both pass in the other guide.",
+      "action": "Where do they stop? A lip at the entrance and a narrowed passage call for different repairs."
+    },
+    "swaps_cross": {
+      "title": "That’s a surprise",
+      "observation": "Each pin passes in just the guide where the other catches.",
+      "action": "If A is wider, shouldn’t B pass wherever A does? Try the same alignment. Could either part be out of round?"
+    },
+    "swaps_one": {
+      "title": "Only one catch",
+      "observation": "Both parts from that pair pass with another partner.",
+      "action": "I wouldn’t change every hole yet. Try the pair again and note where it starts to stick."
+    },
+    "swaps_all": {
+      "title": "Look for what the trials share",
+      "observation": "All four pairs catch. That leaves the two pins, the two guides and the way they meet in doubt.",
+      "action": "What known good part could you swap in? Keep the test the same."
+    },
+    "swaps_pass": {
+      "title": "They all went through",
+      "observation": "All four pairs passed here. I don’t know how much they wobbled.",
+      "action": "Would a loose fit be useful? Choose a limit, then check another set before promising a fit."
+    },
+    "swaps_few": {
+      "title": "One pair got through",
+      "observation": "Only one combination passed. The other three caught.",
+      "action": "Start with the passing pair. Replace one part at a time. Can you see where room runs out?"
+    },
     "sweep_plan": {
       "title": "Hold or come back?",
       "observation": "At {time} s we had {gap} mm. Should we stay above {limit} mm?",
@@ -827,6 +877,10 @@
     "sweep_short": "question",
     "sweep_before": "curious",
     "sweep_unseen": "curious",
+    "swaps_observe": "question",
+    "swaps_unknown": "curious",
+    "swaps_cross": "curious",
+    "swaps_pass": "encourage",
     "sweep_plan": "curious",
     "sweep_visits": "question",
     "sweep_isolated": "curious",

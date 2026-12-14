@@ -176,6 +176,29 @@ impl Bench {
     }
 }
 
+// Only the four visible results and geometric limits enter a local answer.
+// Never include setup text, unopened practice cells, or a saved record.
+pub(in super::super::super) struct Comparison {
+    pub practice: bool,
+    pub outcomes: [Option<bool>; 4],
+    pub gaps: [f64; 3],
+}
+
+pub(in super::super) fn comparison(study: &Study) -> Option<Comparison> {
+    let b = &study.bench;
+    let outcomes = match b.page {
+        Page::Practice => b.story(),
+        Page::Trials => b.results,
+        _ => return None,
+    };
+    let gaps = study.gaps().ok()?;
+    Some(Comparison {
+        practice: b.page == Page::Practice,
+        outcomes,
+        gaps: [gaps.nominal.gap(), gaps.small.gap(), gaps.large.gap()],
+    })
+}
+
 pub(super) fn act(
     state: &mut State,
     action: Action,
@@ -255,7 +278,7 @@ pub(super) fn act(
         }
         _ => return Err("Go back to Pin gap and check the current pair".into()),
     }
-    if page != b.page {
+    if page != b.page || matches!(action, Action::Next | Action::Try(_)) {
         state.generation = state.generation.saturating_add(1);
     }
     Ok(json!({"handled":true,"read_only":true}))
