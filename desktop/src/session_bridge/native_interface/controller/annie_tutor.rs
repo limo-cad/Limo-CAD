@@ -57,15 +57,35 @@ struct Audio {
     muted: bool,
 }
 
+#[derive(Component)]
+pub(super) struct DemoButton;
+
+/// Requests are observations about this guided session. A learner can ask
+/// about a term, or ask for a demonstration and close its preview. Neither
+/// tells us who solved a fresh problem.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, serde::Serialize)]
+struct Support {
+    show_me_requested: bool,
+    question_requested: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+struct Attempt {
+    correct: bool,
+    revision: u64,
+    support: Support,
+}
+
 #[derive(Resource)]
 struct Lesson {
     document: String,
     activity: Activity,
     phase: Phase,
     evidence: Option<DocumentReceipt>,
-    first_prediction: Option<bool>,
-    first_transfer: Option<bool>,
-    first_reading: Option<bool>,
+    support: Support,
+    first_prediction: Option<Attempt>,
+    first_transfer: Option<Attempt>,
+    first_reading: Option<Attempt>,
     pins: pins::Study,
     spoken: Option<String>,
 }
@@ -85,6 +105,7 @@ pub(super) fn start(world: &mut World, owner: &DocumentContext, activity: Activi
         activity,
         phase: Phase::Predict,
         evidence: None,
+        support: Support::default(),
         first_prediction: None,
         first_transfer: None,
         first_reading: None,
@@ -120,6 +141,22 @@ pub(super) fn can_explore(world: &World, owner: &DocumentContext, revision: u64)
         && annie::visible_step(world, receipt, progress) == Some(Step::Complete)
 }
 
+pub(super) fn requested_demo(world: &mut World, owner: &DocumentContext) {
+    if active(world, owner).is_some() {
+        world.resource_mut::<Lesson>().support.show_me_requested = true;
+    }
+}
+
+pub(super) fn requested_question(world: &mut World, owner: &DocumentContext, topic: Option<Topic>) {
+    if !matches!(
+        topic,
+        None | Some(Topic::Menu | Topic::Write | Topic::Order)
+    ) && active(world, owner).is_some()
+    {
+        world.resource_mut::<Lesson>().support.question_requested = true;
+    }
+}
+
 pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let progress = active(world, &receipt.owner)?;
     let (activity, phase) = progress;
@@ -128,7 +165,16 @@ pub(super) fn inspection(world: &World, receipt: &DocumentReceipt) -> Option<Val
     Some(
         json!({"id":activity.plan().id,"goal":activity.plan().goal,"recipe":activity.recipe(),
         "phase":phase,"visible_step":step,"question":annie::question(world,receipt,progress),"help":activity.help_query(),"help_id":activity.help_id(),"concept":activity.plan().concept,"muted":muted(world),
-        "first_prediction_correct":lesson.first_prediction,"first_reading_correct":lesson.first_reading,"first_transfer_correct":lesson.first_transfer}),
+        "first_prediction_correct":lesson.first_prediction.map(|a| a.correct),
+        "first_reading_correct":lesson.first_reading.map(|a| a.correct),
+        "first_transfer_correct":lesson.first_transfer.map(|a| a.correct),
+        "guided_attempts":{
+            "support":lesson.support,
+            "prediction":lesson.first_prediction,
+            "reading":lesson.first_reading,
+            "transfer":lesson.first_transfer,
+            "independent_transfer":"unassessed"
+        }}),
     )
 }
 
@@ -359,13 +405,18 @@ pub(super) fn answer(
         _ => return Err("No question is open".into()),
     };
     let mut lesson = world.resource_mut::<Lesson>();
+    let attempt = Attempt {
+        correct,
+        revision: receipt.revision,
+        support: lesson.support,
+    };
     if step == Step::Reading {
-        lesson.first_reading.get_or_insert(correct);
+        lesson.first_reading.get_or_insert(attempt);
     } else if step == Step::Transfer {
-        lesson.first_transfer.get_or_insert(correct);
+        lesson.first_transfer.get_or_insert(attempt);
         lesson.evidence = Some(receipt);
     } else {
-        lesson.first_prediction.get_or_insert(correct);
+        lesson.first_prediction.get_or_insert(attempt);
     }
     lesson.phase = next;
     Ok(json!({"correct":correct,"question":step}))
@@ -499,6 +550,41 @@ mod tests {
         view.selected_edge_ids.clear();
         view.selected_body_ids.clear();
         assert_eq!(whole_body(&view), None);
+    }
+
+    #[test]
+    fn guided_support_stays_with_its_lesson_and_excludes_navigation() {
+        let mut world = World::new();
+        let owner = DocumentContext {
+            window_id: "qa".into(),
+            document_id: "tile".into(),
+            epoch: 1,
+        };
+        let other = DocumentContext {
+            document_id: "other".into(),
+            ..owner.clone()
+        };
+        let activity = Activity::for_recipe("annie-look-around").unwrap();
+        start(&mut world, &owner, activity);
+        for topic in [
+            None,
+            Some(Topic::Menu),
+            Some(Topic::Write),
+            Some(Topic::Order),
+        ] {
+            requested_question(&mut world, &owner, topic);
+        }
+        requested_demo(&mut world, &other);
+        requested_question(&mut world, &other, Some(Topic::Part));
+        assert_eq!(world.resource::<Lesson>().support, Support::default());
+        requested_question(&mut world, &owner, Some(Topic::Reply));
+        requested_demo(&mut world, &owner);
+        let lesson = world.resource::<Lesson>();
+        assert!(lesson.support.question_requested && lesson.support.show_me_requested);
+        assert_eq!(lesson.phase, Phase::Predict);
+        assert!(lesson.first_prediction.is_none() && lesson.first_transfer.is_none());
+        start(&mut world, &owner, activity);
+        assert_eq!(world.resource::<Lesson>().support, Support::default());
     }
 
     #[test]

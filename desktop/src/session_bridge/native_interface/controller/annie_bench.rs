@@ -526,8 +526,12 @@ fn describe(world: &World, selection: &MeasurementSelection) -> Option<(Response
     Some((card(key, Some(id), &vars), None))
 }
 fn explain_display(reading: &measure::Reading) -> Response {
-    let key = if reading.finer.is_some() {
+    let key = if reading.below_display {
+        "below_display"
+    } else if reading.finer.is_some() {
         "rounded_zero"
+    } else if reading.secondary_finer.is_some() {
+        "rounded_secondary"
     } else if reading.rounded {
         "rounded"
     } else {
@@ -539,7 +543,15 @@ fn explain_display(reading: &measure::Reading) -> Response {
         &[
             ("{label}", reading.label.into()),
             ("{shown}", reading.shown.clone()),
-            ("{finer}", reading.finer.clone().unwrap_or_default()),
+            (
+                "{finer}",
+                reading
+                    .finer
+                    .as_ref()
+                    .or(reading.secondary_finer.as_ref())
+                    .cloned()
+                    .unwrap_or_default(),
+            ),
             ("{metric}", reading.metric.clone()),
         ],
     )

@@ -220,8 +220,18 @@
     },
     "rounded_zero": {
       "title": "Where did the size go?",
-      "observation": "Last {label} showed {shown}. The same pick reads {finer} with more digits. A small size rounded to zero.",
-      "action": "Try one more decimal place at a time. When does the zero change?"
+      "observation": "Last {label} showed {shown}. The same pick reads {finer} with more digits.",
+      "action": "Which value rounded to zero? Try one more decimal place at a time. When does it change?"
+    },
+    "rounded_secondary": {
+      "title": "Look inside the parentheses",
+      "observation": "Last {label} showed {shown}. With more digits it reads {finer}. The second value rounded.",
+      "action": "Point to the first value in parentheses. Did it round up or down?"
+    },
+    "below_display": {
+      "title": "A limit of this ruler",
+      "observation": "Last {label} showed {shown}. The model value is positive. Even six places show zero on one scale.",
+      "action": "Check the picks and units. I can’t tell you the size from that zero."
     },
     "rounded": {
       "title": "A digit went missing",
@@ -511,6 +521,8 @@
     "history": "rest",
     "selected": "rest",
     "rounded_zero": "curious",
+    "rounded_secondary": "curious",
+    "below_display": "question",
     "rounded": "curious",
     "try_precision": "question",
     "report_body": "rest",

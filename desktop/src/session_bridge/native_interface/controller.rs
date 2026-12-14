@@ -1592,6 +1592,26 @@ pub(crate) fn reduce_control_input(
     handle: &NativeInterfaceHandle,
     action: &NativeInterfaceAction,
 ) -> Result<Value, String> {
+    // Show me can operate the view, open a script preview or start an
+    // inspection. Count only an accepted activation of that specific button.
+    let demo = is_activation(&action.control.input)
+        && world
+            .get::<annie_tutor::DemoButton>(Entity::from_bits(action.control.key.0))
+            .is_some();
+    let result = dispatch_control_input(engine, bridge, world, handle, action);
+    if demo && result.is_ok() {
+        annie_tutor::requested_demo(world, &action.context);
+    }
+    result
+}
+
+fn dispatch_control_input(
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    action: &NativeInterfaceAction,
+) -> Result<Value, String> {
     // Only Annie’s text fields and submit buttons need the usual text
     // transaction. A note must never apply an unrelated CAD field on blur.
     if let Some(NativeCommand::Annie(command)) = world

@@ -65,6 +65,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("E3", 16, None),
     sheet!("P1", 17, None),
     sheet!("P2", 18, None),
+    sheet!("R1", None, None),
     sheet!("F1", 25, Some("annie-two-pins")),
 ];
 impl Sheet {
@@ -115,6 +116,7 @@ pub(crate) enum Choice {
     Contents(usize),
     Sheet(usize),
     Print(usize),
+    SaveSheet(usize),
     Model(usize),
     Save,
     Kit,
@@ -175,7 +177,7 @@ pub(super) fn choose(
             sheet(i)?;
             Some(View::Sheet(i))
         }
-        Choice::Print(i) | Choice::Model(i) => {
+        Choice::Print(i) | Choice::SaveSheet(i) | Choice::Model(i) => {
             if previous != Some(View::Sheet(i)) {
                 return Err("The active worksheet changed".into());
             }
@@ -184,6 +186,10 @@ pub(super) fn choose(
                 let recipe = sheet.recipe.ok_or("This is a paper activity")?;
                 close_to_origin(world);
                 return super::super::catalog::open_recipe(world, recipe);
+            }
+            if matches!(choice, Choice::SaveSheet(_)) {
+                let export = prepared_sheet(world.resource::<Library>(), i)?;
+                return save_workshop(world, handle, export);
             }
             return world.resource_scope(|world, library: Mut<Library>| {
                 let page = library
@@ -227,12 +233,27 @@ pub(super) fn choose(
     Ok(json!({"workshop":next.is_some(),"sheet":info}))
 }
 
-#[derive(Clone, Copy)]
 enum Export {
     Book,
+    Sheet { key: &'static str, pdf: Vec<u8> },
     Cart,
     Lids,
     Shelves,
+}
+
+// Freeze the exact preview before the picker opens. A page change while
+// the dialog is pending must not substitute a different sheet or the book.
+fn prepared_sheet(library: &Library, index: usize) -> Result<Export, String> {
+    let entry = sheet(index)?;
+    let page = library
+        .ready
+        .as_ref()
+        .filter(|p| p.index == index)
+        .ok_or("Wait for this worksheet to finish loading")?;
+    Ok(Export::Sheet {
+        key: entry.key,
+        pdf: page.page.pdf.clone(),
+    })
 }
 
 fn save_workshop(
@@ -243,7 +264,7 @@ fn save_workshop(
     if world.resource::<Library>().saving.is_some() {
         return Err("Finish the current save first".into());
     }
-    let kit = !matches!(export, Export::Book);
+    let kit = matches!(export, Export::Cart | Export::Lids | Export::Shelves);
     let (picker, parent) = super::super::dialog::parented(
         world,
         if matches!(export, Export::Lids) {
@@ -252,6 +273,11 @@ fn save_workshop(
             rfd::FileDialog::new().set_title("Choose where to create Annie Shelves")
         } else if kit {
             rfd::FileDialog::new().set_title("Choose where to create Annie Cart Shop")
+        } else if let Export::Sheet { key, .. } = &export {
+            rfd::FileDialog::new()
+                .set_title(format!("Save worksheet {key}"))
+                .set_file_name(format!("annie-{key}.pdf"))
+                .add_filter("PDF", &["pdf"])
         } else {
             rfd::FileDialog::new()
                 .set_title("Save the 26-page workshop book")
@@ -270,23 +296,21 @@ fn save_workshop(
             } else {
                 super::super::dialog::pick(picker, true)
             };
-            let result = match selected {
-                None => Ok("Save cancelled".into()),
-                Some(path) if matches!(export, Export::Lids) => {
+            let result = match (selected, export) {
+                (None, _) => Ok("Save cancelled".into()),
+                (Some(path), Export::Lids) => {
                     kit::save_lids(&path).map(|_| "Saved Annie Lids in the chosen folder".into())
                 }
-                Some(path) if matches!(export, Export::Shelves) => kit::save_shelves(&path)
+                (Some(path), Export::Shelves) => kit::save_shelves(&path)
                     .map(|_| "Saved Annie Shelves in the chosen folder".into()),
-                Some(path) if kit => {
+                (Some(path), Export::Cart) => {
                     save_kit(&path).map(|_| "Saved Annie Cart Shop in the chosen folder".into())
                 }
-                Some(path) => {
-                    let path = if path.extension().is_none() {
-                        path.with_extension("pdf")
-                    } else {
-                        path
-                    };
-                    save_pdf(&path).map(|_| "Saved the complete workbook".into())
+                (Some(path), Export::Sheet { key, pdf }) => {
+                    save_pdf(&path, &pdf).map(|_| format!("Saved worksheet {key}"))
+                }
+                (Some(path), Export::Book) => {
+                    save_pdf(&path, BOOK).map(|_| "Saved the 26-page book".into())
                 }
             };
             let _ = tx.send(result);
@@ -304,14 +328,21 @@ fn save_workshop(
     Ok(json!({"workbook_save_pending":true}))
 }
 
-fn save_pdf(path: &std::path::Path) -> Result<(), String> {
+fn save_pdf(path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
+    let with_extension;
+    let path = if path.extension().is_none() {
+        with_extension = path.with_extension("pdf");
+        with_extension.as_path()
+    } else {
+        path
+    };
     if !path
         .extension()
         .is_some_and(|s| s.eq_ignore_ascii_case("pdf"))
     {
         return Err("Choose a PDF filename".into());
     }
-    limo_cad_project_file::write_binary_file_new(path, BOOK)
+    limo_cad_project_file::write_binary_file_new(path, bytes)
         .map_err(|_| "Choose a new name in a writable folder".into())
 }
 
@@ -692,16 +723,29 @@ pub(super) fn paint(
             let (caption, choice) = match entry.key {
                 "B2b" => ("Save shelves", Choice::Companions(i)),
                 "A2c" | "A2d" | "D1" => ("Save 3D kit", Choice::Companions(i)),
+                "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
                 _ => ("Save book", Choice::Save),
             };
-            button(
-                world,
-                widgets,
-                camera,
-                caption,
-                choice,
-                rect(x + col + 4., foot + 32., col, 28.),
-            )?;
+            if ready || !matches!(choice, Choice::SaveSheet(_)) {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    caption,
+                    choice,
+                    rect(x + col + 4., foot + 32., col, 28.),
+                )?;
+            }
+            if ready && matches!(entry.key, "A2c" | "A2d") {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Save sheet PDF",
+                    Choice::SaveSheet(i),
+                    rect(x + 2. * col + 8., foot + 32., col, 28.),
+                )?;
+            }
             if entry.recipe.is_some() {
                 button(
                     world,
@@ -714,6 +758,8 @@ pub(super) fn paint(
             }
             let info = if !message.is_empty() {
                 message
+            } else if entry.key == "R1" {
+                "Blank partner record. Keep notes private.".into()
             } else if entry.key == "A2c" {
                 "Open OpeningA and OpeningB from Annie Cart Shop.".into()
             } else if entry.key == "A2d" {
@@ -751,12 +797,55 @@ mod tests {
     fn annie_workbook_is_a_complete_embedded_pdf_and_never_overwrites_a_design() {
         let path = std::env::temp_dir().join(format!("annie-{}.pdf", uuid::Uuid::new_v4()));
         assert!(BOOK.starts_with(b"%PDF-"));
-        assert!(save_pdf(&path.with_extension("limo")).is_err());
-        save_pdf(&path).unwrap();
+        assert!(save_pdf(&path.with_extension("limo"), BOOK).is_err());
+        save_pdf(&path, BOOK).unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), BOOK);
-        assert!(save_pdf(&path).is_err());
+        assert!(save_pdf(&path, BOOK).is_err());
         std::fs::remove_file(path).unwrap();
     }
+    #[test]
+    fn sheet_export_keeps_the_active_proof_and_rejects_stale_pages_and_overwrites() {
+        let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+        let handle = NativeInterfaceHandle::new(|| {});
+        let mut world = World::new();
+        world.init_resource::<Library>();
+        let path = std::env::temp_dir().join(format!("annie-{}.pdf", uuid::Uuid::new_v4()));
+        let save = |world: &mut World, export: Export, choice| {
+            super::super::super::dialog::prepare(choice);
+            save_workshop(world, &handle, export).unwrap();
+            // Closing the preview must not replace a page already sent for saving.
+            let mut library = world.resource_mut::<Library>();
+            library.ready = None;
+            let rx = library.saving.take().unwrap().into_inner().unwrap();
+            rx.recv_timeout(std::time::Duration::from_secs(10)).unwrap()
+        };
+        for key in ["A2c", "A2d", "C3b", "R1"] {
+            let index = SHEETS.iter().position(|s| s.key == key).unwrap();
+            let (page, _) = SHEETS[index].prepare().unwrap();
+            let pdf = page.pdf.clone();
+            assert_ne!(pdf, BOOK);
+            world.resource_mut::<Library>().ready = Some(Prepared {
+                index,
+                page,
+                image: Handle::default(),
+            });
+            let library = world.resource::<Library>();
+            assert!(prepared_sheet(library, index + 1).is_err());
+            let export = prepared_sheet(library, index).unwrap();
+            let saved = save(&mut world, export, Some(path.with_extension(""))).unwrap();
+            assert!(saved.contains(key));
+            assert_eq!(std::fs::read(&path).unwrap(), pdf);
+            assert!(save(&mut world, Export::Book, Some(path.clone())).is_err());
+            assert_eq!(std::fs::read(&path).unwrap(), pdf);
+            std::fs::remove_file(&path).unwrap();
+        }
+        assert_eq!(
+            save(&mut world, Export::Book, None).unwrap(),
+            "Save cancelled"
+        );
+        assert!(!path.exists());
+    }
+
     #[test]
     fn shelf_cutout_has_one_grid_space_to_spare_and_one_of_overhang() {
         let s = SHEETS.iter().find(|s| s.key == "B2b").unwrap();
