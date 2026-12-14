@@ -573,16 +573,16 @@
     "id": "views",
     "group": "Everyday",
     "title": "Named views",
-    "goal": "Return to the same inspection angle.",
+    "goal": "Save a camera angle and find the same edge again.",
     "steps": [
-      "Orbit until a suspect gap is easy to see. Identify an edge that tells you the orientation.",
-      "Open Named Views in the Browser. Capture and save the view under a new name. Turn the model, then recall it.",
-      "Find the same near edge again. Compare the current geometry in this orientation. A view preserves no earlier shape."
+      "On a copy, look into a round hole. Pick a nearby corner to recognize. In Browser open Named Views and choose New view.",
+      "Give it a name. Capture camera and visibility, then Save view. Close and orbit until the rim looks thin.",
+      "In Named Views choose the saved name. Preview draft, then Back to view. Use Activate view to return to the saved angle."
     ],
-    "fix": "If a gap changed, check model history and assembly position as well as the camera.",
-    "change": "Would a named view alone restore a closed hinge after it opened?",
+    "fix": "If Activate view is dim, end the preview. Save your edits or discard them, then choose a saved name.",
+    "change": "Widen the hole in your copy. Will activating the old view bring back the smaller diameter?",
     "art": "view",
-    "answer": "Check the saved placement as well as the camera. The same angle can show different joint positions."
+    "answer": "Measure the rim. The new diameter stays. A view recalls camera, visibility and saved offsets. Use Design History to inspect the cut."
   },
   {
     "id": "scripts",

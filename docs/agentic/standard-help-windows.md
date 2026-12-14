@@ -164,6 +164,19 @@ Open **Scripts**. An empty **Path** leaves **Load script** disabled. Choose **Br
 
 `standard_help_scripts_entry` uses a private file launch, a locally attached client, light 175% and dark 100%. It checks the unchanged design and library navigation. Blank launch, recovery, off and waiting states need separate checks.
 
+## Save the angle, then change the hole
+
+Start with Annie off and a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose **Top** and **Fit**. Pick the round rim with Measure and read **Diameter**. Close Measure. A view is useful when you want to inspect that same edge after editing the part.
+
+1. In **Browser → Named Views**, choose **New view**, name it **Rim from above**, then **Capture camera and visibility**. Try **Help** in the panel before saving. Closing the illustrated guide leaves the name intact. **Save view** adds the view to this document. Save the document separately to keep it on disk.
+2. Close the panel. Turn to Front. Reopen Named Views and choose **Rim from above** under **Saved named view**. Compare the indicated direction change with your prediction. A direction alone cannot tell you whether zoom, roll or placement changed.
+3. **Preview draft** shows the other angle. **Back to view** restores the earlier camera, visibility and placement and keeps the draft. **Activate view** applies the saved configuration to this document. If activation is dim, return from preview and save or discard edits first. **Discard edits** also loses any unsaved offsets.
+4. Close Named Views. On the copy, change **Hole1** from 6.3 to 6.5 mm. Predict which number will come back with the saved angle. Activate the saved view and measure the rim again. It should read 6.5 mm. The feature controls its diameter.
+
+For a separate placement check, select **Body1** under **CAD occurrence or body** and enter **11** in **View offset X** in a millimetre document. Preview and return. The body comes back and the field keeps 11. Discard to leave the saved view alone. In a print layout the panel's Help button leads to preflight.
+
+With Annie enabled on a normal design tab, select one closed circular edge and choose **Ask here → Turn this rim**. Compare **Tilt 60°** and **Look straight**. Use **Back to pick** to restore the camera or **Measure pick** to check the same edge. A round edge by itself does not establish a passage. Try the [partner activity](../../assets/annie/learning/tutor/look.md#a2b--the-rim-looks-squeezed) with the end of a pin.
+
 ## Bring a part back onto the plate
 
 With Annie off, open **Help → Find a tool → 3D print layout and preflight**. On a copy of [the fitting sample](../../examples/annie/print-fit.limo), open **Named Views** in the Browser. Use the arrows at the bottom of the panel to reach the next fields. Choose **Print layout** for **View purpose**. Choose **Bambu X2D** from the local list and select **Body1** under **CAD occurrence or body**.

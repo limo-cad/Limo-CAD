@@ -202,6 +202,21 @@ pub(super) fn correction_advice(report: &Value) -> Option<&'static str> {
     Some("Move whole groups. Parts keep their angles and stay aligned. Check the draft again.")
 }
 
+// Direction alone says nothing about zoom, roll, visibility or placement.
+fn direction_change(world: &World, draft: &NamedViewConfigurationDto) -> Option<f32> {
+    let camera = native_viewport::interface_view(world).1;
+    let now = Vec3::from_array(camera.position) - Vec3::from_array(camera.target);
+    let saved = Vec3::from_array(draft.camera.position.map(|v| v as f32))
+        - Vec3::from_array(draft.camera.target.map(|v| v as f32));
+    Some(
+        now.try_normalize()?
+            .dot(saved.try_normalize()?)
+            .clamp(-1., 1.)
+            .acos()
+            .to_degrees(),
+    )
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -210,10 +225,27 @@ pub(super) fn paint(
     width: f32,
     height: f32,
 ) -> Result<(), String> {
-    let w = 430_f32.min((width - 306.).max(210.));
-    let x = (width - 164. - w).max(290.);
-    let y = 132.;
-    let h = (height - y - 108.).clamp(240., 540.);
+    // At high scale use the Browser side so the inspection angle stays visible.
+    let sidebar = uses_sidebar(world, width, height);
+    let (x, y, w, h) = if sidebar {
+        (
+            0.,
+            120.,
+            (width * 0.415).clamp(305., 398.).min(width),
+            (height - 168.).clamp(218., 540.),
+        )
+    } else {
+        // Leave the Browser clickable on wider canvases. Keep the middle of
+        // the viewport and the orientation dial free in both arrangements.
+        let left = if assembly::active(world) { 290. } else { 244. };
+        let w = ((width - left) * 0.30).clamp(310., 430.).min(width);
+        (
+            left.min(width - w),
+            132.,
+            w,
+            (height - 240.).clamp(240., 540.),
+        )
+    };
     let theme = crate::native_viewport::ui::theme(world);
     workbench::card(
         (&mut state.widgets, world, camera),
@@ -227,8 +259,8 @@ pub(super) fn paint(
         world,
         camera,
         "named-views-title",
-        chrome::rect(x + 12., y + 8., w - 90., 20.),
-        "Named views and print layouts",
+        chrome::rect(x + 12., y + 8., (w - 225.).max(88.), 20.),
+        "Named views",
         13.,
         50,
     );
@@ -244,12 +276,58 @@ pub(super) fn paint(
         50,
     )?;
     let dirty = has_unsaved_changes(state);
+    let blocked = worker::busy(world) || presentation_locked(world);
+    let half = (w - 30.) / 2.;
+    let print = state.report.is_some() || state.draft.as_ref().is_some_and(|v| v.print_layout);
+    let help_label = if print {
+        "Print layout help"
+    } else {
+        "Named views help"
+    };
+    let mut help = InterfaceControl::button("document/views", help_label);
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "named-views-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::view_help(print),
+        )),
+        chrome::rect(x + w - 205., y + 6., 62., 24.),
+        Some(interface_shell::ribbon::Icon::Book),
+        50,
+    )?;
+    let mut create = InterfaceControl::button("document/views", "Create named view");
+    create.disabled = blocked || dirty;
+    state.widgets.button(
+        world,
+        camera,
+        "named-view-create",
+        create,
+        Some("New view"),
+        NativeCommand::NamedView(state.generation, Command::Create),
+        chrome::rect(x + w - 141., y + 6., 76., 24.),
+        None,
+        50,
+    )?;
+    let mut save = InterfaceControl::button("document/views", "Save view");
+    save.disabled = blocked || state.draft.is_none();
+    let save = state.widgets.button(
+        world,
+        camera,
+        "named-view-save",
+        save,
+        None,
+        NativeCommand::NamedView(state.generation, Command::Save),
+        chrome::rect(x + 12., y + 36., half, 28.),
+        None,
+        50,
+    )?;
     let caption = native_viewport::localization::translate(world, "namedViews.activate");
     let mut activate = InterfaceControl::button("document/views", caption);
-    activate.disabled = worker::busy(world)
-        || dirty
-        || presentation_locked(world)
-        || saved_action_error(state, &Command::Recall).is_some();
+    activate.disabled = blocked || dirty || saved_action_error(state, &Command::Recall).is_some();
     let activate = state.widgets.button(
         world,
         camera,
@@ -257,15 +335,56 @@ pub(super) fn paint(
         activate,
         Some(caption),
         NativeCommand::NamedView(state.generation, Command::Recall),
-        chrome::rect(x + 12., y + 36., w - 24., 28.),
+        chrome::rect(x + 18. + half, y + 36., half, 28.),
         None,
         50,
     )?;
-    interface_shell::control_colors(world, activate, theme.accent, theme.panel);
+    if !blocked && state.draft.is_some() {
+        let primary = if dirty || state.selected.is_none() {
+            save
+        } else {
+            activate
+        };
+        interface_shell::control_colors(world, primary, theme.accent, theme.panel);
+    }
+    let slots = 1 + usize::from(dirty) + usize::from(state.previewing);
+    let step = (w - 18.) / slots as f32;
+    let mut preview = InterfaceControl::button("document/views", "Preview draft");
+    preview.disabled = blocked || state.draft.is_none();
+    state.widgets.button(
+        world,
+        camera,
+        "named-view-preview",
+        preview,
+        Some(if state.previewing {
+            "Preview"
+        } else {
+            "Preview draft"
+        }),
+        NativeCommand::NamedView(state.generation, Command::Preview),
+        chrome::rect(x + 12., y + 68., step - 6., 28.),
+        None,
+        50,
+    )?;
+    if state.previewing {
+        let mut back = InterfaceControl::button("document/views", "Back to view");
+        back.disabled = blocked;
+        state.widgets.button(
+            world,
+            camera,
+            "named-view-back",
+            back,
+            None,
+            NativeCommand::NamedView(state.generation, Command::Back),
+            chrome::rect(x + 12. + step, y + 68., step - 6., 28.),
+            None,
+            50,
+        )?;
+    }
     if dirty {
         let caption = native_viewport::localization::translate(world, "namedViews.discard");
         let mut discard = InterfaceControl::button("document/views", caption);
-        discard.disabled = worker::busy(world);
+        discard.disabled = blocked;
         state.widgets.button(
             world,
             camera,
@@ -273,20 +392,14 @@ pub(super) fn paint(
             discard,
             Some(caption),
             NativeCommand::NamedView(state.generation, Command::Discard),
-            chrome::rect(x + 12., y + 68., w - 24., 28.),
+            chrome::rect(x + w - 6. - step, y + 68., step - 6., 28.),
             None,
             50,
         )?;
     }
-    let fields_top = if dirty { 104. } else { 72. };
+    let fields_top = 104.;
     let mut rows: ViewRows = vec![
         ("Saved named view".into(), Some(Field::Saved), None, None),
-        (
-            "Create named view".into(),
-            None,
-            Some(Command::Create),
-            None,
-        ),
         ("View name".into(), Some(Field::Name), None, None),
         (
             "Capture current camera and visibility".into(),
@@ -312,7 +425,14 @@ pub(super) fn paint(
     if !state.target.is_empty() {
         for (axis, letter) in ["X", "Y", "Z"].into_iter().enumerate() {
             rows.push((
-                format!("View offset {letter} ({:?})", engine.document_units()),
+                format!(
+                    "View offset {letter} ({})",
+                    match engine.document_units() {
+                        UnitSystem::Mm => "mm",
+                        UnitSystem::Cm => "cm",
+                        UnitSystem::In => "in",
+                    }
+                ),
                 Some(Field::Translation(axis)),
                 None,
                 None,
@@ -336,15 +456,12 @@ pub(super) fn paint(
             ));
         }
     }
-    rows.extend([
-        ("Preview draft".into(), None, Some(Command::Preview), None),
-        (
-            "Check print layout".into(),
-            None,
-            Some(Command::Check),
-            None,
-        ),
-    ]);
+    rows.push((
+        "Check print layout".into(),
+        None,
+        Some(Command::Check),
+        None,
+    ));
     // Reveal a completed check once. Subsequent scrolling belongs to the user.
     if std::mem::take(&mut state.reveal_check) {
         state.scroll = if state.report.is_some() {
@@ -418,7 +535,6 @@ pub(super) fn paint(
             Some(Command::ApplyCorrections),
             None,
         ),
-        ("Save view".into(), None, Some(Command::Save), None),
         (
             "Rename saved view".into(),
             None,
@@ -438,7 +554,12 @@ pub(super) fn paint(
             None,
         ),
     ]);
-    let per_page = (((h - fields_top - 42.) / 51.).floor() as usize).clamp(1, 8);
+    let pitch = if w < 410. && state.report.is_some() {
+        72.
+    } else {
+        51.
+    };
+    let per_page = (((h - fields_top - 44.) / pitch).floor() as usize).clamp(1, 8);
     state.scroll = state.scroll.min(rows.len().saturating_sub(per_page));
     let total = rows.len();
     for (index, (label, field, command, information)) in rows
@@ -447,7 +568,7 @@ pub(super) fn paint(
         .take(per_page)
         .enumerate()
     {
-        let ry = y + fields_top + index as f32 * 51.;
+        let ry = y + fields_top + index as f32 * pitch;
         // Actions already carry their own caption. Only fields and results
         // need a separate label above the value.
         let action = command.is_some();
@@ -506,7 +627,13 @@ pub(super) fn paint(
                 selection: None,
             };
         }
-        if command == Some(Command::ApplyCorrections) {
+        if field == Some(Field::Saved) && state.views.is_empty() {
+            control.disabled = true;
+            caption = Some("No saved views yet".into());
+        } else if command == Some(Command::Capture) {
+            caption = Some("Capture camera and visibility".into());
+        } else if command == Some(Command::ApplyCorrections) {
+            caption = Some("Apply proposed group moves".into());
             control.disabled |= state
                 .report
                 .as_ref()
@@ -532,7 +659,7 @@ pub(super) fn paint(
                 if action {
                     36.
                 } else if diagnostic {
-                    31.
+                    pitch - 20.
                 } else {
                     28.
                 },
@@ -541,7 +668,7 @@ pub(super) fn paint(
             50,
         )?;
         // Read-only results share the accessible text widget. Let Bevy wrap
-        // their value in the two available lines, leaving editors single-line.
+        // their value over the available lines, leaving editors single-line.
         if diagnostic {
             let layout = TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter);
             if world
@@ -587,13 +714,35 @@ pub(super) fn paint(
             50,
         )?;
     }
-    let message = state.error.as_deref().unwrap_or(if state.previewing {
-        "Draft preview · save and recall before exporting"
+    let status;
+    let message = if let Some(error) = &state.error {
+        error.as_str()
+    } else if state.previewing {
+        "Back to view keeps your draft. Discard edits resets it."
+    } else if state.report.is_some() {
+        "Check again after moving any group."
+    } else if state
+        .selected
+        .as_ref()
+        .zip(state.draft.as_ref())
+        .is_some_and(|(old, v)| old != &v.name)
+    {
+        "For a name change use Rename saved view below."
+    } else if let Some(deg) = state
+        .draft
+        .as_ref()
+        .and_then(|v| direction_change(world, v))
+        .filter(|d| *d >= 0.5)
+    {
+        status = format!("Camera is {deg:.0}° from the draft. Preview to compare.");
+        &status
+    } else if dirty {
+        "Unsaved edits. Save view or discard to switch."
     } else if state.selected.is_none() {
-        "New draft · Save before recall, rename or delete"
+        "New draft. Save view adds it to this document."
     } else {
-        "Saved views export whether or not marked for printing"
-    });
+        "Saved view. Use New view for a second angle."
+    };
     state.widgets.text(
         world,
         camera,

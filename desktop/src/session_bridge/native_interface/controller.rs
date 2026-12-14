@@ -2975,7 +2975,10 @@ fn synchronize(
     } else {
         (0., None)
     };
-    if !browser_visible || (section_sidebar && section_review::active(world)) {
+    if !browser_visible
+        || (section_sidebar && section_review::active(world))
+        || (named_views::active(world) && named_views::uses_sidebar(world, width, height))
+    {
         browser::hide(world);
     } else {
         browser::synchronize(

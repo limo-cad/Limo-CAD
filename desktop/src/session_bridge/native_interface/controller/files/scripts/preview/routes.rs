@@ -82,9 +82,17 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::BodyAppearance(_, Appearance::SlicerTarget) => "files_3mf",
         N::NamedView(
             _,
-            View::Create | View::Capture | View::Recall | View::Rename | View::Save | View::Info,
+            View::Create
+            | View::Capture
+            | View::Recall
+            | View::Rename
+            | View::Save
+            | View::Info
+            | View::Preview
+            | View::Back
+            | View::Discard,
         ) => "views",
-        N::NamedView(_, View::Preview | View::Check | View::ApplyCorrections) => "print_prep",
+        N::NamedView(_, View::Check | View::ApplyCorrections) => "print_prep",
         N::PrintIntent(_, Print::Modifier(_)) => "print_modifier",
         N::PrintIntent(_, Print::Height(_)) => "print_height",
         N::PrintIntent(_, Print::SavePreset | Print::DeletePreset | Print::Inherit) => {

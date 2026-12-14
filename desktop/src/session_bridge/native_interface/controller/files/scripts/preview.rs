@@ -78,6 +78,16 @@ pub(crate) enum Action {
     Down,
 }
 
+impl Action {
+    pub(crate) fn view_help(print: bool) -> Self {
+        Self::Directory(directory::Choice::Guide(if print {
+            "print_prep"
+        } else {
+            "views"
+        }))
+    }
+}
+
 struct Retained {
     service: Arc<PreviewService>,
     descriptor: PreviewDescriptor,

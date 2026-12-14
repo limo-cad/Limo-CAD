@@ -1515,7 +1515,7 @@
     },
     {
       "id": "browser-history",
-      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Broader recovery remains open.",
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Direct dependencies traced to the outline and back from Body1 and Hole1. Broader recovery remains open.",
       "state": "partial_entry_audit"
     },
     {
@@ -1530,7 +1530,7 @@
     },
     {
       "id": "appearance-named-views",
-      "scope": "Browser to Named Views, a private layout draft, body placement and discard in standard-help-windows.md. Save, recall, appearance, materials, visibility and occurrence names need further native checks.",
+      "scope": "Browser to Named Views, capture, save, choose, preview, return, activate, body offset, discard and illustrated Help exercised in standard-help-windows.md. Appearance, material edits, visibility combinations and occurrence names need further native checks.",
       "state": "partial_entry_audit"
     },
     {
@@ -1560,7 +1560,7 @@
     },
     {
       "id": "measure",
-      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. The adjacent Section Analysis control includes menu and ribbon entry, a sampled probe, one-body recovery and return. Multi-body sections, external clipboard and assistive technology remain open.",
+      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. Section Analysis includes menu and ribbon entry, one-body recovery, keeping and restoring probes, on-part comparisons and checking sampled gaps against a measured rim. Multi-body sections, external clipboard and assistive technology remain open.",
       "state": "partial_entry_audit"
     }
   ]
