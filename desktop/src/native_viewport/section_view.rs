@@ -1,6 +1,6 @@
 //! Disposable source-definition cutaway, independent of tools and print poses.
 use super::*;
-use limo_cad_occt::section_review::SectionReviewRequest;
+use limo_cad_occt::section_review::{SectionPlane, SectionReviewRequest, SectionSpan};
 use limo_cad_solid::KernelBodyDto;
 
 /// Prepared on the query worker, including the bounds used by camera Fit.
@@ -38,8 +38,18 @@ impl PreparedCutaway {
     }
 }
 
+/// Intervals in the cut's own coordinates. Breaks in the stroke are voids.
+#[derive(Clone, PartialEq)]
+pub(crate) struct Probe {
+    pub(crate) at: f64,
+    pub(crate) width: f64,
+    pub(crate) spans: Vec<SectionSpan>,
+    pub(crate) kept: bool,
+}
+
 #[derive(Clone)]
 struct Entry {
+    probes: Vec<Probe>,
     session: String,
     revision: u64,
     request: SectionReviewRequest,
@@ -283,6 +293,7 @@ pub(crate) fn show(
     }
     let mut state = world.resource_mut::<State>();
     state.entry = cutaway.map(|cutaway| Entry {
+        probes: Vec::new(),
         session: session.into(),
         revision,
         request: request.clone(),
@@ -292,6 +303,16 @@ pub(crate) fn show(
     invalidate_interface_presentation(world);
     Ok(())
 }
+pub(crate) fn mark_probes(world: &mut World, probes: Vec<Probe>) {
+    let Some(mut state) = world.get_resource_mut::<State>() else {
+        return;
+    };
+    if state.entry.as_ref().is_some_and(|e| e.probes != probes) {
+        // A new reference changes the overlay only. Leave the cap meshes alone.
+        state.entry.as_mut().unwrap().probes = probes;
+    }
+}
+
 pub(crate) fn clear(world: &mut World) {
     if world
         .get_resource::<State>()
@@ -421,16 +442,70 @@ pub(super) fn rebuild(
         }
     }
 }
+impl Probe {
+    fn draw(&self, request: &SectionReviewRequest, marks: &mut Gizmos<CadHighlightGizmos>) {
+        let point = |u: f64, v: f64| {
+            let n = request.offset_mm;
+            Vec3::from_array(
+                match request.plane {
+                    SectionPlane::Xy => [u, v, n],
+                    SectionPlane::Xz => [u, n, v],
+                    SectionPlane::Yz => [n, u, v],
+                }
+                .map(|x| x as f32),
+            )
+        };
+        let color = if self.kept {
+            Color::srgb(0.10, 0.14, 0.19)
+        } else {
+            Color::srgb(0.22, 0.10, 0.78)
+        };
+        for span in &self.spans {
+            let a = point(span.start_mm, self.at);
+            let b = point(span.end_mm, self.at);
+            if self.kept {
+                // Short dashes distinguish the reference without relying on hue.
+                let count = (24. * span.length_mm / self.width).round().clamp(1., 24.) as u32;
+                for i in 0..count {
+                    let t = i as f32 / count as f32;
+                    marks.line(a.lerp(b, t), a.lerp(b, t + 0.64 / count as f32), color);
+                }
+            } else {
+                marks.line(a, b, color);
+            }
+            let tick = self.width * 0.014;
+            for u in [span.start_mm, span.end_mm] {
+                marks.line(point(u, self.at - tick), point(u, self.at + tick), color);
+            }
+        }
+    }
+}
+
 pub(super) fn draw(
     model: Res<ModelResource>,
     state: Res<State>,
     presentation: Res<PresentationResource>,
     mut gizmos: Gizmos<CadModelEdgeGizmos>,
+    mut marks: Gizmos<CadHighlightGizmos>,
 ) {
     if !state.active(&model) {
         return;
     }
     let e = state.entry.as_ref().unwrap();
+    // Section mode skips draw_cad_gizmos. Keep this layer resident across
+    // empty cuts and pending probes so its first stroke renders while idle.
+    keep_gizmo_asset_resident(&mut marks);
+    // Never paint a union over a view missing one of its contributors.
+    if !e
+        .cutaway
+        .body_ids
+        .iter()
+        .any(|id| presentation.0.hidden_body_ids.contains(id))
+    {
+        for probe in &e.probes {
+            probe.draw(&e.request, &mut marks);
+        }
+    }
     // Unselected bodies retain their source geometry and outlines.
     for body in &model.document.scene.bodies {
         if e.cutaway.body_ids.contains(&body.id.0)

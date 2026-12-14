@@ -649,6 +649,7 @@ pub(crate) fn synchronize(
                 &report.request,
                 state.cutaway.clone(),
             )?;
+            native_viewport::section_view::mark_probes(world, reading::probes(&state));
         } else {
             native_viewport::section_view::clear(world);
         }

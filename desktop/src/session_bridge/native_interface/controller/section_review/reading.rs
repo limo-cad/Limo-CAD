@@ -96,6 +96,39 @@ fn current(state: &State) -> Option<&SectionReview> {
     state.report.as_ref().filter(|_| state.report_current())
 }
 
+pub(super) fn probes(state: &State) -> Vec<native_viewport::section_view::Probe> {
+    use native_viewport::section_view::Probe;
+    let Some(now) = current(state).filter(|r| {
+        state.comparing
+            && r.outcome == SectionOutcome::MaterialSection
+            && r.source_errors.is_empty()
+    }) else {
+        return Vec::new();
+    };
+    let (Some(at), Some([low, _, high, _])) = (now.request.probe_mm, now.bounds_mm) else {
+        return Vec::new();
+    };
+    let mut probes = Vec::new();
+    // A previous depth still belongs in the comparison bars, never on this cut.
+    if let Some(old) = state.kept.as_ref().map(|k| &k.line) {
+        if old.request.offset_mm == now.request.offset_mm && old.request.probe_mm != Some(at) {
+            probes.push(Probe {
+                at: old.request.probe_mm.unwrap(),
+                width: high - low,
+                spans: old.spans.clone(),
+                kept: true,
+            });
+        }
+    }
+    probes.push(Probe {
+        at,
+        width: high - low,
+        spans: now.probe_spans.clone(),
+        kept: false,
+    });
+    probes
+}
+
 fn advice(state: &State) -> &'static Advice {
     let Some(report) = current(state) else {
         return &GUIDE[if state.finished_generation == Some(state.generation) {

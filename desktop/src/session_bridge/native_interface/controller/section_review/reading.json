@@ -71,7 +71,7 @@
   },
   "closed": {
     "title": "Did the hole vanish?",
-    "guide": "A gap disappeared on this line. The part stayed the same. Restore the first line, then try a smaller move in Controls.",
+    "guide": "Trace the solid line. Where did it pass beside the opening? Restore the dashed line and try a smaller move in Controls.",
     "ask": "The opening could still be beside the line. Draw the two paths with your finger. Where would you expect the gap to end? Probe between them."
   },
   "opened": {
@@ -86,7 +86,7 @@
   },
   "chord": {
     "title": "Is that the diameter?",
-    "guide": "Compare the two gaps. A line across a circle gets shorter away from its center. Check the rim before calling a gap a diameter.",
+    "guide": "Find the dashed line you kept. Which gap is wider? For a circle the widest path goes through the center. Check the rim with Measure.",
     "ask": "Is the opening round? If so, the center line gives the longest chord. Measure the rim and check its center. Sampled curves can make small differences."
   },
   "changed": {
