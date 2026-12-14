@@ -694,6 +694,7 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
         "cargo xtask sbom verify --directory dist --require-release-evidence",
     )?;
     let (scan_index, scan) = named_step(scanner, "Check native and compiled release advisories")?;
+    requires_command(scan, "mkdir -p security-reports")?;
     check_exception_scan(scan, RELEASE_GRYPE_SCAN)?;
     requires_command(scan, "test \"$checked\" -eq 5")?;
     requires_command(scan, "exit \"$failed\"")?;
@@ -780,6 +781,10 @@ fn release_sbom_gates_reject_omitted_inventories_bypassed_scans_and_unsigned_pub
     let run = source["jobs"]["release_security"]["steps"][scan_index]["run"]
         .as_str()
         .unwrap();
+    let mut missing_reports = source.clone();
+    missing_reports["jobs"]["release_security"]["steps"][scan_index]["run"] =
+        Value::String(run.replace("mkdir -p security-reports\n", ""));
+    assert!(check_release_sbom_gates(&missing_reports).is_err());
     for flag in ["--only-fixed", "-c other.yaml"] {
         for command in [
             RELEASE_GRYPE_SCAN.replace("grype ", &format!("grype {flag} ")),

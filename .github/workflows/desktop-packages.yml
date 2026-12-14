@@ -1043,6 +1043,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p security-reports
           cargo xtask advisory-exceptions
           failed=0
           checked=0
