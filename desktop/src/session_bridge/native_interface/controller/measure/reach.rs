@@ -3,7 +3,7 @@ use super::*;
 
 /// Axial section through this one verified cylinder. The walls and pin
 /// thickness are schematic. All three axial positions share one scale.
-struct Reach {
+pub(in super::super::super) struct Reach {
     end: f64,
     floor: bool,
     wanted: f64,
@@ -64,6 +64,91 @@ impl Reach {
         })
     }
 
+    pub(in super::super) fn checked(study: &Study) -> Option<Self> {
+        if !study.insertion_visible() {
+            return None;
+        }
+        Self::read(study).ok()
+    }
+
+    /// The same section is used in the panel and in the open-book explanation.
+    pub(in super::super::super) fn draw(
+        &self,
+        world: &mut World,
+        camera: Entity,
+        widgets: &mut chrome::Widgets,
+        [x, y, w, h]: [f32; 4],
+        shown: bool,
+        z: i32,
+    ) {
+        let theme = native_viewport::ui::theme(world);
+        let area = |left, top, width, height| {
+            chrome::rect(x + left, y + (h - 53.) / 2. + top, width, height)
+        };
+        let at = |d: f64| (d / self.wanted.max(self.end)) as f32 * (w - 46.);
+        let stop = at(self.end);
+        let goal = at(self.wanted);
+        for (key, top) in [("wall-top", 8.), ("wall-bottom", 39.)] {
+            widgets.panel(world, camera, key, area(23., top, stop, 6.), theme.ink, z);
+        }
+        if self.floor {
+            widgets.panel(
+                world,
+                camera,
+                "wall-end",
+                area(23. + stop, 8., 5., 37.),
+                theme.ink,
+                z,
+            );
+        }
+        let travel = if !shown || self.gaps.nominal.gap() < 0. {
+            0.
+        } else if self.floor {
+            goal.min(stop)
+        } else {
+            goal
+        };
+        widgets.panel(
+            world,
+            camera,
+            "trial-pin",
+            area(10., 20., 13. + travel, 13.),
+            theme.accent,
+            z,
+        );
+        widgets.panel(
+            world,
+            camera,
+            "target-tip",
+            area(22. + goal, 0., 2., 53.),
+            theme.mute,
+            z + 1,
+        );
+    }
+
+    pub(in super::super::super) fn label(&self) -> String {
+        let end = if self.floor { "Floor" } else { "Exit" };
+        format!(
+            "Your section    ·    {end} {} mm    ·    Goal {} mm",
+            number(self.end),
+            number(self.wanted)
+        )
+    }
+
+    pub(in super::super::super) fn guidance(&self, step: usize) -> String {
+        let blocked = self.gaps.nominal.gap() < 0.;
+        match step {
+            0 if blocked => "Look at the opening first. Is the pin wider than the hole? Moving the far end cannot change the entrance.".into(),
+            0 => "Read from the left rim. The line marks your goal. Is there a wall across the passage, or can the pin come out?".into(),
+            1 if blocked => format!("The pin is {} mm wider than the hole. Close Help, return to Gap rule and choose a narrower pin. Try the same insertion.",number(-self.gaps.nominal.gap())),
+            1 => format!("Subtract {} mm at the {} from {} mm requested. What would a negative answer tell you? Check before rounding.",number(self.end),if self.floor {"floor"}else{"exit"},number(self.wanted)),
+            2 => self.explain().replace('\n'," "),
+            _ if blocked => "Close Help and compare the diameters in Gap rule. Check the biggest allowed pin against the smallest hole too.".into(),
+            _ if self.floor => "Close Help and choose History. Did the body extend behind the cut start? Follow Needs and compare the saved settings.".into(),
+            _ => "An exit is open. A positive difference means the tip sticks out. Check the next part for room beyond the guide.".into(),
+        }
+    }
+
     fn delta(&self) -> f64 {
         difference(self.wanted, self.end)
     }
@@ -119,9 +204,17 @@ pub(super) fn paint(
         row(41., 19.),
         &format!("{} · pin Ø {}", title, study.rule.fields[2].trim()),
         11.5,
-        72,
+        MEASURE_CONTENT,
     );
-    widgets.text(world, camera, "reach-end", row(60., 20.), &end, 11.5, 72);
+    widgets.text(
+        world,
+        camera,
+        "reach-end",
+        row(60., 20.),
+        &end,
+        11.5,
+        MEASURE_CONTENT,
+    );
     widgets.text(
         world,
         camera,
@@ -129,7 +222,7 @@ pub(super) fn paint(
         area(10., 90., 90., 20.),
         "Insert (mm)",
         11.5,
-        72,
+        MEASURE_CONTENT,
     );
     let bounds = |left, top, width| Node {
         border: UiRect::all(px(1.)),
@@ -153,48 +246,16 @@ pub(super) fn paint(
         NativeCommand::Measure(state.generation, Command::Allowance(3)),
         bounds(100., 83., w - 110.),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
-    let theme = native_viewport::ui::theme(world);
     if let Ok(r) = &reach {
-        let at = |d: f64| (d / r.wanted.max(r.end)) as f32 * (w - 46.);
-        let stop = at(r.end);
-        let goal = at(r.wanted);
-        for (key, top) in [("wall-top", 132.), ("wall-bottom", 163.)] {
-            widgets.panel(world, camera, key, area(23., top, stop, 6.), theme.ink, 72);
-        }
-        if r.floor {
-            widgets.panel(
-                world,
-                camera,
-                "wall-end",
-                area(23. + stop, 132., 5., 37.),
-                theme.ink,
-                72,
-            );
-        }
-        let travel = if !shown || r.gaps.nominal.gap() < 0. {
-            0.
-        } else if r.floor {
-            goal.min(stop)
-        } else {
-            goal
-        };
-        widgets.panel(
+        r.draw(
             world,
             camera,
-            "trial-pin",
-            area(10., 144., 13. + travel, 13.),
-            theme.accent,
-            72,
-        );
-        widgets.panel(
-            world,
-            camera,
-            "target-tip",
-            area(22. + goal, 124., 2., 53.),
-            theme.mute,
-            73,
+            widgets,
+            [x, y + 124., w, 53.],
+            shown,
+            MEASURE_CONTENT,
         );
         widgets.text(
             world,
@@ -203,7 +264,7 @@ pub(super) fn paint(
             row(183., 22.),
             "Entry at left · line marks goal",
             10.5,
-            72,
+            MEASURE_CONTENT,
         );
     }
     widgets.text(
@@ -216,7 +277,7 @@ pub(super) fn paint(
         ),
         &answer(study),
         11.5,
-        72,
+        MEASURE_CONTENT,
     );
     let width = if shown {
         (w - 28.) / 3.
@@ -233,7 +294,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::BodyHistory),
             bounds(14. + width, h - 39., width),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
         interface_shell::caption_size(world, e, 11.);
     }
@@ -250,7 +311,7 @@ pub(super) fn paint(
         NativeCommand::Measure(state.generation, Command::Reach),
         bounds(10., h - 39., width),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
     let mut check = InterfaceControl::button(
         "solid/measure",
@@ -270,7 +331,7 @@ pub(super) fn paint(
         NativeCommand::Measure(state.generation, Command::CheckGap),
         bounds(w - 10. - width, h - 39., width),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
     Ok(())
 }

@@ -316,7 +316,7 @@ pub(super) fn paint(
         help,
         Some("Help"),
         NativeCommand::File(files::FileCommand::ScriptPreview(
-            files::TutorPreviewAction::assembly_help(page),
+            files::TutorPreviewAction::panel_help(page),
         )),
         chrome::rect(p.x + width - 68., p.top + 3., 64., 26.),
         Some(Icon::Book),

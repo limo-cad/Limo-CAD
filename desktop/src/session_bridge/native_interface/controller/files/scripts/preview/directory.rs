@@ -1,7 +1,7 @@
 //! Search the same feature Help with Annie off. Choosing a guide only changes
 //! the preview. It never activates the tool that owns a book button.
-use super::super::super::super::assembly::studies;
 use super::super::super::super::chrome::{self, rect};
+use super::super::super::super::{assembly::studies, measure};
 use super::*;
 use limo_cad_help::guides;
 use std::sync::OnceLock;
@@ -314,6 +314,15 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
     hits
 }
 
+fn insertion(world: &World) -> Option<measure::DepthGuide> {
+    let p = &world.resource::<Files>().script.preview;
+    let (owner, book) = p.menu_opener.as_ref()?;
+    if !matches!(p.directory.guide, Some(("measure_depth", 0..=3))) {
+        return None;
+    }
+    measure::depth_guide(world, owner, *book)
+}
+
 fn conflict(world: &World) -> Option<studies::TimeConflict> {
     let p = &world.resource::<Files>().script.preview;
     let (owner, book) = p.menu_opener.as_ref()?;
@@ -488,6 +497,7 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
+        let section = insertion(world);
         let back = d.hint_from;
         let compact = space < 380.;
         let compare = step == 5 || (step == 3 && matches!(back, 4 | 5));
@@ -503,7 +513,9 @@ pub(super) fn paint(
             42.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if conflict.is_some() {
+        let img_h = if section.is_some() {
+            available.clamp(53., 90.)
+        } else if conflict.is_some() {
             available.clamp(52., 90.)
         } else {
             available.clamp(36., w * 0.4)
@@ -527,7 +539,9 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if conflict.is_some() {
+                if section.is_some() {
+                    "What limits travel here? Check the width and the path separately."
+                } else if conflict.is_some() {
                     "Can this driver follow both instructions at the same instant?"
                 } else if compare {
                     &g.change
@@ -538,7 +552,12 @@ pub(super) fn paint(
                 61,
             );
         }
-        let caption = if let Some(pair) = &conflict {
+        let current;
+        let caption = if let Some(depth) = &section {
+            depth.draw(world, camera, widgets, [x, top, w, img_h], true, 61);
+            current = depth.label();
+            current.as_str()
+        } else if let Some(pair) = &conflict {
             for (i, (row, _)) in pair.rows.iter().enumerate() {
                 let line = top + i as f32 * img_h * 0.5;
                 let time = format!("{} s", pair.seconds);
@@ -648,7 +667,7 @@ pub(super) fn paint(
             } else {
                 format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
-        });
+        }).or_else(||section.as_ref().map(|s|s.guidance(step)));
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
@@ -745,7 +764,11 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., w, 28.),
-                "Illustrated example   ·   Your design stays unchanged",
+                if section.is_some() {
+                    "Live reading   ·   Close to return to Depth"
+                } else {
+                    "Illustrated example   ·   Your design stays unchanged"
+                },
                 11.,
                 61,
                 theme.mute,

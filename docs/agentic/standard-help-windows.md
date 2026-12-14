@@ -75,6 +75,10 @@ Search **mix the parts** or **gap rule**. After **Check gaps** on a single openi
 
 On a 6.30 mm opening with a 6 mm pin and ±0.10 on each diameter, try 0.20 through 0.40. Increasing the trial pin to 6.10 changes the gap range from 0.10–0.50 to 0–0.40. Lowering it to 5.90 gives 0.20–0.60. Both ranges are too wide. Return to **Pin gap**. With ±0.05 on each diameter, 6.10 is still too tight. A 6 mm pin now meets both limits exactly. This checks sizes only. A blind hole may still be too shallow.
 
+### Ask about this measurement
+
+Use the book beside the arrow on **Measure**. Start with no picks for precision and units. Pick one round edge for rim Help, two round edges for two pins or two corners for distance along an axis. Inside **Pin gap**, the book follows **Gap rule**, **Depth**, **Swaps** and **Real parts**. A round edge can belong to a post. The article explains what to check, and the tool checks the geometry.
+
 ### Will the pin reach the mark?
 
 In **Gap rule** choose **Depth**. You can try a depth before entering the two limits. Enter how far the tip must travel from the opening. **Try** shows a side view. The vertical line is your goal. The walls, pin thickness and colours are schematic. The lengths use one scale. **Reset** brings the pin back. Return to **Gap rule** to change the trial diameter.
@@ -83,7 +87,9 @@ Try 9 mm on [GuideB](../../examples/annie/guide-ends/GuideB.limo) and [GuideC](.
 
 Try 8 mm in GuideB. A line in the picture may cover the remaining 0.0001 mm. Try 8.0001 mm and compare the words. With Annie enabled and Measure on the right, choose **Ask here** after **Try**. **The tip** compares the insertion and the far end. **Across** checks diameter limits. **What should I try?** offers another check. Changing the insertion, going back or choosing Reset retires the answer. No new score or model edit results.
 
-After **Try**, choose **History**. The first step shown is the last active writer of this body. A later feature could have left the measured rim untouched. Follow **Needs** to inspect the inputs. **Depth** returns to the same result. On a copy of GuideB, follow Hole1 to Extrude1 and choose **Edit**. Change 10.5 to 8 mm. Apply, pick the inside rim again and repeat the 9 mm insertion. The exit should now be at 8 mm. Recheck the hole diameter. Undo on the copy to recover the original floor.
+After **Try**, open the book. Look for **Your section**. Read from the entry on the left and subtract the measured length from the requested insertion. A positive difference at a floor is travel you cannot get. At an exit it is length outside. Check the width first. **Try a change** switches to a separate pair of guides. **Close** returns to your readings. Opening the guide through **Find a tool** gives the worked example.
+
+After **Try**, choose **History**. Compare the measured floor or exit and goal with each saved setting. A cut starting at a coordinate and a depth measured from a rim use different starting points. The first step shown is the last active writer of this body. A later feature could have left the measured rim untouched. Follow **Needs** to inspect the inputs. **Depth** returns to the same result. On a copy of GuideB, follow Hole1 to Extrude1 and choose **Edit**. Change 10.5 to 8 mm. Apply, pick the inside rim again and repeat the 9 mm insertion. The exit should now be at 8 mm. Recheck the hole diameter. Undo on the copy to recover the original floor.
 
 ### Will two pins fit at once?
 

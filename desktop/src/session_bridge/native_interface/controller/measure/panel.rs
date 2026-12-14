@@ -1,5 +1,19 @@
 use super::*;
 
+fn guide(state: &State) -> &'static str {
+    if let Some(study) = &state.fit {
+        study.guide()
+    } else if fit::pair_candidate(state) {
+        "measure_two_pins"
+    } else if fit::diameter(state).is_some() {
+        "measure_rim"
+    } else if state.selections.len() == 2 {
+        "measure_delta"
+    } else {
+        "measure_precision"
+    }
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -50,7 +64,7 @@ pub(super) fn paint(
             ..chrome::rect(x, y, w, h)
         },
         theme.panel.with_alpha(1.),
-        70,
+        MEASURE_CONTENT - 2,
     );
     let title = state.fit.as_ref().map_or("Measure", fit::Study::title);
     let (direction, heading) = if state.on_left {
@@ -58,6 +72,10 @@ pub(super) fn paint(
     } else {
         ("left", format!("← {title}"))
     };
+    let end = x + w - 8.;
+    let close = if narrow { 44. } else { 52. };
+    let clear = if narrow { 41. } else { 52. };
+    let book = end - close - clear - 34.;
     let move_button = state.widgets.button(
         world,
         camera,
@@ -65,30 +83,48 @@ pub(super) fn paint(
         InterfaceControl::button("solid/measure", format!("Move {title} panel {direction}")),
         Some(&heading),
         NativeCommand::Measure(state.generation, Command::MovePanel),
-        outlined(chrome::rect(x + 8., y + 7., w - 131., 26.)),
+        outlined(chrome::rect(x + 8., y + 7., book - x - 12., 26.)),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
+    let page = guide(state);
+    if let Some(article) = limo_cad_help::guides::find(page) {
+        let mut help = InterfaceControl::button("solid/measure", format!("{} help", article.title));
+        help.disabled = worker::busy(world);
+        state.widgets.button(
+            world,
+            camera,
+            "measure-help",
+            help,
+            Some(""),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help(page),
+            )),
+            outlined(chrome::rect(book, y + 7., 26., 26.)),
+            Some(interface_shell::ribbon::Icon::Book),
+            MEASURE_CONTENT,
+        )?;
+    }
     for (key, label, caption, command, bx, bw) in [
         (
             "clear",
             "Clear measurement selections",
             "Clear",
             Command::Clear,
-            x + w - 118.,
-            52.,
+            book + 30.,
+            clear,
         ),
         (
             "close",
             "Close Measure",
             "Close",
             Command::Close,
-            x + w - 62.,
-            52.,
+            end - close,
+            close,
         ),
     ] {
-        state.widgets.button(
+        let button = state.widgets.button(
             world,
             camera,
             &format!("measure-{key}"),
@@ -97,8 +133,11 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, command),
             outlined(chrome::rect(bx, y + 7., bw, 26.)),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
+        if narrow {
+            interface_shell::caption_size(world, button, 12.);
+        }
     }
     if state.fit.is_some() {
         return fit::paint(world, camera, state, [x, y, w, h]);
@@ -141,7 +180,7 @@ pub(super) fn paint(
             ),
             if narrow { short } else { label },
             if narrow { 11. } else { 12. },
-            72,
+            MEASURE_CONTENT,
         );
         let mut control = InterfaceControl::button("solid/measure", label);
         control.role = "combobox".into();
@@ -179,7 +218,7 @@ pub(super) fn paint(
                 pitch - 3.,
             )),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
     }
     let two = fit::pair_candidate(state);
@@ -206,7 +245,7 @@ pub(super) fn paint(
             26.,
         ),
         None,
-        72,
+        MEASURE_CONTENT,
     )?;
     if pin_mode {
         state.widgets.button(
@@ -225,7 +264,7 @@ pub(super) fn paint(
             NativeCommand::Measure(state.generation, Command::Pin),
             outlined(chrome::rect(x + w - 90., y + snap_y, 80., 26.)),
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
     }
     let mut offset = 0.;
@@ -255,7 +294,7 @@ pub(super) fn paint(
                 NativeCommand::Measure(state.generation, Command::Trace(full)),
                 outlined(chrome::rect(bx, y + rows_y, half, 26.)),
                 None,
-                72,
+                MEASURE_CONTENT,
             )?;
         }
         state.widgets.text(
@@ -265,7 +304,7 @@ pub(super) fn paint(
             chrome::rect(x + 10., y + rows_y + 30., w - 20., 32.),
             annie_tutor::rim_trace(diameter),
             if narrow { 11. } else { 13. },
-            72,
+            MEASURE_CONTENT,
         );
         let length = if diameter { 2. * radius } else { radius };
         state.widgets.text(
@@ -275,7 +314,7 @@ pub(super) fn paint(
             chrome::rect(x + 10., y + rows_y + 60., w - 20., 21.),
             &readout::format_value(length, 1, units, state),
             15.,
-            72,
+            MEASURE_CONTENT,
         );
         offset = 85.;
     }
@@ -315,7 +354,7 @@ pub(super) fn paint(
             chrome::rect(x + 10., y + rows_y, w - 20., (h - rows_y - 48.).max(30.)),
             prompt,
             if narrow { 12. } else { 13. },
-            72,
+            MEASURE_CONTENT,
         );
     }
     for (visible, (index, row)) in row_list
@@ -334,7 +373,7 @@ pub(super) fn paint(
                 chrome::rect(x + 12., top, w - 24., row_height),
                 &row.label,
                 12.,
-                72,
+                MEASURE_CONTENT,
             );
         } else {
             state.widgets.text(
@@ -349,7 +388,7 @@ pub(super) fn paint(
                     _ => &row.label,
                 },
                 if narrow { 10. } else { 12. },
-                72,
+                MEASURE_CONTENT,
             );
             let control = InterfaceControl::button(
                 "solid/measure",
@@ -364,7 +403,7 @@ pub(super) fn paint(
                 NativeCommand::Measure(state.generation, Command::Copy(index)),
                 chrome::rect(x + col, top, w - col - 10., row_height),
                 None,
-                72,
+                MEASURE_CONTENT,
             )?;
             interface_shell::caption_size(world, e, if narrow { 11. } else { 12. });
         }
@@ -384,7 +423,7 @@ pub(super) fn paint(
                 NativeCommand::Measure(state.generation, Command::Scroll(amount)),
                 outlined(chrome::rect(bx, y + h - 38., 28., 26.)),
                 None,
-                72,
+                MEASURE_CONTENT,
             )?;
         }
     }
@@ -419,7 +458,7 @@ pub(super) fn paint(
             "Click a value to copy."
         },
         11.,
-        72,
+        MEASURE_CONTENT,
     );
     Ok(())
 }

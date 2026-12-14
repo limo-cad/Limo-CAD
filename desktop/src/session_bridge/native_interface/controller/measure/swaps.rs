@@ -74,6 +74,14 @@ impl Bench {
         format!("{}\n{}", self.header(), self.instruction())
     }
 
+    pub(super) fn guide(&self) -> Option<&'static str> {
+        match self.page {
+            Page::Closed => None,
+            Page::Practice => Some("measure_swaps"),
+            Page::Setup | Page::Review | Page::Trials => Some("measure_trials"),
+        }
+    }
+
     pub(super) fn open(&self) -> bool {
         self.page != Page::Closed
     }
@@ -327,7 +335,7 @@ pub(super) fn paint(
             NativeCommand::Measure(generation, Command::Swap(act)),
             rect,
             None,
-            72,
+            MEASURE_CONTENT,
         )?;
         interface_shell::caption_size(world, e, if w < 285. { 11. } else { 12. });
         Ok(())
@@ -339,7 +347,7 @@ pub(super) fn paint(
         row(40., 20.),
         &b.header(),
         12.,
-        72,
+        MEASURE_CONTENT,
     );
     let back = match b.page {
         Page::Practice => "Pin gap",
@@ -367,7 +375,7 @@ pub(super) fn paint(
                 row(top, pitch - 2.),
                 &value,
                 10.5,
-                72,
+                MEASURE_CONTENT,
             );
         }
         button(
@@ -387,7 +395,15 @@ pub(super) fn paint(
         } else {
             "Use two pins and two guides."
         };
-        widgets.text(world, camera, "swap-explain", row(58., 18.), note, 10.5, 72);
+        widgets.text(
+            world,
+            camera,
+            "swap-explain",
+            row(58., 18.),
+            note,
+            10.5,
+            MEASURE_CONTENT,
+        );
         let pitch = (h - 150.) / 4.;
         for (i, label) in SETUP.iter().enumerate() {
             let top = 76. + i as f32 * pitch;
@@ -404,7 +420,7 @@ pub(super) fn paint(
                 row(top, 15.),
                 prompt,
                 10.5,
-                72,
+                MEASURE_CONTENT,
             );
             let mut c = InterfaceControl::button("solid/measure", format!("Fit trial {label}"));
             c.field = ControlField::Text {
@@ -422,7 +438,7 @@ pub(super) fn paint(
                 NativeCommand::Measure(generation, Command::Swap(Action::Entry(i))),
                 bounds(10., top + 15., w - 20., (pitch - 19.).min(29.)),
                 None,
-                72,
+                MEASURE_CONTENT,
             )?;
         }
         button(
@@ -453,7 +469,15 @@ pub(super) fn paint(
     let g = study.gaps()?;
     let result = g.nominal.line("CAD");
     let line = format!("{result} mm across");
-    widgets.text(world, camera, "swap-dim", row(60., 30.), &line, 10.5, 72);
+    widgets.text(
+        world,
+        camera,
+        "swap-dim",
+        row(60., 30.),
+        &line,
+        10.5,
+        MEASURE_CONTENT,
+    );
     let cells = if practice { b.story() } else { b.results };
     for (i, (part, result)) in PARTS.into_iter().zip(cells).enumerate() {
         let value = match result {
@@ -501,7 +525,7 @@ pub(super) fn paint(
         ),
         b.instruction(),
         11.,
-        72,
+        MEASURE_CONTENT,
     );
     if practice {
         if h >= 350. && b.story().iter().all(Option::is_some) {
@@ -512,7 +536,7 @@ pub(super) fn paint(
                 row(h - 109., 27.),
                 "Tap a result to compare. Tap again to return.",
                 10.5,
-                72,
+                MEASURE_CONTENT,
             );
         }
         button(
