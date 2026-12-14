@@ -408,11 +408,27 @@ fn prepare_completion_locked(
             response["operation_status"] = response["status"].clone();
         }
         response["status"] = json!("failed");
-        response["error"] =
-            json!("Document or revision changed before native presentation completed");
+        // A failed modeling job can return a reason without a new revision
+        // receipt. Keep that reason only while the original admission still
+        // matches. Never attach unverified presentation data, even on retry.
+        let original_failure = presentation.is_none()
+            && response["operation_status"] == "failed"
+            && response["error"].is_string()
+            && owner_matches(
+                publisher,
+                engine,
+                &original_owner(ticket),
+                ticket.marker.revision,
+            );
+        if original_failure {
+            response["render_status"] = json!("unavailable");
+        } else {
+            response["error"] =
+                json!("Document or revision changed before native presentation completed");
+            response["render_status"] = json!("owner_changed");
+        }
         response["operation_may_have_completed"] = json!(admission.started);
         response["presented"] = json!(false);
-        response["render_status"] = json!("owner_changed");
         response["value"] = Value::Null;
         remove_presentation(response);
     } else if !admission.started {
