@@ -10,6 +10,8 @@ use workspace::DocumentReceipt;
 
 #[path = "annie_intent.rs"]
 mod intent;
+#[path = "annie_plate.rs"]
+mod plate;
 #[path = "annie_rim.rs"]
 mod rim;
 #[path = "annie_slider.rs"]
@@ -207,6 +209,7 @@ pub(super) struct Answers {
     pub(super) cut: Option<Response>,
     pub(super) sweep: Option<[Response; 4]>,
     pub(super) fit: Option<FitAdvice>,
+    order: Option<(u64, bool, bool)>,
     pub(super) plan: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -1124,6 +1127,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         gap: compare_rim(world, receipt, &mut trial),
         trial,
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
+        order: None,
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             annie_creative::drive::Brief::read(&s)?;
@@ -1153,6 +1157,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
+    if let Some(order) = named_views::order(world, &receipt.owner, receipt.revision) {
+        result.order = Some(order.stamp);
+        result.fit = Some(plate::explain(&order));
+        return result;
+    }
     if !scene.errors.is_empty()
         || history::annie_has_failure(world, &receipt.owner, receipt.revision)
     {
@@ -1216,11 +1225,16 @@ pub(super) fn sample_requested(
     Arc::make_mut(&mut session.answers).slider = Some((time, answer));
 }
 
+pub(super) fn answering_order(world: &World) -> bool {
+    world
+        .get_resource::<Session>()
+        .is_some_and(|s| s.answers.order.is_some())
+}
+
 pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
     annie_cloud::enabled(world)
         && annie_tutor::active(world, owner).is_none()
         && !body_appearance::comparing(world)
-        && measure::available(world)
         && !presentation::lesson_running(world, owner)
         && native_viewport::annie_review_visible(world, &owner.document_id, None)
         && !worker::busy(world)
@@ -1228,6 +1242,13 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
             .get_resource::<NativeRenderedDocument>()
             .is_some_and(|d| {
                 d.owner == *owner
+                    && (measure::available(world)
+                        || (named_views::order(world, owner, d.revision).is_some()
+                            && !history::annie_has_failure(world, owner, d.revision)
+                            && native_viewport::interface_geometry(world)
+                                .scene
+                                .errors
+                                .is_empty()))
                     && (!measure::active(world)
                         || measure::fit_question(world, owner, d.revision).is_some())
                     && !has_rejection(world, owner, d.revision)
@@ -1240,6 +1261,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.answers.order
+                == named_views::order(world, &receipt.owner, receipt.revision).map(|o| o.stamp)
             && s.angle
                 .is_none_or(|(_, shown)| native_viewport::interface_view(world).1 == shown)
             && annie_live::Focus::read(world, receipt).as_ref() == Some(&s.focus)

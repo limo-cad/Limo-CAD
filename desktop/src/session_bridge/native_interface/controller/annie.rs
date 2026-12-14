@@ -15,6 +15,9 @@ mod bench;
 #[path = "annie_panel.rs"]
 mod panel;
 pub(crate) use bench::Local;
+pub(super) fn answering_order(world: &World) -> bool {
+    bench::answering_order(world)
+}
 pub(super) fn can_ask_here(world: &World, owner: &DocumentContext) -> bool {
     bench::offered(world, owner)
 }

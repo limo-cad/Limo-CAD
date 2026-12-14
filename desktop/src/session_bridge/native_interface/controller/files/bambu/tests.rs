@@ -337,6 +337,7 @@ pub(super) fn intent() -> io::ExportIntent {
         named_view: None,
         print_bed: None,
         layout_report: None,
+        stl_contents: String::new(),
         allow_layout_issues: false,
         body_ids: vec![limo_cad_core::BodyId(1)],
         occurrence_id: None,

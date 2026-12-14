@@ -3992,7 +3992,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "named_views",
             "Read named view configurations",
-            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, and optional display offsets. Geometry is unchanged.",
+            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, optional copy selections and display offsets. Geometry is unchanged.",
             "named_views",
             Payload::Empty,
             empty_schema(),
@@ -4016,7 +4016,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "upsert_named_view",
             "Save or update one named view",
-            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. Occurrence offsets retain intentional repeats and do not edit mechanical geometry; metadata edits clear the active view.",
+            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. For a partial order, copy_selections restricts a visible body to listed occurrence_ids. Occurrence offsets change placement only. Metadata edits clear the active view.",
             "upsert_named_view",
             Payload::Object,
             named_view_schema(),
@@ -4721,7 +4721,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "assembly_remove_occurrence",
             "Remove component instance",
-            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
+            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets or copy choices, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
             "assembly_remove_occurrence",
             Payload::Object,
             object_schema(
@@ -4891,7 +4891,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "solid_export_stl",
             "Export STL",
-            "Tessellate active bodies and return binary STL (millimetres) as base64. Appearance is not included.",
+            "Export active bodies as base64 STL in millimetres. Binary when every vertex is exact in f32, otherwise ASCII to retain precision. Appearance is omitted.",
             "solid_export_stl",
             Payload::Object,
             object_schema(

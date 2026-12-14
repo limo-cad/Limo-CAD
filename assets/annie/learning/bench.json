@@ -169,6 +169,101 @@
     ]
   },
   "cards": {
+    "plate_guess": {
+      "title": "Which parts did you ask for?",
+      "observation": "These are draft choices. I don’t have a layout check for them yet.",
+      "action": "Point to the copies you expect. Close this answer, use Check layout and ask again."
+    },
+    "plate_guess_limits": {
+      "title": "A row can stand for several parts",
+      "observation": "One body can appear in several places. A hidden parent can leave a chosen copy out.",
+      "action": "Count the copies you need. Could two different orders have the same total?"
+    },
+    "plate_empty": {
+      "title": "Nothing is on this plate",
+      "observation": "The check found no included copies. Moving the parts won’t fill an empty order.",
+      "action": "Choose Only beside a body you need. Check again. If it stays out, look at the parent in Assembly."
+    },
+    "plate_one": {
+      "title": "One copy made the list",
+      "observation": "The layout includes B{body}, Copy {copy}. I count {excluded} left out.",
+      "action": "Would a different part give the same count? Look for a feature only the part you need has."
+    },
+    "plate_pair": {
+      "title": "Two copies, one body",
+      "observation": "I found B{body} twice. Copies {copy} and {other} share a shape. The check leaves out {excluded}.",
+      "action": "Does the order ask for two? If it asks for one, which position would you keep?"
+    },
+    "plate_mixed": {
+      "title": "Two bodies to check",
+      "observation": "The check includes B{body}, Copy {copy}, and B{second}, Copy {other}. It leaves out {excluded}.",
+      "action": "You could get the same count with two copies of one body. How could you tell those orders apart?"
+    },
+    "plate_many": {
+      "title": "Check the packing list",
+      "observation": "I count {included} copies from {bodies} distinct bodies. The check left out {excluded}.",
+      "action": "Compare each body row with the order. Which row could be wrong even if the total is right?"
+    },
+    "plate_height": {
+      "title": "Look from the side",
+      "observation": "The bed check flagged the height of Copy {flag}.",
+      "action": "Which way is up? Check its lowest point against the bed before deciding whether to move the part or support it."
+    },
+    "plate_edge": {
+      "title": "Check the edge",
+      "observation": "Copy {flag} reaches outside the usable bed in this layout.",
+      "action": "Would shifting the group help? Check the bed and orientation, then try a new position and check again."
+    },
+    "plate_boxes": {
+      "title": "Do the solids touch?",
+      "observation": "The bounding boxes of Copies {flag} and {flag2} overlap. The solids may still have space between them.",
+      "action": "A pin can sit inside a hole. Look from another side and check the actual gap before you move anything."
+    },
+    "plate_warn": {
+      "title": "Check the layout report",
+      "observation": "The layout has a placement warning. The count alone can’t settle it.",
+      "action": "Open Layout. Which copies are named? Try a different position or a second plate and check again."
+    },
+    "plate_clear": {
+      "title": "What’s still unknown?",
+      "observation": "The layout check has no placement warning. It can’t tell me if the order matches what you need.",
+      "action": "Preview the parts. Then check the print orientation and supports with an adult before deciding how to test a real part."
+    },
+    "plate_copy": {
+      "title": "Change just one copy",
+      "observation": "A body row can switch several copies at once. A numbered row controls one placement.",
+      "action": "Try Pick copies. Choose Only beside one copy, then Check layout and Preview. Can you swap its position without changing the count?"
+    },
+    "plate_swap": {
+      "title": "Trade one part for another",
+      "observation": "Only on a body row asks for all its copies. Include adds another body.",
+      "action": "Choose Only on a row. Check layout. Would exactly one part prove it’s the right one?"
+    },
+    "plate_retry": {
+      "title": "Check one change",
+      "observation": "A new choice clears the old check. A hidden parent can still leave the part out.",
+      "action": "Return to Parts, try one change and check again. Keep a separate record if you test a real print."
+    },
+    "plate_hidden": {
+      "title": "A chosen copy is missing",
+      "observation": "B{missing}, Copy {absent} was chosen. The layout check left it out.",
+      "action": "Is the copy or its parent hidden in Assembly? Moving a hidden part won’t put it back."
+    },
+    "plate_many_one": {
+      "title": "One shape, many places",
+      "observation": "The check includes {included} copies of B{body}. It leaves out {excluded}.",
+      "action": "Does the order ask for that many? Pick copies lets you choose the exact places to keep."
+    },
+    "plate_guess_back": {
+      "title": "Preview or check?",
+      "observation": "This picture shows a draft. I don’t have a layout check for these choices.",
+      "action": "Which copies do you expect? Close my answer, use Back to view and Check layout, then ask again."
+    },
+    "plate_placement": {
+      "title": "One group can have several parts",
+      "observation": "I count {included} copies in {groups} print groups. Moving one group may carry several parts together.",
+      "action": "Do the copies belong together on this plate? Check each placement before you save the view."
+    },
     "rim_width": {
       "title": "A strip on each side",
       "observation": "Here the outside is {outer} mm across and the hole is {hole} mm. They share a center. That leaves {min} mm of material on each side.",
@@ -971,6 +1066,25 @@
     }
   },
   "cues": {
+    "plate_guess": "question",
+    "plate_guess_limits": "question",
+    "plate_empty": "curious",
+    "plate_one": "question",
+    "plate_pair": "question",
+    "plate_mixed": "question",
+    "plate_many": "question",
+    "plate_height": "curious",
+    "plate_edge": "curious",
+    "plate_boxes": "curious",
+    "plate_warn": "curious",
+    "plate_clear": "question",
+    "plate_copy": "encourage",
+    "plate_swap": "question",
+    "plate_retry": "encourage",
+    "plate_hidden": "curious",
+    "plate_many_one": "question",
+    "plate_guess_back": "question",
+    "plate_placement": "encourage",
     "rim_width": "question",
     "rim_offset": "curious",
     "need_rim": "curious",
