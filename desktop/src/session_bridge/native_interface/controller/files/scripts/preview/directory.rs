@@ -502,7 +502,12 @@ pub(super) fn paint(
         } else {
             42.
         };
-        let img_h = (space - question_h - if compact { 224. } else { 242. }).clamp(36., w * 0.4);
+        let available = space - question_h - if compact { 224. } else { 242. };
+        let img_h = if conflict.is_some() {
+            available.clamp(52., 90.)
+        } else {
+            available.clamp(36., w * 0.4)
+        };
         let img_w = img_h * 2.5;
         let top = y + question_h;
         let below = top + img_h;
@@ -522,19 +527,64 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if compare { &g.change } else { &g.goal },
+                if conflict.is_some() {
+                    "Can this driver follow both instructions at the same instant?"
+                } else if compare {
+                    &g.change
+                } else {
+                    &g.goal
+                },
                 13.,
                 61,
             );
         }
-        let (image, caption) = diagrams::frame(world, &g.art, if step == 3 { back } else { step })?;
-        widgets.illustration(
-            world,
-            camera,
-            "task-diagram",
-            rect(x + (w - img_w) * 0.5, top, img_w, img_h),
-            image,
-        );
+        let caption = if let Some(pair) = &conflict {
+            for (i, (row, _)) in pair.rows.iter().enumerate() {
+                let line = top + i as f32 * img_h * 0.5;
+                let time = format!("{} s", pair.seconds);
+                let time = if time.len() > 14 { "Same time" } else { &time };
+                let key = format!("Key {row}");
+                for (j, (at, width, text)) in [
+                    (0., 0.23, key.as_str()),
+                    (0.23, 0.37, time),
+                    (0.6, 0.4, pair.positions[i].as_str()),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    widgets.colored_text(
+                        world,
+                        camera,
+                        &format!("draft-{i}-{j}"),
+                        rect(x + w * at, line + img_h * 0.25 - 9., w * width, 20.),
+                        text,
+                        if w < 340. { 11. } else { 13. },
+                        61,
+                        theme.ink,
+                    );
+                }
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("draft-line-{i}"),
+                    rect(x, line + img_h * 0.5 - 1., w, 1.),
+                    theme.edge,
+                    61,
+                );
+            }
+            "Current draft   ·   Time and position"
+        } else {
+            let (image, caption) =
+                diagrams::frame(world, &g.art, if step == 3 { back } else { step })?;
+            widgets.illustration(
+                world,
+                camera,
+                "task-diagram",
+                rect(x + (w - img_w) * 0.5, top, img_w, img_h),
+                image,
+            );
+            caption
+        };
         widgets.colored_text(
             world,
             camera,
@@ -576,11 +626,11 @@ pub(super) fn paint(
         );
         card::emphasize(world, widgets, "task-stage");
         let local = conflict.as_ref().map(|pair| {
-            let [a,b] = pair.rows.map(|(n,_)| n);
+            let [a, b] = pair.rows.map(|(n, _)| n);
             if step == 0 {
                 format!("Keys {a} and {b} share a time in your draft. Choose Stuck? to compare them. Fix the times, then Apply study.")
             } else {
-                format!("Driver {} · Keys {a} and {b} both say {} s. For a pause, repeat a position at two times. For a turn, keep one key at that instant.",pair.driver,pair.seconds)
+                format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
         });
         let body = match step {
