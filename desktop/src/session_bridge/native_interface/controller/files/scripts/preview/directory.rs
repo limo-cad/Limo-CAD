@@ -562,7 +562,7 @@ pub(super) fn paint(
                 if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
                 } else if rim.is_some() {
-                    "Keep the outside and both centers fixed. How much can we open the hole?"
+                    "Keep both centers and the outside fixed. What if the bore grows by 1 mm?"
                 } else if conflict.is_some() {
                     "Can this driver follow both instructions at the same instant?"
                 } else if compare {
@@ -590,16 +590,22 @@ pub(super) fn paint(
             depth.draw(world, camera, widgets, [x, top, w, img_h], 61);
             current = depth.label();
             current.as_str()
-        } else if let Some(r) = rim {
-            // Section along the line of centers, with the smaller strip first.
+        } else if let Some((r, near_left)) = rim {
             let px = w / (2. * r.outer) as f32;
-            let a = r.minimum() as f32 * px;
-            let b = r.opposite() as f32 * px;
+            let [a, b] = if near_left {
+                [r.minimum(), r.opposite()]
+            } else {
+                [r.opposite(), r.minimum()]
+            };
+            let (a, b) = (a as f32 * px, b as f32 * px);
+            let loss = if step == 2 { 0.5 * px } else { 0. };
+            let left = (a - loss).max(0.);
+            let right = (b - loss).max(0.);
             let mid = top + img_h * 0.5;
             for (i, (left, length, color)) in [
                 (x, w, theme.edge),
-                (x, a, theme.accent),
-                (x + w - b, b, theme.accent),
+                (x, left, theme.accent),
+                (x + w - right, right, theme.accent),
             ]
             .into_iter()
             .enumerate()
@@ -750,7 +756,7 @@ pub(super) fn paint(
                 format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
         });
-        let local = rim.map(|r| r.guidance(step)).or(local);
+        let local = rim.map(|(r, _)| r.guidance(step)).or(local);
         let local=match (section,prompt) {
             (Some(check),_)=>Some(check.guidance(step)),
             (_,Some(_))=>Some("In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.".into()),
@@ -852,7 +858,9 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., w, 28.),
-                if rim.is_some() {
+                if rim.is_some() && step == 2 {
+                    "Proposed section   ·   Your part stays unchanged"
+                } else if rim.is_some() {
                     "Current section   ·   Your part stays unchanged"
                 } else if section.is_some() {
                     "Live reading   ·   Close to return to Depth"

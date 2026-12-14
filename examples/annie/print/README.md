@@ -1,5 +1,7 @@
 # The cart shop
 
+**C2d · A wheel or a cam?** LowWheel and OffsetCam are separate editable designs. Each disk is 12 mm across with a 6 mm through-hole. Only the hole center moves. The cam has a 1.25 mm offset. Pick the flat ring and open Measure. Predict what a 7 mm hole does to each side before editing Hole1. Open CartWheel for a new order. OffsetCam is a CAD exercise with a paper motion model.
+
 **C3e · Same circle, same order?** CirclePage and WheelPage are editable parts with drawing sheets. In Drawing, follow the arrow to the hole in the block or the outer rim on the wheel. Predict the allowed widths before changing Dimension type. Check both ends. Try Reset annotation or Keep limits. Save a separate copy. The labels are drawing exercises, not inspection reports.
 
 **B5c · Which face stays put?** Maple and Cedar are two separate edits of GuideB. Their names identify designs. Both are 10.5 mm thick, with a centred Ø8.3 mm passage. Try adding 1 mm at the top of each and check where the axle stops. Keep a fresh pair for the bottom change. These are CAD examples.

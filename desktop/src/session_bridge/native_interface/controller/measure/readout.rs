@@ -208,17 +208,42 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
             value: String::new(),
             guide: Guide::None,
         });
-        let mut push = |label: &str, value: Option<f64>, power, guide| {
+        // A ring face offers the two strips first, even at high display
+        // scales. A circular edge keeps its own length and diameter first.
+        let face = matches!(
+            state.selections[index].target,
+            MeasurementTarget::Face { .. }
+        );
+        let add_rim = |rows: &mut Vec<Row>| {
+            if let Some(rim) = state.rim {
+                for (i, (label, value)) in [
+                    ("Min rim", rim.minimum()),
+                    ("Max rim", rim.opposite()),
+                    ("Bore offset", rim.offset),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    rows.push(Row {
+                        label: label.to_owned(),
+                        value: format_value(value, 1, units, state),
+                        guide: Guide::Rim(i),
+                    });
+                }
+            }
+        };
+        if face {
+            add_rim(&mut rows);
+        }
+        let mut add = |label: &str, value: Option<f64>, power| {
             if let Some(value) = value.filter(|v| v.is_finite()) {
                 rows.push(Row {
                     label: label.into(),
                     value: format_value(value, power, units, state),
-                    guide,
+                    guide: Guide::Selection(index),
                 });
             }
         };
-        let mut add =
-            |label: &str, value, power| push(label, value, power, Guide::Selection(index));
         add("Length", p.length, 1);
         add(
             if matches!(state.selections[index].target, MeasurementTarget::Body) {
@@ -233,18 +258,6 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         add("Volume", p.volume, 3);
         add("Radius", p.radius, 1);
         add("Diameter", p.radius.map(|r| r * 2.), 1);
-        if let Some(rim) = state.rim {
-            for (i, (label, value)) in [
-                ("Min rim", rim.minimum()),
-                ("Max rim", rim.opposite()),
-                ("Bore offset", rim.offset),
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                push(label, Some(value), 1, Guide::Rim(i));
-            }
-        }
         for (position, prefix) in [
             (p.position, "Position"),
             (p.center, "Center"),
@@ -252,14 +265,12 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         ] {
             if let Some(position) = position {
                 for (i, axis) in ["X", "Y", "Z"].iter().enumerate() {
-                    push(
-                        &format!("{prefix} {axis}"),
-                        Some(position[i]),
-                        1,
-                        Guide::Selection(index),
-                    );
+                    add(&format!("{prefix} {axis}"), Some(position[i]), 1);
                 }
             }
+        }
+        if !face {
+            add_rim(&mut rows);
         }
     }
     rows

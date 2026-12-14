@@ -6,6 +6,14 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Find the thinnest part of a rim
+
+With Annie off, open [OffsetCam](../../examples/annie/print/OffsetCam.limo) on a copy. In Top view pick one flat ring and open **Measure**. **Min rim** and **Max rim** show the two strips on the line through the centers. Hover over either reading to isolate it. **Bore offset** shows the center separation. Use the arrow in the Measure heading to uncover the other side. Precision and secondary units apply to the widths. A rounded zero can hide a small offset.
+
+The book beside Measure opens **Measure rim width** for that face. A section shows the hole between two strips. The upper tick marks the disk center. The lower tick marks the hole center. Predict the result of increasing the diameter by 1 mm. Choose **Show me → Check result**. Only the diagram changes. Close the guide and Measure. Edit Hole1 on the copy and pick again. Here 1.75 mm becomes 1.25 mm on the narrow side. Undo and remeasure. Check other depths separately.
+
+**Clear** and pick the flat face again if the book is about measuring a round opening. A circular edge keeps that guide and the pin check. The rim readings need a flat end bounded by two full circles and a verified cylindrical opening. No width is inferred from a post, a partial arc or the screen outline. **Help → Find a tool → thinnest wall** opens the independent illustrated comparison. The full local article is `guides.measure_wall`.
+
 ## A pin catches in the guide
 
 Search **swap pins** or **fit trial**. With Annie off, use **Measure** to pick the inside circular edge of a straight through hole. In **Pin gap** enter the pin diameter and both tolerances in mm. **Check gaps → Swaps** compares the measured drawing with invented reports. Finish the first row, then the second. Switch reports. Look for a change of column. **Pin gap** returns to the same reading. A post or a blind hole cannot run this through test.

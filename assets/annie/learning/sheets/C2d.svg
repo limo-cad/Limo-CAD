@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C2d · A wheel or a cam?</title>
+<desc>Turn either paper disk around its dot. Follow the top with a card. Compare the solid six millimeter hole and dashed seven millimeter hole using the printed strip.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">C2d</text>
+<text font-family="Calibri" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE MOTION SHOP</text>
+<text font-family="Calibri" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="96" font-family="Corbel, sans-serif" font-size="32" font-weight="700">A wheel or a cam?</text>
+<text font-family="Calibri" x="36" y="124" font-size="17">One toy needs a smooth ride. Another lifts a bird up and down.</text>
+<text font-family="Calibri" x="36" y="146" font-size="17">Point to a disk for each job. Can you show how the bird will move?</text>
+<g font-size="13" font-weight="700" fill="#047464">
+<text font-family="Calibri" x="36" y="183">01    TURN THE DISKS</text>
+</g>
+<text font-family="Calibri" x="36" y="208" font-size="15">Ask an adult to cut around the outside circles and the card below.</text>
+<text font-family="Calibri" x="36" y="228" font-size="15">Keep a fingertip on the dot. Spin the paper without moving the dot.</text>
+<text font-family="Calibri" x="36" y="248" font-size="15">Slide the card up and down to keep its long edge touching the top.</text>
+<g transform="translate(171,378)">
+<circle r="96" fill="#D5F1EB" stroke="#182F3D" stroke-width="1.8"/>
+<circle cx="0" r="56" fill="none" stroke="#984613" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="0" r="48" fill="white" stroke="#182F3D" stroke-width="1.5"/>
+<circle cx="0" r="5.5" fill="#182F3D"/>
+<text font-family="Calibri" x="-6" y="-68" font-size="19" font-weight="700">A</text>
+<text font-family="Calibri" x="-32" y="78" font-size="12" font-weight="700">12 mm disk</text>
+</g>
+<g transform="translate(441,378)">
+<circle r="96" fill="#FCE7CB" stroke="#182F3D" stroke-width="1.8"/>
+<circle cx="20" r="56" fill="none" stroke="#984613" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="20" r="48" fill="white" stroke="#182F3D" stroke-width="1.5"/>
+<circle cx="20" r="5.5" fill="#182F3D"/>
+<text font-family="Calibri" x="-6" y="-68" font-size="19" font-weight="700">B</text>
+<text font-family="Calibri" x="-32" y="78" font-size="12" font-weight="700">12 mm disk</text>
+</g>
+<path d="M44 502H86" stroke="#182F3D" stroke-width="1.7"/>
+<text font-family="Calibri" x="94" y="507" font-size="14">6 mm hole now</text>
+<path d="M256 502H298" stroke="#984613" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text font-family="Calibri" x="306" y="507" font-size="14">7 mm hole to try</text>
+<text font-family="Calibri" x="464" y="507" font-size="12" fill="#455F69">Enlarged together</text>
+<text font-family="Calibri" x="36" y="548" font-size="13" font-weight="700" fill="#047464">02    CAN WE MAKE THE HOLE BIGGER?</text>
+<text font-family="Calibri" x="36" y="575" font-size="15">Leave at least 1.5 mm of material all the way around the new hole.</text>
+<text font-family="Calibri" x="36" y="596" font-size="15">Fit the short end of the card between the dashes and the outside.</text>
+<text font-family="Calibri" x="36" y="617" font-size="15">Where would you try to prove me wrong if I said both disks pass?</text>
+<rect x="36" y="643" width="268" height="24" fill="#E1EEED" stroke="#182F3D" stroke-width="1.3"/>
+<rect x="36" y="643" width="24" height="24" fill="#047464"/>
+<text font-family="Calibri" x="76" y="660" font-size="13" font-weight="700">1.5 mm across the short end</text>
+<text font-family="Calibri" x="332" y="660" font-size="14">Keep the hole centers fixed.</text>
+<path d="M36 694H576" stroke="#91ACB5"/>
+<text font-family="Calibri" x="36" y="720" font-size="13" font-weight="700" fill="#047464">03    BACK IN CAD</text>
+<text font-family="Calibri" x="36" y="744" font-size="14">Open LowWheel and OffsetCam. Pick a flat ring. In Measure, find Min rim.</text>
+<text font-family="Calibri" x="36" y="763" font-size="14">Change Hole1 on a copy. Measure again. What would you change next?</text>
+</g>
+</svg>
+

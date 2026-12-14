@@ -163,6 +163,33 @@ Only SlimPlate meets all three nominal rules. “It's the lightest” doesn't te
 
 Record the first reason and any help. Keep a demonstrated edit and supported checks separate from an independent decision on an unseen order. If the answers were open, swap in fresh numbers and ask for a prediction before touching CAD.
 
+### C2d · A wheel or a cam?
+
+**Two jobs.** Start after C2, or after finding the middle of a paper circle. One toy carries a cup. Another makes a bird bob once per turn. “Both edges look round to me. Could one still give my cup a bumpy ride?” Leave room for a different design. A rider could want the bump. Ask what must stay still and what should move.
+
+**Point or act.** Use the [paper disks](../output/pdf/a-wheel-or-a-cam.pdf). An adult cuts only the two outside circles and the straight card. Leave the dots in place. If paper is awkward, trace a circle around a fingertip in the air and let a partner be the bird. Ask for a guess before a turn. Try the same finger position on the table each time. Which disk changes how high a horizontal card has to sit as you turn it? A partner keeps the card in contact without tipping it.
+
+**If both win because both are round**, check what turns around what. On B, bring the thin part to the top. Trace from the fixed dot up to the edge. Now turn half a turn. If the paper slips, mark the dot’s place on scrap paper and try again. If they say the larger hole makes the bird rise, cover both inner outlines except the dots. Would that change the path?
+
+**Show me, after a prediction.** A has a 6 mm radius about the axle. The height stays the same. B is an eccentric cam. In the drawing the axle is 1.25 mm from the disk center. Its top reaches from 4.75 to 7.25 mm above the axle, a 2.5 mm change. The card is a flat follower, free to move vertically and kept in contact. A real toy with a gap, a tipping follower or an axle that wanders may behave differently. The enlarged paper pieces show the motion. Read lengths from CAD.
+
+**A second decision.** The hole has to grow from 6 to 7 mm across. Leave at least 1.5 mm of material everywhere on the end face. Let the learner choose a spot to check. The short side of the paper card represents 1.5 mm at the same enlargement. Hold it across the band from the dashed circle outwards, first on the thick side, then on the thin side. One good spot cannot prove the whole rim passes. Ask for a place where this rule could fail.
+
+**Check with the actual part.** Open LowWheel and OffsetCam through **Read steps → Try in CAD**. On each copy pick the flat ring and open **Measure**. Hover over Min rim, Max rim and Bore offset. What did we keep when we moved the hole? Close Measure. Edit Hole1 from Design History, keep the position and change only Diameter. Apply. Pick the same flat face again. Check the two widths and save under a fresh name. If you see no rim, clear the picks and try the flat end alone. With Annie enabled you can also ask “How much material is left?” and “What if I use a 7 mm hole?” before editing.
+
+| Disk | Hole | Narrow side | Opposite side | Meets 1.5 mm everywhere on this face? |
+| --- | --- | --- | --- | --- |
+| A · LowWheel | 6 | 3 | 3 | Yes |
+| B · OffsetCam | 6 | 1.75 | 4.25 | Yes |
+| A · LowWheel | 7 | 2.5 | 2.5 | Yes |
+| B · OffsetCam | 7 | 1.25 | 3.75 | No |
+
+All lengths are mm. Widening a hole by 1 mm takes 0.5 mm from each strip. Taking half the difference between diameters works for A. For B it finds the average. Subtract the offset for the thin side. Add it for the other side. Does a learner who chose A because “a hole must always go in the middle” still choose it to lift the bird?
+
+**An order you can challenge.** Hold B’s outside, lift and strip limit fixed. A 6.5 mm hole just works. If the customer insists on 7 mm, moving the hole closer by 0.25 mm saves the strip but reduces the lift to 2 mm. Ask which promise they want to renegotiate. Growing the outside diameter to 12.5 mm keeps the lift and the strip. Check the space for the bigger disk. A minimum strip is a geometric condition. Strength, friction and print fit need their own evidence.
+
+**Hand over CartWheel.** Before giving clues, ask for a 7 mm hole and at least 2.6 mm of material around it. LowWheel leaves 2.5. The centered 12.3 mm CartWheel leaves 2.65 after editing. Ask the learner to show a reading that could overturn the answer. Later, try a 14 mm disk with the hole 1 mm off center. Can it take the same order? Only 2.5 mm remains. Record the initial reason and any help on R1. Keep a demonstration, supported practice and an independent check separate. If the solution was visible, leave independent transfer open for a fresh part.
+
 ## 3 · A customer returns
 
 Needs C1 and C3. “The wheel stays on now. It spins until I tighten the cap.” Ask the learner for two plausible causes and one observation that could separate them. Try the paper tube with fingers squeezing its ends and then with a little space. If the child immediately enlarges the bore, hold the ends together again. The bore already allowed rotation before tightening. That gives a reason to inspect the end faces first. A changed alignment could also matter.

@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C3, C3b, C3c, C3d, D1, D1b, D1c and F1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C3, C3b, C3c, C3d, C3e, D1, D1b, D1c and F1. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -61,6 +61,12 @@ Reopen the workshop and swap in **LowWheel**. Then leave the next trade to the l
 Choose **C2c → Read steps** or use the [one-page challenge](../../assets/annie/learning/output/pdf/what-can-we-shave-off.pdf). Start with **FitCoupon**. Which strip would you remove? Widen the opening on one copy. Make the plate thinner on another. Keep the same 6 mm pin.
 
 **LargerBore** and **SlimPlate** open ready-made alternatives in separate tabs. Check each against all three rules. The [bench guide](../../examples/annie/print/README.md#what-can-we-shave-off) explains how to try both ABS records. **New problem** gives a different customer the same two plates. Keep [the partner notes](../../assets/annie/learning/tutor/cart.md#c2c--what-can-we-shave-off) closed until after the prediction.
+
+## A wheel or a cam?
+
+Choose **By question → Can a round disk lift a bird? → C2d**. Try the [cutouts](../../assets/annie/learning/output/pdf/a-wheel-or-a-cam.pdf) with a partner. Pick a job for each disk before turning it. Keep the marked dot in the same place. Does the card rise once per turn?
+
+In **Read steps → Try in CAD**, open LowWheel and OffsetCam one at a time. On each flat end [check the rim](standard-help-windows.md#find-the-thinnest-part-of-a-rim). Try the edit on a copy. Could you save the thin side without sacrificing lift? **New problem** offers CartWheel and changes the rule. Record the learner’s first reason before revealing the check.
 
 ## Can we mix the boxes?
 

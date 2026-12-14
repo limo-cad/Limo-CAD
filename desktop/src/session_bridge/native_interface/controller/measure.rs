@@ -820,7 +820,7 @@ pub(super) fn rim_guide(
     world: &World,
     owner: &DocumentContext,
     book: limo_cad_interface::ControlKey,
-) -> Option<passage::Rim> {
+) -> Option<(passage::Rim, bool)> {
     let state = world.get_resource::<State>()?;
     if !state.visible
         || state.owner.as_ref()? != owner
@@ -831,7 +831,19 @@ pub(super) fn rim_guide(
     {
         return None;
     }
-    state.rim
+    let rim = state.rim?;
+    let pick = state.selections.first()?;
+    let transform =
+        native_viewport::interface_body_transform(world, pick.body_id.0, pick.occurrence_id);
+    let (_, camera) = native_viewport::interface_camera_snapshot(world);
+    let eye = Vec3::from_array(camera.position);
+    let forward = (Vec3::from_array(camera.target) - eye).try_normalize()?;
+    let right = forward.cross(Vec3::from_array(camera.up)).try_normalize()?;
+    let [disk, bore] = rim.spans()[2].map(|p| transform.transform_point(p.as_vec3()) - eye);
+    // Compare projected centers. An occurrence can have its own rotation,
+    // and turning a part over can reverse the order of the two strips.
+    let near_left = bore.dot(right) * disk.dot(forward) < disk.dot(right) * bore.dot(forward);
+    Some((rim, near_left))
 }
 
 impl passage::Rim {
@@ -840,7 +852,7 @@ impl passage::Rim {
         let remaining = self.minimum() - 0.5;
         match step {
             0 => format!("The two ends of this strip are material. The gap is your {} mm bore. Its center is {} mm from the disk center.",mm(2.*self.inner),mm(self.offset)),
-            1 => format!("Here the two sides are {} and {} mm. If the bore grows by 1 mm across, what will be left on the thinner side?",mm(self.minimum()),mm(self.opposite())),
+            1 => format!("The widths are {} and {} mm. If the hole gets 1 mm wider, what will the smallest width be?",mm(self.minimum()),mm(self.opposite())),
             _ if remaining < -1e-6 => format!("The radius grows 0.5 mm. The hole would break out by {} mm. Choose a smaller bore or a larger outside.",mm(-remaining)),
             _ if remaining <= 1e-6 => "The radius grows 0.5 mm. The circles would touch. There would be no material left at that point.".into(),
             _ => format!("Each side loses 0.5 mm. The smallest width would be {} mm on this face. Try the edit on a copy and measure again.",mm(remaining)),
