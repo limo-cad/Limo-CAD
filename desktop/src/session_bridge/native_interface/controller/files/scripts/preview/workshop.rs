@@ -634,6 +634,12 @@ fn read_step(
         theme.ink,
     );
     card::emphasize(world, widgets, "workshop-step-heading");
+    let prompt = &STEPS[sheet(i)?.key][step];
+    let message = if guides {
+        growth::message(step, world.resource::<Library>().growth, prompt)
+    } else {
+        prompt
+    };
     let text_end = if guides {
         let top = bottom - 110.;
         growth::paint(world, widgets, camera, [left, top, width], i, step)?;
@@ -650,7 +656,7 @@ fn read_step(
         camera,
         "workshop-step-body",
         rect(left, start + 30., width, text_end - start - 32.),
-        &STEPS[sheet(i)?.key][step],
+        message,
         size,
         61,
     );
