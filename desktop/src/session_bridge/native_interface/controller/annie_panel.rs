@@ -63,6 +63,9 @@ pub(super) fn discuss(
     current.status = "";
     current.topic = topic;
     current.auto_read = topic.is_some() && !matches!(topic, Some(Topic::Write | Topic::Order));
+    if !local {
+        annie_tutor::requested_question(world, &action.context, topic);
+    }
     handle.request_redraw();
     Ok(json!({"question":topic}))
 }
@@ -550,6 +553,12 @@ pub(super) fn spawn_panel(world: &mut World, theme: ViewportUiTheme, visual: &Vi
             } else if voice {
                 interface_shell::compact_label(world, button, 0.);
                 interface_shell::center_caption(world, button);
+            }
+            if visual
+                .demonstration
+                .is_some_and(|demo| demo.command() == command)
+            {
+                world.entity_mut(button).insert(annie_tutor::DemoButton);
             }
             if bind_command(world, button, command).is_err() {
                 world.despawn(button);

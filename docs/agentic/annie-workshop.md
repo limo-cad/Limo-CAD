@@ -66,6 +66,12 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d and C3b, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+
+**Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
+
+The local lesson inspection keeps each first choice, its model revision and whether a question or **Show me** was requested by then. A request may lead to a preview that the learner closes. Opening a menu alone gives no answer. No field can tell whether a partner supplied the idea. Keep the guided check separate from the fresh job on R1.
+
 ## A · Getting around
 
 ### A1 · One tile, many drawings

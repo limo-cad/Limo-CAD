@@ -580,6 +580,40 @@ fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected()
 }
 
 #[test]
+fn secondary_rounding_can_hide_a_nonzero_difference_without_changing_metric_digits() {
+    let mut state = State::default();
+    state.select(selected(None));
+    state.choose(Field::Secondary, "in".into());
+    state.choose(Field::Precision, "0".into());
+    state.report = Some(MeasurementReport {
+        selections: vec![MeasurementProperties {
+            radius: Some(10.),
+            ..default()
+        }],
+        ..default()
+    });
+    let whole = readout::reading(&state).unwrap();
+    assert_eq!(whole.shown, "20 mm (1 in)");
+    assert!(!whole.rounded && !whole.below_display && whole.finer.is_none());
+    assert_eq!(
+        whole.secondary_finer.as_deref(),
+        Some("20.000 mm (0.787 in)")
+    );
+
+    state.choose(Field::Precision, "1".into());
+    state.report.as_mut().unwrap().selections[0].radius = Some(12.7);
+    let inch = readout::reading(&state).unwrap();
+    assert_eq!(inch.shown, "25.4 mm (1.0 in)");
+    assert!(!inch.rounded && inch.secondary_finer.is_none() && inch.finer.is_none());
+
+    state.choose(Field::Precision, "6".into());
+    state.report.as_mut().unwrap().selections[0].radius = Some(0.0000005);
+    let tiny = readout::reading(&state).unwrap();
+    assert_eq!(tiny.shown, "0.000001 mm (0.000000 in)");
+    assert!(tiny.below_display && tiny.finer.is_none() && tiny.secondary_finer.is_none());
+}
+
+#[test]
 fn measure_display_changes_do_not_cancel_a_pending_pick_or_change_the_answer() {
     let mut state = State::default();
     state.select(selected(None));
@@ -616,7 +650,8 @@ fn measure_display_changes_do_not_cancel_a_pending_pick_or_change_the_answer() {
     assert!(!exact.rounded);
     assert_eq!(exact.finer.as_deref(), Some("6.000 mm (0.236 in)"));
     state.report.as_mut().unwrap().selections[0].radius = Some(0.);
-    assert!(readout::reading(&state).unwrap().finer.is_none());
+    let zero = readout::reading(&state).unwrap();
+    assert!(zero.finer.is_none() && zero.secondary_finer.is_none() && !zero.below_display);
     state.choose(Field::Filter, "body".into());
     assert_ne!(pending, state.selection_generation);
     assert!(readout::reading(&state).is_none());

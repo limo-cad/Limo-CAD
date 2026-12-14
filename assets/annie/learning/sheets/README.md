@@ -31,6 +31,7 @@
 | E1 | [Catch the wheel](E1.svg) · 14 | Rolled paper | 23 | Keeps rotation while limiting escape. |
 | E2 | [Question the order](E2.svg) · 15 | [Three strips](P2.svg) · 18 | 23 | Explains an impossible order and negotiates one change. |
 | E3 | [The tight cap](E3.svg) · 16 | [Thickness strips](P2.svg) · 18 | 23 | Tests end spacing separately from bore diameter. |
+| R1 | [Partner record](R1.svg) · [blank PDF](../output/pdf/partner-record.pdf) | A pencil | [How to record help](../../../../docs/agentic/annie-workshop.md#how-to-tell-what-a-learner-learned) | Separates the first try from a fresh decision. Keep completed pages private. |
 | F1 | [Two pins and a lid](F1.svg) · 25 | Strip on the page | 26 | Tests both locations simultaneously. |
 
 **Keep one problem for later.** Page 24 is for the adult. Give one unseen job aloud. If it has already come up in conversation, choose from the [second set](../tutor/return.md#second-set). Leave it unanswered when the child wants time to think.

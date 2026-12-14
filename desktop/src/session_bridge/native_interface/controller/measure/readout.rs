@@ -30,6 +30,18 @@ fn number(value: f64, precision: usize) -> String {
     };
     format!("{value:.precision$}")
 }
+// Compare the panel's actual formatted values, including its tie handling.
+// Ignore padding after the decimal point, never the zeroes in an integer.
+fn digits_change(value: f64, precision: usize, more: usize) -> bool {
+    let shown = number(value, precision);
+    let fine = number(value, more);
+    if precision == 0 {
+        shown != fine.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        shown.trim_end_matches('0') != fine.trim_end_matches('0')
+    }
+}
+
 fn secondary_units(state: &State) -> Option<UnitSystem> {
     match state.secondary.as_str() {
         "mm" => Some(UnitSystem::Mm),
@@ -83,6 +95,11 @@ pub(in super::super) struct Reading {
     /// A displayable counterexample when a nonzero quantity reads zero.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub finer: Option<String>,
+    /// Local teaching cues. The public rounded flag still describes the primary scale.
+    #[serde(skip)]
+    pub secondary_finer: Option<String>,
+    #[serde(skip)]
+    pub below_display: bool,
 }
 
 pub(super) fn reading(state: &State) -> Option<Reading> {
@@ -105,13 +122,7 @@ pub(super) fn reading(state: &State) -> Option<Reading> {
     // tie handling). Trailing zeroes alone do not indicate a lost difference.
     let primary = value / scale(state.units).0.powi(power);
     let precision = state.precision.parse().unwrap_or(3);
-    let fine = number(primary, 6);
-    let shown = number(primary, precision);
-    let rounded = if precision == 0 {
-        shown != fine.trim_end_matches('0').trim_end_matches('.')
-    } else {
-        shown.trim_end_matches('0') != fine.trim_end_matches('0')
-    };
+    let rounded = digits_change(primary, precision, 6);
     // A whole number of millimeters can be less than half an inch. Check
     // both scales, even when the primary measurement lost no information.
     let zero_on_either_scale = |digits| {
@@ -126,7 +137,20 @@ pub(super) fn reading(state: &State) -> Option<Reading> {
     } else {
         None
     };
+    // 20 mm can read as 1 in. Only offer a second display if its
+    // additional digits reveal a real difference in the converted value.
+    let below_display = value > 0. && finer.is_none() && zero_on_either_scale(precision);
+    let secondary_finer = secondary_units(state)
+        .filter(|u| *u != state.units && !rounded && !below_display && finer.is_none())
+        .and_then(|u| {
+            let converted = value / scale(u).0.powi(power);
+            ((precision + 1).max(3)..=6)
+                .find(|&more| digits_change(converted, precision, more))
+                .map(|more| formatted(value, power, state.units, state, more))
+        });
     Some(Reading {
+        below_display,
+        secondary_finer,
         finer,
         label,
         shown: format_value(value, power, state.units, state),

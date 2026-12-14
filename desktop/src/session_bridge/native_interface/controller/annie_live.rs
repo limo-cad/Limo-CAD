@@ -311,6 +311,15 @@ mod tests {
         assert!(inspect(world, &receipt)["workbench"]["lesson"]
             .get("first_prediction_correct")
             .is_some());
+        annie_tutor::requested_demo(world, &receipt.owner);
+        assert!(lesson.evidence(world, &receipt)["lesson"]
+            .get("guided_attempts")
+            .is_none());
+        assert_eq!(
+            inspect(world, &receipt)["workbench"]["lesson"]["guided_attempts"]["support"]
+                ["show_me_requested"],
+            true
+        );
         annie_tutor::finish(world);
         view.selected_face_ids = (1..=34).collect();
         native_viewport::apply_interface_view(world, &document_id, None, Some(view)).unwrap();

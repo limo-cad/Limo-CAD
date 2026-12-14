@@ -1781,6 +1781,10 @@ fn history_demo(t: &mut Trial) {
     t.attach_new();
     assert_eq!(source, t.session);
     assert_eq!(before, t.model());
+    let returned = t.ui("inspect", json!({}));
+    let attempts = &returned["state"]["annie"]["workbench"]["lesson"]["guided_attempts"];
+    assert_eq!(attempts["support"]["show_me_requested"], true);
+    assert!(attempts["prediction"].is_null() && attempts["transfer"].is_null());
     history_lesson(t);
 }
 
@@ -3009,6 +3013,70 @@ fn annie_intent_on_an_ordinary_body() {
             "can’t tell from the outline",
         );
         assert!(t.control(&["Track width"], None).is_none());
+    });
+}
+
+#[test]
+#[ignore = "checks a camera demonstration and the evidence preceding each answer in a private Windows tab"]
+fn annie_guided_attempts() {
+    private_run("axle", |t| {
+        let lesson = |t: &mut Trial| {
+            t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"].clone()
+        };
+        t.click(&["Turn Annie on"]);
+        t.click(&["Help"]);
+        t.click(&["Annie’s workshop"]);
+        t.sheet("A1 · Who sent the tall one?", "sheet");
+        t.click(&["Open CAD job"]);
+        t.click(&["Run in new design"]);
+        t.attach_new();
+        t.await_step("A1", "predict");
+        t.click(&["Mute lesson"]);
+        let initial = t.model();
+        t.click(&["Questions"]);
+        t.click(&["Back to task"]);
+        t.click(&["Different"]);
+        let first = lesson(t)["guided_attempts"]["prediction"].clone();
+        assert_eq!(first["correct"], false);
+        assert!(first["revision"].is_u64());
+        assert_eq!(first["support"]["question_requested"], false);
+        assert_eq!(first["support"]["show_me_requested"], false);
+        t.click(&["Questions"]);
+        t.ask("Try by hand", "hands", "hand flat", "retry_prediction");
+        t.click(&["Back to task"]);
+        t.click(&["Alike"]);
+        t.click(&["Show me"]);
+        pause(900);
+        t.capture("shown");
+        let shown = lesson(t);
+        assert_eq!(shown["phase"], "reset");
+        assert!(shown["guided_attempts"]["transfer"].is_null());
+        assert_eq!(shown["guided_attempts"]["prediction"], first);
+        assert_eq!(
+            shown["guided_attempts"]["support"]["show_me_requested"],
+            true
+        );
+        t.click(&["ISO", "Isometric", "Isometric view"]);
+        pause(900);
+        t.click(&["Top", "Top view"]);
+        t.await_step("A1", "transfer");
+        t.click(&["Front"]);
+        t.await_step("A1", "complete");
+        let result = lesson(t);
+        let attempts = &result["guided_attempts"];
+        assert_eq!(attempts["prediction"], first);
+        assert_eq!(attempts["transfer"]["correct"], true);
+        assert_eq!(attempts["transfer"]["support"]["question_requested"], true);
+        assert_eq!(attempts["transfer"]["support"]["show_me_requested"], true);
+        assert_eq!(attempts["independent_transfer"], "unassessed");
+        assert_eq!(result["first_prediction_correct"], false);
+        assert_eq!(result["first_transfer_correct"], true);
+        t.click(&["Front", "Front view"]);
+        pause(900);
+        t.capture("front");
+        assert_eq!(initial, t.model());
+        t.click(&["Turn Annie off"]);
+        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
     });
 }
 
@@ -4655,6 +4723,35 @@ fn annie_visible_readings() {
 }
 
 #[test]
+#[ignore = "checks a rounded nonzero secondary unit in an ordinary private document"]
+fn annie_secondary_digits() {
+    private_display("print-fit", "light", 1.75, |t| {
+        let before = t.model();
+        t.click(&["Turn Annie on"]);
+        t.click(&["Top", "Top view"]);
+        pause(680);
+        t.click(&["Measure"]);
+        measure_choice(t, "Selection filter", "vertex");
+        for y in [0., 20.] {
+            t.ui("viewport", json!({"gesture":"click","world":[0.,y,8.]}));
+            pause(360);
+        }
+        measure_choice(t, "Precision", "0");
+        measure_choice(t, "Secondary units", "in");
+        expect_reading(t, "Copy Minimum distance: 20 mm (1 in)");
+        t.click(&["Close Measure"]);
+        t.click(&["Ask Annie about this design locally"]);
+        t.click(&["Last measure"]);
+        t.click(&["Explain the digits"]);
+        check_local(t, "20 mm (1 in)");
+        check_local(t, "20.000 mm (0.787 in)");
+        t.capture("second-unit");
+        t.click(&["Close answer"]);
+        assert_eq!(before, t.model());
+    });
+}
+
+#[test]
 #[ignore = "explicit questions stay actionable on short scaled Browser panels"]
 fn annie_scaled_ask_here() {
     private_display("rounding/OpeningB", "dark", 1.75, |t| {
@@ -4724,6 +4821,33 @@ fn annie_scaled_ask_here() {
 }
 
 #[test]
+#[ignore = "checks paper records and printable supplements without a printer or file picker"]
+fn annie_partner_sheet() {
+    for (theme, scale) in [("dark", 1.), ("light", 1.75)] {
+        private_display("axle", theme, scale, |t| {
+            let initial = t.model();
+            t.click(&["Help"]);
+            t.click(&["Annie’s workshop"]);
+            t.sheet("R1 · Partner record", "partner-sheet");
+            assert!(t.control(&["Save sheet PDF"], None).is_some());
+            assert!(t.control(&["Open CAD job", "Save book"], None).is_none());
+            t.click(&["Next sheet"]);
+            pause(750);
+            assert!(t.control(&["Save lids"], None).is_some());
+            assert!(t.control(&["Save sheet PDF"], None).is_none());
+            t.click(&["Previous sheet"]);
+            pause(750);
+            assert!(t.control(&["Save sheet PDF"], None).is_some());
+            t.click(&["Contents"]);
+            t.click(&["Help guides"]);
+            t.click(&["Close example"]);
+            assert_eq!(t.model(), initial);
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+#[test]
 #[ignore = "checks the printable partner challenge in ordinary Help with Annie off"]
 fn annie_rounding_sheet() {
     private_run("axle", |t| {
@@ -4732,11 +4856,13 @@ fn annie_rounding_sheet() {
         t.click(&["Annie’s workshop"]);
         t.capture("kit-contents");
         t.sheet("A2c · Both say six", "number-line");
+        assert!(t.control(&["Save sheet PDF"], None).is_some());
         assert!(t.control(&["Save 3D kit"], None).is_some());
         assert!(t.control(&["Open CAD job"], None).is_none());
         t.click(&["Next sheet"]);
         pause(550);
         t.capture("turn-axes");
+        assert!(t.control(&["Save sheet PDF"], None).is_some());
         assert!(t.control(&["Save 3D kit"], None).is_some());
         assert!(t.control(&["Open CAD job"], None).is_none());
         assert!(t.control(&["Print sheet"], None).is_some());
