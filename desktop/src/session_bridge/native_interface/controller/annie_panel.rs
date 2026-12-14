@@ -142,8 +142,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             });
         }
         rows.push(first);
+        let angles = v.turn == Some(bench::Turn::Angles);
         rows.push(vec![
-            ("My pick", Annie(Here(Local::Pick))),
+            (
+                if angles { "Back to pick" } else { "My pick" },
+                Annie(Here(Local::Pick)),
+            ),
             ("Last measure", Annie(Here(Local::Report))),
         ]);
         let mut checks = vec![("History", Annie(Here(Local::History)))];
@@ -153,6 +157,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::Rim => vec![("Turn this rim", Annie(Here(Local::Sight)))],
+                bench::Turn::Angles => vec![
+                    ("Look straight", Annie(Here(Local::Square))),
+                    ("Tilt 60°", Annie(Here(Local::Tilt))),
+                ],
                 bench::Turn::Trial(label) => vec![(label, Annie(Here(Local::TryCut)))],
                 bench::Turn::Gap => vec![("Check against rim", Annie(Here(Local::Gap)))],
                 bench::Turn::Trace => vec![("Trace dependencies", Annie(Here(Local::Trace)))],
@@ -170,6 +179,9 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     ("Forget", Annie(Here(Local::Forget))),
                 ],
             });
+        }
+        if angles {
+            return rows;
         }
         let mut questions = vec![("Type a question", Annie(Discuss(Some(Topic::Write))))];
         if v.last_cut {
