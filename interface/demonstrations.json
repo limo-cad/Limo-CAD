@@ -1535,13 +1535,13 @@
     },
     {
       "id": "drawing-sheet-dialogs",
-      "scope": "Sheet/view/dimension/annotation/table editing, paper navigation, selection, PDF/print layouts",
-      "state": "pending_entry_audit"
+      "scope": "Drawing with no sheet, two A4 sheets, a Top view, disabled dimensions, switching back and saving in standard-help-windows.md. Further edits, paper navigation, selection and PDF output remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "cam-dialogs-libraries",
-      "scope": "Machines/tools/setups/operations/WCS, geometry selection, simulation/playback, reports and NC export",
-      "state": "pending_entry_audit"
+      "scope": "Manufacture without a setup, disabled simulation and return to Solid Modeling in standard-help-windows.md. Machine and tool libraries, setup and operation edits, coordinate systems, selection, playback, reports and output remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "print-intent-handoff",

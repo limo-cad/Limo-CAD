@@ -2644,6 +2644,11 @@ fn annie_ask_here() {
         t.click(&["Last measure"]);
         check_local(t, "no completed measurement");
         ask_local(t, "Where did the decimal go?", "reading from this revision");
+        // Require a presented answer on the rolled-back document before
+        // requesting a history change. Never replay an uncertain click.
+        t.capture("retired-reading");
+        assert_eq!(t.model()["document"]["history"]["rollback_index"], 2);
+        check_local(t, "reading from this revision");
         t.click(&["Next feature"]);
         pause(400);
         t.bore(6.);
@@ -3787,6 +3792,137 @@ fn standard_help_print_layout() {
             pause(350);
             assert_eq!(t.model(), before);
             assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+fn switch_workspace(t: &mut Trial, destination: &str) {
+    t.click(&["Switch workspace"]);
+    pause(370);
+    t.click(&[destination]);
+    pause(520);
+}
+
+fn workspace_control<'a>(ui: &'a Value, label: &str) -> &'a Value {
+    ui["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        .find(|r| r["label"] == label)
+        .unwrap_or_else(|| panic!("Missing {label}"))
+}
+
+fn check_sheet(t: &mut Trial, capture: &str, status: &str, has_sheet: bool, has_view: bool) {
+    t.capture(capture);
+    let frame = t.ui("inspect", json!({}));
+    let ui = &frame["ui"];
+    assert_eq!(workspace_control(ui, status)["disabled"], true);
+    assert_eq!(
+        workspace_control(ui, "Delete sheet")["disabled"],
+        !has_sheet
+    );
+    assert_eq!(
+        workspace_control(ui, "Linear dimension")["disabled"],
+        !has_view
+    );
+    let mut rectangles = Vec::new();
+    for label in [
+        "Front View",
+        "Top View",
+        "Bottom View",
+        "Left View",
+        "Right View",
+        "Isometric",
+    ] {
+        let button = workspace_control(ui, label);
+        assert_eq!(button["disabled"], !has_sheet);
+        let b = &button["bounds"];
+        let [x, y, w, h] = ["x", "y", "width", "height"].map(|k| b[k].as_f64().unwrap());
+        assert!(
+            w >= 43.
+                && h >= 23.
+                && x + w <= ui["client"]["width"].as_f64().unwrap() + 0.5
+                && y + h <= 87.,
+            "{label} {b}"
+        );
+        for &(left, top, right, bottom) in &rectangles {
+            assert!(
+                x + w <= left || x >= right || y + h <= top || y >= bottom,
+                "Overlapping {label}"
+            );
+        }
+        rectangles.push((x, y, x + w, y + h));
+    }
+}
+
+#[test]
+#[ignore = "Private two-sheet drawing and return to a solid. No printing."]
+fn standard_help_drawing_sheets() {
+    for (theme, scale) in [("light", 1.75), ("dark", 1.)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            switch_workspace(t, "Drawing");
+            check_sheet(t, "blank-sheet", "No sheet", false, false);
+            assert_eq!(t.model(), before);
+            t.click(&["New Sheet"]);
+            pause(770);
+            check_sheet(t, "one-sheet", "Sheet 1 · 0 views", true, false);
+            t.click(&["Top View"]);
+            pause(1100);
+            check_sheet(t, "top-view", "Sheet 1 · 1 view", true, true);
+            let original = t.model()["drawings"]["sheets"][0].clone();
+            assert_eq!(original["format"], "a4");
+            assert_eq!(original["orientation"], "landscape");
+            assert_eq!(original["views"][0]["kind"], "top");
+            assert_eq!(original["views"][0]["scale"], 1.);
+            t.click(&["New Sheet"]);
+            pause(770);
+            check_sheet(t, "two-sheets", "Sheet 2 · 0 views", true, false);
+            t.click(&["Sheet 1"]);
+            pause(1000);
+            check_sheet(t, "first-again", "Sheet 1 · 1 view", true, true);
+            let frame = t.ui("inspect", json!({}));
+            let ui = &frame["ui"];
+            let hint = &workspace_control(ui, "New sheet")["bounds"];
+            assert!(hint["y"].as_f64().unwrap() + hint["height"].as_f64().unwrap() <= 112.);
+            assert_eq!(workspace_control(ui, "Sheet 1")["selected"], true);
+            switch_workspace(t, "Solid Modeling");
+            let after = t.model();
+            let pages = &after["drawings"];
+            assert_eq!(pages["active_sheet_id"], original["id"]);
+            assert_eq!(pages["sheets"][0], original);
+            assert_eq!(pages["sheets"][1]["views"], json!([]));
+            for key in ["document", "sketches", "extrudes", "holes", "assembly"] {
+                assert_eq!(after[key], before[key]);
+            }
+            t.save("TwoPages");
+        });
+    }
+}
+
+#[test]
+#[ignore = "Inspect a private design with no manufacturing setup. No toolpath or machine output."]
+fn standard_help_manufacture() {
+    for (theme, scale) in [("dark", 1.75), ("light", 1.)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            switch_workspace(t, "Manufacture");
+            t.capture("manufacture");
+            let frame = t.ui("inspect", json!({}));
+            let ui = &frame["ui"];
+            assert_eq!(workspace_control(ui, "Setups")["selected"], true);
+            assert_eq!(workspace_control(ui, "New setup")["disabled"], false);
+            for name in ["Simulate", "Report", "Show toolpaths"] {
+                assert_eq!(workspace_control(ui, name)["disabled"], true);
+            }
+            for name in ["Post NC", "Post events"] {
+                let b = &workspace_control(ui, name)["bounds"];
+                assert!(b["y"].as_f64().unwrap() + b["height"].as_f64().unwrap() <= 112.);
+            }
+            switch_workspace(t, "Solid Modeling");
+            t.capture("back");
+            assert_eq!(t.model(), before);
         });
     }
 }

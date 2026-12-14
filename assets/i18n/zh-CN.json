@@ -421,6 +421,7 @@
       "linearDimension": "线性尺寸",
       "moreDimensions": "更多尺寸",
       "noSheet": "无图纸",
+      "singleView": "{name} · 1 个视图",
       "sheetStatus": "{name} · {count} 个视图",
       "centerLineBetweenEdges": "边之间的中心线"
     },

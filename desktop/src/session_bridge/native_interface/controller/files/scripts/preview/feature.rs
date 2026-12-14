@@ -601,47 +601,75 @@ fn paint_scoped_hint(
         }
         return Ok(());
     }
+    // After a sheet or view click, leave the result visible. A focused
+    // ribbon command can use the space after the last tab for its book.
+    // Keep pointer-only hints beside the pointer and menus in their scope.
+    let inline = keyboard
+        && scope.is_none()
+        && matches!(
+            id,
+            Offer::Illustrated("drawing_sheet" | "drawing_delete" | "drawing_projected_view")
+        )
+        && world
+            .get::<NativeCommandBinding>(anchor)
+            .is_some_and(|binding| {
+                matches!(&binding.command, NativeCommand::Mutation { operation, .. }
+                if operation.starts_with("drawing_"))
+            })
+        && anchors.iter(world).all(|(_, binding, _, node)| {
+            !matches!(&binding.command, NativeCommand::Mutation { operation, .. }
+                if operation == "drawing_select_sheet")
+                || matches!((node.left, node.width), (Val::Px(left), Val::Px(width_px))
+                    if left + width_px + 12. <= width - w - 8.)
+        });
+    let (x, y) = if inline {
+        (width - w - 8., 88.)
+    } else {
+        (x, y)
+    };
     let theme = crate::native_viewport::ui::theme(world);
     let language = lesson::language(world);
     let t = |key: &str| limo_cad_mcp::lessons::text(language, key);
-    widgets.panel(
-        world,
-        camera,
-        "extrude-help-card",
-        Node {
-            border: UiRect::all(px(1.)),
-            border_radius: BorderRadius::all(px(6.)),
-            ..rect(x, y, w, 44. + id.items().count() as f32 * 36.)
-        },
-        theme.panel.with_alpha(1.),
-        65,
-    );
-    // The header only has room for MCP and a dot. Repeat the live
-    // accessible name here so the state does not depend on color.
-    let heading = if matches!(id, Offer::Illustrated("mcp")) {
-        world
-            .get::<InterfaceControl>(anchor)
-            .map(|c| c.label.clone())
-    } else {
-        None
-    };
-    widgets.text(
-        world,
-        camera,
-        "extrude-help-title",
-        rect(x + 12., y + 8., w - 24., 20.),
-        heading.as_deref().unwrap_or_else(|| t("ui.guidedExamples")),
-        12.,
-        66,
-    );
-    widgets.panel(
-        world,
-        camera,
-        "guided-examples-divider",
-        rect(x + 12., y + 34., w - 24., 1.),
-        theme.edge,
-        66,
-    );
+    if !inline {
+        widgets.panel(
+            world,
+            camera,
+            "extrude-help-card",
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(6.)),
+                ..rect(x, y, w, 44. + id.items().count() as f32 * 36.)
+            },
+            theme.panel.with_alpha(1.),
+            65,
+        );
+        // The header only has room for MCP and a dot. Repeat the live
+        // accessible name here so the state does not depend on color.
+        let heading = if matches!(id, Offer::Illustrated("mcp")) {
+            world
+                .get::<InterfaceControl>(anchor)
+                .map(|c| c.label.clone())
+        } else {
+            None
+        };
+        widgets.text(
+            world,
+            camera,
+            "extrude-help-title",
+            rect(x + 12., y + 8., w - 24., 20.),
+            heading.as_deref().unwrap_or_else(|| t("ui.guidedExamples")),
+            12.,
+            66,
+        );
+        widgets.panel(
+            world,
+            camera,
+            "guided-examples-divider",
+            rect(x + 12., y + 34., w - 24., 1.),
+            theme.edge,
+            66,
+        );
+    }
     let mut previous = anchor;
     for (index, id) in id.items().enumerate() {
         let (caption, action) = match id {
@@ -674,7 +702,11 @@ fn paint_scoped_hint(
             control,
             Some(caption),
             NativeCommand::File(FileCommand::ScriptPreview(action)),
-            rect(x + 8., y + 40. + index as f32 * 36., w - 16., 32.),
+            if inline {
+                rect(x, y, w, 23.)
+            } else {
+                rect(x + 8., y + 40. + index as f32 * 36., w - 16., 32.)
+            },
             Some(interface_shell::ribbon::Icon::Book),
             66,
         )?;
