@@ -70,6 +70,10 @@ The new guidance is in English. Existing localized model instructions remain ava
 - Run `annie_shelf_sheet` separately to turn on Annie inside an isolated session. Start **Will the door close?** from the workshop and check the [prediction](../qualification/annie/help/predict.png). The two choices carry equal weight. The [verified result](../qualification/annie/help/shelf-result.png) follows an edit and a new question in a separate design.
 - The captures linked above are from the 13 December 2026 Windows preview (SHA-256 `09b0bdb7e912b850f066cb4b669bb0d18cc701dc4a1ca9add5aee32be285fb86`). Compare with the [earlier finder](../qualification/annie/help/finder.png) and [earlier comparison](../qualification/annie/help/compare.png). The [draft PR](https://github.com/limo-cad/Limo-CAD/pull/563) records installed-build results separately.
 
+## Recover a familiar view
+
+Open a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose **Top** and **Fit**. Drag in the canvas with the middle button to pan. Hold Shift while dragging with that button to orbit. If the view is hard to read, release the button and try **Front**, then **Top → Fit**. The circular rim should face you again. Hover over it in Measure, then pick it and check the 6.300 mm diameter. The Windows case `standard_help_navigation` checks the navigation responses and the original design at 150% with Annie off.
+
 ## Measure to Browser and Design History
 
 Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Start with Annie off. Use a second copy for edits. Open Help → Find a tool for examples. A model preview has instructions and a separate scene. **Show me** inside an illustrated guide advances a diagram. For a measurement on your own geometry, return to your document.
@@ -118,6 +122,19 @@ Open a copy of [Travel390](../../examples/annie/motion/Travel390.limo). Open the
 - The Windows case `annie_motion_samples` exercises the menu, timeline and return. Separately, local `assembly_evaluate_motion_study` checks individual poses. `assembly_swept_collision_check` with a zero threshold first reports the shorter trip at 0.80 s at 20 Hz and 0.78 s at 50 Hz. Each check measures geometry at its sample times. Neither predicts how quickly a machine brakes.
 
 **Optional local check with Annie.** Return to Model. With Annie on, try **Ask here → Type a question → Where is the slider at 0.75 s?** The single driven slider in Travel390 reads 0.15 mm at that time. Try an incomplete question, a time past the end and a different start setting. The offset is relative to the joint zero. A separate check must establish which faces are close. This local question samples one pose in a two-part study and awards no lesson credit.
+
+### A flagged sample with room left
+
+On a copy of Travel390, choose **Assembly → ASSEMBLY → Inspect**. Set **Clearance** to 0.50 mm and try zero samples per second. **Swept study** is unavailable. Set 20, turn on **Stop at first flagged sample** and choose **Swept study**. At large text sizes use the lower arrow to scroll the assembly panel. Read the gap along with the time, then try a new rate or limit. Changing either clears the previous sweep.
+
+| Samples per second | Limit | First flagged sample | What the geometry shows there |
+| --- | --- | --- | --- |
+| 20 | 0.50 mm | 0.70 s | 0.40 mm gap |
+| 50 | 0.50 mm | 0.68 s | 0.50 mm gap |
+| 50 | 0 mm | 0.78 s | Touching within tolerance, no overlap found |
+| 20 | 0 mm | 0.80 s | 8 mm³ overlap |
+
+With stopping off, a pair can appear at several times. First and last mark sampled observations. They cannot establish uninterrupted contact. Return with **Model**. The `standard_help_swept_clearance` test checks the two rates with the local CAD operation and captures each result.
 
 ## Windows measurement trials, 13 December 2026
 
