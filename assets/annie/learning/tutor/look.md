@@ -107,6 +107,18 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 
 </details>
 
+### A2b · The rim looks squeezed
+
+**A choice before editing.** On a [coupon copy](../../../../examples/annie/print-fit.limo) choose Top. Let the learner pick the circular edge. “If I make this look thinner, should we stop and change the hole?” Wait for their reason. A five-year-old can hold up a paper ring and look at it from two sides. An eight-year-old can draw the shape they expect and write down a diameter before anyone moves the camera.
+
+**Try it.** With Annie on, use **Ask here → Turn this rim**. Let the learner choose **Look straight** and **Tilt 60°** in either order. Point to the pieces of the far wall you can see. **Back to pick** restores the starting angle. Use **Measure pick** on the same edge. The original coupon has a 6.3 mm diameter in both views. Turning the camera does not edit Hole1. A circle on the end of a post can look just as thin.
+
+**If they still want a bigger hole**, ask “Which way did the pin change?” Let them argue for a real reason to enlarge it. If they say the width always stays the same, change Hole1 to 6.5 mm on the copy, then return to Top. The picture can look nearly the same while the number changes. A learner who picked the face can point to the line where it ends before trying again.
+
+**Show me, by request.** Hold the paper ring still. Look through it, then move your head to one side. Point to the angled picture and check the selected edge with Measure together. Record that as a demonstration. Let the learner drive on a second edge for supported practice.
+
+**A different decision.** Give the learner a [pin](../../../../examples/annie/print/FitPin.limo) with the controls handed back. “Can you make the wide end look narrow enough to enter? How could you convince me?” The 24 mm handle can look thin edge-on. Measuring its outer rim rules out a straight entry into the 6.3 mm hole. The 6 mm shaft changes the answer. Ask which end they would try first and what CAD still cannot promise. Count an independent transfer only if they choose the evidence before a hint. Accept a gesture that identifies both rims and the entering end.
+
 ### A2c
 
 #### The gap that went missing

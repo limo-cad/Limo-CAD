@@ -17,6 +17,8 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    Rim,
+    Angles,
     Trial(&'static str),
     Gap,
     Trace,
@@ -138,6 +140,9 @@ pub(crate) enum Local {
     ExplainReading,
     LastCut,
     TryCut,
+    Sight,
+    Square,
+    Tilt,
     Gap,
     History,
     Trace,
@@ -156,6 +161,11 @@ pub(super) struct Session {
     focus: annie_live::Focus,
     page: Local,
     answers: Arc<Answers>,
+    // The camera belongs to this short comparison, never to another tab.
+    angle: Option<(
+        native_viewport::ViewportCamera,
+        native_viewport::ViewportCamera,
+    )>,
 }
 #[derive(Clone)]
 pub(super) struct Answers {
@@ -333,6 +343,16 @@ impl Circle {
 impl Answers {
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if self.circle.is_some() && turn.is_none() {
+            if topic.is_none() && matches!(page, Local::Sight | Local::Square | Local::Tilt) {
+                return Some(Turn::Angles);
+            }
+            if (topic.is_none() && page == Local::Pick)
+                || (topic == Some(Topic::Reply) && matches!(query, Query::Lesson("rim_angle")))
+            {
+                return Some(Turn::Rim);
+            }
+        }
         if (page == Local::Gap && topic.is_none())
             || (topic == Some(Topic::Reply) && matches!(query, Query::Lesson("gap")))
         {
@@ -390,6 +410,11 @@ impl Answers {
             Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson("rim_angle") => simple(if self.circle.is_some() {
+                "rim_predict"
+            } else {
+                "need_circle"
+            }),
             Query::Lesson("gap") => self.gap.clone(),
             Query::Lesson("section") => self.cut.clone().unwrap_or_else(|| simple("try_section")),
             Query::Lesson("precision") => self
@@ -918,6 +943,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.angle
+                .is_none_or(|(_, shown)| native_viewport::interface_view(world).1 == shown)
             && annie_live::Focus::read(world, receipt).as_ref() == Some(&s.focus)
     })
 }
@@ -926,6 +953,20 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     let s = world.get_resource::<Session>()?;
     if let Some(text) = s.answers.study.page(s.page) {
         return Some((s.answers.clone(), text, s.page));
+    }
+    if matches!(s.page, Local::Sight | Local::Square | Local::Tilt) {
+        let key = match s.page {
+            Local::Square => "rim_square",
+            Local::Tilt => "rim_tilt",
+            _ => "rim_predict",
+        };
+        let diameter = mm(2. * s.answers.circle?.radius);
+        let answer = card(
+            key,
+            s.answers.pick.text.body_id,
+            &[("{diameter}", diameter)],
+        );
+        return Some((s.answers.clone(), answer, s.page));
     }
     let answer = match s.page {
         Local::Report => &s.answers.report,
@@ -936,6 +977,107 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         _ => &s.answers.pick,
     };
     Some((s.answers.clone(), answer.clone(), s.page))
+}
+
+// Use the picked occurrence pose, just as Measure does. Swing the eye
+// about a diameter while keeping the same center and camera distance.
+fn rim_camera(
+    world: &World,
+    selection: &MeasurementSelection,
+    original: native_viewport::ViewportCamera,
+    tilt: bool,
+) -> Option<native_viewport::ViewportCamera> {
+    let MeasurementTarget::Edge { edge_id } = selection.target else {
+        return None;
+    };
+    let scene = native_viewport::interface_geometry(world).scene;
+    let body = scene
+        .bodies
+        .iter()
+        .find(|b| b.id.0 == selection.body_id.0)?;
+    let edge = body.edges.iter().find(|e| e.id == edge_id)?;
+    let circle = edge.circle.as_ref().filter(|c| c.closed && c.radius > 0.)?;
+    let pose = native_viewport::interface_body_transform(world, body.id.0, selection.occurrence_id);
+    let center = pose.transform_point(Vec3::new(
+        circle.center.x as f32,
+        circle.center.y as f32,
+        circle.center.z as f32,
+    ));
+    let axis = Vec3::new(
+        circle.normal.x as f32,
+        circle.normal.y as f32,
+        circle.normal.z as f32,
+    );
+    let mut normal = (pose.rotation * axis).try_normalize()?;
+    if normal.dot(Vec3::from_array(original.position) - center) < 0. {
+        normal = -normal;
+    }
+    let up = Vec3::from_array(original.up);
+    let up = (up - normal * up.dot(normal))
+        .try_normalize()
+        .unwrap_or_else(|| normal.any_orthonormal_vector());
+    let direction = if tilt {
+        Quat::from_axis_angle(up, std::f32::consts::FRAC_PI_3) * normal
+    } else {
+        normal
+    };
+    // Keep the surrounding part in view. A close-up on the rim alone can
+    // obscure both the near wall and the companion on a narrow canvas.
+    let distance =
+        circle.radius as f32 * 7. / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
+    Some(native_viewport::ViewportCamera {
+        position: (center + direction * distance).to_array(),
+        target: center.to_array(),
+        up: up.to_array(),
+        ..original
+    })
+}
+
+fn compare_angle(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: &DocumentReceipt,
+    action: Local,
+) -> Result<Value, String> {
+    let session = world.resource::<Session>();
+    let (topic, query) = world
+        .get_resource::<Interaction>()
+        .map(|i| (i.topic, i.query))
+        .unwrap_or_default();
+    match (session.answers.turn(session.page, topic, query), action) {
+        (Some(Turn::Rim), Local::Sight) => {}
+        (Some(Turn::Angles), Local::Square | Local::Tilt) => {
+            let original = session.angle.map_or_else(
+                || native_viewport::interface_view(world).1,
+                |(camera, _)| camera,
+            );
+            let shown = session
+                .answers
+                .selection
+                .as_ref()
+                .and_then(|s| rim_camera(world, s, original, action == Local::Tilt))
+                .ok_or("Pick a closed circular edge again")?;
+            bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
+                if revision != receipt.revision {
+                    return Err("The part changed. Pick the circle again.".into());
+                }
+                native_viewport::apply_interface_view(
+                    world,
+                    &receipt.owner.document_id,
+                    Some(shown),
+                    None,
+                )
+            })?;
+            world.resource_mut::<Session>().angle = Some((original, shown));
+        }
+        _ => return Err("Choose Turn this rim on a circular edge first".into()),
+    }
+    world.resource_mut::<Session>().page = action;
+    if let Some(mut interaction) = world.get_resource_mut::<Interaction>() {
+        interaction.reset()
+    }
+    Ok(json!({"local":true,"open":true}))
 }
 
 pub(super) fn act(
@@ -978,10 +1120,24 @@ pub(super) fn act(
             focus,
             answers,
             page,
+            angle: None,
         });
     } else {
         if !valid(world, &receipt) {
             return Err("The workbench changed. Choose Ask here again.".into());
+        }
+        if matches!(action, Local::Sight | Local::Square | Local::Tilt) {
+            return compare_angle(world, engine, bridge, &receipt, action);
+        }
+        if let Some((original, _)) = world.resource::<Session>().angle {
+            native_viewport::apply_interface_view(
+                world,
+                &receipt.owner.document_id,
+                Some(original),
+                None,
+            )?;
+            world.resource_mut::<Session>().angle = None;
+            world.resource_mut::<Session>().page = Local::Pick;
         }
         if action == Local::TryCut {
             let session = world.resource::<Session>();

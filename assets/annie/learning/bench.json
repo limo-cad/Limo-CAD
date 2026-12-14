@@ -1,6 +1,11 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "rim_angle": [
+      "why is it oval", "why does it look oval", "why does my hole look flat",
+      "why does the hole look smaller", "is this an ellipse", "look straight at it",
+      "did the hole change", "why does the circle look thin", "why is my hole oval"
+    ],
     "gap": [
       "is the gap the diameter",
       "why is the gap shorter",
@@ -134,6 +139,21 @@
     ]
   },
   "cards": {
+    "rim_predict": {
+      "title": "Try it with your hand",
+      "observation": "Make a ring with your fingers. Hold it still. Look at it from one side. Did the space inside shrink?",
+      "action": "You picked a circle. Predict what will happen to its diameter. Try both views, then measure that edge."
+    },
+    "rim_tilt": {
+      "title": "A 60° tilt",
+      "observation": "One direction now points partly away from you, so it looks shorter. I still find a circle {diameter} mm across.",
+      "action": "Look straight at it. If this is a hole, which edit would make it wider?"
+    },
+    "rim_square": {
+      "title": "Looking along the axis",
+      "observation": "This edge is a circle {diameter} mm across. Your view can hide part of it. A circle could also be the top of a post.",
+      "action": "Which way will the rim look thinner? Try a tilt. Use Measure pick to check the diameter."
+    },
     "links_body": {
       "title": "Follow this body",
       "observation": "The marker is at {at} of {total}. The last step to shape this body was {step}.",
@@ -606,6 +626,9 @@
     }
   },
   "cues": {
+    "rim_predict": "question",
+    "rim_tilt": "curious",
+    "rim_square": "explain",
     "none": "question",
     "several": "question",
     "write": "question",
