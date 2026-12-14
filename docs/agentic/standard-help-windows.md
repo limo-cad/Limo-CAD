@@ -138,7 +138,7 @@ These links use the engine’s ordering rules. They include steps outside the cu
 
 **Why is there a floor in a Through all hole?** Open a copy of [GuideB](../../examples/annie/guide-ends/GuideB.limo). In Bottom, Measure the circular edge. **Pin gap** reports the floor about 8 mm in. Close Measure and right-click Body1. The last active step, Hole1, requests Ø8.3 mm and Through all. Follow **Needs** to Extrude1. The setting is 10.5 mm. A cut travels from its starting plane in a direction. The thicker block can extend behind that plane.
 
-Predict the result before following **Edit**. On the copy, set the extrusion distance to 8 mm and confirm with **OK**. At a large scale, scroll down in the editor or use the floating distance field. Check both faces and measure the rim again. Look for an 8 mm path with an exit and the same Ø8.3 mm. If the part still needs to be 10.5 mm thick, reject this fix and inspect the cut's start and direction instead.
+Predict the result before following **Edit**. On the copy, set the extrusion distance to 8 mm and confirm with **OK**. Use **Move left** to see the part or **Move right** to uncover Browser. Scroll down in the editor or use the floating distance field. Check both faces and measure the rim again. Look for an 8 mm path with an exit and the same Ø8.3 mm. If the part still needs to be 10.5 mm thick, reject this fix and inspect the cut's start and direction instead.
 
 With Annie on and Measure closed, select the rim and ask “Why does the pin stop?” The local answer compares the last active hole operation on the body with the wall at the current edge when the diameters agree. Another hole can have the same diameter. Check the support and a section before attributing a particular edge to an operation.
 

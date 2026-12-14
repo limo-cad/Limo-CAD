@@ -60,6 +60,7 @@ pub(crate) enum FeatureControl {
     Pick(SolidField),
     Clear(SolidField),
     Scroll(i32),
+    SwitchSide,
     Choose { field: SolidField, option: usize },
     Step { field: SolidField, delta: i32 },
     Apply,
@@ -1429,6 +1430,13 @@ fn reduce_owned(
         }
         let model = editor.snapshot.model(editor.form.parameter_sketch());
         match action {
+            FeatureControl::SwitchSide => {
+                if !super::is_activation(input) {
+                    return Err("Activate the panel placement button".into());
+                }
+                panel::switch_side(world)?;
+                return Ok(json!({"form_id":form_id,"moved":true}));
+            }
             FeatureControl::Scroll(delta) => {
                 if !super::is_activation(input) {
                     return Err("Activate a panel scroll control".into());
