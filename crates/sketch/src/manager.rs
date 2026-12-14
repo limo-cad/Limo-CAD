@@ -99,6 +99,14 @@ pub struct FinishedSketch {
     feature_id: FeatureId,
 }
 
+/// Direct ordering constraints, including steps beyond the build cursor.
+/// Body lookup is narrower and covers only successful active steps.
+#[derive(Debug, Default)]
+pub struct HistoryLinks {
+    pub inputs: BTreeMap<FeatureId, BTreeSet<FeatureId>>,
+    pub last_active_writer: BTreeMap<BodyId, FeatureId>,
+}
+
 /// Document + sketch-session state shared by both hosts (D8).
 #[derive(Debug)]
 pub struct SketchManager {
@@ -4722,6 +4730,29 @@ impl SketchManager {
     /// timeline. Reordering may move independent branches, or move a
     /// producer earlier / consumer later, but it may not invert one of these
     /// edges. Stable ids remain unchanged.
+    /// Inspect precisely the ordering rules used by prepare_reorder_feature.
+    /// A cursor or a suppression hides writers without removing order constraints.
+    pub fn history_links(&self) -> HistoryLinks {
+        let tree = self.document.features();
+        let (inputs, mut last_active_writer) =
+            self.timeline_dependencies_and_body_writers(&tree.features);
+        let active = |f: &Feature| !f.suppressed && f.status == FeatureStatus::Ok;
+        if tree.rollback_index != tree.features.len() || !tree.features.iter().all(active) {
+            let prefix = tree
+                .features
+                .iter()
+                .take(tree.rollback_index)
+                .filter(|f| active(f))
+                .cloned()
+                .collect::<Vec<_>>();
+            last_active_writer = self.timeline_dependencies_and_body_writers(&prefix).1;
+        }
+        HistoryLinks {
+            inputs,
+            last_active_writer,
+        }
+    }
+
     fn timeline_dependencies_and_body_writers(
         &self,
         features: &[Feature],

@@ -17,6 +17,7 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    Trace,
     ExplainReading,
     Offer,
     Choose,
@@ -135,6 +136,7 @@ pub(crate) enum Local {
     ExplainReading,
     LastCut,
     History,
+    Trace,
     Measure,
     Predict,
     Both,
@@ -159,6 +161,7 @@ pub(super) struct Answers {
     report: Response,
     display: Option<Response>,
     history: Response,
+    trace: Option<u64>,
     pub(super) cut: Option<Response>,
     pub(super) selection: Option<MeasurementSelection>,
     circle: Option<Circle>,
@@ -324,6 +327,9 @@ impl Circle {
 impl Answers {
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if page == Local::History && topic.is_none() && self.trace.is_some() {
+            return Some(Turn::Trace);
+        }
         if page == Local::Report
             && topic.is_none()
             && self.display.is_some()
@@ -390,6 +396,93 @@ impl Answers {
             _ => None,
         }
     }
+}
+
+// Ask here uses only the engine's direct order links. A feature can depend
+// on a body and still leave a particular dimension of that body unchanged.
+fn trace_history(
+    world: &World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: &DocumentReceipt,
+    answers: &mut Answers,
+) -> Result<(), String> {
+    let Some((tree, selected)) = history::for_annie(world, receipt) else {
+        return Ok(());
+    };
+    let links = bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
+        if revision != receipt.revision {
+            return Err("Choose Ask here again on the updated model".into());
+        }
+        Ok(engine.history_links())
+    })?;
+    let writer = answers
+        .selection
+        .as_ref()
+        .and_then(|s| links.last_active_writer.get(&s.body_id))
+        .copied();
+    let active = || {
+        tree.features
+            .iter()
+            .take(tree.rollback_index)
+            .filter(|f| !f.suppressed)
+    };
+    let failed = active().find(|f| matches!(f.status, FeatureStatus::Error { .. }));
+    let chosen = selected.and_then(|id| tree.features.iter().find(|f| f.id.0 == id));
+    let stopped = tree.features.get(tree.rollback_index);
+    let Some(step) = failed
+        .or(chosen)
+        .or(stopped)
+        .or_else(|| tree.features.iter().find(|f| Some(f.id) == writer))
+        .or_else(|| active().next_back())
+    else {
+        return Ok(());
+    };
+    answers.trace = Some(step.id.0);
+    let inputs = links.inputs.get(&step.id);
+    let describe = |i: usize| format!("{:?} at step {}", tree.features[i].kind, i + 1);
+    let first_input = tree
+        .features
+        .iter()
+        .position(|f| inputs.is_some_and(|set| set.contains(&f.id)));
+    let first_user = tree.features.iter().position(|f| {
+        links
+            .inputs
+            .get(&f.id)
+            .is_some_and(|set| set.contains(&step.id))
+    });
+    let mut vars = Vec::new();
+    let key = match (first_input, first_user) {
+        (Some(before), Some(after)) => {
+            vars.push(("{before}", describe(before)));
+            vars.push(("{after}", describe(after)));
+            "links_both"
+        }
+        (Some(before), None) => {
+            vars.push(("{before}", describe(before)));
+            "links_before"
+        }
+        (None, Some(after)) => {
+            vars.push(("{after}", describe(after)));
+            "links_after"
+        }
+        (None, None) => "links_none",
+    };
+    let details = card(key, None, &vars);
+    let i = tree.features.iter().position(|f| f.id == step.id).unwrap();
+    if chosen.is_none() && failed.is_none() && stopped.is_none() && writer == Some(step.id) {
+        answers.history = card("links_body", None, &[("{step}", describe(i))]);
+    }
+    answers.history.text.observation.push(' ');
+    answers
+        .history
+        .text
+        .observation
+        .push_str(&details.text.observation);
+    if i < tree.rollback_index && !step.suppressed && failed.is_none() {
+        answers.history.text.action = details.text.action;
+    }
+    Ok(())
 }
 
 fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Response {
@@ -574,6 +667,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         slider: None,
         pick: simple("none"),
         history,
+        trace: None,
         report,
         cut: section_review::last_cut(world, receipt).map(|cut| Response {
             text: Finding {
@@ -698,6 +792,7 @@ pub(super) fn act(
         let focus =
             annie_live::Focus::read(world, &receipt).ok_or("Wait for the model to finish")?;
         let mut answers = read(world, &receipt);
+        trace_history(world, engine, bridge, &receipt, &mut answers)?;
         let block = answers
             .selection
             .as_ref()
@@ -727,6 +822,14 @@ pub(super) fn act(
     } else {
         if !valid(world, &receipt) {
             return Err("The workbench changed. Choose Ask here again.".into());
+        }
+        if action == Local::Trace {
+            let feature = world
+                .resource::<Session>()
+                .answers
+                .trace
+                .ok_or("Choose a step in Design History")?;
+            return history::trace_step(world, engine, bridge, receipt, feature);
         }
         if action == Local::Measure {
             let target = world

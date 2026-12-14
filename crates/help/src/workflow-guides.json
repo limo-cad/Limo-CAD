@@ -472,9 +472,9 @@
     "steps": [
       "Expand Bodies in the Browser. Select one visible body. Open Measure to check its size, then close Measure.",
       "Use the eye beside that body to hide it. Can you still find the name? Use the same eye to bring it back.",
-      "Look for the same body name and geometry after restoring it. Hiding a part keeps its history."
+      "Right-click the restored body or press Shift+F10. Follow Needs to see what shaped it. Find step selects that feature in Design History."
     ],
-    "fix": "If nothing highlights, check the active tab and parent visibility. Fit the view before assuming a body is gone.",
+    "fix": "Check parent visibility and Fit the view. If the trace cannot find an active step, check the history marker and any failed step.",
     "change": "Which item would you hide to reach an inner face without deleting anything?",
     "art": "visible",
     "answer": "Temporarily hide the obstructing outer body. Keep its parent visible so the inner part stays accessible."
@@ -487,7 +487,7 @@
     "steps": [
       "On a copy with a hole as the last feature, find the end of Design History. What did the block look like first?",
       "Close Measure. Choose Previous feature once. Check the position count and the block. Choose Next feature.",
-      "The bore disappears and returns. Check the count is back at the end, then measure the rim again."
+      "Check the count is back at the end. Measure the rim. Right-click the hole and choose Trace dependencies to find its inputs."
     ],
     "fix": "An inactive later entry can look like lost work. Restore the end of history before recreating the hole.",
     "change": "If a fillet follows the hole, which details are visible one step before the fillet?",
@@ -498,16 +498,16 @@
     "id": "history_edit",
     "group": "Everyday",
     "title": "Edit, reorder and delete features",
-    "goal": "Protect the operations that depend on an earlier choice.",
+    "goal": "Trace dependencies before you move a step. Which later features use this sketch?",
     "steps": [
-      "Save a copy. Look for a sketch, its extrusion and a hole on the new face. Predict which later features use that face.",
-      "Use the history entry to edit the source. Check dependent features before trying to reorder or remove their parent.",
-      "Wait for completion. Inspect the first affected feature and measure the changed solid. A name change alone leaves its shape."
+      "On a copy, right-click a hole in Design History or press Shift+F10. Choose Trace dependencies. Which step supplied the solid?",
+      "Follow Needs toward the extrusion and sketch. Used by goes the other way. Back retraces your route. Find step selects it without rebuilding.",
+      "Predict what a sketch edit will change. Edit the source, wait for the rebuild, then measure the body and the opening separately."
     ],
-    "fix": "If an edit fails, start at the earliest failing reference. Restore the parent or repair the pick before retrying downstream.",
+    "fix": "If Move earlier is refused, leave the order intact. Trace the required input. If a rebuild fails, inspect the first failed step and its inputs before editing later ones.",
     "change": "Can the hole move before the face it lives on exists?",
     "art": "depend",
-    "answer": "The supporting face must exist first. Reordering across that dependency requires a different reference."
+    "answer": "The extrusion must supply the solid first. A link records an order rule. Even if no direct link appears, an indirect link or a changed face can still prevent a move."
   },
   {
     "id": "undo",

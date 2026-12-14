@@ -198,6 +198,16 @@ pub(crate) fn reduce(
         || matches!(input, ControlInput::Key(key) if key.key == "ContextMenu" || (key.key == "F10" && key.shift));
     let body_context =
         matches!(command, BrowserCommand::Select(_)) && node.kind == Kind::Body && context_gesture;
+    if body_context {
+        let receipt = bridge.native_document_receipt(engine, &action.context)?;
+        return history::body_history(
+            world,
+            engine,
+            bridge,
+            receipt,
+            node.reference_id.ok_or("Missing body id")?,
+        );
+    }
     if node.kind == Kind::NamedView
         && ((matches!(command, BrowserCommand::Edit(_)) && super::super::is_activation(input))
             || (matches!(command, BrowserCommand::Select(_)) && context_gesture))
@@ -246,7 +256,7 @@ pub(crate) fn reduce(
             return Ok(json!({"node_id":id}));
         }
     }
-    if !super::super::is_activation(input) && !body_context {
+    if !super::super::is_activation(input) {
         return Err("Unsupported browser input".into());
     }
     if matches!(command, BrowserCommand::Edit(_))
@@ -338,14 +348,9 @@ pub(crate) fn reduce(
             } else {
                 NativeCommand::ClearSelection
             };
-            let mut result =
-                bridge.with_native_document_receipt(engine, &action.context, |revision| {
-                    view::apply(engine, world, &action.context, revision, command)
-                })?;
-            if body_context {
-                result["status_message"] = json!("Use Design History for feature actions.");
-            }
-            Ok(result)
+            bridge.with_native_document_receipt(engine, &action.context, |revision| {
+                view::apply(engine, world, &action.context, revision, command)
+            })
         }
         BrowserCommand::Expand(_) => {
             let mut state = world.resource_mut::<Browser>();

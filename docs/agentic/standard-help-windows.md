@@ -116,6 +116,12 @@ On a separate copy, edit the hole to 5.8 mm. Choose a descriptive document name,
 
 `standard_help_save_recovery` uses native file commands and the close dialog at 150% in the light theme. It checks a long name and a short replacement, a refused save, the unsaved edit and both original files. The operating system's file picker and overwrite confirmation still need separate review.
 
+### Follow the inputs before editing
+
+With Annie off, right-click a body in the Browser or press **Shift+F10** on its row. The trace starts at the last successful active step that wrote to this body. A body can have several operations. This lookup alone cannot identify the creator of a particular face. From a timeline entry choose **Trace dependencies**. Follow **Needs** to a prerequisite or **Used by** to a direct consumer. **Back** retraces the path, **Close** dismisses the trace and **Find step** selects and reveals the displayed entry without moving the cursor.
+
+These links use the engine’s ordering rules. They include steps outside the current build and distinguish suppressed, rolled-back and failed entries. They cannot establish all geometric consequences or guarantee that a move will rebuild. With Annie enabled, **Ask here → History** starts with the first active failure, a selected step or a stopped cursor before considering the picked body. [Try a change that preserves the entrance diameter but closes the exit](../../assets/annie/learning/tutor/shape.md#what-has-to-come-first). The earlier Windows evidence covers the original menus. The new trace still needs a native walkthrough.
+
 ### When a feature refuses to move
 
 On a **copy** of the fitting sample, right-click **Hole1** at the end of Design History. Which feature provides the face that carries the hole? Try **Move earlier** once. Extrude1 has to create the solid first. **Close menu** returns to Hole1. Check for 3/3 and measure the rim again. An unchanged diameter alone cannot establish that the order stayed the same.

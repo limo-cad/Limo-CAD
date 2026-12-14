@@ -634,6 +634,12 @@ impl NativeEngineHost {
             .units
     }
 
+    /// Read on request, without moving the build cursor or replaying a feature.
+    pub fn history_links(&self) -> limo_cad_sketch::HistoryLinks {
+        let workspace = self.inner.lock().expect("engine lock poisoned");
+        workspace.active().manager.history_links()
+    }
+
     /// Undo/Redo button availability does not need to copy feature payloads.
     pub fn document_history_position(&self) -> (usize, usize) {
         let workspace = self.inner.lock().expect("engine lock poisoned");

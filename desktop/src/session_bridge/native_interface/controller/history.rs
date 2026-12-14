@@ -7,6 +7,18 @@ use limo_cad_interface::{ControlInput, KeyChord};
 use workspace::DocumentReceipt;
 mod drag;
 mod panel;
+mod trace;
+pub(super) use trace::body_history;
+
+pub(super) fn trace_step(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: DocumentReceipt,
+    id: u64,
+) -> Result<Value, String> {
+    trace::act(world, engine, bridge, receipt, trace::Action::Open(id))
+}
 #[cfg(test)]
 mod tests;
 pub(super) use drag::{cancel_drag, pointer, tick};
@@ -76,6 +88,7 @@ pub(super) fn shortcut_action(
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum HistoryCommand {
     Select(u64),
+    Trace(trace::Action),
     Edit(u64),
     Rename(u64),
     RenameValue(u64),
@@ -107,6 +120,7 @@ struct History {
     snapshot: Option<(DocumentReceipt, Arc<FeatureTree>)>,
     selected: Option<u64>,
     menu: Option<Target>,
+    trace: Option<trace::Trace>,
     delete: Option<Target>,
     rename: Option<Rename>,
     error: Option<String>,
@@ -201,6 +215,7 @@ pub(super) fn escape(world: &mut World) {
     cancel_drag(world);
     if let Some(mut state) = world.get_resource_mut::<History>() {
         state.menu = None;
+        state.trace = None;
         state.delete = None;
         state.rename = None;
         state.error = None;
@@ -401,6 +416,10 @@ pub(crate) fn reduce(
         HistoryCommand::Select(id) => {
             world.resource_mut::<History>().selected = Some(id);
             Ok(json!({"selected_feature_id":id}))
+        }
+        HistoryCommand::Trace(action_kind) => {
+            let receipt = bridge.native_document_receipt(engine, &action.context)?;
+            trace::act(world, engine, bridge, receipt, action_kind)
         }
         HistoryCommand::Edit(id) => edit(world, handle, engine, bridge, action, id),
         HistoryCommand::Rename(id) => {
