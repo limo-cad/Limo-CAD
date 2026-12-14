@@ -79,6 +79,10 @@ pub(crate) enum Action {
 }
 
 impl Action {
+    pub(crate) fn navigation_help() -> Self {
+        Self::Directory(directory::Choice::Guide("navigate"))
+    }
+
     pub(crate) fn view_help(print: bool) -> Self {
         Self::Directory(directory::Choice::Guide(if print {
             "print_prep"
