@@ -2821,14 +2821,18 @@ fn synchronize(
         .then(|| Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)));
     section_review::synchronize(world, camera, services, &owner, (width, height), sidebar)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    let browser_visible =
-        !assembly::active(world) && workbench::workspace(world) == workbench::Workspace::Solid;
+    let editing_on_left = feature::panel::covers_browser(world);
+    let browser_visible = !editing_on_left
+        && !assembly::active(world)
+        && workbench::workspace(world) == workbench::Workspace::Solid;
     annie_cloud::poll(world, services);
     let annie_enabled = annie_cloud::enabled(world);
     // The appearance editor occupies the usual resting place. The local
     // answer and the comparison both make that space available again.
-    let show_companion =
-        annie_enabled && !body_appearance::editing(world) && history::modal(world).is_none();
+    let show_companion = annie_enabled
+        && !editing_on_left
+        && !body_appearance::editing(world)
+        && history::modal(world).is_none();
     native_viewport::set_annie_enabled(world, show_companion);
     if let Some(annie) = &state.annie {
         annie.feed.creative.configure(

@@ -35,6 +35,7 @@ struct PanelWidgets {
     controls: HashMap<String, (Entity, FeatureCommand)>,
     labels: HashMap<String, Entity>,
     area: Area,
+    left: bool,
     scroll: f32,
     max_scroll: f32,
     focus_signature: Option<String>,
@@ -52,6 +53,20 @@ fn node(x: f32, y: f32, width: f32, height: f32) -> Node {
         justify_content: JustifyContent::Center,
         ..default()
     }
+}
+
+pub(crate) fn covers_browser(world: &World) -> bool {
+    world
+        .get_resource::<PanelWidgets>()
+        .is_some_and(|s| s.left && s.root.is_some())
+}
+
+pub(super) fn switch_side(world: &mut World) -> Result<(), String> {
+    let mut state = world
+        .get_resource_mut::<PanelWidgets>()
+        .ok_or("The feature panel is not rendered")?;
+    state.left = !state.left;
+    Ok(())
 }
 
 pub(crate) fn scroll_by(world: &mut World, delta: f32) -> Result<(), String> {
@@ -172,9 +187,24 @@ fn synchronize_owned(
             world.despawn(root);
         }
         *state = PanelWidgets::default();
+        // A history edit already has a profile. Leave the centre of the
+        // viewport clear on compact windows without moving the camera.
+        state.left = area.x < 720.
+            && panel
+                .as_ref()
+                .is_some_and(|p| p.kind == super::SolidFormKind::Extrude)
+            && world
+                .get_resource::<super::NativeFeature>()
+                .and_then(|s| s.editor.as_ref())
+                .is_some_and(|e| e.form.is_feature_edit());
     }
     let Some(mut panel) = panel else {
         return Ok(());
+    };
+    let area = if state.left {
+        Area { x: 8., ..area }
+    } else {
+        area
     };
     translated::apply(world, &mut panel);
     if [area.x, area.y, area.width, area.height]
@@ -854,13 +884,45 @@ fn synchronize_owned(
         BackgroundColor(theme.header),
         BorderColor::all(theme.edge),
     ));
-    let apply_width =
-        footer_button_width(translated::caption(world, "apply").unwrap_or("OK"), width);
+    let can_move = panel.kind == super::SolidFormKind::Extrude && width >= 208.;
+    let button_space = if can_move { width - 40. } else { width };
+    let apply_width = footer_button_width(
+        translated::caption(world, "apply").unwrap_or("OK"),
+        button_space,
+    );
     let cancel_width = footer_button_width(
         translated::caption(world, "cancel").unwrap_or("Cancel"),
-        width,
+        button_space,
     );
     let apply_x = width - 16. - apply_width;
+    if can_move {
+        let mut placement = InterfaceControl::button(
+            panel.kind.group(),
+            if state.left {
+                "Move feature panel right"
+            } else {
+                "Move feature panel left"
+            },
+        );
+        placement.disabled = panel.busy;
+        let room = apply_x - 8. - cancel_width - 18.;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "panel-side",
+            root,
+            camera,
+            placement,
+            node(10., height - 36., room.min(100.), 28.),
+            FeatureCommand::Control {
+                form_id: panel.form_id,
+                action: FeatureControl::SwitchSide,
+            },
+            theme,
+            &assets,
+        )?;
+    }
     let mut cancel =
         InterfaceControl::button(panel.kind.group(), format!("Cancel {}", panel.kind.label()));
     if let Some(caption) = translated::caption(world, "cancel") {
@@ -1013,6 +1075,7 @@ fn widget(
     assets: &ViewportUiAssets,
 ) -> Result<(), String> {
     live.insert(key.into());
+    let wide_caption = matches!(node.width, Val::Px(w) if w >= 86.);
     node.border = UiRect::all(px(1.));
     node.border_radius = BorderRadius::all(px(4.));
     node.padding = UiRect::axes(px(7.), px(3.));
@@ -1144,6 +1207,13 @@ fn widget(
         Some("OK")
     } else if key == "cancel" {
         Some("Cancel")
+    } else if key == "panel-side" {
+        Some(match (state.left, wide_caption) {
+            (true, true) => "Move right",
+            (false, true) => "Move left",
+            (true, false) => "→",
+            (false, false) => "←",
+        })
     } else if key == "scroll-up" {
         Some("↑")
     } else if key == "scroll-down" {
@@ -1166,7 +1236,7 @@ fn widget(
         interface_shell::primary_button(world, entity);
         interface_shell::caption_weight(world, entity, FontWeight::SEMIBOLD);
     }
-    if matches!(key, "apply" | "cancel") {
+    if matches!(key, "apply" | "cancel" | "panel-side") {
         interface_shell::caption_size(world, entity, 12.);
         interface_shell::center_caption(world, entity);
     }
@@ -1401,6 +1471,15 @@ fn floating_distance(
         min_y,
         (canvas.y as f32 + canvas.height as f32 - 42.).max(min_y),
     );
+    let (x, y) = if state.left {
+        let start = (area.x + area.width) as f32 + 10.;
+        if start + frame_width + 8. > (canvas.x + canvas.width) as f32 {
+            return Ok(());
+        }
+        (start, min_y)
+    } else {
+        (x, y)
+    };
     let frame_key = "distance-overlay-frame";
     labels.insert(frame_key.into());
     let frame = *state

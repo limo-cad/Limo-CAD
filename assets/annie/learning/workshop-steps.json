@@ -27,7 +27,7 @@
     "An 8 mm axle must go through an 8 mm thick guide. Three guides have the same 8.3 mm opening underneath. Can we send all three? Point to the place you would check first.",
     "Open GuideB. Choose Bottom. In Measure pick the round rim and choose Pin gap. Look for an exit or a floor. Close Measure. Right-click Body1 to trace the steps.",
     "Try a tube with a card over one end. From the open end you still see a circle. Find the start of the cut on the sheet. Does it travel toward the new material?",
-    "GuideB has a floor. Hole1 says Through all. Follow Needs to Extrude1, choose Edit and change 10.5 to 8 mm. Apply. Look from both ends, then check the rim again.",
+    "GuideB has a floor. Hole1 says Through all. Follow Needs to Extrude1, choose Edit and change 10.5 to 8 mm. Choose OK. Look from both ends, then check the rim again.",
     "Try GuideA and GuideC. What if both have a way out? Can you send both? Show a partner what to measure before you choose. You can reject both if you explain why.",
     "Both have an exit. GuideC is 8 mm thick. GuideA is 7.25 mm, so it falls short by 0.75 mm. Try a copy at 8 mm, then at 9 mm. Recheck both ends."
   ],

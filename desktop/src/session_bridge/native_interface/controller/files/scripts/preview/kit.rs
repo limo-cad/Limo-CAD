@@ -196,10 +196,10 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         save_kit(&root).unwrap();
         let folder = root.join("Annie Cart Shop");
-        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 19);
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), KIT.len());
         assert_eq!(
             summary(),
-            "26 pages  ·  13 editable designs  ·  5 print meshes"
+            "26 pages  ·  16 editable designs  ·  5 print meshes"
         );
         for name in [
             "OpeningA.limo",
