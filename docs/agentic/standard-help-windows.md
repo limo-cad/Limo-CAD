@@ -97,6 +97,17 @@ Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Sta
 | Design History at 3/3 | Step back once with Previous feature. At 2/3 the circular rim is gone. Next feature restores the 3.15 mm radius. | If a body is visible but a hole is missing, check the history position. Return to the end and remeasure before cutting again. |
 | Optional Annie → Ask here | Last measure → Explain the digits explains the report on this revision. A separate fit question needs a live inner rim. [Check the selected edge and pin allowance](../qualification/annie/help/compact-fit.png). | A report alone cannot establish a bore. Close the answer, pick the inner rim in the document and ask again. Stop voice or switch documents. A revision change retires the old reading. |
 
+### Look inside without making a cut
+
+Open a copy of [the fitting sample](../../examples/annie/print-fit.limo) with Annie off. **Help → Find a tool → look inside** opens a bracket example. In **Instructions**, focus the text and press **End** to see the comparison. To check your own part, close Help and choose **Check → Section Analysis**. There is also a direct ribbon button when it fits.
+
+1. Choose **XY**. Put **Offset Z** halfway up the 8 mm plate, at 4 mm. Set **Probe Y** to 10 mm. **2D diagram** shows where the line crosses material. Use **Back to cut** in the compact view. Flip **Keep side**. The visible half changes. The probe still crosses the same material.
+2. The nominal walls each measure (30 − 6.3) ÷ 2 = 11.85 mm. One Windows reading gave 11.850 and 11.858 mm. The probe follows straight segments sampled along curves. Check the actual hole size and position before acting on that small difference.
+3. Keep the plane fixed. Move only **Probe Y** to 6 mm. One 30 mm interval appears. The line now misses the hole by 0.85 mm. [Which of two different openings will interrupt the line at 7 mm?](../../assets/annie/learning/tutor/fit.md#can-a-line-miss-a-hole)
+4. Set **Offset Z** to 12 mm. There is no section and no current SVG. Drag the slider inside or enter 4 mm. If **Bodies** is empty, choose a body and **Done**. Close Section Analysis. The Browser returns with the original solid and all three history entries.
+
+The Windows cases `standard_help_section_analysis` and `standard_help_section_transfer` exercise the menu and direct button, the diagram, recovery and unchanged designs. They check when copying is available without using the clipboard. A previous version closed the new panel while dismissing the menu and hid the diagram at 175%. A reported activation alone could miss both failures.
+
 ### Keep an edit after a save refusal
 
 On a separate copy, edit the hole to 5.8 mm. Choose a descriptive document name, then try saving to an occupied path without giving overwrite approval. If you close the changed document, choose **Cancel** to return to the edit. Choose a fresh filename, save there and check the diameter again.

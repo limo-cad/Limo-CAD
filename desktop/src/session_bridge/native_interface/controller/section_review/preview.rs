@@ -153,6 +153,28 @@ impl Worker {
     }
 }
 
+fn probe_message(report: &SectionReview) -> String {
+    let axis = report.request.plane.labels()[0];
+    let spans = &report.probe_spans;
+    if spans.is_empty() {
+        return "No material on this probe line. Try another coordinate.".into();
+    }
+    // Three places distinguish nearby samples. They do not certify wall
+    // thickness to the nearest micron, even for a perfectly round opening.
+    let lengths = spans
+        .iter()
+        .take(3)
+        .map(|span| format!("{:.3} mm", span.length_mm))
+        .collect::<Vec<_>>()
+        .join("  ·  ");
+    let count = match spans.len() {
+        1 => "1 solid span".to_string(),
+        n @ 2..=3 => format!("{n} solid spans"),
+        n => format!("First 3 of {n} solid spans"),
+    };
+    format!("Sampled along {axis} · {count}\n{lengths}")
+}
+
 fn adopt(
     state: &mut State,
     services: &NativeServices,
@@ -194,22 +216,13 @@ fn adopt(
             state.finished_generation = Some(completed.generation);
             state.message = match report.outcome {
                 SectionOutcome::NoIntersection => {
-                    "Plane does not intersect the selected bodies.".into()
+                    "The plane misses the part. Drag the slider inside.".into()
                 }
                 SectionOutcome::BoundaryContact => {
                     "Plane touches a boundary. Move inside to reveal a section.".into()
                 }
                 SectionOutcome::MaterialSection if report.request.probe_mm.is_some() => {
-                    if report.probe_spans.is_empty() {
-                        "No material at this probe coordinate.".into()
-                    } else {
-                        report
-                            .probe_spans
-                            .iter()
-                            .map(|span| format!("{:.3} mm", span.length_mm))
-                            .collect::<Vec<_>>()
-                            .join(" · ")
-                    }
+                    probe_message(&report)
                 }
                 SectionOutcome::MaterialSection if report.request.include_cutaway => {
                     "Drag the bar to move the cut. Orange faces show the section.".into()

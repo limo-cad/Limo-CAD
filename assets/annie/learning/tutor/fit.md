@@ -42,6 +42,20 @@ Draw a round door on scrap paper and stretch a straight strip between two points
 
 **What if my pin measures 6.08?** Draw a line with endpoints 6.00 and 6.30. Mark 6.08. “Your pin used up eight of our thirty hundredths.” The remaining 0.22 mm compares a measured pin to a **planned** opening. Cover the mouth of the paper opening with a second, smaller paper opening halfway along the path. A single measurement at the mouth cannot settle the actual trip.
 
+### Can a line miss a hole?
+
+After C1, use a copy of [the fitting sample](../../../../examples/annie/print-fit.limo). Decide whether to move the hole. Start with the big paper circle and a straight strip. “Show me a path across the paper that misses the door. Does the door go away?” A child can slide the strip, point or trace a path with a finger. Ask a second person to predict what a line through the middle will find before it moves.
+
+**Try it.** Open **Check → Section Analysis**. Choose XY and set Offset Z to 4 mm. Set Probe Y to 10 mm, then to 6 mm. Use **2D diagram** to see the probe. On a short display, **Back to cut** returns to the settings. The numbers describe the material along the line. Let the learner argue that the hole is gone or that the line missed it. “What could we change to tell those ideas apart?”
+
+**If stuck**, point to the probe line. If that is not enough, trace just the solid stretches and skip the opening. For a demonstration, move the strip from the middle until it clears the circle, then move it back. Record the help and leave the next prediction to the learner.
+
+**Partner check.** The hole is centered at (15, 10) mm, with a 3.15 mm radius. Through the center each wall measures 15 − 3.15 = 11.85 mm by design. At Y = 6 the line runs 4 mm from the center and all 30 mm are solid. A sampled outline may make equal walls look slightly different. Before moving the hole, check its center and diameter. Neither a continuous line nor a tiny difference settles the question.
+
+**Fresh job.** Read just the question aloud. On copies of [Opening A](../../../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../../../examples/annie/rounding/OpeningB.limo), which opening interrupts the line at Y = 7 mm? Ask for a prediction and a way to check. Keep Z = 4 mm. Both diameters can display as 6 mm. The line is 3 mm from the center. A has a 2.95 mm radius, so the line misses it. B has a 3.05 mm radius, so the line crosses it. The short gap in B is a chord. The gap is only 1.10 mm by design. Slide the line toward the center to see it grow to the diameter. For a stretch, choose a line that crosses both openings and explain why. Use the [partner record](../output/pdf/partner-record.pdf) to distinguish a fresh explanation from a repeat of the demonstration.
+
+**Why the last digits can disagree.** Even with the hole in the right place, a section probe can read close to 1.00 mm across B here. It follows short straight pieces that approximate the circle. Near the rim, a tiny change to the curve can move the ends of a nearly tangent line a long way. Check the hole diameter and the distance from the center. Let a learner challenge the reading and explain which check they trust.
+
 ### A hole that lost its exit
 
 Use a separate copy of the 6.3 mm guide after C1. Predict first. “I’m going to add a thin layer of material to the block. Will the pin still get through? Can you show me where we should look?”

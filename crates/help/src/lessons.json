@@ -1238,7 +1238,7 @@
     "action.construction_visibility.restore": "Show all references",
     "step.construction_visibility.restore": "Restore",
     "section_analysis.title": "Inspect the bracket with a section",
-    "section_analysis.summary": "Look through the upright, reverse the retained half, then close the temporary view.",
+    "section_analysis.summary": "Look inside a solid. Reverse the cutaway to check the same wall from the other side.",
     "section_analysis.prerequisite": "A 32 × 44 × 40 mm bracket with 8 mm walls is already prepared. Section analysis creates no feature.",
     "section_analysis.instructions": [
       "Open Section analysis and choose the prepared bracket body.",

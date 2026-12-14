@@ -4326,6 +4326,203 @@ fn standard_help_navigation() {
     });
 }
 
+fn section_field(t: &mut Trial, label: &str, value: &str) {
+    let field = t
+        .control(&[label], None)
+        .unwrap_or_else(|| panic!("Missing {label}"));
+    t.ui("set_value", json!({"target":field,"value":value}));
+}
+
+fn section_ready(t: &mut Trial) {
+    // Export availability is fenced by the completed generation. Don't copy.
+    let end = Instant::now() + Duration::from_secs(12);
+    while t.control(&["Copy section SVG"], None).is_none() {
+        assert!(
+            Instant::now() < end,
+            "Section did not finish: {:?}",
+            t.controls()
+        );
+        pause(125);
+    }
+}
+
+fn section_article(t: &mut Trial) {
+    t.click(&["Help"]);
+    t.click(&["Find a tool"]);
+    let wanted = "Solid · Inspect the bracket with a section";
+    for query in ["look inside", "cutaway", "section analysis"] {
+        let field = t.control(&["Search Help"], Some("textbox")).unwrap();
+        t.ui("set_value", json!({"target":field,"value":query}));
+        pause(250);
+        assert!(t.control(&[wanted], None).is_some(), "{query}");
+        let docs = t.tool(
+            "cad_help",
+            json!({"action":"search","query":query,"limit":5}),
+        );
+        assert!(
+            docs["hits"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|h| h["id"] == "concepts.show-me-section-analysis"),
+            "{query}"
+        );
+    }
+    t.click(&[wanted]);
+    t.click(&["Instructions"]);
+    let target = t
+        .control(
+            &["Inspect the bracket with a section: Instructions"],
+            Some("region"),
+        )
+        .unwrap();
+    let result = t.ui("key", json!({"target":target,"key":"End"}));
+    assert!(result["value"]["help_scroll"].as_f64().unwrap() > 0.);
+    t.capture("section-answer");
+    t.click(&["Back to guided examples"]);
+    assert!(t.control(&[wanted], None).is_some());
+    t.click(&["Clear"]);
+    t.click(&["Back to Help"]);
+    t.click(&["Close example"]);
+}
+
+fn section_spans(t: &mut Trial, id: &Value, probe: f64, above: bool) -> Vec<Value> {
+    let report = t.tool(
+        "solid_section_review",
+        json!({"body_id":id,"plane":"xy","offset_mm":4.,"probe_mm":probe,"keep_positive":above}),
+    );
+    report["probe_spans"].as_array().unwrap().clone()
+}
+
+#[test]
+#[ignore = "Section Analysis from the compact Check menu and the direct button on disposable coupons"]
+fn standard_help_section_analysis() {
+    for (theme, scale) in [("light", 1.75), ("dark", 1.5), ("dark", 1.0)] {
+        private_display("print-fit", theme, scale, |t| {
+            let before = t.model();
+            let plate = t.scene();
+            if scale == 1.75 {
+                section_article(t);
+            }
+            if scale == 1.0 {
+                t.click(&["Section Analysis"]);
+            } else {
+                let entry = section_menu(t);
+                t.ui("click", json!({"target":entry}));
+            }
+            section_ready(t);
+            assert!(t.control(&["Close section analysis"], None).is_some());
+            assert!(t.control(&["Section Analysis"], Some("menuitem")).is_none());
+            section_field(t, "Section plane", "xy");
+            section_ready(t);
+            section_field(t, "Probe Y coordinate (optional)", "10");
+            section_ready(t);
+            t.click(&["Show or hide section diagram"]);
+            section_ready(t);
+            t.capture("section-centre");
+            let centre = section_spans(t, &plate["id"], 10., false);
+            assert_eq!(centre.len(), 2);
+            // Nominal (30 - 6.3)/2. These are intersections with the
+            // sampled contours, which need not hit both extrema exactly.
+            for span in &centre {
+                assert!((span["length_mm"].as_f64().unwrap() - 11.85).abs() < 0.011);
+            }
+            if scale > 1.0 {
+                assert!(t.control(&["Retained side"], None).is_none());
+                assert!(t.control(&["Body1"], None).is_none());
+            }
+            t.click(&["Show or hide section diagram"]);
+            section_ready(t);
+            section_field(t, "Retained side", "positive");
+            section_ready(t);
+            t.capture("section-reverse");
+            assert_eq!(section_spans(t, &plate["id"], 10., true), centre);
+            section_field(t, "Probe Y coordinate (optional)", "6");
+            section_ready(t);
+            t.capture("section-miss");
+            let spans = section_spans(t, &plate["id"], 6., true);
+            assert_eq!(spans.len(), 1);
+            assert_eq!(spans[0]["length_mm"], 30.);
+            let offset = "Z offset (document units or explicit mm/in)";
+            section_field(t, offset, "12 mm");
+            pause(850);
+            t.capture("section-outside");
+            assert!(t
+                .control(&["Copy section SVG", "Show or hide section diagram"], None)
+                .is_none());
+            section_field(t, offset, "4 mm");
+            section_ready(t);
+            t.click(&["Choose section bodies"]);
+            t.click(&["Clear"]);
+            pause(400);
+            t.capture("section-empty");
+            assert!(t.control(&["Copy section SVG"], None).is_none());
+            t.click(&["Select all"]);
+            t.click(&["Done"]);
+            section_ready(t);
+            t.click(&["Close section analysis"]);
+            pause(350);
+            assert!(t.control(&["Body1"], None).is_some());
+            assert!(t.control(&["Close section analysis"], None).is_none());
+            assert_eq!(t.model(), before);
+            assert_eq!(t.scene(), plate);
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
+fn section_menu(t: &mut Trial) -> Value {
+    let current = t.ui("inspect", json!({}));
+    let group = group_control(&current["ui"], "Check");
+    t.ui("key", json!({"target":group["id"],"key":"Enter"}));
+    pause(350);
+    t.control(&["Section Analysis"], Some("menuitem"))
+        .expect("Section in Check")
+}
+
+#[test]
+#[ignore = "Try the same off-center probe on two saved designs whose rounded diameters agree"]
+fn standard_help_section_transfer() {
+    for (part, diameter) in [("rounding/OpeningA", 5.9), ("rounding/OpeningB", 6.1)] {
+        private_display(part, "light", 1.75, |t| {
+            let before = t.model();
+            let plate = t.scene();
+            assert_eq!(before["holes"][0]["diameter"], diameter);
+            let entry = section_menu(t);
+            t.ui("key", json!({"target":entry,"key":"Enter"}));
+            section_ready(t);
+            section_field(t, "Section plane", "xy");
+            section_ready(t);
+            section_field(t, "Probe Y coordinate (optional)", "7");
+            section_ready(t);
+            t.click(&["Show or hide section diagram"]);
+            section_ready(t);
+            t.capture("section-transfer");
+            let spans = section_spans(t, &plate["id"], 7., false);
+            // Center Y=10. The near-tangent chord is neither the diameter nor
+            // the available clearance. Sampling magnifies error near tangency.
+            if diameter < 6.0 {
+                assert_eq!(spans.len(), 1);
+                assert_eq!(spans[0]["length_mm"], 30.);
+            } else {
+                assert_eq!(spans.len(), 2);
+                let gap =
+                    spans[1]["start_mm"].as_f64().unwrap() - spans[0]["end_mm"].as_f64().unwrap();
+                let chord = 2. * ((diameter / 2.0_f64).powi(2) - 9.).sqrt();
+                eprintln!("Probe at Y7 gave {gap} mm across a nominal {chord} mm chord");
+                // For this round bore, compare to an inscribed contour
+                // inset by the requested 0.01 mm deflection.
+                let inner = 2. * ((diameter / 2. - 0.01).powi(2) - 9.).sqrt();
+                assert!(gap >= inner - 1e-6 && gap <= chord + 1e-6);
+            }
+            t.click(&["Close section analysis"]);
+            assert_eq!(t.model(), before);
+            assert_eq!(t.scene(), plate);
+            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        });
+    }
+}
+
 fn open_history_menu(t: &mut Trial, label: &str) {
     let target = t.control(&[label], None).expect("feature chip");
     t.ui("context_menu", json!({"target":target}));
