@@ -320,7 +320,7 @@ pub(in super::super) fn paint(
     )?;
     p.text(
         "study-time-caption",
-        &format!("{:.2}s", s.time),
+        &format!("{:.3}s", s.time),
         (width - 65., y, 51., 28.),
         10.,
     );
@@ -504,13 +504,58 @@ pub(in super::super) fn paint(
             }
             y += 52.;
         } else {
-            let col = (width - 126.) / 2.;
+            use limo_cad_sketch::MotionCoordinateDto::*;
+            let value = match d.record.coordinate {
+                PrimaryLinear | SecondaryLinear => "SLIDE (mm)",
+                PrimaryAngle | SecondaryAngle | TertiaryAngle => "ANGLE (°)",
+            };
+            let status = if let Some(e) = &s.evaluation {
+                let reason = if e.stopped_by_contact.is_some() {
+                    "Contact stop"
+                } else {
+                    "Preview"
+                };
+                format!("{reason} at {:.3} s", e.sample.time_seconds)
+            } else if invalid {
+                "Fix the study before previewing".into()
+            } else if dirty {
+                "Apply sorts keys by time".into()
+            } else if !d.record.enabled {
+                "Driver is off".into()
+            } else {
+                "View the assembly at a key".into()
+            };
             p.text(
-                &format!("{key}-labels"),
-                "TIME (s)       VALUE          INTERPOLATION",
-                (14., y, width - 28., 18.),
-                8.,
+                &format!("{key}-preview"),
+                &status,
+                (14., y, width - 90., 28.),
+                10.,
             );
+            button(
+                p,
+                (
+                    &format!("{key}-stop"),
+                    &format!("End driver {id} preview"),
+                    "Stop",
+                ),
+                Action::Stop,
+                (width - 70., y, 56.),
+                blocked || s.original.is_none(),
+                Field::None,
+                None,
+            )?;
+            y += 32.;
+            let col = (width - 168.) / 2.;
+            for (i, (label, x, w)) in [
+                ("TIME (s)", 14., col),
+                (value, 18. + col, col),
+                ("INTERPOLATION", 22. + 2. * col, 78.),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                p.text(&format!("{key}-labels-{i}"), label, (x, y, w, 18.), 8.);
+            }
             y += 18.;
             for (index, k) in d.keys.iter().enumerate() {
                 let row = format!("{key}-key-{index}");
@@ -541,6 +586,21 @@ pub(in super::super) fn paint(
                     &format!("{prefix} interpolation"),
                     (22. + 2. * col, y, 64.),
                     blocked,
+                )?;
+                button(
+                    p,
+                    (
+                        &format!("{row}-view"),
+                        &format!("View driver {id} keyframe {} at {} s", index + 1, k.time),
+                        "View",
+                    ),
+                    Action::KeyPose(id, index),
+                    (width - 78., y, 38.),
+                    blocked || dirty || !d.record.enabled,
+                    Field::None,
+                    Some(s.evaluation.as_ref().is_some_and(|e| {
+                        form::number(&k.time).ok() == Some(e.sample.time_seconds)
+                    })),
                 )?;
                 button(
                     p,

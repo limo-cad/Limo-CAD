@@ -136,6 +136,13 @@ struct Card {
     visual: Visual,
 }
 
+#[derive(PartialEq, Clone, Copy)]
+struct SweepControls {
+    generation: u64,
+    before: bool,
+    flag: bool,
+}
+
 #[derive(PartialEq)]
 struct Visual {
     bounds: Rect,
@@ -147,7 +154,7 @@ struct Visual {
     turn: Option<bench::Turn>,
     inspectable: bool,
     last_cut: bool,
-    sweep: bool,
+    sweep: Option<SweepControls>,
     openings: bool,
     restored_rim: bool,
     wheel_order: bool,
@@ -1245,7 +1252,15 @@ impl State {
             openings: step == Some(Step::Inspect) && tutor.is_some_and(|a| a.ladder()),
             local: local.is_some(),
             last_cut: local.as_ref().is_some_and(|(a, _, _)| a.cut.is_some()),
-            sweep: local.as_ref().is_some_and(|(a, _, _)| a.sweep.is_some()),
+            sweep: local.as_ref().and_then(|(answers, _, _)| {
+                answers.sweep.as_ref()?;
+                let study = assembly::sweep(world, owner, generation)?;
+                Some(SweepControls {
+                    generation: study.generation,
+                    before: study.report.previous_sample.is_some(),
+                    flag: study.report.first_flag.is_some(),
+                })
+            }),
             turn,
             inspectable: if let Some((answers, _, _)) = &local {
                 answers.selection.is_some()

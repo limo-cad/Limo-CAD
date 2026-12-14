@@ -35,6 +35,7 @@ pub(crate) enum Action {
     Law(u64, bool),
     AddKey(u64),
     DeleteKey(u64, usize),
+    KeyPose(u64, usize),
     Choice(Choice),
     Select(Choice, String),
     Play,
@@ -536,6 +537,20 @@ pub(super) fn reduce(
             restore(world, s, owner)?;
             s.changed(a);
             return Ok(json!({"reverted":true}));
+        }
+        Action::KeyPose(id, index) => {
+            let f = s.form.as_ref().ok_or("Choose a study")?;
+            if f.value(a)? != f.original {
+                return Err("Apply or revert changes before viewing a keyframe".into());
+            }
+            let d = f.driver(id)?;
+            if d.is_motor || !d.record.enabled {
+                return Err("Choose an enabled keyframe driver".into());
+            }
+            let time = form::number(&d.keys.get(index).ok_or("Keyframe missing")?.time)?;
+            s.started = None;
+            s.next_frame = None;
+            return evaluate(world, owner, revision, s, time);
         }
         Action::Play => {
             let f = s.form.as_ref().ok_or("Create a study")?;
