@@ -179,6 +179,7 @@ pub(super) struct Answers {
     display: Option<Response>,
     history: Response,
     trace: Option<u64>,
+    cut_end: Option<(u64, Response)>,
     pub(super) cut: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -307,6 +308,15 @@ impl Answers {
         if page == Local::LastCut && topic.is_none() && self.cut.is_some() {
             return Some(Turn::Gap);
         }
+        if topic == Some(Topic::Reply)
+            && match query {
+                Query::Lesson("cut_end") => self.cut_end.is_some(),
+                Query::Lesson("history" | "missing") => self.trace.is_some(),
+                _ => false,
+            }
+        {
+            return Some(Turn::Trace);
+        }
         if page == Local::History && topic.is_none() && self.trace.is_some() {
             return Some(Turn::Trace);
         }
@@ -372,6 +382,11 @@ impl Answers {
                 .display
                 .clone()
                 .unwrap_or_else(|| simple("try_precision")),
+            Query::Lesson("cut_end") => self
+                .cut_end
+                .as_ref()
+                .map(|(_, answer)| answer.clone())
+                .unwrap_or_else(|| simple("cut_caution")),
             Query::Lesson("history" | "missing") => self.history.clone(),
             Query::Reading { .. }
             | Query::Size(Size::Pin, _)
@@ -418,6 +433,36 @@ fn trace_history(
         .as_ref()
         .and_then(|s| links.last_active_writer.get(&s.body_id))
         .copied();
+    // Compare two independent facts about the same body. Matching the
+    // diameter never proves which operation authored the selected edge.
+    if let (Some(id), Some(circle)) = (writer, answers.circle) {
+        if let Some(limo_cad_sketch::HistorySetting::Hole { diameter, extent }) =
+            links.settings.get(&id)
+        {
+            if let Some(path) = circle
+                .channel
+                .filter(|_| (*diameter - circle.radius * 2.).abs() <= 1e-6)
+            {
+                use limo_cad_solid::HoleExtent;
+                let (key, distance) = match (extent, path) {
+                    (HoleExtent::ThroughAll, Channel::Floor(d)) => ("through_floor", d),
+                    (HoleExtent::ThroughAll, Channel::Exit(d)) => ("through_exit", d),
+                    (HoleExtent::Distance { .. }, Channel::Floor(d)) => ("depth_floor", d),
+                    (HoleExtent::Distance { .. }, Channel::Exit(d)) => ("depth_exit", d),
+                };
+                let travel = if distance >= 0.001 {
+                    (distance * 1000.).round() / 1000.
+                } else {
+                    distance
+                };
+                let mut vars = vec![("{travel}", mm(travel))];
+                if let HoleExtent::Distance { depth } = extent {
+                    vars.push(("{request}", mm(*depth)));
+                }
+                answers.cut_end = Some((id.0, card(key, answers.pick.text.body_id, &vars)));
+            }
+        }
+    }
     let active = || {
         tree.features
             .iter()
@@ -801,6 +846,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         pick: simple("none"),
         history,
         trace: None,
+        cut_end: None,
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
@@ -1158,11 +1204,16 @@ pub(super) fn act(
             });
         }
         if action == Local::Trace {
-            let feature = world
-                .resource::<Session>()
-                .answers
-                .trace
-                .ok_or("Choose a step in Design History")?;
+            let answers = &world.resource::<Session>().answers;
+            let from_rim = world.get_resource::<Interaction>().is_some_and(|i| {
+                i.topic == Some(Topic::Reply) && matches!(i.query, Query::Lesson("cut_end"))
+            });
+            let feature = if from_rim {
+                answers.cut_end.as_ref().map(|(id, _)| *id)
+            } else {
+                answers.trace
+            }
+            .ok_or("Choose a step in Design History")?;
             return history::trace_step(world, engine, bridge, receipt, feature);
         }
         if action == Local::Measure {

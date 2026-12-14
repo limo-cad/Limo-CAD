@@ -1,6 +1,13 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "cut_end": [
+      "why is there a floor", "why is there still a floor", "why is my hole blocked",
+      "why is the hole blocked", "why does the pin stop", "why did the pin stop",
+      "does through all mean it goes through", "why didnt through all work",
+      "why is it blind", "why is this hole blind", "why is there a cap",
+      "why is my hole blind", "why doesnt it go all the way through"
+    ],
     "mass": [
       "how heavy", "what would it weigh", "how much does it weigh", "what does it weigh",
       "how much will it weigh", "what is its mass", "compare materials", "compare mass",
@@ -174,6 +181,31 @@
       "title": "Looking along the axis",
       "observation": "This edge is a circle {diameter} mm across. Your view can hide part of it. A circle could also be the top of a post.",
       "action": "Which way will the rim look thinner? Try a tilt. Use Measure pick to check the diameter."
+    },
+    "through_floor": {
+      "title": "Through all, but a floor?",
+      "observation": "The last step on this body says Through all. I found a floor about {travel} mm in from this rim.",
+      "action": "A cut starts somewhere and goes one way. Trace the hole and the solid. Could the block extend behind the start? Check a section."
+    },
+    "through_exit": {
+      "title": "An exit on this side",
+      "observation": "The last step on this body says Through all. The wall at this rim reaches another opening about {travel} mm away.",
+      "action": "What if the block grew behind the start of the cut? Trace the inputs and check both ends on a copy."
+    },
+    "depth_floor": {
+      "title": "Where the pin stops",
+      "observation": "The last step on this body asks for a depth of {request} mm. From this rim I found a floor about {travel} mm in.",
+      "action": "Compare the start of the cut with the face you picked. What would a longer pin do?"
+    },
+    "depth_exit": {
+      "title": "An exit with a set depth",
+      "observation": "The last step on this body asks for a depth of {request} mm. This ring leads to an exit about {travel} mm away.",
+      "action": "A set distance can reach the far face. Would it still get through a thicker block? Trace the input and try a copy."
+    },
+    "cut_caution": {
+      "title": "Which cut made this?",
+      "observation": "I can’t link a matching hole setting on the last active step to a straight opening here.",
+      "action": "Pick an inside rim on a flat face. Check both ends in a section. The same diameter can occur on different holes."
     },
     "links_body": {
       "title": "Follow this body",
@@ -687,6 +719,8 @@
     "rollback": "curious",
     "suppressed": "curious",
     "error": "curious",
+    "through_floor": "curious",
+    "depth_exit": "curious",
     "floor": "curious",
     "negative": "curious",
     "wrong": "curious",

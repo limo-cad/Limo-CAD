@@ -1313,6 +1313,31 @@ impl State {
         }
     }
 
+    /// Following a link is read-only. Stop narration while the trace owns
+    /// focus and restore the question only if the original pick is still current.
+    pub(super) fn pause_for_trace(
+        &mut self,
+        world: &mut World,
+        owner: &DocumentContext,
+        revision: u64,
+    ) {
+        let receipt = workspace::DocumentReceipt {
+            owner: owner.clone(),
+            revision,
+        };
+        if !bench::valid(world, &receipt) {
+            self.hide(world);
+            return;
+        }
+        if let Some(mut review) = world.get_resource_mut::<Interaction>() {
+            review.job = None;
+            review.status = "";
+            review.auto_read = false;
+        }
+        self.remove_panel(world);
+        world.remove_resource::<AnnieTarget>();
+    }
+
     pub(super) fn hide(&mut self, world: &mut World) {
         world.remove_resource::<bench::Session>();
         if let Some(mut review) = world.get_resource_mut::<Interaction>() {

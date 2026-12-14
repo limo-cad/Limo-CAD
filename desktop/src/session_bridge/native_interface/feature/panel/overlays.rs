@@ -102,7 +102,10 @@ pub(super) fn copy_card(
 fn prompt(world: &World, panel: &FeaturePanel) -> Option<String> {
     Some(match panel.pick_target? {
         F::Source if panel.kind == K::Extrude => {
-            "Select closed profiles or a planar model face for Extrude".into()
+            if panel.presentation.references.get(&F::Source).is_some_and(|source| source.has_selection) {
+                return None;
+            }
+            "Pick a profile or flat face".into()
         }
         F::Source if panel.kind == K::Loft => "Select closed sketch profiles in loft order".into(),
         F::Source => format!("Select closed sketch profiles for {}", panel.kind.label()),

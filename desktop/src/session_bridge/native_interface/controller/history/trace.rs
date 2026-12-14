@@ -2,7 +2,7 @@
 //! Only the explicit "Find step" action moves the selection in Design History.
 use super::*;
 use limo_cad_core::{BodyId, FeatureId, FeatureStatus};
-use limo_cad_sketch::HistoryLinks;
+use limo_cad_sketch::{HistoryLinks, HistorySetting};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Action {
@@ -186,6 +186,43 @@ fn short(name: &str, limit: usize) -> String {
     }
 }
 
+fn setting_text(setting: HistorySetting) -> String {
+    use limo_cad_solid::{ExtrudeExtent, ExtrudeOperation, HoleExtent};
+    let value = match setting {
+        HistorySetting::Sketch {
+            entities,
+            constraints,
+        } => format!("Entities {entities} · Constraints {constraints}"),
+        HistorySetting::Hole { diameter, extent } => match extent {
+            HoleExtent::ThroughAll => format!("Ø{diameter} mm · Through all"),
+            HoleExtent::Distance { depth } => format!("Ø{diameter} mm · Depth {depth} mm"),
+        },
+        HistorySetting::Extrude(operation, extent) => {
+            let op = match operation {
+                ExtrudeOperation::NewBody => "New body",
+                ExtrudeOperation::Join => "Join",
+                ExtrudeOperation::Cut => "Cut",
+                ExtrudeOperation::Intersect => "Intersect",
+            };
+            let length = match extent {
+                ExtrudeExtent::Distance { distance } => format!("{distance} mm"),
+                ExtrudeExtent::TwoSides {
+                    distance,
+                    second_distance,
+                } => format!("{distance} and {second_distance} mm"),
+                ExtrudeExtent::Symmetric { distance } => format!("Symmetric {distance} mm"),
+                ExtrudeExtent::ThroughAll => "Through all".into(),
+                ExtrudeExtent::ToFace { .. } => "To face".into(),
+            };
+            format!("{op} · {length}")
+        }
+        HistorySetting::Revolve { degrees } => format!("Turn {degrees}°"),
+        HistorySetting::Fillet { radius } => format!("Radius {radius} mm"),
+        HistorySetting::Chamfer { distance } => format!("Distance {distance} mm"),
+    };
+    format!("Setting · {value}")
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -212,12 +249,22 @@ pub(super) fn paint(
         .filter(|(_, _, kind)| *kind == "Needs")
         .count();
     let users = linked.len() - inputs;
-    let w = (width - 24.).min(402.);
-    let x = width - w - 12.;
-    let rows = ((height - 238.) / 32.).clamp(1., 5.) as usize;
+    // Use the Browser side so the part and build marker remain visible together.
+    let w = (width * 0.40).clamp(312., 388.).min(width - 16.);
+    let x = 8.;
+    let setting = trace
+        .links
+        .settings
+        .get(&focus.id)
+        .copied()
+        .map(setting_text);
+    let extra = setting
+        .as_ref()
+        .map_or(0., |line| if line.chars().count() > 38 { 36. } else { 21. });
+    let rows = ((height - 258. - extra) / 32.).clamp(1., 5.) as usize;
     let pages = linked.len().div_ceil(rows).max(1);
     trace.page = trace.page.min(pages - 1);
-    let h = 157. + 32. * linked.len().min(rows) as f32 + if pages > 1 { 32. } else { 0. };
+    let h = 164. + extra + 32. * linked.len().min(rows) as f32 + if pages > 1 { 32. } else { 0. };
     let y = (height - h - 54.).max(4.);
     let widgets = &mut state.widgets;
     let theme = native_viewport::ui::theme(world);
@@ -241,14 +288,21 @@ pub(super) fn paint(
         60,
     );
     let source = if trace.body && trace.trail.is_empty() {
-        "Body · last active step"
+        "Last on body · step"
     } else {
         "Step"
     };
     let caption = format!(
         "{source} {} · {}",
         i + 1,
-        short(&focus.name, if trace.body { 18 } else { 26 })
+        short(
+            &focus.name,
+            if trace.body && trace.trail.is_empty() {
+                13
+            } else {
+                22
+            }
+        )
     );
     widgets.text(
         world,
@@ -273,8 +327,19 @@ pub(super) fn paint(
         12.,
         61,
     );
+    if let Some(setting) = &setting {
+        widgets.text(
+            world,
+            camera,
+            "trace-setting",
+            rect(x + 14., y + 55., w - 28., extra),
+            setting,
+            12.,
+            61,
+        );
+    }
     let note = if i >= tree.rollback_index {
-        "The build cursor stops before this step. Its links remain. Check the cursor before making a replacement."
+        "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
@@ -284,20 +349,23 @@ pub(super) fn paint(
     } else if inputs == 0 {
         "Which step would you check after an edit here? Follow Used by to see what takes this step as an input."
     } else if focus.kind == FeatureKind::Hole {
-        "What supplies the material for the hole? Follow Needs to find the solid. A sketch may also locate the centers."
+        "Does the hole reach the far side? Check both ends. Follow Needs to see what made the solid."
+    } else if focus.kind == FeatureKind::Extrude {
+        "Which size comes from the sketch? Follow Needs for the profile. Use Edit to inspect the extent."
     } else {
-        "Needs must come first. Used by comes later. Follow a link to see why two neighboring steps may have to stay in order."
+        "Follow Needs to see which inputs come first. Used by shows what to check after a change."
     };
     widgets.text(
         world,
         camera,
         "trace-note",
-        rect(x + 14., y + 57., w - 28., 48.),
+        rect(x + 14., y + 57. + extra, w - 28., 54.),
         note,
         12.,
         61,
     );
-    let mut top = y + 108.;
+    let mut top = y + 115. + extra;
+    let locked = idle(world).is_err();
     let mut button = |key: &str,
                       label: &str,
                       caption: &str,
@@ -328,7 +396,7 @@ pub(super) fn paint(
         );
         let caption = format!(
             "{kind}  ·  {step}  {}  ·  {}",
-            short(&f.name, 20),
+            short(&f.name, if w < 350. { 12 } else { 18 }),
             status(tree, *j)
         );
         button(
@@ -361,14 +429,20 @@ pub(super) fn paint(
         )?;
         top += 32.;
     }
-    let third = (w - 36.) / 3.;
+    let editable = i < tree.rollback_index
+        && !focus.suppressed
+        && (focus.kind == FeatureKind::Sketch
+            || feature::SolidFormKind::from_feature_kind(focus.kind).is_some());
+    let count = if editable { 4. } else { 3. };
+    let slot = (w - 18.) / count;
+    let footer = |col: f32| rect(x + 12. + slot * col, top, slot - 6., 30.);
     button(
         "trace-back",
         "Back to previous step",
         "Back",
         HistoryCommand::Trace(Action::Back),
         trace.trail.is_empty(),
-        rect(x + 12., top, third, 30.),
+        footer(0.),
     )?;
     button(
         "trace-find",
@@ -376,15 +450,25 @@ pub(super) fn paint(
         "Find step",
         HistoryCommand::Trace(Action::Find),
         false,
-        rect(x + 18. + third, top, third, 30.),
+        footer(1.),
     )?;
+    if editable {
+        button(
+            "trace-edit",
+            &format!("Edit {} from dependency trace", focus.name),
+            "Edit",
+            HistoryCommand::Edit(focus.id.0),
+            locked,
+            footer(2.),
+        )?;
+    }
     button(
         "trace-close",
         "Close dependency trace",
         "Close",
         HistoryCommand::Cancel,
         false,
-        rect(x + 24. + 2. * third, top, third, 30.),
+        footer(count - 1.),
     )?;
     Ok(())
 }

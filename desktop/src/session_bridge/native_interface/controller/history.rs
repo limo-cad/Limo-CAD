@@ -199,6 +199,12 @@ pub(super) fn reveal_failure(
     Ok(json!({"feature_id":id,"history_step":index+1}))
 }
 
+pub(super) fn tracing(world: &World) -> bool {
+    world
+        .get_resource::<History>()
+        .is_some_and(|history| history.trace.is_some())
+}
+
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let state = world.get_resource::<History>()?;
     if state.rename.is_some() {

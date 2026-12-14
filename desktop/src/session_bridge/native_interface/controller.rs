@@ -2929,7 +2929,8 @@ fn synchronize(
     let annie_enabled = annie_cloud::enabled(world);
     // The appearance editor occupies the usual resting place. The local
     // answer and the comparison both make that space available again.
-    let show_companion = annie_enabled && !body_appearance::editing(world);
+    let show_companion =
+        annie_enabled && !body_appearance::editing(world) && history::modal(world).is_none();
     native_viewport::set_annie_enabled(world, show_companion);
     if let Some(annie) = &state.annie {
         annie.feed.creative.configure(
@@ -2980,7 +2981,17 @@ fn synchronize(
                 Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)),
             )
         } else {
-            annie.hide(world);
+            if annie_enabled
+                && visible
+                && !state.close_pending
+                && history::tracing(world)
+                && files::modal(world).is_none()
+                && workbench::modal(world).is_none()
+            {
+                annie.pause_for_trace(world, &owner, revision);
+            } else {
+                annie.hide(world);
+            }
             (0., None)
         }
     } else {
