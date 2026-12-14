@@ -780,11 +780,20 @@ pub(super) fn annie_generation(
 }
 pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
 
+/// Keep a live comparison and its editable inputs side by side when there
+/// is room. Moving Measure to the left moves its guide to the other side.
+pub(super) fn help_on_left(world: &World, width: f32, card_width: f32) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && !s.on_left)
+        && width >= card_width + panel::panel_width(width) + 44.
+}
+
 pub(super) fn depth_guide(
     world: &World,
     owner: &DocumentContext,
     book: limo_cad_interface::ControlKey,
-) -> Option<DepthGuide> {
+) -> Option<Result<DepthGuide, &'static str>> {
     let state = world.get_resource::<State>()?;
     if !state.visible
         || state.owner.as_ref()? != owner
@@ -793,7 +802,7 @@ pub(super) fn depth_guide(
     {
         return None;
     }
-    DepthGuide::checked(state.fit.as_ref()?)
+    DepthGuide::for_guide(state.fit.as_ref()?)
 }
 pub(super) enum FitQuestion {
     Swaps(Comparison),
