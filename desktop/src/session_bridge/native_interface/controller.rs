@@ -42,6 +42,7 @@ pub(crate) mod files;
 pub(crate) mod history;
 pub(crate) mod measure;
 pub(crate) mod named_views;
+mod passage;
 pub(crate) mod presentation;
 pub(crate) mod print_intent;
 mod retention;
@@ -2988,6 +2989,10 @@ fn synchronize(
             },
         ]
         .into_iter()
+        .chain(measure::fit_caption(world).map(|text| Surface {
+            name: "solid/measure".into(),
+            text: Some(text),
+        }))
         .chain(annie_surface)
         .chain(files::modal(world).map(|name| Surface {
             name: name.into(),

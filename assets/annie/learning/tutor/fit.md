@@ -153,6 +153,22 @@ For a new measuring challenge, the hole is already 10.4. Pick the **widest** rod
 - **Check consistency.** “Three 6.3s in different places” is a good answer to a different question. It can expose position effects within one build. Three passes through one opening test repeat motion in one specimen. Neither gives three independent builds.
 - **Challenge the ladder.** Each size also occupies a different position. A local flaw at the left hole could look like a size effect. Swap the left and right sizes on another coupon or repeat one size at several positions. One build can suggest a candidate before it establishes a general rule.
 
+### When the numbers drift
+
+After C1 or C2c, ask “The pin and the hole can each be a little different. Which two would you pick if you wanted to catch a problem?” We’re testing a proposed limit. The values below are invented for this order. No printer measurements are implied.
+
+**Point.** Hold one hand open like a gate. A partner makes a little fist or a bigger fist. Which combination is hardest to get through? Leave room between hands. If the learner picks two large sizes, keep the fist still and bring the gate in a little. Ask what changed. Invite a counterexample to “bigger always means tighter.”
+
+**Predict.** Try [SlimPlate](../../../../examples/annie/mass/SlimPlate.limo). The nominal opening is 6.30 mm. A 6.00 mm pin leaves 0.30 mm across. Acceptable total clearance is 0.20 to 0.40 mm. Give the hole a possible error of 0.12 mm either way. Give the pin 0.08 mm either way. Do all pairs still work? Let the learner mark two endpoints or point to the plate and pin before showing any arithmetic.
+
+**Show me.** Use Measure on the circular edge. Choose **Pin gap**. Enter 6 for the pin, 0.12 for Hole ± and 0.08 for Pin ±. Choose **Check gaps**. For the tightest pair, 6.18 − 6.08 = 0.10 mm. For the loosest, 6.42 − 5.92 = 0.50 mm. Both leave space. Both miss a different rule. If someone says the two errors cancel, ask who will match every large pin to a large hole.
+
+**Recover.** Widen only the hole and both endpoints move up together. Can shifting a 0.40 mm spread fit inside a 0.20 mm window? Try 0.04 and 0.05 for the two limits instead. The range is 0.21 to 0.39 mm. Finer control may cost more or be unavailable. Which dimensions would you measure before asking a shop for a promise? Try Hole ±0.24 and Pin ±0.08 too. The tightest pair now overlaps by 0.02 mm.
+
+**Hand over a different guide.** Keep the same clearance rule. Use [LargerBore](../../../../examples/annie/mass/LargerBore.limo) with a 6.30 mm pin. Let a partner set both tolerances to 0.05 mm. Ask for a decision before revealing the check. Values exactly on the limits count. This time the whole interval from 0.20 through 0.40 works on paper. A short entrance into a blind hole can pass a diameter check and still stop a long pin. Look for a floor before ordering.
+
+A gap range assumes round, aligned parts within the stated diameter limits. It gives no probability and says nothing about surface finish or bending. Keep a supervised print check separate. Record independent work only on a fresh pair without hints or revealed answers.
+
 ### Did we make a tunnel or a cup?
 
 Ask for a prediction before doubling the thickness in the [guided job](../../../../examples/scripts/annie-ladder.limo.jsonc). “I can see three circles underneath. Could something still stop my pin?” A hole can have the right width and a floor. Try a large cardboard tube on a book. Look down through it. Lift it off the book. What changed about the opening at the far end? Ask a younger child to point at the end they would check next.

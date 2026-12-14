@@ -20,7 +20,10 @@ pub(super) fn paint(
     // Keep the controls stationary as units change. Reserve enough vertical
     // room for a section heading and three paired rim readings at 175%.
     let y = (height - 438.).clamp(38., 128.);
-    let h = (height - y - 72.).max(260.);
+    let h = match state.fit.as_ref() {
+        Some(study) => study.height(height - y - 72.),
+        None => (height - y - 72.).max(260.),
+    };
     let field_x = if narrow { 98. } else { 127. };
     let pitch = if compact { 27. } else { 32. };
     let snap_y = 42. + pitch * 4. + 4.;
@@ -50,7 +53,11 @@ pub(super) fn paint(
         camera,
         "measure-title",
         chrome::rect(x + 10., y + 10., w - 126., 24.),
-        "Measure",
+        if state.fit.is_some() {
+            "Pin gap"
+        } else {
+            "Measure"
+        },
         15.,
         72,
     );
@@ -83,6 +90,9 @@ pub(super) fn paint(
             None,
             72,
         )?;
+    }
+    if state.fit.is_some() {
+        return fit::paint(world, camera, state, [x, y, w, h]);
     }
     for (i, field) in [
         Field::Filter,
@@ -163,6 +173,7 @@ pub(super) fn paint(
             72,
         )?;
     }
+    let pin_mode = fit::diameter(state).is_some();
     let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
     snap.field = ControlField::Toggle(state.snaps);
     snap.disabled = state.filter == "body";
@@ -171,16 +182,35 @@ pub(super) fn paint(
         camera,
         "measure-snaps",
         snap,
-        Some(if state.snaps {
-            "☑ Show snap points"
-        } else {
-            "☐ Show snap points"
+        Some(match (pin_mode && narrow, state.snaps) {
+            (true, true) => "☑ Snaps",
+            (true, false) => "☐ Snaps",
+            (false, true) => "☑ Show snap points",
+            (false, false) => "☐ Show snap points",
         }),
         NativeCommand::Measure(state.generation, Command::SnapPoints),
-        chrome::rect(x + 10., y + snap_y, w - 20., 26.),
+        chrome::rect(
+            x + 10.,
+            y + snap_y,
+            w - if pin_mode { 105. } else { 20. },
+            26.,
+        ),
         None,
         72,
     )?;
+    if pin_mode {
+        state.widgets.button(
+            world,
+            camera,
+            "measure-pin",
+            InterfaceControl::button("solid/measure", "Pin gap and tolerances"),
+            Some("Pin gap"),
+            NativeCommand::Measure(state.generation, Command::Pin),
+            outlined(chrome::rect(x + w - 90., y + snap_y, 80., 26.)),
+            None,
+            72,
+        )?;
+    }
     let mut offset = 0.;
     if let (Some(diameter), Some(radius)) = (
         state.rim_trace,

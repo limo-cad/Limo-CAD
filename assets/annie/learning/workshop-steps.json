@@ -61,13 +61,13 @@
     "Try wiggling your finger in a loop. Which edit leaves the loop the same size? Subtract the width of the pin from the width of the hole. Count the whole gap once.",
     "SlimPlate keeps 0.3 mm of gap. It is 7.8 mm thick. Both estimates fit. LargerBore also meets the mass limit, but its 0.6 mm gap is too large for this order.",
     "Another customer brings a pin 6.3 mm across. Keep every other rule. Which plate, if any, would you send now? Check your choice without changing the pin.",
-    "LargerBore leaves 0.3 mm. SlimPlate leaves no gap. The same plates still meet the mass limit. Try a 6.15 mm pin. Can you defend turning both plates down?"
+    "In the original designs, LargerBore leaves 0.3 mm. SlimPlate leaves no gap. The same plates still meet the mass limit. Try a 6.15 mm pin. Can you defend turning both plates down?"
   ],
   "C3": [
     "Which hole would you try with a 6 mm pin if it must slide but wobble very little? Pick a first test. What result would change your mind?",
-    "Choose pin-fit-ladder. From Top, measure each opening from left to right with the long edge horizontal. Use the same shaft on FitPin throughout.",
+    "Open pin-fit-ladder. From Top, measure each inner rim. Choose Pin gap. Enter 6 for Pin Ø. What changes if both sizes can vary by 0.1 mm? Try Check gaps.",
     "The widest opening might let the pin rock. Agree on how to check movement first. Can the model tell us how much a real print will move?",
-    "The openings are 6, 6.3 and 6.6 mm. That gives 0, 0.3 and 0.6 mm extra width in CAD. This alone cannot rank the actual prints.",
+    "The 6, 6.3 and 6.6 mm holes leave 0, 0.3 and 0.6 mm across. With ±0.1 mm on both parts the middle gap could be 0.1 to 0.5 mm. That still leaves a real print to check.",
     "Pretend the smallest sticks and the largest moves too far. The middle slides three times. Its sideways movement was never recorded. Can we place the order?",
     "Wait for the missing check. With an adult, keep the pin and setup fixed. Record the printer, material, settings, orientation, passes and sideways travel. Keep a failed attempt too."
   ],

@@ -32,6 +32,10 @@ Choose **C2c → Read steps** or use the [one-page challenge](../../assets/annie
 
 **LargerBore** and **SlimPlate** open ready-made alternatives in separate tabs. Check each against all three rules. The [bench guide](../../examples/annie/print/README.md#what-can-we-shave-off) explains how to try both ABS records. **New problem** gives a different customer the same two plates. Keep [the partner notes](../../assets/annie/learning/tutor/cart.md#c2c--what-can-we-shave-off) closed until after the prediction.
 
+## How much can the sizes drift?
+
+In **C3** choose **Read steps**, open **pin-fit-ladder** and measure an inner rim. Try [Pin gap](standard-help-windows.md#check-the-tightest-and-loosest-pair). Use the same 6 mm pin in each opening. Try each change on paper first. For a fresh order, turn back to the two C2c designs. What could happen even if every part is inside its size limits?
+
 ## Should we widen it?
 
 Choose **C1b → FitCoupon**. Look from **Top**. In **Check → Section Analysis**, choose XY at Z = 4 mm and **Compare → Mid Y → Keep line**. Before each move, ask where a finger following the line would reach empty space. Press **Y −** twice, pausing each time. Did the hole change? Choose **Restore**. Close the cut and use **Measure** on a round edge. The shortest path you saw is a poor guide to the diameter.

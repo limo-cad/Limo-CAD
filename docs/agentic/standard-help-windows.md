@@ -45,6 +45,18 @@ Open a copy of [the fitting sample](../../examples/annie/print-fit.limo), switch
 
 The isolated Windows tests `standard_help_measure` and `annie_large_measure` exercise the same rim pick at 100%, 150% and 175% and a separate guided edit at 150%. They check dimensions and clearing results. They leave the system clipboard alone.
 
+### Check the tightest and loosest pair
+
+On a copy of [SlimPlate](../../examples/annie/mass/SlimPlate.limo), use **Top → Measure** and pick one inner circular rim. Choose **Pin gap**. The measured hole is 6.3 mm across and goes through 7.8 mm of plate. If you pick the outside rim of [a post](../../examples/annie/print/FitPin.limo), go **Back** and choose **Clear**. A radius alone cannot establish an opening.
+
+Enter the pin diameter and symmetric tolerances in millimeters. Each ± applies to the whole diameter. Zero holds that size fixed for this calculation. Try **6**, **0.12** and **0.08**. Will every pair have between 0.20 and 0.40 mm total clearance? Choose **Check gaps**.
+
+- The nominal gap is 0.30 mm. The tightest pair gives 6.18 − 6.08 = 0.10 mm. The loosest gives 6.42 − 5.92 = 0.50 mm. Each leaves room, but either can miss the order.
+- Changing a field hides the earlier answer. Set the hole tolerance to 0.24. A negative result indicates overlap. Try 0.04 on the hole and 0.05 on the pin. **Back** returns to the reading. The checks leave the design alone.
+- Turn Annie on and ask **Would a 6 mm pin fit?** on a selected inner rim. **Try tolerances** carries the pin size into Measure. Look at [the capped guide](../../examples/annie/guide-ends/GuideB.limo) from **Bottom**. Even an 8 mm pin with room across can reach the floor about 8 mm inside.
+
+The calculation assumes round, aligned parts and the stated size limits. The limits are examples for a design review. Measure a real set before promising performance. [Try a different order with a partner](../../assets/annie/learning/tutor/fit.md#when-the-numbers-drift).
+
 ## What the examples do
 
 | Examples | What to look for |
