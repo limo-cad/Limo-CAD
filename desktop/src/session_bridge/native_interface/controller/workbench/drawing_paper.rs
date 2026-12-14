@@ -121,6 +121,7 @@ pub(super) struct AnnotationMark {
 pub(super) struct RadialDrag {
     pub center: [f64; 2],
     pub paper_radius: f64,
+    pub model_radius: f64,
     pub shoulder: [f64; 2],
 }
 #[derive(Clone, Copy)]

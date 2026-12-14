@@ -262,6 +262,10 @@ To make the page from scratch, start with [the coupon](../../examples/annie/prin
 
 **Would you accept a 6.48 mm hole?** On a copy of CirclePage, change the type to Radius. The editor keeps the tolerance number. Apply it once without adjusting the tolerance. R3.15 ±0.10 permits diameters from 6.10 to 6.50 mm, so the same hole now passes. To keep the original limits, use **More fields** and set **Upper tolerance** to 0.05. Apply and check that the diameter limits are back to 6.20 and 6.40 mm.
 
+**Keep the order while changing the label.** Select the saved diameter callout on a fresh CirclePage. Switch to Radius. Compare **Sheet Ø** and **Draft Ø** at the bottom. Choose **Keep limits** to stage the matching allowance, then **Apply annotation**. **Reset annotation** discards the draft. The numbers compare the primary label at its drawing precision, including rounding of each displayed tolerance. A matching radius sometimes needs one more digit.
+
+The shortcut is for resolved full circles with explicit tolerances. It leaves manually edited tolerances and precision alone. For an arc, a basic or reference dimension, a fit class or a case where matching printed endpoints cannot be established, inspect the specification before changing it.
+
 Try a design change. In Solid Modeling, edit **Hole1** to 6.50 mm and return to the sheet. Look for R3.25 with the same ±0.05, or ⌀6.50 with ±0.10 if you kept the original label. Which edit changed the part? Undo the design change when you finish.
 
 ## Why is Simulate unavailable?

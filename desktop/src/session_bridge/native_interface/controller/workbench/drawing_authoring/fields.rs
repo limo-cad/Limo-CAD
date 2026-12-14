@@ -4,6 +4,7 @@ use super::{draft::Draft, *};
 use limo_cad_interface::{ChoiceOption, ControlInput};
 use limo_cad_sketch::*;
 mod hole;
+pub(super) mod limits;
 mod technical;
 pub(super) use hole::hole_preview;
 

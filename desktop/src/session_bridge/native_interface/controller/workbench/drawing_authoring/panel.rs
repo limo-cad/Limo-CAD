@@ -430,14 +430,36 @@ pub(super) fn paint(
         },
         45,
     );
+    let limits = e.radial_limits(state);
+    let offer = limits.as_ref().is_some_and(|l| l.adjustment.is_some());
     button(
         (world, camera, e),
         "annotation-back",
         "Sheet setup",
         Command::Cancel,
-        rect(10., 148., width - 20., 28.),
+        rect(
+            10.,
+            148.,
+            if offer {
+                (width - 26.) / 2.
+            } else {
+                width - 20.
+            },
+            28.,
+        ),
         false,
     )?;
+    if offer {
+        let keep = button(
+            (world, camera, e),
+            "annotation-keep-limits",
+            "Keep limits",
+            Command::KeepLimits,
+            rect(width / 2. + 3., 148., (width - 26.) / 2., 28.),
+            false,
+        )?;
+        interface_shell::primary_button(world, keep);
+    }
     if e.tool.is_some_and(|tool| tool != Tool::Note) {
         let message = match e.tool {
             Some(Tool::Technical(t)) => t.instruction(&e.technical),
@@ -758,6 +780,8 @@ pub(super) fn paint(
     }
     let message = if !e.message.is_empty() {
         &e.message
+    } else if let Some(limits) = &limits {
+        &limits.summary
     } else if e.dirty() {
         if let Some(hint) = super::fields::radial_tolerance_hint(&e.fields) {
             hint
