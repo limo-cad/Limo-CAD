@@ -105,9 +105,9 @@
   ],
   "C3e": [
     "A hole is 6.48 mm across. One order says Ø6.30 ±0.10. Another says R3.15 ±0.10. Which order lets it through? Point to one, both or neither.",
-    "Open CirclePage. In Drawing choose the label on the round view. Try Radius under Dimension type. Read Sheet Ø and Draft Ø before applying anything.",
+    "Open CirclePage. In Drawing select the label on the round view. Change Dimension type to Radius. Predict first. In Try size enter 6.48 and press Enter.",
     "Touch the two centre dots on the strips. Trace the trip from edge to edge. How many shaded tips did you pass? What if both tips got shorter?",
-    "Only R3.15 ±0.10 accepts 6.48. It allows 6.10 to 6.50 mm across. Keep limits stages R3.15 ±0.05 to keep 6.20 to 6.40. Try Reset annotation too.",
+    "Only the draft takes 6.48. Choose Back to label, then Keep limits. R3.15 ±0.05 keeps 6.20 to 6.40. Try size again. Which rule takes 6.48 now?",
     "WheelPage has an outside radius of 6.00 ±0.03 mm. A new offer says Ø12.00 ±0.03. Which takes a wheel 12.05 mm across? Predict, then check the outside rim.",
     "The first takes 11.94 to 12.06 mm. The offer takes 11.97 to 12.03. Only the first accepts 12.05. To match it, use Ø12.00 ±0.06. Would you want a tighter rule?"
   ],

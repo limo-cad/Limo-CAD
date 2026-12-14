@@ -32,6 +32,9 @@ pub(crate) enum Command {
     RepairReference,
     Apply,
     KeepLimits,
+    TrySize,
+    TrialDiameter,
+    TryExample,
     Reset,
     Delete,
     Select(u64),
@@ -73,6 +76,8 @@ pub(super) struct Editor {
     pub pending_selected: Option<u64>,
     pub draft: Option<Draft>,
     pub fields: Vec<Field>,
+    pub trying_size: bool,
+    pub trial_diameter: String,
     pub tool: Option<Tool>,
     pub pair: LinearPlacement,
     pub angular: angular::Placement,
@@ -102,6 +107,8 @@ pub(super) struct Editor {
 }
 impl Editor {
     fn inactive(&mut self, owner: &DocumentContext) {
+        self.trying_size = false;
+        self.trial_diameter.clear();
         if self
             .stamp
             .as_ref()
@@ -152,6 +159,8 @@ impl Editor {
             },
         )?;
         self.repair = repair::State::default();
+        self.trying_size = false;
+        self.trial_diameter.clear();
         self.fields = fields::from_annotation(draft.annotation());
         self.draft = Some(draft);
         self.selected = Some(id);
@@ -170,6 +179,8 @@ impl Editor {
         Ok(())
     }
     pub fn clear(&mut self) {
+        self.trying_size = false;
+        self.trial_diameter.clear();
         self.draft = None;
         self.repair = repair::State::default();
         self.fields.clear();
@@ -779,6 +790,17 @@ pub(in super::super) fn reduce(
             handle.invalidate_presentation();
             return Ok(json!({"updated":true}));
         }
+        if matches!(command, Command::TrialDiameter) {
+            if !e.trying_size || e.radial_limits(world.resource::<Workbench>()).is_none() {
+                return Err("Check the current dimension first".into());
+            }
+            if let limo_cad_interface::ControlInput::SetValue(value) = &action.control.input {
+                e.trial_diameter.clone_from(value);
+                e.message.clear();
+                return Ok(json!({"changed":true}));
+            }
+            return Ok(json!({"handled":true}));
+        }
         if let Command::Field(id) = command {
             let bom_input = if *id == fields::Id::Technical("/bom_item_id") {
                 let current = e
@@ -1049,6 +1071,21 @@ pub(in super::super) fn reduce(
                         e.fields = fields::from_annotation(draft.annotation());
                     }
                 }
+            }
+            Command::TrySize => {
+                if !e.trying_size && e.radial_limits(world.resource::<Workbench>()).is_none() {
+                    return Err("The dimension changed. Reopen its label.".into());
+                }
+                e.trying_size = !e.trying_size;
+            }
+            Command::TryExample if e.trying_size => {
+                let limits = e
+                    .radial_limits(world.resource::<Workbench>())
+                    .ok_or("Check the current dimension first")?;
+                e.trial_diameter = limits.example().to_string();
+            }
+            Command::TryExample | Command::TrialDiameter => {
+                return Err("Open Try size first".into())
             }
             Command::KeepLimits => {
                 let adjustment = e

@@ -20,6 +20,7 @@ mod series;
 mod straight;
 mod technical;
 mod technical_runtime;
+mod trial;
 pub(super) use input::process;
 pub(super) use runtime::{
     cancel_input, guard, guard_document_switch, native, owns_panel, pointer_active, preview,
