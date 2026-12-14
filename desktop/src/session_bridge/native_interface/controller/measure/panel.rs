@@ -14,6 +14,14 @@ fn guide(state: &State) -> &'static str {
     }
 }
 
+pub(super) fn panel_width(width: f32) -> f32 {
+    // In a scaled window the Browser already takes up 240 logical pixels.
+    // Leave the centre and both sides of a centred hole available for picking.
+    ((width - 240.) * 0.35)
+        .clamp(216., 324.)
+        .min((width - 24.).max(200.))
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -23,11 +31,7 @@ pub(super) fn paint(
     height: f32,
 ) -> Result<(), String> {
     state.units = units;
-    // In a scaled window the Browser already takes up 240 logical pixels.
-    // Leave the centre and both sides of a centred hole available for picking.
-    let w = ((width - 240.) * 0.35)
-        .clamp(216., 324.)
-        .min((width - 24.).max(200.));
+    let w = panel_width(width);
     let narrow = w < 294.;
     let compact = height < 650.;
     let x = if state.on_left {
@@ -430,7 +434,7 @@ pub(super) fn paint(
     state.widgets.text(
         world,
         camera,
-        "measure-help",
+        "measure-pick-hint",
         chrome::rect(
             x + 10.,
             y + h - 44.,

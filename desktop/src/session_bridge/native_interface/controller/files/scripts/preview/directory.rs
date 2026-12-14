@@ -314,7 +314,7 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
     hits
 }
 
-fn insertion(world: &World) -> Option<measure::DepthGuide> {
+fn insertion(world: &World) -> Option<Result<measure::DepthGuide, &'static str>> {
     let p = &world.resource::<Files>().script.preview;
     let (owner, book) = p.menu_opener.as_ref()?;
     if !matches!(p.directory.guide, Some(("measure_depth", 0..=3))) {
@@ -489,7 +489,10 @@ pub(super) fn paint(
     height: f32,
     theme: ViewportUiTheme,
 ) -> Result<(), String> {
-    let card = card::Card::library(width, height);
+    let mut card = card::Card::library(width, height);
+    if measure::help_on_left(world, width, card.width) {
+        card.x = 16.;
+    }
     let nav = card::navigation_height(world);
     let (x, y, w) = (card.x + 16., card.y + nav + 48., card.width - 32.);
     let space = (height - y - 12.).max(220.);
@@ -497,8 +500,14 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
-        let section = insertion(world);
         let back = d.hint_from;
+        let entry = if step == 3 && back >= 4 {
+            None
+        } else {
+            insertion(world)
+        };
+        let section = entry.as_ref().and_then(|r| r.as_ref().ok());
+        let prompt = entry.as_ref().and_then(|r| r.as_ref().err());
         let compact = space < 380.;
         let compare = step == 5 || (step == 3 && matches!(back, 4 | 5));
         let question_h = if compare {
@@ -539,7 +548,7 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if section.is_some() {
+                if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
                 } else if conflict.is_some() {
                     "Can this driver follow both instructions at the same instant?"
@@ -553,8 +562,19 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some(depth) = &section {
-            depth.draw(world, camera, widgets, [x, top, w, img_h], true, 61);
+        let caption = if let Some(problem) = prompt {
+            widgets.text(
+                world,
+                camera,
+                "measure-entry-tip",
+                rect(x, top + 8., w, img_h - 8.),
+                problem,
+                14.,
+                61,
+            );
+            "Depth   ·   Waiting for a valid measurement"
+        } else if let Some(depth) = section {
+            depth.draw(world, camera, widgets, [x, top, w, img_h], 61);
             current = depth.label();
             current.as_str()
         } else if let Some(pair) = &conflict {
@@ -643,8 +663,16 @@ pub(super) fn paint(
             );
         }
         let label = [
-            "1 / 3    Before you start",
-            "2 / 3    What to do",
+            if section.is_some() {
+                "1 / 3    Follow the pin"
+            } else {
+                "1 / 3    Before you start"
+            },
+            if section.is_some() {
+                "2 / 3    Compare the lengths"
+            } else {
+                "2 / 3    What to do"
+            },
             "3 / 3    Check the result",
             "If you get stuck",
             "Try a change",
@@ -667,7 +695,12 @@ pub(super) fn paint(
             } else {
                 format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
-        }).or_else(||section.as_ref().map(|s|s.guidance(step)));
+        });
+        let local=match (section,prompt) {
+            (Some(check),_)=>Some(check.guidance(step)),
+            (_,Some(_))=>Some("In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.".into()),
+            _=>local,
+        };
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
