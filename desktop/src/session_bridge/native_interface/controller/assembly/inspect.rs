@@ -97,6 +97,7 @@ impl State {
             report,
             limit: self.clearance(units).ok()?,
             rate: self.sample_rate().ok()?,
+            stop_first: self.stop_first,
         })
     }
 

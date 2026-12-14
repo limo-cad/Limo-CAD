@@ -142,11 +142,26 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             });
         }
         rows.push(first);
-        if v.sweep {
+        if let Some(sweep) = v.sweep {
             rows.push(vec![
                 ("This sweep", Annie(Here(Local::Sweep))),
                 ("What next?", Annie(Here(Local::BeforeFlag))),
             ]);
+            rows.push(vec![("Trip result", Annie(Here(Local::TripResult)))]);
+            if sweep.flag {
+                let pose = |earlier| {
+                    NativeCommand::Assembly(assembly::Command::ViewSample {
+                        generation: sweep.generation,
+                        earlier,
+                    })
+                };
+                let mut pair = Vec::new();
+                if sweep.before {
+                    pair.push(("View before", pose(true)));
+                }
+                pair.push(("View flag", pose(false)));
+                rows.push(pair);
+            }
             return rows;
         }
         let angles = v.turn == Some(bench::Turn::Angles);

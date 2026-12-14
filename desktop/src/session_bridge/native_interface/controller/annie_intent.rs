@@ -436,7 +436,9 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             return Ok(action)
         }
         (Local::Gap, Some(Turn::Gap)) => return Ok(action),
-        (Local::Sweep | Local::BeforeFlag, _) if s.answers.sweep.is_some() => return Ok(action),
+        (Local::Sweep | Local::BeforeFlag | Local::TripResult, _) if s.answers.sweep.is_some() => {
+            return Ok(action)
+        }
         (Local::LastCut, _) if s.answers.cut.is_some() => return Ok(action),
         (Local::Report | Local::History | Local::Pick, _) => return Ok(action),
         _ => return Err("That prediction has closed".into()),

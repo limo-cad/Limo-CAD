@@ -206,6 +206,7 @@ pub(super) struct Sweep<'a> {
     pub generation: u64,
     pub limit: f64,
     pub rate: f64,
+    pub stop_first: bool,
     pub report: &'a limo_cad_sketch::SweptCollisionReportDto,
 }
 

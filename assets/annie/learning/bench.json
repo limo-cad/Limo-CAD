@@ -597,7 +597,27 @@
     "sweep_before": {
       "title": "One picture earlier",
       "observation": "At {rate} samples a second, the previous picture is at {time} s. The same pair has {gap} mm left.",
-      "action": "Close this answer. Compare View before and View flag. What might a faster check find between them?"
+      "action": "Compare View before and View flag. What might a faster check find between them?"
+    },
+    "sweep_unseen": {
+      "title": "Too far to read?",
+      "observation": "No pair came within the limit at those times. I don’t have a smallest gap to show.",
+      "action": "Raise Clearance to look farther out. Which turn would you check more closely?"
+    },
+    "sweep_stopped": {
+      "title": "We stopped looking",
+      "observation": "This check ended at its first warning. The drive could still move closer.",
+      "action": "Turn off Stop at first flagged sample. Run Swept study again. Does the gap keep shrinking?"
+    },
+    "sweep_peak": {
+      "title": "How far did it go?",
+      "observation": "Across the trip, the largest overlap I saw for that pair was {volume} mm³.",
+      "action": "Find the last safe position. Would changing the warning limit move the part back?"
+    },
+    "sweep_min": {
+      "title": "Closest I saw",
+      "observation": "Across the trip, the smallest gap I saw for that pair was {gap} mm. I saw no overlap.",
+      "action": "Compare it with the gap you need. Could the parts get closer between samples?"
     },
     "sweep_start": {
       "title": "Start with the drive",
@@ -786,6 +806,10 @@
     "sweep_equal": "question",
     "sweep_short": "question",
     "sweep_before": "curious",
+    "sweep_unseen": "curious",
+    "sweep_stopped": "question",
+    "sweep_peak": "question",
+    "sweep_min": "explain",
     "sweep_start": "explain",
     "time_needed": "question",
     "need_slider": "question",

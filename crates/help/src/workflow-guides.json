@@ -380,11 +380,11 @@
     "title": "Motion study",
     "goal": "When does the gap get too small? Compare the first warning with the previous sample.",
     "steps": [
-      "Open Assembly → Motion on a saved study. Check the drive start. The parked pose can differ from time zero.",
+      "Open Assembly → Motion. On a saved keyframe driver choose View beside a turn. Check the time, then Stop to restore the parked pose.",
       "In Inspect, set Clearance and Samples / second. Choose Swept study, then View flag. Try View before on the same pair.",
       "Compare the gaps, then Return to sweep. A later peak overlap can be worse. These are driven poses, without contact stops."
     ],
-    "fix": "No warning? A quick crossing can fall between samples. Increase the rate. No earlier sample? Check whether the warning starts at zero.",
+    "fix": "No warning? Sample faster around the turn. View disabled? Enable the driver, use distinct times and Apply study. A contact stop can end a preview early.",
     "change": "At 20 samples a second the gap drops from 0.65 to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
     "answer": "That frame is late. For a steady slide the limit lies 0.03 s after the earlier frame. Sample more often. A flag at exactly 0.50 mm still meets “at least”."

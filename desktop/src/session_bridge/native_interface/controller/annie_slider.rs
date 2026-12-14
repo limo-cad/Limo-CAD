@@ -6,7 +6,7 @@ use limo_cad_sketch::{
 };
 use limo_cad_solid::SolidSceneDto;
 
-pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 2] {
+pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 3] {
     let quantity = |value: f64| {
         if value > 0. && value < 0.000001 {
             "under 0.000001".to_string()
@@ -25,9 +25,35 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 2] {
                 ],
             ),
             simple("sweep_missed"),
+            simple("sweep_unseen"),
         ];
     };
     let pair = first.pair;
+    // The first event in ID order can belong to a different pair.
+    let trip = if s.stop_first {
+        simple("sweep_stopped")
+    } else if let Some(event) = s.report.events.iter().find(|e| {
+        e.occurrence_a == pair.occurrence_a
+            && e.body_a == pair.body_a
+            && e.occurrence_b == pair.occurrence_b
+            && e.body_b == pair.body_b
+    }) {
+        if event.maximum_overlap_volume_mm3 > 0. {
+            card(
+                "sweep_peak",
+                None,
+                &[("{volume}", quantity(event.maximum_overlap_volume_mm3))],
+            )
+        } else {
+            card(
+                "sweep_min",
+                None,
+                &[("{gap}", quantity(event.minimum_clearance_mm))],
+            )
+        }
+    } else {
+        simple("sweep_missed")
+    };
     let answer = if pair.interfering {
         "sweep_overlap"
     } else if pair.minimum_clearance_mm <= 1e-7 {
@@ -62,6 +88,7 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 2] {
             ],
         ),
         next,
+        trip,
     ]
 }
 
