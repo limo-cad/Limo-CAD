@@ -174,6 +174,20 @@ Take the outline, block and hole drawings from the activity below. Add a fourth 
 
 **Fresh challenge.** On a separate copy of [the slider stop](../../../../examples/annie/slider-stop.limo), would moving the Slide sketch earlier cross a required input? Ask for a prediction before opening the trace. Check for a route between the neighbors. Try **Move earlier** on the copy, check the order and use Undo only after a successful move. A refused move adds nothing to undo. A missing direct link alone cannot guarantee success. Ask the learner to show a second legal order or explain what would prevent it. Record help separately from an independent prediction.
 
+### B5b · Where did the axle stop?
+
+After B3 and one rim reading, use [the sheet](../output/pdf/where-did-the-axle-stop.pdf) and **Help → Annie’s workshop → B5b**. A cart maker wants an 8 mm thick guide for an 8 mm axle, with 0.15 mm of room on each side when centred. The axle has to come out the other end. Decide which guide to send and what single edit could rescue another. Accept a sketch or a reason to reject the order.
+
+**Point or act.** Hold a cardboard tube. A partner hides one end with a card. “I can see a circle. Show me where the axle will come out.” Let the learner turn the tube. Slide the card away. Can a very short tube still fail the order? At the screen a learner can point to the two faces and ask an adult to run Measure.
+
+**Try before showing.** On GuideB choose Bottom. Pick the entrance in Measure and open Pin gap. If the learner uses the 4.15 mm radius as the whole opening, trace the other half. If they read “Through all” as proof of an exit, ask them to put a finger on the start line on the sheet. Which way does the arrow point? If they want a wider hole, keep their drawing. Shade what the wider cut would remove. Is anything left above the arrow?
+
+**Show me.** In a fresh GuideB, the entrance is 8.3 mm and the floor is about 8 mm in. Right-click Body1. Hole1 asks for Through all. Follow Needs to Extrude1 and choose Edit. Change 10.5 to 8 mm and confirm. Compare the new 8 mm through path with the previous floor. Check both views, thickness and the 8.3 mm diameter. Keep the old copy. A wider entrance alone could still leave a cap. Ask whether removing 2.5 mm from the guide would be acceptable to a maker who ordered the thicker one.
+
+**New order, different answer.** Let someone else choose between untouched GuideA and GuideC without opening the answer page. Both have a passage. GuideC is 8 mm thick. GuideA is 7.25 mm thick. Now ask for a guide to go under a 7.5 mm cover with at least 7 mm of support. Keep the axle requirement, drop the exact 8 mm thickness. GuideA now works on paper. GuideC is too tall. Ask which requirement reversed the decision. A real printed pair still needs a supervised trial.
+
+Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, trying it with help and defending a new choice independently. Using **Show me** or the partner answer makes that attempt a demonstration. Give another example before recording transfer.
+
 ### Keep the picture count honest
 
 Use the [paused design](../../../../examples/scripts/annie-history.limo.jsonc) and three drawings. Draw just an outline on the first, a thick block on the next and the block with an opening on the last. Keep one finger beside the last drawing you can use. Take turns hiding an ending.

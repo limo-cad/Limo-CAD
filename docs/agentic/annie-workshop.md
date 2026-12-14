@@ -33,6 +33,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
+| [B5b](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) | Can an axle get through a “Through all” hole? | B3 and one rim reading | [Trace and repair the guide](annie-workshop-native.md#where-did-the-axle-stop) |
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
 | [C1b](../../assets/annie/learning/tutor/fit.md#can-a-line-miss-a-hole) | Does a short gap mean we should widen the hole? | A2 or a partner | [Open FitCoupon from C1b](annie-workshop-native.md#should-we-widen-it). Move one line. Challenge the answer with OpeningA and OpeningB. |
 | [C2](../../assets/annie/learning/tutor/fit.md#c2) | How do two gaps set the bore? | C1 | Fit an axle |
