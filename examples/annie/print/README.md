@@ -1,5 +1,7 @@
 # The cart shop
 
+**B5b · Where did the axle stop?** Open GuideA, GuideB and GuideC in separate tabs. An 8 mm axle needs a way through an 8 mm thick guide. Allow 0.15 mm on each side of the centred axle. Look underneath first. Can a circle tell you whether there is a way out? Try **Measure → Pin gap**, then right-click the body to trace the steps. Repair one copy without widening the hole. Save under a fresh name. These guides are editable CAD examples only.
+
 Use the editable .limo files to change the design. Use the matching .3mf files to inspect the print mesh in a slicer at 100% scale, in millimeters. These are plain models. The adult chooses the machine and print profile. Nothing in this kit runs a printer.
 
 | File stem | What to check in CAD | Decision |
