@@ -30,6 +30,36 @@
     "answer": "Nominally 0.10 mm per side. But a 6.20 mm hole and 6.20 mm pin leave no gap. Check the depth and try a cooled print."
   },
   {
+    "id": "measure_swaps",
+    "group": "Solid",
+    "title": "Swap pins and guides",
+    "goal": "Why does the pin stick? Compare pairs in Measure before changing a hole. Practice uses invented results.",
+    "steps": [
+      "Pick the inside rim of a straight through hole. In Pin gap, enter the pin diameter in mm. Check gaps. Choose Swaps.",
+      "In practice 1, pin A catches in guide 1. Keep A. Predict what happens in 2. Reveal A in 2, then try B in each guide.",
+      "A catches in both. B passes in both. Check A at several heights before enlarging either hole. Pin gap takes you back."
+    ],
+    "fix": "Swaps missing? A blind hole has a floor. Try a through hole. Check gaps again after changing a size.",
+    "change": "Use Next case. Both pins catch in 1 and pass in 2. Which piece would you inspect now?",
+    "answer": "Inspect guide 1. The pattern follows its column. Check the entrance, shape and alignment before blaming the drawing.",
+    "art": "measure_swaps"
+  },
+  {
+    "id": "measure_trials",
+    "group": "Solid",
+    "title": "Record a printed fit trial",
+    "goal": "Keep a local record of a supervised pin fit test. A nominal CAD gap alone cannot tell you how a cooled print slides.",
+    "steps": [
+      "In Measure pick a through hole. Pin gap → Check gaps → Swaps → Real parts. Use two marked pins and two guides of the same design.",
+      "Enter printer, material, setup and orientation. Confirm cooled parts and adult supervision. In My trials tap a pair for Pass, Catch or blank.",
+      "Stop at resistance. Leave untried pairs blank. Save locally creates a new text file under fit-trials in the app settings folder."
+    ],
+    "fix": "My trials is dim? Fill all four fields and check supervision. Save before changing setup, editing sizes or leaving Measure.",
+    "change": "A passes in 2. You have no result for B in 2. Can you enter a pass for that pair too?",
+    "answer": "Leave B in 2 blank. A small ridge on B could matter. Record only what you observed. A new orientation needs a separate record.",
+    "art": "measure_trials"
+  },
+  {
     "id": "measure_two_pins",
     "group": "Solid",
     "title": "Measure for two pins",

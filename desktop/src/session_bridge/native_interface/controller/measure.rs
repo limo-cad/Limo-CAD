@@ -39,6 +39,7 @@ pub(crate) enum Command {
     Pin,
     Allowance(usize),
     CheckGap,
+    Swap(fit::swaps::Action),
     AnchorFirst,
     BackToMeasure,
     Trace(bool),
@@ -544,6 +545,7 @@ pub(crate) fn reduce(
                 Command::Pin
                     | Command::Allowance(_)
                     | Command::CheckGap
+                    | Command::Swap(_)
                     | Command::AnchorFirst
                     | Command::BackToMeasure
             ) {
@@ -905,7 +907,7 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
         return Ok(false);
     }
     let mut state = world.resource_mut::<State>();
-    if state.fit.take().is_some() {
+    if state.fit.as_mut().is_some_and(fit::Study::back_to_gap) || state.fit.take().is_some() {
         state.generation = state.generation.saturating_add(1);
         return Ok(true);
     }

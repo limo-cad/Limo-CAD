@@ -29,6 +29,7 @@
 | C2c | [What can we shave off?](C2c.svg) · [PDF](../output/pdf/what-can-we-shave-off.pdf) | FitCoupon, LargerBore and SlimPlate | [Guide](../tutor/cart.md#c2c--what-can-we-shave-off) | Keeps a clearance rule while reducing mass. |
 | C3 | [Spend one print](C3.svg) · 11 | [Hidden reports](P2.svg) · 18 | 22 | Asks for only the evidence that might change the order. |
 | C3b | [Which way is the tunnel?](C3b.svg) · [separate printable sheet](../output/pdf/which-way-is-the-tunnel.pdf) | [Two print orientations](../../../../examples/annie/orientation/README.md) | [Guide](../tutor/fit.md#c3b) | Traces support for one layer and moves the roof to a second hole. |
+| C3d | [Which piece would you check?](C3d.svg) · [PDF](../output/pdf/which-piece-would-you-check.pdf) | FitCoupon, FitPin and LargerBore | [Partner](../tutor/fit.md#c3d) | Holds one part fixed, changes a prediction after a swap and leaves unseen pairs blank. |
 | C3c | [Can we mix the boxes?](C3c.svg) · [PDF](../output/pdf/can-we-mix-the-boxes.pdf) | Four strips on the page, SlimPlate and LargerBore | [Guide](../tutor/fit.md#c3c--can-we-mix-the-boxes) | Distinguishes matched sets from interchangeable parts. |
 | C4 | [Keep the lid in its track](C4.svg) · 12 | A finger | 22 | Traces assembly, use and removal separately. |
 | D1 | [Room for the banner](D1.svg) · 13 | A pencil tip | 22 | Leaves space and allows for extra travel. |

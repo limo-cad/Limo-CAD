@@ -103,6 +103,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3d": [
+    "A pin catches in a guide. I was about to widen the hole. Would you? Point to the part you’d keep still and the one you’d swap. Say what would change your mind.",
+    "Open FitCoupon. In Top view, use Measure to pick the inside rim. Choose Pin gap. Try a 6 mm pin with both ± fields at zero. Check gaps, then Swaps. The reports are invented.",
+    "Try B in 2 first. A pass sounds good. But both parts changed. Now keep pin A and try guide 2. What can that tell you? Try the other pin in guide 1.",
+    "In practice 1, A catches twice. B passes twice. I’d check A at several heights before changing the hole. The 0.30 mm on screen describes the drawing. Where might a bump use it up?",
+    "Open LargerBore. Try a 6.30 mm pin. Does a bigger hole give more spare room here? In Swaps, choose Next case twice for report 3. Predict what you’ll see if A alone is too wide.",
+    "6.60 minus 6.30 still leaves 0.30 mm. Only A in 1 caught. A passed in 2 and B passed in 1. Examine the pair together. Can you think of a way to check alignment?"
+  ],
   "C3c": [
     "Pack two sets. Holes A and B are 6.2 and 6.4 mm. Pins X and Y are 6.1 and 5.9 mm. Leave 2 to 4 empty boxes per row. Can you swap the pins?",
     "Point to two pairs on the sheet. Then open SlimPlate. Measure the inner rim. Try Pin gap with a 6 mm pin and 0.1 in each ± box. Predict both ends before Check gaps.",
