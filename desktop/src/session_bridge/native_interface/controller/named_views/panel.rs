@@ -168,6 +168,13 @@ pub(super) fn choices(
     })
 }
 
+fn proposed_move(shift: &limo_cad_export::LayoutTranslation) -> String {
+    let [x, y, z] = shift
+        .translation
+        .map(|v| if v.abs() < 0.000005 { 0. } else { v });
+    format!("World axes (mm)   X {x:+.5}   Y {y:+.5}   Z {z:+.5}")
+}
+
 pub(super) fn correction_advice(report: &Value) -> Option<&'static str> {
     // The packer can return translations even if only visibility changed.
     // Moving printable groups cannot bring an excluded occurrence back.
@@ -387,6 +394,21 @@ pub(super) fn paint(
                 None,
                 Some(advice.into()),
             ));
+            if report["proposal_fits"] == true {
+                // A group move is a delta, not a replacement for an existing
+                // offset. Show the same units and axes as the layout solver.
+                let shifts: Vec<limo_cad_export::LayoutTranslation> =
+                    serde_json::from_value(report["proposed_translations"].clone())
+                        .map_err(|e| e.to_string())?;
+                for shift in shifts {
+                    rows.push((
+                        format!("Move group by · occurrence {}", shift.occurrence_id),
+                        None,
+                        None,
+                        Some(proposed_move(&shift)),
+                    ));
+                }
+            }
         }
     }
     rows.extend([
@@ -426,15 +448,20 @@ pub(super) fn paint(
         .enumerate()
     {
         let ry = y + fields_top + index as f32 * 51.;
-        state.widgets.text(
-            world,
-            camera,
-            &format!("view-label-{label}"),
-            chrome::rect(x + 12., ry, w - 24., 16.),
-            &label,
-            10.,
-            50,
-        );
+        // Actions already carry their own caption. Only fields and results
+        // need a separate label above the value.
+        let action = command.is_some();
+        if !action {
+            state.widgets.text(
+                world,
+                camera,
+                &format!("view-label-{label}"),
+                chrome::rect(x + 12., ry, w - 24., 16.),
+                &label,
+                10.,
+                50,
+            );
+        }
         let mut control = InterfaceControl::button("document/views", &label);
         control.disabled = worker::busy(world)
             || command
@@ -500,9 +527,15 @@ pub(super) fn paint(
             ),
             chrome::rect(
                 x + 12.,
-                ry + 17.,
+                ry + if action { 7. } else { 17. },
                 w - 24.,
-                if diagnostic { 31. } else { 28. },
+                if action {
+                    36.
+                } else if diagnostic {
+                    31.
+                } else {
+                    28.
+                },
             ),
             None,
             50,
