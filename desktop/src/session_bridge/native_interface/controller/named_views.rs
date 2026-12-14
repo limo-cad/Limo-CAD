@@ -809,6 +809,14 @@ fn apply_preview(
         .filter(|b| !view.visible_body_ids.contains(&b.id.0))
         .map(|b| b.id.0)
         .collect();
+    // A visible source sketch can look exactly like a body that was left
+    // off the plate. The preview origin above retains the real visibility.
+    if view.print_layout || world.resource::<State>().parts.is_some() {
+        (
+            presentation.hidden_sketch_names,
+            presentation.hidden_datum_plane_ids,
+        ) = workbench::reference_geometry(engine);
+    }
     clear_pick_coordinates(&mut presentation);
     camera.position = view.camera.position.map(|v| v as f32);
     camera.target = view.camera.target.map(|v| v as f32);

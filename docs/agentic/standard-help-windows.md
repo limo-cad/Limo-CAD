@@ -343,7 +343,7 @@ Open a copy of [LidD](../../examples/annie/two-pins/LidD.limo) without Annie. Im
 | Is one part enough information? | Try **Only** beside B3, then **Check layout**. | One copy is in and two are out. The included copy is a pin. |
 | What if the last part is removed? | **Exclude** B3 and check. Return to **Layout**. | The plate is empty. Moving a group cannot put a missing body back. |
 | Which part replaces the lid? | In **Parts**, include B1 alone and check. | The total matches the pin trial. This time the B1 row accounts for the included copy. |
-| Is that what I see on screen? | Choose **Preview** in Parts. | Look for the two holes and no pins. Choose **Back to view** before changing membership again. |
+| Is that what I see on screen? | Choose **Preview** in Parts. | Look for the two holes and no pins. Print preview hides construction planes and sketches. **Back to view** restores them before you change membership again. |
 | What if one body appears twice? | In [TwoLids](../../examples/annie/two-pins/TwoLids.limo), choose **Only** on B1. | The two lid placements share a body. Check that both copies are included. |
 
 **Include all** requests every body. **Check layout** counts copies using the resolved visibility and mesh selection. A checked count measures membership. Use the main layout report for bed and overlap warnings. Two overlapping bounding boxes may contain separated solids. Compare with Assembly → Inspect before treating the warning as interference. **Discard edits** returns to the original view settings. **Parts → Help** or **Find a tool → reprint** opens the illustrated comparison, also available locally as `guides.print_parts`.
