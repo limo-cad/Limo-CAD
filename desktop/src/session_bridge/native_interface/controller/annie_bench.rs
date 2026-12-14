@@ -492,7 +492,15 @@ fn trace_history(
     let details = card(key, None, &vars);
     let i = tree.features.iter().position(|f| f.id == step.id).unwrap();
     if chosen.is_none() && failed.is_none() && stopped.is_none() && writer == Some(step.id) {
-        answers.history = card("links_body", None, &[("{step}", describe(i))]);
+        answers.history = card(
+            "links_body",
+            None,
+            &[
+                ("{step}", describe(i)),
+                ("{at}", tree.rollback_index.to_string()),
+                ("{total}", tree.features.len().to_string()),
+            ],
+        );
     }
     answers.history.text.observation.push(' ');
     answers
@@ -746,7 +754,7 @@ fn compare_rim(
         return card("gap_miss", None, &vars);
     }
     let half = ((radius - shift) * (radius + shift)).sqrt();
-    vars.push(("{chord}", mm(2. * half)));
+    vars.push(("{chord}", format!("{:.3}", 2. * half)));
     // A multi-hole plate can have many gaps. Never attribute a different
     // gap elsewhere along the same probe to this particular rim.
     let Some(pair) = spans
@@ -755,13 +763,13 @@ fn compare_rim(
     else {
         return card("gap_unresolved", None, &vars);
     };
-    vars.push((
-        "{sample}",
-        format!("{:.3}", pair[1].start_mm - pair[0].end_mm),
-    ));
+    let sample = pair[1].start_mm - pair[0].end_mm;
+    vars.push(("{sample}", format!("{sample:.3}")));
     let key = if shift <= EPS {
         "gap_center"
-    } else if radius - shift < request.deflection_mm {
+    } else if radius - shift < request.deflection_mm
+        || (shift > 0.9 * radius && (sample - 2. * half).abs() > 2. * request.deflection_mm)
+    {
         "gap_near"
     } else {
         "gap_chord"
