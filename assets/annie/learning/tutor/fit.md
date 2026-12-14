@@ -44,7 +44,7 @@ Draw a round door on scrap paper and stretch a straight strip between two points
 
 ### Can a line miss a hole?
 
-Open [C1b · Should we widen it?](../output/pdf/should-we-widen-it.pdf) or choose it in **Help → Annie’s workshop**. Use **Save 3D kit** to get FitCoupon and the two new openings. An adult can cut the strip, or use a straight piece of paper. The numbers beside the plate are Y coordinates in millimeters. Use the two other parts, Opening A and Opening B, for the last question.
+Open [C1b · Should we widen it?](../output/pdf/should-we-widen-it.pdf) or choose it in **Help → Annie’s workshop**. Choose **FitCoupon** to open a copy. Return through **Help → Annie’s workshop** for **OpeningA** and **OpeningB**. **Save 3D kit** also gives you the files to keep. An adult can cut the strip, or use a straight piece of paper. The numbers beside the plate are Y coordinates in millimeters. Use the two other parts, Opening A and Opening B, for the last question.
 
 After C1, use a copy of [the fitting sample](../../../../examples/annie/print-fit.limo). Decide whether to move the hole. Start with the big paper circle and a straight strip. “Show me a path across the paper that misses the door. Does the door go away?” A child can slide the strip, point or trace a path with a finger. Ask a second person to predict what a line through the middle will find before it moves.
 

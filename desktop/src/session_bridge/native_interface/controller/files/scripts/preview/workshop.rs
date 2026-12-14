@@ -70,6 +70,20 @@ static SHEETS: &[Sheet] = &[
     sheet!("F1", 25, Some("annie-two-pins")),
 ];
 impl Sheet {
+    fn samples(&self) -> &'static [&'static str] {
+        match self.key {
+            "A2c" => &["OpeningA", "OpeningB", "FitPin"],
+            "A2d" => &["QuarterTurn", "TwoStops"],
+            "B2b" => &["Sample 1", "Sample 2", "Shelf"],
+            "C1" => &["FitCoupon", "FitPin"],
+            "C1b" => &["FitCoupon", "OpeningA", "OpeningB"],
+            "C2" => &["CartWheel", "LowWheel", "FitPin"],
+            "C3" | "C3b" => &["pin-fit-ladder", "FitPin"],
+            "D1" => &["slider-stop", "Travel390"],
+            _ => &[],
+        }
+    }
+
     fn title(&self) -> &'static str {
         self.svg
             .split_once("<title>")
@@ -122,6 +136,7 @@ pub(crate) enum Choice {
     Save,
     Kit,
     Companions(usize),
+    Sample(usize, usize),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
@@ -136,6 +151,7 @@ struct Prepared {
 }
 #[derive(Resource, Default)]
 struct Library {
+    resume: Option<usize>,
     ready: Option<Prepared>,
     loading: Option<ResultChannel<(Page, Image)>>,
     pending: Option<usize>,
@@ -169,7 +185,35 @@ pub(super) fn choose(
     }
     world.init_resource::<Library>();
     let next = match choice {
+        Choice::Sample(i, slot) => {
+            if previous != Some(View::Sheet(i)) {
+                return Err("Return to the worksheet first".into());
+            }
+            if world.resource::<Library>().saving.is_some() {
+                return Err("Finish the current save first".into());
+            }
+            let name = *sheet(i)?
+                .samples()
+                .get(slot)
+                .ok_or("Choose a model on this sheet")?;
+            let owner = handle
+                .presented_context()
+                .ok_or("Return to the current tab")?;
+            return open_workshop_copy(world, &owner, name, kit::model(name)?, move |world| {
+                if open(world) == Some(View::Sheet(i)) {
+                    close_to_origin(world);
+                    world.resource_mut::<Library>().resume = Some(i);
+                }
+            });
+        }
         Choice::Guides => None,
+        Choice::Contents(0) if previous.is_none() => Some(
+            world
+                .resource_mut::<Library>()
+                .resume
+                .take()
+                .map_or(View::Contents(0), View::Sheet),
+        ),
         Choice::Contents(i) => {
             sheet(i)?;
             Some(View::Contents(i))
@@ -424,11 +468,16 @@ fn button(
     // The same Sheet choice can be a contents row or a Previous/Next
     // button. Only rows have a clip reserving 94 px for the type badge.
     let role = if row { "row" } else { "action" };
+    let accessible = if matches!(choice, Choice::Sample(_, _)) {
+        format!("Open a copy of {label} in a new tab")
+    } else {
+        label.to_owned()
+    };
     let hit = widgets.button(
         world,
         camera,
         &format!("annie-workshop-{role}-{choice:?}"),
-        InterfaceControl::button("document/scripts", label),
+        InterfaceControl::button("document/scripts", &accessible),
         Some(label),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
         if row { bounds } else { card::action(bounds) },
@@ -437,6 +486,9 @@ fn button(
     )?;
     if matches!(choice, Choice::Model(_)) {
         interface_shell::primary_button(world, hit);
+    }
+    if matches!(choice, Choice::Sample(_, _)) {
+        interface_shell::caption_size(world, hit, 12.);
     }
     if row {
         interface_shell::caption_size(world, hit, 13.);
@@ -629,7 +681,9 @@ pub(super) fn paint(
         }
         View::Sheet(i) => {
             let entry = sheet(i)?;
-            let h = (available - 152.)
+            let samples = entry.samples();
+            let extra = if samples.is_empty() { 0. } else { 32. };
+            let h = (available - 152. - extra)
                 .min((width - 58.) * 22. / 17.)
                 .clamp(42., 1080.);
             let image_w = h * 17. / 22.;
@@ -643,7 +697,7 @@ pub(super) fn paint(
                 camera,
                 widgets,
                 "sheet",
-                foot - card.y + 98.,
+                foot - card.y + 98. + extra,
                 entry.title(),
                 theme,
             )?;
@@ -760,18 +814,25 @@ pub(super) fn paint(
                     rect(x + 2. * col + 8., foot + 32., col, 28.),
                 )?;
             }
+            if !samples.is_empty() {
+                let pitch = (w + 4.) / samples.len() as f32;
+                for (slot, name) in samples.iter().enumerate() {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        name,
+                        Choice::Sample(i, slot),
+                        rect(x + slot as f32 * pitch, foot + 64., pitch - 4., 28.),
+                    )?;
+                }
+            }
             let info = if !message.is_empty() {
                 message
             } else if entry.key == "R1" {
                 "Blank partner record. Keep notes private.".into()
-            } else if entry.key == "A2c" {
-                "Open OpeningA and OpeningB from Annie Cart Shop.".into()
-            } else if entry.key == "C1b" {
-                "Start with FitCoupon. Try OpeningA and OpeningB next.".into()
-            } else if entry.key == "A2d" {
-                "Open QuarterTurn from Annie Cart Shop.".into()
-            } else if entry.key == "D1" {
-                "Open slider-stop, then try Travel390.".into()
+            } else if !samples.is_empty() {
+                "Choose a part to open a copy in a new tab. Return here through Help.".into()
             } else if let Some(page) = entry.page {
                 format!("Page {page}   ·   Letter   ·   Match scales. An adult cuts the pieces.")
             } else {
@@ -781,7 +842,7 @@ pub(super) fn paint(
                 world,
                 camera,
                 "workshop-caption",
-                rect(x, foot + 63., w, 27.),
+                rect(x, foot + 63. + extra, w, 27.),
                 &info,
                 11.,
                 61,

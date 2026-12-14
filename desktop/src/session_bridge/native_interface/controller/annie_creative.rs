@@ -419,7 +419,7 @@ fn finish(
     })
 }
 
-fn call(engine: &AppState, operation: &str, arguments: Value) -> Result<Value, String> {
+pub(super) fn call(engine: &AppState, operation: &str, arguments: Value) -> Result<Value, String> {
     let spec = limo_cad_mcp_mutate::lookup_mutate(operation).ok_or("Missing CAD operation")?;
     let payload = limo_cad_mcp_mutate::encode_payload(spec.payload, &arguments)?;
     parse_engine_envelope(engine.apply_encoded_mutate(

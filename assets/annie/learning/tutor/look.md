@@ -111,7 +111,7 @@ On the original coupon the rim radius is 3.15 mm, the diameter is 6.3 mm and the
 
 #### The gap that went missing
 
-**Start after A2 or with a partner who can pick a rim.** Use copies of the [coupon](../../../../examples/annie/print-fit.limo) and [pin](../../../../examples/annie/print/FitPin.limo) in ordinary tabs. In **Help → Annie’s workshop → A2c · Both say six**, use **Print sheet** for the number line and **Save 3D kit** for the parts in Annie Cart Shop. The job is to decide whether the pin has any room at the entrance. A rounded number can hide the very difference you are looking for. This is a partner check. Leave the guided CAD job closed.
+**Start after A2 or with a partner who can pick a rim.** Use copies of the [coupon](../../../../examples/annie/print-fit.limo) and [pin](../../../../examples/annie/print/FitPin.limo) in ordinary tabs. In **Help → Annie’s workshop → A2c · Both say six**, use **Print sheet** for the number line and choose **OpeningA**, **OpeningB** or **FitPin** for a fresh editable tab. **Help → Annie’s workshop** returns to the sheet. **Save 3D kit** keeps all the parts together in Annie Cart Shop. The job is to decide whether the pin has any room at the entrance. A rounded number can hide the very difference you are looking for. This is a partner check. Leave the guided CAD job closed.
 
 **Ask before showing the second reading.** “Both of these say six. Would you send them to the printer yet? What else would you want to see?” Give the learner time to disagree. Ask them to point to the two places that must pass each other.
 
@@ -148,7 +148,7 @@ The learner requests a finer reading or checks the two driving dimensions before
 
 **Decide.** A straight link connects two marks on a cart. The order is for the distance between their centres, with no extra length at either end. A partner reads different X and Y steps. Should we ask for a different length? “I’m glad you stopped me. Show me where you started and which way you called forward.”
 
-**Set up.** After a corner pick in A2, or with a partner at the controls, open [QuarterTurn](../../../../examples/annie/frames/QuarterTurn.limo) from **Help → Annie’s workshop → A2d → Save 3D kit**. Choose **Top**, then **Fit**. Put [the sheet](../sheets/A2d.svg) next to the model. A is the upper left corner of the lower plate. B is the lower right corner of the upper plate. Both are on top. Ask for a prediction before opening Measure. A learner who asks “Which two dots?” or “Which arrows?” has identified missing information.
+**Set up.** After a corner pick in A2, or with a partner at the controls, open [QuarterTurn](../../../../examples/annie/frames/QuarterTurn.limo) from **Help → Annie’s workshop → A2d → QuarterTurn**. Choose **Top**, then **Fit**. Put [the sheet](../sheets/A2d.svg) next to the model. A is the upper left corner of the lower plate. B is the lower right corner of the upper plate. Both are on top. Ask for a prediction before opening Measure. A learner who asks “Which two dots?” or “Which arrows?” has identified missing information.
 
 **Try with your hands.** At five, hold two fingertips still on the marks. Let a partner turn a paper arrow a quarter turn. Has either fingertip moved? Accept pointing to the same piece of string, or ask for a way to prove the string is now too short. At eight, mark the two steps in each set of arrows, including any step that goes backwards. Let the learner choose a check that could overturn their answer.
 
