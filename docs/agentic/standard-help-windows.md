@@ -85,9 +85,23 @@ Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Sta
 | Design History at 3/3 | Step back once with Previous feature. At 2/3 the circular rim is gone. Next feature restores the 3.15 mm radius. | If a body is visible but a hole is missing, check the history position. Return to the end and remeasure before cutting again. |
 | Optional Annie → Ask here | Last measure → Explain the digits explains the report on this revision. A separate fit question needs a live inner rim. [Check the selected edge and pin allowance](../qualification/annie/help/compact-fit.png). | A report alone cannot establish a bore. Close the answer, pick the inner rim in the document and ask again. Stop voice or switch documents. A revision change retires the old reading. |
 
+### Keep an edit after a save refusal
+
+On a separate copy, edit the hole to 5.8 mm. Choose a descriptive document name, then try saving to an occupied path without giving overwrite approval. If you close the changed document, choose **Cancel** to return to the edit. Choose a fresh filename, save there and check the diameter again.
+
+`standard_help_save_recovery` uses native file commands and the close dialog at 150% in the light theme. It checks a long name and a short replacement, a refused save, the unsaved edit and both original files. The operating system's file picker and overwrite confirmation still need separate review.
+
+### When a feature refuses to move
+
+On a **copy** of the fitting sample, right-click **Hole1** at the end of Design History. Which feature provides the face that carries the hole? Try **Move earlier** once. Extrude1 has to create the solid first. **Close menu** returns to Hole1. Check for 3/3 and measure the rim again. An unchanged diameter alone cannot establish that the order stayed the same.
+
+Try **Roll back before** from the same menu. Check which commands are now unavailable. Choose **Roll forward to end** to restore the hole. The document can be marked as changed even when the same shape returns. Keep the original file separate. To inspect the confirmation for **Delete feature…**, choose **Cancel**. In **Rename feature**, a blank name disables **Rename**. Cancel to keep the original name.
+
+`standard_help_history_recovery` exercises the context-menu action at 175% in the light theme. It compares history and hole data, checks a 3.150 mm radius and saves to a separate file after the rejection. A failed command with no new presentation receipt requires a fresh inspection. Do not repeat the command to find out whether it ran.
+
 **Reproduce.** Run `standard_help_measure`, `standard_help_measure_choices`, `standard_help_measure_history`, `standard_help_rotated_frame`, `standard_help_frame_transfer` and `standard_help_reopen_frames` serially. The last three build or reopen editable occurrences, compare signed values and move one occurrence independently. `standard_help_ribbon_input` uses targeted Enter, Escape and click actions in native controls. Repeat, Reference and Assembly retain their full labels and menu commands at 150% light and 175% dark. `standard_help_walkthroughs` follows the Finder queries `hidden body`, `missing hole` and `local axes`. `standard_help_articles` compares full English responses from local MCP with the catalog and checks recovery and comparison prompts. `annie_scaled_ask_here` exercises the separate report and selection paths.
 
-**Limits.** These are partial workflow checks. Native control actions do not qualify OS keyboard traversal or a screen reader. The copy test uses a private Rust sink for signed units, a busy destination and invalid rows. It leaves the system clipboard alone. Follow up on context menus, arbitrary placements, unsaved document recovery, long translations and accessibility tools. A mesh estimate, exact CAD diameter and physical test answer different questions. No learner outcome is inferred from a Windows rehearsal.
+**Limits.** These are partial workflow checks. Native control actions do not qualify OS keyboard traversal or a screen reader. The copy test uses a private Rust sink for signed units, a busy destination and invalid rows. It leaves the system clipboard alone. Follow up on other context menus, successful reorders, arbitrary placements, unsaved document recovery, long translations and accessibility tools. A mesh estimate, exact CAD diameter and physical test answer different questions. No learner outcome is inferred from a Windows rehearsal.
 
 The three linked captures above come from the second layout preview at 1360 × 860 and 175% (SHA-256 `154f995bf0eddb17a2cb87a5d7ce05bfc955919b63e569d542c313b9f121b660`).
 

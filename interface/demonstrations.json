@@ -1510,12 +1510,12 @@
     },
     {
       "id": "document-tabs-files",
-      "scope": "New, open, save, save-as, rename, dirty/close behavior, import/export menus, overwrite dialogs",
-      "state": "pending_entry_audit"
+      "scope": "Long and short tab names, rename, occupied destination refusal, dirty Close cancellation and save to a new path in standard-help-windows.md. New, open, file pickers, import/export menus and overwrite confirmation remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "browser-history",
-      "scope": "Body selection, Measure return, visibility and previous/next feature exercised in standard-help-windows.md. Context menus, edit/rename/delete/reorder, Undo/Redo and recovery remain open.",
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. Successful reorder, Undo/Redo and broader recovery remain open.",
       "state": "partial_entry_audit"
     },
     {
