@@ -411,6 +411,40 @@ pub(super) fn inspect(
     queue(world, engine, bridge, owner)
 }
 
+/// An interference search can skip separated parts. Carry the chosen
+/// occurrences into Measure without changing the assembly's warning limit.
+pub(super) fn inspect_body_pair(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    expected: u64,
+    pair: [(u64, u64); 2],
+) -> Result<Value, String> {
+    if active(world) || !available(world) {
+        return Err("Finish the current tool before measuring the pair".into());
+    }
+    bridge.with_native_document_receipt(engine, owner, |revision| {
+        if revision != expected
+            || pair.iter().any(|&(occurrence, body)| {
+                !native_viewport::interface_visible_occurrences(world, body)
+                    .contains(&Some(occurrence))
+            })
+        {
+            return Err("The assembly changed. Choose both bodies again.".into());
+        }
+        let [a, b] = pair.map(|(occurrence, body)| MeasurementSelection {
+            body_id: BodyId(body),
+            occurrence_id: Some(occurrence),
+            target: MeasurementTarget::Body,
+        });
+        open(world, engine, owner, revision, Some(a))?;
+        world.resource_mut::<State>().selections.push(b);
+        Ok(())
+    })?;
+    queue(world, engine, bridge, owner)
+}
+
 /// A local question can suggest a pin size. Only show the gap study once
 /// the ordinary measurement worker has verified the picked rim.
 pub(super) fn inspect_pin(

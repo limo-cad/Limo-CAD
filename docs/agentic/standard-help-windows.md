@@ -125,6 +125,12 @@ Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Sta
 | Design History at 3/3 | Step back once with Previous feature. At 2/3 the circular rim is gone. Next feature restores the 3.15 mm radius. | If a body is visible but a hole is missing, check the history position. Return to the end and remeasure before cutting again. |
 | Optional Annie → Ask here | Last measure → Explain the digits explains the report on this revision. A separate fit question needs a live inner rim. [Check the selected edge and pin allowance](../qualification/annie/help/compact-fit.png). | A report alone cannot establish a bore. Close the answer, pick the inner rim in the document and ask again. Stop voice or switch documents. A revision change retires the old reading. |
 
+### A pair is missing from Inspect
+
+Open [Cupboard D](../../examples/annie/cupboard/CupboardD.limo) on a copy. Use **Assembly → Inspect**. At zero clearance **Check current** can skip separated parts. An empty list gives no distance. Show the shelf and door, choose both under **Body pair** and use **Measure pair**. Read Minimum distance, then close Measure. The pair and warning limit stay in Inspect. The original gap is 1 mm.
+
+Try editing the shelf to 27 × 25 × 10 mm without moving the door. Compare the new 3 mm gap at 2 and 4 mm limits. Use **Measure pair** to see the distance without changing a limit. If the minimum is zero on another example, check the overlap volume before calling it a touch. This is the current pose only.
+
 ### A sketch number won’t change
 
 In **Help → Find a tool**, search for **reference dimension**. The illustrated guide explains existing labels. The separate **Sketch Dimension** example starts with a line and adds a dimension.
