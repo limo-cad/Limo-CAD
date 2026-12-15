@@ -21,7 +21,7 @@
     "goal": "How much material is left for a rail? Compare a point on a circle with the whole rim. The nearest edge may be on the wrong side.",
     "steps": [
       "Use Top on a flat plate. Which side needs room? In Measure choose Pick → Edges. Pick the hole rim. A diameter confirms you have a circle.",
-      "Pick the straight edge where the rail sits, on the same face. Min distance gives the narrowest strip. Hover a delta to trace just that direction.",
+      "Pick the rail edge on that same face. Read Min distance. Predict where the line will start if you choose From center. Use whole rim switches back.",
       "Clear and repeat with the next side. For an 8 mm hole with its center 8 mm from the bottom and 6 mm from the right, which side leaves 4 mm?"
     ],
     "fix": "Vertex or center? In Geometry, Use whole rim replaces that point and keeps your other pick. Area means a face. Clear and choose Edges before picking again.",

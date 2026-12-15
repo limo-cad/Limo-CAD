@@ -101,13 +101,8 @@ pub(super) fn paint(
         MEASURE_CONTENT,
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
-    let point = whole_rim(world, state).map(|(slot, _)| slot);
-    let page = if point.is_some()
-        || state.filter == "edge" && state.selections.is_empty()
-        || matches!(state.selections.as_slice(), [first, second]
-            if !fit::pair_candidate(state) && matches!((&first.target,&second.target),
-                (MeasurementTarget::Edge { .. }, MeasurementTarget::Edge { .. })))
-    {
+    let anchor = alternate_anchor(world, state);
+    let page = if anchor.is_some() || state.filter == "edge" && state.selections.is_empty() {
         "measure_strip"
     } else {
         guide(state)
@@ -263,7 +258,7 @@ pub(super) fn paint(
         snap,
         Some(
             match (
-                (pin_mode || point.is_some()) && narrow,
+                (pin_mode || anchor.is_some()) && narrow,
                 state.snaps && state.filter != "edge",
             ) {
                 (true, true) => "☑ Snaps",
@@ -276,7 +271,7 @@ pub(super) fn paint(
         chrome::rect(
             x + 10.,
             y + snap_y,
-            w - if point.is_some() {
+            w - if anchor.is_some() {
                 138.
             } else if pin_mode {
                 105.
@@ -288,17 +283,19 @@ pub(super) fn paint(
         None,
         MEASURE_CONTENT,
     )?;
-    if let Some(slot) = point {
+    if let Some((slot, target)) = &anchor {
+        let label = if matches!(target, MeasurementTarget::Center { .. }) {
+            "From center"
+        } else {
+            "Use whole rim"
+        };
         let button = state.widgets.button(
             world,
             camera,
-            "measure-whole-rim",
-            InterfaceControl::button(
-                "solid/measure",
-                format!("Use whole rim for pick {}", slot + 1),
-            ),
-            Some("Use whole rim"),
-            NativeCommand::Measure(state.generation, Command::WholeRim(slot)),
+            "measure-anchor",
+            InterfaceControl::button("solid/measure", format!("{label} for pick {}", slot + 1)),
+            Some(label),
+            NativeCommand::Measure(state.generation, Command::ChangeAnchor(*slot)),
             outlined(chrome::rect(x + w - 123., y + snap_y, 113., 26.)),
             None,
             MEASURE_CONTENT,
@@ -516,8 +513,10 @@ pub(super) fn paint(
             }
         } else if !state.message.is_empty() {
             &state.message
-        } else if let Some(slot) = point {
+        } else if let Some((slot, _)) = anchor {
             match (slot, &state.selections[slot].target) {
+                (0, MeasurementTarget::Edge { .. }) => "Pick 1 uses the whole rim.",
+                (_, MeasurementTarget::Edge { .. }) => "Pick 2 uses the whole rim.",
                 (0, MeasurementTarget::Center { .. }) => "Pick 1 is the center.",
                 (_, MeasurementTarget::Center { .. }) => "Pick 2 is the center.",
                 (0, _) => "Pick 1 is a point on the rim.",

@@ -974,6 +974,21 @@
       "observation": "I need a measurement of two round through holes on the same side of one part.",
       "action": "Choose Measure and pick both inside rims. Move the panel with its arrow. For a slot, check the actual pins in Inspect."
     },
+    "strip_point": {
+      "title": "Where did the line start?",
+      "observation": "I see {distance} mm from one point on the circle to the edge. That point can be on the far side of the hole.",
+      "action": "Trace the shortest way from the rim with your finger. What would change? Try Use whole rim on the same pair."
+    },
+    "strip_center": {
+      "title": "Where does the material begin?",
+      "observation": "I see {distance} mm from the center to the edge. The first {radius} mm cross the opening.",
+      "action": "I’d expect about {other} mm left. Try Use whole rim. Which edge will carry the rail?"
+    },
+    "strip_rim": {
+      "title": "Where would the rail go?",
+      "observation": "The nearest part of this rim is {distance} mm from the chosen edge. The radius is {radius} mm.",
+      "action": "I’d expect about {other} mm from the center. Try From center to check. Would a smaller gap on a different side matter?"
+    },
     "report_pair": {
       "title": "Last check · two picks",
       "observation": "The distance between the two measured items was {distance} mm.",
@@ -1559,6 +1574,9 @@
     "report_face": "rest",
     "report_edge": "rest",
     "report_circle": "rest",
+    "strip_point": "curious",
+    "strip_center": "question",
+    "strip_rim": "explain",
     "report_pair": "rest",
     "test_waiting": "rest",
     "same_block": "rest",
