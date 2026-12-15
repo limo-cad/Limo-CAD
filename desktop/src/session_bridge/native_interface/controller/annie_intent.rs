@@ -357,6 +357,12 @@ impl Test {
         }
         match self.before.rule {
             Rule::CopyWidth => Some("lost_copy"),
+            Rule::FixedSum(_)
+                if near(after.width, self.width)
+                    && near(after.depth, self.before.projected(after.width)) =>
+            {
+                Some("lost_sum_match")
+            }
             Rule::FixedSum(_) => Some("lost_sum"),
             _ => None,
         }
