@@ -559,7 +559,7 @@ pub(super) fn paint(
     {
         "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
     } else if matching {
-        "This hole fits the size and axis. On a copy, change its diameter. Which other rim should change? Measure both."
+        "The size and axis match. Try Edit on a copy. Check both ends of this hole and any hole that should stay the same."
     } else if let Some(check) = measured.filter(|_| trace.trail.is_empty()) {
         if check.boundary {
             "A face can change at several steps. Follow Needs. Which step sets its outline and which removes material?"
