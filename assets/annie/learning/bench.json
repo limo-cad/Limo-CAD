@@ -1,6 +1,7 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "rounds": ["which rim did i round", "which rim is rounded", "which edges did i round", "where is my fillet", "where are my fillets", "which end is rounded", "which side is rounded", "is the top rounded", "is the bottom rounded", "did i round the wrong end", "which edges are rounded", "where are the rounds"],
     "coupon": ["fit coupon", "pin coupon", "make a coupon", "test holes", "make a fit test"],
     "head_change": ["thicker head", "what if i thicken the head", "if i make the head thicker", "will the stem get shorter", "will the pin get longer", "what controls the stem", "why did the stem shrink", "what sets the stem length", "which length stays the same"],
     "stem": ["stem length", "how long is the stem", "how long is this stem", "how much sticks out", "how far does the pin reach", "how much goes in", "under the head", "length below the head", "head thickness", "how long is this pin", "shaft length", "exposed length"],
@@ -959,6 +960,26 @@
       "title": "A match in Design History",
       "observation": "The marker is at {at} of {total}. {reading}",
       "action": "Try Trace dependencies. Which step would you check after an edit?"
+    },
+    "rounds_predict": {
+      "title": "Which rim did you round?",
+      "observation": "Step {step} asks for a {radius} mm fillet. I see four curved faces. That count works at either end.",
+      "action": "Point to the end you wanted. Where should the corners still be sharp? Check in profile."
+    },
+    "rounds_upper": {
+      "title": "The rounds meet the top",
+      "observation": "All four curved faces touch the top at Z = {end} mm. Their axes are at {axis} mm, one radius below.",
+      "action": "Find the sharp corners below. Would a check for four edges alone catch a swap?"
+    },
+    "rounds_lower": {
+      "title": "The rounds meet the bottom",
+      "observation": "All four curved faces touch the bottom at Z = {end} mm. Their axes are at {axis} mm, one radius above.",
+      "action": "If you wanted the top, check which edges step {step} used. Would a different radius move them there?"
+    },
+    "need_rounds": {
+      "title": "I can’t locate a whole rounded rim",
+      "observation": "I need one visible block with four equal rounds at one end and a finished fillet as its last change.",
+      "action": "Check Design History. Look from Front and then Right. Do all four curves reach the same flat end?"
     },
     "rim_pick_step": {
       "title": "A step worth checking",
@@ -2137,6 +2158,10 @@
     "print_mass": "explain",
     "report_body": "rest",
     "rim_marker": "explain",
+    "rounds_predict": "question",
+    "rounds_lower": "curious",
+    "rounds_upper": "explain",
+    "need_rounds": "question",
     "rim_pick_step": "curious",
     "rim_read_step": "curious",
     "rim_step_unknown": "question",
