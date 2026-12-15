@@ -38,7 +38,7 @@ Try changing one dimension in **Box stock** on a copy of C. Keep **Closed door**
 
 ## Move it or shrink it?
 
-Open **B5d → Read steps** and use the [cutouts](../../assets/annie/learning/output/pdf/move-it-or-shrink-it.pdf) on their own sheet. Open **mount** from this activity. Double-click **Hole1** in Design History. Change Position U, then choose **Try rebuild**. Pressing Enter in a field applies the edit. Look for **Bore to nearest side**. Can two holes give different strip widths without changing the volume? Choose **Hide trial** to return to the field. **Cancel** leaves the saved part alone.
+Open **B5d → Read steps** and use the [cutouts](../../assets/annie/learning/output/pdf/move-it-or-shrink-it.pdf) on their own sheet. In the on-screen close-up, choose a center to move the disk. Try a second one. The colored strip stays fixed. At **New problem** the cross stays fixed instead. Try a diameter. These are paper predictions, separate from the CAD check. Open **mount** from this activity. Double-click **Hole1** in Design History. Change Position U, then choose **Try rebuild**. Pressing Enter in a field applies the edit. Look for **Bore to nearest side**. Can two holes give different strip widths without changing the volume? Choose **Hide trial** to return to the field. **Cancel** leaves the saved part alone.
 
 **Show me** makes Shifted available for comparison. At **New problem**, start a fresh mount and change Diameter instead. **See answer** offers Smaller. Compare your own result before opening the example. The [partner plan](../../assets/annie/learning/tutor/shape.md#b5d--move-it-or-shrink-it) includes a case with no solution under the stated rules.
 

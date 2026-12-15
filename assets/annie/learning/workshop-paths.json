@@ -34,7 +34,7 @@
     "sheets": ["B5d", "B4", "D1f"],
     "prompts": [
       "Can you slide the big disk until the strip is whole? Point to the first place that works.",
-      "What if the center has to stay where it is? Choose a disk and show where the rim lands.",
+      "Keep the big hole. Where is the first center that saves a strip 4 mm wide? Predict before you try.",
       "Can two plates weigh the same and leave different amounts of room at the edge?"
     ]
   },
