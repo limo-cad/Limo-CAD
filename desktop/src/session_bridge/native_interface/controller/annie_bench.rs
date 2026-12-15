@@ -14,6 +14,8 @@ mod intent;
 mod plate;
 #[path = "annie_rim.rs"]
 mod rim;
+#[path = "annie_rounds.rs"]
+mod rounds;
 #[path = "annie_slider.rs"]
 mod slider;
 pub(in super::super) use intent::shelf_depths;
@@ -40,6 +42,9 @@ pub(super) enum Turn {
     Cams,
     BuildCams,
     Angles,
+    Rounds {
+        trace: bool,
+    },
     Trial(&'static str),
     Gap,
     Trace,
@@ -194,6 +199,7 @@ pub(crate) enum Local {
     BuildCoupons,
     Square,
     Tilt,
+    Profile,
     Gap,
     History,
     Trace,
@@ -237,6 +243,7 @@ pub(super) struct Answers {
     display: Option<Response>,
     coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
     history: Response,
+    rounds: Option<rounds::Rounds>,
     trace: Option<u64>,
     cut_end: Option<(u64, Response)>,
     rim_step: Option<(u64, Response)>,
@@ -370,6 +377,20 @@ impl Answers {
     }
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if self.rounds.is_some() {
+            if topic.is_none() && page == Local::Profile {
+                return Some(Turn::Trace);
+            }
+            if topic == Some(Topic::Reply) && query == Query::Lesson("rounds")
+                || topic.is_none()
+                    && (page == Local::History
+                        || page == Local::Pick && self.selection.is_none() && turn.is_none())
+            {
+                return Some(Turn::Rounds {
+                    trace: page == Local::History && topic.is_none(),
+                });
+            }
+        }
         if topic.is_none() {
             match page {
                 Local::ExplainReading if self.coupon.is_some() => return Some(Turn::PlanCoupon),
@@ -563,6 +584,11 @@ impl Answers {
                 .solid()
                 .map(|body| card(key, Some(body), &[("{body}", body.to_string())]))
                 .unwrap_or_else(|| simple("mass_pick")),
+            Query::Lesson("rounds") => self
+                .rounds
+                .as_ref()
+                .map(|r| r.answer.clone())
+                .unwrap_or_else(|| simple("need_rounds")),
             Query::Lesson("rim_width") => self
                 .rim
                 .map(rim::Rim::width)
@@ -835,6 +861,12 @@ fn trace_history(
     let chosen = selected.and_then(|id| tree.features.iter().find(|f| f.id.0 == id));
     let stopped = tree.features.get(tree.rollback_index);
     if failed.is_none() && stopped.is_none() {
+        answers.rounds = rounds::read(world, receipt, tree, &links, answers.selection.as_ref());
+        if let Some(rounds) = &answers.rounds {
+            if answers.selection.is_none() {
+                answers.pick = rounds.question.clone();
+            }
+        }
         answers.head_change = thicker_head(world, receipt, tree, &links, answers);
         answers.rim_step = rim_in_history(world, receipt, tree, &links, answers);
         if let Some((id, answer)) = answers.rim_step.as_ref().filter(|_| chosen.is_none()) {
@@ -1506,6 +1538,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         slider: None,
         pick: simple("none"),
         history,
+        rounds: None,
         trace: None,
         cut_end: None,
         rim_step: None,
@@ -2304,6 +2337,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::PlanCoupon => &s.answers.coupon.as_ref()?.0,
         Local::History => &s.answers.history,
+        Local::Profile => &s.answers.rounds.as_ref()?.answer,
         Local::LastCut => s.answers.cut.as_ref()?,
         Local::Sweep => &s.answers.sweep.as_ref()?[0],
         Local::BeforeFlag => &s.answers.sweep.as_ref()?[1],
@@ -2330,17 +2364,29 @@ fn compare_angle(
         .unwrap_or_default();
     match (session.answers.turn(session.page, topic, query), action) {
         (Some(Turn::Rim { .. }), Local::Sight) => {}
-        (Some(Turn::Angles), Local::Square | Local::Tilt) => {
+        (Some(Turn::Angles), Local::Square | Local::Tilt)
+        | (Some(Turn::Rounds { .. }), Local::Profile) => {
             let original = session.angle.map_or_else(
                 || native_viewport::interface_view(world).1,
                 |(camera, _)| camera,
             );
-            let shown = session
-                .answers
-                .selection
-                .as_ref()
-                .and_then(|s| measure::pick_camera(world, s, original, action == Local::Tilt))
-                .ok_or("Pick a closed circular edge again")?;
+            let shown = if action == Local::Profile {
+                let mut upright = original;
+                upright.up = [0., 0., 1.];
+                session
+                    .answers
+                    .rounds
+                    .as_ref()
+                    .and_then(|r| measure::pick_camera(world, &r.side, upright, false))
+                    .ok_or("Ask about the finished fillet again")?
+            } else {
+                session
+                    .answers
+                    .selection
+                    .as_ref()
+                    .and_then(|s| measure::pick_camera(world, s, original, action == Local::Tilt))
+                    .ok_or("Pick a closed circular edge again")?
+            };
             bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
                 if revision != receipt.revision {
                     return Err("The part changed. Pick the circle again.".into());
@@ -2417,7 +2463,10 @@ pub(super) fn act(
         if !valid(world, &receipt) {
             return Err("The workbench changed. Choose Ask here again.".into());
         }
-        if matches!(action, Local::Sight | Local::Square | Local::Tilt) {
+        if matches!(
+            action,
+            Local::Sight | Local::Square | Local::Tilt | Local::Profile
+        ) {
             return compare_angle(world, engine, bridge, &receipt, action);
         }
         if let Some((original, _)) = world.resource::<Session>().angle {
@@ -2575,6 +2624,9 @@ pub(super) fn act(
                 .filter(|i| i.topic == Some(Topic::Reply))
                 .map(|i| i.query);
             let feature = match reply {
+                None if world.resource::<Session>().page == Local::Profile => {
+                    answers.rounds.as_ref().map(|r| r.step)
+                }
                 Some(Query::Lesson("cut_end")) => answers.cut_end.as_ref().map(|(id, _)| *id),
                 Some(Query::Lesson("head_change")) => {
                     answers.head_change.as_ref().map(|(id, _)| *id)

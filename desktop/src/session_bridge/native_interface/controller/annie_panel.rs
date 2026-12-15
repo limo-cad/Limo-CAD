@@ -277,6 +277,13 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 ],
                 bench::Turn::Trial(label) => vec![(label, Annie(Here(Local::TryCut)))],
                 bench::Turn::Gap => vec![("Check against rim", Annie(Here(Local::Gap)))],
+                bench::Turn::Rounds { trace } => {
+                    let mut row = vec![("Check in profile", Annie(Here(Local::Profile)))];
+                    if trace {
+                        row.push(("Trace dependencies", Annie(Here(Local::Trace))));
+                    }
+                    row
+                }
                 bench::Turn::Trace => vec![("Trace dependencies", Annie(Here(Local::Trace)))],
                 bench::Turn::ExplainReading => {
                     vec![("Explain the digits", Annie(Here(Local::ExplainReading)))]

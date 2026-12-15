@@ -27,8 +27,8 @@
 <text x="35" y="263" textLength="534">Count whole edges at that height. Remember the ones behind.</text>
 </g>
 <g font-weight="700" font-size="15">
-<text x="35" y="298">A    First block</text>
-<text x="316" y="298">B    A taller block</text>
+<text x="35" y="298">First block · 12 mm</text>
+<text x="316" y="298">Taller block · 14 mm</text>
 </g>
 <g fill="#EAF2F5" stroke="#193A53" stroke-width="1.8">
 <rect x="89" y="334" width="180" height="72"/>
@@ -46,7 +46,7 @@
 <g font-size="14">
 <text x="91" y="431">30 mm across</text><text x="372" y="431">30 mm across</text>
 <text x="35" y="467">Edges at 12</text><text x="316" y="467">Edges at 12</text>
-<text x="35" y="503">My height for B</text><text x="316" y="503">My reason</text>
+<text x="35" y="503">New search Z</text><text x="316" y="503">My reason</text>
 </g>
 <path d="M148 469H285 M429 469H566 M178 505H285 M411 505H566" stroke="#526D7B"/>
 <rect x="34" y="531" width="544" height="107" rx="5" fill="#EDF7F4"/>

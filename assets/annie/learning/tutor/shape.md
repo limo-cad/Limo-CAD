@@ -242,6 +242,8 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **Partner key.** [EdgeStart](../../../../examples/annie/EdgeStart.limo) is the 14 mm blank at the failed check. [EdgeA](../../../../examples/annie/EdgeA.limo) rounds the lower four edges. [EdgeB](../../../../examples/annie/EdgeB.limo) rounds the upper four. Both finish at 60 × 30 × 12 mm. Look at the curved corners from Front. The axes of the 2 mm rounds sit at Z = 2 on A and Z = 10 on B. Ask the learner to point to the evidence before naming B.
 
+**Ask the part.** If Annie is on, clear the selection and choose Ask here → Check in profile on either finished copy. Or ask “Which rim did I round?” The profile turns the view while keeping Z up. Choose My pick to return. Trace dependencies goes to the fillet and its inputs. Try the same question on EdgeStart. A blank gives us no reason to claim either rim is rounded. Keep the first prediction separate from what Annie showed.
+
 **An unfamiliar job.** A block spans Z = 6 through 16. Round only its *lower* rim. Let the learner mark the search height without hints or showing an answer. Then raise the whole block 3 mm. The intended rim moves from 6 to 9. Thickness stays 10. A child may slide the strip without saying a number. Ask which face matters if the brief changes to a rounded top. Keep the first prediction, help used and fresh response separate on R1. Only an unprompted new decision with a reason is evidence toward transfer.
 
 ### B5g · What stops the pin?
