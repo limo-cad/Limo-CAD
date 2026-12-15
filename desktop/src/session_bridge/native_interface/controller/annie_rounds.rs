@@ -35,6 +35,10 @@ pub(super) fn read(
         return None;
     };
     let (_, _, view, _) = native_viewport::interface_view(world);
+    let occurrences = native_viewport::interface_visible_occurrences(world, body.id.0);
+    let &[occurrence_id] = occurrences.as_slice() else {
+        return None;
+    };
     let picked = !view.selected_body_ids.is_empty()
         || !view.selected_edge_ids.is_empty()
         || !view.selected_face_ids.is_empty();
@@ -42,8 +46,8 @@ pub(super) fn read(
         || !body.display_warnings.is_empty()
         || body.faces.len() != 10
         || !view.selected_sketch_entity_ids.is_empty()
-        || picked && selection.is_none_or(|s| s.body_id != body.id)
-        || native_viewport::interface_visible_occurrences(world, body.id.0).as_slice() != [None]
+        || picked
+            && selection.is_none_or(|s| s.body_id != body.id || s.occurrence_id != occurrence_id)
         || !native_viewport::annie_review_visible(
             world,
             &receipt.owner.document_id,
@@ -129,7 +133,7 @@ pub(super) fn read(
         step: step.0,
         side: MeasurementSelection {
             body_id: body.id,
-            occurrence_id: None,
+            occurrence_id,
             target: MeasurementTarget::Face { face_id: side.id },
         },
         question: card("rounds_predict", id, &values),
