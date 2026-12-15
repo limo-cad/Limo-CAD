@@ -87,6 +87,26 @@ On the shorter trip the gap at 0.65 s is 0.65 mm. At 0.70 s it is only 0.40. The
 
 **Redesign.** Keep the full turn. Try a shorter arm on a copy by editing **Arm outline** in Design History. Move the far end and check where the hinge now sits. Its reference follows the face, so the distance from the hinge to the end may change less than the length you removed. Check the post gap again and ask whether the gate still reaches its latch. A second proposal can keep the arm and move the post. Save the ideas under different names. Ask what should be measured on real hardware before anyone trusts either choice.
 
+### Which hinge will fit?
+
+[D1f · Side views and two orders](../output/pdf/which-hinge-will-fit.pdf) · [SideShift](../../../../examples/annie/motion/SideShift.limo) · [AlongPin](../../../../examples/annie/motion/AlongPin.limo)
+
+**Decision.** Start with a quarter turn, a post and a hand for a lid. Try this after D1e or make the turn with an elbow first. Both proposals must still open 90 degrees. Leave at least 0.50 mm between arm and post and between arm and lid. The first lid sits 12 mm above the base. There is room to move the pin sideways. Cover the second order. “I can get past the post two ways. Will the lid let me?” Take a prediction before moving anything.
+
+**Point or act.** Let a younger partner lower a card to the 12 mm marks while the other swings a hand under it. Try a turn beside a cup and a turn above it. Switch roles. Ask an older partner to mark the smallest lid height each idea needs. Let them disagree with the drawings and suggest a different mounting. Write down the extra assumption that would make their idea work.
+
+**Try it together.** In Help → Annie’s workshop → By question → Which hinge will fit? choose D1f. Open both copies, one at a time. Choose Assembly → ASSEMBLY → Structure, the pencil beside Gate, then Offsets → Halfway → Check gap. Cancel. Look from the side with Front or Right. Try a top view too. A top view can hide a vertical gap. The two solids in each file are the arm and the post. The pin line locates the joint. The hole, pin hardware, catch and lid are requirements to test separately.
+
+**A clue if needed.** If both CAD checks pass, ask “What did we leave out of the model?” If someone points to the larger reading, ask them to trace the *top* of that arm. Offer the card only if needed. If they choose A because it always has the bigger gap, check both at Halfway and ask which gap they mean.
+
+**Show me.** A moves the pin 13 mm away from the post. The arm top stays at 8 mm so there are 4 mm under the lid. AlongPin raises the whole arm 9 mm. Its bottom clears the 8 mm post by 1 mm but its top reaches 17 mm. The 12 mm lid cuts through it. The smallest acceptable lid heights are 8.5 mm and 17.5 mm. These are ideal dimensions. No strength, bearing play or printing allowance has been tested.
+
+**Independent order.** Uncover the second order. A taller lid now sits at 18 mm and the old pin hole must be used. Ask for a pick and a reason without pointing to either plan. B has 1 mm above and at least 1 mm below. A would fit the height but needs a new hole. “B because it had the bigger gap” misses the mounting rule. Offer a counterexample by putting the low lid back while keeping the old hole. Neither of these two works. Welcome a third idea. Record the first prediction, supported practice and independent explanation separately on [R1](../output/pdf/partner-record.pdf). Opening a prepared copy or watching a demonstration earns no credit.
+
+**Check the whole arc.** On A the nearest corner of the post is 13 + 7√2 mm from the pin. Even the far corner of this rigid rectangular arm can reach only √488 mm. Subtract to bound the gap below by about 0.809 mm. At 45 degrees the gap is about 0.899 mm. At 40 degrees it is about 0.812 mm. Try requiring 0.82 mm instead. A 40 Hz sweep misses the shortfall. At 90 Hz it appears. The bound depends on this particular arm and pivot. It cannot certify a different outline.
+
+**Make your own pair.** In a [Gate](../../../../examples/annie/motion/Gate.limo) copy use Assembly → Inspect with clearance 0.50 mm at 20 samples per second. Run Swept study and choose Ask here → Plan layouts → Build in Creative with Annie on. Open Side shift, read More text and try View motion. Save separately. Return to Gate, choose Back to ideas if Motion stayed open, then Along the pin. Keep both copies. What would happen to a catch that was fixed to the old cabinet? Try [Reach](../../../../examples/annie/motion/Reach.limo) at 3.40 mm and 9 samples per second. The dimensions of the proposals change. Ask what stays the same.
+
 ### Room at zero
 
 [D1d printable track and shoe](../output/pdf/room-at-zero.pdf) · In **Help → Annie’s workshop → By question**, choose **Does zero mean touching?** Pick **Read steps** from D1d. Reveal track B after taking a prediction. Use a card if you prefer to leave the page whole.

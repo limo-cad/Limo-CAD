@@ -72,6 +72,8 @@ Optional after predicting, turn on Annie and use **Ask here → Type a question*
 
 ## Can the gate swing?
 
+Compare SideShift and AlongPin with a card for the lid. Both use the same one-second quarter turn. Only the post and arm are solids. The [sheet](../../../assets/annie/learning/output/pdf/which-hinge-will-fit.pdf) supplies the mounting rules and lid. Keep a separate copy for changes.
+
 Open Gate and Reach separately. Compare both stops with one position of your own choice. In Assembly use the pencil beside Gate and choose **Offsets**. Try **Check gap**. The hinge and one-second study are editable. Can a gate avoid the post and still fail an order for 3.40 mm of space? Use the [loose arm](../../../assets/annie/learning/output/pdf/can-the-gate-swing.pdf) or a tracing and [partner notes](../../../assets/annie/learning/tutor/motion.md#can-the-gate-swing).
 
 ## Does zero mean touching?
