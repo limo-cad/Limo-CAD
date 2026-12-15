@@ -7,7 +7,8 @@ struct Notes {
     // Measured at the actual inner rim of GuideB. Its saved cutting
     // plane is at 8 mm, slightly different from the finished wall.
     floor: f64,
-    labels: [String; 5],
+    labels: [String; 7],
+    calculation: String,
     choose: String,
     predict: String,
     plain: String,
@@ -93,7 +94,12 @@ pub(super) fn paint(
     let moved = pick > 3;
     let pin = if moved { pick - 3 } else { pick };
     let transfer = step >= 4;
+    // On the final card both extrusions start at the same plane.
+    // Let the learner try entering the old stem length as the new total.
+    let sizing = step == 5;
+    let straight = pin == 1 && !sizing;
     let stem = match pin {
+        1 if sizing => parts.shoulder - parts.head,
         1 => parts.plain,
         3 => parts.shoulder - 0.5,
         _ => parts.shoulder,
@@ -140,8 +146,8 @@ pub(super) fn paint(
         }
         if pin > 0 {
             let tip = if !moved {
-                6.
-            } else if pin == 1 && blind {
+                (stem - 1.).min(6.)
+            } else if straight && blind {
                 NOTES.floor
             } else {
                 stem
@@ -155,7 +161,7 @@ pub(super) fn paint(
                 theme.accent,
                 62,
             );
-            if pin > 1 {
+            if !straight {
                 block(
                     "cap",
                     -parts.wide / 2.,
@@ -190,12 +196,24 @@ pub(super) fn paint(
         (_, 0, _) => &NOTES.choose,
         (false, _, _) => &NOTES.predict,
         (_, 1, false) => &NOTES.plain,
-        (_, 1, true) => &NOTES.pass,
+        (_, 1, true) if !sizing => &NOTES.pass,
         (_, _, false) => &NOTES.head,
         (_, 2, true) => &NOTES.long,
         _ => &NOTES.short,
     };
-    let line = text
+    let line = if sizing && moved {
+        format!(
+            "{}\n{text}",
+            NOTES
+                .calculation
+                .replace("{total}", &(stem + parts.head).to_string())
+                .replace("{head}", &parts.head.to_string())
+                .replace("{stem}", &stem.to_string())
+        )
+    } else {
+        text.clone()
+    };
+    let line = line
         .replace("{over}", &(stem - parts.a).to_string())
         .replace(
             "{gap}",
@@ -216,16 +234,17 @@ pub(super) fn paint(
         12.,
         61,
     );
-    let mut choices = vec![(0, 1), (1, 2)];
-    if step == 5 {
-        choices.push((2, 3));
-    }
+    let mut choices = if sizing {
+        vec![(5, 1), (6, 2), (2, 3)]
+    } else {
+        vec![(0, 1), (1, 2)]
+    };
     if moved {
         choices.push((4, 0));
     } else if pin > 0 {
         choices.push((3, pin + 3));
     }
-    let pitch = (w + 4.) / if step == 5 { 4. } else { 3. };
+    let pitch = (w + 4.) / if sizing { 4. } else { 3. };
     for (slot, (label, target)) in choices.into_iter().enumerate() {
         let hit = button(
             world,

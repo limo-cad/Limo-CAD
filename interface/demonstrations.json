@@ -1562,7 +1562,7 @@
     },
     {
       "id": "cam-dialogs-libraries",
-      "scope": "Manufacture without a setup, disabled simulation and return to Solid Modeling in standard-help-windows.md. New setup on a solid, negative allowance rejection, draft XYZ, Cancel, Create, save and reopen. Work zero in an existing setup compared stock and model box points, Reset and Apply. Equal center anchors on a thinner part gave the same point. See standard-help-windows.md. Machine and tool libraries, other stock modes, orientation and sketch references, operations, playback, reports and output remain open.",
+      "scope": "Manufacture without a setup, disabled simulation and return to Solid Modeling in standard-help-windows.md. New setup on a solid, negative allowance rejection, draft XYZ, Cancel, Create, save and reopen. Work zero in an existing setup compared stock and model box points, Reset and Apply. Equal center anchors on a thinner part gave the same point. See standard-help-windows.md. Project tools compared diameter and flute length on StockTrial and CenterTrial. Next bore by keyboard and mouse kept the draft values on CenterLocation. Cancel left the model intact. Library writes, machine selection, other stock modes, orientation and sketch references, operations, playback, reports and output remain open.",
       "state": "partial_entry_audit"
     },
     {

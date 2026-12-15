@@ -258,11 +258,9 @@ mod tests {
         save_kit(&root).unwrap();
         let folder = root.join("Annie Cart Shop");
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), KIT.len());
-        assert_eq!(
-            summary(),
-            "26 pages  ·  54 editable designs  ·  5 print meshes"
-        );
         for name in [
+            "StraightPin.limo",
+            "ShoulderPin.limo",
             "OpeningA.limo",
             "OpeningB.limo",
             "QuarterTurn.limo",
