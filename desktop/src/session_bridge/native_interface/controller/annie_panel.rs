@@ -209,8 +209,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             }
             return rows;
         }
-        let cover_choice = |page| {
-            let title = if page == Local::PlanCovers {
+        let proposal_choice = |page| {
+            let title = if page == Local::PlanLinks {
+                "Compare links"
+            } else if page == Local::PlanCovers {
                 "Compare covers"
             } else {
                 "Try a cover"
@@ -232,6 +234,9 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::BuildLinks => {
+                    vec![("Build in Creative", Annie(Here(Local::BuildLinks)))]
+                }
                 bench::Turn::BuildCovers => vec![
                     ("Try a cover", Annie(Here(Local::Cover))),
                     ("Build in Creative", Annie(Here(Local::BuildCovers))),
@@ -243,7 +248,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 bench::Turn::Pair {
                     digits,
                     review,
-                    cover,
+                    proposal,
                 } => {
                     let label = match review {
                         measure::Revisit::Rim => "See this rim",
@@ -257,8 +262,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     let mut row = vec![(label, Annie(Here(Local::Pair)))];
                     if digits {
                         row.push(("Explain the digits", Annie(Here(Local::ExplainReading))));
-                    } else if let Some(page) = cover {
-                        row.push(cover_choice(page));
+                    } else if let Some(page) = proposal {
+                        row.push(proposal_choice(page));
                     }
                     row
                 }
@@ -336,11 +341,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             questions.push(("Last section", Annie(Here(Local::LastCut))));
         } else if let Some(bench::Turn::Pair {
             digits: true,
-            cover: Some(page),
+            proposal: Some(page),
             ..
         }) = v.turn
         {
-            questions.push(cover_choice(page));
+            questions.push(proposal_choice(page));
         }
         rows.push(questions);
         return rows;

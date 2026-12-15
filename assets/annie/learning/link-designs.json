@@ -1,0 +1,17 @@
+{
+  "plan": {
+    "title": "A straight link or a corner?",
+    "observation": "Your points are {span} mm apart. I can use that as the spacing between two holes.",
+    "action": "Try a straight bar and a bell crank with a {arm} mm side arm. I’m proposing Ø{bore} mm holes. Check pin fit and room to turn separately."
+  },
+  "bar": {
+    "name": "Straight link",
+    "observation": "One bar with two Ø{bore} mm through holes, {span} mm between centers. I checked both ends of each hole.",
+    "action": "Fix the left pin. Trace the other pin’s path. Does the body have room to swing? Measure center to center before changing a hole."
+  },
+  "corner": {
+    "name": "Bell crank",
+    "observation": "One L with three Ø{bore} mm through holes. From the elbow the centers are {span} mm along and {arm} mm up.",
+    "action": "Pivot at the elbow. Which pin sweeps the shorter arc in the same turn? Check both arms in Top. The extra arm needs space of its own."
+  }
+}

@@ -25,8 +25,9 @@ pub(super) use intent::{observe, Pending};
 pub(super) enum Turn {
     Cover,
     BuildCovers,
+    BuildLinks,
     Pair {
-        cover: Option<Local>,
+        proposal: Option<Local>,
         digits: bool,
         review: measure::Revisit,
     },
@@ -188,6 +189,8 @@ pub(crate) enum Local {
     UseSpacing,
     PlanCovers,
     BuildCovers,
+    PlanLinks,
+    BuildLinks,
     ExplainReading,
     LastCut,
     Sweep,
@@ -253,6 +256,7 @@ pub(super) struct Answers {
     measured_pair: Option<Response>,
     planes: Option<measure::PlanePair>,
     revisit: Option<measure::Revisit>,
+    link: Option<annie_creative::links::Plan>,
     display: Option<Response>,
     coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
     history: Response,
@@ -411,6 +415,7 @@ impl Answers {
                     return Some(Turn::Cover)
                 }
                 Local::PlanCovers => return self.cover_plan().map(|_| Turn::BuildCovers),
+                Local::PlanLinks => return self.link.map(|_| Turn::BuildLinks),
                 Local::ExplainReading if self.coupon.is_some() => return Some(Turn::PlanCoupon),
                 Local::PlanCoupon => return self.coupon.as_ref()?.1.map(|_| Turn::Coupons),
                 _ => {}
@@ -528,20 +533,24 @@ impl Answers {
         {
             return Some(Turn::Pair {
                 review: self.revisit?,
-                cover: self.planes.filter(|p| p.offers_cover()).map(|p| {
-                    let matches_rise = match (topic, query) {
-                        (Some(Topic::Reply), Query::Size(Size::CoverStep, step)) => {
-                            (p.spacing - step).abs() <= 1e-6
+                proposal: self
+                    .planes
+                    .filter(|p| p.offers_cover())
+                    .map(|p| {
+                        let matches_rise = match (topic, query) {
+                            (Some(Topic::Reply), Query::Size(Size::CoverStep, step)) => {
+                                (p.spacing - step).abs() <= 1e-6
+                            }
+                            (None, _) => page == Local::UseSpacing,
+                            _ => false,
+                        };
+                        if matches_rise && self.cover_plan().is_some() {
+                            Local::PlanCovers
+                        } else {
+                            Local::Cover
                         }
-                        (None, _) => page == Local::UseSpacing,
-                        _ => false,
-                    };
-                    if matches_rise && self.cover_plan().is_some() {
-                        Local::PlanCovers
-                    } else {
-                        Local::Cover
-                    }
-                }),
+                    })
+                    .or(self.link.map(|_| Local::PlanLinks)),
                 digits: self.display.is_some(),
             });
         }
@@ -1770,6 +1779,9 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         stem: None,
         head_change: None,
         revisit,
+        link: last
+            .filter(|_| revisit == Some(measure::Revisit::Points))
+            .and_then(|(_, report)| annie_creative::links::Plan::new(report.distance?)),
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
@@ -2134,6 +2146,7 @@ pub(super) fn reviewing_measurement(world: &World) -> bool {
                 | Local::UseMinimum
                 | Local::UseSpacing
                 | Local::PlanCovers
+                | Local::PlanLinks
         ) || world.get_resource::<Interaction>().is_some_and(|i| {
             i.topic == Some(Topic::Reply)
                 && matches!(
@@ -2552,11 +2565,16 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
             s.page,
         ));
     }
-    if s.page == Local::PlanCovers {
+    if matches!(s.page, Local::PlanCovers | Local::PlanLinks) {
+        let text = if s.page == Local::PlanLinks {
+            s.answers.link?.question()
+        } else {
+            s.answers.cover_plan()?.question()
+        };
         return Some((
             s.answers.clone(),
             Response {
-                text: s.answers.cover_plan()?.question(),
+                text,
                 cue: AnnieExpression::Question,
             },
             s.page,
@@ -2828,6 +2846,31 @@ pub(super) fn act(
                 _ => None,
             };
             return measure::inspect_reading(world, engine, bridge, &receipt, review, lip);
+        }
+        if action == Local::BuildLinks {
+            let session = world.resource::<Session>();
+            let plan = session
+                .answers
+                .link
+                .filter(|plan| {
+                    session.page == Local::PlanLinks
+                        && world
+                            .get_resource::<Interaction>()
+                            .is_some_and(|i| i.topic.is_none())
+                        && annie_live::last_report(world, &receipt).is_some_and(
+                            |(picks, report)| {
+                                measure::revisit(world, picks, report)
+                                    == Some(measure::Revisit::Points)
+                                    && report.distance.and_then(annie_creative::links::Plan::new)
+                                        == Some(*plan)
+                            },
+                        )
+                })
+                .ok_or("Check the two points again before building links")?;
+            world.remove_resource::<Session>();
+            world.resource_mut::<Interaction>().reset();
+            annie_creative::plan_links(world, receipt, plan);
+            return Ok(json!({"local":true,"creative":true}));
         }
         if action == Local::BuildCovers {
             let session = world.resource::<Session>();

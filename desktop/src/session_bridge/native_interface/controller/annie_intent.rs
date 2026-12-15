@@ -587,9 +587,9 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
         )
         | (Local::Widen, Some(Turn::Widen)) => return Ok(action),
         (
-            Local::Cover | Local::PlanCovers,
+            Local::Cover | Local::PlanCovers | Local::PlanLinks,
             Some(Turn::Pair {
-                cover: Some(available),
+                proposal: Some(available),
                 ..
             }),
         ) if action == available => return Ok(action),
