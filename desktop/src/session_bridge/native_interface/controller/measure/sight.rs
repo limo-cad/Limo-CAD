@@ -63,7 +63,13 @@ pub(super) fn offered(world: &World, state: &State) -> bool {
     {
         return false;
     }
-    let scene = native_viewport::interface_geometry(world).scene;
+    comparable(native_viewport::interface_geometry(world).scene, pick)
+}
+
+pub(super) fn comparable(
+    scene: &limo_cad_solid::SolidSceneDto,
+    pick: &MeasurementSelection,
+) -> bool {
     scene.errors.is_empty()
         && scene
             .bodies

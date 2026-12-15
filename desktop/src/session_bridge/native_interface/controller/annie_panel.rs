@@ -201,6 +201,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             rows.push(match turn {
                 bench::Turn::Pair { digits, review } => {
                     let label = match review {
+                        measure::Revisit::Rim => "See this rim",
+                        measure::Revisit::Plane => "See this face",
                         measure::Revisit::Snap => "See this point",
                         measure::Revisit::Strip => "See both picks",
                         measure::Revisit::Pins => "Try both pins",

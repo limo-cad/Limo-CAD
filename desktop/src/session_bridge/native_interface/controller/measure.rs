@@ -528,6 +528,8 @@ pub(super) fn inspect_pin(
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Revisit {
+    Rim,
+    Plane,
     Snap,
     Strip,
     Pins,
@@ -549,6 +551,11 @@ pub(super) fn revisit(
     let scene = native_viewport::interface_geometry(world).scene;
     match picks {
         [pick] if circle_snap(scene, pick).is_some() => Some(Revisit::Snap),
+        [pick] if sight::comparable(scene, pick) => match pick.target {
+            MeasurementTarget::Edge { .. } => Some(Revisit::Rim),
+            MeasurementTarget::Face { .. } => Some(Revisit::Plane),
+            _ => None,
+        },
         [_, _] if report.distance.is_some_and(f64::is_finite) => {
             if passage::strip(scene, picks).is_some() {
                 Some(Revisit::Strip)

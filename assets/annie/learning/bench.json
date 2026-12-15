@@ -61,6 +61,10 @@
     ],
     "contact_time": ["when does it touch", "when do they touch", "when does the slider touch", "when does it hit", "when should i stop the slider"],
     "last": [
+      "did tilting it change my measurement",
+      "what area did i measure",
+      "what was the diameter",
+      "is that the area or the length",
       "did i measure from the center",
       "did i measure from the centre",
       "where did the measurement start",
@@ -1026,6 +1030,16 @@
       "observation": "Measure followed about {length} mm of edge. The radius was {radius} mm. Twice that is {diameter} mm.",
       "action": "Length follows the curve. The diameter crosses the full circle. Which would you use for a shaft?"
     },
+    "report_full": {
+      "title": "Across or around?",
+      "observation": "The last measured rim is {diameter} mm across. Going around it takes about {length} mm.",
+      "action": "What should stay the same when we turn the view? Choose See this rim, then Tilt 60°."
+    },
+    "report_flat": {
+      "title": "A patch or a border?",
+      "observation": "The flat face in the last reading covers {area} square mm. That tells us how much of the face to cover.",
+      "action": "Would you use that number to order a strip for the edge? Try See this face. Compare Area and Loop length as you tilt."
+    },
     "report_face": {
       "title": "Last check · face",
       "observation": "That face on Body {body} covers {area} square mm. A square millimeter is a tiny patch.",
@@ -1646,6 +1660,8 @@
     "mass": "question",
     "print_mass": "explain",
     "report_body": "rest",
+    "report_full": "curious",
+    "report_flat": "question",
     "report_face": "rest",
     "report_seam": "curious",
     "report_vertex": "curious",
