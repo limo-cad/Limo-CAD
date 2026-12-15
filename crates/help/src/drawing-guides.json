@@ -576,7 +576,7 @@
     "goal": "Get the intended sheet onto paper at a usable scale.",
     "steps": [
       "Check the active sheet, page orientation and a known dimension. Leave room around the border.",
-      "Use Print drawing under File. Review the system printer settings. Cancel to rehearse without printing.",
+      "Use File → Print / Save as PDF for the system dialog. To check a file without sending a job, choose Export Drawing PDF… instead.",
       "Check all four margins. For a scale check compare a known span with its expected length at the drawing scale."
     ],
     "fix": "Fit to page may change scale. Check the paper size, view scale and printer scaling independently.",
@@ -588,15 +588,15 @@
     "id": "drawing_pdf",
     "group": "Drawings",
     "title": "Export drawing PDF",
-    "goal": "Send a readable review copy.",
+    "goal": "Why is my PDF blank or the wrong size? Check the active sheet and each view scale before export.",
     "steps": [
-      "Select the drawing and check the sheet list and page size. Pick a small dimension you must be able to read.",
-      "Use the drawing PDF export under File. Choose a new filename. Open the saved copy and inspect its pages.",
-      "Check the revision, linework, smallest text and border in the actual PDF at normal zoom."
+      "In Drawing pick the sheet. Choose On paper. Only this sheet goes into the PDF. A new sheet can have a border and no views.",
+      "Compare the projected model with PDF now. If the draft is right, go Back to edits and Apply. Check again, then File → Export Drawing PDF…",
+      "Use a fresh filename. Open the PDF by itself. Check the revision, every view, the smallest label and all four edges."
     ],
-    "fix": "A clipped title block points to page layout. Correct the sheet or scale and export a fresh copy.",
-    "change": "Can a reviewer read the change without having the editable model?",
+    "fix": "Zoom changes the screen. For a larger outline, choose the view and increase Scale. If the view crosses the paper edge, reduce Scale or move it.",
+    "change": "The top view shows a 30 mm wide part at twice full size. The front stays at full size. How wide is each on the PDF?",
     "art": "pdf",
-    "answer": "Read the PDF by itself. Check whether the revision, callout and affected feature are all legible."
+    "answer": "Top spans 60 mm. Front spans 30 mm. Both describe one 30 mm width. Check each view before using a page as a template."
   }
 ]

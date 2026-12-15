@@ -543,7 +543,7 @@ pub(super) fn paper_point(
     ]
 }
 
-fn sheet_size(sheet: &DrawingSheetDto) -> (f32, f32) {
+pub(super) fn sheet_size(sheet: &DrawingSheetDto) -> (f32, f32) {
     let (short, long) = match sheet.format {
         limo_cad_sketch::DrawingSheetFormat::A0 => (841., 1189.),
         limo_cad_sketch::DrawingSheetFormat::A1 => (594., 841.),
