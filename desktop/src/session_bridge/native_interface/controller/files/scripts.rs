@@ -10,7 +10,7 @@ mod editor;
 mod exit;
 mod launch;
 mod preview;
-pub(super) use catalog::{browse, cancel_open, open_recipe, page, paint_library};
+pub(super) use catalog::{browse, cancel_open, filter_examples, open_recipe, page, paint_library};
 pub(super) use chapters::{
     command as chapter_command, paint as paint_chapters, Action as ChapterAction,
 };

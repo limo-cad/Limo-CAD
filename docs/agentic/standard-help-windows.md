@@ -6,6 +6,10 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Find an editable example
+
+Choose **Scripts → Browse examples** and search by a part, an operation or a task. Try `raise a part`, `round corners` or `construction_plane_offset`. The matches include tools the example uses along the way. Open a result to inspect its source. Run in new design is a separate decision. Return to Browse examples to pick a different match or Clear the filter. From B5h choose **Read steps → New problem → Foot script** to jump straight to the raised foot.
+
 ## Move a part without making it thicker
 
 For an edit that changes both ends, open [Runner](../../examples/annie/Runner.limo) on a copy. Double-click Shelf height in Design History. Change Offset distance from 6 to 9, then click Try rebuild before Enter. Compare the two part Z planes in Original solid and Trial solid. Open **? → Move a part or change its thickness?** and return. Cancel. Repeat with Extrude1 set to 13. Both tops reach 19. The undersides are 9 and 6 respectively. Try the order that must keep the old underside. The readout compares one changing pair of axis-aligned planes on the single part. It cannot establish rigid motion, clearance or a fit.

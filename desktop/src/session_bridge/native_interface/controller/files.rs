@@ -81,6 +81,8 @@ pub(crate) enum FileCommand {
     SaveScriptAs,
     DiscardScriptEdits,
     BrowseExamples,
+    SearchExamples,
+    ClearExampleSearch,
     ExamplePage(usize),
     OpenExample(String),
     CancelRecipe(u64),
@@ -668,6 +670,12 @@ pub(crate) fn reduce(
     if let FileCommand::ScriptPreview(command) = command {
         return scripts::preview_command(world, handle, *command, &action.control.input);
     }
+    if matches!(command, FileCommand::SearchExamples) {
+        let ControlInput::SetValue(query) = &action.control.input else {
+            return Err("Type a tool, part or task".into());
+        };
+        return scripts::filter_examples(world, query);
+    }
     if matches!(command, FileCommand::Name(_)) {
         let FileCommand::Name(token) = command else {
             unreachable!()
@@ -949,6 +957,7 @@ fn execute(
         FileCommand::ScriptLaunch(action) => return scripts::launch_command(world, *action),
         FileCommand::ScriptChapter(action) => return scripts::chapter_command(world, *action),
         FileCommand::BrowseExamples => return scripts::browse(world),
+        FileCommand::ClearExampleSearch => return scripts::filter_examples(world, ""),
         FileCommand::ExamplePage(page) => return scripts::page(world, *page),
         FileCommand::OpenExample(id) => return scripts::open_recipe(world, id),
         FileCommand::CancelRecipe(token) => return scripts::cancel_open(world, *token),
