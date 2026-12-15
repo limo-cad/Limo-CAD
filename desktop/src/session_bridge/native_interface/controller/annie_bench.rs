@@ -224,7 +224,7 @@ pub(super) struct Answers {
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
     ordinate: Option<workbench::drawing_authoring::OrdinateReading>,
-    stock: Option<workbench::cam::Blank>,
+    stock: Option<workbench::cam::StockQuestion>,
     edit: Option<feature::EditReading>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
@@ -1376,7 +1376,57 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.plan = None;
         return result;
     }
-    if let Some(blank) = result.stock {
+    use workbench::cam::StockQuestion;
+    if let Some(StockQuestion::Setup {
+        stock,
+        dirty,
+        saved,
+        part_point,
+        stock_point,
+        ..
+    }) = result.stock
+    {
+        let xyz = |p: [f64; 3]| p.map(mm).join(", ");
+        let (current, other) = if stock {
+            (stock_point, part_point)
+        } else {
+            (part_point, stock_point)
+        };
+        let vars = [
+            ("{saved}", xyz(saved)),
+            ("{current}", xyz(current)),
+            ("{which}", if stock { "stock" } else { "model" }.to_owned()),
+            ("{other}", xyz(other)),
+            (
+                "{switch}",
+                if stock {
+                    "Model box point"
+                } else {
+                    "Stock box point"
+                }
+                .to_owned(),
+            ),
+            (
+                "{shift}",
+                xyz(std::array::from_fn(|i| other[i] - current[i])),
+            ),
+        ];
+        result.fit = Some(FitAdvice {
+            labels: ["Which zero?", "Other box", "Check it"],
+            cards: [
+                if dirty { "zero_draft" } else { "zero_design" },
+                if current == other {
+                    "zero_same"
+                } else {
+                    "zero_other"
+                },
+                "zero_compare",
+            ]
+            .map(|k| card(k, None, &vars)),
+        });
+        return result;
+    }
+    if let Some(StockQuestion::New(blank)) = result.stock {
         let vars = [
             ("{width}", mm(blank.part[0])),
             ("{left}", mm(blank.offsets[0])),

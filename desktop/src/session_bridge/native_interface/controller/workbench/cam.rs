@@ -1192,6 +1192,12 @@ pub(super) fn ribbon(
         rect(x + 4., 79., 530., 18.),
         if creating_setup(world) {
             "New setup · Compare stock and zero before Create"
+        } else if world
+            .get_resource::<Editor>()
+            .and_then(|e| e.draft.as_ref())
+            .is_some_and(|d| d.setup.is_some() && d.dirty())
+        {
+            "Draft setup · Apply updates the design. Reset discards edits."
         } else {
             "Edit project CAM · Apply changes, then Generate toolpaths"
         },
@@ -1201,7 +1207,20 @@ pub(super) fn ribbon(
     Ok(())
 }
 
-pub(crate) use creation::Blank;
+use creation::Blank;
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum StockQuestion {
+    New(Blank),
+    Setup {
+        id: u64,
+        stock: bool,
+        dirty: bool,
+        saved: [f64; 3],
+        part_point: [f64; 3],
+        stock_point: [f64; 3],
+    },
+}
 
 pub(super) fn creating_setup(world: &World) -> bool {
     world
@@ -1214,17 +1233,20 @@ pub(crate) fn stock_question(
     world: &World,
     owner: &DocumentContext,
     revision: u64,
-) -> Option<Blank> {
+) -> Option<StockQuestion> {
     if super::workspace(world) != Workspace::Cam {
         return None;
     }
     let editor = world.get_resource::<Editor>()?;
     ensure_current(editor, owner, revision).ok()?;
-    let draft = editor
-        .draft
-        .as_ref()
-        .filter(|d| d.selection == Selection::Setup(0))?;
-    creation::blank(draft, draft.creation.as_ref()?, &editor.cam).ok()
+    let draft = editor.draft.as_ref()?;
+    match draft.selection {
+        Selection::Setup(0) => creation::blank(draft, draft.creation.as_ref()?, &editor.cam)
+            .ok()
+            .map(StockQuestion::New),
+        Selection::Setup(_) => setup::compare(draft, &editor.cam),
+        _ => None,
+    }
 }
 
 fn stock_summary(
@@ -1334,21 +1356,19 @@ fn project_rows(
             false,
             None,
         )?;
-    } else {
+    } else if editor.tab != Tab::Setups || editor.draft.as_ref().is_none_or(|d| d.setup.is_none()) {
+        let noun = match (editor.tab, count) {
+            (Tab::Setups, 1) => "setup",
+            (Tab::Setups, _) => "setups",
+            (_, 1) => "toolpath",
+            _ => "toolpaths",
+        };
         editor.widgets.text(
             world,
             camera,
             "cam-heading",
             rect(12., 122., w - 144., 18.),
-            &format!(
-                "{} {}",
-                count,
-                match editor.tab {
-                    Tab::Setups => "setups",
-                    Tab::Tools => "project tools",
-                    Tab::Toolpaths => "toolpaths",
-                }
-            ),
+            &format!("{count} {noun}"),
             12.,
             45,
         );
@@ -1401,6 +1421,9 @@ fn project_rows(
             11.,
             45,
         );
+    }
+    if editor.tab == Tab::Setups && count == 1 {
+        return Ok(());
     }
     button(
         (&mut editor.widgets, world, camera),
@@ -1533,7 +1556,7 @@ pub(super) fn synchronize(
             .is_some_and(|draft| draft.selection == Selection::Setup(0));
         // Ask here uses the lower part of this panel. Remove the fields
         // from both paint and navigation, leaving the comparison in view.
-        let explaining = new_box && annie::answering_stock(world);
+        let explaining = annie::answering_stock(world);
         editor.widgets.panel(
             world,
             camera,
@@ -1542,6 +1565,24 @@ pub(super) fn synchronize(
             theme.panel,
             44,
         );
+        if !new_box && explaining {
+            if let Some(summary) = editor
+                .draft
+                .as_ref()
+                .and_then(|d| setup::preview(d, &editor.cam))
+            {
+                editor.widgets.text(
+                    world,
+                    camera,
+                    "cam-zero-summary",
+                    rect(12., 120., w - 24., 60.),
+                    &summary,
+                    11.,
+                    46,
+                );
+            }
+            return Ok(());
+        }
         if !new_box {
             project_rows(&mut editor, world, camera, w)?;
         }
@@ -1563,8 +1604,20 @@ pub(super) fn synchronize(
                     && operation_editor::visible(draft, &field.path)
             })
             .collect();
-        let fields_y = if new_box { 188. } else { 278. };
-        let reserve = if new_box { 98. } else { 137. };
+        let fields_y = if new_box {
+            188.
+        } else if draft.setup.is_some() && editor.cam.setups.len() == 1 {
+            181.
+        } else {
+            278.
+        };
+        let reserve = if new_box {
+            98.
+        } else if draft.setup.is_some() {
+            150.
+        } else {
+            137.
+        };
         let page_size = (((bottom - fields_y - reserve) / 46.).floor() as usize)
             .clamp(1, if new_box { 9 } else { 8 });
         let blank = if new_box {
@@ -1609,6 +1662,29 @@ pub(super) fn synchronize(
         editor.field_page = editor
             .field_page
             .min(visible_fields.len().saturating_sub(1) / page_size);
+        if draft.setup.is_some() {
+            // Recompute the destination for the actual window and stock mode.
+            let page_for = |path: &str| {
+                visible_fields
+                    .iter()
+                    .position(|(_, field)| field.path == path)
+                    .map(|i| i / page_size)
+            };
+            let (label, target) = match page_for("/native/setup/origin") {
+                Some(page) if page != editor.field_page => ("Work zero", page),
+                Some(_) => ("Stock fields", page_for("/native/setup/mode").unwrap_or(0)),
+                None => ("First fields", 0),
+            };
+            button(
+                (&mut editor.widgets, world, camera),
+                "cam-jump",
+                label,
+                Command::Fields(target as i32 - editor.field_page as i32),
+                rect(10., 118., w - 154., 26.),
+                target == editor.field_page,
+                None,
+            )?;
+        }
         for (position, (index, field)) in visible_fields
             .iter()
             .copied()
@@ -1889,7 +1965,12 @@ pub(super) fn synchronize(
             world,
             camera,
             "cam-message",
-            rect(10., y + 64., w - 20., 36.),
+            rect(
+                10.,
+                y + 64.,
+                w - 20.,
+                if draft.setup.is_some() { 51. } else { 36. },
+            ),
             message,
             10.,
             46,
