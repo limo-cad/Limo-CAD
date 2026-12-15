@@ -28,6 +28,10 @@ pub(super) struct Study {
 }
 
 pub(super) fn diameter(state: &State) -> Option<f64> {
+    // These circles bound an outside step. There is no bore to compare.
+    if state.shoulder.is_some() {
+        return None;
+    }
     let [pick] = state.selections.as_slice() else {
         return None;
     };

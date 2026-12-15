@@ -217,6 +217,7 @@ pub(super) struct Answers {
     slider: Option<(f64, Response)>,
     pick: Response,
     report: Response,
+    stem: Option<Response>,
     measured_pair: Option<Response>,
     revisit: Option<measure::Revisit>,
     display: Option<Response>,
@@ -496,6 +497,7 @@ impl Answers {
             Query::Lesson(key @ ("time_needed" | "contact_time")) => simple(key),
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
+            Query::Lesson("stem") => self.stem.clone().unwrap_or_else(|| simple("need_stem")),
             Query::Lesson("pin_spacing") => self
                 .measured_pair
                 .clone()
@@ -828,6 +830,22 @@ fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Response {
         ("{kind}", format!("{:?}", f.kind)),
     ]);
     card(key, None, &vars)
+}
+
+fn stem_answer(world: &World, pick: &MeasurementSelection, current: bool) -> Option<Response> {
+    let step = super::super::passage::Shoulder::read(
+        native_viewport::interface_geometry(world).scene,
+        pick,
+    )?;
+    Some(card(
+        "stem",
+        current.then_some(pick.body_id.0),
+        &[
+            ("{head}", mm(step.head)),
+            ("{stem}", mm(step.stem)),
+            ("{overall}", mm(step.stem + step.head)),
+        ],
+    ))
 }
 
 fn measured(
@@ -1287,8 +1305,13 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         ))
     });
     let revisit = last.and_then(|(picks, report)| measure::revisit(world, picks, report));
+    let last_stem = last.and_then(|(picks, _)| {
+        let [pick] = picks else { return None };
+        stem_answer(world, pick, false)
+    });
     let report = measured_pair
         .clone()
+        .or_else(|| last_stem.clone())
         .or_else(|| last.map(|(t, r)| measured(world, t, r, revisit)))
         .unwrap_or_else(|| simple("empty_report"));
     let history = history::for_annie(world, receipt)
@@ -1304,6 +1327,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         cut_end: None,
         rim_step: None,
         measured_pair,
+        stem: None,
         revisit,
         report,
         gap: compare_rim(world, receipt, &mut trial),
@@ -1568,6 +1592,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         && view.selected_face_ids.is_empty()
         && view.selected_edge_ids.is_empty()
     {
+        result.stem = last_stem;
         return result;
     }
     result.pick = simple("missing");
@@ -1586,7 +1611,8 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         return result;
     }
     if let Some((pick, circle)) = describe(world, selection) {
-        result.pick = pick;
+        result.stem = stem_answer(world, selection, true);
+        result.pick = result.stem.clone().unwrap_or(pick);
         result.selection = Some(selection.clone());
         result.circle = circle;
         result.rim = scene

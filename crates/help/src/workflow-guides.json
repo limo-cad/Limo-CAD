@@ -198,6 +198,22 @@
     "art": "measure_two_pins"
   },
   {
+    "id": "measure_stem",
+    "questions": ["shoulder pin", "stem length", "how long is the stem", "how much sticks out", "shaft length", "how far does the pin reach", "head thickness", "under the head", "exposed length", "length below the head"],
+    "group": "Solid",
+    "title": "Measure a shoulder pin",
+    "goal": "Find how far the narrow end reaches when the wide head seats flat.",
+    "steps": [
+      "Open a straight pin with a wide head, such as ShoulderPin in workshop B5g. A guide is 7.25 mm deep. Will the tip stick out?",
+      "Choose Measure. Pick one face or circular edge. Read Stem length, Head depth and Overall. Hover a value in a side view to see its span.",
+      "The original is 9.5 mm overall. The 2 mm head stays outside. The 7.5 mm stem projects 0.25 mm past this guide. Around follows the rim."
+    ],
+    "fix": "Clear extra picks. Select a face, away from snaps. For a drilled or rounded part, check the actual seat and tip separately. Close Measure to return.",
+    "change": "On a copy of ShoulderPin set Extrude2 to 9 mm. Both extrusions start together. Does the tip still stick out? Measure again, then undo.",
+    "art": "measure_stem",
+    "answer": "Now 9 − 2 leaves 7 mm. The tip is 0.25 mm inside if the head seats flat. A real fit also depends on width, tolerances and the seat."
+  },
+  {
     "id": "measure_precision",
     "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches"],
     "group": "Solid",

@@ -66,6 +66,12 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
             let at = |p: &limo_cad_solid::Point3Dto| {
                 transform.transform_point(Vec3::new(p.x as f32, p.y as f32, p.z as f32))
             };
+            if let (Some(step), Some(Guide::Shoulder(i))) = (state.shoulder, hovered) {
+                let [a, b] = step.spans()[i].map(|p| transform.transform_point(p.as_vec3()));
+                line(a, b, [1., 0.19, 0.67, 1.], None);
+                points.push(a.to_array());
+                points.push(b.to_array());
+            }
             if let Some(rim) = state
                 .rim
                 .filter(|_| state.fit.is_none() && state.rim_trace.is_none())
