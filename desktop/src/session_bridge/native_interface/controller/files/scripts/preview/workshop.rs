@@ -17,6 +17,8 @@ mod growth;
 mod kit;
 #[path = "pad.rs"]
 mod pad;
+#[path = "pin_sections.rs"]
+mod pin_sections;
 #[path = "plans.rs"]
 mod plans;
 use plans::Browse;
@@ -91,6 +93,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B5d", None, None),
     sheet!("B5e", None, None),
     sheet!("B5f", None, None),
+    sheet!("B5g", None, None),
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C1b", None, None),
     sheet!("C2", 10, Some("annie-wheel")),
@@ -141,6 +144,9 @@ impl Sheet {
             "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
             "B5c" => &["Maple", "Cedar"],
+            "B5g" if matches!(step, Some(4 | 5)) => &["GuideA", "ShoulderPin"],
+            "B5g" if matches!(step, Some(2 | 3)) => &["StraightPin", "ShoulderPin"],
+            "B5g" => &["GuideB", "GuideC"],
             "B5d" if step == Some(3) => &["mount", "Shifted"],
             "B5d" if step == Some(5) => &["mount", "Smaller"],
             "B5d" => &["mount"],
@@ -328,6 +334,7 @@ pub(super) fn choose(
             if previous != Some(View::Sheet(i))
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
+                    "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
                     "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
                     "C3g" | "C3h" => step <= 5 && (n <= 2 || (step == 5 && n == 3)),
                     _ => false,
@@ -721,8 +728,13 @@ fn button(
     if let Choice::Browse(Browse::Prompt(n)) = choice {
         control.selected = Some(world.resource::<Library>().plans.prompt == n);
     }
-    if let Choice::Pad(_, _, n) = choice {
-        control.selected = Some(world.resource::<Library>().pad == n);
+    if let Choice::Pad(i, _, n) = choice {
+        let picked = world.resource::<Library>().pad;
+        control.selected = if sheet(i)?.key == "B5g" {
+            pin_sections::selected(picked, n)
+        } else {
+            Some(picked == n)
+        };
     }
     if let Choice::Disk(_, _, n) = choice {
         control.selected = Some(world.resource::<Library>().disk == Some(n));
@@ -786,7 +798,8 @@ fn read_step(
     let disks = h >= 264. && width >= 290. && sheet(i)?.key == "B5d" && matches!(step, 0 | 2 | 4);
     let walk = h >= 270. && width >= 290. && sheet(i)?.key == "C3g";
     let zero = h >= 266. && width >= 290. && sheet(i)?.key == "C3h";
-    let pad = walk || zero || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
+    let pins = h >= 266. && width >= 290. && sheet(i)?.key == "B5g";
+    let pad = pins || walk || zero || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
     let size = if strips || guides || disks || pad {
         14.
     } else if h > 280. && w >= 380. {
@@ -819,7 +832,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if zero {
+    let text_end = if pins {
+        let top = bottom - 114.;
+        pin_sections::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if zero {
         let top = bottom - 112.;
         pad::zero::paint(world, widgets, camera, [left, top, width], i, step)?;
         top

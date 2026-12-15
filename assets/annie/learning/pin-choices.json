@@ -1,27 +1,27 @@
 {
   "through": {
     "title": "What stops each pin?",
-    "observation": "Your {pin} mm pin is narrower than the {hole} mm hole. I see an exit {depth} mm down.",
+    "observation": "The {pin} mm shaft is narrower than the {hole} mm hole. I see an exit {depth} mm from this rim.",
     "action": "Compare a plain pin with a wide head on a shorter stem. Which could slide right through? Which could stop at the rim?"
   },
   "blind": {
     "title": "Rim or floor?",
-    "observation": "Your {pin} mm pin is narrower than the {hole} mm hole. I see a floor {depth} mm down.",
-    "action": "A plain pin and a pin with a wide head enter from above. Point to what might stop each one first."
+    "observation": "The {pin} mm shaft is narrower than the {hole} mm hole. I see a floor {depth} mm from this rim.",
+    "action": "Imagine sliding each pin in from this rim. What might stop the plain pin first? And the pin with a wide head?"
   },
   "plain_exit": {
     "name": "Straight pin",
-    "observation": "This {pin} mm pin is {long} mm long. The wall is {depth} mm deep. A long pin can still slide through an open hole.",
-    "action": "Draw the end level with the rim, then slide it farther. What could keep it from falling through?"
+    "observation": "I checked the straight pin. It’s {pin} mm across and {long} mm long. Your hole is open at {depth} mm.",
+    "action": "What stops it from sliding all the way through? Try the other design. A printed fit still needs a supervised check."
   },
   "plain_floor": {
     "name": "Straight pin",
-    "observation": "I checked a {long} mm length and a {pin} mm diameter. With the end on a floor {depth} mm down, 2 mm would stick out.",
-    "action": "What if the hole went right through? Find the floor in the original before you count on it."
+    "observation": "This pin is {pin} mm across and {long} mm long. I measured {depth} mm from the rim to the floor.",
+    "action": "If the tip touches the floor, 2 mm sticks out at the start. What if the hole went right through?"
   },
   "stop": {
     "name": "Shoulder pin",
-    "observation": "The {pin} mm stem projects {short} mm below a {head} mm head. If the head seats flat, the tip stops 0.5 mm before the {end}.",
-    "action": "Would the head sit flat on your part? Check the space around the rim. Actual fit needs a supervised trial."
+    "observation": "I measured a {head} mm head and a {pin} mm stem that projects {short} mm from it.",
+    "action": "On a flat seat, the tip would stop 0.5 mm before the far end. Is there room for the head around this rim?"
   }
 }

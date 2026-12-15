@@ -204,6 +204,22 @@ After B3 and one rim reading, use [the sheet](../output/pdf/where-did-the-axle-s
 
 Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, trying it with help and defending a new choice independently. Using **Show me** or the partner answer makes that attempt a demonstration. Give another example before recording transfer.
 
+### B5g · What stops the pin?
+
+**Decision.** Pick a pin that stops with a graspable end outside and no tip past the other side. Assume a straight centered slide, no friction, an empty path and a flat seat. Accept both, one or neither with a reason. Start after the learner can find the rim and the end of a passage. [Cutouts and three sections](../output/pdf/what-stops-the-pin.pdf) and [editable pins](../../../../examples/annie/guide-ends/README.md#what-stops-the-pin) use the same dimensions.
+
+**Say** “I can see where it starts. Will you put your finger where it stops?” At five, a fist can be the wide head. Let the other hand make a ring. Move the fist and arm together. Or point while a partner slides the paper. At eight, hide the answer and have the learner mark each tip position before sliding. Write their prediction in their own words.
+
+**Wait for a reason.** “It’s longer than the hole, so it can’t fall through” sounds convincing. Ask which two surfaces touch. If they point to the side, compare 8 across with 8.3. If they point to the floor, try C. If they say the wide head always works, keep that pin for A. A child who asks about friction or a rounded seat has found a limit of this model.
+
+**Show me.** Choose Straight → Slide on B and C. In B the floor is 8.0001 mm from the entrance. The 10 mm pin leaves 1.9999 mm to grasp. In C the wall ends at 8 mm. The plain pin can keep going. The picture shows one instant. Try Shoulder. The head is 10.3 mm wide and 2 mm thick. The narrower shaft projects 9.5 − 2 = 7.5 mm. Its tip stops 0.5001 mm short in B and 0.5 mm short in C. Paper cannot resolve their difference.
+
+**Check in the design.** In Bottom view measure each inner circle. Try Pin gap with 8 mm and check the wall in Depth. On ShoulderPin measure from the shoulder to the tip. Changing the head alone changes that distance too. The two extrusions start on the same plane. Extrude2 gives total length. Try changing it to 7.5 mm on a copy. Does that give a 7.5 mm stem? Undo and remeasure.
+
+**New problem.** Keep the same pins. Guide A has a 7.25 mm open passage. Ask before showing Slide or Trim. The head still lands, yet the tip projects 0.25 mm. Neither pin meets the order. A 9 mm total with the same head leaves a 7 mm stem and 0.25 mm inside. A flush tip also meets “no tip past” in ideal CAD. Ask what uncertainty does to that answer. Stretch by requiring 0.5 mm inside instead. A 6.75 mm stem needs 8.75 mm total.
+
+**Record separately.** Mark an adult move as demonstration. Record the exact clue for supported practice. Independent transfer needs a fresh prediction, a reason about contact and a check before revealing the answer. If A was shown, give a new 6.5 mm sleeve and ask for 0.5 mm inside. Keep the head. No learner credit comes from the paper or Creative demonstration. Any physical claim requires an adult-supervised trial with material, printer, setup, orientation and outcome recorded.
+
 ### B5d · Move it or shrink it?
 
 After locating a hole in B3 and reading a rim in A2, choose **Help → Annie’s workshop → By question → Move it or shrink it?** Keep the [sheet](../output/pdf/move-it-or-shrink-it.pdf) and its disks together. Everything on the sheet is enlarged. An adult cuts out both disks. Or use **Read steps** on screen. Try a center, point to the part of the colored strip the disk takes away and compare the suggested Position U on a fresh model. The diagram never changes the model. Cover the new order. Use a fresh [mount](../../../../examples/annie/mount.limo) from the sheet. This file starts 8 mm from the left, farther in than the guided B4 repair.

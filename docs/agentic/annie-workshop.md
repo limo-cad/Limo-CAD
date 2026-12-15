@@ -46,6 +46,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
 | [B5b](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) | Can an axle get through a “Through all” hole? | B3 and one rim reading | [Trace and repair the guide](annie-workshop-native.md#where-did-the-axle-stop) |
+| [B5g](../../assets/annie/learning/tutor/shape.md#b5g--what-stops-the-pin) | Can the head stop while the tip goes too far? | One rim and a wall depth | [Slide, compare and shorten two pins](annie-workshop-native.md#what-stops-the-pin) |
 | [B5f](../../assets/annie/learning/tutor/shape.md#b5f--which-hole-will-change) | Which hole will change? | A rim reading | [Check the same order on two plates](annie-workshop-native.md#which-hole-will-change) |
 | [B5e](../../assets/annie/learning/tutor/shape.md#b5e--which-edge-counts) | Which edge needs the room? | A rim reading | [Decide when a minimum answers the question](annie-workshop-native.md#which-edge-counts) |
 | [B5d](../../assets/annie/learning/tutor/shape.md#b5d--move-it-or-shrink-it) | How can I leave a wider strip? | A hole and its rim | [Try a new center, then a different diameter](annie-workshop-native.md#move-it-or-shrink-it) |
