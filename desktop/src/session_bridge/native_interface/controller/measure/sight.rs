@@ -150,7 +150,7 @@ pub(in super::super) fn pick_camera(
         .map(|&p| local_center.distance_squared(Vec3::from_array(p)))
         .fold(0_f32, f32::max)
         .sqrt();
-    let half_height = radius.map_or(reach * 1.2, |r| (reach * 1.2).clamp(2.8 * r, 7. * r));
+    let half_height = radius.map_or(reach * 1.6, |r| (reach * 1.2).clamp(2.8 * r, 7. * r));
     let distance = half_height / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
     if !center.is_finite() || !distance.is_finite() || distance <= 0. {
         return None;
