@@ -1066,6 +1066,10 @@ impl PlanePair {
         })
     }
 
+    pub(super) fn across(self) -> f64 {
+        ((self.minimum - self.spacing).max(0.) * (self.minimum + self.spacing)).sqrt()
+    }
+
     pub(super) fn diagonal(self) -> bool {
         self.minimum > self.spacing + 1e-6
     }

@@ -24,8 +24,9 @@ pub(super) use intent::{observe, Pending};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
     Cover,
+    BuildCovers,
     Pair {
-        cover: bool,
+        cover: Option<Local>,
         digits: bool,
         review: measure::Revisit,
     },
@@ -184,6 +185,8 @@ pub(crate) enum Local {
     Cover,
     UseMinimum,
     UseSpacing,
+    PlanCovers,
+    BuildCovers,
     ExplainReading,
     LastCut,
     Sweep,
@@ -404,6 +407,7 @@ impl Answers {
                 Local::Cover if self.planes.is_some_and(measure::PlanePair::offers_cover) => {
                     return Some(Turn::Cover)
                 }
+                Local::PlanCovers => return self.cover_plan().map(|_| Turn::BuildCovers),
                 Local::ExplainReading if self.coupon.is_some() => return Some(Turn::PlanCoupon),
                 Local::PlanCoupon => return self.coupon.as_ref()?.1.map(|_| Turn::Coupons),
                 _ => {}
@@ -521,7 +525,20 @@ impl Answers {
         {
             return Some(Turn::Pair {
                 review: self.revisit?,
-                cover: self.planes.is_some_and(measure::PlanePair::offers_cover),
+                cover: self.planes.filter(|p| p.offers_cover()).map(|p| {
+                    let matches_rise = match (topic, query) {
+                        (Some(Topic::Reply), Query::Size(Size::CoverStep, step)) => {
+                            (p.spacing - step).abs() <= 1e-6
+                        }
+                        (None, _) => page == Local::UseSpacing,
+                        _ => false,
+                    };
+                    if matches_rise && self.cover_plan().is_some() {
+                        Local::PlanCovers
+                    } else {
+                        Local::Cover
+                    }
+                }),
                 digits: self.display.is_some(),
             });
         }
@@ -534,6 +551,10 @@ impl Answers {
         }
         turn
     }
+    fn cover_plan(&self) -> Option<annie_creative::covers::Plan> {
+        self.planes.and_then(annie_creative::covers::Plan::new)
+    }
+
     fn solid(&self) -> Option<u64> {
         self.selection
             .as_ref()
@@ -2006,6 +2027,7 @@ pub(super) fn reviewing_measurement(world: &World) -> bool {
                 | Local::Cover
                 | Local::UseMinimum
                 | Local::UseSpacing
+                | Local::PlanCovers
         ) || world.get_resource::<Interaction>().is_some_and(|i| {
             i.topic == Some(Topic::Reply)
                 && matches!(
@@ -2424,6 +2446,16 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
             s.page,
         ));
     }
+    if s.page == Local::PlanCovers {
+        return Some((
+            s.answers.clone(),
+            Response {
+                text: s.answers.cover_plan()?.question(),
+                cue: AnnieExpression::Question,
+            },
+            s.page,
+        ));
+    }
     if s.page == Local::PlanPins {
         let answer = Response {
             text: s.pins?.question(),
@@ -2666,6 +2698,23 @@ pub(super) fn act(
                 return Err("Choose Last measure to review your picks".into());
             };
             return measure::inspect_reading(world, engine, bridge, &receipt, review);
+        }
+        if action == Local::BuildCovers {
+            let session = world.resource::<Session>();
+            let plan = session
+                .answers
+                .cover_plan()
+                .filter(|_| {
+                    session.page == Local::PlanCovers
+                        && world
+                            .get_resource::<Interaction>()
+                            .is_some_and(|i| i.topic.is_none())
+                })
+                .ok_or("Review both cover ideas on this measurement first")?;
+            world.remove_resource::<Session>();
+            world.resource_mut::<Interaction>().reset();
+            annie_creative::plan_covers(world, receipt, plan);
+            return Ok(json!({"local":true,"creative":true}));
         }
         if action == Local::BuildCoupons {
             let session = world.resource::<Session>();
