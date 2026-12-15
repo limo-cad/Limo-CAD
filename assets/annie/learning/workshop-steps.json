@@ -69,7 +69,7 @@
     "The line crosses an upright edge. Does the whole edge sit on the line? Open EdgeStart. Look from Front. Where is the top now?",
     "Review script → Dimensions → Edge search Z. Move 12 to 14. Validate and run again. It later returns to 12. Compare EdgeA and EdgeB from Front. Which meets the order?",
     "Runner sits at Z = 6 to 16. Lift it 3 mm. Keep it 10 mm thick. Find its lower rim this time. Point first. Which step would you edit? Try rebuild.",
-    "Both feet reach 19 mm. Which still fits a 10 mm space? Check the bottom. FootA starts at 9. FootB starts at 6. Which job could use FootB?"
+    "Keep both tops at 19 mm. Which foot sits on a shelf at 9? What if it drops to 6? Try 8. Could both miss? Design your fix before opening C."
   ],
   "B5g": [
     "Leave a handle at the top. No tip may poke out below. Ignore friction. Choose a pin. Point to the first touch in B and C. Then slide.",

@@ -215,16 +215,23 @@ fn matches_for(query: &str) -> Vec<&'static Example> {
                 .iter()
                 .all(|w| e.terms.contains(w) || e.operations.contains(w))
         {
+            // A preparation step can also be listed as a focus operation.
+            // Prefer the lesson whose actual title names the requested tool.
+            let title = normalize(&e.name);
+            let missing = words.iter().filter(|&&w| !title.contains(w)).count();
             hits.push((
-                !focused,
-                !normalize(&e.name).contains(&phrase),
-                !e.terms.contains(&phrase),
+                (
+                    !focused,
+                    !title.contains(&phrase),
+                    missing,
+                    !e.terms.contains(&phrase),
+                ),
                 e,
             ));
         }
     }
-    hits.sort_by_key(|&(a, b, c, _)| (a, b, c));
-    hits.into_iter().map(|(_, _, _, e)| e).collect()
+    hits.sort_by_key(|&(rank, _)| rank);
+    hits.into_iter().map(|(_, e)| e).collect()
 }
 
 pub(crate) fn filter_examples(world: &mut World, text: &str) -> Result<Value, String> {

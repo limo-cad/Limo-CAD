@@ -32,7 +32,7 @@ pub(crate) fn paint_library(
         world,
         camera,
         "scripts-library-title",
-        rect(x + 12., y + 8., w - 24., 24.),
+        rect(x + 12., y + 8., w - 98., 24.),
         &format!("Script examples    ·    {}", entries.len()),
         15.,
         61,
@@ -50,6 +50,20 @@ pub(crate) fn paint_library(
         11.,
         61,
     );
+    let guide = InterfaceControl::button("document/scripts", "Help finding script examples");
+    widgets.button(
+        world,
+        camera,
+        "scripts-library-help",
+        guide,
+        Some("Help"),
+        NativeCommand::File(FileCommand::ScriptPreview(preview::Action::panel_help(
+            "scripts",
+        ))),
+        rect(x + w - 80., y + 5., 68., 26.),
+        None,
+        61,
+    )?;
     let mut search = InterfaceControl::button("document/scripts", "Search script examples");
     search.field = limo_cad_interface::Field::Text {
         value: query.clone(),

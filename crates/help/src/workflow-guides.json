@@ -987,16 +987,17 @@
     "id": "scripts",
     "group": "Everyday",
     "title": "Scripts and example builds",
-    "goal": "Inspect an example before running it.",
+    "goal": "Find an editable example and decide what you want to learn before running it.",
+    "questions": ["search script examples", "find an example", "browse examples", "script library", "open a sample", "run a recipe", "review an example without running it"],
     "steps": [
-      "Choose Scripts, then Browse examples. Read the first description. Which edges should be rounded?",
-      "Try Next examples, then Previous examples. Back to Scripts returns without running anything.",
-      "Look for the top rim in the description. Opening a source is for review. Run starts a separate design tab."
+      "Choose Scripts → Browse examples. Try round corners. Look for Sketch, extrude, ease the edges. Is it the top or bottom you want to round?",
+      "Replace the search with raise a part. Open Move a foot without stretching it. The source opens for review. Your part is still on its own tab.",
+      "Choose Dimensions. Compare Plane offset and Edge search Z. Both are 6. One places the sketch. The other finds the lower rim. Which must follow if the shelf moves?"
     ],
-    "fix": "Load script needs a path. In the editor use Source help for dim Run, syntax errors or a change that could break a later pick.",
-    "change": "Which action would you use just to study the shape without editing a file?",
+    "fix": "No match? Clear the search and try the tool name. For an unfinished draft, save your edits before switching. Use Source help for a dim Run button.",
+    "change": "Change only the plane to 9. Could validation succeed and the edge search still fail? Where can you return after a stop?",
     "art": "script",
-    "answer": "Use the isolated example preview. Running a script is a separate decision with a document target."
+    "answer": "Yes. A valid number can miss every edge. Review script returns to the draft. Move the lower search to 9 too. Validate again. Run in new design starts a separate tab."
   },
   {
     "id": "edge_ends",

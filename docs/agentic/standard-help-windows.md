@@ -8,7 +8,7 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 ## Find an editable example
 
-Choose **Scripts → Browse examples** and search by a part, an operation or a task. Try `raise a part`, `round corners` or `construction_plane_offset`. The matches include tools the example uses along the way. Open a result to inspect its source. Run in new design is a separate decision. Return to Browse examples to pick a different match or Clear the filter. From B5h choose **Read steps → New problem → Foot script** to jump straight to the raised foot.
+Choose **Scripts → Browse examples** and search by a part, an operation or a task. Try `raise a part`, `round corners` or `construction_plane_offset`. The matches include tools the example uses along the way. Open a result to inspect its source. Run in new design is a separate decision. Return to Browse examples to pick a different match or Clear the filter. From B5h choose **Read steps → New problem → Foot script** to jump straight to the raised foot. On **See answer**, try each shelf. A third editable copy appears when neither original reaches the shelf without crossing it.
 
 ## Move a part without making it thicker
 
