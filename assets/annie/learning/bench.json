@@ -1837,6 +1837,11 @@
       "observation": "One slider position can’t tell me when two faces first touch.",
       "action": "Check the moving pair at a finer time step. What gap do you need to keep?"
     },
+    "cover_units": {
+      "title": "How deep is your lip?",
+      "observation": "I need one depth in millimeters for these two faces. I haven’t tried a size yet.",
+      "action": "Try “Would a 4 mm step work?” Choose See both faces, then Profile and Try lip to see where it stops."
+    },
     "units": {
       "title": "Which size do you mean?",
       "observation": "Try one size in millimeters. For example, “Would a 6 mm pin fit?” or “Is my radius 3 mm?”",

@@ -690,6 +690,9 @@ impl Answers {
                     None => simple("need_circle"),
                 }
             }
+            Query::Lesson("units") if self.planes.is_some_and(measure::PlanePair::offers_cover) => {
+                simple("cover_units")
+            }
             Query::Lesson("units") | Query::Size(..) => simple("units"),
             _ => simple("unknown"),
         }
@@ -2718,7 +2721,12 @@ pub(super) fn act(
             else {
                 return Err("Choose Last measure to review your picks".into());
             };
-            return measure::inspect_reading(world, engine, bridge, &receipt, review);
+            let lip = match (session.page, topic, query) {
+                (_, Some(Topic::Reply), Query::Size(Size::CoverStep, step)) => Some(step),
+                (Local::UseSpacing, None, _) => session.answers.planes.map(|p| p.spacing),
+                _ => None,
+            };
+            return measure::inspect_reading(world, engine, bridge, &receipt, review, lip);
         }
         if action == Local::BuildCovers {
             let session = world.resource::<Session>();

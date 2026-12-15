@@ -6,12 +6,12 @@
   },
   "fixed": {
     "name": "One-piece cover",
-    "observation": "One solid. I checked a {length} × 8 × 2 mm strip with a {rise} mm lip. Allow 4 mm at each end.",
+    "observation": "One solid. A {length} × 8 × 2 mm strip with a {rise} mm lip. Seats are 4 mm long.",
     "action": "Edit the lip depth in the last pull. What stays level? Check for anything sticking up between the pads."
   },
   "loose": {
     "name": "Cover and spacer",
-    "observation": "Two solids. A {length} × 8 × 2 mm strip and a separate 4 × 8 × {rise} mm spacer sit side by side.",
+    "observation": "Two solids. A {length} × 8 × 2 mm strip beside a 4 × 8 × {rise} mm spacer.",
     "action": "Put the spacer on the low pad. How could you keep it there? Check the seats and the space between them."
   }
 }
