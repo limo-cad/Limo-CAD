@@ -18,14 +18,14 @@
     "id": "measure_step",
     "group": "Solid",
     "title": "Which hole should I edit?",
-    "goal": "Trace a measured rim to Design History. Two holes are the same size. Widen only the left one. Which step made it?",
+    "goal": "Did the wrong hole change? Trace a measured rim to Design History. Two holes are the same size. Widen only the left one.",
     "steps": [
       "From workshop B5f open Robin. Choose Top, then Measure. Set Pick to Edges. On the left rim check Diameter 6.8 mm and Center X 16 mm.",
       "Choose History. Rim match compares size and axis. Follow Used by, then Back. Hole2 uses the solid after Hole1. Do their sizes have to change together?",
       "Measure returns to your pick. Or choose Edit on Hole1, set 8 mm and apply. Check both ends of both holes. The right should stay 6.8 mm."
     ],
     "fix": "Wrong hole? Undo and check both sizes. Last on body is only a starting point. Follow Needs. A sketch or several cuts can make a similar rim.",
-    "change": "Wren looks the same. Its right opening came first. Would the same edit work? Would the total area catch a mistake?",
+    "change": "Wren looks the same. Its right opening came first. Which step would you change? Would a total area check catch a mistake?",
     "answer": "Wren needs Hole2. Widening either hole removes the same area. Check the center of the 8 mm opening. It belongs at X 16 mm.",
     "art": "measure_step"
   },

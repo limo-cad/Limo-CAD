@@ -7,14 +7,14 @@
   },
   "measure_step": {
     "base": "M12 14H162V114H12ZM43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M113.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M216 18H300V54H216ZM216 74H300V110H216ZM251 31L257 26V46M251 46H263M251 87Q252 80 258 82Q265 84 260 91L251 102H264",
-    "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M52 55V36H215",
-    "result": "M216 18H300V54H216Z",
-    "caption": "Robin    ·    The left rim matches Hole1",
+    "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
+    "result": "M52 55V36M52 36H216M216 18H300V54H216Z",
+    "caption": "Robin    ·    Which step fits the left rim?",
     "change": {
       "base": "M12 14H162V114H12ZM43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M113.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M216 18H300V54H216ZM216 74H300V110H216ZM251 31L257 26V46M251 46H263M251 87Q252 80 258 82Q265 84 260 91L251 102H264",
-      "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M52 73V92H215",
-      "result": "M216 74H300V110H216Z",
-      "caption": "Wren    ·    The left rim matches Hole2"
+      "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
+      "result": "M52 73V92M52 92H216M216 74H300V110H216Z",
+      "caption": "Wren    ·    Which step fits the left rim?"
     }
   },
   "measure_border": {
@@ -26,14 +26,14 @@
       "base": "M14 12H170V116H14ZM55.6 57a10.4 10.4 0 1 0 20.8 0a10.4 10.4 0 1 0 -20.8 0M200 78H299",
       "pick": "M14 12H170V116H14Z",
       "result": "M55.6 57a10.4 10.4 0 1 0 20.8 0a10.4 10.4 0 1 0 -20.8 0M200 78H265.35M200 72V84M265.35 72V84",
-      "caption": "Wider hole    ·    Same outside length"
+      "caption": "Wider hole    ·    Which length changes?"
     }
   },
   "measure_view": {
     "base": "M25 64a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M219 64a25 49 0 1 0 50 0a25 49 0 1 0 -50 0",
     "pick": "M25 64H123M32 58L25 64L32 70M116 58L123 64L116 70M219 64H269M226 58L219 64L226 70M262 58L269 64L262 70",
     "result": "M74 15V113M68 22L74 15L80 22M68 106L74 113L80 106M244 15V113M238 22L244 15L250 22M144 56Q160 40 176 56M176 44V56H164",
-    "caption": "One rim    ·    Two views    ·    Same diameter"
+    "caption": "One rim    ·    Two views    ·    What changed?"
   },
   "measure_strip": {
     "base": "M11 14H134V114H11M177 14H300V114H177M54 50a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M220 50a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M81 50h10M86 45v10M247 50h10M252 45v10",
