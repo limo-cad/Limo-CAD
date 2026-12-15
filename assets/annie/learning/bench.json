@@ -397,6 +397,21 @@
       "observation": "This is an angled view. Even at scale 1, an edge that heads away can look short.",
       "action": "Turn a pencil so its tip points away. Did it shrink? Find a view that shows the whole length."
     },
+    "stock_size": {
+      "title": "Where did the extra width go?",
+      "observation": "In this draft the part spans about {width} mm in X. The stock spans {stock} mm with {left} at −X and {right} at +X.",
+      "action": "Trace the two margins. Which number describes the part you want to keep?"
+    },
+    "stock_corner": {
+      "title": "Point to zero",
+      "observation": "Zero sits on top at the smallest X and Y. In model millimeters I get X {zero}, Y {y} and Z {top}.",
+      "action": "Predict what adding a little underneath will do to the top. Try changing just the −Z allowance."
+    },
+    "stock_sides": {
+      "title": "Same width, same zero?",
+      "observation": "Both sides add to the width. The work origin follows the side at smaller X.",
+      "action": "Try 3 mm on −X and 1 mm on +X, then swap them. Compare both zero and width. Cancel keeps the original design."
+    },
     "points_pair": {
       "title": "Walk from zero",
       "observation": "From the {zero} to the {point}, I get about {pair} mm along this view’s axes.",
@@ -1650,6 +1665,9 @@
     "paper_unknown": "rest",
     "paper_oblique": "question",
     "paper_fix": "encourage",
+    "stock_size": "question",
+    "stock_corner": "curious",
+    "stock_sides": "question",
     "points_pair": "question",
     "points_trial": "curious",
     "points_center": "question",

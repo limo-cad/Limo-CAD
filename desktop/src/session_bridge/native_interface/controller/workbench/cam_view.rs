@@ -1136,6 +1136,10 @@ pub(super) fn synchronize(
             }
         }
         let available = state.setup.is_some();
+        if !available && cam::creating_setup(world) {
+            // No simulation is possible yet. Leave the part visible.
+            return Ok(());
+        }
         let pending = state.pending.is_some();
         let x = (side + 12.).max(270.);
         let available_width = (width - x - 156.).max(100.);

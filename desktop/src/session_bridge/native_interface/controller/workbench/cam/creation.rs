@@ -233,6 +233,84 @@ pub(super) fn seed_choices(draft: &mut Draft, cam: &CamDocumentDto) -> Result<()
     }
     Ok(())
 }
+/// Box used both by the live comparison and by Create. Like the setup
+/// document, these dimensions use the selected body's mesh bounds in mm.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct Blank {
+    id: u64,
+    pub(crate) part: [f64; 3],
+    pub(crate) offsets: [f64; 6],
+    min: [f64; 3],
+    max: [f64; 3],
+    pub(crate) origin: [f64; 3],
+}
+impl Blank {
+    pub(crate) fn size(&self) -> [f64; 3] {
+        std::array::from_fn(|i| self.max[i] - self.min[i])
+    }
+}
+
+pub(super) fn blank(
+    draft: &Draft,
+    context: &Context,
+    cam: &CamDocumentDto,
+) -> Result<Blank, String> {
+    if !context.model_valid {
+        return Err("Resolve model errors before creating a setup".into());
+    }
+    if context.bodies.is_empty() {
+        return Err("Create a solid in Solid Modeling first.".into());
+    }
+    if text(draft, "/body_id")?.is_empty() {
+        return Err("Choose Model body to see the stock and its zero.".into());
+    }
+    let id = integer(draft, "/body_id")?;
+    let bounds = context
+        .bodies
+        .iter()
+        .find(|(body, _, _)| *body == id)
+        .map(|(_, _, b)| b)
+        .ok_or("Choose a model body")?;
+    let mut offsets = [0.; 6];
+    for (i, path) in ["/x_min", "/x_max", "/y_min", "/y_max", "/z_min", "/z_max"]
+        .into_iter()
+        .enumerate()
+    {
+        offsets[i] = number(draft, path, cam.units)?;
+        if offsets[i] < 0. {
+            let axis = ["−X", "+X", "−Y", "+Y", "−Z", "+Z"][i];
+            return Err(format!("Use zero or more for the {axis} allowance."));
+        }
+    }
+    let min = [
+        bounds.min.x - offsets[0],
+        bounds.min.y - offsets[2],
+        bounds.min.z - offsets[4],
+    ];
+    let max = [
+        bounds.max.x + offsets[1],
+        bounds.max.y + offsets[3],
+        bounds.max.z + offsets[5],
+    ];
+    let origin = [min[0], min[1], max[2]];
+
+    if !(0..3).all(|i| (max[i] - min[i]).is_finite() && max[i] > min[i]) {
+        return Err("Check the stock dimensions.".into());
+    }
+    Ok(Blank {
+        id,
+        min,
+        max,
+        offsets,
+        origin,
+        part: [
+            bounds.max.x - bounds.min.x,
+            bounds.max.y - bounds.min.y,
+            bounds.max.z - bounds.min.z,
+        ],
+    })
+}
+
 pub(super) fn create(
     draft: &Draft,
     cam: &CamDocumentDto,
@@ -248,37 +326,14 @@ pub(super) fn create(
     let mut next = cam.clone();
     let selection = match draft.selection {
         Selection::Setup(0) => {
-            if !context.model_valid {
-                return Err("Resolve model errors before creating a setup".into());
-            }
-            let id = integer(draft, "/body_id")?;
-            let bounds = context
-                .bodies
-                .iter()
-                .find(|(body, _, _)| *body == id)
-                .map(|(_, _, b)| b)
-                .ok_or("Choose a model body")?;
-            let mut offsets = [0.; 6];
-            for (i, path) in ["/x_min", "/x_max", "/y_min", "/y_max", "/z_min", "/z_max"]
-                .into_iter()
-                .enumerate()
-            {
-                offsets[i] = number(draft, path, cam.units)?;
-                if offsets[i] < 0. {
-                    return Err("Stock allowances must be nonnegative".into());
-                }
-            }
-            let min = [
-                bounds.min.x - offsets[0],
-                bounds.min.y - offsets[2],
-                bounds.min.z - offsets[4],
-            ];
-            let max = [
-                bounds.max.x + offsets[1],
-                bounds.max.y + offsets[3],
-                bounds.max.z + offsets[5],
-            ];
-            let origin = [min[0], min[1], max[2]];
+            let Blank {
+                id,
+                min,
+                max,
+                offsets,
+                origin,
+                ..
+            } = blank(draft, context, cam)?;
             let setup_id = next_id(cam.next_setup_id, cam.setups.iter().map(|s| s.id))?;
             let setup = serde_json::from_value(json!({"id":setup_id,"name":name,"body_ids":[id],
                 "wcs":{"origin":{"x":origin[0],"y":origin[1],"z":origin[2]},"x_axis":[1.,0.,0.],"y_axis":[0.,1.,0.],"z_axis":[0.,0.,1.]},

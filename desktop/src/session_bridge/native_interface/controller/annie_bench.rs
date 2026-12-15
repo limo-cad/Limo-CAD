@@ -224,6 +224,7 @@ pub(super) struct Answers {
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
     ordinate: Option<workbench::drawing_authoring::OrdinateReading>,
+    stock: Option<workbench::cam::Blank>,
     edit: Option<feature::EditReading>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
@@ -1292,6 +1293,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         order: None,
         paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
+        stock: workbench::cam::stock_question(world, &receipt.owner, receipt.revision),
         ordinate: workbench::drawing_authoring::ordinate_question(
             world,
             &receipt.owner,
@@ -1372,6 +1374,22 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.fit = Some(joint_advice(joint));
         result.sweep = None;
         result.plan = None;
+        return result;
+    }
+    if let Some(blank) = result.stock {
+        let vars = [
+            ("{width}", mm(blank.part[0])),
+            ("{left}", mm(blank.offsets[0])),
+            ("{right}", mm(blank.offsets[1])),
+            ("{stock}", mm(blank.size()[0])),
+            ("{zero}", mm(blank.origin[0])),
+            ("{y}", mm(blank.origin[1])),
+            ("{top}", mm(blank.origin[2])),
+        ];
+        result.fit = Some(FitAdvice {
+            labels: ["Stock size", "Zero corner", "Try a side"],
+            cards: ["stock_size", "stock_corner", "stock_sides"].map(|k| card(k, None, &vars)),
+        });
         return result;
     }
     if let Some(points) = result.ordinate {
@@ -1662,6 +1680,12 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
     }
 }
 
+pub(super) fn answering_stock(world: &World) -> bool {
+    world
+        .get_resource::<Session>()
+        .is_some_and(|s| s.answers.stock.is_some())
+}
+
 pub(super) fn answering_paper(world: &World) -> bool {
     world
         .get_resource::<Session>()
@@ -1787,6 +1811,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && (measure::available(world)
                         || ((joint
                             || named_views::order(world, owner, d.revision).is_some()
+                            || workbench::cam::stock_question(world, owner, d.revision).is_some()
                             || workbench::drawing_authoring::ordinate_question(
                                 world, owner, d.revision,
                             )
@@ -1813,6 +1838,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && offered(world, &receipt.owner)
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
+            && s.answers.stock
+                == workbench::cam::stock_question(world, &receipt.owner, receipt.revision)
             && s.answers.ordinate
                 == workbench::drawing_authoring::ordinate_question(
                     world,
