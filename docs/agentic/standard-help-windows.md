@@ -323,6 +323,8 @@ The Windows cases `standard_help_section_analysis` and `standard_help_section_tr
 
 ### Is there a gap between two bodies on this line?
 
+Try **Find a tool → Check a gap in section** or search for “one solid span”. The illustrated guide zooms in on the ends, with a tick every millimetre. The two rows share a ruler. To check a different answer on [Cupboard D](../../examples/annie/cupboard/CupboardD.limo), find the first point on the door. Would you accept the gap for a 2 mm requirement?
+
 With Annie off open [Cupboard A](../../examples/annie/cupboard/CupboardA.limo) on a copy. Choose **Check → Section Analysis → Bodies → Select all → Done**. Choose **YZ**, enter **10 mm** at Offset X and **5 mm** at Probe Z. Both source parts cross the line. Try [Cupboard B](../../examples/annie/cupboard/CupboardB.limo) at the same coordinates. Look at the lengths before deciding.
 
 - A has 25 mm of shelf and 4 mm of door. The shelf stops at Y 25. The door starts at Y 26. There is a 1 mm gap here.

@@ -1754,6 +1754,11 @@
       "observation": "I measure {w} mm across the front. Our test needs {new} mm.",
       "action": "Edit the horizontal dimension. Finish, pick the body and Ask here."
     },
+    "lost_sum_match": {
+      "title": "Right size. Which rule?",
+      "observation": "We got {d} mm either way. The side is fixed now. If the front grew 1 mm, would the side shrink?",
+      "action": "Try {total} - d1 on the side if d1 is the front. Or choose Forget and test the fixed size."
+    },
     "lost_sum": {
       "title": "The side has its own size now",
       "observation": "It’s set to {d} mm. At {new} mm across, the old formula would give {plan} mm.",
@@ -2003,6 +2008,7 @@
     "check_front": "curious",
     "check_side": "curious",
     "check_pull": "curious",
+    "lost_sum_match": "curious",
     "lost_sum": "curious",
     "lost_copy": "curious",
     "different_block": "curious",
