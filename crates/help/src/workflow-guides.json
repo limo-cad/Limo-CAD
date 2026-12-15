@@ -344,6 +344,7 @@
   },
   {
     "id": "measure_link",
+    "practice": "A2f",
     "group": "Solid",
     "questions": ["how long should the link be", "distance from above", "project onto XY", "how far apart are these corners", "measure the slope length"],
     "title": "Will a straight link reach?",
