@@ -18,6 +18,8 @@ fn guide(state: &State) -> &'static str {
         "measure_wall"
     } else if fit::diameter(state).is_some() {
         "measure_rim"
+    } else if state.planes.is_some() || state.filter == "face" && state.selections.len() < 2 {
+        "measure_planes"
     } else if state.selections.len() == 2 {
         "measure_delta"
     } else {
@@ -284,11 +286,9 @@ pub(super) fn paint(
         interface_shell::caption_size(world, b, 12.);
     }
     let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
-    snap.field = ControlField::Toggle(state.snaps);
-    snap.disabled = matches!(state.filter.as_str(), "body" | "edge");
-    if state.filter == "edge" {
-        snap.field = ControlField::Toggle(false);
-    }
+    snap.disabled = matches!(state.filter.as_str(), "body" | "edge" | "face");
+    let snaps = state.snaps && !snap.disabled;
+    snap.field = ControlField::Toggle(snaps);
     let snap_button = state.widgets.button(
         world,
         camera,
@@ -297,7 +297,7 @@ pub(super) fn paint(
         Some(
             match (
                 (pin_mode || anchor.is_some()) && narrow || compare && (narrow || pin_mode),
-                state.snaps && state.filter != "edge",
+                snaps,
             ) {
                 (true, true) => "☑ Snaps",
                 (true, false) => "☐ Snaps",
@@ -479,6 +479,7 @@ pub(super) fn paint(
     if row_list.is_empty() {
         let prompt = if state.message.is_empty() {
             match state.filter.as_str(){
+                "face"=>"Pick inside a flat face. Turn the view and pick the opposite face on the same part.",
                 "body"=>"Pick a solid to see its properties. Add another solid to check the gap.",
                 "edge"=>"Pick the rim first. Add a straight edge on the same face to read the narrowest strip.",
                 "vertex"=>"Pick two corners to see the distance between them and the change along each axis.",
@@ -630,6 +631,7 @@ pub(super) fn paint(
         ),
         if row_list.is_empty() {
             match state.filter.as_str() {
+                "face" => "Faces only. Edges and snaps are off.",
                 "edge" => "Edges only. Point snaps are off.",
                 "vertex" => "Pick a highlighted corner.",
                 "body" => "Only solids can be picked.",
@@ -646,6 +648,10 @@ pub(super) fn paint(
                 (0, _) => "Pick 1 is a point on the rim.",
                 _ => "Pick 2 is a point on the rim.",
             }
+        } else if state.planes.is_some() {
+            "History shows plane spacing."
+        } else if state.filter == "face" && state.selections.len() == 2 {
+            "For History, pick parallel flats on one part."
         } else if gate_mode {
             "Gate checks an opening. Pick a second body to measure a gap."
         } else if state.selections.len() == 1 {

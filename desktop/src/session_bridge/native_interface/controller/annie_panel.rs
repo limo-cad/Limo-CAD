@@ -229,6 +229,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                         measure::Revisit::Rim => "See this rim",
                         measure::Revisit::Plane => "See this face",
                         measure::Revisit::Snap => "See this point",
+                        measure::Revisit::Planes => "See both faces",
                         measure::Revisit::Strip => "See both picks",
                         measure::Revisit::Pins => "Try both pins",
                     };

@@ -306,6 +306,23 @@
     "answer": "Only 6.100 mm leaves nominal room. Each slot was within 0.1 mm of six, on opposite sides. Test the printed fit."
   },
   {
+    "id": "measure_planes",
+    "practice": "B5h",
+    "group": "Solid",
+    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "find the original height", "plane spacing", "how high is the bottom"],
+    "title": "Trace two faces to Design History",
+    "goal": "Find what sets the height of a foot. Does changing its pull also move the underside? Start with the two flat ends of one part.",
+    "steps": [
+      "Already picked both flats? Keep them. For practice open Runner from B5h → Read steps → New problem. Choose Top, then Measure → Pick → Faces. Pick the top. Switch to Bottom and pick the underside.",
+      "Choose History. Read the two part coordinates in pick order. Compare Spacing with Min. On Runner the first step you see rounds the corners. Does its radius explain the height?",
+      "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
+    ],
+    "fix": "Picked a side? Click it again to drop just that pick. Choose parallel flats on one copy. Changing the filter clears both. A pocket can hide empty space between the planes.",
+    "change": "Pick two stair treads. Their levels differ by 3 mm and their closest edges are 4 mm apart horizontally. Which distance sets the rise?",
+    "answer": "The rise is 3 mm. The shortest line between the treads slants across the gap and measures 5 mm. It would read 3 if one flat reached over the other.",
+    "art": "measure_planes"
+  },
+  {
     "id": "measure_delta",
     "practice": "A2d",
     "questions": ["how far sideways", "which way is X", "measure along a tilted part"],

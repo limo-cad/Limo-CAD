@@ -93,6 +93,7 @@ fn snapshot(
 
 struct Comparison {
     line: String,
+    planes: Option<measure::PlanePair>,
     shoulder: Option<passage::Shoulder>,
     candidate: Option<FeatureId>,
     boundary: bool,
@@ -180,6 +181,7 @@ fn open(
         .map(|pick| Comparison {
             candidate: matching_hole(world, tree, &links, &pick.selection),
             shoulder: pick.shoulder,
+            planes: pick.planes,
             boundary: matches!(
                 pick.selection.target,
                 limo_cad_occt::measurement::MeasurementTarget::Face { .. }
@@ -369,6 +371,10 @@ fn support(plane: limo_cad_core::PlaneRef) -> &'static str {
 fn setting_text(setting: HistorySetting) -> String {
     use limo_cad_solid::{ExtrudeExtent, ExtrudeOperation, HoleExtent};
     let value = match setting {
+        HistorySetting::OffsetPlane {
+            reference,
+            distance,
+        } => format!("Offset {distance} mm from {}", support(reference)),
         HistorySetting::Sketch {
             entities,
             constraints,
@@ -627,6 +633,17 @@ pub(super) fn paint(
             .is_some_and(|usage| usage.ids.len() > 1)
     {
         "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
+    } else if let Some(pair) = measured.and_then(|m| m.planes) {
+        match trace.links.settings.get(&focus.id) {
+            _ if pair.diagonal() && trace.trail.is_empty() => "The flats miss each other along the normal. Min takes a slant. Check their outlines before changing depth.",
+            Some(HistorySetting::OffsetPlane{..})=>"This locates the plane. Try a small offset change on a copy. Do both faces move together?",
+            Some(HistorySetting::Sketch{plane:limo_cad_core::PlaneRef::DatumPlane{..},..})=>"The outline sits on a construction plane. Follow Needs to see what sets its position.",
+            Some(HistorySetting::Sketch{..})=>"Does a sketch dimension control this spacing? Check the outline and the plane it sits on.",
+            Some(HistorySetting::Extrude{extent:limo_cad_solid::ExtrudeExtent::Distance{distance},..}) if (distance.abs()-pair.spacing).abs()<1e-6 && pair.spacing>1e-6 => "The pull matches the spacing. Coincidence? Follow Needs to the start plane. Try a different pull on a copy.",
+            Some(HistorySetting::Extrude{..})=>"Check the pull direction. These faces could be sides. Follow Needs to the sketch before changing depth.",
+            Some(HistorySetting::Fillet{..})=>"This radius rounds a corner. Did it move either flat? Follow Needs to find the step that made the solid.",
+            _=>"Follow Needs to find the outline and pull. Compare both plane positions after an edit on a copy."
+        }
     } else if matching {
         "The size and axis match. Try Edit on a copy. Check both ends of this hole and any hole that should stay the same."
     } else if let Some(hint) = hint {

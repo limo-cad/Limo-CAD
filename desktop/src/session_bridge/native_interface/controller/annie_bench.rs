@@ -1045,6 +1045,22 @@ fn measured(
                     return card(key, None, &vars);
                 }
             }
+            if let Some(pair) = measure::PlanePair::read(world, targets, report) {
+                let mut vars = vec![("{distance}", mm(d)), ("{spacing}", mm(pair.spacing))];
+                let key = if pair.diagonal() {
+                    "planes_diagonal"
+                } else if let Some((axis, [first, second])) = pair.levels {
+                    vars.extend([
+                        ("{axis}", axis.to_string()),
+                        ("{first}", mm(first)),
+                        ("{second}", mm(second)),
+                    ]);
+                    "planes_levels"
+                } else {
+                    "planes_parallel"
+                };
+                return card(key, None, &vars);
+            }
             return card("report_pair", None, &[("{distance}", mm(d))]);
         }
     }

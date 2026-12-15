@@ -1366,6 +1366,21 @@
       "observation": "That face on Body {body} covers {area} square mm. A square millimeter is a tiny patch.",
       "action": "Where would you put two more of those patches? For a border length pick an edge instead."
     },
+    "planes_levels": {
+      "title": "Where does each face sit?",
+      "observation": "On the part’s {axis} axis, you picked {first} then {second} mm. The two planes are {spacing} mm apart. That also matches the shortest distance here.",
+      "action": "Point to the end you want to keep still. In Measure, choose History. Would you change the start of the pull or its length?"
+    },
+    "planes_diagonal": {
+      "title": "Why is the shortest path longer?",
+      "observation": "The planes are {spacing} mm apart. A straight hop across misses the other flat. The shortest path between the actual faces slants and measures {distance} mm.",
+      "action": "Which do you need, their difference in level or the closest approach? Look along the normal to check where each flat ends."
+    },
+    "planes_parallel": {
+      "title": "A shortcut across two flats",
+      "observation": "The planes are {spacing} mm apart. That matches the shortest distance between these two faces. A turn can change the XYZ readings.",
+      "action": "Could a pocket sit between them? Check a section before calling that distance solid material."
+    },
     "pin_spacing": {
       "title": "Two holes, two distances",
       "observation": "Last check. The rims were {distance} mm apart at their closest. Their centres were {pitch} mm apart.",

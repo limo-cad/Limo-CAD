@@ -103,6 +103,10 @@ pub struct FinishedSketch {
 /// to a rebuild, even for a step beyond the cursor. They are not measurements.
 #[derive(Debug, Clone, Copy)]
 pub enum HistorySetting {
+    OffsetPlane {
+        reference: PlaneRef,
+        distance: f64,
+    },
     Sketch {
         entities: usize,
         constraints: usize,
@@ -4844,6 +4848,21 @@ impl SketchManager {
         // Keep just the few values the inspector can explain. No profile,
         // position or edge arrays are needed to inspect a long timeline.
         let mut settings = BTreeMap::new();
+        for plane in &self.datum_planes {
+            if let DatumPlaneSourceDto::Offset {
+                reference,
+                distance,
+            } = &plane.source
+            {
+                settings.insert(
+                    plane.feature_id,
+                    HistorySetting::OffsetPlane {
+                        reference: *reference,
+                        distance: *distance,
+                    },
+                );
+            }
+        }
         let mut planes = BTreeMap::new();
         for s in &self.finished {
             let sketch = s.session.sketch();
