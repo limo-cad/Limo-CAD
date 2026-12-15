@@ -168,6 +168,12 @@ impl Editor {
         };
         Some(reading.width)
     }
+    pub(super) fn rejected_cut(&self) -> bool {
+        self.trial.as_ref().is_some_and(|t| {
+            t.generation == self.form.edit_generation()
+                && matches!(t.reading, Rebuild::MissedHole | Rebuild::EmptyHole)
+        })
+    }
     pub(super) fn trial_views(&self) -> Option<View> {
         self.trial
             .as_ref()
@@ -759,7 +765,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         Rebuild::Stopped
                     };
                     let retry = if cause == Rebuild::MissedHole {
-                        "Hide trial and check the start point or direction."
+                        "Choose Hide trial to return to your offsets."
                     } else {
                         "Check the first failing step or try a smaller change."
                     };

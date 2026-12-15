@@ -79,14 +79,20 @@ pub(super) fn paint(
         if step >= 4 {
             let (u, v) = center(plan.seat);
             let side = plan.pad * scale;
-            widgets.panel(
-                world,
-                camera,
-                &key("seat"),
-                rect(u - side / 2., v - side / 2., side, side),
-                theme.accent,
-                62,
-            );
+            // With the pad lifted, keep a fine footprint around the
+            // actual opening. Covering it should conceal the hole.
+            let square = |s: f32| rect(u - s / 2., v - s / 2., s, s);
+            widgets.panel(world, camera, &key("seat"), square(side), theme.ink, 62);
+            if repair || pick == 0 {
+                widgets.panel(
+                    world,
+                    camera,
+                    &key("outline"),
+                    square(side - 2.5),
+                    theme.accent_soft,
+                    63,
+                );
+            }
         }
         for (id, (a, b), diameter) in [
             ("guide", (cx, cy), plan.center_hole),
@@ -97,8 +103,8 @@ pub(super) fn paint(
             }
             let radius = diameter * scale / 2.;
             for (part, r, ink, z) in [
-                ("rim", radius + 1., theme.ink, 63),
-                ("hole", radius, theme.panel, 64),
+                ("rim", radius + 1., theme.ink, 64),
+                ("hole", radius, theme.panel, 65),
             ] {
                 let mut node = rect(a - r, b - r, 2. * r, 2. * r);
                 node.border_radius = bevy::prelude::BorderRadius::MAX;

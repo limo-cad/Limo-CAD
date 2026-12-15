@@ -842,6 +842,8 @@ impl SolidForm {
             .unwrap_or_else(|| "Click a planar face".into());
         let position = if f.support.is_none() {
             "Select a support face first".into()
+        } else if f.positions.len() == 1 {
+            "Pick the selected position · 1 position".into()
         } else {
             format!(
                 "Pick the selected position · {} positions",
