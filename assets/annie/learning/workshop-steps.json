@@ -224,11 +224,11 @@
     "The first takes 11.94 to 12.06 mm. The offer takes 11.97 to 12.03. Only the first accepts 12.05. To match it, use Ø12.00 ±0.06. Would you want a tighter rule?"
   ],
   "C3d": [
-    "A catches in 1. Should we widen it? Only A catches, or only guide 1 catches. Which trial tells us more?",
+    "Pin A sticks in guide 1. Would you widen the hole yet? Point to a swap that makes these two ideas disagree.",
     "Open FitCoupon. In Top view, use Measure to pick the inside rim. Choose Pin gap. Try a 6 mm pin with both ± fields at zero. Check gaps, then Swaps. The reports are invented.",
     "Try a rule. Suppose only guide 1 catches. Will A pass in 2? Tap to see. If that surprises you, change your rule. Keep the squares you’ve seen.",
     "A caught in 2. That rules out guide 1 alone. Try Pin A in both guides. B passes twice. I’d check A at several heights. Could a ridge use up our 0.30 mm gap?",
-    "Only A in 1 catches. Or B in 2 catches too. What would you try? Use LargerBore, a 6.30 mm pin and practice 3.",
+    "Pin A sticks in guide 1 again. Which swap can tell these new ideas apart? Try practice 3 on LargerBore with a 6.30 mm pin.",
     "Only B in 2 separates these ideas. This time change both parts! It passes in practice 3 but catches in 4. The 6.60 mm hole still leaves 0.30 mm on paper. What could vary?"
   ],
   "C3c": [
