@@ -1,0 +1,23 @@
+{
+  "stand": {
+    "plan": 4,
+    "links": [4, 5],
+    "top": "From above · 4 mm. What could hide behind the dots?",
+    "sides": [
+      { "name": "Side", "rise": 3, "prompt": "One dot is 3 mm higher. Pin the left end. Which link reaches?" }
+    ]
+  },
+  "posts": {
+    "plan": 20,
+    "links": [20, 25],
+    "top": "Both plans span 20 mm. Ask for a side view before ordering.",
+    "sides": [
+      { "name": "East", "rise": 0, "prompt": "East is level. Which link puts its hole on the second dot?" },
+      { "name": "West", "rise": 15, "prompt": "West rises 15 mm. Would the same link still work?" }
+    ]
+  },
+  "short": "{view} · {gap} mm short. Can you turn it any closer?",
+  "long": "{view} · {gap} mm past the dot. Would turning fix it?",
+  "fits": "{view} · Both dots line up. Is there room for the body of the link?",
+  "compare": "{view} · Both dots line up. Keep this link and try the other side."
+}
