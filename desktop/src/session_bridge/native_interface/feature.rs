@@ -63,6 +63,7 @@ pub(crate) enum FeatureControl {
     Clear(SolidField),
     Scroll(i32),
     Trial,
+    TrialView(bool),
     SwitchSide,
     Choose { field: SolidField, option: usize },
     Step { field: SolidField, delta: i32 },
@@ -342,6 +343,7 @@ pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
                 .iter()
                 .any(|field| field.visible && field.error.as_ref() == Some(message))
     });
+    let comparing = editor.comparing();
     Some(FeaturePanel {
         title: format!(
             "{}{}{}",
@@ -362,17 +364,22 @@ pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
         ),
         kind: editor.form.kind(),
         form_id: editor.id,
-        fields,
-        can_apply: editor.form.can_apply(&model),
+        fields: if comparing { Vec::new() } else { fields },
+        can_apply: editor.trial_views() != Some(trial::View::Original)
+            && editor.form.can_apply(&model),
         busy: editor.form.is_busy(),
         error: editor
             .interaction_error
             .clone()
             .or_else(|| editor.form.engine_error().map(str::to_owned)),
-        preview_notice,
-        notes: editor.form.feature_notes(),
-        pick_target: editor.pick_target,
-        choice_field: editor.choice_field,
+        preview_notice: preview_notice.filter(|_| !comparing),
+        notes: if comparing {
+            Vec::new()
+        } else {
+            editor.form.feature_notes()
+        },
+        pick_target: editor.pick_target.filter(|_| !comparing),
+        choice_field: editor.choice_field.filter(|_| !comparing),
         presentation: editor.form.presentation(&model),
     })
 }
@@ -877,6 +884,9 @@ pub(crate) fn accept_pick(
             .filter(|editor| editor.id == form_id)
             .ok_or("The feature form changed")?;
         check_revision(editor, &receipt)?;
+        if editor.comparing() {
+            return Err("Hide trial before picking a reference".into());
+        }
         if let FeaturePick::PlacedHoleSupport { placement, .. } = &pick {
             placement.validate(world, &editor.snapshot)?;
         } else if editor.pick_target == Some(SolidField::HolePositions) {
@@ -1434,6 +1444,17 @@ fn reduce_owned(
             );
         }
         check_revision(editor, &receipt)?;
+        if editor.comparing()
+            && !matches!(
+                action,
+                FeatureControl::Trial
+                    | FeatureControl::TrialView(_)
+                    | FeatureControl::Scroll(_)
+                    | FeatureControl::SwitchSide
+            )
+        {
+            return Err("Hide trial before changing a field".into());
+        }
         let move_had_hover = editor.move_hover.take().is_some();
         editor.move_drag = None;
         let had_hover = move_had_hover
@@ -1451,6 +1472,7 @@ fn reduce_owned(
         let model = editor.snapshot.model(editor.form.parameter_sketch());
         match action {
             FeatureControl::Trial => return trial::begin(world, editor),
+            FeatureControl::TrialView(changed) => return trial::view(world, editor, *changed),
             FeatureControl::SwitchSide => {
                 if !super::is_activation(input) {
                     return Err("Activate the panel placement button".into());

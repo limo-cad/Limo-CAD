@@ -637,7 +637,7 @@
     "steps": [
       "Double-click an earlier extrusion in Design History. Later work can disappear from the preview. Predict which part will move when you shorten the first one.",
       "Type a smaller Distance. Click Try rebuild before pressing Enter in the field. Enter can apply the edit. A copy rebuilds to the history marker.",
-      "Read Now → Trial. Compare both ends of each changed range. A hole can change volume without moving the ends. Hide trial returns to your field. Cancel discards the edit."
+      "Compare Original solid and Trial solid. Watch both ends. Choose Trial solid to apply with OK. Hide trial brings back your fields. Cancel discards the edit."
     ],
     "fix": "If the trial stops, keep the message and change one value. Still stuck? Cancel, right-click the first failed step and Trace dependencies. Check its inputs before deleting anything.",
     "change": "On AlongPin, change Post from 8 to 2 mm. Will the arm stay put, move down or get thinner? How could a new hole escape this check?",

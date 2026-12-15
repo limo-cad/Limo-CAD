@@ -176,7 +176,7 @@
     "D shares 0.20 mm and keeps 0.05 mm at each tight spot. E has bigger holes but uses all its room. Try a 0.06 mm order. Which parts would you change?"
   ],
   "B5d": [
-    "Keep the 10 mm hole. Slide it along the line until the 4 mm strip is whole. Where would you stop first? Would the plate weigh any more there?",
+    "Keep the 10 mm hole. Move it sideways until the 4 mm strip is whole. Where would you stop first? Would the plate weigh any more there?",
     "Open mount. Double-click Hole1 in Design History. Change Position U. Leave V alone. Click Try rebuild before pressing Enter. How wide is the strip?",
     "Try the big disk. Which part crosses the line? Slide it one tick right. Watch the rim and the center together. Hide trial to try a different number.",
     "In Shifted the center moved from 8 to 9 mm. Position U went from −22 to −21. Half the hole spans 5 mm, leaving 4. Why didn’t the volume change?",

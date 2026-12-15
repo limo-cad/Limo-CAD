@@ -4,10 +4,10 @@
   "home": 8,
   "half_width": 30,
   "strip": 4,
-  "move_prompt": "Keep the color whole.\nPick a center from the left edge.",
+  "move_prompt": "Keep the strip whole.\nPick a center from the left edge.",
   "size_prompt": "The cross stays here.\nWhich disk would you place on it?",
   "short": "Where did the strip lose a piece?",
   "extra": "It clears. Could you move less?",
   "first": "What just touches?",
-  "small": "Room to spare. Would the old pin fit?"
+  "small": "Would a 10 mm pin fit?"
 }

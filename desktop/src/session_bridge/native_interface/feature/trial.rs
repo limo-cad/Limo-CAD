@@ -69,13 +69,35 @@ pub(crate) fn edit_question(
     )
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum View {
+    Input,
+    Original,
+    Trial,
+}
+
 pub(super) struct Trial {
     reading: Rebuild,
     generation: u64,
     lines: Vec<String>,
+    // Share only an immutable display snapshot. The second engine is dropped
+    // on the worker before the result can be selected in the editor.
+    result: Option<ViewportModel>,
+    showing: View,
 }
 
 impl Editor {
+    pub(super) fn comparing(&self) -> bool {
+        self.trial
+            .as_ref()
+            .is_some_and(|t| t.showing != View::Input)
+    }
+    pub(super) fn trial_views(&self) -> Option<View> {
+        self.trial
+            .as_ref()
+            .filter(|t| t.generation == self.form.edit_generation() && t.result.is_some())
+            .map(|t| t.showing)
+    }
     pub(super) fn trial_lines(&self) -> Option<&[String]> {
         self.trial
             .as_ref()
@@ -309,8 +331,54 @@ fn compare(
     lines
 }
 
+fn owns_preview(world: &World, editor: &Editor) -> Result<(), String> {
+    if native_viewport::interface_preview_revision(world) != editor.preview_revision
+        || native_viewport::interface_view(world).0 != editor.snapshot.receipt.owner.document_id
+    {
+        return Err("The view changed. Reopen the feature to compare.".into());
+    }
+    Ok(())
+}
+
+pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Result<Value, String> {
+    owns_preview(world, editor)?;
+    let t = editor
+        .trial
+        .as_mut()
+        .filter(|t| t.generation == editor.form.edit_generation())
+        .ok_or("Choose Try rebuild again")?;
+    let after = t.result.as_ref().ok_or("No completed trial is available")?;
+    let image = if changed {
+        after
+    } else {
+        editor
+            .original_view
+            .as_ref()
+            .ok_or("Reopen the feature to compare")?
+    };
+    if image.session_id != editor.snapshot.receipt.owner.document_id {
+        return Err("The comparison belongs to a different document".into());
+    }
+    native_viewport::apply_interface_edit_model(world, image.clone())?;
+    native_viewport::apply_interface_preview(world, &image.session_id, ViewportPreview::default())?;
+    editor.preview_revision = native_viewport::interface_preview_revision(world);
+    t.showing = if changed { View::Trial } else { View::Original };
+    Ok(json!({"view":if changed{"trial"}else{"original"},"applied":false}))
+}
+
+pub(super) fn resume(world: &mut World, editor: &mut Editor) -> Result<(), String> {
+    if editor.comparing() {
+        owns_preview(world, editor)?;
+        native_viewport::apply_interface_edit_model(world, editor.snapshot.viewport.clone())?;
+        editor.trial = None;
+        update_preview(editor, world)?;
+    }
+    Ok(())
+}
+
 pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, String> {
     if editor.trial_lines().is_some() {
+        resume(world, editor)?;
         editor.trial = None;
         return Ok(json!({"hidden":true}));
     }
@@ -365,6 +433,8 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
     let generation = editor.form.edit_generation();
     let form_id = editor.id;
     let receipt = editor.snapshot.receipt.clone();
+    let result_view = Arc::new(std::sync::OnceLock::new());
+    let retained = result_view.clone();
     worker::enqueue_document_io(
         world,
         "trial_feature_rebuild".into(),
@@ -416,6 +486,13 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 reading = Rebuild::Margin { from, to, diameter };
                             }
                         }
+                        if !after.document.scene.bodies.is_empty()
+                            && after.document.scene.bodies.iter().all(|b| {
+                                !b.mesh.positions.is_empty() && b.display_warnings.is_empty()
+                            })
+                        {
+                            let _ = retained.set(after);
+                        }
                     } else {
                         lines.push("Solids rebuilt. Check the joint solution.".into());
                         lines.push("Check the mounting faces in Assembly.".into());
@@ -439,11 +516,13 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                 &services.engine,
                 &result.context,
                 |current| {
+                    let revision = native_viewport::interface_preview_revision(world);
                     let mut state = world.resource_mut::<NativeFeature>();
                     let Some(editor) = state.editor.as_mut().filter(|e| {
                         e.id == form_id
                             && e.snapshot.receipt == current
                             && current.revision == result.engine_revision
+                            && e.preview_revision == revision
                             && e.form.edit_generation() == generation
                             && !e.form.is_busy()
                     }) else {
@@ -457,6 +536,8 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         generation,
                         lines,
                         reading,
+                        result: result_view.get().cloned(),
+                        showing: View::Input,
                     });
                     Ok(result.value)
                 },
