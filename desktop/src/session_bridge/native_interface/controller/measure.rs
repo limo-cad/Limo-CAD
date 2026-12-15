@@ -43,7 +43,7 @@ pub(crate) enum Command {
     SnapPoints,
     ChangeAnchor(usize),
     KeepFace(usize),
-    Angle(Option<bool>),
+    Angle(Option<sight::View>),
     MovePanel,
     Pin,
     Cam(cam::Action),
@@ -851,8 +851,8 @@ pub(crate) fn reduce(
             if !super::super::is_activation(&action.control.input) {
                 return Err("Activate a Measure control".into());
             }
-            if let Command::Angle(tilt) = command {
-                return sight::change(world, &action.context, *tilt);
+            if let Command::Angle(view) = command {
+                return sight::change(world, &action.context, *view);
             }
             if let Command::ChangeAnchor(index) = command {
                 let (slot, target) = alternate_anchor(world, state)
@@ -1358,6 +1358,7 @@ impl PlanePair {
                 format!("Part {axis} goes from {} to {} mm in pick order. Reverse the picks. Would the signed change or the distance switch sign?",mm(a),mm(b))
             }else{"Your two flats are parallel. Imagine sliding a pencil straight across, square to the first face. Can its tip reach the other flat?".into()},
             1 if self.spacing < 1e-7 && self.diagonal()=>"The flats share a plane. Their edges are apart. The shortest path runs along that plane. Which distance describes the gap?".into(),
+            1 if self.diagonal() && self.same_facing && self.spacing > 1e-6 => "Close this guide. Try Plan, then Profile. Which view hides the rise? Minimum runs diagonally between the two edges. Back restores your view.".into(),
             1 if self.diagonal() => "A line perpendicular to one face misses the other. The shortest line between them runs at an angle. Turn the part to see both edges.".into(),
             1 if self.minimum < 1e-7 => "The flats meet. A zero minimum at an edge cannot tell you how much material lies behind either face.".into(),
             1 => "The two lengths agree. A line perpendicular to one face reaches the other. Could there be an empty space inside? Check a section.".into(),
@@ -1739,7 +1740,10 @@ pub(crate) fn synchronize(
             state.angle = None;
             state.message = "Model or placement changed. Select objects again.".into();
         }
-        state.angle = state.angle.filter(|a| a.current(world));
+        if state.angle.is_some_and(|a| !a.current(world)) {
+            state.angle = None;
+            state.generation = state.generation.saturating_add(1);
+        }
         // Keep this reading under the trace. Closing it returns to the
         // same position, while opening a feature editor retires Measure.
         if history::tracing(world) {

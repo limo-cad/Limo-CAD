@@ -295,6 +295,8 @@ In [StepStand](../../examples/annie/StepStand.limo), pick Top → Measure → Fa
 
 Open the book beside Measure for the explanation, then close it. **Keep 1** keeps the first face even when you can no longer see it. **Keep 2** keeps only the second face and makes it the new first pick. Return to Top. Move Measure left if needed, then add the other pad top. Open the book again and compare Spacing with Minimum. Choose History to see both levels. Only one part and copy can supply this comparison.
 
+**Plan** looks down the pad normal. **Profile** puts the rise upright and the higher end on the right. They use the nearest pair of points. Across and Rise describe that line, even if the part is turned. Hover Minimum to trace its full length. Choose Back before clicking a new view if you want the original camera. A manual orbit takes precedence.
+
 **Optional with Annie.** Close Measure. Choose Ask here → Last measure → Try a cover. Try each reading or type “Would a 5 mm step work?” The prediction assumes a rigid cover kept level, lip over the lower pad, touching only the two chosen tops. Raise Extrude3 to 9.5 mm on a copy. At high zoom use Later features if needed. Remeasure in reverse order. Which pad will stop the cover now? What else could get in the way?
 
 ### A pair is missing from Inspect

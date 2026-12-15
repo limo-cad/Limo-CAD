@@ -610,6 +610,8 @@ pub(super) fn paint(
         let available = space - question_h - if compact { 224. } else { 242. };
         let img_h = if section.is_some() {
             available.clamp(53., 90.)
+        } else if retry.is_some() {
+            available.clamp(70., 86.)
         } else if conflict.is_some() || rim.is_some() || planes.is_some() {
             available.clamp(52., 90.)
         } else {
@@ -1024,7 +1026,7 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., left_width, 28.),
-                if planes.is_some() {
+                if faces.is_some() {
                     "Live reading · No edits"
                 } else if practice.is_some() {
                     "Illustration · No edits"
