@@ -643,6 +643,10 @@ pub struct ViewportSnapMarker {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ViewportPreview {
+    /// Temporary measurement labels and witnesses belong to the comparison
+    /// that produced them. Dropping the preview restores the normal guides.
+    #[serde(skip)]
+    pub(crate) trial_measurements: Option<std::sync::Arc<Vec<ViewportMeasurementLine>>>,
     /// Transient presentation layers share immutable geometry when retained by
     /// interaction drafts. Committed tessellations use the engine snapshot path.
     #[serde(default)]

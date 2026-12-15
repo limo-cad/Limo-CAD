@@ -88,7 +88,7 @@ pub(crate) fn pointer(
         if matches!(event, Pointer::Cancel) {
             return Ok(editor.offset_drag.take().is_some());
         }
-        if editor.form.is_busy() {
+        if editor.comparing() || editor.form.is_busy() {
             editor.offset_drag = None;
             return Ok(false);
         }

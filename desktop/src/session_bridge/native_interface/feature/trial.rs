@@ -13,6 +13,7 @@ pub(crate) enum Rebuild {
     Predict,
     FixField,
     Stopped,
+    EmptyHole,
     Unsolved,
     Unknown,
     Same,
@@ -61,7 +62,11 @@ pub(crate) fn edit_question(
         return Some(t.reading);
     }
     Some(
-        if e.form.engine_error().is_some() || e.interaction_error.is_some() {
+        if e.form.engine_error() == Some(editing::EMPTY_HOLE)
+            || e.interaction_error.as_deref() == Some(editing::EMPTY_HOLE)
+        {
+            Rebuild::EmptyHole
+        } else if e.form.engine_error().is_some() || e.interaction_error.is_some() {
             Rebuild::FixField
         } else {
             Rebuild::Predict
@@ -82,7 +87,7 @@ pub(super) struct Trial {
     lines: Vec<String>,
     // Share only an immutable display snapshot. The second engine is dropped
     // on the worker before the result can be selected in the editor.
-    result: Option<ViewportModel>,
+    result: Option<Arc<Comparison>>,
     showing: View,
 }
 
@@ -193,9 +198,36 @@ fn volume(engine: &AppState, frame: &ViewportModel) -> Option<f64> {
     (v.is_finite() && v > 0.).then_some(v)
 }
 
+struct Comparison {
+    after: ViewportModel,
+    original_strip: Option<Strip>,
+    trial_strip: Option<Strip>,
+}
+
+#[derive(Clone, Copy)]
+struct Strip {
+    width: f64,
+    diameter: f64,
+    ends: Option<[[f64; 3]; 2]>,
+}
+impl Strip {
+    fn mark(self) -> Option<native_viewport::ViewportMeasurementLine> {
+        let [a, b] = self.ends?;
+        let points = [a[0], a[1], a[2], b[0], b[1], b[2]].map(|v| v as f32);
+        if !points.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        Some(native_viewport::ViewportMeasurementLine {
+            points,
+            color: [1., 0.78, 0.12, 1.],
+            label: Some(format!("{} mm", mm(self.width))),
+        })
+    }
+}
+
 // A single cylindrical passage and four side walls. Ask the same kernel
 // as Measure about the bounded faces, never substitute a mesh or a box.
-fn margin(engine: &AppState, frame: &ViewportModel) -> Option<(f64, f64)> {
+fn margin(engine: &AppState, frame: &ViewportModel) -> Option<Strip> {
     let [body] = frame.document.scene.bodies.as_slice() else {
         return None;
     };
@@ -224,6 +256,7 @@ fn margin(engine: &AppState, frame: &ViewportModel) -> Option<(f64, f64)> {
     };
     let mut sides = 0;
     let mut nearest = f64::INFINITY;
+    let mut ends = None;
     for face in &body.faces {
         let Some(plane) = &face.plane else { continue };
         if DVec3::from_array(plane.normal).dot(axis).abs() > 1e-7 {
@@ -232,20 +265,27 @@ fn margin(engine: &AppState, frame: &ViewportModel) -> Option<(f64, f64)> {
         let request = MeasurementRequest {
             selections: vec![pick(bore.id), pick(face.id)],
         };
-        let d = engine
+        let inspection = engine
             .prepare_measurement_review(&request)
             .ok()?
             .inspect()
-            .ok()?
-            .report()
-            .distance?;
+            .ok()?;
+        let report = inspection.report();
+        let d = report.distance?;
         if !d.is_finite() || d < 0. {
             return None;
         }
-        nearest = nearest.min(d);
+        if d < nearest {
+            ends = report.closest_points;
+            nearest = d;
+        }
         sides += 1;
     }
-    (sides == 4).then_some((nearest, 2. * cyl.radius))
+    (sides == 4).then_some(Strip {
+        width: nearest,
+        diameter: 2. * cyl.radius,
+        ends,
+    })
 }
 
 fn compare(
@@ -347,9 +387,9 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         .as_mut()
         .filter(|t| t.generation == editor.form.edit_generation())
         .ok_or("Choose Try rebuild again")?;
-    let after = t.result.as_ref().ok_or("No completed trial is available")?;
+    let comparison = t.result.as_ref().ok_or("No completed trial is available")?;
     let image = if changed {
-        after
+        &comparison.after
     } else {
         editor
             .original_view
@@ -360,7 +400,16 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         return Err("The comparison belongs to a different document".into());
     }
     native_viewport::apply_interface_edit_model(world, image.clone())?;
-    native_viewport::apply_interface_preview(world, &image.session_id, ViewportPreview::default())?;
+    let strip = if changed {
+        comparison.trial_strip
+    } else {
+        comparison.original_strip
+    };
+    let guides = ViewportPreview {
+        trial_measurements: Some(Arc::new(strip.and_then(Strip::mark).into_iter().collect())),
+        ..Default::default()
+    };
+    native_viewport::apply_interface_preview(world, &image.session_id, guides)?;
     editor.preview_revision = native_viewport::interface_preview_revision(world);
     t.showing = if changed { View::Trial } else { View::Original };
     Ok(json!({"view":if changed{"trial"}else{"original"},"applied":false}))
@@ -474,9 +523,9 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         } else if after.document.scene.bodies.len() > 1 {
                             lines.push("Measure gaps after applying.".into());
                         }
-                        if let (Some((from, _)), Some((to, diameter))) =
-                            (original.1, margin(&copy, &after))
-                        {
+                        let trial_strip = margin(&copy, &after);
+                        if let (Some(a), Some(b)) = (original.1, trial_strip) {
+                            let (from, to, diameter) = (a.width, b.width, b.diameter);
                             lines.push(format!(
                                 "Bore to nearest side (mm)   {} → {}",
                                 mm(from),
@@ -491,7 +540,11 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 !b.mesh.positions.is_empty() && b.display_warnings.is_empty()
                             })
                         {
-                            let _ = retained.set(after);
+                            let _ = retained.set(Arc::new(Comparison {
+                                after,
+                                original_strip: original.1,
+                                trial_strip,
+                            }));
                         }
                     } else {
                         lines.push("Solids rebuilt. Check the joint solution.".into());
@@ -500,7 +553,12 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                     json!({"rebuilt":true,"solved":solved,"lines":lines,"reading":reading})
                 }
                 Err(why) => {
-                    json!({"rebuilt":false,"reading":Rebuild::Stopped,"lines":["Trial stopped · Nothing applied",why,"Check the first failing step or try a smaller change."]})
+                    let cause = if why == editing::EMPTY_HOLE {
+                        Rebuild::EmptyHole
+                    } else {
+                        Rebuild::Stopped
+                    };
+                    json!({"rebuilt":false,"reading":cause,"lines":["Trial stopped · Nothing applied",why,"Check the first failing step or try a smaller change."]})
                 }
             };
             Ok(super::super::NativeMutationResult {

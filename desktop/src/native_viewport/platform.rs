@@ -3495,7 +3495,8 @@ fn draw_cad_gizmos(
         );
     }
 
-    for line in state.measurement_lines.iter() {
+    let trial = preview.value.trial_measurements.as_ref();
+    for line in trial.unwrap_or(&state.measurement_lines).iter() {
         let start = Vec3::from_slice(&line.points[..3]);
         let end = Vec3::from_slice(&line.points[3..]);
         if start.is_finite() && end.is_finite() {
@@ -3506,7 +3507,23 @@ fn draw_cad_gizmos(
             );
         }
     }
-    for point in state.measurement_points.iter() {
+    let mut points = state.measurement_points.as_slice();
+    if let Some(measured) = trial {
+        for line in measured.iter() {
+            for p in line.points.as_chunks::<3>().0 {
+                draw_screen_dot(
+                    &mut direct_pick_feedback,
+                    Vec3::from_array(*p),
+                    camera.camera,
+                    *viewport,
+                    5.,
+                    rgb(palette.0.edge_selected),
+                );
+            }
+        }
+        points = &[];
+    }
+    for point in points {
         let point = Vec3::from_array(*point);
         if point.is_finite() {
             draw_screen_dot(
