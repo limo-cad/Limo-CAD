@@ -203,8 +203,8 @@ fn gap_line(e: &Editor, invalid: Option<&str>) -> String {
                     "A–B overlap ≈ {} mm³ · this pose only",
                     reading(pair.overlap_volume_mm3)
                 )
-            } else if pair.minimum_clearance_mm == 0. {
-                "A–B gap 0 mm · no measurable overlap in this pose".into()
+            } else if pair.below_clearance {
+                "A–B · no measurable gap or overlap in this pose".into()
             } else {
                 format!(
                     "A–B minimum gap ≈ {} mm · this pose only",

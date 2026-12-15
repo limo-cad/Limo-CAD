@@ -42,6 +42,7 @@ pub(super) enum Library {
     Examples,
     Finder,
     Workshop,
+    Detail(usize),
 }
 
 #[derive(Clone, Copy)]
@@ -111,6 +112,7 @@ fn active_list(world: &World) -> Option<List> {
     let library = match p.workbook {
         Some(workshop::View::Contents(_)) => Library::Workshop,
         Some(workshop::View::Sheet(_)) => return None,
+        Some(workshop::View::Detail(i, _)) => Library::Detail(i),
         None if p.directory.guide.is_some() => return None,
         None if p.directory.open => Library::Finder,
         None => Library::Examples,
@@ -136,6 +138,7 @@ fn page(
             p.index_focus = None;
         }
         Library::Workshop => p.workbook = Some(workshop::View::Contents(next)),
+        Library::Detail(i) => p.workbook = Some(workshop::View::Detail(i, next)),
         Library::Finder => p.directory.offset = next,
     }
     if keyboard {

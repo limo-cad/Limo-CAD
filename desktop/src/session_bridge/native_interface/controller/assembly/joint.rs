@@ -216,7 +216,10 @@ pub(crate) fn question(
             None => GapState::Waiting,
             Some(Err(_)) => GapState::Unavailable,
             Some(Ok(p)) if p.interfering => GapState::Overlap(p.overlap_volume_mm3),
-            Some(Ok(p)) if p.minimum_clearance_mm == 0. => GapState::Touch,
+            // The pair query uses zero as its threshold. Use OCCT's
+            // contact classification after checking volume, even if two
+            // transformed points differ by a floating-point residual.
+            Some(Ok(p)) if p.below_clearance => GapState::Touch,
             Some(Ok(p)) => GapState::Clear(p.minimum_clearance_mm),
         }
     };

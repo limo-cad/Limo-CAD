@@ -261,7 +261,7 @@
     },
     "pose_touch": {
       "title": "Is there room for paper?",
-      "observation": "I get zero gap here, with no measurable overlap.",
+      "observation": "I can’t measure a gap or an overlap here. Treat the solids as touching.",
       "action": "We still need space for a strip. Which way would you move one part?"
     },
     "pose_retry": {
