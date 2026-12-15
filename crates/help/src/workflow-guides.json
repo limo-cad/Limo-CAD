@@ -768,13 +768,13 @@
     "id": "print_prep",
     "group": "Everyday",
     "title": "3D print layout and preflight",
-    "goal": "Check a plate before handing it to a slicer.",
+    "goal": "Is a part outside the bed? Check whether the print layout needs a move or a different bed before slicing.",
     "steps": [
       "In Browser, open Named Views. Choose Print layout under View purpose and select the intended printer bed.",
       "Choose the body or occurrence. Set its offsets and run Check print layout. Read the issue and the group count.",
       "Check again after any move. Save the view to keep it or discard the edits. Verify orientation and settings in the slicer."
     ],
-    "fix": "Outside the bed? Review the proposed move before applying it to the draft. If the group is too big, check its size and the bed.",
+    "fix": "Compare the group span with the usable bed on that axis. If it fits, review the proposed move. If it is too wide, sliding alone cannot fix it.",
     "change": "Turn both parts together as one group. What happens to their gap in CAD? Could the printed fit change?",
     "art": "plate",
     "answer": "The CAD gap stays the same. Printed surfaces can vary with orientation. Moving just one part can change the gap."
