@@ -148,6 +148,34 @@
     "art": "measure_gap_rule"
   },
   {
+    "id": "measure_gate",
+    "practice": "A2",
+    "group": "Solid",
+    "title": "Will a body fit through a gate?",
+    "questions": [
+      "rectangular opening",
+      "fit through a door",
+      "can I slide it through",
+      "quarter turn",
+      "body envelope",
+      "turn a parcel",
+      "too tall",
+      "bounding box",
+      "opening width",
+      "tunnel"
+    ],
+    "goal": "Try a straight pass through an empty rectangular opening. Test a quarter turn before changing the part. The colored box shows the measured spans.",
+    "steps": [
+      "Choose Measure → Pick → Bodies. Pick one solid and choose Gate. X sends it along global X. Y gives its width and Z its height.",
+      "Try a body 30 × 20 × 8 mm along X, Y and Z. Enter 9 for width and 21 for height. Predict which side will stop it. Choose Check.",
+      "The body is 11 mm too wide. Roll 90° before entering. Now 8 goes across and 20 up. Each direction has 1 mm spare in total. Back keeps the reading."
+    ],
+    "fix": "No Gate? Clear both picks and choose one whole body. Use positive sizes in mm. The trial leaves the model still. Test the approach and other parts separately.",
+    "change": "Keep the same part and opening. Send it along Y instead. Can either roll work? What if two sizes match exactly?",
+    "answer": "No. The 30 mm span exceeds both 9 and 21. Matching a limit leaves no spare room. Allow for variation and test a physical pair separately.",
+    "art": "measure_gate"
+  },
+  {
     "id": "measure_lift",
     "practice": "C2d",
     "group": "Solid",

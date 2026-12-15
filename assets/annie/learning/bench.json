@@ -1465,6 +1465,41 @@
       "observation": "The floor is {end} mm in. Your tip reaches {reach} mm. That leaves {distance} mm in the model.",
       "action": "Can the drawing settle what happens on a real print?"
     },
+    "gate_free": {
+      "title": "Room on both axes",
+      "observation": "Along {path}, the part spans {part} mm. The gate is {gate} mm. The tighter direction has {gap} mm spare.",
+      "action": "That’s the total. How much is on each side when centered?"
+    },
+    "gate_miss": {
+      "title": "What stops it?",
+      "observation": "Along {path}, the part spans {part} mm. The gate is {gate} mm. It needs {gap} mm more {side}.",
+      "action": "Check both spans. Would a quarter turn help?"
+    },
+    "gate_touch": {
+      "title": "No clear gap",
+      "observation": "Along {path}, the part spans {part} mm and the gate is {gate} mm. The tighter pair is at the limit.",
+      "action": "Which dimension needs a little more room?"
+    },
+    "gate_roll": {
+      "title": "Roll before entering",
+      "observation": "Swap the two spans. Now {swap} mm faces the same gate. There’s room on both axes.",
+      "action": "Try Roll 90°. Which way has less room now?"
+    },
+    "gate_roll_miss": {
+      "title": "Rolling still catches",
+      "observation": "Turn it first. Even at {swap} mm the part needs another {short} mm of {other}.",
+      "action": "Try a different travel axis. Which span drops out?"
+    },
+    "gate_roll_touch": {
+      "title": "Just at the limit",
+      "observation": "After a quarter turn the box spans {swap} mm. One size matches the opening too closely to claim a gap.",
+      "action": "Would you count on that with a real part?"
+    },
+    "gate_scope": {
+      "title": "What did we assume?",
+      "observation": "I checked one body moving straight through an empty rectangle, already turned and lined up.",
+      "action": "What else could catch on the way in? Check the approach and the real sizes."
+    },
     "tip_before_exit": {
       "title": "Still inside",
       "observation": "Your tip reaches {reach} mm. The exit is at {end} mm. It needs another {distance} mm to come even.",
@@ -2024,6 +2059,9 @@
     "tip_wide": "curious",
     "tip_short": "curious",
     "tip_digits": "question",
+    "gate_miss": "curious",
+    "gate_roll": "question",
+    "gate_free": "encourage",
     "tip_change": "question",
     "swaps_observe": "question",
     "swaps_unknown": "curious",

@@ -78,6 +78,12 @@
     "result": "M115 90H215M115 83V97M215 83V97M237 89l7 7 13-15",
     "caption": "Gap limits · Shift · Narrow"
   },
+  "measure_gate": {
+    "base": "M55 10h45v105H55ZM211 10h45v105h-45Z",
+    "pick": "M27.5 42.5h100v40h-100ZM142 44q18 0 18 18l-6-7m6 7 7-7",
+    "result": "M213.5 12.5h40v100h-40ZM269 61l8 8 16-18",
+    "caption": "20 × 8 through 9 × 21 · Roll first"
+  },
   "measure_lift": {
     "base": "M40 78a40 40 0 1 0 80 0a40 40 0 1 0-80 0M195 54a40 40 0 1 0 80 0a40 40 0 1 0-80 0",
     "pick": "M62 66a18 18 0 1 0 36 0a18 18 0 1 0-36 0M217 66a18 18 0 1 0 36 0a18 18 0 1 0-36 0M76 66h8M80 62v8M231 66h8M235 62v8",

@@ -1309,11 +1309,53 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             labels: ["My pairs", "Size limits", "What can we tell?"],
             cards: swaps(table),
         },
+        measure::FitQuestion::Gate(pass) => FitAdvice {
+            labels: ["This pass", "Roll first?", "What else?"],
+            cards: gate_advice(pass),
+        },
         measure::FitQuestion::Depth(d) => FitAdvice {
             labels: ["The tip", "Across", "What should I try?"],
             cards: insertion(d),
         },
     }
+}
+
+fn gate_advice(pass: measure::Pass) -> [Response; 3] {
+    let other = pass.rolled();
+    let first = if pass.blocked() {
+        "gate_miss"
+    } else if pass.clears() {
+        "gate_free"
+    } else {
+        "gate_touch"
+    };
+    let roll = if other.blocked() {
+        "gate_roll_miss"
+    } else if other.clears() {
+        "gate_roll"
+    } else {
+        "gate_roll_touch"
+    };
+    let span = |[a, b]| format!("{} × {}", measure::gate_number(a), measure::gate_number(b));
+    let side = |p: measure::Pass| {
+        let [w, h] = p.spare();
+        if w < h {
+            "width".to_owned()
+        } else {
+            "height".to_owned()
+        }
+    };
+    let vars = &[
+        ("{path}", pass.along.to_owned()),
+        ("{part}", span(pass.body)),
+        ("{gate}", span(pass.opening)),
+        ("{gap}", measure::gate_number(pass.limit().abs())),
+        ("{side}", side(pass)),
+        ("{swap}", span(other.body)),
+        ("{short}", measure::gate_number(other.limit().abs())),
+        ("{other}", side(other)),
+    ];
+    [first, roll, "gate_scope"].map(|key| card(key, None, vars))
 }
 
 fn insertion(d: measure::Insertion) -> [Response; 3] {

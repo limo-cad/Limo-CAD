@@ -15,7 +15,8 @@ use native_viewport::{
 const MEASURE_CONTENT: i32 = 56;
 mod cam;
 mod fit;
-pub(super) use fit::{caption as fit_caption, hole_spacing};
+mod gate;
+pub(super) use fit::{caption as fit_caption, hole_spacing, number as gate_number};
 mod overlay;
 mod panel;
 mod readout;
@@ -45,6 +46,7 @@ pub(crate) enum Command {
     MovePanel,
     Pin,
     Cam(cam::Action),
+    Gate(gate::Action),
     Allowance(usize),
     CheckGap,
     Rule,
@@ -88,6 +90,7 @@ struct State {
     shoulder: Option<passage::Shoulder>,
     border: Option<Border>,
     cam: Option<cam::Cam>,
+    gate: Option<gate::Gate>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
     instances: Arc<Vec<limo_cad_sketch::InstanceBodyPoseDto>>,
@@ -132,6 +135,7 @@ impl Default for State {
             shoulder: None,
             border: None,
             cam: None,
+            gate: None,
             fit: None,
             bodies: Arc::default(),
             instances: Arc::default(),
@@ -179,6 +183,7 @@ impl State {
         self.shoulder = None;
         self.border = None;
         self.cam = None;
+        self.gate = None;
         self.fit = None;
         self.requested_fit = None;
         self.hover_points.clear();
@@ -301,6 +306,7 @@ fn ordinary_pick(state: &State) -> bool {
     state.report.is_some()
         && state.fit.is_none()
         && state.cam.is_none()
+        && state.gate.is_none()
         && state.rim_trace.is_none()
         && matches!(state.selections.as_slice(), [p] if matches!(p.target,MeasurementTarget::Body|MeasurementTarget::Edge{..}|MeasurementTarget::Face{..}))
 }
@@ -763,6 +769,13 @@ pub(crate) fn reduce(
             ) {
                 return fit::act(world, *command, &action.control.input);
             }
+            if let Command::Gate(op) = command {
+                return gate::act(
+                    &mut world.resource_mut::<State>(),
+                    *op,
+                    &action.control.input,
+                );
+            }
             if let Command::Field(field) = command {
                 let options = State::options(*field);
                 let value =
@@ -1121,7 +1134,8 @@ pub(super) fn annie_generation(
         state
             .fit
             .as_ref()
-            .is_some_and(fit::Study::insertion_visible),
+            .is_some_and(fit::Study::insertion_visible)
+            || state.gate.as_ref().is_some_and(gate::Gate::checked),
     ))
 }
 pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
@@ -1194,7 +1208,9 @@ pub(super) fn depth_guide(
     }
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
+pub(super) use gate::Pass;
 pub(super) enum FitQuestion {
+    Gate(Pass),
     Swaps(Comparison),
     Depth(Insertion),
 }
@@ -1213,6 +1229,9 @@ pub(super) fn fit_question(
         || state.revision != revision
     {
         return None;
+    }
+    if let Some(pass) = gate::result(state) {
+        return Some(FitQuestion::Gate(pass));
     }
     let study = state.fit.as_ref()?;
     if let Some(r) = fit::reach::reading(study) {
@@ -1405,7 +1424,8 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
         return Ok(false);
     }
     let mut state = world.resource_mut::<State>();
-    if state.cam.take().is_some()
+    if state.gate.take().is_some()
+        || state.cam.take().is_some()
         || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
         || state.fit.take().is_some()
     {
