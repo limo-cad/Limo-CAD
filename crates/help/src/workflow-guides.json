@@ -319,7 +319,7 @@
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],
     "fix": "Wrong side? Click it again to drop that pick. Choose parallel flats on one copy. Use the Measure arrow if the panel covers a pad. Changing the filter clears both.",
-    "change": "Open StepStand in a new tab. A cover rests on both pads. What step does it need? In Top, measure both pad tops. Return via Help → Find a tool.",
+    "change": "Open StepStand. In Top, measure both pad tops. Return via Help → Find a tool. What step lets a cover rest on both?",
     "answer": "The cover needs a 3 mm step. The nearest line runs 4 mm across and 3 up, so Min reads 5. Try changing only the bridge from 2 to 3. Do the pad tops move?",
     "art": "measure_planes"
   },
