@@ -10,11 +10,21 @@ const EPS: f64 = 1e-6;
 /// Require both closed circular rims on the same coaxial cylindrical face.
 /// One diameter alone cannot establish the exposed length of a post or hole.
 pub(super) fn span(body: &limo_cad_solid::BodyDto, d: f64, low: f64, high: f64, x: f64) -> bool {
+    span_at(body, d, low, high, [x, 0.])
+}
+
+pub(super) fn span_at(
+    body: &limo_cad_solid::BodyDto,
+    d: f64,
+    low: f64,
+    high: f64,
+    [x, y]: [f64; 2],
+) -> bool {
     body.faces.iter().any(|f| {
         f.outer_shell == Some(true)
             && f.cylinder.as_ref().is_some_and(|c| {
                 (c.radius * 2. - d).abs() < EPS
-                    && (c.origin.x - x).hypot(c.origin.y) < EPS
+                    && (c.origin.x - x).hypot(c.origin.y - y) < EPS
                     && (c.axis.z.abs() - 1.).abs() < EPS
             })
             && [low, high].iter().all(|z| {
@@ -24,7 +34,7 @@ pub(super) fn span(body: &limo_cad_solid::BodyDto, d: f64, low: f64, high: f64, 
                             c.closed
                                 && (c.radius * 2. - d).abs() < EPS
                                 && (c.normal.z.abs() - 1.).abs() < EPS
-                                && (c.center.x - x).hypot(c.center.y) < EPS
+                                && (c.center.x - x).hypot(c.center.y - y) < EPS
                                 && (c.center.z - z).abs() < EPS
                         })
                 })
