@@ -223,6 +223,7 @@ pub(super) struct Answers {
     pub(super) fit: Option<FitAdvice>,
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
+    ordinate: Option<workbench::drawing_authoring::OrdinateReading>,
     edit: Option<feature::EditReading>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
@@ -1291,6 +1292,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         order: None,
         paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
+        ordinate: workbench::drawing_authoring::ordinate_question(
+            world,
+            &receipt.owner,
+            receipt.revision,
+        ),
         edit: feature::edit_question(world, &receipt.owner, receipt.revision),
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
@@ -1366,6 +1372,35 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.fit = Some(joint_advice(joint));
         result.sweep = None;
         result.plan = None;
+        return result;
+    }
+    if let Some(points) = result.ordinate {
+        let vars = [
+            ("{zero}", points.kind(0).to_owned()),
+            ("{point}", points.kind(1).to_owned()),
+            ("{pair}", points.pair()),
+            (
+                "{scale}",
+                workbench::drawing_editor::paper_number(points.scale),
+            ),
+        ];
+        let keys = [
+            if points.reversed {
+                "points_trial"
+            } else {
+                "points_pair"
+            },
+            if points.ends[1] {
+                "points_center"
+            } else {
+                "points_end"
+            },
+            "points_scale",
+        ];
+        result.fit = Some(FitAdvice {
+            labels: ["From zero", "Which point?", "Paper scale"],
+            cards: keys.map(|k| card(k, None, &vars)),
+        });
         return result;
     }
     if let Some(sheet) = result.paper {
@@ -1630,7 +1665,7 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
 pub(super) fn answering_paper(world: &World) -> bool {
     world
         .get_resource::<Session>()
-        .is_some_and(|s| s.answers.paper.is_some())
+        .is_some_and(|s| s.answers.paper.is_some() || s.answers.ordinate.is_some())
 }
 
 fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
@@ -1752,6 +1787,10 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && (measure::available(world)
                         || ((joint
                             || named_views::order(world, owner, d.revision).is_some()
+                            || workbench::drawing_authoring::ordinate_question(
+                                world, owner, d.revision,
+                            )
+                            .is_some()
                             || workbench::drawing_editor::on_paper(world, owner, d.revision)
                                 .is_some())
                             && !history::annie_has_failure(world, owner, d.revision)
@@ -1774,6 +1813,12 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && offered(world, &receipt.owner)
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
+            && s.answers.ordinate
+                == workbench::drawing_authoring::ordinate_question(
+                    world,
+                    &receipt.owner,
+                    receipt.revision,
+                )
             && s.answers.paper
                 == workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision)
             && s.answers.order

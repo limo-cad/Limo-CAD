@@ -133,7 +133,11 @@ pub(super) fn paint(
             .targets
             .iter()
             .enumerate()
-            .filter(|(_, target)| transform.pick(transform.to_screen(target.paper)).is_some())
+            .filter(|(_, target)| {
+                (e.tool != Some(Tool::Ordinate)
+                    || e.series.shown(target.view_id, &target.reference))
+                    && transform.pick(transform.to_screen(target.paper)).is_some()
+            })
             .map(|(index, _)| index)
             .collect();
         if visible.len() > 4096 {
@@ -143,7 +147,15 @@ pub(super) fn paint(
                 let target_data = &e.targets[index];
                 let key = format!("drawing-anchor-{index}");
                 let center = e.tool == Some(Tool::Ordinate) && target_data.reference.circle_center;
-                let radius = (1.15 * transform.scale).max(if center { 4. } else { 3. });
+                let isolated =
+                    e.tool == Some(Tool::Ordinate) && e.series.filter != super::series::Points::All;
+                let radius = (1.15 * transform.scale).max(if isolated {
+                    6.
+                } else if center {
+                    4.
+                } else {
+                    3.
+                });
                 let selected = super::repair::selected(e, &Command::Anchor(index))
                     || e.angular
                         .selected(target_data.view_id, &target_data.reference)
@@ -334,6 +346,9 @@ pub(super) fn paint(
     if e.tool.is_none() && e.selected.is_none() {
         return Ok(());
     }
+    if annie::answering_paper(world) {
+        return Ok(());
+    }
     let width = side.max(248.);
     let bottom = (height - 66.).max(280.);
     e.widgets.panel(
@@ -344,6 +359,11 @@ pub(super) fn paint(
         theme.panel,
         44,
     );
+    let points = e.ordinate(state);
+    if let Some(reading) = points.as_ref().filter(|_| e.reading_points) {
+        return super::ordinate::read_panel(world, camera, e, width, bottom, reading);
+    }
+    e.reading_points = false;
     let limits = e.radial_limits(state);
     if let Some(bands) = limits.as_ref().filter(|_| e.trying_size) {
         return super::trial::paint(world, camera, e, width, bottom, bands);
@@ -445,6 +465,16 @@ pub(super) fn paint(
         45,
     );
     let half = (width - 26.) / 2.;
+    if points.is_some() {
+        button(
+            (world, camera, e),
+            "annotation-points",
+            "Read points",
+            Command::ReadPoints,
+            rect(10., 148., half, 28.),
+            false,
+        )?;
+    }
     if limits.is_some() {
         button(
             (world, camera, e),
@@ -466,7 +496,7 @@ pub(super) fn paint(
         )?;
         interface_shell::primary_button(world, keep);
     } else {
-        let back = if limits.is_some() {
+        let back = if limits.is_some() || points.is_some() {
             rect(16. + half, 148., half, 28.)
         } else {
             rect(10., 148., width - 20., 28.)
@@ -504,9 +534,9 @@ pub(super) fn paint(
                 _ => "Choose the third projected endpoint in the same view.",
             },
             Some(Tool::Ordinate) if e.series.picks.is_empty() => {
-                "Choose your zero. Dots mark endpoints. Squares mark circle centers."
+                "Choose zero. Dots mark ends. Squares mark circle centers. Use the filters to separate close points."
             }
-            Some(Tool::Ordinate) => "Choose the point in this view. For the hole location, pick the center square.",
+            Some(Tool::Ordinate) => "Pick in this view. For a hole location choose Centers, then its square. For a rim choose Ends.",
             Some(Tool::Angular) => match e.angular.picks.len() {
                 0 => "Choose the angular vertex on a projected endpoint.",
                 1 => "Choose an endpoint on the first angular ray.",
@@ -536,6 +566,40 @@ pub(super) fn paint(
     } else {
         188.
     };
+    if e.tool == Some(Tool::Ordinate) {
+        use super::series::Points;
+        let part = (width - 32.) / 3.;
+        for (i, (key, label, kind)) in [
+            ("all", "All", Points::All),
+            ("centers", "Centers", Points::Centers),
+            ("ends", "Ends", Points::Ends),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let id = button(
+                (world, camera, e),
+                &format!("ordinate-{key}"),
+                label,
+                Command::Points(kind),
+                rect(10. + i as f32 * (part + 6.), 245., part, 30.),
+                false,
+            )?;
+            if e.series.filter == kind {
+                interface_shell::primary_button(world, id);
+            }
+        }
+        let unset = e.series.picks.is_empty();
+        button(
+            (world, camera, e),
+            "ordinate-reset",
+            "Choose a new zero",
+            Command::Reset,
+            rect(10., 281., width - 20., 30.),
+            unset,
+        )?;
+        y = 317.;
+    }
     if matches!(e.tool, Some(Tool::Technical(_))) {
         {
             let reset_caption = if super::repair::active(e) {
@@ -814,6 +878,8 @@ pub(super) fn paint(
         "Click the paper or enter a paper position, then Place note."
     } else if e.straight.active() && !e.straight.valid() {
         "Choose geometry with a nonzero projected dimension."
+    } else if let Some(points) = points {
+        points.target_hint()
     } else if e.selected.is_some() {
         "Drag the annotation on paper to move it."
     } else {

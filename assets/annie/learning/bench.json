@@ -397,6 +397,31 @@
       "observation": "This is an angled view. Even at scale 1, an edge that heads away can look short.",
       "action": "Turn a pencil so its tip points away. Did it shrink? Find a view that shows the whole length."
     },
+    "points_pair": {
+      "title": "Walk from zero",
+      "observation": "From the {zero} to the {point}, I get about {pair} mm along this view’s axes.",
+      "action": "Trace it with a finger. What signs would you expect on the way back?"
+    },
+    "points_trial": {
+      "title": "Walking back",
+      "observation": "Your trial goes from the {zero} to the {point}. I get about {pair} mm. The sheet still goes the other way.",
+      "action": "What happened to the distance? Choose Restore zero to check."
+    },
+    "points_center": {
+      "title": "A center for which job?",
+      "observation": "The point is a circle center. That locates the axis of a round hole seen head on.",
+      "action": "For the strip of solid material beside it, where would you stop instead?"
+    },
+    "points_end": {
+      "title": "Check the tip",
+      "observation": "That point is an endpoint. Even a dot right on a circle can be on its rim.",
+      "action": "If the job needs the hole’s center, look for the square. Which point tells you how much edge is left?"
+    },
+    "points_scale": {
+      "title": "What grew?",
+      "observation": "The view uses about {scale}× scale on paper. The two steps I read are in model millimeters.",
+      "action": "Make a larger view. Would you have to move the hole? Check the same two picks."
+    },
     "paper_applied": {
       "title": "Which width would you copy?",
       "observation": "View {view} spans about {part} mm before scaling. On the PDF it spans about {page} mm.",
@@ -1625,6 +1650,11 @@
     "paper_unknown": "rest",
     "paper_oblique": "question",
     "paper_fix": "encourage",
+    "points_pair": "question",
+    "points_trial": "curious",
+    "points_center": "question",
+    "points_end": "curious",
+    "points_scale": "question",
     "paper_applied": "question",
     "paper_draft": "question",
     "paper_overlap": "curious",

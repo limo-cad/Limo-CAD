@@ -33,7 +33,10 @@ pub(crate) enum Command {
     Apply,
     KeepLimits,
     TrySize,
+    Points(series::Points),
+    ReadPoints,
     TrialDiameter,
+    ReversePoints,
     TryExample,
     Reset,
     Delete,
@@ -77,6 +80,8 @@ pub(super) struct Editor {
     pub draft: Option<Draft>,
     pub fields: Vec<Field>,
     pub trying_size: bool,
+    pub reading_points: bool,
+    pub reversed: bool,
     pub trial_diameter: String,
     pub tool: Option<Tool>,
     pub pair: LinearPlacement,
@@ -162,6 +167,7 @@ impl Editor {
         self.trying_size = false;
         self.trial_diameter.clear();
         self.fields = fields::from_annotation(draft.annotation());
+        self.reading_points = false;
         self.draft = Some(draft);
         self.selected = Some(id);
         self.tool = None;
@@ -179,6 +185,7 @@ impl Editor {
         Ok(())
     }
     pub fn clear(&mut self) {
+        self.reading_points = false;
         self.trying_size = false;
         self.trial_diameter.clear();
         self.draft = None;
@@ -1073,6 +1080,25 @@ pub(in super::super) fn reduce(
                     }
                 }
             }
+            Command::Points(filter) => {
+                if e.tool != Some(Tool::Ordinate) {
+                    return Err("Choose Ordinate first.".into());
+                }
+                e.series.filter = *filter;
+            }
+            Command::ReadPoints => {
+                if !e.reading_points && e.ordinate(world.resource::<Workbench>()).is_none() {
+                    return Err("Select a resolved ordinate on this sheet.".into());
+                }
+                e.reading_points = !e.reading_points;
+                e.reversed = false;
+            }
+            Command::ReversePoints => {
+                if !e.reading_points || e.ordinate(world.resource::<Workbench>()).is_none() {
+                    return Err("Open Read points first.".into());
+                }
+                e.reversed = !e.reversed;
+            }
             Command::TrySize => {
                 if !e.trying_size && e.radial_limits(world.resource::<Workbench>()).is_none() {
                     return Err("The dimension changed. Reopen its label.".into());
@@ -1117,6 +1143,8 @@ pub(in super::super) fn reduce(
                         .ok_or("Open drawing paper")?
                         .sheet_mm;
                     e.fields = fields::note_creation(size.map(|n| n * 0.5));
+                } else if e.tool == Some(Tool::Ordinate) {
+                    e.series.cancel();
                 } else if e.tool == Some(Tool::Linear) {
                     e.straight.cancel();
                     e.pair.cancel();

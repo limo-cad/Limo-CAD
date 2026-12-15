@@ -2979,7 +2979,9 @@ fn synchronize(
                 .map(|progress| (owner.document_id.as_str(), progress)),
         );
         let paper_answer = annie::answering_paper(world)
-            && workbench::drawing_editor::on_paper(world, &owner, revision).is_some();
+            && (workbench::drawing_editor::on_paper(world, &owner, revision).is_some()
+                || workbench::drawing_authoring::ordinate_question(world, &owner, revision)
+                    .is_some());
         if annie_enabled
             && !comparing_mass
             && (browser_visible
