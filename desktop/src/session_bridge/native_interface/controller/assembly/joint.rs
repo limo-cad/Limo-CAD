@@ -4,6 +4,7 @@ use crate::native_forms::joint::{self as form, Connector, Form};
 use crate::native_viewport::{
     NativePick, NativePickPurpose, ViewportPresentation, ViewportPreview,
 };
+use bevy::math::DVec3;
 use limo_cad_sketch::{AssemblySolutionDto, JointConnectorDto, OccurrenceId};
 pub(super) mod panel;
 #[cfg(test)]
@@ -192,6 +193,7 @@ pub(crate) struct PoseQuestion {
     pub slider: Option<f64>,
     pub angle: Option<f64>,
     pub halfway: Option<f64>,
+    pub axis: Option<GapAxis>,
     pub result: GapState,
 }
 #[derive(Clone, Debug, PartialEq)]
@@ -204,6 +206,40 @@ pub(crate) enum GapState {
     Touch,
     Overlap(f64),
 }
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct GapAxis {
+    pub name: &'static str,
+    pub low: f64,
+    pub high: f64,
+}
+
+// Describe one actual pair of closest points in assembly coordinates. Do not
+// label an oblique distance as the difference between two ruler readings.
+fn gap_axis(pair: &limo_cad_sketch::InterferencePairResultDto) -> Option<GapAxis> {
+    let gap = pair.minimum_clearance_mm;
+    if pair.interfering || pair.below_clearance || !gap.is_finite() || gap <= 0. {
+        return None;
+    }
+    let a = pair.closest_point_a;
+    let b = pair.closest_point_b;
+    let delta = DVec3::from_array(a) - DVec3::from_array(b);
+    let tolerance = gap * 1e-8;
+    if !delta.is_finite() || (delta.length() - gap).abs() > tolerance {
+        return None;
+    }
+    ["X", "Y", "Z"]
+        .into_iter()
+        .enumerate()
+        .find_map(|(i, name)| {
+            if (0..3).any(|k| k != i && delta[k].abs() > tolerance) {
+                return None;
+            }
+            let low = a[i].min(b[i]);
+            let high = a[i].max(b[i]);
+            (reading(low) != reading(high)).then_some(GapAxis { name, low, high })
+        })
+}
+
 pub(crate) fn question(
     world: &World,
     owner: &DocumentContext,
@@ -250,6 +286,11 @@ pub(crate) fn question(
         slider,
         angle,
         halfway,
+        axis: e
+            .gap
+            .as_ref()
+            .and_then(|r| r.as_ref().ok())
+            .and_then(gap_axis),
         result,
     })
 }

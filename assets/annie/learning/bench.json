@@ -244,6 +244,16 @@
       "observation": "The setting is {angle} degrees. I haven’t checked those solids at this angle.",
       "action": "Point to the spots you expect to come closest. Try Check gap."
     },
+    "swing_axis": {
+      "title": "Which space did we check?",
+      "observation": "At {angle} degrees I get about {gap} mm. The closest points run from {low} to {high} mm along model {axis}.",
+      "action": "Look from the side of that line. What else could the arm hit?"
+    },
+    "pose_axis": {
+      "title": "Where is the gap?",
+      "observation": "I found about {gap} mm between these solids. The closest points run from {low} to {high} mm along model {axis}.",
+      "action": "Point along that line. Could a different view hide the space?"
+    },
     "swing_clear": {
       "title": "Room at this angle",
       "observation": "At {angle} degrees the closest gap between these solids is about {gap} mm.",
@@ -297,7 +307,7 @@
     "pose_touch": {
       "title": "Is there room for paper?",
       "observation": "I can’t measure a gap or an overlap here. Treat the solids as touching.",
-      "action": "We still need space for a strip. Which way would you move one part?"
+      "action": "Should the parts touch here? If you need space, which way would you move one part?"
     },
     "pose_retry": {
       "title": "Try one small change",
