@@ -645,6 +645,21 @@
     "answer": "The block and bore remain. The rounded edge has not yet been applied at that position."
   },
   {
+    "id": "through_cut",
+    "group": "Solid",
+    "title": "Where does Through All start?",
+    "goal": "Why did the hole close when the plate got thicker? Two holes can have the same diameter and different paths. Follow the cut from its start.",
+    "steps": [
+      "On a copy, choose Top. Double-click the extrusion before the hole. Predict whether the hole will reach the new face if you add 1 mm on top.",
+      "Change Distance and click Try rebuild. Switch between Original solid and Trial solid. Exit means the bore opens at both ends. Floor means the cut stops inside.",
+      "Maple cuts down from the old top. The new layer is behind that start. Cedar cuts up from the bottom. Which new face is still open?"
+    ],
+    "fix": "Can’t see the other end? On a copy, apply the edit. Check both faces. In Section Analysis compare a slice through the old plate with one inside the new layer.",
+    "change": "Keep the old top. Extend the underside by 1 mm instead. Both cuts keep their original starts and directions. Which plate now lets the axle through?",
+    "answer": "Maple. Its cut travels down into the extra layer. Cedar starts above that layer and cuts up. Check the lower face. Would a wider hole fix the direction?",
+    "art": "through_cut"
+  },
+  {
     "id": "try_rebuild",
     "group": "Everyday",
     "title": "Try rebuild before you apply",

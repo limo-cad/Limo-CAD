@@ -43,6 +43,7 @@ pub(crate) mod history;
 pub(crate) mod measure;
 pub(crate) mod named_views;
 mod passage;
+pub(super) use passage::single_bore;
 pub(crate) mod presentation;
 pub(crate) mod print_intent;
 mod retention;

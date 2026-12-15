@@ -1319,6 +1319,25 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
         R::Unsolved => ["edit_joint", "edit_stage", "edit_retry"],
         R::Unknown => ["edit_limits", "edit_shape", "edit_verify"],
         R::Same => ["edit_same", "edit_shape", "edit_verify"],
+        R::Passage {
+            from,
+            to,
+            diameter,
+            was_open,
+            open,
+        } => {
+            vars.extend([
+                ("{from}", reading(from)),
+                ("{to}", reading(to)),
+                ("{diameter}", reading(diameter)),
+            ]);
+            match (was_open, open) {
+                (true, false) => ["edit_capped", "edit_start", "edit_where"],
+                (false, true) => ["edit_reopened", "edit_start", "edit_order"],
+                (true, true) => ["edit_longer", "edit_direction", "edit_order"],
+                (false, false) => ["edit_depth", "edit_start", "edit_where"],
+            }
+        }
         R::Margin { from, to, diameter } => {
             vars.extend([
                 ("{from}", reading(from)),

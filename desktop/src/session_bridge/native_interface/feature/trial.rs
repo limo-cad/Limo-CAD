@@ -17,6 +17,13 @@ pub(crate) enum Rebuild {
     Unsolved,
     Unknown,
     Same,
+    Passage {
+        from: f64,
+        to: f64,
+        diameter: f64,
+        was_open: bool,
+        open: bool,
+    },
     Margin {
         from: f64,
         to: f64,
@@ -96,6 +103,32 @@ impl Editor {
         self.trial
             .as_ref()
             .is_some_and(|t| t.showing != View::Input)
+    }
+    pub(super) fn compares_end(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .is_some_and(|t| matches!(t.reading, Rebuild::Passage { .. }))
+    }
+    pub(super) fn displayed_end(&self) -> Option<String> {
+        let Rebuild::Passage {
+            from,
+            to,
+            open,
+            was_open,
+            ..
+        } = self.trial.as_ref()?.reading
+        else {
+            return None;
+        };
+        let (name, depth, exit) = match self.trial_views()? {
+            View::Original => ("Original", from, was_open),
+            View::Trial => ("Trial", to, open),
+            View::Input => return None,
+        };
+        let end = if exit { "Exit at" } else { "Floor at" };
+        Some(format!("{name} · {end} {} mm", mm(depth)))
     }
     pub(super) fn displayed_strip(&self) -> Option<f64> {
         let t = self.trial.as_ref()?;
@@ -333,6 +366,26 @@ fn margin(engine: &AppState, frame: &ViewportModel) -> Option<Strip> {
     })
 }
 
+// A successful edit can cap a Through All cut. Only compare one placed
+// solid and the same bore size. The test for an exit uses exact topology.
+fn passage_change(before: &ViewportModel, after: &ViewportModel) -> Option<Rebuild> {
+    use super::super::controller::single_bore;
+    let old = single_bore(&before.document.scene)?;
+    let new = single_bore(&after.document.scene)?;
+    if (old.diameter - new.diameter).abs() > 1e-6
+        || old.through == new.through && mm(old.depth) == mm(new.depth)
+    {
+        return None;
+    }
+    Some(Rebuild::Passage {
+        from: old.depth,
+        to: new.depth,
+        diameter: new.diameter,
+        was_open: old.through,
+        open: new.through,
+    })
+}
+
 fn compare(
     before: &ViewportModel,
     after: &ViewportModel,
@@ -564,6 +617,29 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             if reading == Rebuild::Same && mm(a) != mm(b) {
                                 reading = Rebuild::Material { from: a, to: b };
                             }
+                            if let Some(
+                                change @ Rebuild::Passage {
+                                    from,
+                                    to,
+                                    was_open,
+                                    open,
+                                    ..
+                                },
+                            ) = passage_change(&before, &after)
+                            {
+                                let end = |through| if through { "Exit" } else { "Floor" };
+                                lines.insert(
+                                    1,
+                                    format!(
+                                        "{} {} → {} {} mm",
+                                        end(was_open),
+                                        mm(from),
+                                        end(open),
+                                        mm(to)
+                                    ),
+                                );
+                                reading = change;
+                            }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
                             lines.push("Measure gaps after applying.".into());
@@ -576,7 +652,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 mm(from),
                                 mm(to)
                             ));
-                            if mm(from) != mm(to) {
+                            if mm(from) != mm(to) && !matches!(reading, Rebuild::Passage { .. }) {
                                 reading = Rebuild::Margin { from, to, diameter };
                             }
                         }

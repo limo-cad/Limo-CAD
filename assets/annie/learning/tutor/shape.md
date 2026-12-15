@@ -240,7 +240,7 @@ After one rim reading, open **Help → Annie’s workshop → By question → Wh
 
 **Age five.** An adult cuts out the [two strips](../output/pdf/which-face-stays-put.pdf). “Your finger can travel from the dot along the arrow. Show me where it goes.” Lay a strip above each guide. Have the learner mark a strip only where the finger reaches it. Let them point or act as the moving axle. Let a partner do the clicking.
 
-**Age eight.** Predict what each lower rim will lead to if the top rises 1 mm. Draw the last 1 mm before trying **Top +1**. On each fresh copy follow Hole1 to Extrude1 in Design History. Set Distance to 11.5 mm. Leave Hole1 alone. Compare the lower rims with Measure → Pin gap. Is there a difference even if both diameters are right?
+**Age eight.** Predict what each lower rim will lead to if the top rises 1 mm. Draw the last 1 mm before trying **Top +1**. On each fresh copy follow Hole1 to Extrude1 in Design History. Set Distance to 11.5 mm. Leave Hole1 alone. Before OK choose **Try rebuild**. Read the two end conditions aloud. Does “Floor” say anything about the diameter? Keep Top steady and switch between **Original solid** and **Trial solid**. Ask which end still has a circle before looking underneath. On copies only, apply and compare the lower rims with Measure → Pin gap. Is there a difference even if both diameters are right?
 
 **If they get stuck.** “Both holes say Through all. Where does each one begin?” If they expect the cut to follow a moving face, put a finger on the saved dot and move the strip. If they think the arrow means the axle can only go in one way, ask them to push a pretend axle through an open tube from either end. The arrow describes making the hole.
 
