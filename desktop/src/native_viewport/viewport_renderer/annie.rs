@@ -166,8 +166,16 @@ fn frame(
         .clamp(min, preferred)
         .min(size.x * 0.27)
         .min(size.y * 0.32);
+    // With an enlarged editor the arm can swing into Annie's brow. Leave
+    // headroom for the gesture, while keeping both feet above the camera bar.
+    let crowded = space < px + 36. && size.x < 600.;
+    let (px, y) = if crowded {
+        (px.min(size.x * 0.22).min(size.y * 0.26), -0.43)
+    } else {
+        (px, -0.37)
+    };
     let center_x = 18. + 0.445 * px;
-    (Vec2::new(-1. + 2. * center_x / size.x, -0.37), px / size.y)
+    (Vec2::new(-1. + 2. * center_x / size.x, y), px / size.y)
 }
 
 impl Staging {
