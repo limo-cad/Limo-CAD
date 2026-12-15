@@ -17,5 +17,8 @@
   "book_line": "Book 22",
   "door_line": "Door 26",
   "depth": "Depth",
+  "supports": "Fits both",
+  "door_hit": "Hits door",
+  "overhang": "{gap} mm out",
   "unavailable": "Open the samples to check their depths in CAD."
 }

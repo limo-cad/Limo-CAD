@@ -14,6 +14,9 @@ struct Notes {
     door_line: String,
     depth: String,
     unavailable: String,
+    supports: String,
+    overhang: String,
+    door_hit: String,
 }
 
 static NOTES: LazyLock<Notes> = LazyLock::new(|| {
@@ -43,10 +46,11 @@ pub(super) fn paint(
     world: &mut World,
     widgets: &mut chrome::Widgets,
     camera: Entity,
-    [x, y, w]: [f32; 3],
+    [x, top, w, bottom]: [f32; 4],
     sheet: usize,
     step: usize,
 ) -> Result<(), String> {
+    let y = bottom - 114.;
     let Some(depths) = DEPTHS.as_ref() else {
         widgets.text(
             world,
@@ -75,6 +79,26 @@ pub(super) fn paint(
     for (slot, &n) in samples.iter().enumerate() {
         let d = depths[n - 1][pick];
         let center = left + (slot as f32 + 0.5) * pitch;
+        if top < y {
+            let status = if d >= f64::from(NOTES.door) {
+                NOTES.door_hit.clone()
+            } else if d < f64::from(NOTES.book) {
+                NOTES
+                    .overhang
+                    .replace("{gap}", &format!("{:.0}", f64::from(NOTES.book) - d))
+            } else {
+                NOTES.supports.clone()
+            };
+            widgets.text(
+                world,
+                camera,
+                &format!("shelf-outcome-{n}"),
+                rect(center - 30., top, pitch - 3., 19.),
+                &status,
+                12.,
+                62,
+            );
+        }
         let h = d as f32 * scale;
         widgets.panel(
             world,
@@ -88,7 +112,7 @@ pub(super) fn paint(
             world,
             camera,
             &format!("shelf-front-{n}"),
-            rect(center - width * 0.5, back + h - 1.5, width, 3.),
+            rect(center - width * 0.5, back + h - 2., width, 2.),
             theme.accent,
             63,
         );
