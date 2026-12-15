@@ -585,6 +585,21 @@
     "answer": "The .limo project preserves the sketches and operation history needed for later parameter changes."
   },
   {
+    "id": "shared_copies",
+    "group": "Everyday",
+    "title": "Change just one copy",
+    "goal": "Why did all the copies change? Check which parts share a body before editing one thickness.",
+    "steps": [
+      "On a copy of the design, right-click the body in Browser. Count the placements. Used by counts later steps that refer to this step.",
+      "Follow Needs past a move to the extrusion that sets thickness. Copies of one body share that thickness, even in separate print orders.",
+      "To keep two thicknesses, make a second body with its own extrusion. Compare the parts from the side. Which sketch inputs still link them?"
+    ],
+    "fix": "If they all grew, undo the feature edit. Hiding copies or changing a saved layout only changes what you see or send.",
+    "change": "Two bodies come from one sketch. One extrusion is 4 mm, the other 6 mm. Which edit could move the holes in both?",
+    "answer": "Change the hole positions in the shared sketch. Changing one extrusion distance alone keeps the other height. Recheck both sets of holes.",
+    "art": "two_heights"
+  },
+  {
     "id": "browser",
     "group": "Everyday",
     "title": "Browser and visibility",

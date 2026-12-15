@@ -404,6 +404,10 @@ At eight, write three predictions for **File → Export All Bodies as STL**. Com
 
 **Recover.** Leave Preview, return to Layout, discard the layout edits, close Named Views and use Undo for the feature edit. These are two different operations. Recheck the 4 mm thickness. To keep mixed thicknesses in one assembly, give the thicker lid its own body. For a replacement sent separately, a separate design file may be enough. Ask which job the customer meant. Accept a different plan if it preserves the two 4 mm lids and can be checked.
 
+**Compare another design.** After the attempt, choose **Show me → MixedSet**. The assembly has two outside lids from Body1. The middle lid is Body4. Right-click Body4. MoveCopy1 positions it. Follow **Needs** to Extrude4, which sets its thickness. Before trying a change to 5 mm, ask which other heights should stay the same. In a new print layout use **Parts → Pick copies → Check layout → Preview** and read each lid by its Y range. In order along Y the heights should now be 4, 5 and 4 mm. Undo restores 4, 6 and 4. Which parts are still related? Follow Needs to Lid layout. Both extrusions use that sketch. A new hole position there could affect both kinds of lid.
+
+The copy numbers belong to each design. Copy 4 means the middle lid in StarOrder and the far lid in MixedSet. Ask what would happen if you reused a delivery note without comparing the models.
+
 **New job.** Open another StarOrder. Invite a prediction for the two pins before pointing out their numbers. Ask for one 7 mm pin and one 4 mm pin. Let the learner find a check. In this design Body2 and Body3 lead to different extrusions. Editing Extrude2 changes just the first pin. The two checked ranges in Pick copies are Z = 0 to 7 and 0 to 4 mm. Use **Next** if needed. A new question for a confident designer is whether two separate bodies could still depend on a shared dimension.
 
 Record the prediction, first check, explanation and any clue. Record watching a demonstration, doing a supported edit and solving a fresh order separately. If the answer was shown, save independent transfer for an unseen pair. A correct height alone says nothing about physical fit.

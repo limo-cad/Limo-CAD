@@ -256,6 +256,7 @@ pub(super) fn paint(
         48,
     );
     if state.parts.is_some() {
+        state.parts_room = (width - x - w).max(0.);
         return parts::paint(world, camera, state, engine, [x, y, w, h]);
     }
     state.widgets.text(

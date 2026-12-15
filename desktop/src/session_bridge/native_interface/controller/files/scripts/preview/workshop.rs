@@ -148,6 +148,7 @@ impl Sheet {
             "F1b" if step == Some(5) => &["TwoLids", "StarOrder"],
             "F1b" if step == Some(4) => &["TwoLids"],
             "F1b" => &["LidD"],
+            "F1c" if matches!(step, Some(3 | 5)) => &["StarOrder", "MixedSet"],
             "F1c" => &["StarOrder"],
             _ => &[],
         }
