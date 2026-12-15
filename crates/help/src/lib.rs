@@ -237,9 +237,11 @@ impl SearchIndex for Bm25Index {
             .map(|term| (term.as_str(), self.idf(term)))
             .collect();
 
-        // An exact title is a navigation request. One saturated match in
-        // every field for every term bounds any ordinary BM25 result.
-        let exact_title_bonus = (Self::K1 + 1.)
+        // Preserve navigation by title, then a complete phrase the author
+        // indexed for this page. One saturated match in every field for
+        // every term bounds any ordinary BM25 result.
+        let phrase = query.trim().trim_end_matches('?').trim_end();
+        let exact_match_bonus = (Self::K1 + 1.)
             * FIELD_WEIGHTS.iter().sum::<f64>()
             * weighted.iter().map(|(_, idf)| idf).sum::<f64>();
         let mut scored: Vec<(f64, &Page)> = Vec::new();
@@ -247,8 +249,12 @@ impl SearchIndex for Bm25Index {
             let Some(page) = catalog.get(&doc.id) else {
                 continue;
             };
-            let mut score = if page.title.eq_ignore_ascii_case(query.trim()) {
-                exact_title_bonus
+            let mut score = if page.title.eq_ignore_ascii_case(phrase) {
+                2. * exact_match_bonus
+            } else if q_terms.len() > 1
+                && page.keywords.iter().any(|k| k.eq_ignore_ascii_case(phrase))
+            {
+                exact_match_bonus
             } else {
                 0.
             };
