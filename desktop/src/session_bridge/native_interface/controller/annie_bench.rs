@@ -1542,6 +1542,23 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             if circle.channel.is_some() {
                 return Some((card("coupon_opening", None, &[("{pin}", mm(size))]), None));
             }
+            if let Some(step) = super::super::passage::Shoulder::read(scene, pick) {
+                let stem = step.stem_diameter();
+                if size > stem + 1e-6 {
+                    return Some((
+                        card(
+                            "coupon_head",
+                            None,
+                            &[
+                                ("{head}", mm(size)),
+                                ("{pin}", mm(stem)),
+                                ("{reach}", mm(step.stem)),
+                            ],
+                        ),
+                        None,
+                    ));
+                }
+            }
             let Some(plan) = annie_creative::coupons::Plan::new(size) else {
                 return Some((simple("coupon_range"), None));
             };

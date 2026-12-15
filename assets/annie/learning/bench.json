@@ -1085,6 +1085,11 @@
       "observation": "Your last rim measured {pin} mm across. If that’s the part that slides in, try holes of {pin}, {middle} and {large} mm.",
       "action": "Which would you start with? If you picked a flange or a hole, measure the pin instead."
     },
+    "coupon_head": {
+      "title": "Which end goes in?",
+      "observation": "You measured the {head} mm head. The stem is {pin} mm across and reaches {reach} mm from the step.",
+      "action": "To test the stem, measure its smaller rim. If the head must pass too, what would stop it?"
+    },
     "coupon_opening": {
       "title": "We measured the opening",
       "observation": "The hole is {pin} mm across. A pin that size would leave no room. What goes inside?",
@@ -1213,7 +1218,7 @@
     "empty_report": {
       "title": "What shall we measure?",
       "observation": "I have no completed measurement for this version of the design.",
-      "action": "Choose one face, edge or solid. Choose Ask here, then Measure pick. Close Measure and ask again."
+      "action": "With Annie on, pick one edge in Measure. Close Measure, then choose Ask here → Last measure."
     },
     "rounded_zero": {
       "title": "Where did the size go?",
@@ -2037,6 +2042,7 @@
     "coupon_pair": "question",
     "coupon_measured": "question",
     "coupon_opening": "curious",
+    "coupon_head": "question",
     "lost_sum_match": "curious",
     "lost_sum": "curious",
     "lost_copy": "curious",

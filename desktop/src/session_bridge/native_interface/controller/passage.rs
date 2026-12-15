@@ -182,6 +182,10 @@ impl Shoulder {
         })
     }
 
+    pub(super) fn stem_diameter(self) -> f64 {
+        self.narrow.length() * 2.
+    }
+
     pub(super) fn spans(self) -> [[DVec3; 2]; 3] {
         let tip = self.seat + self.axis * self.stem;
         let back = self.seat - self.axis * self.head;
