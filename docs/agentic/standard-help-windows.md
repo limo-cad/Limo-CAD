@@ -273,6 +273,8 @@ Open [ShoulderPin](../../examples/annie/guide-ends/ShoulderPin.limo) or a solid 
 
 On the example, try a 7.25 mm sleeve. Predict the tip position if the shoulder seats flat. Compare 7.5 mm of stem with 9.5 mm overall. Close Measure, change Extrude2 to 9 mm on a copy and measure again. The tip moves from 0.25 mm beyond to 0.25 mm inside. Check the actual seat and width before assuming it can get there. Fillets, holes, off-center heads and extra steps need separate checks. Clear and pick a face if a snap selected a center instead.
 
+Choose **History** in Measure. The measured stem, head and overall lengths stay together beside the current setting. A matching number is a clue. Check the start plane before deciding what the extrusion controls. Follow **Needs** to Extrude1 and **Used by** back toward the join, or choose **Measure** to return to the original pick. On a copy with 9.5 mm overall, try changing just Extrude1 to 3 mm. Predict whether the stem grows with it. In this example both sketches start on the same plane, so the stem falls to 6.5 mm.
+
 With Annie enabled, use **Ask here → Last measure** or select the face and ask “How long is the stem?” Both use the current solid. Neither proves the guide will accept it.
 
 ### A sketch number won’t change

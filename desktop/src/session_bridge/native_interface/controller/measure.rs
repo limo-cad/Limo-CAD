@@ -305,11 +305,17 @@ fn ordinary_pick(state: &State) -> bool {
         && matches!(state.selections.as_slice(), [p] if matches!(p.target,MeasurementTarget::Body|MeasurementTarget::Edge{..}|MeasurementTarget::Face{..}))
 }
 
+pub(super) struct HistoryPick {
+    pub(super) selection: MeasurementSelection,
+    pub(super) line: String,
+    pub(super) shoulder: Option<passage::Shoulder>,
+}
+
 pub(super) fn history_pick(
     world: &World,
     receipt: &workspace::DocumentReceipt,
     body: BodyId,
-) -> Option<(MeasurementSelection, String)> {
+) -> Option<HistoryPick> {
     let state = world.get_resource::<State>()?;
     if !state.visible
         || state.owner.as_ref() != Some(&receipt.owner)
@@ -319,7 +325,26 @@ pub(super) fn history_pick(
         return None;
     }
     let selection = state.selections.first().filter(|p| p.body_id == body)?;
-    let line = if let Some(border) = state.border {
+    let line = if let Some(pin) = state.shoulder {
+        use annie_tutor::mm;
+        let lengths = format!(
+            "Stem {} · Head {} · Overall {} mm",
+            mm(pin.stem),
+            mm(pin.head),
+            mm(pin.stem + pin.head)
+        );
+        match state
+            .report
+            .as_ref()
+            .and_then(|r| r.selections.first())
+            .and_then(|p| p.radius)
+        {
+            Some(radius) if lengths.chars().count() <= 43 => {
+                format!("Picked Ø{} mm\n{lengths}", mm(2. * radius))
+            }
+            _ => lengths,
+        }
+    } else if let Some(border) = state.border {
         format!(
             "Outside {} · Inner {} mm",
             annie_tutor::mm(border.outside),
@@ -343,7 +368,11 @@ pub(super) fn history_pick(
             format!("{} · {}", r.label, r.metric)
         }
     };
-    Some((selection.clone(), line))
+    Some(HistoryPick {
+        selection: selection.clone(),
+        line,
+        shoulder: state.shoulder,
+    })
 }
 
 pub(super) fn depth_in_view(world: &World) -> Option<Insertion> {
