@@ -52,6 +52,7 @@ pub(crate) enum Command {
     Preset(presets::Command),
     Page(i32),
     Fields(i32),
+    SetupPage(usize),
     PickGeometry(Selection, usize),
 }
 
@@ -615,7 +616,18 @@ pub(super) fn retire_document(world: &mut World, owner: &DocumentContext, closed
     }
 }
 
-pub(crate) fn selected(world: &World) -> Option<Selection> {
+pub(crate) fn origin_field(world: &World, id: u64, index: usize) -> bool {
+    world
+        .get_resource::<Editor>()
+        .and_then(|e| e.draft.as_ref())
+        .filter(|d| d.selection == Selection::Setup(id))
+        .and_then(|d| d.fields.get(index))
+        .is_some_and(|field| {
+            field.path == "/native/setup/origin" || field.path.starts_with("/native/setup/anchor/")
+        })
+}
+
+pub(super) fn selected(world: &World) -> Option<Selection> {
     world
         .get_resource::<Editor>()?
         .draft
@@ -724,7 +736,7 @@ pub(crate) fn reduce(
     }
     if !matches!(
         command,
-        Command::PickGeometry(..) | Command::Page(_) | Command::Fields(_)
+        Command::PickGeometry(..) | Command::Page(_) | Command::Fields(_) | Command::SetupPage(_)
     ) {
         geometry_pick::cancel(world, handle);
     }
@@ -910,6 +922,7 @@ pub(crate) fn reduce(
                 editor.message.clear();
             }
             Command::Page(delta) => editor.page = editor.page.saturating_add_signed(delta as isize),
+            Command::SetupPage(page) => editor.field_page = page,
             Command::Fields(delta) => {
                 editor.field_page = editor.field_page.saturating_add_signed(delta as isize)
             }
@@ -1708,7 +1721,7 @@ pub(super) fn synchronize(
                 (&mut editor.widgets, world, camera),
                 "cam-jump",
                 label,
-                Command::Fields(target as i32 - editor.field_page as i32),
+                Command::SetupPage(target),
                 rect(10., 118., w - 154., 26.),
                 target == editor.field_page,
                 None,
