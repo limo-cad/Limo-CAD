@@ -1249,8 +1249,9 @@ pub(super) fn paint(
             Action::Directory(Choice::Guide(
                 "measure_step" | "measure_border" | "measure_view" | "measure_strip"
                 | "measure_rim" | "measure_precision" | "measure_planes" | "measure_delta"
-                | "measure_two_pins" | "measure_swaps" | "measure_trials" | "measure_gap_rule"
-                | "measure_depth" | "measure_wall" | "measure_lift" | "measure_gate",
+                | "measure_two_pins" | "measure_swaps" | "measure_sizes" | "measure_trials"
+                | "measure_gap_rule" | "measure_depth" | "measure_wall" | "measure_lift"
+                | "measure_gate",
             )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,

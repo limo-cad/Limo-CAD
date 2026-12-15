@@ -234,10 +234,26 @@
       "A catches in guide 1. Try a rule → Both pins in guide 1. That predicts A will pass in 2. Tap A in 2. What went wrong?",
       "A caught again. Change rule → Pin A in both guides. Try B in both. It passes twice. Check A at several heights. Pin gap goes back."
     ],
-    "fix": "No Swaps? Pick a through rim and Check gaps again. Change rule keeps the open squares. My own idea clears just the prediction.",
+    "fix": "No Swaps? Check gaps at a through rim. Change rule keeps the squares. Try sizes tests round diameters. Clear a box to restore its starting size.",
     "change": "Use Next case. Try the same pin rule again. Which single swap could change your mind?",
     "answer": "A passes in 2. B catches in 1. Both catches follow guide 1. Check its entrance, shape and alignment before changing the drawing.",
     "art": "measure_swaps"
+  },
+  {
+    "id": "measure_sizes",
+    "practice": "C3d",
+    "group": "Solid",
+    "title": "Can size alone explain a jam?",
+    "goal": "Try sizes in Swaps. Compare round pins and guides against practice results and your diameter limits. The drawing stays unchanged.",
+    "steps": [
+      "Measure a 6.30 mm through rim. In Pin gap try 6 mm with both ± boxes at zero. Check gaps → Swaps → Try a rule → Try sizes.",
+      "Blanks use the starting sizes. Pin A caught in 1. Which gaps would change if A were wider? Enter 6.40 for A. Leave B and both guides blank.",
+      "Both A gaps become −0.10 mm. Both B gaps stay +0.30. Test sizes and open the pairs. They agree in case 1, but A exceeds its limit."
+    ],
+    "fix": "Clear a box for the starting diameter. Use positive mm values. A pass here needs a positive total gap. A real fit also depends on shape and alignment.",
+    "change": "In case 4 only A in 1 and B in 2 catch. Could different round diameters alone produce those two catches?",
+    "answer": "Guide 1 passes B and stops A, so A would have to be wider. Guide 2 says the reverse. Check shape and alignment before changing a diameter.",
+    "art": "measure_sizes"
   },
   {
     "id": "measure_trials",
