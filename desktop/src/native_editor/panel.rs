@@ -662,8 +662,10 @@ pub(super) fn synchronize(
                         }
                         let edited = world.get::<fields::ValueEdited>(field).is_some_and(|e| e.0);
                         if edited {
-                            let draft = buffer.value();
-                            editor.interaction.links.pending(draft.as_ref())
+                            editor
+                                .interaction
+                                .links
+                                .pending(&buffer.value().to_string())
                         } else if editor.interaction.dimension_edited {
                             editor
                                 .interaction
