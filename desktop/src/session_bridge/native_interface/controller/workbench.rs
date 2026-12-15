@@ -91,6 +91,7 @@ struct Workbench {
     )>,
     paper: Vec<drawing_paper::Segment>,
     paper_labels: Vec<drawing_paper::Label>,
+    unresolved_annotations: Vec<u64>,
     paper_fills: Vec<drawing_paper::Fill>,
     paper_view: Option<drawing_paper::PaperView>,
 }
@@ -102,6 +103,13 @@ fn same_document(previous: Option<&DocumentContext>, current: &DocumentContext) 
 }
 
 impl Workbench {
+    fn unresolved(&self) -> &[u64] {
+        if self.paper_key.is_some() {
+            &self.unresolved_annotations
+        } else {
+            &[]
+        }
+    }
     fn refresh_owner(&mut self, owner: &DocumentContext) {
         if self.owner.as_ref() == Some(owner) {
             return;

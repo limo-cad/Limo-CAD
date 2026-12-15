@@ -137,6 +137,7 @@ pub(super) struct Art {
     pub labels: Vec<Label>,
     pub fills: Vec<Fill>,
     pub marks: Vec<super::AnnotationMark>,
+    pub unresolved: Vec<u64>,
 }
 #[derive(Default)]
 pub(super) struct CheckedArt {
@@ -682,6 +683,7 @@ fn render_checked(
             });
             if result.is_none() {
                 resolved = false;
+                art.art.unresolved.push(annotation.id());
                 art.budget.check()?;
                 art.rollback(mark);
                 let position = sheet

@@ -146,7 +146,8 @@ pub(super) fn paint(
             for index in visible {
                 let target_data = &e.targets[index];
                 let key = format!("drawing-anchor-{index}");
-                let center = e.tool == Some(Tool::Ordinate) && target_data.reference.circle_center;
+                let center = (e.tool == Some(Tool::Ordinate) || super::repair::wants_center(e))
+                    && target_data.reference.circle_center;
                 let isolated =
                     e.tool == Some(Tool::Ordinate) && e.series.filter != super::series::Points::All;
                 let radius = (1.15 * transform.scale).max(if isolated {
@@ -496,7 +497,7 @@ pub(super) fn paint(
         )?;
         interface_shell::primary_button(world, keep);
     } else {
-        let back = if limits.is_some() || points.is_some() {
+        let back = if limits.is_some() || points.is_some() || super::repair::active(e) {
             rect(16. + half, 148., half, 28.)
         } else {
             rect(10., 148., width - 20., 28.)
@@ -510,7 +511,8 @@ pub(super) fn paint(
             false,
         )?;
     }
-    if e.tool.is_some_and(|tool| tool != Tool::Note) {
+    let repairing = super::repair::active(e);
+    if e.tool.is_some_and(|tool| tool != Tool::Note) && !repairing {
         let message = match e.tool {
             Some(Tool::Technical(t)) => t.instruction(&e.technical),
             Some(Tool::HoleNote) => "Choose a complete circular hole edge, then edit its callout. Drag the saved label to move its leader.",
@@ -561,7 +563,7 @@ pub(super) fn paint(
             45,
         );
     }
-    let mut y = if e.tool.is_some_and(|tool| tool != Tool::Note) {
+    let mut y = if e.tool.is_some_and(|tool| tool != Tool::Note) && !repairing {
         285.
     } else {
         188.
@@ -605,7 +607,7 @@ pub(super) fn paint(
     if matches!(e.tool, Some(Tool::Technical(_))) {
         {
             let reset_caption = if super::repair::active(e) {
-                "Reset replacement"
+                "Reset pick"
             } else {
                 "Reset picks"
             };
@@ -614,11 +616,17 @@ pub(super) fn paint(
                 "annotation-reset-picks",
                 reset_caption,
                 Command::Reset,
-                rect(10., y, width - 20., 28.),
+                if repairing {
+                    rect(10., 148., half, 28.)
+                } else {
+                    rect(10., y, width - 20., 28.)
+                },
                 false,
             )
         }?;
-        y += 34.;
+        if !repairing {
+            y += 34.;
+        }
     }
     if super::repair::active(e) {
         y = super::repair::paint(world, camera, e, width, y)?;

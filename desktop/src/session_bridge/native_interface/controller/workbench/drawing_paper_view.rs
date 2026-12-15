@@ -70,6 +70,7 @@ pub(super) fn publish(
     if let Some(view) = &mut state.paper_view {
         view.marks = art.marks;
     }
+    state.unresolved_annotations = art.unresolved;
     state.paper = art.segments;
     state.paper_labels = art.labels;
     state.paper_fills = art.fills;
@@ -79,6 +80,7 @@ pub(super) fn fail(world: &mut World, state: &mut Workbench, error: &str) {
     state.paper_key = None;
     state.paper.clear();
     state.paper_labels.clear();
+    state.unresolved_annotations.clear();
     state.paper_fills.clear();
     if let Some(view) = &mut state.paper_view {
         view.marks.clear();

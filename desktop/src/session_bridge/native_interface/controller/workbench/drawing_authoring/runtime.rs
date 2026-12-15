@@ -886,7 +886,8 @@ pub(in super::super) fn reduce(
                 e.tool = Some(*tool);
                 if repair::active(&e) {
                     let options = repair::options(&e.document, stamp.sheet_id);
-                    let selected = previous.map(|id| format!("annotation:{id}"));
+                    let unresolved = world.resource::<Workbench>().unresolved().first().copied();
+                    let selected = previous.or(unresolved).map(|id| format!("annotation:{id}"));
                     if let Some(key) = selected
                         .filter(|k| options.iter().any(|o| &o.value == k))
                         .or_else(|| options.first().map(|o| o.value.clone()))
