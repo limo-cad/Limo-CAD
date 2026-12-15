@@ -104,6 +104,68 @@ impl SolidForm {
         let fields = self.edges.as_ref()?;
         Some((fields.body?, &fields.edges))
     }
+    // A whole topological edge belongs to a plane when it bounds that face.
+    // A single vertex at the same height is not enough. Inspect the input
+    // body, never the preview, whose new edge IDs have a different meaning.
+    pub(super) fn edge_ends(&self, model: &FormModel<'_>) -> Option<String> {
+        let fields = self.edges.as_ref()?;
+        let (id, picks) = self.selected_edges()?;
+        if picks.is_empty() || picks.len() > 12 {
+            return None;
+        }
+        let body = model.scene.bodies.iter().find(|b| b.id == id)?;
+        if body.faces.len() != 6 || body.edges.len() != 12 {
+            return None;
+        }
+        let mut ends = Vec::new();
+        for face in &body.faces {
+            let plane = face.plane?;
+            let [x, y, z] = plane.normal;
+            if face.edge_keys.len() != 4 {
+                return None;
+            }
+            if x.hypot(y) < 1e-8 && z.abs() > 0.999999 && plane.origin[2].is_finite() {
+                ends.push((plane.origin[2], face));
+            } else if z.abs() > 1e-8 {
+                return None;
+            }
+        }
+        let &[a, b] = ends.as_slice() else {
+            return None;
+        };
+        let (low, high) = if a.0 < b.0 { (a, b) } else { (b, a) };
+        if high.0 - low.0 < 1e-6 {
+            return None;
+        }
+        let mut counts = [0; 3];
+        for pick in picks {
+            let edge = body.edges.iter().find(|e| e.id == *pick)?;
+            let bin = match (
+                low.1.edge_keys.contains(&edge.key),
+                high.1.edge_keys.contains(&edge.key),
+            ) {
+                (true, false) => 0,
+                (false, true) => 1,
+                (false, false) => 2,
+                _ => return None,
+            };
+            counts[bin] += 1;
+        }
+        let [lower, upper, sides] = counts;
+        let where_picked = match (lower, upper, sides) {
+            (_, 0, 0) => format!("Bottom of part · Z = {} mm", low.0),
+            (0, _, 0) => format!("Top of part · Z = {} mm", high.0),
+            (0, 0, _) => "Upright edges only".into(),
+            _ => format!("{upper} top · {lower} bottom · {sides} upright"),
+        };
+        let action = if fields.tangent_chain {
+            "Chain may add more."
+        } else {
+            "Click again to remove."
+        };
+        Some(format!("{where_picked}. {action}"))
+    }
+
     pub(crate) fn set_edges(
         &mut self,
         body: Option<BodyId>,

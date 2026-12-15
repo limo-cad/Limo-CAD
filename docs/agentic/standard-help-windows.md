@@ -6,6 +6,16 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Check which end a fillet will change
+
+Start with an editable copy of [EdgeStart](../../examples/annie/EdgeStart.limo), 60 × 30 × 14 mm. Leave Annie off. Pick Top, then **Refine → Fillet**. Move the panel if it covers an edge. The **?** in a new Fillet or Chamfer form opens **Pick the right rim for Fillet or Chamfer**. Find the same guide by searching for *keep the bottom sharp*. The bracket replay under Fillet is a separate example.
+
+Pick a top edge on the input solid. The Edges card uses its boundary on a flat end face to report part Z. Pick again to remove it. On a plain blank, mix one lower pick with three upper ones and compare the counts before pressing OK. Clear them, then try four upper edges with a 2 mm fillet. A smooth chain may extend beyond the picked edges. The card describes only the picks. It leaves the usual prompt on shapes without two distinct horizontal ends and four upright walls.
+
+Cancel to keep the original or apply on the copy and inspect from Front. Try Undo. Compare [EdgeA](../../examples/annie/EdgeA.limo) with [EdgeB](../../examples/annie/EdgeB.limo) from [B5h](../../assets/annie/learning/tutor/shape.md#b5h--find-the-rim-again). Both finish 12 mm high. Neither the final height nor the number of fillets tells you which end changed.
+
+With Annie enabled, clear the selection on one finished copy. **Ask here → Check in profile** temporarily looks squarely at a side with the part’s Z axis up. **My pick** returns to the starting view. **Trace dependencies** opens the completed fillet. Use **Previous feature** and ask again. There is no finished round at that point. Roll forward to inspect the result again.
+
 ## Move a hole from an edge
 
 On a copy of Pebble, use **Top**, double-click Hole2, and scroll down until the readout below Position V is in view. At 1360 × 860 the second scroll exposed it at 150% and 175%. **Zero** and **Start** are in part coordinates. The directions belong to the chosen cut plane. The adjacent **?** opens an illustrated guide. Close the example to get back to the same fields and the unfinished preview.
