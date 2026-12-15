@@ -8,7 +8,7 @@ use workspace::DocumentReceipt;
 mod drag;
 mod panel;
 mod trace;
-pub(super) use trace::body_history;
+pub(super) use trace::{body_history, matching_hole};
 
 pub(super) fn trace_step(
     world: &mut World,

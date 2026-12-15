@@ -217,6 +217,7 @@ pub(super) struct Answers {
     history: Response,
     trace: Option<u64>,
     cut_end: Option<(u64, Response)>,
+    rim_step: Option<(u64, Response)>,
     pub(super) cut: Option<Response>,
     pub(super) sweep: Option<[Response; 4]>,
     pub(super) fit: Option<FitAdvice>,
@@ -398,6 +399,10 @@ impl Answers {
         }
         if topic == Some(Topic::Reply)
             && match query {
+                Query::Lesson("measured_step") => {
+                    self.selection.is_none() && self.rim_step.is_some()
+                }
+                Query::Lesson("rim_step") => self.rim_step.is_some(),
                 Query::Lesson("cut_end") => self.cut_end.is_some(),
                 Query::Lesson("history" | "missing") => self.trace.is_some(),
                 _ => false,
@@ -514,6 +519,13 @@ impl Answers {
                 .as_ref()
                 .map(|(_, answer)| answer.clone())
                 .unwrap_or_else(|| simple("cut_caution")),
+            Query::Lesson("rim_mistake") => simple("rim_mistake"),
+            Query::Lesson("measured_step") if self.selection.is_some() => simple("rim_current"),
+            Query::Lesson("rim_step" | "measured_step") => self
+                .rim_step
+                .as_ref()
+                .map(|(_, response)| response.clone())
+                .unwrap_or_else(|| simple("rim_step_unknown")),
             Query::Lesson("history" | "missing") => self.history.clone(),
             Query::Reading { .. }
             | Query::Size(Size::Pin, _)
@@ -535,6 +547,52 @@ impl Answers {
             _ => None,
         }
     }
+}
+
+// Never reach past an unrelated current selection to an earlier measurement.
+fn rim_in_history(
+    world: &World,
+    receipt: &DocumentReceipt,
+    tree: &FeatureTree,
+    links: &limo_cad_sketch::HistoryLinks,
+    answers: &Answers,
+) -> Option<(u64, Response)> {
+    let pick = if let Some(p) = answers.selection.as_ref() {
+        p
+    } else {
+        let (_, _, view, _) = native_viewport::interface_view(world);
+        if answers.revisit != Some(measure::Revisit::Rim)
+            || !view.selected_body_ids.is_empty()
+            || !view.selected_edge_ids.is_empty()
+            || !view.selected_face_ids.is_empty()
+            || !view.selected_sketch_entity_ids.is_empty()
+        {
+            return None;
+        }
+        let ([p], _) = annie_live::last_report(world, receipt)? else {
+            return None;
+        };
+        p
+    };
+    let id = history::matching_hole(world, tree, links, pick)?;
+    let i = tree.features.iter().position(|f| f.id == id)?;
+    let limo_cad_sketch::HistorySetting::Hole { diameter, .. } = *links.settings.get(&id)? else {
+        return None;
+    };
+    let key = if answers.selection.is_some() {
+        "rim_pick_step"
+    } else {
+        "rim_read_step"
+    };
+    let response = card(
+        key,
+        None,
+        &[
+            ("{step}", (i + 1).to_string()),
+            ("{diameter}", mm(diameter)),
+        ],
+    );
+    Some((id.0, response))
 }
 
 // Ask here uses only the engine's direct order links. A feature can depend
@@ -625,6 +683,14 @@ fn trace_history(
     let failed = active().find(|f| matches!(f.status, FeatureStatus::Error { .. }));
     let chosen = selected.and_then(|id| tree.features.iter().find(|f| f.id.0 == id));
     let stopped = tree.features.get(tree.rollback_index);
+    if failed.is_none() && stopped.is_none() {
+        answers.rim_step = rim_in_history(world, receipt, tree, &links, answers);
+        if let Some((id, answer)) = answers.rim_step.as_ref().filter(|_| chosen.is_none()) {
+            answers.trace = Some(*id);
+            answers.history = answer.clone();
+            return Ok(());
+        }
+    }
     let Some(step) = failed
         .or(chosen)
         .or(stopped)
@@ -1208,6 +1274,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         history,
         trace: None,
         cut_end: None,
+        rim_step: None,
         measured_pair,
         revisit,
         report,
@@ -1958,13 +2025,16 @@ pub(super) fn act(
         }
         if action == Local::Trace {
             let answers = &world.resource::<Session>().answers;
-            let from_rim = world.get_resource::<Interaction>().is_some_and(|i| {
-                i.topic == Some(Topic::Reply) && matches!(i.query, Query::Lesson("cut_end"))
-            });
-            let feature = if from_rim {
-                answers.cut_end.as_ref().map(|(id, _)| *id)
-            } else {
-                answers.trace
+            let reply = world
+                .get_resource::<Interaction>()
+                .filter(|i| i.topic == Some(Topic::Reply))
+                .map(|i| i.query);
+            let feature = match reply {
+                Some(Query::Lesson("cut_end")) => answers.cut_end.as_ref().map(|(id, _)| *id),
+                Some(Query::Lesson("rim_step" | "measured_step")) => {
+                    answers.rim_step.as_ref().map(|(id, _)| *id)
+                }
+                _ => answers.trace,
             }
             .ok_or("Choose a step in Design History")?;
             return history::trace_step(world, engine, bridge, receipt, feature);
