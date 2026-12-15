@@ -310,7 +310,7 @@
     "related_recipes": ["step-stand", "lifted-foot"],
     "practice": "B5i",
     "group": "Solid",
-    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "find the original height", "plane spacing", "how high is the bottom", "step stand", "height difference between pads", "distance between parallel faces"],
+    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "keep first face", "keep second face", "wrong face", "minimum is zero", "replace a pick", "find the original height", "plane spacing", "how high is the bottom", "step stand", "height difference between pads", "distance between parallel faces"],
     "title": "Trace two faces to Design History",
     "goal": "Find what sets the height of a foot. Does changing its pull also move the underside? Start with the two flat ends of one part.",
     "steps": [
@@ -318,7 +318,7 @@
       "Choose History. Read the two part coordinates in pick order. Compare Spacing with Min. On Runner the first step you see rounds the corners. Does its radius explain the height?",
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],
-    "fix": "Wrong side? Click it again to drop that pick. Choose parallel flats on one copy. Use the Measure arrow if the panel covers a pad. Changing the filter clears both.",
+    "fix": "Wrong side? In Faces, Keep 1 saves the first pick. Keep 2 saves the second. You can also click the wrong face again. Pick a parallel flat on the same copy.",
     "change": "Open StepStand. In Top, measure both pad tops. Return via Help → Find a tool. What step lets a cover rest on both?",
     "answer": "The cover needs a 3 mm step. The nearest line runs 4 mm across and 3 up, so Min reads 5. Try changing only the bridge from 2 to 3. Do the pad tops move?",
     "art": "measure_planes"

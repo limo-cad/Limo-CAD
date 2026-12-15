@@ -1410,7 +1410,7 @@
     "step_ask": {
       "title": "Which step would you cut?",
       "observation": "These faces point the same way. Spacing is {rise} mm. Minimum runs diagonally for {min} mm.",
-      "action": "Imagine lowering a rigid cover squarely onto just these pads. Put the lip over the lower pad. Which depth lets both touch at once?"
+      "action": "Lower a rigid cover onto just these pads. Keep it level, lip over the low pad. Which depth lets both touch?"
     },
     "step_use": {
       "title": "What sets the step?",
@@ -1430,7 +1430,7 @@
     "step_shallow": {
       "title": "The high pad touches first",
       "observation": "You proposed {step} mm. The rise between these faces is {rise} mm.",
-      "action": "With the lip over the low pad, a level cover would leave {gap} mm there. What would close that gap?"
+      "action": "The lip would stop {gap} mm above the low pad. How could you close the gap and keep the cover level?"
     },
     "step_both": {
       "title": "Both pads can touch together",

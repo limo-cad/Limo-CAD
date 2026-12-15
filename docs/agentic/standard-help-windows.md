@@ -289,6 +289,14 @@ Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Sta
 | Design History at 3/3 | Step back once with Previous feature. At 2/3 the circular rim is gone. Next feature restores the 3.15 mm radius. | If a body is visible but a hole is missing, check the history position. Return to the end and remeasure before cutting again. |
 | Optional Annie → Ask here | Last measure → Explain the digits explains the report on this revision. A separate fit question needs a live inner rim. [Check the selected edge and pin allowance](../qualification/annie/help/compact-fit.png). | A report alone cannot establish a bore. Close the answer, pick the inner rim in the document and ask again. Stop voice or switch documents. A revision change retires the old reading. |
 
+### A side instead of the other top
+
+In [StepStand](../../examples/annie/StepStand.limo), pick Top → Measure → Faces. Click the left pad top. Switch to Front and click its front wall. A 90° angle and a zero minimum can both be right. The wall and top share an edge. Neither value tells you how high the next pad is.
+
+Open the book beside Measure for the explanation, then close it. **Keep 1** keeps the first face even when you can no longer see it. **Keep 2** keeps only the second face and makes it the new first pick. Return to Top. Move Measure left if needed, then add the other pad top. Open the book again and compare Spacing with Minimum. Choose History to see both levels. Only one part and copy can supply this comparison.
+
+**Optional with Annie.** Close Measure. Choose Ask here → Last measure → Try a cover. Try each reading or type “Would a 5 mm step work?” The prediction assumes a rigid cover kept level, lip over the lower pad, touching only the two chosen tops. Raise Extrude3 to 9.5 mm on a copy. At high zoom use Later features if needed. Remeasure in reverse order. Which pad will stop the cover now? What else could get in the way?
+
 ### A pair is missing from Inspect
 
 Open [Cupboard D](../../examples/annie/cupboard/CupboardD.limo) on a copy. Use **Assembly → Inspect**. At zero clearance **Check current** can skip separated parts. An empty list gives no distance. Show the shelf and door, choose both under **Body pair** and use **Measure pair**. Read the minimum distance. Point to a Δ row to trace one component. Move away for the gap again, then close Measure. The pair and warning limit stay in Inspect. The original gap is 1 mm.

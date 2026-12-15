@@ -42,6 +42,7 @@ pub(crate) enum Command {
     Clear,
     SnapPoints,
     ChangeAnchor(usize),
+    KeepFace(usize),
     Angle(Option<bool>),
     MovePanel,
     Pin,
@@ -197,6 +198,42 @@ impl State {
         self.selections.clear();
         self.invalidate();
     }
+    // Faces disables snaps. With two explicit face picks the same space
+    // can restore either one, even after the camera hides it.
+    fn face_pair(&self) -> bool {
+        self.filter == "face"
+            && self.selections.len() == 2
+            && self
+                .selections
+                .iter()
+                .all(|s| matches!(s.target, MeasurementTarget::Face { .. }))
+            && self.fit.is_none()
+            && self.report.is_some()
+    }
+
+    fn face_problem(&self) -> Option<FaceProblem> {
+        if !self.face_pair() || self.planes.is_some() {
+            return None;
+        }
+        let [a, b] = self.selections.as_slice() else {
+            return None;
+        };
+        Some(
+            if a.body_id != b.body_id || a.occurrence_id != b.occurrence_id {
+                FaceProblem::Different
+            } else if let Some(angle) = self
+                .report
+                .as_ref()
+                .and_then(|r| r.angle_degrees)
+                .filter(|a| a.is_finite() && a.abs() > 1e-6 && a.abs() < 180. - 1e-6)
+            {
+                FaceProblem::Angle(angle)
+            } else {
+                FaceProblem::Unknown
+            },
+        )
+    }
+
     fn missed_pick(&mut self) {
         // Do not hide a pending calculation or its diagnostic.
         if self.report.is_none() && !self.message.is_empty() {
@@ -846,6 +883,10 @@ pub(crate) fn reduce(
                     state.clear();
                 }
                 Command::Clear => state.clear(),
+                Command::KeepFace(slot) if *slot < 2 && state.face_pair() => {
+                    state.selections.remove(1 - *slot);
+                    state.invalidate();
+                }
                 Command::Cam(action) => cam::act(&mut state, *action)?,
                 Command::MovePanel => {
                     state.on_left = !state.panel_left();
@@ -878,7 +919,7 @@ pub(crate) fn reduce(
                 }
                 return Ok(result);
             }
-            if matches!(command, Command::ChangeAnchor(_)) {
+            if matches!(command, Command::ChangeAnchor(_) | Command::KeepFace(_)) {
                 present(world, &action.context)?;
                 return queue(world, engine, bridge, &action.context);
             }
@@ -1256,21 +1297,57 @@ pub(super) fn help_on_left(world: &World, width: f32, card_width: f32) -> bool {
         && width >= card_width + panel::panel_width(width) + 44.
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum FaceProblem {
+    Different,
+    Angle(f64),
+    Unknown,
+}
+
+impl FaceProblem {
+    fn hint(self) -> &'static str {
+        match self {
+            Self::Different => "Different parts. Keep one face.",
+            Self::Angle(_) => "Angled faces. Keep one to retry.",
+            Self::Unknown => "Need two parallel flats.",
+        }
+    }
+
+    pub(super) fn finding(self) -> String {
+        match self {
+            Self::Different => "You picked different solids or copies. Minimum can check the gap between them. History needs both flats on one copy.".into(),
+            Self::Angle(n) => format!("Angle reads {}°. These faces point in different directions. If the faces meet, Minimum is zero even on a thick part.",annie_tutor::mm(n)),
+            Self::Unknown => "These picks don’t establish two parallel planes. A rounded wall can look straight from the side. Turn the part to see its shape.".into()
+        }
+    }
+
+    pub(super) fn guidance(self, step: usize) -> &'static str {
+        match step {
+            0 => "For a height, which face should stay? Keep 1 means the first face you picked. Keep 2 means the second. Clear would drop both.",
+            1 => "Close this guide and keep one flat. Turn the part. Click inside a parallel flat on the same copy, away from the rim.",
+            _ => "Look for History. Compare Spacing and Minimum. If the tops are side by side, could the shortest line run at a slant?",
+        }
+    }
+}
+
 pub(super) fn plane_guide(
     world: &World,
     owner: &DocumentContext,
     book: limo_cad_interface::ControlKey,
-) -> Option<PlanePair> {
+) -> Option<Result<PlanePair, FaceProblem>> {
     let state = world.get_resource::<State>()?;
     if !state.visible
         || state.owner.as_ref()? != owner
         || state.widgets.entity("measure-help")?.to_bits() != book.0
-        || !ordinary_pick(state)
         || worker::busy(world)
     {
         return None;
     }
-    state.planes
+    if ordinary_pick(state) {
+        state.planes.map(Ok)
+    } else {
+        state.face_problem().map(Err)
+    }
 }
 
 impl PlanePair {
