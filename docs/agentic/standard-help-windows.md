@@ -285,6 +285,14 @@ In [TwoScales](../../examples/annie/TwoScales.limo) choose **Drawing → On pape
 
 These highlights stay in the application. Export uses the last applied values. When views are linked, scale can change a group. A constrained direction can also snap back. Inspect the other views before you accept the edit.
 
+### Which views follow an edit?
+
+Use a copy of TwoScales. On Sheet 1 use **On paper → Next view → Try 1:1**. The orange preview is 30 × 20 mm. The PDF still uses the 60 × 40 mm applied view. **Back to edits → Reset** cancels the proposal. The copy keeps its original scales.
+
+1. Choose empty Sheet 2. **Auto-layout** adds Front, Top, Right and Isometric to that sheet. A populated sheet disables Auto-layout. On a first-angle sheet Top is below Front and Right is on its left. Third-angle reverses those relationships.
+2. Find Top in **On paper** and choose **Edit this view**. Enter 44 for **Paper X**. The preview stays aligned with Front. Reset, then try Scale 0.5. Inspect each view with **Previous view** and **Next view**.
+3. Apply once on the copy. The linked group halves in size. Compare Sheet 1. Its scales are independent. Inspect the bottom view and its caption against the title block. Check the angled picture against a dimension before using it for any length.
+
 ### Will changing the label change the hole?
 
 Open [CirclePage](../../examples/annie/CirclePage.limo) on a copy. In **Drawing**, find the Front and Top views. At **Fit sheet** the diameter label can be very small. Select the label on the Top view. Read **On sheet** in the editor, including the ± value. On long labels, use **Zoom drawing in** and check the entire line. The page zoom and view scale are separate.

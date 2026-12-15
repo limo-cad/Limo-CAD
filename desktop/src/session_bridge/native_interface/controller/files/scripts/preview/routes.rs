@@ -137,7 +137,9 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::Workbench(Work::Workspace(Workspace::Cam)) => "cam_new_setup",
         N::Workbench(Work::Workspace(Workspace::Drawing)) => "drawing_sheet",
         N::Workbench(Work::DrawingFit | Work::DrawingZoom(_))
-        | N::Drawing(D::Paper | D::PaperView(_) | D::EditPaperView) => "drawing_pdf",
+        | N::Drawing(D::Paper | D::PaperView(_) | D::EditPaperView | D::TryFullSize) => {
+            "drawing_pdf"
+        }
         N::Drawing(cmd) if drawing_editor::edits_view(world, cmd) => "drawing_pdf",
         N::Fit | N::Orient(_) | N::Workbench(Work::Navigation(_)) => "navigate",
         N::Undo | N::Redo => "undo",

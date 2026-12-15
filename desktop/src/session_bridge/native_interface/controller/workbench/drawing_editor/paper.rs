@@ -59,6 +59,7 @@ pub(crate) struct Review {
     pub invalid: bool,
     pub overlap: Option<usize>,
     pub linked: bool,
+    pub oblique: bool,
     pub constrained: bool,
 }
 
@@ -121,6 +122,7 @@ impl Review {
             invalid: false,
             overlap: None,
             linked: false,
+            oblique: false,
             constrained: false,
             pending: editor.draft.as_ref().is_some_and(Draft::dirty),
         };
@@ -129,6 +131,11 @@ impl Review {
         };
         // Breaks shorten a view and details crop it. Do not extend a simple
         // width-times-scale rule to a derived drawing.
+        // A 1:1 isometric picture can still foreshorten an edge.
+        check.oblique = matches!(
+            view.kind,
+            limo_cad_sketch::DrawingViewKind::Isometric | limo_cad_sketch::DrawingViewKind::Custom
+        );
         if view.derivation.is_some() {
             return Some(check);
         }
@@ -209,6 +216,10 @@ impl Review {
         Some(check)
     }
 
+    pub(super) fn can_try_full_size(self) -> bool {
+        !self.pending && !self.oblique && self.applied.is_some_and(|v| v.scale != 1.)
+    }
+
     pub(crate) fn too_large(self, size: Size) -> bool {
         size.span[0] > self.paper[0] || size.span[1] > self.paper[1]
     }
@@ -275,9 +286,11 @@ impl Review {
         } else if self.applied.is_some_and(|v| v.outside) {
             "The applied view crosses the paper edge. Check scale and position."
         } else if self.overlap.is_some() {
-            "View boxes overlap. Check the lines and labels. Move a view to keep its scale."
+            "Check the lines and labels. Move one view to keep its scale."
         } else if self.linked && self.draft.is_some() {
             "Linked views change together. Check each view before Apply."
+        } else if self.oblique {
+            "An angled edge can look short even at 1:1. Check a dimension on the part."
         } else if self.pending {
             "Export uses the applied sheet. Go back to Apply or Reset, then check again."
         } else {
@@ -483,9 +496,28 @@ pub(super) fn paint(
                 "paper-edit",
                 "Edit this view",
                 Command::EditPaperView,
-                rect(10., y + 33., w - 20., 28.),
+                rect(
+                    10.,
+                    y + 33.,
+                    if check.can_try_full_size() {
+                        w - 121.
+                    } else {
+                        w - 20.
+                    },
+                    28.,
+                ),
                 false,
             )?;
+            if check.can_try_full_size() {
+                panel::button(
+                    (world, camera, widgets),
+                    "paper-full",
+                    "Try 1:1",
+                    Command::TryFullSize,
+                    rect(w - 105., y + 33., 95., 28.),
+                    false,
+                )?;
+            }
         }
     }
     Ok(())

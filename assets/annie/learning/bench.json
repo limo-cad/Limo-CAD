@@ -184,6 +184,16 @@
       "observation": "I don’t have a simple projected outline for this view.",
       "action": "Look at the view and the saved PDF together. Check a dimension you trust."
     },
+    "paper_fix": {
+      "title": "Let’s get the view back",
+      "observation": "Your last applied view is still on the sheet.",
+      "action": "Choose Back to edits. Reset clears the draft. Or check Paper X and Y and try Scale 1."
+    },
+    "paper_oblique": {
+      "title": "Which way does that edge run?",
+      "observation": "This is an angled view. Even at scale 1, an edge that heads away can look short.",
+      "action": "Turn a pencil so its tip points away. Did it shrink? Find a view that shows the whole length."
+    },
     "paper_applied": {
       "title": "Which width would you copy?",
       "observation": "View {view} spans about {part} mm before scaling. On the PDF it spans about {page} mm.",
@@ -1164,6 +1174,8 @@
     "paper_zoom": "explain",
     "paper_blank": "curious",
     "paper_unknown": "rest",
+    "paper_oblique": "question",
+    "paper_fix": "encourage",
     "paper_applied": "question",
     "paper_draft": "question",
     "paper_overlap": "curious",

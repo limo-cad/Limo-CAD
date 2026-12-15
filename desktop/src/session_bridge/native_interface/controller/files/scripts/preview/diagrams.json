@@ -79,9 +79,9 @@
   },
   "layout": {
     "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
-    "pick": "M128 43H188V82H128ZM147 57H205V92H147Z",
-    "result": "M81 28H122V54H81ZM81 72H122V98H81ZM193 29H236V55H193Z",
-    "caption": "Separate the views and clear the title block"
+    "pick": "M119 37H163V49H119ZM81 37H108V49H81Z",
+    "result": "M119 68H163V97H119ZM134 82a7 7 0 1 0 14 0a7 7 0 1 0-14 0M185 37l20 -11 30 15 -20 12ZM185 37v11l30 16 20 -12V41M215 53v11M205 37a5 3 0 1 0 10 0a5 3 0 1 0-10 0",
+    "caption": "One linked group on a new sheet"
   },
   "projection": {
     "base": "M49 40h76v50H49ZM77 40v50M97 40v50",
