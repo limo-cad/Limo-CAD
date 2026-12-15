@@ -1281,6 +1281,8 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
             "paper_current_out"
         } else if sheet.overlap.is_some() {
             "paper_overlap"
+        } else if sheet.oblique {
+            "paper_oblique"
         } else {
             "paper_applied"
         };
@@ -1288,7 +1290,9 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
     } else {
         ("paper_unknown", "paper_scope")
     };
-    let next = if sheet.pending {
+    let next = if sheet.invalid {
+        "paper_fix"
+    } else if sheet.pending {
         "paper_hold"
     } else {
         "paper_retry"

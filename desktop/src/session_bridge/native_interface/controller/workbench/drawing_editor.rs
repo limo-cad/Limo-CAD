@@ -57,6 +57,7 @@ pub(crate) enum Command {
     Paper,
     PaperView(i32),
     EditPaperView,
+    TryFullSize,
 }
 #[derive(Resource, Default)]
 struct Editor {
@@ -199,7 +200,7 @@ pub(crate) fn reduce(
         }
         if matches!(
             command,
-            Command::Paper | Command::PaperView(_) | Command::EditPaperView
+            Command::Paper | Command::PaperView(_) | Command::EditPaperView | Command::TryFullSize
         ) {
             if !super::super::super::is_activation(&action.control.input) {
                 return Err("Activate an On paper control".into());
@@ -223,15 +224,31 @@ pub(crate) fn reduce(
                         })
                         .unwrap_or(0),
                 ),
-                (Some(i), Command::EditPaperView) => {
+                (Some(i), Command::EditPaperView | Command::TryFullSize) => {
                     if editor.draft.as_ref().is_some_and(Draft::dirty) {
                         return Err("Apply or reset the drawing edit first".into());
                     }
                     let view = sheet.views.get(i).ok_or("Select a view first")?;
-                    editor.draft = Some(Draft::new(&editor.document, Selection::View(view.id))?);
+                    let mut draft = Draft::new(&editor.document, Selection::View(view.id))?;
+                    let preview = matches!(command, Command::TryFullSize);
+                    if preview {
+                        if !editor
+                            .reading
+                            .is_some_and(|r| r.index == i && r.can_try_full_size())
+                        {
+                            return Err("Choose a scaled orthographic view first".into());
+                        }
+                        let field = draft
+                            .fields
+                            .iter()
+                            .position(|f| f.path == "/scale")
+                            .ok_or("Select a view first")?;
+                        draft.set(field, "1".into())?;
+                    }
+                    editor.draft = Some(draft);
                     editor.start_at_scale = true;
                     editor.message.clear();
-                    None
+                    preview.then_some(i)
                 }
                 (Some(i), Command::PaperView(step)) => Some(
                     i.saturating_add_signed(*step as isize)

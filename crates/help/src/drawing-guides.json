@@ -33,16 +33,16 @@
     "id": "drawing_auto_layout",
     "group": "Drawings",
     "title": "Auto layout",
-    "goal": "Fit views on a sheet without resizing the part.",
+    "goal": "Why is Auto-layout disabled? Start with an empty drawing sheet to create four linked views.",
     "steps": [
-      "Choose a sheet with two views and note a real length on the part. Look for a crowded corner.",
-      "Use Auto layout in the drawing editor. Follow the view borders as the layout changes.",
-      "Check margins, title block and space for leaders. The real length should still agree with the model."
+      "Open a solid in Drawing. Keep existing views on their sheet. Choose New Sheet or select a sheet with zero views.",
+      "Choose Auto-layout once. Find Front, Top, Right and Isometric. Which views need to stay lined up?",
+      "On paper → Next view → Edit this view. Try Scale 0.5. Return to On paper. Compare Front and Top before Apply. Reset leaves both alone."
     ],
-    "fix": "If a label crosses the border, adjust the view scale or use another sheet. Keep the model dimensions.",
-    "change": "What happens to the free paper if you double the view scale?",
+    "fix": "Already have views? Use Edit this view. If Top snaps back sideways, it shares Front’s X position. Try Paper Y or move Front.",
+    "change": "Changing Top from 1 to 0.5 halves its width. Will Front stay full size? What about a different sheet?",
     "art": "layout",
-    "answer": "Each view now needs twice the width and height, about four times the paper area. Check for overlaps."
+    "answer": "All four views in this group halve their projected widths. Another sheet stays as it was. Check margins and label space again."
   },
   {
     "id": "drawing_projected_view",
@@ -591,7 +591,7 @@
     "goal": "Why is my PDF blank or the wrong size? Fit sheet and Zoom change the screen. Check view scale with On paper.",
     "steps": [
       "In Drawing pick the sheet. Choose On paper. Only this sheet goes into the PDF. A new sheet can have a border and no views.",
-      "Next view finds the outline. Edit this view opens Scale. On paper shows PDF now and the orange draft. Back to edits → Apply updates the sheet.",
+      "Choose Next view. On a scaled view, Try 1:1 previews full scale. Compare PDF now and Draft. Back to edits → Apply updates the sheet.",
       "File → Export Drawing PDF… Use a fresh filename. Open the PDF. Check all views, edges, labels and the revision."
     ],
     "fix": "Fit sheet restores the page. To keep a view’s size, move it with Paper X or Y. Too big for the page? Reduce Scale or use a larger sheet. Check linked views.",

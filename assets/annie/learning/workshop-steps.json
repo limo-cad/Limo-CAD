@@ -123,7 +123,7 @@
     "We need a strip as wide as the real tile. Point to the edge you would copy. Would you trust either picture? What could you check first?",
     "Open TwoScales. In Drawing choose On paper. Compare Front and Top. Try Zoom. Does the PDF change? Look for the same ends of the tile in each view.",
     "Cover the hole. Start the loose strip at the left end of each orange line. Where does it stop? What if the printer shrank the strip too?",
-    "Front spans 30 mm on the page. Top spans 60. Check the 50 mm mark with a ruler. On Top choose Edit this view. Try Scale 1, check On paper, then Apply.",
+    "Front spans 30 mm on the page. Top spans 60. Check the 50 mm mark with a ruler. Which line will change? On Top choose Try 1:1. Go Back to edits to Reset or Apply.",
     "A 12 mm wheel is drawn at half size. How wide is the picture? What size wheel should the shop make? In WheelPage use Drawing, On paper, Edit this view. Try Scale 0.5.",
     "The picture spans 6 mm. The wheel is still 12 mm across. Its radius is also 6 mm. Show both sixes. If the view shrank to quarter size, which six would stay?"
   ],
