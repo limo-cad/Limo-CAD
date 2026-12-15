@@ -405,7 +405,7 @@ The workspace for CAM is **Manufacture**. Choose it on a copy of the same design
 
 ## Same stock width, different work origin
 
-Open a copy of [Pebble](../../examples/annie/mass/Pebble.limo). Choose **Manufacture → Setups → New setup**. Choose the model body. Use **More fields** to reach the allowances if necessary. Compare the part box, the stock and the work origin in model XYZ. The diagram looks down from above. A small square marks the work origin at the top of the stock. It is at the low end of both X and Y. The display uses the body mesh bounds used for this draft. Check curved extremes separately before relying on them.
+Open a copy of [Pebble](../../examples/annie/mass/Pebble.limo). Choose **Manufacture → Setups → New setup**. Choose the model body. Use **More fields** to reach the allowances if necessary. Compare the part box, the stock and the work origin in model XYZ. The diagram looks down from above. A small dot marks the work origin at the top of the stock. It is at the low end of both X and Y. The display uses the body mesh bounds used for this draft. Check curved extremes separately before relying on them.
 
 With millimeters selected, leave the Y and Z allowances alone. Check each draft before using **Create**.
 

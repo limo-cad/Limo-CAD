@@ -1526,18 +1526,21 @@ pub(super) fn synchronize(
         let theme = crate::native_viewport::ui::theme(world);
         let w = side.max(248.);
         let bottom = (height - 66.).max(280.);
-        editor.widgets.panel(
-            world,
-            camera,
-            "cam-panel",
-            rect(0., 112., w, bottom - 112.),
-            theme.panel,
-            44,
-        );
         let new_box = editor
             .draft
             .as_ref()
             .is_some_and(|draft| draft.selection == Selection::Setup(0));
+        // Ask here uses the lower part of this panel. Remove the fields
+        // from both paint and navigation, leaving the comparison in view.
+        let explaining = new_box && annie::answering_stock(world);
+        editor.widgets.panel(
+            world,
+            camera,
+            "cam-panel",
+            rect(0., 112., w, if explaining { 70. } else { bottom - 112. }),
+            theme.panel,
+            44,
+        );
         if !new_box {
             project_rows(&mut editor, world, camera, w)?;
         }
@@ -1599,6 +1602,9 @@ pub(super) fn synchronize(
         } else {
             None
         };
+        if explaining {
+            return Ok(());
+        }
         editor.field_page = editor
             .field_page
             .min(visible_fields.len().saturating_sub(1) / page_size);
