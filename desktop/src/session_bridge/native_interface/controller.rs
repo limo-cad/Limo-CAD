@@ -2814,11 +2814,12 @@ fn synchronize(
         body_appearance_visible,
     )?;
     let comparing_mass = body_appearance::comparing(world);
-    // The active inspector supplies the solid volume. Keep the selected part
-    // clear of the approximate mesh readout until the comparison is closed.
+    // The selected face can be unrelated to the last Measure pair. Its
+    // approximate area bubble can cover the exact gap being explained.
+    // Leave the selection intact and restore the bubble on dismissal.
     crate::native_editor::synchronize_selection_readout(
         world,
-        body_appearance_visible && !comparing_mass,
+        body_appearance_visible && !comparing_mass && !annie::reviewing_measurement(world),
     );
     named_views::synchronize(world, camera, services, &owner, width, height)?;
     print_intent::synchronize(world, camera, services, &owner, width, height)?;

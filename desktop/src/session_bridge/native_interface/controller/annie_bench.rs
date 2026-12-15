@@ -757,6 +757,23 @@ fn measured(
     let id = target.body_id.0;
     let mut vars = vec![("{body}", id.to_string())];
     let key = match (&target.target, v.size, v.area, v.length) {
+        (MeasurementTarget::Vertex { edge_id, .. } | MeasurementTarget::Center { edge_id }, ..) => {
+            let scene = native_viewport::interface_geometry(world).scene;
+            let full_circle = scene.errors.is_empty()
+                && scene
+                    .bodies
+                    .iter()
+                    .find(|b| b.id == target.body_id)
+                    .and_then(|b| b.edges.iter().find(|e| e.id == *edge_id))
+                    .and_then(|e| e.circle)
+                    .is_some_and(|c| c.closed);
+            match (&target.target, full_circle) {
+                (MeasurementTarget::Vertex { .. }, true) => "report_seam",
+                (MeasurementTarget::Vertex { .. }, false) => "report_vertex",
+                (_, true) => "report_center",
+                _ => "report_arc_center",
+            }
+        }
         (MeasurementTarget::Body, Some([x, y, z]), _, _) => {
             vars.extend([("{x}", mm(x)), ("{y}", mm(y)), ("{z}", mm(z))]);
             "report_body"
@@ -1300,6 +1317,15 @@ pub(super) fn sample_requested(
     let answer = slider::answer(world, engine, bridge, receipt, time);
     let mut session = world.resource_mut::<Session>();
     Arc::make_mut(&mut session.answers).slider = Some((time, answer));
+}
+
+pub(super) fn reviewing_measurement(world: &World) -> bool {
+    world.get_resource::<Session>().is_some_and(|s| {
+        matches!(s.page, Local::Report | Local::ExplainReading)
+            || world.get_resource::<Interaction>().is_some_and(|i| {
+                i.topic == Some(Topic::Reply) && matches!(i.query, Query::Lesson("last"))
+            })
+    })
 }
 
 pub(super) fn answering_edit(world: &World) -> bool {
