@@ -552,7 +552,14 @@ fn paint_scoped_hint(
             (width - 24.).clamp(260., 280.)
         };
         let ch = 44. + id.items().count() as f32 * 36.;
-        let [cx, cy, cw] = if let Some(bounds) = menu.or(in_scripts.then_some(anchor)) {
+        // Keep the next field and the Apply/Reset row reachable. The
+        // short Work zero button shares its row with New setup.
+        let side = if matches!(id, Offer::Illustrated("cam_work_zero")) {
+            Some([x, y, w.max(228.), h])
+        } else {
+            in_scripts.then_some(anchor)
+        };
+        let [cx, cy, cw] = if let Some(bounds) = menu.or(side) {
             let Some(placement) = menu_hint(bounds, y, Vec2::new(width, height), Vec2::new(cw, ch))
             else {
                 continue;
