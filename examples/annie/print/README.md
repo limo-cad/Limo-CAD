@@ -8,6 +8,8 @@
 
 **C3e · Same circle, same order?** CirclePage and WheelPage are editable parts with drawing sheets. In Drawing, follow the arrow to the hole in the block or the outer rim on the wheel. Predict the allowed widths before changing Dimension type. Check both ends. Try Reset annotation or Keep limits. Save a separate copy. The labels are drawing exercises, not inspection reports.
 
+**B5f · Which hole will change?** Use [Robin](Robin.limo) then [Wren](Wren.limo) with the [order card](../../../assets/annie/learning/output/pdf/which-hole-will-change.pdf). Both are 60 × 40 × 6 mm with two 6.8 mm openings. In Top, enlarge only the left opening to 8 mm on each copy. Can a correct total area hide a wrong edit?
+
 **B5e · Which edge counts?** On Corner try changing only Position V in Hole1 to leave 4 mm from the rim to both edges in the [top view](../../../assets/annie/learning/output/pdf/which-edge-counts.pdf). Compare with Lower. For a new job open Latch. The rail needs a 4 mm strip along the bottom edge alone. Would moving the hole help? All three plates are editable. The clamp and rail are paper requirements.
 
 **B5d · Move it or shrink it?** Start with mount.limo from the kit or open mount in the workshop. Keep the hole 10 mm wide and leave 4 mm at the left edge. Try a position in Hole1 before opening Shifted. Now keep the old center 8 mm from the left and try either [paper disk](../../../assets/annie/learning/output/pdf/move-it-or-shrink-it.pdf). Open Smaller to compare. Which choice would still let the old pin line up?

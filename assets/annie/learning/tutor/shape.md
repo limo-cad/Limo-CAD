@@ -234,6 +234,24 @@ After one rim reading, open **Help → Annie’s workshop → By question → Wh
 
 **What would change my mind?** A learner who wants more room may be thinking about printing or strength. Ask what must be tested to support the extra requirement. This is a nominal drawing check. Record the prediction and reason on R1. Keep demonstration, hinted work and an independent decision separate. A learner who has already seen Latch can try a mirrored drawing with a different rail. A rehearsed answer to the same order is practice.
 
+### B5f · Which hole will change?
+
+[Step cards and order](../sheets/B5f.svg) · [Print one page](../output/pdf/which-hole-will-change.pdf) · [Robin](../../../../examples/annie/print/Robin.limo) · [Wren](../../../../examples/annie/print/Wren.limo)
+
+**Decision.** Both entrances measure 6.8 mm. Widen only the left one to 8 mm. Try this after measuring a rim or with a partner at the controls. Choose Top together. Agree on which side is left before anyone rotates the plate. “I can see where the circles ended up. Can you tell which came first?”
+
+**At five.** One partner taps each circle in turn. Put the Hole1 card beside the first and Hole2 beside the second. Swap the cards. Can both stories end with this picture? A child can point or cover the opening that must stay small. Let “I can’t tell yet” stand.
+
+**At eight.** Take a prediction for Robin before looking at the step names. If the learner says “Hole1 because we read from the left,” keep that idea to test on Wren. If they choose Hole2 because it was last, ask whether laying a second tile changes the width of the first.
+
+**Offer a clue at a time.** Ask for the center of the chosen rim. Diameter alone leaves two candidates. Try Top and Measure with Edges. If both readings appear together, clear them and pick just the left edge. Look for Center X at 16 mm. Open History to compare that one pick with the saved steps. What would a different center rule out?
+
+**Show me.** In a copy of Robin, History finds a matching Hole1. Follow Used by to Hole2 and return with Back. Hole2 uses the solid left by Hole1. It can keep its own diameter. Choose Edit on Hole1, set Diameter to 8 mm and apply. Measure all four rims. At X 16 both ends should be 8 mm. At X 44 both stay 6.8 mm. Both centers are at Y 20. If the wrong end of the plate changed, undo and verify both originals before trying again.
+
+**Transfer.** Hand over a fresh Wren without naming the step or the tool. Ask for the same result and a reason. Here the left opening belongs to Hole2. Ask how they would check a third design where one sketch makes both holes. Record watching, prompted practice and independent checking separately on R1. If you showed the reversal, use a new part for independent evidence.
+
+**Stretch.** A partner buys trim for every edge on top. How much more after the edit? The outside stays 200 mm. Just one loop grows by π × 1.2 mm, about 3.77 mm. An incorrect edit on the right can give the same total. Ask for a check that would catch it.
+
 ### B5c · Which face stays put?
 
 **Decision.** The maker wants a guide that can get thicker without stopping the axle. Start after checking one through hole. [Maple](../../../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../../../examples/annie/guide-ends/Cedar.limo) both begin at 30 × 20 × 10.5 mm. Each has a straight Ø8.3 mm opening at X 15, Y 10. Both fit the first drawing. You can pick neither. Ask which face the maker will move.

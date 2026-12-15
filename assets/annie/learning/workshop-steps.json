@@ -23,6 +23,14 @@
     "A pin is 7 mm across. Compare Corner and Latch. Zoom until both holes look about the same size. Which entrance is wider than the pin? Show your evidence.",
     "Corner is 6 mm across and Latch is 8. Only Latch has room at the entrance. What if the pin is exactly 8 mm and you still need extra room?"
   ],
+  "B5f": [
+    "Robin has two equal holes. The shop needs 8 mm on the left. Keep 6.8 mm on the right. Which step would you edit? You can ask for a clue.",
+    "Open Robin. Choose Top, then Measure. Set Pick to Edges. Pick the left rim and choose History. Compare the step with your prediction.",
+    "Both rims say 6.8 mm. Could someone have made the right one first? Check the center of the left rim. It should be 16 mm from the left.",
+    "I found Hole1 on Robin. On the copy choose Edit. Set Diameter to 8 mm and apply. Check both rims. If the right grew, undo and check the pick.",
+    "Now open Wren. Same order. Make the left hole 8 mm and leave the right one at 6.8 mm. Decide how to check your plan. What could fool you?",
+    "Wren needs Hole2. Its first hole is on the right. Check both ends of each opening. Could two holes ever change in one step?"
+  ],
   "B2b": [
     "The shelf is 25 mm square. Its front must reach 27 mm. The door is 26 mm from the back. Point to where you think the side will end after just one edit.",
     "Open Sample 1. Right-click Box stock in History → Edit sketch. Click the width below the square. Try 27 mm, Enter, Finish sketch. Measure both edges. Repeat on Sample 2.",

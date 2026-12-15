@@ -6,7 +6,7 @@
 
 **Enlarge sheet** shows the same artwork at reading size. Use **Move down** and **Move up**, the wheel over the paper, or Page Down and Page Up to read overlapping sections. **Whole sheet** or Escape returns to the page with printing and the CAD copies. Enlarging the page leaves its PDF scale unchanged.
 
-**Read steps** opens a large-text activity on A2c, A2d, A2e, B2b, B2c, B5b, B5c, B5d, B5e, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, C3f, D1, D1b, D1c, D1d, D1e, D1f, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, A2e, B2b, B2c, B5b, B5c, B5d, B5e, B5f, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, C3f, D1, D1b, D1c, D1d, D1e, D1f, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -39,6 +39,10 @@ Try changing one dimension in **Box stock** on a copy of C. Keep **Closed door**
 ## Did the hole shrink?
 
 Choose **By question → Can I trust this reading? → A2e**. In **Read steps** try **Latch**. Leave **Measure** open while switching between **Face on** and **Tilt 60°**. The picture changes while the diameter stays fixed. Try the [paper card](../../assets/annie/learning/output/pdf/did-the-hole-shrink.pdf) with a partner. **New problem** adds **Corner**. Ask for a decision on the 7 mm pin before opening **See answer**.
+
+## Which hole will change?
+
+Choose **By question → Where did my hole go? → B5f**. Open Robin from **Read steps**. In Top view, use **Measure → Edges**. Click the left rim. **History** compares the pick with a saved step. Follow **Used by** and **Back** or choose **Measure** to keep the same pick. **Edit** opens the feature editor. Check both ends of both holes after applying. On **New problem** open Wren. Avoid giving away the order.
 
 ## Which edge counts?
 
