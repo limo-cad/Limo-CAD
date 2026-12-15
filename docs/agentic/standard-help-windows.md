@@ -6,6 +6,10 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Move a part without making it thicker
+
+For an edit that changes both ends, open [Runner](../../examples/annie/Runner.limo) on a copy. Double-click Shelf height in Design History. Change Offset distance from 6 to 9, then click Try rebuild before Enter. Compare the two part Z planes in Original solid and Trial solid. Open **? → Move a part or change its thickness?** and return. Cancel. Repeat with Extrude1 set to 13. Both tops reach 19. The undersides are 9 and 6 respectively. Try the order that must keep the old underside. The readout compares one changing pair of axis-aligned planes on the single part. It cannot establish rigid motion, clearance or a fit.
+
 ## Check which end a fillet will change
 
 Start with an editable copy of [EdgeStart](../../examples/annie/EdgeStart.limo), 60 × 30 × 14 mm. Leave Annie off. Pick Top, then **Refine → Fillet**. Move the panel if it covers an edge. The **?** in a new Fillet or Chamfer form opens **Pick the right rim for Fillet or Chamfer**. Find the same guide by searching for *keep the bottom sharp*. The bracket replay under Fillet is a separate example.

@@ -391,6 +391,26 @@
       "observation": "The limits look the same. Volume goes from about {from} to {to} mm³.",
       "action": "What changed inside the part?"
     },
+    "edit_planes": {
+      "title": "Which end moved?",
+      "observation": "Along the part’s {axis} axis, the low plane goes from {low} to {low_new} mm. The high one goes from {high} to {high_new} mm.",
+      "action": "Point to each end in turn. Did the space between them change?"
+    },
+    "edit_level_shift": {
+      "title": "The spacing looks the same",
+      "observation": "Subtract low from high. I get {old} mm before and {new} mm in the trial, to the digits shown.",
+      "action": "Slide a closed book. Both covers travel. What else might change inside without moving either cover?"
+    },
+    "edit_level_span": {
+      "title": "The spacing changed",
+      "observation": "Subtract low from high. The planes were {old} mm apart. Now I get {new} mm in the trial.",
+      "action": "If both ends were meant to travel together, which step sets the starting plane?"
+    },
+    "edit_levels_check": {
+      "title": "Put a finger on the start",
+      "observation": "A pull sets how far to go. A sketch plane sets where that pull begins.",
+      "action": "Cancel to try a different step. Follow the sketch back to its support. Check both ends and the features that followed."
+    },
     "edit_shift": {
       "title": "Did it get thinner?",
       "observation": "Both {axis} limits of B{body} {way} by about {delta} mm in the trial.",
@@ -1978,6 +1998,10 @@
     "edit_shape": "curious",
     "edit_verify": "encourage",
     "edit_material": "question",
+    "edit_planes": "question",
+    "edit_level_shift": "curious",
+    "edit_level_span": "question",
+    "edit_levels_check": "curious",
     "edit_shift": "question",
     "edit_follow": "curious",
     "edit_span": "question",

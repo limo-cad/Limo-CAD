@@ -18,6 +18,11 @@ pub(crate) enum Rebuild {
     Unsolved,
     Unknown,
     Same,
+    FaceLevels {
+        axis: char,
+        from: [f64; 2],
+        to: [f64; 2],
+    },
     Passage {
         from: f64,
         to: f64,
@@ -139,7 +144,22 @@ impl Editor {
                 .as_ref()
                 .is_some_and(|t| matches!(t.reading, Rebuild::Passage { .. }))
     }
+    pub(super) fn compares_levels(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .is_some_and(|t| matches!(t.reading, Rebuild::FaceLevels { .. }))
+    }
     pub(super) fn displayed_end(&self) -> Option<String> {
+        if let Rebuild::FaceLevels { from, to, .. } = self.trial.as_ref()?.reading {
+            let (view, [a, b]) = match self.trial_views()? {
+                View::Original => ("Original", from),
+                View::Trial => ("Trial", to),
+                View::Input => return None,
+            };
+            return Some(format!("{view} · Planes {} mm apart", mm(b - a)));
+        }
         let Rebuild::Passage {
             from,
             to,
@@ -429,6 +449,48 @@ fn passage_change(before: &ViewportModel, after: &ViewportModel) -> Option<Rebui
     })
 }
 
+// Use the part's plane equations, independent of pose and tessellation.
+// Only compare one changed pair. A stepped, split or ambiguous end needs
+// explicit picks in Measure. Positions describe planes, not a rigid move.
+fn face_change(before: &ViewportModel, after: &ViewportModel) -> Option<Rebuild> {
+    let [old] = before.document.scene.bodies.as_slice() else {
+        return None;
+    };
+    let [new] = after.document.scene.bodies.as_slice() else {
+        return None;
+    };
+    if old.id != new.id || !old.display_warnings.is_empty() || !new.display_warnings.is_empty() {
+        return None;
+    }
+    let mut result = None;
+    for (i, axis) in ['X', 'Y', 'Z'].into_iter().enumerate() {
+        let levels = |faces: &[limo_cad_solid::FaceDto]| {
+            let mut zs = faces.iter().filter_map(|f| {
+                let p = f.plane?;
+                let n = DVec3::from_array(p.normal);
+                (n.is_finite()
+                    && (n.abs() - DVec3::AXES[i]).length() < 1e-9
+                    && p.origin[i].is_finite())
+                .then_some(p.origin[i])
+            });
+            let a = zs.next()?;
+            let b = zs.next()?;
+            (zs.next().is_none() && mm(a) != mm(b)).then_some([a.min(b), a.max(b)])
+        };
+        let (Some(from), Some(to)) = (levels(&old.faces), levels(&new.faces)) else {
+            continue;
+        };
+        if from.map(mm) == to.map(mm) {
+            continue;
+        }
+        if result.is_some() {
+            return None;
+        }
+        result = Some(Rebuild::FaceLevels { axis, from, to });
+    }
+    result
+}
+
 fn compare(
     before: &ViewportModel,
     after: &ViewportModel,
@@ -663,6 +725,32 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         lines.push("Mesh limits (mm)   ·   Now → Trial".into());
                         lines.extend(compare(&before, &after, &names, &mut reading));
                         if let (Some(a), Some(b)) = (original.0, volume(&copy, &after)) {
+                            if matches!(op, "solid_edit_extrude" | "construction_plane_edit_offset")
+                            {
+                                if let Some(change @ Rebuild::FaceLevels { axis, from, to }) =
+                                    face_change(&before, &after)
+                                {
+                                    lines.splice(
+                                        1..1,
+                                        [
+                                            format!("Part {axis} planes (mm) · Now → Trial"),
+                                            format!(
+                                                "Low   {} → {}     High   {} → {}",
+                                                mm(from[0]),
+                                                mm(to[0]),
+                                                mm(from[1]),
+                                                mm(to[1])
+                                            ),
+                                            format!(
+                                                "Apart   {} → {} mm",
+                                                mm(from[1] - from[0]),
+                                                mm(to[1] - to[0])
+                                            ),
+                                        ],
+                                    );
+                                    reading = change;
+                                }
+                            }
                             if reading == Rebuild::Same && mm(a) != mm(b) {
                                 reading = Rebuild::Material { from: a, to: b };
                             }
