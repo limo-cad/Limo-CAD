@@ -52,7 +52,7 @@ enum Angle {
     Up,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone, Copy)]
 pub(super) struct Trial {
     side: usize, // 0 is the plan
     link: Option<usize>,
@@ -101,7 +101,7 @@ pub(super) fn paint(
     step: usize,
 ) -> Result<(), String> {
     let job = order(step);
-    let trial = &world.resource::<Library>().link;
+    let trial = world.resource::<Library>().link;
     let side = trial.side.checked_sub(1).map(|i| &job.sides[i]);
     let length = trial.link.map(|i| job.links[i]);
     let theme = native_viewport::ui::theme(world);
