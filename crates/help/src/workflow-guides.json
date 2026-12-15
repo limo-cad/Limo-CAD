@@ -953,11 +953,11 @@
     "questions": ["how do I turn the view", "where did my part go", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height"],
     "group": "Everyday",
     "title": "Orbit, pan, zoom and fit",
-    "goal": "Which view hides height? Look at the dial in the model window. Try to make Z point straight at you.",
+    "goal": "Can a 10 mm stick disappear? Imagine looking straight along it. Which view hides height?",
     "steps": [
-      "Imagine three 10 mm sticks along X, Y and Z. Which looks shortest from here? Choose +Z for Top. Open the dial’s book again.",
+      "Predict which bar will shrink to zero. Try Top and Front here. My view uses your camera. Close Help to use +Z or F on the dial.",
       "Drag the dial to orbit. On the model, middle-drag to pan and roll the wheel to zoom. Try Shift with the wheel to orbit.",
-      "In Top the Z stick projects to a dot. Choose F for Front. Now Z shows its full length. Check a real edge in Measure."
+      "Top turns the Z stick into a dot. Front does that to Y. What does your angle hide? Measure a real edge before and after a turn."
     ],
     "fix": "Lost the part? Try Fit, then the eye in Browser. Return to Select to pick. On a trackpad, scroll to pan or hold Ctrl to zoom.",
     "change": "A pin points along Z. You need its round end and the distance it sticks out. Which view would you use for each?",

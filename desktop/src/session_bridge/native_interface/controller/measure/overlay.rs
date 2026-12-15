@@ -185,11 +185,19 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 let side = view == sight::View::Link;
                 let plan = hovered == Some(Guide::PlanSpan) || !side && hovered.is_none();
                 let rise = hovered == Some(Guide::Rise);
+                let dark = native_viewport::ui::palette(world).background[1] < 0.5;
                 if step.across > 0. {
+                    // In a perspective plan the height offsets the screen
+                    // positions. Anchor the trace to both real dots. Only
+                    // the label measures the orthogonal XY projection.
                     line(
-                        step.corner,
+                        if side { step.corner } else { step.low },
                         step.high,
-                        [0.18, 0.8, 0.75, 1.],
+                        if dark {
+                            [0.18, 0.8, 0.75, 1.]
+                        } else {
+                            [0., 0.26, 0.32, 1.]
+                        },
                         plan.then(|| fmt("XY", step.across)),
                     );
                 }
@@ -197,13 +205,22 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     line(
                         step.low,
                         step.corner,
-                        [1., 0.46, 0.16, 1.],
+                        if dark {
+                            [1., 0.46, 0.16, 1.]
+                        } else {
+                            [0.72, 0.16, 0.02, 1.]
+                        },
                         rise.then(|| fmt("Rise", step.rise)),
                     );
                 }
                 if side && hovered.is_none() {
                     let length = state.report.as_ref().and_then(|r| r.distance);
-                    line(step.low, step.high, accent, length.map(|v| fmt("Link", v)));
+                    line(
+                        step.low,
+                        step.high,
+                        if dark { accent } else { [0.18, 0.12, 0.64, 1.] },
+                        length.map(|v| fmt("Link", v)),
+                    );
                 }
                 points.extend([step.low.to_array(), step.high.to_array()]);
             } else if let Some(depth) = step.lip {
@@ -305,7 +322,9 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 // Stacked component labels can hide an entire hole or a small
                 // gap. Keep all values in the panel and trace an axis on hover.
                 let has_anchor = alternate_anchor(world, state).is_some();
-                let single_label = has_anchor
+                let link = sight::link(state).is_some();
+                let single_label = link
+                    || has_anchor
                     || state.planes.is_some()
                     || matches!(state.selections.as_slice(), [first, second]
                     if matches!(first.target, MeasurementTarget::Body)
@@ -313,6 +332,11 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 // A short strip can be narrower on screen than its label.
                 // Leave both endpoints visible until the value is requested.
                 let clear_path = hovered.is_none() && has_anchor;
+                let prefix = if link && prefix.is_empty() {
+                    "Direct "
+                } else {
+                    prefix
+                };
                 let tracing_axis = matches!(hovered, Some(Guide::Delta(_)));
                 line(
                     a.as_vec3(),

@@ -672,8 +672,8 @@
     "result": "M235 45Q307 99 169 99M180 91l-11 8 11 8",
     "caption": "Orbit around the same solid",
     "change": {
-      "base": "M32 16H132V112H32ZM178 81H292V106H178ZM216 81V26H254V81",
-      "pick": "M82 42a22 22 0 1 0 0 44a22 22 0 1 0 0 -44M216 26H254",
+      "base": "M32 16H132V112H32ZM185 81H285V106H185ZM213 81V26H257V81",
+      "pick": "M82 42a22 22 0 1 0 0 44a22 22 0 1 0 0 -44M213 26H257",
       "result": "M60 64H104M60 58V70M104 58V70M263 26H283M263 81H283M273 26V81",
       "caption": "One pin on a plate   ·   Two views"
     }
