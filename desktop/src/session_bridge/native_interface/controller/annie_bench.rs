@@ -2372,12 +2372,19 @@ fn compare_angle(
             );
             let shown = if action == Local::Profile {
                 let mut upright = original;
-                upright.up = [0., 0., 1.];
-                session
+                let side = &session
                     .answers
                     .rounds
                     .as_ref()
-                    .and_then(|r| measure::pick_camera(world, &r.side, upright, false))
+                    .ok_or("Ask about the finished fillet again")?
+                    .side;
+                let pose = native_viewport::interface_body_transform(
+                    world,
+                    side.body_id.0,
+                    side.occurrence_id,
+                );
+                upright.up = (pose.rotation * Vec3::Z).to_array();
+                measure::pick_camera(world, side, upright, false)
                     .ok_or("Ask about the finished fillet again")?
             } else {
                 session

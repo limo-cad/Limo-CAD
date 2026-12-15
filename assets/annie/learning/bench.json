@@ -968,12 +968,12 @@
     },
     "rounds_upper": {
       "title": "The rounds meet the top",
-      "observation": "All four curved faces touch the top at Z = {end} mm. Their axes are at {axis} mm, one radius below.",
+      "observation": "Four curved faces reach the top of the part, Z = {end} mm. Their axes sit one radius below at {axis} mm.",
       "action": "Find the sharp corners below. Would a check for four edges alone catch a swap?"
     },
     "rounds_lower": {
       "title": "The rounds meet the bottom",
-      "observation": "All four curved faces touch the bottom at Z = {end} mm. Their axes are at {axis} mm, one radius above.",
+      "observation": "Four curved faces reach the bottom of the part, Z = {end} mm. Their axes sit one radius above at {axis} mm.",
       "action": "If you wanted the top, check which edges step {step} used. Would a different radius move them there?"
     },
     "need_rounds": {
