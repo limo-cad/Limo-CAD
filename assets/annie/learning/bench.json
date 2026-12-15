@@ -1754,6 +1754,16 @@
       "observation": "I measure {w} mm across the front. Our test needs {new} mm.",
       "action": "Edit the horizontal dimension. Finish, pick the body and Ask here."
     },
+    "lost_sum": {
+      "title": "The side has its own size now",
+      "observation": "It’s set to {d} mm. At {new} mm across, the old formula would give {plan} mm.",
+      "action": "To link them, use the front’s name on the side, like {total} - d1. Choose Forget to keep them separate."
+    },
+    "lost_copy": {
+      "title": "The side stopped following",
+      "observation": "The side is set to {d} mm. It used to copy the front. The numbers can match either way.",
+      "action": "For a square, type the front’s name on the side. To keep separate sizes, choose Forget."
+    },
     "different_block": {
       "title": "A different experiment",
       "observation": "I can’t confirm the same block and sketch rules. I’ve set our test aside.",
@@ -1993,6 +2003,8 @@
     "check_front": "curious",
     "check_side": "curious",
     "check_pull": "curious",
+    "lost_sum": "curious",
+    "lost_copy": "curious",
     "different_block": "curious",
     "try_equal": "curious",
     "try_separate": "curious",
