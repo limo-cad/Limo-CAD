@@ -67,6 +67,20 @@ On the shorter trip the gap at 0.65 s is 0.65 mm. At 0.70 s it is only 0.40. The
 
 **A fresh decision.** A sliding sign starts 3.90 mm away and needs only 0.30 mm left. There is no delay. “Would 0.70 work this time?” Ask for a drawing or a reason before giving clues. Yes, 0.40 mm is enough. The new ideal limit is 0.72 s. “Always stop earlier with the shorter trip” fails here. Record a shown solution as a demonstration. If you supplied the stripe or the subtraction, mark supported practice. Keep an unprompted prediction with its reason separate, even when the learner changes their mind after testing.
 
+### Room at zero
+
+**After D1, or before timing a motor.** Decide how close a carriage can park while leaving at least 0.50 mm. First find the pencil beside Slide in **Assembly → ASSEMBLY → Structure** on a copy of [Travel390](../../../../examples/annie/motion/Travel390.limo). Leave Motion closed. We are setting one pose. Point to the slider and the fixed stop. Try zero and then +0.50 in **Offsets → Slide offset**. Choose **Check gap** after each change. Cancel. The first pair touches at zero and leaves half a millimeter at +0.50.
+
+**Move the ruler.** Hold two books a finger apart. Let a younger partner keep the books still while you move the zero on a paper strip. “Can I get a new number without making more room?” Switch roles. An older partner can mark where zero and half a space would fall on a second strip. Accept a different zero if they can show how to use it.
+
+**A fresh order.** Open a copy of [Carriage](../../../../examples/annie/motion/Carriage.limo). Ask for a prediction before checking. “The driver wants to park as close as possible. Will the old number do? What could we look at to decide?” Accept a point or gesture. Record the first choice and reason. A child who chooses +0.50 has protected the banner. Ask if there is room to move closer.
+
+**One hint at a time.** First point to the blue and orange marks. “Where do the *surfaces* begin?” If needed, check zero together. “How much room could we give back?” Invite a different proposal before showing one. Ask here can talk through the last check. Save any answer after a hint as supported practice.
+
+**Show me, after their turn.** On Carriage the blue origin sits 1 mm beyond the stop face. Zero leaves 1 mm. +0.50 leaves 1.50 mm. At −0.50, Check gap finds the required 0.50 mm with no overlap. At −1 the solids touch. At −1.25 the offset is within the allowed range, but the solids share 0.25 × 10 × 8 = 20 mm³. At −2 the form rejects the request before measuring. Keep the limits and repair the offset. Cancel discards the draft. Demonstrating these positions earns no independent credit.
+
+**Stretch.** Change the order to *more than* 0.50 mm. Ask for a different setting that works. If settings are whole tenths, −0.4 mm is closest. With continuous choices there is no closest legal position. For a swinging lid, where would you put a post so both endpoints pass but the lid hits it halfway? Separate the pose check, sampled travel and physical testing.
+
 ## D1b
 
 [Did the scanner miss it?](../sheets/D1b.svg) · [Record a prediction](../output/pdf/did-the-scanner-miss-it.pdf) · [Editable drives](../../../../examples/annie/motion/Scanner.txt)
