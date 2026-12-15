@@ -119,6 +119,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3f": [
+    "We need a strip as wide as the real tile. Point to the edge you would copy. Would you trust either picture? What could you check first?",
+    "Open TwoScales. In Drawing choose On paper. Compare Front and Top. Try Zoom. Does the PDF change? Look for the same ends of the tile in each view.",
+    "Cover the hole. Start the loose strip at the left end of each orange line. Where does it stop? What if the printer shrank the strip too?",
+    "Front spans 30 mm on the page. Top spans 60. Check the 50 mm mark with a ruler. On Top choose Edit this view. Try Scale 1, check On paper, then Apply.",
+    "A 12 mm wheel is drawn at half size. How wide is the picture? What size wheel should the shop make? In WheelPage use Drawing, On paper, Edit this view. Try Scale 0.5.",
+    "The picture spans 6 mm. The wheel is still 12 mm across. Its radius is also 6 mm. Show both sixes. If the view shrank to quarter size, which six would stay?"
+  ],
   "C3e": [
     "A hole is 6.48 mm across. One order says Ø6.30 ±0.10. Another says R3.15 ±0.10. Which order lets it through? Point to one, both or neither.",
     "Open CirclePage. In Drawing select the label on the round view. Change Dimension type to Radius. Predict first. In Try size enter 6.48 and press Enter.",

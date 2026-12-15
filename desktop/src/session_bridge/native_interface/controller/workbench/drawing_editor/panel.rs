@@ -116,7 +116,7 @@ pub(super) fn paint(
         camera,
         "drawing-editor-title",
         rect(12., 121., width - 117., 18.),
-        &paper::scope(&editor.document),
+        paper::scope(&editor.document),
         12.,
         45,
     );

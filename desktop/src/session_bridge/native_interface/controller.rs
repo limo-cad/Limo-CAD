@@ -2968,14 +2968,17 @@ fn synchronize(
             annie_tutor::active(world, &owner)
                 .map(|progress| (owner.document_id.as_str(), progress)),
         );
+        let paper_answer = annie::answering_paper(world)
+            && workbench::drawing_editor::on_paper(world, &owner, revision).is_some();
         if annie_enabled
             && !comparing_mass
             && (browser_visible
+                || paper_answer
                 || assembly::pin_inspector(world, &owner)
                 || (annie::answering_pick(world)
                     && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
-            && (body_appearance_visible || annie::has_rejection(world, &owner, revision)
+            && (body_appearance_visible || paper_answer || annie::has_rejection(world, &owner, revision)
                 // Measure keeps the right panel. Only an explicit local
                 // question about the current comparison may use the Browser.
                 || (annie::answering_pick(world)

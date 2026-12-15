@@ -6,6 +6,24 @@ use model::{Draft, Selection};
 mod model;
 mod panel;
 mod paper;
+pub(crate) use paper::{number as paper_number, pair as paper_size, Review as PaperCheck};
+
+pub(crate) fn on_paper(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<PaperCheck> {
+    let editor = world.get_resource::<Editor>()?;
+    if editor.owner.as_ref() != Some(owner)
+        || editor.revision != revision
+        || workspace(world) != Workspace::Drawing
+        || drawing_authoring::owns_panel(world)
+    {
+        return None;
+    }
+    let index = editor.paper_view?;
+    editor.reading.filter(|r| r.index == index)
+}
 mod tables;
 #[cfg(test)]
 mod tests;
@@ -27,6 +45,7 @@ pub(crate) enum Command {
     Fields(i32),
     Paper,
     PaperView(i32),
+    EditPaperView,
 }
 #[derive(Resource, Default)]
 struct Editor {
@@ -37,6 +56,7 @@ struct Editor {
     pending_selection: Option<Selection>,
     page: usize,
     paper_view: Option<usize>,
+    reading: Option<PaperCheck>,
     message: String,
     widgets: Widgets,
 }
@@ -165,7 +185,10 @@ pub(crate) fn reduce(
             editor.message.clear();
             return Ok(json!({"changed":true}));
         }
-        if matches!(command, Command::Paper | Command::PaperView(_)) {
+        if matches!(
+            command,
+            Command::Paper | Command::PaperView(_) | Command::EditPaperView
+        ) {
             if !super::super::super::is_activation(&action.control.input) {
                 return Err("Activate an On paper control".into());
             }
@@ -188,6 +211,16 @@ pub(crate) fn reduce(
                         })
                         .unwrap_or(0),
                 ),
+                (Some(i), Command::EditPaperView) => {
+                    if editor.draft.as_ref().is_some_and(Draft::dirty) {
+                        return Err("Apply or reset the drawing edit first".into());
+                    }
+                    let view = sheet.views.get(i).ok_or("Select a view first")?;
+                    editor.draft = Some(Draft::new(&editor.document, Selection::View(view.id))?);
+                    editor.page = 0;
+                    editor.message.clear();
+                    None
+                }
                 (Some(i), Command::PaperView(step)) => Some(
                     i.saturating_add_signed(*step as isize)
                         .min(sheet.views.len().saturating_sub(1)),
@@ -458,6 +491,7 @@ pub(super) fn synchronize(
 ) -> Result<(), String> {
     let mut editor = world.remove_resource::<Editor>().unwrap_or_default();
     editor.widgets.begin();
+    editor.reading = None;
     let result = (|| {
         if !active {
             editor.paper_view = None;
@@ -527,7 +561,14 @@ pub(super) fn synchronize(
             editor.paper_view = None;
             Ok(())
         } else if let Some(index) = editor.paper_view {
-            paper::paint(world, camera, &mut editor, state, index, height, side)
+            let reading =
+                PaperCheck::read(world, &editor, state, index).ok_or("Select a sheet to review")?;
+            editor.reading = Some(reading);
+            if annie::answering_paper(world) {
+                Ok(())
+            } else {
+                paper::paint(world, camera, &mut editor, reading, height, side)
+            }
         } else {
             panel::paint(world, camera, &mut editor, height, side)
         }
