@@ -14,6 +14,7 @@ pub(crate) enum Rebuild {
     FixField,
     Stopped,
     EmptyHole,
+    MissedHole,
     Unsolved,
     Unknown,
     Same,
@@ -23,6 +24,12 @@ pub(crate) enum Rebuild {
         diameter: f64,
         was_open: bool,
         open: bool,
+    },
+    MovedBore {
+        axis: char,
+        from: f64,
+        to: f64,
+        diameter: f64,
     },
     Margin {
         from: f64,
@@ -89,6 +96,10 @@ pub(crate) fn edit_question(
             || e.interaction_error.as_deref() == Some(editing::EMPTY_HOLE)
         {
             Rebuild::EmptyHole
+        } else if e.form.engine_error() == Some(editing::MISSED_HOLE)
+            || e.interaction_error.as_deref() == Some(editing::MISSED_HOLE)
+        {
+            Rebuild::MissedHole
         } else if e.form.engine_error().is_some() || e.interaction_error.is_some() {
             Rebuild::FixField
         } else {
@@ -239,9 +250,17 @@ fn volume(engine: &AppState, frame: &ViewportModel) -> Option<f64> {
         [] => None,
         _ => return None,
     };
+    body_volume(engine, body.id, occurrence_id)
+}
+
+pub(super) fn body_volume(
+    engine: &AppState,
+    body_id: BodyId,
+    occurrence_id: Option<u64>,
+) -> Option<f64> {
     let request = MeasurementRequest {
         selections: vec![MeasurementSelection {
-            body_id: body.id,
+            body_id,
             occurrence_id,
             target: MeasurementTarget::Body,
         }],
@@ -664,6 +683,31 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 );
                                 reading = change;
                             }
+                            if reading == Rebuild::Same && op == "solid_edit_hole" {
+                                if let Some((axis, from, to, diameter)) =
+                                    super::super::controller::moved_bore(
+                                        &before.document.scene,
+                                        &after.document.scene,
+                                    )
+                                    .filter(|(_, a, b, _)| mm(*a) != mm(*b))
+                                {
+                                    lines.insert(
+                                        1,
+                                        format!(
+                                            "Ø{} · Part {axis} (mm)   {} → {}",
+                                            mm(diameter),
+                                            mm(from),
+                                            mm(to)
+                                        ),
+                                    );
+                                    reading = Rebuild::MovedBore {
+                                        axis,
+                                        from,
+                                        to,
+                                        diameter,
+                                    };
+                                }
+                            }
                             if let Some(limit) = mass_limit {
                                 // volume() requires a single solid and at most one visible placement.
                                 let current = before.document.scene.bodies[0].id;
@@ -707,12 +751,19 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                     json!({"rebuilt":true,"solved":solved,"lines":lines,"reading":reading})
                 }
                 Err(why) => {
-                    let cause = if why == editing::EMPTY_HOLE {
+                    let cause = if why == editing::MISSED_HOLE {
+                        Rebuild::MissedHole
+                    } else if why == editing::EMPTY_HOLE {
                         Rebuild::EmptyHole
                     } else {
                         Rebuild::Stopped
                     };
-                    json!({"rebuilt":false,"reading":cause,"lines":["Trial stopped · Nothing applied",why,"Check the first failing step or try a smaller change."]})
+                    let retry = if cause == Rebuild::MissedHole {
+                        "Hide trial and check the start point or direction."
+                    } else {
+                        "Check the first failing step or try a smaller change."
+                    };
+                    json!({"rebuilt":false,"reading":cause,"lines":["Trial stopped · Nothing applied",why,retry]})
                 }
             };
             Ok(super::super::NativeMutationResult {
