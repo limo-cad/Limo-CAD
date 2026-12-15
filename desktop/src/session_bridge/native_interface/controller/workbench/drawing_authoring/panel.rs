@@ -536,7 +536,7 @@ pub(super) fn paint(
             Some(Tool::Ordinate) if e.series.picks.is_empty() => {
                 "Choose zero. Dots mark ends. Squares mark circle centers. Use the filters to separate close points."
             }
-            Some(Tool::Ordinate) => "Pick in this view. For a hole location choose Centers, then its square. For a rim choose Ends.",
+            Some(Tool::Ordinate) => "Pick in this view. Use Centers for a hole’s square or Ends for a dot on its rim.",
             Some(Tool::Angular) => match e.angular.picks.len() {
                 0 => "Choose the angular vertex on a projected endpoint.",
                 1 => "Choose an endpoint on the first angular ray.",
@@ -577,17 +577,19 @@ pub(super) fn paint(
         .into_iter()
         .enumerate()
         {
-            let id = button(
-                (world, camera, e),
+            let mut control = InterfaceControl::button("drawing/annotation", label);
+            control.selected = Some(e.series.filter == kind);
+            e.widgets.button(
+                world,
+                camera,
                 &format!("ordinate-{key}"),
-                label,
-                Command::Points(kind),
+                control,
+                Some(label),
+                native(e.serial, Command::Points(kind)),
                 rect(10. + i as f32 * (part + 6.), 245., part, 30.),
-                false,
+                None,
+                46,
             )?;
-            if e.series.filter == kind {
-                interface_shell::primary_button(world, id);
-            }
         }
         let unset = e.series.picks.is_empty();
         button(
