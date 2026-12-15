@@ -97,8 +97,8 @@
   ],
   "C2c": [
     "Lighten FitCoupon for a 6 mm pin. Keep 0.2 to 0.4 mm total gap and at least 7.8 mm thickness. Both ABS estimates must be at most 4.80 g. Which strip would you remove?",
-    "FitCoupon → Body1. Compare mass at 1060 and 1040 kg/m³. Enter 4.80. Show masses → History. Edit Hole1 or follow Needs to Extrude1. Try rebuild before Enter.",
-    "Wiggle a finger in a loop. Would a wider loop or a shorter loop keep the same wiggle room? Try a 6.6 mm hole or a 7.8 mm plate. Check both masses and the gap.",
+    "FitCoupon → Body1. Pick Generic, then black Generic ABS. Compare mass. Set 4.80 g. Show masses → History. Edit one size. Click Try rebuild before Enter.",
+    "Wiggle a finger in a loop. Wider or shorter? Edit Hole1 to 6.6 mm, or follow Needs to Extrude1 and try 7.8 mm. Check the gap and both masses.",
     "Measure SlimPlate. At 7.8 mm thick it keeps 0.3 mm of gap. Both masses fit. LargerBore also passes on mass. Its 6.6 mm hole leaves 0.6 mm of gap. Too loose.",
     "Another customer brings a pin 6.3 mm across. Keep every other rule. Which plate, if any, would you send now? Check your choice without changing the pin.",
     "In the original designs, LargerBore leaves 0.3 mm. SlimPlate leaves no gap. The same plates still meet the mass limit. Try a 6.15 mm pin. Can you defend turning both plates down?"

@@ -780,16 +780,31 @@
     "answer": "2 inches. Divide the millimeter reading by 25.4 to express the same length in inches."
   },
   {
+    "id": "mass_trial",
+    "group": "Everyday",
+    "title": "Make it lighter and keep the fit",
+    "goal": "Too heavy? Try a weight limit of 4.80 g. A 6 mm pin needs 0.2 to 0.4 mm total gap. Keep at least 7.8 mm of plate.",
+    "steps": [
+      "Open a copy of FitCoupon in workshop C2c. Select Body1. Set Material brand to Generic. Pick black Generic ABS. Leave it as a draft.",
+      "Choose Compare mass. Check 1060 and 1040 kg/m³. Set the limit to 4.80. Predict, then Show masses. Widen the hole or thin the plate?",
+      "Choose History. Edit Hole1 to 6.6 mm. Click Try rebuild before Enter. Both masses pass. The pin has 0.6 mm of play. Cancel."
+    ],
+    "fix": "History missing? Select one whole solid. Enter a positive limit and reveal both masses. Cancel brings back the comparison. Back then Reset drops the draft.",
+    "change": "From History follow Needs to Extrude1. Try 7.8 mm instead. Which plate would you choose for the original pin? What if the pin is now 6.3 mm?",
+    "answer": "Thinning keeps 0.3 mm of gap for the 6 mm pin. The 6.3 mm pin needs the wider hole. Check both ends and the thickness on the saved copies. Weigh a real print.",
+    "art": "mass_trial"
+  },
+  {
     "id": "appearance",
     "group": "Everyday",
     "title": "Body appearance and material",
-    "goal": "How heavy is this part? Check a weight limit in grams for two materials. Try a lighter design before applying an edit.",
+    "goal": "How heavy is this part? Compare mass for two densities. If it’s too heavy, can you make it lighter without changing its shape?",
     "steps": [
       "Select one solid under Bodies in Browser. Choose Compare mass. Read the solid volume, which excludes holes.",
       "Use arrows on A or B. Data shows the source. Predict first. Enter a gram limit. Show masses checks each value before rounding.",
-      "Choose History and edit a step. Change one size. Click Try rebuild before Enter. Compare grams for the same two densities. Cancel leaves the solid alone."
+      "With a limit, History lets you try an edit. For a material change, go Back. Apply saves the draft. Compare mass alone never assigns a material."
     ],
-    "fix": "Select one whole body. With no saved density, check the examples against your stock. Back keeps the draft. Apply saves it. Reset discards it.",
+    "fix": "Choose a whole body in Browser. Use the panel arrows for more fields. Reset drops the draft. With no saved density, check the examples against your stock.",
     "change": "Try both Generic ABS sources. Which would you trust near a weight limit? What if you change only the color or print with sparse infill?",
     "art": "color",
     "answer": "Volume times density gives mass. ABS records differ. Check your stock. Color alone changes neither factor. Walls and infill matter. Weigh the actual print."
