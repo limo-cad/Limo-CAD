@@ -253,20 +253,38 @@ pub(super) fn paint(
     let two = fit::pair_candidate(state);
     let cam_mode = cam::eligible(state);
     let pin_mode = two || fit::diameter(state).is_some() || cam_mode;
+    // Keep the circle controls and result rows in place when History appears.
+    let compare = ordinary_pick(state) && anchor.is_none() && state.owner.is_some();
+    let action_width = if compare && narrow { 62. } else { 80. };
+    let history_x = x + w - 10. - if pin_mode { action_width + 4. } else { 0. } - action_width;
+    if compare {
+        let b = state.widgets.button(
+            world,
+            camera,
+            "measure-step",
+            InterfaceControl::button("solid/measure", "Compare measurement with Design History"),
+            Some("History"),
+            NativeCommand::Measure(state.generation, Command::BodyHistory),
+            outlined(chrome::rect(history_x, y + snap_y, action_width, 26.)),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, b, 12.);
+    }
     let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
     snap.field = ControlField::Toggle(state.snaps);
     snap.disabled = matches!(state.filter.as_str(), "body" | "edge");
     if state.filter == "edge" {
         snap.field = ControlField::Toggle(false);
     }
-    state.widgets.button(
+    let snap_button = state.widgets.button(
         world,
         camera,
         "measure-snaps",
         snap,
         Some(
             match (
-                (pin_mode || anchor.is_some()) && narrow,
+                (pin_mode || anchor.is_some()) && narrow || compare && (narrow || pin_mode),
                 state.snaps && state.filter != "edge",
             ) {
                 (true, true) => "☑ Snaps",
@@ -279,18 +297,25 @@ pub(super) fn paint(
         chrome::rect(
             x + 10.,
             y + snap_y,
-            w - if anchor.is_some() {
-                138.
-            } else if pin_mode {
-                105.
+            if compare {
+                history_x - x - 14.
             } else {
-                20.
+                w - if anchor.is_some() {
+                    138.
+                } else if pin_mode {
+                    105.
+                } else {
+                    20.
+                }
             },
             26.,
         ),
         None,
         MEASURE_CONTENT,
     )?;
+    if compare && pin_mode && narrow {
+        interface_shell::caption_size(world, snap_button, 11.);
+    }
     if let Some((slot, target)) = &anchor {
         let label = if matches!(target, MeasurementTarget::Center { .. }) {
             "From center"
@@ -317,7 +342,12 @@ pub(super) fn paint(
             InterfaceControl::button("solid/measure", "Cam lift"),
             Some("Cam lift"),
             NativeCommand::Measure(state.generation, Command::Cam(cam::Action::Open)),
-            outlined(chrome::rect(x + w - 90., y + snap_y, 80., 26.)),
+            outlined(chrome::rect(
+                x + w - 10. - action_width,
+                y + snap_y,
+                action_width,
+                26.,
+            )),
             None,
             MEASURE_CONTENT,
         )?;
@@ -336,7 +366,12 @@ pub(super) fn paint(
             ),
             Some(if two { "Two pins" } else { "Pin gap" }),
             NativeCommand::Measure(state.generation, Command::Pin),
-            outlined(chrome::rect(x + w - 90., y + snap_y, 80., 26.)),
+            outlined(chrome::rect(
+                x + w - 10. - action_width,
+                y + snap_y,
+                action_width,
+                26.,
+            )),
             None,
             MEASURE_CONTENT,
         )?;

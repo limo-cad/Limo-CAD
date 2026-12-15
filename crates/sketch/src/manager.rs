@@ -109,6 +109,7 @@ pub enum HistorySetting {
     },
     Extrude(ExtrudeOperation, ExtrudeExtent),
     Hole {
+        body: BodyId,
         diameter: f64,
         extent: limo_cad_solid::HoleExtent,
         saved_start: Option<([f64; 3], [f64; 3])>,
@@ -4832,6 +4833,7 @@ impl SketchManager {
             settings.insert(
                 h.feature_id,
                 HistorySetting::Hole {
+                    body: h.body_id,
                     diameter: h.diameter,
                     extent: h.extent,
                     // A reference can move with its source sketch. Do not
