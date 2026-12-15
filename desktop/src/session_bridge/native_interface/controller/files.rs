@@ -251,6 +251,7 @@ pub(crate) fn finish_clean_sketch(
 fn remember_view(world: &mut World, owner: &DocumentContext) {
     let (document, camera) = native_viewport::interface_camera_snapshot(world);
     if document == owner.document_id {
+        let camera = super::measure::return_camera(world, owner).unwrap_or(camera);
         world
             .resource_mut::<Files>()
             .views
