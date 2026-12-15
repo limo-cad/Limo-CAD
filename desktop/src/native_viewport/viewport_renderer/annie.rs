@@ -44,6 +44,7 @@ fn ease(t: f32) -> f32 {
 #[derive(Resource, Default)]
 pub(super) struct Presence {
     observed: Option<[u32; 3]>,
+    answering_edit: bool,
     target: Option<u64>,
     owner: String,
     layout: Option<Layout>,
@@ -282,12 +283,19 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
             pose.portrait = Some(bounds);
             return Some(pose);
         }
-        if state.observed != Some(observed) || state.target != target {
+        // Show the character only for an explicit, current editor question.
+        // The rolled-back input is never a target for automatic coaching.
+        let edit = cue.is_some_and(|c| c.answering_edit);
+        if state.observed != Some(observed)
+            || state.target != target
+            || state.answering_edit != edit
+        {
+            state.answering_edit = edit;
             state.observed = Some(observed);
             state.target = target;
             let view = &world.resource::<PresentationResource>().0;
             state.layout = if view.mode == ViewportMode::Solid
-                && !model.transient_model
+                && (!model.transient_model || edit)
                 && !section_view::active(world)
             {
                 layout(world, model, view, target).or_else(|| {
