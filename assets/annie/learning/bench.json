@@ -16,6 +16,12 @@
   ],
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "whereabouts": [
+      "where did my part go", "where is my part", "where did the block go", "where is my block",
+      "where did my body go", "where is my body", "why is my part missing", "my part disappeared",
+      "why cant i see my part", "show a hidden body", "how do i show a body", "is my part hidden",
+      "my block is gone", "why is the screen empty", "the whole plate is missing"
+    ],
     "cover_step": [
       "which distance sets the step", "which dimension sets the step", "how high is the step",
       "how deep should the lip be", "what is the rise", "whats the rise", "how tall is the step",
@@ -1836,6 +1842,41 @@
       "title": "What must stay clear?",
       "observation": "One slider position can’t tell me when two faces first touch.",
       "action": "Check the moving pair at a finer time step. What gap do you need to keep?"
+    },
+    "part_hidden": {
+      "title": "Hidden or gone?",
+      "observation": "Hidden bodies · {hidden}. History is at {at} of {total}.",
+      "action": "Open Bodies and try the crossed eye beside the name you need. What comes back? Check the marker again."
+    },
+    "part_ahead": {
+      "title": "One move at a time",
+      "observation": "The marker is at {at} of {total}. There’s a step ahead of us.",
+      "action": "Point to the next step. Will it add material, take some away or do neither? Try Next feature."
+    },
+    "part_failed": {
+      "title": "Which step needs help first?",
+      "observation": "The marker is at {at} of {total}. A step before it failed.",
+      "action": "Start at the first error. Trace dependencies and follow Needs. Can you still find the shape it needs?"
+    },
+    "part_skipped": {
+      "title": "A step can sit out",
+      "observation": "I found a suppressed step. The marker is at {at} of {total}.",
+      "action": "Passing a suppressed step skips its work. What did that step make? Would that explain what’s missing?"
+    },
+    "part_empty": {
+      "title": "Was there a solid here?",
+      "observation": "Bodies is empty in this tab. History is at {at} of {total}.",
+      "action": "Check the tab name. Find the first step that added material. Could a later step have taken it away?"
+    },
+    "part_shown": {
+      "title": "Is it outside the view?",
+      "observation": "The body eyes are on. The marker is at the end, {at} of {total}. I can’t tell which part you mean yet.",
+      "action": "Try Fit. Select a name in Bodies and turn the view. What lights up?"
+    },
+    "part_unknown": {
+      "title": "Let’s check the tab",
+      "observation": "I can’t read Bodies and History together in this view.",
+      "action": "Check the tab in Solid Modeling. Finish any preview, then ask again."
     },
     "compare_pulls": {
       "title": "Which top would move?",

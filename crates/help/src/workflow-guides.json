@@ -799,33 +799,34 @@
   },
   {
     "id": "browser",
-    "questions": ["where did my part go", "show a hidden body", "which body did I pick"],
+    "practice": "B5",
+    "questions": ["where did my part go", "show a hidden body", "which body did I pick", "body disappeared", "missing solid", "eye icon", "expand bodies"],
     "group": "Everyday",
     "title": "Browser and visibility",
     "goal": "Find a hidden body or check which solid you picked.",
     "steps": [
-      "Expand Bodies in the Browser. Select one visible body. Open Measure to check its size, then close Measure.",
-      "Use the eye beside that body to hide it. Can you still find the name? Use the same eye to bring it back.",
-      "Right-click the restored body or press Shift+F10. Compare copy numbers with Used by, which counts steps. Follow Needs to see what shaped the body."
+      "Expand Bodies in the Browser. The arrow shows the names. A crossed eye means a body is hidden. Check the history count too.",
+      "On a copy, hide a body with its eye. Fold and reopen Bodies. The name is still there. Use the eye again. Saving keeps the visibility change.",
+      "Check that the marker stayed put. Select the restored body. Right-click or press Shift+F10. Follow Needs to see what shaped it."
     ],
-    "fix": "Check parent visibility and Fit the view. If the trace cannot find an active step, check the history marker and any failed step.",
+    "fix": "Eyes on? Try Fit and turn the view. For a missing detail, check the marker and the first failed step in Design History.",
     "change": "Which item would you hide to reach an inner face without deleting anything?",
     "art": "visible",
-    "answer": "Temporarily hide the obstructing outer body. Keep its parent visible so the inner part stays accessible."
+    "answer": "Hide the outer body, then restore it. If both faces belong to the same body, hiding it hides both. Try Section Analysis."
   },
   {
     "id": "history",
-    "practice": "B5c",
-    "questions": ["where did my hole go", "bring back a missing hole", "roll forward to the end", "why is part of my design grey"],
+    "practice": "B5",
+    "questions": ["where did my hole go", "bring back a missing hole", "roll forward to the end", "why is part of my design grey", "next feature", "previous feature", "missing cut"],
     "group": "Everyday",
     "title": "Design History and rollback",
     "goal": "Find a missing hole before you cut a second one.",
     "steps": [
-      "On a copy with a hole as the last feature, find the end of Design History. What did the block look like first?",
-      "Close Measure. Choose Previous feature once. Check the position count and the block. Choose Next feature.",
-      "Check the count is back at the end. Measure the rim. Right-click the hole and choose Trace dependencies to find its inputs."
+      "Find the cut and the marker in Design History. A step after the marker is still in the file. Can you see the block without the cut?",
+      "Close Measure. On a copy, use Next feature to pass the cut. If already at the end, right-click the cut, Roll back before it, then step forward.",
+      "Compare with Roll forward to end. The number of steps should stay the same. For a through-hole inspect both ends and measure the rim."
     ],
-    "fix": "An inactive later entry can look like lost work. Restore the end of history before recreating the hole.",
+    "fix": "Read the first error after a refused move. A suppressed cut stays skipped. If the entire block is missing, check the eye under Bodies.",
     "change": "If a fillet follows the hole, which details are visible one step before the fillet?",
     "art": "history",
     "answer": "The block and bore remain. The rounded edge has not yet been applied at that position."

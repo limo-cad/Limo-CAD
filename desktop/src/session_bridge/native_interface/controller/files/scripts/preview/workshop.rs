@@ -183,6 +183,8 @@ impl Sheet {
             "B5i" if step == Some(5) => &["HighPad", "FixedCover", "LooseCover"],
             "B5i" if step == Some(3) => &["StepStand", "ThickerBridge"],
             "B5i" => &["StepStand"],
+            "B5" if matches!(step, Some(4 | 5)) => &["LooseCover", "FixedCover"],
+            "B5" => &["OpeningB"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
             "B5c" => &["Maple", "Cedar"],
             "B5g" if step == Some(5) => &["GuideA", "ShoulderPin", "FixedShoulder"],

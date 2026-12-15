@@ -55,6 +55,14 @@
     "A neighbor wants a shelf 25 mm across, 27 deep and 10 thick. Compare B and D. Could the very same shelf work in one cupboard and fail in the other?",
     "D leaves 1 mm. The door is 28 mm from the back. In B it is only 26 mm away. Check the closed position. What more would you need to test the swing?"
   ],
+  "B5": [
+    "A block has one hole. I can make the whole block vanish or leave just the hole missing. Point to two controls you might try. What stays in the list?",
+    "Open OpeningB. Hide Body1 with its eye. Fold Bodies and open it. Bring the block back. Now choose Previous feature once. Which trick moved the count?",
+    "Hold one hand over the block. With the other, point to Hole1. Can a closed eye move the marker? Can a folded list hide a solid?",
+    "The eye hides the whole block at 3/3. At 2/3 the block is there but the cut waits. Choose Next feature. Look at both ends. Measure the rim. Is it 6.1 mm across?",
+    "A helper wants the little step gone but the flat plate still showing. No edits to the shape. Try Spacer and Fixed lip. Will the same eye trick work on both?",
+    "Spacer has two bodies. Hide just the small one. Fixed lip has one body. On its copy, try Previous feature at 4/4. Check the plate. Can Next feature bring the lip back?"
+  ],
   "B5c": [
     "The cut starts at the dot and follows the arrow. Add 1 mm on top. Which axle paths stay open? Point to one, both or neither before you try.",
     "On copies, trace Hole1. Follow Needs to Extrude1. Set 11.5 mm. Choose Try rebuild. Switch between Original solid and Trial solid. Does the far end change?",

@@ -209,6 +209,23 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 for pair in outline.windows(2) {
                     line(pair[0], pair[1], strip, None);
                 }
+                // Hatch only inside the proposed section. Widening the
+                // silhouette would paint over precisely the gap in question.
+                // Both rectangles share the same 45° lines (x - y = k).
+                let width = inside.distance(end);
+                let lip = depth as f32;
+                let stride = ((width.max(lip) + 6.) / 60.).max(1.);
+                for i in 0..60 {
+                    let k = (i as f32 + 0.5) * stride - 6.;
+                    for (x0, x1, y0) in [(-4., 0., -lip), (0., width, 0.)] {
+                        let lo = f32::max(x0, k + y0);
+                        let hi = f32::min(x1, k + 2.);
+                        if hi > lo {
+                            let at = |x: f32| inside + right * x + up * (x - k);
+                            line(at(lo), at(hi), strip, None);
+                        }
+                    }
+                }
                 // Mark contact only. Two screen-sized dots could fill a
                 // real submillimetre gap and make the floating end look seated.
                 if difference.abs() <= 1e-6 {
