@@ -225,6 +225,7 @@
   },
   {
     "id": "measure_swaps",
+    "questions": ["why does my pin get stuck", "which part is jamming", "should I make the hole bigger", "which pair should I try next"],
     "practice": "C3d",
     "group": "Solid",
     "title": "Swap pins and guides",
@@ -241,6 +242,7 @@
   },
   {
     "id": "measure_sizes",
+    "questions": ["does the pin meet the tolerance", "what if the hole is too small", "can size explain which pins stick", "try different diameters"],
     "practice": "C3d",
     "group": "Solid",
     "title": "Can size alone explain a jam?",
@@ -257,6 +259,7 @@
   },
   {
     "id": "measure_trials",
+    "questions": ["where do I save a fit test", "record which prints fit", "compare printer settings", "log a failed fit"],
     "practice": "C3d",
     "group": "Solid",
     "title": "Record a printed fit trial",

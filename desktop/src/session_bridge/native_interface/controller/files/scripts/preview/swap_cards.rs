@@ -66,8 +66,11 @@ pub(super) fn paint(
             &result,
             12.,
             61,
-            theme.accent,
+            theme.ink,
         );
+        if choice != 0 {
+            card::emphasize(world, widgets, &format!("swap-predict-{i}"));
+        }
     }
     let next = if choice == 0 {
         &q.ask
