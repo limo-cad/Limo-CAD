@@ -1148,13 +1148,15 @@
   },
   {
     "id": "files_stl",
+    "questions": ["export hidden bodies", "will it print a hidden part", "no visible copies", "which copies go to the slicer", "part coordinates"],
+    "practice": "B5",
     "group": "Everyday",
     "title": "STL mesh",
     "goal": "Choose which copies to send to a slicer, and where they sit.",
     "steps": [
-      "Choose File → Export All Bodies as STL. For copies in place, keep Assembled placement. Which view does the order name?",
-      "Compare the current view with a saved print layout. Read the copy numbers. Part coordinates sends each source once in its original position.",
-      "Wrong count? Cancel and check Parts. Otherwise continue to a new file. Confirm millimeters, overall size and the smallest hole in the slicer."
+      "Hide the spacer on a two-body copy. Choose File → Export All Bodies as STL. In Assembled placement, which copies are in the current view?",
+      "Read the count. A saved view uses its saved visibility. Try Part coordinates. It includes hidden source bodies once each. Cancel to compare safely.",
+      "Empty order? Switch views or Cancel and show the body. Before printing, check the copy count, millimeters, size and smallest hole in the slicer."
     ],
     "fix": "Missing color is expected. A 25.4× size error suggests inches. A reader expecting binary STL may reject a precise ASCII mesh. Try 3MF.",
     "change": "If a colored logo matters, which information is missing from this mesh?",

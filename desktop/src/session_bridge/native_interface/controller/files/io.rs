@@ -141,19 +141,39 @@ pub(super) fn layout_has_issues(intent: &ExportIntent) -> bool {
                 .is_some_and(|r| r["issues"].as_array().is_some_and(|v| !v.is_empty())))
 }
 
+pub(super) const EMPTY_STL: &str =
+    "No visible copies. Choose another view or Cancel and show a body in the Browser.";
+
+/// The options dialog has no order until at least one copy resolves.
+/// Keep an empty selection in the dialog so the user can switch views.
+pub(super) fn empty_stl(intent: &ExportIntent) -> bool {
+    intent.format == Format::Stl && intent.stl_contents.is_empty()
+}
+
 /// Resolve the same placements as the STL writer when an export option
 /// changes. Definition scope intentionally bypasses the saved order.
 pub(super) fn stl_contents(engine: &AppState, intent: &ExportIntent) -> Result<String, String> {
     if intent.scope == MeshExportScope::Definition {
-        return Ok(format!(
-            "{} {} at original part coordinates. Saved copy choices do not apply.",
-            intent.body_ids.len(),
-            if intent.body_ids.len() == 1 {
-                "source body"
-            } else {
-                "source bodies"
-            }
-        ));
+        let count = intent.body_ids.len();
+        let noun = if count == 1 {
+            "source body"
+        } else {
+            "source bodies"
+        };
+        let visibility = parse_engine_envelope(engine.engine_call("project_visibility", ""))?;
+        let hidden = visibility["hidden_body_ids"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_u64)
+            .filter(|id| intent.body_ids.contains(&BodyId(*id)))
+            .count();
+        let note = if hidden > 0 {
+            format!("Includes {hidden} hidden in Bodies.")
+        } else {
+            "Each source once, regardless of copy count.".to_owned()
+        };
+        return Ok(format!("{count} {noun} at original coordinates. {note}"));
     }
     let solution: limo_cad_sketch::AssemblySolutionDto =
         serde_json::from_value(parse_engine_envelope(engine.engine_call(
@@ -170,10 +190,7 @@ pub(super) fn stl_contents(engine: &AppState, intent: &ExportIntent) -> Result<S
         .filter(|p| p.visible && intent.body_ids.contains(&p.body_id));
     let count = parts.clone().count();
     if count == 0 {
-        return Ok(
-            "No visible copies. Choose another view or go back and check the selected bodies."
-                .into(),
-        );
+        return Ok(String::new());
     }
     let list = parts
         .take(3)
@@ -185,10 +202,19 @@ pub(super) fn stl_contents(engine: &AppState, intent: &ExportIntent) -> Result<S
     } else {
         String::new()
     };
-    Ok(format!(
-        "{count} {}    {list}{more}",
-        if count == 1 { "copy" } else { "copies" }
-    ))
+    let noun = if count == 1 { "copy" } else { "copies" };
+    let note = if intent
+        .named_view
+        .as_deref()
+        .is_some_and(|name| !name.is_empty())
+    {
+        "Saved visibility applies."
+    } else if intent.occurrence_id.is_some() {
+        "Selection includes visible copies of this body."
+    } else {
+        "Hidden bodies stay out."
+    };
+    Ok(format!("{count} {noun}    {list}{more}\n{note}"))
 }
 
 pub(super) fn view_key(intent: &ExportIntent) -> String {

@@ -196,6 +196,8 @@ Have a learner lay a paper rectangle between a back line and a folded door. Leav
 
 **Try it outside a lesson.** Open a copy of the [saved coupon](../../../../examples/annie/print-fit.limo) with Annie on. Ask which part of the story would disappear if you went back one step. Choose **Previous feature**, then **Ask here → History**. “Where did my hole go?” Look at the marker together. Have the learner choose whether to edit the sketch or move the marker. Choose **Next feature**. The hole reappears without a second cut. Ask how a switched-off step would change the diagnosis. Check the suppression setting before changing dimensions.
 
+**One more order.** “I can see just a plate. Does that tell us what the shop gets?” Hide Body2 in Spacer. Choose **File → Export All Bodies as STL**. Predict before each choice. Assembled placement with the current view has one copy. Part coordinates has both source bodies. Cancel. Now hide the plate too. An empty current view cannot supply a copy. Show just the spacer. One copy again, but which one? Use the body number and size to defend the answer. Restore both eyes. No printer is needed.
+
 ### What has to come first?
 
 Take the outline, block and hole drawings from the activity below. Add a fourth card showing a different part. “Give me a job I can start while I’m waiting for the block.” Let a young builder act out drawing, growing and making a hole. An older builder can shuffle the cards and defend two possible orders. If someone says the hole can come first because they can draw a circle, keep that idea. A sketch can mark a center before a solid exists. Removing material needs material.

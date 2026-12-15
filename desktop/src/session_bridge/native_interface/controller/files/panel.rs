@@ -1394,7 +1394,11 @@ pub(crate) fn synchronize(
                             camera,
                             "export-stl-order",
                             node(x + 16., y + 161., w - 32., 42.),
-                            &intent.stl_contents,
+                            if io::empty_stl(intent) {
+                                io::EMPTY_STL
+                            } else {
+                                &intent.stl_contents
+                            },
                             13.,
                             73,
                         );
@@ -1426,6 +1430,7 @@ pub(crate) fn synchronize(
                     None,
                     picker
                         || worker::busy(world)
+                        || io::empty_stl(intent)
                         || (io::needs_layout_check(intent) && intent.layout_report.is_none())
                         || (intent.bambu.enabled && bambu::check_review(intent).is_err()),
                 )?;

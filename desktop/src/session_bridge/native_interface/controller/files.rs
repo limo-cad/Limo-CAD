@@ -1105,6 +1105,9 @@ fn execute(
             let DialogKind::Export(intent) = dialog.kind else {
                 return Err("Not an export options dialog".into());
             };
+            if io::empty_stl(&intent) {
+                return Err(dialog.error.unwrap_or_else(|| io::EMPTY_STL.into()));
+            }
             io::check_layout_confirmation(&intent)?;
             bambu::check_review(&intent)?;
             io::choose_export(world, handle, services, dialog.receipt, intent)
@@ -1797,6 +1800,12 @@ pub(super) fn request(
                     );
                 }
                 draft.allow_layout_issues = ui["allow_layout_issues"] == true;
+            }
+            if format == io::Format::Stl
+                && draft.scope == limo_cad_export::MeshExportScope::Assembly
+                && io::stl_contents(&services.engine, draft)?.is_empty()
+            {
+                return Err(io::EMPTY_STL.into());
             }
             let path = PathBuf::from(
                 ui["path"]

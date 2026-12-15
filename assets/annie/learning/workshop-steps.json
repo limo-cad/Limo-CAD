@@ -61,7 +61,7 @@
     "Hold one hand over the block. With the other, point to Hole1. Can a closed eye move the marker? Can a folded list hide a solid?",
     "The eye hides the whole block at 3/3. At 2/3 the block is there but the cut waits. Choose Next feature. Look at both ends. Measure the rim. Is it 6.1 mm across?",
     "A helper wants the little step gone but the flat plate still showing. No edits to the shape. Try Spacer and Fixed lip. Will the same eye trick work on both?",
-    "Spacer has two bodies. Hide just the small one. Fixed lip has one body. On its copy, try Previous feature at 4/4. Check the plate. Can Next feature bring the lip back?"
+    "Hide the small body in Spacer. Fixed lip has just one body. Try Previous feature, then Next. Will Export All Bodies as STL include a hidden spacer? Compare both options."
   ],
   "B5c": [
     "The cut starts at the dot and follows the arrow. Add 1 mm on top. Which axle paths stay open? Point to one, both or neither before you try.",

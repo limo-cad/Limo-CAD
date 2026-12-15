@@ -612,6 +612,10 @@ The number in **Pick copies** identifies a placement in the assembly. It can ski
 
 When exporting a saved print layout, compare both quantity and location. For TwoLids, Copy 1 starts at Y = 0 mm and Copy 4 starts at Y = 28 mm. An STL reader sees the translated vertices. A 3MF reader must apply the build transform. Both files can represent one lid with two holes even if a reader ignores its placement. For STL, Limo writes binary only when the vertex coordinates are exact in single precision. The writer uses ASCII for coordinates that need more precision. Confirm units and position in the receiving application.
 
+### Does the eye change an STL?
+
+On a copy of [Spacer](../../examples/annie/LooseCover.limo), hide Body2. In **File → Export All Bodies as STL** the current view includes the plate alone. **Part coordinates** includes both original bodies, even the hidden spacer. Return to **Assembled placement** to choose a view. A saved view uses its own visibility. For the current view, cancel and hide Body1 too. With no visible copy the dialog keeps **Continue** disabled. Cancel and show Body2 alone. The count is one again, this time the spacer. Restore both eyes when done. A sketch outline can remain after hiding the solid.
+
 ### Why would this STL contain five parts?
 
 Open [StarOrder](../../examples/annie/two-pins/StarOrder.limo) and choose **File → Export All Bodies as STL**. You can compare the following choices without writing a file. Start with **Assembled placement**.
