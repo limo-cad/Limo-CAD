@@ -18,9 +18,9 @@ pub(crate) enum Action {
 // Keep the two independent intervals before the section union hides
 // their shared length. Each is a sample on this line in source space.
 #[derive(Clone, Copy)]
-pub(super) enum PairProbe {
-    One,
-    Both([[f64; 2]; 2]),
+pub(super) struct PairProbe {
+    rows: [Option<[f64; 2]>; 2],
+    next: Option<f64>,
 }
 
 impl PairProbe {
@@ -37,17 +37,43 @@ impl PairProbe {
             return None;
         }
         // Combine has already checked that the plane and probe coincide.
-        match (a.probe_spans.as_slice(), b.probe_spans.as_slice()) {
-            ([a], [b]) => Some(Self::Both([[a.start_mm, a.end_mm], [b.start_mm, b.end_mm]])),
-            ([_], []) | ([], [_]) => Some(Self::One),
+        let span = |r: &SectionReview| match r.probe_spans.as_slice() {
+            [s] => Some(Some([s.start_mm, s.end_mm])),
+            [] => Some(None),
             _ => None,
+        };
+        let rows = [span(a)?, span(b)?];
+        if rows == [None, None] {
+            return None;
         }
+        // Propose a new line from the two outlines, never infer a hit
+        // from their bounding boxes. The next cut has to establish that.
+        let next = a
+            .bounds_mm
+            .zip(b.bounds_mm)
+            .and_then(|([_, l1, _, h1], [_, l2, _, h2])| {
+                let lo = l1.max(l2);
+                let hi = h1.min(h2);
+                if lo >= hi {
+                    return None;
+                }
+                let target = if rows.contains(&None) {
+                    lo.midpoint(hi)
+                } else if h1 != h2 {
+                    h1.midpoint(h2)
+                } else if l1 != l2 {
+                    l1.midpoint(l2)
+                } else {
+                    at.midpoint(hi)
+                };
+                (target.is_finite() && target != at).then_some(target)
+            });
+        Some(Self { rows, next })
     }
 
     fn separation(self) -> Option<f64> {
-        let Self::Both([[l1, h1], [l2, h2]]) = self else {
-            return None;
-        };
+        let [l1, h1] = self.rows[0]?;
+        let [l2, h2] = self.rows[1]?;
         // Also handles one interval completely inside the other.
         Some(l1.max(l2) - h1.min(h2))
     }
@@ -71,14 +97,14 @@ impl PairProbe {
     }
 
     pub(super) fn message(self, axis: &str) -> String {
-        match self {
-            Self::One => format!("{}\nMove the probe or plane.", self.result()),
-            Self::Both([[l1, h1], [l2, h2]]) => format!(
+        match self.rows {
+            [Some([l1, h1]), Some([l2, h2])] => format!(
                 "{} on this line\nAlong {axis} ≈ {} and {} mm",
                 self.result(),
                 number(h1 - l1),
                 number(h2 - l2)
             ),
+            _ => format!("{}\nMove the probe or plane.", self.result()),
         }
     }
 }
@@ -104,6 +130,19 @@ impl Line {
             spans: r.probe_spans.clone(),
             pair: state.pair,
         })
+    }
+
+    fn other_height(&self) -> f64 {
+        if let Some(next) = self.pair.and_then(|pair| pair.next) {
+            return next;
+        }
+        let [_, low, _, high] = self.bounds;
+        let mid = low.midpoint(high);
+        if self.request.probe_mm == Some(mid) {
+            mid.midpoint(high)
+        } else {
+            mid
+        }
     }
 
     fn position(&self) -> String {
@@ -332,13 +371,13 @@ pub(crate) struct LastCut {
     pub(crate) title: String,
     pub(crate) observation: String,
     pub(crate) action: String,
-    single: Option<Line>,
+    line: Line,
+    bodies: String,
 }
 
 impl LastCut {
     pub(crate) fn single_probe(&self) -> Option<(&SectionReviewRequest, &[SectionSpan])> {
-        let line = self.single.as_ref()?;
-        Some((&line.request, &line.spans))
+        (!self.bodies.contains(',')).then_some((&self.line.request, &self.line.spans))
     }
 }
 
@@ -353,6 +392,7 @@ pub(crate) enum Trial {
     Depth(f64),
     Center(f64),
     OffCenter(f64),
+    Compare,
 }
 
 pub(crate) fn try_line(
@@ -360,10 +400,12 @@ pub(crate) fn try_line(
     receipt: &DocumentReceipt,
     trial: Trial,
 ) -> Result<Value, String> {
-    let line = last_cut(world, receipt)
-        .and_then(|c| c.single.as_ref())
-        .cloned()
-        .ok_or("Take a new section of one body first")?;
+    let cut = last_cut(world, receipt).ok_or("Take a new section first")?;
+    if cut.bodies.contains(',') != matches!(trial, Trial::Compare) {
+        return Err("Check the selected section bodies again".into());
+    }
+    let line = cut.line.clone();
+    let bodies = cut.bodies.clone();
     // Closing the panel drops the preview but retains the exact input strings,
     // including unit suffixes. Change one field and keep the others untouched.
     let mut state = world
@@ -374,7 +416,7 @@ pub(crate) fn try_line(
         .ok_or("The section changed. Inspect the current part again.")?;
     let request = state.request(state.units)?;
     let saved = &line.request;
-    if state.body.contains(',')
+    if state.body != bodies
         || request.body_id != saved.body_id
         || request.plane != saved.plane
         || request.offset_mm != saved.offset_mm
@@ -384,6 +426,7 @@ pub(crate) fn try_line(
         return Err("Take a new probe reading before comparing".into());
     }
     let (field, mm) = match trial {
+        Trial::Compare => (Field::Probe, line.other_height()),
         Trial::Depth(value) => (Field::Offset, value),
         Trial::Center(value) | Trial::OffCenter(value) => (Field::Probe, value),
     };
@@ -465,7 +508,8 @@ pub(super) fn remember(world: &mut World) {
             revision: state.revision,
         },
         generation: state.generation,
-        single: (!state.body.contains(',')).then_some(line),
+        line,
+        bodies: state.body.clone(),
         title: note.title.clone(),
         observation,
         action: note.ask.clone(),
@@ -539,8 +583,11 @@ pub(super) fn paint(
                 let pos = |mm: f64| width * ((mm - lo) / (hi - lo)) as f32;
                 // Keep the same scale as the union, with separate lanes
                 // so one body can visibly run past the start of the other.
-                if let Some(PairProbe::Both(intervals)) = line.pair {
-                    for (i, [start, end]) in intervals.into_iter().enumerate() {
+                if let Some(pair) = line.pair {
+                    for (i, interval) in pair.rows.into_iter().enumerate() {
+                        let Some([start, end]) = interval else {
+                            continue;
+                        };
                         state.widgets.panel(
                             world,
                             camera,

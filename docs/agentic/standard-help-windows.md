@@ -331,6 +331,8 @@ With Annie off open [Cupboard A](../../examples/annie/cupboard/CupboardA.limo) o
 - B has 27 mm of shelf and 4 mm of door. Together they occupy 30 mm because they overlap by 1 mm. **Compare** draws one bar per body on the same scale.
 - Choose **Keep line**. In **Controls** set Probe Z to **11 mm** and compare again. Only the door crosses that line. Can you still see the overlap on the kept line? Choose **Restore**. Changing the body selection clears the comparison.
 
+With Annie on, close the view on the lower line. Choose **Ask here → Last section → Compare lines**. On B and D expect Compare to keep Z 5 and try Z 11. Predict how many bars will remain. Close on the new line and try **Compare lines** again to test Z 5. The suggested height comes from the two section outlines. Only a fresh cut can tell which bodies it crosses.
+
 A paired reading needs a single sampled interval per body. Complex sections can still show combined material. This checks the source shapes at the chosen coordinates. Close Section Analysis and check the whole pair in **Assembly → Inspect** at the required pose before deciding. A closed pose leaves the rest of the swing unresolved.
 
 ### Keep an edit after a save refusal
