@@ -2384,8 +2384,15 @@ fn compare_angle(
                     side.occurrence_id,
                 );
                 upright.up = (pose.rotation * Vec3::Z).to_array();
-                measure::pick_camera(world, side, upright, false)
-                    .ok_or("Ask about the finished fillet again")?
+                let mut profile = measure::pick_camera(world, side, upright, false)
+                    .ok_or("Ask about the finished fillet again")?;
+                // The generic face view allows for the full depth of the solid.
+                // This view is square to a wall. Leave room for the opposite
+                // sharp edge, but bring the small rounds into view.
+                let center = Vec3::from_array(profile.target);
+                let eye = Vec3::from_array(profile.position);
+                profile.position = center.lerp(eye, 0.55).to_array();
+                profile
             } else {
                 session
                     .answers

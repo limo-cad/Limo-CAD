@@ -16,12 +16,12 @@ fn component_selection(panel: &FeaturePanel, field: F) -> bool {
         })
 }
 
-fn hint(panel: &FeaturePanel, field: F) -> &'static str {
+fn hint(panel: &FeaturePanel, field: F) -> &str {
     match field {
         F::Source if panel.kind == K::Extrude => "Click a closed sketch region or an existing planar solid face. Picking one source type clears the other.",
         F::Source if panel.kind == K::Loft => "Click profiles in the order they should be connected. Selected sections are highlighted in the model.",
         F::Source => "Selected regions are highlighted in the model. Click this field to change them.",
-        F::Edges => "Click edges on one body to add or remove them from the selection.",
+        F::Edges => panel.presentation.edge_ends.as_deref().unwrap_or("Pick edges on one body. Click again to remove an edge."),
         F::HoleSupport => "Select a planar face for the hole direction.",
         F::HolePositions => "Face picks update the selected free position. Sketch points add linked positions; pick one again to remove it.",
         F::Cylinder => "Choose an exterior cylinder; hole walls are rejected.",
@@ -140,6 +140,11 @@ pub(super) fn render(
     *y += 20.;
     let card_height = card_height(panel, row.field, inner);
     let mut control = InterfaceControl::button(panel.kind.group(), &row.label);
+    if row.field == F::Edges {
+        if let Some(location) = &panel.presentation.edge_ends {
+            control.label.push_str(&format!(" · {location}"));
+        }
+    }
     control.disabled = !row.enabled;
     control.selected = Some(active);
     widget(

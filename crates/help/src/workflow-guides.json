@@ -982,6 +982,23 @@
     "answer": "Use the isolated example preview. Running a script is a separate decision with a document target."
   },
   {
+    "id": "edge_ends",
+    "group": "Solid",
+    "practice": "B5h",
+    "title": "Pick the right rim for Fillet or Chamfer",
+    "goal": "Soften a lip but keep the base square. A fillet makes a curve. A chamfer cuts a flat bevel. Either can change the wrong end.",
+    "questions": ["round the top edges", "round the wrong edge", "fillet the rim", "fillet failed", "chamfer the wrong side", "remove an edge", "panel covers my part", "move feature panel", "which four edges", "tangent chain", "keep the bottom sharp"],
+    "steps": [
+      "On a fresh block, point to the edges that must stay sharp. From Refine choose Fillet or Chamfer. Use Move left or Move right below the fields if a corner is hidden.",
+      "Leave Tangent chain off. Pick one top edge. On a plain block, read the part Z under Edges. Pick the same edge again to remove it.",
+      "Pick all four around the top. Check for any bottom or upright picks. For Fillet on the 14 mm practice block, use Radius 2 mm. Choose OK and inspect from Front."
+    ],
+    "fix": "Wrong edge? Click the Edges card and pick it again. If the size fails, try one edge and a smaller value. Cancel leaves history alone. After OK use Undo to start over.",
+    "change": "One bottom edge slips into your four picks. Will reducing the radius put that round on the top? What could Tangent chain change?",
+    "answer": "The radius changes the curve on the same edge. Replace the bottom pick. A chain can follow smoothly joined edges beyond your picks. Inspect both ends after OK.",
+    "art": "edge_ends"
+  },
+  {
     "id": "script_source",
     "practice": "B5h",
     "group": "Everyday",

@@ -190,17 +190,26 @@ fn synchronize_owned(
         *state = PanelWidgets::default();
         // A history edit already has a profile. Leave the centre of the
         // viewport clear on compact windows without moving the camera.
-        state.left = area.x < 720.
+        // An edge pick needs the full rim, including the far right edge.
+        // On a narrow viewport place this panel over the Browser first.
+        state.left = area.x < 820.
             && panel.as_ref().is_some_and(|p| {
                 matches!(
                     p.kind,
-                    super::SolidFormKind::Extrude | super::SolidFormKind::Hole
+                    super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
                 )
             })
-            && world
-                .get_resource::<super::NativeFeature>()
-                .and_then(|s| s.editor.as_ref())
-                .is_some_and(|e| e.form.is_feature_edit());
+            || area.x < 720.
+                && panel.as_ref().is_some_and(|p| {
+                    matches!(
+                        p.kind,
+                        super::SolidFormKind::Extrude | super::SolidFormKind::Hole
+                    )
+                })
+                && world
+                    .get_resource::<super::NativeFeature>()
+                    .and_then(|s| s.editor.as_ref())
+                    .is_some_and(|e| e.form.is_feature_edit());
     }
     let Some(mut panel) = panel else {
         return Ok(());
@@ -247,6 +256,11 @@ fn synchronize_owned(
         .and_then(|s| s.editor.as_ref())
         .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
     let can_try = edit.is_some();
+    let edge_help = !can_try
+        && matches!(
+            panel.kind,
+            super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
+        );
     let views = edit.and_then(super::Editor::trial_views);
     let compares_end = edit.is_some_and(super::Editor::compares_end);
     let end = edit.and_then(super::Editor::displayed_end);
@@ -415,13 +429,37 @@ fn synchronize_owned(
             } else {
                 10.
             },
-            width - if can_try { 197. } else { 77. },
+            width
+                - if can_try {
+                    197.
+                } else if edge_help {
+                    110.
+                } else {
+                    77.
+                },
             28.,
         ),
         theme,
         &assets,
         true,
     );
+    if edge_help {
+        let mut help = InterfaceControl::button(panel.kind.group(), "Help choosing edges");
+        help.disabled = panel.busy;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "edit-help",
+            root,
+            camera,
+            help,
+            node(width - 68., 6., 28., 28.),
+            super::super::controller::files::edge_help(),
+            theme,
+            &assets,
+        )?;
+    }
     if can_try {
         let mut help = InterfaceControl::button(
             panel.kind.group(),
@@ -1092,7 +1130,10 @@ fn synchronize_owned(
     ));
     let can_move = matches!(
         panel.kind,
-        super::SolidFormKind::Extrude | super::SolidFormKind::Hole
+        super::SolidFormKind::Extrude
+            | super::SolidFormKind::Hole
+            | super::SolidFormKind::Fillet
+            | super::SolidFormKind::Chamfer
     ) && width >= 208.;
     let button_space = if can_move { width - 40. } else { width };
     let apply_width = footer_button_width(

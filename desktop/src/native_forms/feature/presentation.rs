@@ -13,6 +13,7 @@ pub(crate) struct SolidFormPresentation {
     pub references: HashMap<SolidField, ReferencePresentation>,
     pub operation_hint: Option<&'static str>,
     pub automatic_hint: Option<&'static str>,
+    pub edge_ends: Option<String>,
     pub auto_focus: Option<(SolidField, String)>,
     pub units: String,
 }
@@ -116,6 +117,7 @@ impl SolidForm {
         use SolidFormKind as K;
         let fields = self.fields(model);
         let mut result = SolidFormPresentation {
+            edge_ends: self.edge_ends(model),
             units: json!(model.document.settings.units)
                 .as_str()
                 .unwrap()
