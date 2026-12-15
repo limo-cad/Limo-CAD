@@ -3,6 +3,7 @@
 use super::super::controller::worker;
 use super::*;
 use bevy::math::{DQuat, DVec3};
+use limo_cad_occt::measurement::{MeasurementRequest, MeasurementSelection, MeasurementTarget};
 use std::collections::BTreeMap;
 
 pub(super) struct Trial {
@@ -76,7 +77,41 @@ fn mm(n: f64) -> String {
         .to_owned()
 }
 
-fn compare(before: &ViewportModel, after: &ViewportModel) -> Vec<String> {
+// One body, one copy. Measure the solid itself to catch an internal
+// detail even when all six outside limits stay the same.
+fn volume(engine: &AppState, frame: &ViewportModel) -> Option<f64> {
+    let [body] = frame.document.scene.bodies.as_slice() else {
+        return None;
+    };
+    let occurrence_id = match frame.instance_body_poses.as_slice() {
+        [p] if p.visible && p.body_id == body.id => Some(p.occurrence_id.0),
+        [] => None,
+        _ => return None,
+    };
+    let request = MeasurementRequest {
+        selections: vec![MeasurementSelection {
+            body_id: body.id,
+            occurrence_id,
+            target: MeasurementTarget::Body,
+        }],
+    };
+    let v = engine
+        .prepare_measurement_review(&request)
+        .ok()?
+        .inspect()
+        .ok()?
+        .report()
+        .selections
+        .first()?
+        .volume?;
+    (v.is_finite() && v > 0.).then_some(v)
+}
+
+fn compare(
+    before: &ViewportModel,
+    after: &ViewportModel,
+    names: &HashMap<BodyId, String>,
+) -> Vec<String> {
     let (Some(old), Some(new)) = (bounds(before), bounds(after)) else {
         return vec!["The display mesh is incomplete.".into()];
     };
@@ -94,7 +129,16 @@ fn compare(before: &ViewportModel, after: &ViewportModel) -> Vec<String> {
             if range(a) == range(&b) {
                 continue;
             }
-            let label = copy.map_or_else(|| format!("B{id}"), |c| format!("B{id} · copy {c}"));
+            let label = names
+                .get(&BodyId(id))
+                .cloned()
+                .unwrap_or_else(|| format!("B{id}"));
+            let label = match copy {
+                Some(c) if old.keys().filter(|(b, _)| *b == id).nth(1).is_some() => {
+                    format!("{label} · copy {c}")
+                }
+                _ => label,
+            };
             lines.push(format!(
                 "{label}   {axis}    {}  →  {}",
                 range(a),
@@ -134,21 +178,71 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
     let (op, args) = editor
         .form
         .trial_payload(&editor.snapshot.model(editor.form.parameter_sketch()))?;
+    let names = before
+        .document
+        .scene
+        .bodies
+        .iter()
+        .filter_map(|b| {
+            let feature = editor
+                .snapshot
+                .document
+                .features
+                .iter()
+                .find(|f| f.id == b.feature_id)?;
+            let name = feature
+                .name
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            if name.is_empty() {
+                return None;
+            }
+            Some((
+                b.id,
+                if name.chars().count() > 16 {
+                    format!(
+                        "{}… · B{}",
+                        name.chars().take(13).collect::<String>(),
+                        b.id.0
+                    )
+                } else {
+                    format!("{name} · B{}", b.id.0)
+                },
+            ))
+        })
+        .collect();
     let generation = editor.form.edit_generation();
     let form_id = editor.id;
     let receipt = editor.snapshot.receipt.clone();
     worker::enqueue_document_io(
         world,
         "trial_feature_rebuild".into(),
-        move |_, guard| {
-            guard.validate()?;
+        move |services, guard| {
+            let original =
+                with_receipt(&services.bridge, &services.engine, &receipt.owner, |now| {
+                    if now != receipt {
+                        return Err("The model changed. Reopen the feature.".into());
+                    }
+                    guard.validate()?;
+                    Ok(volume(&services.engine, &before))
+                })?;
             let value = match stage.rehearse(op, &args) {
-                Ok((after, solved, later)) => {
-                    let mut lines = vec![format!("Trial only · Later steps in range: {later}")];
+                Ok((copy, solved, later)) => {
+                    let after = model_snapshot(&copy);
+                    let mut lines = vec![match later {
+                        0 => "Trial only · Last active step".to_owned(),
+                        1 => "Trial only · Includes one later step".to_owned(),
+                        n => format!("Trial only · Includes {n} later steps"),
+                    }];
                     if solved {
                         lines.push("Mesh limits (mm)   ·   Now → Trial".into());
-                        lines.extend(compare(&before, &after));
-                        lines.push("Use Measure for gaps in this pose.".into());
+                        lines.extend(compare(&before, &after, &names));
+                        if let (Some(a), Some(b)) = (original, volume(&copy, &after)) {
+                            lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
+                        } else if after.document.scene.bodies.len() > 1 {
+                            lines.push("Measure gaps after applying.".into());
+                        }
                     } else {
                         lines.push("Solids rebuilt. Check the joint solution.".into());
                         lines.push("Check the mounting faces in Assembly.".into());
