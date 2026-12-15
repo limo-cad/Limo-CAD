@@ -1,5 +1,6 @@
 //! A solid-volume comparison. Never infer a density from color, family or infill.
 use super::*;
+use crate::session_bridge::native_interface::workspace::DocumentReceipt;
 use limo_cad_core::{MaterialDetails, PhysicalDimension};
 use limo_cad_occt::measurement::{MeasurementRequest, MeasurementTarget};
 
