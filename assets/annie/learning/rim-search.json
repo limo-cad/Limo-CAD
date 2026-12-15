@@ -1,4 +1,13 @@
 {
+  "foot": {
+    "top": 19,
+    "bottoms": [9, 6],
+    "shelves": [9, 6, 8],
+    "prompt": "A and B have the same top. Set the shelf below them.",
+    "level": "touches",
+    "space": "gap",
+    "crossing": "overlap"
+  },
   "waiting": "Side view before rounding. Pick a height in mm.",
   "top": "Four whole edges at the top. Which ones are hidden in this view?",
   "bottom": "Four whole edges underneath. Is that the end you meant?",

@@ -140,6 +140,14 @@ static SHEETS: &[Sheet] = &[
     sheet!("F1c", None, None),
 ];
 impl Sheet {
+    fn visible_samples(&self, library: &Library) -> &'static [&'static str] {
+        if self.key == "B5h" && library.step == Some(5) && rim_search::neither(library.pad) {
+            &["FootA", "FootB", "FootC"]
+        } else {
+            self.samples(library.step)
+        }
+    }
+
     fn offers_kit(&self) -> bool {
         self.recipe.is_none() && !self.samples(None).is_empty()
     }
@@ -464,7 +472,7 @@ pub(super) fn choose(
                 return Err("Finish the current save first".into());
             }
             if !sheet(i)?
-                .samples(world.resource::<Library>().step)
+                .visible_samples(world.resource::<Library>())
                 .contains(&name)
             {
                 return Err("Choose a model on this step".into());
@@ -1319,7 +1327,7 @@ pub(super) fn paint(
                 .get_resource::<Library>()
                 .and_then(|l| l.step)
                 .filter(|_| readable);
-            let samples = entry.samples(step);
+            let samples = entry.visible_samples(world.resource::<Library>());
             let extra = if samples.is_empty() { 0. } else { 32. };
             let h = (available - 152. - extra)
                 .min((width - 58.) * 22. / 17.)
@@ -1502,7 +1510,11 @@ pub(super) fn paint(
                         world,
                         widgets,
                         camera,
-                        "Foot script",
+                        if samples.len() > 2 {
+                            "Script"
+                        } else {
+                            "Foot script"
+                        },
                         Choice::FootScript(i),
                         rect(x + samples.len() as f32 * pitch, model_y, pitch - 4., 28.),
                     )?;
