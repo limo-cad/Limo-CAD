@@ -1461,6 +1461,21 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
     let mut vars = Vec::new();
     let keys = match edit {
         R::Predict => ["edit_predict", "edit_stage", "edit_try"],
+        R::MissedHole => ["edit_miss", "edit_offsets", "edit_relocate"],
+        R::MovedBore {
+            axis,
+            from,
+            to,
+            diameter,
+        } => {
+            vars.extend([
+                ("{axis}", axis.to_string()),
+                ("{from}", reading(from)),
+                ("{to}", reading(to)),
+                ("{diameter}", reading(diameter)),
+            ]);
+            ["edit_slid", "edit_footprint", "edit_relocate"]
+        }
         R::EmptyHole => ["edit_empty", "edit_cover", "edit_retry"],
         R::FixField | R::Stopped => ["edit_stopped", "edit_cause", "edit_retry"],
         R::Unsolved => ["edit_joint", "edit_stage", "edit_retry"],

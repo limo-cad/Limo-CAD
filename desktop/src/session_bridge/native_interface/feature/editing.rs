@@ -6,6 +6,8 @@ use std::sync::{
     Arc, Mutex,
 };
 
+pub(super) const MISSED_HOLE: &str =
+    "No material removed. Check U and V from the plane zero, or reverse the cut.";
 pub(super) const EMPTY_HOLE: &str =
     "This hole leaves no faces on its body. Reduce the diameter or change the depth.";
 
@@ -141,6 +143,28 @@ impl Stage {
         self.usable.store(true, Ordering::Release);
         Ok(())
     }
+    // Inspect the selected target at the input cursor. Comparing with the
+    // old finished part would reject intentional moves of the same cutter.
+    fn cut_input(&self, args: &Value) -> Option<(BodyId, usize, f64)> {
+        let id = BodyId(args["hole"]["body_id"].as_u64()?);
+        let enabled = self.engine.with_document(|doc| {
+            doc.features()
+                .features
+                .get(self.input_index)
+                .is_some_and(|f| f.id.0 == self.feature_id && !f.suppressed)
+        });
+        if !enabled || self.input_index >= self.restore_index {
+            return None;
+        }
+        let scene = self.engine.solid_scene_snapshot();
+        let target = scene.bodies.iter().find(|b| b.id == id)?;
+        Some((
+            id,
+            target.faces.len(),
+            trial::body_volume(&self.engine, id, None)?,
+        ))
+    }
+
     pub(super) fn prepare_commit(
         &self,
         operation: &str,
@@ -150,17 +174,43 @@ impl Stage {
             return Err("Reopen the feature: its prepared model is no longer available".into());
         }
         let result = (|| {
+            let input = if operation == "solid_edit_hole" {
+                self.cut_input(arguments)
+            } else {
+                None
+            };
             let prior_errors = self.engine.solid_scene_snapshot().errors.clone();
             let result =
                 super::super::super::dispatch_inbox_on_engine(&self.engine, operation, arguments)?;
-            let result =
-                if self.create_split {
-                    result
+            let at = |index| {
+                parse_engine_envelope(
+                    self.engine
+                        .solid_set_rollback(&json!({"rollback_index":index}).to_string()),
+                )
+            };
+            let result = if let Some((id, faces, volume)) = input {
+                // Check this step alone, before a later feature can mask it.
+                let cut = at(self.input_index + 1)?;
+                let scene = self.engine.solid_scene_snapshot();
+                if scene.errors.is_empty()
+                    && scene
+                        .bodies
+                        .iter()
+                        .any(|b| b.id == id && b.faces.len() == faces)
+                    && trial::body_volume(&self.engine, id, None) == Some(volume)
+                {
+                    return Err(MISSED_HOLE.into());
+                }
+                if self.restore_index == self.input_index + 1 {
+                    cut
                 } else {
-                    parse_engine_envelope(self.engine.solid_set_rollback(
-                        &json!({"rollback_index":self.restore_index}).to_string(),
-                    ))?
-                };
+                    at(self.restore_index)?
+                }
+            } else if self.create_split {
+                result
+            } else {
+                at(self.restore_index)?
+            };
             let scene = self.engine.solid_scene_snapshot();
             let errors: Vec<_> = scene
                 .errors

@@ -209,6 +209,79 @@ pub(in super::super) fn single_bore(scene: &limo_cad_solid::SolidSceneDto) -> Op
     })
 }
 
+/// Compare actual through openings in one source part. Only report a
+/// translation when one complete pair of rims changed and the other
+/// pairs still coincide. Rebuilt edge IDs need not survive the edit.
+pub(in super::super) fn moved_bore(
+    before: &limo_cad_solid::SolidSceneDto,
+    after: &limo_cad_solid::SolidSceneDto,
+) -> Option<(char, f64, f64, f64)> {
+    const EPS: f64 = 1e-6;
+    let [a] = before.bodies.as_slice() else {
+        return None;
+    };
+    let [b] = after.bodies.as_slice() else {
+        return None;
+    };
+    if a.id != b.id || !before.errors.is_empty() || !after.errors.is_empty() {
+        return None;
+    }
+    let changed = |body: &BodyDto, other: &BodyDto| {
+        // Keep the optional comparison bounded on dense patterns.
+        if !body.display_warnings.is_empty() || body.edges.len() > 1024 || other.edges.len() > 1024
+        {
+            return None;
+        }
+        let mut ends = Vec::new();
+        for edge in &body.edges {
+            let Some(c) = edge.circle.filter(|c| c.closed) else {
+                continue;
+            };
+            let center = |p: Point3Dto| DVec3::new(p.x, p.y, p.z);
+            let origin = center(c.center);
+            if other.edges.iter().filter_map(|e| e.circle).any(|d| {
+                d.closed
+                    && (c.radius - d.radius).abs() < EPS
+                    && origin.distance(center(d.center)) < EPS
+            }) {
+                continue;
+            }
+            if ends.len() == 2 || !matches!(channel(body, edge), Some(Channel::Exit(_))) {
+                return None;
+            }
+            ends.push((origin, &edge.key, c.radius));
+        }
+        let [(p, k, r), (q, l, _)] = ends.as_slice() else {
+            return None;
+        };
+        body.faces
+            .iter()
+            .any(|face| {
+                face.cylinder.is_some() && face.edge_keys.contains(k) && face.edge_keys.contains(l)
+            })
+            .then_some((*p, *q, 2. * r))
+    };
+    let (p, q, diameter) = changed(a, b)?;
+    let (r, s, size) = changed(b, a)?;
+    if (size - diameter).abs() > EPS {
+        return None;
+    }
+    let delta = ((r + s) - (p + q)) * 0.5;
+    let i = (0..3).find(|&j| delta[j].abs() >= EPS)?;
+    if (p[i] - q[i]).abs() > EPS || (r[i] - s[i]).abs() > EPS {
+        return None;
+    }
+    let mut slide = DVec3::ZERO;
+    slide[i] = delta[i];
+    let fits = |a: DVec3, b: DVec3| (a + slide).distance(b) < EPS;
+    ((fits(p, r) && fits(q, s)) || (fits(p, s) && fits(q, r))).then_some((
+        ['X', 'Y', 'Z'][i],
+        p[i],
+        r[i],
+        diameter,
+    ))
+}
+
 // Follow exact edge incidence, not tessellation, a Hole request, the view
 // direction, or a second circle found elsewhere in the body. The foot of a
 // raised post also produces an inner wire. Its wall runs OUT of the face.

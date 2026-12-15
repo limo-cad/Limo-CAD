@@ -277,6 +277,31 @@
       "observation": "Try rebuild checks a copy up to your history marker.",
       "action": "Close this answer. Change one field and click Try rebuild before pressing Enter."
     },
+    "edit_miss": {
+      "title": "Where did the cut go?",
+      "observation": "I found no loss of material at this step. The hole may be off the part, in empty space or pointing away.",
+      "action": "Look at Start. Does the circle reach solid material? Check both sides."
+    },
+    "edit_offsets": {
+      "title": "Where did you start?",
+      "observation": "U and V count from the plane’s zero. A distance from the edge can put the hole right off the part.",
+      "action": "Read Zero and Start together. Which way does positive U go?"
+    },
+    "edit_relocate": {
+      "title": "Try one move",
+      "observation": "Pick a place that must stay solid. A small hole can get in the way there.",
+      "action": "Change one offset. Try rebuild. Find both ends and measure from a known edge."
+    },
+    "edit_slid": {
+      "title": "What moved?",
+      "observation": "Both ends of the {diameter} mm hole went from {axis} {from} to {axis} {to} mm in the part.",
+      "action": "Where would a pin go now? Is there room for everything that rests on the plate?"
+    },
+    "edit_footprint": {
+      "title": "Same amount, different place",
+      "observation": "The solid volumes read the same here. A hole can move without taking away any more material.",
+      "action": "Cover the old spot. Now cover the new one. Which spot needs support?"
+    },
     "edit_empty": {
       "title": "Where would the rim go?",
       "observation": "That cut took away the whole body in the copy. Your part is still here.",
