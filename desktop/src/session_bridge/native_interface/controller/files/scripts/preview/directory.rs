@@ -561,7 +561,7 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
-        let planes = if id == "measure_planes" && step < 3 {
+        let faces = if id == "measure_planes" && step < 3 {
             world
                 .resource::<Files>()
                 .script
@@ -572,6 +572,8 @@ pub(super) fn paint(
         } else {
             None
         };
+        let planes = faces.and_then(Result::ok);
+        let retry = faces.and_then(Result::err);
         let rim = if id == "measure_wall" && step < 3 {
             world
                 .resource::<Files>()
@@ -636,6 +638,8 @@ pub(super) fn paint(
                     "What limits travel here? Check the width and the path separately."
                 } else if id=="measure_planes" && step==4 {
                     "A rigid cover must rest level on two pads. Which dimension sets the step underneath?"
+                } else if retry.is_some() {
+                    "Are you checking a gap, an angle or the height of one part?"
                 } else if planes.is_some() {
                     "Can the shortest line meet both of your faces at a right angle?"
                 } else if rim.is_some() {
@@ -667,6 +671,17 @@ pub(super) fn paint(
             depth.draw(world, camera, widgets, [x, top, w, img_h], 61);
             current = depth.label();
             current.as_str()
+        } else if let Some(issue) = retry {
+            widgets.text(
+                world,
+                camera,
+                "measure-face-retry",
+                rect(x, top + 6., w, img_h - 6.),
+                &issue.finding(),
+                13.,
+                61,
+            );
+            "Your two picks   ·   Why History is unavailable"
         } else if let Some(pair) = planes {
             let max = pair.minimum.max(pair.spacing);
             for (i, (label, value, color)) in [
@@ -883,6 +898,7 @@ pub(super) fn paint(
         });
         let local = planes
             .map(|pair| pair.guidance(step))
+            .or_else(|| retry.map(|issue| issue.guidance(step).to_owned()))
             .or_else(|| rim.map(|(r, _)| r.guidance(step)))
             .or(local);
         let local=match (section,prompt) {

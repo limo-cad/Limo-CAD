@@ -285,48 +285,82 @@ pub(super) fn paint(
         )?;
         interface_shell::caption_size(world, b, 12.);
     }
-    let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
-    snap.disabled = matches!(state.filter.as_str(), "body" | "edge" | "face");
-    let snaps = state.snaps && !snap.disabled;
-    snap.field = ControlField::Toggle(snaps);
-    let snap_button = state.widgets.button(
-        world,
-        camera,
-        "measure-snaps",
-        snap,
-        Some(
-            match (
-                (pin_mode || anchor.is_some()) && narrow || compare && (narrow || pin_mode),
-                snaps,
-            ) {
-                (true, true) => "☑ Snaps",
-                (true, false) => "☐ Snaps",
-                (false, true) => "☑ Show snap points",
-                (false, false) => "☐ Show snap points",
-            },
-        ),
-        NativeCommand::Measure(state.generation, Command::SnapPoints),
-        chrome::rect(
-            x + 10.,
-            y + snap_y,
-            if compare {
-                history_x - x - 14.
-            } else {
-                w - if anchor.is_some() {
-                    138.
-                } else if pin_mode {
-                    105.
+    if state.face_pair() {
+        let room = if compare {
+            history_x - x - 14.
+        } else {
+            w - 20.
+        };
+        let each = (room - 4.) * 0.5;
+        for (i, (name, caption)) in [
+            ("Keep first face and pick another", "Keep 1"),
+            ("Keep second face and pick another", "Keep 2"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let b = state.widgets.button(
+                world,
+                camera,
+                &format!("measure-keep-{i}"),
+                InterfaceControl::button("solid/measure", name),
+                Some(caption),
+                NativeCommand::Measure(state.generation, Command::KeepFace(i)),
+                outlined(chrome::rect(
+                    x + 10. + i as f32 * (each + 4.),
+                    y + snap_y,
+                    each,
+                    26.,
+                )),
+                None,
+                MEASURE_CONTENT,
+            )?;
+            interface_shell::caption_size(world, b, 12.);
+        }
+    } else {
+        let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
+        snap.disabled = matches!(state.filter.as_str(), "body" | "edge" | "face");
+        let snaps = state.snaps && !snap.disabled;
+        snap.field = ControlField::Toggle(snaps);
+        let snap_button = state.widgets.button(
+            world,
+            camera,
+            "measure-snaps",
+            snap,
+            Some(
+                match (
+                    (pin_mode || anchor.is_some()) && narrow || compare && (narrow || pin_mode),
+                    snaps,
+                ) {
+                    (true, true) => "☑ Snaps",
+                    (true, false) => "☐ Snaps",
+                    (false, true) => "☑ Show snap points",
+                    (false, false) => "☐ Show snap points",
+                },
+            ),
+            NativeCommand::Measure(state.generation, Command::SnapPoints),
+            chrome::rect(
+                x + 10.,
+                y + snap_y,
+                if compare {
+                    history_x - x - 14.
                 } else {
-                    20.
-                }
-            },
-            26.,
-        ),
-        None,
-        MEASURE_CONTENT,
-    )?;
-    if compare && pin_mode && narrow {
-        interface_shell::caption_size(world, snap_button, 11.);
+                    w - if anchor.is_some() {
+                        138.
+                    } else if pin_mode {
+                        105.
+                    } else {
+                        20.
+                    }
+                },
+                26.,
+            ),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        if compare && pin_mode && narrow {
+            interface_shell::caption_size(world, snap_button, 11.);
+        }
     }
     if let Some((slot, target)) = &anchor {
         let label = if matches!(target, MeasurementTarget::Center { .. }) {
@@ -479,7 +513,7 @@ pub(super) fn paint(
     if row_list.is_empty() {
         let prompt = if state.message.is_empty() {
             match state.filter.as_str(){
-                "face"=>"Pick inside a flat face. Turn the view and pick the opposite face on the same part.",
+                "face"=>"Pick inside a flat face. For a step, pick the other top. For thickness, turn the part and pick the back.",
                 "body"=>"Pick a solid to see its properties. Add another solid to check the gap.",
                 "edge"=>"Pick the rim first. Add a straight edge on the same face to read the narrowest strip.",
                 "vertex"=>"Pick two corners to see the distance between them and the change along each axis.",
@@ -650,8 +684,8 @@ pub(super) fn paint(
             }
         } else if state.planes.is_some() {
             "History shows plane spacing."
-        } else if state.filter == "face" && state.selections.len() == 2 {
-            "For History, pick parallel flats on one part."
+        } else if let Some(problem) = state.face_problem() {
+            problem.hint()
         } else if gate_mode {
             "Gate checks an opening. Pick a second body to measure a gap."
         } else if state.selections.len() == 1 {
