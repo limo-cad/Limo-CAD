@@ -14,8 +14,8 @@ use annie_tutor::{Progress, Step, Topic};
 mod bench;
 #[path = "annie_panel.rs"]
 mod panel;
-pub(super) use bench::hinge_copy;
 pub(crate) use bench::Local;
+pub(super) use bench::{hinge_copy, shelf_depths};
 pub(super) fn reviewing_measurement(world: &World) -> bool {
     bench::reviewing_measurement(world)
 }

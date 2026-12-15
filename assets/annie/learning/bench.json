@@ -1779,10 +1779,25 @@
       "observation": "You expected both. I checked {w} × {d} × {h} mm. The side has its own ruler.",
       "action": "Good thing we tested. What rule would keep a lid square next time?"
     },
+    "book_flush": {
+      "title": "Right at the edge",
+      "observation": "The book and shelf are each {d} mm deep. With both backs lined up, the book reaches the front exactly.",
+      "action": "That leaves no margin. What if the book is a little deeper? Ask about the cupboard depth too."
+    },
+    "book_short": {
+      "title": "The book sticks out",
+      "observation": "Line up the backs. The book needs {need} mm. This shelf is {d} mm deep, so {gap} mm hangs over the front.",
+      "action": "A door can close on an empty shelf. Would you accept that overhang? Try a deeper shelf and check the door again."
+    },
+    "book_supported": {
+      "title": "Inside the front edge",
+      "observation": "The book needs {need} mm front to back. On this {d} mm shelf that leaves {gap} mm before the edge.",
+      "action": "This checks depth alone. Ask about cupboard depth too. What else do you need to know about the book?"
+    },
     "clear_fence": {
       "title": "Room at the front",
       "observation": "Back against the wall, the side takes {d} mm of {room} mm. That’s {gap} mm left.",
-      "action": "That checks depth alone. What else could stop the door?"
+      "action": "That checks the empty shelf. How deep is the book? Try “Book depth 22 mm” on your copy."
     },
     "cross_fence": {
       "title": "The shelf sticks out",
@@ -2019,6 +2034,16 @@
     "touch_fence": "curious",
     "cross_fence": "curious"
   },
+  "book_depth": [
+    "book depth {room}",
+    "book {room} deep",
+    "the book is {room} deep",
+    "my book is {room} deep",
+    "will a {room} book fit",
+    "will it hold a book {room} deep",
+    "can i fit a {room} deep book",
+    "minimum shelf depth {room}"
+  ],
   "cupboard": [
     "cupboard depth {room}",
     "shelf space {room}",

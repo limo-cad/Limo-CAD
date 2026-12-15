@@ -1,0 +1,21 @@
+{
+  "widths": [
+    25,
+    27,
+    29,
+    31
+  ],
+  "labels": [
+    "Front 25",
+    "Front 27",
+    "Front 29",
+    "Front 31"
+  ],
+  "book": 22,
+  "door": 26,
+  "back": "Back",
+  "book_line": "Book 22",
+  "door_line": "Door 26",
+  "depth": "Depth",
+  "unavailable": "Open the samples to check their depths in CAD."
+}
