@@ -181,6 +181,7 @@ struct Visual {
     restored_rim: bool,
     wheel_order: bool,
     draft_kind: Option<annie_creative::Kind>,
+    draft_source: Option<DocumentContext>,
     can_build: bool,
     practice: bool,
     tutor: bool,
@@ -1351,6 +1352,8 @@ impl State {
             lesson,
             wheel_order: coupon.is_some(),
             draft_kind,
+            draft_source: draft_kind
+                .and_then(|_| annie_creative::draft_source(world, services, owner)),
             can_build,
             restored_rim: step == Some(Step::Inspect)
                 && tutor.is_some_and(|a| a.restore() || a.fit_coupon()),
