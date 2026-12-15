@@ -30,7 +30,7 @@ Use the editable .limo files to change the design. Use the matching .3mf files t
 
 | File stem | What to check in CAD | Decision |
 | --- | --- | --- |
-| FitPin | One joined solid. A 6 mm shaft projects 20 mm above a 24 × 3 mm round handle. | Use the same pin throughout the comparison. |
+| FitPin | One joined solid. A 6 mm shaft projects 20 mm above a 24 × 3 mm round handle. | Try [two coupons and a wheel](../../../assets/annie/learning/tutor/shape.md#b5g--what-stops-the-pin). Which end of the handle starts the 20 mm? |
 | FitLadder | In Top view with the 48 mm edge horizontal, the three through-holes run left to right at 6, 6.3 and 6.6 mm. Depth is 4 mm. | Decide how much wobble is acceptable before testing. |
 | FitCoupon | Centered 6.3 mm through-hole, 30 × 20 × 8 mm block. | Can the same pin slide through twice the depth? |
 | CartWheel | 12.3 mm outside, 6.3 mm bore, 4 mm thick. | Keep the 6 mm pin and the 3 mm rim. Allow room for a taller wheel. |

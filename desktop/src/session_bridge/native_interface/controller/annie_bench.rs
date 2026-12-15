@@ -837,15 +837,24 @@ fn stem_answer(world: &World, pick: &MeasurementSelection, current: bool) -> Opt
         native_viewport::interface_geometry(world).scene,
         pick,
     )?;
-    Some(card(
-        "stem",
-        current.then_some(pick.body_id.0),
-        &[
-            ("{head}", mm(step.head)),
-            ("{stem}", mm(step.stem)),
-            ("{overall}", mm(step.stem + step.head)),
-        ],
-    ))
+    let mut vars = vec![
+        ("{head}", mm(step.head)),
+        ("{stem}", mm(step.stem)),
+        ("{overall}", mm(step.stem + step.head)),
+    ];
+    let key = if let MeasurementTarget::Edge { edge_id } = pick.target {
+        let body = native_viewport::interface_geometry(world)
+            .scene
+            .bodies
+            .iter()
+            .find(|b| b.id == pick.body_id)?;
+        let circle = body.edges.iter().find(|e| e.id == edge_id)?.circle?;
+        vars.push(("{diameter}", mm(2. * circle.radius)));
+        "post_circle"
+    } else {
+        "stem"
+    };
+    Some(card(key, current.then_some(pick.body_id.0), &vars))
 }
 
 fn measured(
