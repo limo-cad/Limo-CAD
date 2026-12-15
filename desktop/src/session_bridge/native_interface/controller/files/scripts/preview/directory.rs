@@ -237,10 +237,11 @@ fn entries() -> &'static [Entry] {
             });
         }
         for g in guides::all() {
+            let page = g.page();
             let terms = format!(
                 "{} {} {} {} {}",
                 g.group,
-                g.id.replace('_', " "),
+                page.keywords.join(" "),
                 g.title,
                 g.goal,
                 g.steps[1]
@@ -250,7 +251,7 @@ fn entries() -> &'static [Entry] {
                 group: &g.group,
                 title: &g.title,
                 terms,
-                detail: g.page().body.to_lowercase(),
+                detail: page.body.to_lowercase(),
                 action: Action::Directory(Choice::Guide(&g.id)),
             });
         }
@@ -260,7 +261,7 @@ fn entries() -> &'static [Entry] {
 }
 
 fn results(directory: &Directory) -> Vec<&'static Entry> {
-    let query = directory.query.to_lowercase().replace(['-', '_'], " ");
+    let query = directory.query.to_lowercase().replace(['-', '_', '?'], " ");
     let query = query.trim();
     // Keep live partial search for tool names. In multi-word queries a
     // short term like "no" must not match both "note" and "annotation".
@@ -291,6 +292,7 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
             (
                 !title.starts_with(query),
                 !title.contains(query),
+                multiple && !row.terms.contains(query),
                 !in_summary,
             )
         });

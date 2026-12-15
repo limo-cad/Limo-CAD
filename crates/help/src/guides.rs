@@ -11,6 +11,8 @@ pub struct Guide {
     pub group: String,
     pub title: String,
     pub goal: String,
+    #[serde(default)]
+    pub questions: Vec<String>,
     pub steps: [String; 3],
     pub fix: String,
     pub change: String,
@@ -26,7 +28,9 @@ impl Guide {
             title: self.title.clone(),
             description: self.goal.clone(),
             topics: vec![self.group.to_ascii_lowercase(), "show-me".into()],
-            keywords: vec![self.id.replace('_', " ")],
+            keywords: std::iter::once(self.id.replace('_', " "))
+                .chain(self.questions.iter().cloned())
+                .collect(),
             body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\nIf you get stuck\n{}\n\nTry a change\n{}\n\nCompare your reasoning\n{}",self.goal,self.fix,self.change,self.answer),
             status: "stable".into(),
             related_recipes: Vec::new(),
