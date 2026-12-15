@@ -1488,6 +1488,26 @@
       "observation": "The nearest part of this rim is {distance} mm from the chosen edge. The radius is {radius} mm.",
       "action": "I’d expect about {other} mm from the center. Try From center to check. Would a smaller gap on a different side matter?"
     },
+    "link_level": {
+      "title": "The two ends are level",
+      "observation": "I get {direct} mm between your points. Plan gives the same span. Neither end is higher.",
+      "action": "Would that still work if you raised just one end? Check the path before making a link."
+    },
+    "link_slope": {
+      "title": "The top view hides a rise",
+      "observation": "Your points are {plan} mm apart in plan and {rise} mm apart in height. Straight between them I get {direct} mm.",
+      "action": "Try Plan, then Link. Could anything block the straight path? I’ve only checked the ends."
+    },
+    "link_close": {
+      "title": "The two readings look alike",
+      "observation": "The heights differ, but plan and direct distance both round to {direct} mm at six decimal places.",
+      "action": "Look at the rise in Link. I’d ask how much difference matters before choosing a length."
+    },
+    "link_vertical": {
+      "title": "One dot hides the other",
+      "observation": "These points line up in plan. One sits {rise} mm above the other.",
+      "action": "Try Link. Can you see both ends? I’d check for material between them before fitting a rod."
+    },
     "report_pair": {
       "title": "Last check · two picks",
       "observation": "The distance between the two measured items was {distance} mm.",

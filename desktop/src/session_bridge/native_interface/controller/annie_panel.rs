@@ -252,6 +252,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                         measure::Revisit::Planes => "See both faces",
                         measure::Revisit::Strip => "See both picks",
                         measure::Revisit::Pins => "Try both pins",
+                        measure::Revisit::Points => "See both points",
                     };
                     let mut row = vec![(label, Annie(Here(Local::Pair)))];
                     if digits {
