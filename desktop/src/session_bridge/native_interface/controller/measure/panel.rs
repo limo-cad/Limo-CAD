@@ -110,7 +110,11 @@ pub(super) fn paint(
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     let anchor = alternate_anchor(world, state);
-    let page = if state.shoulder.is_some() && state.rim_trace.is_none() {
+    let page = if state.angle.is_some_and(|a| {
+        matches!(a.view, sight::View::Map | sight::View::Link) && a.step(state).is_some()
+    }) {
+        "measure_link"
+    } else if state.shoulder.is_some() && state.rim_trace.is_none() {
         "measure_stem"
     } else if state.border.is_some() && state.rim.is_none() && state.fit.is_none() {
         "measure_border"
@@ -491,6 +495,21 @@ pub(super) fn paint(
         );
         offset = 85.;
     }
+    let link_views = sight::link(state).is_some();
+    let kept = state.message == KEPT_PAIR
+        && (link_views || state.angle.is_some() || sight::offers_step(state));
+    if kept {
+        state.widgets.text(
+            world,
+            camera,
+            "measure-kept",
+            chrome::rect(x + 10., y + rows_y + offset, w - 20., 20.),
+            KEPT_PAIR,
+            12.,
+            MEASURE_CONTENT,
+        );
+        offset += 22.;
+    }
     let lip = state.angle.and_then(|a| a.step(state)?.lip);
     if let Some(depth) = lip {
         state.widgets.text(
@@ -542,7 +561,7 @@ pub(super) fn paint(
                 "face"=>"Pick inside a flat face. For a step, pick the other top. For thickness, turn the part and pick the back.",
                 "body"=>"Pick a solid to see its properties. Add another solid to check the gap.",
                 "edge"=>"Pick the rim first. Add a straight edge on the same face to read the narrowest strip.",
-                "vertex"=>"Pick two corners to see the distance between them and the change along each axis.",
+                "vertex"=>"Pick two corners. Try Plan for the span from above and Link for the straight distance.",
                 _=>"Pick a circular edge for its diameter. For wall thickness, pick the two opposite faces.",
             }
         } else {
@@ -632,7 +651,9 @@ pub(super) fn paint(
     // A failed pick or engine diagnostic still gets the entire hint line.
     let offered = sight::offered(world, state);
     let step_views = sight::offers_step(state);
-    if state.message.is_empty() && (offered || step_views || state.angle.is_some()) {
+    if (state.message.is_empty() || kept)
+        && (offered || step_views || link_views || state.angle.is_some())
+    {
         use sight::View;
         let plan = (
             "plan",
@@ -694,16 +715,38 @@ pub(super) fn paint(
             "Back",
             None,
         );
-        let choices: &[_] = match (step_views, offered, state.angle.map(|a| a.view)) {
-            (true, _, None) => &[plan, profile],
-            (true, _, Some(View::Profile)) => &[plan, first, back],
-            (true, _, Some(View::TryLip)) => &[profile, matched, back],
-            (true, _, Some(View::MatchRise)) => &[profile, trial, back],
-            (true, _, _) => &[profile, back],
-            (_, true, None) => &[face, tilt],
-            (_, true, Some(View::Square)) => &[tilt, back],
-            (_, true, _) => &[face, back],
-            _ => &[back],
+        let map = (
+            "map",
+            "See the two points in global XY from above",
+            "Plan",
+            Some(View::Map),
+        );
+        let link = (
+            "link",
+            "See the straight link between the two points",
+            "Link",
+            Some(View::Link),
+        );
+        let current = state.angle.map(|a| a.view);
+        let choices: &[_] = if link_views {
+            match current {
+                None => &[map, link],
+                Some(View::Map) => &[link, back],
+                Some(View::Link) => &[map, back],
+                Some(_) => &[map, link, back],
+            }
+        } else {
+            match (step_views, offered, current) {
+                (true, _, None) => &[plan, profile],
+                (true, _, Some(View::Profile)) => &[plan, first, back],
+                (true, _, Some(View::TryLip)) => &[profile, matched, back],
+                (true, _, Some(View::MatchRise)) => &[profile, trial, back],
+                (true, _, _) => &[profile, back],
+                (_, true, None) => &[face, tilt],
+                (_, true, Some(View::Square)) => &[tilt, back],
+                (_, true, _) => &[face, back],
+                _ => &[back],
+            }
         };
         let room = w - if row_list.len() > capacity { 86. } else { 20. };
         let step = (room + 4.) / choices.len() as f32;

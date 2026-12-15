@@ -165,6 +165,19 @@
       "caption": "Rise 3 · Across 4 · Slant 5 mm"
     }
   },
+  "measure_link": {
+    "base": "M30 69H52V111H30ZM136 69H158V111H136ZM165 90H181V112H165ZM287 35H303V112H287Z",
+    "pick": "M41 90h106M181 90h106V35",
+    "result": "M181 90L287 35M187 81l-6 9 11 1M277 35h10l-5 10",
+    "caption": "From above   ·   From the side",
+    "change": {
+      "base": "M36 38h80M36 31v14M116 31v14M36 81h100M36 74v14M136 74v14",
+      "pick": "M184 94H264V34M204 90v8M224 90v8M244 90v8M260 74h8M260 54h8",
+      "result": "M184 94L264 34",
+      "predict": "4 or 5 mm   ·   Across 4 and up 3",
+      "caption": "Across 4 and up 3   ·   A 5 mm link"
+    }
+  },
   "measure_delta": {
     "base": "M40 14H280V114H40ZM113 104a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M173 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M62 91V41M56 48l6 -7 6 7M62 91h35M90 85l7 6 -7 6",
     "pick": "M116 104H176V24M166 104V94H176M136 101v6M156 101v6M173 84h6M173 64h6M173 44h6",
