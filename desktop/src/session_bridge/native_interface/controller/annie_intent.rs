@@ -6,9 +6,11 @@ use limo_cad_solid::BodyDto;
 
 const EPS: f64 = 1e-6;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Rule {
     Equal,
+    CopyWidth,
+    FixedSum(f64),
     Separate,
     Free,
 }
@@ -64,6 +66,61 @@ fn literals(snapshot: &Value, expected: usize) -> bool {
     seen.len() == expected && mapping.len() == expected
 }
 
+// Called only after the outline, both dimension targets and
+// their geometry have been checked. Read which line each slot addresses.
+// Never infer an expression from a coincidence in the two displayed values.
+fn side_formula(snapshot: &Value, width: f64, depth: f64) -> Option<Rule> {
+    use limo_cad_sketch::{
+        parse_expression, Ast, ExpressionOperator, ParamId, ParamKind, ParamTable,
+    };
+    let rows = snapshot["constraints"].as_array()?;
+    let mapping = snapshot["dim_params"].as_object()?;
+    if mapping.len() != 2 {
+        return None;
+    }
+    let mut table: ParamTable = serde_json::from_value(snapshot["params"].clone()).ok()?;
+    if table.all().len() != 2 {
+        return None;
+    }
+    table.reevaluate().ok()?;
+    let length = |axis: &str| {
+        let row = rows.iter().find(|row| {
+            let c = &row[1];
+            c["type"] == "distance"
+                && rows
+                    .iter()
+                    .any(|r| r[1]["type"] == axis && r[1]["entity"] == c["from"])
+        })?;
+        let key = row[0].as_u64()?.to_string();
+        let id = ParamId(mapping.get(&key)?.as_u64()?);
+        table.get(id).filter(|p| p.kind == ParamKind::Length)
+    };
+    let front = length("horizontal")?;
+    let side = length("vertical")?;
+    if front.id == side.id
+        || front.expression.is_some()
+        || !near(front.value, width)
+        || !near(side.value, depth)
+        || table.by_name(&front.name)?.id != front.id
+    {
+        return None;
+    }
+    let rule = match parse_expression(side.expression.as_deref()?).ok()? {
+        Ast::Ident(name) if name == front.name => Rule::CopyWidth,
+        Ast::Bin(ExpressionOperator::Sub, left, right) => {
+            let (Ast::Num(total), Ast::Ident(name)) = (*left, *right) else {
+                return None;
+            };
+            if name != front.name {
+                return None;
+            }
+            Rule::FixedSum(total)
+        }
+        _ => return None,
+    };
+    Some(rule)
+}
+
 impl Block {
     fn from_model(model: &serde_json::Map<String, Value>) -> Option<Self> {
         let (id, height) = annie_tutor::checked_extrusion(model, 0, 2)?;
@@ -73,7 +130,12 @@ impl Block {
             if let Some([x, y, u, v]) = workshop_width_profile(snapshot, true) {
                 (x, y, u - x, v - y, Rule::Equal)
             } else if let Some([x, y, u, v]) = workshop_width_profile(snapshot, false) {
-                (x, y, u - x, v - y, Rule::Separate)
+                let rule = if literals(snapshot, 2) {
+                    Rule::Separate
+                } else {
+                    side_formula(snapshot, u - x, v - y)?
+                };
+                (x, y, u - x, v - y, rule)
             } else {
                 let (w, d) = unmeasured_rectangle(snapshot)?;
                 (0., 0., w, d, Rule::Free)
@@ -83,14 +145,8 @@ impl Block {
             || ![width, depth, height]
                 .iter()
                 .all(|n| n.is_finite() && *n > EPS)
-            || !literals(
-                snapshot,
-                match rule {
-                    Rule::Free => 0,
-                    Rule::Equal => 1,
-                    Rule::Separate => 2,
-                },
-            )
+            || (rule == Rule::Free && !literals(snapshot, 0))
+            || (rule == Rule::Equal && !literals(snapshot, 1))
         {
             return None;
         }
@@ -170,10 +226,10 @@ impl Block {
         self.width + 2.
     }
     fn projected(self, width: f64) -> f64 {
-        if self.rule == Rule::Equal {
-            width
-        } else {
-            self.depth
+        match self.rule {
+            Rule::Equal | Rule::CopyWidth => width,
+            Rule::FixedSum(total) => total - width,
+            Rule::Free | Rule::Separate => self.depth,
         }
     }
     fn explain(self, key: &str, width: f64) -> Response {
@@ -186,6 +242,7 @@ impl Block {
                 ("{h}", mm(self.height)),
                 ("{new}", mm(width)),
                 ("{then}", mm(self.projected(width))),
+                ("{sum}", mm(self.width + self.depth)),
             ],
         )
     }
@@ -193,6 +250,11 @@ impl Block {
         let key = match (self.rule, width) {
             (Rule::Free, _) => "free_block",
             (_, Some(n)) if near(n, self.width) => "same_block",
+            (Rule::CopyWidth, Some(_)) => "copy_plan",
+            (Rule::CopyWidth, None) => "copy_rule",
+            (Rule::FixedSum(_), Some(n)) if self.projected(n) <= EPS => "sum_limit",
+            (Rule::FixedSum(_), Some(_)) => "sum_plan",
+            (Rule::FixedSum(_), None) => "sum_rule",
             (Rule::Equal, Some(_)) => "equal_plan",
             (Rule::Separate, Some(_)) => "separate_plan",
             (Rule::Equal, None) => "equal_rule",
@@ -222,7 +284,7 @@ impl Block {
         )
     }
     fn eligible(self) -> bool {
-        self.rule != Rule::Free && self.goal() <= 999.
+        self.rule != Rule::Free && self.goal() <= 999. && self.projected(self.goal()) > EPS
     }
 }
 
@@ -273,14 +335,18 @@ impl Test {
                 false,
             );
         }
-        let linked = self.before.rule == Rule::Equal;
+        let linked = self.before.rule != Rule::Separate;
         let changed_mind = self.guessed_both.is_some_and(|guess| guess != linked);
         (
-            match (linked, changed_mind) {
-                (true, true) => "unexpected_equal",
-                (false, true) => "unexpected_separate",
-                (true, false) => "verified_equal",
-                (false, false) => "verified_separate",
+            match (self.before.rule, changed_mind) {
+                (Rule::CopyWidth, true) => "unexpected_copy",
+                (Rule::CopyWidth, false) => "verified_copy",
+                (Rule::FixedSum(_), true) => "unexpected_sum",
+                (Rule::FixedSum(_), false) => "verified_sum",
+                (Rule::Equal, true) => "unexpected_equal",
+                (Rule::Equal, false) => "verified_equal",
+                (_, true) => "unexpected_separate",
+                (_, false) => "verified_separate",
             },
             true,
         )
@@ -378,6 +444,9 @@ impl Study {
         }
         if topic == Some(Topic::Reply) {
             if let Query::Size(Size::Width, n) = query {
+                if block.projected(n) <= EPS {
+                    return None;
+                }
                 if !near(n, block.width) {
                     return Some(Turn::Track);
                 }
@@ -418,6 +487,7 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             study.result = Some(match (guessed_both, before.rule) {
                 (Some(true), Rule::Separate) => "try_separate",
                 (Some(false), Rule::Equal) => "try_equal",
+                (Some(false), Rule::CopyWidth | Rule::FixedSum(_)) => "try_formula",
                 _ => "test_waiting",
             });
             world.insert_resource(Pending { receipt, test });

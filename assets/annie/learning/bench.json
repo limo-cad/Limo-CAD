@@ -1649,6 +1649,56 @@
       "observation": "The front already measures {w} mm. The side measures {d} mm.",
       "action": "Try a different width. Will the side follow?"
     },
+    "copy_rule": {
+      "title": "What does the side read?",
+      "observation": "The side’s formula copies the front width. They measure {w} mm now. Look for the width’s name in the side dimension.",
+      "action": "Will the side still follow if you replace its formula with a number? Keep a copy to find out."
+    },
+    "copy_plan": {
+      "title": "Which size leads?",
+      "observation": "The side copies the front. At {new} mm wide I expect {new} × {then} × {h} mm.",
+      "action": "Track width. Edit the front on a copy. Leave the side’s formula alone. How will you know it worked?"
+    },
+    "sum_rule": {
+      "title": "What stays the same?",
+      "observation": "The side is {sum} mm minus the front. Right now {w} + {d} = {sum} mm.",
+      "action": "Try a longer front in your head. Would a loop of string still fit around all four sides?"
+    },
+    "sum_plan": {
+      "title": "A wider front, a shorter side",
+      "observation": "The side’s formula gives {sum} − {new} = {then} mm. I’d expect {new} × {then} × {h} mm.",
+      "action": "Track width to check. Which edge tells you if the cupboard door will close?"
+    },
+    "sum_limit": {
+      "title": "Would any side be left?",
+      "observation": "Taking {new} mm out of {sum} mm leaves no positive depth. That cannot make this shelf.",
+      "action": "Try a width below {sum} mm. For a wider shelf, decide whether the rule itself should change."
+    },
+    "try_formula": {
+      "title": "What’s behind the number?",
+      "observation": "You chose width only. Look inside the side dimension. Does it use another size?",
+      "action": "Try the front at {new} mm. Finish, pick the body and Ask here. Leave the side rule alone for this test."
+    },
+    "unexpected_copy": {
+      "title": "Both changed",
+      "observation": "You expected width only. I measured {w} × {d} × {h} mm. The side formula copied the front.",
+      "action": "Try an independent side on a fresh copy. What would you type in place of the width’s name?"
+    },
+    "verified_copy": {
+      "title": "The side followed",
+      "observation": "I checked {w} × {d} × {h} mm. The side used the front’s value.",
+      "action": "An Equal constraint could give the same shape. Where would you look to tell how this one works?"
+    },
+    "unexpected_sum": {
+      "title": "The side went the other way",
+      "observation": "You expected width only. I measured {w} × {d} × {h} mm. The front and side still add to {sum} mm.",
+      "action": "Point to the side on the old outline. Which way did it move? Does the door still have room?"
+    },
+    "verified_sum": {
+      "title": "The same distance around",
+      "observation": "I measured {w} × {d} × {h} mm. A front and a side still add to {sum} mm.",
+      "action": "Could the same strip go around both outlines? Do they hold the same number of square tiles?"
+    },
     "equal_plan": {
       "title": "The side comes along",
       "observation": "Equal ties front to side. At {new} mm wide I expect {new} × {then} × {h} mm.",
@@ -1903,6 +1953,12 @@
     "need_block": "question",
     "guess_width": "question",
     "right": "encourage",
+    "verified_copy": "encourage",
+    "verified_sum": "encourage",
+    "unexpected_copy": "curious",
+    "unexpected_sum": "curious",
+    "try_formula": "curious",
+    "sum_limit": "question",
     "verified_equal": "encourage",
     "verified_separate": "encourage",
     "failed": "curious",

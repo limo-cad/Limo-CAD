@@ -15,6 +15,22 @@
     "art": "sketch_dimension_role"
   },
   {
+    "id": "sketch_formula",
+    "questions": ["sketch formula", "dimension formula", "edit a formula", "what does d1 mean", "why did the other side change", "one size changes another", "link dimensions", "keep the same perimeter", "d2 uses d1"],
+    "group": "Sketch",
+    "title": "Follow a dimension formula",
+    "goal": "Find out why a wider shelf can get shallower. Two dimensions can share a rule without an Equal constraint.",
+    "steps": [
+      "Try Sample 4 on the last card of workshop B2b. Both sides start at 25 mm. Right-click Box stock in History. Choose Edit sketch.",
+      "Click the front number. Its name is d1. Click the side. Its formula is 50 − d1. Where will that edge go if the front grows?",
+      "Change only the front to 31. Press Enter and finish the sketch. Measure both edges. The side should be 19 mm. Check the height stayed 10 mm."
+    ],
+    "fix": "Lost the link? Undo. A number typed over the formula replaces it. To restore it on this copy, type 50 - d1 in the side. Use the actual front name on other parts.",
+    "change": "Sample 3 uses d1 alone for the side. Make both fronts 29 mm. Which shelf clears a door at 26 mm and still holds a book 22 mm deep?",
+    "answer": "Neither. Sample 3 reaches 29 mm. Sample 4 stops at 21. Try Sample 1 with its own 25 mm side. Which rule would you keep for a square lid?",
+    "art": "sketch_formula"
+  },
+  {
     "id": "measure_step",
     "group": "Solid",
     "title": "Which hole should I edit?",
@@ -208,7 +224,7 @@
       "Choose Measure. Pick one face or circular edge. Read Stem length, Head depth and Overall. Hover a value in a side view to see its span.",
       "ShoulderPin measures 9.5 mm overall. Its 2 mm head stays outside. Its 7.5 mm stem reaches 0.25 mm past the guide. Around follows the rim."
     ],
-    "fix": "Clear extra picks. Select a face, away from snaps. For a drilled or rounded part, check the actual seat and tip separately. Close Measure to return.",
+    "fix": "See zero distance? Measure kept your selected face. Clear both picks, then choose just one face. For a rounded step check the seat and tip separately.",
     "change": "Choose History. Follow Needs to Extrude1. Compare the arrows with FixedShoulder on the last B5g card. Try 3 mm heads on copies. Which stem stays put?",
     "art": "measure_stem",
     "answer": "ShoulderPin builds both steps from the back. Its stem drops to 6.5 mm. FixedShoulder grows the head away from the stem. It keeps 7.5 mm. Measure and undo."

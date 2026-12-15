@@ -71,9 +71,15 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 <details>
 <summary>Partner evidence for Sample 3</summary>
 
-The two driving lengths start at 25. The second uses the first parameter, **d1**, as its formula. A 31 mm front gives 31 × 31 × 10, without an Equal relation. A child who predicted both could still have guessed. Ask what to change if the customer wants the depth to stay 25. Click the width and look for **d1 · used by d2**. Click the side to see the formula. On another copy replace the second expression with the literal 25 before editing the front. Try 28 this time. The side should stay 25. If the learner asks why Annie wants another clue, the rule she checks for separate literal dimensions no longer applies while that expression is there.
+The two driving lengths start at 25. The second uses the first parameter, **d1**, as its formula. A 31 mm front gives 31 × 31 × 10, without an Equal relation. A child who predicted both could still have guessed. Ask what to change if the customer wants the depth to stay 25. Click the width and look for **d1 · used by d2**. Click the side to see the formula. On another copy replace the second expression with the literal 25 before editing the front. Try 28 this time. The side should stay 25. Pick the finished body and ask Annie “What if I change the width to 31 mm?” She can compare the formula with the rebuilt solid. Try your own answer first.
 
 </details>
+
+**Keep the same strip of edging.** On the last card open [Sample 4](../../../../examples/annie/cupboard/Sample4.limo). A strip just reaches around all four sides of the old shelf. The customer needs a front 31 mm wide. Will the same strip still reach? A younger partner can keep a loop around a paper square, pull two corners wider and point to the edge that has to move. An older partner can predict the side length and compare the 26 mm door line. Accept a different prediction and ask what could settle it.
+
+If needed, point to the side’s formula, then cover the second half of the loop. “How far along one front and one side?” A demonstration can mark 50 mm on a strip, then fold it at 31. Change only the front dimension in Box stock. Check 31 × 19 × 10 mm. With the back held still the door line has 7 mm of room. Both this shelf and Sample 3 have two changing lengths. That alone cannot tell which way the side moves. If the side grew, check whether its rule is **d1** instead of **50 − d1**. If a number replaced the rule, undo and try again from the front.
+
+**Another order without hints.** A 29 mm front must be at least 22 mm deep and clear the door at 26. Which of Samples 1, 3 and 4 can fill it with just a front edit? Check the other two even if one works. Only Sample 1 works at 25 deep. Sample 3 reaches 29. Sample 4 is only 21 deep. A new rule may be a good separate design. Record a demonstration, a prompted check and an independent new order separately. Stretch by comparing the shelf areas while the loop stays the same length.
 
 **Watch for a new idea.** Put away the rulers. Ask the learner to describe the next change that would prove their story wrong. Accept a gesture that leaves the second edge still when they think it will follow. Naming Equal after hearing it earns no independent evidence.
 

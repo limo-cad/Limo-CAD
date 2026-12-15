@@ -586,6 +586,17 @@
       ]
     },
     {
+      "id": "sketch_formula",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "sketch",
+          "control": "sketchDimension",
+          "label_key": "ribbon.sketch.sketchDimension"
+        }
+      ]
+    },
+    {
       "id": "sketch_dimension",
       "state": "authored",
       "entry_points": [
