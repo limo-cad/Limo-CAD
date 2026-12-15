@@ -119,6 +119,14 @@
     "NightCam has a 7.5 mm hole. Will it give at least 2 mm of rise and stay below 7.6 mm? Decide before turning it. What if the stop drops to 7.5 mm?",
     "NightCam moves from 5.5 to 7.5 mm. Exactly 2 mm counts. Its edge stays below 7.6 mm. At a 7.5 mm stop it touches. How could a real bird move differently?"
   ],
+  "C2f": [
+    "A 6.15 mm pin needs 0.2 to 0.4 mm total gap and at least 8 mm of guide. Both solid ABS estimates must be 4.80 g or less. Reed, Pebble or neither?",
+    "Measure center bore. Subtract 6.15 mm. Measure between the flat ends. In Compare mass, try both Generic ABS records (1060 and 1040 kg/m³) at 4.80 g max.",
+    "Slide one finger through a paper loop. Does a shorter loop guide as much of your finger? Follow the center hole. The small opening has a different job.",
+    "Both leave 0.30 mm and pass on mass. Reed guides for 7.8 mm. Pebble keeps all 8 mm. Its extra hole takes away mass. I’d try Pebble. What would you test next?",
+    "Now 7.8 mm is enough. Keep the gap and mass rules. Each dashed square needs solid plate under the entire pad. Would you still choose the same plate?",
+    "Reed. The pad sits over a hole on Pebble. Ask for 8 mm again. Could you move that hole and keep the pad? Recheck both bores, guide length and masses."
+  ],
   "C3": [
     "Which hole would you try with a 6 mm pin if it must slide but wobble very little? Pick a first test. What result would change your mind?",
     "Open pin-fit-ladder. From Top, measure each inner rim. Choose Pin gap. Enter 6 for Pin Ø. What changes if both sizes can vary by 0.1 mm? Try Check gaps.",

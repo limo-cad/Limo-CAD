@@ -2,6 +2,8 @@
 
 [Latest Windows run and mesh tests](annie-cart-windows.md)
 
+**By question → Can we make it lighter? → C2f · Room for a mounting pad** opens an [order sheet with a movable pad](../../assets/annie/learning/output/pdf/room-for-a-mounting-pad.pdf). Under **Read steps → Try in CAD**, open Reed and Pebble in separate tabs. Decide which plate can guide a 6.15 mm pin for 8 mm. Change the order to allow a shorter guide but require solid support under a pad. In the last round, keep both requirements and change a feature. [Partner prompts and checks](../../assets/annie/learning/tutor/cart.md#c2f--room-for-a-mounting-pad) include a way to disagree and a fresh order.
+
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Use **Save sheet PDF** for individual supplements such as [D1e](../../assets/annie/learning/output/pdf/can-the-gate-swing.pdf), which is separate from the 26-page book. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
 **Enlarge sheet** shows the same artwork at reading size. Use **Move down** and **Move up**, the wheel over the paper, or Page Down and Page Up to read overlapping sections. **Whole sheet** or Escape returns to the page with printing and the CAD copies. Enlarging the page leaves its PDF scale unchanged.

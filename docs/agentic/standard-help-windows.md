@@ -6,6 +6,12 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Make it lighter and keep the fit
+
+In **Find a tool**, try “too heavy”, “make it lighter” or “grams”. The everyday guide is illustrated. For a live comparison on a copy of FitCoupon, pick Body1 and draft the black Generic ABS preset. Choose **Compare mass**, pair 1060 and 1040 kg/m³, type a 4.80 g maximum and choose **Show masses**. One estimate starts over the limit. Follow **History** to Hole1. Try a diameter of 6.6 mm with **Try rebuild**. The denser estimate just passes, but a 6 mm pin has 0.6 mm of play across the diameter. Cancel, then use **Needs** to try 7.8 mm on Extrude1. This keeps the smaller opening and shortens the guide. Neither trial can guarantee printed mass. Cancel returns to the comparison. With Annie enabled, **Ask here → Mass limit** discusses the trade in the current trial.
+
+**Which name will travel?** A material can still carry a color name after a swatch changes. In Appearance, read the **3MF label**. Keep an intentional name, switch to the hex code, or type a replacement. Apply to store it, or cancel to leave the body alone. With a black ABS preset, changing the swatch to `#D48125` and explicitly naming it Amber produced a standard definition 3MF with `ABS, Amber` and `#D48125`. Undo, Redo, save and reopen preserved the expected body records and edge geometry. No slicer or physical printer was involved.
+
 ## Check cam lift
 
 Start with a single flat end of a circular disk with one cylindrical through hole. In **Measure → Cam lift**, watch the little mark on the turning rim. The center of the bore stays fixed. The bottom edge of the wide, level card follows the top of the rim. The panel always starts at **Low**. It does not change the orientation of your model.

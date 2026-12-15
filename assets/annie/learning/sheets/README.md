@@ -1,5 +1,7 @@
 # Annie and the runaway wheel
 
+**Room for a mounting pad** · [Sheet and paper pad](../output/pdf/room-for-a-mounting-pad.pdf) · [Editable drawing](C2f.svg) · [Partner notes](../tutor/cart.md#c2f--room-for-a-mounting-pad). Pick a pin guide first. Cover each dashed square, then lift the pad to see what would actually support it. The diagrams are enlarged. An adult can cut out the pad or a learner can trace the square.
+
 [Open the complete workbook](../output/pdf/annie-workshop.pdf) · [How to respond to the learner](../tutor/README.md) · [Open the models in Limo CAD](../../../../docs/agentic/annie-workshop.md)
 
 **Give them one decision.** “A wheel fell off my book cart. I need it to turn, and I need it to stay on.” Curl one hand loosely around the opposite wrist. See if the child can show both movements. If they have a solution already, try [the loose wheel](E1.svg) first.
