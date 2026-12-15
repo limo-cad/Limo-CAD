@@ -1,4 +1,4 @@
-//! Paper overlays for C2f. Coordinates use the same lower-left datum
+//! Paper overlays for C2f and C3g. Coordinates use the same lower-left datum
 //! as the sheet. The only way to change a solid is to edit a separate copy.
 use super::*;
 
@@ -15,6 +15,12 @@ struct Plan {
     center_hole: f32,
     relief: f32,
     pad: f32,
+    walk_choices: [String; 3],
+    walk_prompts: [String; 3],
+    strip_choices: [String; 4],
+    strip_widths: [f32; 4],
+    strip_prompts: [String; 4],
+    strip_results: [String; 3],
     seat: [f32; 2],
     plates: [String; 2],
     pads: [String; 2],
@@ -30,6 +36,175 @@ static PLAN: LazyLock<Plan> = LazyLock::new(|| {
     )))
     .expect("guide and mounting pad")
 });
+
+fn hole(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    id: &str,
+    [a, b, radius]: [f32; 3],
+) {
+    let theme = native_viewport::ui::theme(world);
+    for (part, r, ink, z) in [
+        ("rim", radius + 1., theme.ink, 64),
+        ("hole", radius, theme.panel, 65),
+    ] {
+        let mut node = rect(a - r, b - r, 2. * r, 2. * r);
+        node.border_radius = bevy::prelude::BorderRadius::MAX;
+        widgets.panel(world, camera, &format!("{id}-{part}"), node, ink, z);
+    }
+}
+
+// C3g uses the C2f plate geometry again. First trace the two stops, then
+// compare full-height strips against *both* openings in the moved layout.
+pub(super) fn walk(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, w]: [f32; 3],
+    sheet: usize,
+    step: usize,
+) -> Result<(), String> {
+    let plan = &*PLAN;
+    let theme = native_viewport::ui::theme(world);
+    let pick = world.resource::<Library>().pad;
+    let moved = step >= 4;
+    let [u, v] = plan.moves[usize::from(moved)].xy;
+    let scale = 70. / plan.height;
+    let face = plan.width * scale;
+    let left = x + 5.;
+    let base = y + 74.;
+    let tip = [left + u * scale, base - v * scale];
+    widgets.panel(
+        world,
+        camera,
+        "walk-plate",
+        rect(left, base - 70., face, 70.),
+        theme.accent_soft,
+        61,
+    );
+    hole(
+        world,
+        widgets,
+        camera,
+        "walk-guide",
+        [left + face / 2., base - 35., scale * plan.center_hole / 2.],
+    );
+    hole(
+        world,
+        widgets,
+        camera,
+        "walk-small",
+        [tip[0], tip[1], scale * plan.relief / 2.],
+    );
+    let text = if moved {
+        let from_right = pick == 3;
+        let width = plan.strip_widths[pick];
+        let dx = if from_right { plan.width - u } else { u };
+        let reach = (dx - plan.relief / 2.).min((plan.width - plan.center_hole) / 2.);
+        if width > 0. {
+            let size = width * scale;
+            let start = if from_right { left + face - size } else { left };
+            widgets.panel(
+                world,
+                camera,
+                "walk-strip",
+                rect(start, base - 70., size, 70.),
+                theme.accent.with_alpha(0.6),
+                66,
+            );
+            let end = if from_right { start } else { start + size };
+            widgets.panel(
+                world,
+                camera,
+                "walk-edge",
+                rect(end - 0.75, base - 70., 1.5, 70.),
+                theme.ink,
+                67,
+            );
+        }
+        if step == 4 {
+            plan.strip_prompts[pick].clone()
+        } else if pick == 0 {
+            plan.strip_results[0].clone()
+        } else {
+            let gap = reach - width;
+            let amount = format!("{:.3}", gap.abs());
+            format!(
+                "{}\n{} mm",
+                plan.strip_results[if gap >= 0. { 1 } else { 2 }],
+                amount.trim_end_matches('0').trim_end_matches('.')
+            )
+        }
+    } else {
+        widgets.panel(
+            world,
+            camera,
+            "walk-zero",
+            rect(left - 3., base - 3., 6., 6.),
+            theme.ink,
+            66,
+        );
+        let stop = if pick == 1 { u - plan.relief / 2. } else { u };
+        if pick != 0 {
+            let run = scale * stop;
+            widgets.panel(
+                world,
+                camera,
+                "walk-across",
+                rect(left, base - 1., run, 2.),
+                theme.ink,
+                66,
+            );
+            widgets.panel(
+                world,
+                camera,
+                "walk-up",
+                rect(left + run - 1., tip[1], 2., scale * v),
+                theme.ink,
+                66,
+            );
+            let mut marker = rect(left + run - 3., tip[1] - 3., 6., 6.);
+            if pick == 1 {
+                marker.border_radius = bevy::prelude::BorderRadius::MAX;
+            }
+            widgets.panel(world, camera, "walk-stop", marker, theme.ink, 67);
+        }
+        if step == 3 && pick != 0 {
+            format!("X {stop} mm\nY {v} mm")
+        } else {
+            plan.walk_prompts[pick].clone()
+        }
+    };
+    let next = left + face + 15.;
+    widgets.text(
+        world,
+        camera,
+        "walk-help",
+        rect(next, y + 5., x + w - next, 72.),
+        &text,
+        if step == 5 { 13. } else { 12. },
+        61,
+    );
+    let labels = if moved {
+        &plan.strip_choices[..if step == 5 { 4 } else { 3 }]
+    } else {
+        &plan.walk_choices[..]
+    };
+    let pitch = (w + 4.) / labels.len() as f32;
+    for (i, title) in labels.iter().enumerate() {
+        let hit = button(
+            world,
+            widgets,
+            camera,
+            title,
+            Choice::Pad(sheet, step, i),
+            rect(x + pitch * i as f32, y + 82., pitch - 4., 28.),
+        )?;
+        interface_shell::caption_size(world, hit, 12.);
+    }
+    Ok(())
+}
 
 pub(super) fn paint(
     world: &mut World,
@@ -101,15 +276,13 @@ pub(super) fn paint(
             if id == "light" && (i == 0 || (step == 4 && pick == 1)) {
                 continue;
             }
-            let radius = diameter * scale / 2.;
-            for (part, r, ink, z) in [
-                ("rim", radius + 1., theme.ink, 64),
-                ("hole", radius, theme.panel, 65),
-            ] {
-                let mut node = rect(a - r, b - r, 2. * r, 2. * r);
-                node.border_radius = bevy::prelude::BorderRadius::MAX;
-                widgets.panel(world, camera, &key(&format!("{id}-{part}")), node, ink, z);
-            }
+            hole(
+                world,
+                widgets,
+                camera,
+                &key(id),
+                [a, b, diameter * scale / 2.],
+            );
         }
     }
     if repair {
