@@ -1610,6 +1610,21 @@
       "observation": "This check ended at its first warning. The drive could still move closer.",
       "action": "Turn off Stop at first flagged sample. Run Swept study again. Does the gap keep shrinking?"
     },
+    "sweep_flagged_skip": {
+      "title": "A warning and a missing picture",
+      "observation": "We caught this pair near the limit. We skipped a key at {time} s.",
+      "action": "Try {rate} Hz to include it. Will we see a smaller gap or more overlap?"
+    },
+    "sweep_min_at": {
+      "title": "Closest I saw",
+      "observation": "For that pair, the smallest sampled gap was {gap} mm at {time} s.",
+      "action": "View the closest gap. Is it the first warning? We could have missed a closer pass between pictures."
+    },
+    "sweep_peak_at": {
+      "title": "Deepest crossing I saw",
+      "observation": "I found {volume} mm³ of overlap for that pair at {time} s, the most in these samples.",
+      "action": "View the peak. Is it where the first warning appeared? Which pose would you change?"
+    },
     "sweep_peak": {
       "title": "How far did it go?",
       "observation": "Across the trip, the largest overlap I saw for that pair was {volume} mm³.",
@@ -1872,6 +1887,11 @@
     }
   },
   "cues": {
+    "sweep_skipped": "curious",
+    "sweep_denser": "question",
+    "sweep_flagged_skip": "curious",
+    "sweep_min_at": "explain",
+    "sweep_peak_at": "question",
     "stem": "curious",
     "need_stem": "question",
     "edit_capped": "curious",

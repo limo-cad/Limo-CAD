@@ -31,13 +31,20 @@ pub(crate) enum EditField {
     Translation(bool, usize),
     Rotation(bool, usize),
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Sample {
+    Before,
+    First,
+    Extreme(usize),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     Motion(motion::Action),
     Study(studies::Action),
     Tab(Tab),
     Inspect(inspect::Action),
-    ViewSample { generation: u64, earlier: bool },
+    ViewSample { generation: u64, target: Sample },
     EndSample,
     Joint(joint::Command),
     Show(bool),
@@ -223,6 +230,20 @@ pub(super) struct Sweep<'a> {
     pub rate: f64,
     pub stop_first: bool,
     pub report: &'a limo_cad_sketch::SweptCollisionReportDto,
+}
+
+impl Sweep<'_> {
+    // Multiple pairs can first flag at the same time. Follow the actual
+    // pair in the preview, not the first row in ID order.
+    pub(super) fn first_event(&self) -> Option<(usize, &limo_cad_sketch::SweptCollisionEventDto)> {
+        let pair = self.report.first_flag?.pair;
+        self.report.events.iter().enumerate().find(|(_, e)| {
+            e.occurrence_a == pair.occurrence_a
+                && e.body_a == pair.body_a
+                && e.occurrence_b == pair.occurrence_b
+                && e.body_b == pair.body_b
+        })
+    }
 }
 
 pub(super) fn sweep<'a>(
@@ -454,11 +475,7 @@ pub(crate) fn reduce(
                 input,
             );
         }
-        if let Command::ViewSample {
-            generation,
-            earlier,
-        } = *command
-        {
+        if let Command::ViewSample { generation, target } = *command {
             if state.tab != Tab::Inspect
                 || !super::super::is_activation(input)
                 || feature::panel(world).is_some()
@@ -470,7 +487,7 @@ pub(crate) fn reduce(
             {
                 return Err("Finish the current tool before viewing the sample".into());
             }
-            let (study, time) = state.inspect.sample(generation, earlier)?;
+            let (study, time) = state.inspect.sample(generation, target)?;
             let result = studies::view_sample(
                 world,
                 &receipt.owner,
@@ -481,6 +498,7 @@ pub(crate) fn reduce(
                 state.scroll,
             );
             if result.is_ok() {
+                state.inspect.viewing = Some(target);
                 state.scroll = 0.;
             }
             return result;

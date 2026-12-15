@@ -57,13 +57,7 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
         ];
     };
     let pair = first.pair;
-    // The first event in ID order can belong to a different pair.
-    let event = s.report.events.iter().find(|e| {
-        e.occurrence_a == pair.occurrence_a
-            && e.body_a == pair.body_a
-            && e.occurrence_b == pair.occurrence_b
-            && e.body_b == pair.body_b
-    });
+    let event = s.first_event().map(|(_, event)| *event);
     let timing = if s.stop_first {
         simple("sweep_stopped")
     } else if let Some(runs) = event.and_then(|event| event.runs) {
@@ -92,7 +86,22 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
     let trip = if s.stop_first {
         simple("sweep_stopped")
     } else if let Some(event) = event {
-        if event.maximum_overlap_volume_mm3 > 0. {
+        if let Some(time) = event.extreme_time_seconds {
+            let peak = event.maximum_overlap_volume_mm3 > 1e-7;
+            card(
+                if peak {
+                    "sweep_peak_at"
+                } else {
+                    "sweep_min_at"
+                },
+                None,
+                &[
+                    ("{time}", format!("{time:.4}")),
+                    ("{gap}", quantity(event.minimum_clearance_mm)),
+                    ("{volume}", quantity(event.maximum_overlap_volume_mm3)),
+                ],
+            )
+        } else if event.maximum_overlap_volume_mm3 > 1e-7 {
             card(
                 "sweep_peak",
                 None,
@@ -117,18 +126,36 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
     } else {
         "sweep_short"
     };
-    let next = match s.report.previous_sample {
-        Some(before) => card(
-            "sweep_before",
+    let next = if let Some(key) = s.missed {
+        card(
+            if key.finer.is_some() {
+                "sweep_flagged_skip"
+            } else {
+                "sweep_at_key"
+            },
             None,
             &[
-                ("{time}", format!("{:.4}", before.time_seconds)),
-                ("{gap}", quantity(before.pair.minimum_clearance_mm)),
-                ("{rate}", mm(s.rate)),
+                ("{time}", format!("{:.4}", key.time)),
+                (
+                    "{rate}",
+                    key.finer.map(|hz| hz.to_string()).unwrap_or_default(),
+                ),
             ],
-        ),
-        None if first.time_seconds == 0. => simple("sweep_start"),
-        None => simple("sweep_missed"),
+        )
+    } else {
+        match s.report.previous_sample {
+            Some(before) => card(
+                "sweep_before",
+                None,
+                &[
+                    ("{time}", format!("{:.4}", before.time_seconds)),
+                    ("{gap}", quantity(before.pair.minimum_clearance_mm)),
+                    ("{rate}", mm(s.rate)),
+                ],
+            ),
+            None if first.time_seconds == 0. => simple("sweep_start"),
+            None => simple("sweep_missed"),
+        }
     };
     [
         card(

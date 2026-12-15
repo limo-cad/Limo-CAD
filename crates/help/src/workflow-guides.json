@@ -623,9 +623,9 @@
     "steps": [
       "Open Assembly → Motion. On a saved keyframe driver choose View beside a turn. Check the time, then Stop to restore the parked pose.",
       "In Inspect, set Clearance and Samples / second. Choose Swept study, then View flag. Try View before on the same pair.",
-      "Compare the gaps, then Return to sweep. A later peak overlap can be worse. These are driven poses, without contact stops."
+      "Return to sweep. With Stop at first off, try View closest gap or View peak overlap for the pair. Compare with View flag. These are sampled poses without contact stops."
     ],
-    "fix": "No warning? Look for a skipped key. Try the suggested sweep rate, or use View in Motion at that time. A disabled View needs an enabled driver, distinct times and Apply study.",
+    "fix": "Even a warning can miss a closer pass. Try the rate beside a skipped key or use Motion → View. If View is disabled, enable the driver, use distinct times and Apply study.",
     "change": "At 20 samples a second the gap drops from 0.65 to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
     "answer": "That frame is late. For a steady slide the limit lies 0.03 s after the earlier frame. Sample more often. A flag at exactly 0.50 mm still meets “at least”."
