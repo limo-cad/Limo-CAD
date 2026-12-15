@@ -103,6 +103,9 @@ fn depth(path: Channel) -> String {
 
 pub(in super::super) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    if state.gate.is_some() {
+        return gate::caption(state);
+    }
     let study = state.fit.as_ref()?;
     if study.bench.open() {
         return Some(study.bench.summary());

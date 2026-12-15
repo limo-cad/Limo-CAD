@@ -85,6 +85,29 @@ impl Gate {
             opening: [parse(&self.fields[0])?, parse(&self.fields[1])?],
         })
     }
+    fn spans(&self, dims: [f64; 3]) -> String {
+        let [a, b] = self.axes();
+        let fmt = fit::number;
+        format!(
+            "Body   {} {} × {} {} mm",
+            AXES[a],
+            fmt(dims[a]),
+            AXES[b],
+            fmt(dims[b])
+        )
+    }
+    fn message(&self, dims: [f64; 3]) -> String {
+        let trial = self.trial(dims);
+        let shown = trial.filter(|_| self.checked);
+        if let Some(pass) = shown {
+            let [dw, dh] = pass.spare();
+            format!("Width   {}\nHeight  {}", margin(dw), margin(dh))
+        } else if trial.is_some() {
+            "Will the box around this body clear the frame? Try a roll.".into()
+        } else {
+            "Enter two positive sizes in mm. Try 9 wide and 21 high.".into()
+        }
+    }
     pub(super) fn checked(&self) -> bool {
         self.checked
     }
@@ -136,6 +159,27 @@ pub(super) fn act(
     Ok(json!({"handled":true,"read_only":true}))
 }
 
+pub(super) fn caption(state: &State) -> Option<String> {
+    let gate = state.gate.as_ref()?;
+    let dims = size(state)?;
+    let sizes = gate
+        .trial(dims)
+        .map(|pass| {
+            format!(
+                " · Opening {} × {} mm",
+                fit::number(pass.opening[0]),
+                fit::number(pass.opening[1])
+            )
+        })
+        .unwrap_or_default();
+    Some(format!(
+        "Travel {} · {}{sizes}\n{}",
+        AXES[gate.axis],
+        gate.spans(dims),
+        gate.message(dims)
+    ))
+}
+
 fn margin(delta: f64) -> String {
     if delta.abs() <= RESOLUTION {
         "no clear gap".into()
@@ -143,6 +187,77 @@ fn margin(delta: f64) -> String {
         format!("{} mm short", fit::number(-delta))
     } else {
         format!("{} mm spare", fit::number(delta))
+    }
+}
+
+// Use the same centered envelope for the workbook and the live body.
+// Keep a fixed scale when a learner rolls in the same frame.
+pub(in super::super) fn draw_gate(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, inner, space]: [f32; 4],
+    body: [f64; 2],
+    opening: Option<[f64; 2]>,
+    z: i32,
+) {
+    let theme = native_viewport::ui::theme(world);
+    let area = |dx, dy, w, h| chrome::rect(x + dx, y + dy, w, h);
+    let [width, height] = opening.unwrap_or(body);
+    let scale = ((inner - 12.) as f64 / width.max(body[0]).max(body[1]))
+        .min((space - 6.) as f64 / height.max(body[1]).max(body[0]));
+    let draw = |d: f64| (d * scale) as f32;
+    let cx = inner * 0.5;
+    let cy = space * 0.5;
+    let bw = draw(body[0]).max(1.);
+    let bh = draw(body[1]).max(1.);
+    widgets.panel(
+        world,
+        camera,
+        "gate-shadow",
+        area(cx - bw * 0.5, cy - bh * 0.5, bw, bh),
+        theme.accent,
+        z,
+    );
+    if opening.is_some() {
+        let rw = draw(width).max(1.);
+        let rh = draw(height).max(1.);
+        let left = cx - rw * 0.5;
+        let top = cy - rh * 0.5;
+        for (key, rect) in [
+            ("gate-top", area(left - 1., top - 1., rw + 2., 2.)),
+            ("gate-base", area(left - 1., top + rh - 1., rw + 2., 2.)),
+            ("gate-left", area(left - 1., top, 2., rh)),
+            ("gate-right", area(left + rw - 1., top, 2., rh)),
+        ] {
+            widgets.panel(world, camera, key, rect, theme.ink, z + 1);
+        }
+        // A subpixel interference can look clear. Mark the two tight
+        // sides without exaggerating either of the actual spans.
+        if body[0] + RESOLUTION >= width {
+            for (i, edge) in [left, left + rw].into_iter().enumerate() {
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("gate-jamb-{i}"),
+                    area(edge - 4., cy - 3., 8., 6.),
+                    theme.ink,
+                    z + 2,
+                );
+            }
+        }
+        if body[1] + RESOLUTION >= height {
+            for (i, edge) in [top, top + rh].into_iter().enumerate() {
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("gate-sill-{i}"),
+                    area(cx - 3., edge - 4., 6., 8.),
+                    theme.ink,
+                    z + 2,
+                );
+            }
+        }
     }
 }
 
@@ -157,7 +272,6 @@ pub(super) fn paint(
     let trial = gate.trial(dims);
     let shown = trial.filter(|_| gate.checked);
     let [a, b] = gate.axes();
-    let theme = native_viewport::ui::theme(world);
     let widgets = &mut state.widgets;
     let z = MEASURE_CONTENT;
     let area = |dx, dy, width, height| chrome::rect(x + 10. + dx, y + dy, width, height);
@@ -177,7 +291,7 @@ pub(super) fn paint(
         camera,
         "gate-along",
         area(0., 45., 60., 22.),
-        "Travel",
+        &format!("Travel {}", AXES[gate.axis]),
         font,
         z,
     );
@@ -185,7 +299,7 @@ pub(super) fn paint(
     for (i, axis) in AXES.into_iter().enumerate() {
         let label = format!("Pass along global {axis}");
         let mut control = InterfaceControl::button("solid/measure", label.clone());
-        control.field = ControlField::Toggle(i == gate.axis);
+        control.selected = Some(i == gate.axis);
         widgets.button(
             world,
             camera,
@@ -229,19 +343,15 @@ pub(super) fn paint(
             control,
             None,
             command(Action::Set(i)),
-            box_at(82., top, inner - 82.),
+            Node {
+                padding: UiRect::axes(px(5.), px(3.)),
+                ..box_at(82., top, inner - 82.)
+            },
             None,
             z,
         )?;
     }
-    let fmt = fit::number;
-    let label = format!(
-        "Body   {} {} × {} {} mm",
-        AXES[a],
-        fmt(dims[a]),
-        AXES[b],
-        fmt(dims[b])
-    );
+    let label = gate.spans(dims);
     widgets.text(
         world,
         camera,
@@ -252,49 +362,19 @@ pub(super) fn paint(
         z,
     );
 
-    // Both outlines share a scale, even when the body is too large.
     let space = (h - 244.).min(200.);
     if space >= 40. {
-        let body = [dims[a], dims[b]];
-        let [width, height] = trial.map_or(body, |p| p.opening);
-        let scale = ((inner - 12.) as f64 / width.max(dims[a]).max(dims[b]))
-            .min((space - 6.) as f64 / height.max(dims[b]).max(dims[a]));
-        let draw = |d: f64| (d * scale) as f32;
-        let cx = inner * 0.5;
-        let cy = 155. + space * 0.5;
-        let bw = draw(body[0]).max(1.);
-        let bh = draw(body[1]).max(1.);
-        widgets.panel(
+        draw_gate(
             world,
+            widgets,
             camera,
-            "gate-shadow",
-            area(cx - bw * 0.5, cy - bh * 0.5, bw, bh),
-            theme.accent,
+            [x + 10., y + 155., inner, space],
+            [dims[a], dims[b]],
+            shown.map(|p| p.opening),
             z,
         );
-        if shown.is_some() {
-            let rw = draw(width).max(1.);
-            let rh = draw(height).max(1.);
-            let left = cx - rw * 0.5;
-            let top = cy - rh * 0.5;
-            for (key, rect) in [
-                ("gate-top", area(left - 1., top - 1., rw + 2., 2.)),
-                ("gate-base", area(left - 1., top + rh - 1., rw + 2., 2.)),
-                ("gate-left", area(left - 1., top, 2., rh)),
-                ("gate-right", area(left + rw - 1., top, 2., rh)),
-            ] {
-                widgets.panel(world, camera, key, rect, theme.ink, z + 1);
-            }
-        }
     }
-    let message = if let Some(pass) = shown {
-        let [dw, dh] = pass.spare();
-        format!("Width   {}\nHeight  {}", margin(dw), margin(dh))
-    } else if trial.is_some() {
-        "Will the box around this body clear the frame? Try a roll.".into()
-    } else {
-        "Enter two positive sizes in mm. Try 9 wide and 21 high.".into()
-    };
+    let message = gate.message(dims);
     widgets.text(
         world,
         camera,

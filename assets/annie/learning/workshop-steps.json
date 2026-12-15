@@ -1,4 +1,12 @@
 {
+  "A2": [
+    "Send FitCoupon straight along X. Which end fits a gate 9 mm wide and 21 high? Show it with your hands. Try both poses, then change the gate.",
+    "Open FitCoupon. Pick Body1 in the Browser. Choose Measure → Gate. Keep X. Enter 9 wide, 21 high in mm. Choose Check. Roll 90° before entering.",
+    "Look straight at the end. With one hand trace the opening. With the other trace the colored box. Which two sizes have to clear at the same time?",
+    "Flat, it needs 20 mm of width and has only 9. Rolled, 8 goes across and 20 up. Each leaves 1 mm in all. Is that a whole millimeter at each side?",
+    "Try Strip7 along X. A 12 × 5 gate has less area than an 8 × 8 square. Would you take the larger area? Predict both poses before you try.",
+    "The flat end needs 11.6 × 4 mm. The wide gate leaves 0.4 across and 1 above and below in total. The square misses by 3.6 either way. Try a new height on a copy."
+  ],
   "A2c": [
     "One straight pin is exactly 6 mm wide in CAD. Both openings read 6 mm to the nearest whole millimeter. Which would you try first? Point, or tell me what’s missing.",
     "Open OpeningA. In Top view choose Measure, then pick the round rim. Read its diameter with at least one decimal place. Return through Help and try OpeningB.",
