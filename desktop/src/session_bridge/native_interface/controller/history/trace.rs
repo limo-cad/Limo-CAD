@@ -635,6 +635,7 @@ pub(super) fn paint(
         "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
     } else if let Some(pair) = measured.and_then(|m| m.planes) {
         match trace.links.settings.get(&focus.id) {
+            _ if pair.diagonal() && pair.spacing < 1e-7 => "The faces share a plane. Follow Needs to the outlines. Which side sets the space between these edges?",
             _ if pair.diagonal() && trace.trail.is_empty() => "The flats miss each other along the normal. Min takes a slant. Check their outlines before changing depth.",
             Some(HistorySetting::OffsetPlane{..})=>"This locates the plane. Try a small offset change on a copy. Do both faces move together?",
             Some(HistorySetting::Sketch{plane:limo_cad_core::PlaneRef::DatumPlane{..},..})=>"The outline sits on a construction plane. Follow Needs to see what sets its position.",

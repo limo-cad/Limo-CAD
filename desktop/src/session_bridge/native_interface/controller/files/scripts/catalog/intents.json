@@ -27,6 +27,7 @@
   "show-me-plane-at-angle": "tilt sketch plane rotate reference",
   "extrude-basics": "pull flat profile into a solid thickness",
   "fillet-basics": "round sharp corners edges curved rim B5h",
+  "step-stand": "height difference between pads step stand two faces parallel flats slant shortest distance measure top levels bridge",
   "lifted-foot": "raise a part lift a block sliding shelf move sketch plane without making it thicker bottom edges lower rim keep thickness B5h Runner",
   "component-edit-recovery": "wrong edit recover repair undo sketch",
   "hole-edge-clearance": "hole too close to edge thin wall break out",

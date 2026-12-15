@@ -1254,6 +1254,40 @@ pub(super) fn help_on_left(world: &World, width: f32, card_width: f32) -> bool {
         && width >= card_width + panel::panel_width(width) + 44.
 }
 
+pub(super) fn plane_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<PlanePair> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref()? != owner
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+        || !ordinary_pick(state)
+        || worker::busy(world)
+    {
+        return None;
+    }
+    state.planes
+}
+
+impl PlanePair {
+    pub(super) fn guidance(self, step: usize) -> String {
+        use annie_tutor::mm;
+        match step {
+            0=>if let Some((axis,[a,b]))=self.levels {
+                format!("Part {axis} goes from {} to {} mm in pick order. Reverse the picks. Would the signed change or the distance switch sign?",mm(a),mm(b))
+            }else{"Your two flats are parallel. Imagine sliding a pencil straight across, square to the first face. Can its tip reach the other flat?".into()},
+            1 if self.spacing < 1e-7 && self.diagonal()=>"The flats share a plane. Their edges are apart. The shortest path runs along that plane. Which distance describes the gap?".into(),
+            1 if self.diagonal() => "The shortest line between the faces slants. A square hop between their planes misses the other face. Turn the part to see the edges.".into(),
+            1 if self.minimum < 1e-7 => "The flats meet. A zero minimum at an edge cannot tell you how much material lies behind either face.".into(),
+            1 => "The two lengths agree. A square hop reaches the other face here. Could a hollow space lie between them? Check a section.".into(),
+            _ if self.diagonal()=> "Need the step in level? Use Spacing. Need the closest approach? Use Minimum. Close this page and follow History to check the outlines.".into(),
+            _=>"Close this page. Choose History and follow Needs. Compare the pull with Spacing. If they match, try another pull on a copy. Which end stays put?".into()
+        }
+    }
+}
+
 pub(super) fn rim_guide(
     world: &World,
     owner: &DocumentContext,

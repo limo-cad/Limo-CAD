@@ -18,7 +18,7 @@ fn guide(state: &State) -> &'static str {
         "measure_wall"
     } else if fit::diameter(state).is_some() {
         "measure_rim"
-    } else if state.planes.is_some() || state.filter == "face" && state.selections.len() < 2 {
+    } else if state.planes.is_some() || state.filter == "face" {
         "measure_planes"
     } else if state.selections.len() == 2 {
         "measure_delta"
