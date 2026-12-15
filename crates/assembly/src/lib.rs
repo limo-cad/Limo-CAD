@@ -2764,6 +2764,10 @@ pub struct SweptCollisionEventDto {
     pub body_b: BodyId,
     pub first_time_seconds: f64,
     pub last_time_seconds: f64,
+    /// First sample with the largest interfering volume, otherwise the
+    /// smallest measured gap. Earlier saved reports have no time for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extreme_time_seconds: Option<f64>,
     pub minimum_clearance_mm: f64,
     pub maximum_overlap_volume_mm3: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2798,6 +2802,7 @@ impl SweptEvent {
                 body_b: pair.body_b,
                 first_time_seconds: time,
                 last_time_seconds: time,
+                extreme_time_seconds: Some(time),
                 minimum_clearance_mm: pair.minimum_clearance_mm,
                 maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
                 runs: Some(SweptRunsDto {
@@ -2812,6 +2817,15 @@ impl SweptEvent {
     pub fn record(&mut self, pair: &InterferencePairResultDto, index: u32, time: f64) {
         let event = &mut self.result;
         event.last_time_seconds = time;
+        // Match the exact interference threshold. A touch cannot
+        // displace the worst overlap. Keep the first pose on a tie.
+        let peak = pair.overlap_volume_mm3 > 1e-7
+            && pair.overlap_volume_mm3 > event.maximum_overlap_volume_mm3;
+        let narrower = event.maximum_overlap_volume_mm3 <= 1e-7
+            && pair.minimum_clearance_mm < event.minimum_clearance_mm;
+        if peak || narrower {
+            event.extreme_time_seconds = Some(time);
+        }
         event.minimum_clearance_mm = event.minimum_clearance_mm.min(pair.minimum_clearance_mm);
         event.maximum_overlap_volume_mm3 = event
             .maximum_overlap_volume_mm3

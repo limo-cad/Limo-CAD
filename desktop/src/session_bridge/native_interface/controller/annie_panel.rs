@@ -168,6 +168,20 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 });
             }
             rows.push(trip);
+            if let Some((i, peak)) = sweep.show_extreme {
+                let caption = if peak {
+                    "View peak overlap"
+                } else {
+                    "View closest gap"
+                };
+                rows.push(vec![(
+                    caption,
+                    NativeCommand::Assembly(assembly::Command::ViewSample {
+                        generation: sweep.generation,
+                        target: assembly::Sample::Extreme(i),
+                    }),
+                )]);
+            }
             if sweep.offer_rate {
                 rows.push(vec![(
                     "Try that rate",
@@ -178,7 +192,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 let pose = |earlier| {
                     NativeCommand::Assembly(assembly::Command::ViewSample {
                         generation: sweep.generation,
-                        earlier,
+                        target: if earlier {
+                            assembly::Sample::Before
+                        } else {
+                            assembly::Sample::First
+                        },
                     })
                 };
                 let mut pair = Vec::new();

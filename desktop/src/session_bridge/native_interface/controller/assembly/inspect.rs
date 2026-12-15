@@ -51,6 +51,7 @@ pub(super) struct State {
     contacts: HashMap<u64, ContactDraft>,
     report: Option<InterferenceReportDto>,
     swept: Option<SweptCollisionReportDto>,
+    pub(super) viewing: Option<Sample>,
     error: Option<String>,
 }
 impl Default for State {
@@ -68,34 +69,36 @@ impl Default for State {
             contacts: default(),
             report: None,
             swept: None,
+            viewing: None,
             error: None,
         }
     }
 }
 impl State {
-    pub(super) fn sample(&self, generation: u64, earlier: bool) -> Result<(u64, f64), String> {
+    pub(super) fn sample(&self, generation: u64, target: Sample) -> Result<(u64, f64), String> {
         let report = self
             .swept
             .as_ref()
             .filter(|_| self.swept_generation == generation)
             .ok_or("Run the sweep again to view a sample")?;
-        let sample = if earlier {
-            report.previous_sample
-        } else {
-            report.first_flag
+        let time = match target {
+            Sample::Before => report.previous_sample.map(|sample| sample.time_seconds),
+            Sample::First => report.first_flag.map(|sample| sample.time_seconds),
+            Sample::Extreme(i) if !self.stop_first => report
+                .events
+                .get(i)
+                .and_then(|event| event.extreme_time_seconds),
+            Sample::Extreme(_) => None,
         }
         .ok_or("No sample available at that time")?;
-        Ok((
-            self.study.ok_or("Select a motion study")?,
-            sample.time_seconds,
-        ))
+        Ok((self.study.ok_or("Select a motion study")?, time))
     }
 
     // Same time grid as OCCT, including the clamped final sample. An
     // enabled key is a reason to look again, never evidence of a collision.
     fn missed_key(&self, document: &AssemblyDocumentDto) -> Option<MissedKey> {
         let report = self.swept.as_ref()?;
-        if !report.exact || !report.events.is_empty() {
+        if !report.exact || (self.stop_first && !report.events.is_empty()) {
             return None;
         }
         let study = document
@@ -166,6 +169,7 @@ impl State {
     pub(super) fn invalidate_swept(&mut self) {
         self.swept_generation = self.swept_generation.wrapping_add(1);
         self.swept = None;
+        self.viewing = None;
         self.error = None;
     }
     pub(super) fn invalidate_reviews(&mut self) {

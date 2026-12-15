@@ -110,6 +110,17 @@ fn quantity(n: f64) -> String {
     }
 }
 
+fn sampled_extreme(event: &SweptCollisionEventDto) -> String {
+    if event.maximum_overlap_volume_mm3 > 1e-7 {
+        format!(
+            "Peak overlap {} mm³",
+            quantity(event.maximum_overlap_volume_mm3)
+        )
+    } else {
+        format!("Min gap {} mm", quantity(event.minimum_clearance_mm))
+    }
+}
+
 fn swept_sample(event: &SweptCollisionEventDto) -> String {
     let first = event.first_time_seconds;
     let last = event.last_time_seconds;
@@ -207,7 +218,11 @@ fn comparison(
             (key, label, Some(caption)),
             Command::ViewSample {
                 generation: s.swept_generation,
-                earlier,
+                target: if earlier {
+                    Sample::Before
+                } else {
+                    Sample::First
+                },
             },
             (x, y + 62., half, 28.),
             None,
@@ -242,13 +257,31 @@ pub(in super::super) fn preview(
     );
     p.text("sample-time", &at, (10., 66., width - 20., 18.), 10.);
     comparison(p, s, 90., width, false, showing)?;
+    let mut foot = 190.;
+    let extreme = match s.viewing {
+        Some(Sample::Extreme(i)) => s.swept.as_ref().and_then(|r| r.events.get(i)),
+        _ => None,
+    };
+    if let Some(event) = extreme.filter(|e| showing.is_some() && showing == e.extreme_time_seconds)
+    {
+        let at = format!(
+            "O{}/B{} ↔ O{}/B{} · {}",
+            event.occurrence_a.0,
+            event.body_a.0,
+            event.occurrence_b.0,
+            event.body_b.0,
+            sampled_extreme(event)
+        );
+        p.text("sample-extreme", &at, (10., foot, width - 20., 36.), 11.);
+        foot += 38.;
+    }
     p.text(
         "sample-note",
         "These poses follow the drive. Contact stops and braking are outside this sweep.",
-        (10., 190., width - 20., 40.),
+        (10., foot, width - 20., 40.),
         10.,
     );
-    Ok(232.)
+    Ok(foot + 42.)
 }
 
 pub(in super::super) fn paint(
@@ -537,11 +570,20 @@ pub(in super::super) fn paint(
                 .take(rows)
                 .any(|event| event.runs.is_some());
         let row_height = if timing { 94. } else { 56. };
+        let extremes = report
+            .events
+            .iter()
+            .take(rows)
+            .filter(|event| !s.stop_first && event.extreme_time_seconds.is_some())
+            .count();
         p.card(
             "swept-result-card",
             y - 4.,
             width,
-            56. + advice + row_height * rows as f32 + if compare { 98. } else { 0. },
+            56. + advice
+                + row_height * rows as f32
+                + extremes as f32 * 36.
+                + if compare { 98. } else { 0. },
         );
         p.text(
             "swept-result-title",
@@ -611,17 +653,10 @@ pub(in super::super) fn paint(
         }
         for (i, event) in report.events.iter().take(rows).enumerate() {
             if compare && report.events.len() == 1 {
-                let result = if event.maximum_overlap_volume_mm3 > 1e-7 {
-                    format!(
-                        "Peak overlap {} mm³",
-                        quantity(event.maximum_overlap_volume_mm3)
-                    )
-                } else {
-                    format!("Min gap {} mm", quantity(event.minimum_clearance_mm))
-                };
+                let result = sampled_extreme(event);
                 p.text(
                     "sweep-extreme",
-                    &format!("Whole sweep · {result}"),
+                    &format!("Samples · {result}"),
                     (12., y, width - 24., 20.),
                     10.,
                 );
@@ -664,6 +699,31 @@ pub(in super::super) fn paint(
                 );
             }
             y += row_height;
+            if let Some(time) = event.extreme_time_seconds.filter(|_| !s.stop_first) {
+                let kind = if event.maximum_overlap_volume_mm3 > 1e-7 {
+                    "peak overlap"
+                } else {
+                    "closest gap"
+                };
+                let title = format!("View {kind} at {time:.4} s");
+                let label = format!(
+                    "{title} for O{}/B{} and O{}/B{}",
+                    event.occurrence_a.0, event.body_a.0, event.occurrence_b.0, event.body_b.0
+                );
+                let unavailable = blocked || super::super::super::measure::active(p.world);
+                p.button(
+                    (&format!("view-extreme-{i}"), &label, Some(&title)),
+                    Command::ViewSample {
+                        generation: s.swept_generation,
+                        target: Sample::Extreme(i),
+                    },
+                    (10., y, width - 20., 28.),
+                    None,
+                    (unavailable, None),
+                    Field::None,
+                )?;
+                y += 36.;
+            }
         }
     }
     y += 12.;
@@ -827,6 +887,7 @@ mod sampled_limits {
             body_b: BodyId(2),
             first_time_seconds: 0.7,
             last_time_seconds: 0.7,
+            extreme_time_seconds: None,
             minimum_clearance_mm: 0.4,
             maximum_overlap_volume_mm3: 0.,
             runs: None,

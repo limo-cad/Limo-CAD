@@ -163,6 +163,7 @@ struct SweepControls {
     before: bool,
     flag: bool,
     offer_rate: bool,
+    show_extreme: Option<(usize, bool)>,
 }
 
 #[derive(PartialEq)]
@@ -1378,6 +1379,14 @@ impl State {
                     generation: study.generation,
                     before: study.report.previous_sample.is_some(),
                     flag: study.report.first_flag.is_some(),
+                    show_extreme: study
+                        .first_event()
+                        .filter(|_| *page == Local::TripResult && !study.stop_first)
+                        .and_then(|(i, event)| {
+                            event
+                                .extreme_time_seconds
+                                .map(|_| (i, event.maximum_overlap_volume_mm3 > 1e-7))
+                        }),
                     offer_rate: *page == Local::BeforeFlag
                         && study.missed.is_some_and(|key| key.finer.is_some()),
                 })
