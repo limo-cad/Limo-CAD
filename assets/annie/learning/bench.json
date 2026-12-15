@@ -1,6 +1,7 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "coupon": ["fit coupon", "pin coupon", "make a coupon", "test holes", "make a fit test"],
     "head_change": ["thicker head", "what if i thicken the head", "if i make the head thicker", "will the stem get shorter", "will the pin get longer", "what controls the stem", "why did the stem shrink", "what sets the stem length", "which length stays the same"],
     "stem": ["stem length", "how long is the stem", "how long is this stem", "how much sticks out", "how far does the pin reach", "how much goes in", "under the head", "length below the head", "head thickness", "how long is this pin", "shaft length", "exposed length"],
     "pin_spacing": [
@@ -1069,6 +1070,21 @@
       "observation": "The rim is {diameter} mm across. A line {shift} mm off center cuts a shorter path called a chord. I predict about {chord} mm. The cut shows about {sample} mm.",
       "action": "The cut uses short straight segments. Before widening the hole, what gap do you expect at Probe {axis} = {center} mm?"
     },
+    "coupon": {
+      "title": "Which pin should we test?",
+      "observation": "Tell me the pin diameter in millimetres. I can lay out three test holes in a row or a triangle.",
+      "action": "Try “Coupon for a 7 mm pin”. Each layout opens as a separate design."
+    },
+    "coupon_range": {
+      "title": "Let’s check that size",
+      "observation": "These layouts take pins from 2 to 20 mm in diameter.",
+      "action": "Check the pin and its units. Give me the diameter, twice the radius."
+    },
+    "coupon_pair": {
+      "title": "Three holes, two layouts",
+      "observation": "For a {pin} mm pin, try {pin}, {middle} and {large} mm holes. Which will slide? We need a real trial to tell.",
+      "action": "Creative can make a strip and a square. Which uses less stock? Which fits a shorter space?"
+    },
     "try_section": {
       "title": "Where would you slice it?",
       "observation": "I don’t have a probe reading for this version. Pick a body and open Check → Section Analysis.",
@@ -1362,7 +1378,7 @@
     "write": {
       "title": "What are you curious about?",
       "observation": "Try “What did I pick?” or “Would a 6 mm pin fit?” on a round rim.",
-      "action": "For a plain block, try “Will it stay square?” or “What if I set width to 29 mm?”"
+      "action": "Try “Width 29 mm” on a block or “Coupon for a 7 mm pin” for two new layouts."
     },
     "unknown": {
       "title": "Let’s make that testable",
@@ -2008,6 +2024,7 @@
     "check_front": "curious",
     "check_side": "curious",
     "check_pull": "curious",
+    "coupon_pair": "question",
     "lost_sum_match": "curious",
     "lost_sum": "curious",
     "lost_copy": "curious",
@@ -2052,6 +2069,11 @@
     "touch_fence": "curious",
     "cross_fence": "curious"
   },
+  "coupon": [
+    "coupon {room}", "fit coupon {room}", "pin coupon {room}", "coupon for {room} pin",
+    "coupon for a {room} pin", "coupon for my {room} pin", "make a coupon for a {room} pin",
+    "test holes for a {room} pin", "test holes for {room} pin", "test holes for my {room} pin"
+  ],
   "book_depth": [
     "book depth {room}",
     "book {room} deep",

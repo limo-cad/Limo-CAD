@@ -8,6 +8,8 @@ use std::{path::Path, sync::mpsc, time::Instant};
 
 #[path = "annie_cart.rs"]
 mod cart;
+#[path = "annie_coupons.rs"]
+pub(super) mod coupons;
 #[path = "annie_drive.rs"]
 pub(super) mod drive;
 #[path = "annie_pins.rs"]
@@ -20,6 +22,7 @@ pub(super) mod hinge;
 pub(super) enum Brief {
     Wheel(order::Brief),
     Pins(pins::Plan),
+    Coupons(coupons::Plan),
     Cam(order::Cam),
     Drive(drive::Brief),
     Hinge(hinge::Brief),
@@ -259,6 +262,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             Brief::Hinge(plan) => return plan.studies(snapshot),
             Brief::Cam(cam) => return cam.studies(),
             Brief::Pins(plan) => return plan.studies(),
+            Brief::Coupons(plan) => return plan.studies(),
             Brief::Wheel(_) => {}
         }
     }
@@ -343,26 +347,7 @@ fn build_plate(
     depth: f64,
     spacing: Option<f64>,
 ) -> Result<Idea, String> {
-    let engine = AppState::new();
-    call(
-        &engine,
-        "sketch_begin",
-        json!({"name":"Plate outline","plane":{"type":"origin_plane","plane":"xy"}}),
-    )?;
-    call(
-        &engine,
-        "sketch_add_rectangle",
-        json!({"mode":"two_point","p1":{"x":0,"y":0},"p2":{"x":width,"y":height},"ctrl_held":false}),
-    )?;
-    call(&engine, "sketch_finish", json!({}))?;
-    call(
-        &engine,
-        "solid_extrude",
-        json!({
-            "sketch_name":"Plate outline","profile_indices":[0],"operation":"new_body",
-            "extent":{"type":"distance","distance":depth},"taper_angle_deg":0,"flip":false,"target_body_ids":[]
-        }),
-    )?;
+    let engine = plate_stock(width, height, depth)?;
     let bores = match spacing {
         Some(pitch) => vec![((width - pitch) / 2., 5.5), ((width + pitch) / 2., 5.5)],
         None => vec![(8., 6.), (24., 6.3), (40., 6.6)],
@@ -383,6 +368,30 @@ fn build_plate(
         ),
         "Measure the hole spacing against the mating part's mounting points.",
     )
+}
+
+fn plate_stock(width: f64, height: f64, depth: f64) -> Result<AppState, String> {
+    let engine = AppState::new();
+    call(
+        &engine,
+        "sketch_begin",
+        json!({"name":"Plate outline","plane":{"type":"origin_plane","plane":"xy"}}),
+    )?;
+    call(
+        &engine,
+        "sketch_add_rectangle",
+        json!({"mode":"two_point","p1":{"x":0,"y":0},"p2":{"x":width,"y":height},"ctrl_held":false}),
+    )?;
+    call(&engine, "sketch_finish", json!({}))?;
+    call(
+        &engine,
+        "solid_extrude",
+        json!({
+            "sketch_name":"Plate outline","profile_indices":[0],"operation":"new_body",
+            "extent":{"type":"distance","distance":depth},"taper_angle_deg":0,"flip":false,"target_body_ids":[]
+        }),
+    )?;
+    Ok(engine)
 }
 
 fn drill(engine: &AppState, x: f64, y: f64, diameter: f64) -> Result<(), String> {
@@ -485,6 +494,10 @@ pub(super) fn submit(
     }
     start(world, receipt, Brief::Wheel(order));
     Ok(json!({"creative":true,"wheel_order":true}))
+}
+
+pub(super) fn plan_coupons(world: &mut World, receipt: DocumentReceipt, plan: coupons::Plan) {
+    start(world, receipt, Brief::Coupons(plan));
 }
 
 pub(super) fn plan_pins(world: &mut World, receipt: DocumentReceipt, plan: pins::Plan) {

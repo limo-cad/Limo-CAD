@@ -29,6 +29,7 @@ pub(super) enum Turn {
         compare: bool,
     },
     BuildPins,
+    Coupons,
     Mass,
     Rim {
         width: bool,
@@ -69,6 +70,7 @@ enum Cue {
 struct Book {
     cupboard: Vec<String>,
     book_depth: Vec<String>,
+    coupon: Vec<String>,
     slider: Vec<String>,
     cues: BTreeMap<String, Cue>,
     routes: BTreeMap<String, Vec<String>>,
@@ -128,6 +130,7 @@ pub(super) fn parse(input: &str) -> Query {
         for (category, patterns) in [
             (Size::Cupboard, &BOOK.cupboard),
             (Size::Book, &BOOK.book_depth),
+            (Size::Coupon, &BOOK.coupon),
         ] {
             for pattern in patterns {
                 let Some((prefix, suffix)) = pattern.split_once("{room}") else {
@@ -186,6 +189,7 @@ pub(crate) enum Local {
     BuildCams,
     PlanPins,
     BuildPins,
+    BuildCoupons,
     Square,
     Tilt,
     Gap,
@@ -363,6 +367,9 @@ impl Answers {
     }
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if let (Some(Topic::Reply), Query::Size(Size::Coupon, pin)) = (topic, query) {
+            return annie_creative::coupons::Plan::new(pin).map(|_| Turn::Coupons);
+        }
         if topic == Some(Topic::Reply)
             && matches!(query, Query::Size(Size::Pin, _))
             && self.circle.is_some_and(|c| c.channel.is_some())
@@ -487,6 +494,11 @@ impl Answers {
 
     pub(super) fn reply(&self, q: Query) -> Response {
         match q {
+            Query::Size(Size::Coupon, pin) => match annie_creative::coupons::Plan::new(pin) {
+                Some(plan) => card("coupon_pair", None, &plan.dimensions()),
+                None => simple("coupon_range"),
+            },
+            Query::Lesson("coupon") => simple("coupon"),
             Query::Size(Size::Width, n) => self
                 .study
                 .block
@@ -2358,6 +2370,21 @@ pub(super) fn act(
                 return Err("Choose Last measure to review your picks".into());
             };
             return measure::inspect_reading(world, engine, bridge, &receipt, review);
+        }
+        if action == Local::BuildCoupons {
+            let Some(Interaction {
+                topic: Some(Topic::Reply),
+                query: Query::Size(Size::Coupon, pin),
+                ..
+            }) = world.get_resource::<Interaction>()
+            else {
+                return Err("Ask about a coupon diameter first".into());
+            };
+            let plan = annie_creative::coupons::Plan::new(*pin).ok_or("Check the pin diameter")?;
+            world.remove_resource::<Session>();
+            world.resource_mut::<Interaction>().reset();
+            annie_creative::plan_coupons(world, receipt, plan);
+            return Ok(json!({"local":true,"creative":true}));
         }
         if action == Local::BuildPins {
             let session = world.resource::<Session>();
