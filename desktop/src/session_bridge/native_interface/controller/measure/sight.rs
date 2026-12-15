@@ -2,14 +2,109 @@
 use super::*;
 use native_viewport::ViewportCamera;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum View {
+    Square,
+    Tilt,
+    Plan,
+    Profile,
+}
+
+/// A triangle in the picked occurrence, independent of the XYZ readout
+/// frame. Keep the higher end on the right in both views and pick orders.
+#[derive(Clone, Copy)]
+pub(super) struct Step {
+    pub(super) low: Vec3,
+    pub(super) corner: Vec3,
+    pub(super) high: Vec3,
+    pub(super) across: f64,
+    pub(super) rise: f64,
+}
+
+pub(super) fn offers_step(state: &State) -> bool {
+    state
+        .planes
+        .is_some_and(|p| p.same_facing && p.diagonal() && p.spacing > 1e-6)
+        && state
+            .report
+            .as_ref()
+            .and_then(|r| r.closest_points)
+            .is_some()
+        && ordinary_pick(state)
+}
+
+fn step_camera(
+    world: &World,
+    state: &State,
+    original: ViewportCamera,
+    view: View,
+) -> Option<(ViewportCamera, Step)> {
+    let pair = state.planes.filter(|_| offers_step(state))?;
+    let [a, b] = state
+        .report
+        .as_ref()?
+        .closest_points?
+        .map(DVec3::from_array);
+    let [first, second] = state.selections.as_slice() else {
+        return None;
+    };
+    let body_id = first.body_id.0;
+    if !native_viewport::interface_visible_occurrences(world, body_id)
+        .contains(&first.occurrence_id)
+    {
+        return None;
+    }
+    let body = native_viewport::interface_geometry(world)
+        .scene
+        .bodies
+        .iter()
+        .find(|b| b.id == first.body_id)?;
+    let (ca, axis, _) = basis(body, &first.target)?;
+    let (cb, _, _) = basis(body, &second.target)?;
+    let pose = native_viewport::interface_body_transform(world, body_id, first.occurrence_id);
+    // Measure returns witness points in world coordinates. Only transform
+    // the local direction and the camera target, never the witnesses again.
+    let normal = (pose.rotation * axis).as_dvec3().try_normalize()?;
+    let signed = (b - a).dot(normal);
+    let (low, high) = if signed > 0. { (a, b) } else { (b, a) };
+    if (signed.abs() - pair.spacing).abs() > 1e-6 * pair.minimum.max(1.) {
+        return None;
+    }
+    let corner = low + normal * signed.abs();
+    let right = (high - corner).try_normalize()?;
+    let front = right.cross(normal).try_normalize()?.as_vec3();
+    let (direction, up) = if view == View::Profile {
+        (front, normal.as_vec3())
+    } else {
+        (normal.as_vec3(), -front)
+    };
+    let camera = frame(body, (ca + cb) * 0.5, pose, direction, up, None, original)?;
+    Some((
+        camera,
+        Step {
+            low: low.as_vec3(),
+            corner: corner.as_vec3(),
+            high: high.as_vec3(),
+            across: ((pair.minimum - pair.spacing) * (pair.minimum + pair.spacing)).sqrt(),
+            rise: pair.spacing,
+        },
+    ))
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Comparison {
     pub(super) before: ViewportCamera,
     shown: ViewportCamera,
-    pub(super) tilted: bool,
+    pub(super) view: View,
+    generation: u64,
+    step: Option<Step>,
 }
 
 impl Comparison {
+    pub(super) fn step(self, state: &State) -> Option<Step> {
+        self.step
+            .filter(|_| self.generation == state.selection_generation)
+    }
     pub(super) fn current(self, world: &World) -> bool {
         self.shown == native_viewport::interface_view(world).1
     }
@@ -82,23 +177,35 @@ pub(super) fn comparable(
 pub(super) fn change(
     world: &mut World,
     owner: &DocumentContext,
-    tilt: Option<bool>,
+    view: Option<View>,
 ) -> Result<Value, String> {
     let state = world.resource::<State>();
     let last = state.angle.filter(|v| v.current(world));
-    let (shown, next) = if let Some(tilt) = tilt {
-        if !offered(world, state) {
-            return Err("Pick one flat face or a complete circular edge".into());
-        }
+    let (shown, next) = if let Some(view) = view {
         let before = last.map_or_else(|| native_viewport::interface_view(world).1, |v| v.before);
-        let shown = pick_camera(world, &state.selections[0], before, tilt)
-            .ok_or("Pick the face or rim again")?;
+        let (shown, step) = match view {
+            View::Plan | View::Profile => {
+                let (camera, step) = step_camera(world, state, before, view)
+                    .ok_or("Measure two staggered, parallel pad tops on one part")?;
+                (camera, Some(step))
+            }
+            View::Square | View::Tilt => {
+                if !offered(world, state) {
+                    return Err("Pick one flat face or a complete circular edge".into());
+                }
+                let camera = pick_camera(world, &state.selections[0], before, view == View::Tilt)
+                    .ok_or("Pick the face or rim again")?;
+                (camera, None)
+            }
+        };
         (
             shown,
             Some(Comparison {
                 before,
                 shown,
-                tilted: tilt,
+                view,
+                generation: state.selection_generation,
+                step,
             }),
         )
     } else {
@@ -144,6 +251,19 @@ pub(in super::super) fn pick_camera(
     } else {
         normal
     };
+    frame(body, local_center, pose, direction, up, radius, original)
+}
+
+fn frame(
+    body: &limo_cad_solid::BodyDto,
+    local_center: Vec3,
+    pose: Transform,
+    direction: Vec3,
+    up: Vec3,
+    radius: Option<f32>,
+    original: ViewportCamera,
+) -> Option<ViewportCamera> {
+    let center = pose.transform_point(local_center);
     // Use the same framing for both views. A small hole needs some of the
     // plate around it, while a large outer rim can fill more of the canvas.
     // Tessellation guides only the camera. The diameter comes from the curve.

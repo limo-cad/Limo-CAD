@@ -165,6 +165,36 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 pick.occurrence_id,
             );
             study.draw_pair(|p| transform.transform_point(p.as_vec3()), &mut line);
+        } else if let Some((view, step)) = state
+            .angle
+            .filter(|_| hovered.is_none())
+            .and_then(|angle| Some((angle.view, angle.step(state)?)))
+        {
+            // Show one dimension at a time. Hovering a report row still
+            // highlights its original witness line or selected XYZ axis.
+            let profile = view == sight::View::Profile;
+            let fmt = |name: &str, length| {
+                format!(
+                    "{name} {}",
+                    readout::format_value(length, 1, state.units, state)
+                )
+            };
+            if profile {
+                line(step.low, step.high, accent, None);
+                line(
+                    step.low,
+                    step.corner,
+                    [1., 0.46, 0.16, 1.],
+                    Some(fmt("Rise", step.rise)),
+                );
+            }
+            line(
+                step.corner,
+                step.high,
+                [0.18, 0.8, 0.75, 1.],
+                (!profile).then(|| fmt("Across", step.across)),
+            );
+            points.extend([step.low.to_array(), step.high.to_array()]);
         } else if let Some(report) = &state.report {
             let (connection, value, prefix) = match hovered {
                 Some(Guide::Centers) => (report.center_points, report.center_distance, "Center: "),

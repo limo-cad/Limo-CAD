@@ -605,18 +605,32 @@ pub(super) fn paint(
     // Keep the eye controls away from Copy values and the page arrows.
     // A failed pick or engine diagnostic still gets the entire hint line.
     let offered = sight::offered(world, state);
-    if state.message.is_empty() && (offered || state.angle.is_some()) {
+    let step_views = sight::offers_step(state);
+    if state.message.is_empty() && (offered || step_views || state.angle.is_some()) {
+        use sight::View;
+        let plan = (
+            "plan",
+            "Look down on both measured faces",
+            "Plan",
+            Some(View::Plan),
+        );
+        let profile = (
+            "profile",
+            "See the rise between measured faces in profile",
+            "Profile",
+            Some(View::Profile),
+        );
         let face = (
             "face",
             "Look straight at measured geometry",
             "Face on",
-            Some(false),
+            Some(View::Square),
         );
         let tilt = (
             "tilt",
             "Tilt measured view 60 degrees",
             "Tilt 60°",
-            Some(true),
+            Some(View::Tilt),
         );
         let back = (
             "back",
@@ -624,11 +638,14 @@ pub(super) fn paint(
             "Back",
             None,
         );
-        let choices: &[_] = match (offered, state.angle) {
-            (false, _) => &[back],
-            (true, None) => &[face, tilt],
-            (true, Some(a)) if a.tilted => &[face, back],
-            _ => &[tilt, back],
+        let choices: &[_] = match (step_views, offered, state.angle.map(|a| a.view)) {
+            (true, _, None) => &[plan, profile],
+            (true, _, Some(View::Profile)) => &[plan, back],
+            (true, _, _) => &[profile, back],
+            (_, true, None) => &[face, tilt],
+            (_, true, Some(View::Square)) => &[tilt, back],
+            (_, true, _) => &[face, back],
+            _ => &[back],
         };
         let room = w - if row_list.len() > capacity { 86. } else { 20. };
         let step = (room + 4.) / choices.len() as f32;
