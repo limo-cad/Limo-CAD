@@ -430,6 +430,23 @@ Open [StockTrial](../../examples/annie/StockTrial.limo) in **Manufacture**. Choo
 
 The local coordinates of the stock change when the origin changes. Compare the box **in model space**. In [CenterTrial](../../examples/annie/CenterTrial.limo) switching references leaves zero at approximately (15, 10, 3.9) mm because both boxes share a center. With Annie enabled **Ask here → Other box** compares the actual two points at the current anchors. Close the answer to return to the edit. No setup here contains machining operations.
 
+### Why is the tool still short?
+
+In [StockTrial](../../examples/annie/StockTrial.limo) choose **Manufacture → Project tools → New project tool**. Keep the flat end mill. Use **More fields** until **Diameter** and **Flute length** appear. Compare these drafts in millimeters. No operation, setup change or library write is needed.
+
+| Diameter | Flute length | Across the 6.30 mm hole | Along the 8 mm wall |
+| ---: | ---: | --- | --- |
+| 6.40 | 7 | Too wide by 0.10 | Short by 1 |
+| 6.20 | 7 | 0.10 total, 0.05 per side if centered | Still short by 1 |
+| 6.30 | 8 | Same nominal diameter | Same nominal length |
+| 6.20 | 8 | 0.10 total | Same nominal length |
+
+With Annie off read the two comparisons above the fields. With Annie on try **Ask here → Across**, **Depth** and **Both checks**. Close the answer to resume editing. **Cancel** drops the draft. Change to [CenterTrial](../../examples/annie/CenterTrial.limo) and predict which reading changes for the same 6.20 × 8 draft. Its wall is 7.80 mm. A longer flute cannot fix a diameter conflict. Neither dimension checks the shank, holder, approach or tolerances.
+
+On [CenterLocation](../../examples/annie/CenterLocation.limo) keep a 6.20 mm diameter and use **Next bore**. Compare the same draft with the 6.45 and 3 mm openings. One leaves 0.25 mm across, the other is 3.20 mm too narrow. Match each rim to its displayed model coordinates. Only straight circular walls with a known floor or exit on a single solid take part. For a missing opening, return to **Solid Modeling → Measure** to inspect the actual rim.
+
+ **Central library** lists separate records. **Close** returns without copying. An import changes the project, a publish changes the library. The illustrated guide is under **Find a tool → Project tools and library**.
+
 ## Check which design is open
 
 On launch, check the tab and the last feature in Design History. The fitting sample should end with **Hole1** at **3/3**. If your local client says the active design is empty, stop before requesting an edit. Two windows can show the same filename.

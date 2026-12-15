@@ -2,10 +2,59 @@
 use super::*;
 use limo_cad_cam::CamUnits;
 
+#[derive(Default)]
+pub(super) struct Bores {
+    openings: Vec<(f64, super::super::super::passage::Channel, [f64; 3])>,
+    index: usize,
+}
+
+impl Bores {
+    // Walk walls once per new draft. Both rims of a through hole belong
+    // to the same wall. A floor, counterbore or boss is not a second exit.
+    pub(super) fn read(scene: &limo_cad_solid::SolidSceneDto) -> Self {
+        let [body] = scene.bodies.as_slice() else {
+            return Self::default();
+        };
+        if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+            return Self::default();
+        }
+        let openings = body
+            .faces
+            .iter()
+            .filter(|f| f.cylinder.is_some())
+            .filter_map(|wall| {
+                body.edges
+                    .iter()
+                    .filter(|e| e.circle.is_some() && wall.edge_keys.contains(&e.key))
+                    .filter_map(|edge| {
+                        let c = edge.circle.as_ref()?;
+                        let channel = super::super::super::passage::channel(body, edge)?;
+                        let diameter = 2. * c.radius;
+                        let xyz = [c.center.x, c.center.y, c.center.z];
+                        (diameter.is_finite() && diameter > 0. && xyz.iter().all(|n| n.is_finite()))
+                            .then_some((diameter, channel, xyz))
+                    })
+                    .max_by(|a, b| a.2[2].total_cmp(&b.2[2]))
+            })
+            .collect();
+        Self { openings, index: 0 }
+    }
+    pub(super) fn advance(&mut self) -> Result<(), String> {
+        if self.openings.len() < 2 {
+            return Err("No other straight opening in this draft".into());
+        }
+        self.index = (self.index + 1) % self.openings.len();
+        Ok(())
+    }
+}
+
 /// A nominal cross-section check on a single straight opening. No tool
 /// motion, approach, holding geometry, material or tolerance is assumed.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) struct ToolTrial {
+    index: usize,
+    pub(super) count: usize,
+    at: [f64; 3],
     pub(crate) bore: f64,
     pub(crate) depth: f64,
     pub(crate) through: bool,
@@ -27,18 +76,25 @@ pub(super) fn trial(world: &World, editor: &Editor) -> Option<ToolTrial> {
     {
         return None;
     }
-    let bore = super::super::super::passage::single_bore(
-        native_viewport::interface_geometry(world).scene,
-    )?;
+    let bores = &draft.creation.as_ref()?.bores;
+    let &(bore, channel, at) = bores.openings.get(bores.index)?;
+    use super::super::super::passage::Channel;
+    let (through, depth) = match channel {
+        Channel::Exit(n) => (true, n),
+        Channel::Floor(n) => (false, n),
+    };
     let read = |key| {
         form::number(draft, key, units)
             .ok()
             .filter(|n| n.is_finite() && *n > 0.)
     };
     Some(ToolTrial {
-        bore: bore.diameter,
-        depth: bore.depth,
-        through: bore.through,
+        index: bores.index,
+        count: bores.openings.len(),
+        at,
+        bore,
+        depth,
+        through,
         diameter: read("/diameter"),
         flute: read("/flute_length"),
     })
@@ -85,9 +141,19 @@ impl ToolTrial {
             Some(n) if n > 0. => format!("Flutes longer by {}", dimension(n)),
             _ => "Flutes match the wall depth".into(),
         };
+        let heading = if self.count > 1 {
+            let xyz = self.at.map(|v| dimension(v)).join(", ");
+            format!(
+                "Bore {}/{} · {xyz} {}",
+                self.index + 1,
+                self.count,
+                units.length_label()
+            )
+        } else {
+            format!("New tool · Bore check ({})", units.length_label())
+        };
         format!(
-            "New tool · Bore check ({})\n{shape}   Ø{} × {} deep\n{width}\n{length}",
-            units.length_label(),
+            "{heading}\n{shape}   Ø{} × {} deep\n{width}\n{length}",
             dimension(self.bore),
             dimension(self.depth)
         )
