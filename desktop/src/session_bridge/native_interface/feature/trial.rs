@@ -1,6 +1,6 @@
 //! Rehearse a history edit on a separate engine. Keep the input stage, live
 //! model, selection and Undo stack untouched, even on a rejected rebuild.
-use super::super::controller::worker;
+use super::super::controller::{body_appearance::MassReading, worker};
 use super::*;
 use bevy::math::{DQuat, DVec3};
 use limo_cad_occt::measurement::{MeasurementRequest, MeasurementSelection, MeasurementTarget};
@@ -46,11 +46,19 @@ pub(crate) enum Rebuild {
     },
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct EditReading {
+    pub rebuild: Rebuild,
+    pub mass: Option<MassReading>,
+    editor: u64,
+    generation: u64,
+}
+
 pub(crate) fn edit_question(
     world: &World,
     owner: &DocumentContext,
     revision: u64,
-) -> Option<Rebuild> {
+) -> Option<EditReading> {
     let e = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
     if e.stage.is_none()
         || !e.form.is_feature_edit()
@@ -61,14 +69,22 @@ pub(crate) fn edit_question(
     {
         return None;
     }
+    let answer = |rebuild, mass| {
+        Some(EditReading {
+            rebuild,
+            mass,
+            editor: e.id,
+            generation: e.form.edit_generation(),
+        })
+    };
     if let Some(t) = e
         .trial
         .as_ref()
         .filter(|t| t.generation == e.form.edit_generation())
     {
-        return Some(t.reading);
+        return answer(t.reading, t.result.as_ref().and_then(|trial| trial.mass));
     }
-    Some(
+    answer(
         if e.form.engine_error() == Some(editing::EMPTY_HOLE)
             || e.interaction_error.as_deref() == Some(editing::EMPTY_HOLE)
         {
@@ -78,6 +94,7 @@ pub(crate) fn edit_question(
         } else {
             Rebuild::Predict
         },
+        None,
     )
 }
 
@@ -243,6 +260,7 @@ fn volume(engine: &AppState, frame: &ViewportModel) -> Option<f64> {
 
 struct Comparison {
     after: ViewportModel,
+    mass: Option<MassReading>,
     original_strip: Option<Strip>,
     trial_strip: Option<Strip>,
 }
@@ -616,6 +634,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         Rebuild::Unsolved
                     };
                     if solved {
+                        let mut mass = None;
                         lines.push("Mesh limits (mm)   ·   Now → Trial".into());
                         lines.extend(compare(&before, &after, &names, &mut reading));
                         if let (Some(a), Some(b)) = (original.0, volume(&copy, &after)) {
@@ -649,7 +668,9 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 // volume() requires a single solid and at most one visible placement.
                                 let current = before.document.scene.bodies[0].id;
                                 let trial = after.document.scene.bodies[0].id;
-                                lines.splice(1..1, limit.compare(current, trial, a, b));
+                                let (comparison, reading) = limit.compare(current, trial, a, b);
+                                mass = reading;
+                                lines.splice(1..1, comparison);
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
@@ -674,6 +695,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         {
                             let _ = retained.set(Arc::new(Comparison {
                                 after,
+                                mass,
                                 original_strip: original.1,
                                 trial_strip,
                             }));

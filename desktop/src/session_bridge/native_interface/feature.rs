@@ -33,7 +33,7 @@ mod picking;
 mod preview;
 mod trial;
 pub(crate) use picking::{handle_canvas_pick, hover_references};
-pub(crate) use trial::{edit_question, mm as trial_number, Rebuild};
+pub(crate) use trial::{edit_question, mm as trial_number, EditReading, Rebuild};
 
 pub(crate) fn cancel_pointer(world: &mut World) {
     if let Some(mut state) = world.get_resource_mut::<NativeFeature>() {
@@ -320,6 +320,17 @@ pub(crate) fn editor_focus(
     let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
     (editor.snapshot.receipt == *receipt)
         .then(|| (editor.form.kind(), editor.id, editor.form.edit_generation()))
+}
+
+pub(crate) fn editing_with_mass(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    world
+        .get_resource::<NativeFeature>()
+        .and_then(|s| s.editor.as_ref())
+        .is_some_and(|e| {
+            e.mass_limit.is_some()
+                && e.snapshot.receipt.owner == *owner
+                && e.snapshot.receipt.revision == revision
+        })
 }
 
 pub(crate) fn display_units(world: &World) -> Option<limo_cad_core::UnitSystem> {

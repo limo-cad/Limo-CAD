@@ -223,7 +223,7 @@ pub(super) struct Answers {
     pub(super) fit: Option<FitAdvice>,
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
-    edit: Option<feature::Rebuild>,
+    edit: Option<feature::EditReading>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
@@ -1339,7 +1339,25 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         rim: None,
     };
     if let Some(edit) = result.edit {
-        result.fit = Some(edit_advice(edit));
+        let mut advice = edit_advice(edit.rebuild);
+        if let Some(mass) = edit.mass {
+            let [a, b] = mass.margins();
+            let mut values = vec![("{a}", a), ("{b}", b), ("{limit}", mass.limit.to_string())];
+            let key = match edit.rebuild {
+                feature::Rebuild::Margin { diameter, .. } => {
+                    values.push(("{diameter}", feature::trial_number(diameter)));
+                    "edit_mass_bore"
+                }
+                feature::Rebuild::Passage { to, open: true, .. } => {
+                    values.push(("{depth}", feature::trial_number(to)));
+                    "edit_mass_guide"
+                }
+                _ => "edit_mass",
+            };
+            advice.labels[2] = "Mass limit";
+            advice.cards[2] = card(key, None, &values);
+        }
+        result.fit = Some(advice);
         result.sweep = None;
         result.plan = None;
         return result;
