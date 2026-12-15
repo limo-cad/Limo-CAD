@@ -1,15 +1,24 @@
-//! The release drawing tools collect three endpoints for a series and two for
-//! an ordinate. Only the existing shared document is committed.
+//! A chain uses three endpoints. Ordinates can also use true circle centers.
 use super::{anchors, Stamp};
 use limo_cad_sketch::*;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Points {
+    #[default]
+    All,
+    Ends,
+    Centers,
+}
+
 #[derive(Default)]
 pub(super) struct Placement {
+    pub filter: Points,
     owner: Option<(Stamp, u64)>,
     pub picks: Vec<DrawingTopologyAnchorRefDto>,
 }
 impl Placement {
     pub fn cancel(&mut self) {
+        self.filter = Points::All;
         self.owner = None;
         self.picks.clear();
     }
@@ -17,6 +26,15 @@ impl Placement {
         if self.owner.as_ref().is_some_and(|(saved, _)| saved != stamp) {
             self.cancel();
         }
+    }
+    pub fn shown(&self, view: u64, a: &DrawingTopologyAnchorRefDto) -> bool {
+        self.owner.as_ref().is_none_or(|(_, id)| *id == view)
+            && (self.selected(view, a)
+                || match self.filter {
+                    Points::All => true,
+                    Points::Centers => a.circle_center,
+                    Points::Ends => !a.circle_center,
+                })
     }
     pub fn selected(&self, view: u64, anchor: &DrawingTopologyAnchorRefDto) -> bool {
         self.owner.as_ref().is_some_and(|(_, id)| *id == view)
@@ -31,8 +49,11 @@ impl Placement {
         document: &DrawingDocumentDto,
     ) -> Result<Option<DrawingDocumentDto>, String> {
         self.observe(stamp);
+        if layout.is_none() && !self.shown(view, &anchor) {
+            return Err("Use this view or choose a new zero.".into());
+        }
         if self.owner.as_ref().is_none_or(|(_, id)| *id != view) {
-            self.cancel();
+            self.picks.clear();
             self.owner = Some((stamp.clone(), view));
         }
         if layout.is_some() && anchor.circle_center {
