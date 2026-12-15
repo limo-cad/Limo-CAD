@@ -408,10 +408,10 @@
     "caption": "One definition · two placements"
   },
   "pivot": {
-    "base": "M79 74a23 23 0 1 0 46 0a23 23 0 1 0 -46 0M95 74a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M69 100H135",
+    "base": "M79 74a23 23 0 1 0 46 0a23 23 0 1 0 -46 0M95 74a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M69 100H235M185 50a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
     "pick": "M102 62H228A12 12 0 0 1 228 86H102",
     "result": "M114 72L218 21A12 12 0 0 0 207 3L94 62M234 58Q233 38 215 31M223 29l-8 2 4 8",
-    "caption": "Same pin center in both poses"
+    "caption": "The post sits between the two end positions"
   },
   "translate": {
     "base": "M49 37H119V98H49ZM199 37H269V98H199Z",

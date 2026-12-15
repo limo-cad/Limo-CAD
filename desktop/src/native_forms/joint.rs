@@ -57,12 +57,20 @@ impl Coordinate {
         }
     }
     fn value(&self, units: UnitSystem) -> Result<(f64, Option<JointLimitsDto>), String> {
-        let v = self.values[0].evaluate(units, &[])?;
+        let number = |i: usize, field: &str| {
+            self.values[i]
+                .evaluate(units, &[])
+                .map_err(|_| format!("Enter a number or expression for {field}."))
+        };
+        let v = number(0, "Offset")?;
         let limits = if self.limited {
-            let min = self.values[1].evaluate(units, &[])?;
-            let max = self.values[2].evaluate(units, &[])?;
-            if min > max || v < min || v > max {
-                return Err("Offset must lie between the minimum and maximum limits".into());
+            let min = number(1, "Minimum")?;
+            let max = number(2, "Maximum")?;
+            if min > max {
+                return Err("Set Minimum at or below Maximum.".into());
+            }
+            if v < min || v > max {
+                return Err("Bring Offset inside the limits or change the range.".into());
             }
             Some(JointLimitsDto { min, max })
         } else {
@@ -305,8 +313,10 @@ impl Form {
             return Err("Joint connectors must belong to the same subassembly".into());
         }
         let mut v = [(0., None); 5];
-        for (i, _) in self.axes() {
-            v[i] = self.coordinates[i].value(self.units)?;
+        for (i, title) in self.axes() {
+            v[i] = self.coordinates[i]
+                .value(self.units)
+                .map_err(|why| format!("{title} · {why}"))?;
         }
         let pitch = if self.kind == JointKindDto::Screw {
             self.pitch.evaluate(self.units, &[])?

@@ -16,6 +16,8 @@ pub(crate) enum Action {
     Clear,
     Ground(usize),
     Orientation,
+    CheckGap,
+    Jump,
     ChooseKind(usize),
     Apply,
     Cancel,
@@ -39,6 +41,8 @@ struct Editor {
     choice: bool,
     scroll: f32,
     max_scroll: f32,
+    offsets: f32,
+    gap: Option<Result<limo_cad_sketch::InterferencePairResultDto, String>>,
     error: Option<String>,
     original_view: ViewportPresentation,
     original_preview: Arc<ViewportPreview>,
@@ -159,6 +163,54 @@ fn with_picked_connector(mut result: Value, picked: Option<Value>) -> Value {
     }
     result
 }
+fn check_gap(world: &mut World, e: &mut Editor) -> Result<Value, String> {
+    if let Some(error) = &e.error {
+        return Err(error.clone());
+    }
+    let (_, args) = e.form.request(&e.assembly)?;
+    let (id, owner, revision) = (e.id, e.owner.clone(), e.revision);
+    e.gap = None;
+    worker::enqueue_interference_review(
+        world,
+        owner.clone(),
+        revision,
+        worker::InterferenceInput::JointDraft(args.clone()),
+        |review| Ok((review, ())),
+        move |world, services, result| {
+            services
+                .bridge
+                .with_native_document_receipt(&services.engine, &owner, |current| {
+                    let mut state = world
+                        .get_resource_mut::<State>()
+                        .ok_or("Joint editor closed")?;
+                    let editor = state
+                        .editor
+                        .as_mut()
+                        .filter(|e| {
+                            e.id == id
+                                && e.owner == owner
+                                && e.revision == revision
+                                && current == revision
+                        })
+                        .ok_or("This joint changed. Check the new pose.")?;
+                    if editor.form.request(&editor.assembly)?.1 != args {
+                        return Err("The draft changed. Check again.".into());
+                    }
+                    let gap = result.and_then(|(review, ())| {
+                        services.engine.validate_interference_review(&review)?;
+                        let report = review.report();
+                        match report.pairs.as_slice() {
+                            [pair] if report.exact => Ok(*pair),
+                            _ => Err("No exact pair. Check the two connectors.".into()),
+                        }
+                    });
+                    editor.gap = Some(gap.clone());
+                    gap.map(|pair| json!({"joint_preview":true,"pair":pair}))
+                })
+        },
+    )
+}
+
 fn preview(
     world: &mut World,
     engine: &AppState,
@@ -167,6 +219,7 @@ fn preview(
     a: &AssemblyDocumentDto,
     picked: Option<Value>,
 ) -> Result<Value, String> {
+    e.gap = None;
     let (operation, args) = match e.form.request(a) {
         Ok(v) => v,
         Err(error) => {
@@ -301,6 +354,8 @@ pub(crate) fn reduce(
                 choice: false,
                 scroll: 0.,
                 max_scroll: 0.,
+                offsets: 0.,
+                gap: None,
                 error: None,
                 original_view: view.clone(),
                 original_preview: native_viewport::interface_preview_snapshot(world),
@@ -413,6 +468,16 @@ pub(crate) fn reduce(
                 e.form.kind = form::KINDS.get(*i).ok_or("Joint type unavailable")?.0;
                 e.choice = false;
             }
+            Action::Jump => {
+                e.choice = false;
+                e.scroll = if e.scroll >= e.offsets.min(e.max_scroll) - 2. {
+                    0.
+                } else {
+                    e.offsets.min(e.max_scroll)
+                };
+                update = false;
+            }
+            Action::CheckGap => return check_gap(world, e),
             Action::Scroll(delta) => {
                 e.scroll = (e.scroll + *delta as f32).clamp(0., e.max_scroll);
                 update = false;

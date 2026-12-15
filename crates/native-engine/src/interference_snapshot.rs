@@ -17,6 +17,7 @@ pub struct PreparedInterferenceReview {
     kernel: limo_cad_occt::DetachedInterferenceKernel,
     scene: Arc<SolidSceneDto>,
     request: InterferenceCheckRequestDto,
+    joint_pair: Option<[InstanceBodyPoseDto; 2]>,
     source: SourceProof,
 }
 pub struct FinishedInterferenceReview {
@@ -25,9 +26,15 @@ pub struct FinishedInterferenceReview {
 }
 impl PreparedInterferenceReview {
     pub fn inspect(self) -> Result<FinishedInterferenceReview, String> {
-        let report = self
-            .kernel
-            .inspect(&self.scene, &self.source.poses, &self.request)?;
+        let report = match self.joint_pair {
+            Some(pair) => InterferenceReportDto {
+                exact: true,
+                pairs: vec![self.kernel.inspect_pair(&pair)?],
+            },
+            None => self
+                .kernel
+                .inspect(&self.scene, &self.source.poses, &self.request)?,
+        };
         Ok(FinishedInterferenceReview {
             report,
             source: self.source,
@@ -42,6 +49,54 @@ impl FinishedInterferenceReview {
         self.report
     }
 }
+/// Resolve the connector bodies in the proposed solve. A reused body id alone
+/// cannot distinguish two occurrences of the same component.
+fn joint_pair(
+    manager: &SketchManager,
+    args: serde_json::Value,
+) -> Result<[InstanceBodyPoseDto; 2], String> {
+    use limo_cad_sketch::{CreateJointRequestDto, UpdateJointRequestDto};
+    let (advanced, a, b, solution) = if args.get("joint").is_some() {
+        let update: UpdateJointRequestDto =
+            serde_json::from_value(args).map_err(|err| err.to_string())?;
+        let j = &update.joint;
+        if !j.enabled {
+            return Err("Enable this joint before checking its draft position".into());
+        }
+        (
+            j.advanced,
+            j.connector_a.body_id,
+            j.connector_b.body_id,
+            manager.preview_joint_update(update),
+        )
+    } else {
+        let create: CreateJointRequestDto =
+            serde_json::from_value(args).map_err(|err| err.to_string())?;
+        (
+            create.advanced,
+            create.connector_a.body_id,
+            create.connector_b.body_id,
+            manager.preview_joint(create),
+        )
+    };
+    let solution = solution.map_err(|err| err.to_string())?;
+    if !solution.solved {
+        return Err("Solve the draft before checking the gap".into());
+    }
+    let find = |occurrence, body| {
+        solution
+            .instance_body_poses
+            .iter()
+            .find(|p| p.visible && Some(p.occurrence_id) == occurrence && p.body_id == body)
+            .copied()
+            .ok_or("Show both connector bodies and pick their instances again")
+    };
+    Ok([
+        find(advanced.connector_a_occurrence_id, a)?,
+        find(advanced.connector_b_occurrence_id, b)?,
+    ])
+}
+
 impl NativeEngineHost {
     pub fn prepare_interference_review(
         &self,
@@ -49,6 +104,29 @@ impl NativeEngineHost {
     ) -> Result<PreparedInterferenceReview, String> {
         let request: InterferenceCheckRequestDto =
             serde_json::from_str(payload).map_err(|e| format!("bad request payload: {e}"))?;
+        self.prepare_body_review(request, None)
+    }
+
+    /// Measure only the two connector solids. Keep the applied poses for
+    /// validation and the freshly solved draft poses for the exact query.
+    pub fn prepare_joint_gap_review(
+        &self,
+        args: serde_json::Value,
+    ) -> Result<PreparedInterferenceReview, String> {
+        self.prepare_body_review(
+            InterferenceCheckRequestDto {
+                occurrence_ids: vec![],
+                clearance_threshold_mm: 0.,
+            },
+            Some(args),
+        )
+    }
+
+    fn prepare_body_review(
+        &self,
+        request: InterferenceCheckRequestDto,
+        joint: Option<serde_json::Value>,
+    ) -> Result<PreparedInterferenceReview, String> {
         let workspace = self.inner.lock().map_err(|_| "engine lock poisoned")?;
         let inner = workspace.active();
         let solution = inner.manager.assembly_solution();
@@ -64,27 +142,36 @@ impl NativeEngineHost {
         // Preserve every repeated occurrence pose. Only candidate-pair geometry
         // was accessed by the original exact algorithm; empty reports stay valid.
         let mut identities = BTreeMap::new();
-        let pairs =
-            broad_phase_interference_pairs(&scene, &solution.instance_body_poses, &request)?;
-        let ids: std::collections::BTreeSet<_> = pairs
-            .iter()
-            .flat_map(|&(a, b)| {
-                [
-                    solution.instance_body_poses[a].body_id,
-                    solution.instance_body_poses[b].body_id,
-                ]
-            })
-            .collect();
-        let source_ids: std::collections::BTreeSet<_> = solution
-            .instance_body_poses
-            .iter()
-            .filter(|pose| {
-                pose.visible
-                    && (request.occurrence_ids.is_empty()
-                        || request.occurrence_ids.contains(&pose.occurrence_id))
-            })
-            .map(|pose| pose.body_id)
-            .collect();
+        let joint_pair = joint
+            .map(|args| joint_pair(&inner.manager, args))
+            .transpose()?;
+        let (ids, source_ids) = if let Some(pair) = joint_pair {
+            let selected = pair.map(|p| p.body_id).into_iter().collect::<BTreeSet<_>>();
+            (selected.clone(), selected)
+        } else {
+            let pairs =
+                broad_phase_interference_pairs(&scene, &solution.instance_body_poses, &request)?;
+            let ids: std::collections::BTreeSet<_> = pairs
+                .iter()
+                .flat_map(|&(a, b)| {
+                    [
+                        solution.instance_body_poses[a].body_id,
+                        solution.instance_body_poses[b].body_id,
+                    ]
+                })
+                .collect();
+            let source_ids: std::collections::BTreeSet<_> = solution
+                .instance_body_poses
+                .iter()
+                .filter(|pose| {
+                    pose.visible
+                        && (request.occurrence_ids.is_empty()
+                            || request.occurrence_ids.contains(&pose.occurrence_id))
+                })
+                .map(|pose| pose.body_id)
+                .collect();
+            (ids, source_ids)
+        };
         if !source_ids.is_empty() {
             let current = inner
                 .kernel
@@ -112,6 +199,7 @@ impl NativeEngineHost {
             kernel,
             scene,
             request,
+            joint_pair,
             source,
         })
     }

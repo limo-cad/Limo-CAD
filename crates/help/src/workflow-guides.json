@@ -423,16 +423,16 @@
     "id": "assembly_joint",
     "group": "Assembly",
     "title": "Joint",
-    "goal": "Let one part turn while its support stays still.",
+    "goal": "Will these parts collide? Compare a slider or hinge offset with the gap between the two solids before saving.",
     "steps": [
-      "Use two occurrences. Ground the support and locate the matching pivot on each part. Predict the remaining motion.",
-      "Choose Joint. Pick references on the two occurrences. Check the joint type, axes and alignment before applying.",
-      "Try motion on the joint. With a revolute joint the arm should rotate about the pin while its center stays put."
+      "Open Joint. Pick a face or circular edge on each of two instances. Choose which stays fixed. To edit, use the pencil beside a joint in Assembly → Structure.",
+      "Choose Revolute for a hinge or Slider for a rail. Try an offset. Will the nearest edges move apart? Choose Check gap.",
+      "Read the minimum gap or overlap volume for these two solids in this pose. Change Offset and check again. Cancel restores the original placement."
     ],
-    "fix": "If the whole assembly travels, check grounding. If the arm orbits the wrong point, check both origins.",
-    "change": "What motion would a slider permit instead?",
+    "fix": "Save dimmed? Check the message above the picks. Keep Offset within the limits. For a wrong axis, select A or B and pick a new reference.",
+    "change": "The arm misses a post at both ends of its swing. Can it hit the post on the way?",
     "art": "pivot",
-    "answer": "A slider permits translation along its axis. The pivot in this example permits rotation around its axis."
+    "answer": "Yes. Try a middle angle with the post on the other solid. For a motion study, use Inspect → Swept study. A brief hit can fall between samples."
   },
   {
     "id": "assembly_move",
