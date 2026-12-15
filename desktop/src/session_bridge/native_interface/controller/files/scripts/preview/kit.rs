@@ -234,7 +234,7 @@ mod tests {
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), KIT.len());
         assert_eq!(
             summary(),
-            "26 pages  ·  31 editable designs  ·  5 print meshes"
+            "26 pages  ·  32 editable designs  ·  5 print meshes"
         );
         for name in [
             "OpeningA.limo",

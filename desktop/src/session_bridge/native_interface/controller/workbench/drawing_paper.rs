@@ -292,7 +292,7 @@ fn arrow_texture(world: &mut World) -> Handle<Image> {
     handle
 }
 
-fn mark_paper_input(world: &mut World, entity: Entity) {
+pub(super) fn mark_paper_input(world: &mut World, entity: Entity) {
     if world
         .get::<interface_shell::InterfaceCanvasOccluder>(entity)
         .is_none()

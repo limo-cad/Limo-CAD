@@ -56,6 +56,7 @@ struct Editor {
     pending_selection: Option<Selection>,
     page: usize,
     paper_view: Option<usize>,
+    start_at_scale: bool,
     reading: Option<PaperCheck>,
     message: String,
     widgets: Widgets,
@@ -217,7 +218,7 @@ pub(crate) fn reduce(
                     }
                     let view = sheet.views.get(i).ok_or("Select a view first")?;
                     editor.draft = Some(Draft::new(&editor.document, Selection::View(view.id))?);
-                    editor.page = 0;
+                    editor.start_at_scale = true;
                     editor.message.clear();
                     None
                 }
@@ -564,6 +565,7 @@ pub(super) fn synchronize(
             let reading =
                 PaperCheck::read(world, &editor, state, index).ok_or("Select a sheet to review")?;
             editor.reading = Some(reading);
+            reading.mark(world, camera, state, &mut editor.widgets);
             if annie::answering_paper(world) {
                 Ok(())
             } else {

@@ -13,6 +13,7 @@ pub(super) fn scope(document: &DrawingDocumentDto) -> &'static str {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Size {
     pub span: [f64; 2],
+    centre: [f64; 2],
     pub scale: f64,
     pub outside: bool,
 }
@@ -36,6 +37,7 @@ impl Size {
             (0..2).any(|i| centre[i] - span[i] * 0.5 < 0. || centre[i] + span[i] * 0.5 > paper[i]);
         Some(Self {
             span,
+            centre,
             scale,
             outside,
         })
@@ -154,6 +156,52 @@ impl Review {
         Some(check)
     }
 
+    pub(crate) fn too_large(self, size: Size) -> bool {
+        size.span[0] > self.paper[0] || size.span[1] > self.paper[1]
+    }
+
+    // Percentage bounds follow the retained paper through pan and zoom. The
+    // paper clips overhangs. These guides never enter the drawing or export.
+    pub(super) fn mark(
+        self,
+        world: &mut World,
+        camera: Entity,
+        state: &Workbench,
+        widgets: &mut Widgets,
+    ) {
+        use bevy::prelude::{BorderRadius, Outline, Val};
+        let Some(paper) = state.widgets.entity("drawing-paper") else {
+            return;
+        };
+        let accent = crate::native_viewport::ui::theme(world).accent;
+        for (key, size, color, z) in [
+            ("paper-current", self.applied, accent, 17),
+            ("paper-proposed", self.draft, DRAFT, 18),
+        ] {
+            let Some(size) = size else { continue };
+            // Bound even extremely distant drafts to one sheet beyond the
+            // clip. A line off the paper must not appear on the paper edge.
+            let edge = |i: usize, side: f64| {
+                ((size.centre[i] + side * size.span[i]) / self.paper[i]).clamp(-1., 2.) as f32
+                    * 100.
+            };
+            let [x, y] = [edge(0, -0.5), edge(1, -0.5)];
+            let mut node = rect(0., 0., 0., 0.);
+            node.left = Val::Percent(x);
+            node.top = Val::Percent(y);
+            node.width = Val::Percent(edge(0, 0.5) - x);
+            node.height = Val::Percent(edge(1, 0.5) - y);
+            node.border_radius = BorderRadius::ZERO;
+            widgets.panel(world, camera, key, node, color.with_alpha(0.09), z);
+            widgets.parent(world, key, paper);
+            let id = widgets.entity(key).unwrap();
+            world
+                .entity_mut(id)
+                .insert(Outline::new(Val::Px(1.5), Val::Px(1.), color));
+            drawing_paper::mark_paper_input(world, id);
+        }
+    }
+
     fn guidance(self) -> &'static str {
         if self.views == 0 {
             "No views on this sheet. Go back and add a view or choose another sheet."
@@ -161,8 +209,14 @@ impl Review {
             "No simple outline to compare. Inspect this view and its labels in the saved PDF."
         } else if self.invalid {
             "Cannot read this draft. Go back and check the scale and position."
+        } else if self.draft.is_some_and(|v| self.too_large(v)) {
+            "Draft is larger than the page. Reduce the scale or use larger paper."
         } else if self.draft.is_some_and(|v| v.outside) {
-            "Draft crosses the paper edge. Check scale and position before Apply."
+            "Draft crosses the paper edge. Move it to keep this scale, then check again."
+        } else if self.draft.is_some() && self.applied.is_some_and(|v| v.outside) {
+            "Draft fits the page. PDF still cuts off the old view until you Apply."
+        } else if self.applied.is_some_and(|v| self.too_large(v)) {
+            "View is larger than the page. Reduce the scale or use larger paper."
         } else if self.applied.is_some_and(|v| v.outside) {
             "The applied view crosses the paper edge. Check scale and position."
         } else if self.pending {
@@ -187,6 +241,8 @@ pub(crate) fn number(v: f64) -> String {
 pub(crate) fn pair([a, b]: [f64; 2]) -> String {
     format!("{} × {}", number(a), number(b))
 }
+
+const DRAFT: Color = Color::srgb(0.89, 0.42, 0.08);
 
 pub(super) fn paint(
     world: &mut World,
@@ -278,7 +334,7 @@ pub(super) fn paint(
     let rows = [
         ("Part in view", check.model, theme.mute),
         ("PDF now", check.applied.map(|s| s.span), theme.accent),
-        ("Draft", check.draft.map(|s| s.span), theme.ink),
+        ("Draft", check.draft.map(|s| s.span), DRAFT),
     ];
     let largest = check.max_width;
     let mut end = first;
