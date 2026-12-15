@@ -5,6 +5,7 @@ use limo_cad_sketch::DrawingDocumentDto;
 use model::{Draft, Selection};
 mod model;
 mod panel;
+mod paper;
 mod tables;
 #[cfg(test)]
 mod tests;
@@ -24,6 +25,8 @@ pub(crate) enum Command {
     Reset,
     AutoLayout,
     Fields(i32),
+    Paper,
+    PaperView(i32),
 }
 #[derive(Resource, Default)]
 struct Editor {
@@ -33,6 +36,7 @@ struct Editor {
     draft: Option<Draft>,
     pending_selection: Option<Selection>,
     page: usize,
+    paper_view: Option<usize>,
     message: String,
     widgets: Widgets,
 }
@@ -160,6 +164,37 @@ pub(crate) fn reduce(
             draft.set(*index, text)?;
             editor.message.clear();
             return Ok(json!({"changed":true}));
+        }
+        if matches!(command, Command::Paper | Command::PaperView(_)) {
+            if !super::super::super::is_activation(&action.control.input) {
+                return Err("Activate an On paper control".into());
+            }
+            let sheet = editor
+                .document
+                .sheets
+                .iter()
+                .find(|s| Some(s.id) == editor.document.active_sheet_id)
+                .ok_or("Select a sheet to review")?;
+            editor.paper_view = match (editor.paper_view, command) {
+                (None, Command::Paper) => Some(
+                    sheet
+                        .views
+                        .iter()
+                        .position(|v| {
+                            editor
+                                .draft
+                                .as_ref()
+                                .is_some_and(|d| d.selection == Selection::View(v.id))
+                        })
+                        .unwrap_or(0),
+                ),
+                (Some(i), Command::PaperView(step)) => Some(
+                    i.saturating_add_signed(*step as isize)
+                        .min(sheet.views.len().saturating_sub(1)),
+                ),
+                _ => None,
+            };
+            return Ok(json!({"updated":true}));
         }
         let dirty = editor.draft.as_ref().is_some_and(Draft::dirty);
         if dirty
@@ -425,6 +460,7 @@ pub(super) fn synchronize(
     editor.widgets.begin();
     let result = (|| {
         if !active {
+            editor.paper_view = None;
             if editor
                 .owner
                 .as_ref()
@@ -465,6 +501,7 @@ pub(super) fn synchronize(
                 .filter(|(previous, _)| previous == &receipt)
                 .map(|(_, document)| Arc::clone(document))
                 .unwrap_or_else(|| services.engine.shared_drawing_snapshot());
+            editor.paper_view = None;
             editor.owner = Some(owner.clone());
             editor.revision = receipt.revision;
             let selected = selected
@@ -487,7 +524,10 @@ pub(super) fn synchronize(
             editor.message.clear();
         }
         if drawing_authoring::owns_panel(world) {
+            editor.paper_view = None;
             Ok(())
+        } else if let Some(index) = editor.paper_view {
+            paper::paint(world, camera, &mut editor, state, index, height, side)
         } else {
             panel::paint(world, camera, &mut editor, height, side)
         }

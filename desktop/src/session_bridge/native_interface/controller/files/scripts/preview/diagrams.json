@@ -301,9 +301,9 @@
   },
   "pdf": {
     "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
-    "pick": "M83 30H127V74H83ZM151 36H222M151 51H201",
-    "result": "M136 77l12 12 24-29M186 104h21",
-    "caption": "Read the revision in the saved copy"
+    "pick": "M127 82H177V94H127ZM127 97v6M177 97v6M127 100H177",
+    "result": "M102 29H202V68H102ZM143 48a9 9 0 1 0 18 0a9 9 0 1 0-18 0M102 20v6M202 20v6M102 23H202",
+    "caption": "Top spans twice the width of Front"
   },
   "model": {
     "base": "M36 26H284V107H36ZM55 43H265V89H55Z",

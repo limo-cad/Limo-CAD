@@ -24,7 +24,7 @@ pub(super) fn body_options(world: &World, current: &str) -> Vec<ChoiceOption> {
     choices
 }
 
-fn button(
+pub(super) fn button(
     (world, camera, widgets): (&mut World, Entity, &mut Widgets),
     key: &str,
     label: &str,
@@ -60,7 +60,11 @@ fn choice(
         .iter()
         .find(|o| o.value == value)
         .map(|o| o.label.as_str())
-        .unwrap_or("Choose…")
+        .unwrap_or(if label == "View" {
+            "Choose a view…"
+        } else {
+            "Choose…"
+        })
         .to_owned();
     let mut control = InterfaceControl::button("drawing/document", label);
     control.role = "combobox".into();
@@ -111,11 +115,19 @@ pub(super) fn paint(
         world,
         camera,
         "drawing-editor-title",
-        rect(12., 121., width - 24., 18.),
-        "Drawing document",
+        rect(12., 121., width - 117., 18.),
+        &paper::scope(&editor.document),
         12.,
         45,
     );
+    button(
+        (world, camera, &mut editor.widgets),
+        "drawing-paper-open",
+        "On paper",
+        Command::Paper,
+        rect(width - 101., 115., 91., 27.),
+        editor.document.active_sheet_id.is_none(),
+    )?;
     choice(
         (world, camera, &mut editor.widgets),
         "drawing-sheet-choice",
@@ -382,9 +394,11 @@ pub(super) fn paint(
         if draft.read_only() {
             "Released revisions are read-only. Add a new revision to record a change."
         } else if dirty {
-            "Apply or reset to keep editing another item"
+            "PDF uses the applied sheet. Check On paper before you apply or reset."
+        } else if active_sheet.is_some_and(|s| s.views.is_empty()) {
+            "No views on this sheet. Choose a view from the ribbon or switch sheets."
         } else {
-            "Paper placement uses millimetres"
+            "On paper compares view sizes in the PDF. Zoom changes only the screen."
         }
     } else {
         &editor.message

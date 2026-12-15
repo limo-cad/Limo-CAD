@@ -237,12 +237,21 @@ impl SearchIndex for Bm25Index {
             .map(|term| (term.as_str(), self.idf(term)))
             .collect();
 
+        // An exact title is a navigation request. One saturated match in
+        // every field for every term bounds any ordinary BM25 result.
+        let exact_title_bonus = (Self::K1 + 1.)
+            * FIELD_WEIGHTS.iter().sum::<f64>()
+            * weighted.iter().map(|(_, idf)| idf).sum::<f64>();
         let mut scored: Vec<(f64, &Page)> = Vec::new();
         for doc in &self.docs {
             let Some(page) = catalog.get(&doc.id) else {
                 continue;
             };
-            let mut score = 0.0;
+            let mut score = if page.title.eq_ignore_ascii_case(query.trim()) {
+                exact_title_bonus
+            } else {
+                0.
+            };
             for &(term, idf) in &weighted {
                 let Some(tf) = doc.tf.get(term) else {
                     continue;

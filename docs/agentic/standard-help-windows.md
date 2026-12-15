@@ -266,6 +266,15 @@ Choose **Top View**. Look for the rectangular outline and the circle. Predict wh
 
 Use **Drawing → Solid Modeling** to return. The Windows check `standard_help_drawing_sheets` saves both pages in a private copy, compares the first view and the model history and checks the six view controls at 100% and 175%. It sends no print job.
 
+### Why did the PDF keep the old size?
+
+Open a disposable [CirclePage](../../examples/annie/CirclePage.limo) and switch to **Drawing**. Choose **On paper**. The check uses the bounds of projected edges in this view. It excludes labels, margins and the title block. It cannot certify a template or a physical print.
+
+1. Find **Top**. Its outline spans 30 × 20 mm at full size. Double the **screen zoom**. Predict what will happen to the saved page. **File → Export Drawing PDF…** still exports the applied sheet. **Fit sheet** restores the screen view.
+2. Choose **Back to edits**, select **Top** under **Choose a view** and set **Scale** to 2. Before applying, open **On paper**. Is the next PDF 30 or 60 mm across the part? Check **PDF now** and **Draft**. Return and try **Reset** once.
+3. Repeat and **Apply**. Compare the views. Top now spans 60 × 40 mm on the PDF. Front still spans 30 × 8 mm. The two views are independent here. A linked projection can rescale with its parent. The hole label still describes a 6.30 mm hole.
+4. Try **New Sheet**. A sheet with a frame can have no part views. Export includes only the active sheet. Choose **Sheet 1** to recover the part. Export to a fresh filename and inspect the smallest callout and all four edges. A printer or viewer can scale the page again.
+
 ### Will changing the label change the hole?
 
 Open [CirclePage](../../examples/annie/CirclePage.limo) on a copy. In **Drawing**, find the Front and Top views. At **Fit sheet** the diameter label can be very small. Select the label on the Top view. Read **On sheet** in the editor, including the ± value. On long labels, use **Zoom drawing in** and check the entire line. The page zoom and view scale are separate.
