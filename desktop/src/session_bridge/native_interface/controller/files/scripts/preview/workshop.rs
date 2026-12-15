@@ -322,11 +322,14 @@ pub(super) fn choose(
         }
         Choice::Pad(i, step, n) => {
             if previous != Some(View::Sheet(i))
-                || sheet(i)?.key != "C2f"
                 || world.resource::<Library>().step != Some(step)
-                || !matches!((step, n), (4, 0..=1) | (5, 0..=2))
+                || !match sheet(i)?.key {
+                    "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
+                    "C3g" => step <= 5 && (n <= 2 || (step == 5 && n == 3)),
+                    _ => false,
+                }
             {
-                return Err("Return to the matching pad order first".into());
+                return Err("Return to the matching paper activity first".into());
             }
             world.resource_mut::<Library>().pad = n;
             handle.request_redraw();
@@ -777,7 +780,8 @@ fn read_step(
     let strips = h >= 264. && width >= 290. && spares::active(sheet(i)?.key, Some(step));
     let guides = h >= 264. && width >= 290. && growth::available(sheet(i)?.key, Some(step), 0);
     let disks = h >= 264. && width >= 290. && sheet(i)?.key == "B5d" && matches!(step, 0 | 2 | 4);
-    let pad = h >= 264. && width >= 290. && sheet(i)?.key == "C2f";
+    let walk = h >= 270. && width >= 290. && sheet(i)?.key == "C3g";
+    let pad = walk || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
     let size = if strips || guides || disks || pad {
         14.
     } else if h > 280. && w >= 380. {
@@ -810,7 +814,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if pad {
+    let text_end = if walk {
+        let top = bottom - 118.;
+        pad::walk(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if pad {
         let top = bottom - if step >= 4 { 118. } else { 84. };
         pad::paint(world, widgets, camera, [left, top, width], i, step)?;
         top

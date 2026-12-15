@@ -12,6 +12,12 @@
     "Reed · 7.8 mm",
     "Pebble · 8 mm"
   ],
+  "walk_choices": ["Start over", "Left rim", "Center"],
+  "walk_prompts": ["Start at the corner. Trace a route before picking.", "Did you reach the hole or its middle?", "How far back to the rim?"],
+  "strip_choices": ["Lift", "4 mm", "12 mm", "4 right"],
+  "strip_widths": [0, 4, 12, 4],
+  "strip_prompts": ["Predict before you place a strip.", "Check both openings along that side.", "A narrow overlap can hide. How could you check?", "Which opening stops you on the right?"],
+  "strip_results": ["Try a strip and check the nearest rim.", "Room left", "Over the hole"],
   "pads": [
     "Lift pads",
     "Place pads"
