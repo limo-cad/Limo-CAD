@@ -130,6 +130,9 @@ fn dimensions(
             &["call", "arguments", "extrude", "extent", "distance"],
             "Edit extrusion",
         ),
+        Some("construction_plane_offset") => {
+            show(&["call", "arguments", "distance"], "Plane offset")
+        }
         Some("solid_fillet") => show(&["call", "arguments", "radius"], "Fillet radius"),
         Some("sketch_add_rectangle_locked") => {
             show(&["call", "arguments", "width_mm"], "Rectangle width");

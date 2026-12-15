@@ -162,9 +162,11 @@ fn frame(
     let space = projected_bounds(camera, layout.min, layout.max)
         .map_or(0., |b| ((b.min.x + 1.) * 0.5 * size.x).max(0.));
     let preferred = if teaching { 223. } else { 119. };
-    let min = if teaching { 148. } else { 94. };
-    let px = (space - 36.)
-        .clamp(min, preferred)
+    // The head alone can fit while the extended hand crosses the model.
+    // Budget the complete gesture before deciding whether the rig can
+    // stand in front of the grid. Behind a panned part keep it legible.
+    let px = ((space - 24.) * 0.78)
+        .clamp(94., preferred)
         .min(size.x * 0.27)
         .min(size.y * 0.32);
     // With an enlarged editor the arm can swing into Annie's brow. Leave

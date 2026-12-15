@@ -1,4 +1,5 @@
 {
+  "Plane offset": "This moves a plane from its reference. If a sketch starts here, which end moves when the offset changes? Check the direction of the reference first.",
   "Extrude": "This sets the distance from the sketch. Which later picks depend on the new end face?",
   "Edit extrusion": "This changes an earlier feature. Look for another edit before predicting the final size.",
   "Fillet radius": "This rounds the chosen edges. Check which edges were selected before changing the radius.",
