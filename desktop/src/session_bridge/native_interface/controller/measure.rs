@@ -13,6 +13,7 @@ use native_viewport::{
 
 // Keep the book live under the Help card (60) so Close can restore focus.
 const MEASURE_CONTENT: i32 = 56;
+const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
 mod gate;
@@ -253,7 +254,7 @@ impl State {
             (_, 0) => "Missed. Pick a face, edge or point.",
             ("vertex", 1) => "Missed. First corner kept.",
             (_, 1) => "Missed. First pick kept.",
-            _ => "Missed. Both picks kept.",
+            _ => KEPT_PAIR,
         }
         .into();
     }

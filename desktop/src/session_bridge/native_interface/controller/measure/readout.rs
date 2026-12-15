@@ -3,6 +3,8 @@ use super::*;
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Guide {
     Distance,
+    PlanSpan,
+    Rise,
     Centers,
     Maximum,
     Objects,
@@ -204,6 +206,14 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         }
     };
     add("Minimum distance", report.distance, 1, Guide::Distance);
+    if let Some(link) = state
+        .angle
+        .filter(|a| matches!(a.view, sight::View::Map | sight::View::Link))
+        .and_then(|a| a.step(state))
+    {
+        add("Plan (XY)", Some(link.across), 1, Guide::PlanSpan);
+        add("Rise (Z)", Some(link.rise), 1, Guide::Rise);
+    }
     add("Angle", report.angle_degrees, 0, Guide::Objects);
     add("Center distance", report.center_distance, 1, Guide::Centers);
     add(

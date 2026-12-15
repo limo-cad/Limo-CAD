@@ -6,6 +6,8 @@ use native_viewport::ViewportCamera;
 pub(crate) enum View {
     Square,
     Tilt,
+    Map,
+    Link,
     Plan,
     Profile,
     TryLip,
@@ -34,6 +36,78 @@ pub(super) fn offers_step(state: &State) -> bool {
             .and_then(|r| r.closest_points)
             .is_some()
         && ordinary_pick(state)
+}
+
+// The kernel returns both endpoints in world space, even across different
+// occurrences. A plan is always global XY, independent of the delta selector.
+pub(super) fn link(state: &State) -> Option<Step> {
+    if state.selections.len() != 2
+        || !state.selections.iter().all(|s| {
+            matches!(
+                s.target,
+                MeasurementTarget::Vertex { .. } | MeasurementTarget::Center { .. }
+            )
+        })
+    {
+        return None;
+    }
+    let report = state.report.as_ref()?;
+    let [a, b] = report.closest_points?.map(DVec3::from_array);
+    let (low, high) = if a.z <= b.z { (a, b) } else { (b, a) };
+    let length = report.distance?;
+    if !length.is_finite()
+        || length <= 1e-7
+        || !a.is_finite()
+        || !b.is_finite()
+        || (a.distance(b) - length).abs() > 1e-7 * length.max(1.)
+    {
+        return None;
+    }
+    let corner = DVec3::new(low.x, low.y, high.z);
+    Some(Step {
+        low: low.as_vec3(),
+        high: high.as_vec3(),
+        corner: corner.as_vec3(),
+        across: high.distance(corner),
+        rise: high.z - low.z,
+        lip: None,
+    })
+}
+
+fn link_camera(
+    world: &World,
+    state: &State,
+    original: ViewportCamera,
+    view: View,
+) -> Option<(ViewportCamera, Step)> {
+    let span = link(state)?;
+    if state.selections.iter().any(|pick| {
+        !native_viewport::interface_visible_occurrences(world, pick.body_id.0)
+            .contains(&pick.occurrence_id)
+    }) {
+        return None;
+    }
+    let center = (span.high + span.low) * 0.5;
+    let right = (span.high - span.corner).try_normalize().unwrap_or(Vec3::X);
+    let (normal, up) = if view == View::Map {
+        (Vec3::Z, Vec3::Y)
+    } else {
+        (right.cross(Vec3::Z), Vec3::Z)
+    };
+    let distance = 1.2 * span.low.distance(span.high)
+        / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
+    if !distance.is_finite() || distance <= 0. || !center.is_finite() {
+        return None;
+    }
+    Some((
+        ViewportCamera {
+            position: (center + normal * distance).to_array(),
+            target: center.to_array(),
+            up: up.to_array(),
+            ..original
+        },
+        span,
+    ))
 }
 
 fn step_camera(
@@ -214,6 +288,11 @@ pub(super) fn change(
     let (shown, next) = if let Some(view) = view {
         let before = last.map_or_else(|| native_viewport::interface_view(world).1, |v| v.before);
         let (shown, step) = match view {
+            View::Map | View::Link => {
+                let (camera, step) = link_camera(world, state, before, view)
+                    .ok_or("Pick two different visible points")?;
+                (camera, Some(step))
+            }
             View::Plan | View::Profile | View::TryLip | View::MatchRise => {
                 let (camera, step) = step_camera(world, state, before, view)
                     .ok_or("Measure two staggered, parallel pad tops on one part")?;
@@ -248,6 +327,12 @@ pub(super) fn change(
     // the original dock, and a move during the comparison still wins.
     if last.is_none() && next.is_some_and(|a| a.step.is_some()) {
         state.panel_moved = false;
+    }
+    if state.message == KEPT_PAIR {
+        state.message.clear();
+    }
+    if matches!(view, Some(View::Map | View::Link)) {
+        state.scroll = 0;
     }
     state.angle = next;
     state.hover_points.clear();

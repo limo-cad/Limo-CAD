@@ -343,6 +343,22 @@
     "art": "measure_planes"
   },
   {
+    "id": "measure_link",
+    "group": "Solid",
+    "questions": ["how long should the link be", "distance from above", "project onto XY", "how far apart are these corners", "measure the slope length"],
+    "title": "Will a straight link reach?",
+    "goal": "Join two points. Is the distance in a top view enough to choose a link?",
+    "steps": [
+      "Choose Measure → Vertices. Pick two corners at different heights. Try Plan. Imagine laying a stick flat between the marks.",
+      "Choose Link. Follow the sloping line. Minimum distance joins the two points. Plan (XY) leaves out their height difference.",
+      "Back restores your view. Try two points at the same height. Now the plan length works. A straight line can still cross solid material."
+    ],
+    "fix": "No Link? Pick two distinct corners. Click a wrong corner again to remove it. Move the panel with its arrow. Turning the camera yourself ends the comparison.",
+    "change": "A gap runs 4 mm across and 3 up. You have a 4 mm stick and a 5 mm stick. Which reaches? What if both ends go up by 2 mm?",
+    "answer": "The 5 mm stick joins the dots. Raising both keeps the rise at 3 mm, so it still works. Only raising the high end would make it too short.",
+    "art": "measure_link"
+  },
+  {
     "id": "measure_delta",
     "practice": "A2d",
     "questions": ["how far sideways", "which way is X", "measure along a tilted part"],

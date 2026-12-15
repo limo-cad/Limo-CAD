@@ -168,7 +168,7 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
             study.draw_pair(|p| transform.transform_point(p.as_vec3()), &mut line);
         } else if let Some((view, step)) = state
             .angle
-            .filter(|_| hovered.is_none())
+            .filter(|_| matches!(hovered, None | Some(Guide::PlanSpan | Guide::Rise)))
             .and_then(|angle| Some((angle.view, angle.step(state)?)))
         {
             // Show one dimension at a time. Hovering a report row still
@@ -180,7 +180,33 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     readout::format_value(length, 1, state.units, state)
                 )
             };
-            if let Some(depth) = step.lip {
+            let link = matches!(view, sight::View::Map | sight::View::Link);
+            if link {
+                let side = view == sight::View::Link;
+                let plan = hovered == Some(Guide::PlanSpan) || !side && hovered.is_none();
+                let rise = hovered == Some(Guide::Rise);
+                if step.across > 0. {
+                    line(
+                        step.corner,
+                        step.high,
+                        [0.18, 0.8, 0.75, 1.],
+                        plan.then(|| fmt("XY", step.across)),
+                    );
+                }
+                if side && step.rise > 0. {
+                    line(
+                        step.low,
+                        step.corner,
+                        [1., 0.46, 0.16, 1.],
+                        rise.then(|| fmt("Rise", step.rise)),
+                    );
+                }
+                if side && hovered.is_none() {
+                    let length = state.report.as_ref().and_then(|r| r.distance);
+                    line(step.low, step.high, accent, length.map(|v| fmt("Link", v)));
+                }
+                points.extend([step.low.to_array(), step.high.to_array()]);
+            } else if let Some(depth) = step.lip {
                 // Section through the two witnesses. Lower a level strip
                 // until one of its seats meets a selected plane. No mesh
                 // contact, obstruction or printed-fit claim is implied.
@@ -254,7 +280,7 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     Some(fmt("Rise", step.rise)),
                 );
             }
-            if step.lip.is_none() {
+            if !link && step.lip.is_none() {
                 line(
                     step.corner,
                     step.high,
