@@ -629,7 +629,7 @@ pub(super) fn paint(
         }
     }
     if super::repair::active(e) {
-        y = super::repair::paint(world, camera, e, width, y)?;
+        y = super::repair::paint(world, camera, e, width, y, state)?;
     }
     if let Some(
         annotation @ limo_cad_sketch::DrawingAnnotationDto::HoleNote {
@@ -876,6 +876,12 @@ pub(super) fn paint(
         &e.message
     } else if let Some(limits) = &limits {
         &limits.summary
+    } else if repairing {
+        if e.repair.pending.is_some() {
+            "Use Reset pick to discard the proposal."
+        } else {
+            "Sheet setup shows all views again."
+        }
     } else if e.dirty() {
         if let Some(hint) = super::fields::radial_tolerance_hint(&e.fields) {
             hint
