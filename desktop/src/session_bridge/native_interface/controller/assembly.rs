@@ -62,6 +62,12 @@ pub(crate) enum Command {
     Scroll(i32),
 }
 
+impl Command {
+    pub(super) fn refine_sweep(generation: u64) -> Self {
+        Self::Inspect(inspect::Action::Refine(generation))
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct TransformDraft {
     pub(super) translation: [MeasurementInput; 3],
@@ -202,7 +208,15 @@ impl Browser {
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }
+pub(super) struct MissedKey {
+    pub time: f64,
+    pub before: f64,
+    pub after: f64,
+    pub finer: Option<f64>,
+}
+
 pub(super) struct Sweep<'a> {
+    pub missed: Option<MissedKey>,
     pub document: &'a AssemblyDocumentDto,
     pub generation: u64,
     pub limit: f64,

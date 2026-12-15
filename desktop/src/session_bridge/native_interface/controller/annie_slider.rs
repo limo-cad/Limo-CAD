@@ -15,6 +15,33 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
         }
     };
     let Some(first) = s.report.first_flag else {
+        if let Some(key) = s.missed {
+            let fields = [
+                ("{time}", format!("{:.4}", key.time)),
+                ("{before}", format!("{:.4}", key.before)),
+                ("{after}", format!("{:.4}", key.after)),
+                (
+                    "{rate}",
+                    key.finer.map(|hz| hz.to_string()).unwrap_or_default(),
+                ),
+                ("{limit}", quantity(s.limit)),
+                ("{count}", s.report.sample_count.to_string()),
+            ];
+            return [
+                card("sweep_skipped", None, &fields),
+                card(
+                    if key.finer.is_some() {
+                        "sweep_denser"
+                    } else {
+                        "sweep_at_key"
+                    },
+                    None,
+                    &fields,
+                ),
+                card("sweep_clear", None, &fields),
+                simple("sweep_unseen"),
+            ];
+        }
         return [
             card(
                 "sweep_clear",
