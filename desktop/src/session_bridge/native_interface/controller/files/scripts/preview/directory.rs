@@ -1009,10 +1009,10 @@ pub(super) fn paint(
         let icon = match row.action {
             Action::Lesson(id) => feature::guide_icon(id),
             Action::Directory(Choice::Guide(
-                "measure_border" | "measure_view" | "measure_strip" | "measure_rim"
-                | "measure_precision" | "measure_delta" | "measure_two_pins" | "measure_swaps"
-                | "measure_trials" | "measure_gap_rule" | "measure_depth" | "measure_wall"
-                | "measure_lift",
+                "measure_step" | "measure_border" | "measure_view" | "measure_strip"
+                | "measure_rim" | "measure_precision" | "measure_delta" | "measure_two_pins"
+                | "measure_swaps" | "measure_trials" | "measure_gap_rule" | "measure_depth"
+                | "measure_wall" | "measure_lift",
             )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,

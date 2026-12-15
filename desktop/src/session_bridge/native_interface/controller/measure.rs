@@ -324,7 +324,21 @@ pub(super) fn history_pick(
         )
     } else {
         let r = readout::reading(state)?;
-        format!("Measured {} · {}", r.label, r.metric)
+        let details = state.report.as_ref()?.selections.first()?;
+        if let (Some(center), Some(radius)) = (details.center, details.radius) {
+            let [x, y, z] = center.map(annie_tutor::mm);
+            let coords = format!(
+                "Ø{} · Center ({x}, {y}, {z}) mm",
+                annie_tutor::mm(2. * radius)
+            );
+            if coords.chars().count() <= 61 {
+                coords
+            } else {
+                format!("Diameter · {}", r.metric)
+            }
+        } else {
+            format!("{} · {}", r.label, r.metric)
+        }
     };
     Some((selection.clone(), line))
 }
