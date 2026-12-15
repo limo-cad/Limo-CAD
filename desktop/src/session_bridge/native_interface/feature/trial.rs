@@ -243,6 +243,10 @@ fn compare(
     }
     *reading = Rebuild::Same;
     let mut lines = Vec::new();
+    let mut counts = HashMap::new();
+    for &(id, _) in old.keys() {
+        *counts.entry(id).or_insert(0usize) += 1;
+    }
     for (&(id, copy), a) in &old {
         let b = new[&(id, copy)];
         for (i, axis) in ['X', 'Y', 'Z'].into_iter().enumerate() {
@@ -252,7 +256,7 @@ fn compare(
             }
             // A shift in the limits need not be pure translation of the part.
             // Speak only about a single placement and an actually shown row.
-            if lines.len() < 12 && old.keys().filter(|(b, _)| *b == id).nth(1).is_none() {
+            if lines.len() < 12 && counts[&id] == 1 {
                 let from = a[1][i] - a[0][i];
                 let to = b[1][i] - b[0][i];
                 let delta = b[0][i] - a[0][i];
@@ -280,7 +284,7 @@ fn compare(
                 .cloned()
                 .unwrap_or_else(|| format!("B{id}"));
             let label = match copy {
-                Some(c) if old.keys().filter(|(b, _)| *b == id).nth(1).is_some() => {
+                Some(c) if counts[&id] > 1 => {
                     format!("{label} · copy {c}")
                 }
                 _ => label,
@@ -300,7 +304,7 @@ fn compare(
         ));
     }
     if lines.is_empty() {
-        lines.push("Same rounded limits. Check inside for cuts.".into());
+        lines.push("Same outer limits at this precision.".into());
     }
     lines
 }

@@ -173,6 +173,16 @@ To return, open File again. On short displays the list continues at the top of a
 
 Open a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose **Top** and **Fit**. Drag in the canvas with the middle button to pan. Hold Shift while dragging with that button to orbit. If the view is hard to read, release the button and try **Front**, then **Top → Fit**. The circular rim should face you again. Hover over it in Measure, then pick it and check the 6.300 mm diameter. The Windows case `standard_help_navigation` checks the navigation responses and the original design at 150% with Annie off.
 
+## Try an early edit before committing it
+
+With Annie off, double-click **Post** in Design History on a copy of [AlongPin](../../examples/annie/motion/AlongPin.limo). The rest of the arm can disappear while the editor shows inputs to that step. Change **Distance** from 8 to 2 mm. Click **Try rebuild**, or focus that button and press Enter. Enter in the field can apply the edit. The trial runs through the active marker on a copy. Steps beyond a paused marker are outside the check.
+
+Read **Now → Trial**. Post runs from 0 to 2 instead of 0 to 8. The Arm row moves from 9–17 to 3–11 mm on Z. The arm is still 8 mm thick. Those are rounded limits from the display mesh. They do not establish attachment or clearance. Choose **Hide trial** to return to the pending field. The question mark opens the illustrated **Try rebuild before you apply** guide. **Close example** returns to the edit. Choose **Cancel** to abandon or **OK** to rebuild the actual design, then check the joint at the pose you need.
+
+On a copy of [mount](../../examples/annie/mount.limo), double-click **Hole1** and try 6.8 mm for Diameter. The outside limits agree, but volume grows from about 13,928.761 to 14,182.099 mm³. On this single plate with one straight passage the solid check compares the bore with four side faces. The minimum grows from 3 to 4.6 mm. If the side matters, check that specific face in Measure. Try Position U = −21 instead on an untouched copy. Does unchanged volume prove an unchanged edge distance?
+
+A 250 mm hole here would consume the entire body. Both trial and application refuse it. Check Diameter, enter a smaller value and retry without losing the old part. An absent volume or side reading means that comparison is unavailable. With Annie enabled, **Ask here → This edit** can discuss the current result. Changing an input invalidates the comparison.
+
 ## Measure to Browser and Design History
 
 Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Start with Annie off. Use a second copy for edits. Open Help → Find a tool for examples. A model preview has instructions and a separate scene. **Show me** inside an illustrated guide advances a diagram. For a measurement on your own geometry, return to your document.

@@ -1526,7 +1526,7 @@
     },
     {
       "id": "browser-history",
-      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. The Hole editor distinguishes a saved start from a changed support face. Edit sketch to the selected driving dimension, direct Equal link, reference mode and recovery are covered on two square parts. On StarOrder the trace distinguishes three copies from zero dependent steps. Editing the lid changes all three, while one pin edit leaves the other pin alone. Undo restored both models. Other feature settings, failures and recovery remain open.",
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. The Hole editor distinguishes a saved start from a changed support face. Edit sketch to the selected driving dimension, direct Equal link, reference mode and recovery are covered on two square parts. On StarOrder the trace distinguishes three copies from zero dependent steps. Editing the lid changes all three, while one pin edit leaves the other pin alone. Undo restored both models. Try rebuild compares a pending Post edit with both bodies, a through bore with its nearest side, and rejects a hole that consumes its body. The illustrated guide returns to a pending editor. Other feature settings, failures and recovery remain open.",
       "state": "partial_entry_audit"
     },
     {
@@ -1566,7 +1566,7 @@
     },
     {
       "id": "assembly-dynamic-panels",
-      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Separate sampled runs, keyframe editing, a duplicate-time rejection, restoring parked geometry and Help from the panel are covered on the two-body slide. Structure editing, joint definition, named positions, multi-driver studies and contact sets remain open.",
+      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Separate sampled runs, keyframe editing, a duplicate-time rejection, restoring parked geometry and Help from the panel are covered on the two-body slide. Checked Gate joint offsets, halfway pose, aligned gap endpoints and return to the saved assembly on two hinge layouts. Structure editing, other joint definitions, named positions, multi-driver studies and contact sets remain open.",
       "state": "partial_entry_audit"
     },
     {

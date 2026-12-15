@@ -8,6 +8,8 @@
 
 **C3e · Same circle, same order?** CirclePage and WheelPage are editable parts with drawing sheets. In Drawing, follow the arrow to the hole in the block or the outer rim on the wheel. Predict the allowed widths before changing Dimension type. Check both ends. Try Reset annotation or Keep limits. Save a separate copy. The labels are drawing exercises, not inspection reports.
 
+**B5d · Move it or shrink it?** Start with mount.limo from the kit or open mount in the workshop. Keep the hole 10 mm wide and leave 4 mm at the left edge. Try a position in Hole1 before opening Shifted. Now keep the old center 8 mm from the left and try either [paper disk](../../../assets/annie/learning/output/pdf/move-it-or-shrink-it.pdf). Open Smaller to compare. Which choice would still let the old pin line up?
+
 **B5c · Which face stays put?** Maple and Cedar are two separate edits of GuideB. Their names identify designs. Both are 10.5 mm thick, with a centred Ø8.3 mm passage. Try adding 1 mm at the top of each and check where the axle stops. Keep a fresh pair for the bottom change. These are CAD examples.
 
 **B5b · Where did the axle stop?** Open GuideA, GuideB and GuideC in separate tabs. An 8 mm axle needs a way through an 8 mm thick guide. Allow 0.15 mm on each side of the centred axle. Look underneath first. Can a circle tell you whether there is a way out? Try **Measure → Pin gap**, then right-click the body to trace the steps. Repair one copy without widening the hole. Save under a fresh name. These guides are editable CAD examples only.

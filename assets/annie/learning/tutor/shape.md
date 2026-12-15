@@ -204,6 +204,22 @@ After B3 and one rim reading, use [the sheet](../output/pdf/where-did-the-axle-s
 
 Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, trying it with help and defending a new choice independently. Using **Show me** or the partner answer makes that attempt a demonstration. Give another example before recording transfer.
 
+### B5d · Move it or shrink it?
+
+After locating a hole in B3 and reading a rim in A2, choose **Help → Annie’s workshop → By question → Move it or shrink it?** Keep the [sheet](../output/pdf/move-it-or-shrink-it.pdf) and its disks together. Everything on the sheet is enlarged. An adult cuts out both disks. Cover the new order. Use a fresh [mount](../../../../examples/annie/mount.limo) from the sheet. This file starts 8 mm from the left, farther in than the guided B4 repair.
+
+**First order.** “I promised to leave that whole strip for the clamp. I also promised a hole this big. Can you keep both promises?” Keep the hole inside the plate. Touching the strip boundary is allowed. Ask what the maker is free to change. Let a partner argue for keeping the old position or for moving much farther. Agree on the smallest move that works.
+
+**At five.** Trace the strip with a finger. Place the big disk on the dashed circle. Let the learner direct your hand or move the disk along the line. Let them stop you if you go too far. “Show me the bit that would get cut off.” If they watch the cross, cover it and follow the rim. If they swap disks, ask which promise they want to change.
+
+**At eight.** Mark the first good center and predict whether a scale could tell the two plates apart. In Design History double-click **Hole1**. Keep Diameter at 10 and Position V at 0. Try one change to **Position U**. Choose **Try rebuild** before pressing Enter. Check the nearest side and the volume. Use **Hide trial** to return to the field. A smaller U of −23 puts the center at 7 and leaves only 2 mm. “I thought minus meant farther from the edge. What is zero measured from?” Point to the middle of the 60 mm plate. Here the face’s U axis points right. Other faces can have different origins and directions.
+
+**Show me.** Slide the rim to the 4 mm line. Half the diameter reaches 5 mm from the center. The center therefore sits 9 mm from the left. Try U = −21 and compare [Shifted](../../../../examples/annie/print/Shifted.limo). The nearest side goes from 3 to 4 mm, yet both volumes round to 13,928.761 mm³. The same cylinder came out of a different place. A correct volume alone could accept the wrong hole. Cancel or save your own copy. If the cut would consume the plate, the editor keeps the old solid. Check the diameter and retry.
+
+**Change the order.** Start again with mount. The center has to line up at 8 mm. Either disk is allowed. Take a pick and a reason before offering help. If the learner picks the smaller disk just because “small is better,” give the first order again. Ask what a 10 mm pin would do. Compare [Smaller](../../../../examples/annie/print/Smaller.limo) only after trying it. A 6.8 mm hole leaves 8 − 3.4 = 4.6 mm and more material. If both the 10 mm width and the 8 mm location are fixed, neither edit meets all three requirements. Invite a change to the plate or the clamp. A modeled width alone establishes neither strength nor printed fit.
+
+**Fresh challenge.** On a different bracket the hole must be 6 mm across and 7 mm from the left. Its center is also 5 mm from the **top**. Ask first about the left strip alone, then about 4 mm on every side. The left has 4 mm, the top only 2. Which way could you move without breaking the left rule? If the other edges are distant, move down at least 2 mm. A nearest-side reading alone does not name the side. Check the named face with Measure. Record the prediction, pointing or explanation, help used and independent follow-up separately on R1. Watching the example is a demonstration. A prompted retry is supported practice.
+
 ### B5c · Which face stays put?
 
 **Decision.** The maker wants a guide that can get thicker without stopping the axle. Start after checking one through hole. [Maple](../../../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../../../examples/annie/guide-ends/Cedar.limo) both begin at 30 × 20 × 10.5 mm. Each has a straight Ø8.3 mm opening at X 15, Y 10. Both fit the first drawing. You can pick neither. Ask which face the maker will move.
