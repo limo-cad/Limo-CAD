@@ -42,12 +42,34 @@ fn choice(
     )?;
     Ok(())
 }
+fn picked_diameter(world: &World, state: &Workbench, e: &Editor) -> Option<f64> {
+    let Command::Anchor(index) = e.repair.pending.as_ref()?.command else {
+        return None;
+    };
+    let t = e.targets.get(index)?;
+    let a = &t.reference;
+    if !a.circle_center {
+        return None;
+    }
+    drawing_paper::with_projections(world, state, |projections, _| {
+        let (_, projection) = projections.get(&t.view_id)?;
+        let c = projection.circles.iter().find(|c| {
+            c.body_id == a.body_id
+                && c.occurrence_id == a.occurrence_id
+                && c.edge_key == a.edge_key
+                && c.edge_id == a.edge_id
+        })?;
+        Some(c.radius * 2.)
+    })?
+}
+
 pub(in super::super) fn paint(
     world: &mut World,
     camera: Entity,
     e: &mut Editor,
     width: f32,
     mut y: f32,
+    state: &Workbench,
 ) -> Result<f32, String> {
     let sheet = e.stamp.as_ref().ok_or("Create a sheet first")?.sheet_id;
     let options = options(&e.document, sheet);
@@ -78,8 +100,13 @@ pub(in super::super) fn paint(
         )
     }?;
     y += 34.;
-    let label = if e.repair.pending.is_some() {
-        "Replacement selected. Apply repair to commit it, or Reset to keep the saved reference."
+    let label = if let Some(size) = picked_diameter(world, state, e) {
+        format!(
+            "Proposed center · Ø{} mm. Is this the intended circle? Check before applying.",
+            super::super::ordinate::number(size)
+        )
+    } else if e.repair.pending.is_some() {
+        "Check this replacement before you apply it. A different point can change the dimension."
             .into()
     } else if let Some(reference) = e.repair.references.get(e.repair.reference) {
         format!(

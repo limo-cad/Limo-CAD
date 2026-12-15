@@ -10,7 +10,7 @@ use limo_cad_sketch::DrawingAnnotationDto;
 
 // A 2-place drawing can hide the small difference that decides an edge
 // allowance. Keep six places here independently of the printed precision.
-fn number(value: f64) -> String {
+pub(super) fn number(value: f64) -> String {
     if value.abs() >= 10000. || (value != 0. && value.abs() < 0.000001) {
         return format!("{value:.5e}");
     }
