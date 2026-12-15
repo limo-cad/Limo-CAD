@@ -43,7 +43,7 @@ mod summary;
 
 pub use control_admission::{NativeControlAdmission, NATIVE_CONTROL_ADMISSION_MAX_BYTES};
 pub use interface::read_authored_script;
-pub use limo_cad_script::MAX_SCRIPT_BYTES;
+pub use limo_cad_script::{authored_syntax_error, MAX_SCRIPT_BYTES};
 pub use preview::{
     prepare_project_preview_source, run_prepared_project_preview, PreparedProjectPreview,
     ProjectPreviewCoverage, ProjectPreviewFrame, ProjectPreviewResult, ProjectPreviewStage,

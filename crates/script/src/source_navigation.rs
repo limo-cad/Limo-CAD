@@ -5,6 +5,34 @@ use super::{strip_jsonc, MAX_SCRIPT_BYTES};
 use serde_json::{json, Value};
 use std::ops::Range;
 
+/// Find the parser stop in the *authored* buffer only. An error from an
+/// include or an expanded script must never move the cursor in this file.
+pub fn authored_syntax_error(source: &str) -> Option<(usize, String)> {
+    if source.len() > MAX_SCRIPT_BYTES {
+        return None;
+    }
+    let clean = strip_jsonc(source).ok()?;
+    let error = serde_json::from_str::<Value>(&clean).err()?;
+    let line = error.line();
+    let offset = if error.is_eof() {
+        source.len()
+    } else {
+        let start = if line <= 1 {
+            0
+        } else {
+            source.match_indices('\n').nth(line - 2)?.0 + 1
+        };
+        // JSONC stripping preserves byte positions, including inside comments.
+        source.floor_char_boundary((start + error.column().saturating_sub(1)).min(source.len()))
+    };
+    let advice = if error.is_eof() {
+        "Check for a missing quote, ] or } at the end."
+    } else {
+        "Check this spot and the previous value for a missing comma or quote."
+    };
+    Some((offset, format!("Line {line} · {advice}\n{error}")))
+}
+
 pub fn authored_chapters(source: &str, expanded_steps: usize) -> Result<Value, String> {
     if source.len() > MAX_SCRIPT_BYTES {
         return Err("Script exceeds 16 MiB".into());

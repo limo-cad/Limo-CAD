@@ -982,6 +982,22 @@
     "answer": "Use the isolated example preview. Running a script is a separate decision with a document target."
   },
   {
+    "id": "script_source",
+    "group": "Everyday",
+    "title": "Validate and repair script source",
+    "goal": "Decide whether the edited steps can still find the four top edges.",
+    "questions": ["why is run dim", "invalid script JSONC", "go to error", "save script as", "missing version", "script includes"],
+    "steps": [
+      "In Scripts → Browse examples, open Sketch, extrude, ease the edges. Find stock_extrude. Where is the top rim before the later edit?",
+      "On a fresh copy change its distance from 12 to 14. Choose Validate source. No commands run. Look for /z in top_edges. Which height does it still ask for?",
+      "The script can validate with an empty edge match. The four-edge check would then stop the build. Restore 12 or move the search to 14 and validate again."
+    ],
+    "fix": "For a syntax error use Go to error. Check the preceding value too. Save script as keeps a draft. Validate again there to recheck relative includes.",
+    "change": "If you change only the later edit from 18 to 20, should the earlier edge search move to 20 too?",
+    "art": "script_source",
+    "answer": "Leave it at 12. The search happens before the block grows. Revisit the final height check of 18 instead. Discard edits restores the last loaded or saved source."
+  },
+  {
     "id": "mcp",
     "group": "Everyday",
     "title": "MCP and desktop control",
