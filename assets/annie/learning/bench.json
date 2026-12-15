@@ -397,6 +397,31 @@
       "observation": "This is an angled view. Even at scale 1, an edge that heads away can look short.",
       "action": "Turn a pencil so its tip points away. Did it shrink? Find a view that shows the whole length."
     },
+    "zero_design": {
+      "title": "Where would you put your finger?",
+      "observation": "The setup uses the {which} box. Its zero is at ({saved}) mm in model XYZ.",
+      "action": "Trace the part and the material around it. If you keep the same anchors and use the other box, which way would zero move?"
+    },
+    "zero_draft": {
+      "title": "Two zeros on one design?",
+      "observation": "In the design I read ({saved}) mm. Your draft uses the {which} box at ({current}) mm in model XYZ.",
+      "action": "Check each coordinate. Reset drops all these edits. Apply keeps them. Neither choice reshapes the part."
+    },
+    "zero_other": {
+      "title": "Keep the anchors",
+      "observation": "With the same anchors, {switch} would put zero at ({other}) mm. That is a change of ({shift}) mm along model X, Y, Z.",
+      "action": "Which coordinate surprised you? Trace the space between those two sides of the boxes."
+    },
+    "zero_same": {
+      "title": "Your two points coincide",
+      "observation": "With these anchors, both boxes give ({other}) mm. Two different boxes can share a center or a corner.",
+      "action": "What else would you measure before saying the boxes are the same size?"
+    },
+    "zero_compare": {
+      "title": "Change just the reference",
+      "observation": "I can compare the boxes here. I can’t tell whether you can touch that point on the real part.",
+      "action": "Close this answer. Find WCS origin with Work zero if needed. Try {switch}. Compare the three readings before Apply."
+    },
     "stock_size": {
       "title": "Where did the extra width go?",
       "observation": "In this draft the part spans about {width} mm in X. The stock spans {stock} mm with {left} at −X and {right} at +X.",
@@ -1665,6 +1690,11 @@
     "paper_unknown": "rest",
     "paper_oblique": "question",
     "paper_fix": "encourage",
+    "zero_design": "curious",
+    "zero_draft": "question",
+    "zero_other": "curious",
+    "zero_same": "question",
+    "zero_compare": "curious",
     "stock_size": "question",
     "stock_corner": "curious",
     "stock_sides": "question",
