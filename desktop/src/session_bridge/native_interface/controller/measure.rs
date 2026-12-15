@@ -79,6 +79,7 @@ struct State {
     delta: String,
     snaps: bool,
     on_left: bool,
+    panel_moved: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
     requested_fit: Option<RequestedFit>,
@@ -120,6 +121,7 @@ impl Default for State {
             delta: "global".into(),
             snaps: true,
             on_left: false,
+            panel_moved: false,
             selections: vec![],
             report: None,
             requested_fit: None,
@@ -142,6 +144,11 @@ impl Default for State {
     }
 }
 impl State {
+    // The Browser side leaves the middle of a scaled viewport clear.
+    // Respect a manual move and return with the camera on Back.
+    fn panel_left(&self) -> bool {
+        self.on_left || self.angle.is_some() && !self.panel_moved
+    }
     fn choose(&mut self, field: Field, value: String) {
         match field {
             Field::Filter => {
@@ -363,6 +370,7 @@ fn open(
     state.visible = true;
     state.angle = None;
     state.on_left = false;
+    state.panel_moved = false;
     state.units = engine.document_units();
     let (_, _, view, _) = native_viewport::interface_view(world);
     state.selections = selected.map_or_else(
@@ -716,7 +724,8 @@ pub(crate) fn reduce(
                 Command::Clear => state.clear(),
                 Command::Cam(action) => cam::act(&mut state, *action)?,
                 Command::MovePanel => {
-                    state.on_left = !state.on_left;
+                    state.on_left = !state.panel_left();
+                    state.panel_moved = true;
                     state.generation = state.generation.saturating_add(1);
                 }
                 Command::Trace(diameter) if state.rim_trace.is_some() && state.report.is_some() => {
@@ -966,7 +975,7 @@ pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
 pub(super) fn help_on_left(world: &World, width: f32, card_width: f32) -> bool {
     world
         .get_resource::<State>()
-        .is_some_and(|s| s.visible && !s.on_left)
+        .is_some_and(|s| s.visible && !s.panel_left())
         && width >= card_width + panel::panel_width(width) + 44.
 }
 
@@ -1043,7 +1052,7 @@ pub(super) fn fit_question(
 ) -> Option<FitQuestion> {
     let state = world.get_resource::<State>()?;
     if !state.visible
-        || state.on_left
+        || state.panel_left()
         || state.owner.as_ref() != Some(owner)
         || state.revision != revision
     {

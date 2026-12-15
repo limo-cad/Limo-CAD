@@ -43,7 +43,7 @@ pub(super) fn paint(
     let w = panel_width(width);
     let narrow = w < 294.;
     let compact = height < 650.;
-    let x = if state.on_left {
+    let x = if state.panel_left() {
         12.
     } else {
         (width - w - 12.).max(0.)
@@ -80,7 +80,7 @@ pub(super) fn paint(
         MEASURE_CONTENT - 2,
     );
     let title = state.fit.as_ref().map_or("Measure", fit::Study::title);
-    let (direction, heading) = if state.on_left {
+    let (direction, heading) = if state.panel_left() {
         ("right", format!("{title} →"))
     } else {
         ("left", format!("← {title}"))
