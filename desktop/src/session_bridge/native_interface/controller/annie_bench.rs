@@ -1336,7 +1336,8 @@ fn gate_advice(pass: measure::Pass) -> [Response; 3] {
     } else {
         "gate_roll_touch"
     };
-    let span = |[a, b]| format!("{} × {}", measure::gate_number(a), measure::gate_number(b));
+    let span =
+        |[a, b]: [f64; 2]| format!("{} × {}", measure::gate_number(a), measure::gate_number(b));
     let side = |p: measure::Pass| {
         let [w, h] = p.spare();
         if w < h {
