@@ -206,7 +206,7 @@ Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, 
 
 ### B5d · Move it or shrink it?
 
-After locating a hole in B3 and reading a rim in A2, choose **Help → Annie’s workshop → By question → Move it or shrink it?** Keep the [sheet](../output/pdf/move-it-or-shrink-it.pdf) and its disks together. Everything on the sheet is enlarged. An adult cuts out both disks. Cover the new order. Use a fresh [mount](../../../../examples/annie/mount.limo) from the sheet. This file starts 8 mm from the left, farther in than the guided B4 repair.
+After locating a hole in B3 and reading a rim in A2, choose **Help → Annie’s workshop → By question → Move it or shrink it?** Keep the [sheet](../output/pdf/move-it-or-shrink-it.pdf) and its disks together. Everything on the sheet is enlarged. An adult cuts out both disks. Or use **Read steps** on screen. Try a center, point to the part of the colored strip the disk takes away and compare the suggested Position U on a fresh model. The diagram never changes the model. Cover the new order. Use a fresh [mount](../../../../examples/annie/mount.limo) from the sheet. This file starts 8 mm from the left, farther in than the guided B4 repair.
 
 **First order.** “I promised to leave that whole strip for the clamp. I also promised a hole this big. Can you keep both promises?” Keep the hole inside the plate. Touching the strip boundary is allowed. Ask what the maker is free to change. Let a partner argue for keeping the old position or for moving much farther. Agree on the smallest move that works.
 
