@@ -712,9 +712,9 @@
     "steps": [
       "Double-click an earlier extrusion in Design History. Later work can disappear from the preview. Predict which part will move when you shorten the first one.",
       "Type a smaller Distance. Click Try rebuild before pressing Enter in the field. Enter can apply the edit. A copy rebuilds to the history marker.",
-      "Compare Original solid and Trial solid. Watch both ends. Choose Trial solid to apply with OK. Hide trial brings back your fields. Cancel discards the edit."
+      "Compare Original solid and Trial solid. Check both ends. Hide trial restores the fields. Cancel drops the edit. To keep it, choose Trial solid and OK."
     ],
-    "fix": "If the trial stops, keep the message and change one value. Still stuck? Cancel, right-click the first failed step and Trace dependencies. Check its inputs before deleting anything.",
+    "fix": "If the trial stops, change one value or Cancel and Trace dependencies. Missing grams? Start with one solid in Compare mass, set a limit, then Show masses → History.",
     "change": "On AlongPin, change Post from 8 to 2 mm. Will the arm stay put, move down or get thinner? How could a new hole escape this check?",
     "art": "trial_height",
     "answer": "The arm follows the face. Its Z range shifts from 9–17 to 3–11 mm. Both ends move by 6 mm. Rounded mesh limits can miss a hole inside. After OK, Measure the actual gap at the pose you need."
@@ -783,13 +783,13 @@
     "id": "appearance",
     "group": "Everyday",
     "title": "Body appearance and material",
-    "goal": "How heavy is this part? Check a weight limit in grams by comparing solid mass for two materials.",
+    "goal": "How heavy is this part? Check a weight limit in grams for two materials. Try a lighter design before applying an edit.",
     "steps": [
       "Select one solid under Bodies in Browser. Choose Compare mass. Read the solid volume, which excludes holes.",
-      "Use the arrows on A or B. Predict first. Try a limit in grams or leave it blank. Show masses checks before rounding. Data explains each estimate.",
-      "Back keeps your appearance draft. Properties lists its sources. Apply saves an appearance. Reset drops the draft."
+      "Use arrows on A or B. Data shows the source. Predict first. Enter a gram limit. Show masses checks each value before rounding.",
+      "Choose History and edit a step. Change one size. Click Try rebuild before Enter. Compare grams for the same two densities. Cancel leaves the solid alone."
     ],
-    "fix": "If Compare mass is missing, select a whole body. With no sourced density, the choices are examples. Check the supplier for your stock.",
+    "fix": "Select one whole body. With no saved density, check the examples against your stock. Back keeps the draft. Apply saves it. Reset discards it.",
     "change": "Try both Generic ABS sources. Which would you trust near a weight limit? What if you change only the color or print with sparse infill?",
     "art": "color",
     "answer": "Volume times density gives mass. ABS records differ. Check your stock. Color alone changes neither factor. Walls and infill matter. Weigh the actual print."

@@ -452,6 +452,10 @@ fn install(
     );
     let mut editor = Editor {
         id,
+        mass_limit: super::super::controller::body_appearance::trial_limit(
+            world,
+            &prepared.snapshot.receipt,
+        ),
         form: prepared.form,
         snapshot: prepared.snapshot,
         previous_preview: native_viewport::interface_preview_snapshot(world),

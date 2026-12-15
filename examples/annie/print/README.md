@@ -44,6 +44,8 @@ For a 6 mm pin, allow a total gap of 0.2 to 0.4 mm across the hole. Keep the pla
 
 In Browser select the body. Set **Material brand** to **Generic** and **Material preset** to **Generic ABS** in black. Use the up and down arrows at the foot of the panel to find fields. Choose **Compare mass** with the draft still open. Check 1060 and 1040 kg/m³. Enter 4.80 for the limit and choose **Show masses**. Try **Data** on each side. Choose **Back** and **Reset** if you only wanted to compare. The two ABS records describe different assumptions. Neither can promise a real print's weight.
 
+Keep the comparison open on FitCoupon. Choose **History**. Hole1 sets the diameter. Follow **Needs** to Extrude1 for the plate thickness. Choose **Edit**, type a new value and click **Try rebuild** before Enter. Compare the original and trial grams for A and B, then **Cancel**. Weighing a real print is a separate experiment. Open each saved proposal and check the history marker at 3/3, one solid, both rim diameters and the distance between the flat faces.
+
 Give your partner a second order for a 6.3 mm pin. Which measurements do they repeat? What can they reuse? Change one plate and show how you know the other stayed the same.
 
 ## Should we widen it?

@@ -584,6 +584,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
     let generation = editor.form.edit_generation();
     let form_id = editor.id;
     let receipt = editor.snapshot.receipt.clone();
+    let mass_limit = editor.mass_limit;
     let result_view = Arc::new(std::sync::OnceLock::new());
     let retained = result_view.clone();
     worker::enqueue_document_io(
@@ -643,6 +644,12 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                     ),
                                 );
                                 reading = change;
+                            }
+                            if let Some(limit) = mass_limit {
+                                // volume() requires a single solid and at most one visible placement.
+                                let current = before.document.scene.bodies[0].id;
+                                let trial = after.document.scene.bodies[0].id;
+                                lines.splice(1..1, limit.compare(current, trial, a, b));
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
