@@ -588,13 +588,13 @@
     "id": "drawing_pdf",
     "group": "Drawings",
     "title": "Export drawing PDF",
-    "goal": "Why is my PDF blank or the wrong size? Check the active sheet and each view scale before export.",
+    "goal": "Why is my PDF blank or the wrong size? Fit sheet and Zoom change the screen. Check view scale with On paper.",
     "steps": [
       "In Drawing pick the sheet. Choose On paper. Only this sheet goes into the PDF. A new sheet can have a border and no views.",
-      "Compare the projected model with PDF now. If the draft is right, go Back to edits and Apply. Check again, then File → Export Drawing PDF…",
-      "Use a fresh filename. Open the PDF by itself. Check the revision, every view, the smallest label and all four edges."
+      "Next view finds the outline. Edit this view opens Scale. On paper shows PDF now and the orange draft. Back to edits → Apply updates the sheet.",
+      "File → Export Drawing PDF… Use a fresh filename. Open the PDF. Check all views, edges, labels and the revision."
     ],
-    "fix": "Zoom changes the screen. For a larger outline, choose the view and increase Scale. If the view crosses the paper edge, reduce Scale or move it.",
+    "fix": "Fit sheet restores the page. To keep a view’s size, move it with Paper X or Y. Too big for the page? Reduce Scale or use a larger sheet. Check linked views.",
     "change": "The top view shows a 30 mm wide part at twice full size. The front stays at full size. How wide is each on the PDF?",
     "art": "pdf",
     "answer": "Top spans 60 mm. Front spans 30 mm. Both describe one 30 mm width. Check each view before using a page as a template."

@@ -8,6 +8,17 @@ mod panel;
 mod paper;
 pub(crate) use paper::{number as paper_number, pair as paper_size, Review as PaperCheck};
 
+pub(crate) fn edits_view(world: &World, cmd: &Command) -> bool {
+    match cmd {
+        Command::Edit(Selection::View(_), _) => true,
+        Command::Fields(_) | Command::Apply | Command::Reset => world
+            .get_resource::<Editor>()
+            .and_then(|e| e.draft.as_ref())
+            .is_some_and(|d| matches!(d.selection, Selection::View(_))),
+        _ => false,
+    }
+}
+
 pub(crate) fn on_paper(
     world: &World,
     owner: &DocumentContext,

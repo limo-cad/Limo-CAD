@@ -194,6 +194,21 @@
       "observation": "Your draft spans about {draft} mm. The PDF still uses about {page} mm.",
       "action": "Point to the width you want. What step will put it on the page?"
     },
+    "paper_overlap": {
+      "title": "Is there room for both?",
+      "observation": "The boxes for views {view} and {other} overlap. There may be empty space inside each box.",
+      "action": "Trace both outlines. Can you read the labels? Try moving one view without shrinking it."
+    },
+    "paper_linked": {
+      "title": "Did one edit reach two views?",
+      "observation": "At least two linked views change in this draft. View {view} would span about {draft} mm.",
+      "action": "Which other view changed? Compare the orange boxes before you apply the edit."
+    },
+    "paper_aligned": {
+      "title": "Why did it slide back?",
+      "observation": "This view lines up with a parent. One coordinate stays tied to that view.",
+      "action": "Which way is it free to travel? Try that direction, or move the parent and check both views."
+    },
     "paper_huge": {
       "title": "Could you slide it to fit?",
       "observation": "Your draft spans about {draft} mm. The sheet is {paper} mm.",
@@ -1151,6 +1166,9 @@
     "paper_unknown": "rest",
     "paper_applied": "question",
     "paper_draft": "question",
+    "paper_overlap": "curious",
+    "paper_linked": "question",
+    "paper_aligned": "explain",
     "paper_huge": "curious",
     "paper_oversize": "curious",
     "paper_recovered": "encourage",

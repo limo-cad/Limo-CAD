@@ -275,6 +275,16 @@ Open a disposable [CirclePage](../../examples/annie/CirclePage.limo) and switch 
 3. Repeat and **Apply**. Compare the views. Top now spans 60 × 40 mm on the PDF. Front still spans 30 × 8 mm. The two views are independent here. A linked projection can rescale with its parent. The hole label still describes a 6.30 mm hole.
 4. Try **New Sheet**. A sheet with a frame can have no part views. Export includes only the active sheet. Choose **Sheet 1** to recover the part. Export to a fresh filename and inspect the smallest callout and all four edges. A printer or viewer can scale the page again.
 
+### Can I move it without shrinking it?
+
+In [TwoScales](../../examples/annie/TwoScales.limo) choose **Drawing → On paper → Next view**. Top spans 60 × 40 mm on Sheet 1. The box around that view follows Zoom. Choose **Edit this view**. Use **More fields** if needed to reach **Paper X** or **Paper Y**. Open **On paper** after each proposal. **Back to edits → Reset** lets you try the next idea without changing the sheet.
+
+* Set Paper X to 10. The middle of the view is only 10 mm from the left edge. Half the width is 30 mm. Move it right to keep the detail. Allow extra room for margins and leaders.
+* Try Paper Y at 120. The draft covers Front. Overlapping boxes are a reason to inspect the projected edges. They cannot establish that two drawn lines cross.
+* Try Scale at 11. No position fits a 330 × 220 mm outline onto this 297 × 210 mm sheet. Which change would preserve a small detail? Consider a larger sheet as well as a smaller scale.
+
+These highlights stay in the application. Export uses the last applied values. When views are linked, scale can change a group. A constrained direction can also snap back. Inspect the other views before you accept the edit.
+
 ### Will changing the label change the hole?
 
 Open [CirclePage](../../examples/annie/CirclePage.limo) on a copy. In **Drawing**, find the Front and Top views. At **Fit sheet** the diameter label can be very small. Select the label on the Top view. Read **On sheet** in the editor, including the ± value. On long labels, use **Zoom drawing in** and check the entire line. The page zoom and view scale are separate.
