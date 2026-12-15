@@ -21,6 +21,8 @@ mod pad;
 mod pin_sections;
 #[path = "plans.rs"]
 mod plans;
+#[path = "scan_times.rs"]
+mod scan_times;
 #[path = "shelves.rs"]
 mod shelves;
 #[path = "trays.rs"]
@@ -358,6 +360,7 @@ pub(super) fn choose(
                 || !match sheet(i)?.key {
                     "B2b" => step <= 5 && n < 4,
                     "C3i" => matches!(step, 0 | 4) && n < 6,
+                    "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
                     "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
                     "C3g" | "C3h" => step <= 5 && (n <= 2 || (step == 5 && n == 3)),
@@ -835,7 +838,9 @@ fn read_step(
     let pins = h >= 266. && width >= 290. && sheet(i)?.key == "B5g";
     let shelves = h >= 266. && width >= 290. && sheet(i)?.key == "B2b";
     let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
-    let pad = trays
+    let scanner = matches!(step, 0 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "D1b";
+    let pad = scanner
+        || trays
         || shelves
         || pins
         || walk
@@ -873,7 +878,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if trays {
+    let text_end = if scanner {
+        let top = bottom - 114.;
+        scan_times::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if trays {
         let top = bottom - 114.;
         trays::paint(world, widgets, camera, [left, top, width], i, step)?;
         top

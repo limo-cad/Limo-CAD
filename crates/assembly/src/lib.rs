@@ -3189,6 +3189,33 @@ fn validate_motion_intent(document: &AssemblyDocumentDto) -> Result<(), String> 
     Ok(())
 }
 
+impl MotionStudyDto {
+    /// Sample one authored coordinate with the same timing and interpolation
+    /// as the motion solver. No constraints, contact or body gaps are solved.
+    pub fn driver_sample(
+        &self,
+        id: MotionDriverId,
+        time_seconds: f64,
+    ) -> Result<MotionDriverSampleDto, String> {
+        if !time_seconds.is_finite()
+            || !self.duration_seconds.is_finite()
+            || self.duration_seconds <= 0.
+        {
+            return Err("Choose a finite time in a study with positive duration".into());
+        }
+        let driver = self
+            .drivers
+            .iter()
+            .find(|driver| driver.enabled && driver.id == id)
+            .ok_or("Choose an enabled driver in this study")?;
+        sample_driver(
+            driver,
+            normalized_study_time(self, time_seconds),
+            self.duration_seconds,
+        )
+    }
+}
+
 fn normalized_study_time(study: &MotionStudyDto, requested: f64) -> f64 {
     if study.looped && requested > study.duration_seconds {
         requested.max(0.0).rem_euclid(study.duration_seconds)

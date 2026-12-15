@@ -428,6 +428,8 @@ Open [the four scanner studies](../../examples/annie/motion/Scanner.txt) on sepa
 
 Choose a card trip that gets within 0.80 mm at least once and never closer than 0.50 mm. Use **Assembly → Inspect → Swept study**. At 10 samples per second the same two pictures can hide very different moves. Try a faster sweep and check the turning keyframes. When would a warning mean trouble? When might that same warning be good news?
 
+Choose **Read steps** and point to a space between two bars. Pick 30, then 20 Hz. Each bar is a slide setting from the saved drive at one instant. Can fewer pictures show a shorter bar? Use **Inspect** on an editable copy to check the actual gap. Compare **View flag** with **View closest gap**. On D, make a new prediction before looking at the samples.
+
 ### D1c · Did it stay long enough?
 
 Use [the time strip](../../assets/annie/learning/output/pdf/did-it-stay-long-enough.pdf) after D1b or whenever a learner can point to the gap between two pictures. Take the reader from “close enough once” to “close enough for the whole read.” Compare [Hold short](../../examples/annie/motion/Hold.limo) with [Slide back](../../examples/annie/motion/Back.limo). Cover the [partner answer](../../assets/annie/learning/tutor/motion.md#d1c). Keep [Two passes](../../examples/annie/motion/TwoPasses.limo) for a different order. Each design opens separately from the workshop.

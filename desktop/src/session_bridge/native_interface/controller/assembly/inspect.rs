@@ -51,7 +51,7 @@ pub(super) struct State {
     contacts: HashMap<u64, ContactDraft>,
     report: Option<InterferenceReportDto>,
     swept: Option<SweptCollisionReportDto>,
-    pub(super) viewing: Option<Sample>,
+    pub(super) review_pair: Option<usize>,
     error: Option<String>,
 }
 impl Default for State {
@@ -69,7 +69,7 @@ impl Default for State {
             contacts: default(),
             report: None,
             swept: None,
-            viewing: None,
+            review_pair: None,
             error: None,
         }
     }
@@ -169,7 +169,7 @@ impl State {
     pub(super) fn invalidate_swept(&mut self) {
         self.swept_generation = self.swept_generation.wrapping_add(1);
         self.swept = None;
-        self.viewing = None;
+        self.review_pair = None;
         self.error = None;
     }
     pub(super) fn invalidate_reviews(&mut self) {

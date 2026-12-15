@@ -488,6 +488,9 @@ pub(crate) fn reduce(
                 return Err("Finish the current tool before viewing the sample".into());
             }
             let (study, time) = state.inspect.sample(generation, target)?;
+            if state.studies.review.is_none() {
+                state.inspect.review_pair = None;
+            }
             let result = studies::view_sample(
                 world,
                 &receipt.owner,
@@ -498,7 +501,9 @@ pub(crate) fn reduce(
                 state.scroll,
             );
             if result.is_ok() {
-                state.inspect.viewing = Some(target);
+                if let Sample::Extreme(i) = target {
+                    state.inspect.review_pair = Some(i);
+                }
                 state.scroll = 0.;
             }
             return result;
@@ -513,6 +518,7 @@ pub(crate) fn reduce(
                 .ok_or("Sample preview already closed")?;
             studies::restore(world, &mut state.studies, &receipt.owner)?;
             state.scroll = scroll;
+            state.inspect.review_pair = None;
             return Ok(json!({"preview":false}));
         }
         if let Command::Inspect(command) = command {
