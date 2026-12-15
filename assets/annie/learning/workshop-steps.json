@@ -61,7 +61,7 @@
     "Run a finger down each edge. The stem is 8 mm across. The hole is 8.3. Can the 10.3 mm head enter? Find a flat seat for it.",
     "The plain pin meets B’s floor. In C it can keep moving. The shoulder lands on both rims. Only 7.5 mm of stem enters. Try the two editable pins.",
     "Keep that same shoulder pin. Guide A is open and only 7.25 mm deep. Will it do the job? Decide before you slide it. You can reject both pins.",
-    "The original tip sticks out 0.25 mm. Aim for a 7 mm stem. Slide 7.5 total. Try Trim 0.5. Edit Extrude2 in ShoulderPin. Measure a face to check."
+    "Aim for 7 mm. Try 7.5 total, then Trim 0.5. Edit Extrude2 in ShoulderPin. Undo. Try 3 mm heads on both pins. Which stem stays the same?"
   ],
   "B5b": [
     "Push an axle 9 mm in. Its tip must stick out exactly 1 mm. The axle is 8 mm across. All three guides have an 8.3 mm opening underneath. Can we send all three?",

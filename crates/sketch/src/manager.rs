@@ -106,8 +106,14 @@ pub enum HistorySetting {
     Sketch {
         entities: usize,
         constraints: usize,
+        plane: PlaneRef,
     },
-    Extrude(ExtrudeOperation, ExtrudeExtent),
+    Extrude {
+        operation: ExtrudeOperation,
+        extent: ExtrudeExtent,
+        plane: Option<PlaneRef>,
+        flip: bool,
+    },
     Hole {
         body: BodyId,
         diameter: f64,
@@ -124,6 +130,25 @@ pub enum HistorySetting {
     Chamfer {
         distance: f64,
     },
+}
+
+impl HistorySetting {
+    /// Signed displacement in part coordinates. Do not infer the travel
+    /// of a face or a datum from a creation-time placement cache.
+    pub fn origin_travel(self) -> Option<[f64; 3]> {
+        let Self::Extrude {
+            extent: ExtrudeExtent::Distance { distance },
+            plane: Some(plane),
+            flip,
+            ..
+        } = self
+        else {
+            return None;
+        };
+        let normal = plane.origin_basis().ok()?.normal;
+        let signed = if flip { -distance } else { distance };
+        (signed.is_finite() && signed != 0.).then(|| normal.map(|v| v * signed))
+    }
 }
 
 /// Direct ordering constraints, including steps beyond the build cursor.
@@ -4816,18 +4841,33 @@ impl SketchManager {
         // Keep just the few values the inspector can explain. No profile,
         // position or edge arrays are needed to inspect a long timeline.
         let mut settings = BTreeMap::new();
+        let mut planes = BTreeMap::new();
         for s in &self.finished {
             let sketch = s.session.sketch();
+            planes.insert(s.session.name(), s.session.plane());
             settings.insert(
                 s.feature_id,
                 HistorySetting::Sketch {
                     entities: sketch.entity_count(),
                     constraints: sketch.constraint_count(),
+                    plane: s.session.plane(),
                 },
             );
         }
         for e in self.solids.definitions() {
-            settings.insert(e.feature_id, HistorySetting::Extrude(e.operation, e.extent));
+            let plane = match &e.source_face {
+                Some(_) => None,
+                None => planes.get(e.sketch_name.as_str()).copied(),
+            };
+            settings.insert(
+                e.feature_id,
+                HistorySetting::Extrude {
+                    operation: e.operation,
+                    extent: e.extent,
+                    plane,
+                    flip: e.flip,
+                },
+            );
         }
         for h in self.solids.hole_definitions() {
             settings.insert(

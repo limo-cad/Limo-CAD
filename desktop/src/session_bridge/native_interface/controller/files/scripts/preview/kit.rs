@@ -37,6 +37,7 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("guide-ends", "StraightPin.limo"),
     companion!("guide-ends", "StraightPin.3mf"),
     companion!("guide-ends", "ShoulderPin.limo"),
+    companion!("guide-ends", "FixedShoulder.limo"),
     companion!("guide-ends", "ShoulderPin.3mf"),
     companion!("guide-ends", "Maple.limo"),
     companion!("guide-ends", "Cedar.limo"),
@@ -261,6 +262,7 @@ mod tests {
         for name in [
             "StraightPin.limo",
             "ShoulderPin.limo",
+            "FixedShoulder.limo",
             "OpeningA.limo",
             "OpeningB.limo",
             "QuarterTurn.limo",
