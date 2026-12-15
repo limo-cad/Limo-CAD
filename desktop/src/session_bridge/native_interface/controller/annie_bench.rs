@@ -211,6 +211,7 @@ pub(super) struct Answers {
     pub(super) fit: Option<FitAdvice>,
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
+    joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -1130,6 +1131,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         order: None,
         paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
+        joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             annie_creative::drive::Brief::read(&s)?;
@@ -1159,6 +1161,12 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
+    if let Some(joint) = &result.joint {
+        result.fit = Some(joint_advice(joint));
+        result.sweep = None;
+        result.plan = None;
+        return result;
+    }
     if let Some(sheet) = result.paper {
         result.fit = Some(paper_advice(sheet));
         return result;
@@ -1229,6 +1237,47 @@ pub(super) fn sample_requested(
     let answer = slider::answer(world, engine, bridge, receipt, time);
     let mut session = world.resource_mut::<Session>();
     Arc::make_mut(&mut session.answers).slider = Some((time, answer));
+}
+
+pub(super) fn answering_joint(world: &World) -> bool {
+    world
+        .get_resource::<Session>()
+        .is_some_and(|s| s.answers.joint.is_some())
+}
+
+fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
+    use assembly::joint::{reading, GapState};
+    let mut vars = Vec::new();
+    let why = if let Some(offset) = joint.slider {
+        vars.push(("{offset}", reading(offset)));
+        "pose_slider"
+    } else {
+        "pose_reference"
+    };
+    let (entry, next) = match joint.result {
+        GapState::Disabled => ("pose_disabled", "pose_enable"),
+        GapState::Invalid => ("pose_invalid", "pose_repair"),
+        GapState::Waiting => ("pose_predict", "pose_try"),
+        GapState::Unavailable => ("pose_unavailable", "pose_repair"),
+        GapState::Overlap(volume) => {
+            vars.push(("{volume}", reading(volume)));
+            ("pose_overlap", "pose_retry")
+        }
+        GapState::Touch => ("pose_touch", "pose_retry"),
+        GapState::Clear(gap) => {
+            vars.push(("{gap}", reading(gap)));
+            ("pose_space", "pose_path")
+        }
+    };
+    let why = if matches!(joint.result, GapState::Disabled | GapState::Invalid) {
+        "pose_reference"
+    } else {
+        why
+    };
+    FitAdvice {
+        labels: ["This pose", "Why offset?", "What next?"],
+        cards: [entry, why, next].map(|k| card(k, None, &vars)),
+    }
 }
 
 pub(super) fn answering_paper(world: &World) -> bool {
@@ -1346,9 +1395,11 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
         && world
             .get_resource::<NativeRenderedDocument>()
             .is_some_and(|d| {
+                let joint = assembly::joint::question(world, owner, d.revision).is_some();
                 d.owner == *owner
                     && (measure::available(world)
-                        || ((named_views::order(world, owner, d.revision).is_some()
+                        || ((joint
+                            || named_views::order(world, owner, d.revision).is_some()
                             || workbench::drawing_editor::on_paper(world, owner, d.revision)
                                 .is_some())
                             && !history::annie_has_failure(world, owner, d.revision)
@@ -1360,6 +1411,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                         || measure::fit_question(world, owner, d.revision).is_some())
                     && !has_rejection(world, owner, d.revision)
                     && (!assembly::active(world)
+                        || joint
                         || assembly::sweep(world, owner, d.revision).is_some())
             })
 }
@@ -1368,6 +1420,7 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
             && s.answers.paper
                 == workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision)
             && s.answers.order

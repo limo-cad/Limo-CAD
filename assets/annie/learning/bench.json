@@ -224,6 +224,76 @@
       "observation": "Your draft spans about {draft} mm. The sheet is {paper} mm.",
       "action": "Which sides are too long? Try a smaller scale. Would a larger sheet save the detail?"
     },
+    "pose_predict": {
+      "title": "What will the check find?",
+      "observation": "I can see your joint, but I haven't measured this pose.",
+      "action": "Point to the closest spots. Will they touch? Close this and choose Check gap."
+    },
+    "pose_slider": {
+      "title": "Where did we put zero?",
+      "observation": "Slide reads {offset} mm along the connector axis. The nearest surfaces can be elsewhere.",
+      "action": "Imagine moving the ruler’s zero mark. Would the space change?"
+    },
+    "pose_reference": {
+      "title": "Which marks move?",
+      "observation": "Offset uses connector marks. Check gap looks for the closest points on the solids.",
+      "action": "Can you put two marks together while the parts still have space?"
+    },
+    "pose_try": {
+      "title": "Let’s test one move",
+      "observation": "A solved joint can put one solid inside another.",
+      "action": "Try one small change. Predict the gap, then check again. Cancel restores the old pose."
+    },
+    "pose_space": {
+      "title": "What fits between them?",
+      "observation": "These two solids have about {gap} mm of space at their closest in this pose.",
+      "action": "Would that leave enough room for your design? What could change as it moves?"
+    },
+    "pose_path": {
+      "title": "And halfway there?",
+      "observation": "We measured just one pose of two solids.",
+      "action": "Try a middle position. With a motion study, check the trip in Inspect. Samples can miss a brief hit."
+    },
+    "pose_overlap": {
+      "title": "They share space",
+      "observation": "The two solids overlap by about {volume} cubic millimeters. Real blocks can’t pass through each other.",
+      "action": "Which way would you change Offset? Try it, then check again."
+    },
+    "pose_touch": {
+      "title": "Is there room for paper?",
+      "observation": "I get zero gap here, with no measurable overlap.",
+      "action": "We still need space for a strip. Which way would you move one part?"
+    },
+    "pose_retry": {
+      "title": "Try one small change",
+      "observation": "The last check found no free space.",
+      "action": "Change one offset and choose Check gap. Did the parts move the way you expected?"
+    },
+    "pose_invalid": {
+      "title": "Can we trust that picture?",
+      "observation": "This draft didn’t solve or a field needs fixing. I have no gap for it.",
+      "action": "Read the note above the fields. After the repair, check the gap again."
+    },
+    "pose_repair": {
+      "title": "Keep one thing steady",
+      "observation": "I need both connector solids and a valid pose.",
+      "action": "Check the picks, units and limits. Cancel takes you back if you want another start."
+    },
+    "pose_unavailable": {
+      "title": "I can’t tell yet",
+      "observation": "The check couldn’t measure both connector bodies.",
+      "action": "Are both visible? Check the two picks and try again."
+    },
+    "pose_disabled": {
+      "title": "Is this joint in charge?",
+      "observation": "This joint is switched off.",
+      "action": "Its offset can’t tell us how far apart the parts are."
+    },
+    "pose_enable": {
+      "title": "Check the joint first",
+      "observation": "Turning it back on can move the assembly.",
+      "action": "Cancel, then enable the joint on a copy. Open it again and check the gap."
+    },
     "paper_oversize": {
       "title": "Where could this fit?",
       "observation": "The view spans about {page} mm on a {paper} mm page.",
@@ -1182,6 +1252,13 @@
     "paper_linked": "question",
     "paper_aligned": "explain",
     "paper_huge": "curious",
+    "pose_predict": "question",
+    "pose_slider": "question",
+    "pose_overlap": "curious",
+    "pose_touch": "curious",
+    "pose_invalid": "curious",
+    "pose_retry": "encourage",
+    "pose_space": "question",
     "paper_oversize": "curious",
     "paper_recovered": "encourage",
     "paper_outside": "curious",

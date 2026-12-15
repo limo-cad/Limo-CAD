@@ -423,7 +423,7 @@
     "id": "assembly_joint",
     "group": "Assembly",
     "title": "Joint",
-    "goal": "Will these parts collide? Compare a slider or hinge offset with the gap between the two solids before saving.",
+    "goal": "Will these parts collide? Use Check gap before saving a slider offset or a hinge angle.",
     "steps": [
       "Open Joint. Pick a face or circular edge on each of two instances. Choose which stays fixed. To edit, use the pencil beside a joint in Assembly → Structure.",
       "Choose Revolute for a hinge or Slider for a rail. Try an offset. Will the nearest edges move apart? Choose Check gap.",

@@ -2936,8 +2936,9 @@ fn synchronize(
     let annie_enabled = annie_cloud::enabled(world);
     // The appearance editor occupies the usual resting place. The local
     // answer and the comparison both make that space available again.
+    let joint_answer = joint_open && annie::answering_joint(world);
     let show_companion = annie_enabled
-        && !editing_on_left
+        && (!editing_on_left || joint_answer)
         && !body_appearance::editing(world)
         && (!named_views::active(world)
             || !named_views::uses_sidebar(world, width, height)
@@ -2978,12 +2979,13 @@ fn synchronize(
         if annie_enabled
             && !comparing_mass
             && (browser_visible
+                || joint_answer
                 || paper_answer
                 || assembly::pin_inspector(world, &owner)
                 || (annie::answering_pick(world)
                     && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
-            && (body_appearance_visible || paper_answer || annie::has_rejection(world, &owner, revision)
+            && (body_appearance_visible || joint_answer || paper_answer || annie::has_rejection(world, &owner, revision)
                 // Measure keeps the right panel. Only an explicit local
                 // question about the current comparison may use the Browser.
                 || (annie::answering_pick(world)

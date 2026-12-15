@@ -197,16 +197,7 @@ fn gap_line(e: &Editor, invalid: Option<&str>) -> String {
                 .into()
         }
         Some(Ok(pair)) => {
-            let reading = |x: f64| {
-                if x != 0. && !(0.0001..1e6).contains(&x.abs()) {
-                    format!("{x:.3e}")
-                } else {
-                    format!("{x:.6}")
-                        .trim_end_matches('0')
-                        .trim_end_matches('.')
-                        .to_string()
-                }
-            };
+            use super::reading;
             if pair.interfering {
                 format!(
                     "A–B overlap ≈ {} mm³ · this pose only",
@@ -293,12 +284,14 @@ pub(super) fn paint(
     };
     p.text(
         "title",
-        if e.form.original.is_some() {
+        if w < 314. {
+            "Joint"
+        } else if e.form.original.is_some() {
             "Edit joint"
         } else {
             "Create joint"
         },
-        (36., 10., w - 174., 24.),
+        (36., 10., (w - 240.).max(66.), 24.),
         12.,
     );
     p.button(
@@ -308,6 +301,27 @@ pub(super) fn paint(
         ValueField::None,
         None,
         false,
+    )?;
+    let mut help = InterfaceControl::button("assembly/joints", "Joint editor help");
+    help.disabled = worker::busy(p.world);
+    let full = w >= 314.;
+    p.widgets.button(
+        p.world,
+        p.camera,
+        "joint-help",
+        help,
+        Some(if full { "Help" } else { "?" }),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::panel_help("assembly_joint"),
+        )),
+        chrome::rect(
+            x + w - if full { 207. } else { 170. },
+            top + 6.,
+            if full { 64. } else { 28. },
+            28.,
+        ),
+        full.then_some(Icon::Book),
+        44,
     )?;
     let footer = h - 37.;
     p.button(
@@ -567,12 +581,7 @@ pub(super) fn paint(
     e.offsets = y;
     for (index, title) in e.form.axes() {
         let coord = &e.form.coordinates[index];
-        p.label(
-            &format!("coordinate-{index}-label"),
-            &title.to_uppercase(),
-            y,
-        );
-        y += 20.;
+        y += 4.;
         let unit = if matches!(index, 1 | 4) {
             match e.form.units {
                 UnitSystem::Mm => "mm",
@@ -586,7 +595,7 @@ pub(super) fn paint(
             &format!("offset-{index}-label"),
             &format!("{title} offset ({unit})"),
             (12., y, w - 24., 18.),
-            10.,
+            12.,
         );
         y += 20.;
         p.input(

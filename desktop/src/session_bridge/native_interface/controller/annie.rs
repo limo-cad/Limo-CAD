@@ -15,6 +15,9 @@ mod bench;
 #[path = "annie_panel.rs"]
 mod panel;
 pub(crate) use bench::Local;
+pub(super) fn answering_joint(world: &World) -> bool {
+    bench::answering_joint(world)
+}
 pub(super) fn answering_paper(world: &World) -> bool {
     bench::answering_paper(world)
 }
@@ -1308,9 +1311,9 @@ impl State {
         let height = height.min(available);
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
-        if answering_paper(world) {
-            // Drawing replaces the 3D view. Use only the free space above the
-            // answer, without covering the paper, its controls or the reply.
+        if answering_paper(world) || answering_joint(world) {
+            // Reserve the margin above the answer for Annie. Both a sheet
+            // and a moving pair need the full canvas for comparison.
             let h = (origin.y - sidebar.min.y - 6.).min(134.);
             if h >= 42. {
                 target.portrait = Some(Rect::from_center_size(

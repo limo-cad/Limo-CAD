@@ -70,6 +70,10 @@ Open **Help → Annie’s workshop → D1 · Room for the banner** for the paper
 
 Optional after predicting, turn on Annie and use **Ask here → Type a question**. Try “Where is the slider at 0.75 s?” on each trip. Annie checks the slider offset in the current study. The zero mark on a joint can be placed away from the faces. Verify where those faces actually meet before you treat a joint number as a gap.
 
+## Does zero mean touching?
+
+Use disposable copies of [Travel390](../motion/Travel390.limo) and [Carriage](../motion/Carriage.limo). In **Assembly → ASSEMBLY → Structure**, use the pencil beside the joint. Try **Offsets** or scroll to Slide offset. Leave Motion closed. Which setting parks each pair as close as possible while keeping at least 0.50 mm of space? Predict first. Use **Check gap** after each change and **Cancel** to return. Carriage has a different zero and no motor. See [partner notes](../../../assets/annie/learning/tutor/motion.md#room-at-zero) after your attempt.
+
 ## Both say six
 
 For a quick CAD challenge, open copies of `OpeningA.limo`, `OpeningB.limo` and `FitPin.limo`. The two openings are extra editable practice parts. They have no matching print meshes. In Help, open **Annie’s workshop → A2c · Both say six** and choose **Print sheet** for the number line.
