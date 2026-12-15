@@ -224,7 +224,7 @@ pub(super) struct Answers {
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
     ordinate: Option<workbench::drawing_authoring::OrdinateReading>,
-    stock: Option<workbench::cam::StockQuestion>,
+    cam: Option<workbench::cam::CamQuestion>,
     edit: Option<feature::EditReading>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
@@ -1293,7 +1293,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         order: None,
         paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
-        stock: workbench::cam::stock_question(world, &receipt.owner, receipt.revision),
+        cam: workbench::cam::cam_question(world, &receipt.owner, receipt.revision),
         ordinate: workbench::drawing_authoring::ordinate_question(
             world,
             &receipt.owner,
@@ -1376,15 +1376,68 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.plan = None;
         return result;
     }
-    use workbench::cam::StockQuestion;
-    if let Some(StockQuestion::Setup {
+    use workbench::cam::CamQuestion;
+    if let Some(CamQuestion::Tool(reading)) = result.cam {
+        let gap = reading.across();
+        let extra = reading.extra();
+        let distance = |v: f64| {
+            if v > 0. && v < 0.000001 {
+                "less than 0.000001".into()
+            } else {
+                mm(v)
+            }
+        };
+        let vars = [
+            ("{bore}", distance(reading.bore)),
+            ("{wall}", distance(reading.depth)),
+            (
+                "{end}",
+                if reading.through { "exit" } else { "floor" }.to_owned(),
+            ),
+            ("{tool}", reading.diameter.map(distance).unwrap_or_default()),
+            ("{flute}", reading.flute.map(distance).unwrap_or_default()),
+            ("{gap}", gap.map(|n| distance(n.abs())).unwrap_or_default()),
+            (
+                "{side}",
+                gap.map(|n| distance(n.abs() / 2.)).unwrap_or_default(),
+            ),
+            (
+                "{length}",
+                extra.map(|n| distance(n.abs())).unwrap_or_default(),
+            ),
+        ];
+        let width = match gap {
+            None => "bore_width",
+            Some(n) if n < 0. => "bore_wide",
+            Some(n) if n > 0. => "bore_gap",
+            _ => "bore_equal",
+        };
+        let depth = match extra {
+            None => "bore_depth",
+            Some(n) if n < 0. => "bore_short",
+            Some(n) if n > 0. => "bore_long",
+            _ => "bore_match",
+        };
+        let check = match (gap, extra) {
+            (Some(g), Some(e)) if g > 0. && e < 0. => "bore_conflict",
+            (Some(g), Some(e)) if g > 0. && e >= 0. => "bore_limits",
+            (Some(_), Some(_)) => "bore_change",
+            _ => "bore_predict",
+        };
+        result.fit = Some(FitAdvice {
+            labels: ["Across", "Depth", "Both checks"],
+            cards: [width, depth, check].map(|k| card(k, None, &vars)),
+        });
+        return result;
+    }
+    if let Some(CamQuestion::Setup {
         stock,
         dirty,
         saved,
         part_point,
         stock_point,
         ..
-    }) = result.stock
+    }) = result.cam
     {
         let xyz = |p: [f64; 3]| p.map(mm).join(", ");
         let (current, other) = if stock {
@@ -1426,7 +1479,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         });
         return result;
     }
-    if let Some(StockQuestion::New(blank)) = result.stock {
+    if let Some(CamQuestion::New(blank)) = result.cam {
         let vars = [
             ("{width}", mm(blank.part[0])),
             ("{left}", mm(blank.offsets[0])),
@@ -1730,10 +1783,10 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
     }
 }
 
-pub(super) fn answering_stock(world: &World) -> bool {
+pub(super) fn answering_cam(world: &World) -> bool {
     world
         .get_resource::<Session>()
-        .is_some_and(|s| s.answers.stock.is_some())
+        .is_some_and(|s| s.answers.cam.is_some())
 }
 
 pub(super) fn answering_paper(world: &World) -> bool {
@@ -1861,7 +1914,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && (measure::available(world)
                         || ((joint
                             || named_views::order(world, owner, d.revision).is_some()
-                            || workbench::cam::stock_question(world, owner, d.revision).is_some()
+                            || workbench::cam::cam_question(world, owner, d.revision).is_some()
                             || workbench::drawing_authoring::ordinate_question(
                                 world, owner, d.revision,
                             )
@@ -1888,8 +1941,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && offered(world, &receipt.owner)
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
-            && s.answers.stock
-                == workbench::cam::stock_question(world, &receipt.owner, receipt.revision)
+            && s.answers.cam
+                == workbench::cam::cam_question(world, &receipt.owner, receipt.revision)
             && s.answers.ordinate
                 == workbench::drawing_authoring::ordinate_question(
                     world,

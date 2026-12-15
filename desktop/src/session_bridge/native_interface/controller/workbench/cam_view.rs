@@ -1142,7 +1142,7 @@ pub(super) fn synchronize(
             }
         }
         let available = state.setup.is_some();
-        if !available && cam::creating_setup(world) {
+        if !available && (cam::creating_setup(world) || cam::creating_tool(world)) {
             // No simulation is possible yet. Leave the part visible.
             return Ok(());
         }
@@ -1160,13 +1160,14 @@ pub(super) fn synchronize(
         let edit_dirty = cam::editing_dirty(world) || picking_active;
         // Keep the origin and stock visible while setting up a blank.
         // A running job, diagnostic or populated setup keeps its controls.
-        let simple_setup = matches!(
+        let simple_setup = (matches!(
             state.key.as_ref().and_then(|k| k.selection),
             Some(cam::Selection::Setup(_))
-        ) && state
-            .setup
-            .and_then(|id| state.document.as_ref()?.setup(id))
-            .is_some_and(|s| s.operations.is_empty())
+        ) || cam::creating_tool(world))
+            && state
+                .setup
+                .and_then(|id| state.document.as_ref()?.setup(id))
+                .is_some_and(|s| s.operations.is_empty())
             && !pending
             && !simulated
             && state.error.is_empty()

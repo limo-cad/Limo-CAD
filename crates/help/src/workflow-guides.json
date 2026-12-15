@@ -278,18 +278,19 @@
   },
   {
     "id": "cam_tool_library",
+    "questions": ["Project tools", "new project tool", "will it fit the hole", "cutter too wide", "flute length", "bore check", "room on each side", "central library", "why is my tool missing", "where are my cutters", "how deep is the bore"],
     "group": "CAM",
     "title": "Project tools and library",
-    "goal": "Choose a tool record that matches the space in the design.",
+    "goal": "Compare a draft with the hole in this part before saving a project tool.",
     "steps": [
-      "In CAM open Project tools. Compare a 6 mm cutter to a 5 mm slot in the model.",
-      "Inspect a project tool or choose a library entry. Check type, diameter, units and reach. Apply the intended project record.",
-      "Look at the tool assigned to the operation. A 6 mm circle cannot travel inside a 5 mm slot."
+      "Open StockTrial or a copy of a solid with one straight round hole. Choose Manufacture → Project tools → New project tool.",
+      "Keep Flat end mill. Use More fields for Diameter and Flute length. On StockTrial try 6.5 and 7 mm. Then change just Diameter to 6.4 mm.",
+      "The hole is 6.45 mm across and 8 mm deep. The new circle has 0.05 mm to spare across. The flute is still 1 mm short. Cancel discards the draft."
     ],
-    "fix": "If a library edit seems missing, compare the project record and the operation tool ID. Recheck generated paths.",
-    "change": "Is a smaller diameter enough if the recess is deeper than the cutting length?",
+    "fix": "Check type and hole count. Close library returns to Project tools. Import copies into the project. Publish writes to Central library. Neither is needed here.",
+    "change": "Try 6.4 and 8 mm. Is the centered gap 0.05 mm on each side? Does matching depth prove access?",
     "art": "tool",
-    "answer": "No. Check cutting length, reach and holder clearance independently of diameter."
+    "answer": "The centered gap is 0.025 mm per side. Matching the wall length says nothing about a wider shoulder, holder clearance or the approach."
   },
   {
     "id": "cam_toolpaths",

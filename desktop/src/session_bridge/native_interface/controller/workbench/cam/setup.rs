@@ -755,7 +755,7 @@ fn box_origin(draft: &Draft, b: StockBoxDto) -> Result<Point3Dto, String> {
 
 /// Compare corresponding points in model coordinates. Don't guess a
 /// second origin for inherited stock, a sketch point or an explicit XYZ.
-pub(super) fn compare(draft: &Draft, cam: &CamDocumentDto) -> Option<StockQuestion> {
+pub(super) fn compare(draft: &Draft, cam: &CamDocumentDto) -> Option<CamQuestion> {
     if !machine::visible(draft, "/native/setup/origin") || !visible(draft, "/native/setup/origin") {
         return None;
     }
@@ -775,7 +775,7 @@ pub(super) fn compare(draft: &Draft, cam: &CamDocumentDto) -> Option<StockQuesti
         return None;
     }
     let xyz = |p: Point3Dto| [p.x, p.y, p.z];
-    Some(StockQuestion::Setup {
+    Some(CamQuestion::Setup {
         id: ctx.source.id,
         stock,
         dirty: draft.dirty(),

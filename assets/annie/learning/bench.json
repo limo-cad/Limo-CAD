@@ -422,6 +422,66 @@
       "observation": "I can compare the boxes here. I can’t tell whether you can touch that point on the real part.",
       "action": "Close this answer. Find WCS origin with Work zero if needed. Try {switch}. Compare the three readings before Apply."
     },
+    "bore_width": {
+      "title": "How wide is the opening?",
+      "observation": "I see a round opening about {bore} mm across. Enter a positive Diameter to compare.",
+      "action": "Trace a line right across the circle. Predict what a slightly smaller circle would leave on each side."
+    },
+    "bore_wide": {
+      "title": "What crosses the rim?",
+      "observation": "The draft is {tool} mm across. The hole is {bore} mm. That’s {gap} mm too wide.",
+      "action": "Would a longer flute change that? Edit just Flute length. Check Across again."
+    },
+    "bore_equal": {
+      "title": "Two circles on one line",
+      "observation": "Both diameters read about {bore} mm. Centered, the two outlines line up.",
+      "action": "Try a slightly smaller diameter. Where would the first bit of space appear?"
+    },
+    "bore_gap": {
+      "title": "All on one side?",
+      "observation": "{bore} minus {tool} leaves {gap} mm across. Centered, that’s about {side} mm per side.",
+      "action": "Imagine the small circle touching one wall. How big is the gap on the other side?"
+    },
+    "bore_depth": {
+      "title": "How far down the wall?",
+      "observation": "From the rim to the {end} I get {wall} mm. I need a positive Flute length for the second check.",
+      "action": "Compare the fluted part with the whole tool. Could two tools of equal length have different flutes?"
+    },
+    "bore_short": {
+      "title": "Where does the stripe stop?",
+      "observation": "The wall runs {wall} mm to the {end}. A {flute} mm flute laid beside it stops {length} mm short.",
+      "action": "Point to the uncovered strip. Would a narrower diameter cover it?"
+    },
+    "bore_long": {
+      "title": "Past the end of the wall",
+      "observation": "I get {wall} mm from rim to {end}. The {flute} mm flute is {length} mm longer.",
+      "action": "Make the flute match the wall in this draft. Which reading stays the same?"
+    },
+    "bore_match": {
+      "title": "Two marks line up",
+      "observation": "The flute and the wall to the {end} both measure about {wall} mm. There is no extra length in that comparison.",
+      "action": "Would that make a wider circle fit across the hole? Try it in the draft."
+    },
+    "bore_conflict": {
+      "title": "Room across, short below",
+      "observation": "There’s {gap} mm to spare across. Along the wall the flute still falls {length} mm short.",
+      "action": "Keep Diameter. Predict a Flute length that meets the wall exactly, then change just that field."
+    },
+    "bore_limits": {
+      "title": "What’s still unknown?",
+      "observation": "There’s room across and the flute is at least as long as the wall. I compared just those two dimensions.",
+      "action": "Can you sketch a wide shoulder that would still get in the way? Cancel leaves the project alone."
+    },
+    "bore_change": {
+      "title": "Can length fix width?",
+      "observation": "The draft circle has no room to spare across. A longer flute won’t change that circle.",
+      "action": "Predict which reading changes if you reduce just Diameter. Check both, then Cancel."
+    },
+    "bore_predict": {
+      "title": "Two ways to disagree",
+      "observation": "I see a hole {bore} mm wide and a wall {wall} mm long. A circle checks width. A stripe checks length.",
+      "action": "Try a narrower circle with a shorter stripe. Which check will object? Close this answer to edit the draft."
+    },
     "stock_size": {
       "title": "Where did the extra width go?",
       "observation": "In this draft the part spans about {width} mm in X. The stock spans {stock} mm with {left} at −X and {right} at +X.",
@@ -1695,6 +1755,18 @@
     "zero_other": "curious",
     "zero_same": "question",
     "zero_compare": "curious",
+    "bore_width": "question",
+    "bore_wide": "curious",
+    "bore_equal": "question",
+    "bore_gap": "question",
+    "bore_depth": "curious",
+    "bore_short": "question",
+    "bore_long": "curious",
+    "bore_match": "question",
+    "bore_conflict": "curious",
+    "bore_limits": "encourage",
+    "bore_change": "question",
+    "bore_predict": "question",
     "stock_size": "question",
     "stock_corner": "curious",
     "stock_sides": "question",

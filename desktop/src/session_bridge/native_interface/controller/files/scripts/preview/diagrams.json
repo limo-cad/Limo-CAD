@@ -378,10 +378,10 @@
     }
   },
   "tool": {
-    "base": "M57 17V110M99 17V110M207 17V110M249 17V110",
-    "pick": "M52 64a26 26 0 1 0 52 0a26 26 0 1 0 -52 0",
-    "result": "M212 64a16 16 0 1 0 32 0a16 16 0 1 0 -32 0M228 43V85",
-    "caption": "Too wide on the left · room on the right"
+    "base": "M29 64a39 39 0 1 0 78 0a39 39 0 1 0 -78 0M177 24H201V105H177M291 24H267V105H291M201 105H208M267 105H260",
+    "pick": "M20 64a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M212 24H256V86H212ZM212 44L232 24M212 64L252 24M212 84L256 40M231 86L256 61",
+    "result": "M40 64a28 28 0 1 0 56 0a28 28 0 1 0 -56 0M29 64H40M96 64H107M234 86V105M229 91L234 86L239 91M229 100L234 105L239 100",
+    "caption": "Check across the opening, then down the wall"
   },
   "paths": {
     "base": "M50 22H270V106H50Z",
