@@ -29,6 +29,7 @@ pub(super) enum Turn {
         compare: bool,
     },
     BuildPins,
+    PlanCoupon,
     Coupons,
     Mass,
     Rim {
@@ -189,6 +190,7 @@ pub(crate) enum Local {
     BuildCams,
     PlanPins,
     BuildPins,
+    PlanCoupon,
     BuildCoupons,
     Square,
     Tilt,
@@ -233,6 +235,7 @@ pub(super) struct Answers {
     measured_pair: Option<Response>,
     revisit: Option<measure::Revisit>,
     display: Option<Response>,
+    coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
     history: Response,
     trace: Option<u64>,
     cut_end: Option<(u64, Response)>,
@@ -367,6 +370,13 @@ impl Answers {
     }
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
+        if topic.is_none() {
+            match page {
+                Local::ExplainReading if self.coupon.is_some() => return Some(Turn::PlanCoupon),
+                Local::PlanCoupon => return self.coupon.as_ref()?.1.map(|_| Turn::Coupons),
+                _ => {}
+            }
+        }
         if let (Some(Topic::Reply), Query::Size(Size::Coupon, pin)) = (topic, query) {
             return annie_creative::coupons::Plan::new(pin).map(|_| Turn::Coupons);
         }
@@ -1515,6 +1525,31 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             cue: AnnieExpression::Curious,
         }),
         display: annie_live::last_reading(world, receipt).map(explain_display),
+        coupon: last.and_then(|(picks, report)| {
+            let ([pick], [observed]) = (picks, report.selections.as_slice()) else {
+                return None;
+            };
+            if revisit != Some(measure::Revisit::Rim) {
+                return None;
+            }
+            // Take the diameter from the saved selection, not a rounded display
+            // string or the unrelated object that may now be highlighted.
+            let circle = describe(world, pick)?.1?;
+            if (circle.radius - observed.radius?).abs() > 1e-6 {
+                return None;
+            }
+            let size = 2. * circle.radius;
+            if circle.channel.is_some() {
+                return Some((card("coupon_opening", None, &[("{pin}", mm(size))]), None));
+            }
+            let Some(plan) = annie_creative::coupons::Plan::new(size) else {
+                return Some((simple("coupon_range"), None));
+            };
+            Some((
+                card("coupon_measured", None, &plan.dimensions()),
+                Some(plan),
+            ))
+        }),
         selection: None,
         circle: None,
         rim: None,
@@ -1773,10 +1808,12 @@ pub(super) fn sample_requested(
 
 pub(super) fn reviewing_measurement(world: &World) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
-        matches!(s.page, Local::Report | Local::ExplainReading)
-            || world.get_resource::<Interaction>().is_some_and(|i| {
-                i.topic == Some(Topic::Reply) && matches!(i.query, Query::Lesson("last"))
-            })
+        matches!(
+            s.page,
+            Local::Report | Local::ExplainReading | Local::PlanCoupon
+        ) || world.get_resource::<Interaction>().is_some_and(|i| {
+            i.topic == Some(Topic::Reply) && matches!(i.query, Query::Lesson("last"))
+        })
     })
 }
 
@@ -2205,6 +2242,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::FitNext => &s.answers.fit.as_ref()?.cards[2],
         Local::Report => &s.answers.report,
         Local::ExplainReading => s.answers.display.as_ref()?,
+        Local::PlanCoupon => &s.answers.coupon.as_ref()?.0,
         Local::History => &s.answers.history,
         Local::LastCut => s.answers.cut.as_ref()?,
         Local::Sweep => &s.answers.sweep.as_ref()?[0],
@@ -2372,15 +2410,21 @@ pub(super) fn act(
             return measure::inspect_reading(world, engine, bridge, &receipt, review);
         }
         if action == Local::BuildCoupons {
-            let Some(Interaction {
-                topic: Some(Topic::Reply),
-                query: Query::Size(Size::Coupon, pin),
-                ..
-            }) = world.get_resource::<Interaction>()
-            else {
-                return Err("Ask about a coupon diameter first".into());
-            };
-            let plan = annie_creative::coupons::Plan::new(*pin).ok_or("Check the pin diameter")?;
+            let session = world.resource::<Session>();
+            let (topic, query) = world
+                .get_resource::<Interaction>()
+                .map(|i| (i.topic, i.query))
+                .unwrap_or_default();
+            let plan = match (topic, query) {
+                (Some(Topic::Reply), Query::Size(Size::Coupon, pin)) => {
+                    annie_creative::coupons::Plan::new(pin)
+                }
+                (None, _) if session.page == Local::PlanCoupon => {
+                    session.answers.coupon.as_ref().and_then(|(_, plan)| *plan)
+                }
+                _ => None,
+            }
+            .ok_or("Check the pin diameter first")?;
             world.remove_resource::<Session>();
             world.resource_mut::<Interaction>().reset();
             annie_creative::plan_coupons(world, receipt, plan);
