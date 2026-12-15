@@ -1700,12 +1700,12 @@
     },
     "swaps_size_match": {
       "title": "The pattern fits",
-      "observation": "Practice · {claim}. Your four diameters predict the four results. I haven’t measured any printed parts.",
-      "action": "Do those diameters meet your limits? Check shape and alignment before changing the drawing."
+      "observation": "Practice · {claim}. Your sizes explain the four results on paper. I haven’t measured any printed parts.",
+      "action": "Keep those results. Can a tilt explain them too? Try measuring each part at both ends."
     },
     "swaps_predict": {
       "title": "Could the rule be wrong?",
-      "observation": "Practice · {claim}. We’ve checked {known} of 4. So far they agree.",
+      "observation": "Practice · {claim}. We’ve checked {known} of 4. No surprises yet.",
       "action": "{evidence}"
     },
     "swaps_rethink": {
