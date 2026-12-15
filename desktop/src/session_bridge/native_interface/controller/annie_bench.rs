@@ -20,10 +20,15 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
-    Pair { digits: bool, strip: bool },
+    Pair {
+        digits: bool,
+        review: measure::Revisit,
+    },
     Pin,
     Mass,
-    Rim { width: bool },
+    Rim {
+        width: bool,
+    },
     Band,
     Widen,
     Cams,
@@ -207,7 +212,7 @@ pub(super) struct Answers {
     pick: Response,
     report: Response,
     measured_pair: Option<Response>,
-    revisit_strip: bool,
+    revisit: Option<measure::Revisit>,
     display: Option<Response>,
     history: Response,
     trace: Option<u64>,
@@ -410,7 +415,7 @@ impl Answers {
         if page == Local::History && topic.is_none() && self.trace.is_some() {
             return Some(Turn::Trace);
         }
-        if (self.measured_pair.is_some() || self.revisit_strip)
+        if self.revisit.is_some()
             && turn != Some(Turn::Check)
             && ((page == Local::Report && topic.is_none())
                 || (topic == Some(Topic::Reply)
@@ -419,7 +424,7 @@ impl Answers {
                             && matches!(query, Query::Lesson("pin_spacing")))))
         {
             return Some(Turn::Pair {
-                strip: self.revisit_strip,
+                review: self.revisit?,
                 digits: self.display.is_some(),
             });
         }
@@ -757,16 +762,10 @@ fn measured(
     let id = target.body_id.0;
     let mut vars = vec![("{body}", id.to_string())];
     let key = match (&target.target, v.size, v.area, v.length) {
-        (MeasurementTarget::Vertex { edge_id, .. } | MeasurementTarget::Center { edge_id }, ..) => {
-            let scene = native_viewport::interface_geometry(world).scene;
-            let full_circle = scene.errors.is_empty()
-                && scene
-                    .bodies
-                    .iter()
-                    .find(|b| b.id == target.body_id)
-                    .and_then(|b| b.edges.iter().find(|e| e.id == *edge_id))
-                    .and_then(|e| e.circle)
-                    .is_some_and(|c| c.closed);
+        (MeasurementTarget::Vertex { .. } | MeasurementTarget::Center { .. }, ..) => {
+            let full_circle =
+                measure::circle_snap(native_viewport::interface_geometry(world).scene, target)
+                    .is_some();
             match (&target.target, full_circle) {
                 (MeasurementTarget::Vertex { .. }, true) => "report_seam",
                 (MeasurementTarget::Vertex { .. }, false) => "report_vertex",
@@ -1174,14 +1173,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         trace: None,
         cut_end: None,
         measured_pair,
-        revisit_strip: last.is_some_and(|(picks, report)| {
-            report.distance.is_some_and(f64::is_finite)
-                && !measure::active(world)
-                && measure::available(world)
-                && super::super::passage::strip(scene, picks).is_some()
-                && native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
-                    .contains(&picks[0].occurrence_id)
-        }),
+        revisit: last.and_then(|(picks, report)| measure::revisit(world, picks, report)),
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
@@ -1937,11 +1929,11 @@ pub(super) fn act(
                 .get_resource::<Interaction>()
                 .map(|i| (i.topic, i.query))
                 .unwrap_or_default();
-            let Some(Turn::Pair { strip, .. }) = session.answers.turn(session.page, topic, query)
+            let Some(Turn::Pair { review, .. }) = session.answers.turn(session.page, topic, query)
             else {
-                return Err("Choose Last measure to review the two picks".into());
+                return Err("Choose Last measure to review your picks".into());
             };
-            return measure::inspect_pair(world, engine, bridge, &receipt, strip);
+            return measure::inspect_reading(world, engine, bridge, &receipt, review);
         }
         if action == Local::Pin {
             let session = world.resource::<Session>();
