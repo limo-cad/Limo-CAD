@@ -59,6 +59,7 @@ struct State {
     kept: Option<reading::Kept>,
     cutaway: Option<Arc<native_viewport::section_view::PreparedCutaway>>,
     report: Option<SectionReview>,
+    pair: Option<reading::PairProbe>,
     image: Option<Handle<Image>>,
     prepared_image: Option<Image>,
     finished_generation: Option<u64>,
@@ -72,6 +73,7 @@ impl State {
     fn invalidate(&mut self, message: &str) {
         self.generation = self.generation.saturating_add(1);
         self.report = None;
+        self.pair = None;
         self.image = None;
         self.prepared_image = None;
         self.cutaway = None;

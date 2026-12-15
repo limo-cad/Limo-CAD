@@ -15,15 +15,85 @@ pub(crate) enum Action {
     Higher,
 }
 
+// Keep the two independent intervals before the section union hides
+// their shared length. Each is a sample on this line in source space.
+#[derive(Clone, Copy)]
+pub(super) enum PairProbe {
+    One,
+    Both([[f64; 2]; 2]),
+}
+
+impl PairProbe {
+    pub(super) fn read(a: &SectionReview, b: &SectionReview) -> Option<Self> {
+        let at = a.request.probe_mm?;
+        if a.request.body_id == b.request.body_id
+            || [a, b].iter().any(|r| {
+                !r.source_errors.is_empty()
+                    || r.outcome == SectionOutcome::BoundaryContact
+                    || r.bounds_mm
+                        .is_some_and(|[_, lo, _, hi]| at == lo || at == hi)
+            })
+        {
+            return None;
+        }
+        // Combine has already checked that the plane and probe coincide.
+        match (a.probe_spans.as_slice(), b.probe_spans.as_slice()) {
+            ([a], [b]) => Some(Self::Both([[a.start_mm, a.end_mm], [b.start_mm, b.end_mm]])),
+            ([_], []) | ([], [_]) => Some(Self::One),
+            _ => None,
+        }
+    }
+
+    fn separation(self) -> Option<f64> {
+        let Self::Both([[l1, h1], [l2, h2]]) = self else {
+            return None;
+        };
+        // Also handles one interval completely inside the other.
+        Some(l1.max(l2) - h1.min(h2))
+    }
+
+    fn advice(self) -> &'static str {
+        match self.separation() {
+            None => "one_of_two",
+            Some(n) if n > 0. => "pair_gap",
+            Some(n) if n < 0. => "pair_overlap",
+            _ => "pair_touch",
+        }
+    }
+
+    fn result(self) -> String {
+        match self.separation() {
+            None => "Only 1 of 2 bodies here".into(),
+            Some(n) if n > 0. => format!("Gap ≈ {} mm", number(n)),
+            Some(n) if n < 0. => format!("Overlap ≈ {} mm", number(-n)),
+            _ => "Ends meet in this sample".into(),
+        }
+    }
+
+    pub(super) fn message(self, axis: &str) -> String {
+        match self {
+            Self::One => format!("{}\nMove the probe or plane.", self.result()),
+            Self::Both([[l1, h1], [l2, h2]]) => format!(
+                "{} on this line\nAlong {axis} ≈ {} and {} mm",
+                self.result(),
+                number(h1 - l1),
+                number(h2 - l2)
+            ),
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct Line {
+    pair: Option<PairProbe>,
     request: SectionReviewRequest,
     bounds: [f64; 4],
     spans: Vec<SectionSpan>,
 }
 
 impl Line {
-    fn from_report(r: &SectionReview) -> Option<Self> {
+    fn read(state: &State) -> Option<Self> {
+        let r = current(state)?;
         if r.outcome != SectionOutcome::MaterialSection || !r.source_errors.is_empty() {
             return None;
         }
@@ -32,6 +102,7 @@ impl Line {
             request: r.request.clone(),
             bounds: r.bounds_mm?,
             spans: r.probe_spans.clone(),
+            pair: state.pair,
         })
     }
 
@@ -46,6 +117,9 @@ impl Line {
 
     fn lengths(&self) -> String {
         let u = self.request.plane.labels()[0];
+        if let Some(pair) = self.pair {
+            return format!("{u} · {}", pair.result());
+        }
         match self.spans.as_slice() {
             [] => format!("No material along {u} here"),
             [only] => format!("{u} ≈ {} mm of material", number(only.length_mm)),
@@ -155,6 +229,9 @@ fn advice(state: &State) -> &'static Advice {
     {
         return &GUIDE["edge"];
     }
+    if let Some(pair) = state.pair {
+        return &GUIDE[pair.advice()];
+    }
     let count = report.probe_spans.len();
     if let Some(kept) = &state.kept {
         let old = &kept.line;
@@ -217,9 +294,7 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<Value, String> {
     }
     match action {
         Action::Keep => {
-            let line = current(state)
-                .and_then(Line::from_report)
-                .ok_or("Choose a probe on a current section first")?;
+            let line = Line::read(state).ok_or("Choose a probe on a current section first")?;
             state.kept = Some(Kept {
                 line,
                 offset: state.offset.clone(),
@@ -340,7 +415,7 @@ pub(super) fn remember(world: &mut World) {
     if presentation::lesson_running(world, owner) {
         return;
     }
-    let Some(line) = current(state).and_then(Line::from_report) else {
+    let Some(line) = Line::read(state) else {
         return;
     };
     let note = advice(state);
@@ -348,6 +423,12 @@ pub(super) fn remember(world: &mut World) {
         let [u, v, n] = line.request.plane.labels();
         let at = number(line.request.probe_mm.unwrap());
         let cut = number(line.request.offset_mm);
+        if let Some(pair) = line.pair {
+            return format!(
+                "At {n} {cut} mm and {v} {at} mm along {u}. {}.",
+                pair.result()
+            );
+        }
         let sizes = match line.spans.as_slice() {
             [] => "I found no material on that line".into(),
             [one] => format!(
@@ -375,7 +456,7 @@ pub(super) fn remember(world: &mut World) {
             );
         }
     }
-    if state.body.contains(',') {
+    if state.body.contains(',') && line.pair.is_none() {
         observation.push_str(" Overlapping bodies count once.");
     }
     world.insert_resource(LastCut {
@@ -400,7 +481,7 @@ pub(super) fn paint(
 ) -> Result<(), String> {
     let SectionColumn { x, y, w } = column;
     let theme = native_viewport::ui::theme(world);
-    let now = current(state).and_then(Line::from_report);
+    let now = Line::read(state);
     let kept = state.kept.as_ref().map(|k| &k.line);
     let note = advice(state);
     let slim = h < 300.;
@@ -456,20 +537,40 @@ pub(super) fn paint(
             );
             if hi > lo {
                 let pos = |mm: f64| width * ((mm - lo) / (hi - lo)) as f32;
-                for (i, span) in line.spans.iter().enumerate() {
-                    let start = pos(span.start_mm);
-                    state.widgets.panel(
-                        world,
-                        camera,
-                        &format!("cut-solid-{slot}-{i}"),
-                        chrome::rect(left + start, top + 32., pos(span.end_mm) - start, 7.),
-                        if slot == "Kept" {
-                            theme.ink
-                        } else {
-                            theme.accent
-                        },
-                        72,
-                    );
+                // Keep the same scale as the union, with separate lanes
+                // so one body can visibly run past the start of the other.
+                if let Some(PairProbe::Both(intervals)) = line.pair {
+                    for (i, [start, end]) in intervals.into_iter().enumerate() {
+                        state.widgets.panel(
+                            world,
+                            camera,
+                            &format!("cut-pair-{slot}-{i}"),
+                            chrome::rect(
+                                left + pos(start),
+                                top + 31. + i as f32 * 5.,
+                                pos(end) - pos(start),
+                                4.,
+                            ),
+                            if i == 0 { theme.ink } else { theme.accent },
+                            72,
+                        );
+                    }
+                } else {
+                    for (i, span) in line.spans.iter().enumerate() {
+                        let start = pos(span.start_mm);
+                        state.widgets.panel(
+                            world,
+                            camera,
+                            &format!("cut-solid-{slot}-{i}"),
+                            chrome::rect(left + start, top + 32., pos(span.end_mm) - start, 7.),
+                            if slot == "Kept" {
+                                theme.ink
+                            } else {
+                                theme.accent
+                            },
+                            72,
+                        );
+                    }
                 }
             }
         } else {
