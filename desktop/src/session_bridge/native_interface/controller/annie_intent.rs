@@ -586,7 +586,9 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             Some(Turn::Rim { width: true } | Turn::Band | Turn::Cams | Turn::BuildCams),
         )
         | (Local::Widen, Some(Turn::Widen)) => return Ok(action),
-        (Local::PlanCoupon, Some(Turn::PlanCoupon)) => return Ok(action),
+        (Local::Cover, Some(Turn::Pair { cover: true, .. }))
+        | (Local::UseMinimum | Local::UseSpacing, Some(Turn::Cover))
+        | (Local::PlanCoupon, Some(Turn::PlanCoupon)) => return Ok(action),
         (Local::Gap, Some(Turn::Gap)) => return Ok(action),
         (Local::FitResult | Local::FitLimits | Local::FitNext, _) if s.answers.fit.is_some() => {
             return Ok(action)

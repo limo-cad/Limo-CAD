@@ -224,7 +224,15 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
-                bench::Turn::Pair { digits, review } => {
+                bench::Turn::Cover => vec![
+                    ("Use minimum", Annie(Here(Local::UseMinimum))),
+                    ("Use spacing", Annie(Here(Local::UseSpacing))),
+                ],
+                bench::Turn::Pair {
+                    digits,
+                    review,
+                    cover,
+                } => {
                     let label = match review {
                         measure::Revisit::Rim => "See this rim",
                         measure::Revisit::Plane => "See this face",
@@ -236,6 +244,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     let mut row = vec![(label, Annie(Here(Local::Pair)))];
                     if digits {
                         row.push(("Explain the digits", Annie(Here(Local::ExplainReading))));
+                    } else if cover {
+                        row.push(("Try a cover", Annie(Here(Local::Cover))));
                     }
                     row
                 }
@@ -311,6 +321,15 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         let mut questions = vec![("Type a question", Annie(Discuss(Some(Topic::Write))))];
         if v.last_cut {
             questions.push(("Last section", Annie(Here(Local::LastCut))));
+        } else if matches!(
+            v.turn,
+            Some(bench::Turn::Pair {
+                digits: true,
+                cover: true,
+                ..
+            })
+        ) {
+            questions.push(("Try a cover", Annie(Here(Local::Cover))));
         }
         rows.push(questions);
         return rows;

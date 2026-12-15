@@ -1,6 +1,27 @@
 {
+  "cover_step": [
+    "would a {room} step work",
+    "will a {room} step work",
+    "does a {room} step work",
+    "would a {room} lip work",
+    "try a {room} step",
+    "try a {room} lip",
+    "what if the step is {room}",
+    "what if my step is {room}",
+    "is a {room} step right",
+    "is the step {room}",
+    "can i use a {room} step",
+    "will a {room} step fit",
+    "{room} step"
+  ],
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "cover_step": [
+      "which distance sets the step", "which dimension sets the step", "how high is the step",
+      "how deep should the lip be", "what is the rise", "whats the rise", "how tall is the step",
+      "which pad touches first", "which side touches first", "what step do i need", "what size step",
+      "will the cover sit level", "spacing or minimum", "minimum or spacing", "why is minimum bigger"
+    ],
     "rounds": ["which rim did i round", "which rim is rounded", "which edges did i round", "where is my fillet", "where are my fillets", "which end is rounded", "which side is rounded", "is the top rounded", "is the bottom rounded", "did i round the wrong end", "which edges are rounded", "where are the rounds"],
     "coupon": ["fit coupon", "pin coupon", "make a coupon", "test holes", "make a fit test"],
     "head_change": ["thicker head", "what if i thicken the head", "if i make the head thicker", "will the stem get shorter", "will the pin get longer", "what controls the stem", "why did the stem shrink", "what sets the stem length", "which length stays the same"],
@@ -1366,6 +1387,56 @@
       "observation": "That face on Body {body} covers {area} square mm. A square millimeter is a tiny patch.",
       "action": "Where would you put two more of those patches? For a border length pick an edge instead."
     },
+    "need_pads": {
+      "title": "Where will the cover sit?",
+      "observation": "I need a current measurement of two parallel flats on the same solid.",
+      "action": "In Measure, choose Faces. Pick the two pad tops, close Measure and ask again."
+    },
+    "opposite_pads": {
+      "title": "These faces point opposite ways",
+      "observation": "Your planes are {rise} mm apart. Those faces can’t both support the same side of a level cover.",
+      "action": "Turn the part. Find two flats facing you on the same solid and measure them together."
+    },
+    "same_pads": {
+      "title": "One level",
+      "observation": "Both flats face the same way at the same level. Their nearest points are {min} mm apart.",
+      "action": "Try a flat cover. If a rib sticks up between the pads, could it get in the way?"
+    },
+    "step_equal_level": {
+      "title": "Which end hangs down?",
+      "observation": "Both flats share a level. Your proposed step is {step} mm.",
+      "action": "Lower a rigid cover without tipping it. The projecting end touches first. Can you point to the {step} mm gap?"
+    },
+    "step_ask": {
+      "title": "Which step would you cut?",
+      "observation": "These faces point the same way. Spacing is {rise} mm. Minimum runs diagonally for {min} mm.",
+      "action": "Imagine lowering a rigid cover squarely onto just these pads. Put the lip over the lower pad. Which depth lets both touch at once?"
+    },
+    "step_use": {
+      "title": "What sets the step?",
+      "observation": "The planes are {rise} mm apart. The closest line between the flats runs diagonally for {min} mm.",
+      "action": "For a level cover, match the lip to the rise. Try a deeper lip. Which side will touch first?"
+    },
+    "step_straight": {
+      "title": "Check the view from above",
+      "observation": "These planes are {rise} mm apart. The shortest line is just as long.",
+      "action": "Check that the cover can reach both flats. Turn the part and look for a ledge hiding the lower one."
+    },
+    "step_deep": {
+      "title": "The low pad touches first",
+      "observation": "You proposed {step} mm. The rise between these faces is {rise} mm.",
+      "action": "With the lip over the low pad, a level cover would float {gap} mm above the high one. How much would you trim?"
+    },
+    "step_shallow": {
+      "title": "The high pad touches first",
+      "observation": "You proposed {step} mm. The rise between these faces is {rise} mm.",
+      "action": "With the lip over the low pad, a level cover would leave {gap} mm there. What would close that gap?"
+    },
+    "step_both": {
+      "title": "Both pads can touch together",
+      "observation": "Your {step} mm lip matches the {rise} mm rise in CAD.",
+      "action": "Keep the cover level with the lip over the low pad. What else could touch first? Check the space between them before printing."
+    },
     "planes_levels": {
       "title": "Where does each face sit?",
       "observation": "On the part’s {axis} axis, you picked {first} then {second} mm. The two planes are {spacing} mm apart. That also matches the shortest distance here.",
@@ -1983,6 +2054,12 @@
     }
   },
   "cues": {
+    "need_pads": "question",
+    "opposite_pads": "curious",
+    "step_ask": "question",
+    "step_deep": "curious",
+    "step_shallow": "curious",
+    "step_both": "encourage",
     "sweep_skipped": "curious",
     "sweep_denser": "question",
     "sweep_flagged_skip": "curious",

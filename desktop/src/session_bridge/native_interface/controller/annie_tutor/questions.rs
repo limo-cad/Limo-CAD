@@ -69,6 +69,7 @@ pub(in super::super) enum Size {
     Cupboard,
     Book,
     Coupon,
+    CoverStep,
 }
 
 impl Default for Query {

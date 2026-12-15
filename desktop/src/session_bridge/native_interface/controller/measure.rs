@@ -964,6 +964,7 @@ fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementT
 /// give a longer diagonal than the separation of their supporting planes.
 #[derive(Clone, Copy)]
 pub(super) struct PlanePair {
+    pub(super) same_facing: bool,
     pub(super) levels: Option<(&'static str, [f64; 2])>,
     pub(super) spacing: f64,
     pub(super) minimum: f64,
@@ -1017,6 +1018,7 @@ impl PlanePair {
             .position(|axis| na.cross(*axis).length() < 1e-9 && nb.cross(*axis).length() < 1e-9)
             .map(|i| (["X", "Y", "Z"][i], [pa[i], pb[i]]));
         Some(Self {
+            same_facing: na.dot(nb) > 0.,
             levels,
             spacing,
             minimum,
