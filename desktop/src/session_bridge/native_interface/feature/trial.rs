@@ -16,6 +16,11 @@ pub(crate) enum Rebuild {
     Unsolved,
     Unknown,
     Same,
+    Margin {
+        from: f64,
+        to: f64,
+        diameter: f64,
+    },
     Material {
         from: f64,
         to: f64,
@@ -166,6 +171,61 @@ fn volume(engine: &AppState, frame: &ViewportModel) -> Option<f64> {
     (v.is_finite() && v > 0.).then_some(v)
 }
 
+// A single cylindrical passage and four side walls. Ask the same kernel
+// as Measure about the bounded faces, never substitute a mesh or a box.
+fn margin(engine: &AppState, frame: &ViewportModel) -> Option<(f64, f64)> {
+    let [body] = frame.document.scene.bodies.as_slice() else {
+        return None;
+    };
+    if body.faces.len() != 7
+        || body
+            .faces
+            .iter()
+            .filter(|f| f.planar_inner_ring_edge_keys.len() == 1)
+            .count()
+            != 2
+    {
+        return None;
+    }
+    let bore = body.faces.iter().find(|f| f.cylinder.is_some())?;
+    let cyl = bore.cylinder.as_ref()?;
+    let axis = DVec3::new(cyl.axis.x, cyl.axis.y, cyl.axis.z);
+    let occurrence_id = match frame.instance_body_poses.as_slice() {
+        [p] if p.visible && p.body_id == body.id => Some(p.occurrence_id.0),
+        [] => None,
+        _ => return None,
+    };
+    let pick = |face_id| MeasurementSelection {
+        body_id: body.id,
+        occurrence_id,
+        target: MeasurementTarget::Face { face_id },
+    };
+    let mut sides = 0;
+    let mut nearest = f64::INFINITY;
+    for face in &body.faces {
+        let Some(plane) = &face.plane else { continue };
+        if DVec3::from_array(plane.normal).dot(axis).abs() > 1e-7 {
+            continue;
+        }
+        let request = MeasurementRequest {
+            selections: vec![pick(bore.id), pick(face.id)],
+        };
+        let d = engine
+            .prepare_measurement_review(&request)
+            .ok()?
+            .inspect()
+            .ok()?
+            .report()
+            .distance?;
+        if !d.is_finite() || d < 0. {
+            return None;
+        }
+        nearest = nearest.min(d);
+        sides += 1;
+    }
+    (sides == 4).then_some((nearest, 2. * cyl.radius))
+}
+
 fn compare(
     before: &ViewportModel,
     after: &ViewportModel,
@@ -311,7 +371,10 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         return Err("The model changed. Reopen the feature.".into());
                     }
                     guard.validate()?;
-                    Ok(volume(&services.engine, &before))
+                    Ok((
+                        volume(&services.engine, &before),
+                        margin(&services.engine, &before),
+                    ))
                 })?;
             let value = match stage.rehearse(op, &args) {
                 Ok((copy, solved, later)) => {
@@ -329,13 +392,25 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                     if solved {
                         lines.push("Mesh limits (mm)   ·   Now → Trial".into());
                         lines.extend(compare(&before, &after, &names, &mut reading));
-                        if let (Some(a), Some(b)) = (original, volume(&copy, &after)) {
+                        if let (Some(a), Some(b)) = (original.0, volume(&copy, &after)) {
                             if reading == Rebuild::Same && mm(a) != mm(b) {
                                 reading = Rebuild::Material { from: a, to: b };
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
                             lines.push("Measure gaps after applying.".into());
+                        }
+                        if let (Some((from, _)), Some((to, diameter))) =
+                            (original.1, margin(&copy, &after))
+                        {
+                            lines.push(format!(
+                                "Bore to nearest side (mm)   {} → {}",
+                                mm(from),
+                                mm(to)
+                            ));
+                            if mm(from) != mm(to) {
+                                reading = Rebuild::Margin { from, to, diameter };
+                            }
                         }
                     } else {
                         lines.push("Solids rebuilt. Check the joint solution.".into());

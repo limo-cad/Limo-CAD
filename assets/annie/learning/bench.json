@@ -169,6 +169,21 @@
     ]
   },
   "cards": {
+    "edit_margin": {
+      "title": "How much plate is left?",
+      "observation": "From the bore to the nearest side I get about {from} mm now and {to} mm in the trial.",
+      "action": "Which side do you think I found?"
+    },
+    "edit_pin": {
+      "title": "Keep the other promise",
+      "observation": "The trial hole is {diameter} mm across. A wider strip alone can’t tell me if it works.",
+      "action": "What needs to line up with that hole?"
+    },
+    "edit_location": {
+      "title": "Try the other change",
+      "observation": "Two holes can use the same amount of space in different places.",
+      "action": "Keep Diameter. Move Position U by 1 mm. Which side has less room?"
+    },
     "edit_predict": {
       "title": "What will follow?",
       "observation": "The editor shows one step. Later parts can disappear for now.",
@@ -1376,6 +1391,9 @@
     }
   },
   "cues": {
+    "edit_margin": "curious",
+    "edit_pin": "question",
+    "edit_location": "encourage",
     "edit_predict": "question",
     "edit_stage": "curious",
     "edit_try": "encourage",

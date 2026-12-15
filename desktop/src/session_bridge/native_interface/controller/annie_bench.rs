@@ -1284,6 +1284,14 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
         R::Unsolved => ["edit_joint", "edit_stage", "edit_retry"],
         R::Unknown => ["edit_limits", "edit_shape", "edit_verify"],
         R::Same => ["edit_same", "edit_shape", "edit_verify"],
+        R::Margin { from, to, diameter } => {
+            vars.extend([
+                ("{from}", reading(from)),
+                ("{to}", reading(to)),
+                ("{diameter}", reading(diameter)),
+            ]);
+            ["edit_margin", "edit_pin", "edit_location"]
+        }
         R::Material { from, to } => {
             vars.extend([("{from}", reading(from)), ("{to}", reading(to))]);
             ["edit_material", "edit_shape", "edit_verify"]

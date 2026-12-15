@@ -5181,6 +5181,7 @@ pub(crate) struct AnnieTarget {
     pub portrait: Option<Rect>,
     pub body_id: Option<u64>,
     pub teaching: bool,
+    pub answering_edit: bool,
     pub viseme: Option<u8>,
     pub expression: AnnieExpression,
 }
