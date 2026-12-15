@@ -108,7 +108,7 @@ pub(in super::super) fn caption(world: &World) -> Option<String> {
     }
     let study = state.fit.as_ref()?;
     if study.bench.open() {
-        return Some(study.bench.summary());
+        return Some(study.bench.summary(study));
     }
     if study.rule.depth {
         return Some(reach::answer(study));

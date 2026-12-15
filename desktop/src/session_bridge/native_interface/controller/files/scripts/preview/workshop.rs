@@ -1,6 +1,7 @@
 //! The book is read-only Help. Starting a CAD job still goes through the
 //! usual script editor, draft guards and separate practice document.
 use super::super::super::super::chrome::{self, rect};
+use super::super::super::super::measure;
 use super::super::super::printing;
 use super::*;
 use crate::native_print::Page;
@@ -31,6 +32,8 @@ mod rim_search;
 mod scan_times;
 #[path = "shelves.rs"]
 mod shelves;
+#[path = "swap_cards.rs"]
+mod swap_cards;
 #[path = "trays.rs"]
 mod trays;
 use plans::Browse;
@@ -396,6 +399,7 @@ pub(super) fn choose(
                 || !match sheet(i)?.key {
                     "B5h" => rim_search::available(step, n),
                     "B5i" => covers::available(step, n),
+                    "C3d" => matches!(step, 0 | 4) && n <= 3,
                     "B2b" => step <= 5 && n < 4,
                     "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
@@ -906,7 +910,9 @@ fn read_step(
     let rim =
         h >= 262. && width >= 290. && sheet(i)?.key == "B5h" && rim_search::available(step, 1);
     let cover = h >= 262. && width >= 290. && sheet(i)?.key == "B5i" && covers::available(step, 0);
+    let swaps = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3d";
     let pad = rim
+        || swaps
         || cover
         || delivery
         || scanner
@@ -948,7 +954,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if cover {
+    let text_end = if swaps {
+        let top = bottom - 114.;
+        swap_cards::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if cover {
         let top = bottom - 114.;
         covers::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
