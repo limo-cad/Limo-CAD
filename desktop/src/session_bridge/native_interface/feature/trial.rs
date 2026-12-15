@@ -6,7 +6,66 @@ use bevy::math::{DQuat, DVec3};
 use limo_cad_occt::measurement::{MeasurementRequest, MeasurementSelection, MeasurementTarget};
 use std::collections::BTreeMap;
 
+/// Only numeric observations leave the feature panel. In particular, no
+/// design names, text fields or kernel messages become Annie's speech.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) enum Rebuild {
+    Predict,
+    FixField,
+    Stopped,
+    Unsolved,
+    Unknown,
+    Same,
+    Material {
+        from: f64,
+        to: f64,
+    },
+    Shift {
+        body: u64,
+        axis: char,
+        delta: f64,
+    },
+    Span {
+        body: u64,
+        axis: char,
+        from: f64,
+        to: f64,
+    },
+}
+
+pub(crate) fn edit_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Rebuild> {
+    let e = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
+    if e.stage.is_none()
+        || !e.form.is_feature_edit()
+        || e.form.is_busy()
+        || e.snapshot.receipt.owner != *owner
+        || e.snapshot.receipt.revision != revision
+        || e.preview_revision != native_viewport::interface_preview_revision(world)
+    {
+        return None;
+    }
+    if let Some(t) = e
+        .trial
+        .as_ref()
+        .filter(|t| t.generation == e.form.edit_generation())
+    {
+        return Some(t.reading);
+    }
+    Some(
+        if e.form.engine_error().is_some() || e.interaction_error.is_some() {
+            Rebuild::FixField
+        } else {
+            Rebuild::Predict
+        },
+    )
+}
+
 pub(super) struct Trial {
+    reading: Rebuild,
     generation: u64,
     lines: Vec<String>,
 }
@@ -67,7 +126,7 @@ fn bounds(frame: &ViewportModel) -> Option<BTreeMap<Place, Bounds>> {
     Some(boxes)
 }
 
-fn mm(n: f64) -> String {
+pub(crate) fn mm(n: f64) -> String {
     if n.abs() < 0.0005 {
         return "0".into();
     }
@@ -111,6 +170,7 @@ fn compare(
     before: &ViewportModel,
     after: &ViewportModel,
     names: &HashMap<BodyId, String>,
+    reading: &mut Rebuild,
 ) -> Vec<String> {
     let (Some(old), Some(new)) = (bounds(before), bounds(after)) else {
         return vec!["The display mesh is incomplete.".into()];
@@ -121,13 +181,39 @@ fn compare(
             "Check which bodies remain in Browser.".into(),
         ];
     }
+    *reading = Rebuild::Same;
     let mut lines = Vec::new();
     for (&(id, copy), a) in &old {
         let b = new[&(id, copy)];
-        for (i, axis) in ["X", "Y", "Z"].into_iter().enumerate() {
+        for (i, axis) in ['X', 'Y', 'Z'].into_iter().enumerate() {
             let range = |v: &Bounds| format!("{} to {}", mm(v[0][i]), mm(v[1][i]));
             if range(a) == range(&b) {
                 continue;
+            }
+            // A shift in the limits need not be pure translation of the part.
+            // Speak only about a single placement and an actually shown row.
+            if lines.len() < 12 && old.keys().filter(|(b, _)| *b == id).nth(1).is_none() {
+                let from = a[1][i] - a[0][i];
+                let to = b[1][i] - b[0][i];
+                let delta = b[0][i] - a[0][i];
+                if (from - to).abs() < 1e-6 && delta.abs() >= 0.001 {
+                    *reading = Rebuild::Shift {
+                        body: id,
+                        axis,
+                        delta,
+                    };
+                } else if matches!(reading, Rebuild::Same) && mm(from) != mm(to) {
+                    *reading = Rebuild::Span {
+                        body: id,
+                        axis,
+                        from,
+                        to,
+                    };
+                } else if matches!(reading, Rebuild::Same) {
+                    *reading = Rebuild::Unknown;
+                }
+            } else if matches!(reading, Rebuild::Same) {
+                *reading = Rebuild::Unknown;
             }
             let label = names
                 .get(&BodyId(id))
@@ -235,10 +321,18 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         1 => "Trial only · Includes one later step".to_owned(),
                         n => format!("Trial only · Includes {n} later steps"),
                     }];
+                    let mut reading = if solved {
+                        Rebuild::Unknown
+                    } else {
+                        Rebuild::Unsolved
+                    };
                     if solved {
                         lines.push("Mesh limits (mm)   ·   Now → Trial".into());
-                        lines.extend(compare(&before, &after, &names));
+                        lines.extend(compare(&before, &after, &names, &mut reading));
                         if let (Some(a), Some(b)) = (original, volume(&copy, &after)) {
+                            if reading == Rebuild::Same && mm(a) != mm(b) {
+                                reading = Rebuild::Material { from: a, to: b };
+                            }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
                             lines.push("Measure gaps after applying.".into());
@@ -247,10 +341,10 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         lines.push("Solids rebuilt. Check the joint solution.".into());
                         lines.push("Check the mounting faces in Assembly.".into());
                     }
-                    json!({"rebuilt":true,"solved":solved,"lines":lines})
+                    json!({"rebuilt":true,"solved":solved,"lines":lines,"reading":reading})
                 }
                 Err(why) => {
-                    json!({"rebuilt":false,"lines":["Trial stopped · Nothing applied",why,"Check the first failing step or try a smaller change."]})
+                    json!({"rebuilt":false,"reading":Rebuild::Stopped,"lines":["Trial stopped · Nothing applied",why,"Check the first failing step or try a smaller change."]})
                 }
             };
             Ok(super::super::NativeMutationResult {
@@ -278,7 +372,13 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                     };
                     let lines = serde_json::from_value(result.value["lines"].clone())
                         .map_err(|e| e.to_string())?;
-                    editor.trial = Some(Trial { generation, lines });
+                    let reading = serde_json::from_value(result.value["reading"].clone())
+                        .map_err(|e| e.to_string())?;
+                    editor.trial = Some(Trial {
+                        generation,
+                        lines,
+                        reading,
+                    });
                     Ok(result.value)
                 },
             )

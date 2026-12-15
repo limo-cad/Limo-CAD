@@ -169,6 +169,81 @@
     ]
   },
   "cards": {
+    "edit_predict": {
+      "title": "What will follow?",
+      "observation": "The editor shows one step. Later parts can disappear for now.",
+      "action": "Point to one that might move. What holds it there?"
+    },
+    "edit_stage": {
+      "title": "Why step back?",
+      "observation": "A later cut needs a face. The editor takes you back to the shape it used.",
+      "action": "Look for that face before you change it."
+    },
+    "edit_try": {
+      "title": "Try one change",
+      "observation": "Try rebuild checks a copy up to your history marker.",
+      "action": "Close this answer. Change one field and click Try rebuild before pressing Enter."
+    },
+    "edit_stopped": {
+      "title": "Let’s keep the part",
+      "observation": "I can’t confirm that edit. I’d start with the first message in the form.",
+      "action": "Which setting did you change last?"
+    },
+    "edit_cause": {
+      "title": "Where did it start?",
+      "observation": "A later step can lose a face it needs when an earlier step changes.",
+      "action": "Try a smaller change. Can you find the first step that stops working?"
+    },
+    "edit_retry": {
+      "title": "One thing at a time",
+      "observation": "You can change the draft again before applying it.",
+      "action": "Go back to a size that worked. Try rebuild. Move just one value toward your goal."
+    },
+    "edit_joint": {
+      "title": "Will it still move?",
+      "observation": "The solids rebuilt. I couldn’t verify the joints in that trial.",
+      "action": "Which faces should hold the two parts together?"
+    },
+    "edit_limits": {
+      "title": "I need another check",
+      "observation": "I can’t match all the limits in these two views.",
+      "action": "Compare the body list and the part you’re changing."
+    },
+    "edit_same": {
+      "title": "What could be hiding?",
+      "observation": "The outside limits round to the same numbers in this trial.",
+      "action": "Could a hole grow inside those limits?"
+    },
+    "edit_shape": {
+      "title": "Look inside",
+      "observation": "A bigger hole can leave all six outside limits alone.",
+      "action": "Make a small hole and a big hole in two equal clay blocks. Which has more clay left?"
+    },
+    "edit_verify": {
+      "title": "Which check matters?",
+      "observation": "These limits come from the display mesh. A gap needs its own check.",
+      "action": "On a copy, apply the edit. Use Measure on the two faces you care about."
+    },
+    "edit_material": {
+      "title": "Same size outside?",
+      "observation": "The limits look the same. Volume goes from about {from} to {to} mm³.",
+      "action": "What changed inside the part?"
+    },
+    "edit_shift": {
+      "title": "Did it get thinner?",
+      "observation": "Both {axis} limits of B{body} {way} by about {delta} mm in the trial.",
+      "action": "Slide one hand. Did the distance from your wrist to your fingertips change?"
+    },
+    "edit_follow": {
+      "title": "Follow both ends",
+      "observation": "A point can move without the part getting longer.",
+      "action": "Subtract the low end from the high end in both columns. Do the spans agree?"
+    },
+    "edit_span": {
+      "title": "Check the span",
+      "observation": "B{body} spans about {from} mm along {axis}. The trial spans {to} mm.",
+      "action": "Which end moved? Could a turn change that span too?"
+    },
     "paper_zoom": {
       "title": "Does Zoom change the page?",
       "observation": "Zoom changes how much of the page you can see.",
@@ -1301,6 +1376,21 @@
     }
   },
   "cues": {
+    "edit_predict": "question",
+    "edit_stage": "curious",
+    "edit_try": "encourage",
+    "edit_stopped": "rest",
+    "edit_cause": "curious",
+    "edit_retry": "encourage",
+    "edit_joint": "question",
+    "edit_limits": "rest",
+    "edit_same": "question",
+    "edit_shape": "curious",
+    "edit_verify": "encourage",
+    "edit_material": "question",
+    "edit_shift": "question",
+    "edit_follow": "curious",
+    "edit_span": "question",
     "paper_zoom": "explain",
     "paper_blank": "curious",
     "paper_unknown": "rest",

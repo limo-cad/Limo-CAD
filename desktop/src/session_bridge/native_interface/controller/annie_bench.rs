@@ -216,6 +216,7 @@ pub(super) struct Answers {
     pub(super) fit: Option<FitAdvice>,
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
+    edit: Option<feature::Rebuild>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
@@ -1136,6 +1137,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         order: None,
         paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
+        edit: feature::edit_question(world, &receipt.owner, receipt.revision),
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
@@ -1182,6 +1184,12 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
+    if let Some(edit) = result.edit {
+        result.fit = Some(edit_advice(edit));
+        result.sweep = None;
+        result.plan = None;
+        return result;
+    }
     if let Some(joint) = &result.joint {
         result.fit = Some(joint_advice(joint));
         result.sweep = None;
@@ -1258,6 +1266,63 @@ pub(super) fn sample_requested(
     let answer = slider::answer(world, engine, bridge, receipt, time);
     let mut session = world.resource_mut::<Session>();
     Arc::make_mut(&mut session.answers).slider = Some((time, answer));
+}
+
+pub(super) fn answering_edit(world: &World) -> bool {
+    world
+        .get_resource::<Session>()
+        .is_some_and(|s| s.answers.edit.is_some())
+}
+
+fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
+    use feature::trial_number as reading;
+    use feature::Rebuild as R;
+    let mut vars = Vec::new();
+    let keys = match edit {
+        R::Predict => ["edit_predict", "edit_stage", "edit_try"],
+        R::FixField | R::Stopped => ["edit_stopped", "edit_cause", "edit_retry"],
+        R::Unsolved => ["edit_joint", "edit_stage", "edit_retry"],
+        R::Unknown => ["edit_limits", "edit_shape", "edit_verify"],
+        R::Same => ["edit_same", "edit_shape", "edit_verify"],
+        R::Material { from, to } => {
+            vars.extend([("{from}", reading(from)), ("{to}", reading(to))]);
+            ["edit_material", "edit_shape", "edit_verify"]
+        }
+        R::Shift { body, axis, delta } => {
+            vars.extend([
+                ("{body}", body.to_string()),
+                ("{axis}", axis.to_string()),
+                ("{delta}", reading(delta.abs())),
+                (
+                    "{way}",
+                    if delta < 0. {
+                        "decrease".into()
+                    } else {
+                        "increase".into()
+                    },
+                ),
+            ]);
+            ["edit_shift", "edit_follow", "edit_verify"]
+        }
+        R::Span {
+            body,
+            axis,
+            from,
+            to,
+        } => {
+            vars.extend([
+                ("{body}", body.to_string()),
+                ("{axis}", axis.to_string()),
+                ("{from}", reading(from)),
+                ("{to}", reading(to)),
+            ]);
+            ["edit_span", "edit_follow", "edit_verify"]
+        }
+    };
+    FitAdvice {
+        labels: ["This edit", "Why?", "What next?"],
+        cards: keys.map(|key| card(key, None, &vars)),
+    }
 }
 
 pub(super) fn answering_joint(world: &World) -> bool {
@@ -1448,13 +1513,18 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
         && annie_tutor::active(world, owner).is_none()
         && !body_appearance::comparing(world)
         && !presentation::lesson_running(world, owner)
-        && native_viewport::annie_review_visible(world, &owner.document_id, None)
         && !worker::busy(world)
         && world
             .get_resource::<NativeRenderedDocument>()
             .is_some_and(|d| {
                 let joint = assembly::joint::question(world, owner, d.revision).is_some();
+                if feature::edit_question(world, owner, d.revision).is_some() {
+                    return d.owner == *owner
+                        && !has_rejection(world, owner, d.revision)
+                        && native_viewport::interface_view(world).0 == owner.document_id;
+                }
                 d.owner == *owner
+                    && native_viewport::annie_review_visible(world, &owner.document_id, None)
                     && (measure::available(world)
                         || ((joint
                             || named_views::order(world, owner, d.revision).is_some()
@@ -1478,6 +1548,7 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
             && s.answers.paper
                 == workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision)

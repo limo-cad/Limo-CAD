@@ -16,6 +16,9 @@ mod bench;
 mod panel;
 pub(super) use bench::hinge_copy;
 pub(crate) use bench::Local;
+pub(crate) fn answering_edit(world: &World) -> bool {
+    bench::answering_edit(world)
+}
 pub(super) fn answering_joint(world: &World) -> bool {
     bench::answering_joint(world)
 }
@@ -1105,6 +1108,7 @@ impl State {
                     || ((in_lesson || local.is_some() || draft_kind.is_some())
                         && sidebar.height() >= 310.))
                 && (has_rejection
+                    || (local.is_some() && answering_edit(world))
                     || native_viewport::annie_review_visible(
                         world,
                         &owner.document_id,
