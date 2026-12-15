@@ -78,7 +78,7 @@ fn inspect(world: &World, state: &State, d: f64) -> Option<Channel> {
     channel(body, rim)
 }
 
-fn number(value: f64) -> String {
+pub(in super::super) fn number(value: f64) -> String {
     if value == 0. {
         return "0".into();
     }
@@ -261,7 +261,7 @@ impl Comparison {
     }
 }
 
-fn dimension(text: &str) -> Option<f64> {
+pub(super) fn dimension(text: &str) -> Option<f64> {
     let text = text.trim();
     if text.len() > 14 || !text.bytes().all(|c| c.is_ascii_digit() || c == b'.') {
         return None;

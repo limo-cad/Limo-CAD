@@ -1,7 +1,9 @@
 use super::*;
 
 fn guide(state: &State) -> &'static str {
-    if state.cam.is_some() && cam::eligible(state) {
+    if gate::size(state).is_some() {
+        "measure_gate"
+    } else if state.cam.is_some() && cam::eligible(state) {
         "measure_lift"
     } else if let Some(study) = &state.fit {
         study.guide()
@@ -79,7 +81,11 @@ pub(super) fn paint(
         theme.panel.with_alpha(1.),
         MEASURE_CONTENT - 2,
     );
-    let title = state.fit.as_ref().map_or("Measure", fit::Study::title);
+    let title = if state.gate.is_some() {
+        "Gate"
+    } else {
+        state.fit.as_ref().map_or("Measure", fit::Study::title)
+    };
     let (direction, heading) = if state.panel_left() {
         ("right", format!("{title} →"))
     } else {
@@ -166,6 +172,9 @@ pub(super) fn paint(
         if narrow {
             interface_shell::caption_size(world, button, 12.);
         }
+    }
+    if state.gate.is_some() {
+        return gate::paint(world, camera, state, [x, y, w, h]);
     }
     if state.cam.is_some() && cam::eligible(state) {
         return cam::paint(world, camera, state, [x, y, w, h]);
@@ -254,7 +263,8 @@ pub(super) fn paint(
     }
     let two = fit::pair_candidate(state);
     let cam_mode = cam::eligible(state);
-    let pin_mode = two || fit::diameter(state).is_some() || cam_mode;
+    let gate_mode = gate::size(state).is_some();
+    let pin_mode = two || fit::diameter(state).is_some() || cam_mode || gate_mode;
     // Keep the circle controls and result rows in place when History appears.
     let compare = ordinary_pick(state) && anchor.is_none() && state.owner.is_some();
     let action_width = if compare && narrow { 62. } else { 80. };
@@ -336,6 +346,24 @@ pub(super) fn paint(
             MEASURE_CONTENT,
         )?;
         interface_shell::caption_size(world, button, 12.);
+    } else if gate_mode {
+        let b = state.widgets.button(
+            world,
+            camera,
+            "measure-gate",
+            InterfaceControl::button("solid/measure", "Check a rectangular gate"),
+            Some("Gate"),
+            NativeCommand::Measure(state.generation, Command::Gate(gate::Action::Open)),
+            outlined(chrome::rect(
+                x + w - 10. - action_width,
+                y + snap_y,
+                action_width,
+                26.,
+            )),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, b, 12.);
     } else if cam_mode {
         state.widgets.button(
             world,
@@ -618,6 +646,8 @@ pub(super) fn paint(
                 (0, _) => "Pick 1 is a point on the rim.",
                 _ => "Pick 2 is a point on the rim.",
             }
+        } else if gate_mode {
+            "Gate checks an opening. Pick a second body to measure a gap."
         } else if state.selections.len() == 1 {
             "Pick a second item or click a value to copy."
         } else if state.report.as_ref().and_then(|r| r.distance) == Some(0.)
