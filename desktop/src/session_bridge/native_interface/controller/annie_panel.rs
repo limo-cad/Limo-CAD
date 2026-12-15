@@ -220,6 +220,9 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     }
                     row
                 }
+                bench::Turn::PlanCoupon => {
+                    vec![("Plan test holes", Annie(Here(Local::PlanCoupon)))]
+                }
                 bench::Turn::Coupons => {
                     vec![("Build both coupons", Annie(Here(Local::BuildCoupons)))]
                 }

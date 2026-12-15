@@ -1080,6 +1080,16 @@
       "observation": "These layouts take pins from 2 to 20 mm in diameter.",
       "action": "Check the pin and its units. Give me the diameter, twice the radius."
     },
+    "coupon_measured": {
+      "title": "Is that the pin’s outside edge?",
+      "observation": "Your last rim measured {pin} mm across. If that’s the part that slides in, try holes of {pin}, {middle} and {large} mm.",
+      "action": "Which would you start with? If you picked a flange or a hole, measure the pin instead."
+    },
+    "coupon_opening": {
+      "title": "We measured the opening",
+      "observation": "The hole is {pin} mm across. A pin that size would leave no room. What goes inside?",
+      "action": "Measure the pin’s outside rim. Or type “Coupon for a 7 mm pin” with your own pin size."
+    },
     "coupon_pair": {
       "title": "Three holes, two layouts",
       "observation": "For a {pin} mm pin, try {pin}, {middle} and {large} mm holes. Which will slide? We need a real trial to tell.",
@@ -2025,6 +2035,8 @@
     "check_side": "curious",
     "check_pull": "curious",
     "coupon_pair": "question",
+    "coupon_measured": "question",
+    "coupon_opening": "curious",
     "lost_sum_match": "curious",
     "lost_sum": "curious",
     "lost_copy": "curious",
@@ -2072,7 +2084,9 @@
   "coupon": [
     "coupon {room}", "fit coupon {room}", "pin coupon {room}", "coupon for {room} pin",
     "coupon for a {room} pin", "coupon for my {room} pin", "make a coupon for a {room} pin",
-    "test holes for a {room} pin", "test holes for {room} pin", "test holes for my {room} pin"
+    "coupon for an {room} pin", "make a coupon for an {room} pin", "make a coupon for {room} pin",
+    "fit coupon for a {room} pin", "fit coupon for an {room} pin", "fit coupon for {room} pin",
+    "test holes for an {room} pin", "test holes for a {room} pin", "test holes for {room} pin", "test holes for my {room} pin"
   ],
   "book_depth": [
     "book depth {room}",

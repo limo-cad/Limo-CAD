@@ -165,6 +165,12 @@ struct Gaps {
     large: Pair,
 }
 
+impl Gaps {
+    fn fixed_sizes(&self) -> bool {
+        self.small.hole == self.large.hole && self.small.pin == self.large.pin
+    }
+}
+
 /// A proposed pin is a what-if calculation. It never replaces the measured
 /// pair, its tolerance assumptions, or the operator's physical observations.
 #[derive(Default)]
@@ -376,10 +382,30 @@ impl Study {
                 reason.into(),
                 "Use ± on each diameter. Zero keeps that size exact for this check.",
             ),
+            Ok(gaps) if gaps.fixed_sizes() && !self.revealed => (
+                "Both diameters are fixed. Is there room?".into(),
+                "Imagine the pin against one wall, then centred. What changes?",
+            ),
             Ok(_) if !self.revealed => (
                 "Which pair leaves the least room?".into(),
                 "You can swap parts. Which hole and which pin would you choose to test your guess?",
             ),
+            Ok(gaps) if gaps.fixed_sizes() => {
+                let gap = gaps.nominal.gap();
+                let equation = gaps.nominal.line("Total");
+                let (positions, tip) = if gap < 0. {
+                    ("The pin is wider than the hole.".into(), "Check the diameters. Moving the pin sideways cannot remove this overlap.")
+                } else if gap == 0. {
+                    ("No spare width.".into(), "Equal diameters leave no allowance for variation. Test real parts.")
+                } else {
+                    let tip = match self.target {
+                        Target::One { path: Channel::Floor(_), .. } => "Check depth too. The floor can stop the pin.",
+                        _ => "Try a hole tolerance. Will every pair still have room? Test real parts.",
+                    };
+                    (format!("Centred · {} per side\nAt one wall · 0 and {}", number(gap * 0.5), number(gap)), tip)
+                };
+                (format!("Hole − pin · gap (mm)\n{equation}\n{positions}"),tip)
+            }
             Ok(gaps) => {
                 let message = format!(
                     "Hole − pin · total gap (mm)\n{}\n{}\n{}",

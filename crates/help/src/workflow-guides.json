@@ -981,14 +981,14 @@
     "title": "FDM fit check",
     "goal": "Choose a hole to try with a 7 mm pin. Does a gap in CAD tell you which printed part slides?",
     "steps": [
-      "In workshop C3i open Strip7. Choose Top. In Measure pick the middle circular rim. Check Diameter 7.3 mm before you use Pin gap.",
-      "Enter 7 mm for the pin. Leave both ± fields at zero. Choose Check gaps. Point to both sides of a centered pin. Where does 0.30 mm go?",
+      "In workshop C3i open Strip7. Choose Top. In Measure pick the middle rim. Seeing Position? Choose Use whole rim. Check Diameter 7.3 mm and choose Pin gap.",
+      "Enter 7 mm for the pin. Leave both ± fields at zero. Point to both sides of a centered pin. Where does 0.30 mm go? Then choose Check gaps.",
       "That leaves 0.15 mm per side. Shift the pin against one wall. Now the whole 0.30 mm is on the other side. The diameters have stayed the same."
     ],
-    "fix": "No Pin gap? Clear the picks and choose one inner rim in Edges. If the small hole binds, keep the pin and setup fixed and compare the next size without forcing.",
+    "fix": "Length alone? Clear the straight edge and pick the curve. Position? Use whole rim. If the panel covers a hole, move it with the arrow beside Measure.",
     "change": "Suppose the middle hole prints 0.30 mm smaller across. The pin is still 7 mm. Is any space left? Which rim would you try next?",
     "art": "fit",
-    "answer": "The opening is now 7 mm. Try the 7.6 mm design next. Measure the actual parts. Record the printer, material, setup, orientation and supervised result before choosing."
+    "answer": "The gap is zero. Try the 7.6 mm design next. Measure both parts. Stop at resistance. Record printer, material, setup, orientation and supervised result."
   },
   {
     "id": "annie",
