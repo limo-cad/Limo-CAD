@@ -1208,7 +1208,7 @@ pub(super) fn depth_guide(
     }
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
-pub(super) use gate::Pass;
+pub(super) use gate::{draw_gate, Pass};
 pub(super) enum FitQuestion {
     Gate(Pass),
     Swaps(Comparison),

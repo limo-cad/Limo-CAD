@@ -42,6 +42,16 @@ Open [Corner](../../examples/annie/print/Corner.limo) in **Top**. Choose **Measu
 
 Open the book to **Measure a border around a plate** and try a wider hole. Close the example and check [Latch](../../examples/annie/print/Latch.limo). The outer edge is unchanged. The opening now needs about 25.13 mm. If any inside loop is a slot or an incomplete circle, measure the individual edges along the intended route. This split needs a flat face with complete circular inner boundaries.
 
+## Slide a body through a rectangular opening
+
+Pick one whole body in the Browser, then open **Measure → Gate**. Starting with Measure also works. Set **Pick** to **Bodies** and select a solid. Clear an edge or a second pick first. Choose a global travel axis. The other two spans come from the measured occurrence in its current placement. Camera orientation does not change them. Enter the clear width and height in mm and choose **Check**. The colored rectangle is the body’s outer span. The outline is the opening. Thick ticks mark tight sides. Read the numbers for small differences.
+
+On [FitCoupon](../../examples/annie/print/FitCoupon.limo) keep X, set 9 wide and 21 high. Y = 20 mm is too wide by 11 mm. **Roll 90°** tries putting Z = 8 mm across and Y = 20 mm up before entering. Both directions now have 1 mm spare overall. Set width to 7.9 and check again. A picture that looks nearly flush can still be 0.1 mm short. Try Y travel. Neither roll takes a 30 mm span through that gate.
+
+The book opens **Will a body fit through a gate?** with a separate illustrated example. **Practice A2 → Read steps → New problem** compares two different gates using [Strip7](../../examples/annie/print/Strip7.limo). **Back** in Gate restores the body readings. **Clear** removes the trial. Annie is optional. With the panel on the right, **Ask here** after Check compares the limiting dimension and the other roll. Changing the trial retires the old explanation.
+
+This is a nominal straight pass through a clear rectangle with room to line up beforehand. It does not move the model or check other bodies, corner radii, a turn in the opening, manufacturing variation or a physical fit. Within 0.000001 mm of a limit the comparison reports no clear gap.
+
 ## Measure a circle that looks oval
 
 With Annie off choose **Top** on [Latch](../../examples/annie/print/Latch.limo). In **Measure → Pick → Edges**, select one circular edge. Compare **Face on** and **Tilt 60°**. A rim can look narrow and still read 8 mm across. Open the book while comparing. Close the guide to keep the measurement. **Back** restores the earlier view. Closing Measure restores it too, unless you chose a new view in the meantime.

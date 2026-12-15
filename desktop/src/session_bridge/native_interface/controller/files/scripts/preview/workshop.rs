@@ -9,6 +9,8 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
 
+#[path = "delivery.rs"]
+mod delivery;
 #[path = "disks.rs"]
 mod disks;
 #[path = "growth.rs"]
@@ -141,6 +143,8 @@ impl Sheet {
 
     fn samples(&self, step: Option<usize>) -> &'static [&'static str] {
         match self.key {
+            "A2" if matches!(step, Some(4 | 5)) => &["Strip7", "FitCoupon"],
+            "A2" => &["FitCoupon"],
             "A2c" => &["OpeningA", "OpeningB", "FitPin"],
             "A2d" => &["QuarterTurn", "TwoStops"],
             "A2e" if matches!(step, Some(4 | 5) | None) => &["Latch", "Corner"],
@@ -359,7 +363,7 @@ pub(super) fn choose(
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
                     "B2b" => step <= 5 && n < 4,
-                    "C3i" => matches!(step, 0 | 4) && n < 6,
+                    "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
                     "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
@@ -839,7 +843,9 @@ fn read_step(
     let shelves = h >= 266. && width >= 290. && sheet(i)?.key == "B2b";
     let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
     let scanner = matches!(step, 0 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "D1b";
-    let pad = scanner
+    let delivery = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2";
+    let pad = delivery
+        || scanner
         || trays
         || shelves
         || pins
@@ -878,7 +884,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if scanner {
+    let text_end = if delivery {
+        let top = bottom - 114.;
+        delivery::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if scanner {
         let top = bottom - 114.;
         scan_times::paint(world, widgets, camera, [left, top, width], i, step)?;
         top

@@ -1482,8 +1482,8 @@
     },
     "gate_roll": {
       "title": "Roll before entering",
-      "observation": "Swap the two spans. Now {swap} mm faces the same gate. There’s room on both axes.",
-      "action": "Try Roll 90°. Which way has less room now?"
+      "observation": "A quarter turn would put {swap} mm across this gate. That would leave room on both axes.",
+      "action": "Try Roll 90°. Are the two spare amounts equal?"
     },
     "gate_roll_miss": {
       "title": "Rolling still catches",

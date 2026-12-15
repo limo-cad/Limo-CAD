@@ -164,7 +164,7 @@
       "opening width",
       "tunnel"
     ],
-    "goal": "Try a straight pass through an empty rectangular opening. Test a quarter turn before changing the part. The colored box shows the measured spans.",
+    "goal": "Try a straight pass through an empty rectangular opening. Test a quarter turn before changing the part. The colored box shows the spans. Thick marks flag sides without a clear gap.",
     "steps": [
       "Choose Measure → Pick → Bodies. Pick one solid and choose Gate. X sends it along global X. Y gives its width and Z its height.",
       "Try a body 30 × 20 × 8 mm along X, Y and Z. Enter 9 for width and 21 for height. Predict which side will stop it. Choose Check.",

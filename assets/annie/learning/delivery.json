@@ -1,0 +1,47 @@
+{
+  "jobs": [
+    {
+      "part": "FitCoupon",
+      "gates": [
+        [
+          9,
+          21
+        ],
+        [
+          21,
+          9
+        ]
+      ],
+      "switch": [
+        "Wide gate",
+        "Tall gate"
+      ]
+    },
+    {
+      "part": "Strip7",
+      "gates": [
+        [
+          12,
+          5
+        ],
+        [
+          8,
+          8
+        ]
+      ],
+      "switch": [
+        "Square gate",
+        "Wide gate"
+      ]
+    }
+  ],
+  "flat": "Flat",
+  "roll": "Rolled",
+  "opening": "Gate   {w} × {h} mm",
+  "end": "End    {w} × {h} mm",
+  "request": "Try a pose to check.",
+  "missing": "Check the end with Measure.",
+  "clears": "Least room   {d} mm total",
+  "stops": "Short by {d} mm",
+  "tight": "No clear gap"
+}

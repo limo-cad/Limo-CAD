@@ -33,6 +33,16 @@
 
 **First tool choice.** “Would you like to find the piece, find out how it was made, or see how big it is?” Browser for the piece, Design History for the steps, Inspect for the size. Use the names after the child names the job. If a face lights up, ask what lies behind it. A side face may indeed tell the height. Picking Body1 gives all three outside sizes together. Ask the learner which number they would leave out for a straight trip through a thin wall.
 
+### Two gates, one delivery
+
+**Straight along X.** In A2 choose **Read steps**. Put the end card from P1 against an imaginary tall doorway. Let one person make the opening with both hands. The other can turn the card, disagree or ask for a size. “Which edge would bump first?” Place the parcel in its chosen pose before starting through. A roll halfway through needs its own space.
+
+**Check a real body.** Open FitCoupon from this page and use **Body1 → Measure → Gate**. Leave X selected. Predict what changes if the 9 × 21 mm opening turns into 21 × 9 instead. The end has Y = 20 and Z = 8 mm. Rolled in the tall gate, each spare millimeter is shared between two sides. Centered, there is half a millimeter on each side. Against one side there is none there. Move the camera and try again. What moved in the design?
+
+**Let the learner object.** “The square has more room, so I want that one.” Use **New problem** before revealing the result. With Strip7, compare 12 × 5 and 8 × 8 mm along X. Let someone name two sizes that matter before doing any arithmetic. A 60 mm² gate can work when a 64 mm² gate fails. If they suggest a diagonal approach, accept the question. These checks cover only two poses. A different pose needs another check.
+
+**Make the result change.** On a separate Strip7 copy, try making Extrude1 5 mm thick. Recheck the two outside spans and the holes after rebuilding. The wide gate now has zero height to spare. What would a 5.5 mm gate do? Record predictions before touching the controls. A revealed diagram is supported practice. Use a fresh object for an independent transfer attempt.
+
 ### The wrong parcel
 
 Take two books with the **same cover size**. Set one aside. Give the partner three jobs, in any order. Say “Pick the smallest thing that answers my question.” Let a finger do the talking. Use one book for the first round.
