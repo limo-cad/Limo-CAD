@@ -10,6 +10,8 @@ use std::{path::Path, sync::mpsc, time::Instant};
 mod cart;
 #[path = "annie_coupons.rs"]
 pub(super) mod coupons;
+#[path = "annie_covers.rs"]
+pub(super) mod covers;
 #[path = "annie_drive.rs"]
 pub(super) mod drive;
 #[path = "annie_pins.rs"]
@@ -23,6 +25,7 @@ pub(super) enum Brief {
     Wheel(order::Brief),
     Pins(pins::Plan),
     Coupons(coupons::Plan),
+    Covers(covers::Plan),
     Cam(order::Cam),
     Drive(drive::Brief),
     Hinge(hinge::Brief),
@@ -264,6 +267,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             Brief::Cam(cam) => return cam.studies(),
             Brief::Pins(plan) => return plan.studies(),
             Brief::Coupons(plan) => return plan.studies(),
+            Brief::Covers(plan) => return plan.studies(),
             Brief::Wheel(_) => {}
         }
     }
@@ -484,9 +488,19 @@ fn finish(
     evidence: String,
     next_check: &'static str,
 ) -> Result<Idea, String> {
+    finish_solids(engine, name, evidence, next_check, 1)
+}
+
+fn finish_solids(
+    engine: AppState,
+    name: &'static str,
+    evidence: String,
+    next_check: &'static str,
+    count: usize,
+) -> Result<Idea, String> {
     let scene = engine.solid_scene_snapshot();
-    if !scene.errors.is_empty() || scene.bodies.len() != 1 {
-        return Err("Idea did not rebuild to one solid".into());
+    if !scene.errors.is_empty() || scene.bodies.len() != count {
+        return Err("Idea did not rebuild to the planned number of solids".into());
     }
     call(
         &engine,
@@ -523,6 +537,10 @@ pub(super) fn submit(
     }
     start(world, receipt, Brief::Wheel(order));
     Ok(json!({"creative":true,"wheel_order":true}))
+}
+
+pub(super) fn plan_covers(world: &mut World, receipt: DocumentReceipt, plan: covers::Plan) {
+    start(world, receipt, Brief::Covers(plan));
 }
 
 pub(super) fn plan_coupons(world: &mut World, receipt: DocumentReceipt, plan: coupons::Plan) {

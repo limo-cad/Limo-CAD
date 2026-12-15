@@ -586,7 +586,14 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             Some(Turn::Rim { width: true } | Turn::Band | Turn::Cams | Turn::BuildCams),
         )
         | (Local::Widen, Some(Turn::Widen)) => return Ok(action),
-        (Local::Cover, Some(Turn::Pair { cover: true, .. }))
+        (
+            Local::Cover | Local::PlanCovers,
+            Some(Turn::Pair {
+                cover: Some(available),
+                ..
+            }),
+        ) if action == available => return Ok(action),
+        (Local::Cover, Some(Turn::BuildCovers))
         | (Local::UseMinimum | Local::UseSpacing, Some(Turn::Cover))
         | (Local::PlanCoupon, Some(Turn::PlanCoupon)) => return Ok(action),
         (Local::Gap, Some(Turn::Gap)) => return Ok(action),

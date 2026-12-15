@@ -85,7 +85,7 @@ fn step_camera(
             low: low.as_vec3(),
             corner: corner.as_vec3(),
             high: high.as_vec3(),
-            across: ((pair.minimum - pair.spacing) * (pair.minimum + pair.spacing)).sqrt(),
+            across: pair.across(),
             rise: pair.spacing,
         },
     ))

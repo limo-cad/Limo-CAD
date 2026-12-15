@@ -209,6 +209,14 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             }
             return rows;
         }
+        let cover_choice = |page| {
+            let title = if page == Local::PlanCovers {
+                "Compare covers"
+            } else {
+                "Try a cover"
+            };
+            (title, Annie(Here(page)))
+        };
         let angles = v.turn == Some(bench::Turn::Angles);
         rows.push(vec![
             (
@@ -224,6 +232,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::BuildCovers => vec![
+                    ("Try a cover", Annie(Here(Local::Cover))),
+                    ("Build in Creative", Annie(Here(Local::BuildCovers))),
+                ],
                 bench::Turn::Cover => vec![
                     ("Use minimum", Annie(Here(Local::UseMinimum))),
                     ("Use spacing", Annie(Here(Local::UseSpacing))),
@@ -244,8 +256,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     let mut row = vec![(label, Annie(Here(Local::Pair)))];
                     if digits {
                         row.push(("Explain the digits", Annie(Here(Local::ExplainReading))));
-                    } else if cover {
-                        row.push(("Try a cover", Annie(Here(Local::Cover))));
+                    } else if let Some(page) = cover {
+                        row.push(cover_choice(page));
                     }
                     row
                 }
@@ -321,15 +333,13 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         let mut questions = vec![("Type a question", Annie(Discuss(Some(Topic::Write))))];
         if v.last_cut {
             questions.push(("Last section", Annie(Here(Local::LastCut))));
-        } else if matches!(
-            v.turn,
-            Some(bench::Turn::Pair {
-                digits: true,
-                cover: true,
-                ..
-            })
-        ) {
-            questions.push(("Try a cover", Annie(Here(Local::Cover))));
+        } else if let Some(bench::Turn::Pair {
+            digits: true,
+            cover: Some(page),
+            ..
+        }) = v.turn
+        {
+            questions.push(cover_choice(page));
         }
         rows.push(questions);
         return rows;

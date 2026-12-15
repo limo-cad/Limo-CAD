@@ -299,6 +299,8 @@ Open the book beside Measure for the explanation, then close it. **Keep 1** keep
 
 **Optional with Annie.** Close Measure. Choose Ask here → Last measure → Try a cover. Try each reading or type “Would a 5 mm step work?” The prediction assumes a rigid cover kept level, lip over the lower pad, touching only the two chosen tops. Raise Extrude3 to 9.5 mm on a copy. At high zoom use Later features if needed. Remeasure in reverse order. Which pad will stop the cover now? What else could get in the way?
 
+For a matching step, **Compare covers → Build in Creative** makes two separate CAD drafts from the measured span and rise. One joins a lip to the underside. The other places a loose spacer beside the strip for editing. The proposal assumes 4 × 8 mm seats. Verify those footprints and the intervening space on your part. These are samples, with no attachment or load calculation. Save each to a fresh path.
+
 ### A pair is missing from Inspect
 
 Open [Cupboard D](../../examples/annie/cupboard/CupboardD.limo) on a copy. Use **Assembly → Inspect**. At zero clearance **Check current** can skip separated parts. An empty list gives no distance. Show the shelf and door, choose both under **Body pair** and use **Measure pair**. Read the minimum distance. Point to a Δ row to trace one component. Move away for the gap again, then close Measure. The pair and warning limit stay in Inspect. The original gap is 1 mm.
