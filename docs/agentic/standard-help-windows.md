@@ -20,7 +20,7 @@ Open a copy of [PebblePlan](../../examples/annie/PebblePlan.limo) in **Drawing**
 
 Edit Hole2 in Solid Modeling on [CenterLocation](../../examples/annie/CenterLocation.limo). Try U 10 without changing V. The linked center moves to X 25 while Y stays 5. Compare [MovedLayout](../../examples/annie/MovedLayout.limo). Select the label and press Enter on **Read points**. It uses the resolved picks, both view axes and model millimeters even if the label shows one axis or different units. **Swap zero** reads the opposite trip as (−25, −5) in this view. The sheet and its export still use (25, 5). **Restore zero** or **Back to label** ends the trial. With Annie enabled, ask **Which point?** for help choosing the stop. The Finder guide is illustrated. The four C3g drawings are editable copies.
 
-**Recover a missing dimension.** On a fresh CenterLocation, right-click Hole2 in Design History and choose **Roll back before**. In Drawing the ordinate disappears and PDF export reports the unresolved reference without writing a page. Press Enter on **Review links**. Choose **Target** and pick the square on the remaining hole. The proposed Ø6.45 mm center belongs to Hole1. **Reset pick → Sheet setup** discards the candidate. In Solid Modeling use **Roll forward to end** on Hole2. Check the returned ordinate at (5, 5) mm and one-page export. This exercises rejection and recovery through history. A deliberate replacement with **Apply repair** still needs separate review.
+**Recover a missing dimension.** On a fresh CenterLocation, right-click Hole2 in Design History and choose **Roll back before**. In Drawing the ordinate disappears and PDF export reports the unresolved reference without writing a page. Press Enter on **Review links**. Choose **Target** and pick the square on the remaining hole. The proposed Ø6.45 mm center belongs to Hole1. **Reset pick → Sheet setup** discards the candidate. In Solid Modeling use **Roll forward to end** on Hole2. Check the returned ordinate at (5, 5) mm and one-page export. This exercises rejection and recovery through history. For a deliberate change on a separate copy, use **Apply repair** on that larger center. If the origin is still missing, export remains blocked. Press Enter on **Review links**, confirm **Origin** and pick the lower left corner in the same view. Apply again. Check (15, 10) mm, the leader and one exported page. The first Undo restored the partially repaired annotation. The second restored the rolled-back sheet. A valid export alone cannot tell you which hole the drawing was meant to describe.
 
 ## Make it lighter and keep the fit
 
@@ -188,7 +188,7 @@ The new guidance is in English. Existing localized model instructions remain ava
 
 ## Coverage and reproducibility
 
-- [The control inventory](../../interface/demonstrations.json) maps 137 distinct enabled catalog controls to 117 guide records. A control can have several lessons. The Measure command has one model and four illustrated examples in that table. Two drawing aliases share their ribbon lessons. Two drawing aliases account for the difference between 59 illustrated records and 57 distinct illustrations in the table. Another 53 illustrated guides cover workflows and context, including rim width, cam lift, print layout parts and choosing an edge. Finder has 110 illustrated guides and 58 model instruction views. Opening an entry says nothing about whether the live control can carry out the example.
+- [The control inventory](../../interface/demonstrations.json) maps 137 distinct enabled catalog controls to 117 guide records. A control can have several lessons. The Measure command has one model and four illustrated examples in that table. Two drawing aliases share their ribbon lessons. Two drawing aliases account for the difference between 59 illustrated records and 57 distinct illustrations in the table. Another 56 illustrated guides cover workflows and context, including rim width, cam lift, print layout parts and choosing an edge. Finder has 113 illustrated guides and 58 model instruction views. Opening an entry says nothing about whether the live control can carry out the example.
 - Disabled catalog commands (18) are excluded. The inventory tracks 12 areas where dynamic controls still need independent reconciliation. Coverage of an entry in the finder does not establish that every menu, dialog or dynamically created widget offers a book shortcut. Guides describing a feature do not enable that feature.
 - [Shared content](../../crates/help/src/guides.rs) serves the local Help index and MCP. [Drawing](../../crates/help/src/drawing-guides.json) and [workflow](../../crates/help/src/workflow-guides.json) pages keep goals, steps, recovery and comparison answers separate from [native rendering](../../desktop/src/session_bridge/native_interface/controller/files/scripts/preview/diagrams.rs). The 58 model examples use the corresponding [knowledge pages](../../knowledge/concepts) for the additional English material.
 - The Help tests check the enabled and unavailable sets against the catalog. Desktop tests render each illustration at three stages and check that successive layers change visible pixels. The search test looks up every title in its own group.
@@ -416,6 +416,19 @@ With millimeters selected, leave the Y and Z allowances alone. Check each draft 
 | 1 | 3 | 30 | 34 | −1 |
 
 The sign in the field label names the side. Entering −1 for an allowance should stop creation. Replace it with a nonnegative amount. **Cancel** leaves the design alone. **Create** records the setup in the document. It does not generate paths or run a machine. In an existing setup, check the actual origin mode and orientation before reusing this rule.
+
+### Which box supplies the work origin?
+
+Open [StockTrial](../../examples/annie/StockTrial.limo) in **Manufacture**. Choose **Setup 1 → Work zero**. This shortcut goes to the page containing **WCS origin**, even if the field count changes with display scale. On that page **Stock fields** leads back. If the origin is inherited, review the source setup. Use **Find a tool → Work zero** for a read-only illustration with Annie off.
+
+| State in StockTrial | Origin in model XYZ, mm | Check |
+| --- | --- | --- |
+| Stock box point | −1, −2, 10 | Minimum X, minimum Y, top Z |
+| Model box point, pending | 0, 0, 8 | Compare **Draft zero** and **In design** before accepting. The view still shows the applied setup. |
+| Reset | −1, −2, 10 | All pending setup changes are discarded. |
+| Model box point, Apply | 0, 0, 8 | Compare [ModelOrigin](../../examples/annie/ModelOrigin.limo). Same 34 × 24 × 12 block in model space, same solid and history. |
+
+The local coordinates of the stock change when the origin changes. Compare the box **in model space**. In [CenterTrial](../../examples/annie/CenterTrial.limo) switching references leaves zero at approximately (15, 10, 3.9) mm because both boxes share a center. With Annie enabled **Ask here → Other box** compares the actual two points at the current anchors. Close the answer to return to the edit. No setup here contains machining operations.
 
 ## Check which design is open
 

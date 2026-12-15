@@ -261,6 +261,22 @@
     "answer": "Both make the stock taller. Only adding on top raises zero. This setup follows the top of the stock at its smallest X and Y. A different origin can give a different answer."
   },
   {
+    "id": "cam_work_zero",
+    "questions": ["WCS origin", "change work zero", "model box point", "stock box point", "why is zero in the wrong place", "where did the arrow go", "draft zero", "stock fields", "how do I reset the origin"],
+    "group": "CAM",
+    "title": "Work zero",
+    "goal": "Compare a point on the stock box with the corresponding point on the part box. Read both in model coordinates.",
+    "steps": [
+      "Open StockTrial in Manufacture. Select Setup 1 → Work zero. WCS origin uses Stock box point. Check the lower X and Y ends and the top in Z.",
+      "Choose Model box point. Keep all three anchors. The origin in the design is still (−1, −2, 10) mm. Which way should the point move?",
+      "Draft zero reads (0, 0, 8) mm. The part is inside the stock. Reset discards the edits. Apply updates the setup and its arrows in the view."
+    ],
+    "fix": "Seeing Stock fields? Look for WCS origin on this page. If stock comes from another setup, that setup supplies the origin. Check it there.",
+    "change": "In CenterTrial all three anchors use Center. There is 2 mm extra on every side. Will Model box point change zero?",
+    "art": "work_zero",
+    "answer": "Both centers are at (15, 10, 3.9) mm. Try 1 mm on −X and 3 mm on +X. Only the stock center moves, to X 16 mm."
+  },
+  {
     "id": "cam_tool_library",
     "group": "CAM",
     "title": "Project tools and library",

@@ -1,5 +1,7 @@
 # The cart shop
 
+**C3h · Where does zero go?** Open StockTrial in Manufacture and choose Work zero. Try Model box point for WCS origin. ModelOrigin shows this change applied. CenterTrial is a thinner plate with a different choice of anchors. Predict the effect before opening the other box. Each design contains one editable setup without operations. Use these for a coordinate comparison only.
+
 **C3g · Which point did you mean?** Open PebblePlan in Drawing and place an Ordinate from the lower left corner. EdgeLocation and CenterLocation show two possible stops. On MovedLayout the small hole has moved. Check whether a 4 mm strip and a 12 mm strip each fit along the full left edge. Each drawing is editable. Keep originals by saving changes separately.
 
 **C2f · Room for a mounting pad** · [Reed](../mass/Reed.limo) and [Pebble](../mass/Pebble.limo) guide the same 6.15 mm pin. Can the lighter plate lose the first order? Try the [paper pad](../../../assets/annie/learning/output/pdf/room-for-a-mounting-pad.pdf) before moving Hole2. Keep the new layout as a separate file. Both mass estimates assume solid material.

@@ -125,7 +125,14 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
             | C::PickGeometry(cam::Selection::Operation(id), _),
         ) => cam::guide(world, *id)?,
         N::Cam(C::Select(cam::Selection::Tool(_))) => "cam_tool_library",
-        N::Cam(C::Select(cam::Selection::Setup(_))) => "cam_new_setup",
+        N::Cam(C::Select(cam::Selection::Setup(_))) => "cam_work_zero",
+        N::Cam(
+            C::Edit(cam::Selection::Setup(id), _) | C::PickGeometry(cam::Selection::Setup(id), _),
+        ) if *id != 0 => "cam_work_zero",
+        N::Cam(C::Fields(_)) if matches!(cam::selected(world), Some(cam::Selection::Setup(_))) => {
+            "cam_work_zero"
+        }
+        N::Workbench(Work::CamView(cam_view::Command::SimulationControls)) => "cam_cam_sim",
         N::Workbench(Work::CamView(cam_view::Command::Simulate)) => "cam_cam_sim",
         N::Workbench(Work::CamView(cam_view::Command::Nc(
             _,

@@ -282,6 +282,22 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
 
+## C3h · Where does zero go?
+
+**Decision.** A partner needs the corner of the finished tile. A second partner needs the corner of the larger block before shaping it. Decide what “the top left corner nearest me” refers to for each job. Starting with a corner is enough background. For a first encounter, [trace the two boxes](../output/pdf/where-does-zero-go.pdf) with a finger. An adult can cut out the tile. The outlines are enlarged. Use a gap half as wide as the original 2 mm margin for 1 mm.
+
+**Say it.** “I can keep the tile still and put my finger on two different zeros. Can you catch me doing it?” Take turns giving directions. Let a younger partner point, move the piece or object that the view matters. A reader can draw an arrow for each coordinate before opening a file. The outlines show boxes around a part. An empty corner on a rounded part could be a perfectly good box point. It might be impossible to touch on the part itself.
+
+**When the answer stalls.** If they say the part slid, hold a finger over the hole on screen while you change the reference. If they expect both zeros at the very top, cover the top views and trace the two roofs in the side view. If they read a Z change of +2, ask which point they started from. They may have taken the opposite walk.
+
+**Show me.** Open a copy of [StockTrial](../../../../examples/annie/StockTrial.limo). In **Manufacture → Setup 1 → Work zero**, change **WCS origin** from **Stock box point** to **Model box point**. Keep the X and Y anchors at their minimum and Z at its maximum. The block is 34 × 24 × 12 mm. Its top near corner is (−1, −2, 10) mm. The tile is 30 × 20 × 8 mm. Its corresponding corner is (0, 0, 8) mm. Walk +1, +2, −2. Compare **In design** with **Draft zero**. **Reset** drops all pending setup edits. [ModelOrigin](../../../../examples/annie/ModelOrigin.limo) is the applied comparison. Neither choice moves the tile or changes the size of the block.
+
+**Fresh job.** Keep [CenterTrial](../../../../examples/annie/CenterTrial.limo) closed until the first prediction. A thinner tile, 7.8 mm high, gets 2 mm extra on every side. The customer wants the *middle* in all three directions. “Can we change boxes without moving zero?” Both centers land at (15, 10, 3.9) mm. “The tile stayed still” was also true on the first job. Ask what else had to be true this time. Have the learner switch the box and check all three readings.
+
+**A way to disagree.** On B slide the paper tile left to leave 1 mm and 3 mm. The paper block stayed still. In CAD start over with **Reset** and keep **Stock box point**. Change −X to 1 and +X to 3. The tile stays still here. The block center moves right to X 16, the tile center stays at 15. Both partners should find the tile center 1 mm left of the block center. Give credit for naming what stayed fixed.
+
+Record a demonstration, an attempt after a hint and an unaided prediction with a check separately on R1. An illustrated answer or **Other box** is support. If the answer is already known, try changing only the bottom allowance on a different part. The midpoint moves by half the added amount toward that side. The top stays put.
+
 ### A different zero for the same tile
 
 **After C3g.** Put the tile picture on a larger piece of paper. The picture is the part. The paper is the block of material we might start with, called stock. Try this on paper or in the design only. “Keep the tile still. Can you move the paper without uncovering any tile?” Invite a partner to point at both lower left corners. Trade jobs. Let the partner move the tile instead and explain what still counts as moving.

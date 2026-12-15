@@ -143,6 +143,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3h": [
+    "Hold the tile still. Touch the top corner nearest you on the left. Your partner picked the bigger block around it. Could you both have followed the directions?",
+    "In StockTrial choose Manufacture → Work zero. Read the stock point. Try Model box point for WCS origin. Before Apply, compare In design and Draft zero.",
+    "Trace the two outlines in A. Start on the outer dot. How far inside is the tile? Look from the side. Are their tops level?",
+    "Stock starts at (−1, −2, 10) mm. ModelOrigin starts at (0, 0, 8). Same part. Same stock. The arrow in the view waits for Apply. Reset discards the edit.",
+    "CenterTrial has a thinner plate and 2 mm extra on every side. All anchors use the middle. Will switching to Model box point still move zero? Try it.",
+    "Both give (15, 10, 3.9) mm. Reset. Make the left allowance 1 and the right 3. Does the part center move? Check the stock center too."
+  ],
   "C3g": [
     "Two people measured the same 3 mm hole from the left. One got 3.50 mm. One got 5 mm. Which number locates the center? Show where each person stopped.",
     "In PebblePlan, choose Drawing → More dimensions → Ordinate. Pick the lower left dot. Try Ends and the dot on the little hole. Undo. Repeat with Centers and its square.",
