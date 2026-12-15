@@ -5077,6 +5077,10 @@ fn annie_rounding_sheet() {
         assert!(t.control(&["Print sheet"], None).is_some());
         t.click(&["Next sheet"]);
         pause(450);
+        t.capture("hole-view");
+        assert!(t.control(&["Save 3D kit"], None).is_some());
+        t.click(&["Next sheet"]);
+        pause(450);
         assert!(t.control(&["Save 3D kit"], None).is_none());
         t.click(&["Previous sheet"]);
         t.click(&["Contents"]);
