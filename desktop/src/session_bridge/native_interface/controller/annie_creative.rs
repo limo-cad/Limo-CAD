@@ -10,6 +10,8 @@ use std::{path::Path, sync::mpsc, time::Instant};
 mod cart;
 #[path = "annie_drive.rs"]
 pub(super) mod drive;
+#[path = "annie_pins.rs"]
+pub(super) mod pins;
 
 #[path = "annie_hinge.rs"]
 pub(super) mod hinge;
@@ -17,6 +19,7 @@ pub(super) mod hinge;
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Brief {
     Wheel(order::Brief),
+    Pins(pins::Plan),
     Cam(order::Cam),
     Drive(drive::Brief),
     Hinge(hinge::Brief),
@@ -255,6 +258,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             Brief::Drive(plan) => return plan.studies(snapshot),
             Brief::Hinge(plan) => return plan.studies(snapshot),
             Brief::Cam(cam) => return cam.studies(),
+            Brief::Pins(plan) => return plan.studies(),
             Brief::Wheel(_) => {}
         }
     }
@@ -481,6 +485,10 @@ pub(super) fn submit(
     }
     start(world, receipt, Brief::Wheel(order));
     Ok(json!({"creative":true,"wheel_order":true}))
+}
+
+pub(super) fn plan_pins(world: &mut World, receipt: DocumentReceipt, plan: pins::Plan) {
+    start(world, receipt, Brief::Pins(plan));
 }
 
 pub(super) fn plan_cams(world: &mut World, receipt: DocumentReceipt, plan: order::Cam) {

@@ -24,7 +24,10 @@ pub(super) enum Turn {
         digits: bool,
         review: measure::Revisit,
     },
-    Pin,
+    Pin {
+        compare: bool,
+    },
+    BuildPins,
     Mass,
     Rim {
         width: bool,
@@ -174,6 +177,8 @@ pub(crate) enum Local {
     Widen,
     PlanCams,
     BuildCams,
+    PlanPins,
+    BuildPins,
     Square,
     Tilt,
     Gap,
@@ -199,6 +204,7 @@ pub(super) struct Session {
     page: Local,
     answers: Arc<Answers>,
     cam: Option<annie_creative::order::Cam>,
+    pins: Option<annie_creative::pins::Plan>,
     // The camera belongs to this short comparison, never to another tab.
     angle: Option<(
         native_viewport::ViewportCamera,
@@ -325,6 +331,13 @@ impl Circle {
     }
 }
 impl Answers {
+    fn pins(&self, query: Query) -> Option<annie_creative::pins::Plan> {
+        let Query::Size(Size::Pin, diameter) = query else {
+            return None;
+        };
+        let circle = self.circle?;
+        annie_creative::pins::Plan::from_rim(2. * circle.radius, circle.channel?, diameter)
+    }
     fn cam(
         &self,
         page: Local,
@@ -345,7 +358,12 @@ impl Answers {
             && matches!(query, Query::Size(Size::Pin, _))
             && self.circle.is_some_and(|c| c.channel.is_some())
         {
-            return Some(Turn::Pin);
+            return Some(Turn::Pin {
+                compare: self.pins(query).is_some(),
+            });
+        }
+        if topic.is_none() && page == Local::PlanPins {
+            return Some(Turn::BuildPins);
         }
         if self.solid().is_some()
             && ((topic == Some(Topic::Reply)
@@ -1984,6 +2002,13 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     if let Some(text) = s.answers.study.page(s.page) {
         return Some((s.answers.clone(), text, s.page));
     }
+    if s.page == Local::PlanPins {
+        let answer = Response {
+            text: s.pins?.question(),
+            cue: AnnieExpression::Question,
+        };
+        return Some((s.answers.clone(), answer, s.page));
+    }
     if s.page == Local::PlanCams {
         let answer = Response {
             text: s.cam?.question(),
@@ -2130,6 +2155,7 @@ pub(super) fn act(
             answers,
             page,
             cam: None,
+            pins: None,
             angle: None,
         });
     } else {
@@ -2188,7 +2214,23 @@ pub(super) fn act(
             };
             return measure::inspect_reading(world, engine, bridge, &receipt, review);
         }
-        if action == Local::Pin {
+        if action == Local::BuildPins {
+            let session = world.resource::<Session>();
+            let plan = session
+                .pins
+                .filter(|_| {
+                    session.page == Local::PlanPins
+                        && world
+                            .get_resource::<Interaction>()
+                            .is_some_and(|i| i.topic.is_none())
+                })
+                .ok_or("Compare the two pins first")?;
+            world.remove_resource::<Session>();
+            world.resource_mut::<Interaction>().reset();
+            annie_creative::plan_pins(world, receipt, plan);
+            return Ok(json!({"local":true,"creative":true}));
+        }
+        if matches!(action, Local::Pin | Local::PlanPins) {
             let session = world.resource::<Session>();
             let (topic, query) = world
                 .get_resource::<Interaction>()
@@ -2197,8 +2239,22 @@ pub(super) fn act(
             let Query::Size(Size::Pin, pin) = query else {
                 return Err("Ask about a pin diameter first".into());
             };
-            if session.answers.turn(session.page, topic, query) != Some(Turn::Pin) {
+            if !matches!(
+                session.answers.turn(session.page, topic, query),
+                Some(Turn::Pin { .. })
+            ) {
                 return Err("Ask about this opening again".into());
+            }
+            if action == Local::PlanPins {
+                let plan = session
+                    .answers
+                    .pins(query)
+                    .ok_or("Choose a smaller pin and a hole with a visible wall")?;
+                let mut s = world.resource_mut::<Session>();
+                s.pins = Some(plan);
+                s.page = Local::PlanPins;
+                world.resource_mut::<Interaction>().reset();
+                return Ok(json!({"local":true}));
             }
             let pick = session.answers.selection.clone().ok_or("Pick a rim")?;
             return measure::inspect_pin(world, engine, bridge, &receipt.owner, pick, pin);

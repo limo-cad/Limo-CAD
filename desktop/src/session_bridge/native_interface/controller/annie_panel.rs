@@ -213,7 +213,16 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     }
                     row
                 }
-                bench::Turn::Pin => vec![("Try tolerances", Annie(Here(Local::Pin)))],
+                bench::Turn::Pin { compare } => {
+                    let mut row = vec![("Try tolerances", Annie(Here(Local::Pin)))];
+                    if compare {
+                        row.push(("Compare pins", Annie(Here(Local::PlanPins))));
+                    }
+                    row
+                }
+                bench::Turn::BuildPins => {
+                    vec![("Build in Creative", Annie(Here(Local::BuildPins)))]
+                }
                 bench::Turn::Mass => vec![("Compare materials", Annie(Here(Local::Mass)))],
                 bench::Turn::Rim { width } => {
                     let mut row = vec![("Turn this rim", Annie(Here(Local::Sight)))];

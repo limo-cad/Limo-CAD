@@ -6,6 +6,32 @@ use serde::Deserialize;
 use std::sync::LazyLock;
 
 const EPS: f64 = 1e-6;
+
+/// Require both closed circular rims on the same coaxial cylindrical face.
+/// One diameter alone cannot establish the exposed length of a post or hole.
+pub(super) fn span(body: &limo_cad_solid::BodyDto, d: f64, low: f64, high: f64, x: f64) -> bool {
+    body.faces.iter().any(|f| {
+        f.outer_shell == Some(true)
+            && f.cylinder.as_ref().is_some_and(|c| {
+                (c.radius * 2. - d).abs() < EPS
+                    && (c.origin.x - x).hypot(c.origin.y) < EPS
+                    && (c.axis.z.abs() - 1.).abs() < EPS
+            })
+            && [low, high].iter().all(|z| {
+                body.edges.iter().any(|e| {
+                    f.edge_keys.contains(&e.key)
+                        && e.circle.as_ref().is_some_and(|c| {
+                            c.closed
+                                && (c.radius * 2. - d).abs() < EPS
+                                && (c.normal.z.abs() - 1.).abs() < EPS
+                                && (c.center.x - x).hypot(c.center.y) < EPS
+                                && (c.center.z - z).abs() < EPS
+                        })
+                })
+            })
+    })
+}
+
 // Dimensions are in hundredths of a mm until the CAD boundary. This keeps
 // the exact-fit decision stable, including on the 12.30 mm limit.
 const END_PLAY: u16 = 40;
@@ -165,30 +191,7 @@ fn build_disk(
     if !scene.errors.is_empty() {
         return Err("Could not rebuild wheel".into());
     }
-    // A blind hole (or a buried creation plane) can have the right diameter.
-    // Require both exact circular rims on the same coaxial cylindrical face.
-    let span = |d: f64, low: f64, high: f64, x: f64| {
-        body.faces.iter().any(|f| {
-            f.outer_shell == Some(true)
-                && f.cylinder.as_ref().is_some_and(|c| {
-                    (c.radius * 2. - d).abs() < EPS
-                        && (c.origin.x - x).hypot(c.origin.y) < EPS
-                        && (c.axis.z.abs() - 1.).abs() < EPS
-                })
-                && [low, high].iter().all(|z| {
-                    body.edges.iter().any(|e| {
-                        f.edge_keys.contains(&e.key)
-                            && e.circle.as_ref().is_some_and(|c| {
-                                c.closed
-                                    && (c.radius * 2. - d).abs() < EPS
-                                    && (c.normal.z.abs() - 1.).abs() < EPS
-                                    && (c.center.x - x).hypot(c.center.y) < EPS
-                                    && (c.center.z - z).abs() < EPS
-                            })
-                    })
-                })
-        })
-    };
+    let span = |d, low, high, x| self::span(body, d, low, high, x);
     if !span(bore, 0., width, offset)
         || !span(outer, 0., tread, 0.)
         || hub.is_some_and(|d| !span(d, tread, width, 0.))
