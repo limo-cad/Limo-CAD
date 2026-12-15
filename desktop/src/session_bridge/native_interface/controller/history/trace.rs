@@ -8,6 +8,7 @@ use limo_cad_sketch::{HistoryLinks, HistorySetting};
 pub(crate) enum Action {
     Open(u64),
     Follow(u64),
+    CheckPull(u64),
     Page(bool),
     Back,
     Find,
@@ -96,7 +97,65 @@ struct Comparison {
     planes: Option<measure::PlanePair>,
     shoulder: Option<passage::Shoulder>,
     candidate: Option<FeatureId>,
+    pulls: Option<[FeatureId; 2]>,
     boundary: bool,
+}
+
+// A pull ending at the picked level is a lead, not proof that its
+// profile made that face. Offer the pair only for unique, outward,
+// single-body ends measured from the part's own origin planes.
+pub(in super::super) fn level_pulls(
+    tree: &FeatureTree,
+    links: &HistoryLinks,
+    body: BodyId,
+    pair: measure::PlanePair,
+) -> Option<[FeatureId; 2]> {
+    use limo_cad_solid::ExtrudeOperation;
+    let (axis, levels) = pair.levels?;
+    if !pair.same_facing || !pair.diagonal() || pair.spacing <= 1e-6 {
+        return None;
+    }
+    let index = ["X", "Y", "Z"].iter().position(|a| *a == axis)?;
+    let mut ends = [None; 2];
+    for f in tree
+        .features
+        .iter()
+        .take(tree.rollback_index)
+        .filter(|f| !f.suppressed)
+    {
+        if f.status != FeatureStatus::Ok {
+            return None;
+        }
+        let Some(
+            setting @ HistorySetting::Extrude {
+                operation: ExtrudeOperation::NewBody | ExtrudeOperation::Join,
+                single_body: Some(id),
+                ..
+            },
+        ) = links.settings.get(&f.id).copied()
+        else {
+            continue;
+        };
+        if id != body {
+            continue;
+        }
+        let Some(delta) = setting.origin_travel() else {
+            continue;
+        };
+        let z = delta[index];
+        if z == 0. || z.is_sign_positive() != pair.positive {
+            continue;
+        }
+        for (i, value) in levels.iter().enumerate() {
+            if (z - value).abs() <= 1e-6 && ends[i].replace(f.id).is_some() {
+                return None;
+            }
+        }
+    }
+    let [Some(a), Some(b)] = ends else {
+        return None;
+    };
+    (a != b).then_some([a, b])
 }
 
 // A saved hole can explain a rim without being the last operation on a body.
@@ -180,6 +239,9 @@ fn open(
         .and_then(|id| measure::history_pick(world, &receipt, id))
         .map(|pick| Comparison {
             candidate: matching_hole(world, tree, &links, &pick.selection),
+            pulls: pick
+                .planes
+                .and_then(|pair| level_pulls(tree, &links, pick.selection.body_id, pair)),
             shoulder: pick.shoulder,
             planes: pick.planes,
             boundary: matches!(
@@ -272,9 +334,23 @@ pub(super) fn act(
         .ok_or("Design History is refreshing")?;
     match action {
         Action::Open(_) => unreachable!(),
-        Action::Follow(id) => {
+        Action::Follow(id) | Action::CheckPull(id) => {
             let next = FeatureId(id);
-            relation(&trace.links, trace.cursor, next).ok_or("Choose a linked history step")?;
+            if matches!(action, Action::CheckPull(_)) {
+                if !trace
+                    .comparison
+                    .as_ref()
+                    .and_then(|c| c.pulls)
+                    .is_some_and(|ends| ends.contains(&next))
+                {
+                    return Err("Measure the two levels again".into());
+                }
+                if next == trace.cursor {
+                    return Ok(json!({"inspecting_feature":id}));
+                }
+            } else {
+                relation(&trace.links, trace.cursor, next).ok_or("Choose a linked history step")?;
+            }
             feature(tree, id)?;
             if let Some(index) = trace.trail.iter().position(|(node, _)| *node == next) {
                 trace.page = trace.trail[index].1;
@@ -512,10 +588,16 @@ pub(super) fn paint(
                 21.
             }
         });
-    let rows = ((height - 258. - extra) / 32.).clamp(1., 5.) as usize;
+    let pulls = measured.and_then(|c| c.pulls);
+    let pull_height = if pulls.is_some() { 32. } else { 0. };
+    let rows = ((height - 258. - extra - pull_height) / 32.).clamp(1., 5.) as usize;
     let pages = linked.len().div_ceil(rows).max(1);
     trace.page = trace.page.min(pages - 1);
-    let h = 164. + extra + 32. * linked.len().min(rows) as f32 + if pages > 1 { 32. } else { 0. };
+    let h = 164.
+        + extra
+        + pull_height
+        + 32. * linked.len().min(rows) as f32
+        + if pages > 1 { 32. } else { 0. };
     let y = (height - h - 54.).max(4.);
     let widgets = &mut state.widgets;
     let theme = native_viewport::ui::theme(world);
@@ -633,6 +715,14 @@ pub(super) fn paint(
             .is_some_and(|usage| usage.ids.len() > 1)
     {
         "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
+    } else if let Some(pair) = pulls.filter(|p| p.contains(&focus.id)) {
+        if pair[0] == focus.id {
+            "This pull ends at pick 1’s level. Does it reach that face? Check its sketch under Needs. Test an edit on a copy."
+        } else {
+            "This pull ends at pick 2’s level. Does it reach that face? Check its sketch under Needs. Test an edit on a copy."
+        }
+    } else if pulls.is_some() && trace.trail.is_empty() {
+        "The last step can leave both tops alone. Compare the two pulls below. Which outline reaches your pick?"
     } else if let Some(pair) = measured.and_then(|m| m.planes) {
         match trace.links.settings.get(&focus.id) {
             _ if pair.diagonal() && pair.spacing < 1e-7 => "The faces share a plane. Follow Needs to the outlines. Which side sets the space between these edges?",
@@ -706,11 +796,15 @@ pub(super) fn paint(
                       disabled: bool,
                       bounds: Node|
      -> Result<(), String> {
+        let mut target = control(label, Some(scope), disabled);
+        if let HistoryCommand::Trace(Action::CheckPull(id)) = &cmd {
+            target.selected = Some(*id == focus.id.0);
+        }
         widgets.button(
             world,
             camera,
             key,
-            control(label, Some(scope), disabled),
+            target,
             Some(caption),
             NativeCommand::History(cmd),
             bounds,
@@ -719,6 +813,28 @@ pub(super) fn paint(
         )?;
         Ok(())
     };
+    if let Some(ids) = pulls {
+        let half = (w - 30.) * 0.5;
+        for (slot, id) in ids.into_iter().enumerate() {
+            let pick = slot + 1;
+            let step = tree
+                .features
+                .iter()
+                .position(|f| f.id == id)
+                .ok_or("Check the measured faces again")?
+                + 1;
+            let name = &tree.features[step - 1].name;
+            button(
+                &format!("trace-pull-{pick}"),
+                &format!("Check pick {pick} against step {step}, {name}"),
+                &format!("Pick {pick} · step {step}"),
+                HistoryCommand::Trace(Action::CheckPull(id.0)),
+                false,
+                rect(x + 12. + slot as f32 * (half + 6.), top, half, 28.),
+            )?;
+        }
+        top += 32.;
+    }
     for (j, f, kind) in linked.iter().skip(trace.page * rows).take(rows) {
         let step = j + 1;
         let label = format!(

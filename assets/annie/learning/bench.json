@@ -1837,6 +1837,11 @@
       "observation": "One slider position can’t tell me when two faces first touch.",
       "action": "Check the moving pair at a finer time step. What gap do you need to keep?"
     },
+    "compare_pulls": {
+      "title": "Which top would move?",
+      "observation": "In pick order, the tops sit at {a} and {b} mm. Pulls {one} and {two} end at those levels.",
+      "action": "Go to Last measure → See both faces → History. Check each sketch. Which one reaches the top you want to move?"
+    },
     "cover_units": {
       "title": "How deep is your lip?",
       "observation": "I need one depth in millimeters for these two faces. I haven’t tried a size yet.",

@@ -118,6 +118,8 @@ pub enum HistorySetting {
     Extrude {
         operation: ExtrudeOperation,
         extent: ExtrudeExtent,
+        /// Only an explicit single output or single target is unambiguous.
+        single_body: Option<BodyId>,
         plane: Option<PlaneRef>,
         flip: bool,
     },
@@ -4874,6 +4876,14 @@ impl SketchManager {
                 HistorySetting::Extrude {
                     operation: e.operation,
                     extent: e.extent,
+                    single_body: match if e.operation == ExtrudeOperation::NewBody {
+                        &e.new_body_ids[..]
+                    } else {
+                        &e.target_body_ids[..]
+                    } {
+                        [id] => Some(*id),
+                        _ => None,
+                    },
                     plane,
                     flip: e.flip,
                 },

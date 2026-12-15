@@ -1012,6 +1012,7 @@ fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementT
 #[derive(Clone, Copy)]
 pub(super) struct PlanePair {
     pub(super) same_facing: bool,
+    pub(super) positive: bool,
     pub(super) levels: Option<(&'static str, [f64; 2])>,
     pub(super) spacing: f64,
     pub(super) minimum: f64,
@@ -1066,6 +1067,7 @@ impl PlanePair {
             .map(|i| (["X", "Y", "Z"][i], [pa[i], pb[i]]));
         Some(Self {
             same_facing: na.dot(nb) > 0.,
+            positive: na.max_element() > 0.5,
             levels,
             spacing,
             minimum,

@@ -919,6 +919,36 @@ fn trace_history(
                 answers.pick = rounds.question.clone();
             }
         }
+        // Preserve an explicit history choice or a different pick. Otherwise
+        // compare both measured levels, not just the last change to the body.
+        if chosen.is_none() && answers.selection.is_none() {
+            if let Some((ids, levels)) = answers.planes.and_then(|pair| {
+                let (picks, _) = annie_live::last_report(world, receipt)?;
+                let body = picks.first()?.body_id;
+                let ids = history::level_pulls(tree, &links, body, pair)?;
+                Some((ids, pair.levels?.1))
+            }) {
+                let [first, second] = ids.map(|id| {
+                    tree.features
+                        .iter()
+                        .position(|f| f.id == id)
+                        .map(|i| (i + 1).to_string())
+                });
+                if let (Some(a), Some(b)) = (first, second) {
+                    answers.history = card(
+                        "compare_pulls",
+                        None,
+                        &[
+                            ("{one}", a),
+                            ("{two}", b),
+                            ("{a}", mm(levels[0])),
+                            ("{b}", mm(levels[1])),
+                        ],
+                    );
+                    return Ok(());
+                }
+            }
+        }
         answers.head_change = thicker_head(world, receipt, tree, &links, answers);
         answers.rim_step = rim_in_history(world, receipt, tree, &links, answers);
         if let Some((id, answer)) = answers.rim_step.as_ref().filter(|_| chosen.is_none()) {
