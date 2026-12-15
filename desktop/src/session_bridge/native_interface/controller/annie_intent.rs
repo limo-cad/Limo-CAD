@@ -121,6 +121,17 @@ fn side_formula(snapshot: &Value, width: f64, depth: f64) -> Option<Rule> {
     Some(rule)
 }
 
+// The paper reader uses the very same sketch rules as Ask here.
+// It has no document receipt and cannot enter a tracked prediction.
+pub(in super::super::super) fn shelf_depths(
+    model: &serde_json::Map<String, Value>,
+    widths: [f64; 4],
+) -> Option<[f64; 4]> {
+    let block = Block::from_model(model)?;
+    let depths = widths.map(|w| block.projected(w));
+    (block.rule != Rule::Free && depths.iter().all(|&d| d.is_finite() && d > EPS)).then_some(depths)
+}
+
 impl Block {
     fn from_model(model: &serde_json::Map<String, Value>) -> Option<Self> {
         let (id, height) = annie_tutor::checked_extrusion(model, 0, 2)?;
@@ -283,6 +294,26 @@ impl Block {
             ],
         )
     }
+    pub(super) fn book(self, needed: f64) -> Response {
+        let gap = self.depth - needed;
+        let key = if near(self.depth, needed) {
+            "book_flush"
+        } else if gap < 0. {
+            "book_short"
+        } else {
+            "book_supported"
+        };
+        card(
+            key,
+            Some(self.id),
+            &[
+                ("{d}", mm(self.depth)),
+                ("{need}", mm(needed)),
+                ("{gap}", mm(gap.abs())),
+            ],
+        )
+    }
+
     fn eligible(self) -> bool {
         self.rule != Rule::Free && self.goal() <= 999. && self.projected(self.goal()) > EPS
     }

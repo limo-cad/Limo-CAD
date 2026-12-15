@@ -67,6 +67,7 @@ pub(in super::super) enum Size {
     Height,
     Center,
     Cupboard,
+    Book,
 }
 
 impl Default for Query {

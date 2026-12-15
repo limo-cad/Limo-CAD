@@ -1,0 +1,179 @@
+//! Top views of the supplied shelves. These are predictions from their
+//! stored sketch constraints. Only an edit and a measurement check a part.
+use super::*;
+use crate::session_bridge::native_interface::controller::annie;
+
+#[derive(serde::Deserialize)]
+struct Notes {
+    widths: [f64; 4],
+    labels: [String; 4],
+    book: f32,
+    door: f32,
+    back: String,
+    book_line: String,
+    door_line: String,
+    depth: String,
+    unavailable: String,
+}
+
+static NOTES: LazyLock<Notes> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../assets/annie/learning/shelf-choices.json"
+    )))
+    .expect("workshop shelf choices")
+});
+
+static DEPTHS: LazyLock<Option<[[f64; 4]; 4]>> = LazyLock::new(|| {
+    let sample = |name: &str| {
+        let archive =
+            limo_cad_project_file::ProjectArchive::decode(kit::model(name).ok()?.to_vec()).ok()?;
+        let model = serde_json::from_str(archive.model_json()).ok()?;
+        annie::shelf_depths(&model, NOTES.widths)
+    };
+    Some([
+        sample("Sample 1")?,
+        sample("Sample 2")?,
+        sample("Sample 3")?,
+        sample("Sample 4")?,
+    ])
+});
+
+pub(super) fn paint(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, w]: [f32; 3],
+    sheet: usize,
+    step: usize,
+) -> Result<(), String> {
+    let Some(depths) = DEPTHS.as_ref() else {
+        widgets.text(
+            world,
+            camera,
+            "shelf-none",
+            rect(x, y, w, 48.),
+            &NOTES.unavailable,
+            13.,
+            61,
+        );
+        return Ok(());
+    };
+    let pick = world.resource::<Library>().pad;
+    let theme = native_viewport::ui::theme(world);
+    let samples: &[usize] = match step {
+        4 => &[1, 2, 3],
+        5 => &[1, 3, 4],
+        _ => &[1, 2],
+    };
+    let scale = 1.64;
+    let back = y + 4.;
+    let left = x + 61.;
+    let span = w - 61.;
+    let pitch = span / samples.len() as f32;
+    let width = NOTES.widths[pick] as f32 * scale;
+    for (slot, &n) in samples.iter().enumerate() {
+        let d = depths[n - 1][pick];
+        let center = left + (slot as f32 + 0.5) * pitch;
+        let h = d as f32 * scale;
+        widgets.panel(
+            world,
+            camera,
+            &format!("shelf-{n}"),
+            rect(center - width * 0.5, back, width, h),
+            theme.accent.with_alpha(0.35),
+            61,
+        );
+        widgets.panel(
+            world,
+            camera,
+            &format!("shelf-front-{n}"),
+            rect(center - width * 0.5, back + h - 1.5, width, 3.),
+            theme.accent,
+            63,
+        );
+        widgets.text(
+            world,
+            camera,
+            &format!("shelf-depth-{n}"),
+            rect(center - 30., y + 57., pitch - 4., 19.),
+            &format!("{n} · {d:.0} mm"),
+            12.,
+            63,
+        );
+    }
+    // A dashed lower bound and a continuous upper bound also work in monochrome.
+    let rule = theme.ink.with_alpha(0.74);
+    widgets.panel(
+        world,
+        camera,
+        "shelf-back",
+        rect(left, back - 1., span, 1.5),
+        rule,
+        62,
+    );
+    widgets.panel(
+        world,
+        camera,
+        "shelf-door",
+        rect(left, back + NOTES.door * scale, span, 1.5),
+        rule,
+        62,
+    );
+    if step == 5 {
+        let mut dx = 0.;
+        while dx < span {
+            widgets.panel(
+                world,
+                camera,
+                &format!("shelf-book-{dx}"),
+                rect(
+                    left + dx,
+                    back + NOTES.book * scale,
+                    (span - dx).min(6.),
+                    1.5,
+                ),
+                rule,
+                62,
+            );
+            dx += 10.;
+        }
+        widgets.text(
+            world,
+            camera,
+            "book-key",
+            rect(x, y + 21., 61., 18.),
+            &NOTES.book_line,
+            12.,
+            62,
+        );
+    }
+    for (id, offset, label) in [
+        ("back", 0., &NOTES.back),
+        ("door", 39., &NOTES.door_line),
+        ("depth", 57., &NOTES.depth),
+    ] {
+        widgets.text(
+            world,
+            camera,
+            &format!("shelf-key-{id}"),
+            rect(x, y + offset, 61., 18.),
+            label,
+            12.,
+            62,
+        );
+    }
+    let pitch = (w + 4.) / 4.;
+    for (n, label) in NOTES.labels.iter().enumerate() {
+        let hit = button(
+            world,
+            widgets,
+            camera,
+            label,
+            Choice::Pad(sheet, step, n),
+            rect(x + n as f32 * pitch, y + 80., pitch - 4., 28.),
+        )?;
+        interface_shell::caption_size(world, hit, 12.);
+    }
+    Ok(())
+}

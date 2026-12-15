@@ -296,6 +296,8 @@ Search for **dimension formula**. On [Sample 3](../../examples/annie/cupboard/Sa
 
 Try **31 mm** for the front only. Finish and measure. One shelf becomes 31 × 31 × 10 mm, the other 31 × 19 × 10 mm. Undo. If you replaced the formula with a literal number, restore it before you predict a second edit. For Sample 4 enter `50 - d1` on the side. A width of 50 would leave no depth.
 
+In **B2b → See answer**, compare Front 27 with Front 29. The drawing uses the saved sketch rules. Check the result on a copy of Sample 4. Measure from back to front after each edit. Compare the 23 mm and 21 mm depths with a 22 mm book and a door at 26 mm. Both empty shelves clear the door. Only the deeper one supports the whole book. With Annie on, select Body1 and ask **Book depth 22 mm** and **Cupboard depth 26 mm**. Neither check establishes fit in the other directions.
+
 With Annie enabled, select the finished body. Ask **Will it stay square?** or **Width 31 mm**. Choose **Track width**, edit on a copy, finish and ask on the body again. A direct copy and a fixed sum predict different side lengths. A completed comparison uses the rebuilt solid. If the rule changed, make a fresh prediction.
 
 ### Look inside without making a cut
