@@ -56,12 +56,16 @@ pub(super) fn synchronize(
             }
         }
     } else {
-        let x = width - 144.;
+        // On a short canvas the tall dial covers the joint being inspected.
+        // Move the view buttons alongside the same full-size drag target.
+        let wide = height < 620. && width - side >= 280.;
+        let (dial_width, dial_height) = if wide { (252., 84.) } else { (132., 174.) };
+        let x = width - dial_width - 12.;
         let y = 132.;
         card(
             (&mut state.widgets, world, camera),
             "dial-card",
-            rect(x, y, 132., 174.),
+            rect(x, y, dial_width, dial_height),
             theme.panel,
             12.,
             25,
@@ -80,13 +84,13 @@ pub(super) fn synchronize(
             (
                 "dial-title",
                 dictionary::translate(locale, "orientationDial.label"),
-                y + 7.,
+                y + if wide { 4. } else { 7. },
                 8.,
             ),
             (
                 "dial-hint",
                 dictionary::translate(locale, "orientationDial.orbit"),
-                y + 154.,
+                y + if wide { 67. } else { 154. },
                 8.,
             ),
         ] {
@@ -94,7 +98,11 @@ pub(super) fn synchronize(
                 world,
                 camera,
                 key,
-                rect(x + 4., top, 124., 14.),
+                if wide {
+                    rect(x + 84., top, 160., 13.)
+                } else {
+                    rect(x + 4., top, 124., 14.)
+                },
                 text,
                 font,
                 27,
@@ -117,15 +125,24 @@ pub(super) fn synchronize(
                 NativeCommand::File(files::FileCommand::ScriptPreview(
                     files::TutorPreviewAction::navigation_help(),
                 )),
-                rect(x + 3., y + 19., 24., 24.),
+                if wide {
+                    rect(x + 207., y + 43., 36., 22.)
+                } else {
+                    rect(x + 3., y + 19., 24., 24.)
+                },
                 Some(Icon::Book),
                 28,
             )?;
         }
-        let orbit = rect(x + 28., y + 32., 76., 76.);
+        let (ox, oy) = if wide {
+            (x + 4., y + 4.)
+        } else {
+            (x + 28., y + 32.)
+        };
+        let orbit = rect(ox, oy, 76., 76.);
         state.dial = Some(InterfaceRect {
-            x: (x + 28.) as f64,
-            y: (y + 32.) as f64,
+            x: ox as f64,
+            y: oy as f64,
             width: 76.,
             height: 76.,
         });
@@ -228,10 +245,10 @@ pub(super) fn synchronize(
     }
         {
             let mut node = world.get_mut::<Node>(axis_root).unwrap();
-            node.left = px(x + 28.);
-            node.top = px(y + 32.);
+            node.left = px(ox);
+            node.top = px(oy);
         }
-        for (key, label_key, caption, direction, left, top, w) in [
+        for (index, (key, label_key, caption, direction, left, top, w)) in [
             (
                 "front",
                 "orientationDial.front",
@@ -295,9 +312,21 @@ pub(super) fn synchronize(
                 130.,
                 36.,
             ),
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let label = dictionary::translate(locale, label_key);
-            let mut bounds = rect(x + left, y + top, w, 20.);
+            let mut bounds = if wide {
+                rect(
+                    x + 84. + 41. * (index % 4) as f32,
+                    y + 18. + 25. * (index / 4) as f32,
+                    36.,
+                    22.,
+                )
+            } else {
+                rect(x + left, y + top, w, 20.)
+            };
             bounds.border = UiRect::all(px(1.));
             bounds.border_radius = BorderRadius::all(px(if top < 130. { 10. } else { 4. }));
             let original = match key {

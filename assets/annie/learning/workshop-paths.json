@@ -91,6 +91,15 @@
     ]
   },
   {
+    "question": "Can the gate swing?",
+    "sheets": ["D1e", "D1d", "D1b"],
+    "prompts": [
+      "Hold your elbow still. Swing your hand. Where could I put a cup so your hand bumps it?",
+      "Both ends look clear. Which angle would you try next? What would rule the turn out?",
+      "The middle looks clear too. Could a corner come closer between those checks?"
+    ]
+  },
+  {
     "question": "Does zero mean touching?",
     "sheets": ["D1d", "D1", "C1b"],
     "prompts": [

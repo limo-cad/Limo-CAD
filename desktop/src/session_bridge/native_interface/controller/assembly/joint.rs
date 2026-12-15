@@ -17,6 +17,7 @@ pub(crate) enum Action {
     Ground(usize),
     Orientation,
     CheckGap,
+    TryStop(usize, usize),
     Jump,
     ChooseKind(usize),
     Apply,
@@ -178,6 +179,8 @@ pub(crate) fn reading(x: f64) -> String {
 pub(crate) struct PoseQuestion {
     id: u64,
     pub slider: Option<f64>,
+    pub angle: Option<f64>,
+    pub halfway: Option<f64>,
     pub result: GapState,
 }
 #[derive(Clone, Debug, PartialEq)]
@@ -223,9 +226,19 @@ pub(crate) fn question(
             Some(Ok(p)) => GapState::Clear(p.minimum_clearance_mm),
         }
     };
+    let angle = (e.form.kind == limo_cad_sketch::JointKindDto::Revolute)
+        .then(|| {
+            e.form.coordinates[0].values[0]
+                .evaluate(e.form.units, &[])
+                .ok()
+        })
+        .flatten();
+    let halfway = angle.and_then(|_| e.form.coordinates[0].stops(e.form.units).map(|s| s[1]));
     Some(PoseQuestion {
         id: e.id,
         slider,
+        angle,
+        halfway,
         result,
     })
 }
@@ -544,6 +557,7 @@ pub(crate) fn reduce(
                 };
                 update = false;
             }
+            Action::TryStop(axis, position) => e.form.try_stop(*axis, *position)?,
             Action::CheckGap => return check_gap(world, e),
             Action::Scroll(delta) => {
                 e.scroll = (e.scroll + *delta as f32).clamp(0., e.max_scroll);

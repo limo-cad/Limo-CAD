@@ -67,6 +67,26 @@ On the shorter trip the gap at 0.65 s is 0.65 mm. At 0.70 s it is only 0.40. The
 
 **A fresh decision.** A sliding sign starts 3.90 mm away and needs only 0.30 mm left. There is no delay. “Would 0.70 work this time?” Ask for a drawing or a reason before giving clues. Yes, 0.40 mm is enough. The new ideal limit is 0.72 s. “Always stop earlier with the shorter trip” fails here. Record a shown solution as a demonstration. If you supplied the stripe or the subtraction, mark supported practice. Keep an unprompted prediction with its reason separate, even when the learner changes their mind after testing.
 
+### Can the gate swing?
+
+[D1e plan and loose arm](../output/pdf/can-the-gate-swing.pdf) · [Gate](../../../../examples/annie/motion/Gate.limo) · [Reach](../../../../examples/annie/motion/Reach.limo)
+
+**Decision.** A gate must open a quarter turn without bumping the post. The arm and post are rigid and stand at the same height. The hinge is an ideal pivot. No motor force, flex or real hardware has been tested. Start once a partner can point out something that stays still while something else moves.
+
+**Take turns.** Hold an elbow still and use your forearm as a gate. Ask “Could I park my cup where your hand would knock it over, even if it looks safe at the start and finish?” Use a paper cup or a drawn square. Swap roles. Let the learner move the post and argue for their own spot. A gesture showing a collision is an answer. For a paper turn, an adult cuts out the arm or a partner traces it. Keep the circle on the pivot. The paper picture is enlarged. Read distances in CAD.
+
+**First try.** Cover B. Have each person mark a prediction for A before moving the arm. Open **Help → Annie’s workshop → By question → Can the gate swing? → Predict → D1e → Read steps**. Open Gate in a new tab. In **Assembly → ASSEMBLY → Structure**, use the pencil by Gate. Choose **Offsets** or scroll to Primary rotation. Which single angle would you inspect first? **Check gap** tests the two solids at that one angle. Use the **+Z** view to compare with the sheet.
+
+**If stuck.** If the pivot drifts, hold a finger on the circles. If both stops look safe, ask which part of the paper the far corner passes over. If they say every gate must hit, invite them to move the post beyond their fingertips. If someone changes the limits, ask whether the gate still opens all the way. Keep “I need another angle” as a valid claim and let the learner name it. Record a clue as supported practice.
+
+**Show me.** Choose **Try min** and **Try max**, checking separately. Both ends leave 5 mm. **Halfway** sets 45°. The gate overlaps the post by about 355.216 mm³. One such pose rules out the uninterrupted turn. Type 95°. Keep the 0° and 90° limits. The editor refuses the pose. Choose a stop to recover and **Cancel** to return. In **Inspect**, set 0.50 mm clearance and leave Stop at first off. Run **Swept study** at 1 sample per second, then 2. The one-second study has only two endpoint pictures at 1 Hz. At 2 Hz the new middle picture catches the overlap. A demonstration earns no transfer credit.
+
+**Independent turn.** Uncover B and open Reach from **New problem**. Keep the arm and turn the same. Ask for the first prediction and a way to settle it. Do not give the angle yet. “It clears because the middle was clear” reaches the right answer for the wrong reason. Try a stricter order requiring at least **3.40 mm** throughout. Would they still sign off? Record the first answer, reasoning and any help separately on [R1](../output/pdf/partner-record.pdf). Give credit for independent transfer only before hints or the answer.
+
+**Partner key.** In plan the nearest corner of the post is 18 mm across and 18 mm up from the hinge. It lies √(18² + 18²) ≈ 25.456 mm from the pivot. The arm reaches 22 mm forward and 2 mm sideways. Its farthest corner can only reach √(22² + 2²) ≈ 22.091 mm. Even the widest arc stays about 3.365 mm short. The gate clears, and this bound alone makes no promise of 3.40 mm. At 45° the end face leaves about 3.456 mm. Try 40° or 50°. Each leaves about **3.366 mm**, a counterexample to the stricter promise. The corner points directly at the post near 39.81° and 50.19°. In Inspect compare 2 and 9 samples per second at 3.40 mm. The second grid includes 40° and 50° but skips 45°. A different sampling grid can lose one observation while gaining another.
+
+**Redesign.** Keep the full turn. Try a shorter arm on a copy by editing **Arm outline** in Design History. Move the far end and check where the hinge now sits. Its reference follows the face, so the distance from the hinge to the end may change less than the length you removed. Check the post gap again and ask whether the gate still reaches its latch. A second proposal can keep the arm and move the post. Save the ideas under different names. Ask what should be measured on real hardware before anyone trusts either choice.
+
 ### Room at zero
 
 [D1d printable track and shoe](../output/pdf/room-at-zero.pdf) · In **Help → Annie’s workshop → By question**, choose **Does zero mean touching?** Pick **Read steps** from D1d. Reveal track B after taking a prediction. Use a card if you prefer to leave the page whole.

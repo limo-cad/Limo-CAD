@@ -1251,22 +1251,37 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
     let why = if let Some(offset) = joint.slider {
         vars.push(("{offset}", reading(offset)));
         "pose_slider"
+    } else if let Some(angle) = joint.angle {
+        vars.push(("{angle}", reading(angle)));
+        "pose_angle"
     } else {
         "pose_reference"
     };
     let (entry, next) = match joint.result {
         GapState::Disabled => ("pose_disabled", "pose_enable"),
         GapState::Invalid => ("pose_invalid", "pose_repair"),
+        GapState::Waiting if joint.angle.is_some() => ("swing_predict", "pose_try"),
         GapState::Waiting => ("pose_predict", "pose_try"),
         GapState::Unavailable => ("pose_unavailable", "pose_repair"),
         GapState::Overlap(volume) => {
             vars.push(("{volume}", reading(volume)));
-            ("pose_overlap", "pose_retry")
+            if joint.angle.is_some() {
+                ("swing_hit", "swing_move")
+            } else {
+                ("pose_overlap", "pose_retry")
+            }
         }
         GapState::Touch => ("pose_touch", "pose_retry"),
         GapState::Clear(gap) => {
             vars.push(("{gap}", reading(gap)));
-            ("pose_space", "pose_path")
+            match (joint.angle, joint.halfway) {
+                (Some(angle), Some(mid)) if (mid - angle).abs() > 1e-8 => {
+                    vars.push(("{mid}", reading(mid)));
+                    ("swing_clear", "swing_half")
+                }
+                (Some(_), _) => ("swing_clear", "swing_between"),
+                _ => ("pose_space", "pose_path"),
+            }
         }
     };
     let why = if matches!(joint.result, GapState::Disabled | GapState::Invalid) {
@@ -1275,7 +1290,15 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
         why
     };
     FitAdvice {
-        labels: ["This pose", "Why offset?", "What next?"],
+        labels: [
+            "This pose",
+            if joint.angle.is_some() {
+                "Why turn?"
+            } else {
+                "Why offset?"
+            },
+            "What next?",
+        ],
         cards: [entry, why, next].map(|k| card(k, None, &vars)),
     }
 }

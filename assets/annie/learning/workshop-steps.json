@@ -175,6 +175,14 @@
     "The maker needs at least 0.04 mm at every wall. Compare LidD with LidE. Would you bet on the bigger holes? Choose before checking both copies.",
     "D shares 0.20 mm and keeps 0.05 mm at each tight spot. E has bigger holes but uses all its room. Try a 0.06 mm order. Which parts would you change?"
   ],
+  "D1e": [
+    "Hold the circles together. Which gate could swing all the way without bumping its post? Trace the turn with your finger before trying the loose arm.",
+    "Open Gate. In Assembly → ASSEMBLY, use the pencil by Gate. Choose Offsets. Try min, then Check gap. Try max and check again. Which angle next?",
+    "Keep the pivot still. Sweep your finger from the start to the dotted stop. Where would the corner of the post come closest?",
+    "I got 5 mm at both ends. Halfway turns the arm 45 degrees. Check gap finds an overlap. One hit rules out this turn. Cancel to put the arm back.",
+    "Try Reach. This post is farther out. Could any corner of the arm touch it? Show how you know. Would you promise at least 3.40 mm all the way?",
+    "The arm cannot touch this post. At 45 degrees it leaves about 3.46 mm. Try 40 degrees. A corner comes closer than 3.40 mm. What did the middle check miss?"
+  ],
   "D1d": [
     "Park as close as possible. Leave at least 0.50 mm for the banner. On track A, point to where the left edge of the shoe should stop. What will the ruler say?",
     "Open Travel390. Choose Assembly → ASSEMBLY. In Structure, use the pencil by Slide. Find Slide offset with Offsets or ↓. Enter your number. Choose Check gap.",
