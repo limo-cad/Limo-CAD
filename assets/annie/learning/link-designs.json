@@ -2,7 +2,7 @@
   "plan": {
     "title": "A straight link or a corner?",
     "observation": "Your points are {span} mm apart. I can use that as the spacing between two holes.",
-    "action": "Try a straight bar and a bell crank with a {arm} mm side arm. I’m proposing Ø{bore} mm holes. Check pin fit and room to turn separately."
+    "action": "Try a straight bar and a bell crank with a {arm} mm side arm. I suggest Ø{bore}\u00a0mm holes. Check fit and room to turn separately."
   },
   "bar": {
     "name": "Straight link",

@@ -23,6 +23,14 @@
     "Open TwoStops. In Top view link the bottom right of the left block to the bottom left of the right block, on top. Will a 20 mm straight link match?",
     "Global steps are +9 and +12 mm. The other arrows give −12 and +9. Both span 15 mm. This link is 5 mm too long. Which change moved an endpoint?"
   ],
+  "A2g": [
+    "Hold the elbow P. The L turns a quarter turn. Where should I put a flag for the longest trip? Point to A, B or a tie.",
+    "Open BellCrank in Top. P is the elbow. A is on the right. B is above P. Use Measure → Edges. Pick two top rims. Compare Center distance for PA and PB.",
+    "Hold P still. Turn the paper L until A points down. Follow each hole with a pencil. What is the same about the two trips?",
+    "Both turn through the same angle. A is 25 mm from P. B is 12.5 mm away. A draws twice as much arc. Would turning slowly change that?",
+    "This time hold A still. Would a flag travel farther at P or B? Mark a guess before you measure. What would change on Link25?",
+    "B wins this time. From A the straight distance to B is about 27.951 mm. P is 25 mm away. Link25 has just two holes. Where could a third go?"
+  ],
   "A2f": [
     "I’d order a stiff 4 mm link. Would you? Ask for a view or try a link. Its far hole has to land on the dot.",
     "Open StepStand. Choose Top → Measure → Vertices. At the bottom of the picture, pick the two corners on either side of the gap. Try Plan, then Link.",
