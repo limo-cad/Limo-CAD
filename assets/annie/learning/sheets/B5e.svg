@@ -28,8 +28,8 @@
 <text font-family="Calibri, sans-serif" x="311" y="264">Is there room on both?</text>
 <text font-family="Calibri, sans-serif" x="311" y="301">Left</text><text font-family="Calibri, sans-serif" x="421" y="301">Top</text>
 <path d="M347 303H407M457 303H542" stroke="#587183"/>
-<text font-family="Calibri, sans-serif" x="311" y="336">Move the hole to clear both.</text>
-<text font-family="Calibri, sans-serif" x="311" y="358">Keep its size and the left gap.</text>
+<text font-family="Calibri, sans-serif" x="311" y="336">Clear both. Move the hole.</text>
+<text font-family="Calibri, sans-serif" x="311" y="358">Keep size and left gap.</text>
 <path d="M36 404H576" stroke="#94AEB8" stroke-dasharray="6 4"/>
 <text font-family="Calibri, sans-serif" x="36" y="431" font-size="12" fill="#047464" font-weight="700">2   /   LATCH     ·     TOP VIEW</text>
 <text font-family="Calibri, sans-serif" x="311" y="431" font-size="12" fill="#047464" font-weight="700">ONE FIXED RAIL</text>
@@ -45,13 +45,13 @@
 <rect x="66" y="646" width="204" height="19" fill="#FBDBB6"/>
 <text font-family="Calibri, sans-serif" x="123" y="660" font-size="12" font-weight="700" fill="#8C3A0D">BOTTOM RAIL</text>
 <text font-family="Calibri, sans-serif" x="311" y="469">Only the bottom needs 4 mm.</text>
-<text font-family="Calibri, sans-serif" x="311" y="491">Someone measured the shortest</text>
-<text font-family="Calibri, sans-serif" x="311" y="513">gap and said to move the hole.</text>
-<text font-family="Calibri, sans-serif" x="311" y="548">Do you agree? Point to the</text>
-<text font-family="Calibri, sans-serif" x="311" y="570">two places you would measure.</text>
+<text font-family="Calibri, sans-serif" x="311" y="491">“The smallest gap is</text>
+<text font-family="Calibri, sans-serif" x="311" y="513">2 mm. Move the hole!”</text>
+<text font-family="Calibri, sans-serif" x="311" y="548">Do you agree? Show the</text>
+<text font-family="Calibri, sans-serif" x="311" y="570">two edges you’d measure.</text>
 <text font-family="Calibri, sans-serif" x="311" y="606">I would</text>
 <path d="M375 608H570 M311 638H570" stroke="#587183"/>
 <path d="M36 693H576" stroke="#AABEC4"/>
 <text font-family="Calibri, sans-serif" x="36" y="721" font-size="15">Move the rail to the right edge. Does your answer change?</text>
-<text font-family="Calibri, sans-serif" x="36" y="753" font-size="12" fill="#466477">Enlarged corners of 60 × 40 mm plates. The other two edges are far away.</text>
+<text font-family="Calibri, sans-serif" x="36" y="753" font-size="12" fill="#466477">Enlarged corners of 60 × 40 mm plates.</text>
 </g></g></svg>

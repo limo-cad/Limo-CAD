@@ -15,16 +15,31 @@
     "art": "sketch_dimension_role"
   },
   {
+    "id": "measure_strip",
+    "group": "Solid",
+    "title": "Measure from a hole to an edge",
+    "goal": "How much material is left for a rail? Compare a point on a circle with the whole rim. The nearest edge may be on the wrong side.",
+    "steps": [
+      "Use Top on a flat plate. Which side needs room? In Measure choose Pick → Edges. Pick the hole rim. A diameter confirms you have a circle.",
+      "Pick the straight edge where the rail sits, on the same face. Min distance gives the narrowest strip. Hover a delta to trace just that direction.",
+      "Clear and repeat with the next side. For an 8 mm hole with its center 8 mm from the bottom and 6 mm from the right, which side leaves 4 mm?"
+    ],
+    "fix": "Vertex or center? In Geometry, Use whole rim replaces that point and keeps your other pick. Area means a face. Clear and choose Edges before picking again.",
+    "change": "The bottom leaves 4 mm and the right leaves 2 mm. Now the rail needs 4 mm on the right. Keep the hole size. Can you fix it without losing bottom space?",
+    "answer": "Move the center 2 mm left, parallel to the bottom. Both strips are now 4 mm. Check the other sides and the mating part before accepting the change.",
+    "art": "measure_strip"
+  },
+  {
     "id": "measure_rim",
     "group": "Solid",
     "title": "Measure a round opening",
     "goal": "Will my pin fit? Compare the two diameters. Check clearance at both tolerance limits.",
     "steps": [
-      "Set Measure to Faces / Edges / Vertices (Geometry). Pick the circular edge of a hole away from a snap point.",
+      "In Measure, set Pick to Edges. Pick the circular edge just inside the opening. Is the whole rim highlighted?",
       "Trace Radius out from the centre, Diameter straight across and Length around the rim. A 3.15 mm radius gives a 6.30 mm diameter.",
       "Choose Pin gap. Enter a pin diameter and both ± values in mm. Check gaps subtracts the pin from the hole. The smallest hole and biggest pin make the tightest pair."
     ],
-    "fix": "Area means a face. An outside rim cannot confirm a hole. Choose Back or Clear and pick one inner rim, away from the centre and seam.",
+    "fix": "Area means a face. Clear and pick one inner rim. Vertex or center in Geometry? Use whole rim. An outside rim cannot confirm a hole.",
     "change": "A 6.10 mm pin meets a 6.30 mm hole. How much room is on each side when centred? Give both diameters ±0.10 mm. Will there always be room?",
     "art": "measure_rim",
     "answer": "Nominally 0.10 mm per side. But a 6.20 mm hole and 6.20 mm pin leave no gap. Check the depth and try a cooled print."

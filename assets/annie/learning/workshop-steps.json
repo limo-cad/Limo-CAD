@@ -188,7 +188,7 @@
     "Open Corner. Double-click Hole1. Keep the size and left gap. Change Position V. Click Try rebuild. Switch between Original solid and Trial solid. Where is the mark?",
     "Lay your finger from the cross to the rim. Does your finger span the full width of the hole? How much of each distance does the hole take up?",
     "The radius is 3 mm. Left has 7 − 3 = 4 mm. Top has only 5 − 3 = 2 mm. Lower keeps U and changes V from 15 to 13. Both gaps are 4 mm. Which one got marked?",
-    "Latch needs 4 mm ONLY at the bottom rail. Someone found a 2 mm gap and wants to move the hole. Would you? Show the pair of edges that decides it.",
+    "Latch needs 4 mm at the bottom. Someone found 2 mm. Move the hole? Try Top → Measure → Pick → Edges. Pick the rim and bottom. Clear. Try the rim and right.",
     "The hole reaches 4 mm from its center. At the right it leaves 2 mm. At the bottom it leaves 4. Keep it for this rail. What if the rail goes on the right?"
   ],
   "D1f": [

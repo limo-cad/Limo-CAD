@@ -162,17 +162,19 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 let value = value
                     .filter(|v| v.is_finite())
                     .unwrap_or_else(|| a.distance(b));
-                // A small gap between solids can put all four labels on
-                // the same point. Trace one component on request.
-                let body_pair = matches!(state.selections.as_slice(), [first, second]
-                    if matches!(first.target, MeasurementTarget::Body)
-                        && matches!(second.target, MeasurementTarget::Body));
+                // Stacked component labels can hide an entire hole or a small
+                // gap. Keep all values in the panel and trace an axis on hover.
+                let single_label = matches!(state.selections.as_slice(), [first, second]
+                    if matches!(first.target, MeasurementTarget::Edge { .. })
+                        || matches!(second.target, MeasurementTarget::Edge { .. })
+                        || matches!(first.target, MeasurementTarget::Body)
+                            && matches!(second.target, MeasurementTarget::Body));
                 let tracing_axis = matches!(hovered, Some(Guide::Delta(_)));
                 line(
                     a.as_vec3(),
                     b.as_vec3(),
                     accent,
-                    (!body_pair || !tracing_axis).then(|| {
+                    (!single_label || !tracing_axis).then(|| {
                         format!(
                             "{prefix}{}",
                             readout::format_value(value, 1, state.units, state)
@@ -182,7 +184,7 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 points.push(a.as_vec3().to_array());
                 points.push(b.as_vec3().to_array());
                 if state.delta != "none"
-                    && (!body_pair || tracing_axis)
+                    && (!single_label || tracing_axis)
                     && !matches!(hovered, Some(Guide::Centers | Guide::Maximum))
                 {
                     let rotation = state.delta_rotation();
