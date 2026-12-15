@@ -757,6 +757,11 @@
       "observation": "I can’t link a matching hole setting on the last active step to a straight opening here.",
       "action": "Pick an inside rim on a flat face. Check both ends in a section. The same diameter can occur on different holes."
     },
+    "rim_marker": {
+      "title": "A match in Design History",
+      "observation": "The marker is at {at} of {total}. {reading}",
+      "action": "Try Trace dependencies. Which step would you check after an edit?"
+    },
     "rim_pick_step": {
       "title": "A step worth checking",
       "observation": "The rim you picked matches the size and axis of the {diameter} mm hole at step {step}.",
@@ -1074,7 +1079,7 @@
     },
     "report_full": {
       "title": "Across or around?",
-      "observation": "The last measured rim is {diameter} mm across. Going around it takes about {length} mm.",
+      "observation": "The rim measures {diameter} mm across. Its radius was {radius} mm. It runs about {length} mm around.",
       "action": "What should stay the same when we turn the view? Choose See this rim, then Tilt 60°."
     },
     "report_border": {
@@ -1707,6 +1712,7 @@
     "mass": "question",
     "print_mass": "explain",
     "report_body": "rest",
+    "rim_marker": "explain",
     "rim_pick_step": "curious",
     "rim_read_step": "curious",
     "rim_step_unknown": "question",

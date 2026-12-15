@@ -687,7 +687,15 @@ fn trace_history(
         answers.rim_step = rim_in_history(world, receipt, tree, &links, answers);
         if let Some((id, answer)) = answers.rim_step.as_ref().filter(|_| chosen.is_none()) {
             answers.trace = Some(*id);
-            answers.history = answer.clone();
+            answers.history = card(
+                "rim_marker",
+                None,
+                &[
+                    ("{at}", tree.rollback_index.to_string()),
+                    ("{total}", tree.features.len().to_string()),
+                    ("{reading}", answer.text.observation.clone()),
+                ],
+            );
             return Ok(());
         }
     }
