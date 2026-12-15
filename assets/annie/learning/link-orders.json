@@ -16,8 +16,9 @@
       { "name": "West", "rise": 15, "prompt": "West rises 15 mm. Would the same link still work?" }
     ]
   },
+  "turned": "{view} · About {gap} mm from the dot. Can you get closer?",
   "short": "{view} · {gap} mm short. Can you turn it any closer?",
   "long": "{view} · {gap} mm past the dot. Would turning fix it?",
   "fits": "{view} · Both dots line up. Is there room for the body of the link?",
-  "compare": "{view} · Both dots line up. Keep this link and try the other side."
+  "compare": "{view} · Both dots line up. Try this link on the other pair."
 }

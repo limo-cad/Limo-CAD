@@ -26,8 +26,8 @@
   "A2f": [
     "I’d order a stiff 4 mm link. Would you? Ask for a view or try a link. Its far hole has to land on the dot.",
     "Open StepStand. Choose Top → Measure → Vertices. At the bottom of the picture, pick the two corners on either side of the gap. Try Plan, then Link.",
-    "Hold one finger on the low dot. Can the other end reach the high dot without lifting the first? Try both paper links from dot to dot.",
-    "Plan gives 4 mm across. The other dot is also 3 mm higher. I’d order 5 mm between dots. Could a thick link hit something along the way?",
+    "Pin one end. Swing the link from Flat to Up. Where is the far hole closest to the dot? Trace its path with your finger.",
+    "The hole traces a circle. Aiming at the dot gets it closest. With 4 mm across and 3 mm up, I need 5 mm between holes. Could the link hit a pad?",
     "Would you order the same link twice? Predict for each post pair. Try East and West. In CAD, pick the bottom inside corners of the two top faces in Top.",
     "East is level. Its 20 mm link reaches. West rises 15 mm and needs 25 mm. Would either paper piece work on HighPad? Check the two corners across its gap."
   ],
