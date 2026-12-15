@@ -647,7 +647,33 @@ pub(super) fn synchronize(
                     theme.panel.with_alpha(1.),
                     40,
                 );
-                let role = editor.interaction.links.role.as_str();
+                // Read the live buffer without publishing partial expressions
+                // or moving focus. An earlier editor may still own the widget.
+                let pending = panel
+                    .field
+                    .filter(|_| {
+                        panel.dimension_generation == Some(editor.form_serial)
+                            && !editor.interaction.dimension_reference
+                    })
+                    .and_then(|field| {
+                        let buffer = world.get::<bevy::text::EditableText>(field)?;
+                        if buffer.is_composing() {
+                            return None;
+                        }
+                        let edited = world.get::<fields::ValueEdited>(field).is_some_and(|e| e.0);
+                        if edited {
+                            let draft = buffer.value();
+                            editor.interaction.links.pending(draft.as_ref())
+                        } else if editor.interaction.dimension_edited {
+                            editor
+                                .interaction
+                                .links
+                                .pending(editor.interaction.dimension.as_deref()?)
+                        } else {
+                            None
+                        }
+                    });
+                let role = pending.as_deref().unwrap_or(&editor.interaction.links.role);
                 panel.widgets.text(
                     world,
                     camera,

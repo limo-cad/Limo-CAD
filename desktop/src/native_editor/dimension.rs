@@ -7,6 +7,69 @@ use limo_cad_sketch::{DimensionDto, DimensionPreviewRequest, ProjectedEdgeDto};
 pub(super) struct Links {
     pub related: Vec<u64>,
     pub role: String,
+    original: Option<String>,
+    input: Option<String>,
+    sources: Vec<String>,
+    dependent: Option<Readout>,
+    sizes: Vec<(String, f64)>,
+}
+
+struct Readout {
+    name: String,
+    expression: String,
+}
+
+impl Links {
+    // The committed DTO supplies names and signed parameter values. This
+    // is arithmetic on the proposed input, never a claim that a solve or
+    // the next feature will succeed.
+    pub(super) fn pending(&self, draft: &str) -> Option<String> {
+        let text = draft.trim().trim_start_matches('=').trim();
+        if text.is_empty() || text.len() > 1024 || self.original.as_deref() == Some(text) {
+            return None;
+        }
+        let number = text.parse::<f64>().ok().filter(|n| n.is_finite());
+        if number.is_some() && self.original.is_some() {
+            return Some("Enter drops formula · Esc keeps".into());
+        }
+        let input = self.input.as_deref()?;
+        let (label, result) = if let Some(value) = number {
+            let other = self.dependent.as_ref()?;
+            let result = limo_cad_sketch::eval_expression(&other.expression, &mut |name| {
+                if name == input {
+                    Ok(value)
+                } else {
+                    Err(limo_cad_sketch::ExprError::UnknownParameter(
+                        name.to_owned(),
+                    ))
+                }
+            })
+            .ok()?;
+            (other.name.as_str(), result)
+        } else {
+            // A new expression may be incomplete. Omit the readout on
+            // unknown names or self references and leave validation to Enter.
+            let result = limo_cad_sketch::eval_expression(text, &mut |name| {
+                self.sizes
+                    .iter()
+                    .find(|(key, _)| key == name)
+                    .map(|(_, n)| *n)
+                    .ok_or_else(|| limo_cad_sketch::ExprError::UnknownParameter(name.to_owned()))
+            })
+            .ok()?;
+            if !self.sources.is_empty() {
+                let names = limo_cad_sketch::referenced_idents(
+                    &limo_cad_sketch::parse_expression(text).ok()?,
+                );
+                if self.sources.iter().any(|n| !names.contains(n)) {
+                    return Some("Drops a link · Esc cancels".into());
+                }
+            }
+            (input, result)
+        };
+        let n = value_label(result);
+        (n.len() <= 10).then(|| format!("{label} formula ≈ {n} mm"))
+    }
 }
 
 fn inputs(dim: &DimensionDto) -> Vec<String> {
@@ -47,7 +110,7 @@ pub(super) fn links(sketch: &SketchDto, dim: &DimensionDto) -> Links {
             .as_ref()
             .is_some_and(|name| inputs(other).contains(name));
         if uses {
-            users.push(other.param_name.as_deref());
+            users.push(other);
         }
         if uses
             || other
@@ -76,14 +139,61 @@ pub(super) fn links(sketch: &SketchDto, dim: &DimensionDto) -> Links {
         "formula".into()
     } else {
         match users.as_slice() {
-            [Some(name)] if short(name) => format!("used by {name}"),
+            [other] => other
+                .param_name
+                .as_deref()
+                .filter(|name| short(name))
+                .map_or_else(
+                    || "used in formulas".into(),
+                    |name| format!("used by {name}"),
+                ),
             [] => "sets the size".into(),
             _ => "used in formulas".into(),
         }
     };
     role.push_str(" · ");
     role.push_str(&detail);
-    Links { related, role }
+    let driving_length = |d: &DimensionDto| {
+        d.kind == "distance" && d.mode == limo_cad_sketch::DimensionMode::Driving
+    };
+    let input = dim
+        .param_name
+        .clone()
+        .filter(|name| short(name) && driving_length(dim));
+    let dependent = match users.as_slice() {
+        [d] if driving_length(d) => d
+            .param_name
+            .as_ref()
+            .filter(|n| short(n))
+            .zip(d.param_expression.as_ref())
+            .map(|(name, expression)| Readout {
+                name: name.clone(),
+                expression: expression.clone(),
+            }),
+        _ => None,
+    };
+    // Only resolve other literal driving lengths. In particular, do not
+    // use a dependent's old value to preview a cycle back to this input.
+    let sizes = sketch
+        .dimensions
+        .iter()
+        .filter(|d| {
+            input.is_some()
+                && d.constraint_id != dim.constraint_id
+                && driving_length(d)
+                && d.param_expression.is_none()
+        })
+        .filter_map(|d| Some((d.param_name.clone()?, d.value)))
+        .collect();
+    Links {
+        related,
+        role,
+        original: dim.param_expression.clone(),
+        input,
+        sources,
+        dependent,
+        sizes,
+    }
 }
 
 /// Keep generated values readable in the selected inline field. Preserve the

@@ -16,16 +16,16 @@
   },
   {
     "id": "sketch_formula",
-    "questions": ["sketch formula", "dimension formula", "edit a formula", "what does d1 mean", "why did the other side change", "one size changes another", "link dimensions", "keep the same perimeter", "d2 uses d1"],
+    "questions": ["sketch formula", "dimension formula", "edit a formula", "what does d1 mean", "why did the other side change", "one size changes another", "link dimensions", "keep the same perimeter", "d2 uses d1", "lost my formula", "replace a formula", "why did the side stop changing", "drop a link"],
     "group": "Sketch",
     "title": "Follow a dimension formula",
     "goal": "Find out why a wider shelf can get shallower. Two dimensions can share a rule without an Equal constraint.",
     "steps": [
       "Try Sample 4 on the last card of workshop B2b. Both sides start at 25 mm. Right-click Box stock in History. Choose Edit sketch.",
-      "Click the front number. Its name is d1. Click the side. Its formula is 50 − d1. Where will that edge go if the front grows?",
-      "Change only the front to 31. Press Enter and finish the sketch. Measure both edges. The side should be 19 mm. Check the height stayed 10 mm."
+      "Click the side. It reads 50 − d1. Type 25 and pause. Enter would drop the formula even though the size matches. Press Esc to keep it.",
+      "Type 31 on the front, d1. Check the d2 formula result. Press Enter and finish. Measure the solid. Is it 31 × 19 × 10 mm?"
     ],
-    "fix": "Lost the link? Undo. A number typed over the formula replaces it. To restore it on this copy, type 50 - d1 in the side. Use the actual front name on other parts.",
+    "fix": "If the side stays at 25, check its field. Undo the replacement or type 50 - d1 on this copy. At a 29 mm front, check for 21 mm. Other sketches can use different names.",
     "change": "Sample 3 uses d1 alone for the side. Make both fronts 29 mm. Which shelf clears a door at 26 mm and still holds a book 22 mm deep?",
     "answer": "Neither. Sample 3 reaches 29 mm. Sample 4 stops at 21. Try Sample 1 with its own 25 mm side. Which rule would you keep for a square lid?",
     "art": "sketch_formula"
