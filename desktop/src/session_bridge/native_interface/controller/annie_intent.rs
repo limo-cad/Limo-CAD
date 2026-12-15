@@ -432,7 +432,7 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
             Local::Pick
         }
         (Local::Compare, Some(Turn::Check)) => Local::Compare,
-        (Local::ExplainReading, Some(Turn::ExplainReading | Turn::Pair { digits: true })) => {
+        (Local::ExplainReading, Some(Turn::ExplainReading | Turn::Pair { digits: true, .. })) => {
             return Ok(action)
         }
         (

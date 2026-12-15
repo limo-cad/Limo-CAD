@@ -20,7 +20,7 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
-    Pair { digits: bool },
+    Pair { digits: bool, strip: bool },
     Pin,
     Mass,
     Rim { width: bool },
@@ -207,6 +207,7 @@ pub(super) struct Answers {
     pick: Response,
     report: Response,
     measured_pair: Option<Response>,
+    revisit_strip: bool,
     display: Option<Response>,
     history: Response,
     trace: Option<u64>,
@@ -409,13 +410,16 @@ impl Answers {
         if page == Local::History && topic.is_none() && self.trace.is_some() {
             return Some(Turn::Trace);
         }
-        if self.measured_pair.is_some()
+        if (self.measured_pair.is_some() || self.revisit_strip)
             && turn != Some(Turn::Check)
             && ((page == Local::Report && topic.is_none())
                 || (topic == Some(Topic::Reply)
-                    && matches!(query, Query::Lesson("pin_spacing" | "last"))))
+                    && (matches!(query, Query::Lesson("last"))
+                        || self.measured_pair.is_some()
+                            && matches!(query, Query::Lesson("pin_spacing")))))
         {
             return Some(Turn::Pair {
+                strip: self.revisit_strip,
                 digits: self.display.is_some(),
             });
         }
@@ -1153,6 +1157,14 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         trace: None,
         cut_end: None,
         measured_pair,
+        revisit_strip: last.is_some_and(|(picks, report)| {
+            report.distance.is_some_and(f64::is_finite)
+                && !measure::active(world)
+                && measure::available(world)
+                && super::super::passage::strip(scene, picks).is_some()
+                && native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
+                    .contains(&picks[0].occurrence_id)
+        }),
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
@@ -1880,13 +1892,11 @@ pub(super) fn act(
                 .get_resource::<Interaction>()
                 .map(|i| (i.topic, i.query))
                 .unwrap_or_default();
-            if !matches!(
-                session.answers.turn(session.page, topic, query),
-                Some(Turn::Pair { .. })
-            ) {
-                return Err("Choose Last measure to review those two rims".into());
-            }
-            return measure::inspect_pair(world, engine, bridge, &receipt);
+            let Some(Turn::Pair { strip, .. }) = session.answers.turn(session.page, topic, query)
+            else {
+                return Err("Choose Last measure to review the two picks".into());
+            };
+            return measure::inspect_pair(world, engine, bridge, &receipt, strip);
         }
         if action == Local::Pin {
             let session = world.resource::<Session>();
