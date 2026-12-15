@@ -950,7 +950,7 @@
   {
     "id": "navigate",
     "practice": "A2e",
-    "questions": ["how do I turn the view", "where did my part go", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height"],
+    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height"],
     "group": "Everyday",
     "title": "Orbit, pan, zoom and fit",
     "goal": "Can a 10 mm stick disappear? Imagine looking straight along it. Which view hides height?",
