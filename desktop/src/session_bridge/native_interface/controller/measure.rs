@@ -1279,9 +1279,9 @@ impl PlanePair {
                 format!("Part {axis} goes from {} to {} mm in pick order. Reverse the picks. Would the signed change or the distance switch sign?",mm(a),mm(b))
             }else{"Your two flats are parallel. Imagine sliding a pencil straight across, square to the first face. Can its tip reach the other flat?".into()},
             1 if self.spacing < 1e-7 && self.diagonal()=>"The flats share a plane. Their edges are apart. The shortest path runs along that plane. Which distance describes the gap?".into(),
-            1 if self.diagonal() => "The shortest line between the faces slants. A square hop between their planes misses the other face. Turn the part to see the edges.".into(),
+            1 if self.diagonal() => "A line perpendicular to one face misses the other. The shortest line between them runs at an angle. Turn the part to see both edges.".into(),
             1 if self.minimum < 1e-7 => "The flats meet. A zero minimum at an edge cannot tell you how much material lies behind either face.".into(),
-            1 => "The two lengths agree. A square hop reaches the other face here. Could a hollow space lie between them? Check a section.".into(),
+            1 => "The two lengths agree. A line perpendicular to one face reaches the other. Could there be an empty space inside? Check a section.".into(),
             _ if self.diagonal()=> "Need the step in level? Use Spacing. Need the closest approach? Use Minimum. Close this page and follow History to check the outlines.".into(),
             _=>"Close this page. Choose History and follow Needs. Compare the pull with Spacing. If they match, try another pull on a copy. Which end stays put?".into()
         }

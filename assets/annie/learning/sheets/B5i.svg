@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5i · A cover for two pads</title>
+<desc>Front view of a stand. Left pad at 5 mm and right at 8 mm with a 4 mm gap. Lower either paper cover straight down. Which one rests on both pads at once?</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#142F45">
+<rect x="34" y="25" width="49" height="25" rx="3" fill="#142F45"/>
+<text x="44" y="43" font-size="15" font-weight="700" fill="white">B5i</text>
+<g font-weight="700" font-size="12" fill="#00685C">
+<text x="95" y="43">ANNIE’S WORKSHOP   /   MEASURE</text>
+<text x="578" y="43" text-anchor="end">FRONT VIEW   ·   mm</text>
+</g>
+<text x="34" y="87" font-size="32" font-weight="700">A cover for two pads</text>
+<g font-size="16">
+<text x="35" y="116" textLength="510">Lower a cover straight down. Keep its top level and its sides lined up.</text>
+<text x="35" y="138" textLength="493">Which cover touches both pad tops at once? Point or mark your guess.</text>
+</g>
+<g stroke="#69808D" stroke-dasharray="4 4" fill="none">
+<path d="M126 154V271 M486 154V235 M306 155V184 M306 228V301"/>
+<path d="M91 272H126 M486 236H523 M91 332H523"/>
+</g>
+<g fill="none" stroke="#00685C" stroke-width="2">
+<path d="M189 161V207 M181 199L189 207L197 199 M423 161V207 M415 199L423 207L431 199"/>
+</g>
+<path d="M126 332V272H282V308H330V236H486V332Z" fill="#DCEBF1" stroke="#142F45" stroke-width="1.8"/>
+<path d="M126 272H282 M330 236H486" stroke="#AA4210" stroke-width="4"/>
+<g fill="none" stroke="#142F45" stroke-width="1.3">
+<path d="M100 272V332 M95 272H105 M95 332H105 M512 236V332 M507 236H517 M507 332H517"/>
+<path d="M282 266V210 M330 230V210 M282 216H330 M288 212L282 216L288 220 M324 212L330 216L324 220"/>
+</g>
+<g font-size="15" text-anchor="middle" font-weight="700">
+<text x="67" y="307">5 mm</text><text x="546" y="290">8 mm</text>
+<text x="306" y="204">4 mm</text>
+<text x="204" y="306">LEFT</text><text x="408" y="286">RIGHT</text>
+</g>
+<text x="126" y="353" font-size="13">Both heights start at this bottom line.</text>
+<rect x="34" y="373" width="544" height="94" rx="5" fill="#EDF7F4"/>
+<text x="48" y="397" font-size="17" font-weight="700" fill="#00685C">What touched first?</text>
+<g font-size="14.5">
+<text x="48" y="418" textLength="485">Test the other cover. If one side floats, point to the air underneath.</text>
+<text x="48" y="440" textLength="493">A friend measured 5 mm between the tops. Trace the line they found.</text>
+<text x="48" y="459" textLength="462">What if we widen the gap but keep both pads just as tall?</text>
+</g>
+<path d="M35 483H577" stroke="#708795" stroke-dasharray="3 4"/>
+<text x="35" y="504" font-size="14" textLength="517">An adult can cut out both dark outlines. Or trace each one on thin paper.</text>
+<g stroke="#142F45" stroke-width="1.6" fill="#FFFFFF">
+<path d="M126 525H486V561H306V621H126Z"/>
+<path d="M126 649H486V685H306V721H126Z"/>
+</g>
+<g font-size="16" font-weight="700">
+<text x="141" y="549">A    /    5 mm step</text><text x="141" y="673">B    /    3 mm step</text>
+</g>
+<g font-size="12" text-anchor="end" fill="#00685C">
+<text x="470" y="549">TOP</text><text x="470" y="673">TOP</text>
+</g>
+<text x="35" y="766" fill="#43616F" font-size="11.5">LIMO CAD   /   StepStand    ·    Parts enlarged equally    ·    Use one page for all three pieces</text>
+</g>
+</svg>

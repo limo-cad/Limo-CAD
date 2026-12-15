@@ -51,6 +51,15 @@
     ]
   },
   {
+    "question": "Which distance sets the step?",
+    "sheets": ["A2", "B5i", "A2d", "B5h"],
+    "prompts": [
+      "Point to the two places that must touch together.",
+      "Follow the shortest line with one finger. Show how the cover moves with the other hand.",
+      "A thicker bridge and a taller pad both add material. Which one could change your choice?"
+    ]
+  },
+  {
     "question": "Which edges will change?",
     "sheets": ["B1", "B5h", "B5f", "B5"],
     "prompts": [

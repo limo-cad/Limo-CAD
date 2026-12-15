@@ -1378,8 +1378,8 @@
     },
     "planes_diagonal": {
       "title": "Why is the shortest path longer?",
-      "observation": "The planes are {spacing} mm apart. A straight hop across misses the other flat. The shortest path between the actual faces slants and measures {distance} mm.",
-      "action": "Which do you need, their difference in level or the closest approach? Look along the normal to check where each flat ends."
+      "observation": "The planes are {spacing} mm apart. A line straight out from one flat misses the other. The shortest line between them runs at an angle for {distance} mm.",
+      "action": "Do you need the change in level or the shortest distance? Look straight at one flat. Can you see where the other one ends?"
     },
     "planes_parallel": {
       "title": "A shortcut across two flats",
