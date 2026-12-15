@@ -93,6 +93,7 @@ fn snapshot(
 
 struct Comparison {
     line: String,
+    shoulder: Option<passage::Shoulder>,
     candidate: Option<FeatureId>,
     boundary: bool,
 }
@@ -176,13 +177,14 @@ fn open(
         .ok_or("Design History is refreshing")?;
     let comparison = body
         .and_then(|id| measure::history_pick(world, &receipt, id))
-        .map(|(pick, line)| Comparison {
-            candidate: matching_hole(world, tree, &links, &pick),
+        .map(|pick| Comparison {
+            candidate: matching_hole(world, tree, &links, &pick.selection),
+            shoulder: pick.shoulder,
             boundary: matches!(
-                pick.target,
+                pick.selection.target,
                 limo_cad_occt::measurement::MeasurementTarget::Face { .. }
             ),
-            line,
+            line: pick.line,
         });
     let cursor = comparison
         .as_ref()
@@ -328,6 +330,28 @@ fn short(name: &str, limit: usize) -> String {
     }
 }
 
+// A matching distance is a lead. A later join can start on the
+// original sketch plane or on a face, and its direction can be reversed.
+fn shoulder_note(pin: passage::Shoulder, setting: HistorySetting) -> Option<&'static str> {
+    use limo_cad_solid::{ExtrudeExtent, ExtrudeOperation};
+    let HistorySetting::Extrude(
+        ExtrudeOperation::NewBody | ExtrudeOperation::Join,
+        ExtrudeExtent::Distance { distance },
+    ) = setting
+    else {
+        return None;
+    };
+    let [stem, head, overall] =
+        [pin.stem, pin.head, pin.stem + pin.head].map(|d| (distance - d).abs() <= 1e-6);
+    Some(match (stem,head,overall) {
+        (false,false,true) => "This distance matches the whole pin. Where does the extrusion start? Check Needs for the head thickness.",
+        (false,true,false) => "This matches the head. If the tip stays put, would a thicker head leave more stem or less? Check Used by.",
+        (true,false,false) => "This matches the stem. Does it start on the shoulder? Check the sketch plane and direction before editing.",
+        (true,true,_) => "Head and stem have the same length. Check which profile this step uses. Compare their diameters.",
+        _ => return None,
+    })
+}
+
 fn setting_text(setting: HistorySetting) -> String {
     use limo_cad_solid::{ExtrudeExtent, ExtrudeOperation, HoleExtent};
     let value = match setting {
@@ -436,9 +460,13 @@ pub(super) fn paint(
         }
     });
     let extra = settings_h
-        + comparison
-            .as_ref()
-            .map_or(0., |s| if s.chars().count() > 37 { 36. } else { 21. });
+        + comparison.as_ref().map_or(0., |s| {
+            if s.contains('\n') || s.chars().count() > 37 {
+                36.
+            } else {
+                21.
+            }
+        });
     let rows = ((height - 258. - extra) / 32.).clamp(1., 5.) as usize;
     let pages = linked.len().div_ceil(rows).max(1);
     trace.page = trace.page.min(pages - 1);
@@ -533,6 +561,8 @@ pub(super) fn paint(
         );
     }
     let floor = insertion.as_ref().is_some_and(|r| r.floor);
+    let shoulder = measured.and_then(|c| c.shoulder);
+    let hint = shoulder.and_then(|pin| shoulder_note(pin, *trace.links.settings.get(&focus.id)?));
     let note = if i >= tree.rollback_index {
         "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
@@ -560,6 +590,10 @@ pub(super) fn paint(
         "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
     } else if matching {
         "The size and axis match. Try Edit on a copy. Check both ends of this hole and any hole that should stay the same."
+    } else if let Some(hint) = hint {
+        hint
+    } else if shoulder.is_some() && focus.kind == FeatureKind::Sketch {
+        "Check which circle sets the width. Follow Used by to find the step that gives it length."
     } else if let Some(check) = measured.filter(|_| trace.trail.is_empty()) {
         if check.boundary {
             "A face can change at several steps. Follow Needs. Which step sets its outline and which removes material?"
