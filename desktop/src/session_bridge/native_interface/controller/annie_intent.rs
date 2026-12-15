@@ -342,12 +342,30 @@ pub(in super::super) fn observe(world: &mut World, owner: &DocumentContext) {
 }
 impl Test {
     fn same_part(self, after: Block) -> bool {
-        self.before.id == after.id
-            && self.before.features == after.features
-            && self.before.rule == after.rule
+        self.before.id == after.id && self.before.features == after.features
+    }
+
+    // A literal can replace a formula without moving an edge. Only
+    // offer to revisit the same checked sketch. A different rule cannot
+    // settle the original prediction, even at exactly the expected size.
+    fn lost_formula(self, after: Block) -> Option<&'static str> {
+        if !self.same_part(after)
+            || after.rule != Rule::Separate
+            || !near(self.before.height, after.height)
+        {
+            return None;
+        }
+        match self.before.rule {
+            Rule::CopyWidth => Some("lost_copy"),
+            Rule::FixedSum(_) => Some("lost_sum"),
+            _ => None,
+        }
     }
     fn compare(self, after: Block) -> (&'static str, bool) {
-        if !self.same_part(after) {
+        if let Some(reason) = self.lost_formula(after) {
+            return (reason, false);
+        }
+        if !self.same_part(after) || self.before.rule != after.rule {
             return ("different_block", true);
         }
         if !near(after.height, self.before.height) {
@@ -420,6 +438,24 @@ impl Study {
         let test = self.attempt?;
         let key = self.result?;
         let block = self.block?;
+        if let Some(reason) = test.lost_formula(block) {
+            return Some(card(
+                reason,
+                Some(block.id),
+                &[
+                    ("{d}", mm(block.depth)),
+                    ("{new}", mm(test.width)),
+                    ("{plan}", mm(test.before.projected(test.width))),
+                    (
+                        "{total}",
+                        match test.before.rule {
+                            Rule::FixedSum(n) => n.to_string(),
+                            _ => String::new(),
+                        },
+                    ),
+                ],
+            ));
+        }
         let mut response = block.explain(key, test.width);
         response.text.action = response
             .text
@@ -447,7 +483,10 @@ impl Study {
     pub(super) fn edit(self) -> Option<(&'static str, u64)> {
         let block = self.block?;
         let test = self.attempt?;
-        if !self.pending || !test.same_part(block) {
+        if !self.pending
+            || !test.same_part(block)
+            || (test.before.rule != block.rule && test.lost_formula(block).is_none())
+        {
             return None;
         }
         Some(if near(test.before.height, block.height) {

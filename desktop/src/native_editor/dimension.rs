@@ -30,7 +30,7 @@ impl Links {
         }
         let number = text.parse::<f64>().ok().filter(|n| n.is_finite());
         if number.is_some() && self.original.is_some() {
-            return Some("Enter drops formula · Esc keeps".into());
+            return Some("Enter drops formula · Esc keeps it".into());
         }
         let input = self.input.as_deref()?;
         let (label, result) = if let Some(value) = number {
