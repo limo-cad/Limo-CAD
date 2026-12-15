@@ -8,7 +8,8 @@
       "A2c",
       "C3e",
       "A2d",
-      "C3f"
+      "C3f",
+      "C3g"
     ],
     "prompts": [
       "Hold two fingers apart. Turn your hand. Did the gap change or just the view?",

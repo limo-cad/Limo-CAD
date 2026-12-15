@@ -143,6 +143,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3g": [
+    "Two people measured the same 3 mm hole from the left. One got 3.50 mm. One got 5 mm. Which number locates the center? Show where each person stopped.",
+    "In PebblePlan, choose Drawing → More dimensions → Ordinate. Pick the lower left dot. Try Ends and the dot on the little hole. Undo. Repeat with Centers and its square.",
+    "Walk a fingertip in from the left. Where do you reach air? Where would you balance a round button? The center is half a hole farther.",
+    "In Read points the center is X 5, Y 5 mm. The left rim is 1.50 mm nearer. Swap zero to walk back. A 4 mm strip would cross the hole on the left.",
+    "Open MovedLayout. A 4 mm strip must lie flat the full height along the left edge. No part may cross a hole. Will it fit now? What about a 12 mm strip?",
+    "Now 4 mm fits. The large hole stops us at 15 − 6.45 ÷ 2 = 11.775 mm. A 12 mm strip crosses it. Try the 4 mm strip on the right. Which hole matters there?"
+  ],
   "C3f": [
     "We need a strip as wide as the real tile. Point to the edge you would copy. Would you trust either picture? What could you check first?",
     "Open TwoScales. In Drawing choose On paper. Compare Front and Top. Try Zoom. Does the PDF change? Look for the same ends of the tile in each view.",

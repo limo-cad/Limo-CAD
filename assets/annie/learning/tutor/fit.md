@@ -264,6 +264,22 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 **New case.** In the same kit, a 6.6 mm opening accepts a centered circle about 6.575 mm across. Can it still wobble even though it lost a little room during export? Ask the learner to choose which pair to print first and say what would change their mind.
 
+## C3g · Which point did you mean?
+
+**Decision.** Where should a partner put the small hole? Can a strip run the full height of the left edge with solid material under all of it? Use the [page and strips](../output/pdf/which-point-did-you-mean.pdf). The pictures are enlarged. First check that your partner can find a circle’s middle and its rim. Try [C3e](../sheets/C3e.svg) if those still feel like the same place.
+
+**Start with a disagreement.** “Jo says three and a half. I got five. Could you show me where we stopped?” Let a younger partner plant a finger at the corner, walk right, then turn and walk up. A second finger can mark the start. At eight, ask for a private prediction for both jobs before talking. Accept a drawing, gesture or a different zero with a clear direction. “Five” alone might refer to either axis. Ask for the other number and the point.
+
+**Wait for a reason.** If someone doubles the distance because the drawing is large, zoom in and ask which fact about the part changed. If both people stop at the center, ask where a strip going in from the left first hangs over air. If the rule becomes “always choose the rim”, ask where the axis of a pin would go. If needed, cover everything except the small circle, then fold a tracing through its middle. Count that as a hint.
+
+**Show me on A.** Open [PebblePlan](../../../../examples/annie/PebblePlan.limo) in Drawing. Use **More dimensions → Ordinate**. Pick the lower left dot as zero. If you chose another corner, use **Choose a new zero**. Choose **Ends**, then the left dot on the small circle. Select **Read points**. Compare with [EdgeLocation](../../../../examples/annie/EdgeLocation.limo). Undo the dimension on your practice copy. Repeat with **Centers** and the small square. [CenterLocation](../../../../examples/annie/CenterLocation.limo) shows the result. In this Top view the two readings are (3.50, 5) and (5, 5) mm. The difference is half the 3 mm diameter. **Swap zero** reverses the walk in the readout only. Try predicting both signs first. **Back to label** leaves the sheet alone.
+
+**Transfer.** Cover A. Before showing the answer, open [MovedLayout](../../../../examples/annie/MovedLayout.limo) for B. Start with just the 4 mm strip. Ask whether a 12 mm strip would work too. Do not suggest which circle to check. The first plate has only 3.50 mm on the left. After the move, the small hole allows 23.50 mm there, but the guide allows only 15 − 6.45 ÷ 2 = 11.775 mm. The wider strip overhangs the guide by 0.225 mm. A rounded display or paper edge can hide the gap. Check the center and diameter in the model. The right edge of B still has just 3.50 mm by the small hole. A successful 4 mm fit on the left for the reason “I moved the small hole” needs one more question about the guide.
+
+**Change the design.** On a copy of CenterLocation, edit Hole2 in Solid Modeling. Use U 10 and leave V at −5. Check both rims and the label in Drawing. The zero stayed put and X went from 5 to 25. Try a different solution. Putting the hole above the old one at (5, 15) saves the pad from C2f. Does it save the entire strip? Try a fresh job on [Reed](../../../../examples/annie/mass/Reed.limo) with 11 and 12 mm strips and no small hole. These are nominal geometric checks. Deflection, print error and adhesion need physical evidence.
+
+Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
+
 ## C3f · Can I trace this?
 
 **Job.** Choose a drawing edge for the width of a replacement strip. Start after a learner can point out the same left and right ends in two views. A picture with a visible hole is tempting. Ask “Which way would you hold the tile to see that edge? How could we check the width together?” Accept a point, two fingers, a drawn line or a request for a ruler. Set aside the [strip](../output/pdf/can-i-trace-this.pdf) until the prediction.

@@ -1,5 +1,7 @@
 # The cart shop
 
+**C3g · Which point did you mean?** Open PebblePlan in Drawing and place an Ordinate from the lower left corner. EdgeLocation and CenterLocation show two possible stops. On MovedLayout the small hole has moved. Check whether a 4 mm strip and a 12 mm strip each fit along the full left edge. Each drawing is editable. Keep originals by saving changes separately.
+
 **C2f · Room for a mounting pad** · [Reed](../mass/Reed.limo) and [Pebble](../mass/Pebble.limo) guide the same 6.15 mm pin. Can the lighter plate lose the first order? Try the [paper pad](../../../assets/annie/learning/output/pdf/room-for-a-mounting-pad.pdf) before moving Hole2. Keep the new layout as a separate file. Both mass estimates assume solid material.
 
 **C2e · Will the bird bump its head?** KeepLift and KeepSize use a 7 mm through hole and retain the same 1.75 mm minimum rim. Compare their motion with **Measure → Cam lift** on each flat end. NightCam changes the bore and offset. Try the [two checks](../../../assets/annie/learning/output/pdf/will-the-bird-bump-its-head.pdf) before turning it. These editable models assume a fixed axle and a broad, level follower that stays in contact.

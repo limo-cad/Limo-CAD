@@ -198,13 +198,13 @@
     "id": "drawing_ordinate_dimension",
     "group": "Drawings",
     "title": "Ordinate dimension",
-    "goal": "Locate a hole center from a chosen corner with X and Y dimensions.",
+    "goal": "Locate a hole center from a corner. Read X and Y coordinates or try a different zero.",
     "steps": [
-      "On a copy of Pebble, add a Top View to a new drawing sheet. Find the small hole. Predict its center from the lower left corner.",
-      "Choose More dimensions → Ordinate. Pick the lower left corner dot as zero. Pick the square at the center of the small circle.",
-      "Look for X 5 and Y 5 mm. A dot on the rim measures to the edge instead. A 3× view makes the hole look larger. What happens to the numbers?"
+      "Open PebblePlan in Drawing or make a Top View of Pebble. Predict the small hole’s center from the lower left corner.",
+      "Choose More dimensions → Ordinate. Pick the lower left dot as zero. Choose Centers and pick the square in the small circle.",
+      "Choose Read points. Look for X 5 and Y 5 mm. Swap zero reverses both steps in the panel. The sheet stays put."
     ],
-    "fix": "Got the rim? Undo the dimension. Zoom in, choose Ordinate again and pick the center square. Check the zero corner and the signs.",
+    "fix": "Wrong start? Choose a new zero before the second pick. Got X 3.50? That dot is on the rim. Undo the dimension. Repeat with Centers.",
     "change": "Keep the zero. Select the larger center hole instead. Would a larger printed view also change the answer?",
     "art": "ordinate",
     "answer": "Its center is X 15, Y 10 mm. The numbers locate the hole on the part at either scale."
