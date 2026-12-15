@@ -33,6 +33,7 @@ mod picking;
 mod preview;
 mod trial;
 pub(crate) use picking::{handle_canvas_pick, hover_references};
+pub(crate) use trial::{edit_question, mm as trial_number, Rebuild};
 
 pub(crate) fn cancel_pointer(world: &mut World) {
     if let Some(mut state) = world.get_resource_mut::<NativeFeature>() {
