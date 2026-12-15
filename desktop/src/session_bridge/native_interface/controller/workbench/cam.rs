@@ -1198,6 +1198,8 @@ pub(super) fn ribbon(
             .is_some_and(|d| d.setup.is_some() && d.dirty())
         {
             "Draft setup · Apply updates the design. Reset discards edits."
+        } else if matches!(self::selected(world), Some(Selection::Setup(_))) {
+            "Setup · Compare stock and model points at WCS origin"
         } else {
             "Edit project CAM · Apply changes, then Generate toolpaths"
         },
