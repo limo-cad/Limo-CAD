@@ -360,12 +360,15 @@ pub(super) fn paint(
         theme.panel,
         44,
     );
-    let points = e.ordinate(state);
+    let broken = e.tool.is_none()
+        && e.selected
+            .is_some_and(|id| state.unresolved().contains(&id));
+    let points = if broken { None } else { e.ordinate(state) };
     if let Some(reading) = points.as_ref().filter(|_| e.reading_points) {
         return super::ordinate::read_panel(world, camera, e, width, bottom, reading);
     }
     e.reading_points = false;
-    let limits = e.radial_limits(state);
+    let limits = if broken { None } else { e.radial_limits(state) };
     if let Some(bands) = limits.as_ref().filter(|_| e.trying_size) {
         return super::trial::paint(world, camera, e, width, bottom, bands);
     }
@@ -448,7 +451,11 @@ pub(super) fn paint(
     } else {
         None
     };
-    let heading = reading.as_deref().unwrap_or(title);
+    let heading = if broken {
+        "Missing reference"
+    } else {
+        reading.as_deref().unwrap_or(title)
+    };
     let two_lines = reading.is_some() && heading.chars().count() > 25;
     e.widgets.text(
         world,
@@ -466,7 +473,20 @@ pub(super) fn paint(
         45,
     );
     let half = (width - 26.) / 2.;
-    if points.is_some() {
+    if broken {
+        let dirty = e.dirty();
+        let link = button(
+            (world, camera, e),
+            "annotation-review-links",
+            "Review links",
+            Command::Tool(Tool::Technical(super::technical::Tool::Repair)),
+            rect(10., 148., half, 28.),
+            dirty,
+        )?;
+        if !dirty {
+            interface_shell::primary_button(world, link);
+        }
+    } else if points.is_some() {
         button(
             (world, camera, e),
             "annotation-points",
@@ -497,7 +517,7 @@ pub(super) fn paint(
         )?;
         interface_shell::primary_button(world, keep);
     } else {
-        let back = if limits.is_some() || points.is_some() || super::repair::active(e) {
+        let back = if broken || limits.is_some() || points.is_some() || super::repair::active(e) {
             rect(16. + half, 148., half, 28.)
         } else {
             rect(10., 148., width - 20., 28.)
@@ -894,6 +914,15 @@ pub(super) fn paint(
         "Click the paper or enter a paper position, then Place note."
     } else if e.straight.active() && !e.straight.valid() {
         "Choose geometry with a nonzero projected dimension."
+    } else if broken {
+        if matches!(
+            e.draft.as_ref().map(|d| d.annotation()),
+            Some(limo_cad_sketch::DrawingAnnotationDto::OrdinateDimension { .. })
+        ) {
+            "Check Origin and Target. Repair one at a time until the label returns."
+        } else {
+            "Review links to replace the missing reference before export."
+        }
     } else if let Some(points) = points {
         points.target_hint()
     } else if e.selected.is_some() {
