@@ -4,6 +4,7 @@ use super::*;
 use limo_cad_core::FeatureStatus;
 
 pub(crate) struct Location {
+    pub aim: &'static str,
     pub bodies: String,
     pub history: String,
     pub position: Option<f32>,
@@ -91,13 +92,16 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     } else if count == 0 {
         "Empty list".into()
     } else {
-        format!("{count} shown")
+        format!("Eyes on · {count}")
     };
     let folder_state = if folded && count != 0 {
         "Bodies folded"
     } else {
         "Bodies"
     };
+    let hole = active
+        .iter()
+        .any(|f| f.kind == limo_cad_core::FeatureKind::Hole && !f.suppressed);
     let (case, advice) = if hidden > 0
         && (browser || (failure.is_none() && next.is_none() && skipped.is_none()))
     {
@@ -138,6 +142,12 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
             "Choose one name under Bodies. Match the highlight to the part. Use Measure to check the size, then close Measure.",
             "Right-click the body or press Shift+F10 on its row. Follow Needs from its last active change. Does the sketch reach that face?",
         ])
+    } else if !hole {
+        ("part_end", [
+            "The marker is at the end. Which step made the detail? Hiding a body takes every joined detail with it.",
+            "On a copy, choose Previous feature once. Check the remaining bodies. Did a whole piece vanish or did one piece change shape?",
+            "Choose Next feature to return. Compare the number of bodies. A new piece can have its own eye. A joined step shares one.",
+        ])
     } else {
         ("part_end", [
             "The marker is at the end. A visible block can still cover a cut. Turn it over. Is the opening missing from both sides?",
@@ -146,8 +156,21 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
         ])
     };
     Some(Location {
-        bodies: format!("{folder_state}    ·    {summary}"),
-        history: format!("{at}/{total}    ·    {marker}"),
+        aim: if browser || case == "part_hidden" {
+            "Is the name missing, or is the solid out of sight?"
+        } else if failure.is_some() || case == "part_skipped" {
+            "Which step needs attention first?"
+        } else if next.is_some() {
+            "What will the next step change?"
+        } else if count == 0 {
+            "Where did you last see the solid?"
+        } else if hole {
+            "Find a missing hole before you cut a second one."
+        } else {
+            "Did the last step change a body or add a new one?"
+        },
+        bodies: format!("{folder_state}  ·  {summary}"),
+        history: format!("History  {at}/{total}  ·  {marker}"),
         position: (total > 0).then(|| at as f32 / total as f32),
         step: advice.get(page)?,
         hidden,
