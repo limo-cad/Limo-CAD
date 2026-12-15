@@ -20,6 +20,8 @@ mod disks;
 mod growth;
 #[path = "kit.rs"]
 mod kit;
+#[path = "link_orders.rs"]
+mod link_orders;
 #[path = "pad.rs"]
 mod pad;
 #[path = "pin_sections.rs"]
@@ -336,6 +338,7 @@ struct Library {
     order: Option<usize>,
     growth: usize,
     pad: usize,
+    link: link_orders::Trial,
     disk: Option<usize>,
     ready: Option<Prepared>,
     loading: Option<ResultChannel<(Page, Image)>>,
@@ -400,6 +403,7 @@ pub(super) fn choose(
             if previous != Some(View::Sheet(i))
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
+                    "A2f" => world.resource::<Library>().link.available(step, n),
                     "B5h" => rim_search::available(step, n),
                     "B5i" => covers::available(step, n),
                     "C3d" => matches!(step, 0 | 4) && n <= 3,
@@ -414,7 +418,11 @@ pub(super) fn choose(
             {
                 return Err("Return to the matching paper activity first".into());
             }
-            world.resource_mut::<Library>().pad = n;
+            if sheet(i)?.key == "A2f" {
+                world.resource_mut::<Library>().link.select(n);
+            } else {
+                world.resource_mut::<Library>().pad = n;
+            }
             handle.request_redraw();
             return Ok(json!({"paper":true,"choice":n}));
         }
@@ -461,6 +469,7 @@ pub(super) fn choose(
                 || (step < Some(4) && library.step >= Some(4))
             {
                 library.disk = None;
+                library.link = Default::default();
             }
             // The answer is about the cover they just lowered. Keep it on
             // the same stand while checking. A new order starts clear.
@@ -610,6 +619,7 @@ pub(super) fn choose(
         library.before_challenge = None;
         library.order = None;
         library.pad = 0;
+        library.link = Default::default();
         library.growth = 0;
         library.disk = None;
     }
@@ -820,7 +830,14 @@ fn button(
     } else {
         "action"
     };
-    let accessible = if matches!(choice, Choice::Sample(_, _)) {
+    let accessible = if matches!(choice, Choice::Pad(i, _, _) if sheet(i)?.key == "A2f") {
+        match choice {
+            Choice::Pad(_, _, 0) => "See the plan without a link".to_owned(),
+            Choice::Pad(_, 0 | 2, 1) => "Look from the side".to_owned(),
+            Choice::Pad(_, _, 1 | 2) => format!("See {label} from the side"),
+            _ => format!("Try the {label} link"),
+        }
+    } else if matches!(choice, Choice::Sample(_, _)) {
         format!("Open a copy of {label} in a new tab")
     } else if matches!(choice, Choice::FootScript(_)) {
         "Review the foot script without running it".to_owned()
@@ -835,7 +852,9 @@ fn button(
     }
     if let Choice::Pad(i, _, n) = choice {
         let picked = world.resource::<Library>().pad;
-        control.selected = if sheet(i)?.key == "B5g" {
+        control.selected = if sheet(i)?.key == "A2f" {
+            Some(world.resource::<Library>().link.selected(n))
+        } else if sheet(i)?.key == "B5g" {
             pin_sections::selected(picked, n)
         } else {
             Some(picked == n)
@@ -914,7 +933,12 @@ fn read_step(
         h >= 262. && width >= 290. && sheet(i)?.key == "B5h" && rim_search::available(step, 1);
     let cover = h >= 262. && width >= 290. && sheet(i)?.key == "B5i" && covers::available(step, 0);
     let swaps = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3d";
+    let links = h >= 262.
+        && width >= 290.
+        && sheet(i)?.key == "A2f"
+        && world.resource::<Library>().link.available(step, 0);
     let pad = rim
+        || links
         || swaps
         || cover
         || delivery
@@ -957,7 +981,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if swaps {
+    let text_end = if links {
+        let top = bottom - 114.;
+        link_orders::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if swaps {
         let top = bottom - 114.;
         swap_cards::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
