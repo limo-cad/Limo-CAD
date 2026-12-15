@@ -118,6 +118,7 @@ pub(crate) struct FeaturePanel {
     pub title: String,
     pub kind: SolidFormKind,
     pub form_id: u64,
+    pub hole_location: Option<[String; 3]>,
     pub fields: Vec<SolidFieldView>,
     pub can_apply: bool,
     pub busy: bool,
@@ -376,6 +377,7 @@ pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
         ),
         kind: editor.form.kind(),
         form_id: editor.id,
+        hole_location: editor.form.hole_location(&model),
         fields: if comparing { Vec::new() } else { fields },
         can_apply: editor.trial_views() != Some(trial::View::Original)
             && editor.form.can_apply(&model),
