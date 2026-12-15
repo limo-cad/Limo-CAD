@@ -139,7 +139,8 @@ impl Sheet {
             "A2e" if matches!(step, Some(4 | 5) | None) => &["Latch", "Corner"],
             "A2e" => &["Latch"],
             // Keep the third rule out of the first prediction.
-            "B2b" if matches!(step, Some(4 | 5)) => &["Sample 1", "Sample 2", "Sample 3"],
+            "B2b" if step == Some(5) => &["Sample 1", "Sample 3", "Sample 4"],
+            "B2b" if step == Some(4) => &["Sample 1", "Sample 2", "Sample 3"],
             "B2b" => &["Sample 1", "Sample 2", "Shelf"],
             "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],

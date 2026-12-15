@@ -28,6 +28,19 @@ Use the [order slip](../../../assets/annie/learning/output/pdf/would-you-send-it
 
 Open [one more unmarked block](Sample3.limo) through **B2b → Read steps → New problem**. In **Save shelves** set Sample 3 aside until both predictions are in. Can two driving dimensions and no Equal relation guarantee that only the front moves? Inspect, predict, test a new width on a copy and use [the partner notes](../../../assets/annie/learning/tutor/shape.md#try-it-without-a-lesson-running) afterward.
 
+## Keep the edging
+
+Open [Sample 4](Sample4.limo) from the last B2b card. A strip 100 mm long wraps once around the original 25 mm square. Keep that same length. Can you make the front 31 mm long and clear a door line 26 mm from the back? Decide before changing the sketch.
+
+Choose **Box stock → Edit sketch** and click the side number. Read its formula. Change only the front, finish the sketch, then measure both directions and the height. Try [Sample 3](Sample3.limo) the same way. Click **Body1 → Ask here** with Annie on to compare your prediction. On a new copy try a width of 29 mm. This time the shelf must also be at least 22 mm deep.
+
+<details>
+<summary>Check the strip</summary>
+
+Each front and side together get 50 mm. A 31 mm front leaves 19 mm for the side. The shelf clears the door by 7 mm. The 29 mm version is only 21 mm deep. Both still measure 100 mm around. For the second job try the [independent side](../independent-square.limo). It keeps 25 mm of depth.
+
+</details>
+
 ## Hold it in your hands
 
 Use the **same piece twice**. On paper draw a rectangle 31 wide by 26 deep and a second one 27 by 25. Enlarge both by the same amount if useful. Have an adult cut out the second one. A learner can keep one edge along the back and try the short and long sides front to back. Turning the paper is the experiment. The CAD comparisons hold the back fixed and exchange the two sizes in the sketch.

@@ -139,6 +139,13 @@ const SHELVES: &[(&str, &[u8])] = &[
         )),
     ),
     (
+        "Sample 4.limo",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../examples/annie/cupboard/Sample4.limo"
+        )),
+    ),
+    (
         "Would you send it.pdf",
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),

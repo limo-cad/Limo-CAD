@@ -106,6 +106,9 @@ pub enum HistorySetting {
     Sketch {
         entities: usize,
         constraints: usize,
+        equal: usize,
+        formulas: usize,
+        references: usize,
         plane: PlaneRef,
     },
     Extrude {
@@ -4845,11 +4848,28 @@ impl SketchManager {
         for s in &self.finished {
             let sketch = s.session.sketch();
             planes.insert(s.session.name(), s.session.plane());
+            let (mut equal, mut formulas, mut references) = (0, 0, 0);
+            for (id, constraint) in sketch.constraints() {
+                if sketch.is_reference_dimension(&id) {
+                    references += 1;
+                } else if matches!(constraint, Constraint::Equal { .. }) {
+                    equal += 1;
+                } else if sketch
+                    .dim_param(&id)
+                    .and_then(|id| sketch.params().get(id))
+                    .is_some_and(|p| p.expression.is_some())
+                {
+                    formulas += 1;
+                }
+            }
             settings.insert(
                 s.feature_id,
                 HistorySetting::Sketch {
                     entities: sketch.entity_count(),
                     constraints: sketch.constraint_count(),
+                    equal,
+                    formulas,
+                    references,
                     plane: s.session.plane(),
                 },
             );

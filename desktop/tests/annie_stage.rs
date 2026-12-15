@@ -3205,18 +3205,13 @@ fn annie_intent_formula_twin() {
             .iter()
             .any(|p| p["name"] == "d2" && p["expression"] == "d1"));
         ask_for_body(t);
-        check_local(t, "whole solid");
-        assert!(t.control(&["Predict edit"], None).is_none());
-        ask_local(
-            t,
-            "What if I change the width to 31 mm?",
-            "can’t tell from the outline",
-        );
+        ask_local(t, "What if I change the width to 31 mm?", "31 × 31 × 10 mm");
+        t.click(&["Track width"]);
         t.click(&["Close answer"]);
         t.resize(false, false, 31, [31., 31., 10.]);
         ask_for_body(t);
-        assert!(t.control(&["Predict edit"], None).is_none());
-        ask_local(t, "Why is it square?", "can’t tell from the outline");
+        check_local(t, "The side used the front");
+        ask_local(t, "Why is it square?", "formula copies");
         t.save("Wider");
     });
 }

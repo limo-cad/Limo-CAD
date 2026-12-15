@@ -372,11 +372,14 @@ fn setting_text(setting: HistorySetting) -> String {
         HistorySetting::Sketch {
             entities,
             constraints,
+            equal,
+            formulas,
+            references,
             plane,
-        } => format!(
-            "Entities {entities} · Constraints {constraints}\nSketch on {}",
-            support(plane)
-        ),
+        } => {
+            let s = support(plane);
+            format!("{s} · Entities {entities} · Constraints {constraints}\nEqual {equal} · Formulas {formulas} · Ref {references}")
+        }
         HistorySetting::Hole {
             diameter,
             extent,
@@ -630,6 +633,22 @@ pub(super) fn paint(
         hint
     } else if shoulder.is_some() && focus.kind == FeatureKind::Sketch {
         "Check which circle sets the width. Follow Used by to find the step that gives it length."
+    } else if let Some(HistorySetting::Sketch {
+        formulas,
+        equal,
+        references,
+        ..
+    }) = trace.links.settings.get(&focus.id)
+    {
+        if *formulas > 0 {
+            "A formula can move a second edge. Choose Edit and click the side dimension. Which size does it read?"
+        } else if *equal > 0 {
+            "Equal links sizes. Choose Edit and click a dimension. Check which other edge lights up before changing it."
+        } else if *references > 0 {
+            "A reference dimension reports a size. Choose Edit and look for a driving dimension before changing the shape."
+        } else {
+            "Matching sizes can change separately. Choose Edit to check the dimensions. Follow Used by to see what to measure."
+        }
     } else if let Some(check) = measured.filter(|_| trace.trail.is_empty()) {
         if check.boundary {
             "A face can change at several steps. Follow Needs. Which step sets its outline and which removes material?"
