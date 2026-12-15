@@ -15,6 +15,21 @@
     "art": "sketch_dimension_role"
   },
   {
+    "id": "measure_view",
+    "group": "Solid",
+    "title": "Measure a circle that looks oval",
+    "goal": "Did the hole shrink? Look straight at a rim, then tilt the view and check.",
+    "steps": [
+      "In Measure set Pick to Edges. Pick one circular rim. Point across its widest part. What will happen to Diameter if you tilt the view?",
+      "Choose Face on. Find the diameter. Choose Tilt 60°. Which direction looks shorter now? Read the same row again.",
+      "Choose Back. Only the camera moved. A circle can look oval from the side. Check for a second opening before promising a clear path."
+    ],
+    "fix": "No view buttons? Choose Use whole rim for a snapped point. Clear a second pick. An arc or a curved wall is different. Move the panel if it covers the rim.",
+    "change": "The rim reads 8 mm. A second picture looks just as narrow. Its rim reads 6 mm. Can a change of view alone explain both readings?",
+    "answer": "No. Compare the same units and precision. The pictures may look alike, but the circles differ by 2 mm. Check which rim and revision you measured.",
+    "art": "measure_view"
+  },
+  {
     "id": "measure_strip",
     "group": "Solid",
     "title": "Measure from a hole to an edge",

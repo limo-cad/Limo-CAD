@@ -19,9 +19,11 @@ pub(super) use fit::{caption as fit_caption, hole_spacing};
 mod overlay;
 mod panel;
 mod readout;
+mod sight;
 use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
+pub(super) use sight::pick_camera;
 #[cfg(test)]
 mod tests;
 
@@ -39,6 +41,7 @@ pub(crate) enum Command {
     Clear,
     SnapPoints,
     ChangeAnchor(usize),
+    Angle(Option<bool>),
     MovePanel,
     Pin,
     Cam(cam::Action),
@@ -90,6 +93,7 @@ struct State {
     scroll: usize,
     widgets: chrome::Widgets,
     original: Option<ViewportPresentation>,
+    angle: Option<sight::Comparison>,
     overlay_key: Option<OverlayKey>,
     overlay_lines: Arc<Vec<ViewportMeasurementLine>>,
     overlay_points: Arc<Vec<[f32; 3]>>,
@@ -130,6 +134,7 @@ impl Default for State {
             scroll: 0,
             widgets: default(),
             original: None,
+            angle: None,
             overlay_key: None,
             overlay_lines: Arc::default(),
             overlay_points: Arc::default(),
@@ -356,6 +361,7 @@ fn open(
     state.owner = Some(owner.clone());
     state.revision = revision;
     state.visible = true;
+    state.angle = None;
     state.on_left = false;
     state.units = engine.document_units();
     let (_, _, view, _) = native_viewport::interface_view(world);
@@ -675,6 +681,9 @@ pub(crate) fn reduce(
             }
             if !super::super::is_activation(&action.control.input) {
                 return Err("Activate a Measure control".into());
+            }
+            if let Command::Angle(tilt) = command {
+                return sight::change(world, &action.context, *tilt);
             }
             if let Command::ChangeAnchor(index) = command {
                 let (slot, target) = alternate_anchor(world, state)
@@ -1269,6 +1278,10 @@ fn restore_selection(world: &mut World, owner: &DocumentContext) -> Result<(), S
                     .native_document_receipt(&services.engine, owner)
                     .is_ok_and(|receipt| receipt.revision == state.revision)
             });
+    // Only rewind our own camera. An orbit, zoom, named view or other
+    // navigation since the comparison is the designer's new viewpoint.
+    let angle = world.resource_mut::<State>().angle.take();
+    let before = angle.filter(|a| a.current(world)).map(|a| a.before);
     let original = world.resource_mut::<State>().original.take();
     if let Some(original) = original.filter(|_| current) {
         let (_, _, mut view, _) = native_viewport::interface_view_snapshot(world);
@@ -1277,7 +1290,7 @@ fn restore_selection(world: &mut World, owner: &DocumentContext) -> Result<(), S
         view.selected_edge_ids = original.selected_edge_ids;
         view.selected_occurrence_id = original.selected_occurrence_id;
         view.selected_surface_point = original.selected_surface_point;
-        native_viewport::apply_interface_view(world, &owner.document_id, None, Some(view))?;
+        native_viewport::apply_interface_view(world, &owner.document_id, before, Some(view))?;
     }
     Ok(())
 }
@@ -1320,8 +1333,10 @@ pub(crate) fn synchronize(
             state.revision = revision;
             state.bodies = view.body_poses.clone();
             state.instances = view.instance_body_poses.clone();
+            state.angle = None;
             state.message = "Model or placement changed. Select objects again.".into();
         }
+        state.angle = state.angle.filter(|a| a.current(world));
         // Keep this reading under the trace. Closing it returns to the
         // same position, while opening a feature editor retires Measure.
         if history::tracing(world) {

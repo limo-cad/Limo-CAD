@@ -102,7 +102,9 @@ pub(super) fn paint(
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     let anchor = alternate_anchor(world, state);
-    let page = if anchor.is_some() || state.filter == "edge" && state.selections.is_empty() {
+    let page = if state.angle.is_some() && state.cam.is_none() && state.fit.is_none() {
+        "measure_view"
+    } else if anchor.is_some() || state.filter == "edge" && state.selections.is_empty() {
         "measure_strip"
     } else {
         guide(state)
@@ -493,6 +495,57 @@ pub(super) fn paint(
                 MEASURE_CONTENT,
             )?;
         }
+    }
+    // Keep the eye controls away from Copy values and the page arrows.
+    // A failed pick or engine diagnostic still gets the entire hint line.
+    let offered = sight::offered(world, state);
+    if state.message.is_empty() && (offered || state.angle.is_some()) {
+        let face = (
+            "face",
+            "Look straight at measured geometry",
+            "Face on",
+            Some(false),
+        );
+        let tilt = (
+            "tilt",
+            "Tilt measured view 60 degrees",
+            "Tilt 60°",
+            Some(true),
+        );
+        let back = (
+            "back",
+            "Restore view before measurement comparison",
+            "Back",
+            None,
+        );
+        let choices: &[_] = match (offered, state.angle) {
+            (false, _) => &[back],
+            (true, None) => &[face, tilt],
+            (true, Some(a)) if a.tilted => &[face, back],
+            _ => &[tilt, back],
+        };
+        let room = w - if row_list.len() > capacity { 86. } else { 20. };
+        let step = (room + 4.) / choices.len() as f32;
+        for (index, &(key, label, caption, angle)) in choices.iter().enumerate() {
+            let button = state.widgets.button(
+                world,
+                camera,
+                &format!("measure-angle-{key}"),
+                InterfaceControl::button("solid/measure", label),
+                Some(caption),
+                NativeCommand::Measure(state.generation, Command::Angle(angle)),
+                outlined(chrome::rect(
+                    x + 10. + index as f32 * step,
+                    y + h - 38.,
+                    step - 4.,
+                    26.,
+                )),
+                None,
+                MEASURE_CONTENT,
+            )?;
+            interface_shell::caption_size(world, button, if narrow { 11. } else { 12. });
+        }
+        return Ok(());
     }
     state.widgets.text(
         world,
