@@ -9,6 +9,8 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
 
+#[path = "covers.rs"]
+mod covers;
 #[path = "delivery.rs"]
 mod delivery;
 #[path = "disks.rs"]
@@ -113,6 +115,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B5f", None, None),
     sheet!("B5g", None, None),
     sheet!("B5h", None, Some("fillet-basics")),
+    sheet!("B5i", None, Some("step-stand")),
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C1b", None, None),
     sheet!("C2", 10, Some("annie-wheel")),
@@ -177,6 +180,9 @@ impl Sheet {
             "B5h" if step == Some(4) => &["Runner"],
             "B5h" if step == Some(5) => &["FootA", "FootB"],
             "B5h" => &["EdgeA", "EdgeB"],
+            "B5i" if step == Some(5) => &["StepStand", "HighPad"],
+            "B5i" if step == Some(3) => &["StepStand", "ThickerBridge"],
+            "B5i" => &["StepStand"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
             "B5c" => &["Maple", "Cedar"],
             "B5g" if step == Some(5) => &["GuideA", "ShoulderPin", "FixedShoulder"],
@@ -387,6 +393,7 @@ pub(super) fn choose(
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
                     "B5h" => rim_search::available(step, n),
+                    "B5i" => covers::available(step, n),
                     "B2b" => step <= 5 && n < 4,
                     "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
@@ -890,7 +897,9 @@ fn read_step(
     let delivery = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2";
     let rim =
         h >= 262. && width >= 290. && sheet(i)?.key == "B5h" && rim_search::available(step, 1);
+    let cover = h >= 262. && width >= 290. && sheet(i)?.key == "B5i" && covers::available(step, 0);
     let pad = rim
+        || cover
         || delivery
         || scanner
         || trays
@@ -931,7 +940,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if rim {
+    let text_end = if cover {
+        let top = bottom - 114.;
+        covers::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if rim {
         let top = bottom - 114.;
         rim_search::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
@@ -1474,7 +1487,7 @@ pub(super) fn paint(
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
                     "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
-                    "R1" | "C3b" | "B5h" => ("Save sheet PDF", Choice::SaveSheet(i)),
+                    "R1" | "C3b" | "B5h" | "B5i" => ("Save sheet PDF", Choice::SaveSheet(i)),
                     _ => ("Save book", Choice::Save),
                 };
                 if ready || !matches!(choice, Choice::SaveSheet(_)) {

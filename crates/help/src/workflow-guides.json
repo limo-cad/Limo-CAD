@@ -308,13 +308,13 @@
   {
     "id": "measure_planes",
     "related_recipes": ["step-stand", "lifted-foot"],
-    "practice": "B5h",
+    "practice": "B5i",
     "group": "Solid",
     "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "find the original height", "plane spacing", "how high is the bottom", "step stand", "height difference between pads", "distance between parallel faces"],
     "title": "Trace two faces to Design History",
     "goal": "Find what sets the height of a foot. Does changing its pull also move the underside? Start with the two flat ends of one part.",
     "steps": [
-      "Already picked both flats? Keep them. For practice open Runner from B5h → Read steps → New problem. Choose Top, then Measure → Pick → Faces. Pick the top. Switch to Bottom and pick the underside.",
+      "Keep both picks if you have them. On a foot, choose Top, then Measure → Pick → Faces. Pick the top. Switch to Bottom and pick the underside. Try B5i for a pair you can see from above.",
       "Choose History. Read the two part coordinates in pick order. Compare Spacing with Min. On Runner the first step you see rounds the corners. Does its radius explain the height?",
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],

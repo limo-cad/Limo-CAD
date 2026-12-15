@@ -63,6 +63,14 @@
     "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
   ],
+  "B5i": [
+    "Lower a level cover onto both pads. The left top is at 5 mm, the right at 8. Which cover touches both at once? Point first. Then try A and B.",
+    "Open StepStand. Choose Top, then Measure → Faces. Pick the two pad tops. Use the arrow to move Measure if it covers one. Try History.",
+    "Try tracing the shortest line with one finger. Now move the other finger straight up. Which motion matches the step under a cover?",
+    "A touches on the left and leaves 2 mm of air on the right. B touches both. The shortest line slants 4 across and 3 up. It measures 5.",
+    "Now the right pad rises to 10 mm. The left stays at 5. Pick a cover before lowering it. What floats if you choose the other one?",
+    "A fits this time. B floats 2 mm on the left. Open HighPad. Look for 5 mm of rise even though the shortest distance reads 6.403 mm."
+  ],
   "B5h": [
     "Round the four top edges only. The block grows from 12 to 14 mm. Can a search at 12 still find them? Pick a height after you decide.",
     "Open CAD job from the sheet. Choose Dimensions → Extrude → Show in source. Change the first 12 to 14. Validate, then Run in new design. What stopped?",

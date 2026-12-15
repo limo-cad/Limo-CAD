@@ -252,6 +252,24 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **For a script designer.** Choose **Foot script** on the new problem. You can also use Scripts → Browse examples, search for `raise a part` and open [Move a foot without stretching it](../../../../examples/scripts/lifted-foot.limo.jsonc). Change Plane offset to 9. Leave the search at 6 once. What can that line touch now? Review script → Dimensions → Edge search Z. Change it to 9 and run in a new design. The plane edit in history carried the selected edges with the solid. A literal search in a script asks the question again at a fixed coordinate. Try 19. Four edges can pass the count at the wrong end.
 
+### B5i · A cover for two pads
+
+**Decision.** Choose the step under a rigid cover that rests on both pads with the top level. Bring [the two covers](../output/pdf/a-cover-for-two-pads.pdf) or trace them from the same page. The stand and covers have matching enlargement. Start after picking a face in A2. This can come before A2d. It needs no arithmetic.
+
+**At five.** “I want both feet to land together. Point to where yours will touch first.” Match the outer sides. Hold the top level, lower one paper cover and stop at the first touch. A finger at the gap is an answer. If the child tilts the cover, ask what would happen to a marble on top. A tilting lid could be a good design for a different order. Ask what else would have to change.
+
+**At eight.** “The computer really does say five. Does that settle it?” Let the learner choose before tapping A or B. If they pick five, let them draw the line the tool found. If they pick three, ask which end floats under the other cover. Someone who always takes the smaller number gets the first one right for the wrong reason.
+
+**Hints, one at a time.** Hold a spare strip against the two outside edges to show the direction of travel. If the learner compares the whole heights, cover the part below the lower pad. If the two lines still seem interchangeable, hold a pencil across the nearest corners. Turn it upright without changing its length. Where does its tip end?
+
+**Show me.** In [StepStand](../../../../examples/annie/StepStand.limo), choose Top → Measure → Faces. Pick the left and right pad tops. Use the Measure arrow to move the panel after the first pick. A wrong side gives a right angle. Pick it again to remove only that face. The upper planes sit at 5 and 8 mm. The gap runs 4 mm across. Min joins the closest corners on a diagonal of 5 mm. History keeps both planes visible beside the last pull. The cover needs the 3 mm rise. With A the left pad stops the cover while the right side still has 2 mm to go.
+
+**Test the explanation.** On a separate copy, change Extrude1 from 2 to 3. Before applying it, ask which of the two pads will rise. Their sketches both start on XY. Remeasure. Only the floor of the gap rises. Compare [ThickerBridge](../../../../examples/annie/ThickerBridge.limo) or build the stand in a fresh tab from [the editable script](../../../../examples/scripts/step-stand.limo.jsonc).
+
+**New order.** Put away the key. The left pad stays at 5 mm and the right rises to 10. Ask for the first contact and the reason before giving a hint. Edit Extrude3 or open [HighPad](../../../../examples/annie/HighPad.limo). A now touches both. B leaves 2 mm of air on the left. Min is about 6.403 mm while the rise is 5. A second change can defeat the rule “choose the bigger step this time.” With the right pad at 9, neither included cover works. Sketch a third with a 4 mm step.
+
+**Record on R1.** Keep the first gesture or explanation, the help used and the new decision separate. Tapping both covers or watching Show me counts as a demonstration. Repeating it with help is supported practice. An independent decision needs an unseen order and a reason given before checking. If either version is familiar, change the two levels first. This checks nominal contact only. Flatness, warp and the behavior of a printed cover still need supervised testing.
+
 ### B5g · What stops the pin?
 
 **Decision.** Pick a pin that stops with a graspable end outside and no tip past the other side. Assume a straight centered slide, no friction, an empty path and a flat seat. Accept both, one or neither with a reason. Start after the learner can find the rim and the end of a passage. [Cutouts and three sections](../output/pdf/what-stops-the-pin.pdf) and [editable pins](../../../../examples/annie/guide-ends/README.md#what-stops-the-pin) use the same dimensions.

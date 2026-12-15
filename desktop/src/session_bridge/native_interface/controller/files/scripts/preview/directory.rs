@@ -634,8 +634,10 @@ pub(super) fn paint(
                 rect(x, y, w, question_h - 2.),
                 if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
+                } else if id=="measure_planes" && step==4 {
+                    "A rigid cover must rest level on two pads. Which dimension sets the step underneath?"
                 } else if planes.is_some() {
-                    "Can the shortest line between your two faces run square to both?"
+                    "Can the shortest line meet both of your faces at a right angle?"
                 } else if rim.is_some() {
                     "Widen the hole by 1 mm. Keep both centers and the outside fixed."
                 } else if conflict.is_some() {
@@ -696,7 +698,7 @@ pub(super) fn paint(
                         &format!("plane-bar-{i}"),
                         rect(x, mid - 4., span, 8.),
                         color,
-                        61,
+                        62,
                     );
                 }
                 let text = format!(
