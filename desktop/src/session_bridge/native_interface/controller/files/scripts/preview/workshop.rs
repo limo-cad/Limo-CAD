@@ -23,6 +23,8 @@ mod pin_sections;
 mod plans;
 #[path = "shelves.rs"]
 mod shelves;
+#[path = "trays.rs"]
+mod trays;
 use plans::Browse;
 
 #[path = "spares.rs"]
@@ -355,6 +357,7 @@ pub(super) fn choose(
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
                     "B2b" => step <= 5 && n < 4,
+                    "C3i" => matches!(step, 0 | 4) && n < 6,
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
                     "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
                     "C3g" | "C3h" => step <= 5 && (n <= 2 || (step == 5 && n == 3)),
@@ -831,8 +834,13 @@ fn read_step(
     let zero = h >= 266. && width >= 290. && sheet(i)?.key == "C3h";
     let pins = h >= 266. && width >= 290. && sheet(i)?.key == "B5g";
     let shelves = h >= 266. && width >= 290. && sheet(i)?.key == "B2b";
-    let pad =
-        shelves || pins || walk || zero || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
+    let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
+    let pad = trays
+        || shelves
+        || pins
+        || walk
+        || zero
+        || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
     let size = if strips || guides || disks || pad {
         14.
     } else if h > 280. && w >= 380. {
@@ -865,7 +873,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if shelves {
+    let text_end = if trays {
+        let top = bottom - 114.;
+        trays::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if shelves {
         // Keep the first prediction open. On the solution card label
         // the outcomes only after the learner has tried a wider front.
         let outcome = step == 5 && world.resource::<Library>().pad != 0 && h >= 290.;
