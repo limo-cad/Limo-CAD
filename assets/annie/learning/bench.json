@@ -193,6 +193,11 @@
     ]
   },
   "cards": {
+    "post_circle": {
+      "title": "A complete circle",
+      "observation": "This rim is {diameter} mm across. I get {overall} mm end to end and {stem} mm from the shoulder to the tip.",
+      "action": "The head takes {head} mm. If it rests on the rim, which length belongs in a depth check?"
+    },
     "stem": {
       "title": "Start at the shoulder",
       "observation": "I measured {overall} mm end to end. The wide head takes {head} mm. That leaves {stem} mm from the shoulder to the tip.",

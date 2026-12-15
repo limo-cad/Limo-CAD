@@ -108,7 +108,8 @@ pub(in super::super) struct Reading {
 
 pub(super) fn reading(state: &State) -> Option<Reading> {
     let report = state.report.as_ref()?;
-    let step = state.shoulder.filter(|_| state.rim_trace.is_none());
+    let step = state.shoulder.filter(|_| state.rim_trace.is_none()
+        && matches!(state.selections.as_slice(),[s] if matches!(s.target,MeasurementTarget::Face{..})));
     let (label, value, power) = if let Some(step) = step {
         ("Stem length", step.stem, 1)
     } else {
@@ -213,12 +214,31 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
             MeasurementTarget::Vertex { .. } => "Vertex",
             MeasurementTarget::Center { .. } => "Center",
         };
-        rows.push(Row {
-            label: format!("Selection {} · {kind}", index + 1),
-            value: String::new(),
-            guide: Guide::None,
+        // A shoulder always has a single pick. Use the heading space for
+        // its diameter so both units and all three lengths fit at 175%.
+        let step = state.shoulder.filter(|_| state.rim_trace.is_none());
+        let diameter = p.radius.map(|r| r * 2.);
+        let rim = diameter.filter(|_| {
+            step.is_some()
+                && matches!(
+                    state.selections[index].target,
+                    MeasurementTarget::Edge { .. }
+                )
         });
-        if let Some(step) = state.shoulder.filter(|_| state.rim_trace.is_none()) {
+        if let Some(width) = rim {
+            rows.push(Row {
+                label: "Diameter".into(),
+                value: format_value(width, 1, units, state),
+                guide: Guide::Selection(index),
+            });
+        } else {
+            rows.push(Row {
+                label: format!("Selection {} · {kind}", index + 1),
+                value: String::new(),
+                guide: Guide::None,
+            });
+        }
+        if let Some(step) = step {
             for (i, (label, value)) in [
                 ("Stem length", step.stem),
                 ("Head depth", step.head),
@@ -291,7 +311,9 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         add("Loop length", p.loop_length, 1);
         add("Volume", p.volume, 3);
         add("Radius", p.radius, 1);
-        add("Diameter", p.radius.map(|r| r * 2.), 1);
+        if rim.is_none() {
+            add("Diameter", diameter, 1);
+        }
         for (position, prefix) in [
             (p.position, "Position"),
             (p.center, "Center"),

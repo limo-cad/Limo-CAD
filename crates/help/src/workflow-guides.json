@@ -206,10 +206,10 @@
     "steps": [
       "Open a straight pin with a wide head, such as ShoulderPin in workshop B5g. A guide is 7.25 mm deep. Will the tip stick out?",
       "Choose Measure. Pick one face or circular edge. Read Stem length, Head depth and Overall. Hover a value in a side view to see its span.",
-      "The original is 9.5 mm overall. The 2 mm head stays outside. The 7.5 mm stem projects 0.25 mm past this guide. Around follows the rim."
+      "ShoulderPin measures 9.5 mm overall. Its 2 mm head stays outside. Its 7.5 mm stem reaches 0.25 mm past the guide. Around follows the rim."
     ],
     "fix": "Clear extra picks. Select a face, away from snaps. For a drilled or rounded part, check the actual seat and tip separately. Close Measure to return.",
-    "change": "Both extrusions start on the same plane. On a copy, try 9 mm for Extrude2, measure and undo. Before you try, where will the tip stop?",
+    "change": "In ShoulderPin both extrusions start together. Try 9 mm for Extrude2 on a copy, measure and undo. Where do you predict the tip will stop?",
     "art": "measure_stem",
     "answer": "Now 9 − 2 leaves 7 mm. The tip is 0.25 mm inside if the head seats flat. A real fit also depends on width, tolerances and the seat."
   },
