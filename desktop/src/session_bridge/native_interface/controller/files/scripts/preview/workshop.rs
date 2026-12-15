@@ -158,6 +158,8 @@ impl Sheet {
             "B2b" => &["Sample 1", "Sample 2", "Shelf"],
             "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
             "B5h" if matches!(step, Some(0..=2)) => &["EdgeStart"],
+            "B5h" if step == Some(4) => &["Runner"],
+            "B5h" if step == Some(5) => &["FootA", "FootB"],
             "B5h" => &["EdgeA", "EdgeB"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
             "B5c" => &["Maple", "Cedar"],
