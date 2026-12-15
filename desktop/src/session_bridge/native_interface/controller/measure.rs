@@ -1702,6 +1702,19 @@ pub(crate) fn clear_current(world: &mut World, owner: &DocumentContext) -> Resul
     Ok(json!({"cleared":true}))
 }
 
+/// A tab can outlive its Measure panel. Remember the user's view, not
+/// a temporary comparison whose Back button is about to disappear.
+/// Do not change the live camera while a tab switch can still fail.
+pub(super) fn return_camera(
+    world: &World,
+    owner: &DocumentContext,
+) -> Option<native_viewport::ViewportCamera> {
+    let state = world.get_resource::<State>()?;
+    let angle = state.angle?;
+    (state.visible && state.owner.as_ref() == Some(owner) && angle.current(world))
+        .then_some(angle.before)
+}
+
 fn restore_selection(world: &mut World, owner: &DocumentContext) -> Result<(), String> {
     let state = world.resource::<State>();
     let (_, _, view, _) = native_viewport::interface_view(world);
@@ -1752,6 +1765,7 @@ pub(crate) fn synchronize(
             state.visible = false;
             state.clear();
             state.original = None;
+            state.angle = None;
             state.owner = Some(owner.clone());
         }
         if !state.visible {
