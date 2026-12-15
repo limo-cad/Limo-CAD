@@ -39,6 +39,15 @@
     ]
   },
   {
+    "question": "Which edge counts?",
+    "sheets": ["B5e", "B5d", "A2d"],
+    "prompts": [
+      "Pretend your fingers are a clamp. Where could they go without covering the hole?",
+      "Can the shortest gap be too small while the edge you need has enough room?",
+      "Two gaps tie. If only one gets a mark, how can you check the other?"
+    ]
+  },
+  {
     "question": "Where did my hole go?",
     "sheets": [
       "B3",

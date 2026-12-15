@@ -24,6 +24,10 @@ Read on 12 December 2026. This is a qualitative reading of public accounts of th
 
 The three dated Trustpilot accounts were read in the [company review listing](https://www.trustpilot.com/review/www.synthesis.is?page=2) under the 9 February, 13 January and 4 January 2026 entries. The listing mixes products and moves over time. Only the math-related experiences above informed this comparison.
 
+## What changed in the plate lessons
+
+On 14 December 2026 we rechecked the [UK parent account](https://apps.apple.com/gb/app/synthesis-maths-tutor-for-kids/id6448335635?platform=ipad&see-all=reviews), the [adult trial](https://www.reddit.com/r/homeschool/comments/1hvrsl3/synthesis_math/) and the [provider’s description of adaptation](https://www.synthesis.com/tutor). The first two describe individual experiences. The third describes the product’s promise. None evaluates Annie. In [B5d](../../assets/annie/learning/tutor/shape.md#b5d--move-it-or-shrink-it) a confident learner can go straight to a new order. Sliding a disk farther than necessary is a valid way to clear the strip, followed by a question about the smallest move. In B5e, the same 2 mm reading supports opposite decisions. Ask which edge matters before offering a hint. Do not count repeating the demonstration as transfer.
+
 ## How the teaching choices were checked
 
 Two independent sources support the instructional choices in a more general setting. The US Institute of Education Sciences guide to [elementary mathematics intervention](https://ies.ed.gov/ncee/wwc/PracticeGuide/26) recommends clear mathematical language, explicit instruction, selected representations and number lines. Use a hand, drawing and number for the *same* gap. Ask what each mark stands for. The guide to [organizing instruction](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) recommends alternating worked examples and problem solving, connecting concrete and abstract examples, returning to ideas over time and asking for explanations. Use one example with help and a different job later. Neither guide evaluated Annie or Synthesis.

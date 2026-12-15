@@ -45,6 +45,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
 | [B5b](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) | Can an axle get through a “Through all” hole? | B3 and one rim reading | [Trace and repair the guide](annie-workshop-native.md#where-did-the-axle-stop) |
+| [B5e](../../assets/annie/learning/tutor/shape.md#b5e--which-edge-counts) | Which edge needs the room? | A rim reading | [Decide when a minimum answers the question](annie-workshop-native.md#which-edge-counts) |
 | [B5d](../../assets/annie/learning/tutor/shape.md#b5d--move-it-or-shrink-it) | How can I leave a wider strip? | A hole and its rim | [Try a new center, then a different diameter](annie-workshop-native.md#move-it-or-shrink-it) |
 | [B5c](../../assets/annie/learning/tutor/shape.md#b5c--which-face-stays-put) | Which face can move without closing the path? | A through hole and its start | [Try the same change on both designs](annie-workshop-native.md#which-face-stays-put) |
 | [C1](../../assets/annie/learning/tutor/fit.md#c1) | What can the drawing tell us? | B3 | Give a printed pin room |
@@ -93,7 +94,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, B5d, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, B5d, B5e, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 

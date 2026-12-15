@@ -97,6 +97,16 @@ impl Editor {
             .as_ref()
             .is_some_and(|t| t.showing != View::Input)
     }
+    pub(super) fn displayed_strip(&self) -> Option<f64> {
+        let t = self.trial.as_ref()?;
+        let views = t.result.as_ref()?;
+        let reading = match self.trial_views()? {
+            View::Original => views.original_strip?,
+            View::Trial => views.trial_strip?,
+            View::Input => return None,
+        };
+        Some(reading.width)
+    }
     pub(super) fn trial_views(&self) -> Option<View> {
         self.trial
             .as_ref()
@@ -208,19 +218,19 @@ struct Comparison {
 struct Strip {
     width: f64,
     diameter: f64,
-    ends: Option<[[f64; 3]; 2]>,
+    ends: [Option<[[f64; 3]; 2]>; 2],
 }
 impl Strip {
-    fn mark(self) -> Option<native_viewport::ViewportMeasurementLine> {
-        let [a, b] = self.ends?;
-        let points = [a[0], a[1], a[2], b[0], b[1], b[2]].map(|v| v as f32);
-        if !points.iter().all(|v| v.is_finite()) {
-            return None;
-        }
-        Some(native_viewport::ViewportMeasurementLine {
-            points,
-            color: [1., 0.78, 0.12, 1.],
-            label: Some(format!("{} mm", mm(self.width))),
+    fn marks(self) -> impl Iterator<Item = native_viewport::ViewportMeasurementLine> {
+        self.ends.into_iter().flatten().filter_map(|[a, b]| {
+            let points = [a[0], a[1], a[2], b[0], b[1], b[2]].map(|v| v as f32);
+            points.iter().all(|v| v.is_finite()).then_some(
+                native_viewport::ViewportMeasurementLine {
+                    points,
+                    color: [1., 0.78, 0.12, 1.],
+                    label: None,
+                },
+            )
         })
     }
 }
@@ -256,7 +266,7 @@ fn margin(engine: &AppState, frame: &ViewportModel) -> Option<Strip> {
     };
     let mut sides = 0;
     let mut nearest = f64::INFINITY;
-    let mut ends = None;
+    let mut wall = None;
     for face in &body.faces {
         let Some(plane) = &face.plane else { continue };
         if DVec3::from_array(plane.normal).dot(axis).abs() > 1e-7 {
@@ -276,12 +286,47 @@ fn margin(engine: &AppState, frame: &ViewportModel) -> Option<Strip> {
             return None;
         }
         if d < nearest {
-            ends = report.closest_points;
+            wall = Some(face.id);
             nearest = d;
         }
         sides += 1;
     }
-    (sides == 4).then_some(Strip {
+    if sides != 4 {
+        return None;
+    }
+    // A cylindrical face has a whole family of witnesses. A solver may
+    // choose the far end or a point inside the plate. Measure each actual
+    // rim against the chosen wall and keep only equally short witnesses.
+    let side = wall?;
+    let mut ends = [None; 2];
+    for (slot, key) in ends.iter_mut().zip(
+        body.faces
+            .iter()
+            .flat_map(|f| &f.planar_inner_ring_edge_keys),
+    ) {
+        let Some(edge) = body.edges.iter().find(|e| &e.key == key) else {
+            continue;
+        };
+        let rim = MeasurementSelection {
+            body_id: body.id,
+            occurrence_id,
+            target: MeasurementTarget::Edge { edge_id: edge.id },
+        };
+        let request = MeasurementRequest {
+            selections: vec![rim, pick(side)],
+        };
+        let Ok(review) = engine.prepare_measurement_review(&request) else {
+            continue;
+        };
+        let Ok(check) = review.inspect() else {
+            continue;
+        };
+        let result = check.report();
+        if result.distance.is_some_and(|d| (nearest - d).abs() < 1e-6) {
+            *slot = result.closest_points;
+        }
+    }
+    Some(Strip {
         width: nearest,
         diameter: 2. * cyl.radius,
         ends,
@@ -406,7 +451,7 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         comparison.original_strip
     };
     let guides = ViewportPreview {
-        trial_measurements: Some(Arc::new(strip.and_then(Strip::mark).into_iter().collect())),
+        trial_measurements: Some(Arc::new(strip.into_iter().flat_map(Strip::marks).collect())),
         ..Default::default()
     };
     native_viewport::apply_interface_preview(world, &image.session_id, guides)?;

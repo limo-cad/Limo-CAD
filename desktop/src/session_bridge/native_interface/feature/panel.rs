@@ -248,6 +248,7 @@ fn synchronize_owned(
         .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
     let can_try = edit.is_some();
     let views = edit.and_then(super::Editor::trial_views);
+    let showing_strip = edit.and_then(super::Editor::displayed_strip);
     let trial = edit
         .and_then(super::Editor::trial_lines)
         .map(<[String]>::to_vec);
@@ -487,6 +488,17 @@ fn synchronize_owned(
             )?;
         }
         y += 34.;
+        let strip_readout = showing_strip.map(|width| {
+            format!(
+                "{} · Nearest side {} mm",
+                if which == View::Trial {
+                    "Trial"
+                } else {
+                    "Original"
+                },
+                super::trial_number(width)
+            )
+        });
         let value = match which {
             View::Input => "Compare in place. Your edit stays open.",
             View::Original => "Original · Switch to trial for OK",
@@ -499,7 +511,7 @@ fn synchronize_owned(
             "trial-view",
             body,
             camera,
-            value,
+            strip_readout.as_deref().unwrap_or(value),
             node(0., y - state.scroll, inner, 22.),
             theme,
             &assets,
