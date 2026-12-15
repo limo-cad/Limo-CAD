@@ -62,7 +62,8 @@ pub(super) fn discuss(
     current.job = None;
     current.status = "";
     current.topic = topic;
-    current.auto_read = topic.is_some() && !matches!(topic, Some(Topic::Write | Topic::Order));
+    current.auto_read =
+        topic.is_some() && !matches!(topic, Some(Topic::Write | Topic::Order | Topic::Recap(_)));
     if !local {
         annie_tutor::requested_question(world, &action.context, topic);
     }
@@ -350,6 +351,25 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
     if let Some(topic) = v.topic {
         let ask = |topic| Annie(Discuss(Some(topic)));
         match topic {
+            Topic::Recap(page) => {
+                use annie_tutor::recap::Page as Review;
+                let show = |page| ask(Topic::Recap(page));
+                let mut previous = vec![("Prediction", show(Review::Prediction))];
+                if v.has_reading {
+                    previous.push(("Reading", show(Review::Reading)));
+                }
+                rows.push(previous);
+                rows.push(vec![
+                    ("Follow-up", show(Review::FollowUp)),
+                    ("New case", show(Review::Case)),
+                ]);
+                let mut end = Vec::new();
+                if page == Review::Case {
+                    end.push(("See answer", show(Review::Compare)));
+                }
+                end.push(("Back to task", Annie(Discuss(None))));
+                rows.push(end);
+            }
             Topic::Quote => {
                 if v.can_build {
                     rows.push(vec![("Build in Creative", Annie(BuildOrder))]);
@@ -448,6 +468,17 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         });
     }
     let open = |id: &'static str| NativeCommand::File(files::FileCommand::OpenExample(id.into()));
+    if v.explanation.is_some() && !v.interrupted {
+        if !actions.is_empty() {
+            rows.push(std::mem::take(&mut actions));
+        }
+        actions.push((
+            "First choices",
+            Annie(Discuss(Some(Topic::Recap(
+                annie_tutor::recap::Page::Prediction,
+            )))),
+        ));
+    }
     if let Some(id) = v.next_lesson {
         actions.push(("Next lesson", open(id)));
     }

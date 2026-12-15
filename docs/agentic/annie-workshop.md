@@ -78,6 +78,10 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 
 **Guided lessons.** A1, A2, B1, B2, B2b, B3, B4, B5, C1, C2, C3, C3b and F1 use Annie’s voice or captions. Turn on **Annie**. Leave **Connect Grok** alone. Open **Learn** or choose the script, then **Run in new design**. Invite a prediction before any edit. After the CAD check, Annie offers another two-choice question and a hint on retry. Finish that question to advance with **Next lesson**. For a local explanation choose **Why?**, then **Back**. Save the new example for a separate attempt. In A1, **Show me** moves the practice camera. In F1 it shows the lid from above and opens Inspect. You run the check. Close any separate demonstration before working on your design. A demonstration may teach a single skill on a different part.
 
+**First choices.** At the end of a guided check, choose **First choices** before moving on. **Prediction**, **Reading** where present and **Follow-up** keep the first pick even after a retry. A question or a request for Show me appears only on picks made afterward. That tells you what the app was asked to do. Ask the learner what helped. A button cannot tell who decided or why. Use **Read aloud** if wanted. **Back to task** keeps the finished design.
+
+**New case** changes the problem. Let one person point, act or explain and the other challenge the rule before pressing **See answer**. Record the reason and any help on R1. Seeing the answer makes further attempts on that case supported practice. This local review awards no marks and does not record a child’s identity. Keep a paper note before leaving the lesson if you need a lasting record.
+
 **Other cards.** C4 uses a script that checks its own results. A parent leads the remaining activities. Keep originals intact. Save a separate design for each experiment. Before trying a different target, choose **End lesson** or **End practice** in the guided tab, then work on a copy.
 
 ## How to tell what a learner learned

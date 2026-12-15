@@ -7,6 +7,7 @@ pub(super) mod ladder;
 pub(super) mod pins;
 mod pose;
 mod questions;
+pub(super) mod recap;
 pub(crate) use assessment::Topic;
 pub(super) use assessment::{checked_extrusion, mm};
 pub(super) use assessment::{discuss, feedback, Evidence};
@@ -71,6 +72,7 @@ struct Support {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 struct Attempt {
+    option: usize,
     correct: bool,
     revision: u64,
     support: Support,
@@ -150,7 +152,7 @@ pub(super) fn requested_demo(world: &mut World, owner: &DocumentContext) {
 pub(super) fn requested_question(world: &mut World, owner: &DocumentContext, topic: Option<Topic>) {
     if !matches!(
         topic,
-        None | Some(Topic::Menu | Topic::Write | Topic::Order)
+        None | Some(Topic::Menu | Topic::Write | Topic::Order | Topic::Recap(_))
     ) && active(world, owner).is_some()
     {
         world.resource_mut::<Lesson>().support.question_requested = true;
@@ -406,6 +408,7 @@ pub(super) fn answer(
     };
     let mut lesson = world.resource_mut::<Lesson>();
     let attempt = Attempt {
+        option: index,
         correct,
         revision: receipt.revision,
         support: lesson.support,

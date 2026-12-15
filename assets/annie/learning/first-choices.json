@@ -1,0 +1,125 @@
+{
+  "prediction": "First prediction",
+  "reading": "First reading",
+  "transfer": "First follow-up",
+  "picked": "{prompt} First pick · {pick}",
+  "same": "That matched. What convinced you?",
+  "changed": "Later you chose “{other}”. What changed your mind?",
+  "support": [
+    "",
+    "After a question.",
+    "After a Show me request.",
+    "After a question and a Show me request."
+  ],
+  "freshTitle": "Try a fresh case",
+  "checkTitle": "Compare your reasons",
+  "fresh": {
+    "A1": {
+      "before": "Matching bases, different heights. Outlines from Top?",
+      "after": "Which view shows the step height?",
+      "setup": "Face two boxes square on. Same width and height, one deeper. Same scale in Front.",
+      "ask": "Will their outlines differ? Point to a view that would settle it.",
+      "check": "The front outlines match. Look down from Top or along the width from a side.",
+      "stretch": "Point to the dimension that reappears. Could a shadow have fooled us?"
+    },
+    "A2": {
+      "before": "Which can you hold by its thickness?",
+      "after": "Which door takes the parcel flat, 20 wide and 8 high?",
+      "setup": "Block, 28 × 12 × 8 mm. A straight tunnel is 10 mm wide and 13 mm high.",
+      "ask": "Send the long end in first. Would rolling it a quarter turn help? Show me.",
+      "check": "Yes. Roll about the long axis. Now 8 runs across and 12 goes up.",
+      "stretch": "Would 10 wide and 11 high still work with either flat side down?"
+    },
+    "B1": {
+      "before": "Double the height but keep the same footprint?",
+      "after": "Which step sets a rail’s length if you sketch its end?",
+      "setup": "On Front, sketch a tunnel end. Pull it toward you. You need more height but the same length.",
+      "ask": "Pull farther or edit the outline? Point to the size.",
+      "check": "Edit the end sketch to raise its roof. The pull controls the tunnel length.",
+      "stretch": "Turn the sketch flat on the floor. Which size would a vertical pull change now?"
+    },
+    "B2": {
+      "before": "Widen a lid with Equal. What happens to the side?",
+      "after": "A square today. Must its sides keep growing together?",
+      "setup": "Two window sketches look square. You widen one and its height grows too.",
+      "ask": "Does that prove the sketch uses Equal? How could you find out?",
+      "check": "A formula can do that too. Open the sketch and look at the relation and the driving sizes.",
+      "stretch": "Set height to twice the width. How could you tell that rule from Equal?"
+    },
+    "B2b": {
+      "before": "Widen the shelf to 27 mm. How deep will it be?",
+      "after": "Turn the 27 × 25 shelf. Will a 26 mm door still close?",
+      "setup": "A lid is 24 mm wide and 16 deep. A formula keeps their sum at 40 mm. Make it 27 wide.",
+      "ask": "Will it still cover a 15 mm deep opening? Keep the edges lined up.",
+      "check": "No. The formula leaves 13 deep. It would cover 15 if the depth had stayed 16.",
+      "stretch": "Give a width that keeps at least 15. Which rule should this lid keep?"
+    },
+    "B3": {
+      "before": "Widen a through hole. Which size changes?",
+      "after": "From 4 to 6 mm, same center. Loss on each side?",
+      "setup": "A round hole grows from 8 to 12 mm across. Keep the leftmost point fixed.",
+      "ask": "Trace the center and the right rim. Do they move the same amount?",
+      "check": "The center moves 2 mm right. The right rim travels all 4 mm.",
+      "stretch": "What has to move if you keep the center fixed instead?"
+    },
+    "B4": {
+      "before": "More rim, same pin. What could we change?",
+      "after": "With the pin fixed, how can we add rim on the left?",
+      "setup": "A hole is 6 mm across. Its center sits 5 mm from the left edge. Keep the hole fixed.",
+      "ask": "Can we leave 3 mm of material there? You may change the outside.",
+      "check": "There are 2 mm now. Add at least 1 mm on the left.",
+      "stretch": "Which edge would you move if the support were on the right?"
+    },
+    "B5": {
+      "before": "Just before Hole1. What if you step forward?",
+      "after": "CAD refused the change. How do we keep the good hole?",
+      "setup": "A pocket vanishes when you roll back. You step forward and the pocket returns.",
+      "ask": "Should we cut a second pocket? What did the first check tell us?",
+      "check": "No. The step still exists. The marker showed an earlier stage of the part.",
+      "stretch": "What would you check next if stepping forward showed an error instead?"
+    },
+    "C1": {
+      "before": "It slides in one print. Must it slide in the other?",
+      "read": "Which span across the opening compares with a 6 mm pin?",
+      "after": "Two pins, two guides. One sticks. What caused it?",
+      "setup": "Two pins slide in the blue guide. Both stick in the red guide. Same direction and setup.",
+      "ask": "Which would you inspect first? What could still fool us?",
+      "check": "Start with the red guide. Check its opening, bend and alignment.",
+      "stretch": "The swap narrows the search. What would you measure before blaming its diameter?"
+    },
+    "C2": {
+      "before": "Push the axle to the wall. Total spare width?",
+      "read": "Compass tips from center to rim. How far apart?",
+      "after": "10 mm axle, 0.2 mm extra in all. Which opening?",
+      "setup": "A 5 mm rod touches one side of a 5.6 mm round hole. Look straight down the rod.",
+      "ask": "Point along the line through both centers. Is there 0.3 mm on both sides?",
+      "check": "No. Along that diameter the gaps are zero and 0.6 mm.",
+      "stretch": "How much on each side if you move it to the center?"
+    },
+    "C3": {
+      "before": "Which changes the layers we print?",
+      "after": "It slides. We have a wiggle limit. What next?",
+      "setup": "A short ring slides along a pin. A long guide with the same nominal bore sticks halfway.",
+      "ask": "What would you test before making the opening bigger?",
+      "check": "Check the full path and alignment. Try a second long guide with the same setup.",
+      "stretch": "A long guide touches more of the pin at once. How could you check for a bend?"
+    },
+    "C3b": {
+      "before": "Which tunnel has a roof over empty space?",
+      "after": "Tip the block back flat. Which hole gets a roof?",
+      "setup": "A block has two parallel holes. Stand one hole straight up in the slicer.",
+      "ask": "Which hole now has a horizontal roof? Point along both axes.",
+      "check": "Neither. Both axes moved together and now point up.",
+      "stretch": "What if the axes were at right angles? Check the sliced layers."
+    },
+    "F1": {
+      "before": "Each pin fits a hole. Must the pair fit?",
+      "read": "Two solids share space. What do we call that?",
+      "after": "The miss is toward the top. Stretch the hole which way?",
+      "setup": "Pins 21 mm apart, holes 20 mm apart, center to center. Allow 0.2 mm per side.",
+      "ask": "Center pin one. Would a thinner lid fix the sideways miss? Keep the pins upright.",
+      "check": "No. Pin two is 1 mm off center. Thinning the lid leaves the sideways miss.",
+      "stretch": "Point to the spacing you would change. How would you check both pairs?"
+    }
+  }
+}
