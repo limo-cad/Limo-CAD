@@ -6,7 +6,7 @@
 
 **Enlarge sheet** shows the same artwork at reading size. Use **Move down** and **Move up**, the wheel over the paper, or Page Down and Page Up to read overlapping sections. **Whole sheet** or Escape returns to the page with printing and the CAD copies. Enlarging the page leaves its PDF scale unchanged.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, C3f, D1, D1b, D1c, D1d, D1e, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, C3f, D1, D1b, D1c, D1d, D1e, D1f, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 

@@ -91,6 +91,15 @@
     ]
   },
   {
+    "question": "Which hinge will fit?",
+    "sheets": ["D1f", "D1e", "D1c"],
+    "prompts": [
+      "Hold your hand like a lid. Could the gate swing below it? Point where it might catch.",
+      "Keep the old hole. Now raise the lid. What might change your choice?",
+      "Both clear the post. Who will check the lid, the support and the catch?"
+    ]
+  },
+  {
     "question": "Can the gate swing?",
     "sheets": ["D1e", "D1d", "D1b"],
     "prompts": [

@@ -175,6 +175,14 @@
     "The maker needs at least 0.04 mm at every wall. Compare LidD with LidE. Would you bet on the bigger holes? Choose before checking both copies.",
     "D shares 0.20 mm and keeps 0.05 mm at each tight spot. E has bigger holes but uses all its room. Try a 0.06 mm order. Which parts would you change?"
   ],
+  "D1f": [
+    "Slide a card down to the 12 mm line. The pin may move. Keep the quarter turn and at least 0.5 mm of air by the post and under the lid. Which arm fits?",
+    "Open SideShift and AlongPin as copies. In Assembly, use the pencil by Gate. Choose Offsets, Halfway and Check gap. Where is the lid in this check?",
+    "The lid is only on paper. Hold the card at 12 mm. Trace the top of each arm. Which one would push through the card?",
+    "SideShift moves the pin 13 mm. Its arm is 8 mm high, leaving 4 mm above. AlongPin clears the post too, but its top is at 17 mm. Cancel the preview.",
+    "The lid is now at 18 mm. The pin must use the old hole. Do you keep your pick? Point to the space that decides it and show where the pin goes.",
+    "AlongPin stays over the hole. At Halfway it has 1 mm below the arm and 1 mm above it. What if the old hole and the 12 mm lid both have to stay?"
+  ],
   "D1e": [
     "Hold the circles together. Which gate could swing all the way without bumping its post? Trace the turn with your finger before trying the loose arm.",
     "Open Gate. In Assembly → ASSEMBLY, use the pencil by Gate. Choose Offsets. Try min, then Check gap. Try max and check again. Which angle next?",
