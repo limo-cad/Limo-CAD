@@ -835,6 +835,9 @@ fn button(
             Choice::Pad(_, _, 0) => "See the plan without a link".to_owned(),
             Choice::Pad(_, 0 | 2, 1) => "Look from the side".to_owned(),
             Choice::Pad(_, _, 1 | 2) => format!("See {label} from the side"),
+            Choice::Pad(_, _, 5) => "Lay the link flat".to_owned(),
+            Choice::Pad(_, _, 6) => "Aim at the second dot".to_owned(),
+            Choice::Pad(_, _, 7) => "Turn the link upright".to_owned(),
             _ => format!("Try the {label} link"),
         }
     } else if matches!(choice, Choice::Sample(_, _)) {
@@ -982,8 +985,8 @@ fn read_step(
         prompt
     };
     let text_end = if links {
-        let top = bottom - 114.;
-        link_orders::paint(world, widgets, camera, [left, top, width], i, step)?;
+        let top = bottom - (h - 148.).clamp(114., 152.);
+        link_orders::paint(world, widgets, camera, [left, top, width, bottom], i, step)?;
         top
     } else if swaps {
         let top = bottom - 114.;
