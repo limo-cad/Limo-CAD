@@ -192,6 +192,22 @@ All lengths are mm. Widening a hole by 1 mm takes 0.5 mm from each strip. Taking
 
 **Hand over CartWheel.** Before giving clues, ask for a 7 mm hole and at least 2.6 mm of material around it. LowWheel leaves 2.5. The centered 12.3 mm CartWheel leaves 2.65 after editing. Ask the learner to show a reading that could overturn the answer. Later, try a 14 mm disk with the hole 1 mm off center. Can it take the same order? Only 2.5 mm remains. Record the initial reason and any help on R1. Keep a demonstration, supported practice and an independent check separate. If the solution was visible, leave independent transfer open for a fresh part.
 
+### C2f · Room for a mounting pad
+
+Use after C2c or once a learner can compare a bore with a pin and read a mass estimate. Put away the earlier designs. In [this order](../output/pdf/room-for-a-mounting-pad.pdf) a new 6.15 mm pin must have 0.2 to 0.4 mm total gap. The guide needs at least 8 mm of bore length along the pin. Both solid ABS estimates must stay at or below 4.80 g. Ask “Which guide would you put on my cart? You can send both back.”
+
+**Point or act.** Make two paper loops the same way around, one shorter along a finger. Keep the finger still and slide each loop over it. Ask “Which covers more of my finger?” A partner can read the numbers. Let a learner point to a plate or cross their arms to reject both. Leave the pad aside for now.
+
+**Predict before checking.** If someone picks the lighter plate, ask how far the pin travels inside it before coming out. If they use the small hole for the pin, invite them to lay a 6.15 mm span beside a 3 mm span. If they halve the gap, slide the pin against a wall. How much room collects on the other side? If they object to a second hole, ask what it might weaken or get in the way of. Save that objection.
+
+**Show me.** Open [Reed](../../../../examples/annie/mass/Reed.limo) and [Pebble](../../../../examples/annie/mass/Pebble.limo) from **Try in CAD**. Use Top and measure an inner rim. Both center bores leave 6.45 − 6.15 = 0.30 mm. Compare the two flat ends. Reed guides for 7.8 mm. Pebble guides for 8 mm. For each Body1 use **Compare mass** with the two Generic ABS records and a 4.80 g ceiling. At 1060 and 1040 kg/m³ Reed gives about 4.691 and 4.602 g. Pebble gives 4.751 and 4.661 g. Only Pebble meets all three rules. Save no changes to the examples.
+
+**Change the order.** The guide may now be 7.8 mm long. A square pad needs solid support everywhere underneath. Center the 8 mm square 5 mm in from both the left and bottom edges. Trace it or have an adult cut it out. Cover both drawings in turn, lift the pad and look again. The extra hole is hidden directly underneath it. Reed works. Keep the gap and mass rules. Ask “What if we still need all 8 mm?” Neither stock plate does the job.
+
+**Try a repair.** Let the learner draw a change first. On a fresh Pebble, edit Hole2. Its start face uses the plate center as zero. Leave Position V at −5 mm. Try changing Position U from −10 to 10 mm. The new center should be 25 mm from the left, 5 mm from the bottom. Predict whether the mass changes. Inspect both ends before accepting. Removing the same cylinder in clear material leaves the same volume. Check for two separate openings on both faces, a 6.45 mm guide, 8 mm thickness and both masses. Save a new file. Other layouts count if the checks hold.
+
+**Fresh order.** Put a second identical pad 5 mm in from the right and bottom. Ask for an independent proposal before offering help. The last repair now fails. A hole 5 mm in from the left and **top** clears both pads. A different idea can work too. Record a demonstration, a prompted repair and an independent attempt separately. These estimates cannot settle stiffness, actual fit or printed mass. Before accepting a physical part, involve an adult and record printer, material, settings, orientation, measured mass and a supervised fit check.
+
 ### C2e · Will the bird bump its head?
 
 Use C2d or show how a flat card follows a disk that turns around its hole. Keep the axle fixed. Imagine the card stays level and always rests on the disk. The toymaker has already allowed space for the bird and card thickness. The marked stop is the limit for the **bottom** of the card. It must always stay below 7.6 mm above the axle. The bird needs at least 2 mm of rise.
