@@ -885,8 +885,8 @@ fn execute(
     command: FileCommand,
 ) -> Result<Value, String> {
     if let FileCommand::ReviewScript(generation) = command {
-        if !can_review_script(world, *generation)
-            || super::presentation::review_source(world, &action.context) != Some(*generation)
+        if !can_review_script(world, generation)
+            || super::presentation::review_source(world, owner) != Some(generation)
         {
             return Err(
                 "This script or document changed. Open Scripts to review the current draft.".into(),
