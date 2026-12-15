@@ -14,6 +14,7 @@ use annie_tutor::{Progress, Step, Topic};
 mod bench;
 #[path = "annie_panel.rs"]
 mod panel;
+pub(super) use bench::hinge_copy;
 pub(crate) use bench::Local;
 pub(super) fn answering_joint(world: &World) -> bool {
     bench::answering_joint(world)
@@ -148,7 +149,7 @@ struct Card {
 #[derive(PartialEq, Clone, Copy)]
 struct SweepControls {
     show_timing: bool,
-    plan: Option<bool>,
+    plan: Option<(&'static str, bool)>,
     generation: u64,
     before: bool,
     flag: bool,
@@ -462,11 +463,11 @@ pub(crate) fn reduce(
     }
     if command == Command::BuildDrives {
         if !bench::displayed(world).is_some_and(|(_, _, page)| page == Local::PlanDrives) {
-            return Err("Review the slide plan first".into());
+            return Err("Review the motion plan first".into());
         }
         let plan = assembly::sweep(world, &receipt.owner, receipt.revision)
             .as_ref()
-            .and_then(annie_creative::drive::Brief::read)
+            .and_then(annie_creative::motion_brief)
             .ok_or("The sweep changed. Check it again.")?;
         assembly::reduce(
             world,
@@ -478,9 +479,14 @@ pub(crate) fn reduce(
         )?;
         world.remove_resource::<bench::Session>();
         world.resource_mut::<Interaction>().reset();
-        annie_creative::plan_drives(world, receipt, plan);
+        let hinge = matches!(plan, annie_creative::Brief::Hinge(_));
+        annie_creative::plan_motion(world, receipt, plan);
         handle.request_redraw();
-        return Ok(json!({"creative":true,"slide_drives":true}));
+        return Ok(if hinge {
+            json!({"creative":true,"hinge_layouts":true})
+        } else {
+            json!({"creative":true,"slide_drives":true})
+        });
     }
     let revision = receipt.revision;
     let rejected = world
@@ -1350,7 +1356,10 @@ impl State {
                     show_timing: *page == Local::TripResult
                         && !study.stop_first
                         && study.report.first_flag.is_some(),
-                    plan: answers.plan.as_ref().map(|_| *page == Local::PlanDrives),
+                    plan: answers
+                        .plan
+                        .as_ref()
+                        .map(|(label, _)| (*label, *page == Local::PlanDrives)),
                     generation: study.generation,
                     before: study.report.previous_sample.is_some(),
                     flag: study.report.first_flag.is_some(),

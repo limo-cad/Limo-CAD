@@ -160,11 +160,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             } else {
                 ("Trip result", Annie(Here(Local::TripResult)))
             }];
-            if let Some(reviewed) = sweep.plan {
+            if let Some((label, reviewed)) = sweep.plan {
                 trip.push(if reviewed {
                     ("Build in Creative", Annie(BuildDrives))
                 } else {
-                    ("Plan two drives", Annie(Here(Local::PlanDrives)))
+                    (label, Annie(Here(Local::PlanDrives)))
                 });
             }
             rows.push(trip);

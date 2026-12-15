@@ -11,11 +11,15 @@ mod cart;
 #[path = "annie_drive.rs"]
 pub(super) mod drive;
 
+#[path = "annie_hinge.rs"]
+pub(super) mod hinge;
+
 #[derive(Clone, Copy, PartialEq)]
-enum Brief {
+pub(super) enum Brief {
     Wheel(order::Brief),
     Cam(order::Cam),
     Drive(drive::Brief),
+    Hinge(hinge::Brief),
 }
 #[path = "annie_order.rs"]
 pub(super) mod order;
@@ -249,6 +253,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
         }
         match brief {
             Brief::Drive(plan) => return plan.studies(snapshot),
+            Brief::Hinge(plan) => return plan.studies(snapshot),
             Brief::Cam(cam) => return cam.studies(),
             Brief::Wheel(_) => {}
         }
@@ -482,8 +487,14 @@ pub(super) fn plan_cams(world: &mut World, receipt: DocumentReceipt, plan: order
     start(world, receipt, Brief::Cam(plan));
 }
 
-pub(super) fn plan_drives(world: &mut World, receipt: DocumentReceipt, plan: drive::Brief) {
-    start(world, receipt, Brief::Drive(plan));
+pub(super) fn motion_brief(s: &assembly::Sweep<'_>) -> Option<Brief> {
+    drive::Brief::read(s)
+        .map(Brief::Drive)
+        .or_else(|| hinge::Brief::read(s).map(Brief::Hinge))
+}
+
+pub(super) fn plan_motion(world: &mut World, receipt: DocumentReceipt, plan: Brief) {
+    start(world, receipt, plan);
 }
 
 fn start(world: &mut World, receipt: DocumentReceipt, order: Brief) {
