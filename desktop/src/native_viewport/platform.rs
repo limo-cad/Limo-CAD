@@ -3496,7 +3496,23 @@ fn draw_cad_gizmos(
     }
 
     let trial = preview.value.trial_measurements.as_ref();
-    for line in trial.unwrap_or(&state.measurement_lines).iter() {
+    // The two measured segments run on opposite rims. Follow the
+    // camera when the plate turns over without disturbing the live picks.
+    let eye = Vec3::from_array(camera.camera.position);
+    let nearest = trial.and_then(|spans| {
+        spans.iter().min_by(|a, b| {
+            let distance = |p: &ViewportMeasurementLine| {
+                eye.distance_squared(Vec3::from_slice(&p.points[..3]))
+            };
+            distance(a).total_cmp(&distance(b))
+        })
+    });
+    let lines = if trial.is_some() {
+        nearest.map_or(&[][..], std::slice::from_ref)
+    } else {
+        state.measurement_lines.as_slice()
+    };
+    for line in lines {
         let start = Vec3::from_slice(&line.points[..3]);
         let end = Vec3::from_slice(&line.points[3..]);
         if start.is_finite() && end.is_finite() {
@@ -3508,15 +3524,15 @@ fn draw_cad_gizmos(
         }
     }
     let mut points = state.measurement_points.as_slice();
-    if let Some(measured) = trial {
-        for line in measured.iter() {
+    if trial.is_some() {
+        for line in lines {
             for p in line.points.as_chunks::<3>().0 {
                 draw_screen_dot(
                     &mut direct_pick_feedback,
                     Vec3::from_array(*p),
                     camera.camera,
                     *viewport,
-                    5.,
+                    3.5,
                     rgb(palette.0.edge_selected),
                 );
             }

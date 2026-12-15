@@ -220,6 +220,20 @@ After locating a hole in B3 and reading a rim in A2, choose **Help → Annie’s
 
 **Fresh challenge.** On a different bracket the hole must be 6 mm across and 7 mm from the left. Its center is also 5 mm from the **top**. Ask first about the left strip alone, then about 4 mm on every side. The left has 4 mm, the top only 2. Which way could you move without breaking the left rule? If the other edges are distant, move down at least 2 mm. A nearest-side reading alone does not name the side. Check the named face with Measure. Record the prediction, pointing or explanation, help used and independent follow-up separately on R1. Watching the example is a demonstration. A prompted retry is supported practice.
 
+### B5e · Which edge counts?
+
+After one rim reading, open **Help → Annie’s workshop → By question → Which edge counts?** or the [sheet](../output/pdf/which-edge-counts.pdf). Start with a question you can disagree about. “I found a place where there’s only 2 mm left. Does that mean we have to move the hole?” Accept “Where is the clamp?” as a good answer. The clamp needs a clear 4 mm strip along whichever edge we choose, including the point nearest the hole.
+
+**At five.** On [Corner](../../../../examples/annie/print/Corner.limo) trace the left edge in the drawing. Lay a strip of scrap paper there. Mark it from the edge to where the circle just starts. That is the 4 mm we need on this enlarged drawing. Turn your paper a quarter turn and try the top edge. Let the learner point to the overlap or push your paper away. Which way could the circle move? If they point to the cross, ask them to show the first place their finger would fall through the hole.
+
+**At eight.** Before touching a control, sketch the smallest move that clears both edges without changing the diameter or the left gap. The center is 7 mm from the left and 5 mm from the top of the drawing. Ask “How much of that is already hole?” If they subtract all 6 mm, trace a diameter with two fingers from the center outwards and lift one finger.
+
+**Show me.** Half of 6 is 3. The left strip is 7 − 3 = 4 mm. The top strip is 5 − 3 = 2 mm. Move down 2 mm. In Design History double-click Hole1. Leave U at −23 and change Position V from 15 to 13. Click **Try rebuild**, then compare **Original solid** and **Trial solid**. On [Lower](../../../../examples/annie/print/Lower.limo) the center is at (7, 33) on a 60 × 40 mm plate. Both strips are 4 mm. The marker can show either one. Ask for another way to check the other side. Use **Hide trial → Cancel** to return to the start. No volume change can tell you which edge is closer.
+
+**A different order.** Cover the first example. Give a fresh [Latch](../../../../examples/annie/print/Latch.limo) with a bottom rail. “Someone says the 2 mm reading means we have to move the hole. Do you agree?” Take a reason before helping. The 8 mm hole has a 4 mm radius. Its center is 6 mm from the right and 8 mm from the bottom. The bottom strip is 4 mm and meets this order. The right strip is only 2 mm. In Top view measure from the circular rim to each straight edge separately. Moving the rail to the right invalidates the first choice. Ask for a repair if the rail must stay there. A shift of 2 mm to the left leaves both strips 4 mm wide.
+
+**What would change my mind?** A learner who wants more room may be thinking about printing or strength. Ask what must be tested to support the extra requirement. This is a nominal drawing check. Record the prediction and reason on R1. Keep demonstration, hinted work and an independent decision separate. A learner who has already seen Latch can try a mirrored drawing with a different rail. A rehearsed answer to the same order is practice.
+
 ### B5c · Which face stays put?
 
 **Decision.** The maker wants a guide that can get thicker without stopping the axle. Start after checking one through hole. [Maple](../../../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../../../examples/annie/guide-ends/Cedar.limo) both begin at 30 × 20 × 10.5 mm. Each has a straight Ø8.3 mm opening at X 15, Y 10. Both fit the first drawing. You can pick neither. Ask which face the maker will move.

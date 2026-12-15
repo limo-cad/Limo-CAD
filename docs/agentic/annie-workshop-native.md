@@ -6,7 +6,7 @@
 
 **Enlarge sheet** shows the same artwork at reading size. Use **Move down** and **Move up**, the wheel over the paper, or Page Down and Page Up to read overlapping sections. **Whole sheet** or Escape returns to the page with printing and the CAD copies. Enlarging the page leaves its PDF scale unchanged.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, B5d, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, C3f, D1, D1b, D1c, D1d, D1e, D1f, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, B5d, B5e, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, C3f, D1, D1b, D1c, D1d, D1e, D1f, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -35,6 +35,12 @@ In **B2b → Read steps → New problem** try the third sample only after making
 In **B2c** choose [the record sheet](../../assets/annie/learning/output/pdf/would-you-send-it.pdf) or **Read steps**. Open the four [door studies](../../examples/annie/cupboard/README.md) in separate tabs. In Top view the closed door runs across the far end of the shelf. The dark wall line on paper marks Y = 0. The CAD file contains only the shelf and door. Check Body1 in Measure and both parts in **Assembly → Inspect → Check current**. Write down which order you used. A clearance result alone cannot tell you the front width.
 
 Try changing one dimension in **Box stock** on a copy of C. Keep **Closed door** fixed. Check the whole order before and after. A second customer needs a different depth. For D, put the first order away and decide afresh. A drawing of a moving door would need hinge and travel information.
+
+## Which edge counts?
+
+In **B5e → Read steps** open **Corner**. Compare the left and top edges in the [drawing](../../assets/annie/learning/output/pdf/which-edge-counts.pdf). On a copy change only **Hole1 → Position V**, then **Try rebuild**. Alternate between **Original solid** and **Trial solid**. The marker locates one shortest distance. Does the edge you care about have a different distance? Choose **Hide trial** and **Cancel**. Check the circular rim and a single outer edge with Measure on the unedited copy. Repeat for the other edge.
+
+**Show me** offers Lower. Skip straight to **New problem** to try Latch without that demonstration. Check the rail on the bottom, then move the requirement to the right. The rail is on paper. CAD checks the model’s geometry.
 
 ## Move it or shrink it?
 

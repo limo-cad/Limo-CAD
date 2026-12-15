@@ -8,6 +8,8 @@
 
 **C3e · Same circle, same order?** CirclePage and WheelPage are editable parts with drawing sheets. In Drawing, follow the arrow to the hole in the block or the outer rim on the wheel. Predict the allowed widths before changing Dimension type. Check both ends. Try Reset annotation or Keep limits. Save a separate copy. The labels are drawing exercises, not inspection reports.
 
+**B5e · Which edge counts?** On Corner try changing only Position V in Hole1 to leave 4 mm from the rim to both edges in the [top view](../../../assets/annie/learning/output/pdf/which-edge-counts.pdf). Compare with Lower. For a new job open Latch. The rail needs a 4 mm strip along the bottom edge alone. Would moving the hole help? All three plates are editable. The clamp and rail are paper requirements.
+
 **B5d · Move it or shrink it?** Start with mount.limo from the kit or open mount in the workshop. Keep the hole 10 mm wide and leave 4 mm at the left edge. Try a position in Hole1 before opening Shifted. Now keep the old center 8 mm from the left and try either [paper disk](../../../assets/annie/learning/output/pdf/move-it-or-shrink-it.pdf). Open Smaller to compare. Which choice would still let the old pin line up?
 
 **B5c · Which face stays put?** Maple and Cedar are two separate edits of GuideB. Their names identify designs. Both are 10.5 mm thick, with a centred Ø8.3 mm passage. Try adding 1 mm at the top of each and check where the axle stops. Keep a fresh pair for the bottom change. These are CAD examples.

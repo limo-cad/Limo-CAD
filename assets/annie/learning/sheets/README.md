@@ -40,6 +40,7 @@
 | D1b | [Did the scanner miss it?](D1b.svg) · [PDF](../output/pdf/did-the-scanner-miss-it.pdf) | Two fingers and a pencil | [Partner](../tutor/motion.md#d1b) | Tests a hidden turnaround against two limits. |
 | D1c | [Did it stay long enough?](D1c.svg) · [PDF](../output/pdf/did-it-stay-long-enough.pdf) | Two fingers and a pencil | [Partner](../tutor/motion.md#d1c) | Separates visits and checks the return. |
 | B5d | [Move it or shrink it?](B5d.svg) · [PDF](../output/pdf/move-it-or-shrink-it.pdf) | Slide the cutout until a strip is clear. Lock the center and choose again. |
+| B5e | [Which edge counts?](B5e.svg) · [PDF](../output/pdf/which-edge-counts.pdf) | Pick the edge that matters, then change the order. |
 | D1f | [Which hinge will fit?](D1f.svg) · [PDF](../output/pdf/which-hinge-will-fit.pdf) | Lower a card to try two lid heights. Keep the old hole on the second turn. |
 | D1e | [Can the gate swing?](D1e.svg) · [PDF](../output/pdf/can-the-gate-swing.pdf) | Loose arm or tracing paper | [Partner](../tutor/motion.md#can-the-gate-swing) | Try a post beyond the corner’s reach. |
 | D1d | [Room at zero](D1d.svg) · [PDF](../output/pdf/room-at-zero.pdf) | A card or loose shoe | [Partner](../tutor/motion.md#room-at-zero) | Moves the zero mark and checks the solids. |

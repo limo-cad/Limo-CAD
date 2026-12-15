@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5e · Which edge counts?</title>
+<desc>Two enlarged top views. The first hole is 6 mm across and its center is 7 mm from the left and 5 from the top. The second hole is 8 mm across, 6 from the right and 8 from the bottom. Decide which edge must have room.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B5e</text>
+<text font-family="Calibri, sans-serif" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   MEASURE</text>
+<text font-family="Calibri, sans-serif" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Which edge counts?</text>
+<g font-family="Calibri, sans-serif" font-size="16">
+<text font-family="Calibri, sans-serif" x="36" y="124">A clamp needs a 4 mm strip. Where can it go?</text>
+<text font-family="Calibri, sans-serif" x="36" y="146">Measure from the rim. The cross marks the center.</text>
+<path d="M36 163H576" stroke="#AABEC4"/>
+<text font-family="Calibri, sans-serif" x="36" y="188" font-size="12" fill="#047464" font-weight="700">1   /   CORNER     ·     TOP VIEW</text>
+<text font-family="Calibri, sans-serif" x="311" y="188" font-size="12" fill="#047464" font-weight="700">CHECK EACH EDGE</text>
+<path d="M275 215H66V365H275" fill="#EAF4F6"/>
+<path d="M275 215H66V365" stroke="#173B4E" stroke-width="2" fill="none"/>
+<circle cx="136" cy="265" r="30" fill="white" stroke="#173B4E" stroke-width="2"/>
+<path d="M66 265H136V215" stroke="#466477" stroke-dasharray="4 3" fill="none"/>
+<path d="M129 265H143 M136 258V272 M66 260V270 M131 215H141" stroke="#173B4E" stroke-width="1.6"/>
+<text font-family="Calibri, sans-serif" x="71" y="256" font-size="12">7 mm</text><text font-family="Calibri, sans-serif" x="146" y="233" font-size="13">5 mm</text>
+<path d="M158 286L182 309H271" stroke="#466477" fill="none"/>
+<text font-family="Calibri, sans-serif" x="185" y="304" font-size="14">6 mm across</text>
+<text font-family="Calibri, sans-serif" x="77" y="352" fill="#047464" font-size="13">Trace a strip on the left.</text>
+<text font-family="Calibri, sans-serif" x="311" y="220">Try the left edge first.</text>
+<text font-family="Calibri, sans-serif" x="311" y="242">Now try the top edge.</text>
+<text font-family="Calibri, sans-serif" x="311" y="264">Is there room on both?</text>
+<text font-family="Calibri, sans-serif" x="311" y="301">Left</text><text font-family="Calibri, sans-serif" x="421" y="301">Top</text>
+<path d="M347 303H407M457 303H542" stroke="#587183"/>
+<text font-family="Calibri, sans-serif" x="311" y="336">Move the hole to clear both.</text>
+<text font-family="Calibri, sans-serif" x="311" y="358">Keep its size and the left gap.</text>
+<path d="M36 404H576" stroke="#94AEB8" stroke-dasharray="6 4"/>
+<text font-family="Calibri, sans-serif" x="36" y="431" font-size="12" fill="#047464" font-weight="700">2   /   LATCH     ·     TOP VIEW</text>
+<text font-family="Calibri, sans-serif" x="311" y="431" font-size="12" fill="#047464" font-weight="700">ONE FIXED RAIL</text>
+<path d="M66 461H270V641H66" fill="#EAF4F6"/>
+<path d="M66 641H270V461" stroke="#173B4E" stroke-width="2" fill="none"/>
+<circle cx="210" cy="561" r="40" fill="white" stroke="#173B4E" stroke-width="2"/>
+<path d="M210 641V561H270" stroke="#466477" stroke-dasharray="4 3" fill="none"/>
+<path d="M203 561H217 M210 554V568 M205 641H215 M270 556V566" stroke="#173B4E" stroke-width="1.6"/>
+<text font-family="Calibri, sans-serif" x="214" y="552" font-size="12">6 mm</text>
+<text font-family="Calibri, sans-serif" x="167" y="618" font-size="13">8 mm</text>
+<path d="M181 533L158 510H72" stroke="#466477" fill="none"/>
+<text font-family="Calibri, sans-serif" x="76" y="505" font-size="14">8 mm across</text>
+<rect x="66" y="646" width="204" height="19" fill="#FBDBB6"/>
+<text font-family="Calibri, sans-serif" x="123" y="660" font-size="12" font-weight="700" fill="#8C3A0D">BOTTOM RAIL</text>
+<text font-family="Calibri, sans-serif" x="311" y="469">Only the bottom needs 4 mm.</text>
+<text font-family="Calibri, sans-serif" x="311" y="491">Someone measured the shortest</text>
+<text font-family="Calibri, sans-serif" x="311" y="513">gap and said to move the hole.</text>
+<text font-family="Calibri, sans-serif" x="311" y="548">Do you agree? Point to the</text>
+<text font-family="Calibri, sans-serif" x="311" y="570">two places you would measure.</text>
+<text font-family="Calibri, sans-serif" x="311" y="606">I would</text>
+<path d="M375 608H570 M311 638H570" stroke="#587183"/>
+<path d="M36 693H576" stroke="#AABEC4"/>
+<text font-family="Calibri, sans-serif" x="36" y="721" font-size="15">Move the rail to the right edge. Does your answer change?</text>
+<text font-family="Calibri, sans-serif" x="36" y="753" font-size="12" fill="#466477">Enlarged corners of 60 × 40 mm plates. The other two edges are far away.</text>
+</g></g></svg>
