@@ -420,6 +420,9 @@ impl Answers {
             && ((page == Local::Report && topic.is_none())
                 || (topic == Some(Topic::Reply)
                     && (matches!(query, Query::Lesson("last"))
+                        || self.revisit == Some(measure::Revisit::Rim)
+                            && self.selection.is_none()
+                            && matches!(query, Query::Lesson("rim_angle"))
                         || self.measured_pair.is_some()
                             && matches!(query, Query::Lesson("pin_spacing")))))
         {
@@ -491,6 +494,13 @@ impl Answers {
                 .rim
                 .map(|r| r.try_hole(Some(diameter)))
                 .unwrap_or_else(|| simple("need_rim")),
+            Query::Lesson("rim_angle")
+                if self.circle.is_none()
+                    && self.selection.is_none()
+                    && self.revisit == Some(measure::Revisit::Rim) =>
+            {
+                self.report.clone()
+            }
             Query::Lesson("rim_angle") => simple(if self.circle.is_some() {
                 "rim_predict"
             } else {
@@ -732,6 +742,7 @@ fn measured(
     world: &World,
     targets: &[MeasurementSelection],
     report: &MeasurementReport,
+    revisit: Option<measure::Revisit>,
 ) -> Response {
     if targets.len() == 2 && report.selections.len() == 2 {
         if let Some(d) = report.distance.filter(|d| d.is_finite()) {
@@ -779,13 +790,21 @@ fn measured(
         }
         (MeasurementTarget::Face { .. }, _, Some(area), _) => {
             vars.push(("{area}", mm(area)));
-            "report_face"
+            if revisit == Some(measure::Revisit::Plane) {
+                "report_flat"
+            } else {
+                "report_face"
+            }
         }
         (MeasurementTarget::Edge { .. }, _, _, Some(length)) => {
             if let Some(r) = v.radius {
                 vars.push(("{length}", format!("{length:.3}")));
                 vars.extend([("{radius}", mm(r)), ("{diameter}", mm(2. * r))]);
-                "report_circle"
+                if revisit == Some(measure::Revisit::Rim) {
+                    "report_full"
+                } else {
+                    "report_circle"
+                }
             } else {
                 vars.push(("{length}", mm(length)));
                 "report_edge"
@@ -1157,9 +1176,10 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             &[("{distance}", mm(distance)), ("{pitch}", mm(pitch))],
         ))
     });
+    let revisit = last.and_then(|(picks, report)| measure::revisit(world, picks, report));
     let report = measured_pair
         .clone()
-        .or_else(|| last.map(|(t, r)| measured(world, t, r)))
+        .or_else(|| last.map(|(t, r)| measured(world, t, r, revisit)))
         .unwrap_or_else(|| simple("empty_report"));
     let history = history::for_annie(world, receipt)
         .map(|(t, s)| history_answer(t, s))
@@ -1173,7 +1193,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         trace: None,
         cut_end: None,
         measured_pair,
-        revisit: last.and_then(|(picks, report)| measure::revisit(world, picks, report)),
+        revisit,
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
