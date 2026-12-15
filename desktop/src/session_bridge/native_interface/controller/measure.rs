@@ -110,6 +110,7 @@ struct State {
 #[derive(PartialEq)]
 struct OverlayKey {
     generation: u64,
+    appearance: u64,
     units: UnitSystem,
     hovered: Option<Guide>,
     hover_points: Vec<[f32; 3]>,

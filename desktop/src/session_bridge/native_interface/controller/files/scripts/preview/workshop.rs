@@ -453,7 +453,11 @@ pub(super) fn choose(
             {
                 library.disk = None;
             }
-            library.pad = usize::from(sheet(i)?.key == "B2b" && step == Some(3));
+            // The answer is about the cover they just lowered. Keep it on
+            // the same stand while checking. A new order starts clear.
+            if !(sheet(i)?.key == "B5i" && library.step == Some(4) && step == Some(5)) {
+                library.pad = usize::from(sheet(i)?.key == "B2b" && step == Some(3));
+            }
             library.growth = match step {
                 Some(3) => 1,
                 Some(5) => 2,
