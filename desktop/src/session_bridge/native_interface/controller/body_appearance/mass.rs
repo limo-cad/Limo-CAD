@@ -15,7 +15,95 @@ struct Reference {
 
 impl Reference {
     fn grams(&self, volume_mm3: f64) -> f64 {
-        volume_mm3 * 1e-6 * self.kg_m3
+        solid_grams(volume_mm3, self.kg_m3)
+    }
+}
+
+fn solid_grams(volume_mm3: f64, kg_m3: f64) -> f64 {
+    volume_mm3 * 1e-6 * kg_m3
+}
+
+fn difference(grams: f64, limit: f64) -> String {
+    if !grams.is_finite() || grams <= 0. {
+        return "out of range".to_owned();
+    }
+    let d = grams - limit;
+    if d.abs() <= f64::EPSILON * 4. * grams.max(limit) {
+        return "at limit".to_owned();
+    }
+    let side = if d > 0. { "over" } else { "under" };
+    let size = if d.abs() < 0.00001 {
+        "<0.00001".to_owned()
+    } else if d.abs() < 0.1 {
+        format!("{:.5}", d.abs())
+    } else {
+        quantity(d.abs())
+    };
+    format!("{size} g {side}")
+}
+
+// Capture only the numbers in a revealed comparison on this exact revision.
+// Choosing a source here never assigns a material to the body.
+#[derive(Clone, Copy)]
+pub(crate) struct TrialLimit {
+    body: BodyId,
+    densities: [f64; 2],
+    grams: f64,
+}
+
+pub(crate) fn trial_limit(world: &World, receipt: &DocumentReceipt) -> Option<TrialLimit> {
+    let state = world.get_resource::<State>()?;
+    let key = state.key.as_ref()?;
+    let comparison = state.comparison.as_ref()?;
+    if !state.visible
+        || key.owner != receipt.owner
+        || key.revision != receipt.revision
+        || selected(world) != Some(key.body)
+        || native_viewport::interface_view(world)
+            .2
+            .selected_occurrence_id
+            != comparison.occurrence
+    {
+        return None;
+    }
+    comparison.limit_for_edit(BodyId(key.body))
+}
+
+impl TrialLimit {
+    pub(crate) fn compare(
+        self,
+        current: BodyId,
+        trial: BodyId,
+        before: f64,
+        after: f64,
+    ) -> Vec<String> {
+        if current != self.body || trial != self.body {
+            return vec!["Body changed. Compare mass again.".into()];
+        }
+        let grams = |n: f64| {
+            if (0.01..1000.).contains(&n) {
+                format!("{n:.3}")
+            } else {
+                quantity(n)
+            }
+        };
+        let mut lines = vec![format!("Solid mass · {} g limit", self.grams)];
+        for (name, density) in ["A", "B"].into_iter().zip(self.densities) {
+            let from = solid_grams(before, density);
+            let to = solid_grams(after, density);
+            lines.push(format!(
+                "{name} · {density} kg/m³   {} → {} g",
+                grams(from),
+                grams(to)
+            ));
+            lines.push(format!(
+                "{} → {}",
+                difference(from, self.grams),
+                difference(to, self.grams)
+            ));
+        }
+        lines.push("Weigh the actual print.".into());
+        lines
     }
 }
 
@@ -208,6 +296,17 @@ pub(super) fn start(world: &mut World, key: Key, generation: u64) -> Result<Valu
 }
 
 impl Comparison {
+    pub(super) fn limit_for_edit(&self, body: BodyId) -> Option<TrialLimit> {
+        if !self.shown || !matches!(self.volume, Some(Ok(_))) {
+            return None;
+        }
+        Some(TrialLimit {
+            body,
+            densities: self.pair.map(|i| self.references[i].kg_m3),
+            grams: self.limit_grams().ok()??,
+        })
+    }
+
     fn limit_grams(&self) -> Result<Option<f64>, &'static str> {
         let input = self.limit.trim();
         if input.is_empty() {
@@ -238,25 +337,7 @@ impl Comparison {
             .into();
         }
         if let (Some(limit), Some(Ok(volume))) = (max, &self.volume) {
-            let margin = |entry: &Reference| {
-                let grams = entry.grams(*volume);
-                if !grams.is_finite() || grams <= 0. {
-                    return "out of range".to_owned();
-                }
-                let d = grams - limit;
-                if d.abs() <= f64::EPSILON * 4. * grams.max(limit) {
-                    return "at limit".to_owned();
-                }
-                let side = if d > 0. { "over" } else { "under" };
-                let size = if d.abs() < 0.00001 {
-                    "<0.00001".to_owned()
-                } else if d.abs() < 0.1 {
-                    format!("{:.5}", d.abs())
-                } else {
-                    quantity(d.abs())
-                };
-                format!("{size} g {side}")
-            };
+            let margin = |entry: &Reference| difference(entry.grams(*volume), limit);
             return format!("A {}    B {}", margin(a), margin(b));
         }
         if a.kg_m3 == b.kg_m3 {
@@ -540,14 +621,20 @@ pub(super) fn paint(
         "mass-scope",
         row(212., 30.),
         if comparison.shown && !comparison.limit.trim().is_empty() {
-            "Checked before rounding. Weigh the actual print."
+            "History → edit a step → Try rebuild. Solid mass only."
         } else {
             "Solid only. Use arrows on A or B. Walls and infill change a print."
         },
         10.,
         47,
     );
-    let half = (w - 28.) / 2.;
+    let with_limit = comparison.shown && matches!(comparison.limit_grams(), Ok(Some(_)));
+    let back_width = if with_limit {
+        (w - 32.) * 0.25
+    } else {
+        (w - 28.) / 2.
+    };
+    let mut next = x + 16. + back_width;
     let show = if comparison.shown {
         "Hide masses"
     } else {
@@ -559,14 +646,26 @@ pub(super) fn paint(
         "Back to appearance",
         "Back",
         Command::Return,
-        rect(x + 12., y + h - 36., half, 27.),
+        rect(x + 12., y + h - 36., back_width, 27.),
     )?;
+    if with_limit {
+        let trace_width = (w - 32.) * 0.33;
+        button(
+            world,
+            widgets,
+            "Explore an edit in Design History",
+            "History",
+            Command::History,
+            rect(next, y + h - 36., trace_width, 27.),
+        )?;
+        next += trace_width + 4.;
+    }
     button(
         world,
         widgets,
         show,
         show,
         Command::Reveal,
-        rect(x + 16. + half, y + h - 36., half, 27.),
+        rect(next, y + h - 36., x + w - 12. - next, 27.),
     )
 }

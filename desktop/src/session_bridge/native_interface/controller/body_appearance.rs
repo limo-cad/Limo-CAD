@@ -6,6 +6,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 
 mod draft;
 mod mass;
+pub(crate) use mass::{trial_limit, TrialLimit};
 mod panel;
 pub(crate) mod preferences;
 #[cfg(test)]
@@ -27,6 +28,7 @@ pub(crate) enum Command {
     Reference(usize),
     Limit,
     Reveal,
+    History,
     Return,
 }
 
@@ -263,6 +265,13 @@ pub(crate) fn reduce(
             state.comparison = None;
             return Ok(json!({"handled":true,"read_only":true}));
         }
+        if matches!(command, Command::History) && super::super::is_activation(&action.control.input)
+        {
+            if comparison.limit_for_edit(BodyId(body)).is_none() {
+                return Err("Enter a gram limit and choose Show masses first".into());
+            }
+            return history::body_history(world, engine, bridge, receipt, body);
+        }
         return comparison.change(command, &action.control.input);
     }
     state.refresh_preference(true);
@@ -321,6 +330,7 @@ pub(crate) fn reduce(
         | Command::Reference(_)
         | Command::Limit
         | Command::Reveal
+        | Command::History
         | Command::Return
         | Command::PrintSettings => {
             unreachable!()
