@@ -835,9 +835,9 @@
     "title": "Move a part or change its thickness?",
     "goal": "Reach the same top two ways. Use the underside to decide. Start with a sketch on an offset plane and a one-way extrusion.",
     "steps": [
-      "On a copy, open Runner from the B5h challenge or use your own block. Find the plane, sketch and extrusion in Design History. Predict which end a longer pull moves.",
+      "Already in a trial? Read Low and High before closing it. For practice, open Runner from B5h → Read steps → New problem. Which end would a longer pull move?",
       "Double-click the extrusion. Add 3 mm to Distance. Click Try rebuild before Enter. Compare Low and High along the part axis. Switch between Original solid and Trial solid.",
-      "Cancel. Edit the offset plane instead. Keep the reference. Add 3 mm and try again. With a one-way pull from XY in +Z, which edit leaves the planes just as far apart?"
+      "Cancel. Edit Shelf height instead. Keep XY. Change 6 to 9 and try again. Which edit keeps the two planes just as far apart?"
     ],
     "fix": "Hide trial to revise a value. Cancel returns to the original. Missing plane rows? Measure the intended flat faces. Split faces, multiple parts or a tilted axis can make the comparison ambiguous.",
     "change": "Runner spans 6 to 16 mm. The shelf now sits at 9. Both trials reach 19. Which keeps the foot 10 mm thick? What if you need to fill from 6 to 19?",

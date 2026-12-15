@@ -274,6 +274,7 @@ pub(crate) enum Choice {
     Print(usize),
     SaveSheet(usize),
     Model(usize),
+    FootScript(usize),
     Save,
     Kit,
     Companions(usize),
@@ -437,6 +438,23 @@ pub(super) fn choose(
             };
             library.step = step;
             Some(View::Sheet(i))
+        }
+        Choice::FootScript(i) => {
+            if previous != Some(View::Sheet(i))
+                || sheet(i)?.key != "B5h"
+                || !matches!(world.resource::<Library>().step, Some(4 | 5))
+            {
+                return Err("Return to the lifted foot challenge first".into());
+            }
+            let place = world
+                .resource::<Files>()
+                .script
+                .preview
+                .directory
+                .bookmark();
+            close_to_origin(world);
+            world.resource_mut::<Library>().resume = Some((i, place));
+            return super::super::catalog::open_recipe(world, "lifted-foot");
         }
         Choice::Sample(i, name) => {
             if previous != Some(View::Sheet(i)) {
@@ -768,6 +786,8 @@ fn button(
     };
     let accessible = if matches!(choice, Choice::Sample(_, _)) {
         format!("Open a copy of {label} in a new tab")
+    } else if matches!(choice, Choice::FootScript(_)) {
+        "Review the foot script without running it".to_owned()
     } else if let Choice::Browse(Browse::Raise(id)) = choice {
         format!("Move {} up", sheet(id)?.key)
     } else {
@@ -1474,7 +1494,19 @@ pub(super) fn paint(
             }
             if !samples.is_empty() {
                 let model_y = foot + if step.is_some() { 32. } else { 64. };
-                let pitch = (w + 4.) / samples.len() as f32;
+                let foot_script = entry.key == "B5h" && matches!(step, Some(4 | 5));
+                let slots = samples.len() + usize::from(foot_script);
+                let pitch = (w + 4.) / slots as f32;
+                if foot_script {
+                    button(
+                        world,
+                        widgets,
+                        camera,
+                        "Foot script",
+                        Choice::FootScript(i),
+                        rect(x + samples.len() as f32 * pitch, model_y, pitch - 4., 28.),
+                    )?;
+                }
                 for (slot, name) in samples.iter().enumerate() {
                     button(
                         world,

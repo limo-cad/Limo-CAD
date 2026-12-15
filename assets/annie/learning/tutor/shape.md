@@ -250,7 +250,7 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **A different order.** Reopen [FootA](../../../../examples/annie/FootA.limo) and [FootB](../../../../examples/annie/FootB.limo) separately. Both are 42 × 22 mm across. Measure between the broad flat ends. A spans 9 to 19, B spans 6 to 19. The four 1.5 mm round axes are at 10.5 on A and 7.5 on B. Ask which foot could instead fill a space from 6 to 19 with the old shelf left in place. B wins that order on paper. A nominal match alone cannot guarantee sliding clearance on a print.
 
-**For a script designer.** In Scripts → Browse examples open [Move a foot without stretching it](../../../../examples/scripts/lifted-foot.limo.jsonc). Change Plane offset to 9. Leave the search at 6 once. What can that line touch now? Review script → Dimensions → Edge search Z. Change it to 9 and run in a new design. The plane edit in history carried the selected edges with the solid. A literal search in a script asks the question again at a fixed coordinate. Try 19. Four edges can pass the count at the wrong end.
+**For a script designer.** Choose **Foot script** on the new problem or its answer. You can also use Scripts → Browse examples, search for `raise a part` and open [Move a foot without stretching it](../../../../examples/scripts/lifted-foot.limo.jsonc). Change Plane offset to 9. Leave the search at 6 once. What can that line touch now? Review script → Dimensions → Edge search Z. Change it to 9 and run in a new design. The plane edit in history carried the selected edges with the solid. A literal search in a script asks the question again at a fixed coordinate. Try 19. Four edges can pass the count at the wrong end.
 
 ### B5g · What stops the pin?
 

@@ -14,8 +14,10 @@ pub(crate) fn paint_library(
     let h = (height - 80.).clamp(330., 760.);
     let x = (width - w - 20.).max(4.);
     let y = 32.;
-    let entries = examples();
-    let per_page = ((h - 104.) / 108.).floor().max(1.) as usize;
+    let query = world.resource::<Files>().script.library.query.clone();
+    let entries = matches_for(&query);
+    let pitch = if w < 420. { 122. } else { 106. };
+    let per_page = ((h - 146.) / pitch).floor().max(1.) as usize;
     let pages = entries.len().div_ceil(per_page).max(1);
     let page = world.resource::<Files>().script.library.page.min(pages - 1);
     widgets.panel(
@@ -31,7 +33,7 @@ pub(crate) fn paint_library(
         camera,
         "scripts-library-title",
         rect(x + 12., y + 8., w - 24., 24.),
-        "Script examples",
+        &format!("Script examples    ·    {}", entries.len()),
         15.,
         61,
     );
@@ -39,18 +41,81 @@ pub(crate) fn paint_library(
         world,
         camera,
         "scripts-library-purpose",
-        rect(x + 12., y + 36., w - 24., 30.),
-        "Open authored source for review. Run explicitly creates a new design.",
+        rect(x + 12., y + 78., w - 24., 24.),
+        if entries.is_empty() {
+            "No matches. Try a tool name or clear the search."
+        } else {
+            "Open to review. Run creates a new design."
+        },
         11.,
         61,
     );
+    let mut search = InterfaceControl::button("document/scripts", "Search script examples");
+    search.field = limo_cad_interface::Field::Text {
+        value: query.clone(),
+        selection: None,
+        read_only: false,
+    };
+    let field = widgets.button(
+        world,
+        camera,
+        "scripts-library-search",
+        search,
+        None,
+        NativeCommand::File(FileCommand::SearchExamples),
+        Node {
+            padding: UiRect::axes(px(9.), px(8.)),
+            border: UiRect::all(px(1.)),
+            border_radius: BorderRadius::all(px(6.)),
+            ..rect(x + 12., y + 36., w - 100., 34.)
+        },
+        None,
+        61,
+    )?;
+    world
+        .entity_mut(field)
+        .insert_if_new(interface_shell::fields::LiveValue);
+    if query.is_empty() {
+        widgets.colored_text(
+            world,
+            camera,
+            "scripts-search-clue",
+            rect(x + 22., y + 44., w - 122., 21.),
+            if w < 400. {
+                "Tool or task…"
+            } else {
+                "Find a tool or task, like “round corners”"
+            },
+            12.,
+            62,
+            theme.mute,
+        );
+        if let Some(e) = widgets.entity("scripts-search-clue") {
+            world
+                .entity_mut(e)
+                .insert_if_new(bevy::picking::Pickable::IGNORE);
+        }
+    }
+    let mut clear = InterfaceControl::button("document/scripts", "Clear example search");
+    clear.disabled = query.is_empty();
+    widgets.button(
+        world,
+        camera,
+        "scripts-library-clear",
+        clear,
+        Some("Clear"),
+        NativeCommand::File(FileCommand::ClearExampleSearch),
+        rect(x + w - 80., y + 36., 68., 34.),
+        None,
+        61,
+    )?;
     for (index, example) in entries
         .iter()
         .skip(page * per_page)
         .take(per_page)
         .enumerate()
     {
-        let top = y + 72. + index as f32 * 108.;
+        let top = y + 104. + index as f32 * pitch;
         widgets.text(
             world,
             camera,
@@ -86,7 +151,7 @@ pub(crate) fn paint_library(
             &format!("scripts-example-summary-{index}"),
             Node {
                 overflow: Overflow::clip(),
-                ..rect(x + 12., top + 50., w - 24., 48.)
+                ..rect(x + 12., top + 50., w - 24., pitch - 52.)
             },
             &example.summary,
             11.,
@@ -124,7 +189,15 @@ pub(crate) fn paint_library(
             camera,
             key,
             control,
-            Some(&label),
+            Some(if third < 147. {
+                match key {
+                    "scripts-library-back" => "Back",
+                    "scripts-library-previous" => "Previous",
+                    _ => "Next",
+                }
+            } else {
+                &label
+            }),
             NativeCommand::File(command),
             rect(left, y + h - 36., third, 26.),
             None,
