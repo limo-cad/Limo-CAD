@@ -142,7 +142,8 @@ pub(super) fn paint(
             for index in visible {
                 let target_data = &e.targets[index];
                 let key = format!("drawing-anchor-{index}");
-                let radius = (1.15 * transform.scale).max(3.);
+                let center = e.tool == Some(Tool::Ordinate) && target_data.reference.circle_center;
+                let radius = (1.15 * transform.scale).max(if center { 4. } else { 3. });
                 let selected = super::repair::selected(e, &Command::Anchor(index))
                     || e.angular
                         .selected(target_data.view_id, &target_data.reference)
@@ -160,11 +161,19 @@ pub(super) fn paint(
                     });
                 let mut control = InterfaceControl::button(
                     "drawing/anchors",
-                    format!("View {} anchor {}", target_data.view_id, index + 1),
+                    if center {
+                        format!("View {} circle center {}", target_data.view_id, index + 1)
+                    } else {
+                        format!("View {} anchor {}", target_data.view_id, index + 1)
+                    },
                 );
                 control.selected = Some(selected);
                 let bounds = Node {
-                    border_radius: BorderRadius::all(percent(50.)),
+                    border_radius: if center {
+                        BorderRadius::ZERO
+                    } else {
+                        BorderRadius::all(percent(50.))
+                    },
                     ..rect(
                         (target_data.paper[0] * transform.scale - radius) as f32,
                         (target_data.paper[1] * transform.scale - radius) as f32,
@@ -495,9 +504,9 @@ pub(super) fn paint(
                 _ => "Choose the third projected endpoint in the same view.",
             },
             Some(Tool::Ordinate) if e.series.picks.is_empty() => {
-                "Choose the datum origin on a projected endpoint."
+                "Choose your zero. Dots mark endpoints. Squares mark circle centers."
             }
-            Some(Tool::Ordinate) => "Choose the measured endpoint in the same view.",
+            Some(Tool::Ordinate) => "Choose the point in this view. For the hole location, pick the center square.",
             Some(Tool::Angular) => match e.angular.picks.len() {
                 0 => "Choose the angular vertex on a projected endpoint.",
                 1 => "Choose an endpoint on the first angular ray.",

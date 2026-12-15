@@ -476,8 +476,9 @@ pub(in super::super) fn synchronize(
                                 paper: drawing_paper::paper_point(view, a.point, projection),
                             });
                         }
-                        if e.tool == Some(Tool::Linear) {
-                            for a in anchors::circles(view, projection, direction, false)? {
+                        if matches!(e.tool, Some(Tool::Linear | Tool::Ordinate)) {
+                            let closed_only = e.tool == Some(Tool::Ordinate);
+                            for a in anchors::circles(view, projection, direction, closed_only)? {
                                 e.targets.push(Target {
                                     view_id: view.id,
                                     reference: anchors::circle_ref(a, projection),
