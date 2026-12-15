@@ -91,13 +91,15 @@ impl Brief {
         parse_engine_envelope(engine.project_load_snapshot(snapshot))?;
         let a = assembly::document(&engine)?;
         let fixed_a = fixed_is_a(&a).ok_or("Expected a driven hinge")?;
+        let scene = engine.solid_scene_snapshot();
         let mut joint = a.joints[0].clone();
+        joint.connector_a = joint.connector_a.resolved_on(&scene)?;
+        joint.connector_b = joint.connector_b.resolved_on(&scene)?;
         let (base, arm) = if fixed_a {
             (&mut joint.connector_a, &joint.connector_b)
         } else {
             (&mut joint.connector_b, &joint.connector_a)
         };
-        let scene = engine.solid_scene_snapshot();
         if !scene.errors.is_empty() || scene.bodies.len() != 2 {
             return Err("Expected two solids".into());
         }

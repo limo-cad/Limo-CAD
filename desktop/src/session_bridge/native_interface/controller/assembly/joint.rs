@@ -91,18 +91,29 @@ fn markers(world: &mut World, e: &mut Editor, hover: Option<&Connector>) -> Resu
         .filter_map(|(i, c)| c.as_ref().map(|c| (i, c)))
         .chain(hover.map(|c| (2, c)))
     {
+        // A saved frame can predate a change to the supporting face.
+        // Keep the saved pick intact and omit broken references until repicked.
+        let frame = if i == 2 {
+            c.connector.frame
+        } else {
+            let Ok(live) = c
+                .connector
+                .resolved_on(native_viewport::interface_geometry(world).scene)
+            else {
+                continue;
+            };
+            live.frame
+        };
         let transform = native_viewport::interface_body_transform(
             world,
             c.connector.body_id.0,
             Some(c.occurrence.0),
         );
-        let origin =
-            transform.transform_point(Vec3::from_array(c.connector.frame.origin.map(|v| v as f32)));
-        let axis = (transform.rotation
-            * Vec3::from_array(c.connector.frame.primary_axis.map(|v| v as f32)))
-        .normalize_or_zero();
+        let origin = transform.transform_point(Vec3::from_array(frame.origin.map(|v| v as f32)));
+        let axis = (transform.rotation * Vec3::from_array(frame.primary_axis.map(|v| v as f32)))
+            .normalize_or_zero();
         let secondary = (transform.rotation
-            * Vec3::from_array(c.connector.frame.secondary_axis.map(|v| v as f32)))
+            * Vec3::from_array(frame.secondary_axis.map(|v| v as f32)))
         .normalize_or_zero();
         let color = match i {
             0 => [0.42, 0.56, 1., 1.],

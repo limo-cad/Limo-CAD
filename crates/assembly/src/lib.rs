@@ -5109,6 +5109,14 @@ fn validate_connector_frame(frame: JointFrameDto, label: &str) -> Result<(), Str
     Ok(())
 }
 
+impl JointConnectorDto {
+    /// Resolve the saved pick on the current solid, with the same topology
+    /// checks and face-relative offsets used by the assembly solver.
+    pub fn resolved_on(&self, scene: &SolidSceneDto) -> Result<Self, String> {
+        canonical_connector_against_scene(self, scene)
+    }
+}
+
 fn canonical_connector_against_scene(
     connector: &JointConnectorDto,
     scene: &SolidSceneDto,
