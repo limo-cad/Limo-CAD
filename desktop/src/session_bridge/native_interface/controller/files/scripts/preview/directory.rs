@@ -20,6 +20,7 @@ pub(crate) enum Choice {
     Page(usize),
     Guide(&'static str),
     Step(&'static str, usize),
+    Practice(&'static str, usize),
     EditTime(Entity, u64),
     Results,
 }
@@ -67,6 +68,25 @@ impl List {
 }
 
 impl Directory {
+    // Keep only navigation across the tab change. Live diagrams and focus
+    // targets belong to the context where the guide was opened.
+    pub(super) fn bookmark(&self) -> Self {
+        Self {
+            open: self.open,
+            guide: self.guide,
+            group: self.group,
+            query: self.query.clone(),
+            offset: self.offset,
+            hint_from: self.hint_from,
+            ..Default::default()
+        }
+    }
+
+    pub(super) fn practice(&self) -> Option<&'static str> {
+        let (id, _) = self.guide?;
+        guides::find(id)?.practice.as_deref()
+    }
+
     pub(super) fn escape(&self) -> Choice {
         if self.guide.is_some() {
             Choice::Results
@@ -399,6 +419,15 @@ pub(super) fn choose(
                 d.hint_from = d.guide.map_or(0, |(_, n)| n);
             }
             d.guide = Some((id, step));
+        }
+        Choice::Practice(id, step) => {
+            if d.guide != Some((id, step)) {
+                return Err("Return to the same guide step first".into());
+            }
+            let key = d.practice().ok_or("No practice sheet on this guide")?;
+            let result = workshop::choose(world, handle, workshop::Choice::Practice(key));
+            handle.request_redraw();
+            return result;
         }
         Choice::EditTime(field, revision) => {
             if d.guide != Some(("assembly_study", 3)) {
@@ -832,6 +861,23 @@ pub(super) fn paint(
                 focus = Some(e);
             }
         }
+        let practice = g.practice.as_deref().filter(|_| {
+            conflict.is_none() && section.is_none() && rim.is_none() && prompt.is_none()
+        });
+        let left_width = if let Some(key) = practice {
+            let half = (w - gap) * 0.5;
+            button(
+                world,
+                widgets,
+                camera,
+                &format!("Practice {key}"),
+                Choice::Practice(id, step),
+                rect(x + half + gap, foot + 41., half, 28.),
+            )?;
+            half
+        } else {
+            w
+        };
         if step > 0 && step != 3 {
             button(
                 world,
@@ -839,7 +885,7 @@ pub(super) fn paint(
                 camera,
                 "Back to results",
                 Choice::Results,
-                rect(x, foot + 41., w, 28.),
+                rect(x, foot + 41., left_width, 28.),
             )?;
         } else if let Some(pair) =
             conflict.filter(|p| step == 3 && p.rows.iter().any(|(_, e)| e.is_some()))
@@ -862,8 +908,10 @@ pub(super) fn paint(
                 world,
                 camera,
                 "task-safety",
-                rect(x, foot + 40., w, 28.),
-                if rim.is_some() && step == 2 {
+                rect(x, foot + 40., left_width, 28.),
+                if practice.is_some() {
+                    "Illustration · No edits"
+                } else if rim.is_some() && step == 2 {
                     "Proposed section   ·   Your part stays unchanged"
                 } else if rim.is_some() {
                     "Current section   ·   Your part stays unchanged"

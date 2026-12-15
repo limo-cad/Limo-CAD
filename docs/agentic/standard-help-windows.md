@@ -499,6 +499,12 @@ Open **Scripts**. An empty **Path** leaves **Load script** disabled. Choose **Br
 
 `standard_help_scripts_entry` uses a private file launch, a locally attached client, light 175% and dark 100%. It checks the unchanged design and library navigation. Blank launch, recovery, off and waiting states need separate checks.
 
+## Go from a guide to a real part
+
+In **Help → Find a tool**, open **FDM fit check** and choose **Show me**. Before you build, try **Practice C3i**. Use **Read steps** to compare the trays or open a copy of Strip7. **Back to guide** or Escape from the sheet returns to the same instruction. **Back to results** keeps the search. If you open a model, return through **Help → Annie’s workshop** and choose **Back to guide**. The page remembers where you were. Remeasure in the active design for fresh numbers.
+
+Try **Practice A2c** from Measure precision and units, **Practice B5f** from Which hole should I edit? or **Practice C3g** from Ordinate dimension. A sheet can ask a related question on another part. Use the name on the model button to check which one you are opening. The drawing, print and motion sheets do not operate equipment. Loading an example makes a new, unsaved design. Save the copy separately if you want to keep an edit.
+
 ## Which printed test piece fits?
 
 Search for **test holes** or **FDM fit check**. With Annie off, open **C3i · Which tray?** in the workshop. Select **Strip7**. The kit contains the editable plans, including the square **Triangle7** with the same three holes. Use Measure on the middle rim and check a 7 mm pin. **Length** alone can be the outside edge. Clear it. **Position** can be a point on the rim. Choose **Use whole rim** for the diameter. With both tolerances zero, compare the centered and one-wall gaps. Try 0.30 in Hole ± to see the tightest and loosest pairs. If the diameter changes with your choice of edge, check the center and pick again. **Read steps → New problem** changes the offered designs to **Strip54** and **Triangle54**. The user’s document stays in its own tab.
