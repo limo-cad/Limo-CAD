@@ -519,14 +519,20 @@ pub(super) fn inspect_pair(
     engine: &AppState,
     bridge: &SessionBridgeState,
     receipt: &workspace::DocumentReceipt,
+    strip: bool,
 ) -> Result<Value, String> {
     bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
-        let stale = "Measure both visible openings again";
+        let stale = "Measure the two visible features again";
         let (picks, _) = annie_live::last_report(world, receipt).ok_or(stale)?;
         if revision != receipt.revision
             || !available(world)
             || active(world)
-            || hole_spacing(world, picks).is_none()
+            || !matches!(picks, [_, _])
+            || (if strip {
+                passage::strip(native_viewport::interface_geometry(world).scene, picks).is_none()
+            } else {
+                hole_spacing(world, picks).is_none()
+            })
             || !native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
                 .contains(&picks[0].occurrence_id)
         {
@@ -542,7 +548,9 @@ pub(super) fn inspect_pair(
         )?;
         let mut state = world.resource_mut::<State>();
         state.selections = picks;
-        state.requested_fit = Some(RequestedFit::Pair);
+        if !strip {
+            state.requested_fit = Some(RequestedFit::Pair);
+        }
         state.on_left = true;
         Ok(())
     })?;
@@ -733,6 +741,8 @@ pub(crate) fn reduce(
 // the rim's. Keep the exact edge and occurrence supplied by the pick and
 // offer the change explicitly, even if the other end is already selected.
 fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementTarget)> {
+    // A detached readout has no live topology to revisit.
+    state.owner.as_ref()?;
     if !matches!(state.filter.as_str(), "geometry" | "edge") || state.selections.is_empty() {
         return None;
     }

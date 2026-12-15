@@ -199,8 +199,13 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
-                bench::Turn::Pair { digits } => {
-                    let mut row = vec![("Try both pins", Annie(Here(Local::Pair)))];
+                bench::Turn::Pair { digits, strip } => {
+                    let label = if strip {
+                        "See both picks"
+                    } else {
+                        "Try both pins"
+                    };
+                    let mut row = vec![(label, Annie(Here(Local::Pair)))];
                     if digits {
                         row.push(("Explain the digits", Annie(Here(Local::ExplainReading))));
                     }
