@@ -205,6 +205,13 @@ fn button(
         state.controls.get_mut(&key).unwrap().1 = command;
     }
     if world.get::<Node>(entity) != Some(&bounds) {
+        if key.starts_with("tab-")
+            && world
+                .get::<Node>(entity)
+                .is_some_and(|n| n.width != bounds.width)
+        {
+            world.entity_mut(entity).remove::<InterfaceCaption>();
+        }
         world.entity_mut(entity).insert(bounds);
     }
     if world.get::<ZIndex>(entity) != Some(&ZIndex(z)) {
@@ -587,29 +594,58 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        let available = ((width
-            - if width >= 1030. && super::super::annie_cloud::status(world).is_some() {
-                815.
-            } else if width >= 870. {
-                686.
-            } else if width >= 790. {
-                616.
+        // Give the tabs the space left by the actions we actually draw.
+        // Reserve room for one full tab even when Creative is compact.
+        let enabled = super::super::annie_cloud::enabled(world);
+        let cloud = if width >= 1030. || (!enabled && width >= 765.) {
+            super::super::annie_cloud::status(world)
+        } else {
+            None
+        };
+        let learn = enabled && width >= 870.;
+        let tab_end = 68. + 192.;
+        let actions = enabled && width - 453. >= tab_end;
+        let status = if actions {
+            super::super::annie_creative::status(world, owner)
+        } else {
+            None
+        };
+        let compact = width - 539. < tab_end;
+        let ask = actions && status.is_none() && super::super::annie::can_ask_here(world, owner);
+        let idea_width = (width - tab_end - 406.).clamp(47., 87.);
+        let reserved = if cloud.is_some() {
+            if enabled {
+                739.
             } else {
-                430.
-            })
-            / 192.)
-            .floor()
-            .max(1.) as usize;
+                490.
+            }
+        } else if learn {
+            611.
+        } else if actions && !compact {
+            539.
+        } else if status.is_some() {
+            406. + idea_width
+        } else if ask {
+            453.
+        } else {
+            362.
+        };
+        // Preserve a neighbour when comparing a workshop copy to the
+        // original. Longer lists still need recognizable names.
+        let room = (width - reserved - 72.).floor().max(108.);
+        let min_width = if room < 272. { 104. } else { 136. };
+        let available = ((room / min_width).floor() as usize).min(tabs.len()).max(1);
+        let tab_width = (room / available as f32).floor().min(192.);
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
-            let x = 68. + offset as f32 * 192.;
+            let x = 68. + offset as f32 * tab_width;
             let label = tab.display_name().to_owned();
             state.chrome.panel(
                 world,
                 camera,
                 &format!("tab-bg-{}", tab.owner.document_id),
-                node(x, 0., 192., 28.),
+                node(x, 0., tab_width, 28.),
                 if tab.active {
                     theme.panel.with_alpha(1.)
                 } else {
@@ -629,7 +665,7 @@ pub(crate) fn synchronize(
                 world,
                 camera,
                 &format!("tab-edge-{}", tab.owner.document_id),
-                node(x + 191., 0., 1., 28.),
+                node(x + tab_width - 1., 0., 1., 28.),
                 theme.edge,
                 42,
             );
@@ -638,7 +674,7 @@ pub(crate) fn synchronize(
                     world,
                     camera,
                     "active-tab-line",
-                    node(x, 0., 192., 2.),
+                    node(x, 0., tab_width, 2.),
                     theme.accent,
                     44,
                 );
@@ -676,7 +712,7 @@ pub(crate) fn synchronize(
                 label,
                 None,
                 FileCommand::Activate(tab.owner.clone()),
-                node(x + 10., 2., 156., 26.),
+                node(x + 10., 2., tab_width - 36., 26.),
                 None,
                 42,
                 Some(tab.active),
@@ -700,7 +736,7 @@ pub(crate) fn synchronize(
                     format!("{}: {}", t("topbar.closeDocument"), tab.display_name()),
                     Some("×"),
                     FileCommand::CloseTab(tab.owner.clone()),
-                    node(x + 166., 5., 20., 20.),
+                    node(x + tab_width - 26., 5., 20., 20.),
                     None,
                     42,
                     None,
@@ -1493,7 +1529,6 @@ pub(crate) fn synchronize(
                 picker,
             )?;
         }
-        let enabled = super::super::annie_cloud::enabled(world);
         let label = if super::super::app_settings::annie_enabled(world) {
             "Turn Annie off"
         } else if super::super::annie_cloud::setup_pending(world) {
@@ -1514,19 +1549,7 @@ pub(crate) fn synchronize(
             None,
             42,
         )?;
-        // Keep one complete tab (68 + 192) to the left of the action.
-        // Ask here fits before there is room for the Creative toggle too.
-        let tab_end = 68. + 192.;
-        if enabled && width - 453. >= tab_end {
-            let status = super::super::annie_creative::status(world, owner);
-            let compact = width - 539. < tab_end;
-            // On short toolbars, an explicit order can still enter Creative.
-            // Reserve an exit even while the worker is finding ideas.
-            let idea_width = if compact {
-                (width - tab_end - 406.).clamp(47., 87.)
-            } else {
-                87.
-            };
+        if actions {
             if !compact || status.is_some() {
                 let label = if status.is_some() {
                     "Turn Annie creative mode off"
@@ -1609,7 +1632,7 @@ pub(crate) fn synchronize(
                     None,
                     42,
                 )?;
-            } else if super::super::annie::can_ask_here(world, owner) {
+            } else if ask {
                 state.chrome.button(
                     world,
                     camera,
@@ -1625,33 +1648,31 @@ pub(crate) fn synchronize(
                 )?;
             }
         }
-        if width >= 1030. || (!enabled && width >= 765.) {
-            if let Some((label, caption, action)) = super::super::annie_cloud::status(world) {
-                let mut control = InterfaceControl::button("annie", label);
-                control.disabled = action.is_none();
-                let command = match action {
-                    Some(super::super::annie_cloud::Action::Approve) => {
-                        super::super::annie::Command::CloudApprove
-                    }
-                    Some(super::super::annie_cloud::Action::Reconnect) => {
-                        super::super::annie::Command::CloudReconnect
-                    }
-                    _ => super::super::annie::Command::CloudExplain,
-                };
-                state.chrome.button(
-                    world,
-                    camera,
-                    "annie-cloud",
-                    control,
-                    Some(caption),
-                    NativeCommand::Annie(command),
-                    node(width - if enabled { 739. } else { 490. }, 0., 124., 28.),
-                    None,
-                    42,
-                )?;
-            }
+        if let Some((label, caption, action)) = cloud {
+            let mut control = InterfaceControl::button("annie", label);
+            control.disabled = action.is_none();
+            let command = match action {
+                Some(super::super::annie_cloud::Action::Approve) => {
+                    super::super::annie::Command::CloudApprove
+                }
+                Some(super::super::annie_cloud::Action::Reconnect) => {
+                    super::super::annie::Command::CloudReconnect
+                }
+                _ => super::super::annie::Command::CloudExplain,
+            };
+            state.chrome.button(
+                world,
+                camera,
+                "annie-cloud",
+                control,
+                Some(caption),
+                NativeCommand::Annie(command),
+                node(width - if enabled { 739. } else { 490. }, 0., 124., 28.),
+                None,
+                42,
+            )?;
         }
-        if enabled && width >= 870. {
+        if learn {
             state.chrome.button(
                 world,
                 camera,
