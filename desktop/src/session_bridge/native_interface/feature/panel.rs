@@ -32,7 +32,8 @@ struct PanelWidgets {
     header_icon: Option<Entity>,
     body: Option<Entity>,
     footer: Option<Entity>,
-    controls: HashMap<String, (Entity, FeatureCommand)>,
+    controls: HashMap<String, (Entity, NativeCommand)>,
+    prior_scroll: Option<f32>,
     labels: HashMap<String, Entity>,
     area: Area,
     left: bool,
@@ -241,9 +242,34 @@ fn synchronize_owned(
         }
     };
     let width = area.width as f32;
-    let scrolling = content_height(&panel, width - 24.) > area.height as f32 - 84.;
+    let edit = world
+        .get_resource::<super::NativeFeature>()
+        .and_then(|s| s.editor.as_ref())
+        .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
+    let can_try = edit.is_some();
+    let trial = edit
+        .and_then(super::Editor::trial_lines)
+        .map(<[String]>::to_vec);
+    if trial.is_some() && state.prior_scroll.is_none() {
+        state.prior_scroll = Some(state.scroll);
+        state.scroll = 0.;
+    } else if trial.is_none() {
+        if let Some(old) = state.prior_scroll.take() {
+            state.scroll = old;
+        }
+    }
+    let line_height = |s: &str| {
+        let cols = (((width - 48.) / 6.8).floor() as usize).max(8);
+        (s.lines()
+            .map(|l| l.chars().count().div_ceil(cols).max(1))
+            .sum::<usize>() as f32)
+            * 16.
+            + 6.
+    };
+    let extra = trial.iter().flatten().map(|s| line_height(s)).sum::<f32>();
+    let scrolling = extra + content_height(&panel, width - 24.) > area.height as f32 - 84.;
     let inner = width - 24. - if scrolling { 24. } else { 0. };
-    let height = (area.height as f32).min(content_height(&panel, inner) + 84.);
+    let height = (area.height as f32).min(content_height(&panel, inner) + extra + 84.);
     #[cfg(feature = "experimental-ui-widgets")]
     let height = if interface_shell::dialogs::resized(world, state.root) {
         area.height as f32
@@ -251,7 +277,7 @@ fn synchronize_owned(
         height
     };
     let body_height = height - 84.;
-    state.max_scroll = (content_height(&panel, inner) - body_height).max(0.);
+    state.max_scroll = (content_height(&panel, inner) + extra - body_height).max(0.);
     state.scroll = state.scroll.min(state.max_scroll);
     let root = *state.root.get_or_insert_with(|| {
         world
@@ -374,12 +400,68 @@ fn synchronize_owned(
         root,
         camera,
         &panel.title,
-        node(35., 8., width - 77., 24.),
+        node(35., 2., width - if can_try { 197. } else { 77. }, 36.),
         theme,
         &assets,
         true,
     );
+    if can_try {
+        let mut help = InterfaceControl::button(panel.kind.group(), "Help with a trial rebuild");
+        help.disabled = panel.busy;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "edit-help",
+            root,
+            camera,
+            help,
+            node(width - 68., 6., 28., 28.),
+            super::super::controller::files::edit_help(),
+            theme,
+            &assets,
+        )?;
+        let name = trial.as_ref().map_or_else(
+            || "Try rebuild".to_string(),
+            |lines| format!("Hide trial · {}", lines.join(". ")),
+        );
+        let mut control = InterfaceControl::button(panel.kind.group(), name);
+        control.disabled = panel.busy || (!panel.can_apply && trial.is_none());
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "try-rebuild",
+            root,
+            camera,
+            control,
+            node(width - 159., 6., 86., 28.),
+            FeatureCommand::Control {
+                form_id: panel.form_id,
+                action: FeatureControl::Trial,
+            },
+            theme,
+            &assets,
+        )?;
+    }
     let mut y = 12.;
+    for (i, message) in trial.iter().flatten().enumerate() {
+        let h = line_height(message);
+        label(
+            world,
+            state,
+            &mut live_labels,
+            &format!("trial-{i}"),
+            body,
+            camera,
+            message,
+            node(0., y - state.scroll, inner, h),
+            theme,
+            &assets,
+            i == 0,
+        );
+        y += h;
+    }
     if let Some(message) = panel.error.as_deref() {
         label(
             world,
@@ -1066,6 +1148,12 @@ fn synchronize_owned(
     Ok(())
 }
 
+impl From<FeatureCommand> for NativeCommand {
+    fn from(command: FeatureCommand) -> Self {
+        Self::Feature(command)
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn widget(
     world: &mut World,
@@ -1076,20 +1164,21 @@ fn widget(
     camera: Entity,
     mut control: InterfaceControl,
     mut node: Node,
-    command: FeatureCommand,
+    command: impl Into<NativeCommand>,
     theme: ViewportUiTheme,
     assets: &ViewportUiAssets,
 ) -> Result<(), String> {
+    let command = command.into();
     live.insert(key.into());
     let wide_caption = matches!(node.width, Val::Px(w) if w >= 86.);
     node.border = UiRect::all(px(1.));
     node.border_radius = BorderRadius::all(px(4.));
     node.padding = UiRect::axes(px(7.), px(3.));
     if matches!(control.field, Field::Text { .. }) {
-        if let FeatureCommand::Control {
+        if let NativeCommand::Feature(FeatureCommand::Control {
             action: FeatureControl::Field(field),
             ..
-        } = command
+        }) = command
         {
             if field.dimension_kind().is_some() {
                 node.padding.right = px(22.);
@@ -1158,12 +1247,12 @@ fn widget(
                     .insert(bevy::ui::UiTransform::from_rotation(Rot2::PI));
             }
         }
-        bind_command(world, entity, NativeCommand::Feature(command.clone()))?;
+        bind_command(world, entity, command.clone())?;
         state.controls.insert(key.into(), (entity, command.clone()));
         entity
     };
     if state.controls[key].1 != command {
-        bind_command(world, entity, NativeCommand::Feature(command.clone()))?;
+        bind_command(world, entity, command.clone())?;
         state.controls.get_mut(key).unwrap().1 = command;
     }
     control.binding = world
@@ -1207,7 +1296,15 @@ fn widget(
         interface_shell::reference_button(world, entity);
         interface_shell::caption_weight(world, entity, FontWeight::NORMAL);
     }
-    let caption = if key == "close" {
+    let caption = if key == "try-rebuild" {
+        Some(if state.prior_scroll.is_some() {
+            "Hide trial"
+        } else {
+            "Try rebuild"
+        })
+    } else if key == "edit-help" {
+        Some("?")
+    } else if key == "close" {
         Some("")
     } else if key == "apply" {
         Some("OK")
@@ -1242,7 +1339,10 @@ fn widget(
         interface_shell::primary_button(world, entity);
         interface_shell::caption_weight(world, entity, FontWeight::SEMIBOLD);
     }
-    if matches!(key, "apply" | "cancel" | "panel-side") {
+    if matches!(
+        key,
+        "apply" | "cancel" | "panel-side" | "try-rebuild" | "edit-help"
+    ) {
         interface_shell::caption_size(world, entity, 12.);
         interface_shell::center_caption(world, entity);
     }
