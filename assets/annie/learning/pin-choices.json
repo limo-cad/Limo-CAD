@@ -21,7 +21,7 @@
   },
   "stop": {
     "name": "Shoulder pin",
-    "observation": "I measured a {head} mm head and a {pin} mm stem that projects {short} mm from it.",
+    "observation": "The head measures {head} mm across. The stem is {pin} mm across and projects {short} mm from the head.",
     "action": "On a flat seat, the tip would stop 0.5 mm before the far end. Is there room for the head around this rim?"
   }
 }

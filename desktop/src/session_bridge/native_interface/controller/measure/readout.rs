@@ -9,6 +9,7 @@ pub(super) enum Guide {
     Selection(usize),
     Delta(usize),
     Rim(usize),
+    Shoulder(usize),
     Outside,
     Inside,
     None,
@@ -107,16 +108,23 @@ pub(in super::super) struct Reading {
 
 pub(super) fn reading(state: &State) -> Option<Reading> {
     let report = state.report.as_ref()?;
-    let (label, value, power) = match (state.selections.as_slice(), report.selections.as_slice()) {
-        ([_, _], [_, _]) => ("Minimum distance", report.distance?, 1),
-        ([target], [p]) => match target.target {
-            MeasurementTarget::Edge { .. } if p.radius.is_some() => ("Diameter", p.radius? * 2., 1),
-            MeasurementTarget::Edge { .. } => ("Length", p.length?, 1),
-            MeasurementTarget::Face { .. } => ("Area", p.area?, 2),
-            MeasurementTarget::Body => ("Size X", p.size?[0], 1),
+    let step = state.shoulder.filter(|_| state.rim_trace.is_none());
+    let (label, value, power) = if let Some(step) = step {
+        ("Stem length", step.stem, 1)
+    } else {
+        match (state.selections.as_slice(), report.selections.as_slice()) {
+            ([_, _], [_, _]) => ("Minimum distance", report.distance?, 1),
+            ([target], [p]) => match target.target {
+                MeasurementTarget::Edge { .. } if p.radius.is_some() => {
+                    ("Diameter", p.radius? * 2., 1)
+                }
+                MeasurementTarget::Edge { .. } => ("Length", p.length?, 1),
+                MeasurementTarget::Face { .. } => ("Area", p.area?, 2),
+                MeasurementTarget::Body => ("Size X", p.size?[0], 1),
+                _ => return None,
+            },
             _ => return None,
-        },
-        _ => return None,
+        }
     };
     if !value.is_finite() {
         return None;
@@ -210,6 +218,22 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
             value: String::new(),
             guide: Guide::None,
         });
+        if let Some(step) = state.shoulder.filter(|_| state.rim_trace.is_none()) {
+            for (i, (label, value)) in [
+                ("Stem length", step.stem),
+                ("Head depth", step.head),
+                ("Overall", step.stem + step.head),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                rows.push(Row {
+                    label: label.into(),
+                    value: format_value(value, 1, units, state),
+                    guide: Guide::Shoulder(i),
+                });
+            }
+        }
         // A ring face offers the two strips first, even at high display
         // scales. A circular edge keeps its own length and diameter first.
         let face = matches!(
@@ -246,7 +270,15 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
                 });
             }
         };
-        add("Length", p.length, 1);
+        add(
+            if state.shoulder.is_some() && p.radius.is_some() {
+                "Around"
+            } else {
+                "Length"
+            },
+            p.length,
+            1,
+        );
         add(
             if matches!(state.selections[index].target, MeasurementTarget::Body) {
                 "Surface area"

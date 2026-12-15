@@ -267,6 +267,14 @@ Open [Cupboard D](../../examples/annie/cupboard/CupboardD.limo) on a copy. Use *
 
 Try editing the shelf to 27 × 25 × 10 mm without moving the door. Compare the new 3 mm gap at 2 and 4 mm limits. Use **Measure pair** to see the distance without changing a limit. If the minimum is zero on another example, check the overlap volume before calling it a touch. This is the current pose only.
 
+### How much of a pin goes in?
+
+Open [ShoulderPin](../../examples/annie/guide-ends/ShoulderPin.limo) or a solid you made by joining two coaxial cylinders of different diameters. In **Measure** pick one face or a circular edge. In side view, hover the three readings in turn. **Stem length** runs from the flat shoulder to the narrow end, **Head depth** from the broad end to the shoulder and **Overall** from end to end. A circular edge also gives **Around**, its circumference. The book button opens **Measure a shoulder pin**. Close the guide to return to the same reading.
+
+On the example, try a 7.25 mm sleeve. Predict the tip position if the shoulder seats flat. Compare 7.5 mm of stem with 9.5 mm overall. Close Measure, change Extrude2 to 9 mm on a copy and measure again. The tip moves from 0.25 mm beyond to 0.25 mm inside. Check the actual seat and width before assuming it can get there. Fillets, holes, off-center heads and extra steps need separate checks. Clear and pick a face if a snap selected a center instead.
+
+With Annie enabled, use **Ask here → Last measure** or select the face and ask “How long is the stem?” Both use the current solid. Neither proves the guide will accept it.
+
 ### A sketch number won’t change
 
 In **Help → Find a tool**, search for **reference dimension**. The illustrated guide explains existing labels. The separate **Sketch Dimension** example starts with a line and adds a dimension.

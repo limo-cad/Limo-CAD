@@ -70,6 +70,130 @@ pub(super) fn strip(
     Some((slot, radius))
 }
 
+/// A two-diameter solid with a flat step and closed ends. Derive lengths
+/// from the finished part, including when a join starts inside the head.
+#[derive(Clone, Copy)]
+pub(super) struct Shoulder {
+    pub(super) stem: f64,
+    pub(super) head: f64,
+    seat: DVec3,
+    axis: DVec3,
+    narrow: DVec3,
+    wide: DVec3,
+}
+
+impl Shoulder {
+    pub(super) fn read(
+        scene: &limo_cad_solid::SolidSceneDto,
+        pick: &MeasurementSelection,
+    ) -> Option<Self> {
+        const EPS: f64 = 1e-6;
+        if !scene.errors.is_empty() {
+            return None;
+        }
+        let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+        if body.faces.len() != 5
+            || !body.display_warnings.is_empty()
+            || body.faces.iter().any(|f| f.outer_shell != Some(true))
+        {
+            return None;
+        }
+        match pick.target {
+            MeasurementTarget::Face { face_id } if body.faces.iter().any(|f| f.id == face_id) => (),
+            MeasurementTarget::Edge { edge_id }
+                if body
+                    .edges
+                    .iter()
+                    .any(|e| e.id == edge_id && e.circle.is_some_and(|c| c.closed)) =>
+            {
+                ()
+            }
+            _ => return None,
+        }
+        let seat = body
+            .faces
+            .iter()
+            .find(|f| f.plane.is_some() && f.edge_keys.len() == 2)?;
+        let axis = DVec3::from_array(seat.plane?.normal).try_normalize()?;
+        let [inner] = seat.planar_inner_ring_edge_keys.as_slice() else {
+            return None;
+        };
+        if !seat.edge_keys.contains(inner) {
+            return None;
+        }
+        let outer = seat.edge_keys.iter().find(|k| *k != inner)?;
+        let point = |p: Point3Dto| DVec3::new(p.x, p.y, p.z);
+        let circle = |key: &str| {
+            let c = body.edges.iter().find(|e| e.key == key)?.circle?;
+            (c.closed
+                && c.radius > EPS
+                && c.radius.is_finite()
+                && point(c.normal).try_normalize()?.cross(axis).length() <= EPS)
+                .then_some(c)
+        };
+        let small = circle(inner)?;
+        let large = circle(outer)?;
+        let center = point(small.center);
+        if large.radius - small.radius <= EPS || center.distance(point(large.center)) > EPS {
+            return None;
+        }
+        // The inner edge must lead out of the seat towards a *cap*.
+        // A counterbore leads into the material and must not qualify.
+        let length = |key: &String, radius: f64, direction: DVec3| {
+            let wall = body
+                .faces
+                .iter()
+                .find(|f| f.cylinder.is_some() && f.edge_keys.contains(key))?;
+            let cyl = wall.cylinder.as_ref()?;
+            let [seam] = wall.linear_seam_edge_keys.as_slice() else {
+                return None;
+            };
+            if wall.edge_keys.len() != 3
+                || !wall.edge_keys.contains(seam)
+                || seam == key
+                || (cyl.radius - radius).abs() > EPS
+                || point(cyl.axis).try_normalize()?.cross(axis).length() > EPS
+                || (point(cyl.origin) - center).cross(axis).length() > EPS
+            {
+                return None;
+            }
+            let end = wall.edge_keys.iter().find(|k| *k != key && *k != seam)?;
+            let cap = body
+                .faces
+                .iter()
+                .find(|f| f.edge_keys.as_slice() == std::slice::from_ref(end))?;
+            let normal = DVec3::from_array(cap.plane?.normal).try_normalize()?;
+            let rim = circle(end)?;
+            let delta = point(rim.center) - center;
+            let distance = delta.dot(direction);
+            ((rim.radius - radius).abs() <= EPS
+                && normal.distance(direction) <= EPS
+                && distance > EPS
+                && delta.cross(axis).length() <= EPS)
+                .then_some(distance)
+        };
+        let radial = axis.any_orthonormal_vector();
+        Some(Self {
+            stem: length(inner, small.radius, axis)?,
+            head: length(outer, large.radius, -axis)?,
+            seat: center,
+            axis,
+            narrow: radial * small.radius,
+            wide: radial * large.radius,
+        })
+    }
+
+    pub(super) fn spans(self) -> [[DVec3; 2]; 3] {
+        let tip = self.seat + self.axis * self.stem;
+        let back = self.seat - self.axis * self.head;
+        [
+            [self.seat + self.narrow, tip + self.narrow],
+            [back + self.wide, self.seat + self.wide],
+            [back, tip],
+        ]
+    }
+}
+
 // Material across this planar face. No mesh estimates or claim about another depth.
 #[derive(Clone, Copy)]
 pub(super) struct Rim {

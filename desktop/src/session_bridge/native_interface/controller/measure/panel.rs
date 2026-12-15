@@ -102,7 +102,9 @@ pub(super) fn paint(
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     let anchor = alternate_anchor(world, state);
-    let page = if state.border.is_some() && state.rim.is_none() && state.fit.is_none() {
+    let page = if state.shoulder.is_some() && state.rim_trace.is_none() {
+        "measure_stem"
+    } else if state.border.is_some() && state.rim.is_none() && state.fit.is_none() {
         "measure_border"
     } else if state.angle.is_some()
         && state.cam.is_none()

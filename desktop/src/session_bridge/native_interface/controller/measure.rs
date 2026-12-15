@@ -85,6 +85,7 @@ struct State {
     requested_fit: Option<RequestedFit>,
     rim_trace: Option<bool>,
     rim: Option<passage::Rim>,
+    shoulder: Option<passage::Shoulder>,
     border: Option<Border>,
     cam: Option<cam::Cam>,
     fit: Option<fit::Study>,
@@ -128,6 +129,7 @@ impl Default for State {
             requested_fit: None,
             rim_trace: None,
             rim: None,
+            shoulder: None,
             border: None,
             cam: None,
             fit: None,
@@ -174,6 +176,7 @@ impl State {
         self.report = None;
         self.rim_trace = None;
         self.rim = None;
+        self.shoulder = None;
         self.border = None;
         self.cam = None;
         self.fit = None;
@@ -1013,6 +1016,12 @@ fn queue(
             } else {
                 None
             };
+            let shoulder = result.as_ref().ok().and_then(|_| {
+                let [pick] = world.resource::<State>().selections.as_slice() else {
+                    return None;
+                };
+                passage::Shoulder::read(native_viewport::interface_geometry(world).scene, pick)
+            });
             let border = result.as_ref().ok().and_then(|report| {
                 let [pick] = world.resource::<State>().selections.as_slice() else {
                     return None;
@@ -1022,6 +1031,7 @@ fn queue(
             let mut state = world.resource_mut::<State>();
             state.border = border;
             state.rim = rim;
+            state.shoulder = shoulder;
             if !cam::eligible(&state) {
                 state.cam = None;
             }
