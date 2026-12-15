@@ -117,6 +117,9 @@ pub(super) fn paint(
     if state.details {
         rows = property_rows(state.draft.as_ref().unwrap());
     }
+    let color_row = rows
+        .iter()
+        .position(|(field, _, _)| *field == Some(Field::ColorName));
     let total = rows.len();
     state.scroll = state.scroll.min(total.saturating_sub(per_page));
     let mut compare = InterfaceControl::button("body/appearance", "Compare mass");
@@ -340,6 +343,61 @@ pub(super) fn paint(
                 10.,
                 47,
             );
+        } else if let Some(index) = color_row {
+            // The color name can be a page away from the swatch. Show the
+            // actual export label here and retain an intentional stock name.
+            let name = limo_cad_export::portable_material_name(&draft.value);
+            let width = w - 111.;
+            let mut caption = format!("3MF · {name}");
+            if caption.chars().count() as f32 * 7.6 > width - 16. || name.contains(['\r', '\n']) {
+                caption = "Read 3MF label".into();
+            }
+            let visible = (state.scroll..state.scroll + per_page).contains(&index);
+            let (label, action, command) = if visible {
+                (
+                    "Use the hex code as the color name",
+                    "Use hex",
+                    Command::NameFromColor,
+                )
+            } else {
+                (
+                    "Edit color name for the 3MF label",
+                    "Edit name",
+                    Command::Scroll(index as i32 - state.scroll as i32),
+                )
+            };
+            for (key, title, short, command, left, size) in [
+                (
+                    "appearance-label",
+                    format!("Read 3MF label · {name}"),
+                    caption.as_str(),
+                    Command::ReadLabel,
+                    x + 12.,
+                    width,
+                ),
+                (
+                    "appearance-name",
+                    label.into(),
+                    action,
+                    command,
+                    x + w - 95.,
+                    83.,
+                ),
+            ] {
+                let mut control = InterfaceControl::button("body/appearance", title);
+                control.disabled = worker::busy(world);
+                state.widgets.button(
+                    world,
+                    camera,
+                    key,
+                    control,
+                    Some(short),
+                    NativeCommand::BodyAppearance(state.generation, command),
+                    rect(left, y + h - 68., size, 27.),
+                    None,
+                    47,
+                )?;
+            }
         }
     }
     Ok(())

@@ -23,6 +23,8 @@ pub(crate) enum Command {
     Details,
     Info,
     Read(usize),
+    ReadLabel,
+    NameFromColor,
     PrintSettings,
     Compare,
     Reference(usize),
@@ -362,6 +364,26 @@ pub(crate) fn reduce(
             } else {
                 state.errors.remove(field);
             }
+            return Ok(json!({"handled":true}));
+        }
+        Command::ReadLabel => {
+            if !super::super::is_activation(&action.control.input) {
+                return Err("Open the 3MF label to read it".into());
+            }
+            let name = limo_cad_export::portable_material_name(&draft.value);
+            let color = draft.text(Field::Color);
+            let record = format!(
+                "3MF base material\n{name}\n\nDisplay color\n{color}\n\nThe label uses Material family and Color name. A new hex color changes the swatch and keeps the name.\n\nTo rename it, edit Color name or choose Use hex. Apply saves the draft. Reset restores the saved appearance."
+            );
+            state.reading = Some((record, 0));
+            return Ok(json!({"read_only":true}));
+        }
+        Command::NameFromColor => {
+            if !super::super::is_activation(&action.control.input) {
+                return Err("Choose Use hex to name the color".into());
+            }
+            let color = draft.text(Field::Color);
+            draft.edit(Field::ColorName, &color)?;
             return Ok(json!({"handled":true}));
         }
         Command::Reset => {

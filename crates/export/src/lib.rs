@@ -51,7 +51,7 @@ pub use pip_demo::{
 };
 pub use slicer::SlicerTarget;
 pub use stl::write_stl;
-pub use threemf::write_3mf;
+pub use threemf::{portable_material_name, write_3mf};
 
 pub const DEFAULT_LINEAR_DEFLECTION: f64 = 0.15;
 pub const DEFAULT_ANGULAR_DEFLECTION: f64 = 0.35;
