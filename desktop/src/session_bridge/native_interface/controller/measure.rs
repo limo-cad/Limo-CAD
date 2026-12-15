@@ -1445,7 +1445,7 @@ pub(super) enum FitQuestion {
     Swaps(Comparison),
     Depth(Insertion),
 }
-pub(super) use fit::swaps::Comparison;
+pub(super) use fit::swaps::{swap_predictions, Comparison};
 pub(super) use readout::Reading;
 
 pub(super) fn fit_question(

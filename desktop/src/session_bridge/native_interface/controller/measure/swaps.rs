@@ -101,6 +101,21 @@ impl Guess {
     }
 }
 
+// The workbook compares two proposed rules. It never reads the practice
+// answer key, the current report, or a physical trial.
+pub(in super::super::super) fn swap_predictions(
+    later: bool,
+    index: usize,
+) -> (&'static str, [bool; 2]) {
+    let guesses = if later {
+        [Guess::Pair, Guess::Cross]
+    } else {
+        [Guess::Pin, Guess::Guide]
+    };
+    let i = if index < PARTS.len() { index } else { 0 };
+    (PARTS[i], guesses.map(|g| g.predicts_pass(0, i)))
+}
+
 // Keep the proposed pattern separate from the observations. An unopened
 // square can guide a prediction, but its result cannot influence the choice.
 pub(in super::super::super) struct Prediction {
@@ -128,7 +143,24 @@ fn pattern(results: [Option<bool>; 4]) -> &'static str {
 }
 
 impl Bench {
-    pub(super) fn summary(&self) -> String {
+    pub(super) fn summary(&self, study: &Study) -> String {
+        if self.page == Page::Sizes {
+            let detail = study
+                .gaps()
+                .map_err(str::to_owned)
+                .and_then(|limits| widths::Fit::read(&self.draft, &limits))
+                .map_or_else(
+                    |problem| problem,
+                    |fit| {
+                        let [a, b, c, d] = fit.gaps.map(number);
+                        format!(
+                            "Gaps in guides 1 and 2, mm\nPin A   {a}, {b}\nPin B   {c}, {d}\n{}",
+                            widths::limits(fit.outside)
+                        )
+                    },
+                );
+            return format!("{}\n{detail}\n{}", self.header(), self.prompt());
+        }
         if self.page == Page::Setup {
             return self.header();
         }
