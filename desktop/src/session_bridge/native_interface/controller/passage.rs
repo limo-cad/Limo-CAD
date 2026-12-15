@@ -156,6 +156,38 @@ pub(super) enum Channel {
     Exit(f64),
 }
 
+/// A single straight bore seen from either open end. Do not identify a path
+/// by a feature name, the requested extent or the apparent gap in the mesh.
+pub(in super::super) struct Bore {
+    pub(in super::super) diameter: f64,
+    pub(in super::super) depth: f64,
+    pub(in super::super) through: bool,
+}
+
+pub(in super::super) fn single_bore(scene: &limo_cad_solid::SolidSceneDto) -> Option<Bore> {
+    let [body] = scene.bodies.as_slice() else {
+        return None;
+    };
+    if !scene.errors.is_empty()
+        || !body.display_warnings.is_empty()
+        || body.faces.iter().filter(|f| f.cylinder.is_some()).count() != 1
+    {
+        return None;
+    }
+    body.edges.iter().find_map(|edge| {
+        let diameter = 2. * edge.circle?.radius;
+        let (through, depth) = match channel(body, edge)? {
+            Channel::Floor(n) => (false, n),
+            Channel::Exit(n) => (true, n),
+        };
+        (diameter.is_finite() && diameter > 0.).then_some(Bore {
+            diameter,
+            depth,
+            through,
+        })
+    })
+}
+
 // Follow exact edge incidence, not tessellation, a Hole request, the view
 // direction, or a second circle found elsewhere in the body. The foot of a
 // raised post also produces an inner wire. Its wall runs OUT of the face.

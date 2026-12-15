@@ -169,6 +169,46 @@
     ]
   },
   "cards": {
+    "edit_capped": {
+      "title": "A circle with no way out",
+      "observation": "The original opens at both ends. The trial still has a {diameter} mm opening, but I find a floor about {to} mm in.",
+      "action": "Where would an axle stop? Switch views and check the far face."
+    },
+    "edit_reopened": {
+      "title": "The other end is open",
+      "observation": "There was a floor about {from} mm in. The trial has a passage about {to} mm long and {diameter} mm across.",
+      "action": "Can you see a circle on both faces? Check whether the thickness still works."
+    },
+    "edit_longer": {
+      "title": "Still open at both ends",
+      "observation": "The path changed from about {from} to {to} mm. Both ends are open and the diameter is still {diameter} mm.",
+      "action": "Would the same axle reach far enough? Point to the end that moved."
+    },
+    "edit_depth": {
+      "title": "Two different stopping points",
+      "observation": "Both openings end at a floor. The depth changed from about {from} to {to} mm.",
+      "action": "What needs to reach the bottom? Does it have to come out the other side?"
+    },
+    "edit_start": {
+      "title": "Where did the cut start?",
+      "observation": "An opening {diameter} mm across tells us its width. Its depth depends on where the cut began and how far it went.",
+      "action": "Follow the cut with your finger. Could new material be behind its starting face?"
+    },
+    "edit_direction": {
+      "title": "Follow the arrow",
+      "observation": "If a cut starts on a fixed face and runs through the block, it can reach a moving far face.",
+      "action": "What if you add a layer behind the start? Try that on a copy."
+    },
+    "edit_where": {
+      "title": "Look just past the floor",
+      "observation": "Making the opening wider can still leave material at the far end.",
+      "action": "On a copy, try a cut from the fixed face toward the added layer. Check both ends and the thickness."
+    },
+    "edit_order": {
+      "title": "Keep the whole order",
+      "observation": "An open path settles one question. I don’t know how far the axle needs to stick out.",
+      "action": "Measure the axle. Subtract {to} mm for the guide. What has to fit in the space left over?"
+    },
     "edit_margin": {
       "title": "How much plate is left?",
       "observation": "From the bore to the nearest side I get about {from} mm now and {to} mm in the trial.",
@@ -1416,6 +1456,14 @@
     }
   },
   "cues": {
+    "edit_capped": "curious",
+    "edit_reopened": "encourage",
+    "edit_longer": "curious",
+    "edit_depth": "question",
+    "edit_start": "explain",
+    "edit_direction": "question",
+    "edit_where": "encourage",
+    "edit_order": "question",
     "edit_margin": "curious",
     "edit_pin": "question",
     "edit_location": "encourage",

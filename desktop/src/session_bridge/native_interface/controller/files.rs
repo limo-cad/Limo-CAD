@@ -24,9 +24,13 @@ pub(super) use scripts::paint_feature_hint;
 pub(super) use scripts::paint_workbench_feature_hint;
 pub(super) use scripts::TutorPreviewAction;
 
-pub(crate) fn edit_help() -> NativeCommand {
+pub(crate) fn edit_help(passage: bool) -> NativeCommand {
     NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
-        "try_rebuild",
+        if passage {
+            "through_cut"
+        } else {
+            "try_rebuild"
+        },
     )))
 }
 

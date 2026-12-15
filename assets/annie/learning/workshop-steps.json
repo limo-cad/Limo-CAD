@@ -33,9 +33,9 @@
   ],
   "B5c": [
     "The cut starts at the dot and follows the arrow. Add 1 mm on top. Which axle paths stay open? Point to one, both or neither before you try.",
-    "Open a copy of each guide. Trace Hole1. Read its saved start and direction. Follow Needs to Extrude1. Change 10.5 to 11.5 mm. In Bottom, measure the rim and choose Pin gap.",
+    "On copies, trace Hole1. Follow Needs to Extrude1. Set 11.5 mm. Choose Try rebuild. Switch between Original solid and Trial solid. Does the far end change?",
     "Make an arrow with your hand. Start at the dot on the sheet. Can you reach the new material without moving your finger backwards?",
-    "Cedar cuts up from the bottom. Maple starts at the old top and cuts down. At 11.5 mm Maple has a thin roof. Can you keep the full height and open it?",
+    "Cedar cuts up. Maple cuts down from the old top. Apply on copies. In Bottom, measure each rim and try Pin gap. Can you keep the height and open Maple?",
     "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
   ],

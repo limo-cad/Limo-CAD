@@ -248,6 +248,8 @@ fn synchronize_owned(
         .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
     let can_try = edit.is_some();
     let views = edit.and_then(super::Editor::trial_views);
+    let compares_end = edit.is_some_and(super::Editor::compares_end);
+    let end = edit.and_then(super::Editor::displayed_end);
     let showing_strip = edit.and_then(super::Editor::displayed_strip);
     let trial = edit
         .and_then(super::Editor::trial_lines)
@@ -421,7 +423,14 @@ fn synchronize_owned(
         true,
     );
     if can_try {
-        let mut help = InterfaceControl::button(panel.kind.group(), "Help with a trial rebuild");
+        let mut help = InterfaceControl::button(
+            panel.kind.group(),
+            if compares_end {
+                "Help with the end of a hole"
+            } else {
+                "Help with a trial rebuild"
+            },
+        );
         help.disabled = panel.busy;
         widget(
             world,
@@ -432,7 +441,7 @@ fn synchronize_owned(
             camera,
             help,
             node(width - 68., 6., 28., 28.),
-            super::super::controller::files::edit_help(),
+            super::super::controller::files::edit_help(compares_end),
             theme,
             &assets,
         )?;
@@ -511,7 +520,7 @@ fn synchronize_owned(
             "trial-view",
             body,
             camera,
-            strip_readout.as_deref().unwrap_or(value),
+            end.as_deref().or(strip_readout.as_deref()).unwrap_or(value),
             node(0., y - state.scroll, inner, 22.),
             theme,
             &assets,
