@@ -68,6 +68,7 @@ pub(crate) enum FileCommand {
     ScriptPath,
     ScriptSource(u64),
     ShowScriptSource,
+    ReviewScript(u64),
     ValidateScript,
     SaveScriptAs,
     DiscardScriptEdits,
@@ -471,6 +472,15 @@ pub(super) fn modal(world: &World) -> Option<&'static str> {
         None
     }
 }
+pub(super) fn can_review_script(world: &World, generation: u64) -> bool {
+    world.get_resource::<Files>().is_some_and(|f| {
+        !f.scripts
+            && !f.script.preview.contextual()
+            && modal(world).is_none()
+            && f.lesson.is_none()
+            && f.script.selected(generation).is_ok()
+    })
+}
 pub(super) fn settings_open(world: &World) -> bool {
     world
         .get_resource::<Files>()
@@ -873,6 +883,21 @@ fn execute(
     owner: &DocumentContext,
     command: FileCommand,
 ) -> Result<Value, String> {
+    if let FileCommand::ReviewScript(generation) = command {
+        if !can_review_script(world, *generation)
+            || super::presentation::review_source(world, &action.context) != Some(*generation)
+        {
+            return Err(
+                "This script or document changed. Open Scripts to review the current draft.".into(),
+            );
+        }
+        let mut files = world.resource_mut::<Files>();
+        files.scripts = true;
+        files.script.editor_open = true;
+        files.script.library.open = false;
+        files.script.chapters.open = false;
+        return Ok(json!({"source_editor":true}));
+    }
     if matches!(command, FileCommand::ReportMcp) {
         let presence = match limo_cad_mcp::desktop_mcp_presence() {
             limo_cad_mcp::DesktopMcpPresence::Attached => "attached",

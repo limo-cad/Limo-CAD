@@ -92,10 +92,13 @@ pub fn inspect_script(arguments: Value) -> Result<Value, String> {
     let script = limo_cad_script::Script::parse(&loaded.expanded)?;
     interface::validate_script(&script)?;
     let mut result = script.metadata();
-    result["authored_chapters"] = limo_cad_script::authored_chapters(
+    let (chapters, dimensions) = limo_cad_script::authored_navigation(
         &loaded.authored,
         result["step_count"].as_u64().unwrap_or(0) as usize,
+        Some(result["check_count"].as_u64().unwrap_or(0) as usize),
     )?;
+    result["authored_chapters"] = chapters;
+    result["authored_dimensions"] = dimensions;
     result["source"] = Value::String(loaded.expanded);
     result["authored_source"] = Value::String(loaded.authored);
     if let Some(path) = arguments.get("path") {
@@ -291,6 +294,7 @@ struct CadServer {
     /// Interpreter-owned progress transported with both modes' existing inbox
     /// operations, never counted independently by the host or UI.
     script_progress: Option<limo_cad_script::RunProgress>,
+    script_stop: Option<limo_cad_script::RunStop>,
     live_snapshot_dirty: bool,
     /// Desktop stdio starts with this process's live document, never an
     /// invisible independent model. After detach, selection must be explicit.
@@ -334,6 +338,7 @@ impl CadServer {
             last_script_mutations: 0,
             script_running: false,
             script_progress: None,
+            script_stop: None,
             live_snapshot_dirty: false,
             desktop_binding: None,
         })
@@ -983,11 +988,14 @@ impl CadServer {
             }
         }
         self.script_running = true;
-        let result = limo_cad_script::run_with_progress(
+        let mut stopped = None;
+        let result = limo_cad_script::run_observed(
             &script,
             |name, arguments, progress| self.dispatch_script_call(name, arguments, progress),
             options,
+            &mut stopped,
         );
+        self.script_stop = stopped;
         self.finish_script_run(&script, Some(source), step_count, detail_full, result)
     }
 
@@ -1022,6 +1030,7 @@ impl CadServer {
         mut result: Result<Value, String>,
     ) -> Result<Value, String> {
         self.script_progress = None;
+        let stopped = self.script_stop.take();
         if self.live_snapshot_dirty && self.failed_attachment.is_none() {
             if let Err(error) = self.refresh_read_only_snapshot() {
                 if result.is_ok() {
@@ -1034,7 +1043,23 @@ impl CadServer {
                 Ok(report) => json!({"action":"presentation","command":"finish",
                     "step_index":report["steps_completed"],"step_count":step_count}),
                 Err(_) => {
-                    json!({"action":"presentation","command":"stop","text":"Playback stopped. The partial design is preserved; see the script error for details."})
+                    let mut stop = json!({"action":"presentation","command":"stop","chapter":"","text":"Partial design kept."});
+                    if let Some(reason) = stopped {
+                        stop["step_index"] = json!(reason.completed);
+                        let place = reason.check.map_or_else(
+                            || format!("Step {}", reason.completed + 1),
+                            |n| format!("Check {n}"),
+                        );
+                        let detail = reason
+                            .comparison
+                            .and_then(|(actual, expected)| {
+                                let numbers = format!(" · Got {actual}, expected {expected}");
+                                (numbers.len() <= 36).then_some(numbers)
+                            })
+                            .unwrap_or_default();
+                        stop["text"] = json!(format!("{place}{detail}. Partial design kept."));
+                    }
+                    stop
                 }
             };
             let acknowledged = self.call_tool("cad_interface", presentation_result);

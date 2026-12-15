@@ -58,6 +58,8 @@ struct Snapshot {
     operation: String,
     step_index: u64,
     step_count: u64,
+    #[serde(skip)]
+    review_source: Option<u64>,
     highlighted_body_ids: Vec<u64>,
     highlighted_sketch_entity_ids: Vec<u64>,
 }
@@ -76,6 +78,7 @@ impl Default for Snapshot {
             operation: String::new(),
             step_index: 0,
             step_count: 0,
+            review_source: None,
             highlighted_body_ids: Vec::new(),
             highlighted_sketch_entity_ids: Vec::new(),
         }
@@ -258,6 +261,7 @@ impl Playback {
         }
         self.state.active = true;
         if request.command == Command::Configure {
+            self.state.review_source = None;
             self.pace_ms = 0;
         }
         if let Some(mode) = request.mode {
@@ -550,11 +554,31 @@ pub(super) fn hide_finished(world: &mut World, owner: &DocumentContext) {
     }
 }
 
+/// The editor and playback have different lifetimes. Only offer the source
+/// whose runner just failed in this document, while that draft is current.
+pub(super) fn stopped_source(world: &mut World, owner: &DocumentContext, generation: u64) {
+    if let Some(mut playback) = world.get_resource_mut::<Playback>() {
+        if playback.owner.as_ref() == Some(owner) && playback.state.stopped {
+            playback.state.review_source = Some(generation);
+        }
+    }
+}
+
+pub(super) fn review_source(world: &World, owner: &DocumentContext) -> Option<u64> {
+    let playback = world.get_resource::<Playback>()?;
+    (playback.owner.as_ref() == Some(owner) && playback.state.visible && playback.state.stopped)
+        .then_some(playback.state.review_source)
+        .flatten()
+}
+
 pub(super) fn caption(world: &World) -> Option<String> {
     let playback = world.get_resource::<Playback>()?;
     let state = &playback.state;
     if !state.active || !state.visible {
         return None;
+    }
+    if state.stopped && !state.text.is_empty() && state.chapter.is_empty() {
+        return Some(format!("Stopped · {}", state.text));
     }
     let status = if state.stopped {
         "Playback stopped"
@@ -728,6 +752,23 @@ pub(super) fn synchronize(
                     controls.push(("Stop", Command::Stop));
                 }
                 controls.push(("Hide playback", Command::Dismiss));
+            }
+            if let Some(generation) = playback.state.review_source.filter(|&generation| {
+                playback.state.visible
+                    && playback.state.stopped
+                    && files::can_review_script(world, generation)
+            }) {
+                playback.widgets.button(
+                    world,
+                    camera,
+                    "playback-source",
+                    InterfaceControl::button("document/presentation", "Review script"),
+                    Some("Review script"),
+                    NativeCommand::File(files::FileCommand::ReviewScript(generation)),
+                    chrome::rect((width - 132.).max(0.), height - 106., 120., 26.),
+                    None,
+                    24,
+                )?;
             }
             let button_width = |command: &Command| {
                 if matches!(command, Command::Show | Command::Dismiss) {

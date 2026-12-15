@@ -26,6 +26,9 @@ pub(crate) fn paint_source(
         && loaded.inspection["chapters"]
             .as_array()
             .is_some_and(|notes| !notes.is_empty());
+    let has_dimensions = loaded.inspection["authored_dimensions"]
+        .as_array()
+        .is_some_and(|items| !items.is_empty());
     let dirty = state.dirty();
     let problem = state.problem_offset.is_some() && rejected.is_none();
     let has_preview = preview::offered(state);
@@ -113,6 +116,24 @@ pub(crate) fn paint_source(
             61,
         )?;
     }
+    let values_width = if has_dimensions { 115. } else { 0. };
+    if has_dimensions {
+        let mut dimensions = InterfaceControl::button("document/scripts", "Dimensions in source");
+        dimensions.disabled = busy || !can_run;
+        widgets.button(
+            world,
+            camera,
+            "scripts-dimensions",
+            dimensions,
+            Some("Dimensions"),
+            NativeCommand::File(FileCommand::ScriptChapter(chapters::Action::Dimensions(
+                generation,
+            ))),
+            rect(x + w - 119., y + 40., 107., 26.),
+            None,
+            61,
+        )?;
+    }
     let mut provenance = InterfaceControl::button(
         "document/scripts",
         "Script source path and include directory",
@@ -129,7 +150,7 @@ pub(crate) fn paint_source(
         provenance,
         None,
         NativeCommand::File(FileCommand::ScriptPath),
-        rect(x + 12., y + 40., w - 24., 26.),
+        rect(x + 12., y + 40., w - 24. - values_width, 26.),
         None,
         61,
     )?;
