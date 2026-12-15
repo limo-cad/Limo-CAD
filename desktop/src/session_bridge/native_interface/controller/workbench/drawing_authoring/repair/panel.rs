@@ -83,10 +83,11 @@ pub(in super::super) fn paint(
             .into()
     } else if let Some(reference) = e.repair.references.get(e.repair.reference) {
         format!(
-            "View {}: choose {} for {}.",
+            "View {} · Choose {} for {}. Check the part first.",
             e.repair.view_id,
             match reference.kind {
-                Kind::Anchor => "a projected endpoint",
+                Kind::Anchor if wants_center(e) => "a center square",
+                Kind::Anchor => "an endpoint dot",
                 Kind::Circle => "a circular edge",
                 Kind::Line => "a straight edge",
             },

@@ -99,6 +99,7 @@ pub(super) fn paint(
     editor: &mut Editor,
     height: f32,
     side: f32,
+    state: &Workbench,
 ) -> Result<(), String> {
     let theme = crate::native_viewport::ui::theme(world);
     let width = side.max(248.);
@@ -111,15 +112,37 @@ pub(super) fn paint(
         theme.panel,
         44,
     );
-    editor.widgets.text(
-        world,
-        camera,
-        "drawing-editor-title",
-        rect(12., 121., width - 117., 18.),
-        paper::scope(&editor.document),
-        12.,
-        45,
-    );
+    let broken = state.unresolved().first().copied();
+    if broken.is_some() {
+        let action = Command::Annotation(
+            0,
+            drawing_authoring::Command::Tool(drawing_authoring::Tool::Technical(
+                drawing_authoring::TechnicalTool::Repair,
+            )),
+        );
+        let id = editor.widgets.button(
+            world,
+            camera,
+            "drawing-check-links",
+            InterfaceControl::button("drawing/document", "Review links"),
+            None,
+            native(action),
+            rect(10., 115., width - 117., 27.),
+            None,
+            46,
+        )?;
+        interface_shell::primary_button(world, id);
+    } else {
+        editor.widgets.text(
+            world,
+            camera,
+            "drawing-editor-title",
+            rect(12., 121., width - 117., 18.),
+            paper::scope(&editor.document),
+            12.,
+            45,
+        );
+    }
     button(
         (world, camera, &mut editor.widgets),
         "drawing-paper-open",
@@ -397,8 +420,20 @@ pub(super) fn paint(
         rect(width / 2. + 3., y + 32., (width - 26.) / 2., 28.),
         false,
     )?;
+    let warning;
     let message = if editor.message.is_empty() {
-        if draft.read_only() {
+        if let Some(id) = broken {
+            let rolled = state.paper_document.as_ref().is_some_and(|(receipt, _)| {
+                history::for_annie(world, receipt)
+                    .is_some_and(|(tree, _)| tree.rollback_index < tree.features.len())
+            });
+            warning = if rolled {
+                format!("Annotation {id} lost a reference. Roll forward to end in Design History and check the sheet again.")
+            } else {
+                format!("Annotation {id} lost a reference. Review links before export. Check which feature changed.")
+            };
+            &warning
+        } else if draft.read_only() {
             "Released revisions are read-only. Add a new revision to record a change."
         } else if dirty {
             "PDF uses the applied sheet. Check On paper before you apply or reset."

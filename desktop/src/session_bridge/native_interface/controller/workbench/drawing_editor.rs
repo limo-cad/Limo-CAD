@@ -600,7 +600,7 @@ pub(super) fn synchronize(
                 paper::paint(world, camera, &mut editor, reading, height, side)
             }
         } else {
-            panel::paint(world, camera, &mut editor, height, side)
+            panel::paint(world, camera, &mut editor, height, side, state)
         }
     })();
     editor.widgets.finish(world);
