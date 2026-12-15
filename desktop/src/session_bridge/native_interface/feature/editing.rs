@@ -64,7 +64,7 @@ impl Stage {
         &self,
         operation: &str,
         args: &Value,
-    ) -> Result<(ViewportModel, bool, usize), String> {
+    ) -> Result<(AppState, bool, usize), String> {
         if args["feature_id"].as_u64() != Some(self.feature_id)
             || self.input_index >= self.restore_index
         {
@@ -83,7 +83,7 @@ impl Stage {
         )
         .map_err(|e| e.to_string())?;
         Ok((
-            model_snapshot(&copy.engine),
+            copy.engine,
             solution.solved,
             self.restore_index - self.input_index - 1,
         ))
@@ -175,6 +175,17 @@ impl Stage {
                 } else {
                     format!("The edited feature could not rebuild: {messages}")
                 });
+            }
+            // The Boolean can succeed with an empty compound. A hole in an
+            // existing solid must leave some part of its target to work on.
+            if operation == "solid_edit_hole"
+                && scene.bodies.iter().any(|body| {
+                    Some(body.id.0) == arguments["hole"]["body_id"].as_u64()
+                        && body.faces.is_empty()
+                        && body.mesh.positions.is_empty()
+                })
+            {
+                return Err("This hole leaves no faces on its body. Reduce the diameter or change the depth.".into());
             }
             Ok(result)
         })();

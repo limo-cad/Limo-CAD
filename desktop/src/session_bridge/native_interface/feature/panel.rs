@@ -400,7 +400,16 @@ fn synchronize_owned(
         root,
         camera,
         &panel.title,
-        node(35., 2., width - if can_try { 197. } else { 77. }, 36.),
+        node(
+            35.,
+            if can_try && panel.title.chars().count() > 17 {
+                2.
+            } else {
+                10.
+            },
+            width - if can_try { 197. } else { 77. },
+            28.,
+        ),
         theme,
         &assets,
         true,
@@ -423,7 +432,7 @@ fn synchronize_owned(
         )?;
         let name = trial.as_ref().map_or_else(
             || "Try rebuild".to_string(),
-            |lines| format!("Hide trial · {}", lines.join(". ")),
+            |lines| format!("Hide trial · {}", lines.join(" · ")),
         );
         let mut control = InterfaceControl::button(panel.kind.group(), name);
         control.disabled = panel.busy || (!panel.can_apply && trial.is_none());
