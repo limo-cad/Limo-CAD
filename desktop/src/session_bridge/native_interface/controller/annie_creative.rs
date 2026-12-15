@@ -571,10 +571,37 @@ pub(super) fn draft_kind(world: &World, owner: &DocumentContext, revision: u64) 
     (draft.revision == revision).then_some(draft.kind)
 }
 
+pub(super) fn resume_motion(world: &World, owner: &DocumentContext) -> bool {
+    let Some(mode) = world.get_resource::<Mode>() else {
+        return false;
+    };
+    let Some((receipt, Brief::Hinge(_) | Brief::Drive(_))) = &mode.order else {
+        return false;
+    };
+    if receipt.owner != *owner || !assembly::studies::at_saved_study(world, owner, receipt.revision)
+    {
+        return false;
+    }
+    let Some(display) = world.get_resource::<Display>() else {
+        return false;
+    };
+    display.0 .0.lock().is_ok_and(|state| {
+        state.batch.as_ref().is_some_and(|batch| {
+            batch.request.pass == mode.pass
+                && batch.request.owner == *owner
+                && batch.request.revision == receipt.revision
+                && batch
+                    .result
+                    .as_ref()
+                    .is_ok_and(|ideas| ideas.iter().any(|i| !i.opened.load(Ordering::Acquire)))
+        })
+    })
+}
+
 pub(super) fn status(
     world: &World,
     owner: &DocumentContext,
-) -> Option<Result<(String, usize), &'static str>> {
+) -> Option<Result<(String, String), &'static str>> {
     if !world
         .get_resource::<Mode>()
         .is_some_and(|mode| mode.enabled)
@@ -598,7 +625,11 @@ pub(super) fn status(
                 let (idea, count) = display.0.idea()?;
                 Ok((
                     format!("Open Annie idea: {}. {}", idea.name, idea.evidence),
-                    count,
+                    if idea.kind == Kind::Drive {
+                        idea.name.into()
+                    } else {
+                        format!("Ideas ({count})")
+                    },
                 ))
             }),
     )

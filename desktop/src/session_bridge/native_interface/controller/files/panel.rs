@@ -1547,8 +1547,15 @@ pub(crate) fn synchronize(
                 )?;
             }
             if let Some(status) = status {
+                let resume = matches!(&status, Err("Creative mode is paused here"))
+                    && super::super::annie_creative::resume_motion(world, owner);
                 let (label, caption, disabled) = match status {
-                    Ok((label, count)) => (label, format!("Ideas ({count})"), false),
+                    Ok((label, caption)) => (label, caption, false),
+                    Err(_) if resume => (
+                        "Back to the model to resume Annie ideas".into(),
+                        "Back to ideas".into(),
+                        false,
+                    ),
                     Err(label) => {
                         let caption = match label {
                             "Exploring ideas" => "Exploring",
@@ -1570,12 +1577,18 @@ pub(crate) fn synchronize(
                     control,
                     Some(if idea_width >= 82. {
                         &caption
+                    } else if resume {
+                        "Back"
                     } else if disabled {
                         "Ideas…"
                     } else {
                         "Ideas"
                     }),
-                    NativeCommand::Annie(super::super::annie::Command::OpenIdea),
+                    if resume {
+                        NativeCommand::Assembly(super::super::assembly::Command::Show(false))
+                    } else {
+                        NativeCommand::Annie(super::super::annie::Command::OpenIdea)
+                    },
                     node(width - 366. - idea_width, 0., idea_width, 28.),
                     None,
                     42,
