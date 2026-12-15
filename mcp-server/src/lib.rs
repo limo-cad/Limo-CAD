@@ -707,40 +707,50 @@ impl CadServer {
                 parse_engine_envelope(host::handle(&mut self.manager, engine_method, &payload))?
             }
         } else {
-            let plan_value =
-                parse_engine_envelope(host::handle(&mut self.manager, engine_method, &payload))?;
-            let plan: RecomputePlanDto = serde_json::from_value(plan_value)
-                .map_err(|error| format!("engine returned an invalid recompute plan: {error}"))?;
-            let transaction_id = plan.transaction_id;
-            self.pending_recompute_transaction = Some(transaction_id);
-            let queries = self.manager.history_support_queries();
-            let (scene, verified) = match self.kernel.recompute_with_supports(&plan, &queries) {
-                Ok(scene) => scene,
-                Err(error) => {
-                    self.manager.cancel_solid_recompute(transaction_id);
-                    self.pending_recompute_transaction = None;
-                    return Err(error.to_string());
-                }
-            };
-            let commit = CommitKernelRequest {
-                transaction_id,
-                scene,
-            };
-            let committed = serde_json::to_value(
-                self.manager
-                    .commit_solid_with_verified_supports(commit, &verified)
-                    .map_err(|error| error.to_string())?,
-            )
-            .map_err(|error| error.to_string())?;
-            self.pending_recompute_transaction = None;
-            committed
+            self.replay_solid(engine_method, &payload)?
         };
+
+        if name == "sketch_finish" && sketch_rebuild_needed(self.manager.document()) {
+            attach_sketch_rebuild(
+                &mut value,
+                self.replay_solid("solid_prepare_recompute", "{}"),
+            );
+        }
 
         if let Some(focus) = auto_focus_for_tool(name) {
             self.disclosure.auto_hint(focus);
         }
         value = annotate_disclosure(value, &self.disclosure, pack, spine);
         Ok(value)
+    }
+
+    fn replay_solid(&mut self, engine_method: &str, payload: &str) -> Result<Value, String> {
+        let plan_value =
+            parse_engine_envelope(host::handle(&mut self.manager, engine_method, payload))?;
+        let plan: RecomputePlanDto = serde_json::from_value(plan_value)
+            .map_err(|error| format!("engine returned an invalid recompute plan: {error}"))?;
+        let transaction_id = plan.transaction_id;
+        self.pending_recompute_transaction = Some(transaction_id);
+        let queries = self.manager.history_support_queries();
+        let (scene, verified) = match self.kernel.recompute_with_supports(&plan, &queries) {
+            Ok(scene) => scene,
+            Err(error) => {
+                self.manager.cancel_solid_recompute(transaction_id);
+                self.pending_recompute_transaction = None;
+                return Err(error.to_string());
+            }
+        };
+        let commit = CommitKernelRequest {
+            transaction_id,
+            scene,
+        };
+        self.pending_recompute_transaction = None;
+        serde_json::to_value(
+            self.manager
+                .commit_solid_with_verified_supports(commit, &verified)
+                .map_err(|error| error.to_string())?,
+        )
+        .map_err(|error| error.to_string())
     }
 
     fn call_control(&mut self, name: &str, arguments: Value) -> Result<Value, String> {
@@ -2604,6 +2614,40 @@ fn is_read_safe_while_attached(name: &str) -> bool {
     )
 }
 
+/// A sketch may drive an extrusion and every feature after it. A fresh
+/// sketch-only document has nothing for the solid kernel to replay.
+pub fn sketch_rebuild_needed(document: &limo_cad_core::Document) -> bool {
+    use limo_cad_core::FeatureKind;
+    let history = document.features();
+    history.iter().take(history.rollback_index).any(|feature| {
+        !feature.suppressed
+            && !matches!(
+                feature.kind,
+                FeatureKind::Sketch | FeatureKind::ConstructionPlane
+            )
+    })
+}
+
+/// Finish has already committed the sketch. Publish one receipt with the
+/// rebuilt history, including broken features, even when a replay fails.
+/// Reporting a rejection here would invite a retry of an applied edit.
+pub fn attach_sketch_rebuild(finished: &mut Value, replay: Result<Value, String>) {
+    match replay {
+        Ok(mut update) => {
+            finished["document"] = update["document"].take();
+            if update["scene"]["errors"]
+                .as_array()
+                .is_some_and(|errors| !errors.is_empty())
+            {
+                finished["rebuild_errors"] = update["scene"]["errors"].take();
+            }
+        }
+        Err(error) => {
+            finished["model_error"] = json!(format!("Sketch saved, but dependent solids could not be rebuilt: {error}. Repair the sketch and recompute before measuring."));
+        }
+    }
+}
+
 fn is_modeling_mutate(name: &str) -> bool {
     limo_cad_mcp_mutate::is_inbox_mutate(name)
 }
@@ -3330,7 +3374,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_finish",
             "Finish sketch",
-            "Finish the active sketch and add it to feature history.",
+            "Finish the active sketch and rebuild active solids. Check rebuild_errors or model_error before measuring. A saved sketch can break a later feature.",
             "end_sketch",
             Payload::Empty,
             empty_schema(),
