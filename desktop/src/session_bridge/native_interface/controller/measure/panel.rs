@@ -523,7 +523,17 @@ pub(super) fn paint(
     } else {
         24.
     };
-    let capacity = ((h - rows_y - 56. - offset) / row_height).floor().max(1.) as usize;
+    // In a lip preview the action buttons start 38 px from the bottom.
+    // Leave 8 px above them. At 175% this keeps the last axis beside
+    // the other two without shrinking a value or changing its copy target.
+    let footer = if lip.is_some() && state.message.is_empty() {
+        46.
+    } else {
+        56.
+    };
+    let capacity = ((h - rows_y - footer - offset) / row_height)
+        .floor()
+        .max(1.) as usize;
     let col = if narrow { 86. } else { 119. };
     state.scroll = state.scroll.min(row_list.len().saturating_sub(capacity));
     if row_list.is_empty() {
