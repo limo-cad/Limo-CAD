@@ -673,10 +673,9 @@ pub(super) fn paint(
             "Current draft   ·   Time and position"
         } else {
             let stage = if step == 3 { back } else { step };
-            // The short, passing range is the answer to a new question.
-            // Keep it out of the failed comparison until the reveal.
+            // Leave the changed pose or range for the learner to predict.
             let gap = g.art == "measure_gap_rule";
-            let layer = if gap && stage != 5 {
+            let layer = if (gap || g.art == "trial_height") && stage != 5 {
                 stage.min(1)
             } else {
                 stage

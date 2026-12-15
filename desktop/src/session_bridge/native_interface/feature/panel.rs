@@ -259,7 +259,7 @@ fn synchronize_owned(
         }
     }
     let line_height = |s: &str| {
-        let cols = (((width - 48.) / 6.8).floor() as usize).max(8);
+        let cols = (((width - 48.) / 7.2).floor() as usize).max(8);
         (s.lines()
             .map(|l| l.chars().count().div_ceil(cols).max(1))
             .sum::<usize>() as f32)
@@ -470,7 +470,7 @@ fn synchronize_owned(
             node(0., y - state.scroll, inner, h),
             theme,
             &assets,
-            i == 0,
+            true,
         );
         y += h;
     }
