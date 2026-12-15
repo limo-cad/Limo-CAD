@@ -1017,7 +1017,8 @@ pub(super) fn paint(
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,
             Action::Directory(Choice::Guide(
-                "history" | "history_edit" | "try_rebuild" | "mass_trial" | "through_cut",
+                "history" | "history_edit" | "try_rebuild" | "mass_trial" | "through_cut"
+                | "hole_location",
             )) => Icon::History,
             _ => match row.group {
                 "Sketch" => Icon::Sketch,

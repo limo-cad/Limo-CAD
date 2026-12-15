@@ -780,6 +780,21 @@
     "answer": "2 inches. Divide the millimeter reading by 25.4 to express the same length in inches."
   },
   {
+    "id": "hole_location",
+    "group": "Solid",
+    "title": "Move a hole from an edge",
+    "goal": "Where will the hole land? Read Position U and Position V from the start plane. Check the part’s X, Y and Z before you cut.",
+    "steps": [
+      "On a copy of Pebble from workshop C2f, choose Top. Double-click Hole2 in Design History. Scroll to Position U and V. Find Zero and Start below them.",
+      "The plate is 30 mm wide. Zero is X 15. Positive U points toward +X. To put the center at X 25, enter 10 mm for U. Keep V at −5 mm. What stays put?",
+      "Choose Try rebuild. Compare Original solid and Trial solid. The 3 mm hole moves from X 5 to X 25. Check the bottom too. Cancel leaves both holes as they were."
+    ],
+    "fix": "Entered 25 for U? Start is X 40, past the plate. Hide trial. Subtract the zero first. Check axis directions on each face. Linked holes follow a sketch.",
+    "change": "The same 8 mm square pad now sits at both bottom corners. Move the hole from its original spot. Can you keep both seats solid?",
+    "answer": "Try U −10 and V 5 on this face. Look for X 5, Y 15 at both ends. Check both pads. Volume can stay the same even when a hole moves.",
+    "art": "hole_location"
+  },
+  {
     "id": "mass_trial",
     "group": "Everyday",
     "title": "Make it lighter and keep the fit",

@@ -1,0 +1,48 @@
+{
+  "width": 30,
+  "height": 20,
+  "center_hole": 6.45,
+  "relief": 3,
+  "pad": 8,
+  "seat": [
+    5,
+    5
+  ],
+  "plates": [
+    "Reed · 7.8 mm",
+    "Pebble · 8 mm"
+  ],
+  "pads": [
+    "Lift pads",
+    "Place pads"
+  ],
+  "moves": [
+    {
+      "label": "Original",
+      "xy": [
+        5,
+        5
+      ]
+    },
+    {
+      "label": "To the right",
+      "xy": [
+        25,
+        5
+      ]
+    },
+    {
+      "label": "To the top",
+      "xy": [
+        5,
+        15
+      ]
+    }
+  ],
+  "drawing": "Paper plan · Hole2",
+  "prompts": [
+    "Try sliding the small hole. Which side must stay solid?",
+    "Would a second pad at the bottom right still fit?",
+    "Do both bottom corners have room now?"
+  ]
+}
