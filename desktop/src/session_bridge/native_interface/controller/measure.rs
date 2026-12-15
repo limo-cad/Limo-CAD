@@ -677,6 +677,15 @@ pub(super) enum Revisit {
     Strip,
     Planes,
     Pins,
+    Points,
+}
+
+pub(super) fn link_spans(
+    picks: &[MeasurementSelection],
+    report: &MeasurementReport,
+) -> Option<(f64, f64)> {
+    let span = sight::point_pair(picks, report)?;
+    Some((span.across, span.rise))
 }
 
 pub(super) fn revisit(
@@ -687,8 +696,10 @@ pub(super) fn revisit(
     if !available(world)
         || active(world)
         || picks.is_empty()
-        || !native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
-            .contains(&picks[0].occurrence_id)
+        || picks.iter().any(|pick| {
+            !native_viewport::interface_visible_occurrences(world, pick.body_id.0)
+                .contains(&pick.occurrence_id)
+        })
     {
         return None;
     }
@@ -701,7 +712,9 @@ pub(super) fn revisit(
             _ => None,
         },
         [_, _] if report.distance.is_some_and(f64::is_finite) => {
-            if PlanePair::read(world, picks, report).is_some() {
+            if link_spans(picks, report).is_some() {
+                Some(Revisit::Points)
+            } else if PlanePair::read(world, picks, report).is_some() {
                 Some(Revisit::Planes)
             } else if passage::strip(scene, picks).is_some() {
                 Some(Revisit::Strip)
@@ -742,6 +755,14 @@ pub(super) fn inspect_reading(
         if expected == Revisit::Planes {
             state.proposed_lip = proposed_lip;
             state.filter = "face".into();
+        }
+        if expected == Revisit::Points
+            && state
+                .selections
+                .iter()
+                .all(|s| matches!(s.target, MeasurementTarget::Vertex { .. }))
+        {
+            state.filter = "vertex".into();
         }
         if expected == Revisit::Pins {
             state.requested_fit = Some(RequestedFit::Pair);

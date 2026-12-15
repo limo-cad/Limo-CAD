@@ -1166,6 +1166,26 @@ fn measured(
     if targets.len() == 2 && report.selections.len() == 2 {
         if let Some(d) = report.distance.filter(|d| d.is_finite()) {
             let scene = native_viewport::interface_geometry(world).scene;
+            if let Some((plan, rise)) = measure::link_spans(targets, report) {
+                let key = if rise == 0. {
+                    "link_level"
+                } else if mm(plan) == mm(d) {
+                    "link_close"
+                } else if plan == 0. {
+                    "link_vertical"
+                } else {
+                    "link_slope"
+                };
+                return card(
+                    key,
+                    None,
+                    &[
+                        ("{plan}", mm(plan)),
+                        ("{rise}", mm(rise)),
+                        ("{direct}", mm(d)),
+                    ],
+                );
+            }
             if let Some((slot, radius)) = super::super::passage::strip(scene, targets) {
                 let which = match targets[slot].target {
                     MeasurementTarget::Vertex { .. } => Some(("strip_point", None)),

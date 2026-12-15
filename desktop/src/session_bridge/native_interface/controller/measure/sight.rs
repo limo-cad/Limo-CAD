@@ -41,8 +41,15 @@ pub(super) fn offers_step(state: &State) -> bool {
 // The kernel returns both endpoints in world space, even across different
 // occurrences. A plan is always global XY, independent of the delta selector.
 pub(super) fn link(state: &State) -> Option<Step> {
-    if state.selections.len() != 2
-        || !state.selections.iter().all(|s| {
+    point_pair(&state.selections, state.report.as_ref()?)
+}
+
+pub(super) fn point_pair(
+    picks: &[MeasurementSelection],
+    report: &MeasurementReport,
+) -> Option<Step> {
+    if picks.len() != 2
+        || !picks.iter().all(|s| {
             matches!(
                 s.target,
                 MeasurementTarget::Vertex { .. } | MeasurementTarget::Center { .. }
@@ -51,7 +58,6 @@ pub(super) fn link(state: &State) -> Option<Step> {
     {
         return None;
     }
-    let report = state.report.as_ref()?;
     let [a, b] = report.closest_points?.map(DVec3::from_array);
     let (low, high) = if a.z <= b.z { (a, b) } else { (b, a) };
     let length = report.distance?;
