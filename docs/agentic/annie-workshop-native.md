@@ -2,6 +2,8 @@
 
 [Latest Windows run and mesh tests](annie-cart-windows.md)
 
+**By question → Can I trust this reading? → C3h · Where does zero go?** pairs a [movable tile and two boxes](../../assets/annie/learning/output/pdf/where-does-zero-go.pdf) with editable setups. Try StockTrial before opening ModelOrigin under **Show me**. In CenterTrial the same switch has a different result. Use [partner notes](../../assets/annie/learning/tutor/fit.md#c3h--where-does-zero-go) to separate a good guess from a check.
+
 **By question → Can I trust this reading? → C3g · Which point did you mean?** starts in an editable drawing. Two partners can disagree about where to stop on the same hole. Check each pick, reverse the walk and try the [matching paper strips](../../assets/annie/learning/output/pdf/which-point-did-you-mean.pdf) after a move. [Partner notes](../../assets/annie/learning/tutor/fit.md#c3g--which-point-did-you-mean) include a fresh part and a counterexample to “always pick the center”.
 
 **By question → Can we make it lighter? → C2f · Room for a mounting pad** opens an [order sheet with a movable pad](../../assets/annie/learning/output/pdf/room-for-a-mounting-pad.pdf). Under **Read steps → Try in CAD**, open Reed and Pebble in separate tabs. Decide which plate can guide a 6.15 mm pin for 8 mm. Change the order to allow a shorter guide but require solid support under a pad. In the last round, keep both requirements and change a feature. [Partner prompts and checks](../../assets/annie/learning/tutor/cart.md#c2f--room-for-a-mounting-pad) include a way to disagree and a fresh order.

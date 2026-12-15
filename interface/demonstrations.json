@@ -1546,12 +1546,12 @@
     },
     {
       "id": "drawing-sheet-dialogs",
-      "scope": "Drawing with no sheet, two A4 sheets, disabled dimensions, Front to Top recovery, diameter and radius, Reset and Apply, tolerance, save, reopen and hole edit in standard-help-windows.md. On CirclePage, Fit and Zoom produced identical one-page exports. A blank second sheet produced only a framed page. A pending 2× scale left the PDF unchanged until Apply. Verified via cad_interface file export. TwoScales and WheelPage cover On paper, Edit this view, partial overhang, oversize and scale recovery. Ordinate on PebblePlan covered a replaced zero, rim and center picks, Read points, a model edit, reopen and identical PDF during Swap zero. On CenterLocation, rollback blocked PDF export. Review links, Target, Reset pick and roll forward restored the small hole label and export. Apply repair with a replacement, system file chooser, other annotations and paper interactions still need review.",
+      "scope": "Drawing with no sheet, two A4 sheets, disabled dimensions, Front to Top recovery, diameter and radius, Reset and Apply, tolerance, save, reopen and hole edit in standard-help-windows.md. On CirclePage, Fit and Zoom produced identical one-page exports. A blank second sheet produced only a framed page. A pending 2× scale left the PDF unchanged until Apply. Verified via cad_interface file export. TwoScales and WheelPage cover On paper, Edit this view, partial overhang, oversize and scale recovery. Ordinate on PebblePlan covered a replaced zero, rim and center picks, Read points, a model edit, reopen and identical PDF during Swap zero. On CenterLocation, rollback blocked PDF export. Review links, Target, Reset pick and roll forward restored the small hole label and export. On a separate copy, Apply repair changed the target and left a missing origin. A second repair of the corner restored the label and PDF. Two Undos walked back both changes. System file chooser, other annotations and paper interactions still need review.",
       "state": "partial_entry_audit"
     },
     {
       "id": "cam-dialogs-libraries",
-      "scope": "Manufacture without a setup, disabled simulation and return to Solid Modeling in standard-help-windows.md. Machine and tool libraries, setup and operation edits, coordinate systems, selection, playback, reports and output remain open.",
+      "scope": "Manufacture without a setup, disabled simulation and return to Solid Modeling in standard-help-windows.md. New setup on a solid, negative allowance rejection, draft XYZ, Cancel, Create, save and reopen. Work zero in an existing setup compared stock and model box points, Reset and Apply. Equal center anchors on a thinner part gave the same point. See standard-help-windows.md. Machine and tool libraries, other stock modes, orientation and sketch references, operations, playback, reports and output remain open.",
       "state": "partial_entry_audit"
     },
     {

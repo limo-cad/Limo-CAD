@@ -615,7 +615,7 @@ pub(super) fn retire_document(world: &mut World, owner: &DocumentContext, closed
     }
 }
 
-pub(super) fn selected(world: &World) -> Option<Selection> {
+pub(crate) fn selected(world: &World) -> Option<Selection> {
     world
         .get_resource::<Editor>()?
         .draft

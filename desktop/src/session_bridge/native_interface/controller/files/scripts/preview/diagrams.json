@@ -353,6 +353,18 @@
     "result": "M188 66a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M200 48V85",
     "caption": "Changed center · revisit the operation"
   },
+  "work_zero": {
+    "base": "M13 9H166V117H13ZM183 41H302V83H183Z",
+    "pick": "M17.5 18H152.5V108H17.5ZM186.5 48H291.5V76H186.5Z",
+    "result": "M10 114h6v6h-6ZM14.5 105h6v6h-6ZM180 38h6v6h-6ZM183.5 45h6v6h-6ZM25 101L53 73M43 73h10v10M194 54L209 69M199 69h10V59",
+    "caption": "Top and side · The part starts inside and lower",
+    "change": {
+      "base": "M17 9H170V117H17ZM187 42H306V83.3H187Z",
+      "pick": "M26 18H161V108H26ZM194 49H299V76.3H194Z",
+      "result": "M75 63h37M93.5 45v36M228 62.65h37M246.5 44.65v36M89.5 59h8v8h-8ZM242.5 58.65h8v8h-8Z",
+      "caption": "Same center · Check all three directions"
+    }
+  },
   "setup": {
     "base": "M30 25H135V95H30ZM185 25H290V95H185ZM40 77a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M195 77a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
     "pick": "M19.5 18H138.5V102H19.5ZM181.5 18H300.5V102H181.5Z",
