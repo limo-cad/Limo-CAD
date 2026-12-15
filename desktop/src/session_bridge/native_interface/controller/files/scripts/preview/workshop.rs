@@ -107,6 +107,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("R1", None, None),
     sheet!("F1", 25, Some("annie-two-pins")),
     sheet!("F1b", None, None),
+    sheet!("F1c", None, None),
 ];
 impl Sheet {
     fn offers_kit(&self) -> bool {
@@ -147,6 +148,7 @@ impl Sheet {
             "F1b" if step == Some(5) => &["TwoLids", "StarOrder"],
             "F1b" if step == Some(4) => &["TwoLids"],
             "F1b" => &["LidD"],
+            "F1c" => &["StarOrder"],
             _ => &[],
         }
     }
@@ -388,7 +390,7 @@ pub(super) fn choose(
             let entry = sheet(i)?;
             let export = match entry.key {
                 "B2b" | "B2c" => Export::Shelves,
-                "F1" | "F1b" => Export::Lids,
+                "F1" | "F1b" | "F1c" => Export::Lids,
                 _ if entry.offers_kit() => Export::Cart,
                 _ => return Err("Choose a worksheet with companion models".into()),
             };
@@ -1121,7 +1123,7 @@ pub(super) fn paint(
                     )?;
                 }
                 let (caption, choice) = match entry.key {
-                    "F1b" => ("Save lids", Choice::Companions(i)),
+                    "F1b" | "F1c" => ("Save lids", Choice::Companions(i)),
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
                     "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),

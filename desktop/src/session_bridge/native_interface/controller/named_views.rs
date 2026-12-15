@@ -16,12 +16,15 @@ pub(super) use panel::printer_choices;
 
 /// Use the same checked mesh extents in Parts and in the local explanation.
 /// The corner of the box need not itself be a point on the solid.
-pub(super) fn mesh_spans(item: &serde_json::Value) -> Option<[[String; 2]; 3]> {
+fn checked_bounds(item: &Value) -> Option<[[f64; 3]; 2]> {
     if item["included"] != true {
         return None;
     }
-    let [min, max]: [[f64; 3]; 2] =
-        serde_json::from_value(item.get("mesh_bounds_mm")?.clone()).ok()?;
+    serde_json::from_value(item.get("mesh_bounds_mm")?.clone()).ok()
+}
+
+pub(super) fn mesh_spans(item: &Value) -> Option<[[String; 2]; 3]> {
+    let [min, max] = checked_bounds(item)?;
     Some(std::array::from_fn(|i| {
         [min[i], max[i]].map(|mm| {
             let rounded = format!("{mm:.3}");
@@ -872,6 +875,15 @@ fn apply_preview(
     camera.position = view.camera.position.map(|v| v as f32);
     camera.target = view.camera.target.map(|v| v as f32);
     camera.up = view.camera.up.map(|v| v as f32);
+    let current = world.resource::<State>();
+    if let Some(report) = current.report.as_ref().filter(|_| current.parts.is_some()) {
+        let boxes = report["instances"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(checked_bounds);
+        camera = view::fit_placements(boxes, camera, native_viewport::interface_view(world).3)?;
+    }
     native_viewport::apply_interface_view(world, &document, Some(camera), Some(presentation))?;
     let mut state = world.resource_mut::<State>();
     if let Some(origin) = origin {

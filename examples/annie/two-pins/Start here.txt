@@ -34,6 +34,18 @@ Part coordinates gives one of each source body, including both pins.
 It ignores placement, so it loses the middle lid's offset of 28 mm.
 No printer or slicer is needed.
 
+F1c    Which lids get thicker?
+
+The shop wants just the middle lid to grow from 4 to 6 mm. Make a
+prediction. Try a fresh copy of StarOrder. Right-click Body1 in Browser.
+Compare the copy numbers with the number of steps using Extrude1.
+Edit Distance to 6 mm. In the Star layout choose Parts, Pick copies,
+Include all, Check layout and Preview. Read Z on each lid. Will this
+change do the job? Return to Layout and discard the layout edits.
+Close Named Views. Undo the feature change. Check the lid again.
+
+Try it on the pins. Can you make just one taller? What proves it?
+
 A and F    Measure the distance between centers. Are the widths enough?
 B and C    Same slot, turned. Which pin needs room, and in which direction?
 D and E    Can bigger openings still leave less room on the tight side?

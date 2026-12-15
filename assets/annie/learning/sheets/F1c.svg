@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>F1c · Which lids get thicker?</title>
+<desc>Three lids sit in a row. A star marks the one on the order. Predict which lids grow when you edit the shared body. Try the same idea on two pins.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">F1c</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE PARTS DESK</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="96" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Which lids get thicker?</text>
+<text x="36" y="124" textLength="540" font-size="16">Make just the middle lid 6 mm thick. Keep the others at 4 mm.</text>
+<text x="36" y="147" textLength="540" font-size="16">The order picks Copy 4. Will editing Body1 do the job?</text>
+<path d="M36 168H576" stroke="#91ACB5"/>
+<text x="36" y="194" font-size="13" font-weight="700" fill="#047464">01    POINT FIRST</text>
+<text x="36" y="217" textLength="540" font-size="15">Here are the lids. Touch each one you think will grow.</text>
+<g stroke="#182F3D" stroke-width="1.6" fill="#D5F1EB">
+<rect x="45" y="248" width="144" height="60"/><rect x="234" y="248" width="144" height="60"/><rect x="423" y="248" width="144" height="60"/>
+<g fill="white"><circle cx="81" cy="278" r="10"/><circle cx="153" cy="278" r="10"/>
+<circle cx="270" cy="278" r="10"/><circle cx="342" cy="278" r="10"/>
+<circle cx="459" cy="278" r="10"/><circle cx="531" cy="278" r="10"/></g>
+</g>
+<path d="M306 263l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#FFC35D" stroke="#182F3D" stroke-width="1.4"/>
+<g text-anchor="middle" font-size="14" font-weight="700">
+<text x="117" y="332">B1  /  Copy 1</text>
+<text x="306" y="332">B1  /  Copy 4</text>
+<text x="495" y="332">B1  /  Copy 5</text>
+</g>
+<text x="36" y="366" textLength="540" font-size="15">Draw each new top in side view. Each step is 2 mm.</text>
+<g stroke="#182F3D" stroke-width="1.4" fill="#D5F1EB">
+<rect x="45" y="400" width="144" height="24"/><rect x="234" y="400" width="144" height="24"/><rect x="423" y="400" width="144" height="24"/>
+<path d="M45 388H189M234 388H378M423 388H567" fill="none" stroke-dasharray="3 4"/>
+<path d="M38 388h7M38 400h7M38 412h7M38 424h7M227 388h7M227 400h7M227 412h7M227 424h7M416 388h7M416 400h7M416 412h7M416 424h7"/>
+</g>
+<path d="M36 452H576M36 606H576" stroke="#91ACB5"/>
+<text x="36" y="478" font-size="13" font-weight="700" fill="#047464">02    TRY IT ON A COPY OF STARORDER</text>
+<g font-size="15">
+<text x="36" y="503" textLength="540">Right-click Body1 in Browser. Read the copy numbers. Choose Edit.</text>
+<text x="36" y="525" textLength="540">Set Distance to 6 mm. Choose OK. Can you tell from above?</text>
+<text x="36" y="549" textLength="540">In Named Views open Star, then Parts, Pick copies and Include all.</text>
+<text x="36" y="571" textLength="540">Check layout. Preview. Check Z on all three. What will you say?</text>
+</g>
+<text x="36" y="632" font-size="13" font-weight="700" fill="#047464">03    A NEW ORDER</text>
+<g stroke="#182F3D" stroke-width="1.5">
+<path d="M52 661v38a14 5 0 0 0 28 0v-38M105 661v38a14 5 0 0 0 28 0v-38" fill="#FCE6C9"/>
+<ellipse cx="66" cy="661" rx="14" ry="5" fill="#FAF6ED"/><ellipse cx="119" cy="661" rx="14" ry="5" fill="#FAF6ED"/>
+</g>
+<text x="57" y="723" font-size="14" font-weight="700">B2</text>
+<text x="110" y="723" font-size="14" font-weight="700">B3</text>
+<text textLength="410" x="161" y="659" font-size="15">Use a fresh copy. These two pins look alike.</text>
+<text textLength="410" x="161" y="682" font-size="15">Will a taller Body2 change both pins?</text>
+<text textLength="410" x="161" y="705" font-size="15">Choose a way to find out. What convinced you?</text>
+<path d="M36 740H576" stroke="#91ACB5"/>
+<text x="36" y="761" textLength="540" font-size="12">The star marks the order. Side views exaggerate thickness. Use CAD readings for size.</text>
+</g>
+</svg>
