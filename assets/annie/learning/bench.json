@@ -169,6 +169,66 @@
     ]
   },
   "cards": {
+    "paper_zoom": {
+      "title": "Does Zoom change the page?",
+      "observation": "Zoom changes how much of the page you can see.",
+      "action": "Try Fit sheet. To change a view on the page, edit its scale."
+    },
+    "paper_blank": {
+      "title": "Where did the part go?",
+      "observation": "This sheet has no views. The PDF can still contain a frame.",
+      "action": "Check the sheet tabs. Which sheet has the part? If none does, add a view."
+    },
+    "paper_unknown": {
+      "title": "I can’t check that span",
+      "observation": "I don’t have a simple projected outline for this view.",
+      "action": "Look at the view and the saved PDF together. Check a dimension you trust."
+    },
+    "paper_applied": {
+      "title": "Which width would you copy?",
+      "observation": "View {view} spans about {part} mm before scaling. On the PDF it spans about {page} mm.",
+      "action": "Try Zoom. Would you expect the next PDF to change?"
+    },
+    "paper_draft": {
+      "title": "Which version will they get?",
+      "observation": "Your draft spans about {draft} mm. The PDF still uses about {page} mm.",
+      "action": "Point to the width you want. What step will put it on the page?"
+    },
+    "paper_outside": {
+      "title": "The edge runs off the page",
+      "observation": "The draft outline crosses an edge of the {paper} mm sheet.",
+      "action": "Would you move the view or shrink it? Check the scale and position before Apply."
+    },
+    "paper_current_out": {
+      "title": "Part of this view is outside",
+      "observation": "The applied outline reaches past the {paper} mm sheet.",
+      "action": "Try a smaller scale or move the view. Would either choice keep the width you need?"
+    },
+    "paper_invalid": {
+      "title": "I can’t read that draft",
+      "observation": "I can only compare the applied view right now.",
+      "action": "Go back and check the scale and position. Use a positive scale."
+    },
+    "paper_scope": {
+      "title": "One page goes out",
+      "observation": "This is sheet {sheet} of {total}. Export Drawing PDF uses only this sheet.",
+      "action": "Is the view you want here? Check the smallest label in the saved PDF."
+    },
+    "paper_size": {
+      "title": "Screen, page or part?",
+      "observation": "This view uses scale ×{scale}. Zoom only changes the screen.",
+      "action": "Use a dimension for the real part. Check a print with a separate ruler. A page can shrink again."
+    },
+    "paper_retry": {
+      "title": "Which change do you need?",
+      "observation": "A bigger view can make a detail easier to read.",
+      "action": "Close my answer. Choose Edit this view and try Scale. Check On paper before you apply it."
+    },
+    "paper_hold": {
+      "title": "Keep or change?",
+      "observation": "Export uses the applied sheet. I can’t tell which version you intend to send.",
+      "action": "Go Back to edits. Choose Reset to keep the old view or Apply to change it. Check the sheet again."
+    },
     "plate_guess": {
       "title": "Which parts did you ask for?",
       "observation": "These are draft choices. I don’t have a layout check for them yet.",
@@ -1071,6 +1131,18 @@
     }
   },
   "cues": {
+    "paper_zoom": "explain",
+    "paper_blank": "curious",
+    "paper_unknown": "rest",
+    "paper_applied": "question",
+    "paper_draft": "question",
+    "paper_outside": "curious",
+    "paper_current_out": "curious",
+    "paper_invalid": "rest",
+    "paper_scope": "explain",
+    "paper_size": "explain",
+    "paper_retry": "encourage",
+    "paper_hold": "question",
     "plate_guess": "question",
     "plate_guess_limits": "question",
     "plate_empty": "curious",

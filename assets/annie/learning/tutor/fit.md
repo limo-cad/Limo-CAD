@@ -264,6 +264,22 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 **New case.** In the same kit, a 6.6 mm opening accepts a centered circle about 6.575 mm across. Can it still wobble even though it lost a little room during export? Ask the learner to choose which pair to print first and say what would change their mind.
 
+## C3f · Can I trace this?
+
+**Job.** Choose a drawing edge for the width of a replacement strip. Start after a learner can point out the same left and right ends in two views. A picture with a visible hole is tempting. Ask “Which way would you hold the tile to see that edge? How could we check the width together?” Accept a point, two fingers, a drawn line or a request for a ruler. Set aside the [strip](../output/pdf/can-i-trace-this.pdf) until the prediction.
+
+**First try.** At five, have an adult cut out the 30 mm slip. Ask the learner to slide it along each orange line. Mark where it stops and take a second step with the same strip. At eight, ask for a prediction about the file as well. Would a zoomed-in view give the shop more paper? Open [TwoScales](../../../../examples/annie/TwoScales.limo) in Drawing. Use **On paper** and change views. Compare the left-to-right spans. Zoom, then ask the same question again.
+
+**If stuck.** If the learner chooses A because it has a circle, cover the hole. If both seem possible, put the slip at the left end and ask where a second slip would begin. If they choose B because “the small one always wins”, try a smaller-than-life drawing next. If they reject both, find out why before offering a hint. The loose slip and the lines can all shrink together. Use an independent ruler along the 50 mm mark. If that check fails, use the model size or a corrected print. Even a good horizontal check says nothing about vertical stretch.
+
+**Show me.** Front shows the 30 × 8 mm side at full size. Top shows the 30 × 20 mm face at twice full size, so the PDF spans 60 × 40 mm. Select Top in **On paper → Edit this view**. Use **More fields** if needed. Enter 1 in Scale. Check **PDF now** against **Draft** before Apply. Reset once. Apply and check again. The hole remains Ø6.30 mm. Return to the solid to verify. A drawing scale is useful for making small details legible. A shoulder can be intentionally enlarged without changing the order.
+
+**Let a prediction fail.** Try exporting Sheet 2 to a new PDF. A successful save can show just a frame. Find Sheet 1 again. Only that active sheet goes into its own PDF. Use Fit sheet if a zoom left the page hard to find.
+
+**Independent job.** Before revealing the comparison, hand over [WheelPage](../../../../examples/annie/WheelPage.limo). Ask how wide the 12 mm wheel would look on paper at half size. What should a shop make? Try Scale 0.5 on Top. The nominal outline spans 6 mm. The part still has a 6 mm radius. A bare “six” could mean either. Ask the learner to point from edge to edge and then centre to edge. If the same number hid a guess, try 0.25 and ask again. A 3 mm image still describes the same wheel.
+
+Record the initial choice and reason, any pointing or spoken help and any independent check separately. Watching a demonstration has no score. Mark a prompted retry as supported. Count independent transfer only when the new decision and evidence come before help. An adult or software walk establishes no learner result.
+
 ## C3b
 
 ### Does a printer see what I see?

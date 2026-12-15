@@ -2,15 +2,12 @@
 //! The ruler never changes the drawing, zoom, selection or pending form.
 use super::*;
 
-pub(super) fn scope(document: &DrawingDocumentDto) -> String {
-    document
-        .sheets
-        .iter()
-        .position(|s| Some(s.id) == document.active_sheet_id)
-        .map_or_else(
-            || "Drawing".to_string(),
-            |i| format!("PDF · {} of {}", i + 1, document.sheets.len()),
-        )
+pub(super) fn scope(document: &DrawingDocumentDto) -> &'static str {
+    if document.active_sheet_id.is_some() {
+        "PDF · this sheet"
+    } else {
+        "Drawing"
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -24,19 +21,19 @@ impl Size {
         span: [f64; 2],
         view: &limo_cad_sketch::DrawingViewDto,
         paper: [f64; 2],
+        centre: [f64; 2],
     ) -> Option<Self> {
         let scale = view.scale;
         let span = span.map(|n| n * scale);
         if !scale.is_finite()
             || scale <= 0.
             || span.iter().any(|n| !n.is_finite() || *n < 0.)
-            || view.position.iter().any(|n| !n.is_finite())
+            || centre.iter().any(|n| !n.is_finite())
         {
             return None;
         }
-        let outside = (0..2).any(|i| {
-            view.position[i] - span[i] * 0.5 < 0. || view.position[i] + span[i] * 0.5 > paper[i]
-        });
+        let outside =
+            (0..2).any(|i| centre[i] - span[i] * 0.5 < 0. || centre[i] + span[i] * 0.5 > paper[i]);
         Some(Self {
             span,
             scale,
@@ -52,6 +49,7 @@ pub(crate) struct Review {
     pub views: usize,
     pub index: usize,
     pub paper: [f64; 2],
+    max_width: f64,
     pub model: Option<[f64; 2]>,
     pub applied: Option<Size>,
     pub draft: Option<Size>,
@@ -80,6 +78,7 @@ impl Review {
             views: sheet.views.len(),
             index,
             paper,
+            max_width: 0.,
             model: None,
             applied: None,
             draft: None,
@@ -94,31 +93,64 @@ impl Review {
         if view.derivation.is_some() {
             return Some(check);
         }
-        let Some(span) = drawing_paper::with_projections(world, state, |p, _| {
-            let (source, geometry) = p.get(&view.id)?;
-            if source != view || geometry.visible.is_empty() {
-                return None;
-            }
-            let [x, y, right, bottom] = geometry.bounds;
-            Some([right - x, bottom - y])
-        })
-        .flatten() else {
-            return Some(check);
-        };
-        if let Some(applied) = Size::projected(span, view, paper) {
-            check.model = Some(span);
-            check.applied = Some(applied);
-            if let Some(draft) = editor
+        let _ = drawing_paper::with_projections(world, state, |projections, _| {
+            // Keep one width scale while paging between views. Another view
+            // must not look twice as wide just because its bar was rescaled.
+            let change = editor
                 .draft
                 .as_ref()
-                .filter(|d| d.dirty() && d.selection == Selection::View(view.id))
-            {
-                if let Ok(edit) = draft.view_edit(doc) {
-                    check.draft = Size::projected(span, &edit.view, paper);
+                .filter(|d| d.dirty() && matches!(d.selection, Selection::View(_)))
+                .map(|d| d.view_edit(doc));
+            for (source, geometry) in projections.values() {
+                if source.derivation.is_some() || geometry.visible.is_empty() {
+                    continue;
                 }
-                check.invalid = check.draft.is_none();
+                let mut bounds = geometry.bounds;
+                // Display polylines can miss the extrema of a circle. The
+                // annotation resolver also retains its centre and radius.
+                // An arc or an occluded circle cannot supply a full outline.
+                for c in geometry.circles.iter().filter(|c| c.closed && !c.hidden) {
+                    for (i, x) in c.center.into_iter().enumerate() {
+                        bounds[i] = bounds[i].min(x - c.radius);
+                        bounds[i + 2] = bounds[i + 2].max(x + c.radius);
+                    }
+                }
+                let [x, y, right, bottom] = bounds;
+                let span = [right - x, bottom - y];
+                let centre = [(x + right) * 0.5, (y + bottom) * 0.5];
+                let size = |v: &limo_cad_sketch::DrawingViewDto| {
+                    Size::projected(
+                        span,
+                        v,
+                        paper,
+                        drawing_paper::paper_point(v, centre, geometry),
+                    )
+                };
+                let Some(applied) = size(source) else {
+                    continue;
+                };
+                let draft = change
+                    .as_ref()
+                    .and_then(|e| e.as_ref().ok())
+                    .filter(|e| e.view.id == source.id)
+                    .and_then(|e| size(&e.view));
+                check.max_width = check
+                    .max_width
+                    .max(span[0])
+                    .max(applied.span[0])
+                    .max(draft.map_or(0., |s| s.span[0]));
+                if source == view {
+                    check.model = Some(span);
+                    check.applied = Some(applied);
+                    check.draft = draft;
+                    check.invalid = draft.is_none()
+                        && editor
+                            .draft
+                            .as_ref()
+                            .is_some_and(|d| d.dirty() && d.selection == Selection::View(view.id));
+                }
             }
-        }
+        });
         Some(check)
     }
 
@@ -160,12 +192,11 @@ pub(super) fn paint(
     world: &mut World,
     camera: Entity,
     editor: &mut Editor,
-    state: &Workbench,
-    index: usize,
+    check: Review,
     height: f32,
     side: f32,
 ) -> Result<(), String> {
-    let check = Review::read(world, editor, state, index).ok_or("Select a sheet to review")?;
+    let index = check.index;
     let theme = crate::native_viewport::ui::theme(world);
     let w = side.max(248.);
     let bottom = (height - 66.).max(380.);
@@ -213,7 +244,7 @@ pub(super) fn paint(
         149.,
         22.,
         &format!(
-            "Sheet {} of {} only · {} mm",
+            "Sheet {} of {} · {} mm",
             check.sheet,
             check.total,
             pair(check.paper)
@@ -245,19 +276,16 @@ pub(super) fn paint(
         );
     }
     let rows = [
-        ("Projection", check.model, theme.mute),
+        ("Part in view", check.model, theme.mute),
         ("PDF now", check.applied.map(|s| s.span), theme.accent),
         ("Draft", check.draft.map(|s| s.span), theme.ink),
     ];
-    let largest = rows
-        .iter()
-        .filter_map(|(_, s, _)| s.map(|p| p[0]))
-        .fold(0., f64::max);
+    let largest = check.max_width;
     let mut end = first;
     for (i, (name, span, color)) in rows.into_iter().enumerate() {
         let Some(span) = span else { continue };
         let y = first + i as f32 * stride;
-        let text = format!("{name}   {} mm", pair(span));
+        let text = format!("{name}  ≈ {} mm", pair(span));
         line(
             world,
             widgets,
@@ -327,6 +355,16 @@ pub(super) fn paint(
             rect(w / 2. + 3., y, (w - 26.) / 2., 28.),
             index + 1 >= check.views,
         )?;
+        if !check.pending {
+            panel::button(
+                (world, camera, widgets),
+                "paper-edit",
+                "Edit this view",
+                Command::EditPaperView,
+                rect(10., y + 33., w - 20., 28.),
+                false,
+            )?;
+        }
     }
     Ok(())
 }

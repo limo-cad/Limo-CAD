@@ -210,6 +210,7 @@ pub(super) struct Answers {
     pub(super) sweep: Option<[Response; 4]>,
     pub(super) fit: Option<FitAdvice>,
     order: Option<(u64, bool, bool)>,
+    paper: Option<workbench::drawing_editor::PaperCheck>,
     pub(super) plan: Option<Response>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -1128,6 +1129,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         trial,
         sweep: assembly::sweep(world, &receipt.owner, receipt.revision).map(slider::sweep),
         order: None,
+        paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             annie_creative::drive::Brief::read(&s)?;
@@ -1157,6 +1159,10 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
+    if let Some(sheet) = result.paper {
+        result.fit = Some(paper_advice(sheet));
+        return result;
+    }
     if let Some(order) = named_views::order(world, &receipt.owner, receipt.revision) {
         result.order = Some(order.stamp);
         result.fit = Some(plate::explain(&order));
@@ -1225,6 +1231,86 @@ pub(super) fn sample_requested(
     Arc::make_mut(&mut session.answers).slider = Some((time, answer));
 }
 
+pub(super) fn answering_paper(world: &World) -> bool {
+    world
+        .get_resource::<Session>()
+        .is_some_and(|s| s.answers.paper.is_some())
+}
+
+fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
+    use workbench::drawing_editor::{paper_number, paper_size};
+    let mut vars = vec![
+        ("{sheet}", sheet.sheet.to_string()),
+        ("{total}", sheet.total.to_string()),
+        ("{view}", (sheet.index + 1).to_string()),
+        ("{paper}", paper_size(sheet.paper)),
+    ];
+    let (entry, reason) = if sheet.views == 0 {
+        ("paper_blank", "paper_scope")
+    } else if let (Some(span), Some(applied)) = (sheet.model, sheet.applied) {
+        vars.extend([
+            ("{part}", paper_size(span)),
+            ("{page}", paper_size(applied.span)),
+            ("{scale}", paper_number(applied.scale)),
+        ]);
+        let key = if sheet.invalid {
+            "paper_invalid"
+        } else if let Some(d) = sheet.draft {
+            vars.push(("{draft}", paper_size(d.span)));
+            if d.outside {
+                "paper_outside"
+            } else if applied.outside {
+                "paper_current_out"
+            } else {
+                "paper_draft"
+            }
+        } else if applied.outside {
+            "paper_current_out"
+        } else {
+            "paper_applied"
+        };
+        (key, "paper_size")
+    } else {
+        ("paper_unknown", "paper_scope")
+    };
+    let next = if sheet.pending {
+        "paper_hold"
+    } else {
+        "paper_retry"
+    };
+    let (keys, labels) = if reason == "paper_scope" {
+        (
+            [
+                entry,
+                "paper_scope",
+                if sheet.pending {
+                    "paper_hold"
+                } else {
+                    "paper_zoom"
+                },
+            ],
+            [
+                "This sheet",
+                "PDF export",
+                if sheet.pending {
+                    "What can I change?"
+                } else {
+                    "Zoom"
+                },
+            ],
+        )
+    } else {
+        (
+            [entry, reason, next],
+            ["This view", "Why scale?", "What can I change?"],
+        )
+    };
+    FitAdvice {
+        labels,
+        cards: keys.map(|k| card(k, None, &vars)),
+    }
+}
+
 pub(super) fn answering_order(world: &World) -> bool {
     world
         .get_resource::<Session>()
@@ -1243,7 +1329,9 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
             .is_some_and(|d| {
                 d.owner == *owner
                     && (measure::available(world)
-                        || (named_views::order(world, owner, d.revision).is_some()
+                        || ((named_views::order(world, owner, d.revision).is_some()
+                            || workbench::drawing_editor::on_paper(world, owner, d.revision)
+                                .is_some())
                             && !history::annie_has_failure(world, owner, d.revision)
                             && native_viewport::interface_geometry(world)
                                 .scene
@@ -1261,6 +1349,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.answers.paper
+                == workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision)
             && s.answers.order
                 == named_views::order(world, &receipt.owner, receipt.revision).map(|o| o.stamp)
             && s.angle
