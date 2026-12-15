@@ -36,6 +36,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [A2](../../assets/annie/learning/tutor/look.md#a2) | Which measurement decides the fit? | A1 or prior navigation | Find the solid |
 | [A2b](../../assets/annie/learning/tutor/look.md#a2b) | Does the last reading belong to what I just picked? | A2 or a partner | Open the [coupon](../../examples/annie/print-fit.limo) as a file → Ask here |
 | [A2c](../../assets/annie/learning/tutor/look.md#a2c) | Both say six. Will the pin go in? | A2 or a partner | Choose OpeningA, OpeningB and FitPin on A2c. [Print the number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). |
+| [A2e](../../assets/annie/learning/tutor/look.md#a2e) | Did the hole shrink? | A1 or a paper ring | [Turn one rim, then check a new order](annie-workshop-native.md#did-the-hole-shrink) |
 | [A2d](../../assets/annie/learning/tutor/look.md#a2d) | Which way is X? Does a link need replacing? | Pick a corner, or point while a partner drives | [Mark the endpoints](../../assets/annie/learning/sheets/A2d.svg). On A2d choose QuarterTurn, then return for TwoStops. |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
@@ -94,7 +95,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, B5d, B5e, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, A2e, B2c, B5b, B5c, B5d, B5e, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 

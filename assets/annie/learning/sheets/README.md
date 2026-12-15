@@ -15,6 +15,7 @@
 | A1 | [Two top views](A1.svg) · 2 | A book | 19 | Repositions the viewer to reveal a missing dimension. |
 | A2 | [Parcel through the door](A2.svg) · 3 | [Parcel end](P1.svg) · 17 | 19 | Aligns the floor and checks both width and height. |
 | A2c | [Both say six](A2c.svg) · [PDF](../output/pdf/both-say-six.pdf) | OpeningA, OpeningB and FitPin from Save 3D kit | [Partner prompts](../tutor/look.md#a2c) | Requests more information and checks which side of the pin mark each opening belongs on. |
+| A2e | [Did the hole shrink?](A2e.svg) · [PDF](../output/pdf/did-the-hole-shrink.pdf) | Turn the loose card or move your head. Latch and Corner are in the 3D kit | [Partner prompts](../tutor/look.md#a2e) | Distinguishes two views of one opening from a real diameter change |
 | A2d | [Which way is X?](A2d.svg) · [separate printable sheet](../output/pdf/which-way-is-x.pdf) | QuarterTurn and TwoStops from Save 3D kit | [Partner prompts](../tutor/look.md#a2d) | Chooses a straight span, traces the signed steps and shows a change that would need another length. |
 | B1 | [Build up or across](B1.svg) · 4 | Two matching blocks | 19 | Separates a longer pull from a wider outline. |
 | B2 | [Twins with a secret](B2.svg) · 5 | A pencil | 20 | Looks for the link that tells a second edge to move. |

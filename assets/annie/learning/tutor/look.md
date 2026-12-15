@@ -75,6 +75,24 @@ tile     |-------------------------------|
 
 **“What about exactly 20 by 8?”** The ideal rectangles match edge to edge. There is zero spare room. If “fits” means positive clearance, it fails. If it means no overlap in an exact drawing, it meets that test. Agree on the meaning before scoring. Save the physical question for C1.
 
+## A2e
+
+[Did the hole shrink?](../output/pdf/did-the-hole-shrink.pdf) · [Editable card](../sheets/A2e.svg) · [Latch](../../../../examples/annie/print/Latch.limo) · [Corner](../../../../examples/annie/print/Corner.limo)
+
+**Decision.** Should we change a hole because it looks narrow? Try this after A1 or with a partner who can pick the rim. “I saw it get skinny too. What would convince us the part changed?” Leave room for “it depends what goes in there.”
+
+**At five.** Hold the card still. Let a partner move until the dots nearly meet in the picture. Swap jobs. A learner can answer by moving their head, pointing to both dots or stopping the partner from folding the card. Try a ring made with fingers if you have no paper. What if the fingers really do squeeze together?
+
+**At eight.** A maker used a picture to order a narrower pin. Open Latch and choose Top. In Measure set Pick to Edges and click the circular edge. Choose Face on. Cover the number while the learner predicts what Tilt 60° will do to the width on the screen and to Diameter. Let them disagree about which direction gets shorter. Record the first prediction before offering help.
+
+**If they are unsure.** Ask what moved. Next let them hold a finger against the rim of a round lid while a partner looks from one side. For a wrong pick, ask what Area measures. Clear the face and try Edges. If a point is highlighted, try Use whole rim. Could a radius reading be half the number they expected?
+
+**Show me.** Alternate Face on and Tilt 60° without changing the pick. The model reads Ø8 mm both ways. Choose Back. A learner who says “the number never changes” has a reasonable explanation to test. It matters whether we changed the view, the selected edge or the actual part.
+
+**Different order.** In New problem compare the top rims on Corner and Latch. Zoom until the pictures look alike. Ask which entrance is wider than a 7 mm pin before helping with Measure. Corner reads Ø6 mm and Latch Ø8 mm. Latch has 1 mm extra across the diameter. A centered pin gets half on each side. Try an 8 mm pin with a requirement for positive space. Neither works. A clear entrance alone says nothing about a floor farther in, a bent pin or a real print. Ask how to check the other end.
+
+Use R1 to separate watching a demonstration, repeating with a hint and independently asking to measure a different part. If you named the row to read, give a fresh challenge before recording independent transfer.
+
 ## A2b
 
 ### Whose number is it?

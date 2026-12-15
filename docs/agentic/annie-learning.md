@@ -30,6 +30,8 @@
 
 Compare the drives at 0.80 mm with stopping off and 200 samples per second. Can the reader have 0.10 s in range and still be home by one second? Try 0.20 s. Check the longest run and the turns. For a single active slide with one non-looping study, this proposal needs two distinct solved positions, a clear sample after time zero before the warning, no active contacts or gearing and at most 500 sampling intervals. Results describe the ideal drive. A real reversal needs time.
 
+**Did the hole shrink?** [A2e](../../assets/annie/learning/output/pdf/did-the-hole-shrink.pdf) pairs a card you can tilt with the same move in Measure. Then [Corner](../../examples/annie/print/Corner.limo) and [Latch](../../examples/annie/print/Latch.limo) put a different claim to the test. [Partner prompts](../../assets/annie/learning/tutor/look.md#a2e) include a new order neither entrance can meet.
+
 **Choose a link length.** Open **Help → Annie’s workshop → A2d**. Give the builder [the sheet](../../assets/annie/learning/output/pdf/which-way-is-x.pdf) and keep [the partner prompts](../../assets/annie/learning/tutor/look.md#a2d) separate. Open QuarterTurn from **Save 3D kit**. Change only the arrows in Measure, then try the second part in TwoStops. What would make you cut a longer link?
 
 **Trace a catch.** In [C3d](../../assets/annie/learning/tutor/fit.md#c3d), stop before changing a hole. Predict one useful swap on the [sheet](../../assets/annie/learning/output/pdf/which-piece-would-you-check.pdf). Open a copy of FitCoupon, then use **Measure → Pin gap → Check gaps → Swaps**. Try the same idea on LargerBore. A new combination can fail even when both parts have worked elsewhere.
