@@ -61,6 +61,7 @@
   },
   {
     "id": "measure_strip",
+    "questions": ["how far from the edge", "how close is the hole to the side", "space between the rim and the edge"],
     "group": "Solid",
     "title": "Measure from a hole to an edge",
     "goal": "How much material is left for a rail? Compare a point on a circle with the whole rim. The nearest edge may be on the wrong side.",
@@ -76,6 +77,7 @@
   },
   {
     "id": "measure_rim",
+    "questions": ["how wide is the hole", "will this peg go through", "inside diameter"],
     "group": "Solid",
     "title": "Measure a round opening",
     "goal": "Will my pin fit? Compare the two diameters. Check clearance at both tolerance limits.",
@@ -91,6 +93,7 @@
   },
   {
     "id": "measure_gap_rule",
+    "questions": ["what if the pin is too big", "how loose could it get"],
     "group": "Solid",
     "title": "Check a gap rule",
     "goal": "Can I mix the parts? Check minimum and maximum clearance across a hole. Try a different pin without changing the drawing.",
@@ -196,6 +199,7 @@
   },
   {
     "id": "measure_precision",
+    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches"],
     "group": "Solid",
     "title": "Measure precision and units",
     "goal": "Decide whether two rounded readings prove a fit.",
@@ -211,6 +215,7 @@
   },
   {
     "id": "measure_delta",
+    "questions": ["how far sideways", "which way is X", "measure along a tilted part"],
     "group": "Solid",
     "title": "Measure distance along an axis",
     "goal": "Compare straight distance with X and Y along global or local axes.",
@@ -661,6 +666,7 @@
   },
   {
     "id": "browser",
+    "questions": ["where did my part go", "show a hidden body", "which body did I pick"],
     "group": "Everyday",
     "title": "Browser and visibility",
     "goal": "Find a hidden body or check which solid you picked.",
@@ -676,6 +682,7 @@
   },
   {
     "id": "history",
+    "questions": ["where did my hole go", "bring back a missing hole", "roll forward to the end", "why is part of my design grey"],
     "group": "Everyday",
     "title": "Design History and rollback",
     "goal": "Find a missing hole before you cut a second one.",
@@ -721,6 +728,7 @@
   },
   {
     "id": "history_edit",
+    "questions": ["what breaks if I delete this", "which sketch made this", "what depends on this feature"],
     "group": "Everyday",
     "title": "Edit, reorder and delete features",
     "goal": "Trace dependencies before you move a step. What uses this sketch? Why is there a floor in a Through all hole?",
@@ -781,6 +789,7 @@
   },
   {
     "id": "hole_location",
+    "questions": ["where do I put the hole", "how do I move a hole", "hole position from an edge", "where is zero on this face"],
     "group": "Solid",
     "title": "Move a hole from an edge",
     "goal": "Where will the hole land? Read Position U and Position V from the start plane. Check the part’s X, Y and Z before you cut.",
@@ -901,6 +910,7 @@
   },
   {
     "id": "print_fit",
+    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing"],
     "group": "Everyday",
     "title": "FDM fit check",
     "goal": "Decide whether to print a full pair.",

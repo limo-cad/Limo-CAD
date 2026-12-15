@@ -312,10 +312,10 @@
     "caption": "Call out the changed area only"
   },
   "repair": {
-    "base": "M54 40H266V106H54ZM89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
-    "pick": "M119 57L164 13H238M114 39l21 22M135 39l-21 22",
-    "result": "M143 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M172 58L202 22H255",
-    "caption": "Follow the repaired leader to its new edge"
+    "base": "M85 10H235V110H85ZM144 60a16 16 0 1 0 32 0a16 16 0 1 0 -32 0",
+    "pick": "M157 57h6v6h-6ZM174 46l24-24h50M185 13l18 18M203 13l-18 18",
+    "result": "M102.5 85a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M98 85h24M110 73v24M103 78L75 50H37",
+    "caption": "Roll forward to restore the small hole"
   },
   "table": {
     "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",

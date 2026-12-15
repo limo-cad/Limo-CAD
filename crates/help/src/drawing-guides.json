@@ -196,6 +196,7 @@
   },
   {
     "id": "drawing_ordinate_dimension",
+    "questions": ["how far from the edge", "where do I put the hole on a drawing", "locate hole center", "drawing coordinates", "distance from a corner", "from the rim or center"],
     "group": "Drawings",
     "title": "Ordinate dimension",
     "goal": "Locate a hole center from a corner. Read X and Y coordinates or try a different zero.",
@@ -511,18 +512,19 @@
   },
   {
     "id": "drawing_repair",
+    "questions": ["fix a missing dimension", "why did my dimension disappear", "broken drawing reference", "Review links", "why is drawing export blocked"],
     "group": "Drawings",
     "title": "Reassociate references",
-    "goal": "Reconnect a label when an edit changes its source edge.",
+    "goal": "Recover a missing label. Check what happened to its hole before attaching it to another one.",
     "steps": [
-      "Choose the saved annotation or derived view and identify which reference went missing after a model edit.",
-      "Use Reassociate references. Select the reference, pick the replacement on its owning view, then Apply repair.",
-      "Compare the repaired size and leader endpoint with the changed part. A valid pick can still be the wrong edge."
+      "On a copy of CenterLocation, right-click Hole2 in Design History. Roll back before it. Open Drawing. Which circle and label disappeared?",
+      "Choose Review links → Target. Pick the square in the remaining circle. The proposal says Ø6.45 mm. The label belonged to a 3 mm hole.",
+      "Choose Reset pick → Sheet setup. In Solid Modeling, right-click Hole2 → Roll forward to end. In Drawing check the small center at X 5, Y 5 mm."
     ],
-    "fix": "If the target is missing, check the view scope and orientation before replacing a reference.",
-    "change": "Which of two concentric rings would you use to repair a recess diameter?",
+    "fix": "Deliberate change? In Reassociate references pick the intended edge or center in its own view. Check its feature before Apply repair. Verify the label and leader.",
+    "change": "The bore and its wider recess share one center. Would either ring work for a recess diameter?",
     "art": "repair",
-    "answer": "Use the larger ring if the recess is wider than the bore. Verify the repaired value against its feature."
+    "answer": "Only the larger ring gives the recess diameter. A shared center can locate both circles without telling you their sizes."
   },
   {
     "id": "drawing_tables",
