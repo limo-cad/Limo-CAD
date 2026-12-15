@@ -42,7 +42,7 @@
   "B2c": [
     "A customer needs a shelf 27 mm across, 25 deep and 10 thick. The door must close with room to spare. Point to one you would send. What would change your mind?",
     "Open Door A. Choose Top. Measure Body1. In Assembly → Inspect, set Clearance to 2 mm. Check current. Do the same on B and C. What does each check tell you?",
-    "If two shelves use the same amount of wood, trace the edge pointing at the door. If two have the same gap, which other edge still matters?",
+    "Try Section Analysis on Door B. Select both bodies. Use YZ, Offset X 10 mm. Compare Probe Z at 5 and 11 mm. Which line misses the shelf?",
     "A leaves 1 mm and matches the order. B overlaps the door by 1 mm. C leaves 1 mm too, but it is 29 mm across. On a copy fix C in Box stock and check again.",
     "A neighbor wants a shelf 25 mm across, 27 deep and 10 thick. Compare B and D. Could the very same shelf work in one cupboard and fail in the other?",
     "D leaves 1 mm. The door is 28 mm from the back. In B it is only 26 mm away. Check the closed position. What more would you need to test the swing?"

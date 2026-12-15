@@ -321,6 +321,16 @@ The comparison keeps one reference while the same bodies, plane and revision rem
 
 The Windows cases `standard_help_section_analysis` and `standard_help_section_transfer` exercise the menu and direct button, the diagram, recovery and unchanged designs. They check when copying is available without using the clipboard. A previous version closed the new panel while dismissing the menu and hid the diagram at 175%. A reported activation alone could miss both failures.
 
+### Is there a gap between two bodies on this line?
+
+With Annie off open [Cupboard A](../../examples/annie/cupboard/CupboardA.limo) on a copy. Choose **Check → Section Analysis → Bodies → Select all → Done**. Choose **YZ**, enter **10 mm** at Offset X and **5 mm** at Probe Z. Both source parts cross the line. Try [Cupboard B](../../examples/annie/cupboard/CupboardB.limo) at the same coordinates. Look at the lengths before deciding.
+
+- A has 25 mm of shelf and 4 mm of door. The shelf stops at Y 25. The door starts at Y 26. There is a 1 mm gap here.
+- B has 27 mm of shelf and 4 mm of door. Together they occupy 30 mm because they overlap by 1 mm. **Compare** draws one bar per body on the same scale.
+- Choose **Keep line**. In **Controls** set Probe Z to **11 mm** and compare again. Only the door crosses that line. Can you still see the overlap on the kept line? Choose **Restore**. Changing the body selection clears the comparison.
+
+A paired reading needs a single sampled interval per body. Complex sections can still show combined material. This checks the source shapes at the chosen coordinates. Close Section Analysis and check the whole pair in **Assembly → Inspect** at the required pose before deciding. A closed pose leaves the rest of the swing unresolved.
+
 ### Keep an edit after a save refusal
 
 On a separate copy, edit the hole to 5.8 mm. Choose a descriptive document name, then try saving to an occupied path without giving overwrite approval. If you close the changed document, choose **Cancel** to return to the edit. Choose a fresh filename, save there and check the diameter again.

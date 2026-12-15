@@ -54,6 +54,26 @@
     "guide": "Each bar is material. Count the spaces between bars. Keep line, then step along {axis}. Which space disappears first?",
     "ask": "Several gaps can belong to one connected opening. Follow one gap on the diagram. How far can you move the line before it closes?"
   },
+  "pair_gap": {
+    "title": "Air between the parts",
+    "guide": "Each bar is one body. This line finds a gap. Keep it and try another height. Check the whole pair in Assembly Inspect.",
+    "ask": "Could they touch somewhere else? Try another line. Check both parts in Assembly Inspect before deciding."
+  },
+  "pair_overlap": {
+    "title": "Both parts want that space",
+    "guide": "Each bar is one body. See where they overlap? Keep this line. Try another height. Check the pair in Assembly Inspect.",
+    "ask": "One solid stretch can hide an overlap. Try a higher line. Could a clear line there rule out this collision?"
+  },
+  "pair_touch": {
+    "title": "The ends line up",
+    "guide": "The sampled ends meet. A small gap or overlap could hide here. Use Assembly Inspect to check the full pair.",
+    "ask": "Is touching allowed? The section samples the outlines. Check the whole pair before deciding."
+  },
+  "one_of_two": {
+    "title": "One part is missing here",
+    "guide": "The line crosses just one of the two parts. It cannot give their gap. Try Mid {axis} or change the plane offset.",
+    "ask": "Where could we draw a line that goes through both parts? Look for a height they share."
+  },
   "union": {
     "title": "Which body fills it?",
     "guide": "Overlapping material counts once. In Controls, try one body at a time. Changing the body clears the kept line.",

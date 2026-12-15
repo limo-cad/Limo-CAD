@@ -214,6 +214,10 @@ fn adopt(
             // Intermediate positions keep a sustained drag moving. Only the
             // completed current draft enables export.
             state.finished_generation = Some(completed.generation);
+            state.pair = match finished.as_slice() {
+                [a, b] => reading::PairProbe::read(a.report(), b.report()),
+                _ => None,
+            };
             state.message = match report.outcome {
                 SectionOutcome::NoIntersection => {
                     "The plane misses the part. Drag the slider inside.".into()
@@ -221,9 +225,10 @@ fn adopt(
                 SectionOutcome::BoundaryContact => {
                     "Plane touches a boundary. Move inside to reveal a section.".into()
                 }
-                SectionOutcome::MaterialSection if report.request.probe_mm.is_some() => {
-                    probe_message(&report)
-                }
+                SectionOutcome::MaterialSection if report.request.probe_mm.is_some() => state
+                    .pair
+                    .map(|pair| pair.message(report.request.plane.labels()[0]))
+                    .unwrap_or_else(|| probe_message(&report)),
                 SectionOutcome::MaterialSection if report.request.include_cutaway => {
                     "Drag the bar to move the cut. Orange faces show the section.".into()
                 }
@@ -277,6 +282,7 @@ pub(super) fn synchronize(
         Err(error) => {
             state.finished_generation = Some(state.generation);
             state.report = None;
+            state.pair = None;
             state.image = None;
             state.cutaway = None;
             state.message = error;
