@@ -323,6 +323,7 @@ pub(super) fn open_annie_idea(
     remember_view(world, &receipt.owner);
     let workspace = world.resource::<Files>().workspace.clone();
     let build = idea.clone();
+    let source = receipt.owner.clone();
     worker::enqueue_transaction(
         world,
         "annie_open_idea".into(),
@@ -357,6 +358,7 @@ pub(super) fn open_annie_idea(
                 &result.context,
                 result.engine_revision,
                 &idea,
+                source,
                 body,
             );
             Ok(finish_document_transition(

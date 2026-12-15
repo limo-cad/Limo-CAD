@@ -380,6 +380,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             return rows;
         }
     }
+    if let Some(source) = &v.draft_source {
+        rows.push(vec![(
+            "Back to source",
+            NativeCommand::File(files::FileCommand::Activate(source.clone())),
+        )]);
+    }
     if v.draft_kind == Some(annie_creative::Kind::Cam) {
         rows.push(vec![("Test cam lift", Annie(ViewCam))]);
         return rows;

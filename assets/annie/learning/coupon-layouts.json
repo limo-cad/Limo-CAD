@@ -1,12 +1,12 @@
 {
   "row": {
     "name": "Pin test strip",
-    "observation": "{long} × {pitch} × 4 mm. Top view, left to right. Through holes {pin}, {middle}, {large} mm.",
-    "action": "Which end would you mark so you can find the smallest hole after turning it over?"
+    "observation": "{long} × {pitch} × 4 mm. Top, left to right. Ø{pin}, {middle}, {large} mm.",
+    "action": "Turn it over. Which end would you mark?"
   },
   "triangle": {
     "name": "Pin test triangle",
-    "observation": "{square} mm square, 4 mm thick. In Top view, {pin} and {middle} mm below, {large} mm above. All three open through.",
-    "action": "This one is shorter. Does it use less plastic? Compare volumes before you pick a layout."
+    "observation": "{square} mm square × 4. Top view. Ø{pin} and {middle} below, {large} above.",
+    "action": "Shorter. Less material? Compare volumes."
   }
 }

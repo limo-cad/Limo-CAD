@@ -48,6 +48,7 @@ pub(super) enum Kind {
 }
 
 struct Draft {
+    source: DocumentContext,
     revision: u64,
     note: super::annie::Finding,
     kind: Kind,
@@ -550,11 +551,13 @@ pub(super) fn draft(
     owner: &DocumentContext,
     revision: u64,
     idea: &Idea,
+    source: DocumentContext,
     body_id: Option<u64>,
 ) {
     world.resource_mut::<Mode>().drafts.insert(
         owner.document_id.clone(),
         Draft {
+            source,
             revision,
             kind: idea.kind,
             note: super::annie::Finding {
@@ -570,6 +573,25 @@ pub(super) fn draft(
             },
         },
     );
+}
+
+// The source may have been renamed or closed. Never look up a tab by
+// caption or assume it is still adjacent to the current draft.
+pub(super) fn draft_source(
+    world: &World,
+    services: &NativeServices,
+    owner: &DocumentContext,
+) -> Option<DocumentContext> {
+    let source = &world
+        .get_resource::<Mode>()?
+        .drafts
+        .get(&owner.document_id)?
+        .source;
+    files::tabs(world, services, owner)
+        .ok()?
+        .into_iter()
+        .find(|tab| !tab.active && tab.owner == *source)
+        .map(|tab| tab.owner)
 }
 
 pub(super) fn draft_note(
