@@ -180,10 +180,16 @@
     "caption": "Read on from the shared middle step"
   },
   "ordinate": {
-    "base": "M69 96V62H249V96Z",
-    "pick": "M64 96a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M69 96H274M69 96V18",
-    "result": "M249 62V23H209M249 62H277V78M241 62h16M249 54v16",
-    "caption": "From zero · 30 across and 10 up"
+    "base": "M73 6H247V122H73ZM141.3 64a18.7 18.7 0 1 0 37.4 0a18.7 18.7 0 1 0 -37.4 0M93.3 93a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0 -17.4 0",
+    "pick": "M69 122a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M99 90h6v6h-6Z",
+    "result": "M73 93H98M102 97V122M102 93L132 70H155",
+    "caption": "Corner to center · 5 mm across and 5 mm up",
+    "change": {
+      "base": "M73 6H247V122H73ZM141.3 64a18.7 18.7 0 1 0 37.4 0a18.7 18.7 0 1 0 -37.4 0M93.3 93a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0 -17.4 0",
+      "pick": "M69 122a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M157 61h6v6h-6Z",
+      "result": "M73 64H156M160 68V122M160 64L197 35H220",
+      "caption": "Same zero · 15 mm across and 10 mm up"
+    }
   },
   "diameter": {
     "base": "M121 66a39 39 0 1 0 78 0a39 39 0 1 0 -78 0",

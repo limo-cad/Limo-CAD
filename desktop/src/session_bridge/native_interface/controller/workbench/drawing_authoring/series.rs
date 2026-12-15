@@ -35,7 +35,7 @@ impl Placement {
             self.cancel();
             self.owner = Some((stamp.clone(), view));
         }
-        if anchor.circle_center {
+        if layout.is_some() && anchor.circle_center {
             return Err("Choose a projected endpoint".into());
         }
         if self.selected(view, &anchor) {
