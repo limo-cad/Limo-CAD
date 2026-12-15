@@ -2168,7 +2168,12 @@ fn synchronize(
     let height = state.logical_size.y / ui_scale;
     let scale = window.resolution.scale_factor() * ui_scale;
     let visible = window.visible;
-    let side = (if assembly::active(world) {
+    // The joint editor replaces the tree. Reserve that width in the camera
+    // and hit-test canvas too, so the moving pair stays in sight.
+    let joint_open = assembly::joint::active(world);
+    let side = (if joint_open {
+        380_f32
+    } else if assembly::active(world) {
         286_f32
     } else {
         240_f32
@@ -2200,10 +2205,10 @@ fn synchronize(
         &owner,
         revision,
         InterfaceRect {
-            x: (width - 400.).max(side) as f64,
-            y: (top + 12.) as f64,
-            width: 380_f32.min(width - side).max(1.) as f64,
-            height: (height - top - bottom - 24.).max(1.) as f64,
+            x: 0.,
+            y: top as f64,
+            width: side as f64,
+            height: (height - top - bottom).max(1.) as f64,
         },
     )?;
     feature::synchronize(&services.engine, &services.bridge, world, &owner)?;
@@ -2821,7 +2826,7 @@ fn synchronize(
         .then(|| Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)));
     section_review::synchronize(world, camera, services, &owner, (width, height), sidebar)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    let editing_on_left = feature::panel::covers_browser(world);
+    let editing_on_left = joint_open || feature::panel::covers_browser(world);
     let browser_visible = !editing_on_left
         && !assembly::active(world)
         && workbench::workspace(world) == workbench::Workspace::Solid;

@@ -55,7 +55,9 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
     use NativeCommand as N;
     Some(match command {
         N::Assembly(A::Show(_) | A::Tab(assembly::Tab::Structure)) => "assembly_workspace",
-        N::Assembly(A::Joint(assembly::joint::Command::Open(_))) => "assembly_joint",
+        N::Assembly(A::Joint(
+            assembly::joint::Command::Open(_) | assembly::joint::Command::Control { .. },
+        )) => "assembly_joint",
         N::Assembly(A::Tab(assembly::Tab::Motion)) => "assembly_motion",
         N::Assembly(A::Tab(assembly::Tab::Inspect)) => "assembly_inspect",
         N::Assembly(A::Move(_) | A::ApplyTransform(_, _)) => "assembly_move",

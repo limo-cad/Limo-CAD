@@ -862,7 +862,7 @@ pub(crate) fn synchronize(
     let mut state = world.remove_resource::<Browser>().unwrap_or_default();
     let result = (|| {
         state.widgets.begin();
-        if !state.enabled {
+        if !state.enabled || joint::active(world) {
             // Hidden browsers still observe document replacement/closure. Keep
             // editable fields until the normal owner refresh, but do not pin
             // the previous document's immutable assembly snapshot indefinitely.

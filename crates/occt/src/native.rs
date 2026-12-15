@@ -423,6 +423,14 @@ impl DetachedMeasurementKernel {
     }
 }
 impl DetachedInterferenceKernel {
+    /// A selected pair must be measured even when the bodies are far apart.
+    pub fn inspect_pair(
+        &self,
+        pair: &[limo_cad_assembly::InstanceBodyPoseDto; 2],
+    ) -> Result<limo_cad_assembly::InterferencePairResultDto, String> {
+        crate::exact_pair_result(&self.0, &pair[0], &pair[1], 0.)
+    }
+
     pub fn evaluate_motion(
         &self,
         assembly: &limo_cad_sketch::AssemblyDocumentDto,
