@@ -516,6 +516,14 @@ pub(in super::super) fn paint(
     }
     if let Some(report) = &s.swept {
         let compare = report.first_flag.is_some();
+        let missed = s.missed_key(a);
+        let advice = if missed.is_some() {
+            76.
+        } else if report.events.is_empty() {
+            32.
+        } else {
+            0.
+        };
         let show_events = !compare || !s.stop_first || report.events.len() > 1;
         let rows = if show_events {
             report.events.len().min(8)
@@ -533,7 +541,7 @@ pub(in super::super) fn paint(
             "swept-result-card",
             y - 4.,
             width,
-            56. + row_height * rows as f32 + if compare { 98. } else { 0. },
+            56. + advice + row_height * rows as f32 + if compare { 98. } else { 0. },
         );
         p.text(
             "swept-result-title",
@@ -562,6 +570,40 @@ pub(in super::super) fn paint(
             10.,
         );
         y += 28.;
+        if let Some(key) = missed {
+            let times = format!(
+                "Skipped a key at {:.4} s\nSamples at {:.4} and {:.4} s",
+                key.time, key.before, key.after
+            );
+            p.text("skipped-key", &times, (10., y, width - 20., 38.), 11.);
+            if let Some(rate) = key.finer {
+                let title = format!("Sweep at {rate} Hz");
+                button(
+                    p,
+                    ("inspect-refine", &title, &title),
+                    Action::Refine(s.swept_generation),
+                    (10., y + 40., width - 20.),
+                    blocked,
+                    Field::None,
+                    None,
+                )?;
+            } else {
+                p.text(
+                    "skipped-view",
+                    "In Motion, use View beside that key.",
+                    (10., y + 40., width - 20., 32.),
+                    10.,
+                );
+            }
+        } else if report.events.is_empty() {
+            p.text(
+                "between-samples",
+                "A short crossing can fall between samples.",
+                (10., y, width - 20., 30.),
+                10.,
+            );
+        }
+        y += advice;
         if compare {
             let unavailable = blocked || super::super::super::measure::active(p.world);
             comparison(p, s, y, width, unavailable, None)?;

@@ -168,6 +168,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 });
             }
             rows.push(trip);
+            if sweep.offer_rate {
+                rows.push(vec![(
+                    "Try that rate",
+                    NativeCommand::Assembly(assembly::Command::refine_sweep(sweep.generation)),
+                )]);
+            }
             if sweep.flag {
                 let pose = |earlier| {
                     NativeCommand::Assembly(assembly::Command::ViewSample {

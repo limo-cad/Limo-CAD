@@ -1405,6 +1405,21 @@
       "observation": "None of the {count} samples flagged a pair at the {limit} mm limit.",
       "action": "Could a fast part have crossed the gap between two pictures?"
     },
+    "sweep_skipped": {
+      "title": "A missing picture",
+      "observation": "No warning. I see a key at {time} s between the checks at {before} and {after} s.",
+      "action": "Could the parts get close and pull back in that time? Pick a rate that catches the key."
+    },
+    "sweep_denser": {
+      "title": "Keep the old pictures",
+      "observation": "At {rate} Hz, {time} s falls on a sample.",
+      "action": "Same {limit} mm limit. Will we see a warning? Try that rate, then compare the gaps."
+    },
+    "sweep_at_key": {
+      "title": "Try the key itself",
+      "observation": "I can’t add that time by multiplying this rate within the sweep limits.",
+      "action": "In Motion, choose View beside the key at {time} s. Stop returns you to the parked pose."
+    },
     "sweep_missed": {
       "title": "Look between samples",
       "observation": "I can’t see every instant from those samples.",

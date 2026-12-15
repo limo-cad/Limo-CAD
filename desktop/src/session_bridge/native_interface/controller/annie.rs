@@ -162,6 +162,7 @@ struct SweepControls {
     generation: u64,
     before: bool,
     flag: bool,
+    offer_rate: bool,
 }
 
 #[derive(PartialEq)]
@@ -1377,6 +1378,8 @@ impl State {
                     generation: study.generation,
                     before: study.report.previous_sample.is_some(),
                     flag: study.report.first_flag.is_some(),
+                    offer_rate: *page == Local::BeforeFlag
+                        && study.missed.is_some_and(|key| key.finer.is_some()),
                 })
             }),
             turn,
