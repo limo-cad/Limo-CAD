@@ -106,6 +106,27 @@ pub(super) fn update(
         .as_deref()
         .and_then(|p| p.value.trial_measurements.as_ref())
         .unwrap_or(&presentation.0.measurement_lines);
+    // A short dimension can put its own end markers under the label.
+    // Reserve them in logical pixels on both the estimated and measured pass.
+    let marker_bounds = || {
+        let mut bounds = Vec::new();
+        if !Arc::ptr_eq(lines, &presentation.0.measurement_lines) {
+            return bounds;
+        }
+        let Some(basis) = basis.as_ref() else {
+            return bounds;
+        };
+        for &point in presentation.0.measurement_points.iter() {
+            let Some((p, _)) = edge_picking::project(basis, viewport, Vec3::from_array(point))
+            else {
+                continue;
+            };
+            if (0.0..=viewport.0).contains(&p.x) && (0.0..=viewport.1).contains(&p.y) {
+                bounds.push(Rect::from_center_size(p, Vec2::splat(12.)));
+            }
+        }
+        bounds
+    };
     if retained.camera != overlay_camera
         || !Arc::ptr_eq(&retained.lines, lines)
         || palette.is_changed()
@@ -119,7 +140,7 @@ pub(super) fn update(
         let Some(overlay_camera) = overlay_camera else {
             return;
         };
-        let mut occupied = vec![];
+        let mut occupied = marker_bounds();
         for (index, line) in lines.iter().enumerate() {
             let Some(text) = line.label.as_ref().filter(|text| !text.trim().is_empty()) else {
                 continue;
@@ -189,7 +210,7 @@ pub(super) fn update(
         positions.push((label.line, entity, anchor, size));
     }
     positions.sort_by_key(|(line, ..)| *line);
-    let mut occupied = vec![];
+    let mut occupied = marker_bounds();
     for (_, entity, anchor, size) in positions {
         let (_, _, mut node, _) = existing.get_mut(entity).unwrap();
         let mut updated = node.clone();
