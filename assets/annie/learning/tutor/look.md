@@ -216,6 +216,31 @@ Record the prediction, the marks and arrows actually used, any help, the check a
 
 </details>
 
+### A2g
+
+[Which dot goes farther?](../sheets/A2g.svg) · [Printable crank](../output/pdf/which-dot-goes-farther.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [Link25](../../../../examples/annie/frames/Link25.limo)
+
+**The job.** A flag needs to travel as far as possible on one quarter turn. Choose a hole for the flag. Start when the learner can keep one point still and follow another. A2f helps with finding centers. Nothing needs to be printed to use the CAD examples.
+
+**Point or act.** “Both dots turn together. I think they go just as far. What do you think?” Invite a tie, an objection or a mark for each stop. A partner can hold the paper elbow while the learner traces. Without paper, turn one outstretched arm while pointing to a wrist and a fingertip. Which took the longer trip?
+
+**Wait for a reason.** If the learner picks A because it points right, turn the whole page. If they say both turn equally, ask what is equal. A quarter turn really is the same angle. Touch the two starting dots, then sweep both paths. If the pivot slips, put it back on P and try again. A straight line between start and finish measures a chord. Our flag follows the curve.
+
+**Show me.** Put the enlarged cutout over the three starting dots. Hold P and turn clockwise until A is below P and B is to its right. In Top on BellCrank, P is the elbow, A the right hole and B the upper hole. Choose Measure → Edges. Pick two circular rims on the top face. Read Center distance. If you get a gap between rims, look for the next row. A is 25 mm from P and B is 12.5 mm away. Both turn 90°. A traces twice as much arc. Turning more slowly takes longer along the same path.
+
+**Fresh order.** Fix A instead. Put the flag at P or B. Ask for a choice and a way to test it before showing the key. Try Link25 too. Can it offer the same choices without another feature?
+
+<details>
+<summary>Check the new pivot and design a different crank</summary>
+
+From A, P is 25 mm away. B is about 27.951 mm away on the diagonal. B travels farther this time. Measuring the two arm lengths along the L would give 37.5 mm. Ask where a straight thread from A to B would go. For a different decision, move the flag to the hole that travels **less** when there is little room. The arm itself still swings. A shorter flag path alone cannot prove clearance.
+
+**Design from your own points.** With Annie on, choose two vertices in Measure and close it. Choose Ask here → Last measure → Compare links → Build in Creative. The current offer is for straight spans from 4 through 500 mm. Open each idea, save it separately and return with Back to source. Try the A2f gap on StepStand. Its 5 mm spacing produces a 2.5 mm short arm. Pin diameter, mounting, strength and swept clearance need their own decisions. Check the printed part only with adult supervision and record the actual setup and result.
+
+**Record on R1.** Separate a partner’s demonstration from a prompted trace. Save an independent result only for a new pivot or design when the learner predicts, chooses a check and explains the outcome without that help. A generated draft is a proposal.
+
+</details>
+
 ### A2f
 
 [Will the link reach?](../sheets/A2f.svg) · [Print one sheet](../output/pdf/will-the-link-reach.pdf) · [StepStand](../../../../examples/annie/StepStand.limo) · [PostEast](../../../../examples/annie/frames/PostEast.limo) · [PostWest](../../../../examples/annie/frames/PostWest.limo)
@@ -227,6 +252,8 @@ Record the prediction, the marks and arrows actually used, any help, the check a
 **Wait for a prediction.** Ask for an order and a reason before opening Measure. “If I slide the strip up to reach the higher dot, what happens at the other end?” If they choose 7, let them trace four across and three up. Ask where a stiff strip can bend. If they choose 5 because the longer one always works, save that rule for the next order. If they measure the paper in millimeters, compare the dots with a paper link instead. The sheet is enlarged.
 
 **Show me.** On a copy of StepStand use Top → Measure → Vertices. At the front of the gap pick (13, 0, 5) and (17, 0, 8) mm. Plan shows 4 mm in global XY. Link shows 5 mm from point to point. Rise is 3 mm. Back restores the earlier view. A missed second pick keeps the first. Click a wrong corner again to remove it. The line checks the distance only. A strip with real thickness might hit the stand.
+
+**Turn the same piece.** In Read steps, choose Side, then a link. Try Flat, Aim and Up. Start with a prediction. Ask the learner to show the gap between the hole and the dot. Turning can fix a bad direction. A short link still misses when aimed directly at the dot.
 
 **New order.** Hide this key. Both plans say 20 mm. “Can we use one order for both? What do you want to see?” A request for another view is a useful decision. In Top on each post assembly use Fit. Find the bottom right of the left top and the bottom left of the right top. Let the learner look from the side before deciding between 20, 25 or neither. Ask for a separate reason for each. Reopen Measure to check.
 
