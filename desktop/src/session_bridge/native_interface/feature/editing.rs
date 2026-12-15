@@ -156,12 +156,23 @@ impl Stage {
         if !enabled || self.input_index >= self.restore_index {
             return None;
         }
-        let scene = self.engine.solid_scene_snapshot();
-        let target = scene.bodies.iter().find(|b| b.id == id)?;
+        let (faces, volume) = self.cut_measure(id)?;
+        Some((id, faces, volume))
+    }
+
+    fn cut_measure(&self, id: BodyId) -> Option<(usize, f64)> {
+        let frame = model_snapshot(&self.engine);
+        let target = frame.document.scene.bodies.iter().find(|b| b.id == id)?;
+        // Even a single placed part requires its occurrence in Measure.
+        // A rigid placement leaves volume invariant.
+        let occurrence = frame
+            .instance_body_poses
+            .iter()
+            .find(|p| p.visible && p.body_id == id)
+            .map(|p| p.occurrence_id.0);
         Some((
-            id,
             target.faces.len(),
-            trial::body_volume(&self.engine, id, None)?,
+            trial::body_volume(&self.engine, id, occurrence)?,
         ))
     }
 
@@ -193,11 +204,9 @@ impl Stage {
                 let cut = at(self.input_index + 1)?;
                 let scene = self.engine.solid_scene_snapshot();
                 if scene.errors.is_empty()
-                    && scene
-                        .bodies
-                        .iter()
-                        .any(|b| b.id == id && b.faces.len() == faces)
-                    && trial::body_volume(&self.engine, id, None) == Some(volume)
+                    && self.cut_measure(id).is_some_and(|(n, after)| {
+                        n == faces && (volume - after).abs() <= 64. * f64::EPSILON * volume
+                    })
                 {
                     return Err(MISSED_HOLE.into());
                 }
