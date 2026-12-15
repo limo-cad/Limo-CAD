@@ -1548,7 +1548,7 @@
     },
     {
       "id": "browser-history",
-      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. The Hole editor distinguishes a saved start from a changed support face. Edit sketch to the selected driving dimension, direct Equal link, reference mode and recovery are covered on two square parts. On StarOrder the trace distinguishes three copies from zero dependent steps. Editing the lid changes all three, while one pin edit leaves the other pin alone. Undo restored both models. Try rebuild compares a pending Post edit with both bodies, a through bore with its nearest side, and rejects a hole that consumes its body. The illustrated guide returns to a pending editor. Other feature settings, failures and recovery remain open.",
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. The Hole editor distinguishes a saved start from a changed support face. Edit sketch to the selected driving dimension, direct Equal link, reference mode and recovery are covered on two square parts. On StarOrder the trace distinguishes three copies from zero dependent steps. Editing the lid changes all three, while one pin edit leaves the other pin alone. Undo restored both models. Try rebuild compares a pending Post edit with both bodies, a through bore with its nearest side, and rejects a hole that consumes its body. A pending offset plane and an extrusion were tested separately on Runner. Try rebuild reports two part plane positions and their spacing. Compare Original solid, Trial solid and the contextual illustrated guide, then Cancel. The same top can hide different undersides. Other feature settings, failures and recovery remain open.",
       "state": "partial_entry_audit"
     },
     {
@@ -1583,7 +1583,7 @@
     },
     {
       "id": "scripts-help-transport",
-      "scope": "Attached MCP book, Scripts with an empty path, examples and paging back in standard-help-windows.md. Other connection states, source validation, editor and presentation remain open. No replay is authorized.",
+      "scope": "Attached MCP book, empty path, paging, search by tool and intent, empty matches, clearing, return from Help and opening a workshop job for review. Source edits include syntax recovery, dimension locations, stale edge selection and return to a stopped draft. Runner rebuilt in a separate tab from a bundled script, preserving the open model and source bytes. See standard-help-windows.md. Other connection states, long presentations and external transports still need separate review. Opening an example does not run it.",
       "state": "partial_entry_audit"
     },
     {

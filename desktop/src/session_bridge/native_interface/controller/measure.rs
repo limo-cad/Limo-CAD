@@ -89,6 +89,7 @@ struct State {
     rim: Option<passage::Rim>,
     shoulder: Option<passage::Shoulder>,
     border: Option<Border>,
+    planes: Option<PlanePair>,
     cam: Option<cam::Cam>,
     gate: Option<gate::Gate>,
     fit: Option<fit::Study>,
@@ -134,6 +135,7 @@ impl Default for State {
             rim: None,
             shoulder: None,
             border: None,
+            planes: None,
             cam: None,
             gate: None,
             fit: None,
@@ -182,6 +184,7 @@ impl State {
         self.rim = None;
         self.shoulder = None;
         self.border = None;
+        self.planes = None;
         self.cam = None;
         self.gate = None;
         self.fit = None;
@@ -200,6 +203,8 @@ impl State {
             return;
         }
         self.message = match (self.filter.as_str(), self.selections.len()) {
+            ("face", 0) => "Missed. Pick inside a face.",
+            ("face", 1) => "Missed. First face kept.",
             ("edge", 0) => "Missed. Pick a line or rim.",
             ("edge", 1) => "Missed. First edge kept.",
             ("vertex", 0) => "No vertex there. Pick a corner.",
@@ -235,6 +240,7 @@ impl State {
             Field::Filter => [
                 ("geometry", "Faces / Edges / Vertices"),
                 ("edge", "Edges"),
+                ("face", "Faces"),
                 ("body", "Bodies"),
                 ("vertex", "Vertices"),
             ]
@@ -308,12 +314,14 @@ fn ordinary_pick(state: &State) -> bool {
         && state.cam.is_none()
         && state.gate.is_none()
         && state.rim_trace.is_none()
-        && matches!(state.selections.as_slice(), [p] if matches!(p.target,MeasurementTarget::Body|MeasurementTarget::Edge{..}|MeasurementTarget::Face{..}))
+        && (state.planes.is_some()
+            || matches!(state.selections.as_slice(), [p] if matches!(p.target,MeasurementTarget::Body|MeasurementTarget::Edge{..}|MeasurementTarget::Face{..})))
 }
 
 pub(super) struct HistoryPick {
     pub(super) selection: MeasurementSelection,
     pub(super) line: String,
+    pub(super) planes: Option<PlanePair>,
     pub(super) shoulder: Option<passage::Shoulder>,
 }
 
@@ -331,7 +339,9 @@ pub(super) fn history_pick(
         return None;
     }
     let selection = state.selections.first().filter(|p| p.body_id == body)?;
-    let line = if let Some(pin) = state.shoulder {
+    let line = if let Some(pair) = state.planes {
+        pair.label()
+    } else if let Some(pin) = state.shoulder {
         use annie_tutor::mm;
         let lengths = format!(
             "Stem {} · Head {} · Overall {} mm",
@@ -376,6 +386,7 @@ pub(super) fn history_pick(
     };
     Some(HistoryPick {
         selection: selection.clone(),
+        planes: state.planes,
         line,
         shoulder: state.shoulder,
     })
@@ -622,6 +633,7 @@ pub(super) enum Revisit {
     Plane,
     Snap,
     Strip,
+    Planes,
     Pins,
 }
 
@@ -647,7 +659,9 @@ pub(super) fn revisit(
             _ => None,
         },
         [_, _] if report.distance.is_some_and(f64::is_finite) => {
-            if passage::strip(scene, picks).is_some() {
+            if PlanePair::read(world, picks, report).is_some() {
+                Some(Revisit::Planes)
+            } else if passage::strip(scene, picks).is_some() {
                 Some(Revisit::Strip)
             } else {
                 hole_spacing(world, picks).map(|_| Revisit::Pins)
@@ -682,10 +696,13 @@ pub(super) fn inspect_reading(
         )?;
         let mut state = world.resource_mut::<State>();
         state.selections = picks;
+        if expected == Revisit::Planes {
+            state.filter = "face".into();
+        }
         if expected == Revisit::Pins {
             state.requested_fit = Some(RequestedFit::Pair);
         }
-        state.on_left = true;
+        state.on_left = expected != Revisit::Planes;
         Ok(())
     })?;
     queue(world, engine, bridge, &receipt.owner)
@@ -735,15 +752,17 @@ pub(crate) fn reduce(
                 return Err("The measurement controls or document changed".into());
             }
             if *command == Command::BodyHistory {
-                let [rim] = state.selections.as_slice() else {
-                    return Err("Choose a single measured body, edge or face.".into());
-                };
+                let rim = state
+                    .selections
+                    .first()
+                    .ok_or("Pick a body, edge or face first.")?;
                 if !super::super::is_activation(&action.control.input)
                     || !(ordinary_pick(state)
-                        || state
-                            .fit
-                            .as_ref()
-                            .is_some_and(fit::Study::insertion_visible))
+                        || state.selections.len() == 1
+                            && state
+                                .fit
+                                .as_ref()
+                                .is_some_and(fit::Study::insertion_visible))
                 {
                     return Err("Finish the measurement or try the insertion first.".into());
                 }
@@ -941,6 +960,88 @@ fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementT
         })
 }
 
+/// Positions are in the part's own frame. Measuring the trimmed faces may
+/// give a longer diagonal than the separation of their supporting planes.
+#[derive(Clone, Copy)]
+pub(super) struct PlanePair {
+    pub(super) levels: Option<(&'static str, [f64; 2])>,
+    pub(super) spacing: f64,
+    pub(super) minimum: f64,
+}
+
+impl PlanePair {
+    pub(super) fn read(
+        world: &World,
+        picks: &[MeasurementSelection],
+        report: &MeasurementReport,
+    ) -> Option<Self> {
+        let [a, b] = picks else { return None };
+        if a.body_id != b.body_id
+            || a.occurrence_id != b.occurrence_id
+            || a.target == b.target
+            || report.selections.len() != 2
+        {
+            return None;
+        }
+        let minimum = report.distance.filter(|v| v.is_finite() && *v >= 0.)?;
+        let scene = native_viewport::interface_geometry(world).scene;
+        let body = scene.bodies.iter().find(|body| body.id == a.body_id)?;
+        if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+            return None;
+        }
+        let plane = |pick: &MeasurementSelection| {
+            let MeasurementTarget::Face { face_id } = pick.target else {
+                return None;
+            };
+            let f = body
+                .faces
+                .iter()
+                .find(|f| f.id == face_id)?
+                .plane
+                .as_ref()?;
+            let p = DVec3::from_array(f.origin);
+            let n = DVec3::from_array(f.normal).try_normalize()?;
+            p.is_finite().then_some((p, n))
+        };
+        let (pa, na) = plane(a)?;
+        let (pb, nb) = plane(b)?;
+        if na.cross(nb).length() > 1e-9 {
+            return None;
+        }
+        let spacing = (pb - pa).dot(na).abs();
+        if !spacing.is_finite() || spacing > minimum + 1e-6 {
+            return None;
+        }
+        let levels = [DVec3::X, DVec3::Y, DVec3::Z]
+            .iter()
+            .position(|axis| na.cross(*axis).length() < 1e-9 && nb.cross(*axis).length() < 1e-9)
+            .map(|i| (["X", "Y", "Z"][i], [pa[i], pb[i]]));
+        Some(Self {
+            levels,
+            spacing,
+            minimum,
+        })
+    }
+
+    pub(super) fn diagonal(self) -> bool {
+        self.minimum > self.spacing + 1e-6
+    }
+
+    fn label(self) -> String {
+        use annie_tutor::mm;
+        let first = if let Some((axis, [a, b])) = self.levels {
+            format!("Part {axis} · {} → {} mm", mm(a), mm(b))
+        } else {
+            "Parallel planes · part frame".into()
+        };
+        let second = format!("Spacing {} · Min {} mm", mm(self.spacing), mm(self.minimum));
+        if first.chars().count() > 38 || second.chars().count() > 38 {
+            return "Parallel faces · see Measure for minimum".into();
+        }
+        format!("{first}\n{second}")
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Border {
     pub(super) outside: f64,
@@ -1070,7 +1171,11 @@ fn queue(
                 };
                 face_border(world, pick, report.selections.first()?.loop_length?)
             });
+            let planes = result.as_ref().ok().and_then(|report| {
+                PlanePair::read(world, &world.resource::<State>().selections, report)
+            });
             let mut state = world.resource_mut::<State>();
+            state.planes = planes;
             state.border = border;
             state.rim = rim;
             state.shoulder = shoulder;
@@ -1248,7 +1353,7 @@ pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -
     let state = for_annie(world, receipt)?;
     let mut payload = json!({"targets":state.selections,"report":state.report,
         "display":{"filter":state.filter,"precision":state.precision,"secondary":state.secondary,
-            "delta":state.delta,"snap_points":state.snaps,"reading":readout::reading(state)}});
+            "delta":state.delta,"snap_points":state.snaps && !matches!(state.filter.as_str(),"edge"|"face"|"body"),"reading":readout::reading(state)}});
     if let Some(diameter) = state.rim_trace {
         payload["rim_trace"] = json!(if diameter { "diameter" } else { "radius" });
     }
@@ -1351,7 +1456,7 @@ pub(crate) fn canvas(
             }
         } else if world.resource::<State>().filter == "body" {
             MeasurementTarget::Body
-        } else if let Some(edge) = edge {
+        } else if let Some(edge) = edge.filter(|_| world.resource::<State>().filter != "face") {
             MeasurementTarget::Edge { edge_id: edge.id }
         } else {
             MeasurementTarget::Face {
