@@ -1717,72 +1717,6 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     Some((s.answers.clone(), answer.clone(), s.page))
 }
 
-// Use the picked occurrence pose, just as Measure does. Swing the eye
-// about a diameter while keeping the same center and camera distance.
-fn rim_camera(
-    world: &World,
-    selection: &MeasurementSelection,
-    original: native_viewport::ViewportCamera,
-    tilt: bool,
-) -> Option<native_viewport::ViewportCamera> {
-    let MeasurementTarget::Edge { edge_id } = selection.target else {
-        return None;
-    };
-    let scene = native_viewport::interface_geometry(world).scene;
-    let body = scene
-        .bodies
-        .iter()
-        .find(|b| b.id.0 == selection.body_id.0)?;
-    let edge = body.edges.iter().find(|e| e.id == edge_id)?;
-    let circle = edge.circle.as_ref().filter(|c| c.closed && c.radius > 0.)?;
-    let pose = native_viewport::interface_body_transform(world, body.id.0, selection.occurrence_id);
-    let local_center = Vec3::new(
-        circle.center.x as f32,
-        circle.center.y as f32,
-        circle.center.z as f32,
-    );
-    let center = pose.transform_point(local_center);
-    let axis = Vec3::new(
-        circle.normal.x as f32,
-        circle.normal.y as f32,
-        circle.normal.z as f32,
-    );
-    let mut normal = (pose.rotation * axis).try_normalize()?;
-    if normal.dot(Vec3::from_array(original.position) - center) < 0. {
-        normal = -normal;
-    }
-    let up = Vec3::from_array(original.up);
-    let up = (up - normal * up.dot(normal))
-        .try_normalize()
-        .unwrap_or_else(|| normal.any_orthonormal_vector());
-    let direction = if tilt {
-        Quat::from_axis_angle(up, std::f32::consts::FRAC_PI_3) * normal
-    } else {
-        normal
-    };
-    // Use the same framing for both views. A small hole needs some of the
-    // plate around it, while a large outer rim can fill more of the canvas.
-    // Tessellation guides only the camera. The diameter comes from the curve.
-    let radius = circle.radius as f32;
-    let reach = body
-        .mesh
-        .positions
-        .as_chunks::<3>()
-        .0
-        .iter()
-        .map(|&p| local_center.distance_squared(Vec3::from_array(p)))
-        .fold(0_f32, f32::max)
-        .sqrt();
-    let half_height = (reach * 1.2).clamp(2.8 * radius, 7. * radius);
-    let distance = half_height / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
-    Some(native_viewport::ViewportCamera {
-        position: (center + direction * distance).to_array(),
-        target: center.to_array(),
-        up: up.to_array(),
-        ..original
-    })
-}
-
 fn compare_angle(
     world: &mut World,
     engine: &AppState,
@@ -1806,7 +1740,7 @@ fn compare_angle(
                 .answers
                 .selection
                 .as_ref()
-                .and_then(|s| rim_camera(world, s, original, action == Local::Tilt))
+                .and_then(|s| measure::pick_camera(world, s, original, action == Local::Tilt))
                 .ok_or("Pick a closed circular edge again")?;
             bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
                 if revision != receipt.revision {
