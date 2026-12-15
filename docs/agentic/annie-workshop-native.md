@@ -98,7 +98,7 @@ Return to the sheet. In **OpeningA** and **OpeningB**, put the line at Y = 7 mm 
 
 ## Which lids get thicker?
 
-**F1c** follows one lid from a saved order to its source in Browser. Try [the sheet](../../assets/annie/learning/output/pdf/which-lids-get-thicker.pdf) before opening [StarOrder](../../examples/annie/two-pins/StarOrder.limo). The order keeps one placement. The design still has three copies of the same body. Edit its thickness and check the new heights in Parts. Try the two pins on a fresh copy. See the [partner guide](../../assets/annie/learning/tutor/fit.md#f1c--which-lids-get-thicker) for recovery and a second interpretation of the brief. This supplement prints separately from the 26-page book.
+**F1c** follows one lid from a saved order to its source in Browser. Try [the sheet](../../assets/annie/learning/output/pdf/which-lids-get-thicker.pdf) before opening [StarOrder](../../examples/annie/two-pins/StarOrder.limo). The order keeps one placement. The design still has three copies of the same body. Edit its thickness and check the new heights in Parts. **Show me** offers [MixedSet](../../examples/annie/two-pins/MixedSet.limo), a second design with a shared outline and two independently editable thicknesses. Follow **Needs** from MoveCopy1 to Extrude4. Try the two pins on a fresh StarOrder. See the [partner guide](../../assets/annie/learning/tutor/fit.md#f1c--which-lids-get-thicker) for recovery and a second interpretation of the brief. This supplement prints separately from the 26-page book.
 
 ## When a learner interrupts
 

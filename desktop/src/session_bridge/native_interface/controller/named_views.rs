@@ -91,6 +91,7 @@ struct State {
     report: Option<Value>,
     reveal_check: bool,
     parts: Option<parts::Page>,
+    parts_room: f32,
     error: Option<String>,
     scroll: usize,
     widgets: chrome::Widgets,
@@ -882,7 +883,12 @@ fn apply_preview(
             .into_iter()
             .flatten()
             .filter_map(checked_bounds);
-        camera = view::fit_placements(boxes, camera, native_viewport::interface_view(world).3)?;
+        camera = view::fit_placements(
+            boxes,
+            camera,
+            native_viewport::interface_view(world).3,
+            current.parts_room,
+        )?;
     }
     native_viewport::apply_interface_view(world, &document, Some(camera), Some(presentation))?;
     let mut state = world.resource_mut::<State>();
@@ -1538,12 +1544,9 @@ pub(super) fn synchronize(
             state.preview_origin = None;
             state.report = None;
         }
-        // On compact windows the explicit answer borrows the Parts panel's
-        // space. Preserve page, controls and preview for Close answer.
-        if state.parts.is_some()
-            && uses_sidebar(world, width, height)
-            && annie::answering_order(world)
-        {
+        // The panel covers the answer on narrow windows and Annie herself
+        // on wide ones. Restore the page and preview when the answer closes.
+        if state.parts.is_some() && annie::answering_order(world) {
             return Ok(());
         }
         panel::paint(world, camera, &mut state, &services.engine, width, height)

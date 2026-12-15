@@ -46,6 +46,14 @@ Close Named Views. Undo the feature change. Check the lid again.
 
 Try it on the pins. Can you make just one taller? What proves it?
 
+MixedSet    Same two holes, different heights
+
+This is one solution to the middle lid order. Trace Body4 from Browser.
+Follow Needs past MoveCopy1 to Extrude4. Which step puts the lid in the
+middle? Try changing its thickness to 5 mm. Which lids still measure 4?
+Follow both extrusions back to the sketch. What change could affect both?
+Check each copy by position. Copy numbers can differ between designs.
+
 A and F    Measure the distance between centers. Are the widths enough?
 B and C    Same slot, turned. Which pin needs room, and in which direction?
 D and E    Can bigger openings still leave less room on the tight side?
