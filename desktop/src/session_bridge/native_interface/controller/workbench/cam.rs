@@ -53,6 +53,7 @@ pub(crate) enum Command {
     Page(i32),
     Fields(i32),
     SetupPage(usize),
+    NextBore,
     PickGeometry(Selection, usize),
 }
 
@@ -911,6 +912,18 @@ pub(crate) fn reduce(
                 editor.message.clear();
             }
             Command::Page(delta) => editor.page = editor.page.saturating_add_signed(delta as isize),
+            Command::NextBore => {
+                if tool::trial(world, &editor).is_none_or(|r| r.count < 2) {
+                    return Err("Check the current tool and openings again".into());
+                }
+                editor
+                    .draft
+                    .as_mut()
+                    .and_then(|d| d.creation.as_mut())
+                    .ok_or("Open a new tool first")?
+                    .bores
+                    .advance()?;
+            }
             Command::SetupPage(page) => editor.field_page = page,
             Command::Fields(delta) => {
                 editor.field_page = editor.field_page.saturating_add_signed(delta as isize)
@@ -1584,11 +1597,16 @@ pub(super) fn synchronize(
             theme.panel,
             44,
         );
+        let trial = if new_tool {
+            tool::trial(world, &editor)
+        } else {
+            None
+        };
+        let multiple = trial.is_some_and(|r| r.count > 1);
         if new_tool {
-            let trial = tool::trial(world, &editor);
             let summary = match trial {
                 Some(reading) => reading.summary(editor.cam.units),
-                None => "New project tool\nTo compare dimensions, use a flat end mill and one solid with one straight round bore.".to_string(),
+                None => "New project tool\nUse a flat end mill and one solid with a straight round opening. For other shapes, try Measure.".to_string(),
             };
             editor.widgets.text(
                 world,
@@ -1879,7 +1897,7 @@ pub(super) fn synchronize(
             )?;
         }
         let y = y + 30.;
-        let bw = if compact {
+        let bw = if compact && !multiple {
             (w - 24.) / 2.
         } else {
             (w - 28.) / 3.
@@ -1906,14 +1924,18 @@ pub(super) fn synchronize(
                 false,
             ),
             (
-                "generate",
-                "Generate",
-                Command::Generate,
-                dirty || matches!(selected, Selection::Tool(_)),
+                if multiple { "next-bore" } else { "generate" },
+                if multiple { "Next bore" } else { "Generate" },
+                if multiple {
+                    Command::NextBore
+                } else {
+                    Command::Generate
+                },
+                !multiple && (dirty || matches!(selected, Selection::Tool(_))),
             ),
         ]
         .into_iter()
-        .take(if compact { 2 } else { 3 })
+        .take(if compact && !multiple { 2 } else { 3 })
         .enumerate()
         {
             button(
@@ -1927,7 +1949,9 @@ pub(super) fn synchronize(
             )?;
         }
         if new_tool {
-            let message = if editor.message.is_empty() {
+            let message = if multiple && editor.message.is_empty() {
+                "Model X, Y, Z locate the rim. Next bore keeps your draft. Sizes only, no access check."
+            } else if editor.message.is_empty() {
                 "Sizes only. Check shape and access separately. Cancel leaves project tools alone."
             } else {
                 &editor.message

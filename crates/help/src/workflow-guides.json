@@ -284,13 +284,13 @@
     "goal": "Compare a draft with the hole in this part before saving a project tool.",
     "steps": [
       "Open StockTrial or a copy of a solid with one straight round hole. Choose Manufacture → Project tools → New project tool.",
-      "Keep Flat end mill. Use More fields for Diameter and Flute length. On StockTrial try 6.5 and 7 mm. Then change just Diameter to 6.4 mm.",
-      "The hole is 6.45 mm across and 8 mm deep. The new circle has 0.05 mm to spare across. The flute is still 1 mm short. Cancel discards the draft."
+      "Keep Flat end mill. Use More fields for Diameter and Flute length. Try 6.4 and 7 mm. Change only Diameter to 6.2 mm.",
+      "StockTrial has a 6.3 mm hole, 8 mm deep. Now there’s 0.1 mm to spare across. The flute is still 1 mm short. Cancel discards the draft."
     ],
-    "fix": "Check type and hole count. Close library returns to Project tools. Import copies into the project. Publish writes to Central library. Neither is needed here.",
-    "change": "Try 6.4 and 8 mm. Is the centered gap 0.05 mm on each side? Does matching depth prove access?",
+    "fix": "Use Next bore to compare another hole. Close leaves Central library. Import copies into the project. Publish writes to the library.",
+    "change": "Try 6.2 and 8 mm. Is the centered gap 0.1 mm on each side? Does matching depth prove access?",
     "art": "tool",
-    "answer": "The centered gap is 0.025 mm per side. Matching the wall length says nothing about a wider shoulder, holder clearance or the approach."
+    "answer": "The centered gap is 0.05 mm per side. Matching the wall length says nothing about a wider shoulder, holder clearance or the approach."
   },
   {
     "id": "cam_toolpaths",

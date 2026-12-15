@@ -10,6 +10,7 @@ mod operations;
 pub(super) struct Context {
     bodies: Vec<(u64, String, StockBoxDto)>,
     model_valid: bool,
+    pub(super) bores: tool::Bores,
     scene: Arc<SolidSceneDto>,
     sketches: Arc<[SketchDto]>,
     operation: Option<operations::Context>,
@@ -50,6 +51,7 @@ impl Context {
         Ok(Self {
             bodies,
             model_valid: scene.errors.is_empty(),
+            bores: tool::Bores::default(),
             scene: Arc::clone(scene),
             sketches: Arc::from([]),
             operation: None,
@@ -112,7 +114,7 @@ fn field(
         options: None,
     }
 }
-pub(super) fn draft(tab: Tab, cam: &CamDocumentDto, context: Context) -> Draft {
+pub(super) fn draft(tab: Tab, cam: &CamDocumentDto, mut context: Context) -> Draft {
     if tab == Tab::Toolpaths {
         return operations::draft(cam, context);
     }
@@ -149,6 +151,7 @@ pub(super) fn draft(tab: Tab, cam: &CamDocumentDto, context: Context) -> Draft {
             Selection::Setup(0)
         }
         Tab::Tools => {
+            context.bores = tool::Bores::read(&context.scene);
             fields.push(field(
                 "/number",
                 "Tool number (optional)",
