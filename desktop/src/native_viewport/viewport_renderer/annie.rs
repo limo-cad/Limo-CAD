@@ -65,6 +65,7 @@ struct Layout {
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) struct Pose {
+    pub(super) portrait: Option<Rect>,
     root: Transform,
     joints: [Transform; COUNT],
 }
@@ -210,6 +211,7 @@ impl Staging {
         let scale = per_depth * depth;
         let foot = camera.origin + ray * depth - rotation * Vec3::Y * (46. * scale);
         Pose {
+            portrait: None,
             root: Transform::from_translation(foot)
                 .with_rotation(rotation)
                 .with_scale(Vec3::splat(scale)),
@@ -234,6 +236,43 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
                 owner: model.session_id.clone(),
                 ..default()
             };
+        }
+        if let Some(bounds) = cue.and_then(|c| c.portrait) {
+            state.last = None;
+            // Isolated on its own layer. The same articulated model, lighting
+            // and interruptible performance can now face the paper from the
+            // sidebar even when a large assembly fills the entire viewport.
+            let view = world.resource::<CameraResource>().camera;
+            let camera = camera_projection(view, (size.x as f32, size.y as f32))?;
+            let (joints, active) = state.acting.sample(
+                now,
+                acting::Cue {
+                    expression,
+                    viseme,
+                    gaze: Vec2::new(1., -0.23),
+                    tracking: true,
+                },
+            );
+            if active {
+                world.resource::<NativeInterfaceHandle>().request_redraw();
+            }
+            let center = camera.origin + camera.forward * 300.;
+            let mut pose = Staging {
+                center: Vec2::ZERO,
+                width: portrait_height(size) / size.y as f32 * 1.15,
+                joints,
+            }
+            .place(
+                &camera,
+                Layout {
+                    min: center,
+                    max: center,
+                    focus: center,
+                    requested: false,
+                },
+            );
+            pose.portrait = Some(bounds);
+            return Some(pose);
         }
         if state.observed != Some(observed) || state.target != target {
             state.observed = Some(observed);
@@ -408,6 +447,28 @@ fn selection_point(
     })
 }
 
+// The main and transient views use layers 0 and 1. Workshop examples use 2.
+const PORTRAIT: usize = 3;
+
+pub(super) fn portrait_height(size: UVec2) -> f32 {
+    size.min_element() as f32 * 0.24
+}
+
+pub(super) fn set_portrait(world: &mut World, enabled: bool) {
+    let mut cameras =
+        world.query_filtered::<(Entity, Has<NativeCadCamera>), With<NativeViewportCamera>>();
+    let ids: Vec<_> = cameras.iter(world).collect();
+    for (camera, main) in ids {
+        let layer = match (enabled, main) {
+            (true, true) => RenderLayers::layer(PORTRAIT),
+            (true, false) => RenderLayers::none(),
+            (false, true) => RenderLayers::default(),
+            (false, false) => RenderLayers::layer(1),
+        };
+        world.entity_mut(camera).insert(layer);
+    }
+}
+
 pub(super) struct Rig {
     root: Entity,
     joints: [(Entity, Vec3); COUNT],
@@ -433,6 +494,7 @@ fn spawn_rig(world: &mut World) -> Rig {
         let entity = world
             .spawn((
                 Mesh3d(mesh),
+                RenderLayers::default().with(PORTRAIT),
                 MeshMaterial3d(finish.clone()),
                 ChildOf(parent),
                 Transform::from_translation(part.pivot),
@@ -453,6 +515,7 @@ fn spawn_rig(world: &mut World) -> Rig {
         });
     world.spawn((
         Mesh3d(shadow),
+        RenderLayers::default().with(PORTRAIT),
         MeshMaterial3d(ink),
         ChildOf(root),
         NotShadowCaster,

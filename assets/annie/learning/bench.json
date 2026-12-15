@@ -197,7 +197,7 @@
     "paper_huge": {
       "title": "Could you slide it to fit?",
       "observation": "Your draft spans about {draft} mm. The sheet is {paper} mm.",
-      "action": "Which side is too long? Try a smaller scale. Would a larger sheet save the detail?"
+      "action": "Which sides are too long? Try a smaller scale. Would a larger sheet save the detail?"
     },
     "paper_oversize": {
       "title": "Where could this fit?",

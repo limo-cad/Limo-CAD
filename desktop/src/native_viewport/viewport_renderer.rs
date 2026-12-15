@@ -85,8 +85,15 @@ struct Stamp {
 }
 
 impl Stamp {
+    fn portrait(&self) -> Option<Rect> {
+        self.annie.and_then(|pose| pose.portrait)
+    }
+
     fn matches_viewport(&self, other: &Self) -> bool {
-        self.changed == other.changed && self.size == other.size && self.scale == other.scale
+        self.changed == other.changed
+            && self.size == other.size
+            && self.scale == other.scale
+            && self.portrait() == other.portrait()
     }
 
     fn capture(world: &World) -> Option<Self> {
@@ -514,7 +521,11 @@ fn exchange_frames(world: &mut World) {
                 // completed frame and immediately request the newest state.
                 // Exact-stamp readiness below still fences render receipts.
                 // Reject another document's pixels and incompatible sizes.
-                Ok(frame) if frame.owner == owner && frame.stamp.size == stamp.size => {
+                Ok(frame)
+                    if frame.owner == owner
+                        && frame.stamp.size == stamp.size
+                        && frame.stamp.portrait() == stamp.portrait() =>
+                {
                     world.resource_mut::<HostSurface>().displayed = Some(frame);
                     world
                         .resource::<NativeInterfaceHandle>()
@@ -547,21 +558,59 @@ fn exchange_frames(world: &mut World) {
         .displayed
         .as_ref()
         .is_some_and(|frame| frame.owner == owner && frame.stamp.matches_viewport(&stamp));
-    let visible = surface
-        .displayed
-        .as_ref()
-        .is_some_and(|frame| frame.owner == owner && frame.stamp.size == stamp.size);
+    let visible = surface.displayed.as_ref().is_some_and(|frame| {
+        frame.owner == owner
+            && frame.stamp.size == stamp.size
+            && frame.stamp.portrait() == stamp.portrait()
+    });
     let node = surface.node;
     world.resource_mut::<ViewportReady>().0 = ready;
-    if let Some(mut node) = node.and_then(|entity| world.get_mut::<Node>(entity)) {
-        let display = if visible {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != display {
-            node.display = display;
+    let Some(entity) = node else { return };
+    // The drawing covers the 3D canvas. Present the same leased texture in
+    // its reserved margin instead. Never present a CAD frame as a portrait
+    // (or a late portrait frame over the model on return to Solid).
+    let (mut layout, crop, z) = if let Some(bounds) = stamp.portrait() {
+        let h = annie::portrait_height(stamp.size);
+        let source = Rect::from_center_size(stamp.size.as_vec2() * 0.5, Vec2::new(h * 1.5, h));
+        (
+            Node {
+                left: px(bounds.min.x),
+                top: px(bounds.min.y),
+                width: px(bounds.width()),
+                height: px(bounds.height()),
+                border_radius: BorderRadius::all(px(8.)),
+                ..default()
+            },
+            Some(source),
+            17,
+        )
+    } else {
+        (
+            Node {
+                width: percent(100),
+                height: percent(100),
+                ..default()
+            },
+            None,
+            -1,
+        )
+    };
+    layout.position_type = PositionType::Absolute;
+    layout.display = if visible {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if let Some(mut node) = world.get_mut::<Node>(entity) {
+        node.set_if_neq(layout);
+    }
+    if let Some(mut image) = world.get_mut::<ImageNode>(entity) {
+        if image.rect != crop {
+            image.rect = crop;
         }
+    }
+    if let Some(mut index) = world.get_mut::<ZIndex>(entity) {
+        index.set_if_neq(ZIndex(z));
     }
 }
 
@@ -842,6 +891,10 @@ fn render_worker(
         target.lease = Arc::downgrade(&lease);
         let target = &target.image;
         let world = app.world_mut();
+        let portrait = stamp.portrait().is_some();
+        if last.as_ref().is_some_and(|s| s.portrait().is_some()) != portrait {
+            annie::set_portrait(world, portrait);
+        }
         if last.as_ref().is_none_or(|last| last.annie != stamp.annie) {
             annie::apply(world, stamp.annie, &mut annie_root);
         }
