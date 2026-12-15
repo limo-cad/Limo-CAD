@@ -18,11 +18,16 @@ pub struct Guide {
     pub change: String,
     pub answer: String,
     pub art: String,
+    #[serde(default)]
+    pub practice: Option<String>,
 }
 
 impl Guide {
     pub fn page(&self) -> Page {
         let [start, action, check] = &self.steps;
+        let practice = self.practice.as_deref().map_or_else(String::new, |key| {
+            format!("\n\nPractice {key}\nOpen the matching workshop sheet from this guide. A model button opens a separate copy. Back to guide returns to this step.")
+        });
         Page {
             id: format!("guides.{}", self.id),
             title: self.title.clone(),
@@ -31,7 +36,7 @@ impl Guide {
             keywords: std::iter::once(self.id.replace('_', " "))
                 .chain(self.questions.iter().cloned())
                 .collect(),
-            body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\nIf you get stuck\n{}\n\nTry a change\n{}\n\nCompare your reasoning\n{}",self.goal,self.fix,self.change,self.answer),
+            body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\nIf you get stuck\n{}\n\nTry a change\n{}\n\nCompare your reasoning\n{}{practice}",self.goal,self.fix,self.change,self.answer),
             status: "stable".into(),
             related_recipes: Vec::new(),
         }

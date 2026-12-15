@@ -251,6 +251,7 @@ impl Sheet {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Choice {
     Guides,
+    Practice(&'static str),
     Browse(Browse),
     Contents(usize),
     Sheet(usize),
@@ -283,7 +284,7 @@ struct Prepared {
 #[derive(Resource, Default)]
 struct Library {
     plans: plans::Plans,
-    resume: Option<usize>,
+    resume: Option<(usize, directory::Directory)>,
     step: Option<usize>,
     before_challenge: Option<usize>,
     order: Option<usize>,
@@ -318,11 +319,23 @@ pub(super) fn choose(
         return Err("Open Help first".into());
     }
     let previous = p.workbook;
-    if previous.is_none() && choice != Choice::Contents(0) {
+    if let Choice::Practice(key) = choice {
+        if previous.is_some() || !p.directory.open || p.directory.practice() != Some(key) {
+            return Err("Reopen the matching guide".into());
+        }
+    } else if previous.is_none() && choice != Choice::Contents(0) {
         return Err("Open the workbook first".into());
     }
     world.init_resource::<Library>();
     let next = match choice {
+        Choice::Practice(key) => {
+            let index = SHEETS
+                .iter()
+                .position(|s| s.key == key)
+                .ok_or("Practice sheet unavailable")?;
+            world.resource_mut::<Library>().resume = None;
+            Some(View::Sheet(index))
+        }
         Choice::Browse(command) => {
             let Some(View::Contents(index)) = previous else {
                 return Err("Return to workshop contents first".into());
@@ -425,19 +438,27 @@ pub(super) fn choose(
                 .ok_or("Return to the current tab")?;
             return open_workshop_copy(world, &owner, name, kit::model(name)?, move |world| {
                 if open(world) == Some(View::Sheet(i)) {
+                    let place = world
+                        .resource::<Files>()
+                        .script
+                        .preview
+                        .directory
+                        .bookmark();
                     close_to_origin(world);
-                    world.resource_mut::<Library>().resume = Some(i);
+                    world.resource_mut::<Library>().resume = Some((i, place));
                 }
             });
         }
         Choice::Guides => None,
-        Choice::Contents(0) if previous.is_none() => Some(
-            world
-                .resource_mut::<Library>()
-                .resume
-                .take()
-                .map_or(View::Contents(0), View::Sheet),
-        ),
+        Choice::Contents(0) if previous.is_none() => {
+            let resume = world.resource_mut::<Library>().resume.take();
+            if let Some((index, place)) = resume {
+                world.resource_mut::<Files>().script.preview.directory = place;
+                Some(View::Sheet(index))
+            } else {
+                Some(View::Contents(0))
+            }
+        }
         Choice::Contents(i) => {
             sheet(i)?;
             let at = if matches!(previous, Some(View::Sheet(_))) {
@@ -508,8 +529,10 @@ pub(super) fn choose(
     preview.workbook = next;
     preview.focus_owner = handle.presented_context();
     let mut library = world.resource_mut::<Library>();
-    if matches!(choice, Choice::Sheet(_) | Choice::Guides)
-        || matches!(next, Some(View::Contents(_)))
+    if matches!(
+        choice,
+        Choice::Sheet(_) | Choice::Guides | Choice::Practice(_)
+    ) || matches!(next, Some(View::Contents(_)))
     {
         library.step = None;
         library.before_challenge = None;
@@ -1291,12 +1314,17 @@ pub(super) fn paint(
                 );
             }
             let col = (w - 8.) / 3.;
+            let linked = world.resource::<Files>().script.preview.directory.open;
             let contents = button(
                 world,
                 widgets,
                 camera,
-                "Contents",
-                Choice::Contents(i),
+                if linked { "Back to guide" } else { "Contents" },
+                if linked {
+                    Choice::Guides
+                } else {
+                    Choice::Contents(i)
+                },
                 rect(x, foot, col, 28.),
             )?;
             if step.is_some() {

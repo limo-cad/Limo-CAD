@@ -56,6 +56,7 @@ pub(crate) fn input(
             let preview = &world.resource::<Files>().script.preview;
             let action = if let Some(view) = preview.workbook.filter(|_| preview.index_open) {
                 Action::Workshop(match view {
+                    workshop::View::Sheet(_) if preview.directory.open => workshop::Choice::Guides,
                     workshop::View::Sheet(index) => workshop::Choice::Contents(index),
                     workshop::View::Detail(index, _) => workshop::Choice::Sheet(index),
                     workshop::View::Contents(_) => workshop::escape_contents(world),

@@ -1,6 +1,7 @@
 [
   {
     "id": "sketch_dimension_role",
+    "practice": "B2b",
     "group": "Sketch",
     "title": "Driving and reference dimensions",
     "goal": "Why can’t I change a number? A driving dimension sets a size. A reference dimension reads the result. Equal can link two edges.",
@@ -16,6 +17,7 @@
   },
   {
     "id": "sketch_formula",
+    "practice": "B2b",
     "questions": ["sketch formula", "dimension formula", "edit a formula", "what does d1 mean", "why did the other side change", "one size changes another", "link dimensions", "keep the same perimeter", "d2 uses d1", "lost my formula", "replace a formula", "why did the side stop changing", "drop a link"],
     "group": "Sketch",
     "title": "Follow a dimension formula",
@@ -32,6 +34,7 @@
   },
   {
     "id": "section_pair",
+    "practice": "B2c",
     "questions": ["section gap", "section overlap", "compare section lines", "two bodies overlap", "where do they touch", "does the door close", "does the door hit the shelf", "one solid span", "only one body here", "probe missed a part", "check a gap between parts"],
     "group": "Solid",
     "title": "Check a gap in section",
@@ -48,6 +51,7 @@
   },
   {
     "id": "measure_step",
+    "practice": "B5f",
     "group": "Solid",
     "title": "Which hole should I edit?",
     "goal": "Did the wrong hole change? Trace a measured rim to Design History. Two holes are the same size. Widen only the left one.",
@@ -78,6 +82,7 @@
   },
   {
     "id": "measure_view",
+    "practice": "A2e",
     "group": "Solid",
     "title": "Measure a circle that looks oval",
     "goal": "Did the hole shrink? Look straight at a rim, then tilt the view and check.",
@@ -93,6 +98,7 @@
   },
   {
     "id": "measure_strip",
+    "practice": "B5e",
     "questions": ["how far from the edge", "how close is the hole to the side", "space between the rim and the edge"],
     "group": "Solid",
     "title": "Measure from a hole to an edge",
@@ -109,6 +115,7 @@
   },
   {
     "id": "measure_rim",
+    "practice": "C1",
     "questions": ["how wide is the hole", "will this peg go through", "inside diameter"],
     "group": "Solid",
     "title": "Measure a round opening",
@@ -125,6 +132,7 @@
   },
   {
     "id": "measure_gap_rule",
+    "practice": "C3c",
     "questions": ["what if the pin is too big", "how loose could it get"],
     "group": "Solid",
     "title": "Check a gap rule",
@@ -141,6 +149,7 @@
   },
   {
     "id": "measure_lift",
+    "practice": "C2d",
     "group": "Solid",
     "title": "Check cam lift",
     "goal": "How far will a flat card rise as a round disk turns on an off-center axle? Test a cam without editing the part.",
@@ -156,6 +165,7 @@
   },
   {
     "id": "measure_wall",
+    "practice": "C2",
     "group": "Solid",
     "title": "Measure rim width",
     "goal": "How much material is left around an off-center hole? Find the thinnest wall on one flat face before enlarging the bore.",
@@ -171,6 +181,7 @@
   },
   {
     "id": "measure_depth",
+    "practice": "B5b",
     "group": "Solid",
     "title": "Check insertion depth",
     "goal": "Will the pin go all the way through? Find a blind hole, check how far the tip can go and see how much sticks out.",
@@ -186,6 +197,7 @@
   },
   {
     "id": "measure_swaps",
+    "practice": "C3d",
     "group": "Solid",
     "title": "Swap pins and guides",
     "goal": "Why does the pin stick? Compare pairs in Measure before changing a hole. Practice uses invented results.",
@@ -201,6 +213,7 @@
   },
   {
     "id": "measure_trials",
+    "practice": "C3d",
     "group": "Solid",
     "title": "Record a printed fit trial",
     "goal": "Keep a local record of a supervised pin fit test. A nominal CAD gap alone cannot tell you how a cooled print slides.",
@@ -216,6 +229,7 @@
   },
   {
     "id": "measure_two_pins",
+    "practice": "F1",
     "group": "Solid",
     "title": "Measure for two pins",
     "goal": "Why does my lid jam? Check whether two equal rigid pins can share a spacing error. Assume parallel axes and a straight approach.",
@@ -231,6 +245,7 @@
   },
   {
     "id": "measure_stem",
+    "practice": "B5g",
     "questions": ["shoulder pin", "thicker head", "what controls the stem", "stem length", "how long is the stem", "how much sticks out", "shaft length", "how far does the pin reach", "head thickness", "under the head", "exposed length", "length below the head", "which end goes in", "pin head diameter", "measure a shaft"],
     "group": "Solid",
     "title": "Measure a shoulder pin",
@@ -247,6 +262,7 @@
   },
   {
     "id": "measure_precision",
+    "practice": "A2c",
     "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches"],
     "group": "Solid",
     "title": "Measure precision and units",
@@ -263,6 +279,7 @@
   },
   {
     "id": "measure_delta",
+    "practice": "A2d",
     "questions": ["how far sideways", "which way is X", "measure along a tilted part"],
     "group": "Solid",
     "title": "Measure distance along an axis",
@@ -310,6 +327,7 @@
   },
   {
     "id": "cam_work_zero",
+    "practice": "C3h",
     "questions": ["WCS origin", "change work zero", "model box point", "stock box point", "why is zero in the wrong place", "where did the arrow go", "draft zero", "stock fields", "how do I reset the origin"],
     "group": "CAM",
     "title": "Work zero",
@@ -582,6 +600,7 @@
   },
   {
     "id": "assembly_motion",
+    "practice": "D1d",
     "group": "Assembly",
     "title": "Joint motion and positions",
     "goal": "Compare two poses of a mechanism.",
@@ -597,6 +616,7 @@
   },
   {
     "id": "assembly_study",
+    "practice": "D1b",
     "group": "Assembly",
     "title": "Motion study",
     "goal": "When does the gap get too small? Compare the first warning with the previous sample.",
@@ -612,6 +632,7 @@
   },
   {
     "id": "assembly_inspect",
+    "practice": "D1",
     "group": "Assembly",
     "title": "Inspect interference",
     "goal": "Is there a gap between parts? Measure a missing pair and tell a touch from an overlap.",
@@ -748,6 +769,7 @@
   },
   {
     "id": "history",
+    "practice": "B5c",
     "questions": ["where did my hole go", "bring back a missing hole", "roll forward to the end", "why is part of my design grey"],
     "group": "Everyday",
     "title": "Design History and rollback",
@@ -794,6 +816,7 @@
   },
   {
     "id": "history_edit",
+    "practice": "B5f",
     "questions": ["what breaks if I delete this", "which sketch made this", "what depends on this feature"],
     "group": "Everyday",
     "title": "Edit, reorder and delete features",
@@ -871,6 +894,7 @@
   },
   {
     "id": "mass_trial",
+    "practice": "C2c",
     "group": "Everyday",
     "title": "Make it lighter and keep the fit",
     "goal": "Too heavy? Try a weight limit of 4.80 grams. A 6 mm pin needs 0.2 to 0.4 mm total gap. Keep at least 7.8 mm of plate.",
@@ -946,6 +970,7 @@
   },
   {
     "id": "print_parts",
+    "practice": "F1b",
     "group": "Everyday",
     "title": "Choose parts for a print layout",
     "goal": "Reprint just the broken lid. Keep the two good pins off this plate without deleting anything from the design.",
@@ -976,6 +1001,7 @@
   },
   {
     "id": "print_fit",
+    "practice": "C3i",
     "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide"],
     "group": "Everyday",
     "title": "FDM fit check",

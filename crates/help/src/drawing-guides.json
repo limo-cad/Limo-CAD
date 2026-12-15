@@ -196,6 +196,7 @@
   },
   {
     "id": "drawing_ordinate_dimension",
+    "practice": "C3g",
     "questions": ["how far from the edge", "where do I put the hole on a drawing", "locate hole center", "drawing coordinates", "distance from a corner", "from the rim or center"],
     "group": "Drawings",
     "title": "Ordinate dimension",
