@@ -445,7 +445,7 @@ With Annie off read the two comparisons above the fields. With Annie on try **As
 
 On [CenterLocation](../../examples/annie/CenterLocation.limo) keep a 6.20 mm diameter and use **Next bore**. Compare the same draft with the 6.45 and 3 mm openings. One leaves 0.25 mm across, the other is 3.20 mm too narrow. Match each rim to its displayed model coordinates. Only straight circular walls with a known floor or exit on a single solid take part. For a missing opening, return to **Solid Modeling → Measure** to inspect the actual rim.
 
- **Central library** lists separate records. **Close** returns without copying. An import changes the project, a publish changes the library. The illustrated guide is under **Find a tool → Project tools and library**.
+**Central library** lists separate records. **Close** returns without copying. An import changes the project, a publish changes the library. The illustrated guide is under **Find a tool → Project tools and library**.
 
 ## Check which design is open
 

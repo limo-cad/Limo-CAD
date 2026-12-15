@@ -5,13 +5,16 @@
     "Shoulder",
     "Trim 0.5",
     "Slide",
-    "Clear"
+    "Clear",
+    "7.5 total",
+    "9.5 total"
   ],
+  "calculation": "{total} − {head} = {stem} mm",
   "choose": "Choose a pin. Trace the way down.",
   "predict": "Will the tip go past the end?",
   "plain": "B stops it. C has no floor.",
-  "head": "The head stops both. Check the tips.",
+  "head": "The head rests on each rim. Check the tips.",
   "pass": "No floor stops a straight pin.",
-  "long": "A · {over} mm out\nC · {gap} mm in",
-  "short": "A · {gap} mm in\nC · {other} mm in"
+  "long": "A · {over} mm past\nC · {gap} mm inside",
+  "short": "A · {gap} mm inside\nC · {other} mm inside"
 }
