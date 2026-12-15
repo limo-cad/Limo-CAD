@@ -194,10 +194,25 @@
       "observation": "Your draft spans about {draft} mm. The PDF still uses about {page} mm.",
       "action": "Point to the width you want. What step will put it on the page?"
     },
+    "paper_huge": {
+      "title": "Could you slide it to fit?",
+      "observation": "Your draft spans about {draft} mm. The sheet is {paper} mm.",
+      "action": "Which side is too long? Try a smaller scale. Would a larger sheet save the detail?"
+    },
+    "paper_oversize": {
+      "title": "Where could this fit?",
+      "observation": "The view spans about {page} mm on a {paper} mm page.",
+      "action": "Sliding it can’t shorten it. Try a smaller scale or choose a larger sheet."
+    },
+    "paper_recovered": {
+      "title": "Did we save the edge?",
+      "observation": "Your draft outline is inside the page. The PDF still uses the old view.",
+      "action": "Check the labels too. If you like the new position and size, go back and Apply."
+    },
     "paper_outside": {
       "title": "The edge runs off the page",
-      "observation": "The draft outline crosses an edge of the {paper} mm sheet.",
-      "action": "Would you move the view or shrink it? Check the scale and position before Apply."
+      "observation": "The draft spans about {draft} mm and crosses the edge of a {paper} mm sheet.",
+      "action": "If you must keep that width, which way would you slide it? Try Paper X or Y."
     },
     "paper_current_out": {
       "title": "Part of this view is outside",
@@ -1136,6 +1151,9 @@
     "paper_unknown": "rest",
     "paper_applied": "question",
     "paper_draft": "question",
+    "paper_huge": "curious",
+    "paper_oversize": "curious",
+    "paper_recovered": "encourage",
     "paper_outside": "curious",
     "paper_current_out": "curious",
     "paper_invalid": "rest",

@@ -57,6 +57,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [C3c](../../assets/annie/learning/tutor/fit.md#c3c--can-we-mix-the-boxes) | Can we send any spare? | C1 or a partner | [Match two sets and swap their pins](annie-workshop-native.md#can-we-mix-the-boxes). Check a different order with LargerBore. |
 | [C3d](../../assets/annie/learning/tutor/fit.md#c3d) | Which piece would you check? | C1 or two marked pairs | Help → Annie’s workshop → C3d. Try Swaps before recording any supervised observations. |
 | [C3e](../../assets/annie/learning/tutor/fit.md#does-the-shop-still-have-the-same-order) | Did a new label change the order? | A2 or two strips | Help → Annie’s workshop → C3e. Compare [CirclePage](../../examples/annie/CirclePage.limo) with [WheelPage](../../examples/annie/WheelPage.limo). |
+| [C3f](../../assets/annie/learning/tutor/fit.md#c3f--can-i-trace-this) | Which view can become a tracing? | A2 or two equal strips | Open [TwoScales](../../examples/annie/TwoScales.limo) in Drawing. Compare both views with **On paper**, then check the [loose strip](../../assets/annie/learning/output/pdf/can-i-trace-this.pdf). |
 | [C4](../../assets/annie/learning/tutor/motion.md#c4) | Which way can a captured rail move? | C3 | Scripts → 100 mm vise / thread and captured-slide fit coupons |
 | [D1](../../assets/annie/learning/tutor/motion.md#d1) | When should the slide stop? | B1 and A2 | Help → Annie’s workshop → D1 → Save 3D kit. Compare [slider stop](../../examples/annie/slider-stop.limo) and [the shorter trip](../../examples/annie/motion/Travel390.limo). |
 | [D1b](../../assets/annie/learning/tutor/motion.md#d1b) | What happened between two pictures? | D1 or show a gap with two fingers | Try Scan A and Scan B at 10 and 20 samples per second. Find a trip that fails without touching. |
@@ -88,7 +89,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, C1b, C2b, C2c, C2d, C3b, C3c, C3d and C3e, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, B2c, B5b, B5c, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 

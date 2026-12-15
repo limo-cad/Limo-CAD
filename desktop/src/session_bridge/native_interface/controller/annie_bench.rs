@@ -1257,13 +1257,17 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
             "paper_invalid"
         } else if let Some(d) = sheet.draft {
             vars.push(("{draft}", paper_size(d.span)));
-            if d.outside {
+            if sheet.too_large(d) {
+                "paper_huge"
+            } else if d.outside {
                 "paper_outside"
             } else if applied.outside {
-                "paper_current_out"
+                "paper_recovered"
             } else {
                 "paper_draft"
             }
+        } else if sheet.too_large(applied) {
+            "paper_oversize"
         } else if applied.outside {
             "paper_current_out"
         } else {

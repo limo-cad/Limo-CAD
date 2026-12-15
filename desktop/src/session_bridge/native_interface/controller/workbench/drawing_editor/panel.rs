@@ -275,6 +275,13 @@ pub(super) fn paint(
         })
         .collect();
     let page_size = (((bottom - field_top - 117.) / 46.).floor() as usize).clamp(1, 9);
+    if std::mem::take(&mut editor.start_at_scale) {
+        editor.page = visible
+            .iter()
+            .position(|(_, f)| f.path == "/scale")
+            .unwrap_or(0)
+            / page_size;
+    }
     editor.page = editor.page.min(visible.len().saturating_sub(1) / page_size);
     let mut pending_text_edit = false;
     for (position, (index, field)) in visible
