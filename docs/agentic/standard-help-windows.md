@@ -194,6 +194,8 @@ Open copies of [Maple](../../examples/annie/guide-ends/Maple.limo) and [Cedar](.
 2. Switch between **Original solid** and **Trial solid**. Use **?** for a side view of the two cuts. Close the guide to keep comparing. Maple gains a cap. Cedar stays open. Look at where each cut starts. A cut toward the new layer and a cut away from it have different results even with Through All.
 3. Cancel to keep the original, or apply on the copies. In Section Analysis try XY with Probe Y at 10 mm. At Z = 5 both have a gap. At Z = 11 the Maple section is solid across 30 mm. Undo the edit. Try extending the bottom instead. Which result do you expect to reverse?
 
+**Keep the thickness.** On the 11.5 mm Maple copy edit Hole1. Compare **Start of cut → Saved** at Z 10.5 with **Face** at Z 11.5. Leave the downward direction alone. Choose Face and try the rebuild. Check for **Floor → Exit**, center X 15, Y 10, and Ø8.3 mm. Save separately after applying. Increase Extrude1 again to 12.5 mm. The saved start is still at 11.5. Undo to recover the open guide. For a changing top, compare a cut from the fixed bottom instead.
+
 The comparison needs a single recognizable straight bore and an unchanged diameter. A missing result is inconclusive. Inspect both faces and use sections for other shapes. An open bore alone cannot establish fit, strength or insertion under load.
 
 ## Measure to Browser and Design History

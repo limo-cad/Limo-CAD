@@ -15,6 +15,9 @@ struct Diagram {
     pick: String,
     result: String,
     caption: String,
+    // A different arrangement can change the answer to Try a change.
+    // Its last layer stays hidden until Compare.
+    change: Option<Box<Diagram>>,
 }
 
 fn diagrams() -> &'static HashMap<String, Diagram> {
@@ -80,7 +83,12 @@ pub(super) fn frame(
     step: usize,
 ) -> Result<(Handle<Image>, &'static str), String> {
     let diagram = diagrams().get(name).ok_or("Unknown demonstration")?;
-    let key = (name, step.min(2));
+    let (diagram, layer, cache_step) = match (step, diagram.change.as_deref()) {
+        (4, Some(other)) => (other, 1, 4),
+        (5, Some(other)) => (other, 2, 5),
+        _ => (diagram, step.min(2), step.min(2)),
+    };
+    let key = (name, cache_step);
     let ready = world
         .resource::<Files>()
         .script
@@ -93,7 +101,7 @@ pub(super) fn frame(
     let image = if let Some(handle) = ready {
         handle
     } else {
-        let pixels = render(diagram, key.1)?;
+        let pixels = render(diagram, layer)?;
         let image = world.resource_mut::<Assets<Image>>().add(pixels);
         world.resource_mut::<Files>().script.preview.directory.frame = Some(Frame {
             key,
