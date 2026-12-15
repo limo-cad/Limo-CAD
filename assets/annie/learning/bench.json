@@ -186,8 +186,8 @@
     },
     "plate_twin": {
       "title": "Same shape. Which spot?",
-      "observation": "Only B{body}, Copy {copy} is in. Its mesh spans about X {xmin} to {xmax} mm and Y {ymin} to {ymax} mm.",
-      "action": "Another copy has the same shape. Would it matter if it sat somewhere else? Check the order."
+      "observation": "Only B{body}, Copy {copy}. Its mesh spans about X {xmin} to {xmax}, Y {ymin} to {ymax} and Z {zmin} to {zmax} mm.",
+      "action": "Another copy of B{body} has the same shape. If we made this one thicker, which copies would change?"
     },
     "plate_one": {
       "title": "One copy made the list",

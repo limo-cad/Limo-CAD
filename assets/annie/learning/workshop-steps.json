@@ -143,6 +143,14 @@
     "Now send spare pins for LargerBore. The hole is 6.6 mm and the pin is 6.3 mm. Both can vary by 0.05 mm either way. Do all pairs meet the same gap rule? The ends count.",
     "The tightest pair leaves 6.55 − 6.35 = 0.20 mm. The loosest leaves 6.65 − 6.25 = 0.40 mm. Every pair meets this size rule. What could still stop a real pin?"
   ],
+  "F1c": [
+    "We want just the middle lid to grow from 4 to 6 mm. The order picks Copy 4. Point to every lid you think will change if we edit Body1.",
+    "Open StarOrder. Right-click Body1 in Browser. Choose Edit. Set Distance to 6 mm and choose OK. Is the top view enough to settle this?",
+    "Used by counts steps. Which numbers are copies of B1? Open Named Views, Star, Parts and Pick copies. Include all, Check layout, then Preview.",
+    "Copies 1, 4 and 5 all reach Z = 6 mm. The order picked a place. We edited a shape they share. Back to view, Layout, Discard edits. Close, then Undo.",
+    "Try a fresh StarOrder. Both pins start at 4 mm. Can the first grow to 7 mm without changing the second? How can you check both before sending one?",
+    "Body2 leads to Extrude2. Set it to 7 mm. Include all, check and preview. Use Next if needed. B2 ends at Z = 7, B3 at 4. They use different steps."
+  ],
   "F1b": [
     "A lid cracked. The pins are fine. The shop says one part is on the plate. Do we have what we need? What could you check before saying yes?",
     "Open LidD. In Named Views set View purpose to Print layout. Pick a bed. Open Parts. Choose Only beside one body. Check layout. Which body is in?",

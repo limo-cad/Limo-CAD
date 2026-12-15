@@ -388,6 +388,27 @@ fn fit_bounds(
     })
 }
 
+/// Frame the checked placements before applying a Parts preview. Reading
+/// bounds from the live viewport here would still include the previous view.
+pub(super) fn fit_placements(
+    extents: impl Iterator<Item = [[f64; 3]; 2]>,
+    camera: ViewportCamera,
+    size: [f32; 2],
+) -> Result<ViewportCamera, String> {
+    let mut bounds = None;
+    for corner in extents.flatten() {
+        Bounds::add(&mut bounds, Vec3::from_array(corner.map(|n| n as f32)));
+    }
+    let Some(mut bounds) = bounds else {
+        return Ok(camera);
+    };
+    // Leave the lower edge clear of the floating navigation strip.
+    let pad = (bounds.max - bounds.min) * 0.06;
+    bounds.min -= pad;
+    bounds.max += pad;
+    fit_bounds(Some(bounds), camera, size, None)
+}
+
 pub(super) fn fit_camera(
     world: &World,
     model: native_viewport::ViewportGeometry<'_>,

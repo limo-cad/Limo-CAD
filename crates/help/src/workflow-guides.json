@@ -412,7 +412,7 @@
     "steps": [
       "Open Assembly and look at Structure. Find a part definition and the occurrences that use it.",
       "Select one occurrence and toggle its visibility. Compare its name, placement and parent to a second instance.",
-      "Only the chosen occurrence should hide. Restore it. Editing the shared definition is a different change."
+      "Restore the copy. Right-click its body in Browser. Check the copy numbers before editing the shared source."
     ],
     "fix": "If more than one part vanishes, check whether you hid the parent group. Expand the tree one level.",
     "change": "How many occurrences would you expect to change after a shared definition edit?",
@@ -592,7 +592,7 @@
     "steps": [
       "Expand Bodies in the Browser. Select one visible body. Open Measure to check its size, then close Measure.",
       "Use the eye beside that body to hide it. Can you still find the name? Use the same eye to bring it back.",
-      "Right-click the restored body or press Shift+F10. Follow Needs to see what shaped it. Find step selects that feature in Design History."
+      "Right-click the restored body or press Shift+F10. Compare copy numbers with Used by, which counts steps. Follow Needs to see what shaped the body."
     ],
     "fix": "Check parent visibility and Fit the view. If the trace cannot find an active step, check the history marker and any failed step.",
     "change": "Which item would you hide to reach an inner face without deleting anything?",
@@ -624,7 +624,7 @@
       "Follow Needs to the extrusion and sketch. Check Setting at each step. Used by goes the other way. Back retraces the route. Find step selects it.",
       "Choose Edit at Extrude. Try Two sides on a copy. For 1 mm below a 10.5 mm block, enter 10.5 and 1 mm from the sketch. Check both ends with Measure."
     ],
-    "fix": "If Move earlier is refused, leave the order intact. Trace the required input. If a rebuild fails, inspect the first failed step and its inputs before editing later ones.",
+    "fix": "If Move earlier is refused, trace the required input. Used by counts steps. Even with zero, a body edit can change several placed copies. Undo and check each one.",
     "change": "A hole cuts down from the top. Add 1 mm above it instead. Will the pin get through? Could you move the hole before the solid?",
     "art": "depend",
     "answer": "The solid comes first. A saved cut can miss the new layer above it. Compare Start of cut → Saved and Face in Edit Hole. Check the opposite rim with Pin gap. Undo the trial."

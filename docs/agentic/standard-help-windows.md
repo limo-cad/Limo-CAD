@@ -367,6 +367,12 @@ To verify the position, open **Named Views → Star → Parts → Pick copies**.
 
 If the view selector is unavailable, return to **Assembled placement**. If a selected-body export has no copies in the chosen view, cancel and check that the selected body belongs to the order. Choose **Cancel** to keep working. A receiving application may arrange the parts again. Inspect its placement before printing.
 
+### Will editing this part change every copy?
+
+Right-click a body under **Browser → Bodies** or press **Shift+F10** on its row. The trace starts at the last active step that shaped the body. **Used by** counts direct links to other steps. Look separately for the placement count. A hidden copy or one omitted from the print order can still use the same shape.
+
+Try [StarOrder](../../examples/annie/two-pins/StarOrder.limo) on a copy. Body1 has three placements even though Extrude1 has no dependent step. Choose **Edit**. Set **Distance** to 6 mm and choose **OK**. In **Named Views → Star → Parts → Pick copies**, choose **Include all → Check layout → Preview**. The preview frames the included meshes while keeping the saved direction. Compare the three Z ranges. **Back to view** restores the previous camera. Return to Layout, discard the layout draft and close Named Views. Use **Undo** to reverse the extrusion. Check a pin on another copy. Similar shapes can have separate sources.
+
 ## Check a moving gap
 
 In Assembly, use the **Help** book beside the title. Structure opens the occurrence guide. Motion opens the joint guide when there is no study, otherwise it opens Motion study. Inspect opens the interference guide. In a sweep preview the same book explains how to compare samples. Close the guide to return to the current work.

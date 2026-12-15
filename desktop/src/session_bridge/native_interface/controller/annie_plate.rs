@@ -92,12 +92,14 @@ pub(super) fn explain(order: &named_views::Order<'_>) -> FitAdvice {
     let (body, copy) = ids.first().copied().unwrap_or_default();
     let (second, other) = ids.get(1).copied().unwrap_or_default();
     let (hidden, absent) = missing.unwrap_or_default();
-    let [[x0, x1], [y0, y1], _] = single.unwrap_or_default();
+    let [[x0, x1], [y0, y1], [z0, z1]] = single.unwrap_or_default();
     let vars = &[
         ("{xmin}", x0),
         ("{xmax}", x1),
         ("{ymin}", y0),
         ("{ymax}", y1),
+        ("{zmin}", z0),
+        ("{zmax}", z1),
         ("{body}", body.to_string()),
         ("{copy}", copy.to_string()),
         ("{second}", second.to_string()),

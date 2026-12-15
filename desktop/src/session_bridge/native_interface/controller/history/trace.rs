@@ -19,18 +19,74 @@ pub(super) struct Trace {
     page: usize,
     trail: Vec<(FeatureId, usize)>,
     body: bool,
+    copies: Option<CopyUse>,
+}
+
+/// A feature link and a physical placement are different kinds of use.
+/// Keep the body association only at its current active writer.
+struct CopyUse {
+    body: BodyId,
+    ids: Vec<u64>,
+}
+
+impl CopyUse {
+    fn label(&self) -> String {
+        let body = self.body.0;
+        let n = self.ids.len();
+        let list = self
+            .ids
+            .iter()
+            .take(4)
+            .map(u64::to_string)
+            .collect::<Vec<_>>()
+            .join(", ");
+        match self.ids.as_slice() {
+            [id] => format!("B{body}   ·   1 placement   ·   Copy {id}"),
+            _ if n > 4 || list.len() > 20 => format!("B{body}   ·   {n} copies share this body"),
+            _ => format!("B{body}   ·   {n} copies   ·   {list}"),
+        }
+    }
 }
 
 fn snapshot(
     engine: &AppState,
     bridge: &SessionBridgeState,
     receipt: &DocumentReceipt,
-) -> Result<HistoryLinks, String> {
+    body: Option<BodyId>,
+    step: Option<FeatureId>,
+) -> Result<(HistoryLinks, Option<CopyUse>), String> {
     bridge.with_native_document_receipt(engine, &receipt.owner, |current| {
         if current != receipt.revision {
             return Err("The design changed. Choose a feature again.".into());
         }
-        Ok(engine.history_links())
+        let links = engine.history_links();
+        let frame = engine.viewport_frame();
+        let copies = body
+            .or_else(|| {
+                let mut writers = links
+                    .last_active_writer
+                    .iter()
+                    .filter(|(_, writer)| Some(**writer) == step);
+                let (&id, _) = writers.next()?;
+                writers.next().is_none().then_some(id)
+            })
+            .and_then(|body| {
+                if frame.instance_body_poses.len() < 2 || !frame.document.scene.errors.is_empty() {
+                    return None;
+                }
+                // Hidden copies and copies excluded from the current order still
+                // use this body. Do not reduce this set to the current selection.
+                let mut ids = frame
+                    .instance_body_poses
+                    .iter()
+                    .filter(|pose| pose.body_id == body)
+                    .map(|pose| pose.occurrence_id.0)
+                    .collect::<Vec<_>>();
+                ids.sort_unstable();
+                ids.dedup();
+                (!ids.is_empty()).then_some(CopyUse { body, ids })
+            });
+        Ok((links, copies))
     })
 }
 
@@ -40,6 +96,7 @@ fn open(
     links: HistoryLinks,
     cursor: FeatureId,
     body: bool,
+    copies: Option<CopyUse>,
 ) -> Result<Value, String> {
     let mut state = world
         .get_resource_mut::<History>()
@@ -61,6 +118,7 @@ fn open(
         page: 0,
         trail: Vec::new(),
         body,
+        copies,
     });
     state.error = None;
     Ok(json!({"inspecting_feature":cursor.0}))
@@ -73,13 +131,13 @@ pub(in super::super) fn body_history(
     receipt: DocumentReceipt,
     body: u64,
 ) -> Result<Value, String> {
-    let links = snapshot(engine, bridge, &receipt)?;
+    let (links, copies) = snapshot(engine, bridge, &receipt, Some(BodyId(body)), None)?;
     let Some(&cursor) = links.last_active_writer.get(&BodyId(body)) else {
         return Ok(
             json!({"status_message":"No active history step was found for this body. Inspect the build cursor and failed steps in Design History."}),
         );
     };
-    open(world, receipt, links, cursor, true)
+    open(world, receipt, links, cursor, true, copies)
 }
 
 fn relation(links: &HistoryLinks, cursor: FeatureId, other: FeatureId) -> Option<&'static str> {
@@ -108,8 +166,8 @@ pub(super) fn act(
     action: Action,
 ) -> Result<Value, String> {
     if let Action::Open(id) = action {
-        let links = snapshot(engine, bridge, &receipt)?;
-        return open(world, receipt, links, FeatureId(id), false);
+        let (links, copies) = snapshot(engine, bridge, &receipt, None, Some(FeatureId(id)))?;
+        return open(world, receipt, links, FeatureId(id), false, copies);
     }
     let mut state = world.resource_mut::<History>();
     let History {
@@ -273,10 +331,17 @@ pub(super) fn paint(
         .map(setting_text);
     let insertion = measure::depth_in_view(world).filter(|_| trace.body);
     let from_depth = insertion.is_some();
-    let comparison = insertion.as_ref().map(|r| {
-        let end = if r.floor { "Floor" } else { "Exit" };
-        format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
-    });
+    let copies = trace
+        .copies
+        .as_ref()
+        .filter(|_| trace.trail.is_empty() && !from_depth);
+    let comparison = insertion
+        .as_ref()
+        .map(|r| {
+            let end = if r.floor { "Floor" } else { "Exit" };
+            format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
+        })
+        .or_else(|| copies.map(CopyUse::label));
     let settings_h = setting.as_ref().map_or(0., |line| {
         if line.contains('\n') || line.chars().count() > 38 {
             36.
@@ -341,9 +406,10 @@ pub(super) fn paint(
         61,
     );
     let summary = format!(
-        "{:?} · {}    Needs {inputs}    Used by {users}",
+        "{:?} · {}    Needs {inputs}    Used by {users} {}",
         focus.kind,
-        status(tree, i)
+        status(tree, i),
+        if users == 1 { "step" } else { "steps" }
     );
     widgets.text(
         world,
@@ -396,6 +462,10 @@ pub(super) fn paint(
         "Through all cuts from a start in one direction. Is material behind it? Check the rim and follow Needs."
     } else if floor && focus.kind == FeatureKind::Extrude && !trace.trail.is_empty() {
         "Did the solid grow past the start of the cut? Compare that start with the face before editing."
+    } else if copies.is_some_and(|usage| usage.ids.len() > 1) {
+        "Editing this body changes its copies together. A saved print order can pick one copy, but it still uses this shape."
+    } else if copies.is_some() {
+        "This body occurs once. A similar part may have its own source. Check its step and any links before you edit."
     } else if linked.is_empty() {
         "No direct order links found. This alone cannot establish that moving or deleting the step is safe."
     } else if inputs == 0 {

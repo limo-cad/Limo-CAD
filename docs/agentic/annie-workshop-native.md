@@ -4,7 +4,7 @@
 
 **Help → Annie’s workshop** opens an offline [list of activities](../qualification/annie/cart/contents.png). Select a title for its illustrated sheet. Use **Print sheet** to prepare that one sheet for the computer’s print system. **Save workbook PDF** on Contents or **Save book** on a sheet writes a new copy of all 26 pages, including partner keys and the return activities. Choose a new filename so an existing copy stays intact. Print the comparison sheets and pieces at the same scale. An adult handles cuts and small pieces.
 
-**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, D1, D1b, D1c, F1 and F1b. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
+**Read steps** opens a large-text activity on A2c, A2d, B2b, B2c, B5b, B5c, C1, C1b, C2, C2b, C2c, C2d, C2e, C3, C3b, C3c, C3d, C3e, D1, D1b, D1c, F1, F1b and F1c. Take a prediction by pointing or speaking. Use **Try in CAD** to check it. **Get a hint** offers one clue, then **Show me** explains a possible solution. **New problem** skips straight to a different decision. Ask for a reason before choosing **See answer**. **See sheet** returns to the illustration. Printing always uses the sheet.
 
 Keep any record with the partner. Watching an explanation is a demonstration. A check with a clue is supported practice. Record independent transfer only if the learner handled a fresh task, showed the evidence and explained the choice without coaching or seeing the answer.
 
@@ -95,6 +95,10 @@ Return to the sheet. In **OpeningA** and **OpeningB**, put the line at Y = 7 mm 
 ## Did we pack the right part?
 
 **F1b** can follow the two-pin lesson or stand alone. Use the [paper bed and parts](../../assets/annie/learning/output/pdf/did-we-pack-the-right-part.pdf) to show how two different orders can have the same total. **Read steps → Try in CAD** opens LidD. **New problem** offers TwoLids. **See answer** adds [StarOrder](../../examples/annie/two-pins/StarOrder.limo), with a third lid and the saved order for Copy 4. Predict how many parts each STL export choice would send. Compare in the dialog, then cancel. Choose **Save lids** for a folder of editable models. The [partner notes](../../assets/annie/learning/tutor/fit.md#f1b--did-we-pack-the-right-part) and [layout controls](standard-help-windows.md#check-which-parts-the-layout-includes) support the same task without speech or Annie.
+
+## Which lids get thicker?
+
+**F1c** follows one lid from a saved order to its source in Browser. Try [the sheet](../../assets/annie/learning/output/pdf/which-lids-get-thicker.pdf) before opening [StarOrder](../../examples/annie/two-pins/StarOrder.limo). The order keeps one placement. The design still has three copies of the same body. Edit its thickness and check the new heights in Parts. Try the two pins on a fresh copy. See the [partner guide](../../assets/annie/learning/tutor/fit.md#f1c--which-lids-get-thicker) for recovery and a second interpretation of the brief. This supplement prints separately from the 26-page book.
 
 ## When a learner interrupts
 
