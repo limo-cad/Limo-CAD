@@ -1034,6 +1034,11 @@
       "observation": "Measure followed about {length} mm of edge. The radius was {radius} mm. Twice that is {diameter} mm.",
       "action": "Length follows the curve. The diameter crosses the full circle. Which would you use for a shaft?"
     },
+    "report_angle": {
+      "title": "A circle seen from the side",
+      "observation": "{reading}",
+      "action": "When you tilt the view, one width points away from you. It looks shorter. Try See this rim, then Face on. Does the diameter change?"
+    },
     "report_full": {
       "title": "Across or around?",
       "observation": "The last measured rim is {diameter} mm across. Going around it takes about {length} mm.",
@@ -1041,7 +1046,7 @@
     },
     "report_border": {
       "title": "Where will the strip go?",
-      "observation": "On the face you measured, the outside runs {outer} mm. The round edges inside add about {inner} mm to Loop length.",
+      "observation": "I get about {outer} mm around the outside. The round edges inside add about {inner} mm to Loop length.",
       "action": "Trace the route with a finger. Does the strip go around the holes too? Choose See this face to check."
     },
     "report_flat": {
@@ -1669,6 +1674,7 @@
     "mass": "question",
     "print_mass": "explain",
     "report_body": "rest",
+    "report_angle": "explain",
     "report_full": "curious",
     "report_border": "curious",
     "report_flat": "question",

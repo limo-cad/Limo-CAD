@@ -499,7 +499,11 @@ impl Answers {
                     && self.selection.is_none()
                     && self.revisit == Some(measure::Revisit::Rim) =>
             {
-                self.report.clone()
+                card(
+                    "report_angle",
+                    None,
+                    &[("{reading}", self.report.text.observation.clone())],
+                )
             }
             Query::Lesson("rim_angle") => simple(if self.circle.is_some() {
                 "rim_predict"
@@ -795,9 +799,16 @@ fn measured(
                     .loop_length
                     .and_then(|n| measure::face_border(world, target, n))
                 {
+                    let near = |v: f64| {
+                        mm(if v < 0.001 {
+                            v
+                        } else {
+                            (v * 1000.).round() / 1000.
+                        })
+                    };
                     vars.extend([
-                        ("{outer}", mm(border.outside)),
-                        ("{inner}", mm(border.inside)),
+                        ("{outer}", near(border.outside)),
+                        ("{inner}", near(border.inside)),
                     ]);
                     "report_border"
                 } else {
