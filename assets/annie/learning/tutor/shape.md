@@ -220,6 +220,30 @@ After B3 and one rim reading, use [the sheet](../output/pdf/where-did-the-axle-s
 
 Use [separate lines](../output/pdf/partner-record.pdf) for watching the change, trying it with help and defending a new choice independently. Using **Show me** or the partner answer makes that attempt a demonstration. Give another example before recording transfer.
 
+### B5h · Find the rim again
+
+Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge of another page. A closed box works as a prop. Start after B1, when the learner can show which way an extrusion grows. Use the [editable example](../../../../examples/scripts/fillet-basics.limo.jsonc) on its own tab. Keep your own work saved separately.
+
+**Make a promise about the part.** “My hand catches on this top rim. Can we round just these four edges and leave the bottom edges sharp?” Trace one corner and let the learner finish. They can slide a finger across the end view or ask you to move it. When the top rises from 12 to 14, pause with the strip at 12. Ask for a prediction before counting together.
+
+| If they say or show | Try one question, then wait |
+| --- | --- |
+| “Two. It touches both sides.” | “Can your finger walk all the way along either upright edge without leaving the line?” |
+| “One. I can see a line across the top.” | “Turn the box in your hands. What was hidden behind it?” |
+| “Four, because it’s a box.” | “Would you still say four halfway up a smooth side? Show where one starts and ends.” |
+| “I’d leave the block at 12.” | “That keeps the original promise. What if the customer also needs the taller blank at the first step?” |
+| “Just change every 12.” | “Which step chooses the starting height? Which one puts the part back before we send it?” |
+
+**Let the model answer.** Open CAD job, then Dimensions. Choose the first Extrude and Show in source. In the practice draft change just its 12 to 14 and Validate source. The search still asks for Z = 12. Switch Present to Fast if you want to skip the unchanged narration. Run in new design. Look in Design History. There should be a sketch and an extrusion, with no fillet. Review script takes you back to the draft. Ask what the zero counted. If the learner needs a demonstration, trace the first block at 12, slide the card to the taller block without lifting it and ask them to finish. Record that help.
+
+**Keep the taller start.** In Dimensions choose Edge search Z, then Show in source. Change 12 to 14, validate, and run in a new design. Point to the same sketch, extrusion and fillet in history. The example later grows to 18 and deliberately returns to 12. Check one solid, 60 × 30 × 12 mm, four radius 2 rounds on the upper rim and square corners below. A count of four or a radius of two alone cannot locate those rounds. A flat patch on the bottom cannot settle it either.
+
+**Invite disagreement.** On a fresh copy search at zero. Which edges could pass the count? Look from an end before accepting the part. Ask what one more check would distinguish the two solids. Keep the two results under different names. Reopen the original example for a clean start. Discard edits is only for a draft you are ready to lose.
+
+**Partner key.** [EdgeStart](../../../../examples/annie/EdgeStart.limo) is the 14 mm blank at the failed check. [EdgeA](../../../../examples/annie/EdgeA.limo) rounds the lower four edges. [EdgeB](../../../../examples/annie/EdgeB.limo) rounds the upper four. Both finish at 60 × 30 × 12 mm. Look at the curved corners from Front. The axes of the 2 mm rounds sit at Z = 2 on A and Z = 10 on B. Ask the learner to point to the evidence before naming B.
+
+**An unfamiliar job.** A block spans Z = 6 through 16. Round only its *lower* rim. Let the learner mark the search height without hints or showing an answer. Then raise the whole block 3 mm. The intended rim moves from 6 to 9. Thickness stays 10. A child may slide the strip without saying a number. Ask which face matters if the brief changes to a rounded top. Keep the first prediction, help used and fresh response separate on R1. Only an unprompted new decision with a reason is evidence toward transfer.
+
 ### B5g · What stops the pin?
 
 **Decision.** Pick a pin that stops with a graspable end outside and no tip past the other side. Assume a straight centered slide, no friction, an empty path and a flat seat. Accept both, one or neither with a reason. Start after the learner can find the rim and the end of a passage. [Cutouts and three sections](../output/pdf/what-stops-the-pin.pdf) and [editable pins](../../../../examples/annie/guide-ends/README.md#what-stops-the-pin) use the same dimensions.

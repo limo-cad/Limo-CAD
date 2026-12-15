@@ -1,0 +1,7 @@
+{
+  "waiting": "Side view before rounding. Pick a height in mm.",
+  "top": "Four whole edges at the top. Which ones are hidden in this view?",
+  "bottom": "Four whole edges underneath. Is that the end you meant?",
+  "middle": "The line cuts across the sides. No whole edge lies here.",
+  "outside": "Below the block. Did its thickness change when you lifted it?"
+}

@@ -1,6 +1,6 @@
 {
   "A2": [
-    "Send FitCoupon straight along X. Which end fits a gate 9 mm wide and 21 high? Show it with your hands. Try both poses, then change the gate.",
+    "Send FitCoupon straight along X. Which pose fits a gate 9 mm wide and 21 high? Show it with your hands. Try both poses, then change the gate.",
     "Open FitCoupon. Pick Body1 in the Browser. Choose Measure → Gate. Keep X. Enter 9 wide, 21 high in mm. Choose Check. Roll 90° before entering.",
     "Look straight at the end. With one hand trace the opening. With the other trace the colored box. Which two sizes have to clear at the same time?",
     "Flat, it needs 20 mm of width and has only 9. Rolled, 8 goes across and 20 up. Each leaves 1 mm in all. Is that a whole millimeter at each side?",
@@ -62,6 +62,14 @@
     "Cedar cuts up. Maple cuts down from the old top. Apply on copies. In Bottom, measure each rim and try Pin gap. Can you keep the height and open Maple?",
     "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
+  ],
+  "B5h": [
+    "Round the four top edges only. The block grows from 12 to 14 mm. Can a search at 12 still find them? Pick a height after you decide.",
+    "Open CAD job from the sheet. Choose Dimensions → Extrude → Show in source. Change the first 12 to 14. Validate, then Run in new design. What stopped?",
+    "The line crosses an upright edge. Does the whole edge sit on the line? Open EdgeStart. Look from Front. Where is the top now?",
+    "Review script → Dimensions → Edge search Z. Move 12 to 14. Validate and run again. It later returns to 12. Compare EdgeA and EdgeB from Front. Which meets the order?",
+    "A new block spans Z = 6 to 16. Lift it 3 mm. Round its bottom edges this time. Where would you search? Point first, then try.",
+    "At 9 mm you find the bottom four. At 19 you find four at the wrong end. The block is still 10 mm thick. Which mark would move if you lifted it again?"
   ],
   "B5g": [
     "Leave a handle at the top. No tip may poke out below. Ignore friction. Choose a pin. Point to the first touch in B and C. Then slide.",

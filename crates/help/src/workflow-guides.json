@@ -983,6 +983,7 @@
   },
   {
     "id": "script_source",
+    "practice": "B5h",
     "group": "Everyday",
     "title": "Validate and repair script source",
     "goal": "Decide whether the edited steps can still find the four top edges.",

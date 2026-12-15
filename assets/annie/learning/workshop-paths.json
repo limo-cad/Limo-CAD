@@ -51,6 +51,15 @@
     ]
   },
   {
+    "question": "Which edges will change?",
+    "sheets": ["B1", "B5h", "B5f", "B5"],
+    "prompts": [
+      "Trace the part you touch and the edges you want to leave alone.",
+      "One number grows a block. Another searches for its rim. What happens when only the first changes?",
+      "A check finds four edges. Find a way it could still round the wrong end."
+    ]
+  },
+  {
     "question": "Where did my hole go?",
     "sheets": [
       "B3",

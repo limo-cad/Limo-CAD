@@ -23,6 +23,8 @@ mod pad;
 mod pin_sections;
 #[path = "plans.rs"]
 mod plans;
+#[path = "rim_search.rs"]
+mod rim_search;
 #[path = "scan_times.rs"]
 mod scan_times;
 #[path = "shelves.rs"]
@@ -102,6 +104,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B5e", None, None),
     sheet!("B5f", None, None),
     sheet!("B5g", None, None),
+    sheet!("B5h", None, Some("fillet-basics")),
     sheet!("C1", 9, Some("annie-print-fit")),
     sheet!("C1b", None, None),
     sheet!("C2", 10, Some("annie-wheel")),
@@ -154,6 +157,8 @@ impl Sheet {
             "B2b" if step == Some(4) => &["Sample 1", "Sample 2", "Sample 3"],
             "B2b" => &["Sample 1", "Sample 2", "Shelf"],
             "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
+            "B5h" if matches!(step, Some(0..=2)) => &["EdgeStart"],
+            "B5h" => &["EdgeA", "EdgeB"],
             "B5b" => &["GuideB", "GuideA", "GuideC"],
             "B5c" => &["Maple", "Cedar"],
             "B5g" if step == Some(5) => &["GuideA", "ShoulderPin", "FixedShoulder"],
@@ -362,6 +367,7 @@ pub(super) fn choose(
             if previous != Some(View::Sheet(i))
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
+                    "B5h" => rim_search::available(step, n),
                     "B2b" => step <= 5 && n < 4,
                     "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
@@ -844,7 +850,10 @@ fn read_step(
     let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
     let scanner = matches!(step, 0 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "D1b";
     let delivery = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2";
-    let pad = delivery
+    let rim =
+        h >= 262. && width >= 290. && sheet(i)?.key == "B5h" && rim_search::available(step, 1);
+    let pad = rim
+        || delivery
         || scanner
         || trays
         || shelves
@@ -884,7 +893,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if delivery {
+    let text_end = if rim {
+        let top = bottom - 114.;
+        rim_search::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if delivery {
         let top = bottom - 114.;
         delivery::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
@@ -1423,7 +1436,7 @@ pub(super) fn paint(
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
                     "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
-                    "R1" | "C3b" => ("Save sheet PDF", Choice::SaveSheet(i)),
+                    "R1" | "C3b" | "B5h" => ("Save sheet PDF", Choice::SaveSheet(i)),
                     _ => ("Save book", Choice::Save),
                 };
                 if ready || !matches!(choice, Choice::SaveSheet(_)) {

@@ -753,28 +753,17 @@ pub(super) fn synchronize(
                 }
                 controls.push(("Hide playback", Command::Dismiss));
             }
-            if let Some(generation) = playback.state.review_source.filter(|&generation| {
+            let y = workbench::navigation_top(height) - 39.;
+            let review = playback.state.review_source.filter(|&generation| {
                 playback.state.visible
                     && playback.state.stopped
                     && files::can_review_script(world, generation)
-            }) {
-                playback.widgets.button(
-                    world,
-                    camera,
-                    "playback-source",
-                    InterfaceControl::button("document/presentation", "Review script"),
-                    Some("Review script"),
-                    NativeCommand::File(files::FileCommand::ReviewScript(generation)),
-                    chrome::rect((width - 132.).max(0.), height - 106., 120., 26.),
-                    None,
-                    24,
-                )?;
-            }
+            });
             let button_width = |command: &Command| {
                 if matches!(command, Command::Show | Command::Dismiss) {
                     120.
                 } else {
-                    80.
+                    64.
                 }
             };
             let total: f32 = controls
@@ -782,6 +771,33 @@ pub(super) fn synchronize(
                 .map(|(_, command)| button_width(command) + 4.)
                 .sum();
             let mut left = (width - total - 8.).max(0.);
+            let start = if review.is_some() {
+                (left - 124.).max(0.)
+            } else {
+                left
+            };
+            let panel = native_viewport::ui::theme(world).panel;
+            playback.widgets.panel(
+                world,
+                camera,
+                "playback-bar",
+                chrome::rect(start - 4., y - 4., width - start - 4., 34.),
+                panel,
+                23,
+            );
+            if let Some(generation) = review {
+                playback.widgets.button(
+                    world,
+                    camera,
+                    "playback-source",
+                    InterfaceControl::button("document/presentation", "Review script"),
+                    Some("Review script"),
+                    NativeCommand::File(files::FileCommand::ReviewScript(generation)),
+                    chrome::rect(start, y, 120., 26.),
+                    None,
+                    24,
+                )?;
+            }
             for (index, (label, command)) in controls.into_iter().enumerate() {
                 let control_width = button_width(&command);
                 playback.widgets.button(
@@ -791,7 +807,7 @@ pub(super) fn synchronize(
                     InterfaceControl::button("document/presentation", label),
                     None,
                     NativeCommand::Presentation(command),
-                    chrome::rect(left, height - 76., control_width, 24.),
+                    chrome::rect(left, y, control_width, 26.),
                     None,
                     24,
                 )?;
