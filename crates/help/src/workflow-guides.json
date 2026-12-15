@@ -783,7 +783,7 @@
     "id": "mass_trial",
     "group": "Everyday",
     "title": "Make it lighter and keep the fit",
-    "goal": "Too heavy? Try a weight limit of 4.80 g. A 6 mm pin needs 0.2 to 0.4 mm total gap. Keep at least 7.8 mm of plate.",
+    "goal": "Too heavy? Try a weight limit of 4.80 grams. A 6 mm pin needs 0.2 to 0.4 mm total gap. Keep at least 7.8 mm of plate.",
     "steps": [
       "Open a copy of FitCoupon in workshop C2c. Select Body1. Set Material brand to Generic. Pick black Generic ABS. Leave it as a draft.",
       "Choose Compare mass. Check 1060 and 1040 kg/m³. Set the limit to 4.80. Predict, then Show masses. Widen the hole or thin the plate?",
@@ -798,13 +798,13 @@
     "id": "appearance",
     "group": "Everyday",
     "title": "Body appearance and material",
-    "goal": "How heavy is this part? Compare mass for two densities. If it’s too heavy, can you make it lighter without changing its shape?",
+    "goal": "How heavy is this part in grams? Compare two densities. Does changing only the body color make it lighter?",
     "steps": [
       "Select one solid under Bodies in Browser. Choose Compare mass. Read the solid volume, which excludes holes.",
       "Use arrows on A or B. Data shows the source. Predict first. Enter a gram limit. Show masses checks each value before rounding.",
       "With a limit, History lets you try an edit. For a material change, go Back. Apply saves the draft. Compare mass alone never assigns a material."
     ],
-    "fix": "Choose a whole body in Browser. Use the panel arrows for more fields. Reset drops the draft. With no saved density, check the examples against your stock.",
+    "fix": "Wrong 3MF label? Changing the swatch keeps the name. Choose Edit name. Type a Color name or use the hex code. Reset drops the draft.",
     "change": "Try both Generic ABS sources. Which would you trust near a weight limit? What if you change only the color or print with sparse infill?",
     "art": "color",
     "answer": "Volume times density gives mass. ABS records differ. Check your stock. Color alone changes neither factor. Walls and infill matter. Weigh the actual print."
