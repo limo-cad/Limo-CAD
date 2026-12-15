@@ -1494,7 +1494,15 @@ pub(super) struct FitAdvice {
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
         measure::FitQuestion::Swaps(table) => FitAdvice {
-            labels: ["My pairs", "Size limits", "What can we tell?"],
+            labels: [
+                if table.prediction.is_some() {
+                    "My rule"
+                } else {
+                    "My pairs"
+                },
+                "Size limits",
+                "What can we tell?",
+            ],
             cards: swaps(table),
         },
         measure::FitQuestion::Gate(pass) => FitAdvice {
@@ -1655,11 +1663,27 @@ fn swaps(table: measure::Comparison) -> [Response; 3] {
             ][caught],
         ),
     };
-    [
-        card("swaps_observe", None, vars),
-        card("swaps_limits", None, vars),
-        clue,
-    ]
+    let observation = if let Some(idea) = table.prediction {
+        let key = if idea.conflict {
+            "swaps_rethink"
+        } else if known == 4 {
+            "swaps_agree"
+        } else {
+            "swaps_predict"
+        };
+        card(
+            key,
+            None,
+            &[
+                ("{claim}", idea.claim.into()),
+                ("{known}", known.to_string()),
+                ("{evidence}", idea.evidence),
+            ],
+        )
+    } else {
+        card("swaps_observe", None, vars)
+    };
+    [observation, card("swaps_limits", None, vars), clue]
 }
 
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {

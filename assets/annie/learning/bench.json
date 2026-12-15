@@ -1693,6 +1693,21 @@
       "observation": "The nominal gap is {gap} mm. Even the tight pair leaves {low} mm across.",
       "action": "That assumes round, aligned parts. What could make a printed pin stick?"
     },
+    "swaps_predict": {
+      "title": "Let’s try to trip up that rule",
+      "observation": "Practice · {claim}. It fits the {known} shown so far. The blanks are still open.",
+      "action": "{evidence}"
+    },
+    "swaps_rethink": {
+      "title": "One result changes my mind",
+      "observation": "Practice · Your rule was “{claim}”. {evidence}",
+      "action": "Keep that square. Can you change the rule to explain it without losing the others?"
+    },
+    "swaps_agree": {
+      "title": "That matches this set",
+      "observation": "Practice · “{claim}” fits all four. That tells us the pattern. I still can’t say what made the parts stick.",
+      "action": "What would you check before changing the drawing? Try to think of two different causes."
+    },
     "swaps_observe": {
       "title": "Which part would you keep?",
       "observation": "{source} · {known} of 4 pairs checked. {caught} caught.",
@@ -2261,6 +2276,9 @@
     "gate_roll": "question",
     "gate_free": "encourage",
     "tip_change": "question",
+    "swaps_predict": "question",
+    "swaps_rethink": "curious",
+    "swaps_agree": "encourage",
     "swaps_observe": "question",
     "swaps_unknown": "curious",
     "swaps_cross": "curious",

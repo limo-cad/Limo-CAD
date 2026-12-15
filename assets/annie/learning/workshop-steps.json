@@ -226,9 +226,9 @@
   "C3d": [
     "A pin catches in a guide. I was about to widen the hole. Would you? Point to the part you’d keep still and the one you’d swap. Say what would change your mind.",
     "Open FitCoupon. In Top view, use Measure to pick the inside rim. Choose Pin gap. Try a 6 mm pin with both ± fields at zero. Check gaps, then Swaps. The reports are invented.",
-    "Try B in 2 first. A pass sounds good. But both parts changed. Now keep pin A and try guide 2. What can that tell you? Try the other pin in guide 1.",
-    "In practice 1, A catches twice. B passes twice. I’d check A at several heights before changing the hole. The 0.30 mm on screen describes the drawing. Where might a bump use it up?",
-    "Open LargerBore. Try a 6.30 mm pin. Does a bigger hole give more spare room here? In Swaps, choose Next case twice for report 3. Predict what you’ll see if A alone is too wide.",
+    "Try a rule. Suppose only guide 1 catches. Will A pass in 2? Tap to see. If that surprises you, change your rule. Keep the squares you’ve seen.",
+    "A caught in 2. That rules out guide 1 alone. Try Pin A in both guides. B passes twice. I’d check A at several heights. Could a ridge use up our 0.30 mm gap?",
+    "Open LargerBore. Try a 6.30 mm pin. Does it have more room? In Swaps use Next case twice. In practice 3, make your own prediction before opening a square. Then try to break it.",
     "6.60 minus 6.30 still leaves 0.30 mm. Only A in 1 caught. A passed in 2 and B passed in 1. Examine the pair together. Can you think of a way to check alignment?"
   ],
   "C3c": [
