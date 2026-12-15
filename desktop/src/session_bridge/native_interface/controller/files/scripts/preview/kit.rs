@@ -64,6 +64,7 @@ const KIT: &[(&str, &[u8])] = &[
     companion!(".", "FootA.limo"),
     companion!(".", "FootB.limo"),
     companion!(".", "FootC.limo"),
+    companion!(".", "StepStand.limo"),
     companion!(".", "EdgeLocation.limo"),
     companion!(".", "CenterLocation.limo"),
     companion!(".", "MovedLayout.limo"),

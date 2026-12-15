@@ -133,11 +133,17 @@
     "caption": "Same endpoints · finer scale below"
   },
   "measure_planes": {
-    "base": "M13 102H307 M20 102V78H118V102 M198 102V18H296V102 M118 78H198 M118 18H198",
-    "pick": "M20 78H118 M198 18H296 M80 18H91V78H80 M86 24L91 18L96 24 M86 72L91 78L96 72",
-    "result": "M118 78L198 18 M118 84V93H198V84 M124 93H192 M124 88L118 93L124 98 M192 88L198 93L192 98",
-    "predict": "Can the shortest line go straight up?",
-    "caption": "Rise 3 · Across 4 · Slant 5 mm"
+    "base": "M16 106H301 M23 20H163V83Q163 92 154 92H32Q23 92 23 83Z M30 98H155 M201 91H298 M204 26H295",
+    "pick": "M32 92H154 M23 20H163 M221 23V92 M214 30L221 23L228 30 M214 85L221 92L228 85",
+    "result": "M265 21V106 M258 28L265 21L272 28 M258 99L265 106L272 99 M15 92H298 M15 20H298",
+    "caption": "Between the flats · From zero to the top",
+    "change": {
+      "base": "M13 102H307 M20 102V78H118V102 M198 102V18H296V102 M118 78H198 M118 18H198",
+      "pick": "M20 78H118 M198 18H296 M80 18H91V78H80 M86 24L91 18L96 24 M86 72L91 78L96 72",
+      "result": "M118 78L198 18 M118 84V93H198V84 M124 93H192 M124 88L118 93L124 98 M192 88L198 93L192 98",
+      "predict": "Can the shortest line go straight up?",
+      "caption": "Rise 3 · Across 4 · Slant 5 mm"
+    }
   },
   "measure_delta": {
     "base": "M40 14H280V114H40ZM113 104a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M173 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M62 91V41M56 48l6 -7 6 7M62 91h35M90 85l7 6 -7 6",

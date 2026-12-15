@@ -307,9 +307,10 @@
   },
   {
     "id": "measure_planes",
+    "related_recipes": ["step-stand", "lifted-foot"],
     "practice": "B5h",
     "group": "Solid",
-    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "find the original height", "plane spacing", "how high is the bottom"],
+    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "find the original height", "plane spacing", "how high is the bottom", "step stand", "height difference between pads", "distance between parallel faces"],
     "title": "Trace two faces to Design History",
     "goal": "Find what sets the height of a foot. Does changing its pull also move the underside? Start with the two flat ends of one part.",
     "steps": [
@@ -317,9 +318,9 @@
       "Choose History. Read the two part coordinates in pick order. Compare Spacing with Min. On Runner the first step you see rounds the corners. Does its radius explain the height?",
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],
-    "fix": "Picked a side? Click it again to drop just that pick. Choose parallel flats on one copy. Changing the filter clears both. A pocket can hide empty space between the planes.",
-    "change": "Pick two stair treads. Their levels differ by 3 mm and their closest edges are 4 mm apart horizontally. Which distance sets the rise?",
-    "answer": "The rise is 3 mm. The shortest line between the treads slants across the gap and measures 5 mm. It would read 3 if one flat reached over the other.",
+    "fix": "Wrong side? Click it again to drop that pick. Choose parallel flats on one copy. Use the Measure arrow if the panel covers a pad. Changing the filter clears both.",
+    "change": "Open StepStand in a new tab. A cover rests on both pads. What step does it need? In Top, measure both pad tops. Return via Help → Find a tool.",
+    "answer": "The cover needs a 3 mm step. The nearest line runs 4 mm across and 3 up, so Min reads 5. Try changing only the bridge from 2 to 3. Do the pad tops move?",
     "art": "measure_planes"
   },
   {
@@ -846,6 +847,7 @@
   },
   {
     "id": "face_levels",
+    "related_recipes": ["lifted-foot"],
     "group": "Solid",
     "practice": "B5h",
     "questions": ["how do I raise a part without making it thicker", "move the sketch plane", "move both ends", "change where the extrusion starts", "offset plane or extrude", "why is my part thicker"],

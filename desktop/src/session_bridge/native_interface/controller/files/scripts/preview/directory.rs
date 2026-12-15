@@ -21,6 +21,7 @@ pub(crate) enum Choice {
     Guide(&'static str),
     Step(&'static str, usize),
     Practice(&'static str, usize),
+    Stand(usize),
     EditTime(Entity, u64),
     Results,
 }
@@ -357,6 +358,10 @@ fn conflict(world: &World) -> Option<studies::TimeConflict> {
     studies::time_conflict(world, owner, *book)
 }
 
+// Save just the read-only Finder page, never a control or document handle.
+#[derive(Resource)]
+struct ReturnPage(Directory);
+
 pub(super) fn choose(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -384,7 +389,16 @@ pub(super) fn choose(
     }
     d.scroll = 0.;
     match choice {
-        Choice::Open => d.open = true,
+        Choice::Open => {
+            d.open = true;
+            preview.focus_owner = handle.presented_context();
+            if let Some(page) = world.remove_resource::<ReturnPage>() {
+                let preview = &mut world.resource_mut::<Files>().script.preview;
+                preview.directory = page.0;
+            }
+            handle.request_redraw();
+            return Ok(json!({"help_open":true}));
+        }
         Choice::Exit => *d = Directory::default(),
         Choice::Search => {
             let ControlInput::SetValue(text) = input else {
@@ -419,6 +433,19 @@ pub(super) fn choose(
                 d.hint_from = d.guide.map_or(0, |(_, n)| n);
             }
             d.guide = Some((id, step));
+        }
+        Choice::Stand(step) => {
+            if !matches!(step, 4 | 5) || d.guide != Some(("measure_planes", step)) {
+                return Err("Return to the two-face challenge first".into());
+            }
+            let page = ReturnPage(d.bookmark());
+            let owner = handle
+                .presented_context()
+                .ok_or("Return to the current tab")?;
+            return workshop::open_stand(world, &owner, move |world| {
+                close_to_origin(world);
+                world.insert_resource(page);
+            });
         }
         Choice::Practice(id, step) => {
             if d.guide != Some((id, step)) {
@@ -534,6 +561,17 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
+        let planes = if id == "measure_planes" && step < 3 {
+            world
+                .resource::<Files>()
+                .script
+                .preview
+                .menu_opener
+                .as_ref()
+                .and_then(|(owner, book)| measure::plane_guide(world, owner, *book))
+        } else {
+            None
+        };
         let rim = if id == "measure_wall" && step < 3 {
             world
                 .resource::<Files>()
@@ -570,7 +608,7 @@ pub(super) fn paint(
         let available = space - question_h - if compact { 224. } else { 242. };
         let img_h = if section.is_some() {
             available.clamp(53., 90.)
-        } else if conflict.is_some() || rim.is_some() {
+        } else if conflict.is_some() || rim.is_some() || planes.is_some() {
             available.clamp(52., 90.)
         } else {
             available.clamp(36., w * 0.4)
@@ -596,6 +634,8 @@ pub(super) fn paint(
                 rect(x, y, w, question_h - 2.),
                 if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
+                } else if planes.is_some() {
+                    "Can the shortest line between your two faces run square to both?"
                 } else if rim.is_some() {
                     "Widen the hole by 1 mm. Keep both centers and the outside fixed."
                 } else if conflict.is_some() {
@@ -625,6 +665,55 @@ pub(super) fn paint(
             depth.draw(world, camera, widgets, [x, top, w, img_h], 61);
             current = depth.label();
             current.as_str()
+        } else if let Some(pair) = planes {
+            let max = pair.minimum.max(pair.spacing);
+            for (i, (label, value, color)) in [
+                ("Spacing", pair.spacing, theme.accent),
+                ("Minimum", pair.minimum, theme.ink),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let mid = top + img_h * (0.25 + 0.5 * i as f32);
+                let full = w * 0.43;
+                let span = if max > 0. {
+                    full * (value / max) as f32
+                } else {
+                    0.
+                };
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("plane-track-{i}"),
+                    rect(x, mid - 4., full, 8.),
+                    theme.edge,
+                    61,
+                );
+                if span > 0. {
+                    widgets.panel(
+                        world,
+                        camera,
+                        &format!("plane-bar-{i}"),
+                        rect(x, mid - 4., span, 8.),
+                        color,
+                        61,
+                    );
+                }
+                let text = format!(
+                    "{label}   {} mm",
+                    super::super::super::super::annie_tutor::mm(value)
+                );
+                widgets.text(
+                    world,
+                    camera,
+                    &format!("plane-value-{i}"),
+                    rect(x + full + 12., mid - 9., w - full - 12., 20.),
+                    &text,
+                    12.,
+                    61,
+                );
+            }
+            "Your picks   ·   Parallel planes and actual faces"
         } else if let Some((r, near_left)) = rim {
             let px = w / (2. * r.outer) as f32;
             let [a, b] = if near_left {
@@ -790,7 +879,10 @@ pub(super) fn paint(
                 format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
         });
-        let local = rim.map(|(r, _)| r.guidance(step)).or(local);
+        let local = planes
+            .map(|pair| pair.guidance(step))
+            .or_else(|| rim.map(|(r, _)| r.guidance(step)))
+            .or(local);
         let local=match (section,prompt) {
             (Some(check),_)=>Some(check.guidance(step)),
             (_,Some(_))=>Some("In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.".into()),
@@ -865,13 +957,18 @@ pub(super) fn paint(
             conflict.is_none() && section.is_none() && rim.is_none() && prompt.is_none()
         });
         let left_width = if let Some(key) = practice {
+            let (label, action) = if id == "measure_planes" && matches!(step, 4 | 5) {
+                ("Open StepStand".to_owned(), Choice::Stand(step))
+            } else {
+                (format!("Practice {key}"), Choice::Practice(id, step))
+            };
             let half = (w - gap) * 0.5;
             button(
                 world,
                 widgets,
                 camera,
-                &format!("Practice {key}"),
-                Choice::Practice(id, step),
+                &label,
+                action,
                 rect(x + half + gap, foot + 41., half, 28.),
             )?;
             half
@@ -909,7 +1006,9 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., left_width, 28.),
-                if practice.is_some() {
+                if planes.is_some() {
+                    "Live reading · No edits"
+                } else if practice.is_some() {
                     "Illustration · No edits"
                 } else if rim.is_some() && step == 2 {
                     "Proposed section   ·   Your part stays unchanged"

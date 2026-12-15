@@ -1371,6 +1371,11 @@
       "observation": "On the part’s {axis} axis, you picked {first} then {second} mm. The two planes are {spacing} mm apart. That also matches the shortest distance here.",
       "action": "Point to the end you want to keep still. In Measure, choose History. Would you change the start of the pull or its length?"
     },
+    "planes_level": {
+      "title": "Side by side",
+      "observation": "The two flats share a plane. Their edges are {distance} mm apart. A step in height and a gap across the top are different things.",
+      "action": "Trace the gap with your finger. If you raise one flat, which two readings could change?"
+    },
     "planes_diagonal": {
       "title": "Why is the shortest path longer?",
       "observation": "The planes are {spacing} mm apart. A straight hop across misses the other flat. The shortest path between the actual faces slants and measures {distance} mm.",

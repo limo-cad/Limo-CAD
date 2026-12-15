@@ -36,6 +36,14 @@ use plans::Browse;
 #[path = "spares.rs"]
 mod spares;
 use kit::save_kit;
+
+pub(super) fn open_stand(
+    world: &mut World,
+    owner: &DocumentContext,
+    opened: impl FnOnce(&mut World) + Send + 'static,
+) -> Result<Value, String> {
+    open_workshop_copy(world, owner, "StepStand", kit::model("StepStand")?, opened)
+}
 use std::{collections::BTreeMap, sync::LazyLock};
 
 // This is a reader, independent of the scored lesson and the print proof.

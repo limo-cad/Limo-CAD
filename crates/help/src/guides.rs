@@ -20,6 +20,8 @@ pub struct Guide {
     pub art: String,
     #[serde(default)]
     pub practice: Option<String>,
+    #[serde(default)]
+    pub related_recipes: Vec<String>,
 }
 
 impl Guide {
@@ -38,7 +40,7 @@ impl Guide {
                 .collect(),
             body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\nIf you get stuck\n{}\n\nTry a change\n{}\n\nCompare your reasoning\n{}{practice}",self.goal,self.fix,self.change,self.answer),
             status: "stable".into(),
-            related_recipes: Vec::new(),
+            related_recipes: self.related_recipes.clone(),
         }
     }
 }

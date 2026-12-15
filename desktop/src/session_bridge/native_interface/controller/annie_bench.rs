@@ -1047,7 +1047,9 @@ fn measured(
             }
             if let Some(pair) = measure::PlanePair::read(world, targets, report) {
                 let mut vars = vec![("{distance}", mm(d)), ("{spacing}", mm(pair.spacing))];
-                let key = if pair.diagonal() {
+                let key = if pair.diagonal() && pair.spacing < 1e-7 {
+                    "planes_level"
+                } else if pair.diagonal() {
                     "planes_diagonal"
                 } else if let Some((axis, [first, second])) = pair.levels {
                     vars.extend([
