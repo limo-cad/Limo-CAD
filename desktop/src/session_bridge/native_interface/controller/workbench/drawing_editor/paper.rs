@@ -57,9 +57,43 @@ pub(crate) struct Review {
     pub draft: Option<Size>,
     pub pending: bool,
     pub invalid: bool,
+    pub overlap: Option<usize>,
+    pub linked: bool,
+    pub constrained: bool,
 }
 
 impl Review {
+    fn preview(
+        &mut self,
+        editor: &Editor,
+        sheet: &limo_cad_sketch::DrawingSheetDto,
+        view: &limo_cad_sketch::DrawingViewDto,
+    ) -> Option<(u64, limo_cad_sketch::DrawingSheetDto)> {
+        editor
+            .draft
+            .as_ref()
+            .filter(|d| d.dirty() && matches!(d.selection, Selection::View(_)))
+            .and_then(|d| d.view_edit(&editor.document).ok())
+            .filter(|edit| edit.sheet_id == sheet.id)
+            .and_then(|edit| {
+                // Apply the same group rescale and alignment rules as the
+                // command, but only to a disposable copy of this sheet.
+                let mut preview = sheet.clone();
+                let id = edit.view.id;
+                let position = edit.view.position;
+                limo_cad_sketch::update_drawing_view(&mut preview, edit.view, edit.rescale_group)
+                    .ok()?;
+                for (old, new) in sheet.views.iter().zip(&preview.views) {
+                    if new.id == id {
+                        self.constrained = view.id == id && position != new.position;
+                    } else if new != old {
+                        self.linked = true;
+                    }
+                }
+                Some((id, preview))
+            })
+    }
+
     pub(super) fn read(
         world: &World,
         editor: &Editor,
@@ -85,6 +119,9 @@ impl Review {
             applied: None,
             draft: None,
             invalid: false,
+            overlap: None,
+            linked: false,
+            constrained: false,
             pending: editor.draft.as_ref().is_some_and(Draft::dirty),
         };
         let Some(view) = sheet.views.get(index) else {
@@ -95,64 +132,80 @@ impl Review {
         if view.derivation.is_some() {
             return Some(check);
         }
-        let _ = drawing_paper::with_projections(world, state, |projections, _| {
-            // Keep one width scale while paging between views. Another view
-            // must not look twice as wide just because its bar was rescaled.
-            let change = editor
-                .draft
-                .as_ref()
-                .filter(|d| d.dirty() && matches!(d.selection, Selection::View(_)))
-                .map(|d| d.view_edit(doc));
-            for (source, geometry) in projections.values() {
-                if source.derivation.is_some() || geometry.visible.is_empty() {
-                    continue;
-                }
-                let mut bounds = geometry.bounds;
-                // Display polylines can miss the extrema of a circle. The
-                // annotation resolver also retains its centre and radius.
-                // An arc or an occluded circle cannot supply a full outline.
-                for c in geometry.circles.iter().filter(|c| c.closed && !c.hidden) {
-                    for (i, x) in c.center.into_iter().enumerate() {
-                        bounds[i] = bounds[i].min(x - c.radius);
-                        bounds[i + 2] = bounds[i + 2].max(x + c.radius);
+        let change = check.preview(editor, sheet, view);
+        let _ =
+            drawing_paper::with_projections(world, state, |projections, _| {
+                // Keep one width scale while paging between views. Another view
+                // must not look twice as wide just because its bar was rescaled.
+                let mut others = Vec::new();
+                for (source, geometry) in projections.values() {
+                    if source.derivation.is_some() || geometry.visible.is_empty() {
+                        continue;
+                    }
+                    let mut bounds = geometry.bounds;
+                    // Display polylines can miss the extrema of a circle. The
+                    // annotation resolver also retains its centre and radius.
+                    // An arc or an occluded circle cannot supply a full outline.
+                    for c in geometry.circles.iter().filter(|c| c.closed && !c.hidden) {
+                        for (i, x) in c.center.into_iter().enumerate() {
+                            bounds[i] = bounds[i].min(x - c.radius);
+                            bounds[i + 2] = bounds[i + 2].max(x + c.radius);
+                        }
+                    }
+                    let [x, y, right, bottom] = bounds;
+                    let span = [right - x, bottom - y];
+                    let centre = [(x + right) * 0.5, (y + bottom) * 0.5];
+                    let size = |v: &limo_cad_sketch::DrawingViewDto| {
+                        Size::projected(
+                            span,
+                            v,
+                            paper,
+                            drawing_paper::paper_point(v, centre, geometry),
+                        )
+                    };
+                    let Some(applied) = size(source) else {
+                        continue;
+                    };
+                    let draft = change
+                        .as_ref()
+                        .and_then(|(edited, preview)| {
+                            preview.views.iter().find(|v| {
+                                v.id == source.id && (*edited == source.id || *v != source)
+                            })
+                        })
+                        .and_then(size);
+                    check.max_width = check
+                        .max_width
+                        .max(span[0])
+                        .max(applied.span[0])
+                        .max(draft.map_or(0., |s| s.span[0]));
+                    if source == view {
+                        check.model = Some(span);
+                        check.applied = Some(applied);
+                        check.draft = draft;
+                        check.invalid = draft.is_none()
+                            && editor.draft.as_ref().is_some_and(|d| {
+                                d.dirty() && d.selection == Selection::View(view.id)
+                            });
+                    } else {
+                        others.push((source.id, draft.unwrap_or(applied)));
                     }
                 }
-                let [x, y, right, bottom] = bounds;
-                let span = [right - x, bottom - y];
-                let centre = [(x + right) * 0.5, (y + bottom) * 0.5];
-                let size = |v: &limo_cad_sketch::DrawingViewDto| {
-                    Size::projected(
-                        span,
-                        v,
-                        paper,
-                        drawing_paper::paper_point(v, centre, geometry),
-                    )
-                };
-                let Some(applied) = size(source) else {
-                    continue;
-                };
-                let draft = change
-                    .as_ref()
-                    .and_then(|e| e.as_ref().ok())
-                    .filter(|e| e.view.id == source.id)
-                    .and_then(|e| size(&e.view));
-                check.max_width = check
-                    .max_width
-                    .max(span[0])
-                    .max(applied.span[0])
-                    .max(draft.map_or(0., |s| s.span[0]));
-                if source == view {
-                    check.model = Some(span);
-                    check.applied = Some(applied);
-                    check.draft = draft;
-                    check.invalid = draft.is_none()
-                        && editor
-                            .draft
-                            .as_ref()
-                            .is_some_and(|d| d.dirty() && d.selection == Selection::View(view.id));
+                if let Some(current) = check.draft.or(check.applied) {
+                    // A box overlap is a prompt to inspect the linework. Empty
+                    // corners of either projection may still leave plenty of room.
+                    check.overlap = others
+                        .iter()
+                        .filter(|(_, other)| {
+                            (0..2).all(|i| {
+                                (current.centre[i] - other.centre[i]).abs()
+                                    < (current.span[i] + other.span[i]) * 0.5
+                            })
+                        })
+                        .filter_map(|(id, _)| sheet.views.iter().position(|v| v.id == *id))
+                        .min();
                 }
-            }
-        });
+            });
         Some(check)
     }
 
@@ -213,12 +266,18 @@ impl Review {
             "Draft is larger than the page. Reduce the scale or use larger paper."
         } else if self.draft.is_some_and(|v| v.outside) {
             "Draft crosses the paper edge. Move it to keep this scale, then check again."
+        } else if self.constrained {
+            "Alignment holds one direction. Move the parent or try the other axis."
         } else if self.draft.is_some() && self.applied.is_some_and(|v| v.outside) {
-            "Draft fits the page. PDF still cuts off the old view until you Apply."
+            "Draft is inside the page. Check other views and labels before Apply."
         } else if self.applied.is_some_and(|v| self.too_large(v)) {
             "View is larger than the page. Reduce the scale or use larger paper."
         } else if self.applied.is_some_and(|v| v.outside) {
             "The applied view crosses the paper edge. Check scale and position."
+        } else if self.overlap.is_some() {
+            "View boxes overlap. Check the lines and labels. Move a view to keep its scale."
+        } else if self.linked && self.draft.is_some() {
+            "Linked views change together. Check each view before Apply."
         } else if self.pending {
             "Export uses the applied sheet. Go back to Apply or Reset, then check again."
         } else {
@@ -372,7 +431,14 @@ pub(super) fn paint(
         end = y + stride;
     }
     if let Some(applied) = check.applied {
-        let scales = if let Some(draft) = check.draft {
+        let scales = if check.constrained {
+            "Position held by alignment".into()
+        } else if let Some(other) = check
+            .overlap
+            .filter(|_| !check.invalid && !check.draft.unwrap_or(applied).outside)
+        {
+            format!("Boxes overlap · view {}", other + 1)
+        } else if let Some(draft) = check.draft {
             format!(
                 "Scale ×{}   →   ×{}",
                 number(applied.scale),

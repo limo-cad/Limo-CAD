@@ -1253,6 +1253,9 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
             ("{page}", paper_size(applied.span)),
             ("{scale}", paper_number(applied.scale)),
         ]);
+        if let Some(other) = sheet.overlap {
+            vars.push(("{other}", (other + 1).to_string()));
+        }
         let key = if sheet.invalid {
             "paper_invalid"
         } else if let Some(d) = sheet.draft {
@@ -1261,8 +1264,14 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
                 "paper_huge"
             } else if d.outside {
                 "paper_outside"
+            } else if sheet.constrained {
+                "paper_aligned"
+            } else if sheet.overlap.is_some() {
+                "paper_overlap"
             } else if applied.outside {
                 "paper_recovered"
+            } else if sheet.linked {
+                "paper_linked"
             } else {
                 "paper_draft"
             }
@@ -1270,6 +1279,8 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
             "paper_oversize"
         } else if applied.outside {
             "paper_current_out"
+        } else if sheet.overlap.is_some() {
+            "paper_overlap"
         } else {
             "paper_applied"
         };

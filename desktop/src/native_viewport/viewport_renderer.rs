@@ -604,6 +604,25 @@ fn exchange_frames(world: &mut World) {
     if let Some(mut node) = world.get_mut::<Node>(entity) {
         node.set_if_neq(layout);
     }
+    // The canvas camera is clipped to the CAD viewport. The answer lives
+    // outside it, on the full-window interface camera.
+    if world
+        .get::<ImageNode>(entity)
+        .is_some_and(|image| image.rect.is_some() != crop.is_some())
+    {
+        let camera = if crop.is_some() {
+            world
+                .query_filtered::<Entity, With<interface_shell::InterfaceCamera>>()
+                .single(world)
+        } else {
+            world
+                .query_filtered::<Entity, With<NativeOverlayCamera>>()
+                .single(world)
+        };
+        if let Ok(camera) = camera {
+            world.entity_mut(entity).insert(UiTargetCamera(camera));
+        }
+    }
     if let Some(mut image) = world.get_mut::<ImageNode>(entity) {
         if image.rect != crop {
             image.rect = crop;
