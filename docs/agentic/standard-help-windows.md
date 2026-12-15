@@ -6,6 +6,14 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Move a hole from an edge
+
+On a copy of Pebble, use **Top**, double-click Hole2, and scroll down until the readout below Position V is in view. At 1360 × 860 the second scroll exposed it at 150% and 175%. **Zero** and **Start** are in part coordinates. The directions belong to the chosen cut plane. The adjacent **?** opens an illustrated guide. Close the example to get back to the same fields and the unfinished preview.
+
+For this face, X 15 is zero. Try 25 mm for U. Start reaches X 40, past the edge. The trial stops without changing the model. **Hide trial** returns to the offsets. Direct OK also refused this cut and allowed correction. Choose U 10, keep V −5 and try again. Both ends of the 3 mm opening move from X 5 to X 25. Undo and Redo recover the two positions. A second solution keeps U −10 and changes V to 5, moving the opening from Y 5 to Y 15.
+
+The edit check compares target face count and measured volume immediately before and after the selected step. It can catch a whole cut missing the part. It cannot certify that every requested position in a group removes material. The move comparison needs two matched rims on the same through wall, a single solid and one changed part axis. Ambiguous changes still need inspection.
+
 ## Make it lighter and keep the fit
 
 In **Find a tool**, try “too heavy”, “make it lighter” or “grams”. The everyday guide is illustrated. For a live comparison on a copy of FitCoupon, pick Body1 and draft the black Generic ABS preset. Choose **Compare mass**, pair 1060 and 1040 kg/m³, type a 4.80 g maximum and choose **Show masses**. One estimate starts over the limit. Follow **History** to Hole1. Try a diameter of 6.6 mm with **Try rebuild**. The denser estimate just passes, but a 6 mm pin has 0.6 mm of play across the diameter. Cancel, then use **Needs** to try 7.8 mm on Extrude1. This keeps the smaller opening and shortens the guide. Neither trial can guarantee printed mass. Cancel returns to the comparison. With Annie enabled, **Ask here → Mass limit** discusses the trade in the current trial.

@@ -379,7 +379,8 @@ pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
         form_id: editor.id,
         hole_location: editor.form.hole_location(&model),
         fields: if comparing { Vec::new() } else { fields },
-        can_apply: editor.trial_views() != Some(trial::View::Original)
+        can_apply: !editor.rejected_cut()
+            && editor.trial_views() != Some(trial::View::Original)
             && editor.form.can_apply(&model),
         busy: editor.form.is_busy(),
         error: editor
