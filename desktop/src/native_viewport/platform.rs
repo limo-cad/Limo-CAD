@@ -5175,9 +5175,10 @@ pub(crate) enum AnnieExpression {
 }
 
 /// A current finding can guide the viewport presence without changing selection.
-#[derive(Resource, PartialEq, Eq)]
+#[derive(Resource, PartialEq)]
 pub(crate) struct AnnieTarget {
     pub document: String,
+    pub portrait: Option<Rect>,
     pub body_id: Option<u64>,
     pub teaching: bool,
     pub viseme: Option<u8>,

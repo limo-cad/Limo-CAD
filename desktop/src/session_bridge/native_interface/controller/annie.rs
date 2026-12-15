@@ -1237,12 +1237,13 @@ impl State {
         let voice_active = interaction.job.is_some();
         let page_count = interaction.pages;
 
-        let target = AnnieTarget {
+        let mut target = AnnieTarget {
             document: owner.document_id.clone(),
             body_id: finding
                 .body_id
                 .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),
             teaching: in_lesson || turn.is_some(),
+            portrait: None,
             viseme: interaction.job.as_ref().and_then(annie_voice::Job::viseme),
             expression: if matches!(
                 topic,
@@ -1275,9 +1276,6 @@ impl State {
                 AnnieExpression::Rest
             },
         };
-        if world.get_resource::<AnnieTarget>() != Some(&target) {
-            world.insert_resource(target);
-        }
         let lesson = match finding.lesson.as_deref() {
             Some("box-width") => Some("box-width"),
             Some("hole-edge-clearance") => Some("hole-edge-clearance"),
@@ -1310,6 +1308,20 @@ impl State {
         let height = height.min(available);
         let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
+        if answering_paper(world) {
+            // Drawing replaces the 3D view. Use only the free space above the
+            // answer, without covering the paper, its controls or the reply.
+            let h = (origin.y - sidebar.min.y - 6.).min(134.);
+            if h >= 42. {
+                target.portrait = Some(Rect::from_center_size(
+                    Vec2::new(sidebar.center().x, origin.y - 3. - h * 0.5),
+                    Vec2::new(h * 1.5, h),
+                ));
+            }
+        }
+        if world.get_resource::<AnnieTarget>() != Some(&target) {
+            world.insert_resource(target);
+        }
         let theme = crate::native_viewport::ui::theme(world);
         let visual = Visual {
             bounds,
