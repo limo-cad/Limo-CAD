@@ -220,6 +220,8 @@ Follow **Used by** from Hole1 to Hole2. They use the same solid. Each has its ow
 
 On [Wren](../../examples/annie/print/Wren.limo), the same job requires Hole2. A correct total area cannot tell you which hole grew. Try a further case where one sketch made both holes. **Last on body** starts at the last active change. Follow **Needs** to earlier steps. The match needs a traceable inside wall and one explicit position. A sketch, an ambiguous cut or an associative placement may leave no unique match. When a point was picked, try **Use whole rim**. Clear any second pick.
 
+With Annie enabled, close Measure and ask **Which hole did I measure?** With an edge selected, ask **Which hole should I edit?** instead. Annie keeps this pick separate from the last report. **Trace dependencies** opens the matching step. A missing match calls for a fresh pick or a look at the sketch. Changing the revision retires the answer.
+
 ## Measure to Browser and Design History
 
 Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Start with Annie off. Use a second copy for edits. Open Help → Find a tool for examples. A model preview has instructions and a separate scene. **Show me** inside an illustrated guide advances a diagram. For a measurement on your own geometry, return to your document.

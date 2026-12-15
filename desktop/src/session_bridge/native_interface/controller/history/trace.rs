@@ -100,7 +100,7 @@ struct Comparison {
 // A saved hole can explain a rim without being the last operation on a body.
 // Never claim authorship. Require a straight inner wall and one active, explicit
 // hole on this body that agrees in size, axis, direction and reach.
-fn matching_hole(
+pub(in super::super) fn matching_hole(
     world: &World,
     tree: &FeatureTree,
     links: &HistoryLinks,

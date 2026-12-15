@@ -6,6 +6,14 @@
       "how far apart are the holes", "which spacing", "hole spacing", "pin spacing",
       "why is the distance smaller", "is this center to center", "is this centre to centre"
     ],
+    "rim_step": [
+      "which hole should i edit", "which step made this hole", "what made this hole",
+      "which step made this rim", "which hole is this",
+      "which feature made this hole", "which step matches this rim", "which hole do i change",
+      "which hole did i pick", "what step made this hole"
+    ],
+    "measured_step": ["which hole did i measure", "which step made the hole i measured", "which step matches my measurement"],
+    "rim_mistake": ["why did the wrong hole change", "i changed the wrong hole", "wrong hole changed", "i edited the wrong hole"],
     "cut_end": [
       "why is there a floor", "why is there still a floor", "why is my hole blocked",
       "why is the hole blocked", "why does the pin stop", "why did the pin stop",
@@ -748,6 +756,31 @@
       "title": "Which cut made this?",
       "observation": "I can’t link a matching hole setting on the last active step to a straight opening here.",
       "action": "Pick an inside rim on a flat face. Check both ends in a section. The same diameter can occur on different holes."
+    },
+    "rim_pick_step": {
+      "title": "A step worth checking",
+      "observation": "The rim you picked matches the size and axis of the {diameter} mm hole at step {step}.",
+      "action": "Choose Trace dependencies. On a copy, try a new diameter. Which opening should stay the same?"
+    },
+    "rim_read_step": {
+      "title": "Which hole did we measure?",
+      "observation": "The last measured rim lines up with the {diameter} mm hole at step {step}. The size matches too.",
+      "action": "Try Trace dependencies. Change that diameter on a copy. Measure both ends. What else changed?"
+    },
+    "rim_step_unknown": {
+      "title": "I need a clearer clue",
+      "observation": "I can’t tie this to one saved hole. Two equal openings can belong to different steps.",
+      "action": "Measure one inside rim with Edges. Try History. If a sketch made the opening, follow Needs to the profile."
+    },
+    "rim_mistake": {
+      "title": "Let’s check the other opening",
+      "observation": "Two openings can read the same size. Check their center positions to tell them apart.",
+      "action": "If that was your last edit, try Undo. Measure one rim and check its center. Choose History before editing again."
+    },
+    "rim_current": {
+      "title": "Do you mean the last measurement?",
+      "observation": "You have a selection now. That could be a different opening.",
+      "action": "Try Last measure to check the reading. Or ask “Which hole should I edit?” about your current pick."
     },
     "links_body": {
       "title": "Follow this body",
@@ -1674,6 +1707,9 @@
     "mass": "question",
     "print_mass": "explain",
     "report_body": "rest",
+    "rim_pick_step": "curious",
+    "rim_read_step": "curious",
+    "rim_step_unknown": "question",
     "report_angle": "explain",
     "report_full": "curious",
     "report_border": "curious",
