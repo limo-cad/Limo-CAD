@@ -161,6 +161,13 @@ const SHELVES: &[(&str, &[u8])] = &[
     companion!("cupboard", "Frame.3mf"),
     companion!("cupboard", "Shelf.3mf"),
     (
+        "One strip, two orders.pdf",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/output/pdf/one-strip-two-orders.pdf"
+        )),
+    ),
+    (
         "Turn the shelf.pdf",
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),

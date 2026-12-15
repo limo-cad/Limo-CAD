@@ -35,7 +35,7 @@
     "The door is 26 mm from the back. Widen each shelf to 27 mm. Point to where the front will end. Then try Front 27.",
     "Open Sample 1. In History right-click Box stock → Edit sketch. Set the bottom size to 27 mm. Finish. Measure both edges. Try Sample 2.",
     "Click the bottom number. Is there an Equal link? Point where the other edge will end. Could two sizes both say 25 without promising to stay equal?",
-    "Sample 1 has separate lengths. The side stays at 25 mm. Sample 2 links the sides, so its side reaches 27 mm and crosses the door line by 1 mm.",
+    "At Front 27, Sample 1 stays 25 mm deep. Sample 2 links the sides, so it goes 1 mm past the door line. Try another front.",
     "Sample 3 has two sizes and no Equal. Predict its depth at 31 mm wide. Check the sketch for a clue. Then try Front 31.",
     "Sample 3 copies d1. Sample 4 uses 50 − d1. Try Front 29. Which shelf is at least 22 mm deep for a book and clears the door at 26?"
   ],

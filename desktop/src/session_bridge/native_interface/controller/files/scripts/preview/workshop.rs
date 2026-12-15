@@ -840,8 +840,11 @@ fn read_step(
         prompt
     };
     let text_end = if shelves {
-        let top = bottom - 114.;
-        shelves::paint(world, widgets, camera, [left, top, width], i, step)?;
+        // Keep the first prediction open. On the solution card label
+        // the outcomes only after the learner has tried a wider front.
+        let outcome = step == 5 && world.resource::<Library>().pad != 0 && h >= 290.;
+        let top = bottom - if outcome { 136. } else { 114. };
+        shelves::paint(world, widgets, camera, [left, top, width, bottom], i, step)?;
         top
     } else if pins {
         let top = bottom - 114.;
