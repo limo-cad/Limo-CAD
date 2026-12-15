@@ -1661,20 +1661,48 @@ pub(super) fn synchronize(
         if explaining {
             return Ok(());
         }
-        editor.field_page = editor
-            .field_page
-            .min(visible_fields.len().saturating_sub(1) / page_size);
+        // Keep the two sides of an allowance together. A new group for
+        // WCS also makes the jump reversible at every display scale.
+        let mut starts = vec![0];
+        let mut first = 0;
+        for (i, (_, field)) in visible_fields.iter().enumerate() {
+            let used = i - first;
+            let pair = (new_box || draft.setup.is_some())
+                && page_size >= 2
+                && field.path.ends_with("_min")
+                && visible_fields
+                    .get(i + 1)
+                    .is_some_and(|(_, next)| next.path.ends_with("_max"));
+            if used == page_size
+                || (pair && used + 2 > page_size)
+                || (used > 0 && field.path == "/native/setup/origin")
+            {
+                starts.push(i);
+                first = i;
+            }
+        }
+        editor.field_page = editor.field_page.min(starts.len() - 1);
+        let start = starts[editor.field_page];
+        let end = starts
+            .get(editor.field_page + 1)
+            .copied()
+            .unwrap_or(visible_fields.len());
         if draft.setup.is_some() {
             // Recompute the destination for the actual window and stock mode.
             let page_for = |path: &str| {
                 visible_fields
                     .iter()
                     .position(|(_, field)| field.path == path)
-                    .map(|i| i / page_size)
+                    .map(|i| starts.partition_point(|&first| first <= i) - 1)
             };
             let (label, target) = match page_for("/native/setup/origin") {
                 Some(page) if page != editor.field_page => ("Work zero", page),
-                Some(_) => ("Stock fields", page_for("/native/setup/mode").unwrap_or(0)),
+                Some(_) => (
+                    "Stock fields",
+                    page_for("/native/setup/offset/x_min")
+                        .or_else(|| page_for("/native/setup/mode"))
+                        .unwrap_or(0),
+                ),
                 None => ("First fields", 0),
             };
             button(
@@ -1687,14 +1715,8 @@ pub(super) fn synchronize(
                 None,
             )?;
         }
-        for (position, (index, field)) in visible_fields
-            .iter()
-            .copied()
-            .enumerate()
-            .skip(editor.field_page * page_size)
-            .take(page_size)
-        {
-            let y = fields_y + (position % page_size) as f32 * 46.;
+        for (position, (index, field)) in visible_fields[start..end].iter().copied().enumerate() {
+            let y = fields_y + position as f32 * 46.;
             let label = form::label(world, draft, field, editor.cam.units);
             editor.widgets.text(
                 world,
@@ -1809,7 +1831,7 @@ pub(super) fn synchronize(
             return Ok(());
         }
         let y = fields_y + 2. + page_size as f32 * 46.;
-        if visible_fields.len() > page_size {
+        if starts.len() > 1 {
             button(
                 (&mut editor.widgets, world, camera),
                 "cam-fields-prev",
@@ -1825,7 +1847,7 @@ pub(super) fn synchronize(
                 "More fields",
                 Command::Fields(1),
                 rect(w / 2. + 3., y, (w - 26.) / 2., 26.),
-                (editor.field_page + 1) * page_size >= visible_fields.len(),
+                end == visible_fields.len(),
                 None,
             )?;
         }

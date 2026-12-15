@@ -1,6 +1,9 @@
-//! Paper overlays for C2f and C3g. Coordinates use the same lower-left datum
+//! Paper overlays for C2f, C3g and C3h. Coordinates use the same lower-left datum
 //! as the sheet. The only way to change a solid is to edit a separate copy.
 use super::*;
+
+#[path = "zero.rs"]
+pub(super) mod zero;
 
 #[derive(serde::Deserialize)]
 struct Spot {
@@ -15,6 +18,8 @@ struct Plan {
     center_hole: f32,
     relief: f32,
     pad: f32,
+    zero_choices: [String; 4],
+    zero_prompts: [String; 4],
     walk_choices: [String; 3],
     walk_prompts: [String; 3],
     strip_choices: [String; 4],

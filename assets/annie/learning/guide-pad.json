@@ -12,6 +12,13 @@
     "Reed · 7.8 mm",
     "Pebble · 8 mm"
   ],
+  "zero_choices": ["Clear", "Stock", "Part", "Shift"],
+  "zero_prompts": [
+    "Choose a box. Find its dot in both views.",
+    "Stock is the outer box. Try the part.",
+    "The part fits inside. Did its dot move?",
+    "Stock only. Its center is now at"
+  ],
   "walk_choices": ["Start over", "Left rim", "Center"],
   "walk_prompts": ["Start at the corner. Trace a route before picking.", "Did you reach the hole or its middle?", "How far back to the rim?"],
   "strip_choices": ["Lift", "4 mm", "12 mm", "Right 4 mm"],

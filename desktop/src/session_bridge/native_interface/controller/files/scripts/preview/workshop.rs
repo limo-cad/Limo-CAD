@@ -329,7 +329,7 @@ pub(super) fn choose(
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
                     "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
-                    "C3g" => step <= 5 && (n <= 2 || (step == 5 && n == 3)),
+                    "C3g" | "C3h" => step <= 5 && (n <= 2 || (step == 5 && n == 3)),
                     _ => false,
                 }
             {
@@ -785,7 +785,8 @@ fn read_step(
     let guides = h >= 264. && width >= 290. && growth::available(sheet(i)?.key, Some(step), 0);
     let disks = h >= 264. && width >= 290. && sheet(i)?.key == "B5d" && matches!(step, 0 | 2 | 4);
     let walk = h >= 270. && width >= 290. && sheet(i)?.key == "C3g";
-    let pad = walk || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
+    let zero = h >= 266. && width >= 290. && sheet(i)?.key == "C3h";
+    let pad = walk || zero || (h >= 264. && width >= 290. && sheet(i)?.key == "C2f");
     let size = if strips || guides || disks || pad {
         14.
     } else if h > 280. && w >= 380. {
@@ -818,7 +819,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if walk {
+    let text_end = if zero {
+        let top = bottom - 112.;
+        pad::zero::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if walk {
         let top = bottom - 118.;
         pad::walk(world, widgets, camera, [left, top, width], i, step)?;
         top
