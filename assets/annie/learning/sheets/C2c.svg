@@ -12,14 +12,14 @@
 <text x="37" y="148" font-size="15" textLength="507" lengthAdjust="spacingAndGlyphs">Start with FitCoupon. The pin is 6 mm across. Can you keep it steady?</text>
 <rect x="36" y="167" width="540" height="60" rx="6" fill="#E4F2EF"/>
 <g font-size="13" fill="#075E56" font-weight="700">
-<text x="49" y="188">TOTAL GAP</text><text x="239" y="188">THICKNESS</text><text x="429" y="188">SOLID MASS</text>
+<text x="49" y="188">TOTAL GAP</text><text x="239" y="188">THICKNESS</text><text x="429" y="188">BOTH SOLID MASSES</text>
 </g>
 <g font-size="16">
 <text x="49" y="211">0.2 to 0.4 mm</text><text x="239" y="211">at least 7.8 mm</text><text x="429" y="211">at most 4.80 g</text>
 </g>
 <g font-weight="700" font-size="16">
-<text x="67" y="261">A   /   Widen the hole</text>
-<text x="341" y="261">B   /   Thin the plate</text>
+<text x="158" y="261" text-anchor="middle">LargerBore / Wider hole</text>
+<text x="453" y="261" text-anchor="middle">SlimPlate / Thinner plate</text>
 </g>
 <g stroke="#182F3D" stroke-width="1.6" fill="#DFE8EE">
 <path d="M45 299H118V357H45ZM199 299H272V357H199ZM340 311H425V357H340ZM482 311H567V357H482Z"/>
@@ -35,13 +35,26 @@
 <text x="46" y="425" fill="#8E3F1A" textLength="512" lengthAdjust="spacingAndGlyphs">Side cuts, gaps exaggerated. The dashed strips show what comes off.</text>
 </g>
 <path d="M36 443H576" stroke="#98ACB1"/>
-<text x="37" y="469" font-size="13" fill="#047464" font-weight="700">1   BEFORE YOU CHECK</text>
-<text x="37" y="495" font-size="15" textLength="510" lengthAdjust="spacingAndGlyphs">Which would you send? Pick A, B, both or neither. Tell a partner why.</text>
-<path d="M37 524H574M37 650H574M37 730H574" stroke="#182F3D" fill="none"/>
-<text x="37" y="555" font-size="13" fill="#047464" font-weight="700">2   CHECK ALL THREE RULES</text>
-<text x="37" y="578" font-size="14" textLength="515" lengthAdjust="spacingAndGlyphs">Measure the hole. Subtract the pin diameter for the total gap. Check thickness.</text>
-<text x="37" y="600" font-size="14" textLength="521" lengthAdjust="spacingAndGlyphs">Choose Compare mass. Try Generic ABS at 1060 and 1040 kg/m³. Keep both results.</text>
-<text x="37" y="627" font-weight="700" font-size="14">A   LargerBore</text><text x="306" y="627" font-weight="700" font-size="14">B   SlimPlate</text>
+<text x="37" y="463" font-size="13" fill="#047464" font-weight="700">1   BEFORE YOU CHECK</text>
+<text x="37" y="484" font-size="15">Pick one cut, both or neither. Which rule might it break?</text>
+<path d="M37 510H574M37 730H574" stroke="#182F3D" fill="none"/>
+<text x="37" y="534" font-size="13" fill="#047464" font-weight="700">2   CHECK EACH GUIDE</text>
+<g font-size="14">
+<text x="37" y="554">Total gap = hole diameter minus pin diameter.</text>
+<text x="37" y="572">Compare mass. Use both ABS densities below. Circle any miss.</text>
+</g>
+<rect x="36" y="581" width="540" height="23" fill="#E4F2EF"/>
+<g font-weight="700" font-size="12">
+<text x="44" y="597">Guide</text>
+<text x="151" y="597">Gap (mm)</text>
+<text x="242" y="597">Thick (mm)</text>
+<text x="336" y="597" font-size="11">g at 1060 kg/m</text><text x="430" y="593" font-size="9">3</text>
+<text x="457" y="597" font-size="11">g at 1040 kg/m</text><text x="551" y="593" font-size="9">3</text>
+</g>
+<path d="M36 630H576M36 656H576M138 581V656M228 581V656M325 581V656M445 581V656" stroke="#738B94" stroke-width="0.8" fill="none"/>
+<g font-size="14" font-weight="700">
+<text x="44" y="622">LargerBore</text><text x="44" y="648">SlimPlate</text>
+</g>
 <text x="37" y="678" font-size="13" fill="#047464" font-weight="700">3   ANOTHER ORDER</text>
 <text x="37" y="701" font-size="15" textLength="514" lengthAdjust="spacingAndGlyphs">A new pin is 6.3 mm across. The same rules apply. Would you switch?</text>
 <text x="37" y="758" font-size="12" font-weight="700" textLength="491" lengthAdjust="spacingAndGlyphs">A drawing gives nominal sizes. How could a real pin prove you wrong?</text>

@@ -234,17 +234,17 @@
     },
     "edit_mass": {
       "title": "A solid with two estimates",
-      "observation": "For a {limit} g limit, the trial puts A {a} and B {b}.",
+      "observation": "A is {a}. B is {b}. The limit is {limit} g.",
       "action": "Which density fits your stock? Walls and infill matter too. Weigh a real print before promising a result."
     },
     "edit_mass_bore": {
       "title": "How much wiggle room?",
-      "observation": "For a {limit} g limit, the trial puts A {a} and B {b}.",
-      "action": "The trial hole is {diameter} mm across. Subtract your pin diameter. Would you accept that much play? Weigh the real print too."
+      "observation": "A is {a}. B is {b}. The limit is {limit} g.",
+      "action": "Subtract your pin diameter from {diameter} mm. How much play would you allow? Weigh a real print too."
     },
     "edit_mass_guide": {
       "title": "How much pin stays guided?",
-      "observation": "For a {limit} g limit, the trial puts A {a} and B {b}.",
+      "observation": "A is {a}. B is {b}. The limit is {limit} g.",
       "action": "The hole runs through {depth} mm. Is that enough length to guide your pin? Check the gap and weigh a real print."
     },
     "edit_margin": {
