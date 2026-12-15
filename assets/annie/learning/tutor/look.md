@@ -215,3 +215,28 @@ A = (0, 20, 8) and B = (20, 35, 8) mm. Global and Selection 1 give (+20, +15, 0)
 Record the prediction, the marks and arrows actually used, any help, the check and the learner’s explanation. Watching earns no credit. Correct after a hint is supported practice. An independent result needs a fresh case, the right endpoints and an explanation or gesture that distinguishes turning arrows from moving a mark. If a partner supplied the method, change the placement on a new copy and retry another time.
 
 </details>
+
+### A2f
+
+[Will the link reach?](../sheets/A2f.svg) · [Print one sheet](../output/pdf/will-the-link-reach.pdf) · [StepStand](../../../../examples/annie/StepStand.limo) · [PostEast](../../../../examples/annie/frames/PostEast.limo) · [PostWest](../../../../examples/annie/frames/PostWest.limo)
+
+**What to order.** The link is stiff. Its two end dots must meet two marked corners at once. Order by distance between the dots. Leave space for its ends and any mounting hardware as a separate design question. Start when the learner can find the same corner in two views. A1 or A2e can help. A2d can come before or after.
+
+**Point or act.** Cover the front picture. “I can join the dots with this short strip. Would you send it?” Let the learner point, move a finger or say that something is missing. An adult can cut the strips and open the two peepholes. Use one sheet so both pieces and pictures have the same enlargement. A finger span works too. Reveal the second view. Try the same strip on both. Which end would miss?
+
+**Wait for a prediction.** Ask for an order and a reason before opening Measure. “If I slide the strip up to reach the higher dot, what happens at the other end?” If they choose 7, let them trace four across and three up. Ask where a stiff strip can bend. If they choose 5 because the longer one always works, save that rule for the next order. If they measure the paper in millimeters, compare the dots with a paper link instead. The sheet is enlarged.
+
+**Show me.** On a copy of StepStand use Top → Measure → Vertices. At the front of the gap pick (13, 0, 5) and (17, 0, 8) mm. Plan shows 4 mm in global XY. Link shows 5 mm from point to point. Rise is 3 mm. Back restores the earlier view. A missed second pick keeps the first. Click a wrong corner again to remove it. The line checks the distance only. A strip with real thickness might hit the stand.
+
+**New order.** Hide this key. Both plans say 20 mm. “Can we use one order for both? What do you want to see?” A request for another view is a useful decision. In Top on each post assembly use Fit. Find the bottom right of the left top and the bottom left of the right top. Let the learner look from the side before deciding between 20, 25 or neither. Ask for a separate reason for each. Reopen Measure to check.
+
+<details>
+<summary>Partner check and a harder order</summary>
+
+PostEast goes from (27, 0, 10) to (39, 16, 10) mm. Its 12 and 16 mm steps give 20 mm with no rise. PostWest ends at (39, 16, 25). Its equal plan span and 15 mm rise give 25 mm. A 25 mm link overshoots on East. A 20 mm link falls short on West. A rotated block can change the signed local steps without changing either order.
+
+**Stretch.** Raise just the second mark by another 1 mm on paper. Can either stock link still join the dots exactly? Raising both marks by the same amount leaves both orders alone. Now try [HighPad](../../../../examples/annie/HighPad.limo). Does either paper link still work? With 4 across and 5 up, the link must exceed 5 mm. Measure gives about 6.403 mm. A learner can reject both pieces without calculating the length.
+
+**Record on R1.** Keep the first gesture, the missing information requested, the view and the decision after checking. A partner showing the slant is a demonstration. Repeating after a prompt is supported practice. Count independent transfer only on a fresh order when the learner chooses the evidence, predicts, checks and explains without the partner supplying the method. Keep any objection about mounting or clearance alongside the distance result.
+
+</details>

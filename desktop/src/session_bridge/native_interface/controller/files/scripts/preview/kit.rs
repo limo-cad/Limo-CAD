@@ -53,6 +53,8 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("rounding", "OpeningB.limo"),
     companion!("frames", "QuarterTurn.limo"),
     companion!("frames", "TwoStops.limo"),
+    companion!("frames", "PostEast.limo"),
+    companion!("frames", "PostWest.limo"),
     companion!(".", "CirclePage.limo"),
     companion!(".", "TwoScales.limo"),
     companion!(".", "WheelPage.limo"),
