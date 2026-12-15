@@ -38,7 +38,7 @@ pub(crate) enum Command {
     Close,
     Clear,
     SnapPoints,
-    WholeRim(usize),
+    ChangeAnchor(usize),
     MovePanel,
     Pin,
     Cam(cam::Action),
@@ -645,12 +645,12 @@ pub(crate) fn reduce(
             if !super::super::is_activation(&action.control.input) {
                 return Err("Activate a Measure control".into());
             }
-            if let Command::WholeRim(index) = command {
-                let (slot, rim) = whole_rim(world, state)
+            if let Command::ChangeAnchor(index) = command {
+                let (slot, target) = alternate_anchor(world, state)
                     .filter(|(slot, _)| slot == index)
-                    .ok_or("That point no longer identifies a full circle")?;
+                    .ok_or("This selection no longer identifies the same circle")?;
                 let mut state = world.resource_mut::<State>();
-                state.selections[slot] = rim;
+                state.selections[slot].target = target;
                 state.invalidate();
                 return Ok(json!({"changed": true}));
             }
@@ -705,7 +705,7 @@ pub(crate) fn reduce(
                 }
                 return Ok(result);
             }
-            if matches!(command, Command::WholeRim(_)) {
+            if matches!(command, Command::ChangeAnchor(_)) {
                 present(world, &action.context)?;
                 return queue(world, engine, bridge, &action.context);
             }
@@ -732,8 +732,22 @@ pub(crate) fn reduce(
 // A circle has a seam vertex. Its distance can legitimately differ from
 // the rim's. Keep the exact edge and occurrence supplied by the pick and
 // offer the change explicitly, even if the other end is already selected.
-fn whole_rim(world: &World, state: &State) -> Option<(usize, MeasurementSelection)> {
-    if state.filter != "geometry" {
+fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementTarget)> {
+    if !matches!(state.filter.as_str(), "geometry" | "edge") || state.selections.is_empty() {
+        return None;
+    }
+    let scene = native_viewport::interface_geometry(world).scene;
+    if let Some((slot, _)) = passage::strip(scene, &state.selections) {
+        let target = match state.selections[slot].target {
+            MeasurementTarget::Edge { edge_id } => MeasurementTarget::Center { edge_id },
+            MeasurementTarget::Center { edge_id } | MeasurementTarget::Vertex { edge_id, .. } => {
+                MeasurementTarget::Edge { edge_id }
+            }
+            _ => return None,
+        };
+        return Some((slot, target));
+    }
+    if state.filter != "geometry" || !scene.errors.is_empty() {
         return None;
     }
     state
@@ -746,10 +760,6 @@ fn whole_rim(world: &World, state: &State) -> Option<(usize, MeasurementSelectio
                 | MeasurementTarget::Center { edge_id } => edge_id,
                 _ => return None,
             };
-            let scene = native_viewport::interface_geometry(world).scene;
-            if !scene.errors.is_empty() {
-                return None;
-            }
             let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
             body.edges
                 .iter()
@@ -760,7 +770,7 @@ fn whole_rim(world: &World, state: &State) -> Option<(usize, MeasurementSelectio
                 target: MeasurementTarget::Edge { edge_id },
                 ..pick.clone()
             };
-            (!state.selections.contains(&rim)).then_some((index, rim))
+            (!state.selections.contains(&rim)).then_some((index, rim.target))
         })
 }
 

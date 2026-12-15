@@ -169,12 +169,15 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                         || matches!(second.target, MeasurementTarget::Edge { .. })
                         || matches!(first.target, MeasurementTarget::Body)
                             && matches!(second.target, MeasurementTarget::Body));
+                // A short strip can be narrower on screen than its label.
+                // Leave both endpoints visible until the value is requested.
+                let clear_path = hovered.is_none() && alternate_anchor(world, state).is_some();
                 let tracing_axis = matches!(hovered, Some(Guide::Delta(_)));
                 line(
                     a.as_vec3(),
                     b.as_vec3(),
                     accent,
-                    (!single_label || !tracing_axis).then(|| {
+                    (!clear_path && (!single_label || !tracing_axis)).then(|| {
                         format!(
                             "{prefix}{}",
                             readout::format_value(value, 1, state.units, state)

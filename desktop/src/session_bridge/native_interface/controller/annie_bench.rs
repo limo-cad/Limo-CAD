@@ -719,9 +719,31 @@ fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Response {
     card(key, None, &vars)
 }
 
-fn measured(targets: &[MeasurementSelection], report: &MeasurementReport) -> Response {
+fn measured(
+    world: &World,
+    targets: &[MeasurementSelection],
+    report: &MeasurementReport,
+) -> Response {
     if targets.len() == 2 && report.selections.len() == 2 {
         if let Some(d) = report.distance.filter(|d| d.is_finite()) {
+            let scene = native_viewport::interface_geometry(world).scene;
+            if let Some((slot, radius)) = super::super::passage::strip(scene, targets) {
+                let which = match targets[slot].target {
+                    MeasurementTarget::Vertex { .. } => Some(("strip_point", None)),
+                    MeasurementTarget::Center { .. } if d >= radius => {
+                        Some(("strip_center", Some(d - radius)))
+                    }
+                    MeasurementTarget::Edge { .. } => Some(("strip_rim", Some(d + radius))),
+                    _ => None,
+                };
+                if let Some((key, prediction)) = which {
+                    let mut vars = vec![("{distance}", mm(d)), ("{radius}", mm(radius))];
+                    if let Some(value) = prediction {
+                        vars.push(("{other}", mm(value)));
+                    }
+                    return card(key, None, &vars);
+                }
+            }
             return card("report_pair", None, &[("{distance}", mm(d))]);
         }
     }
@@ -1117,7 +1139,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     });
     let report = measured_pair
         .clone()
-        .or_else(|| last.map(|(t, r)| measured(t, r)))
+        .or_else(|| last.map(|(t, r)| measured(world, t, r)))
         .unwrap_or_else(|| simple("empty_report"));
     let history = history::for_annie(world, receipt)
         .map(|(t, s)| history_answer(t, s))

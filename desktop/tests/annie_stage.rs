@@ -3486,8 +3486,9 @@ fn standard_help_catalog() {
             "{} distinct tool entries from the native finder",
             titles.len()
         );
-        assert_eq!(titles.len(), 154);
-        assert_eq!(illustrated, 96);
+        let walks = limo_cad_help::guides::all().len();
+        assert_eq!(titles.len(), walks + limo_cad_help::lessons::ALL.len());
+        assert_eq!(illustrated, walks);
         t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);

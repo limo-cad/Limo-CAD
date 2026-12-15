@@ -1,8 +1,53 @@
 //! Is the picked circle an entrance? Use the same topological proof in
 //! Measure and in the local tutor, independently of the display mesh.
 use bevy::math::DVec3;
-use limo_cad_occt::measurement::MeasurementTarget;
+use limo_cad_occt::measurement::{MeasurementSelection, MeasurementTarget};
 use limo_cad_solid::{BodyDto, EdgeDto, Point3Dto};
+
+// The other edge must share the entrance plane, including its occurrence.
+// Only then does the center-minus-radius calculation hold.
+pub(super) fn strip(
+    scene: &limo_cad_solid::SolidSceneDto,
+    picks: &[MeasurementSelection],
+) -> Option<(usize, f64)> {
+    let [a, b] = picks else { return None };
+    if !scene.errors.is_empty() || a.body_id != b.body_id || a.occurrence_id != b.occurrence_id {
+        return None;
+    }
+    let body = scene.bodies.iter().find(|body| body.id == a.body_id)?;
+    let edge = |pick: &MeasurementSelection| {
+        let id = match pick.target {
+            MeasurementTarget::Edge { edge_id }
+            | MeasurementTarget::Center { edge_id }
+            | MeasurementTarget::Vertex { edge_id, .. } => edge_id,
+            _ => return None,
+        };
+        body.edges.iter().find(|edge| edge.id == id)
+    };
+    let (a, b) = (edge(a)?, edge(b)?);
+    let (slot, rim, side) = match (a.circle, b.circle) {
+        (Some(_), None) => (0, a, b),
+        (None, Some(_)) => (1, b, a),
+        _ => return None,
+    };
+    if !matches!(picks[1 - slot].target, MeasurementTarget::Edge { .. }) {
+        return None;
+    }
+    let radius = rim.circle?.radius;
+    if !radius.is_finite()
+        || radius <= 0.
+        || !body.faces.iter().any(|face| {
+            face.outer_shell == Some(true)
+                && face.plane.is_some()
+                && face.planar_inner_ring_edge_keys.contains(&rim.key)
+                && face.edge_keys.contains(&side.key)
+        })
+    {
+        return None;
+    }
+    channel(body, rim)?;
+    Some((slot, radius))
+}
 
 // Material across this planar face. No mesh estimates or claim about another depth.
 #[derive(Clone, Copy)]
