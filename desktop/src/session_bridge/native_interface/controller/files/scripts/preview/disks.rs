@@ -152,7 +152,7 @@ pub(super) fn paint(
         } else {
             format!("Position U {}", center - rule.half_width)
         };
-        format!("{field} mm\n{remaining} mm left\n{question}")
+        format!("{field} mm\nStrip {remaining} mm\n{question}")
     };
     widgets.text(
         world,

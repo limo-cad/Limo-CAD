@@ -247,6 +247,7 @@ fn synchronize_owned(
         .and_then(|s| s.editor.as_ref())
         .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
     let can_try = edit.is_some();
+    let views = edit.and_then(super::Editor::trial_views);
     let trial = edit
         .and_then(super::Editor::trial_lines)
         .map(<[String]>::to_vec);
@@ -266,7 +267,8 @@ fn synchronize_owned(
             * 16.
             + 6.
     };
-    let extra = trial.iter().flatten().map(|s| line_height(s)).sum::<f32>();
+    let extra = trial.iter().flatten().map(|s| line_height(s)).sum::<f32>()
+        + if views.is_some() { 60. } else { 0. };
     let scrolling = extra + content_height(&panel, width - 24.) > area.height as f32 - 84.;
     let inner = width - 24. - if scrolling { 24. } else { 0. };
     let height = (area.height as f32).min(content_height(&panel, inner) + extra + 84.);
@@ -457,6 +459,54 @@ fn synchronize_owned(
         )?;
     }
     let mut y = 12.;
+    if let Some(which) = views {
+        use super::trial::View;
+        let col = (inner - 6.) * 0.5;
+        for (changed, name, key, x) in [
+            (false, "Original solid", "original-solid", 0.),
+            (true, "Trial solid", "trial-solid", col + 6.),
+        ] {
+            let mut control = InterfaceControl::button(panel.kind.group(), name);
+            control.disabled = panel.busy;
+            control.selected = Some(which == if changed { View::Trial } else { View::Original });
+            widget(
+                world,
+                state,
+                &mut live_controls,
+                key,
+                body,
+                camera,
+                control,
+                node(x, y - state.scroll, col, 28.),
+                FeatureCommand::Control {
+                    form_id: panel.form_id,
+                    action: FeatureControl::TrialView(changed),
+                },
+                theme,
+                &assets,
+            )?;
+        }
+        y += 34.;
+        let value = match which {
+            View::Input => "Compare in place. Your edit stays open.",
+            View::Original => "Original · Choose Trial solid to apply",
+            View::Trial => "Trial view · Hide trial to edit",
+        };
+        label(
+            world,
+            state,
+            &mut live_labels,
+            "trial-view",
+            body,
+            camera,
+            value,
+            node(0., y - state.scroll, inner, 22.),
+            theme,
+            &assets,
+            true,
+        );
+        y += 26.;
+    }
     for (i, message) in trial.iter().flatten().enumerate() {
         let h = line_height(message);
         label(

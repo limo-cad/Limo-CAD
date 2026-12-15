@@ -14,33 +14,35 @@ pub(crate) fn hover_references(
     let mut state = world.remove_resource::<NativeFeature>().unwrap_or_default();
     let result = (|| {
         let Some(editor) = state.editor.as_mut().filter(|e| {
-            matches!(
-                e.pick_target,
-                Some(
-                    SolidField::Source
-                        | SolidField::StopFace
-                        | SolidField::Targets
-                        | SolidField::Path
-                        | SolidField::Guide
-                        | SolidField::AxisLine
-                        | SolidField::Edges
-                        | SolidField::FromPoint
-                        | SolidField::ToPoint
-                        | SolidField::PivotPoint
-                        | SolidField::HoleSupport
-                        | SolidField::HolePositions
-                        | SolidField::Cylinder
-                        | SolidField::Faces
-                        | SolidField::TargetBody
-                        | SolidField::ToolBodies
-                        | SolidField::FirstPlane
-                        | SolidField::SecondPlane
-                        | SolidField::AxisEdge
-                        | SolidField::DirectionEdge
-                        | SolidField::SecondDirectionEdge
-                        | SolidField::Bodies
+            !e.comparing()
+                && matches!(
+                    e.pick_target,
+                    Some(
+                        SolidField::Source
+                            | SolidField::StopFace
+                            | SolidField::Targets
+                            | SolidField::Path
+                            | SolidField::Guide
+                            | SolidField::AxisLine
+                            | SolidField::Edges
+                            | SolidField::FromPoint
+                            | SolidField::ToPoint
+                            | SolidField::PivotPoint
+                            | SolidField::HoleSupport
+                            | SolidField::HolePositions
+                            | SolidField::Cylinder
+                            | SolidField::Faces
+                            | SolidField::TargetBody
+                            | SolidField::ToolBodies
+                            | SolidField::FirstPlane
+                            | SolidField::SecondPlane
+                            | SolidField::AxisEdge
+                            | SolidField::DirectionEdge
+                            | SolidField::SecondDirectionEdge
+                            | SolidField::Bodies
+                    )
                 )
-            ) && !e.form.is_busy()
+                && !e.form.is_busy()
         }) else {
             return Ok(false);
         };
