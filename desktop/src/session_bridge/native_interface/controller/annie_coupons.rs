@@ -73,6 +73,7 @@ impl Plan {
         };
         if !scene.errors.is_empty()
             || !body.display_warnings.is_empty()
+            || !plate_extents(body, [w, h, DEPTH])
             || body.faces.iter().filter(|f| f.cylinder.is_some()).count() != 3
             || !points
                 .into_iter()
@@ -94,7 +95,7 @@ impl Plan {
             .into_iter()
             .map(|triangle| {
                 self.build(triangle)
-                    .map_err(|_| "I couldn’t verify all three through holes in both coupons.")
+                    .map_err(|_| "I couldn’t verify both plate sizes and all three through holes.")
             })
             .collect()
     }

@@ -380,8 +380,13 @@ fn plate_stock(width: f64, height: f64, depth: f64) -> Result<AppState, String> 
     )?;
     call(
         &engine,
-        "sketch_add_rectangle",
-        json!({"mode":"two_point","p1":{"x":0,"y":0},"p2":{"x":width,"y":height},"ctrl_held":false}),
+        // These are specified sizes. A pointer-style opposite corner can
+        // snap to a nearby grid point while leaving the bores in place.
+        "sketch_add_rectangle_locked",
+        json!({"mode":"two_point","anchor":{"x":0,"y":0},
+            "corner_hint":{"x":width,"y":height},
+            "width_text":annie_tutor::mm(width),"height_text":annie_tutor::mm(height),
+            "ctrl_held":false}),
     )?;
     call(&engine, "sketch_finish", json!({}))?;
     call(
@@ -392,7 +397,30 @@ fn plate_stock(width: f64, height: f64, depth: f64) -> Result<AppState, String> 
             "extent":{"type":"distance","distance":depth},"taper_angle_deg":0,"flip":false,"target_body_ids":[]
         }),
     )?;
+    let stock = engine.solid_scene_snapshot();
+    let [body] = stock.bodies.as_slice() else {
+        return Err("Expected one blank".into());
+    };
+    if !stock.errors.is_empty() || !plate_extents(body, [width, height, depth]) {
+        return Err("Check the outside dimensions of the blank".into());
+    }
     Ok(engine)
+}
+
+// Compare each opposing pair of finished planes with the specified stock.
+// Mesh bounds can lose precision and a valid hole needn't leave enough wall.
+fn plate_extents(body: &limo_cad_solid::BodyDto, size: [f64; 3]) -> bool {
+    size.into_iter().enumerate().all(|(axis, end)| {
+        [(-1., 0.), (1., end)].into_iter().all(|(sign, position)| {
+            body.faces
+                .iter()
+                .filter_map(|face| face.plane)
+                .any(|plane| {
+                    (plane.normal[axis] - sign).abs() < 1e-9
+                        && (plane.origin[axis] - position).abs() < 1e-6
+                })
+        })
+    })
 }
 
 fn drill(engine: &AppState, x: f64, y: f64, diameter: f64) -> Result<(), String> {
