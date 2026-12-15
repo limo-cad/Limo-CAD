@@ -295,7 +295,7 @@
     "edit_slid": {
       "title": "What moved?",
       "observation": "Both ends of the {diameter} mm hole went from {axis} {from} to {axis} {to} mm in the part.",
-      "action": "Where would a pin go now? Is there room for everything that rests on the plate?"
+      "action": "What has to line up here? Check what needs solid support at the new spot."
     },
     "edit_footprint": {
       "title": "Same amount, different place",
