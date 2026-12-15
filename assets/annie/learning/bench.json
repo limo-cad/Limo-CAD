@@ -61,6 +61,13 @@
     ],
     "contact_time": ["when does it touch", "when do they touch", "when does the slider touch", "when does it hit", "when should i stop the slider"],
     "last": [
+      "did i measure from the center",
+      "did i measure from the centre",
+      "where did the measurement start",
+      "where did the line start",
+      "did i pick the whole rim",
+      "why does it say vertex",
+      "was that the rim",
       "what did i measure",
       "my last measurement",
       "what was the measurement",
@@ -989,6 +996,26 @@
       "observation": "Measure found spans of {x} × {y} × {z} mm on Body {body}.",
       "action": "Make a box that size in the air. Would turning the part change the space it needs?"
     },
+    "report_seam": {
+      "title": "A point on the circle",
+      "observation": "Measure found a vertex where the circle starts and ends. It recorded a single point.",
+      "action": "Did you want the distance from that spot? For the full circle, set Pick to Edges and pick the rim."
+    },
+    "report_vertex": {
+      "title": "One end of an edge",
+      "observation": "Measure recorded a vertex. It gives the location of a point.",
+      "action": "For the length along the edge, choose Pick → Edges. For a straight distance between corners, choose Vertices and pick both."
+    },
+    "report_center": {
+      "title": "The center of the circle",
+      "observation": "Measure snapped to the middle. That is useful for locating a hole or lining up an axle.",
+      "action": "Would you start there to check how much material is left? Try Pick → Edges, then pick the rim and a side."
+    },
+    "report_arc_center": {
+      "title": "The center of a curve",
+      "observation": "Measure found a center point. That alone cannot tell me whether there’s a hole.",
+      "action": "Pick the curved edge in Measure. Look for its radius and trace where the curve actually goes."
+    },
     "report_edge": {
       "title": "Last check · edge",
       "observation": "On Body {body}, Measure followed one edge for {length} mm.",
@@ -1620,6 +1647,10 @@
     "print_mass": "explain",
     "report_body": "rest",
     "report_face": "rest",
+    "report_seam": "curious",
+    "report_vertex": "curious",
+    "report_center": "curious",
+    "report_arc_center": "curious",
     "report_edge": "rest",
     "report_circle": "rest",
     "strip_point": "curious",

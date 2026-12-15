@@ -16,6 +16,9 @@ mod bench;
 mod panel;
 pub(super) use bench::hinge_copy;
 pub(crate) use bench::Local;
+pub(super) fn reviewing_measurement(world: &World) -> bool {
+    bench::reviewing_measurement(world)
+}
 pub(crate) fn answering_edit(world: &World) -> bool {
     bench::answering_edit(world)
 }
