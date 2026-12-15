@@ -1,6 +1,7 @@
 {
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "routes": {
+    "head_change": ["thicker head", "what if i thicken the head", "if i make the head thicker", "will the stem get shorter", "will the pin get longer", "what controls the stem", "why did the stem shrink", "what sets the stem length", "which length stays the same"],
     "stem": ["stem length", "how long is the stem", "how long is this stem", "how much sticks out", "how far does the pin reach", "how much goes in", "under the head", "length below the head", "head thickness", "how long is this pin", "shaft length", "exposed length"],
     "pin_spacing": [
       "will both pins fit", "can both pins fit", "why does my lid jam", "why does the lid jam",
@@ -193,15 +194,30 @@
     ]
   },
   "cards": {
+    "head_together": {
+      "title": "Which end stays put?",
+      "observation": "Both steps grow the same way. Step {step} makes a {head} mm head. The other reaches {overall} mm from the same plane.",
+      "action": "I’d expect a thicker head to cover more of the {stem} mm stem. Trace the head, add a little on a copy and measure. Does the tip move?"
+    },
+    "head_apart": {
+      "title": "Start at the meeting point",
+      "observation": "Step {step} grows the head {head} mm one way. The stem goes {stem} mm the other way. They meet at the shoulder.",
+      "action": "I’d expect a thicker head to leave the stem alone. Trace the head and try it on a copy. Does the whole pin still measure {overall} mm?"
+    },
+    "head_unknown": {
+      "title": "Which end is fixed?",
+      "observation": "I can measure the stem. I can’t tell from these steps where a thicker head would put the shoulder.",
+      "action": "In Measure choose History. Check the start plane and direction. Try changing only the head on a copy, then measure and undo."
+    },
     "post_circle": {
       "title": "A complete circle",
       "observation": "This rim is {diameter} mm across. I get {overall} mm end to end and {stem} mm from the shoulder to the tip.",
-      "action": "The head takes {head} mm. If it rests on the rim, which length belongs in a depth check?"
+      "action": "The head takes {head} mm. How much can enter? Ask “Thicker head?” to explore an edit."
     },
     "stem": {
       "title": "Start at the shoulder",
       "observation": "I measured {overall} mm end to end. The wide head takes {head} mm. That leaves {stem} mm from the shoulder to the tip.",
-      "action": "If the head sits flat on the rim, compare that stem with the guide depth. Which end do you expect to see?"
+      "action": "If the head sits flat, compare the stem with the guide depth. What would change? Ask “Thicker head?”"
     },
     "need_stem": {
       "title": "Where would the head rest?",

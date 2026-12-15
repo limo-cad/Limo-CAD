@@ -16,6 +16,21 @@ Use [StraightPin](StraightPin.limo) and [ShoulderPin](ShoulderPin.limo) unchange
 
 The matching [straight](StraightPin.3mf) and [shoulder](ShoulderPin.3mf) meshes are for preview. Use the [paper pieces](../../../assets/annie/learning/output/pdf/what-stops-the-pin.pdf) for the activity.
 
+## Same pin, different decision
+
+Open [ShoulderPin](ShoulderPin.limo) and [FixedShoulder](FixedShoulder.limo) on separate tabs. Choose one for a handle that can get thicker while its tip still reaches the far side of a 7.5 mm plate. Both fit the same paper outline today. Mark your choice before looking at their steps.
+
+1. Measure a circular edge. Choose **History**. Read the start and end of the join. Follow **Needs** to Extrude1. In which direction does the head grow?
+2. On copies edit just Extrude1 from 2 to 3 mm. Measure a face again. Check both stem and overall. Undo before trying a different edit.
+3. Add a rule that the whole pin must fit a 9.5 mm deep box. Can the same solution work? Try drawing a seat that changes the problem.
+
+<details>
+<summary>Compare after predicting</summary>
+
+ShoulderPin builds both lengths from the back. The tip stays at Z 9.5 while the shoulder moves to Z 3. That leaves 6.5 mm to enter the plate. FixedShoulder puts zero at the meeting plane. It grows the head to Z −3 and the stem to Z 7.5. The 7.5 mm reach survives but the pin now needs 10.5 mm of box depth. Neither meets both rules with the thicker head and a flat seat.
+
+</details>
+
 ## One clue at a time
 
 1. Start underneath each part with **−Z**. Measure a circular edge. Which files can you rule out so far? Show where one tip of a compass would go and where the other one would go.

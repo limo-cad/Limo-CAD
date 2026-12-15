@@ -199,7 +199,7 @@
   },
   {
     "id": "measure_stem",
-    "questions": ["shoulder pin", "stem length", "how long is the stem", "how much sticks out", "shaft length", "how far does the pin reach", "head thickness", "under the head", "exposed length", "length below the head"],
+    "questions": ["shoulder pin", "thicker head", "what controls the stem", "stem length", "how long is the stem", "how much sticks out", "shaft length", "how far does the pin reach", "head thickness", "under the head", "exposed length", "length below the head"],
     "group": "Solid",
     "title": "Measure a shoulder pin",
     "goal": "Find how far the narrow end reaches when the wide head seats flat.",
@@ -209,9 +209,9 @@
       "ShoulderPin measures 9.5 mm overall. Its 2 mm head stays outside. Its 7.5 mm stem reaches 0.25 mm past the guide. Around follows the rim."
     ],
     "fix": "Clear extra picks. Select a face, away from snaps. For a drilled or rounded part, check the actual seat and tip separately. Close Measure to return.",
-    "change": "In ShoulderPin both extrusions start together. Try 9 mm for Extrude2 on a copy, measure and undo. Where do you predict the tip will stop?",
+    "change": "Choose History. Follow Needs to Extrude1. Compare the arrows with FixedShoulder on the last B5g card. Try 3 mm heads on copies. Which stem stays put?",
     "art": "measure_stem",
-    "answer": "Now 9 − 2 leaves 7 mm. The tip is 0.25 mm inside if the head seats flat. A real fit also depends on width, tolerances and the seat."
+    "answer": "ShoulderPin builds both steps from the back. Its stem drops to 6.5 mm. FixedShoulder grows the head away from the stem. It keeps 7.5 mm. Measure and undo."
   },
   {
     "id": "measure_precision",

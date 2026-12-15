@@ -218,6 +218,7 @@ pub(super) struct Answers {
     pick: Response,
     report: Response,
     stem: Option<Response>,
+    head_change: Option<(u64, Response)>,
     measured_pair: Option<Response>,
     revisit: Option<measure::Revisit>,
     display: Option<Response>,
@@ -425,6 +426,7 @@ impl Answers {
                 }
                 Query::Lesson("rim_step") => self.rim_step.is_some(),
                 Query::Lesson("cut_end") => self.cut_end.is_some(),
+                Query::Lesson("head_change") => self.head_change.is_some(),
                 Query::Lesson("history" | "missing") => self.trace.is_some(),
                 _ => false,
             }
@@ -498,6 +500,17 @@ impl Answers {
             Query::Lesson("picked" | "part" | "browser") => self.pick.clone(),
             Query::Lesson("last") => self.report.clone(),
             Query::Lesson("stem") => self.stem.clone().unwrap_or_else(|| simple("need_stem")),
+            Query::Lesson("head_change") => self
+                .head_change
+                .as_ref()
+                .map(|(_, answer)| answer.clone())
+                .unwrap_or_else(|| {
+                    simple(if self.stem.is_some() {
+                        "head_unknown"
+                    } else {
+                        "need_stem"
+                    })
+                }),
             Query::Lesson("pin_spacing") => self
                 .measured_pair
                 .clone()
@@ -617,6 +630,78 @@ fn rim_in_history(
     Some((id.0, response))
 }
 
+// Only predict for two straight extrusions whose signed travel agrees
+// with the measured back, shoulder and tip. A matching length alone can
+// belong to a different feature, a different plane or even another body.
+fn thicker_head(
+    world: &World,
+    receipt: &DocumentReceipt,
+    tree: &FeatureTree,
+    links: &limo_cad_sketch::HistoryLinks,
+    answers: &Answers,
+) -> Option<(u64, Response)> {
+    use bevy::math::DVec3;
+    use limo_cad_sketch::HistorySetting;
+    use limo_cad_solid::ExtrudeOperation::{Join, NewBody};
+    answers.stem.as_ref()?;
+    let pick = if let Some(selection) = &answers.selection {
+        selection
+    } else {
+        let ([p], _) = annie_live::last_report(world, receipt)? else {
+            return None;
+        };
+        p
+    };
+    let pin = super::super::passage::Shoulder::read(
+        native_viewport::interface_geometry(world).scene,
+        pick,
+    )?;
+    let join = *links.last_active_writer.get(&pick.body_id)?;
+    let travel = |id, op| {
+        let setting = *links.settings.get(&id)?;
+        let HistorySetting::Extrude { operation, .. } = setting else {
+            return None;
+        };
+        let f = tree.features.iter().find(|f| f.id == id)?;
+        (operation == op && !f.suppressed && f.status == FeatureStatus::Ok)
+            .then(|| setting.origin_travel().map(DVec3::from_array))?
+    };
+    let stem_move = travel(join, Join)?;
+    let mut sources = links
+        .inputs
+        .get(&join)?
+        .iter()
+        .filter_map(|&id| travel(id, NewBody).map(|v| (id, v)));
+    let (first, head_move) = sources.next()?;
+    if sources.next().is_some() {
+        return None;
+    }
+    let [[seat, tip], _, [back, _]] = pin.spans();
+    let axis = (tip - seat).try_normalize()?;
+    let end = axis * tip.dot(axis);
+    let shoulder = axis * seat.dot(axis);
+    let base = axis * back.dot(axis);
+    let same = |a: DVec3, b: DVec3| a.distance(b) <= 1e-6;
+    if !same(stem_move, end) {
+        return None;
+    }
+    let key = if same(base, DVec3::ZERO) && same(head_move, shoulder) {
+        "head_together"
+    } else if same(shoulder, DVec3::ZERO) && same(head_move, base) {
+        "head_apart"
+    } else {
+        return None;
+    };
+    let step = tree.features.iter().position(|f| f.id == first)? + 1;
+    let vars = [
+        ("{step}", step.to_string()),
+        ("{head}", mm(pin.head)),
+        ("{stem}", mm(pin.stem)),
+        ("{overall}", mm(pin.head + pin.stem)),
+    ];
+    Some((first.0, card(key, answers.pick.text.body_id, &vars)))
+}
+
 // Ask here uses only the engine's direct order links. A feature can depend
 // on a body and still leave a particular dimension of that body unchanged.
 fn trace_history(
@@ -706,6 +791,7 @@ fn trace_history(
     let chosen = selected.and_then(|id| tree.features.iter().find(|f| f.id.0 == id));
     let stopped = tree.features.get(tree.rollback_index);
     if failed.is_none() && stopped.is_none() {
+        answers.head_change = thicker_head(world, receipt, tree, &links, answers);
         answers.rim_step = rim_in_history(world, receipt, tree, &links, answers);
         if let Some((id, answer)) = answers.rim_step.as_ref().filter(|_| chosen.is_none()) {
             answers.trace = Some(*id);
@@ -1337,6 +1423,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         rim_step: None,
         measured_pair,
         stem: None,
+        head_change: None,
         revisit,
         report,
         gap: compare_rim(world, receipt, &mut trial),
@@ -2338,6 +2425,9 @@ pub(super) fn act(
                 .map(|i| i.query);
             let feature = match reply {
                 Some(Query::Lesson("cut_end")) => answers.cut_end.as_ref().map(|(id, _)| *id),
+                Some(Query::Lesson("head_change")) => {
+                    answers.head_change.as_ref().map(|(id, _)| *id)
+                }
                 Some(Query::Lesson("rim_step" | "measured_step")) => {
                     answers.rim_step.as_ref().map(|(id, _)| *id)
                 }

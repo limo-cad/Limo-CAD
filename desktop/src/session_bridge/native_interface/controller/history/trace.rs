@@ -334,22 +334,36 @@ fn short(name: &str, limit: usize) -> String {
 // original sketch plane or on a face, and its direction can be reversed.
 fn shoulder_note(pin: passage::Shoulder, setting: HistorySetting) -> Option<&'static str> {
     use limo_cad_solid::{ExtrudeExtent, ExtrudeOperation};
-    let HistorySetting::Extrude(
-        ExtrudeOperation::NewBody | ExtrudeOperation::Join,
-        ExtrudeExtent::Distance { distance },
-    ) = setting
+    let HistorySetting::Extrude {
+        operation: ExtrudeOperation::NewBody | ExtrudeOperation::Join,
+        extent: ExtrudeExtent::Distance { distance },
+        ..
+    } = setting
     else {
         return None;
     };
     let [stem, head, overall] =
-        [pin.stem, pin.head, pin.stem + pin.head].map(|d| (distance - d).abs() <= 1e-6);
-    Some(match (stem,head,overall) {
-        (false,false,true) => "This distance matches the whole pin. Where does the extrusion start? Check Needs for the head thickness.",
-        (false,true,false) => "This matches the head. If the tip stays put, would a thicker head leave more stem or less? Check Used by.",
-        (true,false,false) => "This matches the stem. Does it start on the shoulder? Check the sketch plane and direction before editing.",
-        (true,true,_) => "Head and stem have the same length. Check which profile this step uses. Compare their diameters.",
+        [pin.stem, pin.head, pin.stem + pin.head].map(|d| (distance.abs() - d).abs() <= 1e-6);
+    Some(match (stem, head, overall) {
+        (false, false, true) => "This distance matches the whole pin. Follow Needs to the head. Do the two steps go the same way?",
+        (false, true, false) => "This matches the head. Which end would move if it grew thicker? Follow Used by to compare directions.",
+        (true, false, false) => "This matches the stem. Follow Needs to the head. Do they grow apart from a shared plane?",
+        (true, true, _) => "Head and stem have the same length. Follow Needs. Which profile is wider?",
         _ => return None,
     })
+}
+
+fn support(plane: limo_cad_core::PlaneRef) -> &'static str {
+    use limo_cad_core::{OriginPlane, PlaneRef};
+    match plane {
+        PlaneRef::OriginPlane { plane } => match plane {
+            OriginPlane::Xy => "XY",
+            OriginPlane::Xz => "XZ",
+            OriginPlane::Yz => "YZ",
+        },
+        PlaneRef::PlanarFace { .. } => "Body face",
+        PlaneRef::DatumPlane { .. } => "Datum plane",
+    }
 }
 
 fn setting_text(setting: HistorySetting) -> String {
@@ -358,7 +372,11 @@ fn setting_text(setting: HistorySetting) -> String {
         HistorySetting::Sketch {
             entities,
             constraints,
-        } => format!("Entities {entities} · Constraints {constraints}"),
+            plane,
+        } => format!(
+            "Entities {entities} · Constraints {constraints}\nSketch on {}",
+            support(plane)
+        ),
         HistorySetting::Hole {
             diameter,
             extent,
@@ -376,7 +394,12 @@ fn setting_text(setting: HistorySetting) -> String {
             }
             value
         }
-        HistorySetting::Extrude(operation, extent) => {
+        HistorySetting::Extrude {
+            operation,
+            extent,
+            plane,
+            ..
+        } => {
             let op = match operation {
                 ExtrudeOperation::NewBody => "New body",
                 ExtrudeOperation::Join => "Join",
@@ -393,7 +416,20 @@ fn setting_text(setting: HistorySetting) -> String {
                 ExtrudeExtent::ThroughAll => "Through all".into(),
                 ExtrudeExtent::ToFace { .. } => "To face".into(),
             };
-            format!("{op} · {length}")
+            let mut value = format!("{op} · {length}");
+            if let Some(plane) = plane.filter(|_| value.chars().count() <= 29) {
+                let start = support(plane);
+                if let Some(travel) = setting.origin_travel() {
+                    if let Some(i) = travel.iter().position(|v| *v != 0.) {
+                        let axis = ["X", "Y", "Z"][i];
+                        let to = travel[i];
+                        value.push_str(&format!("\nFrom {start} · {axis} 0 → {to} mm"));
+                    }
+                } else {
+                    value.push_str(&format!("\nSketch on {start}"));
+                }
+            }
+            value
         }
         HistorySetting::Revolve { degrees } => format!("Turn {degrees}°"),
         HistorySetting::Fillet { radius } => format!("Radius {radius} mm"),
