@@ -945,6 +945,26 @@ fn synchronize_owned(
             theme,
             &assets,
         )?;
+        if let Some(lines) = location_lines(&panel, row.field) {
+            for (i, line) in lines.iter().enumerate() {
+                let h = location_height(line, inner);
+                label(
+                    world,
+                    state,
+                    &mut live_labels,
+                    &format!("hole-location-{i}"),
+                    body,
+                    camera,
+                    line,
+                    node(0., y - state.scroll, inner, h),
+                    theme,
+                    &assets,
+                    i == 2,
+                );
+                y += h;
+            }
+            y += 4.;
+        }
         if let Some(error) = &row.error {
             label(
                 world,
@@ -1779,6 +1799,18 @@ fn field_pitch(kind: super::SolidFormKind) -> f32 {
     }
 }
 
+fn location_lines(panel: &super::FeaturePanel, field: super::SolidField) -> Option<&[String; 3]> {
+    match field {
+        super::SolidField::HolePositionV(_) => panel.hole_location.as_ref(),
+        _ => None,
+    }
+}
+
+fn location_height(line: &str, inner: f32) -> f32 {
+    let cols = (inner / 7.).floor().max(12.) as usize;
+    18. * line.chars().count().div_ceil(cols) as f32
+}
+
 fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
     let mut height = 24. + panel.notes.iter().map(|s| note_height(s)).sum::<f32>();
     for row in panel.fields.iter().filter(|row| row.visible) {
@@ -1832,6 +1864,9 @@ fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
             if let Field::Choice { options, .. } = &row.value {
                 height += options.len() as f32 * 30.;
             }
+        }
+        if let Some(lines) = location_lines(panel, row.field) {
+            height += lines.iter().map(|s| location_height(s, inner)).sum::<f32>() + 4.;
         }
         if visible_error(panel, row).is_some() {
             height += 42.;

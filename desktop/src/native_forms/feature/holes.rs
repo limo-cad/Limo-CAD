@@ -719,6 +719,44 @@ impl SolidForm {
             ("solid_hole", json!(hole))
         })
     }
+    /// Coordinates in the source part, before an assembly occurrence is placed.
+    /// Resolve the selected point on the same (possibly saved) plane as the cut.
+    pub(crate) fn hole_location(&self, model: &FormModel<'_>) -> Option<[String; 3]> {
+        let f = self.hole.as_ref()?;
+        let id = f.selected?;
+        let p = f.positions.iter().find(|p| p.id == id)?;
+        let plane = self.hole_basis(model)?;
+        let uv = if let Some(link) = &p.reference {
+            reference_position(link, model, plane).ok()?
+        } else {
+            [p.uv[0].evaluate(model).ok()?, p.uv[1].evaluate(model).ok()?]
+        };
+        let center = plane.to_3d(uv);
+        if !center.into_iter().all(f64::is_finite) {
+            return None;
+        }
+        let units = model.document.settings.units;
+        let unit = match units {
+            UnitSystem::Mm => "mm",
+            UnitSystem::In => "in",
+            UnitSystem::Cm => "cm",
+        };
+        let xyz = |point: [f64; 3]| {
+            let [x, y, z] = point.map(|v| MeasurementInput::display_length(v, units));
+            format!("X {x}   Y {y}   Z {z}")
+        };
+        let axis = |d| Self::aligned_axis(d).map(|(_, name, sign)| format!("{sign}{name}"));
+        let directions = match (axis(plane.u), axis(plane.v)) {
+            (Some(u), Some(v)) => format!("U → {u}    V → {v}"),
+            _ => "U and V follow the plane".to_owned(),
+        };
+        Some([
+            format!("Part ({unit})    {directions}"),
+            format!("Zero ≈ {}", xyz(plane.origin)),
+            format!("Start ≈ {}", xyz(center)),
+        ])
+    }
+
     pub(crate) fn hole_guide(
         &self,
         model: &FormModel<'_>,
@@ -750,7 +788,7 @@ impl SolidForm {
         };
         Some((r, basis, depth))
     }
-    pub(crate) fn hole_start_text(origin: [f64; 3], direction: [f64; 3]) -> Option<String> {
+    fn aligned_axis(direction: [f64; 3]) -> Option<(usize, &'static str, &'static str)> {
         let axis = direction.iter().position(|v| v.abs() > 0.999999999)?;
         if direction
             .iter()
@@ -761,6 +799,11 @@ impl SolidForm {
         }
         let name = ["X", "Y", "Z"][axis];
         let sign = if direction[axis] > 0. { "+" } else { "−" };
+        Some((axis, name, sign))
+    }
+
+    pub(crate) fn hole_start_text(origin: [f64; 3], direction: [f64; 3]) -> Option<String> {
+        let (axis, name, sign) = Self::aligned_axis(direction)?;
         let x = origin[axis];
         let reading = if x.to_string().len() <= 9 {
             x.to_string()
