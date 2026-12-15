@@ -98,17 +98,16 @@ impl Shoulder {
         {
             return None;
         }
-        match pick.target {
-            MeasurementTarget::Face { face_id } if body.faces.iter().any(|f| f.id == face_id) => (),
-            MeasurementTarget::Edge { edge_id }
-                if body
-                    .edges
-                    .iter()
-                    .any(|e| e.id == edge_id && e.circle.is_some_and(|c| c.closed)) =>
-            {
-                ()
-            }
-            _ => return None,
+        let selected = match pick.target {
+            MeasurementTarget::Face { face_id } => body.faces.iter().any(|f| f.id == face_id),
+            MeasurementTarget::Edge { edge_id } => body
+                .edges
+                .iter()
+                .any(|e| e.id == edge_id && e.circle.is_some_and(|c| c.closed)),
+            _ => false,
+        };
+        if !selected {
+            return None;
         }
         let seat = body
             .faces
