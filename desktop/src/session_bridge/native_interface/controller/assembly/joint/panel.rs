@@ -205,6 +205,22 @@ fn gap_line(e: &Editor, invalid: Option<&str>) -> String {
                 )
             } else if pair.below_clearance {
                 "A–B · no measurable gap or overlap in this pose".into()
+            } else if let Some(axis) = super::gap_axis(pair) {
+                let bounds = format!(
+                    "Model {} ≈ {} to {} mm",
+                    axis.name,
+                    reading(axis.low),
+                    reading(axis.high)
+                );
+                let detail = if bounds.len() > 43 {
+                    format!("Along model {}", axis.name)
+                } else {
+                    bounds
+                };
+                format!(
+                    "A–B gap ≈ {} mm · this pose only\n{detail}",
+                    reading(pair.minimum_clearance_mm)
+                )
             } else {
                 format!(
                     "A–B minimum gap ≈ {} mm · this pose only",

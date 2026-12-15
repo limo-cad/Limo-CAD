@@ -1305,6 +1305,20 @@ fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
             }
         }
     };
+    let entry = if let (GapState::Clear(_), Some(axis)) = (&joint.result, joint.axis) {
+        vars.extend([
+            ("{axis}", axis.name.to_string()),
+            ("{low}", reading(axis.low)),
+            ("{high}", reading(axis.high)),
+        ]);
+        if joint.angle.is_some() {
+            "swing_axis"
+        } else {
+            "pose_axis"
+        }
+    } else {
+        entry
+    };
     let why = if matches!(joint.result, GapState::Disabled | GapState::Invalid) {
         "pose_reference"
     } else {
