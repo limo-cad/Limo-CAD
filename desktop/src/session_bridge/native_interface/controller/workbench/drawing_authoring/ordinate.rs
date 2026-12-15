@@ -39,8 +39,13 @@ impl Reading {
 impl Editor {
     pub(super) fn ordinate(&self, state: &Workbench) -> Option<Reading> {
         let stamp = self.stamp.as_ref()?;
-        let (revision, sheet, _) = state.paper_key.as_ref()?;
-        if stamp.revision != *revision
+        // The paper key tracks geometry. A dimension edit advances only
+        // the document receipt, which also identifies its current owner.
+        let (_, sheet, _) = state.paper_key.as_ref()?;
+        let (receipt, document) = state.paper_document.as_ref()?;
+        if stamp.revision != receipt.revision
+            || stamp.owner != receipt.owner
+            || document.active_sheet_id != Some(stamp.sheet_id)
             || stamp.sheet_id != sheet.id
             || self.dirty()
             || self.drag.is_some()
