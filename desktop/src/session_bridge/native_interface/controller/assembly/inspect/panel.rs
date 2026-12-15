@@ -258,22 +258,45 @@ pub(in super::super) fn preview(
     p.text("sample-time", &at, (10., 66., width - 20., 18.), 10.);
     comparison(p, s, 90., width, false, showing)?;
     let mut foot = 190.;
-    let extreme = match s.viewing {
-        Some(Sample::Extreme(i)) => s.swept.as_ref().and_then(|r| r.events.get(i)),
-        _ => None,
-    };
-    if let Some(event) = extreme.filter(|e| showing.is_some() && showing == e.extreme_time_seconds)
-    {
-        let at = format!(
-            "O{}/B{} ↔ O{}/B{} · {}",
-            event.occurrence_a.0,
-            event.body_a.0,
-            event.occurrence_b.0,
-            event.body_b.0,
-            sampled_extreme(event)
+    let chosen = s
+        .swept
+        .as_ref()
+        .filter(|_| !s.stop_first)
+        .and_then(|report| {
+            let i = s
+                .review_pair
+                .or_else(|| (report.events.len() == 1).then_some(0))?;
+            let event = report.events.get(i)?;
+            Some((
+                i,
+                event,
+                event.extreme_time_seconds?,
+                report.events.len() > 1,
+            ))
+        });
+    if let Some((i, event, time, multiple)) = chosen {
+        let pair = format!(
+            "O{}/B{} ↔ O{}/B{}",
+            event.occurrence_a.0, event.body_a.0, event.occurrence_b.0, event.body_b.0
         );
-        p.text("sample-extreme", &at, (10., foot, width - 20., 36.), 11.);
-        foot += 38.;
+        if multiple {
+            p.text("review-pair", &pair, (10., foot, width - 20., 20.), 10.);
+            foot += 22.;
+        }
+        let caption = format!("{} at {time:.4} s", sampled_extreme(event));
+        let name = format!("Show {caption} for {pair}");
+        p.button(
+            ("review-extreme", &name, Some(&caption)),
+            Command::ViewSample {
+                generation: s.swept_generation,
+                target: Sample::Extreme(i),
+            },
+            (10., foot, width - 20., 28.),
+            None,
+            (false, showing.map(|t| t == time)),
+            Field::None,
+        )?;
+        foot += 34.;
     }
     p.text(
         "sample-note",

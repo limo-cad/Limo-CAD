@@ -280,11 +280,11 @@
     "Two visits. The longer run spans 0.12 s. Time away can’t count. Try a pause on Slide back until 0.675 s. What must move faster to finish by 1 s?"
   ],
   "D1b": [
-    "The reader needs a gap of 0.80 mm or less at least once. Never go below 0.50 mm. Point to where you would turn the card back. Can it go too far without touching?",
+    "Get within 0.80 mm once. Never go below 0.50 mm. A bar shows the slide setting in one picture. Can a turn hide between pictures?",
     "Open A, B or C. In Assembly → Inspect, set 0.80 mm. Leave Stop at first off. Try Swept study at 10, then 20 samples per second. Which trip would you choose?",
-    "Quiet at 10? Point to the skipped key. Would 30 catch it? Try Sweep at 20 Hz. For a larger gap, raise the search limit to 1.10 mm.",
+    "Point at the shortest bar at 30 Hz. Could the slide go lower? Try 60. To check the gap between the parts, use Inspect.",
     "At 0.55 s, A leaves just 0.25 mm. B reaches 0.65 mm and turns. C stays 0.90 mm away. B works for this rule. Check all the turns in Motion. Did you choose it for that reason?",
-    "Try D with a 0.80 mm limit at 20. Its report looks like C’s. Are they the same? Pick a time to look at before you try another rate. You can disagree.",
+    "Compare D with C at 20 Hz and 0.80 mm. Both quiet. Same trip? Predict a better check before trying a rate on D. Verify in Inspect.",
     "At 40 samples per second, D leaves 0.50 mm at 0.525 s. That just counts. C never gets close enough. If the order said more than 0.50 mm, would D still work?"
   ],
   "D1": [
