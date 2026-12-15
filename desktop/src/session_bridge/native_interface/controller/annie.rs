@@ -25,6 +25,9 @@ pub(crate) fn answering_edit(world: &World) -> bool {
 pub(super) fn answering_joint(world: &World) -> bool {
     bench::answering_joint(world)
 }
+pub(super) fn answering_stock(world: &World) -> bool {
+    bench::answering_stock(world)
+}
 pub(super) fn answering_paper(world: &World) -> bool {
     bench::answering_paper(world)
 }
