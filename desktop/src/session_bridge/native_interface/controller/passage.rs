@@ -4,6 +4,27 @@ use bevy::math::DVec3;
 use limo_cad_occt::measurement::{MeasurementSelection, MeasurementTarget};
 use limo_cad_solid::{BodyDto, EdgeDto, Point3Dto};
 
+/// Position of a rim along the saved drilling direction, in part coordinates.
+/// Cross products distinguish same-size neighbours and a tilted cutting axis.
+pub(super) fn along_bore(
+    rim: [f64; 3],
+    normal: [f64; 3],
+    center: [f64; 3],
+    direction: [f64; 3],
+) -> Option<f64> {
+    let axis = DVec3::from_array(direction).try_normalize()?;
+    let offset = DVec3::from_array(rim) - DVec3::from_array(center);
+    let travel = offset.dot(axis);
+    (offset.cross(axis).length() <= 1e-6
+        && DVec3::from_array(normal)
+            .try_normalize()?
+            .cross(axis)
+            .length()
+            <= 1e-6
+        && travel >= -1e-6)
+        .then_some(travel)
+}
+
 // The other edge must share the entrance plane, including its occurrence.
 // Only then does the center-minus-radius calculation hold.
 pub(super) fn strip(

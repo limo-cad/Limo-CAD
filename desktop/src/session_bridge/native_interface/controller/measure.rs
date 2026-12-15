@@ -294,6 +294,41 @@ impl State {
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
+fn ordinary_pick(state: &State) -> bool {
+    state.report.is_some()
+        && state.fit.is_none()
+        && state.cam.is_none()
+        && state.rim_trace.is_none()
+        && matches!(state.selections.as_slice(), [p] if matches!(p.target,MeasurementTarget::Body|MeasurementTarget::Edge{..}|MeasurementTarget::Face{..}))
+}
+
+pub(super) fn history_pick(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+    body: BodyId,
+) -> Option<(MeasurementSelection, String)> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref() != Some(&receipt.owner)
+        || receipt.revision != state.revision
+        || !ordinary_pick(state)
+    {
+        return None;
+    }
+    let selection = state.selections.first().filter(|p| p.body_id == body)?;
+    let line = if let Some(border) = state.border {
+        format!(
+            "Outside {} · Inner {} mm",
+            annie_tutor::mm(border.outside),
+            annie_tutor::mm(border.inside)
+        )
+    } else {
+        let r = readout::reading(state)?;
+        format!("Measured {} · {}", r.label, r.metric)
+    };
+    Some((selection.clone(), line))
+}
+
 pub(super) fn depth_in_view(world: &World) -> Option<Insertion> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
     fit::reach::reading(state.fit.as_ref()?)
@@ -649,15 +684,16 @@ pub(crate) fn reduce(
             }
             if *command == Command::BodyHistory {
                 let [rim] = state.selections.as_slice() else {
-                    return Err("Select one inside rim first".into());
+                    return Err("Choose a single measured body, edge or face.".into());
                 };
                 if !super::super::is_activation(&action.control.input)
-                    || !state
-                        .fit
-                        .as_ref()
-                        .is_some_and(fit::Study::insertion_visible)
+                    || !(ordinary_pick(state)
+                        || state
+                            .fit
+                            .as_ref()
+                            .is_some_and(fit::Study::insertion_visible))
                 {
-                    return Err("Try the insertion first".into());
+                    return Err("Finish the measurement or try the insertion first.".into());
                 }
                 trace = Some((
                     workspace::DocumentReceipt {

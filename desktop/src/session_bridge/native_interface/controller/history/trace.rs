@@ -19,6 +19,7 @@ pub(super) struct Trace {
     page: usize,
     trail: Vec<(FeatureId, usize)>,
     body: bool,
+    comparison: Option<Comparison>,
     copies: Option<CopyUse>,
 }
 
@@ -90,23 +91,105 @@ fn snapshot(
     })
 }
 
+struct Comparison {
+    line: String,
+    candidate: Option<FeatureId>,
+    boundary: bool,
+}
+
+// A saved hole can explain a rim without being the last operation on a body.
+// Never claim authorship. Require a straight inner wall and one active, explicit
+// hole on this body that agrees in size, axis, direction and reach.
+fn matching_hole(
+    world: &World,
+    tree: &FeatureTree,
+    links: &HistoryLinks,
+    pick: &limo_cad_occt::measurement::MeasurementSelection,
+) -> Option<FeatureId> {
+    use limo_cad_occt::measurement::MeasurementTarget;
+    use limo_cad_solid::HoleExtent;
+    let MeasurementTarget::Edge { edge_id } = pick.target else {
+        return None;
+    };
+    let scene = native_viewport::interface_geometry(world).scene;
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+        return None;
+    }
+    let edge = body.edges.iter().find(|e| e.id == edge_id)?;
+    passage::channel(body, edge)?;
+    let c = edge
+        .circle
+        .filter(|c| c.closed && c.radius.is_finite() && c.radius > 0.)?;
+    let mut candidates = tree
+        .features
+        .iter()
+        .take(tree.rollback_index)
+        .filter(|f| !f.suppressed && f.status == FeatureStatus::Ok)
+        .filter_map(|f| {
+            let HistorySetting::Hole {
+                body,
+                diameter,
+                extent,
+                saved_start: Some((_, direction)),
+                explicit_center: Some(center),
+            } = *links.settings.get(&f.id)?
+            else {
+                return None;
+            };
+            if body != pick.body_id
+                || !diameter.is_finite()
+                || (2. * c.radius - diameter).abs() > 1e-6
+            {
+                return None;
+            }
+            let distance = passage::along_bore(
+                [c.center.x, c.center.y, c.center.z],
+                [c.normal.x, c.normal.y, c.normal.z],
+                center,
+                direction,
+            )?;
+            match extent {
+                HoleExtent::Distance { depth } if distance > depth + 1e-6 => None,
+                _ => Some(f.id),
+            }
+        });
+    let first = candidates.next()?;
+    candidates.next().is_none().then_some(first)
+}
+
 fn open(
     world: &mut World,
     receipt: DocumentReceipt,
     links: HistoryLinks,
     cursor: FeatureId,
-    body: bool,
+    body: Option<BodyId>,
     copies: Option<CopyUse>,
 ) -> Result<Value, String> {
-    let mut state = world
-        .get_resource_mut::<History>()
+    let state = world
+        .get_resource::<History>()
         .ok_or("Wait for Design History")?;
     let (_, tree) = state
         .snapshot
         .as_ref()
         .filter(|(source, _)| *source == receipt)
         .ok_or("Design History is refreshing")?;
+    let comparison = body
+        .and_then(|id| measure::history_pick(world, &receipt, id))
+        .map(|(pick, line)| Comparison {
+            candidate: matching_hole(world, tree, &links, &pick),
+            boundary: matches!(
+                pick.target,
+                limo_cad_occt::measurement::MeasurementTarget::Face { .. }
+            ),
+            line,
+        });
+    let cursor = comparison
+        .as_ref()
+        .and_then(|c| c.candidate)
+        .unwrap_or(cursor);
     feature(tree, cursor.0)?;
+    let mut state = world.resource_mut::<History>();
     state.menu = Some(Target {
         receipt,
         id: cursor.0,
@@ -117,7 +200,8 @@ fn open(
         cursor,
         page: 0,
         trail: Vec::new(),
-        body,
+        body: body.is_some(),
+        comparison,
         copies,
     });
     state.error = None;
@@ -137,7 +221,7 @@ pub(in super::super) fn body_history(
             json!({"status_message":"No active history step was found for this body. Inspect the build cursor and failed steps in Design History."}),
         );
     };
-    open(world, receipt, links, cursor, true, copies)
+    open(world, receipt, links, cursor, Some(BodyId(body)), copies)
 }
 
 fn relation(links: &HistoryLinks, cursor: FeatureId, other: FeatureId) -> Option<&'static str> {
@@ -167,7 +251,7 @@ pub(super) fn act(
 ) -> Result<Value, String> {
     if let Action::Open(id) = action {
         let (links, copies) = snapshot(engine, bridge, &receipt, None, Some(FeatureId(id)))?;
-        return open(world, receipt, links, FeatureId(id), false, copies);
+        return open(world, receipt, links, FeatureId(id), None, copies);
     }
     let mut state = world.resource_mut::<History>();
     let History {
@@ -335,12 +419,14 @@ pub(super) fn paint(
         .copies
         .as_ref()
         .filter(|_| trace.trail.is_empty() && !from_depth);
+    let measured = trace.comparison.as_ref();
     let comparison = insertion
         .as_ref()
         .map(|r| {
             let end = if r.floor { "Floor" } else { "Exit" };
             format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
         })
+        .or_else(|| measured.map(|c| c.line.clone()))
         .or_else(|| copies.map(CopyUse::label));
     let settings_h = setting.as_ref().map_or(0., |line| {
         if line.contains('\n') || line.chars().count() > 38 {
@@ -379,7 +465,10 @@ pub(super) fn paint(
         theme.panel.with_alpha(1.),
         60,
     );
-    let source = if trace.body && trace.trail.is_empty() {
+    let matching = measured.is_some_and(|c| c.candidate == Some(focus.id));
+    let source = if matching {
+        "Rim match · step"
+    } else if trace.body && trace.trail.is_empty() {
         "Last on body · step"
     } else {
         "Step"
@@ -462,6 +551,21 @@ pub(super) fn paint(
         "Through all cuts from a start in one direction. Is material behind it? Check the rim and follow Needs."
     } else if floor && focus.kind == FeatureKind::Extrude && !trace.trail.is_empty() {
         "Did the solid grow past the start of the cut? Compare that start with the face before editing."
+    } else if measured.is_some()
+        && trace
+            .copies
+            .as_ref()
+            .is_some_and(|usage| usage.ids.len() > 1)
+    {
+        "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
+    } else if matching {
+        "This hole fits the size and axis. On a copy, change its diameter. Which other rim should change? Measure both."
+    } else if let Some(check) = measured.filter(|_| trace.trail.is_empty()) {
+        if check.boundary {
+            "A face can change at several steps. Follow Needs. Which step sets its outline and which removes material?"
+        } else {
+            "This step last changed the body. It may leave your pick untouched. Follow Needs to check earlier settings."
+        }
     } else if copies.is_some_and(|usage| usage.ids.len() > 1) {
         "Editing this body changes its copies together. A saved print order can pick one copy, but it still uses this shape."
     } else if copies.is_some() {
@@ -588,10 +692,18 @@ pub(super) fn paint(
         "trace-close",
         if from_depth {
             "Return to insertion depth"
+        } else if measured.is_some() {
+            "Return to Measure"
         } else {
             "Close dependency trace"
         },
-        if from_depth { "Depth" } else { "Close" },
+        if from_depth {
+            "Depth"
+        } else if measured.is_some() {
+            "Measure"
+        } else {
+            "Close"
+        },
         HistoryCommand::Cancel,
         false,
         footer(count - 1.),

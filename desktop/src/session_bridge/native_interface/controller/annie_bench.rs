@@ -242,14 +242,7 @@ impl Circle {
     // Compare in part coordinates, even when looking at a rotated occurrence.
     // An equal diameter on a neighbouring axis is a different opening.
     fn on_axis(self, center: [f64; 3], direction: [f64; 3]) -> bool {
-        use bevy::math::DVec3;
-        let Some(axis) = DVec3::from_array(direction).try_normalize() else {
-            return false;
-        };
-        let offset = DVec3::from_array(self.center) - DVec3::from_array(center);
-        offset.cross(axis).length() <= 1e-6
-            && DVec3::from_array(self.normal).cross(axis).length() <= 1e-6
-            && offset.dot(axis) >= -1e-6
+        super::super::passage::along_bore(self.center, self.normal, center, direction).is_some()
     }
 
     fn answer(self, id: u64, q: Query) -> Response {
@@ -575,6 +568,7 @@ fn trace_history(
             extent,
             saved_start,
             explicit_center,
+            ..
         }) = links.settings.get(&id)
         {
             if let Some(path) = circle
