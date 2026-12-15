@@ -9,6 +9,8 @@ pub(super) enum Guide {
     Selection(usize),
     Delta(usize),
     Rim(usize),
+    Outside,
+    Inside,
     None,
 }
 pub(super) struct Row {
@@ -271,6 +273,17 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         }
         if !face {
             add_rim(&mut rows);
+        } else if let Some(border) = state.border {
+            for (label, value, guide) in [
+                ("Outside", border.outside, Guide::Outside),
+                ("Inner rims", border.inside, Guide::Inside),
+            ] {
+                rows.push(Row {
+                    label: label.into(),
+                    value: format_value(value, 1, units, state),
+                    guide,
+                });
+            }
         }
     }
     rows

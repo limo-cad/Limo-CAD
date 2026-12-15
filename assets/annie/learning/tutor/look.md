@@ -91,6 +91,8 @@ tile     |-------------------------------|
 
 **Different order.** In New problem compare the top rims on Corner and Latch. Zoom until the pictures look alike. Ask which entrance is wider than a 7 mm pin before helping with Measure. Corner reads Ø6 mm and Latch Ø8 mm. Latch has 1 mm extra across the diameter. A centered pin gets half on each side. Try an 8 mm pin with a requirement for positive space. Neither works. A clear entrance alone says nothing about a floor farther in, a bent pin or a real print. Ask how to check the other end.
 
+**Try a different job.** Hand over the same two plates. “The shop has one strip that goes all the way around Corner. Can we reuse it on Latch?” Let a partner ask where the strip goes. Trace the outside with string. In Measure choose Geometry and click the flat top. Hover over Outside. Both need 200 mm. Now the customer wants to line the hole too. Compare Inner rims. The extra 18.85 mm for Corner falls about 6.28 mm short on Latch. A learner who disagrees may be allowing for a seam. Ask them to mark it.
+
 Use R1 to separate watching a demonstration, repeating with a hint and independently asking to measure a different part. If you named the row to read, give a fresh challenge before recording independent transfer.
 
 ## A2b

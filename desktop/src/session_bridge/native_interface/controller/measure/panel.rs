@@ -102,7 +102,13 @@ pub(super) fn paint(
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     let anchor = alternate_anchor(world, state);
-    let page = if state.angle.is_some() && state.cam.is_none() && state.fit.is_none() {
+    let page = if state.border.is_some() && state.rim.is_none() && state.fit.is_none() {
+        "measure_border"
+    } else if state.angle.is_some()
+        && state.cam.is_none()
+        && state.fit.is_none()
+        && matches!(state.selections.as_slice(), [pick] if matches!(pick.target,MeasurementTarget::Edge{..}))
+    {
         "measure_view"
     } else if anchor.is_some() || state.filter == "edge" && state.selections.is_empty() {
         "measure_strip"

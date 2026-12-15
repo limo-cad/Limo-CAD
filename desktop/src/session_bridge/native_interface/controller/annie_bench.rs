@@ -791,7 +791,18 @@ fn measured(
         (MeasurementTarget::Face { .. }, _, Some(area), _) => {
             vars.push(("{area}", mm(area)));
             if revisit == Some(measure::Revisit::Plane) {
-                "report_flat"
+                if let Some(border) = v
+                    .loop_length
+                    .and_then(|n| measure::face_border(world, target, n))
+                {
+                    vars.extend([
+                        ("{outer}", mm(border.outside)),
+                        ("{inner}", mm(border.inside)),
+                    ]);
+                    "report_border"
+                } else {
+                    "report_flat"
+                }
             } else {
                 "report_face"
             }

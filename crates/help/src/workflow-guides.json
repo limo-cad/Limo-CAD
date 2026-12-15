@@ -15,6 +15,21 @@
     "art": "sketch_dimension_role"
   },
   {
+    "id": "measure_border",
+    "group": "Solid",
+    "title": "Measure a border around a plate",
+    "goal": "Does the perimeter include the hole? Decide how much edging to order.",
+    "steps": [
+      "In Measure set Pick to Geometry. Click the flat top of a plate with round holes, away from the rims. Trace where the strip will go.",
+      "Compare Outside and Inner rims. Hover over each value. Loop length counts both. Area is for covering the face. Tilt 60° and check again.",
+      "Corner is 60 by 40 mm with one 6 mm opening. Its outside runs 200 mm. Do you need the extra 18.85 mm around the hole? Back restores the view."
+    ],
+    "fix": "Only a diameter? Clear and pick the flat face. The split needs complete round inner loops. For slots or cutouts, check each edge on the route.",
+    "change": "Keep the plate. Widen the round opening from 6 to 8 mm. Will the order change if you line every edge? What if only the outside gets a strip?",
+    "answer": "All edges now need about 225.13 mm, up from 218.85. The outside still needs 200 mm. Check overlaps and waste separately.",
+    "art": "measure_border"
+  },
+  {
     "id": "measure_view",
     "group": "Solid",
     "title": "Measure a circle that looks oval",
