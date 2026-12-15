@@ -173,10 +173,7 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::File(FileCommand::PrintDrawing) => "drawing_print_drawing",
         N::File(FileCommand::ExportProfile) => "drawing_export_profile_dxf",
         N::File(
-            FileCommand::ShowScripts
-            | FileCommand::OpenScript
-            | FileCommand::ValidateScript
-            | FileCommand::BrowseExamples,
+            FileCommand::ShowScripts | FileCommand::OpenScript | FileCommand::BrowseExamples,
         ) => "scripts",
         N::File(FileCommand::ShowSettings) => "settings",
         _ => return None,

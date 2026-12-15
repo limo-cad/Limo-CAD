@@ -69,6 +69,7 @@ pub(super) struct State {
     baseline: String,
     validated: bool,
     source_entity: Option<Entity>,
+    problem_offset: Option<usize>,
     source_error: Option<String>,
     job: Option<Mutex<mpsc::Receiver<Result<editor::Change, String>>>>,
     loading: Option<Mutex<mpsc::Receiver<Result<Loaded, String>>>>,
@@ -109,6 +110,7 @@ impl State {
             .checked_add(1)
             .ok_or("Script generation exhausted")?;
         self.chapters = chapters::State::default();
+        self.problem_offset = None;
         Ok(())
     }
     fn accept(&mut self, loaded: Loaded) -> Result<(), String> {
@@ -127,6 +129,9 @@ impl State {
         self.baseline = self.source.clone();
         self.validated = loaded.counts.is_some() && loaded.source_diagnostic().is_none();
         self.status = loaded.source_diagnostic().map(str::to_owned);
+        self.problem_offset = loaded.inspection["problem_offset"]
+            .as_u64()
+            .map(|offset| offset as usize);
         self.loaded = Some(Arc::new(loaded));
         self.source_error = None;
         Ok(())

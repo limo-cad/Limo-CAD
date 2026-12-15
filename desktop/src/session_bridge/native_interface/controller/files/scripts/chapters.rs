@@ -20,6 +20,7 @@ pub(crate) enum Action {
     Select(u64, usize),
     Page(u64, usize),
     Source(u64, usize),
+    Problem(u64),
 }
 fn items(loaded: &Loaded) -> &[Value] {
     loaded.inspection["chapters"]
@@ -62,6 +63,17 @@ pub(crate) fn command(world: &mut World, action: Action) -> Result<Value, String
         state.chapters.open = false;
         return Ok(json!({"chapters_open":false}));
     }
+    if let Action::Problem(generation) = action {
+        let Some(offset) = state
+            .problem_offset
+            .filter(|_| state.editor_open && generation == state.generation)
+        else {
+            return Err("The source changed. Validate again.".into());
+        };
+        // Place a caret without selecting or overwriting the user's text.
+        state.chapters.pending = Some((generation, offset..offset));
+        return Ok(json!({"source_problem":true}));
+    }
     let generation = match action {
         Action::Select(g, _) | Action::Page(g, _) | Action::Source(g, _) => g,
         _ => state.generation,
@@ -99,7 +111,7 @@ pub(crate) fn command(world: &mut World, action: Action) -> Result<Value, String
             state.editor_open = true;
             state.chapters.pending = Some((generation, range));
         }
-        Action::Close => unreachable!(),
+        Action::Close | Action::Problem(_) => unreachable!(),
     }
     Ok(json!({"chapters_open":state.chapters.open}))
 }
