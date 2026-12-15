@@ -420,11 +420,21 @@ impl Answers {
                     section_review::Trial::Center(_) => "Try the center",
                     section_review::Trial::OffCenter(_) => "Try off center",
                     section_review::Trial::Depth(_) => "Try halfway down",
+                    section_review::Trial::Compare => "Compare lines",
                 })
             });
         }
-        if page == Local::LastCut && topic.is_none() && self.cut.is_some() {
-            return Some(Turn::Gap);
+        if self.cut.is_some()
+            && ((page == Local::LastCut && topic.is_none())
+                || (topic == Some(Topic::Reply) && matches!(query, Query::Lesson("section"))))
+        {
+            return Some(
+                if matches!(self.trial, Some(section_review::Trial::Compare)) {
+                    Turn::Trial("Compare lines")
+                } else {
+                    Turn::Gap
+                },
+            );
         }
         if topic == Some(Topic::Reply)
             && match query {
@@ -1120,6 +1130,7 @@ fn compare_rim(
         return simple("try_section");
     };
     let Some((request, spans)) = cut.single_probe() else {
+        *trial = Some(Trial::Compare);
         return simple("gap_several");
     };
     let Some(([target], report)) = annie_live::last_report(world, receipt) else {
@@ -2416,15 +2427,12 @@ pub(super) fn act(
                 session.answers.turn(session.page, topic, query),
                 Some(Turn::Trial(_))
             ) {
-                return Err("Review the rim comparison again".into());
+                return Err("Review the current section again".into());
             }
-            let trial = session
-                .answers
-                .trial
-                .ok_or("Review the measured rim first")?;
+            let trial = session.answers.trial.ok_or("Review the section first")?;
             return bridge.with_native_document_receipt(engine, &receipt.owner, |current| {
                 if current != receipt.revision {
-                    return Err("The model changed. Measure the rim again.".into());
+                    return Err("The model changed. Check the section again.".into());
                 }
                 section_review::try_line(world, &receipt, trial)
             });

@@ -15,6 +15,7 @@ struct Diagram {
     pick: String,
     result: String,
     caption: String,
+    predict: Option<String>,
     // A different arrangement can change the answer to Try a change.
     // Its last layer stays hidden until Compare.
     change: Option<Box<Diagram>>,
@@ -114,6 +115,7 @@ pub(super) fn frame(
         match step {
             0 => "Start with the shape in blue",
             1 => "Orange shows what to pick or change",
+            4 => diagram.predict.as_deref().unwrap_or(&diagram.caption),
             _ => &diagram.caption,
         },
     ))

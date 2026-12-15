@@ -24,8 +24,9 @@
     "caption": "Shelf to 27 · door from 26 · 1 mm shared",
     "change": {
       "base": "M20 63H300M20 58v10M55 58v10M90 58v10M125 58v10M160 58v10M195 58v10M230 58v10M265 58v10M300 58v10M195 36v6m0 6v6m0 6v6m0 6v6m0 6v6M230 31v6m0 6v6m0 6v6m0 6v6m0 6v6",
-      "pick": "M20 12H195V36H20M28 12l-8 8 8 8 -8 8M230 90H300M300 114H230V90M292 90l8 8 -8 8 8 8",
+      "pick": "M20 12H195V36H20M28 12l-8 8 8 8 -8 8M230 90H292l8 8 -8 8 8 8H230Z",
       "result": "M195 12V36M230 90V114M195 45H230M203 40l-8 5 8 5M222 40l8 5 -8 5",
+      "predict": "Same shelf · the door starts at 28 mm",
       "caption": "Same shelf · door from 28 · 1 mm clear"
     }
   },
@@ -218,6 +219,7 @@
       "base": "M73 6H247V122H73ZM141.3 64a18.7 18.7 0 1 0 37.4 0a18.7 18.7 0 1 0 -37.4 0M93.3 93a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0 -17.4 0",
       "pick": "M69 122a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M157 61h6v6h-6Z",
       "result": "M73 64H156M160 68V122M160 64L197 35H220",
+      "predict": "Same zero · read each direction separately",
       "caption": "Same zero · 15 mm across and 10 mm up"
     }
   },

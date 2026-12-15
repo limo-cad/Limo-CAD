@@ -62,7 +62,7 @@
   "pair_overlap": {
     "title": "Both parts want that space",
     "guide": "Each bar is one body. See where they overlap? Keep this line. Try another height. Check the pair in Assembly Inspect.",
-    "ask": "One solid stretch can hide an overlap. Try a higher line. Could a clear line there rule out this collision?"
+    "ask": "One solid stretch can hide an overlap. If another line misses a part, does that undo this collision?"
   },
   "pair_touch": {
     "title": "The ends line up",
