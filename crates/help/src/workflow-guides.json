@@ -932,18 +932,20 @@
   },
   {
     "id": "navigate",
+    "practice": "A2e",
+    "questions": ["how do I turn the view", "where did my part go", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height"],
     "group": "Everyday",
     "title": "Orbit, pan, zoom and fit",
-    "goal": "Find a feature without changing the part.",
+    "goal": "Which view hides height? Look at the dial in the model window. Try to make Z point straight at you.",
     "steps": [
-      "Pick an edge you can recognize. Use Fit to bring the model into view. Note which face is toward you.",
-      "Use Orbit to look around the edge, Pan to recenter, and Zoom or the wheel to inspect it. Try the orientation dial.",
-      "Measure the same edge after changing views. Its apparent length can change on screen while the model length stays fixed."
+      "Imagine three 10 mm sticks along X, Y and Z. Which looks shortest from here? Choose +Z for Top. Open the dial’s book again.",
+      "Drag the dial to orbit. On the model, middle-drag to pan and roll the wheel to zoom. Try Shift with the wheel to orbit.",
+      "In Top the Z stick projects to a dot. Choose F for Front. Now Z shows its full length. Check a real edge in Measure."
     ],
-    "fix": "Lost the part? Fit again and check visibility. Return to Select before trying to pick an edge.",
-    "change": "Which view would make the narrow end of a long slot easiest to inspect?",
+    "fix": "Lost the part? Try Fit, then the eye in Browser. Return to Select to pick. On a trackpad, scroll to pan or hold Ctrl to zoom.",
+    "change": "A pin points along Z. You need its round end and the distance it sticks out. Which view would you use for each?",
     "art": "orbit",
-    "answer": "Look straight at the slot plane for its width. Use a section if you also need the depth."
+    "answer": "Use Top for the round end. Front or Right shows the exposed length. In Measure compare the end face with the flat it rises from."
   },
   {
     "id": "settings",

@@ -1,7 +1,7 @@
 //! Search the same feature Help with Annie off. Choosing a guide only changes
 //! the preview. It never activates the tool that owns a book button.
 use super::super::super::super::chrome::{self, rect};
-use super::super::super::super::{assembly::studies, browser, measure};
+use super::super::super::super::{assembly::studies, browser, measure, workbench};
 use super::*;
 use limo_cad_help::guides;
 use std::sync::OnceLock;
@@ -542,6 +542,68 @@ fn button(
     Ok(entity)
 }
 
+// Project equal reference lengths into the plane normal to the actual
+// camera. These are dimensions on a flat drawing, independent of zoom
+// and perspective. No change to the active view or selection.
+fn rulers(world: &World) -> Option<[f32; 3]> {
+    workbench::dial(world)?;
+    let (_, eye, _, _) = native_viewport::interface_view(world);
+    let normal = (Vec3::from_array(eye.position) - Vec3::from_array(eye.target)).try_normalize()?;
+    Some([Vec3::X, Vec3::Y, Vec3::Z].map(|axis| normal.cross(axis).length().min(1.)))
+}
+
+fn draw_rulers(
+    world: &mut World,
+    camera: Entity,
+    widgets: &mut chrome::Widgets,
+    [x, y, width, height]: [f32; 4],
+    spans: [f32; 3],
+) {
+    let theme = native_viewport::ui::theme(world);
+    let bar = width - 107.;
+    let start = x + 24.;
+    for (i, (axis, fraction)) in ["X", "Y", "Z"].into_iter().zip(spans).enumerate() {
+        let mid = y + height * (i as f32 + 0.5) / 3.;
+        widgets.text(
+            world,
+            camera,
+            &format!("dial-axis-{axis}"),
+            rect(x, mid - 9., 20., 18.),
+            axis,
+            12.,
+            61,
+        );
+        widgets.panel(
+            world,
+            camera,
+            &format!("dial-base-{axis}"),
+            rect(start, mid - 2., bar, 4.),
+            theme.edge,
+            61,
+        );
+        if fraction > 0. {
+            widgets.panel(
+                world,
+                camera,
+                &format!("dial-span-{axis}"),
+                rect(start, mid - 4., bar * fraction, 8.),
+                theme.accent,
+                62,
+            );
+        }
+        let label = format!("{:.2} mm", 10. * fraction);
+        widgets.text(
+            world,
+            camera,
+            &format!("dial-length-{axis}"),
+            rect(start + bar + 9., mid - 9., 74., 18.),
+            &label,
+            12.,
+            61,
+        );
+    }
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -574,6 +636,11 @@ pub(super) fn paint(
                 .menu_opener
                 .as_ref()
                 .and_then(|(owner, book)| measure::plane_guide(world, owner, *book))
+        } else {
+            None
+        };
+        let projected = if id == "navigate" && matches!(step, 0 | 2) {
+            rulers(world)
         } else {
             None
         };
@@ -615,7 +682,7 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if location.is_some() {
+        let img_h = if location.is_some() || projected.is_some() {
             available.clamp(60., 72.)
         } else if section.is_some() {
             available.clamp(53., 90.)
@@ -719,6 +786,9 @@ pub(super) fn paint(
                 );
             }
             "Current design   ·   Marker position"
+        } else if let Some(spans) = projected {
+            draw_rulers(world, camera, widgets, [x, top, w, img_h], spans);
+            "Your view   ·   Three 10 mm lines projected flat"
         } else if let Some(problem) = prompt {
             widgets.text(
                 world,
