@@ -6,7 +6,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 
 mod draft;
 mod mass;
-pub(crate) use mass::{trial_limit, TrialLimit};
+pub(crate) use mass::{trial_limit, MassReading, TrialLimit};
 mod panel;
 pub(crate) mod preferences;
 #[cfg(test)]
@@ -426,7 +426,15 @@ pub(super) fn synchronize(
         .key
         .as_ref()
         .is_some_and(|key| key.owner == *owner && Some(key.body) == body);
-    if !state.visible && !same_selection {
+    // A history edit can temporarily remove the selected body from the preview.
+    // Keep the comparison dormant. On return the ordinary owner, revision,
+    // selection and occurrence checks run before anything can be shown again.
+    let in_trial = !active
+        && state.comparison.is_some()
+        && state.key.as_ref().is_some_and(|key| {
+            key.owner == *owner && feature::editing_with_mass(world, owner, key.revision)
+        });
+    if !state.visible && !same_selection && !in_trial {
         state.key = None;
         state.draft = None;
         state.errors.clear();
@@ -434,6 +442,9 @@ pub(super) fn synchronize(
     state.visible = false;
     state.widgets.begin();
     let result = (|| {
+        if in_trial {
+            return Ok(());
+        }
         // Temporarily hidden inspectors retain their draft only while the exact
         // document owner and body selection still match. Widgets retire below.
         let end_comparison = !active

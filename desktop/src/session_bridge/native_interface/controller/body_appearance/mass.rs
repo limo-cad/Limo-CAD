@@ -70,6 +70,18 @@ pub(crate) fn trial_limit(world: &World, receipt: &DocumentReceipt) -> Option<Tr
     comparison.limit_for_edit(BodyId(key.body))
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct MassReading {
+    pub limit: f64,
+    estimates: [f64; 2],
+}
+
+impl MassReading {
+    pub(crate) fn margins(self) -> [String; 2] {
+        self.estimates.map(|value| difference(value, self.limit))
+    }
+}
+
 impl TrialLimit {
     pub(crate) fn compare(
         self,
@@ -77,10 +89,21 @@ impl TrialLimit {
         trial: BodyId,
         before: f64,
         after: f64,
-    ) -> Vec<String> {
+    ) -> (Vec<String>, Option<MassReading>) {
         if current != self.body || trial != self.body {
-            return vec!["Body changed. Compare mass again.".into()];
+            return (vec!["Body changed. Compare mass again.".into()], None);
         }
+        let estimates = self.densities.map(|density| solid_grams(after, density));
+        if !estimates.iter().all(|mass| mass.is_finite() && *mass > 0.) {
+            return (
+                vec!["Trial mass out of range. Check the density.".into()],
+                None,
+            );
+        }
+        let reading = MassReading {
+            limit: self.grams,
+            estimates,
+        };
         let grams = |n: f64| {
             if (0.01..1000.).contains(&n) {
                 format!("{n:.3}")
@@ -88,10 +111,9 @@ impl TrialLimit {
                 quantity(n)
             }
         };
-        let mut lines = vec![format!("Solid mass · {} g limit", self.grams)];
-        for (name, density) in ["A", "B"].into_iter().zip(self.densities) {
+        let mut lines = vec![format!("Solid · {} g max. Weigh a real print.", self.grams)];
+        for ((name, density), to) in ["A", "B"].into_iter().zip(self.densities).zip(estimates) {
             let from = solid_grams(before, density);
-            let to = solid_grams(after, density);
             lines.push(format!(
                 "{name} · {density} kg/m³   {} → {} g",
                 grams(from),
@@ -103,8 +125,7 @@ impl TrialLimit {
                 difference(to, self.grams)
             ));
         }
-        lines.push("Weigh the actual print.".into());
-        lines
+        (lines, Some(reading))
     }
 }
 
