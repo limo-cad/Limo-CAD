@@ -1845,8 +1845,8 @@
     },
     "part_hidden": {
       "title": "Hidden or gone?",
-      "observation": "Hidden bodies · {hidden}. History is at {at} of {total}.",
-      "action": "Open Bodies and try the crossed eye beside the name you need. What comes back? Check the marker again."
+      "observation": "I see {hidden} crossed out in Bodies. History is at {at} of {total}.",
+      "action": "Close this answer. Open Bodies and try the crossed eye beside the part you need. Does the marker move?"
     },
     "part_ahead": {
       "title": "One move at a time",

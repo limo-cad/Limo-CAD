@@ -608,13 +608,15 @@ pub(super) fn paint(
             }
         } else if compact {
             0.
+        } else if location.is_some() {
+            36.
         } else {
             // A three-line question at 13 px must clear the drawing.
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
         let img_h = if location.is_some() {
-            available.clamp(60., 90.)
+            available.clamp(60., 72.)
         } else if section.is_some() {
             available.clamp(53., 90.)
         } else if retry.is_some() {
@@ -643,7 +645,9 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if entry.is_some() {
+                if let Some(found) = &location {
+                    found.aim
+                } else if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
                 } else if id=="measure_planes" && step==4 {
                     "A rigid cover must rest level on two pads. Which dimension sets the step underneath?"
@@ -714,7 +718,7 @@ pub(super) fn paint(
                     63,
                 );
             }
-            "This design   ·   History position"
+            "Current design   ·   Marker position"
         } else if let Some(problem) = prompt {
             widgets.text(
                 world,
@@ -906,39 +910,43 @@ pub(super) fn paint(
             theme.mute,
         );
         let stage = if step == 3 { back } else { step };
-        let segment = (w - 12.) / 3.;
-        for i in 0..3 {
-            widgets.panel(
-                world,
-                camera,
-                &format!("task-progress-{i}"),
-                rect(x + i as f32 * (segment + 6.), below + 32., segment, 3.),
-                if i <= stage { theme.accent } else { theme.edge },
-                61,
-            );
+        if location.is_none() {
+            let segment = (w - 12.) / 3.;
+            for i in 0..3 {
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("task-progress-{i}"),
+                    rect(x + i as f32 * (segment + 6.), below + 32., segment, 3.),
+                    if i <= stage { theme.accent } else { theme.edge },
+                    61,
+                );
+            }
         }
-        let label = [
-            if location.is_some() {
-                "1 / 3    What changed?"
-            } else if rim.is_some() {
-                "1 / 3    Across this face"
-            } else if section.is_some() {
-                "1 / 3    Follow the pin"
-            } else {
-                "1 / 3    Before you start"
-            },
-            if rim.is_some() {
-                "2 / 3    Try a wider hole"
-            } else if section.is_some() {
-                "2 / 3    Compare the lengths"
-            } else {
-                "2 / 3    What to do"
-            },
-            "3 / 3    Check the result",
-            "If you get stuck",
-            "Try a change",
-            "Compare your reasoning",
-        ][step];
+        let label = if location.is_some() {
+            ["What changed?", "Try it on a copy", "Check the result"][step]
+        } else {
+            [
+                if rim.is_some() {
+                    "1 / 3    Across this face"
+                } else if section.is_some() {
+                    "1 / 3    Follow the pin"
+                } else {
+                    "1 / 3    Before you start"
+                },
+                if rim.is_some() {
+                    "2 / 3    Try a wider hole"
+                } else if section.is_some() {
+                    "2 / 3    Compare the lengths"
+                } else {
+                    "2 / 3    What to do"
+                },
+                "3 / 3    Check the result",
+                "If you get stuck",
+                "Try a change",
+                "Compare your reasoning",
+            ][step]
+        };
         widgets.text(
             world,
             camera,
