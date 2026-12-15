@@ -164,14 +164,14 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     .unwrap_or_else(|| a.distance(b));
                 // Stacked component labels can hide an entire hole or a small
                 // gap. Keep all values in the panel and trace an axis on hover.
-                let single_label = matches!(state.selections.as_slice(), [first, second]
-                    if matches!(first.target, MeasurementTarget::Edge { .. })
-                        || matches!(second.target, MeasurementTarget::Edge { .. })
-                        || matches!(first.target, MeasurementTarget::Body)
-                            && matches!(second.target, MeasurementTarget::Body));
+                let has_anchor = alternate_anchor(world, state).is_some();
+                let single_label = has_anchor
+                    || matches!(state.selections.as_slice(), [first, second]
+                    if matches!(first.target, MeasurementTarget::Body)
+                        && matches!(second.target, MeasurementTarget::Body));
                 // A short strip can be narrower on screen than its label.
                 // Leave both endpoints visible until the value is requested.
-                let clear_path = hovered.is_none() && alternate_anchor(world, state).is_some();
+                let clear_path = hovered.is_none() && has_anchor;
                 let tracing_axis = matches!(hovered, Some(Guide::Delta(_)));
                 line(
                     a.as_vec3(),
