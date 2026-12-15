@@ -72,7 +72,9 @@ impl Plan {
                 .id;
             ("Fixed lip", 0., "join", json!([plate]), &BOOK.fixed)
         } else {
-            ("Loose spacer", 12., "new_body", json!([]), &BOOK.loose)
+            // A new sketch snaps its first point. Start on the 10 mm grid,
+            // with 2 mm of daylight between the separate parts.
+            ("Loose spacer", 10., "new_body", json!([]), &BOOK.loose)
         };
         call(
             &engine,
@@ -113,8 +115,8 @@ impl Plan {
                     && [
                         (0usize, -1_f64, 0_f64),
                         (0, 1., 4.),
-                        (1, -1., 12.),
-                        (1, 1., 20.),
+                        (1, -1., 10.),
+                        (1, 1., 18.),
                     ]
                     .into_iter()
                     .all(|(axis, sign, pos)| {
@@ -142,7 +144,13 @@ impl Plan {
         .map(Arc::new)
     }
     pub(super) fn studies(self) -> Result<Vec<Arc<Idea>>, &'static str> {
-        [true,false].into_iter().map(|fixed| self.build(fixed).map_err(|_|"I couldn’t verify both cover layouts. Check the rise and the seating dimensions.")).collect()
+        let lip = self
+            .build(true)
+            .map_err(|_| "I couldn’t verify the fixed lip. Check the rise between the two pads.")?;
+        let spacer = self.build(false).map_err(|_| {
+            "I couldn’t verify a separate spacer. Check its height and the gap beside the strip."
+        })?;
+        Ok(vec![lip, spacer])
     }
 }
 

@@ -180,6 +180,7 @@ pub(super) fn parse(input: &str) -> Query {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Local {
     Open,
+    ExplainIdeas,
     Pick,
     Report,
     Cover,
@@ -231,6 +232,7 @@ pub(super) struct Session {
     receipt: DocumentReceipt,
     focus: annie_live::Focus,
     page: Local,
+    setback: Option<Response>,
     answers: Arc<Answers>,
     cam: Option<annie_creative::order::Cam>,
     pins: Option<annie_creative::pins::Plan>,
@@ -2497,6 +2499,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         return Some((s.answers.clone(), answer, s.page));
     }
     let answer = match s.page {
+        Local::ExplainIdeas => s.setback.as_ref()?,
         Local::FitResult => &s.answers.fit.as_ref()?.cards[0],
         Local::FitLimits => &s.answers.fit.as_ref()?.cards[1],
         Local::FitNext => &s.answers.fit.as_ref()?.cards[2],
@@ -2597,7 +2600,7 @@ pub(super) fn act(
     receipt: DocumentReceipt,
     action: Local,
 ) -> Result<Value, String> {
-    if action == Local::Open {
+    if matches!(action, Local::Open | Local::ExplainIdeas) {
         if !offered(world, &receipt.owner) {
             return Err("Finish the current tool before asking about a pick".into());
         }
@@ -2630,12 +2633,30 @@ pub(super) fn act(
                 Local::Pick
             }
         };
+        let setback = if action == Local::ExplainIdeas {
+            let (_, reason) = annie_creative::setback(world, &receipt.owner)
+                .filter(|(revision, _)| *revision == receipt.revision)
+                .ok_or("The design changed. Review the current ideas again.")?;
+            annie_creative::stop(world);
+            Some(card(
+                "creative_setback",
+                None,
+                &[("{reason}", reason.into())],
+            ))
+        } else {
+            None
+        };
         let answers = Arc::new(answers);
         world.insert_resource(Session {
             receipt,
             focus,
             answers,
-            page,
+            page: if setback.is_some() {
+                Local::ExplainIdeas
+            } else {
+                page
+            },
+            setback,
             cam: None,
             pins: None,
             angle: None,

@@ -687,6 +687,23 @@ pub(super) fn resume_motion(world: &World, owner: &DocumentContext) -> bool {
     })
 }
 
+// Explain only an actual refusal of this request. Pauses, exhausted
+// drafts and a result still in flight have their own navigation.
+pub(super) fn setback(world: &World, owner: &DocumentContext) -> Option<(u64, &'static str)> {
+    let mode = world.get_resource::<Mode>()?;
+    let shared = world.get_resource::<Display>()?.0 .0.lock().ok()?;
+    let current = shared.request.as_ref()?;
+    let batch = shared.batch.as_ref()?;
+    if !mode.enabled
+        || mode.pass != current.pass
+        || current.owner != *owner
+        || &batch.request != current
+    {
+        return None;
+    }
+    Some((current.revision, *batch.result.as_ref().err()?))
+}
+
 pub(super) fn status(
     world: &World,
     owner: &DocumentContext,

@@ -1997,6 +1997,11 @@
       "observation": "The side is set to {d} mm. It used to copy the front. The numbers can match either way.",
       "action": "For a square, type the front’s name on the side. To keep separate sizes, choose Forget."
     },
+    "creative_setback": {
+      "title": "Why I stopped",
+      "observation": "{reason}",
+      "action": "I left Creative. Your design is unchanged. Check History or ask about the last measurement."
+    },
     "different_block": {
       "title": "A different experiment",
       "observation": "I can’t confirm the same block and sketch rules. I’ve set our test aside.",

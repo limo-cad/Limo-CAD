@@ -1549,11 +1549,18 @@ pub(crate) fn synchronize(
             if let Some(status) = status {
                 let resume = matches!(&status, Err("Creative mode is paused here"))
                     && super::super::annie_creative::resume_motion(world, owner);
+                let explain = matches!(status,Err(reason) if super::super::annie_creative::setback(world,owner).is_some_and(|(_,why)| why==reason))
+                    && super::super::annie::can_ask_here(world, owner);
                 let (label, caption, disabled) = match status {
                     Ok((label, caption)) => (label, caption, false),
                     Err(_) if resume => (
                         "Back to the model to resume Annie ideas".into(),
                         "Back to ideas".into(),
+                        false,
+                    ),
+                    Err(reason) if explain => (
+                        format!("Why no ideas? Exit Creative and review. {reason}"),
+                        "Why?".into(),
                         false,
                     ),
                     Err(label) => {
@@ -1575,7 +1582,7 @@ pub(crate) fn synchronize(
                     camera,
                     "annie-open-idea",
                     control,
-                    Some(if idea_width >= 82. {
+                    Some(if idea_width >= 82. || explain {
                         &caption
                     } else if resume {
                         "Back"
@@ -1584,7 +1591,11 @@ pub(crate) fn synchronize(
                     } else {
                         "Ideas"
                     }),
-                    if resume {
+                    if explain {
+                        NativeCommand::Annie(super::super::annie::Command::Here(
+                            super::super::annie::Local::ExplainIdeas,
+                        ))
+                    } else if resume {
                         NativeCommand::Assembly(super::super::assembly::Command::Show(false))
                     } else {
                         NativeCommand::Annie(super::super::annie::Command::OpenIdea)
