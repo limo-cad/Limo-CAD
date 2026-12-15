@@ -23,7 +23,9 @@ pub(super) use intent::{observe, Pending};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    Cover,
     Pair {
+        cover: bool,
         digits: bool,
         review: measure::Revisit,
     },
@@ -77,6 +79,7 @@ struct Book {
     cupboard: Vec<String>,
     book_depth: Vec<String>,
     coupon: Vec<String>,
+    cover_step: Vec<String>,
     slider: Vec<String>,
     cues: BTreeMap<String, Cue>,
     routes: BTreeMap<String, Vec<String>>,
@@ -137,6 +140,7 @@ pub(super) fn parse(input: &str) -> Query {
             (Size::Cupboard, &BOOK.cupboard),
             (Size::Book, &BOOK.book_depth),
             (Size::Coupon, &BOOK.coupon),
+            (Size::CoverStep, &BOOK.cover_step),
         ] {
             for pattern in patterns {
                 let Some((prefix, suffix)) = pattern.split_once("{room}") else {
@@ -177,6 +181,9 @@ pub(crate) enum Local {
     Open,
     Pick,
     Report,
+    Cover,
+    UseMinimum,
+    UseSpacing,
     ExplainReading,
     LastCut,
     Sweep,
@@ -239,6 +246,7 @@ pub(super) struct Answers {
     stem: Option<Response>,
     head_change: Option<(u64, Response)>,
     measured_pair: Option<Response>,
+    planes: Option<measure::PlanePair>,
     revisit: Option<measure::Revisit>,
     display: Option<Response>,
     coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
@@ -393,6 +401,9 @@ impl Answers {
         }
         if topic.is_none() {
             match page {
+                Local::Cover if self.planes.is_some_and(measure::PlanePair::offers_cover) => {
+                    return Some(Turn::Cover)
+                }
                 Local::ExplainReading if self.coupon.is_some() => return Some(Turn::PlanCoupon),
                 Local::PlanCoupon => return self.coupon.as_ref()?.1.map(|_| Turn::Coupons),
                 _ => {}
@@ -493,9 +504,15 @@ impl Answers {
         }
         if self.revisit.is_some()
             && turn != Some(Turn::Check)
-            && ((page == Local::Report && topic.is_none())
+            && ((matches!(page, Local::Report | Local::UseMinimum | Local::UseSpacing)
+                && topic.is_none())
                 || (topic == Some(Topic::Reply)
                     && (matches!(query, Query::Lesson("last"))
+                        || self.planes.is_some()
+                            && matches!(
+                                query,
+                                Query::Lesson("cover_step") | Query::Size(Size::CoverStep, _)
+                            )
                         || self.revisit == Some(measure::Revisit::Rim)
                             && self.selection.is_none()
                             && matches!(query, Query::Lesson("rim_angle"))
@@ -504,6 +521,7 @@ impl Answers {
         {
             return Some(Turn::Pair {
                 review: self.revisit?,
+                cover: self.planes.is_some_and(measure::PlanePair::offers_cover),
                 digits: self.display.is_some(),
             });
         }
@@ -525,6 +543,14 @@ impl Answers {
 
     pub(super) fn reply(&self, q: Query) -> Response {
         match q {
+            Query::Size(Size::CoverStep, step) => self
+                .planes
+                .map(|p| p.cover(Some(step)))
+                .unwrap_or_else(|| simple("need_pads")),
+            Query::Lesson("cover_step") => self
+                .planes
+                .map(|p| p.cover(None))
+                .unwrap_or_else(|| simple("need_pads")),
             Query::Size(Size::Coupon, pin) => match annie_creative::coupons::Plan::new(pin) {
                 Some(plan) => card("coupon_pair", None, &plan.dimensions()),
                 None => simple("coupon_range"),
@@ -1019,8 +1045,59 @@ fn stem_answer(world: &World, pick: &MeasurementSelection, current: bool) -> Opt
     Some(card(key, current.then_some(pick.body_id.0), &vars))
 }
 
+impl measure::PlanePair {
+    fn offers_cover(self) -> bool {
+        self.same_facing && self.diagonal() && self.spacing > 1e-6
+    }
+
+    // Only compare first contact on the two chosen planes. The proposed
+    // rigid cover moves along their common normal with its lip over the
+    // lower pad. Neither pick order nor the current camera defines "up".
+    fn cover(self, step: Option<f64>) -> Response {
+        let mut vars = vec![("{rise}", mm(self.spacing)), ("{min}", mm(self.minimum))];
+        let key = if !self.same_facing {
+            "opposite_pads"
+        } else if self.spacing <= 1e-6 {
+            if let Some(n) = step {
+                vars.push(("{step}", mm(n)));
+                "step_equal_level"
+            } else {
+                "same_pads"
+            }
+        } else if !self.diagonal() {
+            "step_straight"
+        } else if let Some(n) = step {
+            let difference = n - self.spacing;
+            vars.extend([("{step}", mm(n)), ("{gap}", mm(difference.abs()))]);
+            if difference.abs() <= 1e-6 {
+                "step_both"
+            } else if difference > 0. {
+                "step_deep"
+            } else {
+                "step_shallow"
+            }
+        } else {
+            "step_use"
+        };
+        card(key, None, &vars)
+    }
+
+    fn cover_page(self, page: Local) -> Response {
+        match page {
+            Local::UseMinimum => self.cover(Some(self.minimum)),
+            Local::UseSpacing => self.cover(Some(self.spacing)),
+            _ => card(
+                "step_ask",
+                None,
+                &[("{rise}", mm(self.spacing)), ("{min}", mm(self.minimum))],
+            ),
+        }
+    }
+}
+
 fn measured(
     world: &World,
+    planes: Option<measure::PlanePair>,
     targets: &[MeasurementSelection],
     report: &MeasurementReport,
     revisit: Option<measure::Revisit>,
@@ -1045,7 +1122,7 @@ fn measured(
                     return card(key, None, &vars);
                 }
             }
-            if let Some(pair) = measure::PlanePair::read(world, targets, report) {
+            if let Some(pair) = planes {
                 let mut vars = vec![("{distance}", mm(d)), ("{spacing}", mm(pair.spacing))];
                 let key = if pair.diagonal() && pair.spacing < 1e-7 {
                     "planes_level"
@@ -1538,6 +1615,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         ))
     });
     let revisit = last.and_then(|(picks, report)| measure::revisit(world, picks, report));
+    let planes = last.and_then(|(picks, report)| measure::PlanePair::read(world, picks, report));
     let last_stem = last.and_then(|(picks, _)| {
         let [pick] = picks else { return None };
         stem_answer(world, pick, false)
@@ -1545,7 +1623,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     let report = measured_pair
         .clone()
         .or_else(|| last_stem.clone())
-        .or_else(|| last.map(|(t, r)| measured(world, t, r, revisit)))
+        .or_else(|| last.map(|(t, r)| measured(world, planes, t, r, revisit)))
         .unwrap_or_else(|| simple("empty_report"));
     let history = history::for_annie(world, receipt)
         .map(|(t, s)| history_answer(t, s))
@@ -1561,6 +1639,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         cut_end: None,
         rim_step: None,
         measured_pair,
+        planes,
         stem: None,
         head_change: None,
         revisit,
@@ -1921,9 +2000,18 @@ pub(super) fn reviewing_measurement(world: &World) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         matches!(
             s.page,
-            Local::Report | Local::ExplainReading | Local::PlanCoupon
+            Local::Report
+                | Local::ExplainReading
+                | Local::PlanCoupon
+                | Local::Cover
+                | Local::UseMinimum
+                | Local::UseSpacing
         ) || world.get_resource::<Interaction>().is_some_and(|i| {
-            i.topic == Some(Topic::Reply) && matches!(i.query, Query::Lesson("last"))
+            i.topic == Some(Topic::Reply)
+                && matches!(
+                    i.query,
+                    Query::Lesson("last" | "cover_step") | Query::Size(Size::CoverStep, _)
+                )
         })
     })
 }
@@ -2328,6 +2416,13 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
     let s = world.get_resource::<Session>()?;
     if let Some(text) = s.answers.study.page(s.page) {
         return Some((s.answers.clone(), text, s.page));
+    }
+    if matches!(s.page, Local::Cover | Local::UseMinimum | Local::UseSpacing) {
+        return Some((
+            s.answers.clone(),
+            s.answers.planes?.cover_page(s.page),
+            s.page,
+        ));
     }
     if s.page == Local::PlanPins {
         let answer = Response {
