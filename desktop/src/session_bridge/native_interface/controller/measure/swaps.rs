@@ -73,7 +73,7 @@ pub(crate) enum Guess {
     Guide,
     Pair,
     Cross,
-    Sizes([bool; 4], Option<usize>),
+    Sizes([bool; 4], [bool; 4]),
 }
 
 impl Guess {
@@ -89,27 +89,22 @@ impl Guess {
         }
     }
 
-    fn label(self, start: usize) -> &'static str {
+    fn label(self, start: usize) -> String {
         match self {
-            Self::Sizes(_, None) => "Sizes within limits",
-            Self::Sizes(_, Some(i)) => [
-                "Pin A outside limits",
-                "Pin B outside limits",
-                "Guide 1 outside limits",
-                "Guide 2 outside limits",
-            ][i],
+            Self::Sizes(_, outside) => return widths::limits(outside),
             Self::Pin => ["Pin A only", "Pin B only"][start / 2],
             Self::Guide => ["Guide 1 only", "Guide 2 only"][start % 2],
             Self::Pair => ["A in 1 only", "A in 2 only", "B in 1 only", "B in 2 only"][start],
             Self::Cross => ["A1 and B2", "A2 and B1", "A2 and B1", "A1 and B2"][start],
         }
+        .into()
     }
 }
 
 // Keep the proposed pattern separate from the observations. An unopened
 // square can guide a prediction, but its result cannot influence the choice.
 pub(in super::super::super) struct Prediction {
-    pub claim: &'static str,
+    pub claim: String,
     pub sizes: bool,
     pub evidence: String,
     pub conflict: bool,
@@ -665,7 +660,7 @@ pub(super) fn paint(
             camera,
             "swap-model-start",
             row(60., 34.),
-            "Blank uses starting Ø. Predict a pass only for a positive gap.",
+            "Blank keeps the size at left. A pass needs a positive gap.",
             10.5,
             MEASURE_CONTENT,
         );
@@ -704,20 +699,59 @@ pub(super) fn paint(
                 MEASURE_CONTENT,
             )?;
         }
-        let detail = match &fit {
-            Ok(fit) => fit.summary(),
-            Err(problem) => problem.clone(),
-        };
-        let end = 94. + pitch * 4.;
-        widgets.text(
-            world,
-            camera,
-            "swap-model-gaps",
-            row(end + 2., h - end - 43.),
-            &detail,
-            10.5,
-            MEASURE_CONTENT,
-        );
+        let end = 96. + pitch * 4.;
+        match &fit {
+            Ok(fit) => {
+                let step = ((h - end - 42.) / 4.).min(18.);
+                let col = (w - 67.) * 0.5;
+                let [a, b, c, d] = fit.gaps.map(number);
+                let rows = [
+                    ["Gap mm", "Guide 1", "Guide 2"],
+                    ["Pin A", &a, &b],
+                    ["Pin B", &c, &d],
+                ];
+                for (i, values) in rows.iter().enumerate() {
+                    for (j, text) in values.iter().enumerate() {
+                        let left = if j == 0 {
+                            10.
+                        } else {
+                            57. + col * (j - 1) as f32
+                        };
+                        let width = if j == 0 { 46. } else { col - 1. };
+                        let size = if text.len() > 10 { 9. } else { 10.5 };
+                        widgets.text(
+                            world,
+                            camera,
+                            &format!("swap-gap-{i}-{j}"),
+                            chrome::rect(x + left, y + end + step * i as f32, width, step),
+                            text,
+                            size,
+                            MEASURE_CONTENT,
+                        );
+                    }
+                }
+                widgets.text(
+                    world,
+                    camera,
+                    "swap-model-limits",
+                    row(end + 3. * step, step),
+                    &widths::limits(fit.outside),
+                    10.5,
+                    MEASURE_CONTENT,
+                );
+            }
+            Err(problem) => {
+                widgets.text(
+                    world,
+                    camera,
+                    "swap-size-error",
+                    row(end, h - end - 42.),
+                    problem,
+                    10.5,
+                    MEASURE_CONTENT,
+                );
+            }
+        }
         button(
             world,
             widgets,
@@ -737,7 +771,7 @@ pub(super) fn paint(
             "swap-start",
             row(61., 33.),
             &format!(
-                "{} caught. You predict the unlisted pairs pass.",
+                "{} caught. Every pair you leave out should pass.",
                 PARTS[start]
             ),
             10.5,
@@ -749,7 +783,7 @@ pub(super) fn paint(
                 Guess::Sizes(..) => continue,
                 Guess::Pin => format!("Pin {} in both guides", ["A", "B"][start / 2]),
                 Guess::Guide => format!("Both pins in guide {}", 1 + start % 2),
-                Guess::Pair => guess.label(start).to_owned(),
+                Guess::Pair => guess.label(start),
                 Guess::Cross => format!("{} and {}", PARTS[start], PARTS[start ^ 3]),
             };
             button(

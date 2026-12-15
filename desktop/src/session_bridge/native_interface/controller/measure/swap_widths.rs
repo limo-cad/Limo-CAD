@@ -6,8 +6,8 @@ use super::*;
 pub(super) const LABELS: [&str; 4] = ["Pin A", "Pin B", "Guide 1", "Guide 2"];
 
 pub(super) struct Fit {
-    gaps: [f64; 4],
-    pub(super) outside: Option<usize>,
+    pub(super) gaps: [f64; 4],
+    pub(super) outside: [bool; 4],
 }
 
 impl Fit {
@@ -18,7 +18,7 @@ impl Fit {
             limits.nominal.hole,
             limits.nominal.hole,
         ];
-        let mut outside = None;
+        let mut outside = [false; 4];
         for (i, field) in inputs.iter().enumerate() {
             if field.trim().is_empty() {
                 continue;
@@ -34,9 +34,7 @@ impl Fit {
             } else {
                 (limits.small.hole, limits.large.hole)
             };
-            if outside.is_none() && (difference(size, min) < 0. || difference(size, max) > 0.) {
-                outside = Some(i);
-            }
+            outside[i] = difference(size, min) < 0. || difference(size, max) > 0.;
             sizes[i] = size;
         }
         let gaps = std::array::from_fn(|i| difference(sizes[2 + i % 2], sizes[i / 2]));
@@ -46,13 +44,18 @@ impl Fit {
     pub(super) fn passes(&self) -> [bool; 4] {
         self.gaps.map(|gap| gap > 0.)
     }
+}
 
-    pub(super) fn summary(&self) -> String {
-        let [a, b, c, d] = self.gaps.map(number);
-        let limit = self.outside.map_or_else(
-            || "All within limits".into(),
-            |i| format!("{} outside limits", LABELS[i]),
-        );
-        format!("Gap in guides 1 and 2 (mm)\nA   {a}   /   {b}\nB   {c}   /   {d}\n{limit}")
+pub(super) fn limits(outside: [bool; 4]) -> String {
+    let names = ["A", "B", "1", "2"]
+        .into_iter()
+        .zip(outside)
+        .filter_map(|(label, out)| out.then_some(label))
+        .collect::<Vec<_>>();
+    match names.as_slice() {
+        [] => "All within limits".into(),
+        [n @ ("A" | "B")] => format!("Pin {n} outside limits"),
+        [n] => format!("Guide {n} outside limits"),
+        _ => format!("Outside limits · {}", names.join(", ")),
     }
 }

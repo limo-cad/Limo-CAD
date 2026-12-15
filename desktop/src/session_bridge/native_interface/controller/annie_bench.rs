@@ -1681,7 +1681,7 @@ fn swaps(table: measure::Comparison) -> [Response; 3] {
             key,
             None,
             &[
-                ("{claim}", idea.claim.into()),
+                ("{claim}", idea.claim),
                 ("{known}", known.to_string()),
                 ("{evidence}", idea.evidence),
             ],
