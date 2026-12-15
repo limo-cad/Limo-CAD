@@ -38,6 +38,7 @@ pub(crate) enum Command {
     Close,
     Clear,
     SnapPoints,
+    WholeRim(usize),
     MovePanel,
     Pin,
     Cam(cam::Action),
@@ -176,6 +177,8 @@ impl State {
             return;
         }
         self.message = match (self.filter.as_str(), self.selections.len()) {
+            ("edge", 0) => "Missed. Pick a line or rim.",
+            ("edge", 1) => "Missed. First edge kept.",
             ("vertex", 0) => "No vertex there. Pick a corner.",
             ("body", 0) => "No body there. Pick a solid.",
             (_, 0) => "Missed. Pick a face, edge or point.",
@@ -208,6 +211,7 @@ impl State {
         let items: Vec<(String, String)> = match field {
             Field::Filter => [
                 ("geometry", "Faces / Edges / Vertices"),
+                ("edge", "Edges"),
                 ("body", "Bodies"),
                 ("vertex", "Vertices"),
             ]
@@ -641,6 +645,15 @@ pub(crate) fn reduce(
             if !super::super::is_activation(&action.control.input) {
                 return Err("Activate a Measure control".into());
             }
+            if let Command::WholeRim(index) = command {
+                let (slot, rim) = whole_rim(world, state)
+                    .filter(|(slot, _)| slot == index)
+                    .ok_or("That point no longer identifies a full circle")?;
+                let mut state = world.resource_mut::<State>();
+                state.selections[slot] = rim;
+                state.invalidate();
+                return Ok(json!({"changed": true}));
+            }
             if let Command::Copy(index) = command {
                 world.resource_scope(|world, state: Mut<State>| {
                     copy_result(&state, engine.document_units(), *index, |value| {
@@ -692,6 +705,10 @@ pub(crate) fn reduce(
                 }
                 return Ok(result);
             }
+            if matches!(command, Command::WholeRim(_)) {
+                present(world, &action.context)?;
+                return queue(world, engine, bridge, &action.context);
+            }
             if *command == Command::Open && !world.resource::<State>().selections.is_empty() {
                 queue(world, engine, bridge, &action.context)
             } else {
@@ -709,6 +726,41 @@ pub(crate) fn reduce(
                 }
                 Ok(value)
             }
+        })
+}
+
+// A circle has a seam vertex. Its distance can legitimately differ from
+// the rim's. Keep the exact edge and occurrence supplied by the pick and
+// offer the change explicitly, even if the other end is already selected.
+fn whole_rim(world: &World, state: &State) -> Option<(usize, MeasurementSelection)> {
+    if state.filter != "geometry" {
+        return None;
+    }
+    state
+        .selections
+        .iter()
+        .enumerate()
+        .find_map(|(index, pick)| {
+            let edge_id = match pick.target {
+                MeasurementTarget::Vertex { edge_id, .. }
+                | MeasurementTarget::Center { edge_id } => edge_id,
+                _ => return None,
+            };
+            let scene = native_viewport::interface_geometry(world).scene;
+            if !scene.errors.is_empty() {
+                return None;
+            }
+            let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+            body.edges
+                .iter()
+                .find(|e| e.id == edge_id)?
+                .circle
+                .filter(|c| c.closed)?;
+            let rim = MeasurementSelection {
+                target: MeasurementTarget::Edge { edge_id },
+                ..pick.clone()
+            };
+            (!state.selections.contains(&rim)).then_some((index, rim))
         })
 }
 
@@ -965,6 +1017,9 @@ fn pick(
 ) -> Result<Option<(NativePick, bool)>, String> {
     let state = world.resource::<State>();
     let get = |purpose| native_viewport::interface_pick(world, &owner.document_id, cursor, purpose);
+    if state.filter == "edge" {
+        return Ok(get(NativePickPurpose::Edge)?.map(|hit| (hit, false)));
+    }
     if state.filter == "vertex" || state.filter == "geometry" && (state.snaps && !hide || lock) {
         if let Some(hit) = get(NativePickPurpose::Vertex)? {
             return Ok(Some((hit, true)));

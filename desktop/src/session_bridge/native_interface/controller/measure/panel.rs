@@ -101,7 +101,17 @@ pub(super) fn paint(
         MEASURE_CONTENT,
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
-    let page = guide(state);
+    let point = whole_rim(world, state).map(|(slot, _)| slot);
+    let page = if point.is_some()
+        || state.filter == "edge" && state.selections.is_empty()
+        || matches!(state.selections.as_slice(), [first, second]
+            if !fit::pair_candidate(state) && matches!((&first.target,&second.target),
+                (MeasurementTarget::Edge { .. }, MeasurementTarget::Edge { .. })))
+    {
+        "measure_strip"
+    } else {
+        guide(state)
+    };
     if let Some(article) = limo_cad_help::guides::find(page) {
         let mut help = InterfaceControl::button("solid/measure", format!("{} help", article.title));
         help.disabled = worker::busy(world);
@@ -242,29 +252,59 @@ pub(super) fn paint(
     let pin_mode = two || fit::diameter(state).is_some() || cam_mode;
     let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
     snap.field = ControlField::Toggle(state.snaps);
-    snap.disabled = state.filter == "body";
+    snap.disabled = matches!(state.filter.as_str(), "body" | "edge");
+    if state.filter == "edge" {
+        snap.field = ControlField::Toggle(false);
+    }
     state.widgets.button(
         world,
         camera,
         "measure-snaps",
         snap,
-        Some(match (pin_mode && narrow, state.snaps) {
-            (true, true) => "☑ Snaps",
-            (true, false) => "☐ Snaps",
-            (false, true) => "☑ Show snap points",
-            (false, false) => "☐ Show snap points",
-        }),
+        Some(
+            match (
+                (pin_mode || point.is_some()) && narrow,
+                state.snaps && state.filter != "edge",
+            ) {
+                (true, true) => "☑ Snaps",
+                (true, false) => "☐ Snaps",
+                (false, true) => "☑ Show snap points",
+                (false, false) => "☐ Show snap points",
+            },
+        ),
         NativeCommand::Measure(state.generation, Command::SnapPoints),
         chrome::rect(
             x + 10.,
             y + snap_y,
-            w - if pin_mode { 105. } else { 20. },
+            w - if point.is_some() {
+                138.
+            } else if pin_mode {
+                105.
+            } else {
+                20.
+            },
             26.,
         ),
         None,
         MEASURE_CONTENT,
     )?;
-    if cam_mode {
+    if let Some(slot) = point {
+        let button = state.widgets.button(
+            world,
+            camera,
+            "measure-whole-rim",
+            InterfaceControl::button(
+                "solid/measure",
+                format!("Use whole rim for pick {}", slot + 1),
+            ),
+            Some("Use whole rim"),
+            NativeCommand::Measure(state.generation, Command::WholeRim(slot)),
+            outlined(chrome::rect(x + w - 123., y + snap_y, 113., 26.)),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, button, 12.);
+    } else if cam_mode {
         state.widgets.button(
             world,
             camera,
@@ -370,6 +410,7 @@ pub(super) fn paint(
         let prompt = if state.message.is_empty() {
             match state.filter.as_str(){
                 "body"=>"Pick a solid to see its properties. Add another solid to check the gap.",
+                "edge"=>"Pick the rim first. Add a straight edge on the same face to read the narrowest strip.",
                 "vertex"=>"Pick two corners to see the distance between them and the change along each axis.",
                 _=>"Pick a circular edge for its diameter. For wall thickness, pick the two opposite faces.",
             }
@@ -468,12 +509,20 @@ pub(super) fn paint(
         ),
         if row_list.is_empty() {
             match state.filter.as_str() {
+                "edge" => "Edges only. Point snaps are off.",
                 "vertex" => "Pick a highlighted corner.",
                 "body" => "Only solids can be picked.",
                 _ => "Hold Ctrl to snap. Hold Shift to hide snap points.",
             }
         } else if !state.message.is_empty() {
             &state.message
+        } else if let Some(slot) = point {
+            match (slot, &state.selections[slot].target) {
+                (0, MeasurementTarget::Center { .. }) => "Pick 1 is the center.",
+                (_, MeasurementTarget::Center { .. }) => "Pick 2 is the center.",
+                (0, _) => "Pick 1 is a point on the rim.",
+                _ => "Pick 2 is a point on the rim.",
+            }
         } else if state.selections.len() == 1 {
             "Pick a second item or click a value to copy."
         } else if state.report.as_ref().and_then(|r| r.distance) == Some(0.)
