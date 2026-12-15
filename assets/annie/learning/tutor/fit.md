@@ -282,6 +282,16 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
 
+### A different zero for the same tile
+
+**After C3g.** Put the tile picture on a larger piece of paper. The picture is the part. The paper is the block of material we might start with, called stock. Try this on paper or in the design only. “Keep the tile still. Can you move the paper without uncovering any tile?” Invite a partner to point at both lower left corners. Trade jobs. Let the partner move the tile instead and explain what still counts as moving.
+
+**Predict.** Start with [Pebble](../../../../examples/annie/mass/Pebble.limo). The part is 30 mm wide. Two people want 34 mm of stock. One wants 3 mm extra on the left and 1 on the right. The other wants the opposite. “Will we agree where the corner is?” Accept “Which corner?” If both answers are 34, ask one person to hold the tile and the other to mark where each block starts. If needed, align a finger with the left edge of the tile and count back.
+
+**Show me.** In **Manufacture → New setup**, choose the body. Read the part box and stock width. Under **More fields** if needed, try 3 mm at −X and 1 mm at +X, then swap them. The tile stays still. In this setup the origin is on the top corner toward −X and −Y. The two X readings for zero are −3 and −1 mm. In the drawing we started our walk at the tile corner. Here the block starts earlier. A good objection is that someone could define a different work origin. **Cancel** returns to the original design.
+
+**A fresh direction.** Without showing a solution, ask for a taller block that keeps its top where it was. Let the partner point to a side or argue that the job needs more information. In a new Pebble setup ask for one more millimeter underneath. Check the stock height and the Z of zero. Repeat with that extra millimeter on top instead. Both add the same height. Only the second moves zero here. Mark any demonstration or prompt and keep an unseen job for independent work. This comparison tells us nothing about holding the part or operating a machine.
+
 ## C3f · Can I trace this?
 
 **Job.** Choose a drawing edge for the width of a replacement strip. Start after a learner can point out the same left and right ends in two views. A picture with a visible hole is tempting. Ask “Which way would you hold the tile to see that edge? How could we check the width together?” Accept a point, two fingers, a drawn line or a request for a ruler. Set aside the [strip](../output/pdf/can-i-trace-this.pdf) until the prediction.

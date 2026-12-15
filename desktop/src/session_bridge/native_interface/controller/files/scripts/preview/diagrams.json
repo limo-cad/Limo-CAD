@@ -354,10 +354,16 @@
     "caption": "Changed center · revisit the operation"
   },
   "setup": {
-    "base": "M36 26H284V107H36ZM55 43H265V89H55Z",
-    "pick": "M55 89H111M55 89V37",
-    "result": "M47 45l8-8 8 8M103 81l8 8-8 8M50 89a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
-    "caption": "Check zero against both boundaries"
+    "base": "M30 25H135V95H30ZM185 25H290V95H185ZM40 77a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M195 77a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+    "pick": "M19.5 18H138.5V102H19.5ZM181.5 18H300.5V102H181.5Z",
+    "result": "M15.5 98h8v8h-8ZM177.5 98h8v8h-8ZM19.5 114H138.5M19.5 110v8M138.5 110v8M181.5 114H300.5M181.5 110v8M300.5 110v8",
+    "caption": "Top view · Same width, different zeros",
+    "change": {
+      "base": "M27 49h120v32H27ZM177 49h120v32H177ZM12 45H160M162 45H310",
+      "pick": "M19 45H155V93H19ZM169 41H305V89H169ZM20 89h134M170 45h134",
+      "result": "M15 41h8v8h-8ZM165 37h8v8h-8ZM19 37V21M169 33V17M163 23l6-6 6 6",
+      "caption": "Side view · The top sets the height of zero"
+    }
   },
   "tool": {
     "base": "M57 17V110M99 17V110M207 17V110M249 17V110",

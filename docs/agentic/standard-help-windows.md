@@ -403,6 +403,20 @@ Try a design change. In Solid Modeling, edit **Hole1** to 6.50 mm and return to 
 
 The workspace for CAM is **Manufacture**. Choose it on a copy of the same design. Read **Setups** and count them. With no setup, **New setup** is available while **Simulate**, **Show toolpaths** and **Report** are dim. A model alone supplies no machining sequence. Use **Manufacture → Solid Modeling** to get back to the design. The `standard_help_manufacture` case checks this round trip without creating a setup, generating paths or sending machine output.
 
+## Same stock width, different work origin
+
+Open a copy of [Pebble](../../examples/annie/mass/Pebble.limo). Choose **Manufacture → Setups → New setup**. Choose the model body. Use **More fields** to reach the allowances if necessary. Compare the part box, the stock and the work origin in model XYZ. The diagram looks down from above. A small square marks the work origin at the top of the stock. It is at the low end of both X and Y. The display uses the body mesh bounds used for this draft. Check curved extremes separately before relying on them.
+
+With millimeters selected, leave the Y and Z allowances alone. Check each draft before using **Create**.
+
+| Stock −X | Stock +X | Part width | Stock width | Origin X |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 2 | 30 | 34 | −2 |
+| 3 | 1 | 30 | 34 | −3 |
+| 1 | 3 | 30 | 34 | −1 |
+
+The sign in the field label names the side. Entering −1 for an allowance should stop creation. Replace it with a nonnegative amount. **Cancel** leaves the design alone. **Create** records the setup in the document. It does not generate paths or run a machine. In an existing setup, check the actual origin mode and orientation before reusing this rule.
+
 ## Check which design is open
 
 On launch, check the tab and the last feature in Design History. The fitting sample should end with **Hole1** at **3/3**. If your local client says the active design is empty, stop before requesting an edit. Two windows can show the same filename.
