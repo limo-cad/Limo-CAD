@@ -121,14 +121,14 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
         ])
     } else if next.is_some() {
         ("part_ahead", [
-            "The next step is still in the file. You’re looking at the part before that step. What should change when the marker passes it?",
+            "You’re seeing the part just before the next step. Point to the face you expect to change when the marker passes it.",
             "Close Help and Measure. Choose Next feature once in Design History. Watch the count. If the move is refused, read the first error.",
             "Check the changed face and the count. For a hole, inspect both ends. Keep going one step at a time if the cut is still ahead.",
         ])
     } else if count == 0 {
         ("part_empty", [
             "Bodies is empty. Is this the right tab? A closed sketch can enclose an area before you have made a solid.",
-            "Look for a step that adds material. Check the last change too. A cut or Combine can remove a body.",
+            "Look for a step that adds material. Check the last change too. A cut or a join can remove a body.",
             "On a copy, check the history just before that change. If a solid returns, which edit took it away?",
         ])
     } else if browser {
@@ -149,7 +149,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
         bodies: format!("{folder_state}    ·    {summary}"),
         history: format!("{at}/{total}    ·    {marker}"),
         position: (total > 0).then(|| at as f32 / total as f32),
-        step: *advice.get(page)?,
+        step: advice.get(page)?,
         hidden,
         at,
         total,
