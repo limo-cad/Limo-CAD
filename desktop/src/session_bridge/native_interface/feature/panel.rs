@@ -461,10 +461,10 @@ fn synchronize_owned(
     let mut y = 12.;
     if let Some(which) = views {
         use super::trial::View;
-        let col = (inner - 6.) * 0.5;
+        let col = (inner - 12.) * 0.5;
         for (changed, name, key, x) in [
-            (false, "Original solid", "original-solid", 0.),
-            (true, "Trial solid", "trial-solid", col + 6.),
+            (false, "Original solid", "original-solid", 3.),
+            (true, "Trial solid", "trial-solid", col + 9.),
         ] {
             let mut control = InterfaceControl::button(panel.kind.group(), name);
             control.disabled = panel.busy;
@@ -489,7 +489,7 @@ fn synchronize_owned(
         y += 34.;
         let value = match which {
             View::Input => "Compare in place. Your edit stays open.",
-            View::Original => "Original · Choose Trial solid to apply",
+            View::Original => "Original · Switch to trial for OK",
             View::Trial => "Trial view · Hide trial to edit",
         };
         label(

@@ -6,6 +6,9 @@ use std::sync::{
     Arc, Mutex,
 };
 
+pub(super) const EMPTY_HOLE: &str =
+    "This hole leaves no faces on its body. Reduce the diameter or change the depth.";
+
 pub(crate) struct Stage {
     pub(super) engine: AppState,
     source: limo_cad_project_file::ProjectSnapshot,
@@ -185,7 +188,7 @@ impl Stage {
                         && body.mesh.positions.is_empty()
                 })
             {
-                return Err("This hole leaves no faces on its body. Reduce the diameter or change the depth.".into());
+                return Err(EMPTY_HOLE.into());
             }
             Ok(result)
         })();

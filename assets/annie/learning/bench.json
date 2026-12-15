@@ -172,7 +172,7 @@
     "edit_margin": {
       "title": "How much plate is left?",
       "observation": "From the bore to the nearest side I get about {from} mm now and {to} mm in the trial.",
-      "action": "Which side do you think I found?"
+      "action": "Point to the side first. Then switch between Original solid and Trial solid."
     },
     "edit_pin": {
       "title": "Keep the other promise",
@@ -182,7 +182,7 @@
     "edit_location": {
       "title": "Try the other change",
       "observation": "Two holes can use the same amount of space in different places.",
-      "action": "Keep Diameter. Move Position U by 1 mm. Which side has less room?"
+      "action": "Imagine sliding the same hole sideways. Which side would have less room?"
     },
     "edit_predict": {
       "title": "What will follow?",
@@ -198,6 +198,16 @@
       "title": "Try one change",
       "observation": "Try rebuild checks a copy up to your history marker.",
       "action": "Close this answer. Change one field and click Try rebuild before pressing Enter."
+    },
+    "edit_empty": {
+      "title": "Where would the rim go?",
+      "observation": "That cut took away the whole body in the copy. Your part is still here.",
+      "action": "Can you trace a smaller circle that leaves some plate around it?"
+    },
+    "edit_cover": {
+      "title": "Look past the circle",
+      "observation": "If the circle covers the whole plate, a cut all the way through leaves nothing.",
+      "action": "Would stopping halfway make a passage?"
     },
     "edit_stopped": {
       "title": "Let’s keep the part",
@@ -1397,6 +1407,8 @@
     "edit_predict": "question",
     "edit_stage": "curious",
     "edit_try": "encourage",
+    "edit_empty": "curious",
+    "edit_cover": "question",
     "edit_stopped": "rest",
     "edit_cause": "curious",
     "edit_retry": "encourage",

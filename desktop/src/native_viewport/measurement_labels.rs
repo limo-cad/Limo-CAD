@@ -88,6 +88,7 @@ fn position(anchor: Vec2, size: Vec2, viewport: Vec2, occupied: &[Rect]) -> Vec2
 
 pub(super) fn update(
     mut commands: Commands,
+    preview: Option<Res<PreviewResource>>,
     (presentation, camera, size): (
         Res<PresentationResource>,
         Res<CameraResource>,
@@ -101,7 +102,10 @@ pub(super) fn update(
     let overlay_camera = cameras.single().ok();
     let viewport = (size.logical_width, size.logical_height);
     let basis = camera_projection(camera.camera, viewport);
-    let lines = &presentation.0.measurement_lines;
+    let lines = preview
+        .as_deref()
+        .and_then(|p| p.value.trial_measurements.as_ref())
+        .unwrap_or(&presentation.0.measurement_lines);
     if retained.camera != overlay_camera
         || !Arc::ptr_eq(&retained.lines, lines)
         || palette.is_changed()

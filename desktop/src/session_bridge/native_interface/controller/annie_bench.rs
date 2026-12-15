@@ -1280,6 +1280,7 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
     let mut vars = Vec::new();
     let keys = match edit {
         R::Predict => ["edit_predict", "edit_stage", "edit_try"],
+        R::EmptyHole => ["edit_empty", "edit_cover", "edit_retry"],
         R::FixField | R::Stopped => ["edit_stopped", "edit_cause", "edit_retry"],
         R::Unsolved => ["edit_joint", "edit_stage", "edit_retry"],
         R::Unknown => ["edit_limits", "edit_shape", "edit_verify"],
