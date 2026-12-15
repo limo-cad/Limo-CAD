@@ -246,6 +246,8 @@ After one rim reading, open **Help → Annie’s workshop → By question → Wh
 
 **Show me.** In Maple the saved start is at Z = 10.5 and the cut goes down. The lower rim leads to a floor about 10.5 mm away. Almost the whole new layer stays above the start. In Cedar the cut runs up from Z = 0 through all 11.5 mm. Both entrances still measure Ø8.3. Ask for a repair that keeps the extra material. Save any proposals separately.
 
+**“I fixed it for good.”** Give that claim a fair try. On a copy of the 11.5 mm Maple, double-click Hole1. In **Start of cut**, switch **Saved** at 10.5 to **Face** at 11.5. Keep the downward direction. Try rebuild, then check the new exit, X 15, Y 10 and Ø8.3. Save the repaired guide. Have a partner order another millimeter on top. Predict before changing Extrude1 to 12.5. The new start stayed at 11.5. What would you change if the maker often asks for a taller guide? Compare a cut from the fixed bottom. Undo to recover your repair.
+
 **New order.** Use fresh copies and turn the strips over. Leave the top at Z = 10.5 and extend the underside to Z = −1. Before reading the key choose **Two sides** on Extrude1, with distances 10.5 and 1 mm. Measure from the top this time. Maple stays open and Cedar has a floor. A learner who always picks Cedar can get the first answer right for the wrong reason.
 
 **Someone spotted 10.5001.** Good catch. The saved start is still 10.5 mm from the rim. Limo CAD starts the cutter 0.0001 mm behind it to clear the face. When that start is inside the part, you can measure the extra sliver. Here, 11.5 − 10.5001 leaves 0.9999 mm of solid. Let a partner round that to “about a millimeter.” Does either reading give the axle an exit?

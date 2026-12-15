@@ -648,15 +648,15 @@
     "id": "through_cut",
     "group": "Solid",
     "title": "Where does Through All start?",
-    "goal": "Why did the hole close when the plate got thicker? Two holes can have the same diameter and different paths. Follow the cut from its start.",
+    "goal": "Why did the hole close when the plate got thicker? Follow the cut from its start.",
     "steps": [
       "On a copy, choose Top. Double-click the extrusion before the hole. Predict whether the hole will reach the new face if you add 1 mm on top.",
       "Change Distance and click Try rebuild. Switch between Original solid and Trial solid. Exit means the bore opens at both ends. Floor means the cut stops inside.",
       "Maple cuts down from the old top. The new layer is behind that start. Cedar cuts up from the bottom. Which new face is still open?"
     ],
-    "fix": "Can’t see the other end? On a copy, apply the edit. Check both faces. In Section Analysis compare a slice through the old plate with one inside the new layer.",
-    "change": "Keep the old top. Extend the underside by 1 mm instead. Both cuts keep their original starts and directions. Which plate now lets the axle through?",
-    "answer": "Maple. Its cut travels down into the extra layer. Cedar starts above that layer and cuts up. Check the lower face. Would a wider hole fix the direction?",
+    "fix": "On a thicker Maple copy, edit Hole1. Change Start of cut from Saved to Face. Try rebuild. Is there an exit at 11.5 mm? Check the center too.",
+    "change": "Keep both original cuts. Add 1 mm underneath instead. Which hole stays open?",
+    "answer": "Maple cuts down through the new layer. Cedar cuts up and leaves a floor. Check the bottom. Would a wider hole fix the direction?",
     "art": "through_cut"
   },
   {

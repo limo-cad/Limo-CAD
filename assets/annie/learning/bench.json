@@ -184,7 +184,7 @@
     "edit_reopened": {
       "title": "The other end is open",
       "observation": "There was a floor about {from} mm in. The trial has a passage about {to} mm long and {diameter} mm across.",
-      "action": "Can you see a circle on both faces? Check whether the thickness still works."
+      "action": "Check the center and both faces. If you chose Face, OK saves that position. What if you make the part thicker again?"
     },
     "edit_longer": {
       "title": "Still open at both ends",
@@ -209,7 +209,7 @@
     "edit_where": {
       "title": "Look just past the floor",
       "observation": "Making the opening wider can still leave material at the far end.",
-      "action": "On a copy, try a cut from the fixed face toward the added layer. Check both ends and the thickness."
+      "action": "Edit the hole on a copy. If Start of cut offers Face, try it. Check the center and both ends. What if the face moves again?"
     },
     "edit_order": {
       "title": "Keep the whole order",

@@ -533,7 +533,8 @@ pub(super) fn paint(
         } else if compact {
             0.
         } else {
-            42.
+            // A three-line question at 13 px must clear the drawing.
+            54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
         let img_h = if section.is_some() {
