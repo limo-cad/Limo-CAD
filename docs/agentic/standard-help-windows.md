@@ -242,6 +242,18 @@ To return, open File again. On short displays the list continues at the top of a
 
 Open a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose **Top** and **Fit**. Drag in the canvas with the middle button to pan. Hold Shift while dragging with that button to orbit. If the view is hard to read, release the button and try **Front**, then **Top → Fit**. The circular rim should face you again. Hover over it in Measure, then pick it and check the 6.300 mm diameter. The Windows case `standard_help_navigation` checks the navigation responses and the original design at 150% with Annie off.
 
+## What disappears in Top view?
+
+Open the book on the orientation dial, or use **Find a tool → Orbit, pan, zoom and fit**. The three bars use imaginary 10 mm sticks placed along the global axes. My view projects them onto a flat drawing at your camera angle. **Try Top** and **Try Front** change only the chart. **My view** returns to the current projection. In Top, X and Y measure 10 mm and Z vanishes. In Front, Y vanishes. Isometric shortens all three equally to about 8.16 mm. These numbers do not describe a selected edge. Close the book, choose a view and measure the edge itself.
+
+## Will a straight link reach?
+
+On a copy of [StepStand](../../examples/annie/StepStand.limo), choose Top → Measure → Vertices. At the bottom of the image, pick the two inside corners across the gap. Plan shows their global XY span, 4 mm. Link turns to see both ends at once. It takes 5 mm between dots to span 4 mm and rise 3 mm. A 4 mm link would be short. A 5 mm link still needs a separate clearance check. A missed click keeps both picks. Click an unwanted corner again to drop it. Back restores the view. Turning the camera yourself ends the comparison.
+
+The book beside Measure opens the link guide during either comparison. Practice A2f includes [paper links](../../assets/annie/learning/output/pdf/will-the-link-reach.pdf). Compare [PostEast](../../examples/annie/frames/PostEast.limo) and [PostWest](../../examples/annie/frames/PostWest.limo). In Top, pick the bottom inside corner on each upper face. The global steps are 12 and 16 mm in plan. The plans agree at 20 mm. Only West rises 15 mm, so it needs a 25 mm link. Changing XYZ delta to Selection 2 uses the rotated block’s axes for the signed components. The plan stays global.
+
+With Annie on, close Measure and choose **Ask here → Last measure → See both points**. In PostEast, moving the second occurrence up by 15 mm invalidates the earlier result. Pick the points again. A saved copy at the new height now gives West’s answer.
+
 ## Try an early edit before committing it
 
 With Annie off, double-click **Post** in Design History on a copy of [AlongPin](../../examples/annie/motion/AlongPin.limo). The rest of the arm can disappear while the editor shows inputs to that step. Change **Distance** from 8 to 2 mm. Click **Try rebuild**, or focus that button and press Enter. Enter in the field can apply the edit. The trial runs through the active marker on a copy. Steps beyond a paused marker are outside the check.
