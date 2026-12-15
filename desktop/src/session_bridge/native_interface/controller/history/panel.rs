@@ -68,6 +68,11 @@ pub(crate) fn synchronize(
         let y = (height - 48.).max(0.);
         let locked = idle(world).is_err();
         let count = document.features.len();
+        // Leave the scrolling controls outside both the timeline and rollback.
+        let compact = width < 900.;
+        let count_w = (count.to_string().len() as f32 * 11. + 10.).max(30.);
+        let count_x = if compact { 92. } else { 154. };
+        let transport_x = count_x + count_w + 16.;
         let rollback = document.rollback_index;
         state.widgets.begin();
         state.widgets.panel(
@@ -89,25 +94,36 @@ pub(crate) fn synchronize(
         super::super::workbench::card(
             (&mut state.widgets, world, camera),
             "history-title-bg",
-            rect(12., y + 8., 180., 32.),
+            rect(12., y + 8., transport_x - 20., 32.),
             interface_shell::ribbon::css_mix(theme.header, theme.panel, 0.55),
             8.,
             23,
         );
-        state.widgets.glyph(
-            (world, camera),
-            "history-icon",
-            rect(23., y + 17., 13., 13.),
-            Icon::History,
-            theme.accent,
-            24,
-        );
+        if !compact {
+            state.widgets.glyph(
+                (world, camera),
+                "history-icon",
+                rect(23., y + 17., 13., 13.),
+                Icon::History,
+                theme.accent,
+                24,
+            );
+        }
         state.widgets.text(
             world,
             camera,
             "history-title",
-            rect(44., y + 17., 105., 16.),
-            "DESIGN HISTORY",
+            rect(
+                if compact { 20. } else { 44. },
+                y + 17.,
+                if compact { 72. } else { 105. },
+                16.,
+            ),
+            if compact {
+                "Design History"
+            } else {
+                "DESIGN HISTORY"
+            },
             9.,
             24,
         );
@@ -116,7 +132,7 @@ pub(crate) fn synchronize(
             world.entity_mut(e).insert((
                 TextColor(theme.mute),
                 theme.text(&assets, 10., FontWeight::SEMIBOLD),
-                bevy::text::LetterSpacing::Px(2.),
+                bevy::text::LetterSpacing::Px(if compact { 0. } else { 2. }),
                 TextLayout::no_wrap(),
             ));
         }
@@ -124,7 +140,7 @@ pub(crate) fn synchronize(
             world,
             camera,
             "history-count-bg",
-            rect(154., y + 15., 30., 18.),
+            rect(count_x, y + 15., count_w, 18.),
             theme.panel,
             24,
         );
@@ -132,7 +148,7 @@ pub(crate) fn synchronize(
             world,
             camera,
             "history-count",
-            rect(154., y + 17., 30., 14.),
+            rect(count_x, y + 17., count_w, 14.),
             &format!("{rollback}/{count}"),
             9.,
             25,
@@ -145,7 +161,7 @@ pub(crate) fn synchronize(
         super::super::workbench::card(
             (&mut state.widgets, world, camera),
             "history-transport",
-            rect(200., y + 9., 122., 30.),
+            rect(transport_x, y + 9., 122., 30.),
             interface_shell::ribbon::css_mix(theme.header, theme.panel, 0.3),
             8.,
             23,
@@ -170,14 +186,20 @@ pub(crate) fn synchronize(
                 control(label, None, locked || index == rollback),
                 Some(""),
                 NativeCommand::History(HistoryCommand::Rollback(index)),
-                rect(203. + i as f32 * 29., y + 12., 28., 24.),
+                rect(transport_x + 3. + i as f32 * 29., y + 12., 28., 24.),
                 Some(icon),
                 24,
             )?;
         }
-        let list_x = 330.;
-        let available = (width - list_x - 42.).max(1.);
         state.scroll = state.scroll.min(count.saturating_sub(1));
+        let strip = transport_x + 130.;
+        let start = |index| if index == 0 { strip } else { strip + 30. };
+        let list_x = start(state.scroll);
+        let feature_width = |index: usize| {
+            (document.features[index].name.chars().count() as f32 * 5.3 + 32.).clamp(36., 116.)
+        };
+        // The final feature can use the space otherwise reserved for Later.
+        let limit = |index| width - if index + 1 == count { 21. } else { 48. };
         super::super::workbench::card(
             (&mut state.widgets, world, camera),
             "history-strip",
@@ -203,8 +225,8 @@ pub(crate) fn synchronize(
         let mut shown = 0;
         let mut marker_x = None;
         for (index, feature) in document.features.iter().enumerate().skip(state.scroll) {
-            let w = (feature.name.chars().count() as f32 * 5.3 + 32.).clamp(36., 116.);
-            if x + w > list_x + available {
+            let w = feature_width(index);
+            if x + w > limit(index) {
                 break;
             }
             if index == rollback {
@@ -350,20 +372,32 @@ pub(crate) fn synchronize(
                 control("Earlier features", None, false),
                 Some("‹"),
                 NativeCommand::History(HistoryCommand::Scroll(-1)),
-                rect(list_x - 20., y + 12., 20., 24.),
+                rect(strip - 2., y + 10., 28., 28.),
                 None,
                 26,
             )?;
         }
-        if state.scroll + shown < count {
+        let next = state.scroll + shown;
+        if next < count {
+            // A wide item can require dropping more than one narrow item.
+            // Retain as many neighbours as fit alongside the new one.
+            let mut first = state.scroll + 1;
+            let mut end = x + feature_width(next) + start(first) - list_x;
+            if shown > 0 {
+                end -= feature_width(state.scroll) + 6.;
+            }
+            while first < next && end > limit(next) {
+                end -= feature_width(first) + 6.;
+                first += 1;
+            }
             state.widgets.button(
                 world,
                 camera,
                 "scroll-forward",
                 control("Later features", None, false),
                 Some("›"),
-                NativeCommand::History(HistoryCommand::Scroll(1)),
-                rect(width - 28., y + 12., 22., 24.),
+                NativeCommand::History(HistoryCommand::Scroll((first - state.scroll) as i32)),
+                rect(width - 38., y + 10., 28., 28.),
                 None,
                 26,
             )?;
