@@ -498,7 +498,11 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         return Err("The comparison belongs to a different document".into());
     }
     native_viewport::apply_interface_edit_model(world, image.clone())?;
-    let strip = if changed {
+    // A transverse line on a depth result looks like a depth witness.
+    // Keep the side measurement in the list, off the bore comparison.
+    let strip = if matches!(t.reading, Rebuild::Passage { .. }) {
+        None
+    } else if changed {
         comparison.trial_strip
     } else {
         comparison.original_strip
