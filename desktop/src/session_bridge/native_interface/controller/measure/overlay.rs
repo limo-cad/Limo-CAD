@@ -73,6 +73,7 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 for (i, [a, b]) in rim.spans().into_iter().enumerate() {
                     // The offset is a separate comparison, across empty space.
                     if match hovered {
+                        Some(Guide::Outside | Guide::Inside) => true,
                         Some(Guide::Rim(n)) => i != n,
                         _ => i == 2,
                     } {
@@ -88,10 +89,19 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
             for edge in &body.edges {
                 let include = match s.target {
                     MeasurementTarget::Body => true,
-                    MeasurementTarget::Face { face_id } => body
-                        .faces
-                        .iter()
-                        .any(|f| f.id == face_id && f.edge_keys.contains(&edge.key)),
+                    MeasurementTarget::Face { face_id } => body.faces.iter().any(|f| {
+                        f.id == face_id
+                            && f.edge_keys.contains(&edge.key)
+                            && match hovered {
+                                Some(Guide::Outside) => {
+                                    !f.planar_inner_ring_edge_keys.contains(&edge.key)
+                                }
+                                Some(Guide::Inside) => {
+                                    f.planar_inner_ring_edge_keys.contains(&edge.key)
+                                }
+                                _ => true,
+                            }
+                    }),
                     MeasurementTarget::Edge { edge_id } => edge.id == edge_id,
                     MeasurementTarget::Vertex { edge_id, end } if edge.id == edge_id => {
                         if let Some(p) = if end {

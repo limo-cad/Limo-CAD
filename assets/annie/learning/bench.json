@@ -63,6 +63,10 @@
     "last": [
       "did tilting it change my measurement",
       "what area did i measure",
+      "why is loop length so long",
+      "does the perimeter include the hole",
+      "how much edging do i need",
+      "what is the outside length",
       "what was the diameter",
       "is that the area or the length",
       "did i measure from the center",
@@ -1035,6 +1039,11 @@
       "observation": "The last measured rim is {diameter} mm across. Going around it takes about {length} mm.",
       "action": "What should stay the same when we turn the view? Choose See this rim, then Tilt 60°."
     },
+    "report_border": {
+      "title": "Where will the strip go?",
+      "observation": "On the face you measured, the outside runs {outer} mm. The round edges inside add about {inner} mm to Loop length.",
+      "action": "Trace the route with a finger. Does the strip go around the holes too? Choose See this face to check."
+    },
     "report_flat": {
       "title": "A patch or a border?",
       "observation": "The flat face in the last reading covers {area} square mm. That tells us how much of the face to cover.",
@@ -1661,6 +1670,7 @@
     "print_mass": "explain",
     "report_body": "rest",
     "report_full": "curious",
+    "report_border": "curious",
     "report_flat": "question",
     "report_face": "rest",
     "report_seam": "curious",

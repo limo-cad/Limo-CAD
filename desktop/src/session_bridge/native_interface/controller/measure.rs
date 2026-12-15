@@ -85,6 +85,7 @@ struct State {
     requested_fit: Option<RequestedFit>,
     rim_trace: Option<bool>,
     rim: Option<passage::Rim>,
+    border: Option<Border>,
     cam: Option<cam::Cam>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
@@ -127,6 +128,7 @@ impl Default for State {
             requested_fit: None,
             rim_trace: None,
             rim: None,
+            border: None,
             cam: None,
             fit: None,
             bodies: Arc::default(),
@@ -172,6 +174,7 @@ impl State {
         self.report = None;
         self.rim_trace = None;
         self.rim = None;
+        self.border = None;
         self.cam = None;
         self.fit = None;
         self.requested_fit = None;
@@ -843,6 +846,56 @@ fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementT
         })
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct Border {
+    pub(super) outside: f64,
+    pub(super) inside: f64,
+}
+
+// OCCT counts every boundary of a face, including inner wires. Subtract
+// complete circular wires only if they account for *all* the inner loops.
+// No assumption about drilling depth, rectangular stock or mesh accuracy.
+pub(super) fn face_border(
+    world: &World,
+    pick: &MeasurementSelection,
+    total: f64,
+) -> Option<Border> {
+    let MeasurementTarget::Face { face_id } = pick.target else {
+        return None;
+    };
+    let scene = native_viewport::interface_geometry(world).scene;
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    let face = body.faces.iter().find(|f| f.id == face_id)?;
+    let rings = &face.planar_inner_ring_edge_keys;
+    let signature = face.signature.as_ref()?;
+    if !scene.errors.is_empty()
+        || !body.display_warnings.is_empty()
+        || face.plane.is_none()
+        || face.outer_shell != Some(true)
+        || rings.is_empty()
+        || signature.wire_count as usize != rings.len() + 1
+        || !total.is_finite()
+        || !signature.perimeter.is_finite()
+        || (signature.perimeter - total).abs() > 1e-6 * total.max(1.)
+    {
+        return None;
+    }
+    let mut inside = 0.;
+    let mut seen = std::collections::HashSet::new();
+    for key in rings {
+        if !seen.insert(key) || !face.edge_keys.contains(key) {
+            return None;
+        }
+        let c = body.edges.iter().find(|e| e.key == *key)?.circle?;
+        if !c.closed || !c.radius.is_finite() || c.radius <= 0. {
+            return None;
+        }
+        inside += std::f64::consts::TAU * c.radius;
+    }
+    let outside = total - inside;
+    (outside > 0.).then_some(Border { outside, inside })
+}
+
 fn single_rim(world: &World, state: &State) -> Option<passage::Rim> {
     let [pick] = state.selections.as_slice() else {
         return None;
@@ -910,7 +963,14 @@ fn queue(
             } else {
                 None
             };
+            let border = result.as_ref().ok().and_then(|report| {
+                let [pick] = world.resource::<State>().selections.as_slice() else {
+                    return None;
+                };
+                face_border(world, pick, report.selections.first()?.loop_length?)
+            });
             let mut state = world.resource_mut::<State>();
+            state.border = border;
             state.rim = rim;
             if !cam::eligible(&state) {
                 state.cam = None;
