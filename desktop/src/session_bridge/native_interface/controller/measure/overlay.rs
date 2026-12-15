@@ -19,6 +19,7 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
         .map(|(_, r)| r.guide);
     let key = OverlayKey {
         generation: state.generation,
+        appearance: native_viewport::ui::appearance_revision(world),
         units: state.units,
         hovered,
         hover_points: state.hover_points.clone(),
@@ -193,30 +194,39 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 let end = seat + right * 4.;
                 let roof = end + up * 2.;
                 let start = inside - right * 4. + up * 2.;
-                let strip = [0.12, 0.76, 0.62, 1.];
-                let outline = [start, left, foot, inside, end, roof, start];
+                let dark = native_viewport::ui::palette(world).background[1] < 0.5;
+                let strip = if dark {
+                    [0.15, 0.94, 0.76, 1.]
+                } else {
+                    [0., 0.28, 0.35, 1.]
+                };
+                let gap = if dark {
+                    [1., 0.42, 0.29, 1.]
+                } else {
+                    [0.74, 0.12, 0.16, 1.]
+                };
+                let outline = [start, left, foot, inside, end, roof];
                 for pair in outline.windows(2) {
                     line(pair[0], pair[1], strip, None);
                 }
-                points.extend([
-                    start.to_array(),
-                    roof.to_array(),
-                    foot.to_array(),
-                    seat.to_array(),
-                ]);
+                // Mark contact only. Two screen-sized dots could fill a
+                // real submillimetre gap and make the floating end look seated.
                 if difference.abs() <= 1e-6 {
+                    points.extend([step.low.to_array(), step.high.to_array()]);
                     line(start, roof, strip, Some("Both faces touch".into()));
                 } else {
-                    let (a, b, side) = if difference > 0. {
-                        (step.high, seat, "High")
+                    let (a, b, side, contact) = if difference > 0. {
+                        (step.high, seat, "high", step.low)
                     } else {
-                        (step.low, foot, "Low")
+                        (step.low, foot, "low", step.high)
                     };
+                    points.push(contact.to_array());
                     let label = format!(
-                        "{side} gap {}",
+                        "{} above {side} pad",
                         readout::trial_length(difference.abs(), state.units)
                     );
-                    line(a, b, [1., 0.32, 0.26, 1.], Some(label));
+                    line(a, b, gap, None);
+                    line(start, roof, strip, Some(label));
                 }
             } else if profile {
                 line(step.low, step.high, accent, None);
@@ -234,8 +244,8 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     [0.18, 0.8, 0.75, 1.],
                     (!profile).then(|| fmt("Across", step.across)),
                 );
+                points.extend([step.low.to_array(), step.high.to_array()]);
             }
-            points.extend([step.low.to_array(), step.high.to_array()]);
         } else if let Some(report) = &state.report {
             let (connection, value, prefix) = match hovered {
                 Some(Guide::Centers) => (report.center_points, report.center_distance, "Center: "),
