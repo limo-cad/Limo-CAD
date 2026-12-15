@@ -2876,8 +2876,8 @@ fn synchronize(
             annie_tutor::active(world, &owner)
                 .map(|progress| (owner.document_id.as_str(), progress)),
         );
-        let stock_answer = annie::answering_stock(world)
-            && workbench::cam::stock_question(world, &owner, revision).is_some();
+        let cam_answer = annie::answering_cam(world)
+            && workbench::cam::cam_question(world, &owner, revision).is_some();
         let paper_answer = annie::answering_paper(world)
             && (workbench::drawing_editor::on_paper(world, &owner, revision).is_some()
                 || workbench::drawing_authoring::ordinate_question(world, &owner, revision)
@@ -2888,12 +2888,12 @@ fn synchronize(
                 || edit_answer
                 || joint_answer
                 || paper_answer
-                || stock_answer
+                || cam_answer
                 || assembly::pin_inspector(world, &owner)
                 || (annie::answering_pick(world)
                     && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
-            && (body_appearance_visible || edit_answer || joint_answer || paper_answer || stock_answer || annie::has_rejection(world, &owner, revision)
+            && (body_appearance_visible || edit_answer || joint_answer || paper_answer || cam_answer || annie::has_rejection(world, &owner, revision)
                 // Measure keeps the right panel. Only an explicit local
                 // question about the current comparison may use the Browser.
                 || (annie::answering_pick(world)

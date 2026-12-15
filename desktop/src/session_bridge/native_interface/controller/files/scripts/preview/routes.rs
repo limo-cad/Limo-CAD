@@ -126,11 +126,6 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         ) => cam::guide(world, *id)?,
         N::Cam(C::Select(cam::Selection::Tool(_))) => "cam_tool_library",
         N::Cam(C::Select(cam::Selection::Setup(_)) | C::SetupPage(_)) => "cam_work_zero",
-        N::Cam(C::Edit(cam::Selection::Setup(id), index))
-            if cam::origin_field(world, *id, *index) =>
-        {
-            "cam_work_zero"
-        }
         N::Workbench(Work::CamView(cam_view::Command::SimulationControls)) => "cam_cam_sim",
         N::Workbench(Work::CamView(cam_view::Command::Simulate)) => "cam_cam_sim",
         N::Workbench(Work::CamView(cam_view::Command::Nc(

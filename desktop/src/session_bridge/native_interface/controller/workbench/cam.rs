@@ -616,17 +616,6 @@ pub(super) fn retire_document(world: &mut World, owner: &DocumentContext, closed
     }
 }
 
-pub(crate) fn origin_field(world: &World, id: u64, index: usize) -> bool {
-    world
-        .get_resource::<Editor>()
-        .and_then(|e| e.draft.as_ref())
-        .filter(|d| d.selection == Selection::Setup(id))
-        .and_then(|d| d.fields.get(index))
-        .is_some_and(|field| {
-            field.path == "/native/setup/origin" || field.path.starts_with("/native/setup/anchor/")
-        })
-}
-
 pub(super) fn selected(world: &World) -> Option<Selection> {
     world
         .get_resource::<Editor>()?
@@ -1204,6 +1193,8 @@ pub(super) fn ribbon(
         rect(x + 4., 79., 530., 18.),
         if creating_setup(world) {
             "New setup · Compare stock and zero before Create"
+        } else if creating_tool(world) {
+            "New project tool · Compare dimensions before Create"
         } else if world
             .get_resource::<Editor>()
             .and_then(|e| e.draft.as_ref())
@@ -1224,8 +1215,9 @@ pub(super) fn ribbon(
 use creation::Blank;
 
 #[derive(Clone, Copy, PartialEq)]
-pub(crate) enum StockQuestion {
+pub(crate) enum CamQuestion {
     New(Blank),
+    Tool(tool::ToolTrial),
     Setup {
         id: u64,
         stock: bool,
@@ -1236,6 +1228,13 @@ pub(crate) enum StockQuestion {
     },
 }
 
+pub(super) fn creating_tool(world: &World) -> bool {
+    world
+        .get_resource::<Editor>()
+        .and_then(|e| e.draft.as_ref())
+        .is_some_and(|d| d.selection == Selection::Tool(0))
+}
+
 pub(super) fn creating_setup(world: &World) -> bool {
     world
         .get_resource::<Editor>()
@@ -1243,11 +1242,11 @@ pub(super) fn creating_setup(world: &World) -> bool {
         .is_some_and(|d| d.selection == Selection::Setup(0))
 }
 
-pub(crate) fn stock_question(
+pub(crate) fn cam_question(
     world: &World,
     owner: &DocumentContext,
     revision: u64,
-) -> Option<StockQuestion> {
+) -> Option<CamQuestion> {
     if super::workspace(world) != Workspace::Cam {
         return None;
     }
@@ -1257,8 +1256,9 @@ pub(crate) fn stock_question(
     match draft.selection {
         Selection::Setup(0) => creation::blank(draft, draft.creation.as_ref()?, &editor.cam)
             .ok()
-            .map(StockQuestion::New),
+            .map(CamQuestion::New),
         Selection::Setup(_) => setup::compare(draft, &editor.cam),
+        Selection::Tool(0) => tool::trial(world, editor).map(CamQuestion::Tool),
         _ => None,
     }
 }
@@ -1570,7 +1570,12 @@ pub(super) fn synchronize(
             .is_some_and(|draft| draft.selection == Selection::Setup(0));
         // Ask here uses the lower part of this panel. Remove the fields
         // from both paint and navigation, leaving the comparison in view.
-        let explaining = annie::answering_stock(world);
+        let explaining = annie::answering_cam(world);
+        let new_tool = editor
+            .draft
+            .as_ref()
+            .is_some_and(|d| d.selection == Selection::Tool(0) && !presets::editing(d));
+        let compact = new_box || new_tool;
         editor.widgets.panel(
             world,
             camera,
@@ -1579,7 +1584,23 @@ pub(super) fn synchronize(
             theme.panel,
             44,
         );
-        if !new_box && explaining {
+        if new_tool {
+            let trial = tool::trial(world, &editor);
+            let summary = match trial {
+                Some(reading) => reading.summary(editor.cam.units),
+                None => "New project tool\nTo compare dimensions, use a flat end mill and one solid with one straight round bore.".to_string(),
+            };
+            editor.widgets.text(
+                world,
+                camera,
+                "cam-tool-summary",
+                rect(12., 118., w - 24., 64.),
+                &summary,
+                11.,
+                46,
+            );
+        }
+        if !compact && explaining {
             if let Some(summary) = editor
                 .draft
                 .as_ref()
@@ -1597,7 +1618,7 @@ pub(super) fn synchronize(
             }
             return Ok(());
         }
-        if !new_box {
+        if !compact {
             project_rows(&mut editor, world, camera, w)?;
         }
         let Some(draft) = &editor.draft else {
@@ -1618,14 +1639,14 @@ pub(super) fn synchronize(
                     && operation_editor::visible(draft, &field.path)
             })
             .collect();
-        let fields_y = if new_box {
+        let fields_y = if compact {
             188.
         } else if draft.setup.is_some() && editor.cam.setups.len() == 1 {
             181.
         } else {
             278.
         };
-        let reserve = if new_box {
+        let reserve = if compact {
             98.
         } else if draft.setup.is_some() {
             150.
@@ -1679,12 +1700,13 @@ pub(super) fn synchronize(
         let mut first = 0;
         for (i, (_, field)) in visible_fields.iter().enumerate() {
             let used = i - first;
-            let pair = (new_box || draft.setup.is_some())
-                && page_size >= 2
-                && field.path.ends_with("_min")
-                && visible_fields
-                    .get(i + 1)
-                    .is_some_and(|(_, next)| next.path.ends_with("_max"));
+            let pair = (new_tool && field.path == "/diameter" && page_size >= 2)
+                || (new_box || draft.setup.is_some())
+                    && page_size >= 2
+                    && field.path.ends_with("_min")
+                    && visible_fields
+                        .get(i + 1)
+                        .is_some_and(|(_, next)| next.path.ends_with("_max"));
             if used == page_size
                 || (pair && used + 2 > page_size)
                 || (used > 0 && field.path == "/native/setup/origin")
@@ -1857,7 +1879,7 @@ pub(super) fn synchronize(
             )?;
         }
         let y = y + 30.;
-        let bw = if new_box {
+        let bw = if compact {
             (w - 24.) / 2.
         } else {
             (w - 28.) / 3.
@@ -1891,7 +1913,7 @@ pub(super) fn synchronize(
             ),
         ]
         .into_iter()
-        .take(if new_box { 2 } else { 3 })
+        .take(if compact { 2 } else { 3 })
         .enumerate()
         {
             button(
@@ -1903,6 +1925,23 @@ pub(super) fn synchronize(
                 disabled,
                 None,
             )?;
+        }
+        if new_tool {
+            let message = if editor.message.is_empty() {
+                "Sizes only. Check shape and access separately. Cancel leaves project tools alone."
+            } else {
+                &editor.message
+            };
+            editor.widgets.text(
+                world,
+                camera,
+                "cam-message",
+                rect(10., y + 32., w - 20., 34.),
+                message,
+                10.,
+                46,
+            );
+            return Ok(());
         }
         if let Some(trial) = blank {
             let message = if !editor.message.is_empty() && trial.is_ok() {
