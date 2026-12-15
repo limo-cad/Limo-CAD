@@ -499,6 +499,12 @@ Open **Scripts**. An empty **Path** leaves **Load script** disabled. Choose **Br
 
 `standard_help_scripts_entry` uses a private file launch, a locally attached client, light 175% and dark 100%. It checks the unchanged design and library navigation. Blank launch, recovery, off and waiting states need separate checks.
 
+## Which printed test piece fits?
+
+Search for **test holes** or **FDM fit check**. With Annie off, open **C3i · Which tray?** in the workshop. Select **Strip7**. The kit contains the editable plans, including the square **Triangle7** with the same three holes. Use Measure on the middle rim and check a 7 mm pin. If the diameter changes with your choice of edge, check the center and pick again. **Read steps → New problem** changes the offered designs to **Strip54** and **Triangle54**. The user’s document stays in its own tab.
+
+With Annie on, **Ask here → Type a question → Coupon for a 7 mm pin** takes a proposed diameter from 2 through 20 mm. **Build both coupons** prepares two new layouts locally. Save each under a new name. Use **Back to source** on the draft note to return to its original tab. The second layout has a shorter footprint in X and costs more solid volume. Compare the actual printed fit only in a supervised trial.
+
 ## Will a solid meet a weight limit?
 
 Start with Annie off on a copy of [the fitting sample](../../examples/annie/print-fit.limo). Find **Body appearance and material** through Help or select **Browser → Bodies → Body1** and choose **Help**. The illustrated guide returns to your draft. Close Measure first. An edge pick gives a length. Select one whole visible body to compare mass.

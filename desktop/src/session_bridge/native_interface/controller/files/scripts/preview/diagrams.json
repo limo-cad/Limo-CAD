@@ -689,7 +689,14 @@
     "base": "M49 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M180 64a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
     "pick": "M49 64H131M180 64H274",
     "result": "M186 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M227 17v6M227 105v6",
-    "caption": "0.4 mm across · 0.2 mm per side"
+    "caption": "0.30 mm across · 0.15 mm per side",
+    "change": {
+      "base": "M49 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M180 64a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
+      "pick": "M186 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M227 5v15m-5 -5 5 5 5 -5M227 123v-15m-5 5 5 -5 5 5",
+      "result": "M186 64H268M186 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0",
+      "predict": "The opening loses 0.30 mm across",
+      "caption": "Two equal diameters · no spare room"
+    }
   },
   "annie": {
     "base": "M70 38H250V95H70ZM89 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M201 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0",
