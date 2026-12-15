@@ -1,7 +1,7 @@
 //! Search the same feature Help with Annie off. Choosing a guide only changes
 //! the preview. It never activates the tool that owns a book button.
 use super::super::super::super::chrome::{self, rect};
-use super::super::super::super::{assembly::studies, measure};
+use super::super::super::super::{assembly::studies, browser, measure};
 use super::*;
 use limo_cad_help::guides;
 use std::sync::OnceLock;
@@ -561,6 +561,11 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
+        let location = if matches!(id, "browser" | "history") && step < 3 {
+            browser::locate(world, id == "browser", step)
+        } else {
+            None
+        };
         let faces = if id == "measure_planes" && step < 3 {
             world
                 .resource::<Files>()
@@ -608,7 +613,9 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if section.is_some() {
+        let img_h = if location.is_some() {
+            available.clamp(60., 90.)
+        } else if section.is_some() {
             available.clamp(53., 90.)
         } else if retry.is_some() {
             available.clamp(70., 86.)
@@ -658,7 +665,57 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some(problem) = prompt {
+        let caption = if let Some(found) = &location {
+            let center = top + img_h * 0.5;
+            widgets.text(
+                world,
+                camera,
+                "where-bodies",
+                rect(x, center - 28., w, 21.),
+                &found.bodies,
+                13.,
+                61,
+            );
+            widgets.text(
+                world,
+                camera,
+                "where-history",
+                rect(x, center - 6., w, 21.),
+                &found.history,
+                13.,
+                61,
+            );
+            if let Some(fraction) = found.position {
+                widgets.panel(
+                    world,
+                    camera,
+                    "history-range",
+                    rect(x, center + 21., w, 4.),
+                    theme.edge,
+                    61,
+                );
+                let pos = (w - 4.) * fraction;
+                if pos > 0. {
+                    widgets.panel(
+                        world,
+                        camera,
+                        "history-done",
+                        rect(x, center + 21., pos, 4.),
+                        theme.ink,
+                        62,
+                    );
+                }
+                widgets.panel(
+                    world,
+                    camera,
+                    "history-marker",
+                    rect(x + pos, center + 16., 4., 14.),
+                    theme.accent,
+                    63,
+                );
+            }
+            "This design   ·   History position"
+        } else if let Some(problem) = prompt {
             widgets.text(
                 world,
                 camera,
@@ -861,7 +918,9 @@ pub(super) fn paint(
             );
         }
         let label = [
-            if rim.is_some() {
+            if location.is_some() {
+                "1 / 3    What changed?"
+            } else if rim.is_some() {
                 "1 / 3    Across this face"
             } else if section.is_some() {
                 "1 / 3    Follow the pin"
@@ -919,7 +978,9 @@ pub(super) fn paint(
             camera,
             "task-step",
             rect(x, below + 70., w, foot - below - 70.),
-            local.as_ref().unwrap_or(body),
+            location
+                .as_ref()
+                .map_or_else(|| local.as_ref().unwrap_or(body).as_str(), |l| l.step),
             if compact || w < 340. { 13. } else { 14. },
             61,
         );
@@ -1026,7 +1087,7 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., left_width, 28.),
-                if faces.is_some() {
+                if faces.is_some() || location.is_some() {
                     "Live reading · No edits"
                 } else if practice.is_some() {
                     "Illustration · No edits"

@@ -274,6 +274,10 @@ With Annie enabled, close Measure and ask **Which hole did I measure?** With an 
 
 ## Measure to Browser and Design History
 
+**Find a missing part with Annie off.** Open [OpeningB](../../examples/annie/rounding/OpeningB.limo) on a copy. Use the eye next to Body1, then fold Bodies. Search **hidden body** in Find a tool. Browser and visibility reads the eye, list and marker together. Close Help, expand Bodies and show Body1. Folding the list leaves the saved visibility alone. An eye change is saved with the file. Choose **Previous feature** once, then search **missing hole**. At 2/3 look for Hole1 after the marker. Choose **Next feature** and check for the 6.10 mm opening at 3/3. A failed or suppressed feature needs a different check. Use **Practice B5 → Read steps** to try the same diagnosis on a loose spacer and a joined lip.
+
+These are read-only guides. The live view needs matching Browser, viewport and Design History revisions in Solid Modeling. Otherwise follow the illustration. Opening a practice part creates a separate tab. **Back to guide** returns from the worksheet to the current step.
+
 Use a copy of [the coupon](../../examples/annie/print-fit.limo). Choose Top. Start with Annie off. Use a second copy for edits. Open Help → Find a tool for examples. A model preview has instructions and a separate scene. **Show me** inside an illustrated guide advances a diagram. For a measurement on your own geometry, return to your document.
 
 | Start and entry | Smallest useful check | If the result surprises you |

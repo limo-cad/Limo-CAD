@@ -256,6 +256,7 @@ pub(super) struct Answers {
     display: Option<Response>,
     coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
     history: Response,
+    whereabouts: Option<Response>,
     rounds: Option<rounds::Rounds>,
     trace: Option<u64>,
     cut_end: Option<(u64, Response)>,
@@ -680,6 +681,10 @@ impl Answers {
                 .as_ref()
                 .map(|(_, response)| response.clone())
                 .unwrap_or_else(|| simple("rim_step_unknown")),
+            Query::Lesson("whereabouts") => self
+                .whereabouts
+                .clone()
+                .unwrap_or_else(|| simple("part_unknown")),
             Query::Lesson("history" | "missing") => self.history.clone(),
             Query::Reading { .. }
             | Query::Size(Size::Pin, _)
@@ -1690,6 +1695,17 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         slider: None,
         pick: simple("none"),
         history,
+        whereabouts: browser::locate(world, true, 0).map(|found| {
+            card(
+                found.case,
+                None,
+                &[
+                    ("{hidden}", found.hidden.to_string()),
+                    ("{at}", found.at.to_string()),
+                    ("{total}", found.total.to_string()),
+                ],
+            )
+        }),
         rounds: None,
         trace: None,
         cut_end: None,
