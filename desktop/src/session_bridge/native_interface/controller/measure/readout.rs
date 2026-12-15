@@ -26,6 +26,21 @@ fn scale(units: UnitSystem) -> (f64, &'static str) {
         UnitSystem::In => (25.4, "in"),
     }
 }
+// A prediction can differ even when the panel's rounded readings agree.
+// Show the proposed size and gap in the document unit, independent of
+// the report's presentation precision. Never label a positive gap zero.
+pub(super) fn trial_length(mm: f64, units: UnitSystem) -> String {
+    let (factor, unit) = scale(units);
+    let v = mm / factor;
+    if v > 0. && v < 1e-6 {
+        return format!("<0.000001 {unit}");
+    }
+    let shown = format!("{v:.6}");
+    format!(
+        "{} {unit}",
+        shown.trim_end_matches('0').trim_end_matches('.')
+    )
+}
 fn number(value: f64, precision: usize) -> String {
     let value = if value.abs() < 0.5 * 10f64.powi(-(precision as i32)) {
         0.

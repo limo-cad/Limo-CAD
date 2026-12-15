@@ -310,7 +310,7 @@
     "related_recipes": ["step-stand", "lifted-foot"],
     "practice": "B5i",
     "group": "Solid",
-    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "keep first face", "keep second face", "wrong face", "minimum is zero", "replace a pick", "see the step in profile", "why do the tops look level", "view from above", "find the original height", "plane spacing", "how high is the bottom", "step stand", "height difference between pads", "distance between parallel faces"],
+    "questions": ["how thick is this part", "distance between two faces", "faces only", "why is history gone after the second pick", "keep first face", "keep second face", "wrong face", "minimum is zero", "replace a pick", "see the step in profile", "cover leaves a gap", "which side will touch first", "try a lip", "why do the tops look level", "view from above", "find the original height", "plane spacing", "how high is the bottom", "step stand", "height difference between pads", "distance between parallel faces"],
     "title": "Trace two faces to Design History",
     "goal": "Find what sets the height of a foot. Does changing its pull also move the underside? Start with the two flat ends of one part.",
     "steps": [
@@ -320,7 +320,7 @@
     ],
     "fix": "Wrong side? In Faces, Keep 1 saves the first pick. Keep 2 saves the second. You can also click the wrong face again. Pick a parallel flat on the same copy.",
     "change": "Open StepStand. In Top, measure both pad tops. Return via Help → Find a tool. What step lets a cover rest on both?",
-    "answer": "The cover needs a 3 mm step. In Measure try Plan for 4 mm across, Profile for 3 mm up, then Back. Min runs 5 mm diagonally. Raise only the bridge. Do the pad tops move?",
+    "answer": "Plan shows 4 mm across. Profile shows 3 mm up. Try lip uses the 5 mm minimum. The high end floats 2 mm. Match uses the rise. Check for other obstacles. Back restores the view.",
     "art": "measure_planes"
   },
   {

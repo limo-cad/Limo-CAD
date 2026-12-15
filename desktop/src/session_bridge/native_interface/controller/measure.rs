@@ -86,6 +86,7 @@ struct State {
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
     requested_fit: Option<RequestedFit>,
+    proposed_lip: Option<f64>,
     rim_trace: Option<bool>,
     rim: Option<passage::Rim>,
     shoulder: Option<passage::Shoulder>,
@@ -132,6 +133,7 @@ impl Default for State {
             selections: vec![],
             report: None,
             requested_fit: None,
+            proposed_lip: None,
             rim_trace: None,
             rim: None,
             shoulder: None,
@@ -190,6 +192,7 @@ impl State {
         self.gate = None;
         self.fit = None;
         self.requested_fit = None;
+        self.proposed_lip = None;
         self.hover_points.clear();
         self.scroll = 0;
         self.message.clear();
@@ -716,6 +719,7 @@ pub(super) fn inspect_reading(
     bridge: &SessionBridgeState,
     receipt: &workspace::DocumentReceipt,
     expected: Revisit,
+    proposed_lip: Option<f64>,
 ) -> Result<Value, String> {
     bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
         let stale = "Measure the visible geometry again";
@@ -734,6 +738,7 @@ pub(super) fn inspect_reading(
         let mut state = world.resource_mut::<State>();
         state.selections = picks;
         if expected == Revisit::Planes {
+            state.proposed_lip = proposed_lip;
             state.filter = "face".into();
         }
         if expected == Revisit::Pins {
@@ -1362,7 +1367,7 @@ impl PlanePair {
                 format!("Part {axis} goes from {} to {} mm in pick order. Reverse the picks. Would the signed change or the distance switch sign?",mm(a),mm(b))
             }else{"Your two flats are parallel. Imagine sliding a pencil straight across, square to the first face. Can its tip reach the other flat?".into()},
             1 if self.spacing < 1e-7 && self.diagonal()=>"The flats share a plane. Their edges are apart. The shortest path runs along that plane. Which distance describes the gap?".into(),
-            1 if self.diagonal() && self.same_facing && self.spacing > 1e-6 => "Close this guide. Try Plan, then Profile. Which view hides the rise? Minimum runs diagonally between the two edges. Back restores your view.".into(),
+            1 if self.diagonal() && self.same_facing && self.spacing > 1e-6 => "Try Plan, then Profile. Which view hides the rise? Try a lip. Which end floats? Only the two picked faces count. Back restores the view.".into(),
             1 if self.diagonal() => "A line perpendicular to one face misses the other. The shortest line between them runs at an angle. Turn the part to see both edges.".into(),
             1 if self.minimum < 1e-7 => "The flats meet. A zero minimum at an edge cannot tell you how much material lies behind either face.".into(),
             1 => "The two lengths agree. A line perpendicular to one face reaches the other. Could there be an empty space inside? Check a section.".into(),

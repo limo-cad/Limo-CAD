@@ -491,6 +491,22 @@ pub(super) fn paint(
         );
         offset = 85.;
     }
+    let lip = state.angle.and_then(|a| a.step(state)?.lip);
+    if let Some(depth) = lip {
+        state.widgets.text(
+            world,
+            camera,
+            "measure-contact-pair",
+            chrome::rect(x + 10., y + rows_y + offset, w - 20., 20.),
+            &format!(
+                "Two faces only · lip {}",
+                readout::trial_length(depth, units)
+            ),
+            if narrow { 11. } else { 12. },
+            MEASURE_CONTENT,
+        );
+        offset += 22.;
+    }
     let row_list = rows(state, units);
     // Keep results above the footer and leave the CAD navigation bar clear.
     // At 175% a short panel still needs its heading and all three rim
@@ -620,6 +636,36 @@ pub(super) fn paint(
             "Profile",
             Some(View::Profile),
         );
+        let on_rise = state
+            .proposed_lip
+            .zip(state.planes)
+            .is_some_and(|(n, p)| (n - p.spacing).abs() <= 1e-6);
+        let trial = (
+            "try-lip",
+            if state.proposed_lip.is_some() && !on_rise {
+                "Try the proposed lip on two faces"
+            } else {
+                "Try minimum distance as the lip on two faces"
+            },
+            "Try lip",
+            Some(View::TryLip),
+        );
+        let matched = (
+            "match-rise",
+            "Match the lip to the rise between the two faces",
+            "Match",
+            Some(View::MatchRise),
+        );
+        let first = if on_rise {
+            (
+                "your-lip",
+                "Try the proposed lip on two faces",
+                "Try lip",
+                Some(View::MatchRise),
+            )
+        } else {
+            trial
+        };
         let face = (
             "face",
             "Look straight at measured geometry",
@@ -640,7 +686,9 @@ pub(super) fn paint(
         );
         let choices: &[_] = match (step_views, offered, state.angle.map(|a| a.view)) {
             (true, _, None) => &[plan, profile],
-            (true, _, Some(View::Profile)) => &[plan, back],
+            (true, _, Some(View::Profile)) => &[plan, first, back],
+            (true, _, Some(View::TryLip)) => &[profile, matched, back],
+            (true, _, Some(View::MatchRise)) => &[profile, trial, back],
             (true, _, _) => &[profile, back],
             (_, true, None) => &[face, tilt],
             (_, true, Some(View::Square)) => &[tilt, back],

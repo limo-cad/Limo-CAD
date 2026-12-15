@@ -69,7 +69,7 @@
     "Try tracing the shortest line with one finger. Now move the other finger straight up. Which motion matches the step under a cover?",
     "A touches on the left and leaves 2 mm of air on the right. B touches both. The shortest line slants 4 across and 3 up. It measures 5.",
     "Now the right pad rises to 10 mm. The left stays at 5. Pick a cover before lowering it. What floats if you choose the other one?",
-    "A fits this time. B floats 2 mm on the left. Open HighPad. Look for 5 mm of rise even though the shortest distance reads 6.403 mm."
+    "A fits HighPad. B floats 2 mm on the left. Open either 3 mm cover. Change Extrude2 to 5. Which design leaves a small part to lose?"
   ],
   "B5h": [
     "Round the four top edges only. The block grows from 12 to 14 mm. Can a search at 12 still find them? Pick a height after you decide.",

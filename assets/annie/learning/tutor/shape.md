@@ -268,7 +268,11 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **Try your number.** After measuring both tops and closing Measure, Annie can compare a proposal with the actual rise. Try Ask here → Last measure → Try a cover or type “Would a 2.25 mm step work?” Predict the first contact before choosing. What would you add to the lip? See both faces goes back to the evidence. Treat this as supported practice. A taller rib in the middle could catch the cover even with the right step.
 
+**Can I see the air?** In Measure choose Profile. Before trying the lip, point to where the air should be. Try lip uses the diagonal unless you brought a proposal from Ask here. Match uses the rise. The outline checks just the two chosen planes. Cover the space between the pads with your hand. What might be hiding there? Back restores the view.
+
 **Build a disagreement.** On StepStand, ask for the last measurement, try a cover and use spacing. Compare covers → Build in Creative makes two editable samples. The 2 mm strip and 4 × 8 mm seats are assumptions. Where can you actually put each seat? A loose spacer can change without a new cover. A fixed lip cannot slide away on its own. Choose one for a stand that stays on a desk, then one you carry in a bag. A good reason to reject both is welcome. Save each to a different file. No holding strength or printed fit has been tested.
+
+**Swap one piece.** At the last check, open [FixedCover](../../../../examples/annie/FixedCover.limo) and [LooseCover](../../../../examples/annie/LooseCover.limo). Both start at 3 mm. Choose Front. Change Extrude2 to 5 on separate copies. Check the underside of the first and the height of the loose piece in the second. What could you keep if one stand changes every week? What would you do if the spacer must stay with the strip?
 
 **New order.** Put away the key. The left pad stays at 5 mm and the right rises to 10. Ask for the first contact and the reason before giving a hint. Edit Extrude3 or open [HighPad](../../../../examples/annie/HighPad.limo). A now touches both. B leaves 2 mm of air on the left. Min is about 6.403 mm while the rise is 5. A second change can defeat the rule “choose the bigger step this time.” With the right pad at 9, neither included cover works. Sketch a third with a 4 mm step.
 

@@ -179,7 +179,46 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     readout::format_value(length, 1, state.units, state)
                 )
             };
-            if profile {
+            if let Some(depth) = step.lip {
+                // Section through the two witnesses. Lower a level strip
+                // until one of its seats meets a selected plane. No mesh
+                // contact, obstruction or printed-fit claim is implied.
+                let up = (step.corner - step.low).normalize_or_zero();
+                let right = (step.high - step.corner).normalize_or_zero();
+                let difference = depth - step.rise;
+                let foot = step.low + up * (-difference).max(0.) as f32;
+                let seat = step.high + up * difference.max(0.) as f32;
+                let inside = foot + up * depth as f32;
+                let left = foot - right * 4.;
+                let end = seat + right * 4.;
+                let roof = end + up * 2.;
+                let start = inside - right * 4. + up * 2.;
+                let strip = [0.12, 0.76, 0.62, 1.];
+                let outline = [start, left, foot, inside, end, roof, start];
+                for pair in outline.windows(2) {
+                    line(pair[0], pair[1], strip, None);
+                }
+                points.extend([
+                    start.to_array(),
+                    roof.to_array(),
+                    foot.to_array(),
+                    seat.to_array(),
+                ]);
+                if difference.abs() <= 1e-6 {
+                    line(start, roof, strip, Some("Both faces touch".into()));
+                } else {
+                    let (a, b, side) = if difference > 0. {
+                        (step.high, seat, "High")
+                    } else {
+                        (step.low, foot, "Low")
+                    };
+                    let label = format!(
+                        "{side} gap {}",
+                        readout::trial_length(difference.abs(), state.units)
+                    );
+                    line(a, b, [1., 0.32, 0.26, 1.], Some(label));
+                }
+            } else if profile {
                 line(step.low, step.high, accent, None);
                 line(
                     step.low,
@@ -188,12 +227,14 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     Some(fmt("Rise", step.rise)),
                 );
             }
-            line(
-                step.corner,
-                step.high,
-                [0.18, 0.8, 0.75, 1.],
-                (!profile).then(|| fmt("Across", step.across)),
-            );
+            if step.lip.is_none() {
+                line(
+                    step.corner,
+                    step.high,
+                    [0.18, 0.8, 0.75, 1.],
+                    (!profile).then(|| fmt("Across", step.across)),
+                );
+            }
             points.extend([step.low.to_array(), step.high.to_array()]);
         } else if let Some(report) = &state.report {
             let (connection, value, prefix) = match hovered {

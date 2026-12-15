@@ -8,6 +8,8 @@ pub(crate) enum View {
     Tilt,
     Plan,
     Profile,
+    TryLip,
+    MatchRise,
 }
 
 /// A triangle in the picked occurrence, independent of the XYZ readout
@@ -19,6 +21,7 @@ pub(super) struct Step {
     pub(super) high: Vec3,
     pub(super) across: f64,
     pub(super) rise: f64,
+    pub(super) lip: Option<f64>,
 }
 
 pub(super) fn offers_step(state: &State) -> bool {
@@ -73,12 +76,38 @@ fn step_camera(
     let corner = low + normal * signed.abs();
     let right = (high - corner).try_normalize()?;
     let front = right.cross(normal).try_normalize()?.as_vec3();
-    let (direction, up) = if view == View::Profile {
+    let lip = match view {
+        View::TryLip => Some(
+            state
+                .proposed_lip
+                .filter(|n| (*n - pair.spacing).abs() > 1e-6)
+                .unwrap_or(pair.minimum),
+        ),
+        View::MatchRise => Some(pair.spacing),
+        _ => None,
+    };
+    let (direction, up) = if view != View::Plan {
         (front, normal.as_vec3())
     } else {
         (normal.as_vec3(), -front)
     };
-    let camera = frame(body, (ca + cb) * 0.5, pose, direction, up, None, original)?;
+    let mut camera = frame(body, (ca + cb) * 0.5, pose, direction, up, None, original)?;
+    if let Some(depth) = lip {
+        // Keep a long proposed lip in frame even on a very small part.
+        let target = Vec3::from_array(camera.target);
+        let distance = target.distance(Vec3::from_array(camera.position));
+        let top = low + normal * (depth.max(pair.spacing) + 2.);
+        let reach = (top - right * 4.).as_vec3().distance(target).max(
+            (top + right * (pair.across() + 4.))
+                .as_vec3()
+                .distance(target),
+        );
+        let extent = 1.35 * reach / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
+        if !extent.is_finite() {
+            return None;
+        }
+        camera.position = (target + direction * distance.max(extent)).to_array();
+    }
     Some((
         camera,
         Step {
@@ -87,6 +116,7 @@ fn step_camera(
             high: high.as_vec3(),
             across: pair.across(),
             rise: pair.spacing,
+            lip,
         },
     ))
 }
@@ -184,7 +214,7 @@ pub(super) fn change(
     let (shown, next) = if let Some(view) = view {
         let before = last.map_or_else(|| native_viewport::interface_view(world).1, |v| v.before);
         let (shown, step) = match view {
-            View::Plan | View::Profile => {
+            View::Plan | View::Profile | View::TryLip | View::MatchRise => {
                 let (camera, step) = step_camera(world, state, before, view)
                     .ok_or("Measure two staggered, parallel pad tops on one part")?;
                 (camera, Some(step))
@@ -213,6 +243,12 @@ pub(super) fn change(
     };
     native_viewport::apply_interface_view(world, &owner.document_id, Some(shown), None)?;
     let mut state = world.resource_mut::<State>();
+    // A right-side dock used to pick the left pad can hide the other
+    // pad in profile. Treat this as a separate view. Back still uses
+    // the original dock, and a move during the comparison still wins.
+    if last.is_none() && next.is_some_and(|a| a.step.is_some()) {
+        state.panel_moved = false;
+    }
     state.angle = next;
     state.hover_points.clear();
     state.generation = state.generation.saturating_add(1);
