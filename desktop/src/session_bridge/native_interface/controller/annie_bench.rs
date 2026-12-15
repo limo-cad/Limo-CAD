@@ -1664,7 +1664,13 @@ fn swaps(table: measure::Comparison) -> [Response; 3] {
         ),
     };
     let observation = if let Some(idea) = table.prediction {
-        let key = if idea.conflict {
+        let key = if idea.sizes {
+            if known == 4 && !idea.conflict {
+                "swaps_size_match"
+            } else {
+                "swaps_size_check"
+            }
+        } else if idea.conflict {
             "swaps_rethink"
         } else if known == 4 {
             "swaps_agree"
@@ -1683,7 +1689,12 @@ fn swaps(table: measure::Comparison) -> [Response; 3] {
     } else {
         card("swaps_observe", None, vars)
     };
-    [observation, card("swaps_limits", None, vars), clue]
+    let limits = if table.fixed {
+        "swaps_fixed"
+    } else {
+        "swaps_limits"
+    };
+    [observation, card(limits, None, vars), clue]
 }
 
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {

@@ -2,12 +2,17 @@
 //! the operator's observations are independent, even when revisiting a panel.
 use super::*;
 
+#[path = "swap_widths.rs"]
+mod widths;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
     Open,
     Back,
     Try(usize),
     Ideas,
+    Sizes,
+    UseSizes,
     Predict(Option<Guess>),
     Clue,
     Next,
@@ -25,6 +30,7 @@ enum Page {
     Closed,
     Practice,
     Ideas,
+    Sizes,
     Setup,
     Review,
     Trials,
@@ -39,6 +45,8 @@ pub(super) struct Bench {
     compare: Option<usize>,
     guess: Option<Guess>,
     clue: bool,
+    proposed: [String; 4],
+    draft: [String; 4],
     setup: [String; 4],
     supervised: bool,
     results: [Option<bool>; 4],
@@ -65,6 +73,7 @@ pub(crate) enum Guess {
     Guide,
     Pair,
     Cross,
+    Sizes([bool; 4], Option<usize>),
 }
 
 impl Guess {
@@ -72,6 +81,7 @@ impl Guess {
 
     fn predicts_pass(self, first: usize, i: usize) -> bool {
         match self {
+            Self::Sizes(passes, _) => passes[i],
             Self::Pin => first / 2 != i / 2,
             Self::Guide => first % 2 != i % 2,
             Self::Pair => first != i,
@@ -81,6 +91,13 @@ impl Guess {
 
     fn label(self, start: usize) -> &'static str {
         match self {
+            Self::Sizes(_, None) => "Sizes within limits",
+            Self::Sizes(_, Some(i)) => [
+                "Pin A outside limits",
+                "Pin B outside limits",
+                "Guide 1 outside limits",
+                "Guide 2 outside limits",
+            ][i],
             Self::Pin => ["Pin A only", "Pin B only"][start / 2],
             Self::Guide => ["Guide 1 only", "Guide 2 only"][start % 2],
             Self::Pair => ["A in 1 only", "A in 2 only", "B in 1 only", "B in 2 only"][start],
@@ -93,6 +110,7 @@ impl Guess {
 // square can guide a prediction, but its result cannot influence the choice.
 pub(in super::super::super) struct Prediction {
     pub claim: &'static str,
+    pub sizes: bool,
     pub evidence: String,
     pub conflict: bool,
 }
@@ -126,6 +144,7 @@ impl Bench {
         match self.page {
             Page::Closed => None,
             Page::Practice | Page::Ideas => Some("measure_swaps"),
+            Page::Sizes => Some("measure_sizes"),
             Page::Setup | Page::Review | Page::Trials => Some("measure_trials"),
         }
     }
@@ -138,6 +157,7 @@ impl Bench {
         self.page = match self.page {
             Page::Closed => return false,
             Page::Review => Page::Trials,
+            Page::Sizes => Page::Ideas,
             Page::Practice => Page::Closed,
             Page::Setup | Page::Trials | Page::Ideas => Page::Practice,
         };
@@ -153,6 +173,7 @@ impl Bench {
         let guess = self.guess?;
         let start = REPORTS[self.example].0;
         let claim = guess.label(start);
+        let sizes = matches!(guess, Guess::Sizes(..));
         let seen = self.story();
         let passes = |i| guess.predicts_pass(start, i);
         let verb = |p| if p { "pass" } else { "catch" };
@@ -161,6 +182,7 @@ impl Bench {
             let observed = if passes(i) { "caught" } else { "passed" };
             return Some(Prediction {
                 claim,
+                sizes,
                 evidence: format!("{} should {expected}. It {observed}.", PARTS[i]),
                 conflict: true,
             });
@@ -192,12 +214,16 @@ impl Bench {
         };
         Some(Prediction {
             claim,
+            sizes,
             evidence,
             conflict: false,
         })
     }
 
     fn prompt(&self) -> String {
+        if self.page == Page::Sizes {
+            return "A pass needs a positive gap in this model.".into();
+        }
         if self.page == Page::Ideas {
             return "All other pairs pass.".into();
         }
@@ -256,6 +282,7 @@ impl Bench {
         match self.page {
             Page::Practice => format!("Practice {} · invented results", self.example + 1),
             Page::Ideas => "Which pairs will catch?".into(),
+            Page::Sizes => "Round sizes · Ø in mm".into(),
             Page::Trials => "Your trials · tap to change".into(),
             Page::Review => "Your setup · one batch".into(),
             _ => "Cooled parts · one setup".into(),
@@ -307,6 +334,7 @@ impl Bench {
 // Never include setup text, unopened practice cells, or a saved record.
 pub(in super::super::super) struct Comparison {
     pub practice: bool,
+    pub fixed: bool,
     pub prediction: Option<Prediction>,
     pub outcomes: [Option<bool>; 4],
     pub gaps: [f64; 3],
@@ -322,6 +350,7 @@ pub(in super::super) fn comparison(study: &Study) -> Option<Comparison> {
     let gaps = study.gaps().ok()?;
     Some(Comparison {
         practice: b.page == Page::Practice,
+        fixed: gaps.fixed_sizes(),
         prediction: if b.page == Page::Practice {
             b.prediction()
         } else {
@@ -368,10 +397,30 @@ pub(super) fn act(
             b.compare = None;
             b.guess = None;
             b.clue = false;
+            b.proposed = default();
         }
         (Page::Practice, Action::Ideas) => b.page = Page::Ideas,
-        (Page::Ideas, Action::Predict(guess)) => {
-            b.guess = guess;
+        (Page::Ideas, Action::Sizes) => {
+            b.draft.clone_from(&b.proposed);
+            b.page = Page::Sizes;
+        }
+        (Page::Sizes, Action::Entry(i @ 0..=3)) => {
+            let ControlInput::SetValue(text) = input else {
+                return Err("Use a diameter field".into());
+            };
+            if text.len() > 64 || text.chars().any(char::is_control) {
+                return Err("Use one short diameter in mm.".into());
+            }
+            b.draft[i].clone_from(text);
+        }
+        (Page::Ideas, Action::Predict(_)) | (Page::Sizes, Action::UseSizes) => {
+            b.guess = if let Action::Predict(guess) = action {
+                guess
+            } else {
+                let fit = widths::Fit::read(&b.draft, &gaps)?;
+                b.proposed.clone_from(&b.draft);
+                Some(Guess::Sizes(fit.passes(), fit.outside))
+            };
             b.compare = None;
             b.clue = false;
             b.page = Page::Practice;
@@ -493,6 +542,7 @@ pub(super) fn paint(
     let back = match b.page {
         Page::Practice => "Pin gap",
         Page::Review => "My trials",
+        Page::Sizes => "Rules",
         _ => "Practice",
     };
     button(
@@ -606,6 +656,79 @@ pub(super) fn paint(
         )?;
         return Ok(());
     }
+    if b.page == Page::Sizes {
+        let g = study.gaps()?;
+        let fit = widths::Fit::read(&b.draft, &g);
+        let pitch = ((h - 201.) / 4.).min(35.);
+        widgets.text(
+            world,
+            camera,
+            "swap-model-start",
+            row(60., 34.),
+            "Blank uses starting Ø. Predict a pass only for a positive gap.",
+            10.5,
+            MEASURE_CONTENT,
+        );
+        for (i, label) in widths::LABELS.iter().enumerate() {
+            let top = 94. + pitch * i as f32;
+            let start = if i < 2 { g.nominal.pin } else { g.nominal.hole };
+            let title = format!("{label}  {}", number(start));
+            widgets.text(
+                world,
+                camera,
+                &format!("swap-size-label-{i}"),
+                chrome::rect(x + 10., y + top + 4., 96., pitch - 5.),
+                &title,
+                10.5,
+                MEASURE_CONTENT,
+            );
+            let mut c = InterfaceControl::button(
+                "solid/measure",
+                format!("Practice diameter for {label} in millimeters"),
+            );
+            c.field = ControlField::Text {
+                value: b.draft[i].clone(),
+                read_only: false,
+                selection: None,
+            };
+            c.owned_keys = vec![KeyChord::plain("Escape")];
+            widgets.button(
+                world,
+                camera,
+                &format!("swap-size-{i}"),
+                c,
+                None,
+                NativeCommand::Measure(generation, Command::Swap(Action::Entry(i))),
+                bounds(108., top, w - 118., pitch - 3.),
+                None,
+                MEASURE_CONTENT,
+            )?;
+        }
+        let detail = match &fit {
+            Ok(fit) => fit.summary(),
+            Err(problem) => problem.clone(),
+        };
+        let end = 94. + pitch * 4.;
+        widgets.text(
+            world,
+            camera,
+            "swap-model-gaps",
+            row(end + 2., h - end - 43.),
+            &detail,
+            10.5,
+            MEASURE_CONTENT,
+        );
+        button(
+            world,
+            widgets,
+            Action::UseSizes,
+            "Test these diameters against the open pairs",
+            "Test sizes",
+            bounds(16. + half, h - 39., half, 28.),
+            fit.is_ok(),
+        )?;
+        return Ok(());
+    }
     if b.page == Page::Ideas {
         let start = REPORTS[b.example].0;
         widgets.text(
@@ -613,13 +736,17 @@ pub(super) fn paint(
             camera,
             "swap-start",
             row(61., 33.),
-            &format!("{} caught. Anything you leave out passes.", PARTS[start]),
+            &format!(
+                "{} caught. You predict the unlisted pairs pass.",
+                PARTS[start]
+            ),
             10.5,
             MEASURE_CONTENT,
         );
         let pitch = ((h - 182.) / 4.).min(41.);
         for (i, guess) in Guess::CHOICES.into_iter().enumerate() {
             let caption = match guess {
+                Guess::Sizes(..) => continue,
                 Guess::Pin => format!("Pin {} in both guides", ["A", "B"][start / 2]),
                 Guess::Guide => format!("Both pins in guide {}", 1 + start % 2),
                 Guess::Pair => guess.label(start).to_owned(),
@@ -641,7 +768,16 @@ pub(super) fn paint(
             Action::Predict(None),
             "Try my own idea without a preset rule",
             "My own idea",
-            bounds(10., h - 78., w - 20., 30.),
+            bounds(10., h - 78., half, 30.),
+            true,
+        )?;
+        button(
+            world,
+            widgets,
+            Action::Sizes,
+            "Try two pin and guide diameters",
+            "Try sizes",
+            bounds(16. + half, h - 78., half, 30.),
             true,
         )?;
         return Ok(());

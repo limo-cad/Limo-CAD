@@ -1693,9 +1693,19 @@
       "observation": "The nominal gap is {gap} mm. Even the tight pair leaves {low} mm across.",
       "action": "That assumes round, aligned parts. What could make a printed pin stick?"
     },
+    "swaps_size_check": {
+      "title": "Try your diameters",
+      "observation": "Practice · {claim}. We’re assuming round parts lined up straight. A pass needs a gap.",
+      "action": "{evidence} Change one size and see which gaps move."
+    },
+    "swaps_size_match": {
+      "title": "The pattern fits",
+      "observation": "Practice · {claim}. Your four diameters predict the four results. I haven’t measured any printed parts.",
+      "action": "Do those diameters meet your limits? Check shape and alignment before changing the drawing."
+    },
     "swaps_predict": {
-      "title": "Let’s try to trip up that rule",
-      "observation": "Practice · {claim}. It fits the {known} shown so far. The blanks are still open.",
+      "title": "Could the rule be wrong?",
+      "observation": "Practice · {claim}. We’ve checked {known} of 4. So far they agree.",
       "action": "{evidence}"
     },
     "swaps_rethink": {
@@ -1712,6 +1722,11 @@
       "title": "Which part would you keep?",
       "observation": "{source} · {known} of 4 pairs checked. {caught} caught.",
       "action": "The drawing leaves {gap} mm across. {move}"
+    },
+    "swaps_fixed": {
+      "title": "Just one gap on paper",
+      "observation": "Both ± boxes are zero. The starting hole minus the pin gives {gap} mm across. We haven’t allowed for size changes.",
+      "action": "{limit} Try sizes in practice. Can you explain a catch and still stay inside those limits?"
     },
     "swaps_limits": {
       "title": "What does CAD tell us?",
