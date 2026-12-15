@@ -91,6 +91,15 @@
     ]
   },
   {
+    "question": "Does zero mean touching?",
+    "sheets": ["D1d", "D1", "C1b"],
+    "prompts": [
+      "Hold two books still. Move the ruler. Did the books get closer?",
+      "What number would you choose for half a millimeter of room? Where is your zero?",
+      "The slide stays inside its limits. Could the solids still overlap? Show a pose that settles it."
+    ]
+  },
+  {
     "question": "What happened between frames?",
     "sheets": [
       "D1",

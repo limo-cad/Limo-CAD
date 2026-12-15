@@ -30,6 +30,17 @@ If you enable Annie, leave Swaps on the right. **Ask here → What can we tell?*
 
 **Real parts** starts a separate table. Record a single setup. Use only supervised observations of cooled parts. Tap a pair to cycle through pass, catch or blank. **Save locally** creates a new text file in the application settings folder under `fit-trials`. On standard Windows profiles this is `%APPDATA%\org.limocad.desktop\fit-trials`. A configured app directory takes precedence. It records dimensions, the CAD revision, settings, outcomes and a suggested check. Save before changing the setup, reading or model. Nothing is written to the part.
 
+## Check a joint before saving
+
+In Solid, choose **Joint** or open **Assembly → ASSEMBLY → Structure** and choose a pencil under Joints. The form takes the tree's place. Its **Help** opens the illustrated hinge guide. Close it to return to the same joint and scroll position. **Check gap** measures the nearest surfaces of the two connector solids in the proposed pose. This works with Annie disabled. It does not save a joint, inspect every component or evaluate the entire path.
+
+* Pick two visible instances in the same subassembly. Use a flat or cylindrical face or a circular edge. Choose which component stays fixed. For an incorrect pick, activate its A or B card and pick again. **Clear selection** clears both.
+* Choose Slider for travel or Revolute for a hinge. Use **Offsets** when present, or scroll with the arrows or wheel. Change one value, predict the direction, then choose **Check gap**. A change discards the previous reading. Check the message at the top when Save is disabled. Repair an invalid number or range before trying again.
+* A gap uses millimeters. An overlap uses cubic millimeters. Zero gap with no measurable overlap is different from either one. A joint can solve even when the two solids overlap. **Save joint** commits a draft. **Cancel** restores the previous position. Check intervening poses separately or use a motion study.
+* On copies of [Travel390](../../examples/annie/motion/Travel390.limo) and [Carriage](../../examples/annie/motion/Carriage.limo), try −0.50 mm. Expect 40 mm³ of overlap and 0.50 mm of clearance respectively. Carriage also accepts −1.25 mm with overlap, but rejects −2 mm against its lower limit. Try −0.50, cancel, then reopen. Check again before saving on a copy.
+
+**Scope.** The two createJoint entries in the demonstration inventory share one illustrated guide. Editing, checking and recovering inside the dynamic form are additional routes. A committed assembly interference report and a sampled sweep answer different questions. The draft gap is a local native action. A script reading only the saved assembly cannot infer it.
+
 ## Return to a motion key
 
 Open **Assembly → Motion** on a study. If two time entries coincide, choose the book in the Assembly header. Compare the two positions and select **Stuck?**. An edit button returns to each visible time field without applying the draft. For a pause, keep the same position at two distinct times. For a turn, choose when to reverse. Close the guide to return to its opener. Check the study again after applying a change.

@@ -69,6 +69,8 @@ On the shorter trip the gap at 0.65 s is 0.65 mm. At 0.70 s it is only 0.40. The
 
 ### Room at zero
 
+[D1d printable track and shoe](../output/pdf/room-at-zero.pdf) · In **Help → Annie’s workshop → By question**, choose **Does zero mean touching?** Pick **Read steps** from D1d. Reveal track B after taking a prediction. Use a card if you prefer to leave the page whole.
+
 **After D1, or before timing a motor.** Decide how close a carriage can park while leaving at least 0.50 mm. First find the pencil beside Slide in **Assembly → ASSEMBLY → Structure** on a copy of [Travel390](../../../../examples/annie/motion/Travel390.limo). Leave Motion closed. We are setting one pose. Point to the slider and the fixed stop. Try zero and then +0.50 in **Offsets → Slide offset**. Choose **Check gap** after each change. Cancel. The first pair touches at zero and leaves half a millimeter at +0.50.
 
 **Move the ruler.** Hold two books a finger apart. Let a younger partner keep the books still while you move the zero on a paper strip. “Can I get a new number without making more room?” Switch roles. An older partner can mark where zero and half a space would fall on a second strip. Accept a different zero if they can show how to use it.

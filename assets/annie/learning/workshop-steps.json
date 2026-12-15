@@ -175,6 +175,14 @@
     "The maker needs at least 0.04 mm at every wall. Compare LidD with LidE. Would you bet on the bigger holes? Choose before checking both copies.",
     "D shares 0.20 mm and keeps 0.05 mm at each tight spot. E has bigger holes but uses all its room. Try a 0.06 mm order. Which parts would you change?"
   ],
+  "D1d": [
+    "Park as close as possible. Leave at least 0.50 mm for the banner. On track A, point to where the left edge of the shoe should stop. What will the ruler say?",
+    "Open Travel390. Choose Assembly → ASSEMBLY. In Structure, use the pencil by Slide. Find Slide offset with Offsets or ↓. Enter your number. Choose Check gap.",
+    "Touch zero with a finger. Does the strip start there? Count one tick at a time. Read the number at the far edge of the strip.",
+    "On A, zero leaves no room. At 0.50 mm I can cover the rest of the track and keep the whole strip. Check both poses and Cancel. The motor stays off.",
+    "On Carriage the ruler moved. Would your old number leave enough room? Could you park closer? Choose before you check. Try −1.25 too. It’s inside the limits.",
+    "At zero I get 1 mm. At −0.50 the gap is 0.50 mm. At −1.25 the solids overlap. A limit can allow a bad pose. What if we need more than 0.50 mm?"
+  ],
   "D1c": [
     "Keep a label 0.50 to 0.80 mm away for 0.10 s in one visit. Never go closer. Get home by 1 s. Show me how a slide might do both jobs.",
     "Predict first. Try Hold short and Slide back. In Assembly → Inspect, set 0.80 mm and 200 samples per second. Leave Stop at first off. Run Swept study.",
