@@ -946,6 +946,24 @@ fn synchronize_owned(
             &assets,
         )?;
         if let Some(lines) = location_lines(&panel, row.field) {
+            let mut help = InterfaceControl::button(
+                panel.kind.group(),
+                "Help with hole position from an edge",
+            );
+            help.disabled = panel.busy;
+            widget(
+                world,
+                state,
+                &mut live_controls,
+                "position-help",
+                body,
+                camera,
+                help,
+                node(inner - 28., y - state.scroll, 28., 28.),
+                super::super::controller::files::hole_position_help(),
+                theme,
+                &assets,
+            )?;
             for (i, line) in lines.iter().enumerate() {
                 let h = location_height(line, inner);
                 label(
@@ -956,7 +974,7 @@ fn synchronize_owned(
                     body,
                     camera,
                     line,
-                    node(0., y - state.scroll, inner, h),
+                    node(0., y - state.scroll, inner - 34., h),
                     theme,
                     &assets,
                     i == 2,
@@ -1405,7 +1423,7 @@ fn widget(
         } else {
             "Try rebuild"
         })
-    } else if key == "edit-help" {
+    } else if matches!(key, "edit-help" | "position-help") {
         Some("?")
     } else if key == "close" {
         Some("")
@@ -1444,7 +1462,7 @@ fn widget(
     }
     if matches!(
         key,
-        "apply" | "cancel" | "panel-side" | "try-rebuild" | "edit-help"
+        "apply" | "cancel" | "panel-side" | "try-rebuild" | "edit-help" | "position-help"
     ) {
         interface_shell::caption_size(world, entity, 12.);
         interface_shell::center_caption(world, entity);
@@ -1807,7 +1825,7 @@ fn location_lines(panel: &super::FeaturePanel, field: super::SolidField) -> Opti
 }
 
 fn location_height(line: &str, inner: f32) -> f32 {
-    let cols = (inner / 7.).floor().max(12.) as usize;
+    let cols = ((inner - 34.) / 7.).floor().max(12.) as usize;
     18. * line.chars().count().div_ceil(cols) as f32
 }
 

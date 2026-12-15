@@ -15,6 +15,8 @@ mod disks;
 mod growth;
 #[path = "kit.rs"]
 mod kit;
+#[path = "pad.rs"]
+mod pad;
 #[path = "plans.rs"]
 mod plans;
 use plans::Browse;
@@ -242,6 +244,7 @@ pub(crate) enum Choice {
     Read(usize, Option<usize>),
     Pair(usize, usize),
     Grow(usize, usize),
+    Pad(usize, usize, usize),
     Disk(usize, bool, usize),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -264,6 +267,7 @@ struct Library {
     before_challenge: Option<usize>,
     order: Option<usize>,
     growth: usize,
+    pad: usize,
     disk: Option<usize>,
     ready: Option<Prepared>,
     loading: Option<ResultChannel<(Page, Image)>>,
@@ -312,6 +316,18 @@ pub(super) fn choose(
             }
             Some(View::Contents(at))
         }
+        Choice::Pad(i, step, n) => {
+            if previous != Some(View::Sheet(i))
+                || sheet(i)?.key != "C2f"
+                || world.resource::<Library>().step != Some(step)
+                || !matches!((step, n), (4, 0..=1) | (5, 0..=2))
+            {
+                return Err("Return to the matching pad order first".into());
+            }
+            world.resource_mut::<Library>().pad = n;
+            handle.request_redraw();
+            return Ok(json!({"paper":true,"choice":n}));
+        }
         Choice::Disk(i, size, n) => {
             if previous != Some(View::Sheet(i)) {
                 return Err("Return to the plate first".into());
@@ -356,6 +372,7 @@ pub(super) fn choose(
             {
                 library.disk = None;
             }
+            library.pad = 0;
             library.growth = match step {
                 Some(3) => 1,
                 Some(5) => 2,
@@ -471,6 +488,7 @@ pub(super) fn choose(
         library.step = None;
         library.before_challenge = None;
         library.order = None;
+        library.pad = 0;
         library.growth = 0;
         library.disk = None;
     }
@@ -692,6 +710,9 @@ fn button(
     if let Choice::Browse(Browse::Prompt(n)) = choice {
         control.selected = Some(world.resource::<Library>().plans.prompt == n);
     }
+    if let Choice::Pad(_, _, n) = choice {
+        control.selected = Some(world.resource::<Library>().pad == n);
+    }
     if let Choice::Disk(_, _, n) = choice {
         control.selected = Some(world.resource::<Library>().disk == Some(n));
     }
@@ -752,7 +773,8 @@ fn read_step(
     let strips = h >= 264. && width >= 290. && spares::active(sheet(i)?.key, Some(step));
     let guides = h >= 264. && width >= 290. && growth::available(sheet(i)?.key, Some(step), 0);
     let disks = h >= 264. && width >= 290. && sheet(i)?.key == "B5d" && matches!(step, 0 | 2 | 4);
-    let size = if strips || guides || disks {
+    let pad = h >= 264. && width >= 290. && sheet(i)?.key == "C2f";
+    let size = if strips || guides || disks || pad {
         14.
     } else if h > 280. && w >= 380. {
         18.
@@ -761,7 +783,7 @@ fn read_step(
     } else {
         13.
     };
-    let start = if strips || guides || disks {
+    let start = if strips || guides || disks || pad {
         y
     } else {
         y + ((h - 260.) * 0.30).max(0.)
@@ -784,7 +806,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if disks {
+    let text_end = if pad {
+        let top = bottom - if step >= 4 { 118. } else { 84. };
+        pad::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if disks {
         let top = bottom - 118.;
         disks::paint(world, widgets, camera, [left, top, width], i, step)?;
         top

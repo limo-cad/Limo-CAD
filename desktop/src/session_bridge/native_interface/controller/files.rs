@@ -24,6 +24,12 @@ pub(super) use scripts::paint_feature_hint;
 pub(super) use scripts::paint_workbench_feature_hint;
 pub(super) use scripts::TutorPreviewAction;
 
+pub(crate) fn hole_position_help() -> NativeCommand {
+    NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
+        "hole_location",
+    )))
+}
+
 pub(crate) fn edit_help(passage: bool) -> NativeCommand {
     NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
         if passage {
