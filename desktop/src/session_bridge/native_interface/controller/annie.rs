@@ -190,6 +190,7 @@ struct Visual {
     choices: Option<([&'static str; 2], Step)>,
     interrupted: bool,
     explanation: Option<&'static str>,
+    has_reading: bool,
     next_lesson: Option<&'static str>,
     demonstration: Option<annie_tutor::Demonstration>,
     muted: bool,
@@ -581,7 +582,12 @@ pub(crate) fn reduce(
             }
             return Ok(result);
         }
-        let (shown, _) = current.assessment.ok_or("The task has changed")?;
+        let (shown, shown_step) = current.assessment.ok_or("The task has changed")?;
+        if matches!(command, Command::Discuss(Some(Topic::Recap(_))))
+            && shown_step != Step::Complete
+        {
+            return Err("Finish the guided check first".into());
+        }
         if tutor != Some(shown.1) || rejected.is_some() || current.page != 0 {
             return Err("Return to the current task first".into());
         }
@@ -1129,6 +1135,14 @@ impl State {
         };
         let handle = world.resource::<NativeInterfaceHandle>().clone();
         world.init_resource::<Interaction>();
+        let recap = match world.resource::<Interaction>().topic {
+            Some(Topic::Recap(page))
+                if !has_rejection && assessment.is_some_and(|(_, s)| s == Step::Complete) =>
+            {
+                annie_tutor::recap::note(world, owner, generation, page)
+            }
+            _ => None,
+        };
         let mut interaction = world.resource_mut::<Interaction>();
         if !interaction.update(
             Arc::clone(review.as_ref().expect("the finding belongs to this review")),
@@ -1137,7 +1151,9 @@ impl State {
             self.hide(world);
             return (0., None);
         }
-        if interaction.assessment != assessment {
+        if interaction.assessment != assessment
+            || (matches!(interaction.topic, Some(Topic::Recap(_))) && recap.is_none())
+        {
             interaction.topic = None;
             interaction.query = Default::default();
             interaction.page = 0;
@@ -1172,6 +1188,8 @@ impl State {
             let response = topic.and_then(|t| answers.aside(t, interaction.query));
             expression = Some(response.as_ref().unwrap_or(primary).cue);
             response.map(|a| a.text)
+        } else if matches!(topic, Some(Topic::Recap(_))) {
+            recap
         } else {
             progress.zip(topic).map(|(p, q)| {
                 if let (Some((_, bore)), Topic::Order | Topic::Quote) = (coupon, q) {
@@ -1306,7 +1324,9 @@ impl State {
         };
         // Reserve enough space for the answer chooser and a running voice.
         let height: f32 = if tutor.is_some() || local.is_some() {
-            if turn.is_some() || page_count > 1 || matches!(topic, Some(Topic::Menu | Topic::Order))
+            if turn.is_some()
+                || page_count > 1
+                || matches!(topic, Some(Topic::Menu | Topic::Order | Topic::Recap(_)))
             {
                 394.
             } else {
@@ -1406,6 +1426,7 @@ impl State {
                         }))
             },
             interrupted: has_rejection && in_lesson,
+            has_reading: passed.is_some_and(|a| a.choices(Step::Reading).is_some()),
             explanation: passed.map(|_| {
                 if matches!(progress, Some((_, annie_tutor::Phase::Explain))) {
                     "Back"

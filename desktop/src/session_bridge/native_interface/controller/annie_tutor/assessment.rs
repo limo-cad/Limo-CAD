@@ -470,6 +470,7 @@ pub(in super::super) fn feedback(
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Topic {
+    Recap(recap::Page),
     Menu,
     Write,
     Order,
@@ -500,7 +501,7 @@ pub(in super::super) fn discuss(
         Topic::Order | Topic::Quote | Topic::Write | Topic::Reply => {
             return super::questions::reply((activity, phase), part, Query::Lesson("write"))
         }
-        Topic::Menu => &dialogue.menu,
+        Topic::Menu | Topic::Recap(_) => &dialogue.menu,
         Topic::Hands => &questions.hands,
         Topic::Wonder => &questions.wonder,
         Topic::Challenge => &questions.challenge,
