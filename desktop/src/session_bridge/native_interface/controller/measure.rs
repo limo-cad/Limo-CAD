@@ -512,30 +512,53 @@ pub(super) fn inspect_pin(
     Ok(pending)
 }
 
-/// Remeasure the two original picks in order. A different selection in the
-/// viewport is left intact when Measure closes.
-pub(super) fn inspect_pair(
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Revisit {
+    Snap,
+    Strip,
+    Pins,
+}
+
+pub(super) fn revisit(
+    world: &World,
+    picks: &[MeasurementSelection],
+    report: &MeasurementReport,
+) -> Option<Revisit> {
+    if !available(world)
+        || active(world)
+        || picks.is_empty()
+        || !native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
+            .contains(&picks[0].occurrence_id)
+    {
+        return None;
+    }
+    let scene = native_viewport::interface_geometry(world).scene;
+    match picks {
+        [pick] if circle_snap(scene, pick).is_some() => Some(Revisit::Snap),
+        [_, _] if report.distance.is_some_and(f64::is_finite) => {
+            if passage::strip(scene, picks).is_some() {
+                Some(Revisit::Strip)
+            } else {
+                hole_spacing(world, picks).map(|_| Revisit::Pins)
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Recheck the saved pick or ordered pair against the current document.
+/// Leave a different viewport selection intact when Measure closes.
+pub(super) fn inspect_reading(
     world: &mut World,
     engine: &AppState,
     bridge: &SessionBridgeState,
     receipt: &workspace::DocumentReceipt,
-    strip: bool,
+    expected: Revisit,
 ) -> Result<Value, String> {
     bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
-        let stale = "Measure the two visible features again";
-        let (picks, _) = annie_live::last_report(world, receipt).ok_or(stale)?;
-        if revision != receipt.revision
-            || !available(world)
-            || active(world)
-            || !matches!(picks, [_, _])
-            || (if strip {
-                passage::strip(native_viewport::interface_geometry(world).scene, picks).is_none()
-            } else {
-                hole_spacing(world, picks).is_none()
-            })
-            || !native_viewport::interface_visible_occurrences(world, picks[0].body_id.0)
-                .contains(&picks[0].occurrence_id)
-        {
+        let stale = "Measure the visible geometry again";
+        let (picks, report) = annie_live::last_report(world, receipt).ok_or(stale)?;
+        if revision != receipt.revision || revisit(world, picks, report) != Some(expected) {
             return Err(stale.into());
         }
         let picks = picks.to_vec();
@@ -548,7 +571,7 @@ pub(super) fn inspect_pair(
         )?;
         let mut state = world.resource_mut::<State>();
         state.selections = picks;
-        if !strip {
+        if expected == Revisit::Pins {
             state.requested_fit = Some(RequestedFit::Pair);
         }
         state.on_left = true;
@@ -740,6 +763,28 @@ pub(crate) fn reduce(
 // A circle has a seam vertex. Its distance can legitimately differ from
 // the rim's. Keep the exact edge and occurrence supplied by the pick and
 // offer the change explicitly, even if the other end is already selected.
+pub(super) fn circle_snap(
+    scene: &limo_cad_solid::SolidSceneDto,
+    pick: &MeasurementSelection,
+) -> Option<MeasurementTarget> {
+    let edge_id = match pick.target {
+        MeasurementTarget::Vertex { edge_id, .. } | MeasurementTarget::Center { edge_id } => {
+            edge_id
+        }
+        _ => return None,
+    };
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+        return None;
+    }
+    body.edges
+        .iter()
+        .find(|e| e.id == edge_id)?
+        .circle
+        .filter(|c| c.closed)?;
+    Some(MeasurementTarget::Edge { edge_id })
+}
+
 fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementTarget)> {
     // A detached readout has no live topology to revisit.
     state.owner.as_ref()?;
@@ -765,19 +810,8 @@ fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementT
         .iter()
         .enumerate()
         .find_map(|(index, pick)| {
-            let edge_id = match pick.target {
-                MeasurementTarget::Vertex { edge_id, .. }
-                | MeasurementTarget::Center { edge_id } => edge_id,
-                _ => return None,
-            };
-            let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
-            body.edges
-                .iter()
-                .find(|e| e.id == edge_id)?
-                .circle
-                .filter(|c| c.closed)?;
             let rim = MeasurementSelection {
-                target: MeasurementTarget::Edge { edge_id },
+                target: circle_snap(scene, pick)?,
                 ..pick.clone()
             };
             (!state.selections.contains(&rim)).then_some((index, rim.target))

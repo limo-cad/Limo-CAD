@@ -199,11 +199,11 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
-                bench::Turn::Pair { digits, strip } => {
-                    let label = if strip {
-                        "See both picks"
-                    } else {
-                        "Try both pins"
+                bench::Turn::Pair { digits, review } => {
+                    let label = match review {
+                        measure::Revisit::Snap => "See this point",
+                        measure::Revisit::Strip => "See both picks",
+                        measure::Revisit::Pins => "Try both pins",
                     };
                     let mut row = vec![(label, Annie(Here(Local::Pair)))];
                     if digits {

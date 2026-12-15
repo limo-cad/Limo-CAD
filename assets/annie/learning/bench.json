@@ -999,7 +999,7 @@
     "report_seam": {
       "title": "A point on the circle",
       "observation": "Measure found a vertex where the circle starts and ends. It recorded a single point.",
-      "action": "Did you want the distance from that spot? For the full circle, set Pick to Edges and pick the rim."
+      "action": "Did you mean that spot? Choose See this point, then Use whole rim to check the diameter."
     },
     "report_vertex": {
       "title": "One end of an edge",
@@ -1009,7 +1009,7 @@
     "report_center": {
       "title": "The center of the circle",
       "observation": "Measure snapped to the middle. That is useful for locating a hole or lining up an axle.",
-      "action": "Would you start there to check how much material is left? Try Pick → Edges, then pick the rim and a side."
+      "action": "How much material is left? Choose See this point, then Use whole rim. Pick the side that matters."
     },
     "report_arc_center": {
       "title": "The center of a curve",

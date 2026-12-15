@@ -186,6 +186,8 @@ On a copy of [mount](../../examples/annie/mount.limo), double-click **Hole1** an
 
 A 250 mm hole here would consume the entire body. Both trial and application refuse it. Check Diameter, enter a smaller value and retry without losing the old part. An absent volume or side reading means that comparison is unavailable. With Annie enabled, **Ask here → This edit** can discuss the current result. Changing an input invalidates the comparison.
 
+**One click on a circle.** If Measure shows a vertex or a center instead of a diameter, choose **Use whole rim**. You can then pick a second edge to check the strip of material between them. With Annie enabled, close Measure and choose **Ask here → Last measure → See this point** to get the same snap back. If you edit the model or hide the part, pick again.
+
 ### A hole can lose its exit
 
 Open copies of [Maple](../../examples/annie/guide-ends/Maple.limo) and [Cedar](../../examples/annie/guide-ends/Cedar.limo). Choose Top. Both plates are 10.5 mm thick with an 8.3 mm opening. Which can grow a millimeter on top and still let an axle pass?
