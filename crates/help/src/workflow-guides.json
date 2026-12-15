@@ -246,18 +246,19 @@
   },
   {
     "id": "cam_new_setup",
+    "questions": ["how big is the stock", "why did zero move", "where is the work origin", "stock allowance", "work coordinate system", "add material on one side"],
     "group": "CAM",
     "title": "New setup",
-    "goal": "Locate the stock and coordinate frame for this job.",
+    "goal": "See how much material surrounds the part and where the work coordinate system (WCS) starts.",
     "steps": [
-      "Choose Manufacture in the workspace list, then Setups. Which part and corner should define zero?",
-      "Choose New setup. Review the included body, stock envelope, machine and work coordinate system. Apply the draft.",
-      "Compare the axis directions and origin against the part. The stock should cover the intended material."
+      "On a copy of Pebble choose Manufacture → Setups → New setup. Choose Model body. The part spans 30 mm in X. Where does stock start?",
+      "Use More fields if needed. Set Stock −X to 3 mm and +X to 1 mm. Note Stock and Zero. Predict both readings if you swap the allowances.",
+      "Try 1 mm at −X and 3 mm at +X. Both boxes span 34 mm. Their zeros are at X −3 and −1. Cancel leaves the part and setups alone."
     ],
-    "fix": "If the preview looks offset, check stock offsets and the work origin separately before editing the solid.",
-    "change": "If you turn the part over, which direction now points away from the stock?",
+    "fix": "No box? Select a solid. A minus sign names a side. Enter a positive amount or zero. Create saves the setup in the document. Machine choices come later.",
+    "change": "Keep X and Y fixed. Add another millimeter underneath (−Z) or on top (+Z). Which change moves zero?",
     "art": "setup",
-    "answer": "Check the setup axes in the new pose. The outward normal of the new top can oppose the old one."
+    "answer": "Both make the stock taller. Only adding on top raises zero. This setup follows the top of the stock at its smallest X and Y. A different origin can give a different answer."
   },
   {
     "id": "cam_tool_library",
