@@ -142,7 +142,7 @@ impl ToolTrial {
             _ => "Flutes match the wall depth".into(),
         };
         let heading = if self.count > 1 {
-            let xyz = self.at.map(|v| dimension(v)).join(", ");
+            let xyz = self.at.map(&dimension).join(", ");
             format!(
                 "Bore {}/{} · {xyz} {}",
                 self.index + 1,
