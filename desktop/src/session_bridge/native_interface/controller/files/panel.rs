@@ -257,7 +257,9 @@ fn button(
         }
     }
     if key.starts_with("tab-") {
-        interface_shell::compact_label(world, entity, 28.);
+        let small =
+            matches!(world.get::<Node>(entity).map(|n| n.width), Some(Val::Px(w)) if w < 108.);
+        interface_shell::compact_label(world, entity, if small { 8. } else { 28. });
         interface_shell::control_colors(
             world,
             entity,
@@ -679,15 +681,20 @@ pub(crate) fn synchronize(
                     44,
                 );
             }
-            state.chrome.glyph(
-                (world, camera),
-                &format!("tab-stage-{}", tab.owner.document_id),
-                node(x + 12., 10., 10., 10.),
-                interface_shell::ribbon::Icon::Box,
-                if tab.active { theme.accent } else { theme.mute },
-                44,
-            );
-            let mut dot = node(x + 28., 12., 6., 6.);
+            // Keep the dirty marker, the name and the close target. The
+            // repeated cube is optional on the narrowest tabs.
+            let small = tab_width < 144.;
+            if !small {
+                state.chrome.glyph(
+                    (world, camera),
+                    &format!("tab-stage-{}", tab.owner.document_id),
+                    node(x + 12., 10., 10., 10.),
+                    interface_shell::ribbon::Icon::Box,
+                    if tab.active { theme.accent } else { theme.mute },
+                    44,
+                );
+            }
+            let mut dot = node(x + if small { 8. } else { 28. }, 12., 6., 6.);
             dot.border_radius = BorderRadius::MAX;
             state.chrome.panel(
                 world,

@@ -1703,6 +1703,19 @@ pub(crate) fn shortened_document_title(
     if clusters.last()?.0.end != title.len() {
         return None;
     }
+    // If a Creative title must shrink, spend the space on the design.
+    // Keeping the repeated author prefix can turn both choices into "An…k".
+    let first = title
+        .strip_prefix("Annie · ")
+        .filter(|rest| !rest.is_empty())
+        .map_or(0, |rest| title.len() - rest.len());
+    if first > 0 && clusters.iter().any(|(range, _)| range.start == first) {
+        clusters.retain(|(range, _)| range.start >= first);
+        if clusters.iter().map(|(_, width)| *width).sum::<f32>() <= available {
+            return Some(title.get(first..)?.to_owned());
+        }
+    }
+    let first = clusters.first()?.0.start;
     let mut remaining = available - 14. * layout.scale_factor;
     let mut end = title.len();
     for (range, advance) in clusters.iter().rev() {
@@ -1712,7 +1725,7 @@ pub(crate) fn shortened_document_title(
         remaining -= advance;
         end = range.start;
     }
-    let mut start = 0;
+    let mut start = first;
     for (range, advance) in clusters {
         if advance > remaining || range.end >= end {
             break;
@@ -1720,7 +1733,7 @@ pub(crate) fn shortened_document_title(
         remaining -= advance;
         start = range.end;
     }
-    let prefix = title.get(..start)?.trim_end_matches([' ', '—', '–']);
+    let prefix = title.get(first..start)?.trim_end_matches([' ', '—', '–']);
     let suffix = title.get(end..)?.trim_start_matches([' ', '—', '–']);
     Some(format!("{prefix}…{suffix}"))
 }
