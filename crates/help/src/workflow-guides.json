@@ -976,7 +976,7 @@
       "Try Next examples, then Previous examples. Back to Scripts returns without running anything.",
       "Look for the top rim in the description. Opening a source is for review. Run starts a separate design tab."
     ],
-    "fix": "Load script stays dim with an empty path. To study a shape without a file, open Help and choose Find a tool.",
+    "fix": "Load script needs a path. In the editor use Source help for dim Run, syntax errors or a change that could break a later pick.",
     "change": "Which action would you use just to study the shape without editing a file?",
     "art": "script",
     "answer": "Use the isolated example preview. Running a script is a separate decision with a document target."
@@ -986,16 +986,16 @@
     "group": "Everyday",
     "title": "Validate and repair script source",
     "goal": "Decide whether the edited steps can still find the four top edges.",
-    "questions": ["why is run dim", "invalid script JSONC", "go to error", "save script as", "missing version", "script includes"],
+    "questions": ["why is run dim", "invalid script JSONC", "go to error", "save script as", "missing version", "script includes", "dimensions in source", "edge search Z"],
     "steps": [
-      "In Scripts → Browse examples, open Sketch, extrude, ease the edges. Find stock_extrude. Where is the top rim before the later edit?",
-      "On a fresh copy change its distance from 12 to 14. Choose Validate source. No commands run. Look for /z in top_edges. Which height does it still ask for?",
-      "The script can validate with an empty edge match. The four-edge check would then stop the build. Restore 12 or move the search to 14 and validate again."
+      "Open Sketch, extrude, ease the edges in Scripts → Browse examples. In Dimensions, choose Extrude, then Show in source. Where is the top rim?",
+      "In a fresh draft change that 12 to 14 and Validate source. Nothing runs. In Dimensions, find Edge search Z. Which height does it still ask for?",
+      "A run would find zero of four edges. Use Review script to return. Restore the extrusion to 12 or move the search to 14. Validate again."
     ],
-    "fix": "For a syntax error use Go to error. Check the preceding value too. Save script as keeps a draft. Validate again there to recheck relative includes.",
+    "fix": "For a syntax error, use Go to error and check the preceding value too. Save script as keeps a draft. Validate there to recheck includes.",
     "change": "If you change only the later edit from 18 to 20, should the earlier edge search move to 20 too?",
     "art": "script_source",
-    "answer": "Leave it at 12. The search happens before the block grows. Revisit the final height check of 18 instead. Discard edits restores the last loaded or saved source."
+    "answer": "Keep the search at the first extrusion height. Update the check of 18 to 20 for the grown block. The later restore and final check still use 12."
   },
   {
     "id": "mcp",

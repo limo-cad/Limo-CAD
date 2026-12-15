@@ -22,7 +22,7 @@ pub use includes::{
     flatten_includes, has_unresolved_includes, parse_with_includes, resolve_include_path,
     validate_include_path, MAX_INCLUDE_DEPTH,
 };
-pub use source_navigation::{authored_chapters, authored_syntax_error};
+pub use source_navigation::{authored_chapters, authored_navigation, authored_syntax_error};
 
 /// Shared limit for files, source text, the desktop picker and MCP.
 pub const MAX_SCRIPT_BYTES: usize = 16 * 1024 * 1024;
@@ -1210,10 +1210,38 @@ pub fn run_with_progress<F>(script: &Script, host: F, options: RunOptions) -> Re
 where
     F: FnMut(&str, Value, RunProgress) -> Result<Value, String>,
 {
+    run_observed(script, host, options, &mut None)
+}
+
+/// Position of a rejected step. Only numeric comparisons can become captions.
+/// Script names, source and arbitrary return values stay out of the overlay.
+#[derive(Clone, Copy, Debug)]
+pub struct RunStop {
+    pub completed: usize,
+    pub check: Option<usize>,
+    pub comparison: Option<(f64, f64)>,
+}
+
+pub fn run_observed<F>(
+    script: &Script,
+    host: F,
+    options: RunOptions,
+    stopped: &mut Option<RunStop>,
+) -> Result<Value, String>
+where
+    F: FnMut(&str, Value, RunProgress) -> Result<Value, String>,
+{
+    *stopped = None;
     if script.document["version"] != 1 {
         return Err("Project-backed scripts require the project baseline runner".into());
     }
-    run_steps(script, &mut CallbackHost(host, || Ok(())), options, None)
+    execute_steps(
+        script,
+        &mut CallbackHost(host, || Ok(())),
+        options,
+        None,
+        stopped,
+    )
 }
 
 /// Run the shared v1 interpreter with allocation/work limits and cooperative
@@ -1245,6 +1273,16 @@ fn run_steps(
     host: &mut dyn ExecutionHost,
     options: RunOptions,
     limits: Option<EvaluationLimits>,
+) -> Result<Value, String> {
+    execute_steps(script, host, options, limits, &mut None)
+}
+
+fn execute_steps(
+    script: &Script,
+    host: &mut dyn ExecutionHost,
+    options: RunOptions,
+    limits: Option<EvaluationLimits>,
+    stopped: &mut Option<RunStop>,
 ) -> Result<Value, String> {
     let mut evaluation = Evaluation::new(host, limits)?;
     evaluation.checkpoint()?;
@@ -1284,6 +1322,7 @@ fn run_steps(
                 steps_completed: completed,
                 step_count: script.document["steps"].as_array().unwrap().len(),
             };
+            let mut comparison = None;
             let result = (|| -> Result<(), String> {
                 if let Some(values) = step.get("let") {
                     for (name, expression) in values.as_object().ok_or("let requires an object")? {
@@ -1297,6 +1336,7 @@ fn run_steps(
                     let actual = resolve_with(expression, &bindings, &mut evaluation, 0)?;
                     let expected = resolve_with(&step["equals"], &bindings, &mut evaluation, 0)?;
                     if !equal_with(&actual, &expected, &mut evaluation, 0)? {
+                        comparison = actual.as_f64().zip(expected.as_f64());
                         return Err(evaluation.diagnostic("Assertion failed", || {
                             format!("Assertion failed: actual {actual}, expected {expected}")
                         }));
@@ -1376,6 +1416,11 @@ fn run_steps(
                 Ok(())
             })();
             result.map_err(|error| {
+                *stopped = Some(RunStop {
+                    completed,
+                    check: checking.then_some(index + 1),
+                    comparison,
+                });
                 if evaluation.bounded() {
                     return format!(
                         "Script stopped at {} {} ({} completed): {error}",
