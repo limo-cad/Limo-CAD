@@ -228,15 +228,15 @@
     "practice": "C3d",
     "group": "Solid",
     "title": "Swap pins and guides",
-    "goal": "Why does the pin stick? Compare pairs in Measure before changing a hole. Practice uses invented results.",
+    "goal": "Why does the pin stick? Test a rule in Measure before making a hole bigger. Practice uses invented results.",
     "steps": [
       "Pick the inside rim of a straight through hole. In Pin gap, enter the pin diameter in mm. Check gaps. Choose Swaps.",
-      "In practice 1, pin A catches in guide 1. Keep A. Predict what happens in 2. Reveal A in 2, then try B in each guide.",
-      "A catches in both. B passes in both. Check A at several heights before enlarging either hole. Pin gap takes you back."
+      "A catches in guide 1. Try a rule → Both pins in guide 1. That predicts A will pass in 2. Tap A in 2. What went wrong?",
+      "A caught again. Change rule → Pin A in both guides. Try B in both. It passes twice. Check A at several heights. Pin gap goes back."
     ],
-    "fix": "Swaps missing? A blind hole has a floor. Try a through hole. Check gaps again after changing a size.",
-    "change": "Use Next case. Both pins catch in 1 and pass in 2. Which piece would you inspect now?",
-    "answer": "Inspect guide 1. The pattern follows its column. Check the entrance, shape and alignment before blaming the drawing.",
+    "fix": "No Swaps? Pick a through rim and Check gaps again. Change rule keeps the open squares. My own idea clears just the prediction.",
+    "change": "Use Next case. Try the same pin rule again. Which single swap could change your mind?",
+    "answer": "A passes in 2. B catches in 1. Both catches follow guide 1. Check its entrance, shape and alignment before changing the drawing.",
     "art": "measure_swaps"
   },
   {

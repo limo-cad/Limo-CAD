@@ -7,6 +7,9 @@ pub(crate) enum Action {
     Open,
     Back,
     Try(usize),
+    Ideas,
+    Predict(Option<Guess>),
+    Clue,
     Next,
     Setup,
     Review,
@@ -21,6 +24,7 @@ enum Page {
     #[default]
     Closed,
     Practice,
+    Ideas,
     Setup,
     Review,
     Trials,
@@ -33,6 +37,8 @@ pub(super) struct Bench {
     revealed: [bool; 4],
     last: Option<usize>,
     compare: Option<usize>,
+    guess: Option<Guess>,
+    clue: bool,
     setup: [String; 4],
     supervised: bool,
     results: [Option<bool>; 4],
@@ -41,13 +47,55 @@ pub(super) struct Bench {
 
 const SETUP: [&str; 4] = ["Printer", "Material", "Setup", "Orientation"];
 const PARTS: [&str; 4] = ["A in 1", "A in 2", "B in 1", "B in 2"];
-// true means the cooled pin went through in this one trial.
-const REPORTS: [[bool; 4]; 4] = [
-    [false, false, true, true],
-    [false, true, false, true],
-    [false, true, true, true],
-    [false, true, true, false],
+// Each report starts with one witnessed catch. A pass is true.
+// Columns in reading order: A1, A2, B1, B2.
+const REPORTS: [(usize, [bool; 4]); 7] = [
+    (0, [false, false, true, true]),
+    (0, [false, true, false, true]),
+    (0, [false, true, true, true]),
+    (0, [false, true, true, false]),
+    (3, [true, false, true, false]),
+    (3, [true, true, false, false]),
+    (3, [false, false, false, false]),
 ];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Guess {
+    Pin,
+    Guide,
+    Pair,
+    Cross,
+}
+
+impl Guess {
+    const CHOICES: [Self; 4] = [Self::Pin, Self::Guide, Self::Pair, Self::Cross];
+
+    fn predicts_pass(self, first: usize, i: usize) -> bool {
+        match self {
+            Self::Pin => first / 2 != i / 2,
+            Self::Guide => first % 2 != i % 2,
+            Self::Pair => first != i,
+            Self::Cross => (first / 2 == i / 2) != (first % 2 == i % 2),
+        }
+    }
+
+    fn label(self, start: usize) -> &'static str {
+        match self {
+            Self::Pin => ["Pin A only", "Pin B only"][start / 2],
+            Self::Guide => ["Guide 1 only", "Guide 2 only"][start % 2],
+            Self::Pair => ["A in 1 only", "A in 2 only", "B in 1 only", "B in 2 only"][start],
+            Self::Cross => ["A1 and B2", "A2 and B1", "A2 and B1", "A1 and B2"][start],
+        }
+    }
+}
+
+// Keep the proposed pattern separate from the observations. An unopened
+// square can guide a prediction, but its result cannot influence the choice.
+pub(in super::super::super) struct Prediction {
+    pub claim: &'static str,
+    pub evidence: String,
+    pub conflict: bool,
+}
 
 fn pattern(results: [Option<bool>; 4]) -> &'static str {
     let [Some(a), Some(b), Some(c), Some(d)] = results else {
@@ -71,13 +119,13 @@ impl Bench {
         if self.page == Page::Setup {
             return self.header();
         }
-        format!("{}\n{}", self.header(), self.instruction())
+        format!("{}\n{}", self.header(), self.prompt())
     }
 
     pub(super) fn guide(&self) -> Option<&'static str> {
         match self.page {
             Page::Closed => None,
-            Page::Practice => Some("measure_swaps"),
+            Page::Practice | Page::Ideas => Some("measure_swaps"),
             Page::Setup | Page::Review | Page::Trials => Some("measure_trials"),
         }
     }
@@ -91,43 +139,113 @@ impl Bench {
             Page::Closed => return false,
             Page::Review => Page::Trials,
             Page::Practice => Page::Closed,
-            Page::Setup | Page::Trials => Page::Practice,
+            Page::Setup | Page::Trials | Page::Ideas => Page::Practice,
         };
         true
     }
 
     fn story(&self) -> [Option<bool>; 4] {
-        std::array::from_fn(|i| (i == 0 || self.revealed[i]).then_some(REPORTS[self.example][i]))
+        let (start, report) = REPORTS[self.example];
+        std::array::from_fn(|i| (i == start || self.revealed[i]).then_some(report[i]))
     }
 
-    fn instruction(&self) -> &str {
-        if self.page == Page::Practice {
-            if let Some(i) = self.compare {
-                return [
-                    "Keep A. Compare the top row. Then follow guide 1 down. Do the clues agree?",
-                    "Keep guide 2. Compare the right column. Then look at A with guide 1. Which part changed?",
-                    "Keep B. Compare the bottom row. Then look up at A with the same guide. What changed?",
-                    "Keep guide 2 and compare pins. Would you draw the same conclusion from just the bottom row?",
-                ][i];
-            }
+    fn prediction(&self) -> Option<Prediction> {
+        let guess = self.guess?;
+        let start = REPORTS[self.example].0;
+        let claim = guess.label(start);
+        let seen = self.story();
+        let passes = |i| guess.predicts_pass(start, i);
+        let verb = |p| if p { "pass" } else { "catch" };
+        if let Some(i) = (0..4).find(|&i| seen[i] == Some(!passes(i))) {
+            let expected = verb(passes(i));
+            let observed = if passes(i) { "caught" } else { "passed" };
+            return Some(Prediction {
+                claim,
+                evidence: format!("{} should {expected}. It {observed}.", PARTS[i]),
+                conflict: true,
+            });
         }
-        match self.page {
-            Page::Trials => self.receipt.as_deref().unwrap_or_else(|| {
+        // Try one change before two. Prefer a pair that distinguishes
+        // this prediction from another one consistent with the same clues.
+        let viable = |other: Guess| {
+            (0..4).all(|i| seen[i].is_none_or(|p| other.predicts_pass(start, i) == p))
+        };
+        let mut open = [start ^ 1, start ^ 2, start ^ 3]
+            .into_iter()
+            .filter(|&i| seen[i].is_none());
+        let next = open
+            .clone()
+            .find(|&i| {
+                Guess::CHOICES
+                    .into_iter()
+                    .any(|g| viable(g) && g.predicts_pass(start, i) != passes(i))
+            })
+            .or_else(|| open.next());
+        let evidence = if let Some(i) = next {
+            format!(
+                "{} should {}. What would surprise you?",
+                PARTS[i],
+                verb(passes(i))
+            )
+        } else {
+            "All four agree. What could cause that pattern?".into()
+        };
+        Some(Prediction {
+            claim,
+            evidence,
+            conflict: false,
+        })
+    }
+
+    fn prompt(&self) -> String {
+        if self.page == Page::Ideas {
+            return "All other pairs pass.".into();
+        }
+        if self.page == Page::Trials {
+            return self.receipt.clone().unwrap_or_else(|| {
                 if self.results.iter().all(Option::is_none) {
                     "With an adult, tap each pair for Pass, Catch or blank. Stop at resistance."
-                } else {pattern(self.results)}
-            }),
-            _ if self.story().iter().all(Option::is_some) => pattern(self.story()),
-            _ if self.last==Some(3) && !self.revealed[1] && !self.revealed[2] =>
-                "Both parts changed. Can you keep A or guide 1 and change only its partner?",
-            _ if self.revealed[1] && !self.revealed[2] =>
-                "Now keep guide 1 and change pins. Predict what B will do.",
-            _ if self.revealed[2] && !self.revealed[1] =>
-                "Now keep pin A and change guides. Predict what guide 2 will do.",
-            _ if self.revealed[1] && self.revealed[2] =>
-                "What should B do in guide 2 if your idea is right? Try to prove yourself wrong.",
-            _ => "A catches in guide 1. Pick a swap. What would you expect if the pin is the problem?",
+                        .into()
+                } else {
+                    pattern(self.results).into()
+                }
+            });
         }
+        if let Some(i) = self.compare {
+            return [
+                "Keep A. Compare the top row. Then follow guide 1 down. Do the clues agree?",
+                "Keep guide 2. Compare the right column. Then look at A with guide 1. Which part changed?",
+                "Keep B. Compare the bottom row. Then look up at A with the same guide. What changed?",
+                "Keep guide 2 and compare pins. Does the bottom row tell the same story?",
+            ][i].into();
+        }
+        if self.clue {
+            return pattern(self.story()).into();
+        }
+        if let Some(test) = self.prediction() {
+            let again = if test.conflict {
+                " Try another rule."
+            } else {
+                ""
+            };
+            return format!("{}\n{}{again}", test.claim, test.evidence);
+        }
+        let seen = self.story();
+        let start = REPORTS[self.example].0;
+        if self.last == Some(start ^ 3) && seen[start ^ 1].is_none() && seen[start ^ 2].is_none() {
+            return "Both parts changed. Which one helped? Keep one still and swap its partner."
+                .into();
+        }
+        if let Some(i) = [start ^ 1, start ^ 2, start ^ 3]
+            .into_iter()
+            .find(|&i| seen[i].is_none())
+        {
+            return format!(
+                "{} caught. What do you predict for {}? Try a rule or pick a swap.",
+                PARTS[start], PARTS[i]
+            );
+        }
+        "Which part would you inspect first? Choose a rule or ask for a clue.".into()
     }
 
     fn ready(&self) -> bool {
@@ -137,6 +255,7 @@ impl Bench {
     fn header(&self) -> String {
         match self.page {
             Page::Practice => format!("Practice {} · invented results", self.example + 1),
+            Page::Ideas => "Which pairs will catch?".into(),
             Page::Trials => "Your trials · tap to change".into(),
             Page::Review => "Your setup · one batch".into(),
             _ => "Cooled parts · one setup".into(),
@@ -188,6 +307,7 @@ impl Bench {
 // Never include setup text, unopened practice cells, or a saved record.
 pub(in super::super::super) struct Comparison {
     pub practice: bool,
+    pub prediction: Option<Prediction>,
     pub outcomes: [Option<bool>; 4],
     pub gaps: [f64; 3],
 }
@@ -202,6 +322,11 @@ pub(in super::super) fn comparison(study: &Study) -> Option<Comparison> {
     let gaps = study.gaps().ok()?;
     Some(Comparison {
         practice: b.page == Page::Practice,
+        prediction: if b.page == Page::Practice {
+            b.prediction()
+        } else {
+            None
+        },
         outcomes,
         gaps: [gaps.nominal.gap(), gaps.small.gap(), gaps.large.gap()],
     })
@@ -241,8 +366,22 @@ pub(super) fn act(
             b.revealed = [false; 4];
             b.last = None;
             b.compare = None;
+            b.guess = None;
+            b.clue = false;
+        }
+        (Page::Practice, Action::Ideas) => b.page = Page::Ideas,
+        (Page::Ideas, Action::Predict(guess)) => {
+            b.guess = guess;
+            b.compare = None;
+            b.clue = false;
+            b.page = Page::Practice;
+        }
+        (Page::Practice, Action::Clue) if b.story().iter().all(Option::is_some) => {
+            b.compare = None;
+            b.clue = !b.clue;
         }
         (Page::Practice, Action::Try(i @ 0..=3)) => {
+            b.clue = false;
             if b.story()[i].is_some() {
                 b.compare = (b.compare != Some(i)).then_some(i);
             } else {
@@ -286,7 +425,7 @@ pub(super) fn act(
         }
         _ => return Err("Go back to Pin gap and check the current pair".into()),
     }
-    if page != b.page || matches!(action, Action::Next | Action::Try(_)) {
+    if page != b.page || matches!(action, Action::Next | Action::Try(_) | Action::Clue) {
         state.generation = state.generation.saturating_add(1);
     }
     Ok(json!({"handled":true,"read_only":true}))
@@ -321,6 +460,8 @@ pub(super) fn paint(
         control.disabled = !enabled;
         if act == Action::Adult {
             control.selected = Some(b.supervised);
+        } else if let Action::Predict(Some(guess)) = act {
+            control.selected = Some(b.guess == Some(guess));
         } else if let Action::Try(i) = act {
             if b.page == Page::Practice && b.story()[i].is_some() {
                 control.selected = Some(b.compare == Some(i));
@@ -465,6 +606,46 @@ pub(super) fn paint(
         )?;
         return Ok(());
     }
+    if b.page == Page::Ideas {
+        let start = REPORTS[b.example].0;
+        widgets.text(
+            world,
+            camera,
+            "swap-start",
+            row(61., 33.),
+            &format!("{} caught. Anything you leave out passes.", PARTS[start]),
+            10.5,
+            MEASURE_CONTENT,
+        );
+        let pitch = ((h - 182.) / 4.).min(41.);
+        for (i, guess) in Guess::CHOICES.into_iter().enumerate() {
+            let caption = match guess {
+                Guess::Pin => format!("Pin {} in both guides", ["A", "B"][start / 2]),
+                Guess::Guide => format!("Both pins in guide {}", 1 + start % 2),
+                Guess::Pair => guess.label(start).to_owned(),
+                Guess::Cross => format!("{} and {}", PARTS[start], PARTS[start ^ 3]),
+            };
+            button(
+                world,
+                widgets,
+                Action::Predict(Some(guess)),
+                &format!("Predict catches · {caption}"),
+                &caption,
+                bounds(10., 96. + pitch * i as f32, w - 20., pitch - 4.),
+                true,
+            )?;
+        }
+        button(
+            world,
+            widgets,
+            Action::Predict(None),
+            "Try my own idea without a preset rule",
+            "My own idea",
+            bounds(10., h - 78., w - 20., 30.),
+            true,
+        )?;
+        return Ok(());
+    }
     let practice = b.page == Page::Practice;
     let g = study.gaps()?;
     let result = g.nominal.line("CAD");
@@ -511,41 +692,52 @@ pub(super) fn paint(
             true,
         )?;
     }
+    let complete = practice && cells.iter().all(Option::is_some);
     widgets.text(
         world,
         camera,
         "swap-explain",
-        row(
-            165.,
-            if practice && h >= 350. {
-                h - 275.
-            } else {
-                h - 250.
-            },
-        ),
-        b.instruction(),
+        row(165., if complete { h - 275. } else { h - 250. }),
+        &b.prompt(),
         11.,
         MEASURE_CONTENT,
     );
     if practice {
-        if h >= 350. && b.story().iter().all(Option::is_some) {
-            widgets.text(
+        if complete {
+            button(
                 world,
-                camera,
-                "swap-revisit",
-                row(h - 109., 27.),
-                "Tap a result to compare. Tap again to return.",
-                10.5,
-                MEASURE_CONTENT,
-            );
+                widgets,
+                Action::Clue,
+                if b.clue {
+                    "Return to my prediction"
+                } else {
+                    "Show a clue about the pattern"
+                },
+                if b.clue { "Back to mine" } else { "One clue" },
+                bounds(10., h - 111., w - 20., 28.),
+                true,
+            )?;
         }
+        button(
+            world,
+            widgets,
+            Action::Ideas,
+            "Try a rule for which pairs catch",
+            if b.guess.is_some() {
+                "Change rule"
+            } else {
+                "Try a rule"
+            },
+            bounds(10., h - 78., half, 30.),
+            true,
+        )?;
         button(
             world,
             widgets,
             Action::Next,
             "Try a different swap report",
             "Next case",
-            bounds(10., h - 78., w - 20., 30.),
+            bounds(16. + half, h - 78., half, 30.),
             true,
         )?;
         button(
