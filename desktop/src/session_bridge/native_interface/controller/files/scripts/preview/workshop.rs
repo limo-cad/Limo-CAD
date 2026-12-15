@@ -207,6 +207,7 @@ pub(crate) enum Choice {
     Browse(Browse),
     Contents(usize),
     Sheet(usize),
+    Detail(usize, usize),
     Print(usize),
     SaveSheet(usize),
     Model(usize),
@@ -222,6 +223,7 @@ pub(crate) enum Choice {
 pub(super) enum View {
     Contents(usize),
     Sheet(usize),
+    Detail(usize, usize),
 }
 
 struct Prepared {
@@ -363,6 +365,17 @@ pub(super) fn choose(
             };
             Some(View::Contents(at))
         }
+        Choice::Detail(i, part) => {
+            let open_sheet = matches!(previous, Some(View::Sheet(at)|View::Detail(at,_)) if at==i);
+            let library = world.resource::<Library>();
+            if !open_sheet
+                || library.step.is_some()
+                || library.ready.as_ref().is_none_or(|p| p.index != i)
+            {
+                return Err("Open the sheet before enlarging it".into());
+            }
+            Some(View::Detail(i, part))
+        }
         Choice::Sheet(i) => {
             sheet(i)?;
             Some(View::Sheet(i))
@@ -423,7 +436,7 @@ pub(super) fn choose(
     }
     library.failed = None;
     library.message.clear();
-    let info = if let Some(View::Sheet(i)) = next {
+    let info = if let Some(View::Sheet(i) | View::Detail(i, _)) = next {
         let s = sheet(i)?;
         Some(json!({"page":s.page,"id":s.key,"description":s.description(),"recipe":s.recipe}))
     } else {
@@ -552,7 +565,7 @@ pub(super) fn poll(world: &mut World) {
         return;
     }
     let current = match open(world) {
-        Some(View::Sheet(i)) => Some(i),
+        Some(View::Sheet(i) | View::Detail(i, _)) => Some(i),
         _ => None,
     };
     world.resource_scope(|world, mut library: Mut<Library>| {
@@ -820,6 +833,94 @@ pub(super) fn paint(
         .unwrap_or_default();
     let (x, y, w) = (card.x + 10., card.y + nav + 44., card.width - 20.);
     let action = match view {
+        View::Detail(i, requested) => {
+            // Share the prepared Letter page with the overview. Overlap the
+            // visible bands so a line cut by the edge is whole on the next turn.
+            let entry = sheet(i)?;
+            let image = world
+                .resource::<Library>()
+                .ready
+                .as_ref()
+                .filter(|p| p.index == i)
+                .map(|p| p.image.clone())
+                .ok_or("Return to the sheet and try again")?;
+            card.width = (width - 32.).clamp(280., 904.);
+            card.x = ((width - card.width) * 0.5).max(4.);
+            let w = card.width - 24.;
+            let x = card.x + 12.;
+            let whole = w * 22. / 17.;
+            let h = whole.min((available - 94.).max(90.));
+            let travel = whole - h;
+            let turns = (travel / (h * 0.76)).ceil() as usize;
+            let part = requested.min(turns);
+            let y0 = travel * part as f32 / turns.max(1) as f32;
+            let foot = y + h + 8.;
+            let title = format!("{}    ·    {} / {}", entry.title(), part + 1, turns + 1);
+            card.paint(
+                world,
+                camera,
+                widgets,
+                "detail",
+                foot - card.y + 42.,
+                &title,
+                theme,
+            )?;
+            widgets.illustration(world, camera, "reader-detail", rect(x, y, w, h), image);
+            if let Some(entity) = widgets.entity("reader-detail") {
+                let factor = 1020. / w;
+                let crop = Some(Rect::new(
+                    0.,
+                    y0 * factor,
+                    1020.,
+                    ((y0 + h) * factor).min(1320.),
+                ));
+                if let Some(mut node) = world
+                    .get_mut::<bevy::prelude::ImageNode>(entity)
+                    .filter(|n| n.rect != crop)
+                {
+                    node.rect = crop;
+                }
+            }
+            directory::remember_list(
+                world,
+                directory::Library::Detail(i),
+                [x, y, w, h],
+                1,
+                part,
+                turns + 1,
+            );
+            let col = (w - 12.) / 3.;
+            if part > 0 {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Move up",
+                    Choice::Detail(i, part - 1),
+                    rect(x, foot, col, 30.),
+                )?;
+            }
+            let back = button(
+                world,
+                widgets,
+                camera,
+                "Whole sheet",
+                Choice::Sheet(i),
+                rect(x + col + 6., foot, col, 30.),
+            )?;
+            Some(if part < turns {
+                button(
+                    world,
+                    widgets,
+                    camera,
+                    "Move down",
+                    Choice::Detail(i, part + 1),
+                    rect(x + w - col, foot, col, 30.),
+                )?
+            } else {
+                back
+            })
+        }
         View::Contents(index) => {
             if plans::active(world) {
                 return plans::paint(world, camera, widgets, &card, index, available, theme);
@@ -1184,7 +1285,7 @@ pub(super) fn paint(
             }
             if step.is_none() {
                 let info = if !message.is_empty() {
-                    message
+                    message.clone()
                 } else if entry.key == "R1" {
                     "Blank partner record. Keep notes private.".into()
                 } else if !samples.is_empty() {
@@ -1210,12 +1311,38 @@ pub(super) fn paint(
                 } else {
                     0.
                 };
+                let mut left = inset;
+                let mut caption = info.as_str();
+                if ready && message.is_empty() {
+                    let zoom = button(
+                        world,
+                        widgets,
+                        camera,
+                        "Enlarge sheet",
+                        Choice::Detail(i, 0),
+                        rect(
+                            x + if readable { col + 4. } else { 0. },
+                            foot + 64. + extra,
+                            col,
+                            28.,
+                        ),
+                    )?;
+                    focus.get_or_insert(zoom);
+                    left = if readable { 2. * (col + 4.) } else { col + 8. };
+                    if readable {
+                        caption = if samples.is_empty() {
+                            "Letter · 1 page"
+                        } else {
+                            "Open a copy ↑"
+                        };
+                    }
+                }
                 widgets.colored_text(
                     world,
                     camera,
                     "workshop-caption",
-                    rect(x + inset, foot + 63. + extra, w - inset, 29.),
-                    &info,
+                    rect(x + left, foot + 63. + extra, w - left, 29.),
+                    caption,
                     11.,
                     61,
                     theme.mute,
