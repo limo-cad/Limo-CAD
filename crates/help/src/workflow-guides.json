@@ -426,13 +426,13 @@
     "goal": "Will these parts collide? Use Check gap before saving a slider offset or a hinge angle.",
     "steps": [
       "Open Joint. Pick a face or circular edge on each of two instances. Choose which stays fixed. To edit, use the pencil beside a joint in Assembly → Structure.",
-      "Choose Revolute for a hinge or Slider for a rail. Try an offset. Will the nearest edges move apart? Choose Check gap.",
+      "Choose Revolute or Slider. Set an offset and choose Check gap. With two limits, compare Try min, Try max and Halfway.",
       "Read the minimum gap or overlap volume for these two solids in this pose. Change Offset and check again. Cancel restores the original placement."
     ],
-    "fix": "Save dimmed? Check the message above the picks. Keep Offset within the limits. For a wrong axis, select A or B and pick a new reference.",
+    "fix": "Save dimmed? Read the note above the picks. Try min brings a bad offset back in range. For a wrong axis, pick A or B again.",
     "change": "The arm misses a post at both ends of its swing. Can it hit the post on the way?",
     "art": "pivot",
-    "answer": "Yes. Try a middle angle with the post on the other solid. For a motion study, use Inspect → Swept study. A brief hit can fall between samples."
+    "answer": "Yes. In Annie’s workshop → D1e, open Gate. Halfway hits. Inspect → Swept study checks more poses but can miss a brief hit."
   },
   {
     "id": "assembly_move",

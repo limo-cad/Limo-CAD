@@ -638,6 +638,26 @@ pub(super) fn paint(
                 )?;
             }
             y += 62.;
+            if matches!(e.form.kind, JointKindDto::Revolute | JointKindDto::Slider) {
+                let width = (w - 36.) / 3.;
+                let stops = coord.stops(e.form.units);
+                for (position, caption) in ["Try min", "Halfway", "Try max"].into_iter().enumerate()
+                {
+                    p.button(
+                        (
+                            &format!("stop-{index}-{position}"),
+                            &format!("{caption} · {title}"),
+                            Some(caption),
+                        ),
+                        Action::TryStop(index, position),
+                        (12. + (width + 6.) * position as f32, y, width, 30.),
+                        ValueField::None,
+                        None,
+                        stops.is_none(),
+                    )?;
+                }
+                y += 36.;
+            }
         }
     }
     if e.form.kind == limo_cad_sketch::JointKindDto::Screw {

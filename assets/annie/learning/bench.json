@@ -234,6 +234,41 @@
       "observation": "Slide reads {offset} mm along the connector axis. The nearest surfaces can be elsewhere.",
       "action": "Imagine moving the ruler’s zero mark. Would the space change?"
     },
+    "pose_angle": {
+      "title": "Which end travels farther?",
+      "observation": "The joint turns {angle} degrees from its reference. A point on the hinge axis stays put relative to the hinge.",
+      "action": "Use your elbow as the hinge. Trace the paths of your wrist and your fingertips."
+    },
+    "swing_predict": {
+      "title": "Where would you look?",
+      "observation": "The setting is {angle} degrees. I haven’t checked those solids at this angle.",
+      "action": "Point to the spots you expect to come closest. Try Check gap."
+    },
+    "swing_clear": {
+      "title": "Room at this angle",
+      "observation": "At {angle} degrees the closest gap between these solids is about {gap} mm.",
+      "action": "Where along the turn could they come closer?"
+    },
+    "swing_hit": {
+      "title": "The turn would jam",
+      "observation": "At {angle} degrees these solids share about {volume} cubic millimeters.",
+      "action": "Could you get there from the start without passing through something?"
+    },
+    "swing_move": {
+      "title": "Keep the whole turn",
+      "observation": "A smaller turn might avoid this collision.",
+      "action": "If the whole turn matters, could you move the obstacle or shorten the arm? Try one change on a copy."
+    },
+    "swing_half": {
+      "title": "A place to look",
+      "observation": "Halfway between your limits is {mid} degrees. I don’t know the gap there from this check.",
+      "action": "Choose Halfway, then Check gap. Or try a different angle you think is tighter."
+    },
+    "swing_between": {
+      "title": "What about the corners?",
+      "observation": "A corner can come closest between the angles we try.",
+      "action": "Trace the widest arc. With a study, use Inspect to sample the turn. A brief hit can still slip between samples."
+    },
     "pose_reference": {
       "title": "Which marks move?",
       "observation": "Offset uses connector marks. Check gap looks for the closest points on the solids.",

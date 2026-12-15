@@ -70,6 +70,10 @@ Open **Help → Annie’s workshop → D1 · Room for the banner** for the paper
 
 Optional after predicting, turn on Annie and use **Ask here → Type a question**. Try “Where is the slider at 0.75 s?” on each trip. Annie checks the slider offset in the current study. The zero mark on a joint can be placed away from the faces. Verify where those faces actually meet before you treat a joint number as a gap.
 
+## Can the gate swing?
+
+Open Gate and Reach separately. Compare both stops with one position of your own choice. In Assembly use the pencil beside Gate and choose **Offsets**. Try **Check gap**. The hinge and one-second study are editable. Can a gate avoid the post and still fail an order for 3.40 mm of space? Use the [loose arm](../../../assets/annie/learning/output/pdf/can-the-gate-swing.pdf) or a tracing and [partner notes](../../../assets/annie/learning/tutor/motion.md#can-the-gate-swing).
+
 ## Does zero mean touching?
 
 Use disposable copies of [Travel390](../motion/Travel390.limo) and [Carriage](../motion/Carriage.limo). In **Assembly → ASSEMBLY → Structure**, use the pencil beside the joint. Try **Offsets** or scroll to Slide offset. Leave Motion closed. Which setting parks each pair as close as possible while keeping at least 0.50 mm of space? Predict first. Use **Check gap** after each change and **Cancel** to return. Carriage has a different zero and no motor. See [partner notes](../../../assets/annie/learning/tutor/motion.md#room-at-zero) after your attempt.
