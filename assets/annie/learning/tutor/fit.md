@@ -282,6 +282,24 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
 
+## C3i · Which tray?
+
+**Decision.** Choose a test piece for a tray, then decide whether to spend material on a full part. Start after A2 and C1 or have a partner operate Measure. Use [one sheet](../output/pdf/which-tray.pdf), two paper rectangles cut by an adult and a pencil. Cover the new order. Both trays and both pieces are enlarged together. Keep the edges parallel and the parts flat. The diagram cannot test a real pin.
+
+**Point or act.** “I picked the short one. Will you try to prove me wrong?” Let a partner try to put the square in the long tray. A fingertip over the edge is an explanation. If the learner wants to stand the piece on edge, ask whether the customer would accept a different packing rule. Try it separately. Give the other person a turn to disagree.
+
+**Predict before opening the designs.** Ask which one uses less solid material. If the answer is “the short one”, lay three equal tiles in a line and rearrange them in a square. Ask what’s missing. If the holes are the reason, match each circle with its twin and check the thickness. If a partner argues that two prints could use different amounts of filament, keep that question open. Walls, infill, orientation and supports matter.
+
+**Show me.** In Help → Annie’s workshop → C3i open [Strip7](../../../../examples/annie/print/Strip7.limo) and [Triangle7](../../../../examples/annie/print/Triangle7.limo) separately. Triangle describes the centers on a square plate. Select Body1. The 34.8 × 11.6 strip fits A. The 23.2 square fits B. Both are 4 mm thick. Each loses the same three through cylinders of diameters 7, 7.3 and 7.6 mm. Subtracting those equal cuts leaves a difference of 11.6 × 11.6 × 4 = **538.24 mm³**. The strip is about 1,112 mm³ and the square about 1,650 mm³. The selection preview uses a display mesh. Use its value to compare, allowing for approximation.
+
+**A wrong reason can predict the right hole.** “I’d try the middle one because the pin gets 0.3 on each side.” Ask the learner to draw the two gaps. In Top, measure the middle rim of the strip, choose Pin gap, use a 7 mm pin and zero variation, then Check gaps. The 0.30 mm is shared. Push the pin to one wall on paper. The gap changes sides without changing either diameter. Ask what happens if the real hole is 0.30 mm smaller. Equal nominal diameters give no spare width. They cannot certify a slide.
+
+**Fresh order.** Before showing an answer, offer one 31 × 21 mm tray and the two designs for a 5.4 mm pin. Let the learner choose a check. [Strip54](../../../../examples/annie/print/Strip54.limo) measures 30 × 10 and [Triangle54](../../../../examples/annie/print/Triangle54.limo) measures 20 × 20 mm. Each fits alone. Change the tray to 29 × 21. Only the square fits. Can someone defend it even with the larger tray? For example, a second item needs a clear 10 × 20 region at one end. The square can leave 11 × 21 there. For the strip, check both possible ends.
+
+**Make a different pair.** In an ordinary design with Annie enabled, choose Ask here → Type a question. Try “Coupon for an 8 mm pin”. Predict which holes change. Choose Build both coupons, open the first idea and save under a new name. Back to source returns to the tab with the other idea. Save it separately. Hole1, Hole2 and Hole3 remain editable. Change only one hole and measure both pieces again. The drafts test a proposed diameter. They do not measure a pin in the source.
+
+**Record the help.** On R1 distinguish watching Show me, a supported match and a new order decided without a clue. If the result was visible, use another tray and ask for a reason before showing the designs. If an adult supervises a physical trial, record the draft and hole, pin size, material, printer, setup, orientation and actual result. Keep the same pin and process for the next trial. Stop at resistance. A blank result stays unknown.
+
 ## C3h · Where does zero go?
 
 **Decision.** A partner needs the corner of the finished tile. A second partner needs the corner of the larger block before shaping it. Decide what “the top left corner nearest me” refers to for each job. Starting with a corner is enough background. For a first encounter, [trace the two boxes](../output/pdf/where-does-zero-go.pdf) with a finger. An adult can cut out the tile. The outlines are enlarged. Use a gap half as wide as the original 2 mm margin for 1 mm.

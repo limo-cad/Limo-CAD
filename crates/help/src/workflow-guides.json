@@ -976,19 +976,19 @@
   },
   {
     "id": "print_fit",
-    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing"],
+    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide"],
     "group": "Everyday",
     "title": "FDM fit check",
-    "goal": "Decide whether to print a full pair.",
+    "goal": "Choose a hole to try with a 7 mm pin. Does a gap in CAD tell you which printed part slides?",
     "steps": [
-      "Compare a 10 mm pin with a 10.4 mm hole in the same units. Choose a small coupon before making the whole part.",
-      "Use Measure on the cylindrical faces. Subtract diameters, then split the difference across the two sides of a centered pin.",
-      "That gives 0.4 mm across and 0.2 mm per side. Record material, printer, setup, orientation and the actual supervised fit."
+      "In workshop C3i open Strip7. Choose Top. In Measure pick the middle circular rim. Check Diameter 7.3 mm before you use Pin gap.",
+      "Enter 7 mm for the pin. Leave both ± fields at zero. Choose Check gaps. Point to both sides of a centered pin. Where does 0.30 mm go?",
+      "That leaves 0.15 mm per side. Shift the pin against one wall. Now the whole 0.30 mm is on the other side. The diameters have stayed the same."
     ],
-    "fix": "A positive CAD gap can still bind. Compare printed dimensions and orientation before changing both pieces at once.",
-    "change": "Which coupon would you try next if the hole printed 0.3 mm smaller?",
+    "fix": "No Pin gap? Clear the picks and choose one inner rim in Edges. If the small hole binds, keep the pin and setup fixed and compare the next size without forcing.",
+    "change": "Suppose the middle hole prints 0.30 mm smaller across. The pin is still 7 mm. Is any space left? Which rim would you try next?",
     "art": "fit",
-    "answer": "Try adjacent gap sizes on the same setup. A 10.1 mm hole leaves just 0.1 mm across a true 10 mm pin."
+    "answer": "The opening is now 7 mm. Try the 7.6 mm design next. Measure the actual parts. Record the printer, material, setup, orientation and supervised result before choosing."
   },
   {
     "id": "annie",

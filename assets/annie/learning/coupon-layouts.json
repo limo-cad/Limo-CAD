@@ -6,7 +6,7 @@
   },
   "triangle": {
     "name": "Pin test triangle",
-    "observation": "{square} mm square × 4. Top view. Ø{pin} and {middle} below, {large} above.",
+    "observation": "{square} mm square, 4 mm thick. Top. Ø{pin} and {middle} below, {large} above.",
     "action": "Shorter. Less material? Compare volumes."
   }
 }
