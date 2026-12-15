@@ -27,7 +27,21 @@ impl Stage {
                 .map(|index| (index, features.rollback_index))
                 .ok_or("The feature no longer exists")
         })?;
-        let source = engine.project_snapshot()?;
+        Self::for_edit(
+            engine.project_snapshot()?,
+            receipt,
+            id,
+            input_index,
+            restore_index,
+        )
+    }
+    fn for_edit(
+        source: limo_cad_project_file::ProjectSnapshot,
+        receipt: &DocumentReceipt,
+        id: u64,
+        input_index: usize,
+        restore_index: usize,
+    ) -> Result<Self, String> {
         let stage = Self {
             engine: AppState::new(),
             source,
@@ -46,6 +60,35 @@ impl Stage {
         stage.reset()?;
         Ok(stage)
     }
+    pub(super) fn rehearse(
+        &self,
+        operation: &str,
+        args: &Value,
+    ) -> Result<(ViewportModel, bool, usize), String> {
+        if args["feature_id"].as_u64() != Some(self.feature_id)
+            || self.input_index >= self.restore_index
+        {
+            return Err("Pick a completed feature in Design History.".into());
+        }
+        let copy = Self::for_edit(
+            self.source.clone(),
+            &self.receipt,
+            self.feature_id,
+            self.input_index,
+            self.restore_index,
+        )?;
+        copy.prepare_commit(operation, args)?;
+        let solution: limo_cad_sketch::AssemblySolutionDto = serde_json::from_value(
+            parse_engine_envelope(copy.engine.engine_call("assembly_solution", ""))?,
+        )
+        .map_err(|e| e.to_string())?;
+        Ok((
+            model_snapshot(&copy.engine),
+            solution.solved,
+            self.restore_index - self.input_index - 1,
+        ))
+    }
+
     fn new_split(engine: &AppState, receipt: DocumentReceipt) -> Result<Self, String> {
         let live_errors = engine.solid_scene_snapshot().errors.clone();
         let source = engine.project_snapshot()?;
@@ -406,6 +449,7 @@ fn install(
         choice_field: None,
         stage: Some(prepared.stage),
         original_view: Some(prepared.original),
+        trial: None,
         hovered_edge: None,
         hovered_face: None,
         hovered_body: None,

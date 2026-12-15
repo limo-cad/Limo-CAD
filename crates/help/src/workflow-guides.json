@@ -630,6 +630,21 @@
     "answer": "The block and bore remain. The rounded edge has not yet been applied at that position."
   },
   {
+    "id": "try_rebuild",
+    "group": "Everyday",
+    "title": "Try rebuild before you apply",
+    "goal": "Where did the other parts go? An early Design History edit previews one step. Check what follows without changing your design.",
+    "steps": [
+      "Double-click an earlier extrusion in Design History. Later work can disappear from the preview. Predict which part will move when you shorten the first one.",
+      "Type a smaller Distance. Leave Enter alone because it applies the edit. Click Try rebuild. A copy runs through the current history marker.",
+      "Read Now → Trial. Each row shows a body’s low and high limits along one model axis in mm. Hide trial to return. Cancel leaves the design alone. OK applies the edit."
+    ],
+    "fix": "If the trial stops, keep the message and change one value. Still stuck? Cancel, right-click the first failed step and Trace dependencies. Check its inputs before deleting anything.",
+    "change": "On AlongPin, change Post from 8 to 2 mm. Will the arm stay put, move down or get thinner? How could a new hole escape this check?",
+    "art": "trial_height",
+    "answer": "The arm follows the face. Its Z range shifts from 9–17 to 3–11 mm. Both ends move by 6 mm. Rounded mesh limits can miss a hole inside. After OK, Measure the actual gap at the pose you need."
+  },
+  {
     "id": "history_edit",
     "group": "Everyday",
     "title": "Edit, reorder and delete features",

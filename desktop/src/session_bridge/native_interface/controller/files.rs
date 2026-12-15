@@ -24,6 +24,12 @@ pub(super) use scripts::paint_feature_hint;
 pub(super) use scripts::paint_workbench_feature_hint;
 pub(super) use scripts::TutorPreviewAction;
 
+pub(crate) fn edit_help() -> NativeCommand {
+    NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
+        "try_rebuild",
+    )))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum FileCommand {
     Menu,

@@ -943,9 +943,16 @@ impl SolidForm {
             && self.matches(&ticket.stamp)
     }
 
-    pub(crate) fn prepare_apply(&mut self, model: &FormModel<'_>) -> Result<ApplyTicket, String> {
+    pub(crate) fn trial_payload(
+        &self,
+        model: &FormModel<'_>,
+    ) -> Result<(&'static str, Value), String> {
         self.editing(model)?;
-        let (operation, arguments) = self.payload(model).map_err(first_error)?;
+        self.payload(model).map_err(first_error)
+    }
+
+    pub(crate) fn prepare_apply(&mut self, model: &FormModel<'_>) -> Result<ApplyTicket, String> {
+        let (operation, arguments) = self.trial_payload(model)?;
         self.changed();
         self.phase = Phase::Applying;
         Ok(ApplyTicket {

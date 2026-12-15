@@ -31,6 +31,7 @@ mod move_copy;
 pub(crate) mod panel;
 mod picking;
 mod preview;
+mod trial;
 pub(crate) use picking::{handle_canvas_pick, hover_references};
 
 pub(crate) fn cancel_pointer(world: &mut World) {
@@ -60,6 +61,7 @@ pub(crate) enum FeatureControl {
     Pick(SolidField),
     Clear(SolidField),
     Scroll(i32),
+    Trial,
     SwitchSide,
     Choose { field: SolidField, option: usize },
     Step { field: SolidField, delta: i32 },
@@ -255,6 +257,7 @@ struct Editor {
     choice_field: Option<SolidField>,
     stage: Option<std::sync::Arc<editing::Stage>>,
     original_view: Option<ViewportModel>,
+    trial: Option<trial::Trial>,
     hovered_edge: Option<(BodyId, limo_cad_core::EdgeId)>,
     hovered_face: Option<(BodyId, limo_cad_core::FaceId)>,
     hovered_body: Option<BodyId>,
@@ -1174,6 +1177,7 @@ fn reduce_owned(
                 choice_field: None,
                 stage: None,
                 original_view: None,
+                trial: None,
                 hovered_edge: None,
                 hovered_face: None,
                 hovered_body: None,
@@ -1445,6 +1449,7 @@ fn reduce_owned(
         }
         let model = editor.snapshot.model(editor.form.parameter_sketch());
         match action {
+            FeatureControl::Trial => return trial::begin(world, editor),
             FeatureControl::SwitchSide => {
                 if !super::is_activation(input) {
                     return Err("Activate the panel placement button".into());
