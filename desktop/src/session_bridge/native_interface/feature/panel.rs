@@ -203,7 +203,9 @@ fn synchronize_owned(
                 && panel.as_ref().is_some_and(|p| {
                     matches!(
                         p.kind,
-                        super::SolidFormKind::Extrude | super::SolidFormKind::Hole
+                        super::SolidFormKind::Extrude
+                            | super::SolidFormKind::Hole
+                            | super::SolidFormKind::OffsetPlane
                     )
                 })
                 && world
@@ -263,6 +265,7 @@ fn synchronize_owned(
         );
     let views = edit.and_then(super::Editor::trial_views);
     let compares_end = edit.is_some_and(super::Editor::compares_end);
+    let compares_levels = edit.is_some_and(super::Editor::compares_levels);
     let end = edit.and_then(super::Editor::displayed_end);
     let showing_strip = edit.and_then(super::Editor::displayed_strip);
     let trial = edit
@@ -465,6 +468,8 @@ fn synchronize_owned(
             panel.kind.group(),
             if compares_end {
                 "Help with the end of a hole"
+            } else if compares_levels {
+                "Help comparing plane positions"
             } else {
                 "Help with a trial rebuild"
             },
@@ -479,7 +484,7 @@ fn synchronize_owned(
             camera,
             help,
             node(width - 68., 6., 28., 28.),
-            super::super::controller::files::edit_help(compares_end),
+            super::super::controller::files::edit_help(compares_end, compares_levels),
             theme,
             &assets,
         )?;
@@ -1134,6 +1139,7 @@ fn synchronize_owned(
             | super::SolidFormKind::Hole
             | super::SolidFormKind::Fillet
             | super::SolidFormKind::Chamfer
+            | super::SolidFormKind::OffsetPlane
     ) && width >= 208.;
     let button_space = if can_move { width - 40. } else { width };
     let apply_width = footer_button_width(

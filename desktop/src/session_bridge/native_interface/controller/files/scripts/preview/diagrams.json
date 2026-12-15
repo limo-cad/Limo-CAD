@@ -595,6 +595,13 @@
       "caption": "Underneath    ·    Maple ↓     Cedar ↑"
     }
   },
+  "face_levels": {
+    "base": "M9 105H309 M17 75V25H87V75Z M15 80H89 M6 75H11V25H6 M100 25H309 M100 75H309",
+    "pick": "M125 75V10H195V75Z M160 46V13 M154 19L160 13L166 19 M110 10H115V75H110 M201 10H309",
+    "result": "M232 60V10H302V60Z M230 65H304 M217 10H222V60H217 M266 88V64 M260 70L266 64L272 70",
+    "predict": "Both tops reach the same line. Check below.",
+    "caption": "Original · Longer pull · Raised start"
+  },
   "trial_height": {
     "base": "M16 112H128 M48 112V64H96V112 M22 58V10H122V58Z M38 64H30V112H38 M131 10H139V58H131",
     "pick": "M48 100H96 M151 65V99 M144 92L151 99L158 92 M181 112H303 M213 112V100H261V112",

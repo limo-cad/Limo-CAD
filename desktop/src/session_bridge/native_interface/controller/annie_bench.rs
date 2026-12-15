@@ -1973,6 +1973,28 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
             vars.extend([("{from}", reading(from)), ("{to}", reading(to))]);
             ["edit_material", "edit_shape", "edit_verify"]
         }
+        R::FaceLevels { axis, from, to } => {
+            let old = from[1] - from[0];
+            let new = to[1] - to[0];
+            vars.extend([
+                ("{axis}", axis.to_string()),
+                ("{low}", reading(from[0])),
+                ("{high}", reading(from[1])),
+                ("{low_new}", reading(to[0])),
+                ("{high_new}", reading(to[1])),
+                ("{old}", reading(old)),
+                ("{new}", reading(new)),
+            ]);
+            [
+                "edit_planes",
+                if reading(old) == reading(new) {
+                    "edit_level_shift"
+                } else {
+                    "edit_level_span"
+                },
+                "edit_levels_check",
+            ]
+        }
         R::Shift { body, axis, delta } => {
             vars.extend([
                 ("{body}", body.to_string()),
