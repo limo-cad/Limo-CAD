@@ -94,6 +94,11 @@ fn card(key: &str, body_id: Option<u64>, vars: &[(&str, String)]) -> Response {
     };
     Response { text, cue }
 }
+pub(in super::super) fn hinge_copy(along: bool) -> (&'static str, &'static str, &'static str) {
+    let c = &BOOK.cards[if along { "hinge_pin" } else { "hinge_side" }];
+    (&c.title, &c.observation, &c.action)
+}
+
 fn simple(key: &str) -> Response {
     card(key, None, &[])
 }
@@ -212,7 +217,7 @@ pub(super) struct Answers {
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
     joint: Option<assembly::joint::PoseQuestion>,
-    pub(super) plan: Option<Response>,
+    pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
     trial: Option<section_review::Trial>,
     pub(super) selection: Option<MeasurementSelection>,
@@ -1134,16 +1139,32 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
-            annie_creative::drive::Brief::read(&s)?;
+            if let annie_creative::Brief::Hinge(_) = annie_creative::motion_brief(&s)? {
+                let flag = s.report.first_flag?;
+                return Some((
+                    "Plan layouts",
+                    card(
+                        "sweep_hinge",
+                        None,
+                        &[
+                            ("{time}", format!("{:.4}", flag.time_seconds)),
+                            ("{limit}", mm(s.limit)),
+                        ],
+                    ),
+                ));
+            }
             let p = s.report.previous_sample?;
-            Some(card(
-                "sweep_plan",
-                None,
-                &[
-                    ("{time}", format!("{:.4}", p.time_seconds)),
-                    ("{gap}", mm(p.pair.minimum_clearance_mm)),
-                    ("{limit}", mm(s.limit)),
-                ],
+            Some((
+                "Plan two drives",
+                card(
+                    "sweep_plan",
+                    None,
+                    &[
+                        ("{time}", format!("{:.4}", p.time_seconds)),
+                        ("{gap}", mm(p.pair.minimum_clearance_mm)),
+                        ("{limit}", mm(s.limit)),
+                    ],
+                ),
             ))
         }),
         cut: section_review::last_cut(world, receipt).map(|cut| Response {
@@ -1524,7 +1545,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::BeforeFlag => &s.answers.sweep.as_ref()?[1],
         Local::TripResult => &s.answers.sweep.as_ref()?[2],
         Local::HowLong => &s.answers.sweep.as_ref()?[3],
-        Local::PlanDrives => s.answers.plan.as_ref()?,
+        Local::PlanDrives => &s.answers.plan.as_ref()?.1,
         Local::Gap => &s.answers.gap,
         _ => &s.answers.pick,
     };

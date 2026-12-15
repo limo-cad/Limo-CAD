@@ -1069,6 +1069,21 @@
       "observation": "Only one combination passed. The other three caught.",
       "action": "Start with the passing pair. Replace one part at a time. Can you see where room runs out?"
     },
+    "hinge_pin": {
+      "title": "Along the pin",
+      "observation": "I moved the hinge {shift} mm along its pin. Same turn. Smallest gap in {count} samples ≈ {gap} mm.",
+      "action": "Look from the side. Where would a lid have to sit? Check between samples too."
+    },
+    "hinge_side": {
+      "title": "Side shift",
+      "observation": "I moved the hinge {shift} mm sideways. Same turn. Smallest gap in {count} samples ≈ {gap} mm.",
+      "action": "Look down the pin. Could the arm still reach a catch in its old spot? Check between samples too."
+    },
+    "sweep_hinge": {
+      "title": "Keep the whole turn?",
+      "observation": "At {time} s we flagged the pair with a {limit} mm limit.",
+      "action": "Think of an upright pin under a low lid. Move the hinge sideways or up the pin? Creative can check both in copies."
+    },
     "sweep_plan": {
       "title": "Hold or come back?",
       "observation": "At {time} s we had {gap} mm. Should we stay above {limit} mm?",
@@ -1355,6 +1370,7 @@
     "swaps_unknown": "curious",
     "swaps_cross": "curious",
     "swaps_pass": "encourage",
+    "sweep_hinge": "curious",
     "sweep_plan": "curious",
     "sweep_visits": "question",
     "sweep_isolated": "curious",
