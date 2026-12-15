@@ -22,12 +22,22 @@ pub(crate) enum Choice {
     Step(&'static str, usize),
     Practice(&'static str, usize),
     Stand(usize),
+    Project(Projection),
     EditTime(Entity, u64),
     Results,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Projection {
+    #[default]
+    Here,
+    Top,
+    Front,
+}
+
 #[derive(Default)]
 pub(super) struct Directory {
+    projection: Projection,
     pub(super) open: bool,
     query: String,
     group: Option<&'static str>,
@@ -79,6 +89,7 @@ impl Directory {
             query: self.query.clone(),
             offset: self.offset,
             hint_from: self.hint_from,
+            projection: self.projection,
             ..Default::default()
         }
     }
@@ -418,7 +429,14 @@ pub(super) fn choose(
             d.offset = 0;
         }
         Choice::Page(offset) => d.offset = offset,
+        Choice::Project(projection) => {
+            if !matches!(d.guide, Some(("navigate", 0 | 2))) {
+                return Err("Open the view comparison first".into());
+            }
+            d.projection = projection;
+        }
         Choice::Guide(id) => {
+            d.projection = Projection::Here;
             if !d.open {
                 d.group = guides::find(id).map(|g| g.group.as_str());
             }
@@ -515,6 +533,17 @@ fn button(
                 == group,
         );
     }
+    if let Choice::Project(p) = choice {
+        control.selected = Some(
+            world
+                .resource::<Files>()
+                .script
+                .preview
+                .directory
+                .projection
+                == p,
+        );
+    }
     let primary = matches!(choice, Choice::Step(..))
         && matches!(
             label,
@@ -545,10 +574,16 @@ fn button(
 // Project equal reference lengths into the plane normal to the actual
 // camera. These are dimensions on a flat drawing, independent of zoom
 // and perspective. No change to the active view or selection.
-fn rulers(world: &World) -> Option<[f32; 3]> {
+fn rulers(world: &World, projection: Projection) -> Option<[f32; 3]> {
     workbench::dial(world)?;
     let (_, eye, _, _) = native_viewport::interface_view(world);
-    let normal = (Vec3::from_array(eye.position) - Vec3::from_array(eye.target)).try_normalize()?;
+    let normal = match projection {
+        Projection::Here => {
+            (Vec3::from_array(eye.position) - Vec3::from_array(eye.target)).try_normalize()?
+        }
+        Projection::Top => Vec3::Z,
+        Projection::Front => Vec3::NEG_Y,
+    };
     Some([Vec3::X, Vec3::Y, Vec3::Z].map(|axis| normal.cross(axis).length().min(1.)))
 }
 
@@ -639,8 +674,9 @@ pub(super) fn paint(
         } else {
             None
         };
+        let projection = d.projection;
         let projected = if id == "navigate" && matches!(step, 0 | 2) {
-            rulers(world)
+            rulers(world, projection)
         } else {
             None
         };
@@ -788,7 +824,11 @@ pub(super) fn paint(
             "Current design   ·   Marker position"
         } else if let Some(spans) = projected {
             draw_rulers(world, camera, widgets, [x, top, w, img_h], spans);
-            "Your view   ·   Three 10 mm lines projected flat"
+            match projection {
+                Projection::Here => "Your view   ·   Three 10 mm lines projected flat",
+                Projection::Top => "Top preview   ·   Three 10 mm lines projected flat",
+                Projection::Front => "Front preview   ·   Three 10 mm lines projected flat",
+            }
         } else if let Some(problem) = prompt {
             widgets.text(
                 world,
@@ -993,7 +1033,32 @@ pub(super) fn paint(
                 );
             }
         }
-        let label = if location.is_some() {
+        let label = if projected.is_some() {
+            let col = (w - 58.) / 3.;
+            for (i, (name, p)) in [
+                ("My view", Projection::Here),
+                ("Try Top", Projection::Top),
+                ("Try Front", Projection::Front),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let e = button(
+                    world,
+                    widgets,
+                    camera,
+                    name,
+                    Choice::Project(p),
+                    rect(x + 54. + col * i as f32, below + 39., col - 4., 26.),
+                )?;
+                interface_shell::caption_size(world, e, 12.);
+            }
+            if step == 0 {
+                "1 / 3"
+            } else {
+                "3 / 3"
+            }
+        } else if location.is_some() {
             ["What changed?", "Try it on a copy", "Check the result"][step]
         } else {
             [
@@ -1021,7 +1086,12 @@ pub(super) fn paint(
             world,
             camera,
             "task-stage",
-            rect(x, below + 44., w, 23.),
+            rect(
+                x,
+                below + 44.,
+                if projected.is_some() { 52. } else { w },
+                23.,
+            ),
             label,
             15.,
             61,
