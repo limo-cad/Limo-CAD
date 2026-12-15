@@ -10,6 +10,12 @@ A cart maker needs an **8 mm thick guide**. An 8 mm axle must go all the way thr
 
 Open fresh copies and add the millimeter to the bottom instead. In Extrude1 choose **Two sides**. Keep the first distance at 10.5 mm and set the second to 1 mm. Check the top and bottom and the wall between them. [Try the paper version](../../../assets/annie/learning/output/pdf/which-face-stays-put.pdf).
 
+## What stops the pin?
+
+Use [StraightPin](StraightPin.limo) and [ShoulderPin](ShoulderPin.limo) unchanged on all three guides. Both have 8 mm shafts. StraightPin is 10 mm long. ShoulderPin’s 10.3 × 2 mm head leaves a 7.5 mm projection from a 9.5 mm total. These are the two Creative proposals from the inner rim of GuideC. Starting over on GuideB makes slightly different pins because its floor measures 8.0001 mm from the mouth. Keep the original pair for a fair comparison.
+
+The matching [straight](StraightPin.3mf) and [shoulder](ShoulderPin.3mf) meshes are for preview. Use the [paper pieces](../../../assets/annie/learning/output/pdf/what-stops-the-pin.pdf) for the activity.
+
 ## One clue at a time
 
 1. Start underneath each part with **−Z**. Measure a circular edge. Which files can you rule out so far? Show where one tip of a compass would go and where the other one would go.

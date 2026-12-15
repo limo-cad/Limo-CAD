@@ -55,6 +55,14 @@
     "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
   ],
+  "B5g": [
+    "Keep one end in reach. No tip may poke out. Ignore friction. Choose a pin. Point to where it might stop in B and C.",
+    "Choose Straight → Slide. Try Shoulder. Open B and C in Bottom view. Measure each rim. Pin gap → 8 mm → Check gaps → Gap rule → Depth.",
+    "Run a finger down each edge. The stem is 8 mm across. The hole is 8.3. Can the 10.3 mm head enter? Find a flat seat for it.",
+    "The plain pin meets B’s floor. In C it can keep moving. The shoulder lands on both rims. Only 7.5 mm of stem enters. Try the two editable pins.",
+    "Keep that same shoulder pin. Guide A is open and only 7.25 mm deep. Will it do the job? Decide before you slide it. You can reject both pins.",
+    "The tip sticks out 0.25 mm. Try Trim 0.5. On a copy of ShoulderPin change Extrude2 from 9.5 to 9 mm. Check the 2 mm head and the new stem."
+  ],
   "B5b": [
     "Push an axle 9 mm in. Its tip must stick out exactly 1 mm. The axle is 8 mm across. All three guides have an 8.3 mm opening underneath. Can we send all three?",
     "Open GuideB. In Bottom view measure the inner rim. In Pin gap try 8. Check gaps → Gap rule → Depth. Enter 9. Will it reach the line? Choose Try.",

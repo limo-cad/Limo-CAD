@@ -1,0 +1,17 @@
+{
+  "floor": 8.0001,
+  "labels": [
+    "Straight",
+    "Shoulder",
+    "Trim 0.5",
+    "Slide",
+    "Clear"
+  ],
+  "choose": "Choose a pin. Trace the way down.",
+  "predict": "Will the tip go past the end?",
+  "plain": "B stops it. C has no floor.",
+  "head": "The head stops both. Check the tips.",
+  "pass": "No floor stops a straight pin.",
+  "long": "A · {over} mm out\nC · {gap} mm in",
+  "short": "A · {gap} mm in\nC · {other} mm in"
+}

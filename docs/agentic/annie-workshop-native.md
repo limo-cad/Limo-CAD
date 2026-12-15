@@ -34,6 +34,12 @@ With Annie off, use **Bottom → Measure**. Click the circular edge and choose *
 
 With Annie on, select the rim outside Measure. Ask “Why is there a floor?” Try this on an open guide as well. Follow **Trace dependencies**. Use **Close** to return to your question or **Edit** to try a change. After a change, pick the rim again for a fresh answer. Use the [partner notes](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) after making a prediction.
 
+## What stops the pin?
+
+Open **By question → Where did my hole go? → B5g → Read steps** with Annie off. Point to the stop, choose a pin and press **Slide**. Clear it or choose another pin. The diagrams compare sections along the axis, enlarged together with the openings up. **New problem** keeps the pin and replaces B with a shorter guide. On **See answer**, **Trim 0.5** takes half a millimeter from the exposed stem in the diagram. To change the solid, open a copy of **ShoulderPin** and edit Extrude2. The [sheet](../../assets/annie/learning/output/pdf/what-stops-the-pin.pdf) includes both cutouts.
+
+For a fresh local pair, turn on Annie. In GuideC choose **Bottom view**, select the inner circular edge, choose **Ask here → Type a question** and ask “Would an 8 mm pin fit?” Choose **Compare pins**. Predict first. **Build in Creative** makes a straight pin and one with a shoulder. Open one idea, save it separately, return to the source tab and open the other. Check the projected length and head independently. The drafts assume room for the head. Try a different diameter and a hole with a floor. A pin with no nominal room can still be investigated through **Try tolerances**.
+
 ## Would you send it?
 
 In **B2b → Read steps → New problem** try the third sample only after making a prediction. Two numbers can follow each other through a formula. Click each number to trace it. **Save shelves** includes all three working files. Set aside Sample 3 for later if you are preparing a surprise.
