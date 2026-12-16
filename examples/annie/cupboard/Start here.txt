@@ -87,6 +87,14 @@ Cut                 _____________    ___________    _________________
 Now the case can grow to 35 mm but the door must stay solid and uncut.
 Would you keep your choice? __________________________________________
 
+Different part, same decision
+Open PlateStop. A post goes through the hole at X 15 and Y 10. The stop
+must stay put. Give it 0.75 mm of room. Draw or point to a change.
+What else must stay put? ______________  How will I check? ___________
+Now compare ShiftedPlate and NotchedPlate. In Section Analysis try XZ,
+Y 6, Probe Z 5. Use Compare > Ends > Whole pair. In Top view, measure
+the rim. Which center still lines up with the post? ___________________
+
 Want a physical check?
 Frame and Shelf are separate editable designs with matching 3MF files.
 An adult handles slicing, printing and small parts. Check the scale in

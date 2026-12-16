@@ -27,7 +27,8 @@
       "B1",
       "B2",
       "B2b",
-      "B2c"
+      "B2c",
+      "B2d"
     ],
     "prompts": [
       "Make a door with one hand. Move the shelf with the other. What has to move with it?",

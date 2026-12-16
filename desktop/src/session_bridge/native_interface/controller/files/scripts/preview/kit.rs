@@ -179,6 +179,18 @@ const SHELVES: &[(&str, &[u8])] = &[
     companion!("cupboard", "CupboardC.limo"),
     companion!("cupboard", "CupboardD.limo"),
     companion!("cupboard", "EndTab.limo"),
+    companion!("cupboard", "MovedDoor.limo"),
+    companion!("cupboard", "SmallRecess.limo"),
+    companion!("cupboard", "PlateStop.limo"),
+    companion!("cupboard", "ShiftedPlate.limo"),
+    companion!("cupboard", "NotchedPlate.limo"),
+    (
+        "Move it or cut it.pdf",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/output/pdf/move-it-or-cut-it.pdf"
+        )),
+    ),
     companion!("cupboard", "Frame.limo"),
     companion!("cupboard", "Shelf.limo"),
     companion!("cupboard", "Frame.3mf"),

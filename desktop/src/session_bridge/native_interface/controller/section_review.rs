@@ -29,6 +29,7 @@ pub(crate) enum Field {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     Open,
+    OpenDraft,
     Field(Field),
     CopySvg,
     Close,
@@ -51,11 +52,50 @@ pub(super) struct EndTrace {
 }
 
 // Retain the question across a History edit, never a measured answer.
-struct Recheck {
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct Recheck {
     ids: [BodyId; 2],
-    line: SectionReviewRequest,
+    plane: SectionPlane,
+    offset_mm: f64,
+    probe_mm: Option<f64>,
+    keep_positive: bool,
 }
 impl Recheck {
+    fn read(state: &State) -> Option<Self> {
+        let line = state.request(state.units).ok()?;
+        Some(Self {
+            ids: state.body_ids().ok()?.try_into().ok()?,
+            plane: line.plane,
+            offset_mm: line.offset_mm,
+            probe_mm: line.probe_mm,
+            keep_positive: line.keep_positive,
+        })
+    }
+    fn apply(self, state: &mut State, scene: &limo_cad_solid::SolidSceneDto) {
+        let [a, b] = self.ids;
+        state.reset_controls("Checking both parts again…");
+        state.body = format!("{},{}", a.0, b.0);
+        state.plane = match self.plane {
+            SectionPlane::Xy => "xy",
+            SectionPlane::Xz => "xz",
+            SectionPlane::Yz => "yz",
+        }
+        .into();
+        state.offset = format!("{} mm", self.offset_mm);
+        state.probe = self.probe_mm.map(|p| format!("{p} mm")).unwrap_or_default();
+        state.side = if self.keep_positive {
+            "positive"
+        } else {
+            "negative"
+        }
+        .into();
+        state.source(scene, false);
+        state.choosing_bodies = false;
+        state.show_diagram = false;
+        state.comparing = true;
+        state.ends = true;
+    }
+
     fn available(&self, bodies: &[(u64, String)]) -> bool {
         self.ids
             .iter()
@@ -371,10 +411,23 @@ pub(crate) fn reduce(
 ) -> Result<Value, String> {
     handle.validate_action(action)?;
     let receipt = bridge.native_document_receipt(engine, &action.context)?;
-    if *command == Command::Open {
+    if matches!(command, Command::Open | Command::OpenDraft) {
         if !super::super::is_activation(&action.control.input) {
             return Err("Activate Section Analysis".into());
         }
+        let draft = if *command == Command::OpenDraft {
+            let Some(annie_creative::Kind::Clearance { line, .. }) =
+                annie_creative::draft_kind(world, &receipt.owner, receipt.revision)
+            else {
+                return Err("The draft changed. Choose the pair and line again.".into());
+            };
+            if !annie_live::installed(world, &receipt) {
+                return Err("Wait for the current solids.".into());
+            }
+            Some(line)
+        } else {
+            None
+        };
         let scene = engine.solid_scene_snapshot();
         let selected = native_viewport::interface_view(world)
             .2
@@ -420,8 +473,13 @@ pub(crate) fn reduce(
         state.show_diagram = false;
         state.units = engine.document_units();
         state.offset = "0".into();
-        state.source(&scene, true);
-        state.probe.clear();
+        if let Some(line) = draft {
+            state.recheck = None;
+            line.apply(&mut state, &scene);
+        } else {
+            state.source(&scene, true);
+            state.probe.clear();
+        }
         world.insert_resource(state);
         workbench::execute(world, &workbench::Command::Dismiss)?;
         return Ok(json!({"opened":true}));
@@ -530,32 +588,12 @@ pub(crate) fn reduce(
     }
     if *command == Command::Recheck {
         let mut state = world.resource_mut::<State>();
-        let Recheck { ids: [a, b], line } = state
+        let line = state
             .recheck
             .take()
             .filter(|p| p.available(&state.bodies))
             .ok_or("Choose the two current bodies and set a new probe.")?;
-        state.reset_controls("Checking the edited parts…");
-        state.body = format!("{},{}", a.0, b.0);
-        state.plane = match line.plane {
-            SectionPlane::Xy => "xy",
-            SectionPlane::Xz => "xz",
-            SectionPlane::Yz => "yz",
-        }
-        .into();
-        state.offset = format!("{} mm", line.offset_mm);
-        state.probe = line.probe_mm.map(|p| format!("{p} mm")).unwrap_or_default();
-        state.side = if line.keep_positive {
-            "positive"
-        } else {
-            "negative"
-        }
-        .into();
-        state.source(&engine.solid_scene_snapshot(), false);
-        state.choosing_bodies = false;
-        state.show_diagram = false;
-        state.comparing = true;
-        state.ends = true;
+        line.apply(&mut state, &engine.solid_scene_snapshot());
         return Ok(json!({"rechecking":true}));
     }
     if let Command::TraceBody(body) = command {
@@ -760,10 +798,7 @@ pub(super) fn leave_for_edit(world: &mut World) {
         if !s.visible || !s.ends || !s.report_current() {
             return None;
         }
-        Some(Recheck {
-            ids: s.body_ids().ok()?.try_into().ok()?,
-            line: s.request(s.units).ok()?,
-        })
+        Recheck::read(s)
     });
     if escape(world) {
         world.remove_resource::<LastCut>();

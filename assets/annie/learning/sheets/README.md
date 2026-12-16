@@ -25,6 +25,7 @@
 | B1 | [Build up or across](B1.svg) · 4 | Two matching blocks | 19 | Separates a longer pull from a wider outline. |
 | B2 | [Twins with a secret](B2.svg) · 5 | A pencil | 20 | Looks for the link that tells a second edge to move. |
 | B2b | [Will the door close?](B2b.svg) · [separate printable sheet](../output/pdf/turn-the-shelf.pdf) | Shelf cut from the same page | [Guide](../tutor/shape.md#b2b) | Uses a reference edge and distinguishes a gap from contact and overlap. |
+| B2d | [Move it or cut it?](B2d.svg) · [PDF](../output/pdf/move-it-or-cut-it.pdf) | Two doors on the sheet. One model millimetre spans 19 points in both directions. | [Partner prompts](../tutor/shape.md#b2d) | Checks the far edge as well as the gap. Changes the choice when cuts are forbidden. |
 | B3 | [The strip and the hidden wall](B3.svg) · 6 | A finger | 20 | Checks a path in section and follows a radius change. |
 | B4 | [A pin that must line up](B4.svg) · 7 | A pencil | 20 | Keeps one dot fixed when the brief changes. |
 | B5 | [The missing hole](B5.svg) · 8 | Cover clues with a hand | 21 | Asks what changed before prescribing a repair. |

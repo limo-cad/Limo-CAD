@@ -56,6 +56,7 @@ pub(super) enum Kind {
         body: u64,
         cut: bool,
         span: f64,
+        line: section_review::Recheck,
     },
     Compare {
         pass: u64,
