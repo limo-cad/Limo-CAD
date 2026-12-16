@@ -1518,6 +1518,14 @@ fn open_saved_copy(
     let prefix = crate::app_preferences::locale::translate(locale, "file.savedCopyName").to_owned();
     let workspace = world.resource::<Files>().workspace.clone();
     remember_view(world, &receipt.owner);
+    // Keep the same direction and zoom for a direct visual comparison.
+    // Each tab gets its own camera after this first frame.
+    let camera = world
+        .resource::<Files>()
+        .views
+        .get(&receipt.owner.document_id)
+        .filter(|(epoch, _)| *epoch == receipt.owner.epoch)
+        .map(|(_, camera)| *camera);
     worker::enqueue_transaction(
         world,
         "open_saved_copy".into(),
@@ -1563,8 +1571,14 @@ fn open_saved_copy(
                 value: json!({"saved_copy":true,"difference":difference}),
             })
         },
-        |world, services, result| {
+        move |world, services, result| {
             let opened = result?;
+            if let Some(camera) = camera {
+                world.resource_mut::<Files>().views.insert(
+                    opened.context.document_id.clone(),
+                    (opened.context.epoch, camera),
+                );
+            }
             history::saved::remember(world, &opened);
             Ok(finish_document_transition(
                 world,

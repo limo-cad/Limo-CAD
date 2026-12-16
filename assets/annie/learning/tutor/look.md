@@ -288,6 +288,26 @@ Record a demonstration as shown. If you supplied the axis or the copy, record su
 
 **Record it.** Separate watching, trying with a hint and independently choosing an entry on the new block. Record the first prediction, reason, help needed and the check that changed a mind. Neither a revealed answer nor a correct guess establishes transfer. A printed fit needs a separate supervised trial with material, printer, setup, orientation and result.
 
+### A2m
+
+#### Which one do we send?
+
+[Fold and cut out](../output/pdf/which-one-do-we-send.pdf) · [Editable sheet](../sheets/A2m.svg) · [Cove](../../../../examples/annie/rounding/Cove.limo) · [Lagoon](../../../../examples/annie/rounding/Lagoon.limo) · [Dune](../../../../examples/annie/rounding/Dune.limo)
+
+**The decision.** Start when a learner can point to a round edge. Fold the new order out of sight and keep the strips handy. “I changed the hole. That tells us which is newer. Does it tell us which to send?” Wait for a question. Offer the 6 mm rod and ask for the sliding plate with less sideways movement. Assume straight, round, smooth parts at the sizes drawn. A learner who objects that a print might stick has spotted a real uncertainty. Ask what we could decide today in CAD.
+
+**Point or act.** Move a pencil inside a loosely cupped hand. Can it still move sideways if the hand closes a little? An adult cuts the strips. Rest the top edge of the 6 mm strip on the green line. A corner sticking out of the circle is fine. We only compare widths along the line. Slide the strip from touching the left end to touching the right. A partner may move it where the learner points. Reverse the sheets or swap the tab order if “left one” seems to be doing all the work.
+
+**Make a prediction.** Keep the strips hidden this time. If “either” means the rod passes, agree and ask about wiggle. If “biggest is best” means motion, ask which motion we want. If someone picks the smallest hole, ask whether a 5.9 mm hole would be even better. When a learner wants to send neither, ask what promise they are unwilling to make. Let them propose another size and a check.
+
+**Show me.** In A2m open a practice copy of Cove. With a partner, save it under a fresh practice name. Keep the example untouched. In Design History edit Hole1 from 6.3 to 7.5 mm and Apply. Before saving again, choose File → Open saved copy. The other tab keeps the larger hole. Choose Compare near the history arrows and Find step. Both histories still have three steps. Measure the same circular edge in both. If file work would interrupt the conversation, open Cove and Lagoon directly from the sheet. These are two ready-made alternatives. Compare appears only for a matching setting that differs when you open a saved copy.
+
+**Explain the gap.** For a 6 mm rod, Cove has 0.3 mm total sideways travel in the model. With centres aligned, half is on each side. Lagoon gives 1.5 mm total and 0.75 mm each side. Ask someone to show both meanings of “space.” If the old version has already been overwritten, the file command can only read what is on disk now. Keep any surviving tab open. Use Save As with a different name before experimenting.
+
+**Change the order.** Unfold. Now the rod is 7 mm. Only Lagoon gives a passage, with 0.5 mm total room. A recommendation that never changes deserves a second look. To try the idea independently, offer a different part. A cable end is 6 mm across. Someone sends a top view of Dune and says the cable will go through. Ask for a decision and a way to settle it. Accept “need more evidence” from one view. In the model a section at Y 10 through X 15 shows a 2 mm web, so neither entrance leads through. Let the learner propose a fix on a separate copy and check from both sides.
+
+**Record separately.** Mark demonstration when the answer was visible, supported practice when someone gave a hint and independent transfer only for a new prediction with a reason and a check before help. Record exact words or gestures, the first wrong turn, what changed the choice and what still needs testing. For a physical claim, record material, printer, setup, orientation and supervised result separately.
+
 ### A2h
 
 [Stop the flag](../sheets/A2h.svg) · [Printable page](../output/pdf/stop-the-flag.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [WideFlag](../../../../examples/annie/frames/WideFlag.limo) · [ShortFlag](../../../../examples/annie/frames/ShortFlag.limo)

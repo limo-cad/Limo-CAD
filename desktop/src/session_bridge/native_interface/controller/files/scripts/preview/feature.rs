@@ -463,7 +463,9 @@ fn paint_scoped_hint(
     let scope = active_scope_with_menu(world, detached_menu);
     // The Measure inspector occupies the same edge at a higher layer.
     // Do not leave a book for a ribbon control peeking out behind it.
-    let allowed = !super::super::super::super::measure::active(world)
+    // A lingering keyboard anchor can put a second lesson over the local answer.
+    let allowed = !super::super::super::super::annie::answering_pick(world)
+        && !super::super::super::super::measure::active(world)
         && !world.resource::<Files>().script.preview.open
         && scope::allows(scope, scope)
         && world
