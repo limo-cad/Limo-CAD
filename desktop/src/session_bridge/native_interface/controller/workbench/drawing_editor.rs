@@ -58,6 +58,8 @@ pub(crate) enum Command {
     PaperView(i32),
     EditPaperView,
     TryFullSize,
+    SlideView(usize),
+    RestoreSlide,
 }
 #[derive(Resource, Default)]
 struct Editor {
@@ -200,7 +202,12 @@ pub(crate) fn reduce(
         }
         if matches!(
             command,
-            Command::Paper | Command::PaperView(_) | Command::EditPaperView | Command::TryFullSize
+            Command::Paper
+                | Command::PaperView(_)
+                | Command::EditPaperView
+                | Command::TryFullSize
+                | Command::SlideView(_)
+                | Command::RestoreSlide
         ) {
             if !super::super::super::is_activation(&action.control.input) {
                 return Err("Activate an On paper control".into());
@@ -224,6 +231,43 @@ pub(crate) fn reduce(
                         })
                         .unwrap_or(0),
                 ),
+                (Some(i), Command::SlideView(_) | Command::RestoreSlide) => {
+                    let view = sheet.views.get(i).ok_or("Select a drawing view")?;
+                    let check = editor
+                        .reading
+                        .filter(|r| r.index == i)
+                        .ok_or("Review the current view first")?;
+                    let draft = editor
+                        .draft
+                        .as_mut()
+                        .filter(|d| d.selection == Selection::View(view.id))
+                        .ok_or("Return to the edited view first")?;
+                    if let Command::SlideView(axis) = command {
+                        let position = check
+                            .slides
+                            .get(*axis)
+                            .copied()
+                            .flatten()
+                            .ok_or("No clear slide in that direction")?;
+                        let path = ["/position/0", "/position/1"][*axis];
+                        let field = draft
+                            .fields
+                            .iter()
+                            .position(|f| f.path == path)
+                            .ok_or("Missing view position")?;
+                        let old = draft.fields[field].text.clone();
+                        draft.set(field, position.to_string())?;
+                        draft.previous_position = Some((field, old));
+                    } else {
+                        let (field, text) = draft
+                            .previous_position
+                            .clone()
+                            .ok_or("No slide to restore")?;
+                        draft.set(field, text)?;
+                    }
+                    editor.message.clear();
+                    Some(i)
+                }
                 (Some(i), Command::EditPaperView | Command::TryFullSize) => {
                     if editor.draft.as_ref().is_some_and(Draft::dirty) {
                         return Err("Apply or reset the drawing edit first".into());

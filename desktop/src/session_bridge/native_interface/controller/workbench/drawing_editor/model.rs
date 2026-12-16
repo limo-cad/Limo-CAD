@@ -30,6 +30,7 @@ pub(super) struct Draft {
     pub fields: Vec<Field>,
     original: Value,
     baseline: Value,
+    pub previous_position: Option<(usize, String)>,
 }
 const FORMATS: &[(&str, &str)] = &[
     ("a0", "A0"),
@@ -149,6 +150,7 @@ impl Draft {
             fields,
             original,
             baseline,
+            previous_position: None,
         })
     }
     pub fn dirty(&self) -> bool {
@@ -181,6 +183,7 @@ impl Draft {
         }
         let standard_changed = field.path == "/standard" && field.text != text;
         let table_shown = field.path == "/visibility" && field.text == "hidden" && text == "shown";
+        self.previous_position = None;
         field.text = text.clone();
         if table_shown {
             let (_, table) = tables::context(self.selection).ok_or("Select a table")?;

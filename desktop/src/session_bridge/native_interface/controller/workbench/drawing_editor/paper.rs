@@ -44,8 +44,71 @@ impl Size {
     }
 }
 
+// Slide the projected box along just one axis. A 5 mm gap to the
+// 5 mm frame, the lower-right title block and other view boxes is a
+// layout suggestion. Leaders, text and tables still need human review.
+fn slide(
+    current: Size,
+    paper: [f64; 2],
+    others: &[(u64, Size)],
+    axis: usize,
+    origin: [f64; 2],
+) -> Option<f64> {
+    let fixed = 1 - axis;
+    let low = current.span.map(|n| 10. + n * 0.5);
+    let high = [paper[0] - low[0], paper[1] - low[1]];
+    if !(low[fixed]..=high[fixed]).contains(&current.centre[fixed]) || low[axis] > high[axis] {
+        return None;
+    }
+    // Moving the centre is equivalent to avoiding intervals expanded by
+    // half this box's size. Walk outwards from the requested position in both directions.
+    let title_width = 180_f64.min(paper[0] - 10.);
+    let title = (
+        [paper[0] - 5. - title_width * 0.5, paper[1] - 27.],
+        [title_width, 44.],
+    );
+    let mut blocked: Vec<_> = others
+        .iter()
+        .map(|(_, v)| (v.centre, v.span))
+        .chain([title])
+        .filter_map(|(centre, span)| {
+            let radius = |i: usize| (span[i] + current.span[i]) * 0.5 + 5.;
+            if (current.centre[fixed] - centre[fixed]).abs() >= radius(fixed) {
+                return None;
+            }
+            let r = radius(axis);
+            Some([centre[axis] - r, centre[axis] + r])
+        })
+        .collect();
+    let start = current.centre[axis];
+    let mut left = start.min(high[axis]);
+    let mut right = start.max(low[axis]);
+    blocked.sort_unstable_by(|a, b| a[0].total_cmp(&b[0]));
+    for [lo, hi] in &blocked {
+        if right > *lo && right < *hi {
+            right = *hi;
+        }
+    }
+    blocked.sort_unstable_by(|a, b| b[1].total_cmp(&a[1]));
+    for [lo, hi] in blocked {
+        if left > lo && left < hi {
+            left = lo;
+        }
+    }
+    let next = [left, right]
+        .into_iter()
+        .filter(|x| (low[axis]..=high[axis]).contains(x))
+        .min_by(|a, b| (a - start).abs().total_cmp(&(b - start).abs()))?;
+    // The extrema of a closed circle can shift the measured centre from
+    // the polyline centre used by the drawing command.
+    let position = next + (origin[axis] - start);
+    ((next - start).abs() > 1e-7 && position.is_finite()).then_some(position)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Review {
+    pub slides: [Option<f64>; 2],
+    pub moved: Option<(usize, f64)>,
     pub sheet: usize,
     pub total: usize,
     pub views: usize,
@@ -111,6 +174,8 @@ impl Review {
         let paper = [f64::from(w), f64::from(h)];
         let mut check = Self {
             sheet: i + 1,
+            slides: [None; 2],
+            moved: None,
             total: doc.sheets.len(),
             views: sheet.views.len(),
             index,
@@ -140,6 +205,18 @@ impl Review {
             return Some(check);
         }
         let change = check.preview(editor, sheet, view);
+        let editing = editor
+            .draft
+            .as_ref()
+            .filter(|d| d.selection == Selection::View(view.id));
+        let displayed = change
+            .as_ref()
+            .map_or(view, |(_, preview)| &preview.views[index]);
+        check.moved = editing.and_then(|d| {
+            let (field, _) = d.previous_position.as_ref()?;
+            let axis = usize::from(d.fields[*field].path == "/position/1");
+            Some((axis, displayed.position[axis]))
+        });
         let _ =
             drawing_paper::with_projections(world, state, |projections, _| {
                 // Keep one width scale while paging between views. Another view
@@ -211,6 +288,31 @@ impl Review {
                         })
                         .filter_map(|(id, _)| sheet.views.iter().position(|v| v.id == *id))
                         .min();
+                    // A view with children can move several boxes. Never stage a
+                    // single-box solution for it, or ignore an unseen projection.
+                    if check.draft.is_some()
+                        && editing.is_some()
+                        && check.moved.is_none()
+                        && !check.constrained
+                        && others.len() + 1 == sheet.views.len()
+                        && !sheet
+                            .views
+                            .iter()
+                            .any(|v| v.parent_view_id == Some(view.id))
+                    {
+                        use limo_cad_sketch::DrawingViewAlignment;
+                        for axis in 0..2 {
+                            let locked = if axis == 0 {
+                                DrawingViewAlignment::Vertical
+                            } else {
+                                DrawingViewAlignment::Horizontal
+                            };
+                            if view.parent_view_id.is_none() || view.alignment != locked {
+                                check.slides[axis] =
+                                    slide(current, paper, &others, axis, displayed.position);
+                            }
+                        }
+                    }
                 }
             });
         Some(check)
@@ -273,6 +375,10 @@ impl Review {
             "No simple outline to compare. Inspect this view and its labels in the saved PDF."
         } else if self.invalid {
             "Cannot read this draft. Go back and check the scale and position."
+        } else if self.moved.is_some() {
+            "Same scale. Check the labels and alignment, then go back to apply or reset."
+        } else if self.slides.iter().any(Option::is_some) {
+            "Slide at this scale with 5 mm to the frame, title and boxes. Check labels."
         } else if self.draft.is_some_and(|v| self.too_large(v)) {
             "Draft is larger than the page. Reduce the scale or use larger paper."
         } else if self.draft.is_some_and(|v| v.outside) {
@@ -390,7 +496,14 @@ pub(super) fn paint(
         "No drawing views".into()
     };
     line(world, widgets, "paper-view", 173., 22., &title, 12.);
-    let stride = if roomy { 49. } else { 34. };
+    let bars = bottom >= 425.;
+    let stride = if roomy {
+        49.
+    } else if bars {
+        34.
+    } else {
+        19.
+    };
     let first = if roomy { 228. } else { 199. };
     if roomy && check.model.is_some() {
         line(
@@ -423,6 +536,10 @@ pub(super) fn paint(
             &text,
             12.,
         );
+        end = y + stride;
+        if !bars {
+            continue;
+        }
         widgets.panel(
             world,
             camera,
@@ -441,10 +558,16 @@ pub(super) fn paint(
                 46,
             );
         }
-        end = y + stride;
     }
     if let Some(applied) = check.applied {
-        let scales = if check.constrained {
+        let scales = if let Some((axis, position)) = check.moved {
+            format!(
+                "Paper {} ≈ {} mm · ×{}",
+                ["X", "Y"][axis],
+                number(position),
+                number(check.draft.unwrap_or(applied).scale)
+            )
+        } else if check.constrained {
             "Position held by alignment".into()
         } else if let Some(other) = check
             .overlap
@@ -473,7 +596,7 @@ pub(super) fn paint(
         11.,
     );
     if view.is_some() {
-        let y = end + 49.;
+        let y = (end + 49.).min(bottom - 63.);
         panel::button(
             (world, camera, widgets),
             "paper-prev",
@@ -490,7 +613,32 @@ pub(super) fn paint(
             rect(w / 2. + 3., y, (w - 26.) / 2., 28.),
             index + 1 >= check.views,
         )?;
-        if !check.pending {
+        if check.moved.is_some() {
+            panel::button(
+                (world, camera, widgets),
+                "paper-restore-slide",
+                "Undo slide",
+                Command::RestoreSlide,
+                rect(10., y + 33., w - 20., 28.),
+                false,
+            )?;
+        } else if check.slides.iter().any(Option::is_some) {
+            for (i, label) in ["Slide X", "Slide Y"].into_iter().enumerate() {
+                panel::button(
+                    (world, camera, widgets),
+                    ["paper-x", "paper-y"][i],
+                    label,
+                    Command::SlideView(i),
+                    rect(
+                        10. + i as f32 * (w - 14.) * 0.5,
+                        y + 33.,
+                        (w - 26.) / 2.,
+                        28.,
+                    ),
+                    check.slides[i].is_none(),
+                )?;
+            }
+        } else if !check.pending {
             panel::button(
                 (world, camera, widgets),
                 "paper-edit",

@@ -653,6 +653,21 @@
     "result": "M105 66H213M105 58v16M213 58v16M116 47H202",
     "caption": "Compare a known span on the page"
   },
+  "drawing_slide": {
+    "start": "Top covers Front · keep the scale",
+    "compare": "Slide X · do the centers still line up?",
+    "base": "M13 4H307V124H13ZM170.5 79H215.5V91H170.5Z",
+    "pick": "M148 55H238V115H148ZM183.55 85a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0",
+    "result": "M73 55H163V115H73ZM108.55 85a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0M193 45H118l8 -7M118 45l8 7",
+    "caption": "Side by side · centers at the same height",
+    "change": {
+      "base": "M13 4H307V124H13ZM170.5 79H215.5V91H170.5Z",
+      "pick": "M148 55H238V115H148ZM183.55 85a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0",
+      "result": "M148 11.5H238V71.5H148ZM183.55 41.5a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0M135 85V41.5l-7 8M135 41.5l7 8",
+      "predict": "Slide Y instead · will Top still be 60 mm wide?",
+      "caption": "Centers aligned vertically · a 5 mm gap"
+    }
+  },
   "pdf": {
     "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
     "pick": "M127 82H177V94H127ZM127 97v6M177 97v6M127 100H177",

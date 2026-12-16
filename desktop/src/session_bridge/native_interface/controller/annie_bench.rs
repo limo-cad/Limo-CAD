@@ -3507,7 +3507,19 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
     } else {
         ("paper_unknown", "paper_scope")
     };
-    let next = if sheet.invalid {
+    let next = if let Some((axis, value)) = sheet.moved {
+        vars.push(("{axis}", ["X", "Y"][axis].into()));
+        vars.push(("{position}", paper_number(value)));
+        "paper_slide_back"
+    } else if sheet.slides.iter().any(Option::is_some) {
+        let moves = match sheet.slides {
+            [Some(_), Some(_)] => "Slide X or Slide Y",
+            [Some(_), None] => "Slide X",
+            _ => "Slide Y",
+        };
+        vars.push(("{moves}", moves.into()));
+        "paper_slide"
+    } else if sheet.invalid {
         "paper_fix"
     } else if sheet.pending {
         "paper_hold"

@@ -139,6 +139,7 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::Workbench(Work::Workspace(Workspace::Solid)) => "cam_return_model",
         N::Workbench(Work::Workspace(Workspace::Cam)) => "cam_new_setup",
         N::Workbench(Work::Workspace(Workspace::Drawing)) => "drawing_sheet",
+        N::Drawing(D::SlideView(_) | D::RestoreSlide) => "drawing_slide",
         N::Workbench(Work::DrawingFit | Work::DrawingZoom(_))
         | N::Drawing(D::Paper | D::PaperView(_) | D::EditPaperView | D::TryFullSize) => {
             "drawing_pdf"

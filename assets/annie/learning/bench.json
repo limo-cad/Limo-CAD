@@ -1224,6 +1224,16 @@
       "observation": "A bigger view can make a detail easier to read.",
       "action": "Close my answer. Choose Edit this view and try Scale. Check On paper before you apply it."
     },
+    "paper_slide": {
+      "title": "Which way can it move?",
+      "observation": "We can try {moves}. That leaves room around the outline at this scale.",
+      "action": "Point along the direction you want to keep lined up. Which slide keeps that promise? Check the small labels too."
+    },
+    "paper_slide_back": {
+      "title": "Same scale, new place",
+      "observation": "The trial has Paper {axis} near {position} mm. The other coordinate stayed put. Export still uses the applied sheet.",
+      "action": "Trace down from one center. Are the views still lined up? Undo slide takes you back to your own proposal."
+    },
     "paper_hold": {
       "title": "Keep or change?",
       "observation": "Export uses the applied sheet. I can’t tell which version you intend to send.",
@@ -3663,6 +3673,8 @@
     "paper_scope": "explain",
     "paper_size": "explain",
     "paper_retry": "encourage",
+    "paper_slide": "question",
+    "paper_slide_back": "curious",
     "paper_hold": "question",
     "plate_guess": "question",
     "plate_guess_limits": "question",
