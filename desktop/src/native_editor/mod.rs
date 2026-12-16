@@ -142,6 +142,10 @@ pub(crate) enum SizeLink {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum SizeReading {
+    Circles {
+        diameters: [f64; 2],
+        spacing: f64,
+    },
     Spans {
         before: [f64; 2],
         after: [f64; 2],

@@ -1,0 +1,14 @@
+{
+  "diameter": 6.0,
+  "spacing": 24.0,
+  "minimum": 0.04,
+  "prompt": "Suppose these circles become through holes. Hold the pins together. Can you shift them as a pair and leave {limit} mm on both sides?",
+  "trial": "Sketch · Ø {a} and {b} · centres {pitch} mm\nPins Ø {pin} · centres {spacing} mm\n{result}\n{verdict}",
+  "best": "Best side gap   {gap} mm",
+  "touch": "Best position still touches",
+  "overlap": "Still overlaps by {gap} mm",
+  "joined": "Circles meet or overlap",
+  "separate": "Try separate circles first.",
+  "enough": "Meets {limit} mm in this flat trial",
+  "short": "Short of {limit} mm. Try another size."
+}

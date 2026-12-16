@@ -16,6 +16,23 @@
     "art": "sketch_dimension_role"
   },
   {
+    "id": "sketch_two_circles",
+    "practice": "F1",
+    "questions": ["two circles", "two holes in a sketch", "the lid still jams", "make a hole bigger", "spacing did not change", "two pins preview", "what happened inside"],
+    "group": "Sketch",
+    "title": "Try two openings on a lid",
+    "goal": "A lid can stay the same size while its holes change. Will the pins enter together? Compare circle sizes and centre spacing before you rebuild.",
+    "steps": [
+      "In Design History edit a sketch with two circles. On a copy of LidA choose Lid layout. Pick one diameter and type 6.5 in place of 6.3.",
+      "Choose Try size. Read both diameters, edited one first. The centres stay 24.4 mm apart on this lid. Choose Practice F1 → Read steps → Try in CAD to try a pair of pins.",
+      "Esc keeps the old circle. To check a solid, press Enter and Finish Sketch. Measure two through rims on one face → Two pins → Check pair. Use Inspect to check the actual position."
+    ],
+    "fix": "Only two full circles with a driving diameter or radius give this reading. A slot has ends and straight sides. Test its direction in Inspect. A sketch alone cannot confirm an opening.",
+    "change": "Pins 6 mm across sit 24 mm apart. One opening stays 6.3. The other grows to 6.5. Can the pair shift together and keep 0.04 mm on each side? What if it grows to 6.7 instead?",
+    "answer": "At 6.5 the two radial allowances add to 0.4 mm. The spacing error uses all of it. At 6.7, shifting the pair can leave 0.05 mm at both tight spots. A fixed pin changes the question.",
+    "art": "trial_circles"
+  },
+  {
     "id": "sketch_try_size",
     "practice": "B2b",
     "questions": ["Try size", "preview sketch dimension", "what moves if I resize", "sketch width and depth", "preview without changing my sketch", "same shape different rule", "cuts the link", "formula loops back", "test a constraint"],
@@ -24,10 +41,10 @@
     "goal": "Will widening the front also move the back? Compare a solved copy of the sketch with the shape you have now.",
     "steps": [
       "Edit a sketch in Design History. Turn on Dimensions in Sketch Palette. Click a driving number. Before typing, point to an edge you expect to stay put.",
-      "Type the new length. Choose Try size before pressing Enter. Compare the dotted trial with the original. X and Y span the drawn lines and circles in sketch coordinates. Read the rule above the field. A number can replace a formula without moving an edge.",
+      "Type the new length. Choose Try size before pressing Enter. Compare the dotted trial with the original. X and Y span lines, circles and arcs in sketch coordinates. Read the rule above the field. A number can replace a formula without moving an edge.",
       "Press Esc to keep the original. To keep the edit, press Enter, Finish Sketch and measure the rebuilt part. A successful sketch can still break a later feature."
     ],
-    "fix": "Reference values follow the shape. Pick a driving number. If a formula loops back or you meant to keep a link, press Esc. Edit the driving input first. For arcs and splines, check the outline separately.",
+    "fix": "Reference values follow the shape. Pick a driving number. If a formula loops back or you meant to keep a link, press Esc. Edit the driving input first. A dotted spline shows the path. Check its widest point after the edit.",
     "change": "A 25 mm square shelf gets a 31 mm front. The door leaves 26 mm of depth. Will it shut if both sides are Equal? What if the side follows 50 minus the front?",
     "answer": "Equal takes the depth to 31 mm. The formula makes it 19 mm. The door can close over 19, but a 22 mm book overhangs. What if the side keeps its own 25 mm size?",
     "art": "size_trial"

@@ -10,6 +10,7 @@ pub(super) mod post;
 pub(super) mod reach;
 #[path = "spacing.rs"]
 mod spacing;
+pub(crate) use spacing::pair_position;
 #[path = "swaps.rs"]
 pub(crate) mod swaps;
 

@@ -87,6 +87,29 @@ pub(super) struct Fit {
     fixed: bool,
 }
 
+/// Signed motion from the first centre and the smallest resulting side gap.
+/// Callers supply two separate circles and a valid pair of parallel pins.
+pub(crate) fn pair_position(
+    radii: [f64; 2],
+    spacing: f64,
+    d: f64,
+    pitch: f64,
+    fixed: bool,
+) -> (f64, f64) {
+    let [a, b] = radii.map(|r| r - d / 2.);
+    let error = spacing - pitch;
+    // Starting with pin 1 centred, moving by t in the direction of
+    // the mismatch leaves gaps a-t and b-(|error|-t). Equalise if
+    // possible, otherwise centre the pin in the tighter hole.
+    let t = if fixed {
+        0.
+    } else {
+        ((a - b + error.abs()) / 2.).clamp(0., error.abs())
+    };
+    let gap = (a - t).min(b - (error.abs() - t));
+    (t.copysign(error), gap)
+}
+
 impl Holes {
     pub(super) fn frame(&self) -> [DVec3; 3] {
         [
@@ -104,22 +127,12 @@ impl Holes {
             .filter(|v| *v >= d)
             .ok_or("Set pin centres at least one pin diameter apart.")?;
         let goal = gap.ok_or("Use 0 or a positive side gap.")?;
-        let [a, b] = self.radii.map(|r| r - d / 2.);
-        let error = self.spacing - pitch;
-        // Starting with pin 1 centred, moving by t in the direction of
-        // the mismatch leaves gaps a-t and b-(|error|-t). Equalise if
-        // possible, otherwise centre the pin in the tighter hole.
-        let t = if fixed {
-            0.
-        } else {
-            ((a - b + error.abs()) / 2.).clamp(0., error.abs())
-        };
-        let gap = (a - t).min(b - (error.abs() - t));
+        let (shift, gap) = pair_position(self.radii, self.spacing, d, pitch, fixed);
         Ok(Fit {
             holes: self,
             radius: d / 2.,
             pitch,
-            shift: t.copysign(error),
+            shift,
             gap,
             goal,
             fixed,
