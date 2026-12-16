@@ -197,6 +197,7 @@ impl Sheet {
             "A2k" => &["TwoStops", "QuarterTurn"],
             "A2l" => &["Dune", "Cove", "Shoal"],
             "A2m" if step == Some(4) => &["Reef", "Lagoon"],
+            "A2m" if step == Some(5) => &["Reef", "Inlet", "Lagoon"],
             "A2m" => &["Cove", "Lagoon", "Dune"],
             "A2e" if matches!(step, Some(4 | 5) | None) => &["Latch", "Corner"],
             "A2e" => &["Latch"],
@@ -484,6 +485,7 @@ pub(super) fn choose(
                             && lid_trial::current(world).is_some_and(|t| t.separate())
                     }
                     "F1d" => (1..=5).contains(&step) && (1..=3).contains(&n),
+                    "A2m" if step == 5 => rod_orders::available(world.resource::<Library>().pad, n),
                     "A2m" | "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
@@ -978,7 +980,11 @@ fn button(
         } else if sheet(i)?.key == "B5g" {
             pin_sections::selected(picked, n)
         } else if sheet(i)?.key == "A2m" {
-            (picked / 3 == n / 3).then_some(picked == n)
+            if matches!(choice, Choice::Pad(_, 5, _)) {
+                None
+            } else {
+                (picked / 3 == n / 3).then_some(picked == n)
+            }
         } else {
             Some(picked == n)
         };
@@ -1096,7 +1102,7 @@ fn read_step(
     let zero = h >= 266. && width >= 290. && sheet(i)?.key == "C3h";
     let pins = h >= 266. && width >= 290. && sheet(i)?.key == "B5g";
     let shelves = h >= 266. && width >= 290. && sheet(i)?.key == "B2b";
-    let rods = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2m";
+    let rods = matches!(step, 0 | 4 | 5) && h >= 262. && width >= 290. && sheet(i)?.key == "A2m";
     let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
     let scanner = matches!(step, 0 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "D1b";
     let delivery = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2";
@@ -1241,6 +1247,16 @@ fn read_step(
         let top = bottom - 114.;
         scan_times::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
+    } else if rods && step == 5 {
+        let area = if h >= 306. { 154. } else { 116. };
+        rod_orders::redesign(
+            world,
+            widgets,
+            camera,
+            [left, bottom - area, width, area],
+            i,
+        )?;
+        bottom - area
     } else if rods {
         let top = bottom - 114.;
         let band = if h >= 306. { 62. } else { 0. };

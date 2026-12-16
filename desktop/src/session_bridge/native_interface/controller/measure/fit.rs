@@ -603,6 +603,12 @@ pub(in super::super) fn paper_gap(hole: f64, sizes: [f64; 3], tight: bool) -> Op
     Some([pair.hole, pair.pin, pair.gap()])
 }
 
+/// Use the same extreme-size pairs as Measure for a proposed hole.
+pub(in super::super) fn paper_limits(hole: f64, sizes: [f64; 3]) -> Option<[f64; 2]> {
+    let pair = Gaps::for_hole(hole, sizes.map(Some)).ok()?;
+    Some([pair.small.gap(), pair.large.gap()])
+}
+
 pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
     let state = world.resource::<State>();
     if pin.is_none() && pair_candidate(state) {
