@@ -10,6 +10,8 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
 
+#[path = "corner.rs"]
+mod corner;
 #[path = "covers.rs"]
 mod covers;
 #[path = "delivery.rs"]
@@ -353,6 +355,7 @@ struct Library {
     order: Option<usize>,
     growth: usize,
     pad: usize,
+    corners: [Option<usize>; 3],
     link: link_orders::Trial,
     disk: Option<usize>,
     ready: Option<Prepared>,
@@ -367,6 +370,28 @@ fn open(world: &World) -> Option<View> {
     let p = &world.resource::<Files>().script.preview;
     p.workbook.filter(|_| p.open && p.index_open)
 }
+// The book can stay open across repeated trips to CAD. Keep just the
+// reader's place, never a selection, measurement, focus or document handle.
+pub(super) fn remember_reading(world: &mut World) {
+    let Some(View::Sheet(i)) = open(world) else {
+        return;
+    };
+    if world.resource::<Library>().step.is_some() {
+        let place = world
+            .resource::<Files>()
+            .script
+            .preview
+            .directory
+            .bookmark();
+        world.resource_mut::<Library>().resume = Some((i, place));
+    }
+}
+
+pub(super) fn return_sheet(world: &World) -> Option<&'static str> {
+    let (i, _) = world.get_resource::<Library>()?.resume.as_ref()?;
+    Some(SHEETS.get(*i)?.key)
+}
+
 fn sheet(index: usize) -> Result<&'static Sheet, String> {
     SHEETS
         .get(index)
@@ -418,6 +443,7 @@ pub(super) fn choose(
             if previous != Some(View::Sheet(i))
                 || world.resource::<Library>().step != Some(step)
                 || !match sheet(i)?.key {
+                    "A2i" => corner::available(step, n),
                     "A2f" => world.resource::<Library>().link.available(step, n),
                     "B5h" => rim_search::available(step, n),
                     "B5i" => covers::available(step, n),
@@ -433,7 +459,9 @@ pub(super) fn choose(
             {
                 return Err("Return to the matching paper activity first".into());
             }
-            if sheet(i)?.key == "A2f" {
+            if sheet(i)?.key == "A2i" {
+                world.resource_mut::<Library>().corners[n / 3] = Some(n % 3);
+            } else if sheet(i)?.key == "A2f" {
                 world.resource_mut::<Library>().link.select(n);
             } else {
                 world.resource_mut::<Library>().pad = n;
@@ -470,6 +498,9 @@ pub(super) fn choose(
                 return Err("Return to the worksheet first".into());
             }
             let mut library = world.resource_mut::<Library>();
+            if step == Some(0) && library.step == Some(5) {
+                library.corners = Default::default();
+            }
             if step == Some(4) && library.step.is_some_and(|s| s < 4) {
                 library.before_challenge = library.step;
             }
@@ -638,6 +669,7 @@ pub(super) fn choose(
         library.before_challenge = None;
         library.order = None;
         library.pad = 0;
+        library.corners = Default::default();
         library.link = Default::default();
         library.growth = 0;
         library.disk = None;
@@ -862,15 +894,19 @@ fn button(
     } else {
         "action"
     };
-    let accessible = if matches!(choice, Choice::Pad(i, _, _) if sheet(i)?.key == "A2f") {
-        match choice {
-            Choice::Pad(_, _, 0) => "See the plan without a link".to_owned(),
-            Choice::Pad(_, 0 | 2, 1) => "Look from the side".to_owned(),
-            Choice::Pad(_, _, 1 | 2) => format!("See {label} from the side"),
-            Choice::Pad(_, _, 5) => "Lay the link flat".to_owned(),
-            Choice::Pad(_, _, 6) => "Aim at the second dot".to_owned(),
-            Choice::Pad(_, _, 7) => "Turn the link upright".to_owned(),
-            _ => format!("Try the {label} link"),
+    let accessible = if let Choice::Pad(i, _, n) = choice {
+        match sheet(i)?.key {
+            "A2i" => corner::label(n),
+            "A2f" => match choice {
+                Choice::Pad(_, _, 0) => "See the plan without a link".to_owned(),
+                Choice::Pad(_, 0 | 2, 1) => "Look from the side".to_owned(),
+                Choice::Pad(_, _, 1 | 2) => format!("See {label} from the side"),
+                Choice::Pad(_, _, 5) => "Lay the link flat".to_owned(),
+                Choice::Pad(_, _, 6) => "Aim at the second dot".to_owned(),
+                Choice::Pad(_, _, 7) => "Turn the link upright".to_owned(),
+                _ => format!("Try the {label} link"),
+            },
+            _ => label.to_owned(),
         }
     } else if matches!(choice, Choice::Sample(_, _)) {
         format!("Open a copy of {label} in a new tab")
@@ -892,7 +928,9 @@ fn button(
     }
     if let Choice::Pad(i, _, n) = choice {
         let picked = world.resource::<Library>().pad;
-        control.selected = if sheet(i)?.key == "A2f" {
+        control.selected = if sheet(i)?.key == "A2i" {
+            Some(world.resource::<Library>().corners[n / 3] == Some(n % 3))
+        } else if sheet(i)?.key == "A2f" {
             Some(world.resource::<Library>().link.selected(n))
         } else if sheet(i)?.key == "B5g" {
             pin_sections::selected(picked, n)
@@ -985,7 +1023,9 @@ fn read_step(
         && width >= 290.
         && sheet(i)?.key == "A2f"
         && world.resource::<Library>().link.available(step, 0);
-    let pad = rim
+    let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
+    let pad = corners
+        || rim
         || links
         || swaps
         || cover
@@ -1029,7 +1069,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if links {
+    let text_end = if corners {
+        let top = bottom - if step == 4 { 125. } else { 93. };
+        corner::paint(world, widgets, camera, [left, top, width, bottom], i, step)?;
+        top
+    } else if links {
         let top = bottom - (h - 148.).clamp(114., 152.);
         link_orders::paint(world, widgets, camera, [left, top, width, bottom], i, step)?;
         top
@@ -1169,6 +1213,9 @@ pub(super) fn paint(
     } else {
         card::Card::new(width)
     };
+    if measure::help_on_left(world, width, card.width) {
+        card.x = 16.;
+    }
     let nav = card::navigation_height(world);
     let available = (height - card.y - nav - 14.).max(194.);
     let message = world
@@ -1452,7 +1499,11 @@ pub(super) fn paint(
                 .clamp(42., 1080.);
             let image_w = h * 17. / 22.;
             card.width = card.width.max(image_w + 24.);
-            card.x = (width - card.width - 16.).max(4.);
+            card.x = if measure::help_on_left(world, width, card.width) {
+                16.
+            } else {
+                (width - card.width - 16.).max(4.)
+            };
             let x = card.x + 10.;
             let w = card.width - 20.;
             // During a reading, leave room for the current problem and the

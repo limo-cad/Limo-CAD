@@ -869,6 +869,7 @@ pub(crate) fn command(
     } else if action == Action::Extrude {
         open_extrude(world, handle)?;
     } else if action == Action::Close {
+        workshop::remember_reading(world);
         // Full build, reload and owner loss must not pull focus back to the ribbon.
         let opener = world
             .resource_mut::<Files>()
