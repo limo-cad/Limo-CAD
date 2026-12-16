@@ -1,0 +1,83 @@
+{
+  "sum": {
+    "question": "Which size pays for the extra length?",
+    "caption": "Fixed total · {t} mm",
+    "steps": [
+      "A formula shares a fixed total. At {i} mm, the other length is {r} mm. What would another millimetre take away?",
+      "Try making the input 1 mm smaller. The linked length should grow 1 mm. Check whether the outside span changes by that much.",
+      "Look for the formula on the other dimension. Close Help and press Esc to keep both sizes. Check the solid after any edit you keep."
+    ]
+  },
+  "drop": {
+    "question": "What could change even if the outline stays put?",
+    "caption": "Enter would remove a formula",
+    "steps": [
+      "Enter would replace a formula with a number. This length would stop following that input, even if the shape looks the same today.",
+      "Want to keep the link? Close Help and press Esc. Edit the input instead. Predict what the linked edge will do.",
+      "On a copy, try a different input. If the other size follows, the rule survived. Check a second size even if the first outline matched."
+    ]
+  },
+  "equal": {
+    "question": "If one edge gets longer, which other length must follow?",
+    "caption": "Equal links the lengths",
+    "steps": [
+      "Equal asks the solver for matching lengths. That does not make a square by itself. Check the angles, too.",
+      "Choose one linked edge. Predict its partner’s length after a 1 mm change. Watch the dotted outline before pressing Enter.",
+      "Compare both lengths. A tilted edge can grow without adding the same amount to X or Y. Measure the finished part separately."
+    ]
+  },
+  "copy": {
+    "question": "Why are these two lengths the same?",
+    "caption": "One dimension copies another",
+    "steps": [
+      "A formula reads this length into another dimension. The direction matters. Change the input to keep the link.",
+      "Try a different input. Check whether the second length follows. What would happen if you replaced its formula with a number?",
+      "Check the second dimension’s formula. Two matching numbers alone cannot tell you whether the link is still there."
+    ]
+  },
+  "same": {
+    "question": "Does a matching span mean nothing changed?",
+    "caption": "Both spans stayed the same",
+    "steps": [
+      "Compare the dotted lines with the original. A hole can move inside the same outline. A rule can change without moving a point.",
+      "Look for a circle centre, a corner or a formula that could change inside the same X and Y limits. Try another size on a copy.",
+      "Check the location you care about. These two numbers only describe the outside spans of the sketch."
+    ]
+  },
+  "span": {
+    "question": "Which direction did you expect to change?",
+    "caption": "Sketch spans in millimetres",
+    "steps": [
+      "Compare X and Y. A span runs between the two outermost points on that axis. A size inside the outline might move neither end.",
+      "Trace the dotted edges. Find the point furthest along each axis. Are the same points still setting the outside size?",
+      "A solved sketch is one check. To test the part, press Enter on a copy, finish the sketch and measure the rebuilt solid."
+    ]
+  },
+  "cycle": {
+    "question": "Which length could you choose first?",
+    "caption": "Formula loops back",
+    "steps": [
+      "This rule needs its own answer before it can start. There is no new shape to compare.",
+      "Close Help. Try a fixed length in the open field. A formula needs an input that can be found without this result.",
+      "Choose Try size again. If the preview returns, check the other lengths. Press Esc to keep the original rule."
+    ]
+  },
+  "unsolved": {
+    "question": "What stopped this size from working?",
+    "caption": "No solved trial",
+    "steps": [
+      "Check the reason above. A valid number can still disagree with a sketch rule. What would you check first?",
+      "Try the original size on a copy. Then change one input. Which rule would have to give way?",
+      "Keep the working version with Esc. Check the formula or constraints before removing a rule."
+    ]
+  },
+  "curve": {
+    "question": "What would you need to measure on the solid?",
+    "caption": "Outline only",
+    "steps": [
+      "I can’t read both spans from this trial. A dotted path can help, but the points along a curve can miss the widest spot.",
+      "Look between the marked points. Which part could cross the boundary first?",
+      "Keep a separate copy. Check the rebuilt curve before you rely on a dimension taken from the screen."
+    ]
+  }
+}

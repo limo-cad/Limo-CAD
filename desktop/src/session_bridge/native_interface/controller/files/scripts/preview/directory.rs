@@ -728,6 +728,7 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
+        let sketch = size_guide::read(world, id, step);
         let save = world
             .resource::<Files>()
             .save_status
@@ -824,17 +825,18 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if location.is_some() || projected.is_some() || context.is_some() {
-            available.clamp(60., 72.)
-        } else if section.is_some() {
-            available.clamp(53., 90.)
-        } else if retry.is_some() {
-            available.clamp(70., 86.)
-        } else if conflict.is_some() || rim.is_some() || planes.is_some() {
-            available.clamp(52., 90.)
-        } else {
-            available.clamp(36., w * 0.4)
-        };
+        let img_h =
+            if location.is_some() || projected.is_some() || context.is_some() || sketch.is_some() {
+                available.clamp(60., 72.)
+            } else if section.is_some() {
+                available.clamp(53., 90.)
+            } else if retry.is_some() {
+                available.clamp(70., 86.)
+            } else if conflict.is_some() || rim.is_some() || planes.is_some() {
+                available.clamp(52., 90.)
+            } else {
+                available.clamp(36., w * 0.4)
+            };
         let img_w = img_h * 2.5;
         let top = y + question_h;
         let below = top + img_h;
@@ -854,7 +856,9 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if let Some(found) = &location {
+                if let Some(trial) = &sketch {
+                    trial.question
+                } else if let Some(found) = &location {
                     found.aim
                 } else if let Some(span)=measured {
                     if span.rim{"Could this circular rim look like a line? Which view would you use to mark the diameter?"}
@@ -881,7 +885,10 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some((heading, file, others, _)) = &context {
+        let caption = if let Some(trial) = &sketch {
+            trial.draw(world, widgets, camera, [x, top, w, img_h]);
+            trial.caption.as_str()
+        } else if let Some((heading, file, others, _)) = &context {
             let center = top + img_h * 0.5;
             widgets.panel(
                 world,
@@ -1178,7 +1185,13 @@ pub(super) fn paint(
                 );
             }
         }
-        let label = if projected.is_some() {
+        let label = if sketch.is_some() {
+            [
+                "1 / 3    Your trial",
+                "2 / 3    Test the rule",
+                "3 / 3    Check your design",
+            ][step]
+        } else if projected.is_some() {
             let col = (w - 58.) / 3.;
             for (i, (name, p)) in [
                 ("My view", Projection::Here),
@@ -1277,6 +1290,10 @@ pub(super) fn paint(
             (_,Some(_))=>Some("In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.".into()),
             _=>local,
         };
+        let local = sketch
+            .as_ref()
+            .map(|trial| trial.instruction.clone())
+            .or(local);
         let local = context
             .as_ref()
             .and_then(|(_, _, _, note)| (!note.is_empty()).then(|| (*note).to_owned()))
@@ -1401,7 +1418,12 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., left_width, 28.),
-                if context.is_some() || faces.is_some() || location.is_some() || measured.is_some()
+                if sketch.is_some() {
+                    "Sketch trial · No edits"
+                } else if context.is_some()
+                    || faces.is_some()
+                    || location.is_some()
+                    || measured.is_some()
                 {
                     "Live reading · No edits"
                 } else if practice.is_some() {
