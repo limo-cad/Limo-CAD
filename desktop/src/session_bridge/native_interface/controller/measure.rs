@@ -16,8 +16,8 @@ const MEASURE_CONTENT: i32 = 56;
 const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
-pub(crate) use fit::number as fit_number;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
+pub(crate) use fit::{hole_goal, number as fit_number, HoleGoal};
 mod gate;
 pub(super) use fit::{
     caption as fit_caption, example_pin, hole_spacing, number as gate_number, pair_position,
@@ -505,6 +505,11 @@ pub(super) fn cam_bore_in_view(world: &World) -> bool {
     world
         .get_resource::<State>()
         .is_some_and(|s| s.visible && cam::foot::bore::active(s))
+}
+
+pub(super) fn hole_in_view(world: &World) -> Option<String> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    state.fit.as_ref()?.hole_note()
 }
 
 pub(super) fn post_in_view(world: &World) -> bool {

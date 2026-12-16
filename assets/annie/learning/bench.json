@@ -368,6 +368,46 @@
       "observation": "The post is a drawing here. The distance between real solids answers a different question.",
       "action": "Check both on a copy. What else might block the post on its way in?"
     },
+    "edit_fit_unknown": {
+      "title": "Which opening survived?",
+      "observation": "I can’t verify one straight opening on the same body at both stages.",
+      "action": "Cancel and measure a single inside rim on a copy. If there are several holes, check the one you want."
+    },
+    "edit_fit_both": {
+      "title": "Both ends miss",
+      "observation": "The rebuilt opening is {diameter} mm. The gaps run from {tight} to {loose} mm.",
+      "action": "Would simply making it wider bring both ends inside your limits? Check how much the sizes can vary."
+    },
+    "edit_fit_tight": {
+      "title": "The tight pair misses",
+      "observation": "At the rebuilt width of {diameter} mm, the tight pair leaves {tight} mm across.",
+      "action": "Try Hide trial. Predict what a wider hole would do to the loose end before another rebuild."
+    },
+    "edit_fit_loose": {
+      "title": "More play than you asked for",
+      "observation": "At the rebuilt width of {diameter} mm, the loose pair leaves {loose} mm across.",
+      "action": "Choose Hide trial and try a smaller opening. Which pair might that hurt?"
+    },
+    "edit_fit_met": {
+      "title": "Both ends meet your rule",
+      "observation": "The rebuilt hole is {diameter} mm across. The gaps run from {tight} to {loose} mm.",
+      "action": "Would every pair slide? Look at the least gap and think about a rough spot."
+    },
+    "edit_fit_sizes": {
+      "title": "Where did those gaps come from?",
+      "observation": "I used the trial tolerances on both solids. The pin stays the same.",
+      "action": "Trace the tight pair with your fingers. Use the narrowest hole and the widest pin."
+    },
+    "edit_fit_real": {
+      "title": "An exit is there",
+      "observation": "I can follow this wall to an exit. I don’t know the shape of a real print.",
+      "action": "If you keep the edit, measure the rim again. How would you test whether the pin rocks too much?"
+    },
+    "edit_fit_floor": {
+      "title": "There’s still a floor",
+      "observation": "The rebuilt opening has a bottom. A diameter check can’t tell us whether the pin reaches far enough.",
+      "action": "Use Depth on the new part. What would change if the pin had to come out the other side?"
+    },
     "edit_post_unknown": {
       "title": "Which hole now?",
       "observation": "I can’t follow one straight through hole into this copy.",
@@ -709,7 +749,7 @@
       "action": "A smaller hole could help. Check the tightest pair before you decide."
     },
     "fit_inside": {
-      "title": "Both sizes pass the rule",
+      "title": "Both ends pass the rule",
       "observation": "The whole range lies between your limits of {least} and {most} mm. That includes the ends.",
       "action": "A bent pin could still stick. What else should we check before we make a batch?"
     },
@@ -3032,6 +3072,14 @@
     "edit_depth": "question",
     "edit_start": "explain",
     "edit_direction": "question",
+    "fit_pairs": "question",
+    "fit_spread": "curious",
+    "fit_inside": "encourage",
+    "edit_fit_tight": "curious",
+    "edit_fit_loose": "curious",
+    "edit_fit_both": "question",
+    "edit_fit_met": "encourage",
+    "edit_fit_floor": "curious",
     "edit_where": "encourage",
     "edit_order": "question",
     "edit_mass": "explain",

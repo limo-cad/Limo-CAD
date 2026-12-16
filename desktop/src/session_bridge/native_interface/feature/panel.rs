@@ -300,7 +300,12 @@ fn synchronize_owned(
             super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
         );
     let views = edit.and_then(super::Editor::trial_views);
-    let (help_text, guide) = if edit.is_some_and(|e| e.post_goal.is_some()) {
+    let (help_text, guide) = if edit.is_some_and(|e| e.hole_goal.is_some()) {
+        (
+            "Help checking the rebuilt hole against a gap rule",
+            "measure_gap_rule",
+        )
+    } else if edit.is_some_and(|e| e.post_goal.is_some()) {
         ("Help comparing a hole with a fixed post", "measure_post")
     } else if edit.is_some_and(super::Editor::compares_band) {
         (
