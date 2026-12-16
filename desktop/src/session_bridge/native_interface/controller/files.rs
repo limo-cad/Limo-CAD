@@ -145,11 +145,65 @@ enum PickerKind {
         generation: u64,
     },
 }
+// Local Help uses the same per-window snapshot that paints the tabs.
+// A tab can have no destination even when its model is still pristine.
+struct SaveStatus {
+    number: usize,
+    total: usize,
+    other_dirty: usize,
+    dirty: bool,
+    file: Option<String>,
+}
+
+impl SaveStatus {
+    fn read(tabs: &[TabSummary]) -> Option<Self> {
+        let (i, active) = tabs.iter().enumerate().find(|(_, t)| t.active)?;
+        let file = active
+            .path
+            .as_deref()
+            .and_then(|p| p.file_name())
+            .map(|f| f.to_string_lossy().replace(char::is_control, " "));
+        Some(Self {
+            number: i + 1,
+            total: tabs.len(),
+            other_dirty: tabs.iter().filter(|t| !t.active && t.dirty).count(),
+            dirty: active.dirty,
+            file,
+        })
+    }
+
+    fn advice(&self, guide: &str, step: usize) -> &'static str {
+        let key = match (guide, step) {
+            ("files_close", 0) if self.dirty => "closing_changes",
+            ("files_close", 0) if self.other_dirty > 0 => "closing_others",
+            ("files_close", 0) => "closing_clean",
+            ("files_new", 0) if self.total == 1 => "one_tab",
+            ("files_new", 0) => "switch_tabs",
+            (_, 0) if self.file.is_none() => "no_file",
+            (_, 0) if self.dirty => "changed_file",
+            (_, 0) => "clean_file",
+            ("files_close", 1) => "recheck",
+            ("files_save", 1) => "rename",
+            (_, 2) if self.other_dirty > 0 => "other_edits",
+            ("files_save" | "files_close", 2) if self.file.is_some() => "reopen",
+            ("files_save" | "files_close", 2) => "no_file",
+            _ => return "",
+        };
+        static NOTES: std::sync::LazyLock<HashMap<String, String>> =
+            std::sync::LazyLock::new(|| {
+                serde_json::from_str(include_str!("files/save-guidance.json"))
+                    .expect("local save guidance")
+            });
+        NOTES.get(key).map_or("", String::as_str)
+    }
+}
+
 #[derive(Resource, Default)]
 pub(super) struct Files {
     pub workspace: Arc<Mutex<DocumentWorkspace>>,
     menu: bool,
     document_page: Option<usize>,
+    save_status: Option<SaveStatus>,
     scripts: bool,
     settings: bool,
     lesson: Option<lessons::Running>,

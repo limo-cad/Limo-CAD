@@ -1,0 +1,14 @@
+{
+  "closing_changes": "This tab has changes. Choose Cancel if you’re unsure. Save a separate copy before trying a different version.",
+  "closing_others": "Another tab has unsaved work. Open the number beside + to find it before leaving the application.",
+  "closing_clean": "This tab has no pending changes. Check the name before closing. A blank tab may have no file.",
+  "one_tab": "Only one tab is open. Duplicate current copies your edits. Open saved copy needs an existing file.",
+  "switch_tabs": "Use the number beside +. Match the tab number, filename and save state. Previous document moves one place.",
+  "no_file": "This tab has no file. Choose File → Save As and give it a fresh name. A duplicate can look just like its original.",
+  "changed_file": "Save updates this tab’s file. To keep the old version too, choose File → Save As and use a new name.",
+  "clean_file": "No changes are pending in this tab. To try an idea without changing its file, use Duplicate current.",
+  "recheck": "Choose Close and read the name. Cancel keeps your work open. If Save all stops, check which tabs still have changes.",
+  "rename": "Choose Save As for a fresh file. Renaming a project alone leaves its file destination unchanged.",
+  "other_edits": "Saving one design leaves the others alone. Check Open documents for unsaved changes. Verify a dimension in each saved copy.",
+  "reopen": "Use Open saved copy to check a file you’ve saved. Compare one feature and its size. A tab name alone can’t verify the file."
+}

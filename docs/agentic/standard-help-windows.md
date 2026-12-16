@@ -14,6 +14,12 @@ On [Reef](../../examples/annie/rounding/Reef.limo) enter 7 mm. The two 0.1 mm ga
 
 In **Help → Find a tool**, search for **copy unsaved changes**. Choose **Practice A2m → Read steps → New problem → See answer**. Change the proposed hole before checking both ends. The marks bound the accepted interval. The colored bar is the range across the possible pairs. These controls leave your model alone. To verify the middle proposal, open a copy of [Inlet](../../examples/annie/rounding/Inlet.limo) and repeat the same 7 mm pin and tolerances. Change **Hole ±** from 0.15 to 0.20. Which end fails now?
 
+## What still needs saving?
+
+In **Help → Find a tool**, search for **save failed** or **which files still need saving**. Read the active tab number, its destination and the number of other tabs with changes. The status comes from this window. It does not inspect the disk. A new copy with no destination needs **Save As**. If the filename is shortened, match the tab number in **Open documents**.
+
+If saving stops during exit, cancel the close. Leave every edited tab open while you check the list. Some writes may already have succeeded. Choose an unsaved tab and use **Save As** with a fresh filename in a writable folder. Reopen the copy and measure the feature you meant to keep. Repeat for the other changed tabs. Renaming the project alone cannot protect an earlier file.
+
 ## Find the working tab before saving
 
 With two or more designs open, click the number beside **+** for **Open documents**. Look for the project name, filename and save state. Choose the entry to see its Browser and Design History. If you are editing a sketch or feature, finish or cancel the edit first. On a focused tab, Left and Right move one document at a time.
