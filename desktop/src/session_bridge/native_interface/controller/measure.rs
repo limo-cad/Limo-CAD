@@ -1143,7 +1143,7 @@ pub(crate) fn reduce(
                         | Command::Clear
                         | Command::Trace(_)
                         | Command::Turn(_)
-                        | Command::Target(turn::TargetAction::Stop)
+                        | Command::Target(_)
                         | Command::Field(Field::Filter)
                 ) {
                     if matches!(command, Command::Close | Command::LidIdeas) {
@@ -1767,6 +1767,27 @@ pub(super) enum FitQuestion {
 }
 pub(super) use fit::swaps::{swap_predictions, Comparison};
 pub(super) use readout::Reading;
+
+pub(super) fn turn_focus(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+    endpoint: bool,
+) -> Option<Vec3> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.panel_left()
+        || state.owner.as_ref() != Some(owner)
+        || state.revision != revision
+    {
+        return None;
+    }
+    let target = state.target.as_ref().filter(|target| target.checked())?;
+    let pick = state.selections.first()?;
+    let pose = native_viewport::interface_body_transform(world, pick.body_id.0, pick.occurrence_id);
+    let point = pose.transform_point(state.turn?.focus(target, endpoint).as_vec3());
+    point.is_finite().then_some(point)
+}
 
 pub(super) fn fit_question(
     world: &World,

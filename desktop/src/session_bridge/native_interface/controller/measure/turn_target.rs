@@ -8,14 +8,16 @@ pub(crate) enum TargetAction {
     Limit(usize),
     Other,
     Check,
+    Radius,
     Stop,
     Back,
 }
 
 pub(in super::super) struct Target {
-    moving: usize,
+    pub(super) moving: usize,
     limits: [String; 2],
     checked: bool,
+    trial_mm: Option<f64>,
     prior_stop: Option<u16>,
 }
 
@@ -23,6 +25,8 @@ pub(in super::super) struct Target {
 pub(in super::super::super) struct Comparison {
     pub radius_mm: f64,
     pub bores_mm: [f64; 2],
+    pub proposed_mm: f64,
+    pub trial: Option<(usize, f64)>,
     pub limits_mm: [f64; 2],
     pub mark: usize,
     pub pivot: usize,
@@ -36,6 +40,18 @@ pub(in super::super::super) struct Comparison {
     pub prior_stop: Option<u16>,
 }
 
+impl Comparison {
+    fn candidate(&self) -> Option<f64> {
+        (self.outcome != std::cmp::Ordering::Equal
+            && self.prior_stop.is_none()
+            && self.trial.is_none()
+            && self.proposed_mm > 0.
+            && self.proposed_mm <= f64::from(f32::MAX).sqrt()
+            && (self.proposed_mm - self.radius_mm).abs() > 1e-9)
+            .then_some(self.proposed_mm)
+    }
+}
+
 impl Target {
     fn bounds(&self, units: UnitSystem) -> Option<[f64; 2]> {
         let length = |s: &str| {
@@ -47,6 +63,21 @@ impl Target {
         (lo < hi).then_some([lo, hi])
     }
 
+    // Keep the original rim and its history intact. Only the overlaid
+    // center moves, along the original ray in the picked face.
+    pub(in super::super) fn pictured(&self, mut t: Turn) -> Turn {
+        if let Some(radius) = self.trial_mm {
+            let pivot = t.centers[t.pivot];
+            let ray = (t.centers[self.moving] - pivot).normalize();
+            t.centers[self.moving] = pivot + ray * radius;
+        }
+        t
+    }
+
+    pub(in super::super) fn trial_index(&self) -> Option<usize> {
+        self.trial_mm.map(|_| self.moving)
+    }
+
     pub(in super::super) fn checked(&self) -> bool {
         self.checked
     }
@@ -56,7 +87,18 @@ impl Target {
             return None;
         }
         let [lo, hi] = self.bounds(units)?;
-        let [radius, arc, _] = t.lengths(self.moving);
+        let radius = self.trial_mm.unwrap_or_else(|| t.lengths(self.moving)[0]);
+        let arc = radius * t.radians();
+        let trial = self.trial_index().and_then(|i| {
+            let center = self.pictured(t).centers[i];
+            (0..t.count)
+                .filter(|&j| j != i)
+                .map(|j| {
+                    let gap = center.distance(t.centers[j]) - (t.bores[i] + t.bores[j]) / 2.;
+                    (j + 1, gap)
+                })
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+        });
         // Keep the decision independent of rounded panel readings. Report
         // distance to the nearer limit, including a possible exact tie.
         let outcome = arc.partial_cmp(&arc.clamp(lo, hi))?;
@@ -72,10 +114,14 @@ impl Target {
         // whole degree to midrange only if it actually satisfies both limits.
         let degrees = (midpoint / radius).to_degrees().round().clamp(1., 360.) as u16;
         let travel = radius * f64::from(degrees).to_radians();
-        let stop = (outcome != std::cmp::Ordering::Equal && (lo..=hi).contains(&travel))
-            .then_some(degrees);
+        let stop = (trial.is_none()
+            && outcome != std::cmp::Ordering::Equal
+            && (lo..=hi).contains(&travel))
+        .then_some(degrees);
         Some(Comparison {
             radius_mm: radius,
+            proposed_mm: (midpoint / t.radians() * 100.).round() / 100.,
+            trial,
             bores_mm: [t.bores[t.pivot], t.bores[self.moving]],
             limits_mm: [lo, hi],
             stop,
@@ -107,6 +153,7 @@ pub(in super::super) fn act(
             moving: turn.moving().next().ok_or("Choose a moving center.")?,
             limits: Default::default(),
             checked: false,
+            trial_mm: None,
             prior_stop: None,
         });
     } else {
@@ -117,6 +164,8 @@ pub(in super::super) fn act(
                     if target.limits[i] != *s {
                         target.limits[i].clone_from(s);
                         target.checked = false;
+                        target.trial_mm = None;
+                        state.overlay_key = None;
                     }
                     return Ok(json!({"read_only":true}));
                 }
@@ -130,9 +179,20 @@ pub(in super::super) fn act(
                     .find(|i| *i != target.moving)
                     .ok_or("Pick a third rim first.")?;
                 target.checked = false;
+                target.trial_mm = None;
+            }
+            TargetAction::Radius if active => {
+                if target.trial_mm.take().is_none() {
+                    target.trial_mm = Some(
+                        target
+                            .compare(turn, state.units)
+                            .and_then(|c| c.candidate())
+                            .ok_or("Check a missed target first.")?,
+                    );
+                }
             }
             TargetAction::Check if active => target.checked = true,
-            TargetAction::Stop if active => {
+            TargetAction::Stop if active && target.trial_mm.is_none() => {
                 let degrees = if let Some(previous) = target.prior_stop.take() {
                     previous
                 } else {
@@ -165,7 +225,8 @@ pub(super) fn paint(
     let unit = readout::scale(units).1;
     let i = target.moving;
     let mark = i + 1;
-    let [radius, arc, _] = t.lengths(i);
+    let radius = target.trial_mm.unwrap_or_else(|| t.lengths(i)[0]);
+    let arc = radius * t.radians();
     let widgets = &mut state.widgets;
     let z = MEASURE_CONTENT;
     let inner = w - 20.;
@@ -261,6 +322,7 @@ pub(super) fn paint(
             )
         })
     };
+    let proposal = result.as_ref().and_then(Comparison::candidate);
     let mut lines = vec![format!("Arc ≈ {} {unit}", display(arc, units))];
     if let Some(c) = result {
         let direction = match c.outcome {
@@ -297,6 +359,26 @@ pub(super) fn paint(
             }
         }
         lines.push("Check walls and stops too.".into());
+        if let Some((near, gap)) = c.trial {
+            let (kind, separation) = if gap < -1e-9 {
+                ("Overlap", -gap)
+            } else if gap <= 1e-9 {
+                ("Touch", 0.)
+            } else {
+                ("Gap", gap)
+            };
+            lines = vec![
+                format!("Trial radius · {}", c.radius),
+                format!("Arc ≈ {}", c.arc),
+                format!("{direction} {}", c.margin),
+                format!(
+                    "{kind} to #{near} · {}",
+                    readout::trial_length(separation, units)
+                ),
+                "Picked rims only · no edit".into(),
+                "Check outer walls too.".into(),
+            ];
+        }
     } else if target.checked {
         lines.push("Start at zero or above.".into());
         lines.push("Max must exceed Min.".into());
@@ -308,7 +390,14 @@ pub(super) fn paint(
         lines.push("Will it travel far enough?".into());
         lines.push("Enter both limits. Try Check.".into());
     }
-    let mut available = h - 174. - if option.is_some() { 32. } else { 0. };
+    let show_radius = proposal.is_some() || target.trial_mm.is_some();
+    let mut available = h
+        - 174.
+        - if option.is_some() || show_radius {
+            32.
+        } else {
+            0.
+        };
     // Like the paper strip in A2h, put the arc mark against the goal band.
     // The unrounded comparison above resolves subpixel differences.
     if let Some([lo, hi]) = target
@@ -365,15 +454,50 @@ pub(super) fn paint(
             z,
         );
     }
+    let split = show_radius && option.is_some();
+    let col = if split { (inner - 4.) / 2. } else { inner };
+    if show_radius {
+        let (label, caption) = if let Some(mm) = proposal {
+            (
+                format!(
+                    "Try radius {} for hole {mark}",
+                    readout::trial_length(mm, units)
+                ),
+                "Try radius",
+            )
+        } else {
+            (
+                format!("Restore original position of hole {mark}"),
+                "Original holes",
+            )
+        };
+        let b = widgets.button(
+            world,
+            camera,
+            "target-radius",
+            InterfaceControl::button("solid/measure", label),
+            Some(caption),
+            command(TargetAction::Radius),
+            outline(0., h - 70., col),
+            None,
+            z,
+        )?;
+        interface_shell::caption_size(world, b, font);
+    }
     if let Some((label, caption)) = option {
+        let caption = if split {
+            caption.trim_start_matches("Keep holes · ")
+        } else {
+            &caption
+        };
         let b = widgets.button(
             world,
             camera,
             "target-stop",
             InterfaceControl::button("solid/measure", label),
-            Some(&caption),
+            Some(caption),
             command(TargetAction::Stop),
-            outline(0., h - 70., inner),
+            outline(inner - col, h - 70., col),
             None,
             z,
         )?;

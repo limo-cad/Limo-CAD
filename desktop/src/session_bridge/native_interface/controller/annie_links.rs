@@ -60,7 +60,7 @@ impl Plan {
         let degrees = check.degrees;
         let [lo, hi] = check.limits_mm;
         let radians = f64::from(degrees).to_radians();
-        let new_span = (((lo + hi) / 2.) / radians * 100.).round() / 100.;
+        let new_span = check.proposed_mm;
         let span = (check.radius_mm * 1e6).round() / 1e6;
         if (span - check.radius_mm).abs() > 1e-8
             || new_span == span
