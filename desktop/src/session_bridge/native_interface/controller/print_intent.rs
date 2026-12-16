@@ -556,6 +556,10 @@ pub(crate) fn reduce(
     if state.loaded_revision != Some(receipt.revision) || state.document.is_none() {
         return Err("Wait for current print settings to load".into());
     }
+    if state.modifier_scope && matches!(command, Command::Inherit) {
+        modifiers::inherit(&mut state);
+        return Ok(json!({"handled":true,"draft":true}));
+    }
     if let Command::Height(height_command) = command {
         match height_command {
             heights::Command::Create => return heights::create(&mut state),
@@ -960,6 +964,14 @@ pub(super) fn zone_focus(world: &World) -> Option<String> {
     serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
 }
 
+// Called alongside zone_question, after checking the document and revision.
+pub(super) fn walls(world: &World) -> Option<(u32, Option<u64>)> {
+    let state = world.get_resource::<State>()?;
+    let requested = state.draft.wall_count?;
+    let part = modifiers::base(state)?;
+    Some((requested, part["settings"]["wall_count"].as_u64()))
+}
+
 pub(super) fn answer_width(width: f32, side: f32) -> f32 {
     (width * 0.26).clamp(220., 276.).min(width - side)
 }
@@ -994,10 +1006,22 @@ pub(crate) fn caption(world: &World) -> Option<String> {
         "Project defaults for inherited values.".to_owned()
     } else if state.modifier_scope {
         let count = native_viewport::interface_visible_occurrences(world, state.body).len();
+        let comparison = [
+            Field::Walls,
+            Field::Density,
+            Field::Pattern,
+            Field::Top,
+            Field::Bottom,
+        ]
+        .into_iter()
+        .filter_map(|field| modifiers::compare(state, field))
+        .collect::<Vec<_>>()
+        .join(". ");
         format!(
-            "Local zone on every copy of body {}. {count} visible. {}",
+            "Local zone on every copy of body {}. {count} visible. {} {comparison}. {}",
             state.body,
-            state.zone_hint.as_deref().unwrap_or("Choose a zone.")
+            state.zone_hint.as_deref().unwrap_or("Choose a zone."),
+            modifiers::handoff(state),
         )
     } else if state.height_scope {
         "Print height follows the bound layout.".to_owned()

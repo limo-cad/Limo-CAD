@@ -2268,7 +2268,18 @@ fn synchronize(
     .min(width * 0.45);
     let top = 120_f32.min(height * 0.3);
     let bottom = 48_f32.min(height * 0.1);
-    let canvas = Rect::from_corners(Vec2::new(side, top), Vec2::new(width, height - bottom));
+    // Use the same central strip for rendering and picking. Leave room
+    // for the wide orientation dial above the work on short displays.
+    let canvas = if zone_open && annie::answering_pick(world) {
+        let right = (width - print_intent::answer_width(width, side)).max(side + 1.);
+        let inset = if height < 620. { 72. } else { 0. };
+        Rect::from_corners(
+            Vec2::new(side, top + inset),
+            Vec2::new(right, (height - bottom - 40.).max(top + inset + 1.)),
+        )
+    } else {
+        Rect::from_corners(Vec2::new(side, top), Vec2::new(width, height - bottom))
+    };
     native_viewport::apply_interface_viewport(
         world,
         InterfaceRect {

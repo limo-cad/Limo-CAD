@@ -1900,13 +1900,43 @@
     },
     "zone_ring_try": {
       "title": "A patch or a ring?",
-      "observation": "A centered cylinder can reach all around. A box can touch only at its corners.",
+      "observation": "A small box may reach just at the corners. A wider one can reach all around.",
       "action": "Try a cylinder radius just below the hole radius. What disappears?"
     },
     "zone_copies": {
       "title": "Whose settings?",
       "observation": "The zone belongs to the part. Every copy gets the same request.",
       "action": "Check the selected part before Apply."
+    },
+    "zone_same": {
+      "title": "The same wall count",
+      "observation": "Both ask for {walls}. Clearing just the wall field would give the same count today.",
+      "action": "If the part count changes tomorrow, which one will follow it?"
+    },
+    "zone_less": {
+      "title": "Fewer here",
+      "observation": "The part calls for {base} walls. The zone asks for {walls} instead.",
+      "action": "Is that what you want? Compare the same layer with the zone on and off."
+    },
+    "zone_more": {
+      "title": "Will they fit?",
+      "observation": "The zone asks for {walls} walls instead of {base}. I can’t see the sliced paths.",
+      "action": "Count paths beside the hole on the same layer with the zone on and off."
+    },
+    "zone_base": {
+      "title": "More than what?",
+      "observation": "This zone asks for {walls} walls. I don’t know the count without it.",
+      "action": "Find the part or slicer setting. What if it already asks for {walls}?"
+    },
+    "zone_disabled": {
+      "title": "This zone is off",
+      "observation": "Its settings are kept for later. They won’t travel while it’s off.",
+      "action": "Enable it in Zones to compare. Discard takes you back."
+    },
+    "zone_misses": {
+      "title": "Where is the material?",
+      "observation": "I can’t confirm any material inside this zone.",
+      "action": "Slide the zone across the rim. Check the same layer with it on and off."
     },
     "zone_slice": {
       "title": "Look at the paths",
@@ -2504,6 +2534,11 @@
     "zone_off": "rest",
     "zone_shift": "question",
     "zone_ring_try": "question",
+    "zone_same": "question",
+    "zone_less": "curious",
+    "zone_more": "question",
+    "zone_base": "curious",
+    "zone_misses": "question",
     "foot_corner": "curious",
     "foot_unsupported": "curious",
     "foot_covers": "encourage",
