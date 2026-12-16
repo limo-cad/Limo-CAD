@@ -379,7 +379,7 @@
     "Point to a guide that will take A with its arrow up. How could you show me if you disagree? Try the paper pins or make an oval with your hands.",
     "On FitCoupon, measure the inside rim. In Pin gap try 6 mm and zero tolerances. Check gaps → Swaps → Try a rule → Try ovals. Shorten each by 1 mm.",
     "A is 6 wide and 5 tall. Guide 1 is 5.3 wide and 6.3 tall. Which way will A stick out? Predict all four pairs. Check four. Tap a pair to see its gaps.",
-    "Turn A only. A now clears 1 and catches in 2. Does B still catch in 2? What would change if the loss were only 0.30 mm?",
+    "Turn A 90°. A now clears 1 and catches in 2. Turn A 90° again. Try 0.50 mm loss and Turn A 45°. Is checking across and up enough?",
     "Try LargerBore. Keep the pin at 6 mm. Shorten one axis of each part by 0.40 mm this time. Will turning A still change which guide it clears?",
     "The narrow span is 6.2 mm. Even the wide side of the pin clears. Can you find a loss that just touches? Try 0.60 mm. Real prints need their own check."
   ],

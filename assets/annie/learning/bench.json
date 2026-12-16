@@ -2769,6 +2769,36 @@
       "observation": "The top travels {offset} mm each way. A centered foot needs more than {need} mm to keep it inside.",
       "action": "Try that exact width. Would you count a touch at the end?"
     },
+    "oval_slant_guess": {
+      "title": "Where could it stick?",
+      "observation": "I turned the pin 45°. The guide stayed still.",
+      "action": "Try holding two fingers like parallel fences. Could the bulge reach them on a slant?"
+    },
+    "oval_slant_hidden": {
+      "title": "A catch on the slant",
+      "observation": "{pair} has {x} mm spare across and {y} mm up. On a slant the pin is {gap} mm too wide in total.",
+      "action": "Where would you put the fences now? Try less flattening before enlarging the hole."
+    },
+    "oval_slant_catch": {
+      "title": "A catch in this model",
+      "observation": "The pin in {pair} is {gap} mm too wide along the checked slant.",
+      "action": "Undo the 45° turn. Would a quarter turn work better?"
+    },
+    "oval_slant_touch": {
+      "title": "No room to spare",
+      "observation": "On the checked slant {pair} has no gap.",
+      "action": "Touch leaves no allowance for a ridge. Could a turn help?"
+    },
+    "oval_slant_pass": {
+      "title": "Clear in this pose",
+      "observation": "{pair} clears in every direction in the oval model. On the checked slant there’s {gap} mm spare in total.",
+      "action": "Is the pin free to turn inside? We checked one pose. Try a different one."
+    },
+    "oval_slant_why": {
+      "title": "Turn the fences",
+      "observation": "Across and up check two widths. A turned pin can stick out between them.",
+      "action": "I check the direction where the squared widths favor the pin most. That can reveal a catch or rule one out for these ovals."
+    },
     "oval_guess": {
       "title": "Try {pair}",
       "observation": "Compare the widths, then the heights. We need room both ways.",
@@ -3703,6 +3733,12 @@
     "radius_overlap": "curious",
     "radius_touch": "curious",
     "radius_next": "question",
+    "oval_slant_guess": "question",
+    "oval_slant_hidden": "curious",
+    "oval_slant_catch": "curious",
+    "oval_slant_touch": "question",
+    "oval_slant_pass": "encourage",
+    "oval_slant_why": "explain",
     "jobs_both": "encourage",
     "jobs_one": "curious",
     "jobs_other": "curious",

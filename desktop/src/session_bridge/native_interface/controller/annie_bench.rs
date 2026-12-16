@@ -1763,6 +1763,29 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
         measure::FitQuestion::Oval(r) => {
             let n = measure::gate_number;
             let [x, y] = r.gaps;
+            if let Some(gap) = r.slant {
+                let key = if !r.checked {
+                    "oval_slant_guess"
+                } else if gap < 0. && x > 0. && y > 0. {
+                    "oval_slant_hidden"
+                } else if gap < 0. {
+                    "oval_slant_catch"
+                } else if gap == 0. {
+                    "oval_slant_touch"
+                } else {
+                    "oval_slant_pass"
+                };
+                let vars = &[
+                    ("{pair}", r.name.to_string()),
+                    ("{gap}", n(gap.abs())),
+                    ("{x}", n(x)),
+                    ("{y}", n(y)),
+                ];
+                return FitAdvice {
+                    labels: ["This pair", "Why slant?", "Real parts?"],
+                    cards: [key, "oval_slant_why", "oval_real"].map(|k| card(k, None, vars)),
+                };
+            }
             let key = if !r.checked {
                 "oval_guess"
             } else if x.min(y) < 0. {
