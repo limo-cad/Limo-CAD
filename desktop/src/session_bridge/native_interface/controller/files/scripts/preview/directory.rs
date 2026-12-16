@@ -1657,7 +1657,7 @@ pub(super) fn paint(
                 | "measure_delta" | "measure_two_pins" | "measure_swaps" | "measure_sizes"
                 | "measure_trials" | "measure_gap_rule" | "measure_depth" | "measure_wall"
                 | "measure_lift" | "measure_foot" | "measure_bore_move" | "measure_gate"
-                | "measure_inside" | "measure_turn" | "measure_target",
+                | "measure_inside" | "measure_tilt" | "measure_turn" | "measure_target",
             )) => Icon::Measure,
             Action::Directory(Choice::Guide("navigate")) => Icon::Orbit,
             Action::Directory(Choice::Guide("browser")) => Icon::FolderTree,

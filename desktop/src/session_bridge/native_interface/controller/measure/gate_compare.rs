@@ -160,6 +160,26 @@ pub(super) fn comparison(
             z,
         );
     }
+    let half = (inner - 4.) / 2.;
+    let top = bottom + footer - 36.;
+    let e = widgets.button(
+        world,
+        camera,
+        "gate-tilt",
+        InterfaceControl::button(
+            "solid/measure",
+            format!("Tilt before entering along {}", pass.along),
+        ),
+        Some(&format!("Tilt along {}", pass.along)),
+        command(Action::Tilt),
+        Node {
+            width: px(half),
+            ..button(top, 27.)
+        },
+        None,
+        z,
+    )?;
+    interface_shell::caption_size(world, e, font);
     let e = widgets.button(
         world,
         camera,
@@ -167,7 +187,11 @@ pub(super) fn comparison(
         InterfaceControl::button("solid/measure", "Return to the same gate and direction"),
         Some("Back to gate"),
         command(Action::Compare),
-        button(bottom + footer - 36., 27.),
+        Node {
+            left: px(x + 14. + half),
+            width: px(half),
+            ..button(top, 27.)
+        },
         None,
         z,
     )?;

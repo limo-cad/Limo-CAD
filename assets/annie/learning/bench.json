@@ -2524,6 +2524,36 @@
       "observation": "The top travels {offset} mm each way. A centered foot needs more than {need} mm to keep it inside.",
       "action": "Try that exact width. Would you count a touch at the end?"
     },
+    "tilt_room": {
+      "title": "Hold it at {angle}°",
+      "observation": "The box clears this empty frame by {gap} mm in the tighter direction, counting both sides.",
+      "action": "I assumed you could tilt before entering. Where would you need space to get ready?"
+    },
+    "tilt_hit": {
+      "title": "A corner catches at {angle}°",
+      "observation": "We need {gap} mm more in the tighter direction. The rings show which corners reach the frame.",
+      "action": "Would a smaller angle help? Pick a direction before trying it."
+    },
+    "tilt_touch": {
+      "title": "Contact at {angle}°",
+      "observation": "At least one pair of sides has no clear gap. Sliding away from one side costs room at the other.",
+      "action": "What if you turn one degree before you slide?"
+    },
+    "tilt_sum": {
+      "title": "Look from corner to corner",
+      "observation": "At {angle}° the end takes {w} mm across and {h} mm up. Both edges can contribute to each span.",
+      "action": "Which way could you turn to trade width for height?"
+    },
+    "tilt_search": {
+      "title": "One degree at a time",
+      "observation": "I tried 0° to 90° and kept the biggest of the smaller gaps. I skipped the angles between whole degrees.",
+      "action": "Try either neighbor. Which limit takes over?"
+    },
+    "tilt_turn": {
+      "title": "Where will you turn?",
+      "observation": "This check holds the angle still during entry. A moving corner can sweep farther out.",
+      "action": "Return to Gate. Try Turn inside and compare Widest with Tallest."
+    },
     "gate_inside_clear": {
       "title": "Here it clears",
       "observation": "At {angle}°, this box has {gap} mm left in the tighter direction, counting both sides.",
@@ -3381,6 +3411,9 @@
     "routes_clear": "encourage",
     "routes_miss": "curious",
     "routes_touch": "curious",
+    "tilt_hit": "curious",
+    "tilt_room": "encourage",
+    "tilt_touch": "question",
     "routes_next": "question",
     "tip_change": "question",
     "swaps_predict": "question",

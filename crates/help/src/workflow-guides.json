@@ -228,6 +228,33 @@
     "art": "measure_gap_rule"
   },
   {
+    "id": "measure_tilt",
+    "practice": "A2",
+    "group": "Solid",
+    "title": "Can I tilt before sliding through?",
+    "questions": [
+      "tilt along X",
+      "slide at an angle",
+      "diagonal fit",
+      "turn before entry",
+      "gate angle",
+      "half degree",
+      "six ways fail",
+      "best 1° step",
+      "roll a thin part"
+    ],
+    "goal": "An 8 × 1 mm end is too wide for a 7 × 6 mm opening. Can you turn it in free space and hold one angle as it passes through?",
+    "steps": [
+      "In a copy of OtherEnd, edit Extrude1 to 1 mm. Select Body1 in Browser. Measure → Gate. Travel along X with Y across. Check 7 mm wide by 6 high.",
+      "Choose Six ways → Tilt along X. At 45° each span is about 6.36 mm. The rings mark corners outside the frame. Which way should you tip it?",
+      "Try −5°. Choose Best 1° step. At 39° both gaps are positive. Each is the total across two sides. Keep the angle fixed as you slide."
+    ],
+    "fix": "Wrong end? Back to six → Back to gate. Choose X with Y across and Check again. For a moving turn in the opening use Turn inside. Check your approach separately.",
+    "change": "Try 7.05 mm wide by 5.58 high. Even the best whole degree falls short. Can a half step between 36° and 37° help?",
+    "answer": "At 36° the case is too wide. At 37° it is too tall. At 36.5° it clears by about 0.024 mm across and 0.018 mm vertically. A real print could still catch.",
+    "art": "measure_tilt"
+  },
+  {
     "id": "measure_inside",
     "practice": "A2i",
     "group": "Solid",
@@ -271,7 +298,7 @@
       "Try a body 30 × 20 × 8 mm along X, Y and Z. Enter 9 for width and 21 for height. Predict which side will stop it. Choose Check.",
       "Choose Six ways. Pick X with Z across and Y up. There is 1 mm spare in each direction. That assumes a roll before entry. Try Turn inside separately."
     ],
-    "fix": "No Gate? Clear the picks and select one body. Check positive sizes in mm. Six ways shows the tighter total gap. Pick a row for both. Check angled moves separately.",
+    "fix": "No Gate? Clear the picks and select one body. Check positive sizes in mm. Six ways shows the tighter gap. Pick a row for both. Use Tilt to hold an angle before entry.",
     "change": "Keep the same part and opening. Send it along Y instead. Can either roll work? What if two sizes match exactly?",
     "answer": "No. The 30 mm span exceeds both 9 and 21. Matching a limit leaves no spare room. Allow for variation and test a physical pair separately.",
     "art": "measure_gate"

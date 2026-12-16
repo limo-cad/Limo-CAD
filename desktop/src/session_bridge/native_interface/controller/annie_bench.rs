@@ -1784,6 +1784,31 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                 cards: [c.position(), c.full(), how].map(|key| card(key, None, vars)),
             }
         }
+        measure::FitQuestion::Inside(turn) if turn.held.is_some() => {
+            let gap = turn.room[0].min(turn.room[1]);
+            let key = if gap > 1e-6 {
+                "tilt_room"
+            } else if gap < -1e-6 {
+                "tilt_hit"
+            } else {
+                "tilt_touch"
+            };
+            let why = if turn.held == Some(true) {
+                "tilt_search"
+            } else {
+                "tilt_sum"
+            };
+            let vars = &[
+                ("{angle}", measure::gate_number(turn.angle.to_degrees())),
+                ("{gap}", measure::gate_number(gap.abs())),
+                ("{w}", measure::gate_number(turn.span[0])),
+                ("{h}", measure::gate_number(turn.span[1])),
+            ];
+            FitAdvice {
+                labels: ["Held still", "Why?", "Turn inside?"],
+                cards: [key, why, "tilt_turn"].map(|key| card(key, None, vars)),
+            }
+        }
         measure::FitQuestion::Inside(turn) => {
             let [w, h] = turn.room;
             let here = w.min(h);

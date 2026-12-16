@@ -1717,7 +1717,11 @@ pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTur
     let state = world.get_resource::<State>()?;
     let pass = gate::result(state)?;
     workshop_current(world, state)?;
-    Some((pass, state.gate.as_ref()?.turning(pass)))
+    let turn = state.gate.as_ref()?.turning(pass);
+    if turn.is_some_and(|t| t.held.is_some()) {
+        return None;
+    }
+    Some((pass, turn))
 }
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
