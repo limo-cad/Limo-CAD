@@ -1726,6 +1726,24 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             labels: ["My turn", "Arc or chord?", "Will it hit anything?"],
             cards: turn_advice(t),
         },
+        measure::FitQuestion::Oval(r) => {
+            let n = measure::gate_number;
+            let [x, y] = r.gaps;
+            let key = if !r.checked {
+                "oval_guess"
+            } else if x.min(y) < 0. {
+                "oval_catch"
+            } else if x.min(y) == 0. {
+                "oval_touch"
+            } else {
+                "oval_pass"
+            };
+            let vars = &[("{pair}", r.name.to_string()), ("{x}", n(x)), ("{y}", n(y))];
+            FitAdvice {
+                labels: ["This pair", "Turn it?", "Real parts?"],
+                cards: [key, "oval_turn", "oval_real"].map(|k| card(k, None, vars)),
+            }
+        }
         measure::FitQuestion::Swaps(table) => FitAdvice {
             labels: [
                 if table.prediction.is_some() {

@@ -146,6 +146,12 @@ Try a fresh copy of [LargerBore](../../examples/annie/mass/LargerBore.limo) with
 
 If you enable Annie, leave Swaps on the right. **Ask here → My rule** checks the current prediction. **What can we tell?** uses only the results already visible. **Size limits** compares the tightest and loosest ideal sizes. Change one report or reveal another square. Ask again. The next suggestion can change without an edit to the solid.
 
+**Could shape explain the catches?** In Swaps choose Try a rule → Try ovals. Start with [FitCoupon](../../examples/annie/print/FitCoupon.limo) and a 6 mm pin. A blank or zero keeps both pins and guides round. Try 0.40 mm. This shortens one diameter of every section and leaves the other as drawn. The long direction runs across for A and guide 2, up for B and guide 1. You are proposing a shape independently of the diameter tolerances. Read width × height. Choose **Check four** and select each pair for its two total gaps.
+
+A in 1 needs another 0.10 mm across. B in 2 needs another 0.10 mm vertically. Both other pairs clear by 0.30 mm in each direction. Choose **A in 1 → Turn A 90°**. Predict both results in that row, then check. A now clears guide 1 and catches in 2. Pin B stays put. Clear the loss field to compare with circles. **Rules** keeps the separate practice reports intact. Open the book for an illustration. With Annie enabled, **This pair** reads the two gaps after a check.
+
+This calculation assumes centered, straight elliptical sections, lined up with the two displayed axes, held still throughout entry. In that case each pin diameter must be smaller than its matching opening diameter to leave a gap everywhere. Equality gives contact. Arbitrary turns, ridges and changes with height need other checks. The trial explains a possibility. It cannot identify the cause of a real jam or predict printer behavior.
+
 **Real parts** starts a separate table. Record a single setup. Use only supervised observations of cooled parts. Tap a pair to cycle through pass, catch or blank. **Save locally** creates a new text file in the application settings folder under `fit-trials`. On standard Windows profiles this is `%APPDATA%\org.limocad.desktop\fit-trials`. A configured app directory takes precedence. It records dimensions, the CAD revision, settings, outcomes and a suggested check. Save before changing the setup, reading or model. Nothing is written to the part.
 
 ## Check a joint before saving
