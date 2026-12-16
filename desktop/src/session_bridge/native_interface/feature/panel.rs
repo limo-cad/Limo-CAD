@@ -98,7 +98,14 @@ pub(crate) fn scroll_by(world: &mut World, delta: f32) -> Result<(), String> {
     let mut next = page;
     // Finish the last partly revealed edit box on a page. Keep wheel
     // scrolling continuous and stop at the original content bounds.
-    let height = state.area.height as f32 - 84.;
+    let Some(Node {
+        height: Val::Px(height),
+        ..
+    }) = state.body.and_then(|body| world.get::<Node>(body))
+    else {
+        return Err("The feature fields are not visible".into());
+    };
+    let height = *height;
     for &(e, _) in state.controls.values() {
         let Some((a, b)) = field_span(world, state, e) else {
             continue;
@@ -300,9 +307,7 @@ fn synchronize_owned(
             super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
         );
     let views = edit.and_then(super::Editor::trial_views);
-    let plan = edit
-        .filter(|e| !e.comparing())
-        .and_then(super::Editor::planned_diameter);
+
     let (help_text, guide) = if edit.is_some_and(|e| e.hole_goal.is_some()) {
         (
             "Help checking the rebuilt hole against a gap rule",
@@ -343,19 +348,26 @@ fn synchronize_owned(
             * 16.
             + 6.
     };
+    let plan = edit
+        .filter(|_| trial.is_none())
+        .and_then(super::Editor::planned_diameter);
+    // Keep the measured plan beside Try rebuild, even when the diameter
+    // field is several pages down. The trial readout takes its place.
+    let plan_height = if plan.is_some() { 36. } else { 0. };
     let extra = trial.iter().flatten().map(|s| line_height(s)).sum::<f32>()
-        + if views.is_some() { 60. } else { 0. }
-        + if plan.is_some() { 36. } else { 0. };
-    let scrolling = extra + content_height(&panel, width - 24.) > area.height as f32 - 84.;
+        + if views.is_some() { 60. } else { 0. };
+    let scrolling =
+        extra + content_height(&panel, width - 24.) > area.height as f32 - 84. - plan_height;
     let inner = width - 24. - if scrolling { 24. } else { 0. };
-    let height = (area.height as f32).min(content_height(&panel, inner) + extra + 84.);
+    let height =
+        (area.height as f32).min(content_height(&panel, inner) + extra + 84. + plan_height);
     #[cfg(feature = "experimental-ui-widgets")]
     let height = if interface_shell::dialogs::resized(world, state.root) {
         area.height as f32
     } else {
         height
     };
-    let body_height = height - 84.;
+    let body_height = height - 84. - plan_height;
     state.max_scroll = (content_height(&panel, inner) + extra - body_height).max(0.);
     state.scroll = state.scroll.min(state.max_scroll);
     let focus = world
@@ -473,7 +485,7 @@ fn synchronize_owned(
         world.entity_mut(root).add_child(body);
         body
     });
-    let mut body_node = node(12., 40., width - 24., body_height);
+    let mut body_node = node(12., 40. + plan_height, width - 24., body_height);
     body_node.overflow = Overflow::clip();
     if world.get::<Node>(body) != Some(&body_node) {
         world.entity_mut(body).insert(body_node);
@@ -577,32 +589,44 @@ fn synchronize_owned(
     }
     let mut y = 12.;
     if let Some((diameter, set)) = plan {
-        let mut use_plan = InterfaceControl::button(
-            panel.kind.group(),
-            if set {
-                format!("Ø{diameter} mm set · Try rebuild")
-            } else {
-                format!("Use Ø{diameter} mm from Measure")
-            },
-        );
-        use_plan.disabled = panel.busy || set;
-        widget(
-            world,
-            state,
-            &mut live_controls,
-            "use-hole-plan",
-            body,
-            camera,
-            use_plan,
-            node(0., y - state.scroll, inner, 30.),
-            FeatureCommand::Control {
-                form_id: panel.form_id,
-                action: FeatureControl::UseHolePlan,
-            },
-            theme,
-            &assets,
-        )?;
-        y += 36.;
+        let bounds = node(12., 45., inner, 30.);
+        if set {
+            label(
+                world,
+                state,
+                &mut live_labels,
+                "plan-set",
+                root,
+                camera,
+                &format!("Ø{diameter} mm set · Try rebuild"),
+                bounds,
+                theme,
+                &assets,
+                true,
+            );
+        } else {
+            let mut control = InterfaceControl::button(
+                panel.kind.group(),
+                format!("Use Ø{diameter} mm from Measure"),
+            );
+            control.disabled = panel.busy;
+            widget(
+                world,
+                state,
+                &mut live_controls,
+                "use-hole-plan",
+                root,
+                camera,
+                control,
+                bounds,
+                FeatureCommand::Control {
+                    form_id: panel.form_id,
+                    action: FeatureControl::UseHolePlan,
+                },
+                theme,
+                &assets,
+            )?;
+        }
     }
     if let Some(which) = views {
         use super::trial::View;
