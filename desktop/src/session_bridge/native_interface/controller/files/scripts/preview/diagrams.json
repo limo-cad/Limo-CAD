@@ -877,10 +877,10 @@
     "caption": "Compare both plate layouts"
   },
   "modifier": {
-    "base": "M39 28H281V104H39ZM195 65a18 18 0 1 0 36 0a18 18 0 1 0 -36 0",
-    "pick": "M175 16H248V115H175Z",
-    "result": "M175 28H248V104H175ZM175 48l20-20M175 67l39-39M175 85l25-25",
-    "caption": "Only the intersection receives the change"
+    "base": "M18 11H141V119H18ZM48 65a31.5 31.5 0 1 0 63 0a31.5 31.5 0 1 0 -63 0M179 11H302V119H179ZM209 65a31.5 31.5 0 1 0 63 0a31.5 31.5 0 1 0 -63 0",
+    "pick": "M69.5 55H89.5V75H69.5ZM260.5 55H280.5V75H260.5ZM147 65H173M165 57L173 65L165 73",
+    "result": "M272 55H280M273 60H280M273 65H280M273 70H280M272 75H280",
+    "caption": "In the hole → Across the wall"
   },
   "band": {
     "base": "M39 28H281V104H39Z",

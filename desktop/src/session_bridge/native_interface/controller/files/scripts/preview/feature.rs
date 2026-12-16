@@ -527,8 +527,10 @@ fn paint_scoped_hint(
         else {
             continue;
         };
-        if matches!(id, Offer::Illustrated("appearance"))
-            && matches!(binding.command, NativeCommand::BodyAppearance(..))
+        if (matches!(id, Offer::Illustrated("appearance"))
+            && matches!(binding.command, NativeCommand::BodyAppearance(..)))
+            || (matches!(binding.command, NativeCommand::PrintIntent(..))
+                && super::super::super::super::print_intent::local_zone_active(world))
         {
             continue;
         }

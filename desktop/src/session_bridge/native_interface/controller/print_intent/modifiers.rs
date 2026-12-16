@@ -1,5 +1,6 @@
 //! Local manufacturing zones share the Print Settings draft and document fence.
 use super::*;
+pub(super) mod zone_geometry;
 use crate::native_forms::{DimensionKind, MeasurementInput};
 use crate::native_viewport::{ViewportLineLayer, ViewportPreview, ViewportTriangleLayer};
 #[cfg(test)]
@@ -426,9 +427,12 @@ pub(super) fn synchronize_overlay(
         .unwrap_or_default();
     if state.modifier_scope {
         if let Some(draft) = &state.modifier_draft {
-            if let Ok(value) = draft.value(&state.draft, state.units) {
-                zones.retain(|m| m.id != value.id);
-                zones.push(value);
+            // A broken draft must not silently show its saved pose.
+            zones.retain(|m| m.id != draft.modifier.id);
+            if state.errors.is_empty() && state.error.is_none() {
+                if let Ok(value) = draft.value(&state.draft, state.units) {
+                    zones.push(value);
+                }
             }
         }
     }
@@ -685,6 +689,8 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
                 &format!("Modifier local offset {axis}"),
                 Field::Translation(i),
             ));
+        }
+        for (i, axis) in ["X", "Y", "Z"].into_iter().enumerate() {
             rows.push(field(
                 &format!("Modifier local rotation {axis}"),
                 Field::Rotation(i),
@@ -700,19 +706,13 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
         "Local modifier coordinates".into(),
         None,
         None,
-        Some(
-            "Centered shapes in source-body coordinates; every occurrence inherits the zone."
-                .into(),
-        ),
+        Some("Center in part axes. All copies share it.".into()),
     ));
     rows.push((
         "Local modifier preview meaning".into(),
         None,
         None,
-        Some(
-            "Requested translucent zones. Bambu preview checks actual material intersections."
-                .into(),
-        ),
+        Some("Check the affected layers in the slicer.".into()),
     ));
     rows
 }
