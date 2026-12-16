@@ -1,6 +1,5 @@
-//! Hypothetical straight, centered, axis-aligned elliptical sections.
-//! A positive gap on BOTH principal axes is necessary and sufficient for
-//! clearance in this special case. There is no interpolation between poses.
+//! Hypothetical centered, straight elliptical sections in fixed poses.
+//! Rotating just one oval can move the contact off both screen axes.
 use super::*;
 
 #[derive(Default)]
@@ -8,6 +7,7 @@ pub(super) struct Trial {
     pub(super) loss: String,
     pub(super) pair: usize,
     pub(super) turned: [bool; 2],
+    pub(super) tilted: [bool; 2],
     pub(super) checked: bool,
 }
 
@@ -16,16 +16,39 @@ pub(in super::super::super::super) struct Reading {
     pin: [f64; 2],
     guide: [f64; 2],
     pub gaps: [f64; 2],
+    pub slant: Option<f64>,
     pub name: &'static str,
     pub checked: bool,
 }
+// Along a unit direction u the squared width is u' M u. Centered
+// containment needs guide minus pin positive in every direction.
+// For a 45 degree pin the diagonal entries of its M are equal.
+// Evaluate actual widths on the smaller eigenvector of the difference.
+// Its sign decides containment, not the minimum wall-to-wall distance.
+fn tilted_gaps([a, b]: [f64; 2], [w, h]: [f64; 2]) -> ([f64; 2], f64) {
+    let scale = a.max(b).max(w).max(h);
+    let square_delta = |x: f64, y: f64| ((x - y) / scale) * (x / scale + y / scale);
+    let angle = (-square_delta(a, b)).atan2(square_delta(w, h)) / 2. + std::f64::consts::FRAC_PI_2;
+    let (s, c) = angle.sin_cos();
+    let k = std::f64::consts::FRAC_1_SQRT_2;
+    let pin = (a * ((c + s) * k)).hypot(b * ((s - c) * k));
+    let guide = (w * c).hypot(h * s);
+    let projected = (a * k).hypot(b * k);
+    (
+        [difference(w, projected), difference(h, projected)],
+        difference(guide, pin),
+    )
+}
+
 impl Reading {
+    pub(in super::super::super::super) fn deciding(self) -> f64 {
+        self.slant.unwrap_or_else(|| self.gaps[0].min(self.gaps[1]))
+    }
     fn result(self) -> &'static str {
         if !self.checked {
             return "?";
         }
-        let [a, b] = self.gaps;
-        match a.min(b).total_cmp(&0.) {
+        match self.deciding().total_cmp(&0.) {
             std::cmp::Ordering::Less => "Catch",
             std::cmp::Ordering::Equal => "Touch",
             std::cmp::Ordering::Greater => "Pass",
@@ -33,7 +56,18 @@ impl Reading {
     }
     fn note(self) -> String {
         let [a, b] = self.gaps.map(number);
-        if self.checked {
+        if let Some(gap) = self.slant {
+            if self.checked {
+                format!(
+                    "{} · {} at 45°\nAcross {a} · up {b}\nSlant gap {}",
+                    self.name,
+                    self.result(),
+                    number(gap)
+                )
+            } else {
+                format!("{} · Pin turned 45°\nCould it catch on a slant?", self.name)
+            }
+        } else if self.checked {
             format!("{} · {}\nGap across {a} · up {b}", self.name, self.result())
         } else {
             format!(
@@ -58,8 +92,17 @@ impl Trial {
             // Pin A and guide 2 begin wide. Pin B and guide 1 begin tall.
             let pin = axes((i < 2) ^ self.turned[i / 2], g.nominal.pin);
             let guide = axes(i % 2 == 1, g.nominal.hole);
-            let gaps = std::array::from_fn(|axis| difference(guide[axis], pin[axis]));
+            let (gaps, slant) = if self.tilted[i / 2] {
+                let (gaps, diagonal) = tilted_gaps(pin, guide);
+                (gaps, Some(diagonal))
+            } else {
+                (
+                    std::array::from_fn(|axis| difference(guide[axis], pin[axis])),
+                    None,
+                )
+            };
             Reading {
+                slant,
                 pin,
                 guide,
                 gaps,
@@ -159,7 +202,10 @@ pub(super) fn paint(
     match &cells {
         Ok(pairs) => {
             let now = pairs[trial.pair];
-            let side = (first - 165.).clamp(16., half - 10.);
+            let tilted = now.slant.is_some();
+            let note_h = if tilted && now.checked { 49. } else { 33. };
+            let space = first - 123. - note_h;
+            let side = (space - 8.).clamp(12., half - 10.);
             let max = g.nominal.pin.max(g.nominal.hole);
             for (col, key, label, dims, tint) in [
                 (
@@ -179,7 +225,12 @@ pub(super) fn paint(
             ] {
                 let start = col * (half + 6.);
                 let [a, b] = dims.map(number);
-                let caption = format!("{label}\n{a} × {b}");
+                let pin = col == 0.;
+                let caption = if pin && tilted {
+                    format!("{label} · 45°\n{a} × {b}")
+                } else {
+                    format!("{label}\n{a} × {b}")
+                };
                 widgets.text(
                     world,
                     camera,
@@ -195,7 +246,7 @@ pub(super) fn paint(
                 let mut disk = |key: &str, size: f32, color, layer| {
                     let circle = area(
                         start + (half - size) * 0.5,
-                        122. + (first - 156. - size) * 0.5,
+                        122. + (space - size) * 0.5,
                         size,
                         size,
                     );
@@ -211,7 +262,16 @@ pub(super) fn paint(
                         layer,
                     );
                     if let Some(id) = widgets.entity(key) {
-                        let transform = bevy::ui::UiTransform { scale, ..default() };
+                        let rotation = if pin && tilted {
+                            bevy::math::Rot2::degrees(-45.)
+                        } else {
+                            bevy::math::Rot2::IDENTITY
+                        };
+                        let transform = bevy::ui::UiTransform {
+                            scale,
+                            rotation,
+                            ..default()
+                        };
                         if world.get::<bevy::ui::UiTransform>(id) != Some(&transform) {
                             world.entity_mut(id).insert(transform);
                         }
@@ -228,7 +288,7 @@ pub(super) fn paint(
                 world,
                 camera,
                 "oval-reading",
-                area(0., first - 33., width, 33.),
+                area(0., first - note_h, width, note_h),
                 &now.note(),
                 font,
                 z,
@@ -307,14 +367,25 @@ pub(super) fn paint(
         first + 96.,
         false,
     )?;
-    widgets.text(
-        world,
-        camera,
-        "oval-units",
-        area(half + 6., first + 96., half, 29.),
-        "Width × height",
-        10.,
-        z,
-    );
+    let tilted = trial.tilted[trial.pair / 2];
+    let (label, caption) = if tilted {
+        (
+            format!("Undo 45 degree turn of pin {pin}"),
+            format!("Undo {pin} 45°"),
+        )
+    } else {
+        (
+            format!("Turn pin {pin} by 45 degrees"),
+            format!("Turn {pin} 45°"),
+        )
+    };
+    button(
+        Action::Tilt,
+        &label,
+        &caption,
+        1.,
+        first + 96.,
+        cells.is_err(),
+    )?;
     Ok(())
 }

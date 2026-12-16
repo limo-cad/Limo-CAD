@@ -436,6 +436,9 @@
       "oval pin",
       "deformed hole",
       "pin sticks when turned",
+      "diagonal fit",
+      "oval at 45 degrees",
+      "width and height fit",
       "two opposite catches",
       "crossed catches",
       "flattened print",
@@ -444,13 +447,13 @@
     "practice": "C3n",
     "group": "Solid",
     "title": "Why does a pin fit after a turn?",
-    "goal": "Test one possible explanation for two opposite catches. Start with the measured hole and the pin size. Try straight, centered ovals in two poses.",
+    "goal": "Test one possible explanation for two opposite catches. Start with the measured hole and the pin size. Try straight, centered ovals at different angles.",
     "steps": [
       "Measure the inner rim of FitCoupon. In Pin gap enter 6 mm and zero for both tolerances. Check gaps → Swaps → Try a rule → Try ovals.",
       "Remove 0.4 mm from one axis of every part. Compare A with guide 1. The pin is 6 × 5.6 mm. The opening is 5.9 × 6.3. Which direction catches?",
       "Choose Check four. A catches in 1 and B catches in 2. Both other pairs clear. Pick a pair to read both gaps. A minus means the pin sticks out."
     ],
-    "fix": "Clear the field for round parts. Use less than either diameter. These are invented shapes. Rules returns to your practice choices without changing reports.",
+    "fix": "Clear the loss for round parts. Try 0.50 mm and turn A 45°. A can catch in 1 on a slant even when width and height clear. Undo A 45° resets that turn.",
     "change": "Turn A 90°. The guides and pin B stay still. Which catches move? What if you use 0.30 mm instead of 0.40?",
     "answer": "At 0.40 mm loss A now clears 1 and catches in 2. B still catches in 2. At 0.30 mm those catches become contact. Check real prints with an adult.",
     "art": "measure_ovals"

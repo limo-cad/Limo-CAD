@@ -19,6 +19,7 @@ pub(crate) enum Action {
     Ovals,
     Shorten,
     Rotate,
+    Tilt,
     Solve,
     UseSizes,
     Predict(Option<Guess>),
@@ -454,6 +455,11 @@ pub(super) fn act(
             b.oval.checked = false;
         }
         (Page::Ovals, Action::Try(i @ 0..=3)) => b.oval.pair = i,
+        (Page::Ovals, Action::Tilt) => {
+            let tilted = &mut b.oval.tilted[b.oval.pair / 2];
+            *tilted = !*tilted;
+            b.oval.checked = false;
+        }
         (Page::Ovals, Action::Rotate) => {
             let turned = &mut b.oval.turned[b.oval.pair / 2];
             *turned = !*turned;

@@ -660,7 +660,14 @@ pub(crate) fn synchronize(
         let switcher = tabs.len() > 1;
         // In the narrowest strip, use the arrow slots for the complete list.
         let beside = switcher && room >= 152.;
-        let inset = if beside { 44. } else { 0. };
+        let compact_switcher = beside && room < 244. && tabs.len() < 10;
+        let inset = if compact_switcher {
+            34.
+        } else if beside {
+            44.
+        } else {
+            0.
+        };
         let room = room - inset;
         // Keep both working and trial tabs when the switcher is the
         // only reason their full captions no longer fit side by side.
@@ -802,9 +809,9 @@ pub(crate) fn synchronize(
                 &assets,
                 "open-documents".into(),
                 t("file.openDocuments").into(),
-                Some(&format!("{}  ▾", tabs.len())),
+                Some(&format!("{} ▾", tabs.len())),
                 FileCommand::Documents(None),
-                node(x, 0., 42., 28.),
+                node(x, 0., if compact_switcher { 32. } else { 42. }, 28.),
                 menu_scope,
                 65,
                 None,
