@@ -699,7 +699,7 @@
       "action": "Close my answer. Clear the picks, turn the part over and look for the other end. A circle could be the edge of a floor."
     },
     "trial_pair": {
-      "title": "What moved in this trial?",
+      "title": "What changed in this trial?",
       "observation": "{field} was {disk} when you made the trial. It’s {work} here now. I checked one setting.",
       "action": "Point to something that should stay the same. Measure it too. Would either result change your choice?"
     },

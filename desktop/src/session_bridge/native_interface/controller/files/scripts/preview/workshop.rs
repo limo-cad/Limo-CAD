@@ -1243,8 +1243,9 @@ fn read_step(
         top
     } else if rods {
         let top = bottom - 114.;
-        rod_orders::paint(world, widgets, camera, [left, top, width], i, step)?;
-        top
+        let band = if h >= 306. { 62. } else { 0. };
+        rod_orders::paint(world, widgets, camera, [left, top, width, band], i, step)?;
+        top - band
     } else if trays {
         let top = bottom - 114.;
         trays::paint(world, widgets, camera, [left, top, width], i, step)?;
