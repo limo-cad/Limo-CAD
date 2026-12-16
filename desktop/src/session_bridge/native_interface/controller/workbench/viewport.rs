@@ -58,12 +58,16 @@ pub(super) fn synchronize(
     } else {
         // On a short canvas the tall dial covers the joint being inspected.
         // Move the view buttons alongside the same full-size drag target.
-        let wide = height < 620. && width - side >= 280.;
+        let gate = super::super::measure::right_gate(world, width);
+        let free = width - side - gate.map_or(0., |w| w + 12.);
+        let wide = height < 620. && free >= 280.;
         let (dial_width, dial_height) = if wide { (252., 84.) } else { (132., 174.) };
         // The local print editor and its answer use opposite sides.
         // Keep the entire dial, including its drag target, off the text.
         let x = if print_intent::local_zone_active(world) && annie::answering_pick(world) {
             (width - dial_width - print_intent::answer_width(width, side) - 6.).max(side)
+        } else if let Some(w) = gate {
+            (width - w - dial_width - 20.).max(side)
         } else {
             width - dial_width - 12.
         };

@@ -72,6 +72,7 @@ pub(super) fn paint(
     let y = (height - 438.).clamp(38., 128.);
     let h = match state.fit.as_ref() {
         Some(study) => study.height(height - y - 72.),
+        None if state.gate.is_some() => (workbench::navigation_top(height) - y - 6.).max(260.),
         None if state.turn.is_some() => (height - y - 72.).clamp(260., 420.),
         None => (height - y - 72.).max(260.),
     };

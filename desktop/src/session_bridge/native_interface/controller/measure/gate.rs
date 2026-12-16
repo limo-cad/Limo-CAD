@@ -3,9 +3,18 @@
 //! This never changes the placement or the camera.
 use super::*;
 use limo_cad_interface::ControlInput;
+#[path = "gate_compare.rs"]
+mod compare;
 #[path = "gate_turn.rs"]
 mod inside;
+pub(super) use compare::best;
+use compare::{comparison, routes};
 pub(super) use inside::Turn as GateTurn;
+pub(in super::super) struct Choice {
+    pub pass: Pass,
+    pub axes: [&'static str; 2],
+    pub ties: usize,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -13,6 +22,8 @@ pub(crate) enum Action {
     Along(usize),
     Inside(Option<inside::Pose>),
     Roll,
+    Compare,
+    Select(usize),
     Set(usize),
     Check,
     Back,
@@ -22,6 +33,7 @@ pub(crate) enum Action {
 pub(super) struct Gate {
     axis: usize,
     rolled: bool,
+    comparing: bool,
     pose: Option<inside::Pose>,
     fields: [String; 2],
     checked: bool,
@@ -74,13 +86,16 @@ pub(super) fn size(state: &State) -> Option<[f64; 3]> {
         .filter(|dims| dims.iter().all(|d| d.is_finite() && *d > 0.))
 }
 
+fn axes(axis: usize, rolled: bool) -> [usize; 2] {
+    let mut axes = [[1, 2], [0, 2], [0, 1]][axis];
+    if rolled {
+        axes.reverse();
+    }
+    axes
+}
 impl Gate {
     fn axes(&self) -> [usize; 2] {
-        let mut axes = [[1, 2], [0, 2], [0, 1]][self.axis];
-        if self.rolled {
-            axes.reverse();
-        }
-        axes
+        axes(self.axis, self.rolled)
     }
     fn trial(&self, dims: [f64; 3]) -> Option<Pass> {
         let parse = |s: &str| fit::dimension(s).filter(|v| *v > 0.);
@@ -117,7 +132,7 @@ impl Gate {
         self.pose.is_some()
     }
     pub(super) fn leave_turn(&mut self) -> bool {
-        self.pose.take().is_some()
+        std::mem::take(&mut self.comparing) || self.pose.take().is_some()
     }
     pub(super) fn turning(&self, pass: Pass) -> Option<GateTurn> {
         self.pose.map(|t| t.check(pass))
@@ -130,7 +145,7 @@ pub(super) fn result(state: &State) -> Option<Pass> {
     state
         .gate
         .as_ref()
-        .filter(|g| g.checked)?
+        .filter(|g| g.checked && !g.comparing)?
         .trial(size(state)?)
 }
 
@@ -146,6 +161,15 @@ pub(super) fn act(
     } else {
         let g = state.gate.as_mut().ok_or("Open Gate first")?;
         match action {
+            Action::Compare if activate && g.checked && g.pose.is_none() => {
+                g.comparing = !g.comparing
+            }
+            Action::Select(i @ 0..=5) if activate && g.comparing => {
+                g.axis = i / 2;
+                g.rolled = i % 2 == 1;
+                g.comparing = false;
+            }
+            _ if g.comparing => return Err("Pick a row or go back to change the opening.".into()),
             Action::Inside(pose) if activate && g.checked => g.pose = pose,
             _ if g.pose.is_some() => return Err("Go back to change the gate size.".into()),
             Action::Set(i @ 0..=1) => {
@@ -178,6 +202,19 @@ pub(super) fn act(
 pub(super) fn caption(state: &State) -> Option<String> {
     let gate = state.gate.as_ref()?;
     let dims = size(state)?;
+    if gate.comparing {
+        let pass = gate.trial(dims)?;
+        return Some(format!(
+            "Straight passes through {} × {} mm\n{}",
+            fit::number(pass.opening[0]),
+            fit::number(pass.opening[1]),
+            routes(dims, pass.opening)
+                .iter()
+                .map(|r| r.describe())
+                .collect::<Vec<_>>()
+                .join("\n")
+        ));
+    }
     if let Some(turn) = gate.trial(dims).and_then(|p| gate.turning(p)) {
         return Some(format!(
             "Box turning inside gate · Travel {}\n{}",
@@ -381,6 +418,9 @@ pub(super) fn paint(
     if let (Some(pass), Some(pose)) = (shown, gate.pose) {
         return inside::paint(world, camera, state, [x, y, w, h], pass, pose);
     }
+    if gate.comparing {
+        return comparison(world, camera, state, [x, y, w, h], dims);
+    }
     let [a, b] = gate.axes();
     let widgets = &mut state.widgets;
     let z = MEASURE_CONTENT;
@@ -473,6 +513,8 @@ pub(super) fn paint(
     );
 
     let mut space = (h - 244.).min(200.);
+    let tight = h < 318.;
+    let action_top = if tight { h - 98. } else { h - 116. };
     if shown.is_some() {
         let caption = "Turn inside";
         let ctrl =
@@ -484,12 +526,24 @@ pub(super) fn paint(
             ctrl,
             Some(caption),
             command(Action::Inside(Some(inside::Pose::Start))),
-            box_at(0., (h - 116.).max(147.), inner),
+            box_at(0., action_top, (inner - 4.) / 2.),
             None,
             z,
         )?;
         interface_shell::caption_size(world, e, font);
-        space = space.min(h - 278.);
+        let e = widgets.button(
+            world,
+            camera,
+            "gate-all",
+            InterfaceControl::button("solid/measure", "Compare six straight passes"),
+            Some("Six ways"),
+            command(Action::Compare),
+            box_at((inner + 4.) / 2., action_top, (inner - 4.) / 2.),
+            None,
+            z,
+        )?;
+        interface_shell::caption_size(world, e, font);
+        space = space.min(action_top - 158.);
     }
     if space >= 40. {
         draw_gate(
@@ -507,7 +561,12 @@ pub(super) fn paint(
         world,
         camera,
         "gate-decision",
-        area(0., h - 83., inner, 42.),
+        area(
+            0.,
+            if tight { h - 69. } else { h - 83. },
+            inner,
+            if tight { 32. } else { 42. },
+        ),
         &message,
         font,
         z,

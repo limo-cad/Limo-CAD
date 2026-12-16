@@ -1817,6 +1817,35 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                 cards: [position, why, all].map(|key| card(key, None, vars)),
             }
         }
+        measure::FitQuestion::Best(order) => {
+            let p = order.pass;
+            let n = measure::gate_number;
+            let vars = &[
+                ("{axis}", p.along.to_string()),
+                ("{width}", order.axes[0].to_string()),
+                ("{height}", order.axes[1].to_string()),
+                ("{gap}", n(p.limit().abs())),
+                ("{ties}", order.ties.to_string()),
+                ("{w}", n(p.body[0])),
+                ("{h}", n(p.body[1])),
+            ];
+            let best = if p.clears() {
+                "routes_clear"
+            } else if p.blocked() {
+                "routes_miss"
+            } else {
+                "routes_touch"
+            };
+            let why = if order.ties > 1 {
+                "routes_tie"
+            } else {
+                "routes_one"
+            };
+            FitAdvice {
+                labels: ["Which way?", "Why?", "What else?"],
+                cards: [best, why, "routes_next"].map(|key| card(key, None, vars)),
+            }
+        }
         measure::FitQuestion::Gate(pass) => FitAdvice {
             labels: ["This pass", "Roll first?", "What else?"],
             cards: gate_advice(pass),
