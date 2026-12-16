@@ -153,6 +153,8 @@
     "saveAs": "Save As…",
     "savedCopy": "Open saved copy",
     "savedCopyName": "Copy",
+    "duplicateCurrent": "Duplicate current",
+    "currentCopyName": "Trial",
     "rename": "Rename Project…",
     "renamePrompt": "Project name",
     "renameHint": "Double-click to rename project",

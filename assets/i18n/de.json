@@ -153,6 +153,8 @@
     "saveAs": "Speichern unter…",
     "savedCopy": "Gespeicherte Kopie öffnen",
     "savedCopyName": "Kopie",
+    "duplicateCurrent": "Aktuellen Entwurf duplizieren",
+    "currentCopyName": "Versuch",
     "rename": "Projekt umbenennen…",
     "renamePrompt": "Projektname",
     "renameHint": "Doppelklicken, um das Projekt umzubenennen",
