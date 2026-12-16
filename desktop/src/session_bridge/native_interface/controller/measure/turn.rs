@@ -21,6 +21,7 @@ pub(crate) enum Action {
 #[derive(Clone, Copy)]
 pub(super) struct Turn {
     centers: [DVec3; 3],
+    bores: [f64; 3],
     count: usize,
     third: Option<limo_cad_core::EdgeId>,
     tracing: Option<usize>,
@@ -36,13 +37,14 @@ pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
     let mut turn = state.turn;
     match (action, &mut turn) {
         (Action::Open, None) if state.filter == "rim" && fit::pair_candidate(state) => {
-            let Ok([a, b, axis]) = fit::arm(world, &state.selections) else {
+            let Ok(([a, b, axis], [d1, d2])) = fit::arm(world, &state.selections) else {
                 world.resource_mut::<State>().message =
                     "Use two through holes on one flat side.".into();
                 return Ok(());
             };
             turn = Some(Turn {
                 centers: [a, b, b],
+                bores: [d1, d2, d2],
                 count: 2,
                 third: None,
                 tracing: None,
@@ -105,15 +107,16 @@ pub(super) fn add(world: &mut World, pick: Option<MeasurementSelection>) {
         let [a, b] = state.selections.as_slice() else {
             return None;
         };
-        let [_, p, _] = fit::arm(world, &[a.clone(), other.clone()]).ok()?;
+        let ([_, p, _], [_, bore]) = fit::arm(world, &[a.clone(), other.clone()]).ok()?;
         let MeasurementTarget::Edge { edge_id } = other.target else {
             return None;
         };
         fit::arm(world, &[b.clone(), other]).ok()?;
-        Some((p, edge_id))
+        Some((p, edge_id, bore))
     });
     let mut state = world.resource_mut::<State>();
-    if let Some((p, id)) = point {
+    if let Some((p, id, bore)) = point {
+        t.bores[2] = bore;
         t.third = Some(id);
         t.centers[2] = p;
         t.count = 3;

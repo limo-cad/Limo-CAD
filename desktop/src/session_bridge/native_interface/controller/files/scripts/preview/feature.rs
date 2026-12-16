@@ -594,6 +594,17 @@ fn paint_scoped_hint(
                             .is_some_and(|e| e.to_bits() == key.0)
                     }))
         });
+        // When Measure closes over a Creative comparison, the pointer
+        // can land on the Browser and obscure the pivot. Keep deliberate
+        // keyboard help available while the two designs are on offer.
+        if in_browser
+            && !keyboard
+            && world
+                .get_resource::<super::super::super::super::annie_creative::Mode>()
+                .is_some_and(|mode| mode.enabled)
+        {
+            continue;
+        }
         let hovered = point.is_some_and(|p| {
             keep_hint(
                 p,

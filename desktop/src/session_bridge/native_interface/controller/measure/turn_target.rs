@@ -22,6 +22,7 @@ pub(in super::super) struct Target {
 #[derive(Clone, PartialEq)]
 pub(in super::super::super) struct Comparison {
     pub radius_mm: f64,
+    pub bores_mm: [f64; 2],
     pub limits_mm: [f64; 2],
     pub mark: usize,
     pub pivot: usize,
@@ -75,6 +76,7 @@ impl Target {
             .then_some(degrees);
         Some(Comparison {
             radius_mm: radius,
+            bores_mm: [t.bores[t.pivot], t.bores[self.moving]],
             limits_mm: [lo, hi],
             stop,
             prior_stop: self.prior_stop,
