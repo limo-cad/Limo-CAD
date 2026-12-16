@@ -14,6 +14,8 @@ pub(super) mod coupons;
 pub(super) mod covers;
 #[path = "annie_drive.rs"]
 pub(super) mod drive;
+#[path = "annie_lids.rs"]
+pub(super) mod lids;
 #[path = "annie_links.rs"]
 pub(super) mod links;
 #[path = "annie_pins.rs"]
@@ -31,6 +33,7 @@ pub(super) enum Brief {
     Coupons(coupons::Plan),
     Covers(covers::Plan),
     Links(links::Plan),
+    Lids(lids::Plan),
     Clearance(clearance::Plan),
     Cam(order::Cam),
     Drive(drive::Brief),
@@ -286,6 +289,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             Brief::Coupons(plan) => return plan.studies(),
             Brief::Covers(plan) => return plan.studies(),
             Brief::Links(plan) => return plan.studies(),
+            Brief::Lids(plan) => return plan.studies(),
             Brief::Clearance(plan) => return plan.studies(snapshot),
             Brief::Wheel(_) => {}
         }
@@ -556,6 +560,10 @@ pub(super) fn submit(
     }
     start(world, receipt, Brief::Wheel(order));
     Ok(json!({"creative":true,"wheel_order":true}))
+}
+
+pub(super) fn plan_lids(world: &mut World, receipt: DocumentReceipt, plan: lids::Plan) {
+    start(world, receipt, Brief::Lids(plan));
 }
 
 pub(super) fn plan_links(world: &mut World, receipt: DocumentReceipt, plan: links::Plan) {

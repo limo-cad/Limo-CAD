@@ -479,6 +479,19 @@ impl Study {
         self.fields.each_ref().map(|s| dimension(s))
     }
 
+    pub(super) fn lid_plan(&self) -> Option<annie_creative::lids::Plan> {
+        let Target::Two(holes) = self.target else {
+            return None;
+        };
+        if !self.revealed {
+            return None;
+        }
+        let inputs = self.inputs();
+        holes.check(inputs, self.fixed).ok()?;
+        let [pin, pitch, gap] = inputs;
+        annie_creative::lids::Plan::from_pair(holes.spacing, holes.radii, pin?, pitch?, gap?)
+    }
+
     fn ready(&self) -> bool {
         match self.target {
             Target::Two(holes) => holes.check(self.inputs(), self.fixed).is_ok(),
@@ -760,6 +773,24 @@ pub(super) fn paint(
         }
         Ok(values) => values,
     };
+    let ideas = compare
+        && annie_cloud::enabled(world)
+        && study.lid_plan().is_some()
+        && title.chars().count() <= 22;
+    if ideas {
+        let e = widgets.button(
+            world,
+            camera,
+            "pin-ideas",
+            InterfaceControl::button("solid/measure", "Compare two editable lid layouts locally"),
+            Some("Lid ideas"),
+            NativeCommand::Measure(state.generation, Command::LidIdeas),
+            box_at(w - 84., 37., 74., 24.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    }
     let offer_rule = !rule && !study.two() && study.revealed;
     if offer_rule {
         let e = widgets.button(
@@ -815,7 +846,7 @@ pub(super) fn paint(
         world,
         camera,
         "pin-rim",
-        if offer_rule {
+        if offer_rule || ideas {
             chrome::rect(x + 10., y + 41., w - 98., 19.)
         } else {
             row(41., 19.)
