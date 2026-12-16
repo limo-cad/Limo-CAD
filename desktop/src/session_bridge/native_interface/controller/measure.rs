@@ -862,6 +862,9 @@ pub(crate) fn reduce(
                 return fit::act(world, *command, &action.control.input);
             }
             if let Command::Turn(op) = command {
+                if !super::super::is_activation(&action.control.input) {
+                    return Err("Activate a Turn control".into());
+                }
                 turn::act(world, *op)?;
                 return Ok(json!({"handled":true}));
             }
@@ -915,6 +918,9 @@ pub(crate) fn reduce(
                 })?;
                 world.resource_mut::<State>().message = "Measurement copied".into();
                 return Ok(json!({"copied":true}));
+            }
+            if *command == Command::Clear && state.turn.is_some() {
+                turn::restore(world, &action.context)?;
             }
             let mut state = world.resource_mut::<State>();
             match command {
@@ -1475,7 +1481,9 @@ pub(super) fn depth_guide(
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
 pub(super) use gate::{draw_gate, Pass};
+pub(super) use turn::Travel;
 pub(super) enum FitQuestion {
+    Turn(Travel),
     Gate(Pass),
     Swaps(Comparison),
     Depth(Insertion),
@@ -1495,6 +1503,9 @@ pub(super) fn fit_question(
         || state.revision != revision
     {
         return None;
+    }
+    if let Some(turn) = state.turn {
+        return Some(FitQuestion::Turn(turn.travel()));
     }
     if let Some(pass) = gate::result(state) {
         return Some(FitQuestion::Gate(pass));
@@ -1697,6 +1708,7 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
     if !active(world) {
         return Ok(false);
     }
+    turn::restore(world, owner)?;
     let mut state = world.resource_mut::<State>();
     if state.gate.take().is_some()
         || state.turn.take().is_some()
