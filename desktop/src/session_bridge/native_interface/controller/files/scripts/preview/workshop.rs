@@ -1067,12 +1067,7 @@ fn read_step(
         && world.resource::<Library>().link.available(step, 0);
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
     let contact = if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
-        world
-            .get_resource::<NativeRenderedDocument>()
-            .and_then(|d| {
-                super::super::super::super::print_intent::zone_question(world, &d.owner, d.revision)
-            })
-            .map(|reading| format!("This zone\n{}", reading.caption()))
+        super::super::super::super::print_intent::workshop_zone(world)
     } else if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
         foot_question(world, step)
     } else {

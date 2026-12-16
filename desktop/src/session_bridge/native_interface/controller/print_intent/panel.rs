@@ -13,12 +13,7 @@ pub(super) fn paint(
     let local = state.modifier_scope;
     // Dock beside the model. A 470-unit card over the center can hide
     // the entire zone and leave just two fields at high display scales.
-    let w = if local {
-        (width * 0.36).clamp(300., 366.)
-    } else {
-        470.
-    }
-    .min(width);
+    let w = if local { zone_width(width) } else { 470. }.min(width);
     let x = if local {
         8.
     } else {
