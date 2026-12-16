@@ -1826,6 +1826,22 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                 ("{height}", order.axes[1].to_string()),
                 ("{gap}", n(p.limit().abs())),
                 ("{ties}", order.ties.to_string()),
+                (
+                    "{span}",
+                    n(if p.spare()[0] <= p.spare()[1] {
+                        p.body[0]
+                    } else {
+                        p.body[1]
+                    }),
+                ),
+                (
+                    "{limit}",
+                    n(if p.spare()[0] <= p.spare()[1] {
+                        p.opening[0]
+                    } else {
+                        p.opening[1]
+                    }),
+                ),
                 ("{w}", n(p.body[0])),
                 ("{h}", n(p.body[1])),
             ];
@@ -1836,7 +1852,9 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             } else {
                 "routes_touch"
             };
-            let why = if order.ties > 1 {
+            let why = if order.ties > 1 && p.blocked() {
+                "routes_tie_miss"
+            } else if order.ties > 1 {
                 "routes_tie"
             } else {
                 "routes_one"

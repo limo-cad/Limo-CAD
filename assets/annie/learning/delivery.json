@@ -43,5 +43,14 @@
   "missing": "Check the end with Measure.",
   "clears": "Least room   {d} mm total",
   "stops": "Short by {d} mm",
-  "tight": "No clear gap"
+  "tight": "No clear gap",
+  "measured": "My part",
+  "kit": "Kit part",
+  "box_end": "My box   {w} × {h} mm",
+  "read": "Close the book. Measure one whole body. Keep Measure open and return to My part.",
+  "live": [
+    "Send your measured box along X. Flat puts Y across and Z up. Point to the side that might catch. Try each pose. What if we turn the gate?",
+    "Your measured box travels along X. Choose a gate before trying either pose. Would the larger area help? Test both. Can you change just one size?"
+  ],
+  "resume": ["Kit steps", "Kit answer"]
 }

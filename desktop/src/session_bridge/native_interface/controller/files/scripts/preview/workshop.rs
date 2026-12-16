@@ -486,7 +486,8 @@ pub(super) fn choose(
                     }
                     "F1d" => (1..=5).contains(&step) && (1..=3).contains(&n),
                     "A2m" if step == 5 => rod_orders::available(world.resource::<Library>().pad, n),
-                    "A2m" | "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
+                    "A2" => matches!(step, 0 | 4) && delivery::available(world, n),
+                    "A2m" | "C3i" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
                     "C2f" => matches!((step, n), (4, 0..=1) | (5, 0..=2)),
@@ -1187,6 +1188,8 @@ fn read_step(
     let prompt = &STEPS[sheet(i)?.key][step];
     let message = if let Some(text) = &order {
         text
+    } else if delivery && delivery::using_measure(world) {
+        delivery::prompt(step)
     } else if guides {
         growth::message(step, world.resource::<Library>().growth, prompt)
     } else {
@@ -1349,6 +1352,11 @@ fn read_step(
         "New problem",
         "See answer",
     ][next];
+    let caption = if delivery && delivery::using_measure(world) {
+        delivery::next(step)
+    } else {
+        caption
+    };
     let advance = button(
         world,
         widgets,

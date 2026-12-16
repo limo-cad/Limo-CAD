@@ -1944,6 +1944,11 @@
       "observation": "Along {axis} with {width} across and {height} up, at least one side is right at its limit.",
       "action": "No row gives a positive gap both ways. What could rub if a part is a little big?"
     },
+    "routes_tie_miss": {
+      "title": "{ties} ways tie and still miss",
+      "observation": "Each misses by about {gap} mm. One puts {span} mm across a {limit} mm space.",
+      "action": "Add {gap} mm there. How much room is left?"
+    },
     "routes_tie": {
       "title": "A tie between {ties} rows",
       "observation": "I compared the smaller gap in each row. More than one row has the same best result within the check’s precision.",

@@ -23,6 +23,12 @@ struct Notes {
     clears: String,
     stops: String,
     tight: String,
+    measured: String,
+    kit: String,
+    read: String,
+    live: [String; 2],
+    resume: [String; 2],
+    box_end: String,
 }
 static NOTES: LazyLock<Notes> = LazyLock::new(|| {
     serde_json::from_str(include_str!(concat!(
@@ -53,8 +59,24 @@ static ENDS: LazyLock<[Option<[f64; 2]>; 2]> =
     LazyLock::new(|| NOTES.jobs.each_ref().map(|job| end(&job.part)));
 
 fn pair(text: &str, [w, h]: [f64; 2]) -> String {
-    text.replace("{w}", &w.to_string())
-        .replace("{h}", &h.to_string())
+    text.replace("{w}", &measure::gate_number(w))
+        .replace("{h}", &measure::gate_number(h))
+}
+
+// Each source has two gates with three states each (predict, flat, roll).
+// Keep only the choice. All geometry comes from the current measurement.
+const LIVE: usize = 6;
+pub(super) fn using_measure(world: &World) -> bool {
+    world.resource::<Library>().pad >= LIVE
+}
+pub(super) fn available(world: &World, n: usize) -> bool {
+    n < LIVE || (n < 2 * LIVE && (n.is_multiple_of(3) || measure::workshop_end(world).is_some()))
+}
+pub(super) fn prompt(step: usize) -> &'static str {
+    &NOTES.live[usize::from(step == 4)]
+}
+pub(super) fn next(step: usize) -> &'static str {
+    &NOTES.resume[usize::from(step == 4)]
 }
 
 pub(super) fn paint(
@@ -68,11 +90,18 @@ pub(super) fn paint(
     let index = usize::from(step == 4);
     let job = &NOTES.jobs[index];
     let state = world.resource::<Library>().pad;
-    let (gate, pose) = (state / 3, state % 3);
+    let live = using_measure(world);
+    let offset = if live { LIVE } else { 0 };
+    let (gate, pose) = ((state - offset) / 3, state % 3);
+    let end = if live {
+        measure::workshop_end(world)
+    } else {
+        ENDS[index]
+    };
     let opening = job.gates[gate];
     let mut message = pair(&NOTES.opening, opening);
     message.push('\n');
-    if let Some(body) = ENDS[index] {
+    if let Some(body) = end {
         let flat = measure::Pass {
             along: "X",
             body,
@@ -89,7 +118,10 @@ pub(super) fn paint(
             picked.then_some(opening),
             62,
         );
-        message.push_str(&pair(&NOTES.end, pass.body));
+        message.push_str(&pair(
+            if live { &NOTES.box_end } else { &NOTES.end },
+            pass.body,
+        ));
         message.push('\n');
         let line = if !picked {
             &NOTES.request
@@ -102,26 +134,38 @@ pub(super) fn paint(
         };
         message.push_str(&line.replace("{d}", &measure::gate_number(pass.limit().abs())));
     } else {
-        message.push_str(&NOTES.missing);
+        message.push_str(if live { &NOTES.read } else { &NOTES.missing });
     }
     widgets.text(
         world,
         camera,
         "delivery-note",
-        rect(x + 100., top + 4., w - 100., 72.),
+        if end.is_some() {
+            rect(x + 100., top + 4., w - 100., 72.)
+        } else {
+            rect(x + 4., top + 4., w - 8., 72.)
+        },
         &message,
         12.,
         62,
     );
-    let col = (w + 4.) / 3.;
+    let col = (w + 4.) / 4.;
     for (slot, (text, n)) in [
-        (&NOTES.flat, gate * 3 + 1),
-        (&NOTES.roll, gate * 3 + 2),
-        (&job.switch[gate], (1 - gate) * 3 + pose),
+        (&NOTES.flat, offset + gate * 3 + 1),
+        (&NOTES.roll, offset + gate * 3 + 2),
+        // A new gate or body is another chance to predict.
+        (&job.switch[gate], offset + (1 - gate) * 3),
+        (
+            if live { &NOTES.kit } else { &NOTES.measured },
+            LIVE - offset + gate * 3,
+        ),
     ]
     .into_iter()
     .enumerate()
     {
+        if end.is_none() && slot < 2 {
+            continue;
+        }
         let b = button(
             world,
             widgets,
@@ -130,7 +174,7 @@ pub(super) fn paint(
             Choice::Pad(sheet, step, n),
             rect(x + col * slot as f32, top + 81., col - 4., 28.),
         )?;
-        interface_shell::caption_size(world, b, 12.);
+        interface_shell::caption_size(world, b, if w < 339. { 11. } else { 12. });
     }
     Ok(())
 }
