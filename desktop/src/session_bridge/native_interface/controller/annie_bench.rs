@@ -276,6 +276,7 @@ pub(super) struct Answers {
     sketch_size: Option<(u64, crate::native_editor::SizeReading)>,
     joint: Option<assembly::joint::PoseQuestion>,
     placement: Option<assembly::PlacementReading>,
+    returned: Option<body_appearance::received::Reading>,
     pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -2074,6 +2075,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         sketch_size: crate::native_editor::size_question(world, &receipt.owner, receipt.revision),
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         placement: assembly::placement_reading(world),
+        returned: body_appearance::received::question(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             if let annie_creative::Brief::Hinge(_) = annie_creative::motion_brief(&s)? {
@@ -2234,6 +2236,12 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             advice.cards[2] = card(key, None, &values);
         }
         result.fit = Some(advice);
+        result.sweep = None;
+        result.plan = None;
+        return result;
+    }
+    if let Some(r) = result.returned {
+        result.fit = Some(exchange_advice(r));
         result.sweep = None;
         result.plan = None;
         return result;
@@ -2755,6 +2763,60 @@ pub(super) fn answering_joint(world: &World) -> bool {
         .is_some_and(|s| s.answers.joint.is_some())
 }
 
+fn exchange_advice(r: body_appearance::received::Reading) -> FitAdvice {
+    use body_appearance::received::Sample;
+    let coord = |v: f64| {
+        if v.abs() < 0.0000005 {
+            "0".to_owned()
+        } else {
+            mm(v)
+        }
+    };
+    let mut vars = vec![
+        ("{index}", (r.index + 1).to_string()),
+        ("{count}", r.count.to_string()),
+    ];
+    let (description, what, why) = match r.sample {
+        Sample::Ends([a, b]) => {
+            let delta = (b - a).abs();
+            vars.extend([
+                ("{span}", coord(a.distance(b))),
+                ("{dx}", coord(delta.x)),
+                ("{dy}", coord(delta.y)),
+                ("{dz}", coord(delta.z)),
+            ]);
+            ("Point gap", "sent_edge", "sent_span")
+        }
+        Sample::Rim {
+            centre, diameter, ..
+        } => {
+            vars.extend([
+                ("{dia}", coord(diameter)),
+                ("{x}", coord(centre.x)),
+                ("{y}", coord(centre.y)),
+                ("{z}", coord(centre.z)),
+            ]);
+            ("Which rim?", "sent_rim", "sent_size")
+        }
+        Sample::Other => ("This file", "sent_unknown", "sent_span"),
+    };
+    let check = if !r.sent {
+        "sent_outside"
+    } else if !r.unique {
+        "sent_ambiguous"
+    } else {
+        why
+    };
+    FitAdvice {
+        labels: [description, "One row?", "Enough?"],
+        cards: [
+            card(if r.unique { what } else { "sent_unknown" }, None, &vars),
+            card("sent_row", None, &vars),
+            card(check, None, &vars),
+        ],
+    }
+}
+
 fn joint_advice(joint: &assembly::joint::PoseQuestion) -> FitAdvice {
     use assembly::joint::{reading, GapState};
     let mut vars = Vec::new();
@@ -2994,6 +3056,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && s.answers.sketch_size
                 == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
             && s.answers.placement == assembly::placement_reading(world)
+            && s.answers.returned
+                == body_appearance::received::question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
             && s.answers.cam
                 == workbench::cam::cam_question(world, &receipt.owner, receipt.revision)

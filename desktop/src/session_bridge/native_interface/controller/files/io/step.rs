@@ -12,7 +12,8 @@ struct Order {
     hidden: usize,
 }
 
-type Landmark = (String, Option<[DVec3; 2]>);
+use body_appearance::received::Sample;
+type Landmark = (String, Vec<Sample>);
 
 #[derive(Clone, Debug)]
 pub(in super::super) struct Review {
@@ -86,8 +87,11 @@ impl Review {
         })
     }
 
-    pub(super) fn samples(&self) -> Vec<Option<[DVec3; 2]>> {
-        self.checks.iter().map(|(_, pair)| *pair).collect()
+    pub(super) fn samples(&self) -> Vec<Sample> {
+        self.checks
+            .iter()
+            .flat_map(|(_, samples)| samples.iter().copied())
+            .collect()
     }
     pub(in super::super) fn len(&self) -> usize {
         self.order.placed.len()
@@ -152,12 +156,12 @@ fn xyz(p: DVec3) -> String {
     format!("({}, {}, {})", number(p.x), number(p.y), number(p.z))
 }
 
-fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> (String, Option<[DVec3; 2]>) {
+fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> Landmark {
     let q = DQuat::from_array(copy.rotation).normalize();
     let t = DVec3::from_array(copy.translation);
     let place = |p: &Point3Dto| t + q * DVec3::new(p.x, p.y, p.z);
     let mut lines = Vec::new();
-    let mut ends = None;
+    let mut samples = Vec::new();
     // Endpoints are useful even for a curved edge. Their separation is a chord.
     if let Some((a, b, d)) = body
         .edges
@@ -170,7 +174,7 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> (String, Opti
         })
         .max_by(|a, b| a.2.total_cmp(&b.2))
     {
-        ends = Some([a, b]);
+        samples.push(Sample::Ends([a, b]));
         lines.push(format!(
             "Edge ends   {}   to   {}\nPoint distance   {} mm",
             xyz(a),
@@ -184,6 +188,12 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> (String, Opti
         .filter_map(|e| e.circle.as_ref())
         .find(|c| c.closed)
     {
+        let sample = Sample::Rim {
+            centre: place(&rim.center),
+            diameter: 2. * rim.radius,
+            normal: q * DVec3::new(rim.normal.x, rim.normal.y, rim.normal.z).normalize_or_zero(),
+        };
+        samples.push(sample);
         lines.push(format!(
             "Rim   Ø {} mm   ·   centre {}",
             number(2. * rim.radius),
@@ -191,10 +201,11 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> (String, Opti
         ));
     }
     if lines.is_empty() {
+        samples.push(Sample::Other);
         lines.push(format!(
             "Source origin maps to {}.\nCheck a known span after import.",
             xyz(t)
         ));
     }
-    (lines.join("\n"), ends)
+    (lines.join("\n"), samples)
 }
