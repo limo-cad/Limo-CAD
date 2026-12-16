@@ -77,6 +77,12 @@ enum RequestedFit {
     Pair,
 }
 
+#[derive(Clone, Copy)]
+enum GuidedEdge {
+    Other,
+    Opening(passage::Channel),
+}
+
 #[derive(Resource)]
 struct State {
     owner: Option<DocumentContext>,
@@ -98,7 +104,7 @@ struct State {
     requested_fit: Option<RequestedFit>,
     proposed_lip: Option<f64>,
     rim_trace: Option<bool>,
-    guided_edge: bool,
+    guided_edge: Option<GuidedEdge>,
     rim: Option<passage::Rim>,
     shoulder: Option<passage::Shoulder>,
     border: Option<Border>,
@@ -149,7 +155,7 @@ impl Default for State {
             requested_fit: None,
             proposed_lip: None,
             rim_trace: None,
-            guided_edge: false,
+            guided_edge: None,
             rim: None,
             shoulder: None,
             border: None,
@@ -217,7 +223,7 @@ impl State {
         self.message.clear();
     }
     fn clear(&mut self) {
-        self.guided_edge = false;
+        self.guided_edge = None;
         self.selections.clear();
         self.invalidate();
     }
@@ -283,12 +289,12 @@ impl State {
             // A second pick or a centre/rim toggle doesn't make the assisted
             // first edge independent. Retire its provenance with that pick.
             if index == 0 {
-                self.guided_edge = false;
+                self.guided_edge = None;
             }
             self.selections.remove(index);
         } else {
             if self.selections.len() == 2 {
-                self.guided_edge = false;
+                self.guided_edge = None;
                 self.selections.clear();
             }
             self.selections.push(selection);
@@ -634,14 +640,23 @@ pub(super) fn inspect_edge(
         body,
         MeasurementTarget::Edge { edge_id },
     )?;
-    world.resource_mut::<State>().guided_edge = true;
+    // Read the straight wall once on entry. The title bar only consults
+    // this value when the matching Measure report is on screen.
+    let wall = native_viewport::interface_geometry(world)
+        .scene
+        .bodies
+        .iter()
+        .find(|part| part.id.0 == body)
+        .and_then(|part| passage::channel(part, part.edges.iter().find(|e| e.id == edge_id)?));
+    world.resource_mut::<State>().guided_edge =
+        Some(wall.map_or(GuidedEdge::Other, GuidedEdge::Opening));
     Ok(result)
 }
 
 pub(super) fn tracing(world: &World) -> bool {
     world
         .get_resource::<State>()
-        .is_some_and(|s| s.visible && (s.rim_trace.is_some() || s.guided_edge))
+        .is_some_and(|s| s.visible && (s.rim_trace.is_some() || s.guided_edge.is_some()))
 }
 
 pub(super) fn inspect_cam(
@@ -1457,18 +1472,6 @@ fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Opti
         && state.revision == receipt.revision)
         .then_some(state)
 }
-/// A shortcut can support a conversation about the current rim without
-/// publishing it as the learner's last independent measurement.
-pub(super) fn guided_rim<'a>(
-    world: &'a World,
-    receipt: &workspace::DocumentReceipt,
-) -> Option<&'a MeasurementSelection> {
-    let state = for_annie(world, receipt)?;
-    let [pick] = state.selections.as_slice() else {
-        return None;
-    };
-    (state.guided_edge && ordinary_pick(state)).then_some(pick)
-}
 pub(super) fn annie_generation(
     world: &World,
     receipt: &workspace::DocumentReceipt,
@@ -1662,6 +1665,7 @@ pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTur
 }
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
+    Guided(f64, passage::Channel),
     Foot(cam::foot::Contact),
     Bore([cam::foot::bore::Offer; 2]),
     Post(fit::post::Margin),
@@ -1705,6 +1709,12 @@ pub(super) fn fit_question(
             return Some(FitQuestion::Inside(turn));
         }
         return Some(FitQuestion::Gate(pass));
+    }
+    if let Some(GuidedEdge::Opening(wall)) = state.guided_edge {
+        if ordinary_pick(state) && state.selections.len() == 1 {
+            let radius = state.report.as_ref()?.selections.first()?.radius?;
+            return Some(FitQuestion::Guided(2. * radius, wall));
+        }
     }
     let study = state.fit.as_ref()?;
     if let Some(m) = study.post_margin() {
