@@ -1683,6 +1683,15 @@ pub(super) fn workshop_foot(world: &World) -> Option<cam::foot::Contact> {
     Some(contact)
 }
 
+/// A2 holds travel along global X fixed so each trial tests the same two
+/// measured spans. A single face or a previous revision cannot supply them.
+pub(super) fn workshop_end(world: &World) -> Option<[f64; 2]> {
+    let state = world.get_resource::<State>()?;
+    let [_, y, z] = gate::size(state)?;
+    workshop_current(world, state)?;
+    Some([y, z])
+}
+
 pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTurn>)> {
     let state = world.get_resource::<State>()?;
     let pass = gate::result(state)?;

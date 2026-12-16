@@ -30,18 +30,16 @@ impl Route {
         let [dx, dy] = self.pass.spare().map(margin);
         format!("Pass along {} with {width} across and {height} up · Width {a} mm, {dx} · Height {b} mm, {dy}",self.pass.along)
     }
-    fn row(&self) -> String {
-        let [a, b] = self.axes;
+    fn margin(&self) -> String {
         let n = self.pass.limit();
         let gap = fit::number(n.abs());
-        let verdict = if self.pass.clears() {
+        if self.pass.clears() {
             format!("{gap} spare")
         } else if self.pass.blocked() {
             format!("{gap} short")
         } else {
             "No gap".to_owned()
-        };
-        format!("{}     {a} × {b}      {verdict}", self.pass.along)
+        }
     }
 }
 
@@ -82,32 +80,73 @@ pub(super) fn comparison(
             z,
         );
     }
-    widgets.text(
-        world,
-        camera,
-        "gate-columns",
-        area(top - 23., 21.),
-        "Go   Across × Up    Gap (mm)",
-        font,
-        z,
-    );
+    // Use fixed starts for the three columns. Leave one focus and pointer
+    // target per row, including the text over it.
+    let inner = w - 20.;
+    let columns = [
+        (8., 25.),
+        (inner * 0.18, inner * 0.36),
+        (inner * 0.55, inner * 0.44),
+    ];
+    for (i, label) in ["Go", "Across × Up", "Gap (mm)"].iter().enumerate() {
+        let (start, len) = columns[i];
+        widgets.text(
+            world,
+            camera,
+            &format!("gate-head-{i}"),
+            chrome::rect(x + 10. + start, y + top - 21., len, 20.),
+            label,
+            font,
+            z,
+        );
+    }
     let footer = if compact { 39. } else { 85. };
     let step = ((h - top - footer) / 6.).min(44.);
     for (i, r) in routes(dims, pass.opening).into_iter().enumerate() {
         let mut control = InterfaceControl::button("solid/measure", r.describe());
         control.selected = Some(i == active);
-        let e = widgets.button(
+        widgets.button(
             world,
             camera,
             &format!("gate-direction-{i}"),
             control,
-            Some(&r.row()),
+            Some(""),
             command(Action::Select(i)),
             button(top + i as f32 * step, step - 3.),
             None,
             z,
         )?;
-        interface_shell::caption_size(world, e, font);
+        let [a, b] = r.axes;
+        let values = [r.pass.along.to_owned(), format!("{a} × {b}"), r.margin()];
+        for (j, value) in values.iter().enumerate() {
+            let key = format!("gate-cell-{i}-{j}");
+            let (start, len) = columns[j];
+            let font = if j == 2 && value.len() > 13 {
+                10.
+            } else {
+                font
+            };
+            let row = y + top + i as f32 * step;
+            widgets.text(
+                world,
+                camera,
+                &key,
+                chrome::rect(
+                    x + 10. + start,
+                    row + (step - 3. - font * 1.25) * 0.5,
+                    len,
+                    step - 3.,
+                ),
+                value,
+                font,
+                z + 1,
+            );
+            if let Some(entity) = widgets.entity(&key) {
+                world
+                    .entity_mut(entity)
+                    .insert_if_new(bevy::picking::Pickable::IGNORE);
+            }
+        }
     }
     let bottom = top + 6. * step;
     if !compact {
@@ -116,7 +155,7 @@ pub(super) fn comparison(
             camera,
             "gate-limit",
             area(bottom + 3., 39.),
-            "Smaller total gap shown. Pick a row to check both sides.",
+            "The tighter gap decides. Pick a row for width and height.",
             font,
             z,
         );
