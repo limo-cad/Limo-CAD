@@ -195,6 +195,7 @@ pub(in super::super) fn matching_hole(
                 extent,
                 saved_start: Some((_, direction)),
                 explicit_center: Some(center),
+                ..
             } = *links.settings.get(&f.id)?
             else {
                 return None;
@@ -518,6 +519,31 @@ fn setting_text(setting: HistorySetting) -> String {
             }
             value
         }
+        HistorySetting::MoveCopy {
+            copy,
+            translation,
+            rotated,
+        } => {
+            let kind = if copy { "Copy" } else { "Move" };
+            let mut shifts = Vec::new();
+            for (axis, d) in ["X", "Y", "Z"].into_iter().zip(translation) {
+                if d != 0. {
+                    shifts.push(format!("{axis} {}", measure::gate_number(d)));
+                }
+            }
+            let mut label = format!(
+                "{kind} · {} mm",
+                if shifts.is_empty() {
+                    "0".into()
+                } else {
+                    shifts.join("  ")
+                }
+            );
+            if rotated {
+                label.push_str(" + turn");
+            }
+            label
+        }
         HistorySetting::Revolve { degrees } => format!("Turn {degrees}°"),
         HistorySetting::Fillet { radius } => format!("Radius {radius} mm"),
         HistorySetting::Chamfer { distance } => format!("Distance {distance} mm"),
@@ -554,12 +580,26 @@ pub(super) fn paint(
     // Use the Browser side so the part and build marker remain visible together.
     let w = (width * 0.40).clamp(312., 388.).min(width - 16.);
     let x = 8.;
-    let setting = trace
-        .links
-        .settings
-        .get(&focus.id)
-        .copied()
-        .map(setting_text);
+    let post = trace.body && measure::post_in_view(world);
+    let setting = trace.links.settings.get(&focus.id).copied().map(|s| {
+        if post {
+            if let HistorySetting::Hole {
+                explicit_center: Some([x, y, _]),
+                face_position: Some([u, v]),
+                ..
+            } = s
+            {
+                return format!(
+                    "Face U {}   V {} mm\nPart start X {}   Y {}",
+                    measure::gate_number(u),
+                    measure::gate_number(v),
+                    measure::gate_number(x),
+                    measure::gate_number(y)
+                );
+            }
+        }
+        setting_text(s)
+    });
     let insertion = measure::depth_in_view(world).filter(|_| trace.body);
     let from_depth = insertion.is_some();
     let copies = trace
@@ -741,6 +781,10 @@ pub(super) fn paint(
             .is_some_and(|usage| usage.ids.len() > 1)
     {
         "Several copies use this body. An edit here can change them all. Check the step on a spare file first."
+    } else if post && focus.kind == FeatureKind::MoveCopy {
+        "A move can shift a hole without resizing it. Follow Needs. Where was its center before this step?"
+    } else if post && focus.kind == FeatureKind::Hole {
+        "U and V start on the face. A later move or placement can shift the rim. Measure it after rebuilding."
     } else if let Some(pair) = pulls.filter(|p| p.contains(&focus.id)) {
         if pair[0] == focus.id {
             "This pull ends at pick 1’s level. Does it reach that face? Check its sketch under Needs. Test an edit on a copy."

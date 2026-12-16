@@ -1685,8 +1685,8 @@
     },
     "post_halve": {
       "title": "Two sides share the gap",
-      "observation": "Centered, each side has about {half} mm. Move the post and one side gives up the full distance between centers.",
-      "action": "Try changing X and Y together. Trace the diagonal with your finger. Which is longer, the diagonal or one step?"
+      "observation": "Centered, each side has about {half} mm. Moving the post costs the full offset on the near side.",
+      "action": "Try X and Y together. Trace both steps on the map. Can the dot leave the ring even if each step fits?"
     },
     "post_wide": {
       "title": "Too wide?",

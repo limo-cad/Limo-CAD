@@ -397,10 +397,13 @@ pub(super) fn history_pick(
     if let Some(turn) = state.turn {
         return turn.history(state);
     }
-    if !ordinary_pick(state) {
+    let post = state.fit.as_ref().and_then(fit::Study::post_margin);
+    if !ordinary_pick(state) && post.is_none() {
         return None;
     }
-    let line = if let Some(pair) = state.planes {
+    let line = if let Some(m) = post {
+        m.history_line()
+    } else if let Some(pair) = state.planes {
         pair.label()
     } else if let Some(pin) = state.shoulder {
         use annie_tutor::mm;
@@ -451,6 +454,15 @@ pub(super) fn history_pick(
         line,
         shoulder: state.shoulder,
     })
+}
+
+pub(super) fn post_in_view(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .filter(|s| s.visible)
+        .and_then(|s| s.fit.as_ref())
+        .and_then(fit::Study::post_margin)
+        .is_some()
 }
 
 pub(super) fn depth_in_view(world: &World) -> Option<Insertion> {

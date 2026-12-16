@@ -152,10 +152,10 @@
     "steps": [
       "Open Shifted on the last step of B2d. Choose Top → Measure. Pick the circular edge and choose Pin gap.",
       "Enter 6 for pin diameter. Keep both ± fields at zero. Check gaps. Is 0.30 mm enough? Choose Post XY. Enter X 15 and Y 10.",
-      "Check XY. The post outline misses the opening by 2.60 mm. Choose History. Look for a move after Hole1. Return to compare without editing."
+      "Check XY. It’s 2.60 mm short. Choose History. The move is −2.75 in X. Follow Needs to Hole1. Compare the face and model positions. Return to Measure."
     ],
     "fix": "No Post XY? Choose Pin gap on just one inside rim. Check gaps first. The hole must run along model Z. Turning the view leaves the axis alone.",
-    "change": "Open Notched instead. Try the same post at 15, 10. Then try 15.10, 10.12. Each change alone is less than 0.15 mm. What happens together?",
+    "change": "Open Notched. Try 15, 10. Then 15.10, 10.12. On the small map the dot marks the post center. Will it stay inside the limit ring?",
     "answer": "At 15, 10 you have 0.15 mm per side. The diagonal shift is about 0.1562 mm. You are about 0.0062 mm short. Check depth and other faces separately.",
     "art": "measure_post"
   },

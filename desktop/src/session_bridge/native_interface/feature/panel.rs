@@ -40,6 +40,7 @@ struct PanelWidgets {
     scroll: f32,
     max_scroll: f32,
     focus_signature: Option<String>,
+    last_focus: Option<limo_cad_interface::ControlKey>,
     decorations: HashMap<String, Entity>,
 }
 
@@ -70,11 +71,46 @@ pub(super) fn switch_side(world: &mut World) -> Result<(), String> {
     Ok(())
 }
 
+// These bounds are relative to the clipped field list. Exclude floating
+// canvas editors and the stationary Apply and Cancel buttons.
+fn field_span(world: &World, state: &PanelWidgets, e: Entity) -> Option<(f32, f32)> {
+    if world.get::<ChildOf>(e)?.parent() != state.body?
+        || !matches!(world.get::<InterfaceControl>(e)?.field, Field::Text { .. })
+    {
+        return None;
+    }
+    let Node {
+        top: Val::Px(top),
+        height: Val::Px(h),
+        ..
+    } = world.get::<Node>(e)?
+    else {
+        return None;
+    };
+    Some((*top, *top + *h))
+}
+
 pub(crate) fn scroll_by(world: &mut World, delta: f32) -> Result<(), String> {
-    let mut state = world
-        .get_resource_mut::<PanelWidgets>()
+    let state = world
+        .get_resource::<PanelWidgets>()
         .ok_or("The feature panel is not rendered")?;
-    state.scroll = (state.scroll + delta).clamp(0., state.max_scroll);
+    let page = (state.scroll + delta).clamp(0., state.max_scroll);
+    let mut next = page;
+    // Finish the last partly revealed edit box on a page. Keep wheel
+    // scrolling continuous and stop at the original content bounds.
+    let height = state.area.height as f32 - 84.;
+    for &(e, _) in state.controls.values() {
+        let Some((a, b)) = field_span(world, state, e) else {
+            continue;
+        };
+        let (a, b) = (a + state.scroll, b + state.scroll);
+        if delta > 0. && a < page + height && b + 4. > next + height {
+            next = (b + 4. - height).min(state.max_scroll);
+        } else if delta < 0. && a < page && b > page {
+            next = (a - 20.).max(0.);
+        }
+    }
+    world.resource_mut::<PanelWidgets>().scroll = next;
     Ok(())
 }
 
@@ -301,6 +337,22 @@ fn synchronize_owned(
     let body_height = height - 84.;
     state.max_scroll = (content_height(&panel, inner) + extra - body_height).max(0.);
     state.scroll = state.scroll.min(state.max_scroll);
+    let focus = world
+        .get_resource::<NativeInterfaceHandle>()
+        .and_then(|h| h.focused_key());
+    if focus != state.last_focus {
+        state.last_focus = focus;
+        if let Some((top, bottom)) = state.controls.values().find_map(|(e, _)| {
+            (Some(limo_cad_interface::ControlKey(e.to_bits())) == focus)
+                .then(|| field_span(world, state, *e))?
+        }) {
+            if top < 0. {
+                state.scroll = (state.scroll + top - 20.).max(0.);
+            } else if bottom + 4. > body_height {
+                state.scroll = (state.scroll + bottom + 4. - body_height).min(state.max_scroll);
+            }
+        }
+    }
     let root = *state.root.get_or_insert_with(|| {
         world
             .spawn((

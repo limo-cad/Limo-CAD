@@ -129,6 +129,12 @@ pub enum HistorySetting {
         extent: limo_cad_solid::HoleExtent,
         saved_start: Option<([f64; 3], [f64; 3])>,
         explicit_center: Option<[f64; 3]>,
+        face_position: Option<[f64; 2]>,
+    },
+    MoveCopy {
+        copy: bool,
+        translation: [f64; 3],
+        rotated: bool,
     },
     Revolve {
         degrees: f64,
@@ -4919,22 +4925,25 @@ impl SketchManager {
             );
         }
         for h in self.solids.hole_definitions() {
+            // A reference follows its sketch. Only show the user's independent
+            // face coordinates when there is exactly one such position.
+            let face_position = match h.positions.as_slice() {
+                [] if h.position_reference.is_none() => Some(h.position),
+                [p] if p.position_reference.is_none() => Some(p.position),
+                _ => None,
+            }
+            .map(|p| [p.x, p.y]);
             settings.insert(
                 h.feature_id,
                 HistorySetting::Hole {
                     body: h.body_id,
                     diameter: h.diameter,
                     extent: h.extent,
-                    // A reference can move with its source sketch. Do not
-                    // reconstruct a point from its old editable coordinates.
-                    explicit_center: h.face_basis.and_then(|basis| {
-                        let uv = match h.positions.as_slice() {
-                            [] if h.position_reference.is_none() => h.position,
-                            [p] if p.position_reference.is_none() => p.position,
-                            _ => return None,
-                        };
-                        Some(basis.to_3d([uv.x, uv.y]))
-                    }),
+                    face_position,
+                    explicit_center: h
+                        .face_basis
+                        .zip(face_position)
+                        .map(|(basis, uv)| basis.to_3d(uv)),
                     saved_start: h.face_basis.map(|b| {
                         (
                             b.origin,
@@ -4966,6 +4975,25 @@ impl SketchManager {
                     distance: c.distance,
                 },
             );
+        }
+        for step in self.solids.body_feature_definitions() {
+            if let BodyFeatureDefinitionDto::MoveCopy {
+                feature_id,
+                translation,
+                rotation,
+                copy,
+                ..
+            } = step
+            {
+                settings.insert(
+                    *feature_id,
+                    HistorySetting::MoveCopy {
+                        copy: *copy,
+                        translation: [translation.x, translation.y, translation.z],
+                        rotated: rotation[..3].iter().any(|v| *v != 0.),
+                    },
+                );
+            }
         }
         HistoryLinks {
             settings,
