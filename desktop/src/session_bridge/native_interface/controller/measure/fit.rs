@@ -131,6 +131,9 @@ fn depth(path: Channel) -> String {
 
 pub(in super::super) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    if cam::foot::active(state) {
+        return cam::foot::caption(state);
+    }
     if state.gate.is_some() {
         return gate::caption(state);
     }

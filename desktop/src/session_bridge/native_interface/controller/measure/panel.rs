@@ -11,6 +11,8 @@ fn guide(state: &State) -> &'static str {
         "measure_inside"
     } else if gate::size(state).is_some() {
         "measure_gate"
+    } else if cam::foot::active(state) {
+        "measure_foot"
     } else if state.cam.is_some() && cam::eligible(state) {
         "measure_lift"
     } else if let Some(study) = &state.fit {

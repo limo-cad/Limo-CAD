@@ -1570,6 +1570,25 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             ],
             cards: swaps(table),
         },
+        measure::FitQuestion::Foot(c) => {
+            let gap = measure::gate_number;
+            let vars = &[
+                ("{angle}", c.angle.to_string()),
+                ("{offset}", gap(c.reach)),
+                ("{gap}", gap(c.allowance.abs())),
+                ("{margin}", gap(c.limit.abs())),
+                ("{need}", gap(2. * (c.reach + c.shift.abs()))),
+            ];
+            let how = if c.shift.abs() > 1e-6 {
+                "foot_center"
+            } else {
+                "foot_compare"
+            };
+            FitAdvice {
+                labels: ["Touch point", "Whole turn?", "What if?"],
+                cards: [c.position(), c.full(), how].map(|key| card(key, None, vars)),
+            }
+        }
         measure::FitQuestion::Inside(turn) => {
             let [w, h] = turn.room;
             let here = w.min(h);

@@ -51,6 +51,7 @@ pub(crate) enum Command {
     MovePanel,
     Pin,
     Cam(cam::Action),
+    Foot(cam::foot::Action),
     Turn(turn::Action),
     Target(turn::TargetAction),
     Gate(gate::Action),
@@ -915,6 +916,13 @@ pub(crate) fn reduce(
                     &action.control.input,
                 );
             }
+            if let Command::Foot(op) = command {
+                return cam::foot::act(
+                    &mut world.resource_mut::<State>(),
+                    *op,
+                    &action.control.input,
+                );
+            }
             if let Command::Gate(op) = command {
                 return gate::act(
                     &mut world.resource_mut::<State>(),
@@ -1381,6 +1389,7 @@ pub(super) fn annie_generation(
     Some((
         state.generation,
         state.fit.as_ref().is_some_and(fit::Study::trace_ready)
+            || cam::foot::checked(state)
             || state.gate.as_ref().is_some_and(gate::Gate::checked)
             || state.target.as_ref().is_some_and(turn::Target::checked),
     ))
@@ -1552,6 +1561,7 @@ pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTur
 }
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
+    Foot(cam::foot::Contact),
     Post(fit::post::Margin),
     Turn(Travel),
     Target(TravelCheck),
@@ -1581,6 +1591,9 @@ pub(super) fn fit_question(
             return target.compare(turn, state.units).map(FitQuestion::Target);
         }
         return Some(FitQuestion::Turn(turn.travel(state.units)));
+    }
+    if let Some(contact) = cam::foot::contact(state) {
+        return Some(FitQuestion::Foot(contact));
     }
     if let Some(pass) = gate::result(state) {
         if let Some(turn) = state.gate.as_ref()?.turning(pass) {
@@ -1800,6 +1813,10 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
     if state.gate.as_mut().is_some_and(gate::Gate::leave_turn)
         || state.gate.take().is_some()
         || state.turn.take().is_some()
+        || state
+            .cam
+            .as_mut()
+            .is_some_and(|cam| cam.foot.take().is_some())
         || state.cam.take().is_some()
         || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
         || state.fit.take().is_some()

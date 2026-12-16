@@ -1813,6 +1813,51 @@
       "observation": "After a quarter turn the box spans {swap} mm. One size matches the opening too closely to claim a gap.",
       "action": "Would you count on that with a real part?"
     },
+    "foot_top": {
+      "title": "On the flat",
+      "observation": "At {angle}° the top sits {gap} mm inside the nearer end of the foot.",
+      "action": "Try Farthest. How close does the top get to an end?"
+    },
+    "foot_end": {
+      "title": "Right at the end",
+      "observation": "At {angle}° the top is right at the edge. I can’t see spare width there.",
+      "action": "What if the guide lets the foot slide a little sideways?"
+    },
+    "foot_corner": {
+      "title": "A corner can still touch",
+      "observation": "At {angle}° the top is {gap} mm past the foot. A corner reaches the curve lower down.",
+      "action": "Compare Height with Cam lift at this angle. Which assumed a wide card?"
+    },
+    "foot_unsupported": {
+      "title": "No lift to read here",
+      "observation": "At {angle}° the disk can’t push this foot upward from below.",
+      "action": "Try Center, then Check. Where is the edge now?"
+    },
+    "foot_covers": {
+      "title": "Room on the flat",
+      "observation": "The closest the top gets to an end is {margin} mm over one turn.",
+      "action": "That assumes a level foot in a guide. What else would you check on the real toy?"
+    },
+    "foot_limit": {
+      "title": "No room to wander",
+      "observation": "At one extreme the top reaches the end. A smaller width would put it outside.",
+      "action": "What would give it some room?"
+    },
+    "foot_short": {
+      "title": "Past the end",
+      "observation": "At its farthest, the top goes {margin} mm past the foot. The wide card rule can fail.",
+      "action": "Find that pose. Can you still point to a place where they touch?"
+    },
+    "foot_center": {
+      "title": "Move it or widen it?",
+      "observation": "At this shift the foot needs more than {need} mm of width to keep the top inside.",
+      "action": "Keep the same width. Try Center and Check. Does that give you enough?"
+    },
+    "foot_compare": {
+      "title": "Keep the axle still",
+      "observation": "The top travels {offset} mm each way. A centered foot needs more than {need} mm to keep it inside.",
+      "action": "Try that exact width. Would you count a touch at the end?"
+    },
     "gate_inside_clear": {
       "title": "Here it clears",
       "observation": "At {angle}°, this box has {gap} mm left in the tighter direction, counting both sides.",
