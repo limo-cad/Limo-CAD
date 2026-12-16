@@ -15,6 +15,8 @@
   "turn": "Take turns using X and Y for depth. The other edge has to fit across {width} mm. The book and door stay put.",
   "wide": "{other} {d} mm too wide",
   "valid": "Meets all three",
+  "flush": "Exact width",
+  "exact": "Use {axis} as depth. The board is exactly as wide as the case. What if a little paint makes it wider?",
   "new_size": "Neither way works. Can you change the width and keep the depth? Look for a rule linking them.",
   "one_way": "Use {axis} as depth. The other edge fits across the case. Check for cutouts before relying on the surface.",
   "either": "Both ways meet these limits. Check the finished surface too.",

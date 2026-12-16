@@ -15,7 +15,18 @@
     "{room} step"
   ],
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
+  "shelf": {
+    "board_flush": "exact width, no margin",
+    "board_room": "{gap} mm free at door",
+    "board_touch": "door touches",
+    "board_short": "{gap} mm overhang",
+    "board_hits": "{gap} mm past door",
+    "board_wide": "{gap} mm too wide",
+    "case": "Width limit {width} mm.",
+    "depth": "Width unchecked."
+  },
   "routes": {
+    "shelf_order": ["turn the shelf", "turn this shelf", "turn the board", "turn this board", "test a shelf", "shelf order", "check a shelf", "book and door"],
     "whereabouts": [
       "where did my part go", "where is my part", "where did the block go", "where is my block",
       "where did my body go", "where is my body", "why is my part missing", "my part disappeared",
@@ -2151,7 +2162,7 @@
     "size_spans": {
       "title": "Sketch trial only",
       "observation": "X span goes from {a} to {x} mm. Y goes from {b} to {y} mm.",
-      "action": "Which change matters to the part you’re making?"
+      "action": "Which change matters to your part? For a shelf, try ? beside Try size, then Test a shelf."
     },
     "size_slot": {
       "title": "A circle and a slot",
@@ -2828,6 +2839,36 @@
       "observation": "I need an inner rim and one straight, round wall I can follow to its other end. Even a post can have a circular edge.",
       "action": "Try the inside rim on a flat face. For stepped holes, inspect each section before deciding."
     },
+    "write_board": {
+      "title": "Ask about this board",
+      "observation": "Try “Width 29 mm” or “Book 22 mm, door 26 mm”.",
+      "action": "Add “, width 19 mm” to limit the space across. Which way would you set it down?"
+    },
+    "shelf_order": {
+      "title": "Which distances?",
+      "observation": "Give the depth of the book and the distance from the back to the door.",
+      "action": "Try “Book 22 mm, door 26 mm, width 19 mm”. Leave off width to check depth alone."
+    },
+    "board_impossible": {
+      "title": "Even a new board?",
+      "observation": "The book needs {book} mm. The door has to close before {door} mm.",
+      "action": "There’s no depth that meets both. Could the book stand another way?"
+    },
+    "board_either": {
+      "title": "Either depth works",
+      "observation": "With X as depth ({x} mm), {first}. With Y ({y} mm), {second}.",
+      "action": "{scope} What would you check before you tried turning it inside?"
+    },
+    "board_one": {
+      "title": "Use {axis} as depth",
+      "observation": "With X as depth ({x} mm), {first}. With Y ({y} mm), {second}.",
+      "action": "{scope} Check the swing and the space above."
+    },
+    "board_retry": {
+      "title": "Neither way works",
+      "observation": "With X as depth ({x} mm), {first}. With Y ({y} mm), {second}.",
+      "action": "{scope} Which size could you change? Check its rule."
+    },
     "need_block": {
       "title": "Which edges will move?",
       "observation": "I can’t tell from the outline. Pick one plain block in the Browser and ask again.",
@@ -3328,6 +3369,11 @@
     "unknown": "question",
     "need_circle": "question",
     "need_block": "question",
+    "board_retry": "curious",
+    "board_impossible": "question",
+    "board_one": "encourage",
+    "board_either": "encourage",
+    "shelf_order": "question",
     "guess_width": "question",
     "right": "encourage",
     "verified_copy": "encourage",

@@ -30,8 +30,10 @@ struct Job {
     turn: String,
     wide: String,
     valid: String,
+    flush: String,
     new_size: String,
     one_way: String,
+    exact: String,
     either: String,
     question: String,
     predict: String,
@@ -75,6 +77,12 @@ pub(super) fn check(world: &World, id: &str, step: usize, job: directory::Shelf)
     let limits = workshop::shelves::shelf_limits();
     let [book, door] = limits.map(measure::gate_number);
     let narrow = job == directory::Shelf::Narrow;
+    use crate::session_bridge::native_interface::controller::shelf::{Fit, Order};
+    let order = Order {
+        book: limits[0],
+        door: limits[1],
+        width: narrow.then_some(JOB.width),
+    };
     let width = measure::gate_number(JOB.width);
     let question = if narrow { &JOB.narrow } else { &JOB.question };
     let question = question
@@ -82,28 +90,30 @@ pub(super) fn check(world: &World, id: &str, step: usize, job: directory::Shelf)
         .replace("{book}", &book)
         .replace("{door}", &door);
     let mut fits = [false; 2];
+    let mut flush = false;
     let rows = std::array::from_fn(|i| {
         let axis = ["X", "Y"][i];
         let label = measure::gate_number(after[i]);
         if step == 4 {
             return format!("{axis}   {label} mm");
         }
-        let extra = after[i] - limits[0];
-        let gap = limits[1] - after[i];
-        let (template, n) = if extra < -1e-7 {
-            (&JOB.missing, -extra)
-        } else if gap < -1e-7 {
-            (&JOB.hit, -gap)
-        } else if gap.abs() <= 1e-7 {
-            (&JOB.touch, 0.)
-        } else if narrow && after[1 - i] > JOB.width + 1e-7 {
-            (&JOB.wide, after[1 - i] - JOB.width)
-        } else {
-            fits[i] = true;
-            (if narrow { &JOB.valid } else { &JOB.clear }, gap)
+        let (template, n) = match order.test(after[i], after[1 - i]) {
+            Fit::Short(n) => (&JOB.missing, n),
+            Fit::Past(n) => (&JOB.hit, n),
+            Fit::Touch => (&JOB.touch, 0.),
+            Fit::Wide(n) => (&JOB.wide, n),
+            Fit::Flush => {
+                flush = true;
+                fits[i] = true;
+                (&JOB.flush, 0.)
+            }
+            Fit::Clear(gap) => {
+                fits[i] = true;
+                (if narrow { &JOB.valid } else { &JOB.clear }, gap)
+            }
         };
         format!(
-            "{axis} {label}   {}",
+            "{axis} {label}  ·  {}",
             template
                 .replace("{d}", &measure::gate_number(n))
                 .replace("{other}", ["Y", "X"][i])
@@ -121,6 +131,7 @@ pub(super) fn check(world: &World, id: &str, step: usize, job: directory::Shelf)
         match fits {
             [false, false] => JOB.new_size.clone(),
             [true, true] => JOB.either.clone(),
+            _ if flush => JOB.exact.replace("{axis}", if fits[0] { "X" } else { "Y" }),
             _ => JOB
                 .one_way
                 .replace("{axis}", if fits[0] { "X" } else { "Y" }),
@@ -157,13 +168,13 @@ impl Check {
         [x, y, w, h]: [f32; 4],
     ) {
         let theme = native_viewport::ui::theme(world);
-        let left = x + 180.;
-        let length = w - 184.;
+        let left = x + 192.;
+        let length = w - 196.;
         let max = self.depths.into_iter().fold(self.limits[1] + 3., f64::max);
         let span = |d: f64| length * (d / max) as f32;
         let [book, door] = self.limits.map(span);
         let bars =
-            length >= 72. && door - book >= 4. && self.rows.iter().all(|s| s.chars().count() <= 23);
+            length >= 72. && door - book >= 4. && self.rows.iter().all(|s| s.chars().count() <= 26);
         if bars {
             widgets.panel(
                 world,
