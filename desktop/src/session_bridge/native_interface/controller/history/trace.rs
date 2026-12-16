@@ -761,7 +761,11 @@ pub(super) fn paint(
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
     } else if saved.is_some() {
-        "One input differs. Choose Find step. Which edge or face could show whether a later step changed the result?"
+        match focus.kind {
+            FeatureKind::Hole => "Choose Find step. Measure the same rim in both tabs. Could the holes have different depths too?",
+            FeatureKind::Extrude => "Choose Find step. Check the start and end faces in each tab. Would the overall thickness change by the same amount?",
+            _ => "Choose Find step. Pick an edge or face that would let you check this change on each finished part."
+        }
     } else if let Some(section) = &trace.section {
         if !section.hit {
             "This line missed the body. Return to Section and find a line through both parts before editing."

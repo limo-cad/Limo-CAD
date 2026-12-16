@@ -924,12 +924,13 @@
     "id": "startup",
     "group": "Everyday",
     "title": "Open saved copy",
+    "practice": "A2m",
     "goal": "Compare the file on disk with unfinished work without giving up either version.",
     "questions": ["compare last save", "unsaved changes", "recover a project", "start and recover work", "where is autosave", "what changed since I saved", "see both versions"],
     "steps": [
       "Start on a tab with a saved file. Before saving again, pick one size you changed. Predict what Measure will say in each version.",
       "Choose File → Open saved copy. A new Copy tab reads the file on disk. Your first tab keeps its edits. Someone else may have saved that file too.",
-      "Compare in Design History shows one changed input when available. Measure the same edge in both tabs. Use Save As with a new name to keep a version separately."
+      "Compare in Design History shows one changed input when available. Use Fit if the part moved. Measure both. Use Save As with a new name to keep a version separately."
     ],
     "fix": "Dimmed? This tab needs a file first. If the file moved, keep the tab open and save your work elsewhere. This cannot recover edits that never reached disk.",
     "change": "Both tabs have three steps and a Hole1. Which one would you send for a 6.3 mm opening?",

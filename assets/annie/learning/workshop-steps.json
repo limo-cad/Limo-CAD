@@ -55,6 +55,14 @@
     "Choose Dune or Cove to stop the pin after at least 2 mm but before 4 mm. Now try Shoal alone. Stop it between 4 and 6 mm. Which face goes first? Show me why.",
     "Dune stops the pin 3 mm in. Cove lets it through. For Shoal start underneath at Z 0. The pocket there is 5 mm deep. Coming from the top it is only 2 mm. A print still needs a trial."
   ],
+  "A2m": [
+    "A plate slides on a 6 mm rod. We want less sideways wiggle. Someone says, ‘Send the latest one.’ What would you ask them first?",
+    "Open Cove and Lagoon. Each plate has a hole all the way through. Point to the plate you want. How could you test your guess without printing?",
+    "If both say 3/3, look for what the count leaves out. In Measure pick a circular rim. How much wider than the rod is each hole?",
+    "Cove is 6.3 mm across. Lagoon is 7.5. Centre the short strip on each line. Cove leaves just 0.15 mm on each side. Is that the same as the whole wiggle?",
+    "A second customer has a 7 mm rod. Slide the other strip across each drawing. Which plate would you send? What if the drawing only showed the top?",
+    "Only Lagoon clears 7 mm. Now open Dune. A 6.3 mm rim can hide a floor. Ask for a section before promising a passage. For a real fit, plan a supervised trial."
+  ],
   "A2h": [
     "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",
     "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Try Turn and 90°. Which reading counts? Use Target to check 15 to 16 mm.",
