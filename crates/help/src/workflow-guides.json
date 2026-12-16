@@ -155,8 +155,8 @@
       "Check XY. Short by 2.60 mm. Choose History → Needs → Hole1 → Edit. Try Position U 2.75, V 0. Click Try rebuild. Compare Original solid with Trial solid."
     ],
     "fix": "No Post XY? Check gaps on one inside rim parallel to model Z. Trial stopped? Hide trial. Read the face zero. Try a smaller U or cancel the edit.",
-    "change": "The pink post stays still. Does the final hole leave 0.15 mm all around and the plate 0.75 mm from the stop? Cancel. In Notched try X 15.10, Y 10.12.",
-    "answer": "Both gaps hold in Shifted with U 2.75. In Notched the diagonal shift of 0.1562 mm is about 0.0062 mm too far. Check depth and other faces separately.",
+    "change": "Find the pink post. Check the rim and the stop gap. Cancel. Open Notched from B2d. At X 15.10, Y 10.12 will the post clear the rim?",
+    "answer": "Shifted gives 0.15 mm at the rim and 0.75 at the stop. In Notched the diagonal shift of 0.1562 mm is about 0.0062 mm too far. Check depth separately.",
     "art": "measure_post"
   },
   {
