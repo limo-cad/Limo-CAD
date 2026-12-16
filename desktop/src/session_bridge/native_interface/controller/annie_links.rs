@@ -1,5 +1,5 @@
-//! Measured center spacing drives both designs. Bore and stock sizes are
-//! proposals. Neither the two points nor these checks prove swept clearance.
+//! The measured spacing drives both designs. A Turn can also supply the
+//! selected through diameters. Neither check proves fit or swept clearance.
 use super::*;
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -14,6 +14,8 @@ struct DraftText {
 struct Book {
     plan: super::super::annie_tutor::Card,
     travel: super::super::annie_tutor::Card,
+    rims: super::super::annie_tutor::Card,
+    overlap: super::super::annie_tutor::Card,
     move_hole: DraftText,
     change_stop: DraftText,
     bar: DraftText,
@@ -30,7 +32,7 @@ static BOOK: LazyLock<Book> = LazyLock::new(|| {
 #[derive(Clone, Copy, PartialEq)]
 pub(in super::super) struct Plan {
     span: f64,
-    bore: f64,
+    bores: [f64; 2],
     travel: Option<Travel>,
 }
 
@@ -47,7 +49,7 @@ impl Plan {
         (4.0..=500.).contains(&span).then_some(Self {
             span,
             travel: None,
-            bore: if span >= 12. { 3. } else { 1. },
+            bores: [if span >= 12. { 3. } else { 1. }; 2],
         })
     }
 
@@ -68,13 +70,33 @@ impl Plan {
             return None;
         }
         let mut plan = Self::new(span)?;
-        plan.bore = plan.bore.min(Self::new(new_span)?.bore);
+        plan.bores = [plan.bores[0].min(Self::new(new_span)?.bores[0]); 2];
         plan.travel = Some(Travel {
             new_span,
             degrees,
             stop,
         });
         Some(plan)
+    }
+
+    // The two original jobs can use different pins. Propose the pivot
+    // diameter for the new drive pin, whose size is unknown.
+    pub(in super::super) fn with_rims(
+        mut self,
+        check: &super::super::measure::TravelCheck,
+    ) -> Self {
+        self.bores = check.bores_mm;
+        self
+    }
+
+    fn webs(self) -> [f64; 2] {
+        let [pivot, flag] = self.bores;
+        let bar = self.travel.map_or(self.span, |t| t.new_span);
+        [bar - (pivot + flag) / 2., self.span / 2. - pivot]
+    }
+
+    pub(in super::super) fn separate(self) -> bool {
+        self.webs().iter().all(|gap| *gap > 1e-6)
     }
 
     fn fill(self, line: &str) -> String {
@@ -91,7 +113,10 @@ impl Plan {
         }
         text.replace("{span}", &mm(self.span))
             .replace("{arm}", &mm(self.span / 2.))
-            .replace("{bore}", &mm(self.bore))
+            .replace("{bore}", &mm(self.bores[0]))
+            .replace("{flag}", &mm(self.bores[1]))
+            .replace("{bar_web}", &mm(self.webs()[0]))
+            .replace("{drive_web}", &mm(self.webs()[1]))
     }
     pub(in super::super) fn question(self) -> super::super::annie::Finding {
         let c = if self.travel.is_some() {
@@ -99,6 +124,18 @@ impl Plan {
         } else {
             &BOOK.plan
         };
+        self.note(c)
+    }
+
+    pub(in super::super) fn rim_question(self) -> super::super::annie::Finding {
+        self.note(if self.separate() {
+            &BOOK.rims
+        } else {
+            &BOOK.overlap
+        })
+    }
+
+    fn note(self, c: &super::super::annie_tutor::Card) -> super::super::annie::Finding {
         super::super::annie::Finding {
             title: c.title.clone(),
             observation: self.fill(&c.observation),
@@ -109,8 +146,9 @@ impl Plan {
     }
 
     fn build(self, corner: bool) -> Result<Arc<Idea>, String> {
-        let width = 3. * self.bore;
-        let depth = if self.bore == 1. { 1. } else { 2. };
+        let [left, right] = self.bores;
+        let width = 3. * left.max(right);
+        let depth = if width <= 3. { 1. } else { 2. };
         let spacing = match self.travel {
             Some(t) if !corner => t.new_span,
             _ => self.span,
@@ -119,7 +157,7 @@ impl Plan {
         let arm = if corner { self.span / 2. } else { 0. };
         let engine = plate_stock(length, width, depth)?;
         let pivot = width / 2.;
-        let mut holes = vec![[pivot, pivot], [pivot + spacing, pivot]];
+        let mut holes = vec![[pivot, pivot, left], [pivot + spacing, pivot, right]];
         if corner {
             let stock = engine.solid_scene_snapshot().bodies[0].id;
             call(
@@ -147,21 +185,24 @@ impl Plan {
                     "taper_angle_deg":0,"target_body_ids":[stock]
                 }),
             )?;
-            holes.push([pivot, pivot + arm]);
+            holes.push([pivot, pivot + arm, left]);
         }
-        for &[x, y] in &holes {
-            drill(&engine, x, y, self.bore)?;
+        for &[x, y, d] in &holes {
+            drill(&engine, x, y, d)?;
         }
         let scene = engine.solid_scene_snapshot();
         let [body] = scene.bodies.as_slice() else {
             return Err("Check the joined stock".into());
         };
         let area = width * (length + arm)
-            - holes.len() as f64 * std::f64::consts::PI * (self.bore / 2.).powi(2);
+            - holes
+                .iter()
+                .map(|h| std::f64::consts::PI * (h[2] / 2.).powi(2))
+                .sum::<f64>();
         if !scene.errors.is_empty()
             || !body.display_warnings.is_empty()
             || !plate_extents(body, [length, width + arm, depth])
-            || !verified(body, &holes, depth, self.bore, area)
+            || !verified(body, &holes, depth, area)
         {
             return Err("Check outline and through holes".into());
         }
@@ -192,13 +233,7 @@ impl Plan {
 
 // Check both mouths against the proposed positions, including the perpendicular
 // offset. A plausible outer box can also contain a missing arm or a blind hole.
-fn verified(
-    body: &limo_cad_solid::BodyDto,
-    holes: &[[f64; 2]],
-    depth: f64,
-    bore: f64,
-    area: f64,
-) -> bool {
+fn verified(body: &limo_cad_solid::BodyDto, holes: &[[f64; 3]], depth: f64, area: f64) -> bool {
     let rims: Vec<_> = body
         .edges
         .iter()
@@ -217,7 +252,7 @@ fn verified(
                 })
                 .sum();
             (face_area - area).abs() < 2e-5
-                && holes.iter().all(|&[x, y]| {
+                && holes.iter().all(|&[x, y, bore]| {
                     rims.iter().any(|c| {
                         (c.radius - bore / 2.).abs() < 1e-6
                             && (c.center.x - x).abs() < 1e-6

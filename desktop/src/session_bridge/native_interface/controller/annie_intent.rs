@@ -671,7 +671,8 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
         ) if action == available => return Ok(action),
         (Local::Cover, Some(Turn::BuildCovers))
         | (Local::UseMinimum | Local::UseSpacing, Some(Turn::Cover))
-        | (Local::PlanLinks, Some(Turn::PlanArms))
+        | (Local::PlanLinks, Some(Turn::PlanArms | Turn::Bores { .. }))
+        | (Local::MatchBores, Some(Turn::CheckBores))
         | (Local::PlanCoupon, Some(Turn::PlanCoupon)) => return Ok(action),
         (Local::Gap, Some(Turn::Gap)) => return Ok(action),
         (Local::FitResult | Local::FitLimits | Local::FitNext, _) if s.answers.fit.is_some() => {

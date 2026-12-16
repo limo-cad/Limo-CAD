@@ -26,6 +26,10 @@ pub(super) enum Turn {
     Cover,
     BuildCovers,
     BuildLinks,
+    CheckBores,
+    Bores {
+        separate: bool,
+    },
     PlanArms,
     Pair {
         proposal: Option<Local>,
@@ -195,6 +199,7 @@ pub(crate) enum Local {
     PlanCovers,
     BuildCovers,
     PlanLinks,
+    MatchBores,
     BuildLinks,
     ExplainReading,
     LastCut,
@@ -384,6 +389,10 @@ impl Circle {
     }
 }
 impl Answers {
+    fn rim_plan(&self) -> Option<annie_creative::links::Plan> {
+        Some(self.link?.with_rims(self.travel.as_ref()?))
+    }
+
     fn pins(&self, query: Query) -> Option<annie_creative::pins::Plan> {
         let Query::Size(Size::Pin, diameter) = query else {
             return None;
@@ -427,6 +436,12 @@ impl Answers {
                     return Some(Turn::Cover)
                 }
                 Local::PlanCovers => return self.cover_plan().map(|_| Turn::BuildCovers),
+                Local::PlanLinks if self.rim_plan().is_some() => return Some(Turn::CheckBores),
+                Local::MatchBores => {
+                    return Some(Turn::Bores {
+                        separate: self.rim_plan()?.separate(),
+                    })
+                }
                 Local::PlanLinks => return self.link.map(|_| Turn::BuildLinks),
                 Local::FitResult | Local::FitLimits | Local::FitNext
                     if self.travel.is_some() && self.link.is_some() =>
@@ -2799,6 +2814,7 @@ pub(super) fn reviewing_measurement(world: &World) -> bool {
                 | Local::UseSpacing
                 | Local::PlanCovers
                 | Local::PlanLinks
+                | Local::MatchBores
         ) || world.get_resource::<Interaction>().is_some_and(|i| {
             i.topic == Some(Topic::Reply)
                 && matches!(
@@ -3606,11 +3622,14 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
             s.page,
         ));
     }
-    if matches!(s.page, Local::PlanCovers | Local::PlanLinks) {
-        let text = if s.page == Local::PlanLinks {
-            s.answers.link?.question()
-        } else {
-            s.answers.cover_plan()?.question()
+    if matches!(
+        s.page,
+        Local::PlanCovers | Local::PlanLinks | Local::MatchBores
+    ) {
+        let text = match s.page {
+            Local::MatchBores => s.answers.rim_plan()?.rim_question(),
+            Local::PlanLinks => s.answers.link?.question(),
+            _ => s.answers.cover_plan()?.question(),
         };
         return Some((
             s.answers.clone(),
@@ -3894,7 +3913,7 @@ pub(super) fn act(
                 .answers
                 .link
                 .filter(|plan| {
-                    session.page == Local::PlanLinks
+                    matches!(session.page, Local::PlanLinks | Local::MatchBores)
                         && world
                             .get_resource::<Interaction>()
                             .is_some_and(|i| i.topic.is_none())
@@ -3914,6 +3933,13 @@ pub(super) fn act(
                                 },
                             )
                         }
+                })
+                .and_then(|plan| {
+                    if session.page == Local::MatchBores {
+                        session.answers.rim_plan().filter(|p| p.separate())
+                    } else {
+                        Some(plan)
+                    }
                 })
                 .ok_or("Check the measurement again before building links")?;
             world.remove_resource::<Session>();

@@ -7,7 +7,17 @@
   "travel": {
     "title": "Which setting can change?",
     "observation": "At {turn}°, {short} mm gives a {bar_arc} mm arc. At {stop}°, {span} mm gives {crank_arc} mm. Both arcs fit.",
-    "action": "Try a bar and an L with Ø{bore} mm holes. After Build both, close Measure to see Ideas."
+    "action": "Try Ø{bore} mm or keep the rim sizes. After Build both, close Measure to see Ideas."
+  },
+  "rims": {
+    "title": "Keep the two hole sizes?",
+    "observation": "Pivot Ø{bore} mm. Flag Ø{flag} mm. The bar leaves {bar_web} mm between rims.",
+    "action": "Try Ø{bore} mm for the L’s drive hole. That leaves {drive_web} mm to the pivot rim. Check pin clearance too."
+  },
+  "overlap": {
+    "title": "Too little room to verify",
+    "observation": "Pivot Ø{bore} mm. Flag Ø{flag} mm. Bar gap {bar_web} mm. With a Ø{bore} mm drive hole the L gap is {drive_web} mm.",
+    "action": "Negative means overlap. At or near zero I can’t verify two holes. Try a longer arm."
   },
   "move_hole": {
     "name": "Keep the turn",

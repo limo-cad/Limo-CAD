@@ -128,6 +128,17 @@ type Row = Vec<(&'static str, NativeCommand)>;
 pub(super) fn controls(v: &Visual) -> Vec<Row> {
     let mut rows = Vec::new();
     if v.local {
+        let bore_choices = |separate: Option<bool>| {
+            let mut row = vec![if separate.is_some() {
+                ("Back to plan", Annie(Here(Local::PlanLinks)))
+            } else {
+                ("Use rim sizes", Annie(Here(Local::MatchBores)))
+            }];
+            if separate != Some(false) {
+                row.push(("Build both", Annie(Here(Local::BuildLinks))));
+            }
+            row
+        };
         if v.topic == Some(Topic::Write) {
             return vec![vec![
                 ("Ask locally", Annie(Ask)),
@@ -153,6 +164,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 Some(bench::Turn::PlanArms) => {
                     trial.push(("Plan arms", Annie(Here(Local::PlanLinks))))
                 }
+                Some(bench::Turn::CheckBores) => trial = bore_choices(None),
+                Some(bench::Turn::Bores { separate }) => trial = bore_choices(Some(separate)),
                 Some(bench::Turn::BuildLinks) => {
                     trial.push(("Build both", Annie(Here(Local::BuildLinks))))
                 }
@@ -251,6 +264,8 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         if let Some(turn) = v.turn {
             rows.push(match turn {
                 bench::Turn::PlanArms => vec![("Plan arms", Annie(Here(Local::PlanLinks)))],
+                bench::Turn::CheckBores => bore_choices(None),
+                bench::Turn::Bores { separate } => bore_choices(Some(separate)),
                 bench::Turn::BuildLinks => {
                     vec![("Build in Creative", Annie(Here(Local::BuildLinks)))]
                 }

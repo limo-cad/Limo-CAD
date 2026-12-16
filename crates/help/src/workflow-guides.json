@@ -481,7 +481,7 @@
     "steps": [
       "Set Measure to Circular rims. Pick the axle then the flag hole on one flat side. Choose Turn, 90° and Target.",
       "In mm, enter 15 for Min and 16 for Max. Check compares the center’s arc before rounding. Margin is the distance to the nearer limit.",
-      "Fixed angle? Try History and check the rim. If the stop can move, try another angle. With Annie on, Ask here can offer Plan arms for both jobs."
+      "Try History to check the rim or change the stop angle. With Annie on, Ask here → Plan arms → Use rim sizes keeps the picked diameters."
     ],
     "fix": "Turn past 0°. Enter increasing limits. A missed target needs a whole degree within one turn for Try to appear. Use Back to keep a new angle.",
     "change": "A center 12.5 mm out goes too far. Would widening the hole help? How about moving the center to 10 mm?",
