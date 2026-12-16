@@ -560,6 +560,18 @@ At eight, write three predictions for **File → Export All Bodies as STL**. Com
 
 **Question the evidence.** A placement check can flag overlapping boxes even when a pin sits inside a hole. Compare the result with **Assembly → Inspect** on the assembled LidD. The boxes alone cannot prove solid interference. Included parts may still need moving or reorienting. Keep any later adult-supervised print separate on R1 with material, machine, settings, orientation, actual fit and what to change. These exercises send no jobs.
 
+## F1d
+
+**Which way can it miss?** After F1, choose a locator for a lid that drops straight down. Pin 1 must stay in the middle. A guide keeps the lid from rotating. Unlike Share in F1, we cannot slide the whole lid. Keep both pins straight and parallel. Each is 6 mm across. The maps in [F1d](../sheets/F1d.svg) show possible positions of the **centre** of pin 2. A point on the boundary means contact, with no spare room.
+
+**Ask before showing.** “Someone moved the second pin. Can you show me a move the slot forgives and one it doesn’t?” At five, keep one fingertip still and let the other hand point. Accept a gesture or a different proposal. At eight, draw the two predicted positions, then open **Matched** and **Sliding** from Read steps. In Top, use Measure on the two round rims of Matched. Look for 24.2 between centres. Zoom in on Sliding or edit **One slot** in Design History on a copy to find the short straight sides. Close the sketch without changing it. Ask what would be lost by widening the opening in every direction.
+
+**If they count the whole 0.3**, ask where the free space is on the other side. **If they say a slot always wins**, rotate the paper a quarter turn while keeping the direction of the move fixed. **Show me** returns to the original page. Count four 0.05 mm moves from the cross towards the right. The round opening runs out after three. Sliding reaches the other end centre at four, with 0.15 mm to spare. Return to the cross. Four up overlaps either wall by 0.05 mm. Neither sample contains the pins. Inspect alone cannot decide the order.
+
+**Change the job.** Hide the answer and ask for at least 0.04 mm at every wall. Two steps up leave 0.05. Three reach contact. Both openings give the same verdict. A round opening is a good choice if extra movement along the line is unwanted. Ask which direction the actual error takes and what else locates the lid. Record a demonstration, a prompted retry and a fresh unaided decision separately on R1.
+
+**Stretch.** Two right and two up look safe when checked one axis at a time. In the circle, the diagonal offset is √(0.1² + 0.1²) ≈ 0.1414 mm. Only 0.0086 mm remains. The pin can enter but misses the order. In the slot the nearest point on its centre line is directly below the pin. The gap is 0.15 − 0.10 = 0.05 mm. Now try two **left** and two up. Both miss the order. Ask for a drawing that could prove you wrong. These are ideal sizes. Keep any supervised print result, material, machine, setup and orientation in a separate record.
+
 ## F1c · Which lids get thicker?
 
 **Before starting.** After F1b, or once the learner can point out one copy on a plate, open the [sheet](../output/pdf/which-lids-get-thicker.pdf). The shop wants one assembly with a thicker middle lid and two unchanged lids. Ask, “The star tells us which one to send. Does it tell the computer which shape to change?” Accept a refusal to edit, a pointing answer, a drawing or a proposed experiment. Wait before opening Browser.

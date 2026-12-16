@@ -447,6 +447,23 @@
     "art": "measure_turn"
   },
   {
+    "id": "pin_layouts",
+    "practice": "F1d",
+    "group": "Solid",
+    "title": "Choose a round hole or a slot",
+    "questions": ["slot direction", "which way to slot", "locating hole", "pin centre map", "pin center map", "elongated opening", "slotted lid", "allow for misalignment"],
+    "goal": "A lid needs to drop over two pins. Keep the first pin centred and prevent rotation. Which errors can a slot absorb? Compare two sample plates without changing your part.",
+    "steps": [
+      "Open Practice F1d and Read steps. Open Matched. In Top, measure the two inside rims. The centres are 24.2 mm apart. A 6 mm pin has 0.15 mm per side.",
+      "Open Sliding from F1d. Zoom in on the second opening. The two short straight edges extend it along the pin line. Width stays at 6.3 mm.",
+      "Use the sheet to move the second pin centre 0.2 mm right. It lands beyond the circle and inside the slot. Both samples are plates only. Check real pins separately."
+    ],
+    "fix": "Lost the guide? Search Help for slot direction. Two pins needs two round openings. If a pick is refused, drop it and use the F1d map for the slot. The boundary means contact.",
+    "change": "What if the same 0.2 mm error runs across the slot? Would adding more length along it help?",
+    "answer": "Both plates overlap the pin by 0.05 mm. Length cannot add width. Check the side location before widening the slot. A wider slot also allows more side play.",
+    "art": "pin_layouts"
+  },
+  {
     "id": "measure_two_pins",
     "practice": "F1",
     "group": "Solid",

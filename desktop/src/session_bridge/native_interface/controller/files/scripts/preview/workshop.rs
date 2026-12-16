@@ -167,6 +167,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("F1", 25, Some("annie-two-pins")),
     sheet!("F1b", None, None),
     sheet!("F1c", None, None),
+    sheet!("F1d", None, None),
 ];
 impl Sheet {
     fn visible_samples(&self, library: &Library) -> &'static [&'static str] {
@@ -283,6 +284,7 @@ impl Sheet {
             "F1b" => &["LidD"],
             "F1c" if matches!(step, Some(3 | 5)) => &["StarOrder", "MixedSet"],
             "F1c" => &["StarOrder"],
+            "F1d" => &["Matched", "Sliding"],
             _ => &[],
         }
     }
@@ -668,7 +670,7 @@ pub(super) fn choose(
             let entry = sheet(i)?;
             let export = match entry.key {
                 "B2b" | "B2c" | "B2d" | "B2e" => Export::Shelves,
-                "F1" | "F1b" | "F1c" => Export::Lids,
+                "F1" | "F1b" | "F1c" | "F1d" => Export::Lids,
                 _ if entry.offers_kit() => Export::Cart,
                 _ => return Err("Choose a worksheet with companion models".into()),
             };
@@ -1737,7 +1739,7 @@ pub(super) fn paint(
                     )?;
                 }
                 let (caption, choice) = match entry.key {
-                    "F1b" | "F1c" => ("Save lids", Choice::Companions(i)),
+                    "F1b" | "F1c" | "F1d" => ("Save lids", Choice::Companions(i)),
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
                     "B2b" | "B2c" | "B2d" | "B2e" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
