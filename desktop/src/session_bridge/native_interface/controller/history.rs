@@ -199,6 +199,12 @@ pub(super) fn reveal_failure(
     Ok(json!({"feature_id":id,"history_step":index+1}))
 }
 
+pub(super) fn section_origin(world: &mut World, line: String) {
+    if let Some(trace) = world.resource_mut::<History>().trace.as_mut() {
+        trace.section = Some(line);
+    }
+}
+
 pub(super) fn tracing(world: &World) -> bool {
     world
         .get_resource::<History>()
@@ -586,6 +592,13 @@ fn edit(
         _ => Err("This feature has no editable parameters".into()),
     };
     if result.is_ok() {
+        if world
+            .get_resource::<History>()
+            .and_then(|h| h.trace.as_ref())
+            .is_some_and(|trace| trace.section.is_some())
+        {
+            section_review::escape(world);
+        }
         escape(world);
     }
     result

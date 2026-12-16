@@ -21,6 +21,7 @@ pub(super) struct Trace {
     trail: Vec<(FeatureId, usize)>,
     body: bool,
     comparison: Option<Comparison>,
+    pub(super) section: Option<String>,
     copies: Option<CopyUse>,
 }
 
@@ -268,6 +269,7 @@ fn open(
         trail: Vec::new(),
         body: body.is_some(),
         comparison,
+        section: None,
         copies,
     });
     state.error = None;
@@ -572,6 +574,7 @@ pub(super) fn paint(
             format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
         })
         .or_else(|| measured.map(|c| c.line.clone()))
+        .or_else(|| trace.section.clone())
         .or_else(|| copies.map(CopyUse::label));
     let settings_h = setting.as_ref().map_or(0., |line| {
         if line.contains('\n') || line.chars().count() > 38 {
@@ -696,6 +699,12 @@ pub(super) fn paint(
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
+    } else if trace.section.is_some() {
+        if trace.trail.is_empty() {
+            "Latest step on this body. The section ends may come from its sketch. Follow Needs before editing."
+        } else {
+            "Does this input set a section end? Check the axis and the sketch dimensions before changing it."
+        }
     } else if floor
         && matches!(
             trace.links.settings.get(&focus.id),
@@ -917,6 +926,8 @@ pub(super) fn paint(
             "Return to insertion depth"
         } else if measured.is_some() {
             "Return to Measure"
+        } else if trace.section.is_some() {
+            "Return to section ends"
         } else {
             "Close dependency trace"
         },
@@ -924,6 +935,8 @@ pub(super) fn paint(
             "Depth"
         } else if measured.is_some() {
             "Measure"
+        } else if trace.section.is_some() {
+            "Section"
         } else {
             "Close"
         },
