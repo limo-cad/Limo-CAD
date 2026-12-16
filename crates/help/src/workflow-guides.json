@@ -987,10 +987,10 @@
     "goal": "Check the size of an exchanged solid.",
     "steps": [
       "Find a reliable span in the sender's drawing. Start on a separate document and choose File, Import STEP.",
-      "Select a copy of the STEP file. Inspect the imported bodies and fit the view. Look for the expected openings.",
-      "Measure the known span and compare body count. Imported geometry may have no original sketch or feature history."
+      "Import adds a step to the active design. Use a new tab to avoid doubling the original. Fit the view and look for the expected openings.",
+      "Measure the known span and locate a rim centre. Count the actual pieces. A single import step can bring in several shapes."
     ],
-    "fix": "If the span differs by a scale factor, verify source units before resizing anything.",
+    "fix": "Wrong tab? Undo the import. For a scale error, compare units with the sender before resizing anything. Keep the source file for its sketches.",
     "change": "Can the right bounding box hide a missing hole?",
     "art": "step",
     "answer": "Yes. An internal hole can disappear without moving any outside face. Count and measure the openings."
@@ -1365,16 +1365,16 @@
     "id": "files_step_out",
     "group": "Everyday",
     "title": "Export STEP",
-    "goal": "Hand off an editable solid shape for another CAD system.",
+    "goal": "Send the right copies, in their assembled positions, to another CAD system.",
     "steps": [
-      "Identify the intended solids and a known span. Save your .limo document to keep its construction history.",
-      "Choose the STEP AP242 export under File for the model or selection. Write a fresh exchange file.",
-      "Import that file separately. Count the bodies and measure the known span, including the placement of repeated parts."
+      "Save the .limo for its history. In Assembly, pick one copy for a single part. A body alone can include several copies.",
+      "File → Export All Bodies as STEP or Export Selected Body as STEP. Count the copies. Next copy shows each placement without changing the order.",
+      "Note two endpoints and a rim centre. Continue to a new file. In a new tab import it, fit the view and measure those points."
     ],
-    "fix": "For a missing body, check selection and export scope. Expect the exchanged shape to differ from an editable feature tree.",
-    "change": "Would you exchange a faceted mesh to preserve a precisely round bore?",
+    "fix": "Wrong count? Cancel. Show the body in the Browser, then the copy and its parents in Assembly. Exploded offsets stay out of STEP.",
+    "change": "Both plates measure 27 mm along the long edge. Can you tell which one was turned?",
     "art": "stepout",
-    "answer": "Use a solid exchange format such as STEP. A faceted boundary is an approximation of the circle."
+    "answer": "Length survives a turn. Compare the two endpoint coordinates. If only Y changes along that edge, it runs along world Y. A rim centre helps distinguish where the plate landed."
   },
   {
     "id": "files_stl",

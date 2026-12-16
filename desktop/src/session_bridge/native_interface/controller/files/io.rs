@@ -9,6 +9,9 @@ use limo_cad_solid::{
     StepThreadMetadataDto,
 };
 
+mod step;
+pub(super) use step::EMPTY as EMPTY_STEP;
+
 const MAX_STEP_IMPORT_BYTES: u64 = 96 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +46,7 @@ pub(super) struct ExportIntent {
     pub print_bed: Option<limo_cad_core::PrintBedDto>,
     pub layout_report: Option<Value>,
     pub stl_contents: String,
+    pub(super) step: Option<step::Review>,
     // Definition count, independent of the copies visible in a layout.
     pub local_zones: usize,
     pub allow_layout_issues: bool,
@@ -122,7 +126,7 @@ pub(super) fn capture(
             } else {
                 0
             };
-            let intent = Arc::new(ExportIntent {
+            let mut intent = ExportIntent {
                 local_zones,
                 format,
                 scope: MeshExportScope::Assembly,
@@ -135,6 +139,7 @@ pub(super) fn capture(
                 print_bed: None,
                 layout_report: None,
                 stl_contents: String::new(),
+                step: None,
                 allow_layout_issues: false,
                 bambu: default(),
                 body_ids,
@@ -142,8 +147,11 @@ pub(super) fn capture(
                     .then_some(presentation.selected_occurrence_id)
                     .flatten(),
                 selected,
-            });
-            Ok(intent)
+            };
+            if format == Format::Step {
+                intent.step = Some(step::Review::new(&services.engine, &intent, &scene)?);
+            }
+            Ok(Arc::new(intent))
         })
 }
 
@@ -619,42 +627,9 @@ fn step_request(
             }
         }
     }
-    let assembly: limo_cad_sketch::AssemblyDocumentDto = serde_json::from_value(
-        parse_engine_envelope(engine.engine_call("assembly_document", ""))?,
-    )
-    .map_err(|e| e.to_string())?;
-    let solution: limo_cad_sketch::AssemblySolutionDto = serde_json::from_value(
-        parse_engine_envelope(engine.engine_call("assembly_solution", ""))?,
-    )
-    .map_err(|e| e.to_string())?;
-    if !solution.solved {
-        return Err("Resolve assembly errors before exporting STEP".into());
-    }
-    let occurrences = solution
-        .instance_body_poses
-        .iter()
-        .filter(|p| {
-            p.visible
-                && intent.body_ids.contains(&p.body_id)
-                && intent
-                    .occurrence_id
-                    .is_none_or(|id| p.occurrence_id.0 == id)
-        })
-        .map(|p| StepOccurrencePlacementDto {
-            occurrence_id: p.occurrence_id.0,
-            component_id: p.component_id.0,
-            body_id: p.body_id,
-            name: assembly
-                .component_structure
-                .occurrences
-                .iter()
-                .find(|o| o.id == p.occurrence_id)
-                .map(|o| o.name.clone())
-                .unwrap_or_else(|| format!("Occurrence {}", p.occurrence_id.0)),
-            translation: p.translation,
-            rotation: p.rotation,
-        })
-        .collect();
+    let occurrences = step::verified(engine, intent)?.to_vec();
+    // Do not advertise threads belonging only to omitted solids.
+    thread_metadata.retain(|thread| occurrences.iter().any(|p| p.body_id == thread.body_id));
     Ok(StepExportRequest {
         body_ids: intent.body_ids.clone(),
         expected_model_json: Some(expected_model_json),
@@ -786,6 +761,7 @@ pub(super) fn step_write_snapshot(
             let finished = outcome?;
             check_path(path, intent.format)?;
             services.engine.validate_step_export(&finished)?;
+            step::verified(&services.engine,intent)?;
             if overwrite { limo_cad_project_file::write_binary_file_atomic(path, finished.bytes()) }
             else { limo_cad_project_file::write_binary_file_new(path, finished.bytes()) }.map_err(|e| e.to_string())?;
             Ok(NativeMutationResult { context: receipt.owner.clone(), engine_revision: revision,

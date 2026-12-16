@@ -97,6 +97,7 @@ pub(crate) enum FileCommand {
     ExportPrinter(u64),
     ExportAllowIssues(u64),
     ApplyExport(u64),
+    StepNext(u64),
     Bambu(u64, u64, bambu::Command),
 }
 #[derive(Clone, Debug)]
@@ -472,7 +473,23 @@ pub(super) fn export_caption(world: &World) -> Option<String> {
     let DialogKind::Export(intent) = &dialog.kind else {
         return None;
     };
-    dialog.error.clone().or_else(|| intent.zone_note())
+    dialog
+        .error
+        .clone()
+        .or_else(|| {
+            intent.step.as_ref().map(|review| {
+                let summary = review.summary(intent);
+                if let Some((copy, check, i)) = review.current() {
+                    format!(
+                        "{summary}\n{i} · {} · B{} · O{}\n{check}",
+                        copy.name, copy.body_id.0, copy.occurrence_id
+                    )
+                } else {
+                    io::EMPTY_STEP.to_owned()
+                }
+            })
+        })
+        .or_else(|| intent.zone_note())
 }
 
 pub(super) fn modal(world: &World) -> Option<&'static str> {
@@ -1077,12 +1094,27 @@ fn execute(
         FileCommand::Export(format, selected) => {
             let intent = io::capture(world, services, &receipt, format, selected)?;
             if format == io::Format::Step {
-                io::choose_export(world, handle, services, receipt, intent)
+                show_dialog(world, receipt, DialogKind::Export(intent))
             } else {
                 show_dialog(world, receipt, DialogKind::Export(intent))?;
                 let token = world.resource::<Files>().dialog.as_ref().unwrap().token;
                 queue_layout_check(world, services, owner, token)
             }
+        }
+        FileCommand::StepNext(token) => {
+            let dialog = owned_dialog(world, services, owner, token)?;
+            let DialogKind::Export(mut intent) = dialog.kind else {
+                return Err("STEP review closed".into());
+            };
+            Arc::make_mut(&mut intent)
+                .step
+                .as_mut()
+                .ok_or("STEP review closed")?
+                .advance();
+            world
+                .resource_mut::<Files>()
+                .replace_dialog_kind(DialogKind::Export(intent));
+            Ok(json!({"changed":true}))
         }
         FileCommand::ExportScope(token, scope) => {
             owned_dialog(world, services, owner, token)?;
@@ -1112,6 +1144,9 @@ fn execute(
             let DialogKind::Export(intent) = dialog.kind else {
                 return Err("Not an export options dialog".into());
             };
+            if intent.step.as_ref().is_some_and(|r| r.len() == 0) {
+                return Err(io::EMPTY_STEP.into());
+            }
             if io::empty_stl(&intent) {
                 return Err(dialog.error.unwrap_or_else(|| io::EMPTY_STL.into()));
             }
@@ -1807,6 +1842,9 @@ pub(super) fn request(
                     );
                 }
                 draft.allow_layout_issues = ui["allow_layout_issues"] == true;
+            }
+            if draft.step.as_ref().is_some_and(|r| r.len() == 0) {
+                return Err(io::EMPTY_STEP.into());
             }
             if format == io::Format::Stl
                 && draft.scope == limo_cad_export::MeshExportScope::Assembly
