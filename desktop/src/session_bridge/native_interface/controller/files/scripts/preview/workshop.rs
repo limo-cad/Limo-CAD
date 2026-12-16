@@ -980,6 +980,8 @@ fn button(
             },
             _ => label.to_owned(),
         }
+    } else if matches!(choice, Choice::Sample(_, "LostEdge" | "NewEdge")) {
+        format!("Open a copy of {label} in a new tab with a deliberate rebuild error")
     } else if matches!(choice, Choice::Sample(_, _)) {
         format!("Open a copy of {label} in a new tab")
     } else if choice == Choice::SavePlan {
@@ -1054,6 +1056,8 @@ fn button(
             Choice::Sample(_, "FixedCover") => "Fixed lip",
             Choice::Sample(_, "LooseCover") => "Spacer",
             Choice::Sample(_, "TwoPasses") => "Two passes",
+            Choice::Sample(_, "LostEdge") => "LostEdge · broken",
+            Choice::Sample(_, "NewEdge") => "NewEdge · broken",
             _ => label,
         }),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(choice))),
