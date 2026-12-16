@@ -3646,7 +3646,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_projections",
             "Inspect sketch projections",
-            "List persistent projection identities and missing-source errors in the active sketch.",
+            "Inspect the active sketch’s projection links, source sketch names and errors. Each link reports its constraint count and first direct use, including sketch XY in mm for a dependent point. A link without constraints can still close a profile.",
             "sketch_projections",
             Payload::Empty,
             empty_schema(),

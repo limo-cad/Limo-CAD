@@ -1,5 +1,14 @@
 {
   "projection": {
+    "peek": "Skizze zeigen",
+    "back": "Zur Liste",
+    "midpoint": "Mitte · Punkt",
+    "onEdge": "Auf Kante · Punkt",
+    "distance": "Abstand · Element",
+    "angle": "Winkel · Linie",
+    "relation": "Bedingung · Element",
+    "inUse": "Bedingungen {count} · Abbrechen behält den Bezug.",
+    "brokenInUse": "Bedingungen {count} · Erst die Quelle prüfen.",
     "review": "Prüfen",
     "reviewHint": "Verknüpfung zum Prüfen wählen. Entfernen ändert die Skizze. Abbrechen behält alle Verknüpfungen.",
     "source": "Quelle",

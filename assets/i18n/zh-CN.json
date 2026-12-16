@@ -1,5 +1,14 @@
 {
   "projection": {
+    "peek": "查看草图",
+    "back": "返回列表",
+    "midpoint": "中点 · 点",
+    "onEdge": "边上 · 点",
+    "distance": "距离 · 图元",
+    "angle": "角度 · 线",
+    "relation": "约束 · 图元",
+    "inUse": "约束 {count} 个 · 取消可保留链接。",
+    "brokenInUse": "约束 {count} 个 · 请先检查来源。",
     "review": "检查",
     "reviewHint": "选择要检查的链接。移除将更改草图。取消会保留所有链接。",
     "source": "来源",

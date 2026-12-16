@@ -10,6 +10,10 @@ use serde::Deserialize;
 pub(crate) enum Command {
     Open,
     Close,
+    Fold {
+        generation: u64,
+        folded: bool,
+    },
     Tab {
         generation: u64,
         existing: bool,
@@ -50,12 +54,23 @@ struct Reference {
     source: SketchCurveRef,
     error: Option<String>,
     constrained: bool,
+    sketch: Option<String>,
+    constraint_count: usize,
+    first_use: Option<Usage>,
+}
+
+#[derive(Clone, Deserialize)]
+struct Usage {
+    relation: String,
+    entity: u64,
+    position: Option<[f64; 2]>,
 }
 
 pub(super) struct Picker {
     generation: u64,
     sources: Vec<Source>,
     references: Vec<Reference>,
+    folded: bool,
     existing: bool,
     start: usize,
     selected: Option<SketchCurveRef>,
@@ -132,6 +147,7 @@ pub(super) fn execute(
             generation: editor.form_serial,
             sources,
             references,
+            folded: false,
             existing: false,
             start: 0,
             selected: None,
@@ -144,7 +160,8 @@ pub(super) fn execute(
         .as_mut()
         .ok_or("Reopen Project to select a source")?;
     let generation = match command {
-        Command::Tab { generation, .. }
+        Command::Fold { generation, .. }
+        | Command::Tab { generation, .. }
         | Command::Page { generation, .. }
         | Command::Select { generation, .. }
         | Command::Confirm { generation, .. }
@@ -156,6 +173,8 @@ pub(super) fn execute(
         return Err("The projection picker changed; reopen it".into());
     }
     match command {
+        Command::Fold { folded, .. } => picker.folded = folded,
+        _ if picker.folded => return Err("Return to the Project list first".into()),
         Command::Tab { existing, .. } => {
             clear_preview(world, engine, bridge, owner)?;
             picker.existing = existing;
@@ -242,6 +261,45 @@ pub(super) fn execute(
                 .iter()
                 .find(|r| picker.existing && r.id == id)
                 .ok_or("Choose a current projection under References")?;
+            clear_preview(world, engine, bridge, owner)?;
+            if let (Some(basis), Some(position)) = (
+                expected.basis,
+                reference
+                    .first_use
+                    .as_ref()
+                    .and_then(|usage| usage.position),
+            ) {
+                let center = basis.to_3d(position).map(|v| v as f32);
+                if center.iter().all(|v| v.is_finite()) {
+                    bridge.with_native_document_receipt(engine, owner, |revision| {
+                        if revision != expected.revision {
+                            return Err("The sketch changed; reopen Project".into());
+                        }
+                        let (_, camera, _, size) = native_viewport::interface_view(world);
+                        let distance =
+                            Vec3::from_array(camera.position).distance(Vec3::from_array(center));
+                        let radius = (distance
+                            * (camera.vertical_fov_degrees.to_radians() * 0.5).tan()
+                            * 16.
+                            / size[1].max(1.))
+                        .max(0.01);
+                        native_viewport::apply_interface_preview(
+                            world,
+                            &owner.document_id,
+                            ViewportPreview {
+                                points: vec![native_viewport::ViewportPointLayer {
+                                    color: [1.; 4],
+                                    color_role: native_viewport::ViewportColorRole::SketchPreview,
+                                    radius,
+                                    hollow: true,
+                                    positions: center.to_vec().into(),
+                                }],
+                                ..default()
+                            },
+                        )
+                    })?;
+                }
+            }
             picker.selected = Some(reference.source);
         }
         Command::Remove { id, .. } => {
@@ -312,6 +370,16 @@ pub(super) fn synchronize(
         let tr = |key| localization::translate(world, key).to_owned();
         let title = tr("projection.title");
         let reviewed = picker.reviewed();
+        let n = |value: f64| {
+            let text = crate::session_bridge::native_interface::feature::trial_number(value);
+            if text.parse::<f64>().is_ok_and(|visible| {
+                (visible - value).abs() > 8. * f64::EPSILON * value.abs().max(1.)
+            }) {
+                format!("≈{text}")
+            } else {
+                text
+            }
+        };
         let instruction = if let Some(item) = reviewed {
             let note = tr(if item.constrained {
                 "projection.constrained"
@@ -326,25 +394,48 @@ pub(super) fn synchronize(
             } else {
                 "projection.linked"
             });
-            format!(
-                "{}  {}:{}\n{note}",
-                tr("projection.source"),
-                item.source.feature.0,
-                item.source.entity.0
-            )
+            let source = item
+                .sketch
+                .as_deref()
+                .filter(|s| !s.trim().is_empty())
+                .map(|s| {
+                    let mut name = s.split_whitespace().collect::<Vec<_>>().join(" ");
+                    if let Some((end, _)) = name.char_indices().nth(18) {
+                        name.truncate(end);
+                        name.push('…');
+                    }
+                    name
+                })
+                .unwrap_or_else(|| tr("projection.source"));
+            let origin = format!(
+                "{source} · {}:{}",
+                item.source.feature.0, item.source.entity.0
+            );
+            if let Some(usage) = &item.first_use {
+                let kind = tr(match usage.relation.as_str() {
+                    "midpoint" => "projection.midpoint",
+                    "on_edge" => "projection.onEdge",
+                    "distance" => "projection.distance",
+                    "angle" => "projection.angle",
+                    _ => "projection.relation",
+                });
+                let xy = usage
+                    .position
+                    .map(|[x, y]| format!(" · ({}, {}) mm", n(x), n(y)))
+                    .unwrap_or_default();
+                let reason = tr(if item.error.is_some() {
+                    "projection.brokenInUse"
+                } else {
+                    "projection.inUse"
+                });
+                let reason = reason.replace("{count}", &item.constraint_count.to_string());
+                format!("{origin}\n{kind} #{}{xy}\n{reason}", usage.entity)
+            } else {
+                format!("{origin}\n{note}")
+            }
         } else if picker.existing {
             tr("projection.reviewHint")
         } else if let Some((a, b)) = picker.line {
-            let n = |value: f64| {
-                let text = crate::session_bridge::native_interface::feature::trial_number(value);
-                if text.parse::<f64>().is_ok_and(|visible| {
-                    (visible - value).abs() > 8. * f64::EPSILON * value.abs().max(1.)
-                }) {
-                    format!("≈{text}")
-                } else {
-                    text
-                }
-            };
             let length = (b - a).length();
             let ends = format!("({}, {}) → ({}, {})", n(a.x), n(a.y), n(b.x), n(b.y));
             format!(
@@ -377,7 +468,16 @@ pub(super) fn synchronize(
             ("spline", tr("projection.spline")),
         ];
         let width = (canvas.width as f32 - 8.).clamp(220., 320.);
-        let height = (canvas.height as f32 - 8.).clamp(236., 372.);
+        let height = if picker.folded {
+            38.
+        } else {
+            (canvas.height as f32 - 8.).clamp(236., 372.)
+        };
+        let fold = tr(if picker.folded {
+            "projection.back"
+        } else {
+            "projection.peek"
+        });
         let left = (canvas.x + canvas.width) as f32 - width - 4.;
         let top = canvas.y as f32 + 4.;
         let theme = crate::native_viewport::ui::theme(world);
@@ -389,11 +489,40 @@ pub(super) fn synchronize(
             theme.panel.with_alpha(1.),
             40,
         );
+        let generation = picker.generation;
+        panel.widgets.button(
+            world,
+            camera,
+            "fold",
+            InterfaceControl::button("sketch/projection", &fold),
+            None,
+            NativeCommand::Sketch(EditorCommand::Projection(Command::Fold {
+                generation,
+                folded: !picker.folded,
+            })),
+            rect(left + width * 0.42, top + 5., width * 0.58 - 8., 26.),
+            None,
+            41,
+        )?;
+        if picker.folded {
+            panel.widgets.button(
+                world,
+                camera,
+                "close",
+                InterfaceControl::button("sketch/projection", &close),
+                None,
+                NativeCommand::Sketch(EditorCommand::Projection(Command::Close)),
+                rect(left + 8., top + 5., width * 0.42 - 12., 26.),
+                None,
+                41,
+            )?;
+            return Ok(());
+        }
         panel.widgets.text(
             world,
             camera,
             "title",
-            rect(left + 10., top + 6., width - 20., 24.),
+            rect(left + 10., top + 6., width * 0.42 - 14., 24.),
             &title,
             13.,
             41,
@@ -407,7 +536,6 @@ pub(super) fn synchronize(
             11.,
             41,
         );
-        let generation = picker.generation;
         for (key, label, existing, x) in [
             ("add", &add, false, left + 10.),
             ("references", &references, true, left + width / 2.),
@@ -449,7 +577,11 @@ pub(super) fn synchronize(
         for (row, index) in (picker.start..count).take(per_page).enumerate() {
             let (caption, command, disabled) = if picker.existing {
                 let item = &picker.references[index];
-                let caption = if item.error.is_some() {
+                let caption = if item
+                    .error
+                    .as_deref()
+                    .is_some_and(|e| e.ends_with("MissingSource"))
+                {
                     format!("{review} {} · {missing}", item.id)
                 } else {
                     format!(
@@ -621,6 +753,7 @@ mod tests {
                     })
                     .collect(),
                 references: vec![],
+                folded: false,
                 existing: false,
                 start: 0,
                 selected: None,
