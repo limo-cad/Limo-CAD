@@ -229,6 +229,7 @@ pub(crate) enum Command {
     BuildDrives,
     ViewDrive,
     ViewCam,
+    ViewArm,
     Ask,
     Page(usize),
     TutorAudio,
@@ -513,6 +514,20 @@ pub(crate) fn reduce(
         .get_resource::<Rejection>()
         .filter(|note| note.owner == action.context && note.generation == revision)
         .map(|note| note.finding.clone());
+    if command == Command::ViewArm {
+        let Some(annie_creative::Kind::Arm(target)) =
+            annie_creative::draft_kind(world, &action.context, revision)
+                .filter(|_| bench::offered(world, &action.context))
+        else {
+            return Err("Return to the unchanged arm to check its travel".into());
+        };
+        let body = annie_creative::draft_note(world, &action.context, revision)
+            .and_then(|v| v.body_id)
+            .ok_or("Choose the pivot and the flag again in Measure")?;
+        let result = measure::inspect_arm(world, engine, bridge, &receipt, body, target)?;
+        handle.request_redraw();
+        return Ok(result);
+    }
     if command == Command::ViewCam {
         if !bench::offered(world, &action.context)
             || annie_creative::draft_kind(world, &action.context, revision)

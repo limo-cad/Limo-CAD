@@ -2239,6 +2239,51 @@
       "observation": "The circle marked Try {mark} is the proposed hole. The other circle is the closest picked rim.",
       "action": "Choose Original holes, then History {mark}. In a copy, edit the hole location. Check both the arc and the walls."
     },
+    "jobs_both": {
+      "title": "Both make it",
+      "observation": "At {angle}°, center {mark} goes about {arc}. Center {other} goes about {arc2}.",
+      "action": "Both center paths meet their own limits. Which one has less room to spare?"
+    },
+    "jobs_one": {
+      "title": "One makes it",
+      "observation": "At {angle}°, center {mark} goes about {arc}. Center {other} goes about {arc2}.",
+      "action": "Only {mark} meets its limits. Would a change to help {other} cost us the first job?"
+    },
+    "jobs_other": {
+      "title": "One makes it",
+      "observation": "At {angle}°, center {mark} goes about {arc}. Center {other} goes about {arc2}.",
+      "action": "Only {other} meets its limits. What could change for {mark} without moving {other}?"
+    },
+    "jobs_neither": {
+      "title": "Two misses",
+      "observation": "At {angle}°, center {mark} goes about {arc}. Center {other} goes about {arc2}.",
+      "action": "Both miss. Would they want the turn to change in the same direction?"
+    },
+    "jobs_margin": {
+      "title": "Room to spare?",
+      "observation": "Both jobs work at {angle}°. That tells us about the centers.",
+      "action": "Check walls, pin clearance and room along the path before choosing."
+    },
+    "jobs_stop": {
+      "title": "One turn can work",
+      "observation": "I found {stop}° inside both sets of limits.",
+      "action": "Predict which trip changes more. Try that angle and check both arcs."
+    },
+    "jobs_fraction": {
+      "title": "Between the marks",
+      "observation": "The ranges share an angle, but no whole degree fits both.",
+      "action": "Keep the limits. Would you adjust one hole or need a finer stop?"
+    },
+    "jobs_none": {
+      "title": "The jobs disagree",
+      "observation": "No angle up to one full turn works for both with these holes.",
+      "action": "Which hole could move? Change one distance, then check both jobs again."
+    },
+    "jobs_reason": {
+      "title": "One piece, one angle",
+      "observation": "Both centers take the same fraction of a circle. A center twice as far out travels twice as far.",
+      "action": "Trace both paths together. Would widening a hole move its center?"
+    },
     "target_short": {
       "title": "Can it reach?",
       "observation": "At {angle}°, center {mark} travels about {arc}. It falls short by about {margin}.",
@@ -3653,6 +3698,15 @@
     "radius_overlap": "curious",
     "radius_touch": "curious",
     "radius_next": "question",
+    "jobs_both": "encourage",
+    "jobs_one": "curious",
+    "jobs_other": "curious",
+    "jobs_neither": "curious",
+    "jobs_margin": "question",
+    "jobs_stop": "encourage",
+    "jobs_fraction": "curious",
+    "jobs_none": "question",
+    "jobs_reason": "question",
     "target_short": "curious",
     "target_over": "question",
     "target_inside": "encourage",

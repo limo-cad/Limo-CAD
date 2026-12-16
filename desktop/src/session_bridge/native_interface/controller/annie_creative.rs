@@ -68,6 +68,7 @@ pub(super) enum Kind {
     },
     Drive,
     Cam,
+    Arm(super::measure::ArmTarget),
 }
 
 struct Draft {

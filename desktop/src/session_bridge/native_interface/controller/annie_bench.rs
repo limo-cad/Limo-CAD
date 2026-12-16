@@ -1953,6 +1953,36 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
 }
 
 fn target_advice(c: measure::TravelCheck) -> FitAdvice {
+    if let Some(p) = c.partner {
+        let vars = [
+            ("{mark}", c.mark.to_string()),
+            ("{arc}", c.arc),
+            ("{other}", p.mark.to_string()),
+            ("{arc2}", p.arc),
+            ("{angle}", c.degrees.to_string()),
+            ("{stop}", c.stop.map(|v| v.to_string()).unwrap_or_default()),
+        ];
+        let inside = c.outcome == std::cmp::Ordering::Equal;
+        let now = match (inside, p.inside) {
+            (true, true) => "jobs_both",
+            (true, false) => "jobs_one",
+            (false, true) => "jobs_other",
+            (false, false) => "jobs_neither",
+        };
+        let next = if inside && p.inside {
+            "jobs_margin"
+        } else if c.stop.is_some() {
+            "jobs_stop"
+        } else if p.common {
+            "jobs_fraction"
+        } else {
+            "jobs_none"
+        };
+        return FitAdvice {
+            labels: ["Both trips", "One turn?", "Why?"],
+            cards: [now, next, "jobs_reason"].map(|key| card(key, None, &vars)),
+        };
+    }
     if let Some((near, gap)) = c.trial {
         let vars = [
             ("{mark}", c.mark.to_string()),

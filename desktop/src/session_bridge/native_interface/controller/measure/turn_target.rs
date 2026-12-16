@@ -7,6 +7,7 @@ pub(crate) enum TargetAction {
     Open,
     Limit(usize),
     Other,
+    Both,
     Check,
     Radius,
     Stop,
@@ -16,6 +17,7 @@ pub(crate) enum TargetAction {
 pub(in super::super) struct Target {
     pub(super) moving: usize,
     limits: [String; 2],
+    other_limits: Option<[String; 2]>,
     checked: bool,
     trial_mm: Option<f64>,
     prior_stop: Option<u16>,
@@ -38,11 +40,22 @@ pub(in super::super::super) struct Comparison {
     pub margin: String,
     pub stop: Option<u16>,
     pub prior_stop: Option<u16>,
+    pub partner: Option<Partner>,
+}
+
+#[derive(Clone, PartialEq)]
+pub(in super::super::super) struct Partner {
+    pub mark: usize,
+    pub arc: String,
+    pub limits_mm: [f64; 2],
+    pub inside: bool,
+    pub common: bool,
 }
 
 impl Comparison {
     fn candidate(&self) -> Option<f64> {
         (self.outcome != std::cmp::Ordering::Equal
+            && self.partner.is_none()
             && self.prior_stop.is_none()
             && self.trial.is_none()
             && self.proposed_mm > 0.
@@ -53,12 +66,25 @@ impl Comparison {
 }
 
 impl Target {
-    fn bounds(&self, units: UnitSystem) -> Option<[f64; 2]> {
+    pub(super) fn for_arm(goal: ArmTarget, units: UnitSystem) -> Self {
+        Self {
+            moving: 1,
+            limits: goal
+                .limits_mm
+                .map(|v| (v / readout::scale(units).0).to_string()),
+            checked: true,
+            other_limits: None,
+            trial_mm: None,
+            prior_stop: None,
+        }
+    }
+
+    fn bounds(limits: &[String; 2], units: UnitSystem) -> Option<[f64; 2]> {
         let length = |s: &str| {
             let value = s.trim().parse::<f64>().ok()? * readout::scale(units).0;
             (value.is_finite() && (0.0..=f64::MAX / 4.).contains(&value)).then_some(value)
         };
-        let [lo, hi] = self.limits.each_ref().map(|s| length(s));
+        let [lo, hi] = limits.each_ref().map(|s| length(s));
         let (lo, hi) = (lo?, hi?);
         (lo < hi).then_some([lo, hi])
     }
@@ -86,7 +112,7 @@ impl Target {
         if !self.checked || t.degrees == 0 || !t.moving().any(|i| i == self.moving) {
             return None;
         }
-        let [lo, hi] = self.bounds(units)?;
+        let [lo, hi] = Self::bounds(&self.limits, units)?;
         let radius = self.trial_mm.unwrap_or_else(|| t.lengths(self.moving)[0]);
         let arc = radius * t.radians();
         let trial = self.trial_index().and_then(|i| {
@@ -114,11 +140,47 @@ impl Target {
         // whole degree to midrange only if it actually satisfies both limits.
         let degrees = (midpoint / radius).to_degrees().round().clamp(1., 360.) as u16;
         let travel = radius * f64::from(degrees).to_radians();
-        let stop = (trial.is_none()
+        let mut stop = (trial.is_none()
             && outcome != std::cmp::Ordering::Equal
             && (lo..=hi).contains(&travel))
         .then_some(degrees);
+        // A rigid lever has just one angle. Intersect the two angular
+        // intervals, then check whole-degree choices against BOTH original
+        // distance bands. Never discard a narrow fractional solution.
+        let partner = if let Some(fields) = &self.other_limits {
+            let j = t.moving().find(|&i| i != self.moving)?;
+            let [a, b] = Self::bounds(fields, units)?;
+            let r = t.lengths(j)[0];
+            let other = r * t.radians();
+            let inside = (a..=b).contains(&other);
+            let start = (lo / radius).max(a / r);
+            let end = (hi / radius).min(b / r).min(std::f64::consts::TAU);
+            stop = None;
+            if !inside || outcome != std::cmp::Ordering::Equal {
+                let mid = ((start + end) / 2.).to_degrees();
+                stop = (1u16..=360)
+                    .filter(|&n| {
+                        let theta = f64::from(n).to_radians();
+                        (lo..=hi).contains(&(radius * theta)) && (a..=b).contains(&(r * theta))
+                    })
+                    .min_by(|&x, &y| {
+                        (mid - f64::from(x))
+                            .abs()
+                            .total_cmp(&(mid - f64::from(y)).abs())
+                    });
+            }
+            Some(Partner {
+                mark: j + 1,
+                arc: length(other),
+                limits_mm: [a, b],
+                inside,
+                common: start <= end || stop.is_some(),
+            })
+        } else {
+            None
+        };
         Some(Comparison {
+            partner,
             radius_mm: radius,
             proposed_mm: (midpoint / t.radians() * 100.).round() / 100.,
             trial,
@@ -152,6 +214,7 @@ pub(in super::super) fn act(
         state.target = Some(Target {
             moving: turn.moving().next().ok_or("Choose a moving center.")?,
             limits: Default::default(),
+            other_limits: None,
             checked: false,
             trial_mm: None,
             prior_stop: None,
@@ -173,7 +236,30 @@ pub(in super::super) fn act(
                 ControlInput::Key(k) if k == &KeyChord::plain("Escape") => state.target = None,
                 _ => return Ok(json!({"handled":false})),
             },
-            TargetAction::Other if active => {
+            TargetAction::Both if active && target.other_limits.is_some() => {
+                target.other_limits = None;
+                target.checked = false;
+            }
+            TargetAction::Other | TargetAction::Both if active && turn.count == 3 => {
+                if op == TargetAction::Both {
+                    if target.trial_mm.is_some()
+                        || target.prior_stop.is_some()
+                        || target
+                            .compare(turn, state.units)
+                            .is_none_or(|c| c.outcome != std::cmp::Ordering::Equal)
+                    {
+                        return Err("Start from a travel that meets its limits.".into());
+                    }
+                    target.other_limits = Some(target.limits.clone());
+                }
+                if let Some(fields) = &mut target.other_limits {
+                    if Target::bounds(&target.limits, state.units).is_none() {
+                        target.checked = true;
+                        state.generation = state.generation.saturating_add(1);
+                        return Ok(json!({"handled":true,"read_only":true}));
+                    }
+                    std::mem::swap(fields, &mut target.limits);
+                }
                 target.moving = turn
                     .moving()
                     .find(|i| *i != target.moving)
@@ -397,6 +483,14 @@ pub(super) fn paint(
             )
         })
     };
+    let paired = target.other_limits.is_some();
+    let show_both = paired
+        || (t.count == 3
+            && target.prior_stop.is_none()
+            && target.trial_mm.is_none()
+            && result
+                .as_ref()
+                .is_some_and(|c| c.outcome == std::cmp::Ordering::Equal));
     let proposal = result.as_ref().and_then(Comparison::candidate);
     let trial = result.as_ref().and_then(|c| c.trial);
     let mut lines = vec![format!("Arc ≈ {} {unit}", display(arc, units))];
@@ -435,7 +529,24 @@ pub(super) fn paint(
             }
         }
         lines.push("Check walls and stops too.".into());
-        if let Some((near, gap)) = c.trial {
+        if let Some(p) = c.partner {
+            let status = |ok| if ok { "in" } else { "out" };
+            let decision = if inside && p.inside {
+                "Both jobs fit this turn."
+            } else if c.stop.is_some() {
+                "Try one stop for both."
+            } else if p.common {
+                "Needs a fractional angle."
+            } else {
+                "No shared turn up to 360°."
+            };
+            lines = vec![
+                format!("#{mark} {} · {}", c.arc, status(inside)),
+                format!("#{} {} · {}", p.mark, p.arc, status(p.inside)),
+                decision.into(),
+                format!("Editing limits for #{mark}"),
+            ];
+        } else if let Some((near, gap)) = c.trial {
             let (kind, separation) = if gap < -1e-9 {
                 ("Overlap", -gap)
             } else if gap <= 1e-9 {
@@ -462,13 +573,17 @@ pub(super) fn paint(
             "Pivot to center ≈ {} {unit}",
             display(radius, units)
         ));
-        lines.push("Will it travel far enough?".into());
+        lines.push(if paired {
+            format!("Set limits for hole {mark}.")
+        } else {
+            "Will it travel far enough?".into()
+        });
         lines.push("Enter both limits. Try Check.".into());
     }
     let show_radius = proposal.is_some() || target.trial_mm.is_some();
     let mut available = h
         - 174.
-        - if option.is_some() || show_radius {
+        - if option.is_some() || show_radius || show_both {
             32.
         } else {
             0.
@@ -491,9 +606,8 @@ pub(super) fn paint(
             );
         }
     // Like the paper strip in A2h, put the arc mark against the goal band.
-    } else if let Some([lo, hi]) = target
-        .bounds(units)
-        .filter(|_| available >= 143. && target.checked)
+    } else if let Some([lo, hi]) =
+        Target::bounds(&target.limits, units).filter(|_| available >= 143. && target.checked)
     {
         let left = lo.min(arc);
         let span = hi.max(arc) - left;
@@ -545,9 +659,27 @@ pub(super) fn paint(
             z,
         );
     }
-    let split = show_radius && option.is_some();
+    let split = (show_radius || show_both) && option.is_some();
     let col = if split { (inner - 4.) / 2. } else { inner };
-    if show_radius {
+    if show_both {
+        let (label, caption) = if paired {
+            ("Keep only this hole’s limits", "One job")
+        } else {
+            ("Give both moving holes separate travel limits", "Both jobs")
+        };
+        let b = widgets.button(
+            world,
+            camera,
+            "target-both",
+            InterfaceControl::button("solid/measure", label),
+            Some(caption),
+            command(TargetAction::Both),
+            outline(0., h - 70., col),
+            None,
+            z,
+        )?;
+        interface_shell::caption_size(world, b, font);
+    } else if show_radius {
         let (label, caption) = if let Some(mm) = proposal {
             (
                 format!(
