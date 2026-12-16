@@ -134,11 +134,11 @@ pub(super) fn paint(
             .checked_sub(1)
             .map(|p| pair(p, mode == 1))
             .transpose()?;
-        for i in 0..2 {
+        for (i, &scenario) in modes.iter().enumerate() {
             let (name, [hole, pin, gap], against_wall) = match selected {
                 None => (job.plates[i].clone(), pair(i, mode == 1)?, false),
                 Some([_, _, gap]) if gap <= 0. => {
-                    (modes[i].clone(), pair(pick - 1, i == 1)?, false)
+                    (scenario.clone(), pair(pick - 1, i == 1)?, false)
                 }
                 Some(sizes) => {
                     let text = if i == 0 { &note.center } else { &note.side };
