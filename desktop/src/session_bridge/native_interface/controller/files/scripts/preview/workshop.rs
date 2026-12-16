@@ -37,7 +37,7 @@ mod rod_orders;
 #[path = "scan_times.rs"]
 mod scan_times;
 #[path = "shelves.rs"]
-mod shelves;
+pub(super) mod shelves;
 #[path = "swap_cards.rs"]
 mod swap_cards;
 #[path = "trays.rs"]

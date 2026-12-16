@@ -48,6 +48,10 @@ static DEPTHS: LazyLock<Option<[[f64; 4]; 4]>> = LazyLock::new(|| {
     ])
 });
 
+pub(in super::super) fn shelf_limits() -> [f64; 2] {
+    [NOTES.book.into(), NOTES.door.into()]
+}
+
 // Compare only the proposed Y span. The workbook supplies the limits,
 // not an inference about the purpose or orientation of the user's sketch.
 pub(super) fn current(world: &World) -> Option<String> {
