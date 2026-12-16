@@ -8,6 +8,7 @@ mod heights;
 mod modifiers;
 mod panel;
 pub(super) use heights::Band;
+pub(crate) use heights::{trial_check, BandChange};
 pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
 mod tests;

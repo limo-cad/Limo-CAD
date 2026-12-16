@@ -1,6 +1,8 @@
 //! Bound print-Z requests reuse the existing guarded manufacturing editor.
 use super::*;
 pub(super) mod surface;
+mod trial;
+pub(crate) use trial::{check as trial_check, BandChange};
 #[cfg(test)]
 mod tests;
 use crate::native_forms::{DimensionKind, MeasurementInput};
@@ -278,8 +280,8 @@ struct Limits {
 fn limits(state: &State) -> Option<Limits> {
     state.loaded_revision?;
     let draft = state.height_editor.draft.as_ref()?;
-    let binding = &draft["binding"];
-    if state.height_editor.profile || binding != &state.height_editor.context["binding"] {
+    let binding = &state.height_editor.context["binding"];
+    if state.height_editor.profile || !binding.is_object() {
         return None;
     }
     let plate = draft["coordinate"] == "build_plate";
@@ -323,6 +325,9 @@ pub(super) fn question(state: &State) -> Option<Band> {
     if !state.errors.is_empty() || state.error.is_some() {
         return check();
     }
+    if draft["binding"] != state.height_editor.context["binding"] {
+        return check();
+    }
     let Some(span) = limits(state) else {
         return check();
     };
@@ -352,6 +357,7 @@ pub(super) fn focus(state: &State) -> Option<String> {
         state.loaded_revision,
         state.dirty(),
         &editor.selection,
+        editor.review.is_some(),
         &editor.layout,
         &d["coordinate"],
         &d["enabled"],
@@ -374,7 +380,8 @@ pub(super) fn guide(state: &State) -> String {
     let Some(draft) = &editor.draft else {
         return "Use Setup to create or select a request.".into();
     };
-    if draft["binding"] != editor.context["binding"] {
+    let changed = draft["binding"] != editor.context["binding"];
+    if editor.profile && changed {
         return "Layout changed. Review the binding.".into();
     }
     if editor.profile {
@@ -415,7 +422,22 @@ pub(super) fn guide(state: &State) -> String {
         return "Start below the end of the band.".into();
     }
     if start < floor || end > ceiling {
-        return format!("Keep both ends in {}–{} mm.", n(floor), n(ceiling));
+        return if changed {
+            format!("New limits {}–{} mm. Edit Band.", n(floor), n(ceiling))
+        } else {
+            format!("Keep both ends in {}–{} mm.", n(floor), n(ceiling))
+        };
+    }
+    if changed {
+        return if editor
+            .review
+            .as_ref()
+            .is_some_and(|r| r.kind == Command::ReviewRebind)
+        {
+            format!("Reviewed {}–{} mm. Apply in Review.", n(start), n(end))
+        } else {
+            format!("{}–{} mm fits. Review new layout.", n(start), n(end))
+        };
     }
     if draft["enabled"] != true {
         return "Disabled. Enable to request this band.".into();
@@ -1126,6 +1148,46 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
         ),
         command_row("Apply reviewed group copies", Command::CopyGroup),
     ]);
+    if !profile {
+        if let Some(draft) = state
+            .height_editor
+            .draft
+            .as_ref()
+            .filter(|d| d["binding"] != state.height_editor.context["binding"])
+        {
+            if let Some(index) = rows
+                .iter()
+                .position(|(_, _, c, _)| *c == Some(super::Command::Height(Command::Rebind)))
+            {
+                let span = |binding: &Value| {
+                    let groups = binding["groups"].as_array()?;
+                    let [one] = groups.as_slice() else {
+                        return Some(format!("{} groups · see details below", groups.len()));
+                    };
+                    let n = super::measure::gate_number;
+                    Some(format!(
+                        "Plate Z {}–{} mm",
+                        n(one["min_z_mm"].as_f64()?),
+                        n(one["max_z_mm"].as_f64()?)
+                    ))
+                };
+                rows.splice(
+                    index + 1..index + 1,
+                    [
+                        info(
+                            "Saved layout",
+                            span(&draft["binding"]).unwrap_or_else(|| "Unavailable".into()),
+                        ),
+                        info(
+                            "Proposed layout",
+                            span(&state.height_editor.context["binding"])
+                                .unwrap_or_else(|| "Unavailable".into()),
+                        ),
+                    ],
+                );
+            }
+        }
+    }
     if state.height_editor.context["views"]["views"]
         .as_array()
         .is_some_and(|views| views.iter().any(|v| v["id"].is_null()))
@@ -1346,13 +1408,45 @@ pub(super) fn disabled(
                 Some(super::Command::Height(_) | super::Command::Apply | super::Command::Inherit)
             );
     }
-    if !state.height_editor.profile && command == Some(super::Command::Apply) {
+    if let Some(super::Command::Height(Command::Rebind | Command::CopyGroup)) = command {
+        let kind = if command == Some(super::Command::Height(Command::Rebind)) {
+            Command::ReviewRebind
+        } else {
+            Command::ReviewGroup
+        };
+        return !state.errors.is_empty()
+            || state.height_editor.review.as_ref().is_none_or(|r| {
+                r.kind != kind
+                    || r.model != state.expected_model
+                    || r.layout != layout(state)
+                    || record(state, false).as_ref().ok() != Some(&r.record)
+            });
+    }
+    if !state.height_editor.profile
+        && matches!(
+            command,
+            Some(super::Command::Apply | super::Command::Height(Command::ReviewRebind))
+        )
+    {
         let Some(span) = limits(state) else {
             return true;
         };
         let Some(draft) = state.height_editor.draft.as_ref() else {
             return true;
         };
+        if !state.errors.is_empty() {
+            return true;
+        }
+        if command == Some(super::Command::Apply)
+            && draft["binding"] != state.height_editor.context["binding"]
+        {
+            return true;
+        }
+        if command == Some(super::Command::Height(Command::ReviewRebind))
+            && state.height_editor.original.is_none()
+        {
+            return true;
+        }
         return match (draft["min_z_mm"].as_f64(), draft["max_z_mm"].as_f64()) {
             (Some(lo), Some(hi)) => lo >= hi || lo < span.floor || hi > span.ceiling,
             _ => true,

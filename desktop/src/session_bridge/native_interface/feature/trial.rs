@@ -1,7 +1,7 @@
 //! Rehearse a history edit on a separate engine. Keep the input stage, live
 //! model, selection and Undo stack untouched, even on a rejected rebuild.
 use super::super::controller::measure::{self, fit_number as size};
-use super::super::controller::{body_appearance::MassReading, worker};
+use super::super::controller::{body_appearance::MassReading, print_intent, worker};
 use super::*;
 use bevy::math::{DQuat, DVec3};
 use limo_cad_occt::measurement::{MeasurementRequest, MeasurementSelection, MeasurementTarget};
@@ -70,6 +70,7 @@ pub(crate) enum Rebuild {
 pub(crate) struct EditReading {
     pub rebuild: Rebuild,
     pub mass: Option<MassReading>,
+    pub band: Option<print_intent::BandChange>,
     editor: u64,
     generation: u64,
 }
@@ -89,10 +90,11 @@ pub(crate) fn edit_question(
     {
         return None;
     }
-    let answer = |rebuild, mass| {
+    let answer = |rebuild, result: Option<&Comparison>| {
         Some(EditReading {
             rebuild,
-            mass,
+            mass: result.and_then(|r| r.mass),
+            band: result.and_then(|r| r.band),
             editor: e.id,
             generation: e.form.edit_generation(),
         })
@@ -102,7 +104,7 @@ pub(crate) fn edit_question(
         .as_ref()
         .filter(|t| t.generation == e.form.edit_generation())
     {
-        return answer(t.reading, t.result.as_ref().and_then(|trial| trial.mass));
+        return answer(t.reading, t.result.as_deref());
     }
     answer(
         if e.form.engine_error() == Some(editing::EMPTY_HOLE)
@@ -151,6 +153,14 @@ impl Editor {
                 .trial
                 .as_ref()
                 .is_some_and(|t| matches!(t.reading, Rebuild::Passage { .. }))
+    }
+    pub(super) fn compares_band(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .and_then(|t| t.result.as_ref())
+                .is_some_and(|r| r.band.is_some())
     }
     pub(super) fn compares_levels(&self) -> bool {
         self.trial_views().is_some()
@@ -322,6 +332,7 @@ pub(super) fn body_volume(
 struct Comparison {
     after: ViewportModel,
     mass: Option<MassReading>,
+    band: Option<print_intent::BandChange>,
     original_strip: Option<Strip>,
     trial_strip: Option<Strip>,
     posts: Option<[measure::PostMargin; 2]>,
@@ -954,8 +965,10 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 !b.mesh.positions.is_empty() && b.display_warnings.is_empty()
                             })
                         {
+                            let band = print_intent::trial_check(&copy, &mut lines);
                             let _ = retained.set(Arc::new(Comparison {
                                 after,
+                                band,
                                 mass,
                                 posts,
                                 original_strip: original.1,
