@@ -137,11 +137,11 @@
   "volume": {
     "title": "How much do they share?",
     "guide": "The line measures length. The solids share volume. Would making one part wider change both readings? Try it on a copy.",
-    "ask": "A line gives millimetres. Shared space takes cubic millimetres. If you make the shelf wider, must both numbers grow?"
+    "ask": "A line gives millimetres. Shared space takes cubic millimetres. If you make a part wider, must both numbers grow?"
   },
   "missed_overlap": {
     "title": "The solids still overlap",
-    "guide": "The line missed some shared material. Try another height or offset. One clear line cannot rule out a collision.",
+    "guide": "A clear line missed the collision. Try another cut near the contact point. Check where the bars overlap.",
     "ask": "I found shared volume even though our line missed it. Where else could they meet?"
   },
   "whole_touch": {

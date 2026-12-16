@@ -36,6 +36,7 @@ pub(crate) enum Command {
     TraceBody(BodyId),
     Recheck,
     Whole,
+    Nearby,
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
@@ -515,6 +516,9 @@ pub(crate) fn reduce(
             return Ok(json!({"handled":true}));
         }
         _ => {}
+    }
+    if *command == Command::Nearby {
+        return whole::try_nearby(&mut world.resource_mut::<State>());
     }
     if *command == Command::Whole {
         return whole::toggle(world, receipt);

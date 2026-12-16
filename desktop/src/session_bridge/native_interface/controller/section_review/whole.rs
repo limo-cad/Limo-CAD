@@ -10,10 +10,59 @@ pub(super) enum Check {
         label: String,
         result: String,
         lesson: &'static str,
+        nearby: Option<[f64; 2]>,
     },
 }
 
+// A closest point on a shared edge can give only a boundary cut. Suggest a
+// small step towards the interior of the selected bounds, then let a fresh
+// section test it. The suggestion is never evidence of a hit.
+fn nearby(state: &State, point: [f64; 3]) -> Option<[f64; 2]> {
+    let (lo, hi) = state.bounds?;
+    let request = state.request(state.units).ok()?;
+    let n = state.plane_axis();
+    let v = if n == 2 { 1 } else { 2 };
+    let [offset, probe] = [n, v].map(|i| {
+        let step = (hi[i] - lo[i]) * 0.01;
+        let d = lo[i].midpoint(hi[i]) - point[i];
+        point[i] + d.signum() * d.abs().min(step.min(0.1))
+    });
+    if !offset.is_finite()
+        || !probe.is_finite()
+        || ((request.offset_mm - offset).abs() < 1e-7 && (request.probe_mm? - probe).abs() < 1e-7)
+    {
+        return None;
+    }
+    Some([offset, probe])
+}
+
+pub(super) fn try_nearby(state: &mut State) -> Result<Value, String> {
+    let Some(Check::Ready {
+        nearby: Some([offset, probe]),
+        ..
+    }) = state.whole.as_ref()
+    else {
+        return Err("Check the current pair again.".into());
+    };
+    let (offset, probe) = (*offset, *probe);
+    if !state.report_current() || !state.ends {
+        return Err("Return to the current section ends.".into());
+    }
+    if state.kept.is_none() {
+        reading::act(state, reading::Action::Keep)?;
+    }
+    state.set_value(Field::Offset, format!("{offset} mm"));
+    state.set_value(Field::Probe, format!("{probe} mm"));
+    state.controls_generation = state.controls_generation.saturating_add(1);
+    state.ends = true;
+    Ok(json!({"trying_nearby":true}))
+}
+
 pub(super) fn toggle(world: &mut World, receipt: DocumentReceipt) -> Result<Value, String> {
+    let instances = native_viewport::interface_view(world)
+        .2
+        .instance_body_poses
+        .clone();
     let mut state = world.resource_mut::<State>();
     let pair = state
         .pair
@@ -23,6 +72,23 @@ pub(super) fn toggle(world: &mut World, receipt: DocumentReceipt) -> Result<Valu
     let generation = state.controls_generation;
     if state.whole.take().is_some() {
         return Ok(json!({"whole":false}));
+    }
+    for body in pair.ids {
+        let mut matches = instances.iter().filter(|p| p.body_id == body && p.visible);
+        let recovery = if matches.next().is_none() {
+            Some(format!(
+                "Show body {} in the assembly. Then return to Ends and try again.",
+                body.0
+            ))
+        } else if matches.next().is_some() {
+            Some(format!("Body {} has several copies. Choose the two instances in Assembly → Inspect → Body pair.",body.0))
+        } else {
+            None
+        };
+        if let Some(reason) = recovery {
+            state.whole = Some(Check::Failed(reason));
+            return Ok(json!({"whole":false,"choose_instances":true}));
+        }
     }
     state.whole = Some(Check::Waiting);
     let revision = receipt.revision;
@@ -76,18 +142,28 @@ pub(super) fn toggle(world: &mut World, receipt: DocumentReceipt) -> Result<Valu
                             Some(d) if (d - gap).abs() <= 1e-6 => "same_gap",
                             _ => "different_results",
                         };
-                        let label = format!(
-                            "Placed O{}/B{} + O{}/B{}",
-                            p.occurrence_a.0, p.body_a.0, p.occurrence_b.0, p.body_b.0
-                        );
+                        let label = format!("Placed bodies {} and {}", p.body_a.0, p.body_b.0);
                         Ok(Check::Ready {
                             label,
                             result: value,
                             lesson: key,
+                            nearby: if key == "missed_overlap" {
+                                nearby(&state, p.closest_point_a)
+                            } else {
+                                None
+                            },
                         })
                     });
-                    state.whole = Some(reply.unwrap_or_else(Check::Failed));
-                    Ok(json!({"whole":true}))
+                    match reply {
+                        Ok(answer) => {
+                            state.whole = Some(answer);
+                            Ok(json!({"whole":true}))
+                        }
+                        Err(error) => {
+                            state.whole = Some(Check::Failed(error.clone()));
+                            Err(error)
+                        }
+                    }
                 })
         },
     );
@@ -118,6 +194,7 @@ pub(super) fn paint(
             label,
             result,
             lesson,
+            ..
         } => (
             label.as_str(),
             result.as_str(),
@@ -127,6 +204,16 @@ pub(super) fn paint(
     let inner = w - 24.;
     let z = 72;
     let theme = native_viewport::ui::theme(world);
+    let trial = match state.whole.as_ref() {
+        Some(Check::Ready {
+            nearby: Some([cut, at]),
+            ..
+        }) => {
+            let [_, v, n] = state.report.as_ref().unwrap().request.plane.labels();
+            Some(format!("Try {n} {} · {v} {} mm", number(*cut), number(*at)))
+        }
+        _ => None,
+    };
     let widgets = &mut state.widgets;
     let text = |widgets: &mut chrome::Widgets,
                 world: &mut World,
@@ -173,21 +260,45 @@ pub(super) fn paint(
         z,
     );
     text(widgets, world, "whole-label", 96., label, theme.ink, 11.);
-    text(
-        widgets,
-        world,
-        "whole-value",
-        117.,
-        result,
-        theme.accent,
-        12.,
-    );
+    text(widgets, world, "whole-value", 117., result, theme.ink, 13.);
+    if let Some(caption) = trial.as_deref() {
+        let label = format!("Try a new probe near the contact point. {caption}");
+        widgets.button(
+            world,
+            camera,
+            "whole-nearby",
+            control(&label),
+            Some(if caption.chars().count() > 25 {
+                "Try nearby"
+            } else {
+                caption
+            }),
+            NativeCommand::SectionReview(state.controls_generation, Command::Nearby),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(x + 12., y + h - 66., inner, 26.)
+            },
+            None,
+            z,
+        )?;
+    }
     widgets.text(
         world,
         camera,
         "whole-hint",
-        chrome::rect(x + 12., y + 147., inner, h - 187.),
-        advice,
+        chrome::rect(
+            x + 12.,
+            y + 147.,
+            inner,
+            h - if trial.is_some() { 219. } else { 187. },
+        ),
+        if trial.is_some() && h < 303. {
+            "Try near the contact point. It may miss."
+        } else {
+            advice
+        },
         if h < 300. { 11. } else { 12. },
         z,
     );
