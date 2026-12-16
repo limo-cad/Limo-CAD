@@ -104,7 +104,7 @@ impl Report {
         }
         self.index = i % pairs.len();
         let title = format!(
-            "Last STEP   ·   sample {} / {}",
+            "Last export   ·   sample {} / {}",
             self.index + 1,
             pairs.len()
         );
@@ -118,13 +118,13 @@ impl Report {
         let status = match (matches.next(), matches.next()) {
             (Some((id, _, _)), None) => {
                 self.edge = Some(id);
-                "Both ends found within 0.001 mm."
+                "Both ends match within 0.001 mm."
             }
             (Some(_), Some(_)) => "Several edges fit these points.",
             _ => "No single edge matched.\nCheck for a split or moved edge.",
         };
         self.text = format!(
-            "{title}\n{status}\n\nSent XYZ in mm\n{}\n{}\nCheck the piece count separately.",
+            "{title}\n{status}\n\nSent XYZ in mm\n{}\n{}\nOne row can hold several pieces.",
             xyz(a),
             xyz(b)
         );
@@ -157,7 +157,7 @@ pub(super) fn paint(
         world,
         camera,
         "step-return-title",
-        rect(12., y + 10., w - 24., 21.),
+        rect(12., y + 10., w - 65., 21.),
         "Check imported STEP",
         15.,
         47,
@@ -171,6 +171,21 @@ pub(super) fn paint(
         12.,
         47,
     );
+    let mut help = InterfaceControl::button("body/appearance", "Import STEP help");
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "received-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::step_help(),
+        )),
+        rect(w - 56., y + 5., 48., 27.),
+        None,
+        47,
+    )?;
     let many = r.pairs.as_ref().is_some_and(|v| v.len() > 1);
     let busy = worker::busy(world);
     for (key, label, caption, command, offset, disabled) in [

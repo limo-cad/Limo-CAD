@@ -573,7 +573,7 @@ fn open(
     state.revision = revision;
     state.visible = true;
     state.angle = None;
-    state.on_left = false;
+    state.on_left = body_appearance::received::checking(world, owner, revision);
     state.panel_moved = false;
     state.units = engine.document_units();
     let (_, _, view, _) = native_viewport::interface_view(world);
@@ -612,10 +612,6 @@ pub(super) fn show_rim(
     )?;
     world.resource_mut::<State>().rim_trace = Some(false);
     Ok(result)
-}
-
-pub(super) fn dock_step(world: &mut World) {
-    world.resource_mut::<State>().on_left = true;
 }
 
 pub(super) fn tracing(world: &World) -> bool {

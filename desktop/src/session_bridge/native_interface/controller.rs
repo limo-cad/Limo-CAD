@@ -2848,7 +2848,10 @@ fn synchronize(
     // Leave the selection intact and restore the bubble on dismissal.
     crate::native_editor::synchronize_selection_readout(
         world,
-        body_appearance_visible && !comparing_mass && !annie::reviewing_measurement(world),
+        body_appearance_visible
+            && !comparing_mass
+            && !annie::reviewing_measurement(world)
+            && !body_appearance::received::checking(world, &owner, revision),
     );
     named_views::synchronize(world, camera, services, &owner, width, height)?;
     print_intent::synchronize(world, camera, services, &owner, width, height)?;

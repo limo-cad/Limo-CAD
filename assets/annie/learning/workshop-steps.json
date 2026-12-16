@@ -39,6 +39,14 @@
     "Open TwoStops. Pick Clockwise in Structure. If the shared origin moves 3 mm along X, will this copy go down? Predict before Who moves? Use Measure to settle it.",
     "This copy’s X arrow points down. Its block goes up. After Apply, the lower left corner on top of the right block is at 36, 15, 10 mm. How could you move just that block?"
   ],
+  "A2k": [
+    "I need one stop with a 27 mm edge. Is that enough to send the right one? Point to two possible answers. What should I tell you?",
+    "In TwoStops, choose Top and Fit. I need the edge with both ends at X 61. Pick one copy in Assembly. Under File try Export Selected Body as STEP.",
+    "Read the first number of each point. If it changes, Cancel. Choose the other copy by name. Next copy lets you look through an order. It does not remove a copy.",
+    "Pick Clockwise. The ends are (61, 12, 10) and (61, 39, 10) mm. Cancel. For both pieces try Export All Bodies. Check the count and each edge.",
+    "Open QuarterTurn. Send just the plate with the hole centred at X 15, Y 10. Would the right diameter prove you chose well? Pick first. Check the review and Cancel.",
+    "The lower plate has that centre. The upper one has X 10, Y 50. Either hole is 6.3 mm across. What would you check if someone moved the hole but kept its size?"
+  ],
   "A2h": [
     "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",
     "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Try Turn and 90°. Which reading counts? Use Target to check 15 to 16 mm.",

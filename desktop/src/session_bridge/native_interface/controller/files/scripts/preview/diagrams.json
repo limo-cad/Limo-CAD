@@ -898,10 +898,10 @@
     "caption": "A new pick calls for a new check"
   },
   "stepout": {
-    "base": "M44 22H150V100H44ZM172 22H278V100H172Z",
-    "pick": "M76 63a22 22 0 1 0 44 0a22 22 0 1 0 -44 0M133 62H188M180 55l8 7-8 7",
-    "result": "M204 63a22 22 0 1 0 44 0a22 22 0 1 0 -44 0M193 27H259M193 22v10M259 22v10",
-    "caption": "Compare the imported bore to the source"
+    "base": "M52 45H133V120H52ZM160 3H235V84H160ZM36 120H284M275 114l9 6-9 6M36 120V12M30 21l6-9 6 9",
+    "pick": "M52 45H133M52 40V50M133 40V50",
+    "result": "M235 3V84M229 3H241M229 84H241",
+    "caption": "Equal edges can run in different directions"
   },
   "stl": {
     "base": "M111 63a48 48 0 1 0 96 0a48 48 0 1 0 -96 0",
