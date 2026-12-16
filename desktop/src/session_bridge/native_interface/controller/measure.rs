@@ -22,6 +22,7 @@ mod overlay;
 mod panel;
 mod readout;
 mod sight;
+mod turn;
 use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
@@ -48,6 +49,7 @@ pub(crate) enum Command {
     MovePanel,
     Pin,
     Cam(cam::Action),
+    Turn(turn::Action),
     Gate(gate::Action),
     Allowance(usize),
     CheckGap,
@@ -94,6 +96,7 @@ struct State {
     border: Option<Border>,
     planes: Option<PlanePair>,
     cam: Option<cam::Cam>,
+    turn: Option<turn::Turn>,
     gate: Option<gate::Gate>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
@@ -142,6 +145,7 @@ impl Default for State {
             border: None,
             planes: None,
             cam: None,
+            turn: None,
             gate: None,
             fit: None,
             bodies: Arc::default(),
@@ -191,6 +195,7 @@ impl State {
         self.border = None;
         self.planes = None;
         self.cam = None;
+        self.turn = None;
         self.gate = None;
         self.fit = None;
         self.requested_fit = None;
@@ -249,6 +254,8 @@ impl State {
             ("face", 1) => "Missed. First face kept.",
             ("edge", 0) => "Missed. Pick a line or rim.",
             ("edge", 1) => "Missed. First edge kept.",
+            ("rim", 0) => "Pick the outline of a full circle.",
+            ("rim", 1) => "No rim there. First rim kept.",
             ("vertex", 0) => "No vertex there. Pick a corner.",
             ("body", 0) => "No body there. Pick a solid.",
             (_, 0) => "Missed. Pick a face, edge or point.",
@@ -285,6 +292,7 @@ impl State {
                 ("face", "Faces"),
                 ("body", "Bodies"),
                 ("vertex", "Vertices"),
+                ("rim", "Circular rims"),
             ]
             .map(|(v, l)| (v.into(), l.into()))
             .into(),
@@ -853,6 +861,10 @@ pub(crate) fn reduce(
             ) {
                 return fit::act(world, *command, &action.control.input);
             }
+            if let Command::Turn(op) = command {
+                turn::act(world, *op)?;
+                return Ok(json!({"handled":true}));
+            }
             if let Command::Gate(op) = command {
                 return gate::act(
                     &mut world.resource_mut::<State>(),
@@ -959,6 +971,7 @@ pub(crate) fn reduce(
                     Command::Close
                         | Command::Clear
                         | Command::Trace(_)
+                        | Command::Turn(_)
                         | Command::Field(Field::Filter)
                 ) {
                     if *command == Command::Close {
@@ -1501,7 +1514,7 @@ pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -
     let state = for_annie(world, receipt)?;
     let mut payload = json!({"targets":state.selections,"report":state.report,
         "display":{"filter":state.filter,"precision":state.precision,"secondary":state.secondary,
-            "delta":state.delta,"snap_points":state.snaps && !matches!(state.filter.as_str(),"edge"|"face"|"body"),"reading":readout::reading(state)}});
+            "delta":state.delta,"snap_points":state.snaps && !matches!(state.filter.as_str(),"edge"|"face"|"body"|"rim"),"reading":readout::reading(state)}});
     if let Some(diameter) = state.rim_trace {
         payload["rim_trace"] = json!(if diameter { "diameter" } else { "radius" });
     }
@@ -1517,6 +1530,9 @@ fn pick(
 ) -> Result<Option<(NativePick, bool)>, String> {
     let state = world.resource::<State>();
     let get = |purpose| native_viewport::interface_pick(world, &owner.document_id, cursor, purpose);
+    if state.filter == "rim" {
+        return Ok(get(NativePickPurpose::CircularRim)?.map(|hit| (hit, false)));
+    }
     if state.filter == "edge" {
         return Ok(get(NativePickPurpose::Edge)?.map(|hit| (hit, false)));
     }
@@ -1658,6 +1674,11 @@ pub(crate) fn canvas(
         .map(|(h, _)| h.face_id);
     native_viewport::apply_interface_view(world, &owner.document_id, None, Some(view))?;
     if clicked {
+        if world.resource::<State>().turn.is_some() {
+            turn::add(world, next);
+            present(world, owner)?;
+            return Ok(Some(json!({"handled":true})));
+        }
         if let Some(selection) = next {
             world.resource_mut::<State>().select(selection);
             present(world, owner)?;
@@ -1678,6 +1699,7 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
     }
     let mut state = world.resource_mut::<State>();
     if state.gate.take().is_some()
+        || state.turn.take().is_some()
         || state.cam.take().is_some()
         || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
         || state.fit.take().is_some()

@@ -25,10 +25,10 @@
   ],
   "A2g": [
     "Hold the elbow P. The L turns a quarter turn. Where should I put a flag for the longest trip? Point to A, B or a tie.",
-    "Open BellCrank in Top. P is the elbow. A is on the right. B is above P. Use Measure → Edges. Pick two top rims. Compare Center distance for PA and PB.",
-    "Hold P still. Turn the paper L until A points down. Follow each hole with a pencil. What is the same about the two trips?",
+    "BellCrank in Top. P is the elbow, A right, B above. In Measure choose Circular rims. Pick P then A. Move the panel left if it covers A.",
+    "Choose Turn. Pick B. Which dot will draw the longer trail? Try 90°. Use Reverse if A points up. Or hold P and turn the paper L.",
     "Both turn through the same angle. A is 25 mm from P. B is 12.5 mm away. A draws twice as much arc. Would turning slowly change that?",
-    "This time hold A still. Would a flag travel farther at P or B? Mark a guess before you measure. What would change on Link25?",
+    "Choose Pivot to hold A still. P or B for the longer trip? Mark a guess before you try 90°. What would change on Link25?",
     "B wins this time. From A the straight distance to B is about 27.951 mm. P is 25 mm away. Link25 has just two holes. Where could a third go?"
   ],
   "A2f": [

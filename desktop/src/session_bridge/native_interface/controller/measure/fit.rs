@@ -46,6 +46,13 @@ pub(in super::super) fn hole_spacing(world: &World, picks: &[MeasurementSelectio
     Some(spacing::inspect(world, picks).ok()?.spacing)
 }
 
+pub(super) fn arm(
+    world: &World,
+    picks: &[MeasurementSelection],
+) -> Result<[DVec3; 3], &'static str> {
+    Ok(spacing::inspect(world, picks)?.frame())
+}
+
 pub(super) fn pair_candidate(state: &State) -> bool {
     state.selections.len() == 2
         && state
