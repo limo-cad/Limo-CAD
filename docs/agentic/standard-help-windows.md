@@ -259,6 +259,17 @@ Use **Find a tool → Measure travel around a pivot** for an illustration. With 
 
 On [Link25](../../examples/annie/frames/Link25.limo), swap the fixed hole and repeat the same angle. There is only one moving center. Its radius stays 25 mm whichever hole is fixed. Where would a third hole go to double that travel?
 
+## Can I meet the travel target without drilling another hole?
+
+Open **Find a tool → Check an arc travel target**. Try a copy of [BellCrank](../../examples/annie/frames/BellCrank.limo) with Annie off. In Top, choose **Measure → Circular rims**. Pick the elbow, then the upper hole. Move the panel left, choose **Turn**, pick the right end, then choose **90° → Target**.
+
+1. Enter 15 and 16 mm for the limits. Choose **Check**. The flag at hole 2 travels about 19.635 mm. Why would a wider hole leave that reading alone?
+2. **If 90° is fixed**, move the center closer. **History 2** should find Hole3 in this pick order. The suggested radius of about 9.87 mm is measured from the axle. The editor measures U and V from the plane zero. Try a 10 mm radius on [ShortFlag](../../examples/annie/frames/ShortFlag.limo). The 15.708 mm arc works even though the straight chord measures only 14.142 mm.
+3. **If the holes must stay**, try **Keep holes · Try 71°**. Look at both paths. Hole 2 now travels about 15.490 mm. Choose **Hole 2 ↔** and check the right end against its own requirement of 39 to 40 mm. It only travels about 30.980 mm. **Restore 90°** brings the right end back into range. **Back** keeps the displayed turn. No features or joint limits change.
+4. For a close call, return to the upper flag at 90°. Check a minimum of 19.635 mm and a maximum of 20 mm. The three-place reading looks equal to the minimum. The unrounded arc falls short by about 0.000046 mm. This is a calculation on the model. It gives no assurance about manufacturing accuracy or collisions.
+
+**Try** only offers a whole degree from 1 to 360 whose calculated arc meets both limits. A fractional angle might work even when none is offered. Changing a limit retires the earlier advice. **Check** compares again. A passing arc needs separate checks for wall thickness, range of motion and clearance along the path.
+
 ## Will a straight link reach?
 
 On a copy of [StepStand](../../examples/annie/StepStand.limo), choose Top → Measure → Vertices. At the bottom of the image, pick the two inside corners across the gap. Plan shows their global XY span, 4 mm. Link turns to see both ends at once. It takes 5 mm between dots to span 4 mm and rise 3 mm. A 4 mm link would be short. A 5 mm link still needs a separate clearance check. A missed click keeps both picks. Click an unwanted corner again to drop it. Back restores the view. Turning the camera yourself ends the comparison.

@@ -228,6 +228,8 @@ Record the prediction, the marks and arrows actually used, any help, the check a
 
 **Show me.** Take a copy of BellCrank. Look from Top. In Measure choose Circular rims. Pick the elbow and then the upper hole. Try Turn and 90°. Compare Arc with Chord. Under History choose 2. Look for **Rim match · step 7 · Hole3**. The number you picked follows your clicks. The feature name follows the build. Choose Measure to return without editing.
 
+**Hold one thing still.** Let one partner hold a finger on the elbow. The other can change either the stop or the flag position. Before using Target, ask which rule the customer cares about. “Can we stop sooner?” is a good objection. Give the right end a job too. It needs to travel 39 to 40 mm. Can a shorter turn solve both jobs? Use Target with 15 and 16 mm, check the upper hole and try 71°. Switch to the right end and check its own limits. It falls short. Restore 90°. What could you change just for the flag? Leave room for another link or a different layout. Record any use of the suggested angle or radius as support.
+
 **If the trial stops.** In that trace choose Edit. Scroll to Position V. On this support zero is at Y 4.5 mm and positive V points toward negative Y. Leave U at −12.5 mm. Try V of +10 mm and choose Try rebuild. The proposed center at Y −5.5 misses the solid. Hide trial, try −10 mm and verify Y 14.5 before applying. If the surface or axis differs, stop and read its own zero and directions. If the wrong hole changed, undo and locate the intended rim again.
 
 <details>

@@ -1680,7 +1680,7 @@
     },
     "target_inside": {
       "title": "It makes the trip",
-      "observation": "The arc fits your limits. Center {mark} travels about {arc}, about {margin} from the nearer limit.",
+      "observation": "Center {mark} travels about {arc}. It’s inside the range, about {margin} from the nearer limit.",
       "action": "A zero margin means you’re right on a limit. What could a small shift do? Check wall thickness and stops too."
     },
     "target_move": {
@@ -1688,10 +1688,30 @@
       "observation": "Center {mark} is {arm} from pivot {pivot}. At {angle}°, a radius near {mid} aims for the middle of your range.",
       "action": "Try History {mark}. Check the rim match. The radius is a distance between centers. Which coordinate would you change?"
     },
+    "target_keep": {
+      "title": "Room on each side?",
+      "observation": "At {angle}°, this radius of {arm} already works for travel. The nearer limit is about {margin} away.",
+      "action": "Would a small shift matter? Try narrowing the range. You could also leave the hole alone."
+    },
+    "target_stop": {
+      "title": "Which rule can change?",
+      "observation": "The current turn is {angle}°. The same hole could reach your range at {stop}°.",
+      "action": "Try {stop}° if the stop can move. Watch the other end. Does its job still work? Restore {angle}° if that turn has to stay."
+    },
+    "target_no_stop": {
+      "title": "What else can change?",
+      "observation": "I found no whole degree from 1° to 360° that meets both limits at this radius.",
+      "action": "A finer stop might work. If the turn is fixed, which way would you move the hole?"
+    },
+    "target_restore": {
+      "title": "Two jobs for one arm",
+      "observation": "At {angle}°, center {mark} misses its target. Changing the stop changed every path.",
+      "action": "Restore {prior}° and compare. Could you change just one path by moving a single hole?"
+    },
     "target_angle": {
       "title": "A different stop",
       "observation": "With the holes fixed, a bigger turn gives a longer trip. Doubling the angle doubles the arc.",
-      "action": "Can you change the turn? Try Back and compare 30° with 90°. I haven’t checked whether the arm can get there."
+      "action": "Would the arm clear the stops all the way? I’ve only traced its centers. Try checking the joint in Assembly."
     },
     "pivot_scope": {
       "title": "I can’t tell yet",
@@ -2389,6 +2409,10 @@
     "target_over": "question",
     "target_inside": "encourage",
     "target_move": "curious",
+    "target_keep": "encourage",
+    "target_stop": "curious",
+    "target_no_stop": "question",
+    "target_restore": "curious",
     "target_angle": "question",
     "pivot_scope": "curious",
     "gate_miss": "curious",

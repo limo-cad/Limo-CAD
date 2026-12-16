@@ -1012,6 +1012,7 @@ pub(crate) fn reduce(
                         | Command::Clear
                         | Command::Trace(_)
                         | Command::Turn(_)
+                        | Command::Target(turn::TargetAction::Stop)
                         | Command::Field(Field::Filter)
                 ) {
                     if *command == Command::Close {
