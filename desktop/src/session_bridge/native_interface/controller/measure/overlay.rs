@@ -129,6 +129,47 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                     _ => false,
                 };
                 if include {
+                    if let (Some(pin), Some(c)) = (
+                        state.fit.as_ref().and_then(fit::Study::pin_section),
+                        edge.circle.filter(|c| c.closed),
+                    ) {
+                        // Construct the pin in the rim plane before applying the
+                        // selected occurrence transform, just like the picked edge.
+                        let radius = pin.pin * 0.5;
+                        let offset = if pin.at_wall { pin.gap * 0.5 } else { 0. };
+                        let n = c.normal;
+                        if let Some(axis) = DVec3::new(n.x, n.y, n.z).try_normalize() {
+                            let reference = if axis.x.abs() < 0.9 {
+                                DVec3::X
+                            } else {
+                                DVec3::Y
+                            };
+                            let up = axis.cross(reference).normalize();
+                            let across = up.cross(axis);
+                            let origin =
+                                DVec3::new(c.center.x, c.center.y, c.center.z) + offset * across;
+                            let position = |p: DVec3| transform.transform_point(p.as_vec3());
+                            let ring = |i: usize| {
+                                let (sin, cos) = (i as f64 * std::f64::consts::TAU / 96.).sin_cos();
+                                position(origin + radius * (across * cos + up * sin))
+                            };
+                            let color = [1., 0.19, 0.67, 1.];
+                            let mut from = ring(0);
+                            for i in 1..=96 {
+                                let to = ring(i);
+                                line(from, to, color, None);
+                                from = to;
+                            }
+                            for d in [across, up] {
+                                line(
+                                    position(origin - radius * 0.12 * d),
+                                    position(origin + radius * 0.12 * d),
+                                    color,
+                                    None,
+                                );
+                            }
+                        }
+                    }
                     if let (Some(diameter), Some(c), Some(radius)) = (
                         state.rim_trace,
                         edge.circle.filter(|c| c.closed),

@@ -6,6 +6,12 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Put a pin against the measured wall
+
+In **Measure**, pick a complete inside rim. Open **Pin gap**. Enter the diameter of a round pin in mm or use **Try** to fill a smaller example. Leave both tolerances at zero and choose **Check gaps**. With positive clearance a pink circle marks the pin at the measured rim. The cross marks its center. Choose **Touch wall**, then **Centre pin**. Watch the gold opening. This is a section at the rim. Check the depth and surrounding parts separately.
+
+On [Reef](../../examples/annie/rounding/Reef.limo) enter 7 mm. The two 0.1 mm gaps become one 0.2 mm gap opposite contact. Changing an input clears the drawing. Try ±0.15 mm on the hole and ±0.1 mm on the pin. The tightest pair overlaps by 0.05 mm. Choose **Back** to return to the measurement.
+
 ## Find the working tab before saving
 
 With two or more designs open, click the number beside **+** for **Open documents**. Look for the project name, filename and save state. Choose the entry to see its Browser and Design History. If you are editing a sketch or feature, finish or cancel the edit first. On a focused tab, Left and Right move one document at a time.

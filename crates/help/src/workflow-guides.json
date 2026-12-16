@@ -196,19 +196,19 @@
   {
     "id": "measure_rim",
     "practice": "C1",
-    "questions": ["how wide is the hole", "will this peg go through", "inside diameter"],
+    "questions": ["how wide is the hole", "will this peg go through", "inside diameter", "touch wall", "pin gap", "slide the pin", "room on one side"],
     "group": "Solid",
     "title": "Measure a round opening",
     "goal": "Will my pin fit? Compare the two diameters. Check clearance at both tolerance limits.",
     "steps": [
       "In Measure, set Pick to Edges. Pick the circular edge just inside the opening. Is the whole rim highlighted?",
       "Trace Radius out from the centre, Diameter straight across and Length around the rim. A 3.15 mm radius gives a 6.30 mm diameter.",
-      "Choose Pin gap. Enter a pin diameter and both ± values in mm. Check gaps subtracts the pin from the hole. The smallest hole and biggest pin make the tightest pair."
+      "In Pin gap try a pin with both ± values at zero. Check gaps, then Touch wall. Watch the pink ring. Add tolerances and check the tightest pair."
     ],
     "fix": "Area means a face. Clear and pick one inner rim. Vertex or center in Geometry? Use whole rim. An outside rim cannot confirm a hole.",
     "change": "A 6.10 mm pin meets a 6.30 mm hole. How much room is on each side when centred? Give both diameters ±0.10 mm. Will there always be room?",
     "art": "measure_rim",
-    "answer": "Nominally 0.10 mm per side. But a 6.20 mm hole and 6.20 mm pin leave no gap. Check the depth and try a cooled print."
+    "answer": "The centred pin leaves 0.10 mm each side, or 0.20 mm opposite contact. At the limits, a 6.20 mm hole and 6.20 mm pin leave no room. Check depth too."
   },
   {
     "id": "measure_gap_rule",
