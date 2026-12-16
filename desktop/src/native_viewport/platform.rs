@@ -3499,18 +3499,18 @@ fn draw_cad_gizmos(
     // The two measured segments run on opposite rims. Follow the
     // camera when the plate turns over without disturbing the live picks.
     let eye = Vec3::from_array(camera.camera.position);
-    let nearest = trial.and_then(|spans| {
-        spans.iter().min_by(|a, b| {
-            let distance = |p: &ViewportMeasurementLine| {
-                eye.distance_squared(Vec3::from_slice(&p.points[..3]))
-            };
-            distance(a).total_cmp(&distance(b))
-        })
-    });
-    let lines = if trial.is_some() {
-        nearest.map_or(&[][..], std::slice::from_ref)
-    } else {
-        state.measurement_lines.as_slice()
+    let lines = match trial {
+        Some(super::TrialMarks::Outline(lines)) => lines.as_slice(),
+        Some(super::TrialMarks::Nearest(spans)) => spans
+            .iter()
+            .min_by(|a, b| {
+                let distance = |p: &ViewportMeasurementLine| {
+                    eye.distance_squared(Vec3::from_slice(&p.points[..3]))
+                };
+                distance(a).total_cmp(&distance(b))
+            })
+            .map_or(&[][..], std::slice::from_ref),
+        None => state.measurement_lines.as_slice(),
     };
     for line in lines {
         let start = Vec3::from_slice(&line.points[..3]);
@@ -3523,8 +3523,12 @@ fn draw_cad_gizmos(
             );
         }
     }
-    let mut points = state.measurement_points.as_slice();
-    if trial.is_some() {
+    let points = if trial.is_some() {
+        &[][..]
+    } else {
+        state.measurement_points.as_slice()
+    };
+    if matches!(trial, Some(super::TrialMarks::Nearest(_))) {
         for line in lines {
             for p in line.points.as_chunks::<3>().0 {
                 draw_screen_dot(
@@ -3537,7 +3541,6 @@ fn draw_cad_gizmos(
                 );
             }
         }
-        points = &[];
     }
     for point in points {
         let point = Vec3::from_array(*point);

@@ -720,7 +720,11 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         marks.extend(strip.into_iter().flat_map(Strip::marks));
     }
     let guides = ViewportPreview {
-        trial_measurements: Some(Arc::new(marks)),
+        trial_measurements: Some(if comparison.posts.is_some() {
+            native_viewport::TrialMarks::Outline(Arc::new(marks))
+        } else {
+            native_viewport::TrialMarks::Nearest(Arc::new(marks))
+        }),
         ..Default::default()
     };
     native_viewport::apply_interface_preview(world, &image.session_id, guides)?;
@@ -830,8 +834,12 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                     };
                     if solved {
                         let mut mass = None;
-                        lines.push("Mesh limits (mm)   ·   Now → Trial".into());
-                        lines.extend(compare(&before, &after, &names, &mut reading));
+                        let limits = compare(&before, &after, &names, &mut reading);
+                        // Keep both clearances together above the fold for a post trial.
+                        if post.is_none() || reading != Rebuild::Same {
+                            lines.push("Mesh limits (mm)   ·   Now → Trial".into());
+                            lines.extend(limits);
+                        }
                         if let (Some(a), Some(b)) = (original.0, volume(&copy, &after)) {
                             if matches!(op, "solid_edit_extrude" | "construction_plane_edit_offset")
                             {
@@ -921,7 +929,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
                             if let Some(gap) = placed_gap(&copy, &after) {
-                                lines.insert(1, format!("Trial solids · {gap}"));
+                                lines.insert(1, format!("Between solids · {gap}"));
                             } else {
                                 lines.push("Pair gap unverified · Measure on a copy.".into());
                             }

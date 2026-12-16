@@ -105,6 +105,7 @@ pub(super) fn update(
     let lines = preview
         .as_deref()
         .and_then(|p| p.value.trial_measurements.as_ref())
+        .map(TrialMarks::lines)
         .unwrap_or(&presentation.0.measurement_lines);
     // A short dimension can put its own end markers under the label.
     // Reserve them in logical pixels on both the estimated and measured pass.
