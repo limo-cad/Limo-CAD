@@ -277,6 +277,7 @@ pub(super) struct Answers {
     joint: Option<assembly::joint::PoseQuestion>,
     placement: Option<assembly::PlacementReading>,
     returned: Option<body_appearance::received::Reading>,
+    saved: Option<history::saved::Difference>,
     pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -2076,6 +2077,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         placement: assembly::placement_reading(world),
         returned: body_appearance::received::question(world, &receipt.owner, receipt.revision),
+        saved: history::saved::reading(world, &receipt.owner, receipt.revision).cloned(),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             if let annie_creative::Brief::Hinge(_) = annie_creative::motion_brief(&s)? {
@@ -2236,6 +2238,28 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             advice.cards[2] = card(key, None, &values);
         }
         result.fit = Some(advice);
+        result.sweep = None;
+        result.plan = None;
+        return result;
+    }
+    if let Some(d) = result
+        .saved
+        .as_ref()
+        .filter(|_| result.fit.is_none() && result.selection.is_none() && result.edit.is_none())
+    {
+        let vars = [
+            ("{field}", d.field.clone()),
+            ("{disk}", d.disk.clone()),
+            ("{work}", d.work.clone()),
+        ];
+        result.fit = Some(FitAdvice {
+            labels: ["Which tab?", "Same steps?", "Keep both"],
+            cards: [
+                card("disk_pair", None, &vars),
+                card("disk_count", None, &vars),
+                card("disk_keep", None, &vars),
+            ],
+        });
         result.sweep = None;
         result.plan = None;
         return result;
@@ -3085,6 +3109,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && s.answers.sketch_size
                 == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
             && s.answers.placement == assembly::placement_reading(world)
+            && s.answers.saved.as_ref()
+                == history::saved::reading(world, &receipt.owner, receipt.revision)
             && s.answers.returned
                 == body_appearance::received::question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)

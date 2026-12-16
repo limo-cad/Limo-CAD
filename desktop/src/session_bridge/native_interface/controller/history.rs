@@ -7,6 +7,7 @@ use limo_cad_interface::{ControlInput, KeyChord};
 use workspace::DocumentReceipt;
 mod drag;
 mod panel;
+pub(super) mod saved;
 mod trace;
 pub(super) use trace::{body_history, level_pulls, matching_hole};
 

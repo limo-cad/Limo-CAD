@@ -1522,7 +1522,7 @@ fn open_saved_copy(
         world,
         "open_saved_copy".into(),
         move |services, guard| {
-            guard.validate()?;
+            guard.validate_preparation()?;
             let read = || -> Result<_, String> {
                 let bytes =
                     limo_cad_project_file::read_binary_file(&path).map_err(|e| e.to_string())?;
@@ -1545,6 +1545,7 @@ fn open_saved_copy(
             let (archive, prepared) = read().map_err(|e| {
                 format!("Could not open a copy. Keep this tab open and use Save As with a new name. {e}")
             })?;
+            let difference = history::saved::compare(&prepared, &services.engine);
             let opened = workspace
                 .lock()
                 .map_err(|_| "Document workspace lock poisoned")?
@@ -1559,15 +1560,17 @@ fn open_saved_copy(
             Ok(NativeMutationResult {
                 context: opened.owner,
                 engine_revision: opened.revision,
-                value: json!({"saved_copy":true}),
+                value: json!({"saved_copy":true,"difference":difference}),
             })
         },
         |world, services, result| {
+            let opened = result?;
+            history::saved::remember(world, &opened);
             Ok(finish_document_transition(
                 world,
                 services,
                 "open_saved_copy",
-                result?,
+                opened,
             ))
         },
     )
