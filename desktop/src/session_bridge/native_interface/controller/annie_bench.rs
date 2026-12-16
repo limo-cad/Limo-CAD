@@ -2537,6 +2537,26 @@ fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
                 "size_solid",
             )
         }
+        SizeReading::Circles {
+            diameters: [a, b],
+            spacing,
+        } => {
+            let web = spacing - (a + b) * 0.5;
+            vars.extend([
+                ("{a}", n(a)),
+                ("{b}", n(b)),
+                ("{pitch}", n(spacing)),
+                ("{web}", n(web.abs())),
+            ]);
+            let key = if web.abs() < 1e-8 {
+                "size_tangent"
+            } else if web < 0. {
+                "size_cross"
+            } else {
+                "size_web"
+            };
+            (card("size_circles", None, &vars), key, "size_rims")
+        }
         SizeReading::Cycle => (simple("size_loop"), "size_rule", "size_retry"),
         SizeReading::Unsolved => (simple("size_stop"), "size_rule", "size_retry"),
         SizeReading::Other => (simple("size_curve"), "size_same", "size_solid"),

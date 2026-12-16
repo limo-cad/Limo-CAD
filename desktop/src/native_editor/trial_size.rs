@@ -11,6 +11,15 @@ pub(in super::super) struct Trial {
     pub(in super::super) lines: [String; 2],
 }
 
+fn sweep(start: f64, end: f64) -> f64 {
+    let arc = (end - start).rem_euclid(std::f64::consts::TAU);
+    if arc == 0. {
+        std::f64::consts::TAU
+    } else {
+        arc
+    }
+}
+
 // The candidate DTO has definition-local coordinates. Draw with the live
 // basis so a sketch on an occurrence appears at the picked placement.
 fn outline(basis: PlaneBasis, copy: &SketchDto) -> Vec<f32> {
@@ -31,7 +40,30 @@ fn outline(basis: PlaneBasis, copy: &SketchDto) -> Vec<f32> {
                     }
                 }
             }
-            _ => return Vec::new(),
+            EntityDto::Arc {
+                center,
+                radius,
+                start_angle,
+                end_angle,
+                ..
+            } => {
+                let span = sweep(*start_angle, *end_angle);
+                let steps = ((span * 20.).ceil() as u32).clamp(12, 128);
+                for k in 0..steps {
+                    for i in [k, k + 1] {
+                        let angle = start_angle + span * f64::from(i) / f64::from(steps);
+                        let (s, c) = angle.sin_cos();
+                        point(center.x + radius * c, center.y + radius * s);
+                    }
+                }
+            }
+            EntityDto::Spline { tessellation, .. } => {
+                for edge in tessellation.windows(2) {
+                    for p in edge {
+                        point(p.x, p.y);
+                    }
+                }
+            }
         }
     }
     if lines.iter().all(|v| v.is_finite()) {
@@ -61,9 +93,30 @@ fn spans(sketch: &SketchDto) -> Option<[f64; 2]> {
                 include(center.x - radius, center.y - radius);
                 include(center.x + radius, center.y + radius);
             }
-            // Guessing a partial arc's extreme or a fit point bound can
-            // make a trial look smaller than the resulting sketch.
-            _ => return None,
+            EntityDto::Arc {
+                center,
+                radius,
+                start_angle,
+                end_angle,
+                ..
+            } => {
+                use std::f64::consts::{FRAC_PI_2, TAU};
+                let span = sweep(*start_angle, *end_angle);
+                let mut visit =
+                    |a: f64| include(center.x + radius * a.cos(), center.y + radius * a.sin());
+                visit(*start_angle);
+                visit(*end_angle);
+                // Only the cardinal directions on this sweep can extend
+                // the true span beyond the endpoints.
+                for i in 0..4 {
+                    let angle = f64::from(i) * FRAC_PI_2;
+                    if (angle - start_angle).rem_euclid(TAU) <= span {
+                        visit(angle);
+                    }
+                }
+            }
+            // A tessellated path is useful visually but cannot certify an extremum.
+            EntityDto::Spline { .. } => return None,
         }
     }
     let span = [high[0] - low[0], high[1] - low[1]];
@@ -165,6 +218,55 @@ impl SizeLink {
     }
 }
 
+// Two analytic circles on the same sketch plane. They could be bosses
+// or layout marks. A later feature decides what material actually remains.
+fn two_circles(sketch: &SketchDto, id: limo_cad_sketch::ConstraintId) -> Option<SizeReading> {
+    let dim = sketch.dimensions.iter().find(|d| d.constraint_id == id)?;
+    let [target] = dim.entities.as_slice() else {
+        return None;
+    };
+    if !matches!(dim.kind.as_str(), "diameter" | "radius") || dim.reference_edge.is_some() {
+        return None;
+    }
+    let mut disks = sketch.entities.iter().filter_map(|e| match e {
+        EntityDto::Circle {
+            id, center, radius, ..
+        } => Some((id, center, radius * 2.)),
+        _ => None,
+    });
+    let (a, p, x) = disks.next()?;
+    let (b, q, y) = disks.next()?;
+    if disks.next().is_some() || (target != a && target != b) {
+        return None;
+    }
+    let spacing = (p.x - q.x).hypot(p.y - q.y);
+    if ![x, y, spacing].iter().all(|v| v.is_finite() && *v > 0.) {
+        return None;
+    }
+    Some(SizeReading::Circles {
+        diameters: if target == a { [x, y] } else { [y, x] },
+        spacing,
+    })
+}
+
+fn pair_lines(diameters: [f64; 2], spacing: f64) -> [String; 2] {
+    let [a, b] = diameters.map(value_label);
+    let sizes = format!("Ø   {a}  and  {b}");
+    let pitch = format!("Centres   {}", value_label(spacing));
+    [
+        if sizes.chars().count() <= 22 {
+            sizes
+        } else {
+            "Check both diameters".into()
+        },
+        if pitch.chars().count() <= 23 {
+            pitch
+        } else {
+            "Check centre spacing".into()
+        },
+    ]
+}
+
 fn compare(before: &SketchDto, after: &SketchDto) -> [String; 2] {
     if let (Some(a), Some(b)) = (spans(before), spans(after)) {
         let pairs = [(a[0], b[0]), (a[1], b[1])].map(|(from, to)| {
@@ -237,19 +339,23 @@ pub(in super::super) fn try_size(
             Ok(
                 match serde_json::from_value(v).map_err(|e| e.to_string())? {
                     Outcome::Solved(copy) => {
-                        let reading = match (spans(&sketch), spans(&copy)) {
-                            (Some(before), Some(after)) => SizeReading::Spans {
-                                before,
-                                after,
-                                link: solved_link(&sketch, &copy, id),
-                            },
-                            _ => SizeReading::Other,
+                        let reading = two_circles(&copy, id).unwrap_or_else(|| {
+                            match (spans(&sketch), spans(&copy)) {
+                                (Some(before), Some(after)) => SizeReading::Spans {
+                                    before,
+                                    after,
+                                    link: solved_link(&sketch, &copy, id),
+                                },
+                                _ => SizeReading::Other,
+                            }
+                        });
+                        let lines = match reading {
+                            SizeReading::Circles { diameters, spacing } => {
+                                pair_lines(diameters, spacing)
+                            }
+                            _ => compare(&sketch, &copy),
                         };
-                        (
-                            reading,
-                            compare(&sketch, &copy),
-                            outline(sketch.basis, &copy),
-                        )
+                        (reading, lines, outline(sketch.basis, &copy))
                     }
                     Outcome::Cycle => rejected(
                         SizeReading::Cycle,
@@ -294,7 +400,7 @@ pub(in super::super) fn try_size(
                         return Ok(json!({"retired":true}));
                     }
                     let (_, (reading, lines, path)) = result?;
-                    let solved = matches!(reading, SizeReading::Spans { .. } | SizeReading::Other);
+                    let solved = !matches!(reading, SizeReading::Cycle | SizeReading::Unsolved);
                     let reply = json!({"sketch_only":true,"solved":solved,"lines":lines});
                     editor.interaction.trial = Some(Trial {
                         draft,

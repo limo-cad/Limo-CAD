@@ -1893,6 +1893,31 @@
       "observation": "X span goes from {a} to {x} mm. Y goes from {b} to {y} mm.",
       "action": "Which change matters to the part you’re making?"
     },
+    "size_circles": {
+      "title": "Two sketch circles",
+      "observation": "The diameters are {a} and {b} mm. Their centres are {pitch} mm apart.",
+      "action": "If those become holes, where would you measure for two pins?"
+    },
+    "size_web": {
+      "title": "Between the circles",
+      "observation": "There’s {web} mm between the nearest edges. A larger circle can shrink that space.",
+      "action": "The pins line up by their centres. Did those move too?"
+    },
+    "size_tangent": {
+      "title": "No strip between them",
+      "observation": "The circles touch within the sketch check’s precision.",
+      "action": "Would you keep two holes or design a slot? Try a smaller circle."
+    },
+    "size_cross": {
+      "title": "No separate openings",
+      "observation": "The radii add up to more than the centre spacing. The disks overlap.",
+      "action": "Try shrinking one circle. What would you need to check on the pins?"
+    },
+    "size_rims": {
+      "title": "Check the finished lid",
+      "observation": "A sketch can’t tell me if these will be holes.",
+      "action": "After rebuilding, measure two through rims on one face. Choose Two pins. Check the actual position in Inspect."
+    },
     "size_drop": {
       "title": "The rule would change",
       "observation": "A number would replace the formula. The link can go even if the edges stay put.",

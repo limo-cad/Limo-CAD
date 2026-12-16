@@ -654,16 +654,15 @@ pub(super) fn synchronize(
                         max
                     };
                 }
-                // On compact windows the comparison is above the field.
-                // Leave both outlines visible in the center. Choose this
-                // location before typing so a solve cannot move the input.
+                // Keep the comparison at the edge, including when an upright
+                // dimension has room below it. Pick a side before typing so
+                // the focused field never jumps on a solve.
                 let left = if editor.interaction.dimension_id.is_some()
                     && !editor.interaction.dimension_reference
                     && !editor.interaction.dimension_tool
-                    && bottom - top < 115.
                     && right - x >= 460.
                 {
-                    if start + 250. < right {
+                    if start < (x + right) * 0.5 || (start + 250. < right && bottom - top < 115.) {
                         right - 212.
                     } else {
                         x + 12.
@@ -887,7 +886,13 @@ pub(super) fn synchronize(
                             ),
                             Some("?"),
                             crate::session_bridge::native_interface::controller::files::edit_help(
-                                "sketch_try_size",
+                                if trial.is_some_and(|t| {
+                                    matches!(t.reading, SizeReading::Circles { .. })
+                                }) {
+                                    "sketch_two_circles"
+                                } else {
+                                    "sketch_try_size"
+                                },
                             ),
                             rect(left + 165., trial_y + 4., 28., 28.),
                             None,

@@ -5,6 +5,19 @@
     "result": "M40 94V12M19 12H32M19 94H32M25 12V94M21 20l4 -8 4 8M21 86l4 8 4 -8M63 59h20M63 67h20M201 94V35M177 35H193M177 94H193M184 35V94M180 43l4 -8 4 8M180 86l4 8 4 -8",
     "caption": "Widen both fronts · Equal on the left"
   },
+  "trial_circles": {
+    "base": "M8 10H312V118H8ZM24 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M220 64a36 36 0 1 0 72 0a36 36 0 1 0 -72 0M64 50v28M50 64h28M256 50v28M242 64h28",
+    "pick": "M64 18V8M256 18V8M64 14H256M72 9l-8 5 8 5M248 9l8 5 -8 5",
+    "result": "M36 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M220 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M70 64H254",
+    "caption": "At the limit · each pin touches a wall",
+    "change": {
+      "base": "M8 10H312V118H8ZM20 64a44 44 0 1 0 88 0a44 44 0 1 0 -88 0M220 64a36 36 0 1 0 72 0a36 36 0 1 0 -72 0",
+      "pick": "M64 16V112M256 16V112",
+      "result": "M38 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M222 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M72 64H256",
+      "predict": "Enlarge just the left opening. Which way can both pins slide?",
+      "caption": "Both pins move right · the holes stay put"
+    }
+  },
   "size_trial": {
     "base": "M20 18H114V112H20ZM150 18H244V112H150Z",
     "pick": "M150 112H267M150 14H267",
