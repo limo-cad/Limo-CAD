@@ -1893,6 +1893,26 @@
       "observation": "X span goes from {a} to {x} mm. Y goes from {b} to {y} mm.",
       "action": "Which change matters to the part you’re making?"
     },
+    "size_drop": {
+      "title": "The rule would change",
+      "observation": "A number would replace the formula. The link can go even if the edges stay put.",
+      "action": "Esc keeps the link. What would a second edit show?"
+    },
+    "size_equal": {
+      "title": "These lengths match",
+      "observation": "An Equal constraint ties this line to another. Change one length and both must match.",
+      "action": "Point to the other line. Would Equal keep the corners square too?"
+    },
+    "size_copy": {
+      "title": "One size copies another",
+      "observation": "A second length uses this size as its whole formula.",
+      "action": "Which is the leader? Point to the number you’d change to move both."
+    },
+    "size_sum": {
+      "title": "One strip for two edges",
+      "observation": "The formula takes {input} from {total} mm. That leaves about {result} mm for the other length.",
+      "action": "If you give the first edge one more millimetre, where will it come from?"
+    },
     "size_trade": {
       "title": "One grows, one shrinks",
       "observation": "The spans changed in opposite directions.",

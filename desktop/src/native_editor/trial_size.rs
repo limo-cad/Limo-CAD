@@ -70,6 +70,101 @@ fn spans(sketch: &SketchDto) -> Option<[f64; 2]> {
     span.iter().all(|v| v.is_finite()).then_some(span)
 }
 
+// Look at the rules on the solved copy. Matching spans alone cannot
+// distinguish Equal, a copied length, or two separate dimensions.
+fn solved_link(
+    before: &SketchDto,
+    after: &SketchDto,
+    id: limo_cad_sketch::ConstraintId,
+) -> Option<SizeLink> {
+    use limo_cad_sketch::{parse_expression, Ast, DimensionMode, ExpressionOperator};
+    let was = before.dimensions.iter().find(|d| d.constraint_id == id)?;
+    let now = after.dimensions.iter().find(|d| d.constraint_id == id)?;
+    let sources = inputs(was);
+    if !sources.is_empty() && now.param_expression.is_none() {
+        return Some(SizeLink::Dropped);
+    }
+    let remaining = inputs(now);
+    if sources.iter().any(|n| !remaining.contains(n)) {
+        return None; // Keep the existing warning about partial formula edits.
+    }
+    if now.kind != "distance" || now.mode != DimensionMode::Driving {
+        return None;
+    }
+    if let [entity] = now.entities.as_slice() {
+        let line = after
+            .entities
+            .iter()
+            .any(|e| matches!(e, EntityDto::Line { id, consumed: false, .. } if id == entity));
+        let equal = after.constraints.iter().any(|row| {
+            matches!(row.constraint, limo_cad_sketch::Constraint::Equal { a, b } if a == *entity || b == *entity)
+        });
+        if now.reference_edge.is_none() && line && equal {
+            return Some(SizeLink::Equal);
+        }
+    }
+    let name = now.param_name.as_ref()?;
+    let mut users = after.dimensions.iter().filter(|other| {
+        other.constraint_id != id
+            && other.mode == DimensionMode::Driving
+            && other.kind == "distance"
+            && inputs(other).contains(name)
+    });
+    let other = users.next()?;
+    if users.next().is_some() {
+        return None;
+    }
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-8;
+    match parse_expression(other.param_expression.as_deref()?).ok()? {
+        Ast::Ident(n) if &n == name && near(now.value, other.value) => Some(SizeLink::Copy),
+        Ast::Bin(ExpressionOperator::Sub, lhs, rhs) => {
+            let (Ast::Num(total), Ast::Ident(n)) = (*lhs, *rhs) else {
+                return None;
+            };
+            if &n != name
+                || !near(total - now.value, other.value)
+                || now.value <= 0.
+                || other.value <= 0.
+            {
+                return None;
+            }
+            Some(SizeLink::Sum {
+                total,
+                input: now.value,
+                result: other.value,
+            })
+        }
+        _ => None,
+    }
+}
+
+impl SizeLink {
+    pub(in super::super) fn label(self) -> String {
+        match self {
+            Self::Dropped => "Enter cuts link · Esc keeps it".into(),
+            Self::Equal => "Equal · linked lengths".into(),
+            Self::Copy => "Formula · copies this length".into(),
+            Self::Sum {
+                total,
+                input,
+                result,
+            } => {
+                let [t, i, r] = [total, input, result].map(value_label);
+                let line = format!("{t} − {i} = {r} mm");
+                if line.chars().count() <= 23
+                    && [total, input, result]
+                        .iter()
+                        .all(|v| v.fract() == 0. && *v < 1e9)
+                {
+                    line
+                } else {
+                    "Formula · fixed sum".into()
+                }
+            }
+        }
+    }
+}
+
 fn compare(before: &SketchDto, after: &SketchDto) -> [String; 2] {
     if let (Some(a), Some(b)) = (spans(before), spans(after)) {
         let pairs = [(a[0], b[0]), (a[1], b[1])].map(|(from, to)| {
@@ -143,7 +238,11 @@ pub(in super::super) fn try_size(
                 match serde_json::from_value(v).map_err(|e| e.to_string())? {
                     Outcome::Solved(copy) => {
                         let reading = match (spans(&sketch), spans(&copy)) {
-                            (Some(before), Some(after)) => SizeReading::Spans { before, after },
+                            (Some(before), Some(after)) => SizeReading::Spans {
+                                before,
+                                after,
+                                link: solved_link(&sketch, &copy, id),
+                            },
                             _ => SizeReading::Other,
                         };
                         (
