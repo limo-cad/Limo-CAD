@@ -8,6 +8,7 @@ pub(super) struct Trial {
     pub(super) pair: usize,
     pub(super) turned: [bool; 2],
     pub(super) tilted: [bool; 2],
+    pub(super) fences: Fences,
     pub(super) checked: bool,
 }
 
@@ -20,24 +21,87 @@ pub(in super::super::super::super) struct Reading {
     pub name: &'static str,
     pub checked: bool,
 }
-// Along a unit direction u the squared width is u' M u. Centered
-// containment needs guide minus pin positive in every direction.
-// For a 45 degree pin the diagonal entries of its M are equal.
-// Evaluate actual widths on the smaller eigenvector of the difference.
-// Its sign decides containment, not the minimum wall-to-wall distance.
-fn tilted_gaps([a, b]: [f64; 2], [w, h]: [f64; 2]) -> ([f64; 2], f64) {
+#[derive(Clone, Copy, Default)]
+pub(super) enum Fences {
+    #[default]
+    Slant,
+    Across,
+    Up,
+}
+
+impl Fences {
+    pub(super) fn next(self) -> Self {
+        match self {
+            Self::Slant => Self::Across,
+            Self::Across => Self::Up,
+            Self::Up => Self::Slant,
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Self::Slant => "slant",
+            Self::Across => "across",
+            Self::Up => "up",
+        }
+    }
+}
+
+// A pair of parallel fences just touching an ellipse. Work in the
+// ellipse's own axes. The point of contact need not lie on the normal
+// through its center, so draw the tick on the actual tangent.
+#[derive(Clone, Copy)]
+struct Span {
+    width: f64,
+    contact: Vec2,
+}
+
+fn span([a, b]: [f64; 2], angle: f64, rotation: f64, max: f64) -> Span {
+    let (s, c) = (angle - rotation).sin_cos();
+    let width = (a * c).hypot(b * s);
+    let contact = Vec2::new(
+        (a / max * (a * c / width)) as f32,
+        (b / max * (b * s / width)) as f32,
+    );
+    Span {
+        width,
+        contact: bevy::math::Rot2::radians(rotation as f32) * contact,
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Calipers {
+    angle: f64,
+    pin: Span,
+    guide: Span,
+}
+impl Calipers {
+    fn gap(self) -> f64 {
+        difference(self.guide.width, self.pin.width)
+    }
+}
+
+fn calipers(pin: [f64; 2], guide: [f64; 2], direction: Fences) -> Calipers {
+    let [a, b] = pin;
+    let [w, h] = guide;
     let scale = a.max(b).max(w).max(h);
-    let square_delta = |x: f64, y: f64| ((x - y) / scale) * (x / scale + y / scale);
-    let angle = (-square_delta(a, b)).atan2(square_delta(w, h)) / 2. + std::f64::consts::FRAC_PI_2;
-    let (s, c) = angle.sin_cos();
-    let k = std::f64::consts::FRAC_1_SQRT_2;
-    let pin = (a * ((c + s) * k)).hypot(b * ((s - c) * k));
-    let guide = (w * c).hypot(h * s);
-    let projected = (a * k).hypot(b * k);
-    (
-        [difference(w, projected), difference(h, projected)],
-        difference(guide, pin),
-    )
+    // Along a unit direction u the squared width is u' M u. Centered
+    // containment needs guide minus pin positive in every direction.
+    // For a 45 degree pin the diagonal entries of its M are equal.
+    // Evaluate actual widths on the smaller eigenvector of the difference.
+    // Its sign decides containment, not the minimum wall-to-wall distance.
+    let angle = match direction {
+        Fences::Across => 0.,
+        Fences::Up => std::f64::consts::FRAC_PI_2,
+        Fences::Slant => {
+            let square_delta = |x: f64, y: f64| ((x - y) / scale) * (x / scale + y / scale);
+            (-square_delta(a, b)).atan2(square_delta(w, h)) / 2. + std::f64::consts::FRAC_PI_2
+        }
+    };
+    Calipers {
+        angle,
+        pin: span(pin, angle, std::f64::consts::FRAC_PI_4, scale),
+        guide: span(guide, angle, 0., scale),
+    }
 }
 
 impl Reading {
@@ -78,6 +142,9 @@ impl Reading {
     }
 }
 impl Trial {
+    fn view(&self, r: Reading) -> Option<Calipers> {
+        (r.checked && r.slant.is_some()).then(|| calipers(r.pin, r.guide, self.fences))
+    }
     pub(super) fn check(&self, g: &Gaps) -> Result<[Reading; 4], &'static str> {
         let max_loss = g.nominal.pin.min(g.nominal.hole);
         let loss = if self.loss.trim().is_empty() {
@@ -93,8 +160,8 @@ impl Trial {
             let pin = axes((i < 2) ^ self.turned[i / 2], g.nominal.pin);
             let guide = axes(i % 2 == 1, g.nominal.hole);
             let (gaps, slant) = if self.tilted[i / 2] {
-                let (gaps, diagonal) = tilted_gaps(pin, guide);
-                (gaps, Some(diagonal))
+                let gaps = [Fences::Across, Fences::Up].map(|d| calipers(pin, guide, d).gap());
+                (gaps, Some(calipers(pin, guide, Fences::Slant).gap()))
             } else {
                 (
                     std::array::from_fn(|axis| difference(guide[axis], pin[axis])),
@@ -118,8 +185,14 @@ impl Trial {
                 let [a, b] = r.pin.map(number);
                 let [w, h] = r.guide.map(number);
                 format!(
-                    "Oval model · mm\nPin {a} × {b} · Guide {w} × {h}\n{}",
-                    r.note()
+                    "Oval model · mm\nPin {a} × {b} · Guide {w} × {h}\n{}{}",
+                    r.note(),
+                    self.view(r).map_or_else(String::new, |v| format!(
+                        "\nWidths {} · pin {} · guide {}",
+                        self.fences.label(),
+                        number(v.pin.width),
+                        number(v.guide.width)
+                    ))
                 )
             }
             Err(e) => e.to_owned(),
@@ -205,7 +278,8 @@ pub(super) fn paint(
             let tilted = now.slant.is_some();
             let note_h = if tilted && now.checked { 49. } else { 33. };
             let space = first - 123. - note_h;
-            let side = (space - 8.).clamp(12., half - 10.);
+            let view = trial.view(now);
+            let side = (space - 8.).clamp(12., half - 10.) / if view.is_some() { 1.15 } else { 1. };
             let max = g.nominal.pin.max(g.nominal.hole);
             for (col, key, label, dims, tint) in [
                 (
@@ -226,7 +300,10 @@ pub(super) fn paint(
                 let start = col * (half + 6.);
                 let [a, b] = dims.map(number);
                 let pin = col == 0.;
-                let caption = if pin && tilted {
+                let span = view.map(|v| if pin { v.pin } else { v.guide });
+                let caption = if let Some(span) = span {
+                    format!("{label} · {}\n{}", trial.fences.label(), number(span.width))
+                } else if pin && tilted {
                     format!("{label} · 45°\n{a} × {b}")
                 } else {
                     format!("{label}\n{a} × {b}")
@@ -282,6 +359,31 @@ pub(super) fn paint(
                 } else {
                     disk(key, side + 4., tint, z);
                     disk("oval-opening", side, theme.panel.with_alpha(1.), z + 1);
+                }
+                if let (Some(v), Some(span)) = (view, span) {
+                    let center = Vec2::new(start + half * 0.5, 122. + space * 0.5);
+                    let delta = span.contact * Vec2::new(1., -1.) * (side * 0.5);
+                    let length = side * 0.55;
+                    let transform = bevy::ui::UiTransform {
+                        rotation: bevy::math::Rot2::radians(-(v.angle as f32)),
+                        ..default()
+                    };
+                    for (i, p) in [center + delta, center - delta].into_iter().enumerate() {
+                        let tick = format!("{key}-fence-{i}");
+                        widgets.panel(
+                            world,
+                            camera,
+                            &tick,
+                            area(p.x - 0.8, p.y - length * 0.5, 1.6, length),
+                            if pin { theme.ink } else { theme.accent },
+                            z + 2,
+                        );
+                        if let Some(id) = widgets.entity(&tick).filter(|id| {
+                            world.get::<bevy::ui::UiTransform>(*id) != Some(&transform)
+                        }) {
+                            world.entity_mut(id).insert(transform);
+                        }
+                    }
                 }
             }
             widgets.text(
@@ -351,14 +453,31 @@ pub(super) fn paint(
         first + 64.,
         cells.is_err(),
     )?;
-    button(
-        Action::Solve,
-        "Check all four oval pairs",
-        "Check four",
-        1.,
-        first + 64.,
-        cells.is_err() || trial.checked,
-    )?;
+    if cells
+        .as_ref()
+        .is_ok_and(|p| trial.view(p[trial.pair]).is_some())
+    {
+        button(
+            Action::Fences,
+            &format!(
+                "Turn fences to compare widths {}",
+                trial.fences.next().label()
+            ),
+            "Turn fences",
+            1.,
+            first + 64.,
+            false,
+        )?;
+    } else {
+        button(
+            Action::Solve,
+            "Check all four oval pairs",
+            "Check four",
+            1.,
+            first + 64.,
+            cells.is_err() || trial.checked,
+        )?;
+    }
     button(
         Action::Back,
         "Return to swap rules",

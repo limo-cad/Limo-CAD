@@ -437,6 +437,7 @@
       "deformed hole",
       "pin sticks when turned",
       "diagonal fit",
+      "turn fences",
       "oval at 45 degrees",
       "width and height fit",
       "two opposite catches",
@@ -453,7 +454,7 @@
       "Remove 0.4 mm from one axis of every part. Compare A with guide 1. The pin is 6 × 5.6 mm. The opening is 5.9 × 6.3. Which direction catches?",
       "Choose Check four. A catches in 1 and B catches in 2. Both other pairs clear. Pick a pair to read both gaps. A minus means the pin sticks out."
     ],
-    "fix": "Clear the loss for round parts. Try 0.50 mm and turn A 45°. A can catch in 1 on a slant even when width and height clear. Undo A 45° resets that turn.",
+    "fix": "Start A wide. Try 0.50 mm → Turn A 45° → Check four. Turn fences compares the widths across, up and on a slant. In guide 1 the first two checks miss a catch that the slant reveals. Undo A 45° and clear the loss for round parts.",
     "change": "Turn A 90°. The guides and pin B stay still. Which catches move? What if you use 0.30 mm instead of 0.40?",
     "answer": "At 0.40 mm loss A now clears 1 and catches in 2. B still catches in 2. At 0.30 mm those catches become contact. Check real prints with an adult.",
     "art": "measure_ovals"
