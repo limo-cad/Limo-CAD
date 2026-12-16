@@ -20,7 +20,8 @@ pub(crate) use fit::number as fit_number;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
 mod gate;
 pub(super) use fit::{
-    caption as fit_caption, hole_spacing, number as gate_number, pair_position, paper_gap,
+    caption as fit_caption, example_pin, hole_spacing, number as gate_number, pair_position,
+    paper_gap,
 };
 mod overlay;
 mod panel;
@@ -59,6 +60,8 @@ pub(crate) enum Command {
     Gate(gate::Action),
     Allowance(usize),
     CheckGap,
+    ExamplePin,
+    SlidePin,
     Post,
     Rule,
     Reach,
@@ -986,6 +989,8 @@ pub(crate) fn reduce(
                 Command::Pin
                     | Command::Allowance(_)
                     | Command::CheckGap
+                    | Command::ExamplePin
+                    | Command::SlidePin
                     | Command::Post
                     | Command::Rule
                     | Command::Reach
@@ -1668,6 +1673,7 @@ pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTur
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
     Guided(f64, passage::Channel),
+    Pin(fit::PinSection),
     Foot(cam::foot::Contact),
     Bore([cam::foot::bore::Offer; 2]),
     Post(fit::post::Margin),
@@ -1719,6 +1725,9 @@ pub(super) fn fit_question(
         }
     }
     let study = state.fit.as_ref()?;
+    if let Some(section) = study.pin_section() {
+        return Some(FitQuestion::Pin(section));
+    }
     if let Some(m) = study.post_margin() {
         return Some(FitQuestion::Post(m));
     }

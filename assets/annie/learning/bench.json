@@ -688,10 +688,35 @@
       "observation": "Suppose the same cut grew to {wider} mm across. Its edge would move 0.5 mm out on each side.",
       "action": "Sketch the cut from the side. If the floor stays put, can an axle pass? Mark where you’d start the cut."
     },
+    "pin_center": {
+      "title": "Where is the spare room?",
+      "observation": "The pink ring is your {pin} mm trial pin. I see {half} mm on each side in this centered position.",
+      "action": "Point to one gap. Push the pin that way in your mind. Predict the other gap, then try Touch wall."
+    },
+    "pin_touch": {
+      "title": "One side is touching",
+      "observation": "The pin moved {half} mm sideways. The gap across from the contact is now {gap} mm.",
+      "action": "Did we cut a bigger hole? Try Centre pin and point to what moves."
+    },
+    "pin_split": {
+      "title": "Two shares of one gap",
+      "observation": "Across this opening, the hole is {gap} mm wider than your pin. Half is {half} mm.",
+      "action": "Hold two fingers apart for the hole. Move a pencil between them. Can both spaces grow at once?"
+    },
+    "pin_stop": {
+      "title": "Look beyond the mouth",
+      "observation": "The {pin} mm pin clears this rim. I found a floor in the hole.",
+      "action": "Try Gap rule, then Depth. Would a shorter pin help if the tip has to come out the other side?"
+    },
+    "pin_change": {
+      "title": "What could steal the gap?",
+      "observation": "A pin {gap} mm wider would use up all the room across this opening.",
+      "action": "Keep the pin. Give the hole that much variation in Hole ± and check again. What happens to the tightest pair?"
+    },
     "check_smaller": {
       "title": "A smaller pin?",
       "observation": "A round pin {pin} mm across would leave {gap} mm on each side if centered in this CAD opening.",
-      "action": "In Pin gap, try that width. If the pin touches one wall, what gap opens opposite?"
+      "action": "In Pin gap try {pin} mm. If the pin touches one wall, what gap opens opposite?"
     },
     "check_try": {
       "title": "You pick this time",

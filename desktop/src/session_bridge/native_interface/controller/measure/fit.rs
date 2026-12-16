@@ -25,6 +25,7 @@ pub(super) struct Study {
     target: Target,
     fields: [String; 3],
     revealed: bool,
+    at_wall: bool,
     fixed: bool,
     bench: swaps::Bench,
     rule: Rule,
@@ -310,7 +311,56 @@ pub(super) fn dimension(text: &str) -> Option<f64> {
     text.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
+/// An editable example shared with the question about a smaller pin.
+/// Half a millimetre smaller, or half the diameter for a tiny opening.
+pub(in super::super) fn example_pin(width: f64) -> f64 {
+    if width > 1. {
+        width - 0.5
+    } else {
+        width * 0.5
+    }
+}
+
+pub(crate) struct PinSection {
+    pub pin: f64,
+    pub gap: f64,
+    pub at_wall: bool,
+    pub blind: bool,
+}
+
 impl Study {
+    fn starter(&self) -> Option<String> {
+        let Target::One { diameter, .. } = self.target else {
+            return None;
+        };
+        if !self.fields[0].trim().is_empty() {
+            return None;
+        }
+        let text = number(example_pin(diameter));
+        dimension(&text)
+            .filter(|&v| v > 0. && v < diameter && text.len() <= 8)
+            .map(|_| text)
+    }
+
+    /// A section at the selected mouth. Tolerances are never drawn
+    /// as one exact pair, and a wide rod is never shown inside a hole.
+    pub(super) fn pin_section(&self) -> Option<PinSection> {
+        if !self.revealed || self.rule.open || self.bench.open() || self.post.open {
+            return None;
+        }
+        let Target::One { path, .. } = self.target else {
+            return None;
+        };
+        let gaps = self.gaps().ok()?;
+        let gap = gaps.nominal.gap();
+        (gaps.fixed_sizes() && gap > 0.).then_some(PinSection {
+            pin: gaps.nominal.pin,
+            gap,
+            at_wall: self.at_wall,
+            blind: matches!(path, Channel::Floor(_)),
+        })
+    }
+
     pub(super) fn trace_ready(&self) -> bool {
         (self.rule.depth && self.rule.tried) || self.post_margin().is_some()
     }
@@ -448,7 +498,12 @@ impl Study {
                         Target::One { path: Channel::Floor(_), .. } => "Check depth too. The floor can stop the pin.",
                         _ => "Try a hole tolerance. Will every pair still have room? Test real parts.",
                     };
-                    (format!("Centred · {} per side\nAt one wall · 0 and {}", number(gap * 0.5), number(gap)), tip)
+                    let where_now=if self.at_wall {
+                        format!("At wall · 0 and {} mm",number(gap))
+                    }else{
+                        format!("Centred · {} mm per side",number(gap * 0.5))
+                    };
+                    (where_now, tip)
                 };
                 (format!("Hole − pin · gap (mm)\n{equation}\n{positions}"),tip)
             }
@@ -558,6 +613,7 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
             },
             fields: [String::new(), String::new(), "0".into()],
             revealed: false,
+            at_wall: false,
             fixed: false,
             bench: default(),
             rule: default(),
@@ -583,6 +639,7 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
             "0".into(),
         ],
         revealed: false,
+        at_wall: false,
         fixed: false,
         bench: default(),
         rule: default(),
@@ -683,16 +740,28 @@ pub(super) fn act(
                 }
                 study.fields[index].clone_from(value);
                 study.revealed = false;
+                study.at_wall = false;
                 study.fixed = false;
             } else if matches!(input,ControlInput::Key(k) if k==&KeyChord::plain("Enter")) {
                 study.revealed = study.ready();
             }
+        }
+        Command::ExamplePin if active => {
+            study.fields[0] = study
+                .starter()
+                .ok_or("Enter a pin diameter or clear the pin field first.")?;
+            study.revealed = false;
+            study.at_wall = false;
+        }
+        Command::SlidePin if active && study.pin_section().is_some() => {
+            study.at_wall = !study.at_wall;
         }
         Command::AnchorFirst if active && study.two() && study.revealed => {
             study.fixed = !study.fixed;
         }
         Command::CheckGap if active && study.ready() => {
             study.revealed = !study.revealed;
+            study.at_wall = false;
             study.fixed = false;
         }
         _ => return Err("Go back to Measure to change the reading".into()),
@@ -799,6 +868,21 @@ pub(super) fn paint(
         )?;
         interface_shell::caption_size(world, e, 11.);
     }
+    let starter = study.starter().filter(|_| !rule);
+    if let Some(value) = &starter {
+        let e = widgets.button(
+            world,
+            camera,
+            "pin-example",
+            InterfaceControl::button("solid/measure", format!("Try a {value} mm pin")),
+            Some(&format!("Try {value}")),
+            NativeCommand::Measure(state.generation, Command::ExamplePin),
+            box_at(w - 84., 37., 74., 24.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    }
     let offer_rule = !rule && !study.two() && study.revealed;
     if offer_rule {
         let e = widgets.button(
@@ -854,7 +938,7 @@ pub(super) fn paint(
         world,
         camera,
         "pin-rim",
-        if offer_rule || ideas {
+        if offer_rule || ideas || starter.is_some() {
             chrome::rect(x + 10., y + 41., w - 98., 19.)
         } else {
             row(41., 19.)
@@ -1035,6 +1119,57 @@ pub(super) fn paint(
         return Ok(());
     }
     let (message, tip) = study.outcome();
+    if study.pin_section().is_some() {
+        widgets.text(
+            world,
+            camera,
+            "pin-gaps",
+            row(top, 48.),
+            &message,
+            11.5,
+            MEASURE_CONTENT,
+        );
+        let (action, short) = if study.at_wall {
+            ("Centre the trial pin in the measured rim", "Centre pin")
+        } else {
+            ("Slide the trial pin to touch one wall", "Touch wall")
+        };
+        let e = widgets.button(
+            world,
+            camera,
+            "move-trial-pin",
+            InterfaceControl::button("solid/measure", action),
+            Some(short),
+            NativeCommand::Measure(state.generation, Command::SlidePin),
+            box_at(10., top + 51., 90., 27.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+        let hint = if matches!(
+            study.target,
+            Target::One {
+                path: Channel::Floor(_),
+                ..
+            }
+        ) {
+            "At the rim only.\nCheck the floor."
+        } else if study.at_wall {
+            "Where did all the\nroom go?"
+        } else {
+            "Predict the gap\nat the far side."
+        };
+        widgets.text(
+            world,
+            camera,
+            "pin-tip",
+            chrome::rect(x + 106., y + top + 50., w - 116., 36.),
+            hint,
+            10.5,
+            MEASURE_CONTENT,
+        );
+        return Ok(());
+    }
     let detail = if study.revealed { 64. } else { 38. };
     widgets.text(
         world,

@@ -1616,6 +1616,24 @@ fn zone_advice(world: &World, reading: print_intent::Reading) -> FitAdvice {
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
         measure::FitQuestion::Guided(width, wall) => guided_wall(width, wall),
+        measure::FitQuestion::Pin(p) => {
+            let n = measure::gate_number;
+            let vars = [
+                ("{pin}", n(p.pin)),
+                ("{gap}", n(p.gap)),
+                ("{half}", n(p.gap / 2.)),
+            ];
+            let here = if p.at_wall { "pin_touch" } else { "pin_center" };
+            let test = if p.blind { "pin_stop" } else { "pin_change" };
+            FitAdvice {
+                labels: [
+                    "This gap",
+                    "Why half?",
+                    if p.blind { "How deep?" } else { "What if?" },
+                ],
+                cards: [here, "pin_split", test].map(|k| card(k, None, &vars)),
+            }
+        }
         measure::FitQuestion::Post(m) => {
             let n = measure::gate_number;
             let vars = [
@@ -2014,8 +2032,8 @@ fn guided_wall(width: f64, channel: Channel) -> FitAdvice {
             ("check_floor", "check_wider", "Wider?", d)
         }
         Channel::Exit(d) => {
-            let gap = if width > 1. { 0.25 } else { width * 0.25 };
-            vars.extend([("{pin}", n(width - 2. * gap)), ("{gap}", n(gap))]);
+            let pin = measure::example_pin(width);
+            vars.extend([("{pin}", n(pin)), ("{gap}", n((width - pin) / 2.))]);
             ("check_exit", "check_smaller", "Slim pin?", d)
         }
     };
