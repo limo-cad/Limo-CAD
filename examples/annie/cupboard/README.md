@@ -69,6 +69,10 @@ The maker added a lip to D to hold a loose card. Open [EndTab.limo](EndTab.limo)
 
 EndTab has D’s door at Y 28. At Z 5, X 10 shows a 1 mm gap but X 21 shows a 1 mm overlap. The 6 mm wide lip runs to Y 29 at heights up to 8 mm. It shares 48 mm³ with the door. Repeat at Z 9. The probe now clears the door. The closed parts still intersect. Can you move the door to leave a 1 mm gap and keep the lip? What other dimensions would need checking?
 
+For a movable door, keep the lip. From **Ends → History** on the door, follow **Needs → Closed door → Edit**. The 30 mm dimension is width, 4 mm is thickness and 28 mm is the distance from the back. Set that last one to 30. Finish the sketch and choose **Section Analysis → Recheck → Whole pair**. The lip should have 1 mm to spare. The outside of the door is now at 34 mm. Can the cupboard be that deep?
+
+For a fixed door, reopen the untouched copy. Follow the other bar to **End tab**. The 5 mm leg starts 24 mm from the back. Try 4 mm. What's wrong with zero gap if the part has to move? Try 3.5 mm. That leaves half a millimetre clear and only half a millimetre of lip beyond the shelf. Check how much lip the card needs before accepting this trade.
+
 A and B each contain 6,750 mm³ of shelf. B and D use identical shelves. A and C have the same gap. Each pair challenges a different shortcut. If a learner says “one millimeter,” ask which way and where. If they say “the red part,” ask which dimension they would change first. Accept a finger tracing a side or a drawing of the contact.
 
 A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. A 2 mm search skips this pair. Measure pair finds 3 mm. At 4 mm the same 3 mm gap triggers a warning. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.

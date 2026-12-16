@@ -44,7 +44,7 @@
       "Enter 5 mm for Probe Z. Choose Compare → Ends. The shelf ends at Y 27 and the door starts at 26. Try Whole pair. Why mm³?",
       "Back to ends → History on the long bar → Needs → Box stock. Edit depth to 25 mm on a copy. Finish sketch. Open Section Analysis → Recheck."
     ],
-    "fix": "One bar? Try Mid Z. Ends needs two bodies with at most one span each and at least one hit. No Recheck? Edit from the Ends trace, or set both bodies and the same line again.",
+    "fix": "One bar? Try Mid Z. For a missed collision, try the suggested line near contact. Still clear? Change height. No Recheck? Edit through Ends → History.",
     "change": "Try End tab on the last step of B2c. At X 10 and Z 5 you see a gap. Before using Whole pair, where would you cut next to check whether the door closes?",
     "answer": "At X 21 the lip reaches 1 mm into the door. Whole pair finds 48 mm³ shared. It checks the placed solids. Sections use their original positions. Check the swing separately.",
     "art": "section_pair"

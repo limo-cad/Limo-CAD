@@ -65,6 +65,13 @@ Whole pair. What do millimetres tell you? What do cubic millimetres tell you?
 First prediction _____________________  Another place to look __________
 What changed my mind _________________  What else needs checking ________
 
+Two decisions on fresh copies
+Keep the lip. Can you move the door to leave 1 mm? On another copy, keep
+the door where it was. Can you leave half a millimetre and keep some lip?
+Use History on a bar. Follow Needs to Closed door or End tab and edit
+the sketch. Finish, reopen Section Analysis and choose Recheck. Compare
+the whole pair. Which change would you ask the customer to approve?
+
 Want a physical check?
 Frame and Shelf are separate editable designs with matching 3MF files.
 An adult handles slicing, printing and small parts. Check the scale in
