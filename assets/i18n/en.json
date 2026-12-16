@@ -1,5 +1,13 @@
 {
   "projection": {
+    "review": "Review",
+    "reviewHint": "Choose a link to inspect it. Remove changes the sketch. Cancel keeps every link.",
+    "source": "Source",
+    "lost": "This curve is missing. A new line has its own identity. Check the earlier sketch before removing this link.",
+    "linked": "The link works. Removing it can open a profile. Cancel to keep it.",
+    "constrained": "Constraints use this link. Check them before changing the source. Removal is unavailable.",
+    "sketchXY": "Sketch XY",
+    "checkEnds": "Do both ends land where you expect?",
     "title": "Project",
     "instruction": "Choose an earlier sketch curve to preview, then confirm. Cancel leaves the sketch unchanged. Circular curves need parallel planes.",
     "add": "Add",
