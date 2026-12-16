@@ -70,6 +70,15 @@
     ]
   },
   {
+    "question": "What holds it there?",
+    "sheets": ["B5k", "B1", "B5j", "B5f", "R1"],
+    "prompts": [
+      "Hold a pencil level. Keep one end still. Can the other end go up and the pencil stay level?",
+      "Two marks start halfway along a rail. Which stays there when you pull? What would prove it?",
+      "Keep the same edge rule. Can you stop the slide, then undo just your change?"
+    ]
+  },
+  {
     "question": "Which edges will change?",
     "sheets": ["B1", "B5h", "B5f", "B5", "B5j", "B5k"],
     "prompts": [
