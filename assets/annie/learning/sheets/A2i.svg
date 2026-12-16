@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2i · The corner that got away</title>
+<desc>Try a quarter turn in each square. The dashed diagonal shows halfway. The removable cases have the same scale as their openings, eleven points per model millimeter.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+  <text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">A2i</text>
+  <text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   LOOK AROUND</text>
+  <text x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+  <text x="36" y="92" font-family="Corbel, sans-serif" font-size="30" font-weight="700">The corner that got away</text>
+  <text x="36" y="120" font-size="14" textLength="530">Can the case turn inside the square without bumping a wall?</text>
+  <g font-weight="700" font-size="12" fill="#047464">
+    <text x="52" y="161">A   /   OPENING   21 x 21 mm</text>
+    <text x="345" y="161">B   /   ANOTHER DELIVERY</text>
+  </g>
+  <path d="M52 184L283 415M52 415L283 184" fill="none" stroke="#95ADA9" stroke-width="1" stroke-dasharray="5 4"/>
+  <g stroke="#1B4054" stroke-width="1.3" fill="none">
+    <path d="M52 184H283V415H52Z M367.25 184H504.75V321.5H367.25Z"/>
+    <path d="M44 299.5H291M167.5 176V423M359.25 252.75H512.75M436 176V329.5" stroke-width=".65"/>
+  </g>
+  <circle cx="167.5" cy="299.5" r="4" fill="#047464"/>
+  <circle cx="436" cy="252.75" r="4" fill="#047464"/>
+  <g font-size="12" fill="#405B64">
+    <text x="52" y="444">Dashed lines mark halfway.</text>
+    <text x="345" y="353">Opening   12.5 x 12.5 mm</text>
+    <text x="345" y="380">My guess</text>
+    <text x="345" y="408">What I saw</text>
+    <path d="M429 382H566M429 410H566" stroke="#657D86"/>
+  </g>
+  <rect x="36" y="461" width="540" height="100" rx="7" fill="#E9F3F2"/>
+  <g font-size="13">
+    <text x="50" y="483" textLength="502">Trace each case or ask an adult to cut it out. Start with A.</text>
+    <text x="50" y="505" textLength="502">Keep the centers together. Try the start, halfway and a quarter turn.</text>
+    <text x="50" y="527" textLength="502">Now turn slowly. Stop if a corner sticks out. Mark where.</text>
+    <text x="50" y="549" textLength="502">Close call? In Gate, try Turn inside. Find Widest and Tallest.</text>
+  </g>
+  <text x="36" y="595" font-size="12" font-weight="700" fill="#047464">CASE A   /   20 x 8 mm</text>
+  <text x="345" y="595" font-size="12" font-weight="700" fill="#047464">CASE B   /   11.6 x 4 mm</text>
+  <g stroke="#182F3D" fill="#F8EBDA" stroke-width="1">
+    <rect x="58" y="613" width="220" height="88"/>
+    <rect x="372.2" y="635" width="127.6" height="44"/>
+  </g>
+  <path d="M58 657H278M168 613V701M372.2 657H499.8M436 635V679" fill="none" stroke="#984016" stroke-width=".8"/>
+  <g fill="#984016"><circle cx="168" cy="657" r="4"/><circle cx="436" cy="657" r="4"/><circle cx="65" cy="620" r="3"/><circle cx="379.2" cy="642" r="3"/></g>
+  <text x="36" y="731" font-size="11.5" fill="#425563">Keep the cases flat. Watch the corner by the small dot.</text>
+  <text x="36" y="752" font-size="11.5" fill="#425563">Everything here is enlarged together. Check close calls in CAD.</text>
+  <path d="M504 750H576" stroke="#182F3D" stroke-width="3"/>
+</g>
+</svg>

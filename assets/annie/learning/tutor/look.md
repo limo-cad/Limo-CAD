@@ -85,6 +85,20 @@ tile     |-------------------------------|
 
 **“What about exactly 20 by 8?”** The ideal rectangles match edge to edge. There is zero spare room. If “fits” means positive clearance, it fails. If it means no overlap in an exact drawing, it meets that test. Agree on the meaning before scoring. Save the physical question for C1.
 
+## A2i
+
+**The corner that got away.** Follow A2 or start with the [two cases](../output/pdf/the-corner-that-got-away.pdf). Let an adult trace or cut the rectangles. Keep each case flat. First hold the paper frame and the case side by side. Can you get it through if you turn it **before** you enter? Now the delivery says “Turn it while you’re **inside**.” Ask what has changed.
+
+**Point or act.** “Will you be my stop sign? Tap the corner when you want me to stop.” Keep the centers together. Turn A through a right angle, slowly. The small dot marks a corner to follow. Accept a gesture, a traced path or “too close to tell.” The protrusion at each wall is about one millimeter on this enlarged paper. Cutting and centering errors can hide it. Use that doubt as a reason to try CAD.
+
+**Predict first.** Let the learner choose any three places to look. If they pick flat, halfway and upright, all three clear. If they already suspect trouble, ask them to mark the first wall they expect the case to cross. Resist revealing the angle. If they are stuck, trace a corner with a finger. Next, hold a strip from one corner to the opposite one. Finally, ask when it lies straight across the frame. Record the first hint used.
+
+**Show me.** On FitCoupon select Body1 in Browser. Measure → Gate → X. Enter 21 for each side. Check → Turn inside. A 20 by 8 case needs about 19.799 mm in each direction at 45°. Choose Widest. At about 21.8° the opposite corners stretch 21.540659 mm across. Tallest finds the same span at about 68.2°. The diagonal is fixed. When it points across, moving away from one wall makes the other end stick out farther. Back to the gate. Try 22 wide by 21 high. What still catches? With 22 both ways there is about 0.459 mm total at the tightest angle, half that per side if centered.
+
+**Different delivery.** Before offering another hint, give the partner case B and its opening. Let them choose what to check on Strip7 along X. At 12.5 mm the 11.6 by 4 end clears throughout. At 12 mm it fits at both ends but its 12.270289 mm diagonal prevents the turn. “It’s smaller so it fits” misses the change in the gate. Ask what information a delivery note needs. Record a supported attempt separately from an independent one.
+
+**Push back.** A circular disk inside a square case could turn after unpacking. A failed box check can be inconclusive about the solid itself. Trace the real corners, allow for the packaging thickness and variation, then check the approach outside the gate. The preview checks a centered rigid rectangle with the dimensions of the selected body's box. It cannot prove a route for an assembly.
+
 ## A2e
 
 [Did the hole shrink?](../output/pdf/did-the-hole-shrink.pdf) · [Editable card](../sheets/A2e.svg) · [Latch](../../../../examples/annie/print/Latch.limo) · [Corner](../../../../examples/annie/print/Corner.limo)

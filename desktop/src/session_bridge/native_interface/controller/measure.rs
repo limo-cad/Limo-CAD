@@ -1533,6 +1533,7 @@ pub(super) enum FitQuestion {
     Turn(Travel),
     Target(TravelCheck),
     Gate(Pass),
+    Inside(gate::GateTurn),
     Swaps(Comparison),
     Depth(Insertion),
 }
@@ -1559,6 +1560,9 @@ pub(super) fn fit_question(
         return Some(FitQuestion::Turn(turn.travel(state.units)));
     }
     if let Some(pass) = gate::result(state) {
+        if let Some(turn) = state.gate.as_ref()?.turning(pass) {
+            return Some(FitQuestion::Inside(turn));
+        }
         return Some(FitQuestion::Gate(pass));
     }
     let study = state.fit.as_ref()?;
@@ -1770,7 +1774,8 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
     }
     turn::restore(world, owner)?;
     let mut state = world.resource_mut::<State>();
-    if state.gate.take().is_some()
+    if state.gate.as_mut().is_some_and(gate::Gate::leave_turn)
+        || state.gate.take().is_some()
         || state.turn.take().is_some()
         || state.cam.take().is_some()
         || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
