@@ -2276,6 +2276,34 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
     let keys = match edit {
         R::Predict => ["edit_predict", "edit_stage", "edit_try"],
         R::MissedHole => ["edit_miss", "edit_offsets", "edit_relocate"],
+        R::Post {
+            before,
+            after,
+            near,
+            tight,
+        } => {
+            vars.extend([
+                ("{from}", measure::fit_number(before)),
+                ("{to}", measure::fit_number(after)),
+                ("{margin}", measure::fit_number(near.abs())),
+            ]);
+            [
+                if near < 0. {
+                    "edit_post_short"
+                } else if near == 0. {
+                    "edit_post_touch"
+                } else {
+                    "edit_post_space"
+                },
+                "edit_post_offset",
+                if tight <= 0. && near > 0. {
+                    "edit_post_limit"
+                } else {
+                    "edit_post_test"
+                },
+            ]
+        }
+        R::PostUnknown => ["edit_post_unknown", "edit_offsets", "edit_relocate"],
         R::MovedBore {
             axis,
             from,

@@ -1,5 +1,6 @@
 //! Rehearse a history edit on a separate engine. Keep the input stage, live
 //! model, selection and Undo stack untouched, even on a rejected rebuild.
+use super::super::controller::measure::{self, fit_number as size};
 use super::super::controller::{body_appearance::MassReading, worker};
 use super::*;
 use bevy::math::{DQuat, DVec3};
@@ -30,6 +31,13 @@ pub(crate) enum Rebuild {
         was_open: bool,
         open: bool,
     },
+    Post {
+        before: f64,
+        after: f64,
+        near: f64,
+        tight: f64,
+    },
+    PostUnknown,
     MovedBore {
         axis: char,
         from: f64,
@@ -152,6 +160,14 @@ impl Editor {
                 .is_some_and(|t| matches!(t.reading, Rebuild::FaceLevels { .. }))
     }
     pub(super) fn displayed_end(&self) -> Option<String> {
+        if let Some([a, b]) = self.trial.as_ref()?.result.as_ref()?.posts {
+            let (view, m) = match self.trial_views()? {
+                View::Original => ("Original", a),
+                View::Trial => ("Trial", b),
+                View::Input => return None,
+            };
+            return Some(format!("{view} · Offset {} mm", size(m.offset)));
+        }
         if let Rebuild::FaceLevels { from, to, .. } = self.trial.as_ref()?.reading {
             let (view, [a, b]) = match self.trial_views()? {
                 View::Original => ("Original", from),
@@ -308,6 +324,83 @@ struct Comparison {
     mass: Option<MassReading>,
     original_strip: Option<Strip>,
     trial_strip: Option<Strip>,
+    posts: Option<[measure::PostMargin; 2]>,
+}
+
+// A pair check belongs to the fully rebuilt document, including downstream
+// moves. Hidden, repeated or unsolved instances need an explicit pick instead.
+fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<String> {
+    let [a, b] = view.document.scene.bodies.as_slice() else {
+        return None;
+    };
+    let review = engine
+        .prepare_placed_pair_review([a.id, b.id])
+        .ok()?
+        .inspect()
+        .ok()?;
+    engine.validate_interference_review(&review).ok()?;
+    let report = review.report();
+    let [p] = report.pairs.as_slice() else {
+        return None;
+    };
+    if !review.pair_at_source() || !report.exact || !p.minimum_clearance_mm.is_finite() {
+        return None;
+    }
+    Some(if p.interfering {
+        "overlap".into()
+    } else if p.minimum_clearance_mm <= 0. {
+        "zero gap".into()
+    } else {
+        format!("{} mm", size(p.minimum_clearance_mm))
+    })
+}
+
+fn post_comparison(
+    goal: measure::PostGoal,
+    before: &ViewportModel,
+    after: &ViewportModel,
+    lines: &mut Vec<String>,
+    reading: &mut Rebuild,
+) -> Option<[measure::PostMargin; 2]> {
+    let (Some(a), Some(b)) = (goal.recheck(before, true), goal.recheck(after, false)) else {
+        lines.insert(
+            1,
+            "Post unverified · Pick one through hole again in Measure.".into(),
+        );
+        *reading = Rebuild::PostUnknown;
+        return None;
+    };
+    let outcome = |d: f64| {
+        if d < 0. {
+            format!("short {} mm", size(-d))
+        } else if d == 0. {
+            "touching".to_owned()
+        } else {
+            format!("{} mm free", size(d))
+        }
+    };
+    let mut summary = vec![
+        format!(
+            "Pink post Ø{} · X {} Y {} mm",
+            size(b.pin),
+            size(b.axis.x),
+            size(b.axis.y)
+        ),
+        format!("Trial rim · {}", outcome(b.near)),
+        format!("Original · {}", outcome(a.near)),
+        format!("Trial hole · X {} Y {} mm", size(b.rim.x), size(b.rim.y)),
+    ];
+    if b.tight != b.near {
+        summary.insert(2, format!("Tight sizes · {}", outcome(b.tight)));
+    }
+    lines.splice(1..1, summary);
+    *reading = Rebuild::Post {
+        before: a.offset,
+        after: b.offset,
+        near: b.near,
+        tight: b.tight,
+    };
+    Some([a, b])
 }
 
 #[derive(Clone, Copy)]
@@ -612,8 +705,22 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
     } else {
         comparison.original_strip
     };
+    let mut marks = Vec::new();
+    if let Some(pair) = comparison.posts {
+        pair[usize::from(changed)].draw(&mut |a, b, color, label| {
+            if a.is_finite() && b.is_finite() {
+                marks.push(native_viewport::ViewportMeasurementLine {
+                    points: [a.x, a.y, a.z, b.x, b.y, b.z],
+                    color,
+                    label,
+                });
+            }
+        });
+    } else {
+        marks.extend(strip.into_iter().flat_map(Strip::marks));
+    }
     let guides = ViewportPreview {
-        trial_measurements: Some(Arc::new(strip.into_iter().flat_map(Strip::marks).collect())),
+        trial_measurements: Some(Arc::new(marks)),
         ..Default::default()
     };
     native_viewport::apply_interface_preview(world, &image.session_id, guides)?;
@@ -690,6 +797,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
     let form_id = editor.id;
     let receipt = editor.snapshot.receipt.clone();
     let mass_limit = editor.mass_limit;
+    let post = editor.post_goal;
     let result_view = Arc::new(std::sync::OnceLock::new());
     let retained = result_view.clone();
     worker::enqueue_document_io(
@@ -812,7 +920,11 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
-                            lines.push("Measure gaps after applying.".into());
+                            if let Some(gap) = placed_gap(&copy, &after) {
+                                lines.insert(1, format!("Trial solids · {gap}"));
+                            } else {
+                                lines.push("Pair gap unverified · Measure on a copy.".into());
+                            }
                         }
                         let trial_strip = margin(&copy, &after);
                         if let (Some(a), Some(b)) = (original.1, trial_strip) {
@@ -826,6 +938,9 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 reading = Rebuild::Margin { from, to, diameter };
                             }
                         }
+                        let posts = post.and_then(|goal| {
+                            post_comparison(goal, &before, &after, &mut lines, &mut reading)
+                        });
                         if !after.document.scene.bodies.is_empty()
                             && after.document.scene.bodies.iter().all(|b| {
                                 !b.mesh.positions.is_empty() && b.display_warnings.is_empty()
@@ -834,6 +949,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             let _ = retained.set(Arc::new(Comparison {
                                 after,
                                 mass,
+                                posts,
                                 original_strip: original.1,
                                 trial_strip,
                             }));

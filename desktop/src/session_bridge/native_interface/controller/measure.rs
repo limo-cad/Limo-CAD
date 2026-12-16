@@ -16,6 +16,8 @@ const MEASURE_CONTENT: i32 = 56;
 const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
+pub(crate) use fit::number as fit_number;
+pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
 mod gate;
 pub(super) use fit::{caption as fit_caption, hole_spacing, number as gate_number};
 mod overlay;

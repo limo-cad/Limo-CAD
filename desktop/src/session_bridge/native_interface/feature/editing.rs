@@ -474,6 +474,7 @@ fn install(
     world: &mut World,
     state: &mut NativeFeature,
     prepared: Prepared,
+    post_goal: Option<super::super::controller::measure::PostGoal>,
 ) -> Result<Value, String> {
     if state.editor.is_some() {
         return Err("Finish or cancel the open feature first".into());
@@ -511,6 +512,7 @@ fn install(
     );
     let mut editor = Editor {
         id,
+        post_goal,
         mass_limit: super::super::controller::body_appearance::trial_limit(
             world,
             &prepared.snapshot.receipt,
@@ -575,6 +577,8 @@ pub(super) fn begin(
         validate()?;
         Ok(receipt)
     })?;
+    // History closes its trace as soon as the async edit is accepted.
+    let post_goal = super::super::controller::measure::post_goal(world, &receipt);
     {
         use super::super::controller::worker;
         if worker::available(world) {
@@ -622,7 +626,7 @@ pub(super) fn begin(
                                 return Err("The design changed before the editor opened".into());
                             }
                             crate::native_editor::support::cancel(world, &receipt.owner)?;
-                            install(world, &mut state, prepared)
+                            install(world, &mut state, prepared, post_goal)
                         },
                     );
                     world.insert_resource(state);
@@ -635,7 +639,7 @@ pub(super) fn begin(
         if current != receipt {
             return Err("The design changed before the editor opened".into());
         }
-        install(world, state, prepare(engine, current, kind, id)?)
+        install(world, state, prepare(engine, current, kind, id)?, post_goal)
     })
 }
 

@@ -90,8 +90,8 @@
   "B2e": [
     "You may change the hole on the next plate. Leave the plate and block where they are. The post stays at X 15, Y 10. Point where the hole should go on the plate.",
     "Keep a finger on 15. Slide the strip left 11 little steps. Where is its zero? Open Shifted. Top → Measure the rim → Pin gap. Enter 6 → Check gaps → Post XY. Try 15 and 10.",
-    "Check XY → History. The move comes after the hole. Follow Needs to Hole1. Find U on the face ruler. Which way from zero is the post? Edit Position U on a copy.",
-    "Here U 2.75, V 0 starts at X 17.75. Moving left 2.75 puts the hole at X 15. Open New mount. Check the rim and the 0.75 mm stop gap. Could a notch still be better?",
+    "Check XY → History. The move comes after the hole. Follow Needs to Hole1. Which way from zero is the post? Edit Position U on a copy. Click Try rebuild before OK.",
+    "U 2.75, V 0 starts at X 17.75. The move takes it to 15. Compare Original solid and Trial solid. Where is the pink post? Check the 0.75 mm gap. Compare New mount.",
     "Another bench has a post at X 14, Y 10. The plate still moves left 2.75. Which way would you shift the hole from face zero? Try a fresh Shifted before you look.",
     "Try U 1.75, V 0. It starts at X 16.75. The move takes it to 14. Check XY with a 6 mm post at 14, 10. Is there room at the rim? What if the post were at X 12 instead?"
   ],

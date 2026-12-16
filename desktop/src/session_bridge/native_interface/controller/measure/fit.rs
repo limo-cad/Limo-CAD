@@ -106,7 +106,7 @@ fn inspect(world: &World, state: &State, d: f64) -> Option<(Channel, Option<DVec
     Some((passage, vertical))
 }
 
-pub(in super::super) fn number(value: f64) -> String {
+pub(crate) fn number(value: f64) -> String {
     if value == 0. {
         return "0".into();
     }
@@ -484,10 +484,19 @@ impl Study {
         self.pairs(self.inputs())
     }
 
-    fn pairs(&self, [pin, hole_tol, pin_tol]: [Option<f64>; 3]) -> Result<Gaps, &'static str> {
+    fn pairs(&self, sizes: [Option<f64>; 3]) -> Result<Gaps, &'static str> {
         let Target::One { diameter: hole, .. } = self.target else {
             return Err(NOT_A_HOLE);
         };
+        Gaps::for_hole(hole, sizes)
+    }
+}
+
+impl Gaps {
+    fn for_hole(
+        hole: f64,
+        [pin, hole_tol, pin_tol]: [Option<f64>; 3],
+    ) -> Result<Self, &'static str> {
         let pin = pin
             .filter(|v| *v > 0.)
             .ok_or("Enter a positive pin diameter in mm.")?;

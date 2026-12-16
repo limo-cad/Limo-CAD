@@ -300,8 +300,15 @@ fn synchronize_owned(
             super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
         );
     let views = edit.and_then(super::Editor::trial_views);
-    let compares_end = edit.is_some_and(super::Editor::compares_end);
-    let compares_levels = edit.is_some_and(super::Editor::compares_levels);
+    let (help_text, guide) = if edit.is_some_and(|e| e.post_goal.is_some()) {
+        ("Help comparing a hole with a fixed post", "measure_post")
+    } else if edit.is_some_and(super::Editor::compares_end) {
+        ("Help with the end of a hole", "through_cut")
+    } else if edit.is_some_and(super::Editor::compares_levels) {
+        ("Help comparing plane positions", "face_levels")
+    } else {
+        ("Help with a trial rebuild", "try_rebuild")
+    };
     let end = edit.and_then(super::Editor::displayed_end);
     let showing_strip = edit.and_then(super::Editor::displayed_strip);
     let trial = edit
@@ -516,16 +523,7 @@ fn synchronize_owned(
         )?;
     }
     if can_try {
-        let mut help = InterfaceControl::button(
-            panel.kind.group(),
-            if compares_end {
-                "Help with the end of a hole"
-            } else if compares_levels {
-                "Help comparing plane positions"
-            } else {
-                "Help with a trial rebuild"
-            },
-        );
+        let mut help = InterfaceControl::button(panel.kind.group(), help_text);
         help.disabled = panel.busy;
         widget(
             world,
@@ -536,7 +534,7 @@ fn synchronize_owned(
             camera,
             help,
             node(width - 68., 6., 28., 28.),
-            super::super::controller::files::edit_help(compares_end, compares_levels),
+            super::super::controller::files::edit_help(guide),
             theme,
             &assets,
         )?;
