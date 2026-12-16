@@ -587,6 +587,13 @@ impl SketchSession {
         (self.grid_step, self.snap_tolerance, self.grid_capture_mm) = previous;
     }
 
+    /// A precise numeric trial bypasses pointer snapping. Retain this
+    /// separate cue for the location a grid-assisted drag may request.
+    pub(crate) fn grid_candidate(&self, raw: Vec2) -> Option<Vec2> {
+        let (p, snap) = self.snap_inner(raw, false, false, None);
+        (matches!(snap, SnapTarget::Grid) && raw.distance(p) > 1e-7).then_some(p)
+    }
+
     fn grid_capture_distance(&self) -> f64 {
         self.grid_capture_mm
             .unwrap_or(self.grid_step * GRID_CAPTURE_FRACTION)

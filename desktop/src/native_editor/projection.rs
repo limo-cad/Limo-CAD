@@ -91,6 +91,7 @@ pub(crate) struct Slide {
     pub reached: bool,
     pub already: bool,
     pub others: usize,
+    pub grid: Option<[f64; 2]>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -741,8 +742,14 @@ pub(super) fn synchronize(
                 .replace("{count}", &t.others.to_string());
                 let [x, y] = t.target;
                 let [a, b] = t.ends;
+                let snap = t
+                    .grid
+                    .map(|[gx, gy]| {
+                        format!("\n{} · ({}, {}) mm", tr("projection.snap"), n(gx), n(gy))
+                    })
+                    .unwrap_or_default();
                 format!(
-                    "{status}\n{} · ({}, {}) mm\n{} · {} mm / {} mm\n{}",
+                    "{status}\n{} · ({}, {}) mm\n{} · {} mm / {} mm{snap}\n{}",
                     tr("projection.target"),
                     n(x),
                     n(y),

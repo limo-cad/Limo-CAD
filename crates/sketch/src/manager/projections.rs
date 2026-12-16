@@ -176,6 +176,8 @@ impl SketchManager {
             .ok_or(SessionError::NotAPoint(point))?;
         let goal = a + (b - a) * (f64::from(quarter) / 4.);
         let mut copy = SketchSession::from_project_state(session.project_state(feature))?;
+        let grid = session.grid_candidate(goal).map(|p| [p.x, p.y]);
+        copy.set_grid_snap(false);
         let reached = match copy.move_point(MovePointRequest {
             point_id: point,
             to_raw: goal,
@@ -204,7 +206,7 @@ impl SketchManager {
         Ok(
             serde_json::json!({"quarter":quarter, "target":[goal.x,goal.y],
             "ends":[goal.distance(a),goal.distance(b)], "reached":reached,
-            "already":start.distance(goal) < 1e-7, "others":others}),
+            "already":start.distance(goal) < 1e-7, "others":others, "grid":grid}),
         )
     }
 

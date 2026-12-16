@@ -2937,6 +2937,12 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
                     ("{y}", crate::native_editor::projection_number(t.target[1])),
                     ("{others}", t.others.to_string()),
                 ]);
+                if let Some([x, y]) = t.grid {
+                    vars.extend([
+                        ("{gx}", crate::native_editor::projection_number(x)),
+                        ("{gy}", crate::native_editor::projection_number(y)),
+                    ]);
+                }
                 if !t.reached {
                     "slide_blocked"
                 } else if t.already {
@@ -2960,7 +2966,9 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
                 [
                     observation,
                     "link_slide_rule",
-                    if trial.is_some() {
+                    if trial.is_some_and(|t| t.grid.is_some()) {
+                        "slide_snap"
+                    } else if trial.is_some() {
                         "slide_test"
                     } else {
                         "link_pull"

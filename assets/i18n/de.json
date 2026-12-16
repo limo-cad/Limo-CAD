@@ -1,5 +1,6 @@
 {
   "projection": {
+    "snap": "Rasterfang möglich bei",
     "slide": "Testlauf",
     "tryAt": "{percent}% testen",
     "predict": "Wie weit kann der Punkt gleiten? Wähle eine Stelle auf der Kante. Test an einer Kopie. Ring für den Start, Punkt fürs Ziel.",
