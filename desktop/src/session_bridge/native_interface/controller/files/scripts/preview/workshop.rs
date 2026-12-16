@@ -108,6 +108,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("A2e", None, None),
     sheet!("A2f", None, None),
     sheet!("A2g", None, None),
+    sheet!("A2h", None, None),
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B2b", None, Some("annie-shelf")),
@@ -181,6 +182,7 @@ impl Sheet {
             "A2f" if matches!(step, Some(4 | 5)) => &["PostEast", "PostWest", "HighPad"],
             "A2f" => &["StepStand"],
             "A2g" => &["BellCrank", "Link25"],
+            "A2h" => &["BellCrank", "WideFlag", "ShortFlag"],
             // Keep the third rule out of the first prediction.
             "B2b" if step == Some(5) => &["Sample 1", "Sample 3", "Sample 4"],
             "B2b" if step == Some(4) => &["Sample 1", "Sample 2", "Sample 3"],

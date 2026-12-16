@@ -23,7 +23,7 @@ fn hint(panel: &FeaturePanel, field: F) -> &str {
         F::Source => "Selected regions are highlighted in the model. Click this field to change them.",
         F::Edges => panel.presentation.edge_ends.as_deref().unwrap_or("Pick edges on one body. Click again to remove an edge."),
         F::HoleSupport => "Select a planar face for the hole direction.",
-        F::HolePositions => "Face picks update the selected free position. Sketch points add linked positions; pick one again to remove it.",
+        F::HolePositions => "Pick a face to place a free point. Pick a sketch point to link or unlink.",
         F::Cylinder => "Choose an exterior cylinder; hole walls are rejected.",
         F::Faces => "Click faces on one body to add or remove openings.",
         F::TargetBody => "Click the body that will receive the result.",
