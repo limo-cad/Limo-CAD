@@ -644,10 +644,10 @@ These highlights stay in the application. Export uses the last applied values. W
 
 On a copy of TwoScales, select Top as above. Set Paper Y to 120 and return to **On paper**. The views overlap. Keep the 60 mm width and keep the centers in a vertical line. Predict which coordinate can change.
 
-* **Slide X** proposes a move sideways. **Undo slide** restores the 120 mm draft, including any other edits. Try **Slide Y**. At Y ≈ 91 mm Top still spans 60 × 40 mm. Its lower edge is 5 mm above Front. The views still share X = 110 mm. Check the leaders and captions on the sheet.
+* **Slide X** proposes a move sideways. **Undo slide** restores the 120 mm draft, including any other edits. Try **Slide Y**. At Y ≈ 78 mm Top still spans 60 × 40 mm. Its lower edge is 18 mm above Front, leaving space for the name in the small orange box. The views still share X = 110 mm. Check the leaders and captions on the sheet.
 * **Back to edits → Apply** changes the drawing. **Reset** discards the draft. Export uses the applied sheet. A slide has no effect on a part’s dimensions or a view’s scale. With Annie enabled, choose **Ask here → What can I change?** for the available directions or the proposed coordinate.
 
-The buttons offer one-axis moves for the edited view. They allow 5 mm to the frame, title block and other projected boxes. They omit notes, tables and dimensions. No suggestion is available for a parent with dependent views, missing outlines or a sheet where both axes must move. An aligned child must respect its parent. A box larger than the sheet cannot be fixed by moving it.
+The buttons offer one-axis moves for the edited view. They reserve space for the usual view captions, then allow 5 mm to the frame, title block and other boxes. Check notes, tables, dimensions and any shifted captions separately. No suggestion is available for a parent with dependent views, missing outlines or a sheet where both axes must move. An aligned child must respect its parent. A box larger than the sheet cannot be fixed by moving it.
 
 ### Which views follow an edit?
 
