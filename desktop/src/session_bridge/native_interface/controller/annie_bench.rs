@@ -273,6 +273,7 @@ pub(super) struct Answers {
     ordinate: Option<workbench::drawing_authoring::OrdinateReading>,
     cam: Option<workbench::cam::CamQuestion>,
     edit: Option<feature::EditReading>,
+    sketch_size: Option<(u64, crate::native_editor::SizeReading)>,
     joint: Option<assembly::joint::PoseQuestion>,
     pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
@@ -2069,6 +2070,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             receipt.revision,
         ),
         edit: feature::edit_question(world, &receipt.owner, receipt.revision),
+        sketch_size: crate::native_editor::size_question(world, &receipt.owner, receipt.revision),
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
@@ -2163,6 +2165,12 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     }
     if let Some(reading) = print_intent::zone_question(world, &receipt.owner, receipt.revision) {
         result.fit = Some(zone_advice(world, reading));
+        return result;
+    }
+    if let Some((_, size)) = result.sketch_size {
+        result.fit = Some(size_advice(size));
+        result.sweep = None;
+        result.plan = None;
         return result;
     }
     if let Some(edit) = result.edit {
@@ -2481,7 +2489,43 @@ pub(super) fn reviewing_measurement(world: &World) -> bool {
 pub(super) fn answering_edit(world: &World) -> bool {
     world
         .get_resource::<Session>()
-        .is_some_and(|s| s.answers.edit.is_some())
+        .is_some_and(|s| s.answers.edit.is_some() || s.answers.sketch_size.is_some())
+}
+
+fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
+    use crate::native_editor::SizeReading;
+    let n = measure::gate_number;
+    let (result, why, next) = match reading {
+        SizeReading::Spans {
+            before: [a, b],
+            after: [x, y],
+        } => {
+            let dx = x - a;
+            let dy = y - b;
+            let hint = match (dx.abs() > 1e-7, dy.abs() > 1e-7) {
+                (true, true) if dx.signum() != dy.signum() => "size_trade",
+                (true, true) => "size_pair",
+                (false, false) => "size_same",
+                _ => "size_one",
+            };
+            (
+                card(
+                    "size_spans",
+                    None,
+                    &[("{a}", n(a)), ("{b}", n(b)), ("{x}", n(x)), ("{y}", n(y))],
+                ),
+                hint,
+                "size_solid",
+            )
+        }
+        SizeReading::Cycle => (simple("size_loop"), "size_rule", "size_retry"),
+        SizeReading::Unsolved => (simple("size_stop"), "size_rule", "size_retry"),
+        SizeReading::Other => (simple("size_curve"), "size_same", "size_solid"),
+    };
+    FitAdvice {
+        labels: ["My sketch", "Why?", "What next?"],
+        cards: [result, simple(why), simple(next)],
+    }
 }
 
 fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
@@ -2827,7 +2871,9 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
             .get_resource::<NativeRenderedDocument>()
             .is_some_and(|d| {
                 let joint = assembly::joint::question(world, owner, d.revision).is_some();
-                if feature::edit_question(world, owner, d.revision).is_some() {
+                if feature::edit_question(world, owner, d.revision).is_some()
+                    || crate::native_editor::size_question(world, owner, d.revision).is_some()
+                {
                     return d.owner == *owner
                         && !has_rejection(world, owner, d.revision)
                         && native_viewport::interface_view(world).0 == owner.document_id;
@@ -2865,6 +2911,8 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
+            && s.answers.sketch_size
+                == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
             && s.answers.cam
                 == workbench::cam::cam_question(world, &receipt.owner, receipt.revision)

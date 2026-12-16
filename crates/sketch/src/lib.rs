@@ -140,7 +140,8 @@ pub use limo_cad_cam::{
     WorkCoordinateSystemDto, WorkOffset,
 };
 pub use manager::{
-    construction_plane_basis, HistoryLinks, HistorySetting, RetainedSketchSessions, SketchManager,
+    construction_plane_basis, DimensionEditPreview, HistoryLinks, HistorySetting,
+    RetainedSketchSessions, SketchManager,
 };
 pub use params::{ParamId, ParamKind, ParamTable, Parameter};
 pub use plane::{FaceId, OriginPlane, PlaneBasis, PlaneError, PlaneRef};

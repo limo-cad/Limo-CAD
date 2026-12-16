@@ -5,8 +5,40 @@ use super::*;
 use limo_cad_sketch::{EditDimensionRequest, EntityDto};
 
 pub(in super::super) struct Trial {
+    pub(in super::super) reading: SizeReading,
+    pub(in super::super) outline: std::sync::Arc<Vec<f32>>,
     pub(in super::super) draft: String,
     pub(in super::super) lines: [String; 2],
+}
+
+// The candidate DTO has definition-local coordinates. Draw with the live
+// basis so a sketch on an occurrence appears at the picked placement.
+fn outline(basis: PlaneBasis, copy: &SketchDto) -> Vec<f32> {
+    let mut lines = Vec::new();
+    let mut point = |x: f64, y: f64| lines.extend(basis.to_3d([x, y]).map(|v| v as f32));
+    for item in &copy.entities {
+        match item {
+            EntityDto::Point { .. } | EntityDto::Line { consumed: true, .. } => continue,
+            EntityDto::Line { start, end, .. } => {
+                point(start.x, start.y);
+                point(end.x, end.y);
+            }
+            EntityDto::Circle { center, radius, .. } => {
+                for k in 0..72 {
+                    for i in [k, k + 1] {
+                        let (s, c) = (f64::from(i) * std::f64::consts::TAU / 72.).sin_cos();
+                        point(center.x + radius * c, center.y + radius * s);
+                    }
+                }
+            }
+            _ => return Vec::new(),
+        }
+    }
+    if lines.iter().all(|v| v.is_finite()) {
+        lines
+    } else {
+        Vec::new()
+    }
 }
 
 fn spans(sketch: &SketchDto) -> Option<[f64; 2]> {
@@ -104,8 +136,49 @@ pub(in super::super) fn try_size(
         "preview_dimension_edit".into(),
         serde_json::to_value(input).map_err(|e| e.to_string())?,
         move |v| {
-            let copy: SketchDto = serde_json::from_value(v).map_err(|e| e.to_string())?;
-            Ok(compare(&sketch, &copy))
+            use limo_cad_sketch::DimensionEditPreview as Outcome;
+            let rejected =
+                |reading, a: &str, b: &str| (reading, [a.to_string(), b.to_string()], Vec::new());
+            Ok(
+                match serde_json::from_value(v).map_err(|e| e.to_string())? {
+                    Outcome::Solved(copy) => {
+                        let reading = match (spans(&sketch), spans(&copy)) {
+                            (Some(before), Some(after)) => SizeReading::Spans { before, after },
+                            _ => SizeReading::Other,
+                        };
+                        (
+                            reading,
+                            compare(&sketch, &copy),
+                            outline(sketch.basis, &copy),
+                        )
+                    }
+                    Outcome::Cycle => rejected(
+                        SizeReading::Cycle,
+                        "Formula loops back",
+                        "Try a fixed size or Esc",
+                    ),
+                    Outcome::UnknownParameter => rejected(
+                        SizeReading::Unsolved,
+                        "Unknown name",
+                        "Check the driving label",
+                    ),
+                    Outcome::ZeroDivisor => rejected(
+                        SizeReading::Unsolved,
+                        "Division by zero",
+                        "Change the divisor",
+                    ),
+                    Outcome::Expression => rejected(
+                        SizeReading::Unsolved,
+                        "Incomplete formula",
+                        "Check signs and brackets",
+                    ),
+                    Outcome::Unsolved => rejected(
+                        SizeReading::Unsolved,
+                        "No trial result",
+                        "Check rules or press Esc",
+                    ),
+                },
+            )
         },
         move |world, services, result| {
             services.bridge.with_native_document_receipt(
@@ -121,27 +194,15 @@ pub(in super::super) fn try_size(
                     {
                         return Ok(json!({"retired":true}));
                     }
-                    let solved = result.is_ok();
-                    let lines = match result {
-                        Ok((_, lines)) => lines,
-                        Err(e) if e.starts_with("circular reference") => [
-                            "Formula loops back".into(),
-                            "Try a fixed size or Esc".into(),
-                        ],
-                        Err(e) if e.starts_with("unknown parameter") => {
-                            ["Unknown name".into(), "Check the driving label".into()]
-                        }
-                        Err(e) if e.starts_with("division by zero") => {
-                            ["Division by zero".into(), "Change the divisor".into()]
-                        }
-                        Err(e) if e.starts_with("invalid expression") => [
-                            "Incomplete formula".into(),
-                            "Check signs and brackets".into(),
-                        ],
-                        Err(_) => ["No trial result".into(), "Check rules or press Esc".into()],
-                    };
+                    let (_, (reading, lines, path)) = result?;
+                    let solved = matches!(reading, SizeReading::Spans { .. } | SizeReading::Other);
                     let reply = json!({"sketch_only":true,"solved":solved,"lines":lines});
-                    editor.interaction.trial = Some(Trial { draft, lines });
+                    editor.interaction.trial = Some(Trial {
+                        draft,
+                        lines,
+                        reading,
+                        outline: path.into(),
+                    });
                     panel::retry_dimension_focus(world);
                     Ok(reply)
                 },

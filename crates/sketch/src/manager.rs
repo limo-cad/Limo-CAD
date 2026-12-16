@@ -175,6 +175,18 @@ pub struct HistoryLinks {
     pub last_active_writer: BTreeMap<BodyId, FeatureId>,
 }
 
+/// A refused value is still a completed read, with a valid revision.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DimensionEditPreview {
+    Solved(Box<SketchDto>),
+    Cycle,
+    UnknownParameter,
+    ZeroDivisor,
+    Expression,
+    Unsolved,
+}
+
 /// Document + sketch-session state shared by both hosts (D8).
 #[derive(Debug)]
 pub struct SketchManager {
@@ -5944,12 +5956,30 @@ impl SketchManager {
     pub fn preview_dimension_edit(
         &self,
         request: EditDimensionRequest,
-    ) -> Result<SketchDto, SessionError> {
+    ) -> Result<DimensionEditPreview, SessionError> {
+        use DimensionEditPreview as Trial;
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
         let feature = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let mut copy = SketchSession::from_project_state(session.project_state(feature))?;
-        copy.edit_dimension(request)?;
-        Ok(copy.dto())
+        Ok(match copy.edit_dimension(request) {
+            Ok(_) => Trial::Solved(Box::new(copy.dto())),
+            Err(SessionError::Expression(why)) if why.starts_with("circular reference") => {
+                Trial::Cycle
+            }
+            Err(SessionError::Expression(why)) if why.starts_with("unknown parameter") => {
+                Trial::UnknownParameter
+            }
+            Err(SessionError::Expression(why)) if why.starts_with("division by zero") => {
+                Trial::ZeroDivisor
+            }
+            Err(SessionError::Expression(_)) => Trial::Expression,
+            Err(
+                SessionError::ConstraintSolveFailed { .. }
+                | SessionError::OverConstrained { .. }
+                | SessionError::InvalidConstraint(_),
+            ) => Trial::Unsolved,
+            Err(e) => return Err(e),
+        })
     }
 
     pub fn preview_dimension(

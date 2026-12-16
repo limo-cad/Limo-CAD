@@ -130,6 +130,35 @@ fn stamp(
     })
 }
 
+/// Only numeric observations from a deliberate sketch trial leave its
+/// editor. Keep all names, draft text and solver errors local to the field.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum SizeReading {
+    Spans { before: [f64; 2], after: [f64; 2] },
+    Other,
+    Cycle,
+    Unsolved,
+}
+
+pub(crate) fn size_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<(u64, SizeReading)> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if &stamp.owner != owner
+        || stamp.revision != revision
+        || stamp.sketch.is_none()
+        || e.interaction.dimension_actions
+    {
+        return None;
+    }
+    let result = e.interaction.trial.as_ref()?;
+    let field = panel::dimension_field(world, e.form_serial)?;
+    panel::matches_trial(world, e, field, result).then_some((e.form_serial, result.reading))
+}
+
 fn synchronize_stamp(editor: &mut Editor, next: Stamp) -> bool {
     if editor.stamp.as_ref() == Some(&next) {
         return false;

@@ -26,6 +26,26 @@ pub(super) fn retry_dimension_focus(world: &mut World) {
     }
 }
 
+pub(super) fn dimension_field(world: &World, generation: u64) -> Option<Entity> {
+    let p = world.get_resource::<Panel>()?;
+    if p.dimension_generation != Some(generation) {
+        return None;
+    }
+    p.field
+}
+
+pub(super) fn matches_trial(
+    world: &World,
+    editor: &Editor,
+    field: Entity,
+    trial: &dimension::Trial,
+) -> bool {
+    editor.interaction.dimension.as_ref() == Some(&trial.draft)
+        && world
+            .get::<bevy::text::EditableText>(field)
+            .is_some_and(|b| !b.is_composing() && b.value().to_string() == trial.draft)
+}
+
 pub(super) fn dimension_value_edited(world: &World, generation: u64) -> bool {
     world
         .get_resource::<Panel>()
@@ -763,14 +783,11 @@ pub(super) fn synchronize(
                 {
                     let bottom = (canvas.y + canvas.height) as f32
                         - navigation_reserve(canvas.height as f32);
-                    let trial = editor.interaction.trial.as_ref().filter(|trial| {
-                        editor.interaction.dimension.as_ref() == Some(&trial.draft)
-                            && world
-                                .get::<bevy::text::EditableText>(field)
-                                .is_none_or(|b| {
-                                    !b.is_composing() && b.value().to_string() == trial.draft
-                                })
-                    });
+                    let trial = editor
+                        .interaction
+                        .trial
+                        .as_ref()
+                        .filter(|trial| matches_trial(world, editor, field, trial));
                     let h = if trial.is_some() { 81. } else { 36. };
                     let trial_y = if top + 36. + h <= bottom {
                         top + 34.
@@ -806,6 +823,9 @@ pub(super) fn synchronize(
                                 );
                             }
                         }
+                        let mut action = rect(left, trial_y + 4., 78., 28.);
+                        action.border = UiRect::all(px(1.));
+                        action.border_radius = BorderRadius::all(px(5.));
                         panel.widgets.button(
                             world,
                             camera,
@@ -815,7 +835,7 @@ pub(super) fn synchronize(
                             NativeCommand::Sketch(EditorCommand::Interaction(
                                 InteractionCommand::TryDimension,
                             )),
-                            rect(left, trial_y + 4., 82., 28.),
+                            action,
                             None,
                             41,
                         )?;
@@ -823,11 +843,27 @@ pub(super) fn synchronize(
                             world,
                             camera,
                             "trial-only",
-                            rect(left + 88., trial_y + 8., 108., 21.),
-                            "Sketch only · mm",
+                            rect(left + 83., trial_y + 9., 82., 20.),
+                            "Sketch · mm",
                             12.,
                             41,
                         );
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            "trial-size-help",
+                            InterfaceControl::button(
+                                "sketch/dimension",
+                                "Help trying a sketch size",
+                            ),
+                            Some("?"),
+                            crate::session_bridge::native_interface::controller::files::edit_help(
+                                "sketch_try_size",
+                            ),
+                            rect(left + 165., trial_y + 4., 28., 28.),
+                            None,
+                            41,
+                        )?;
                     }
                 }
                 if editor.interaction.dimension_actions {
