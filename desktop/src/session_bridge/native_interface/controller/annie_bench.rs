@@ -283,6 +283,7 @@ pub(super) struct Answers {
     order: Option<(u64, bool, bool)>,
     paper: Option<workbench::drawing_editor::PaperCheck>,
     ordinate: Option<workbench::drawing_authoring::OrdinateReading>,
+    mate: Option<workbench::drawing_authoring::Mate>,
     cam: Option<workbench::cam::CamQuestion>,
     edit: Option<feature::EditReading>,
     sketch_size: Option<(u64, crate::native_editor::SizeReading)>,
@@ -2384,6 +2385,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         order: None,
         paper: workbench::drawing_editor::on_paper(world, &receipt.owner, receipt.revision),
         cam: workbench::cam::cam_question(world, &receipt.owner, receipt.revision),
+        mate: workbench::drawing_authoring::mate_question(world, &receipt.owner, receipt.revision),
         ordinate: workbench::drawing_authoring::ordinate_question(
             world,
             &receipt.owner,
@@ -2751,6 +2753,42 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.fit = Some(FitAdvice {
             labels: ["Stock size", "Zero corner", "Try a side"],
             cards: ["stock_size", "stock_corner", "stock_sides"].map(|k| card(k, None, &vars)),
+        });
+        return result;
+    }
+    if let Some(mate) = result.mate {
+        let [sheet, draft] = mate.extremes;
+        let vars = [
+            ("{sheet}", sheet.to_string()),
+            ("{draft}", draft.to_string()),
+            ("{mate}", mate.size.to_string()),
+            ("{unit}", mate.unit.to_owned()),
+        ];
+        let [a, b] = mate.extremes.map(|limit| {
+            if mate.pin {
+                limit - mate.size
+            } else {
+                mate.size - limit
+            }
+        });
+        let answer = match (a > 0., b > 0.) {
+            (true, true) => "mate_both",
+            (true, false) => "mate_sheet",
+            (false, true) => "mate_draft",
+            (false, false) => "mate_neither",
+        };
+        let keys = [
+            if mate.pin { "mate_pin" } else { "mate_cover" },
+            if a == 0. || b == 0. {
+                "mate_touch"
+            } else {
+                answer
+            },
+            if mate.pin { "mate_tilt" } else { "mate_center" },
+        ];
+        result.fit = Some(FitAdvice {
+            labels: ["Which sizes?", "Any space?", "In real life?"],
+            cards: keys.map(|k| card(k, None, &vars)),
         });
         return result;
     }
@@ -3449,9 +3487,9 @@ pub(super) fn answering_cam(world: &World) -> bool {
 }
 
 pub(super) fn answering_paper(world: &World) -> bool {
-    world
-        .get_resource::<Session>()
-        .is_some_and(|s| s.answers.paper.is_some() || s.answers.ordinate.is_some())
+    world.get_resource::<Session>().is_some_and(|s| {
+        s.answers.paper.is_some() || s.answers.ordinate.is_some() || s.answers.mate.is_some()
+    })
 }
 
 fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
@@ -3598,6 +3636,10 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                             || print_intent::zone_question(world, owner, d.revision).is_some()
                             || named_views::order(world, owner, d.revision).is_some()
                             || workbench::cam::cam_question(world, owner, d.revision).is_some()
+                            || workbench::drawing_authoring::mate_question(
+                                world, owner, d.revision,
+                            )
+                            .is_some()
                             || workbench::drawing_authoring::ordinate_question(
                                 world, owner, d.revision,
                             )
@@ -3648,6 +3690,12 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
             && s.answers.cam
                 == workbench::cam::cam_question(world, &receipt.owner, receipt.revision)
+            && s.answers.mate
+                == workbench::drawing_authoring::mate_question(
+                    world,
+                    &receipt.owner,
+                    receipt.revision,
+                )
             && s.answers.ordinate
                 == workbench::drawing_authoring::ordinate_question(
                     world,
