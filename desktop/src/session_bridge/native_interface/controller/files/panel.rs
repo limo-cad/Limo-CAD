@@ -80,6 +80,7 @@ fn dialog_height(dialog: &Dialog, height: f32) -> f32 {
         DialogKind::Export(intent) if intent.bambu.enabled => 650_f32.min(height - 24.).max(220.),
         DialogKind::Export(intent) if intent.format == io::Format::ThreeMf => 484.,
         DialogKind::Export(_) if dialog.error.is_some() => 390.,
+        DialogKind::Export(intent) if intent.step.is_some() => 300.,
         DialogKind::Export(_) => 280.,
         _ => 220.,
     }
@@ -508,6 +509,9 @@ pub(crate) fn synchronize(
                     DialogKind::Confirm(_) => t("file.unsaved"),
                     DialogKind::Export(ref intent) if intent.bambu.enabled => {
                         "Bambu project export"
+                    }
+                    DialogKind::Export(ref intent) if intent.step.is_some() => {
+                        "Check STEP copies  ·  AP242"
                     }
                     DialogKind::Export(_) => t("meshExport.title"),
                     DialogKind::Profile(_) => t("drawing.workspace.exportManufacturingProfile"),
@@ -1267,7 +1271,101 @@ pub(crate) fn synchronize(
                         (x + 16., y + 46., w - 32.),
                     )?;
                 }
-                if intent.bambu.enabled {
+                if let Some(review) = &intent.step {
+                    state.chrome.text(
+                        world,
+                        camera,
+                        "step-summary",
+                        node(x + 16., y + 46., w - 32., 24.),
+                        &review.summary(intent),
+                        15.,
+                        73,
+                    );
+                    if let Some((copy, check, i)) = review.current() {
+                        let full = format!(
+                            "{i} / {}   ·   B{}   O{}   ·   {}",
+                            review.len(),
+                            copy.body_id.0,
+                            copy.occurrence_id,
+                            copy.name
+                        );
+                        let mut short = copy.name.split_whitespace().collect::<Vec<_>>().join(" ");
+                        if short.chars().count() > 18 {
+                            short = short.chars().take(17).collect::<String>() + "…";
+                        }
+                        let row = format!(
+                            "{i} / {}   ·   B{}   O{}   ·   {short}",
+                            review.len(),
+                            copy.body_id.0,
+                            copy.occurrence_id
+                        );
+                        state.chrome.text(
+                            world,
+                            camera,
+                            "step-name",
+                            node(x + 16., y + 80., w - 154., 42.),
+                            &row,
+                            13.,
+                            73,
+                        );
+                        button(
+                            world,
+                            &mut state,
+                            &mut live,
+                            camera,
+                            theme,
+                            &assets,
+                            "step-next".into(),
+                            format!("Next copy · {full} · {check}"),
+                            Some("Next copy"),
+                            FileCommand::StepNext(token),
+                            node(x + w - 128., y + 73., 112., 30.),
+                            Some("file-dialog"),
+                            73,
+                            None,
+                            picker || review.len() < 2,
+                        )?;
+                        if dialog.error.is_none() {
+                            state.chrome.text(
+                                world,
+                                camera,
+                                "step-coordinates",
+                                node(x + 16., y + 119., w - 32., 22.),
+                                "Assembled XYZ   ·   mm   ·   rounded to 0.001",
+                                12.,
+                                73,
+                            );
+                            state.chrome.text(
+                                world,
+                                camera,
+                                "step-check",
+                                node(x + 16., y + 145., w - 32., 73.),
+                                check,
+                                14.,
+                                73,
+                            );
+                            state.chrome.text(
+                                world,
+                                camera,
+                                "step-reopen",
+                                node(x + 16., y + 220., w - 32., 30.),
+                                "Import in a new tab. Measure the same points and check the count.",
+                                12.,
+                                73,
+                            );
+                        }
+                    } else if dialog.error.is_none() {
+                        state.chrome.text(
+                            world,
+                            camera,
+                            "step-empty",
+                            node(x + 16., y + 95., w - 32., 116.),
+                            io::EMPTY_STEP,
+                            15.,
+                            73,
+                        );
+                    }
+                } else if intent.bambu.enabled {
                     bambu::paint(
                         (world, camera, &mut state.chrome),
                         &services.engine,
@@ -1482,6 +1580,7 @@ pub(crate) fn synchronize(
                     None,
                     picker
                         || worker::busy(world)
+                        || intent.step.as_ref().is_some_and(|review| review.len() == 0)
                         || io::empty_stl(intent)
                         || (io::needs_layout_check(intent) && intent.layout_report.is_none())
                         || (intent.bambu.enabled && bambu::check_review(intent).is_err()),
@@ -2061,6 +2160,7 @@ mod tests {
                 print_bed: None,
                 layout_report: None,
                 stl_contents: String::new(),
+                step: None,
                 local_zones: 0,
                 allow_layout_issues: false,
                 bambu,
