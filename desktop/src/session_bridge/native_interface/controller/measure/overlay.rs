@@ -403,6 +403,13 @@ fn apply_overlay(
     lines: Arc<Vec<ViewportMeasurementLine>>,
     points: Arc<Vec<[f32; 3]>>,
 ) -> Result<(), String> {
+    // Borrow the same transient drawing layer for a placement outline.
+    // Measure always wins. Closing Structure drops the drawing on this frame.
+    let lines = if !world.resource::<State>().visible && lines.is_empty() {
+        assembly::placement_outline(world).unwrap_or(lines)
+    } else {
+        lines
+    };
     let (_, _, mut view, _) = native_viewport::interface_view_snapshot(world);
     if view.measurement_lines != lines || view.measurement_points != points {
         view.measurement_lines = lines;

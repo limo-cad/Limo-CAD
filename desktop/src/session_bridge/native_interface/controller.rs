@@ -2920,6 +2920,7 @@ fn synchronize(
     }
     app_settings::synchronize(world, camera, services, width, height)?;
     let body_appearance_visible = workbench::workspace(world) == workbench::Workspace::Solid
+        && (!assembly::placing(world) || body_appearance::comparing(world))
         && !sketch_mode
         && feature::panel(world).is_none()
         && !assembly::joint::active(world)
@@ -2964,6 +2965,8 @@ fn synchronize(
             || (sketch_mode
                 && crate::native_editor::size_question(world, &owner, revision).is_some()));
     let joint_answer = joint_open && annie::answering_joint(world);
+    let placement_answer =
+        annie::answering_pick(world) && assembly::placement_reading(world).is_some();
     let zone_answer = zone_open
         && annie::answering_pick(world)
         && (print_intent::zone_question(world, &owner, revision).is_some()
@@ -3017,13 +3020,14 @@ fn synchronize(
                 || zone_answer
                 || edit_answer
                 || joint_answer
+                || placement_answer
                 || paper_answer
                 || cam_answer
                 || assembly::pin_inspector(world, &owner)
                 || (annie::answering_pick(world)
                     && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
-            && (body_appearance_visible || zone_answer || edit_answer || joint_answer || paper_answer || cam_answer || annie::has_rejection(world, &owner, revision)
+            && (body_appearance_visible || zone_answer || edit_answer || joint_answer || placement_answer || paper_answer || cam_answer || annie::has_rejection(world, &owner, revision)
                 // Measure keeps the right panel. Only an explicit local
                 // question about the current comparison may use the Browser.
                 || (annie::answering_pick(world)
@@ -3041,7 +3045,7 @@ fn synchronize(
                 &owner,
                 revision,
                 camera,
-                if zone_answer {
+                if zone_answer || placement_answer {
                     // Let the user edit the draft while comparing the
                     // current answer. Its controls stay in the left dock.
                     let room = print_intent::answer_width(width, side);
@@ -3100,7 +3104,9 @@ fn synchronize(
             x: 0.,
             y: top as f64,
             width: side as f64,
-            height: (height - top - bottom - annie_height) as f64,
+            // A placement answer sits on the far side of the canvas.
+            height: (height - top - bottom - if placement_answer { 0. } else { annie_height })
+                as f64,
         },
     )?;
     let client = InterfaceRect {

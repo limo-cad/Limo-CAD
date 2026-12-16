@@ -58,13 +58,9 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::Assembly(A::Joint(assembly::joint::Command::Open(_))) => "assembly_joint",
         N::Assembly(A::Tab(assembly::Tab::Motion)) => "assembly_motion",
         N::Assembly(A::Tab(assembly::Tab::Inspect)) => "assembly_inspect",
-        N::Assembly(
-            A::Move(_)
-            | A::ApplyTransform(..)
-            | A::TryTransform(..)
-            | A::ResetTransform(..)
-            | A::NextCopy(..),
-        ) => "assembly_move",
+        // Keep the result directly below Who moves? free of hover cards.
+        // The Structure book remains available with the current reading.
+        N::Assembly(A::Move(_) | A::ApplyTransform(..)) => "assembly_move",
         N::Assembly(A::Study(
             assembly::studies::Action::Create
             | assembly::studies::Action::Play
