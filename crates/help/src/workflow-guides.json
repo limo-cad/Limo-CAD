@@ -1114,16 +1114,16 @@
   {
     "id": "history_edit",
     "practice": "B5f",
-    "questions": ["what breaks if I delete this", "which sketch made this", "what depends on this feature"],
+    "questions": ["what breaks if I delete this", "which sketch made this", "what depends on this feature", "check rim", "through all leaves a floor", "where does the cut start"],
     "group": "Everyday",
     "title": "Edit, reorder and delete features",
     "goal": "Trace dependencies before you move a step. What uses this sketch? Why is there a floor in a Through all hole?",
     "steps": [
-      "On a copy, right-click a hole in Design History or press Shift+F10. Choose Trace dependencies. Which step supplied the solid?",
-      "Follow Needs to the extrusion and sketch. Check Setting at each step. Used by goes the other way. Back retraces the route. Find step selects it.",
+      "On a copy, right-click a hole in Design History or press Shift+F10. Open Trace dependencies. Predict a floor or an exit. Choose Check rim, then Measure.",
+      "Close Measure and reopen the trace. Follow Needs to the extrusion and sketch. Used by goes the other way. Back retraces the route. Find step selects it.",
       "Choose Edit at Extrude. Try Two sides on a copy. For 1 mm below a 10.5 mm block, enter 10.5 and 1 mm from the sketch. Check both ends with Measure."
     ],
-    "fix": "If Move earlier is refused, trace the required input. Used by counts steps. Even with zero, a body edit can change several placed copies. Undo and check each one.",
+    "fix": "No match? Close the trace and pick the rim in Measure or cut a section. If Move earlier is refused, follow Needs. Undo a trial and check all copies.",
     "change": "A hole cuts down from the top. Add 1 mm above it instead. Will the pin get through? Could you move the hole before the solid?",
     "art": "depend",
     "answer": "The solid comes first. A saved cut can miss the new layer above it. Compare Start of cut → Saved and Face in Edit Hole. Check the opposite rim with Pin gap. Undo the trial."

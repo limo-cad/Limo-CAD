@@ -98,6 +98,7 @@ struct State {
     requested_fit: Option<RequestedFit>,
     proposed_lip: Option<f64>,
     rim_trace: Option<bool>,
+    guided_edge: bool,
     rim: Option<passage::Rim>,
     shoulder: Option<passage::Shoulder>,
     border: Option<Border>,
@@ -148,6 +149,7 @@ impl Default for State {
             requested_fit: None,
             proposed_lip: None,
             rim_trace: None,
+            guided_edge: false,
             rim: None,
             shoulder: None,
             border: None,
@@ -215,6 +217,7 @@ impl State {
         self.message.clear();
     }
     fn clear(&mut self) {
+        self.guided_edge = false;
         self.selections.clear();
         self.invalidate();
     }
@@ -277,9 +280,15 @@ impl State {
     }
     fn select(&mut self, selection: MeasurementSelection) {
         if let Some(index) = self.selections.iter().position(|s| *s == selection) {
+            // A second pick or a centre/rim toggle doesn't make the assisted
+            // first edge independent. Retire its provenance with that pick.
+            if index == 0 {
+                self.guided_edge = false;
+            }
             self.selections.remove(index);
         } else {
             if self.selections.len() == 2 {
+                self.guided_edge = false;
                 self.selections.clear();
             }
             self.selections.push(selection);
@@ -602,22 +611,37 @@ pub(super) fn show_rim(
     body: u64,
     edge: limo_cad_core::EdgeId,
 ) -> Result<Value, String> {
+    let result = inspect_edge(world, engine, bridge, owner, body, edge)?;
+    world.resource_mut::<State>().rim_trace = Some(false);
+    Ok(result)
+}
+
+// A CAD shortcut selected this edge. Keep ordinary Measure controls available
+// with Annie off and withhold independent credit until a fresh pick.
+pub(super) fn inspect_edge(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    body: u64,
+    edge_id: limo_cad_core::EdgeId,
+) -> Result<Value, String> {
     let result = inspect(
         world,
         engine,
         bridge,
         owner,
         body,
-        MeasurementTarget::Edge { edge_id: edge },
+        MeasurementTarget::Edge { edge_id },
     )?;
-    world.resource_mut::<State>().rim_trace = Some(false);
+    world.resource_mut::<State>().guided_edge = true;
     Ok(result)
 }
 
 pub(super) fn tracing(world: &World) -> bool {
     world
         .get_resource::<State>()
-        .is_some_and(|s| s.visible && s.rim_trace.is_some())
+        .is_some_and(|s| s.visible && (s.rim_trace.is_some() || s.guided_edge))
 }
 
 pub(super) fn inspect_cam(

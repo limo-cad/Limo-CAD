@@ -9,6 +9,8 @@ pub(crate) enum Action {
     Open(u64),
     Follow(u64),
     CheckPull(u64),
+    CheckRim(u64),
+    MeasureRim(u64),
     Page(bool),
     Back,
     Find,
@@ -21,6 +23,7 @@ pub(super) struct Trace {
     trail: Vec<(FeatureId, usize)>,
     body: bool,
     comparison: Option<Comparison>,
+    rim_check: Option<RimCheck>,
     pub(super) section: Option<section_review::EndTrace>,
     copies: Option<CopyUse>,
 }
@@ -91,6 +94,122 @@ fn snapshot(
             });
         Ok((links, copies))
     })
+}
+
+// Ask for a check before giving away the result. A through-all setting can
+// start inside a thicker part. Match the physical entrance on either end.
+#[derive(Clone, Copy)]
+enum RimCheck {
+    Unclear,
+    Found {
+        body: BodyId,
+        edge: limo_cad_core::EdgeId,
+        near: bool,
+        diameter: f64,
+        wall: passage::Channel,
+    },
+}
+
+impl RimCheck {
+    fn read(world: &World, trace: &Trace, tree: &FeatureTree) -> Option<Self> {
+        use limo_cad_occt::measurement::{MeasurementSelection, MeasurementTarget};
+        let HistorySetting::Hole {
+            body: body_id,
+            saved_start: Some((_, direction)),
+            explicit_center: Some(center),
+            ..
+        } = *trace.links.settings.get(&trace.cursor)?
+        else {
+            return None;
+        };
+        let occurrences = native_viewport::interface_visible_occurrences(world, body_id.0);
+        let [instance] = occurrences.as_slice() else {
+            return None;
+        };
+        let body = native_viewport::interface_geometry(world)
+            .scene
+            .bodies
+            .iter()
+            .find(|b| b.id == body_id)?;
+        let mut hits = body.edges.iter().filter_map(|e| {
+            let circle = e.circle.filter(|c| c.closed)?;
+            let distance = passage::along_bore(
+                [circle.center.x, circle.center.y, circle.center.z],
+                [circle.normal.x, circle.normal.y, circle.normal.z],
+                center,
+                direction,
+            )?;
+            let pick = MeasurementSelection {
+                body_id,
+                occurrence_id: *instance,
+                target: MeasurementTarget::Edge { edge_id: e.id },
+            };
+            if matching_hole(world, tree, &trace.links, &pick) != Some(trace.cursor) {
+                return None;
+            }
+            Some((
+                distance,
+                e.id,
+                2. * circle.radius,
+                passage::channel(body, e)?,
+            ))
+        });
+        let (offset, edge, diameter, wall) = hits.next()?;
+        let near = offset <= 1e-6;
+        let mut found = Self::Found {
+            body: body_id,
+            edge,
+            near,
+            diameter,
+            wall,
+        };
+        if let Some((distance, e, d, w)) = hits.next() {
+            let next = distance <= 1e-6;
+            // Prefer the start only when both edges bound the same simple bore.
+            if hits.next().is_some()
+                || near == next
+                || !matches!((wall,w),(passage::Channel::Exit(a),passage::Channel::Exit(b)) if (a-b).abs()<=1e-6 && ((offset-distance).abs()-a).abs()<=1e-6)
+            {
+                return None;
+            }
+            if next {
+                found = Self::Found {
+                    body: body_id,
+                    edge: e,
+                    near: true,
+                    diameter: d,
+                    wall: w,
+                };
+            }
+        }
+        Some(found)
+    }
+
+    fn explain(self) -> String {
+        let Self::Found {
+            near,
+            diameter,
+            wall,
+            ..
+        } = self
+        else {
+            return "No unique straight opening here. Close and pick a rim in Measure or check a section.".into();
+        };
+        let end = if near {
+            "At the start"
+        } else {
+            "From the far end"
+        };
+        let (what, depth) = match wall {
+            passage::Channel::Floor(d) => ("Floor", d),
+            passage::Channel::Exit(d) => ("Exit", d),
+        };
+        format!(
+            "{end} · Ø{} mm\n{what} at {} mm. Choose Measure to inspect this rim.",
+            measure::gate_number(diameter),
+            measure::gate_number(depth)
+        )
+    }
 }
 
 struct Comparison {
@@ -270,6 +389,7 @@ fn open(
         trail: Vec::new(),
         body: body.is_some(),
         comparison,
+        rim_check: None,
         section: None,
         copies,
     });
@@ -322,6 +442,40 @@ pub(super) fn act(
         let (links, copies) = snapshot(engine, bridge, &receipt, None, Some(FeatureId(id)))?;
         return open(world, receipt, links, FeatureId(id), None, copies);
     }
+    if let Action::CheckRim(id) | Action::MeasureRim(id) = action {
+        let history = world.resource::<History>();
+        let trace = history
+            .trace
+            .as_ref()
+            .filter(|t| t.cursor.0 == id && !t.body && t.section.is_none() && t.trail.is_empty())
+            .ok_or("Return to the hole step.")?;
+        let (_, tree) = history
+            .snapshot
+            .as_ref()
+            .filter(|(r, _)| *r == receipt)
+            .ok_or("Open the current hole step again.")?;
+        let check = RimCheck::read(world, trace, tree).unwrap_or(RimCheck::Unclear);
+        if matches!(action, Action::MeasureRim(_)) {
+            if let (Some(RimCheck::Found { edge: old, .. }), RimCheck::Found { body, edge, .. }) =
+                (trace.rim_check, check)
+            {
+                if old == edge && measure::available(world) && !measure::active(world) {
+                    let result =
+                        measure::inspect_edge(world, engine, bridge, &receipt.owner, body.0, edge)?;
+                    escape(world);
+                    return Ok(result);
+                }
+            }
+            return Err("The opening changed. Close and check the rim again.".into());
+        }
+        world
+            .resource_mut::<History>()
+            .trace
+            .as_mut()
+            .unwrap()
+            .rim_check = Some(check);
+        return Ok(json!({"checked_rim":id}));
+    }
     let mut state = world.resource_mut::<History>();
     let History {
         trace,
@@ -336,7 +490,7 @@ pub(super) fn act(
         .filter(|(source, _)| *source == receipt)
         .ok_or("Design History is refreshing")?;
     match action {
-        Action::Open(_) => unreachable!(),
+        Action::Open(_) | Action::CheckRim(_) | Action::MeasureRim(_) => unreachable!(),
         Action::Follow(id) | Action::CheckPull(id) => {
             let next = FeatureId(id);
             if matches!(action, Action::CheckPull(_)) {
@@ -753,8 +907,20 @@ pub(super) fn paint(
     let floor = insertion.as_ref().is_some_and(|r| r.floor);
     let shoulder = measured.and_then(|c| c.shoulder);
     let hint = shoulder.and_then(|pin| shoulder_note(pin, *trace.links.settings.get(&focus.id)?));
+    let direct = trace.trail.is_empty()
+        && !trace.body
+        && trace.section.is_none()
+        && focus.kind == FeatureKind::Hole
+        && i < tree.rollback_index
+        && !focus.suppressed
+        && focus.status == FeatureStatus::Ok
+        && measure::available(world)
+        && !measure::active(world);
+    let result_note = trace.rim_check.filter(|_| direct).map(RimCheck::explain);
     let direction;
-    let note = if i >= tree.rollback_index {
+    let note = if let Some(note) = result_note.as_deref() {
+        note
+    } else if i >= tree.rollback_index {
         "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
         "This step is skipped. Its saved links can still constrain the order."
@@ -762,7 +928,7 @@ pub(super) fn paint(
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
     } else if saved.is_some() {
         match focus.kind {
-            FeatureKind::Hole => "Choose Find step. Measure the same rim in both tabs. Could the holes have different depths too?",
+            FeatureKind::Hole if direct => "Predict the depth. Choose Check rim, then Measure. Could a later step have changed the opening?",
             FeatureKind::Extrude => "Choose Find step. Check the start and end faces in each tab. Would the overall thickness change by the same amount?",
             _ => "Choose Find step. Pick an edge or face that would let you check this change on each finished part."
         }
@@ -872,7 +1038,11 @@ pub(super) fn paint(
     } else if inputs == 0 {
         "Which step would you check after an edit here? Follow Used by to see what takes this step as an input."
     } else if focus.kind == FeatureKind::Hole {
-        "Does the hole reach the far side? Check both ends. Follow Needs to see what made the solid."
+        if direct {
+            "Will the opening reach the far side? Predict a floor or exit. Choose Check rim to test the finished wall."
+        } else {
+            "Does the hole reach the far side? Check both ends. Follow Needs to see what made the solid."
+        }
     } else if focus.kind == FeatureKind::Extrude {
         "Which size comes from the sketch? Follow Needs for the profile. Use Edit to inspect the extent."
     } else {
@@ -985,14 +1155,36 @@ pub(super) fn paint(
     let count = if editable { 4. } else { 3. };
     let slot = (w - 18.) / count;
     let footer = |col: f32| rect(x + 12. + slot * col, top, slot - 6., 30.);
-    button(
-        "trace-back",
-        "Back to previous step",
-        "Back",
-        HistoryCommand::Trace(Action::Back),
-        trace.trail.is_empty(),
-        footer(0.),
-    )?;
+    if direct {
+        if matches!(trace.rim_check, Some(RimCheck::Found { .. })) {
+            button(
+                "trace-rim-measure",
+                "Measure this hole rim",
+                "Measure",
+                HistoryCommand::Trace(Action::MeasureRim(focus.id.0)),
+                locked,
+                footer(0.),
+            )?;
+        } else {
+            button(
+                "trace-rim-check",
+                "Check hole rim on the finished part",
+                "Check rim",
+                HistoryCommand::Trace(Action::CheckRim(focus.id.0)),
+                locked,
+                footer(0.),
+            )?;
+        }
+    } else {
+        button(
+            "trace-back",
+            "Back to previous step",
+            "Back",
+            HistoryCommand::Trace(Action::Back),
+            trace.trail.is_empty(),
+            footer(0.),
+        )?;
+    }
     button(
         "trace-find",
         &format!("Find {} in Design History", focus.name),
