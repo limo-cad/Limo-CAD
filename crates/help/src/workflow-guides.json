@@ -451,13 +451,14 @@
     "practice": "F1",
     "group": "Solid",
     "title": "Measure for two pins",
+    "questions": ["lid ideas", "shift two pins", "correct hole spacing", "round hole or slot", "two locating pins", "lid jams", "design a slotted plate"],
     "goal": "Why does my lid jam? Check whether two equal rigid pins can share a spacing error. Assume parallel axes and a straight approach.",
     "steps": [
       "On a copy, choose Top. In Measure choose Circular rims. Pick both openings on one flat side. If the panel covers a rim, click the arrow in its heading.",
       "Choose Two pins. Enter the pin diameter, pin centre spacing and minimum side gap in mm. Could you keep the first pin centred?",
-      "Choose Check pair. Pink rings show trial pins. Compare Fix first with Share. Use Assembly → Inspect to check the actual position."
+      "Choose Check pair. Compare Fix first with Share. Inspect checks the real position. With Annie on and a spacing mismatch, Lid ideas can make two local sample plates. Save each separately."
     ],
-    "fix": "Choose Back to keep the picks. Click a wrong edge again to release it. A pin end, slot or blind hole needs a different check. Try a section or Inspect.",
+    "fix": "Choose Back to keep the picks. Click a wrong edge again to release it. For a slot, pin end or blind hole, try a section or Inspect. Lid ideas needs separate openings with room for a strip between them.",
     "change": "Two 6 mm pins are 24 mm apart. Two 6.3 mm holes are 24.2 mm apart. Will both fit if the first pin must stay centred? What if they can move together?",
     "answer": "No when fixed. The other pin needs 0.20 mm and has 0.15. Shift both 0.10 toward the second hole. Each keeps 0.05 mm. Check real parts separately.",
     "art": "measure_two_pins"

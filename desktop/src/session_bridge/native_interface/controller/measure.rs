@@ -64,6 +64,7 @@ pub(crate) enum Command {
     TurnHistory(usize),
     Swap(fit::swaps::Action),
     AnchorFirst,
+    LidIdeas,
     BackToMeasure,
     Trace(bool),
     Field(Field),
@@ -876,6 +877,30 @@ pub(crate) fn reduce(
             {
                 return Err("The measurement controls or document changed".into());
             }
+            if *command == Command::LidIdeas {
+                if !super::super::is_activation(&action.control.input)
+                    || !annie_cloud::enabled(world)
+                {
+                    return Err("Enable Annie to compare local plate layouts".into());
+                }
+                let plan = state
+                    .fit
+                    .as_ref()
+                    .and_then(fit::Study::lid_plan)
+                    .ok_or("Check two round through holes and the pin order again")?;
+                let mut state = world.resource_mut::<State>();
+                state.visible = false;
+                state.clear();
+                annie_creative::plan_lids(
+                    world,
+                    workspace::DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                    plan,
+                );
+                return Ok(json!({"local_plate_ideas":true}));
+            }
             if let Command::TurnHistory(i) = command {
                 if !super::super::is_activation(&action.control.input) {
                     return Err("Choose a numbered hole.".into());
@@ -1057,13 +1082,14 @@ pub(crate) fn reduce(
                 if matches!(
                     command,
                     Command::Close
+                        | Command::LidIdeas
                         | Command::Clear
                         | Command::Trace(_)
                         | Command::Turn(_)
                         | Command::Target(turn::TargetAction::Stop)
                         | Command::Field(Field::Filter)
                 ) {
-                    if *command == Command::Close {
+                    if matches!(command, Command::Close | Command::LidIdeas) {
                         restore_selection(world, &action.context)?;
                     }
                     present(world, &action.context)?;
