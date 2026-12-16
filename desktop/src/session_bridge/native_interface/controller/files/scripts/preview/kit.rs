@@ -20,6 +20,9 @@ macro_rules! companion {
 const KIT: &[(&str, &[u8])] = &[
     companion!("README.md"),
     companion!("FitCoupon.limo"),
+    companion!("OtherEnd.limo"),
+    companion!("HeightOnly.limo"),
+    companion!("TwoChanges.limo"),
     companion!("WallPatch.limo"),
     companion!("WallRing.limo"),
     companion!("SameFour.limo"),

@@ -94,6 +94,14 @@ fn axes(axis: usize, rolled: bool) -> [usize; 2] {
     axes
 }
 impl Gate {
+    pub(super) fn delivery(opening: [f64; 2], rolled: bool) -> Self {
+        Self {
+            fields: opening.map(|d| d.to_string()),
+            rolled,
+            checked: true,
+            ..Default::default()
+        }
+    }
     fn axes(&self) -> [usize; 2] {
         axes(self.axis, self.rolled)
     }

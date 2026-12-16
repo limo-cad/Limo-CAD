@@ -190,8 +190,10 @@ impl Sheet {
 
     fn samples(&self, step: Option<usize>) -> &'static [&'static str] {
         match self.key {
+            "A2" if step == Some(5) => &["Strip7", "HeightOnly", "TwoChanges"],
             "A2" | "A2i" if matches!(step, Some(4 | 5)) => &["Strip7", "FitCoupon"],
-            "A2" | "A2i" => &["FitCoupon"],
+            "A2" => &["FitCoupon", "OtherEnd"],
+            "A2i" => &["FitCoupon"],
             "A2c" => &["OpeningA", "OpeningB", "FitPin"],
             "A2d" | "A2j" => &["QuarterTurn", "TwoStops"],
             "A2k" => &["TwoStops", "QuarterTurn"],
@@ -353,6 +355,7 @@ pub(crate) enum Choice {
     SaveSheet(usize),
     Model(usize),
     FootScript(usize),
+    TryGate(usize, usize, usize, u64),
     Save,
     SavePlan,
     Kit,
@@ -575,6 +578,18 @@ pub(super) fn choose(
             };
             library.step = step;
             Some(View::Sheet(i))
+        }
+        Choice::TryGate(i, step, pad, generation) => {
+            if previous != Some(View::Sheet(i))
+                || sheet(i)?.key != "A2"
+                || world.resource::<Library>().saving.is_some()
+            {
+                return Err("Return to the parcel activity first.".into());
+            }
+            delivery::open_gate(world, step, pad, generation)?;
+            remember_reading(world);
+            close_to_origin(world);
+            return Ok(json!({"measure":"gate","read_only":true}));
         }
         Choice::FootScript(i) => {
             if previous != Some(View::Sheet(i))
@@ -958,6 +973,8 @@ fn button(
         format!("Open a copy of {label} in a new tab")
     } else if choice == Choice::SavePlan {
         "Save the current plan as a PDF in this order".to_owned()
+    } else if matches!(choice, Choice::TryGate(..)) {
+        "Try this opening and pose in Measure Gate".to_owned()
     } else if matches!(choice, Choice::FootScript(_)) {
         "Review the foot script without running it".to_owned()
     } else if let Choice::Browse(Browse::Raise(id)) = choice {
@@ -1358,12 +1375,18 @@ fn read_step(
     } else {
         caption
     };
+    let (caption, action) =
+        if let Some(action) = parcel.and_then(|trial| delivery::offer(world, i, step, trial)) {
+            ("Try in Gate", action)
+        } else {
+            (caption, Choice::Read(i, Some(next)))
+        };
     let advance = button(
         world,
         widgets,
         camera,
         caption,
-        Choice::Read(i, Some(next)),
+        action,
         rect(x + 2. * (col + 4.), bottom, col, 28.),
     )?;
     interface_shell::primary_button(world, advance);
