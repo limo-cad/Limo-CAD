@@ -1527,6 +1527,29 @@ pub(super) fn depth_guide(
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
 pub(super) use gate::{draw_gate, Pass};
+
+/// The workbook reads the exact gate the designer has checked. A pending
+/// size edit, a hidden panel or a different placement has no result.
+pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTurn>)> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible || history::tracing(world) {
+        return None;
+    }
+    let pass = gate::result(state)?;
+    let services = world.get_resource::<NativeServices>()?;
+    let receipt = services
+        .bridge
+        .native_document_receipt(&services.engine, state.owner.as_ref()?)
+        .ok()?;
+    let (_, _, view, _) = native_viewport::interface_view(world);
+    if receipt.revision != state.revision
+        || state.bodies != view.body_poses
+        || state.instances != view.instance_body_poses
+    {
+        return None;
+    }
+    Some((pass, state.gate.as_ref()?.turning(pass)))
+}
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
     Post(fit::post::Margin),

@@ -1,5 +1,6 @@
 //! Contextual hints and Help use the shared operation lessons.
 use super::super::super::super::chrome::{self, rect};
+use super::super::super::super::measure;
 use super::*;
 use crate::native_editor::{
     CreateTool, EditorCommand as SketchCommand, FormKind, InteractionCommand, ModifyTool, Relation,
@@ -1048,7 +1049,10 @@ pub(super) fn paint_index(
 ) -> Result<(), String> {
     let language = lesson::language(world);
     let t = |key: &str| limo_cad_mcp::lessons::text(language, key);
-    let card = card::Card::library(width, height);
+    let mut card = card::Card::library(width, height);
+    if measure::help_on_left(world, width, card.width) {
+        card.x = 16.;
+    }
     let navigation_height = card::navigation_height(world);
     let (x, y, w) = (card.x, card.y + navigation_height, card.width);
     let available = (height - y - 12.).max(186.);
@@ -1094,13 +1098,20 @@ pub(super) fn paint_index(
     )?;
     let roomy = intro > 16.;
     let line = y + if roomy { 70. } else { 44. };
+    let resume = workshop::return_sheet(world);
+    let resume_caption = resume
+        .filter(|_| !roomy)
+        .map(|id| format!("Workshop · {id}"));
     if roomy {
         widgets.colored_text(
             world,
             camera,
             "help-intro",
             rect(x + 16., y + 40., w - 32., 24.),
-            "Look up a tool or try a hands-on CAD project.",
+            &resume.map_or_else(
+                || "Look up a tool or try a hands-on CAD project.".to_string(),
+                |id| format!("Return to {id} in the workshop."),
+            ),
             14.,
             61,
             theme.mute,
@@ -1125,7 +1136,7 @@ pub(super) fn paint_index(
         camera,
         "help-workshop",
         InterfaceControl::button("document/scripts", "Annie’s workshop"),
-        Some("Annie’s workshop"),
+        Some(resume_caption.as_deref().unwrap_or("Annie’s workshop")),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(
             workshop::Choice::Contents(0),
         ))),
