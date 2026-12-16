@@ -826,6 +826,7 @@ pub(super) fn paint(
             None
         };
         let back = d.hint_from;
+        let block = block_guide::Guide::read(world, id, step, back);
         let coupon = if id == "print_limit_coupon" {
             world
                 .resource::<Files>()
@@ -864,7 +865,7 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if coupon.is_some() {
+        let img_h = if coupon.is_some() || block.is_some() {
             available.clamp(69., 86.)
         } else if location.is_some()
             || projected.is_some()
@@ -901,7 +902,9 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if let Some(study) = &coupon {
+                if let Some(view) = &block {
+                    view.question
+                } else if let Some(study) = &coupon {
                     study.question
                 } else if let Some(job) = &shelf {
                     &job.question
@@ -934,7 +937,10 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some(study) = &coupon {
+        let caption = if let Some(view) = &block {
+            view.draw(world, widgets, camera, [x, top, w, img_h]);
+            view.caption.as_str()
+        } else if let Some(study) = &coupon {
             study.draw(world, widgets, camera, [x, top, w, img_h]);
             study.caption.as_str()
         } else if let Some(job) = &shelf {
@@ -1364,6 +1370,10 @@ pub(super) fn paint(
             .as_ref()
             .and_then(|(_, _, _, note)| (!note.is_empty()).then(|| (*note).to_owned()))
             .or(local);
+        let local = block
+            .as_ref()
+            .map(|view| view.instruction.to_owned())
+            .or(local);
         let local = coupon
             .as_ref()
             .map(|study| study.instruction.clone())
@@ -1449,7 +1459,11 @@ pub(super) fn paint(
             }
         }
         let practice = g.practice.as_deref().filter(|_| {
-            conflict.is_none() && section.is_none() && rim.is_none() && prompt.is_none()
+            block.is_none()
+                && conflict.is_none()
+                && section.is_none()
+                && rim.is_none()
+                && prompt.is_none()
         });
         let left_width = if let Some(key) = practice {
             let (label, action) = if id == "measure_planes" && matches!(step, 4 | 5) {
@@ -1519,6 +1533,8 @@ pub(super) fn paint(
                     } else {
                         "Sketch trial · No edits"
                     }
+                } else if block.is_some() {
+                    "Trial · Close to return to the edit"
                 } else if coupon.is_some()
                     || context.is_some()
                     || faces.is_some()

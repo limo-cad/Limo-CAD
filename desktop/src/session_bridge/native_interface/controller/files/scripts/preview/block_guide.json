@@ -1,0 +1,12 @@
+{
+  "question": "Keep the width and depth of this trial block. Imagine half the height. Would you catch it from above?",
+  "change": "Now halve depth Y instead. Would you use the same view to check it?",
+  "steps": [
+    "Left is your trial. Imagine the change on the right. Point to the width, depth and height. Choose a view to check the height before you compare.",
+    "Compare the two tops. X and Y stayed put. What would change in the front view?",
+    "The front shows half the original Z. In CAD switch between Original solid and Trial solid. Check the new block against your plan.",
+    "Top shows X and Y. Front shows X and Z. Find the letter you changed. Which view includes it?",
+    "Keep X and Z. Imagine half the depth. Which pair of faces would you measure to find out?",
+    "The front looks the same. The top reveals the smaller Y. Close Help to return to the trial. Check the other solid before OK."
+  ]
+}
