@@ -1668,6 +1668,31 @@
       "observation": "At {angle}°, hole {mark} travels {arc} along the curve. Pull a string straight between its stops and you get {chord}.",
       "action": "What will the string measure after a full turn?"
     },
+    "target_short": {
+      "title": "Can it reach?",
+      "observation": "At {angle}°, center {mark} travels about {arc}. It falls short by about {margin}.",
+      "action": "Keep pivot {pivot}. Point to a place that would make the trip longer. How would you check?"
+    },
+    "target_over": {
+      "title": "Past the stop",
+      "observation": "At {angle}°, center {mark} travels about {arc}. That’s about {margin} past your limit.",
+      "action": "Keep pivot {pivot}. Would a wider hole bring the center closer? Try pointing where you’d put it."
+    },
+    "target_inside": {
+      "title": "It makes the trip",
+      "observation": "The arc fits your limits. Center {mark} travels about {arc}, about {margin} from the nearer limit.",
+      "action": "A zero margin means you’re right on a limit. What could a small shift do? Check wall thickness and stops too."
+    },
+    "target_move": {
+      "title": "Measure from the pivot",
+      "observation": "Center {mark} is {arm} from pivot {pivot}. At {angle}°, a radius near {mid} aims for the middle of your range.",
+      "action": "Try History {mark}. Check the rim match. The radius is a distance between centers. Which coordinate would you change?"
+    },
+    "target_angle": {
+      "title": "A different stop",
+      "observation": "With the holes fixed, a bigger turn gives a longer trip. Doubling the angle doubles the arc.",
+      "action": "Can you change the turn? Try Back and compare 30° with 90°. I haven’t checked whether the arm can get there."
+    },
     "pivot_scope": {
       "title": "I can’t tell yet",
       "observation": "I traced centers. The arm has edges, and a stop could block it before the end.",
@@ -2360,6 +2385,11 @@
     "pivot_start": "question",
     "pivot_return": "encourage",
     "pivot_chord": "question",
+    "target_short": "curious",
+    "target_over": "question",
+    "target_inside": "encourage",
+    "target_move": "curious",
+    "target_angle": "question",
     "pivot_scope": "curious",
     "gate_miss": "curious",
     "gate_roll": "question",

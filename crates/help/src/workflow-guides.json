@@ -275,6 +275,22 @@
     "art": "measure_trials"
   },
   {
+    "id": "measure_target",
+    "practice": "A2h",
+    "group": "Solid",
+    "title": "Check an arc travel target",
+    "goal": "A flag must travel 15 to 16 mm in a quarter turn. Work back from that range to a hole position. Measure leaves the part alone.",
+    "steps": [
+      "Set Measure to Circular rims. Pick the axle then the flag hole on one flat side. Choose Turn, 90° and Target.",
+      "In mm, enter 15 for Min and 16 for Max. Check compares the center’s arc before rounding. Margin is the distance to the nearer limit.",
+      "Try History for the moving hole. Check the rim match. Use the midpoint radius as a distance from the pivot, not a signed coordinate."
+    ],
+    "fix": "Missing Target? Turn past 0°. Use increasing limits in the displayed unit. Back keeps the turn. If History finds no matching cut, inspect its sketch.",
+    "change": "A center 12.5 mm out goes too far. Would widening the hole help? How about moving the center to 10 mm?",
+    "answer": "Widening alone keeps the 19.635 mm trip. At 10 mm the arc is 15.708 mm, inside the limits. Recheck the wall and any stops separately.",
+    "art": "measure_target"
+  },
+  {
     "id": "measure_turn",
     "practice": "A2g",
     "group": "Solid",

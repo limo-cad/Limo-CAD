@@ -25,8 +25,8 @@
   ],
   "A2h": [
     "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",
-    "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Choose Turn and 90°. We need 15 to 16 mm of travel. Which reading counts?",
-    "Under History pick 2. Check the rim match. Edit Hole3. On this face V points down. Where would V of 10 put the flag? Try rebuild before applying.",
+    "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Try Turn and 90°. Which reading counts? Use Target to check 15 to 16 mm.",
+    "Pick History 2. Check the rim match. Edit Hole3. On this face V points down. Where would V of 10 put the flag? Try rebuild before applying.",
     "Hide trial. Leave U alone. Try V of −10 mm. Look for Y of 14.5 mm. Choose OK. Repeat the turn. Or compare WideFlag with ShortFlag.",
     "The new job needs 19 to 20 mm of travel for the same turn. Predict a position before you measure. Could a wider hole alone do the job?",
     "Use the original center 12.5 mm from the elbow. It travels 19.635 mm. At 10 mm the arc is 15.708 mm. Hole width can change fit while the center stays put."

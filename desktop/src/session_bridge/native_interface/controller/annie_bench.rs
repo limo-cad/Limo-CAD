@@ -1522,6 +1522,7 @@ pub(super) struct FitAdvice {
 
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
+        measure::FitQuestion::Target(c) => target_advice(c),
         measure::FitQuestion::Turn(t) => FitAdvice {
             labels: ["My turn", "Arc or chord?", "Will it hit anything?"],
             cards: turn_advice(t),
@@ -1546,6 +1547,27 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             labels: ["The tip", "Across", "What should I try?"],
             cards: insertion(d),
         },
+    }
+}
+
+fn target_advice(c: measure::Comparison) -> FitAdvice {
+    let vars = [
+        ("{pivot}", c.pivot.to_string()),
+        ("{mark}", c.mark.to_string()),
+        ("{angle}", c.degrees.to_string()),
+        ("{arc}", c.arc),
+        ("{arm}", c.radius),
+        ("{mid}", c.midpoint_radius),
+        ("{margin}", c.margin),
+    ];
+    let outcome = match c.outcome {
+        std::cmp::Ordering::Less => "target_short",
+        std::cmp::Ordering::Equal => "target_inside",
+        std::cmp::Ordering::Greater => "target_over",
+    };
+    FitAdvice {
+        labels: ["In range?", "Where to move?", "Keep the hole?"],
+        cards: [outcome, "target_move", "target_angle"].map(|k| card(k, None, &vars)),
     }
 }
 

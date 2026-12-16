@@ -50,6 +50,7 @@ pub(crate) enum Command {
     Pin,
     Cam(cam::Action),
     Turn(turn::Action),
+    Target(turn::TargetAction),
     Gate(gate::Action),
     Allowance(usize),
     CheckGap,
@@ -98,6 +99,7 @@ struct State {
     planes: Option<PlanePair>,
     cam: Option<cam::Cam>,
     turn: Option<turn::Turn>,
+    target: Option<turn::Target>,
     gate: Option<gate::Gate>,
     fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
@@ -147,6 +149,7 @@ impl Default for State {
             planes: None,
             cam: None,
             turn: None,
+            target: None,
             gate: None,
             fit: None,
             bodies: Arc::default(),
@@ -197,6 +200,7 @@ impl State {
         self.planes = None;
         self.cam = None;
         self.turn = None;
+        self.target = None;
         self.gate = None;
         self.fit = None;
         self.requested_fit = None;
@@ -891,6 +895,13 @@ pub(crate) fn reduce(
                 turn::act(world, *op)?;
                 return Ok(json!({"handled":true}));
             }
+            if let Command::Target(op) = command {
+                return turn::target::act(
+                    &mut world.resource_mut::<State>(),
+                    *op,
+                    &action.control.input,
+                );
+            }
             if let Command::Gate(op) = command {
                 return gate::act(
                     &mut world.resource_mut::<State>(),
@@ -1359,7 +1370,8 @@ pub(super) fn annie_generation(
             .fit
             .as_ref()
             .is_some_and(fit::Study::insertion_visible)
-            || state.gate.as_ref().is_some_and(gate::Gate::checked),
+            || state.gate.as_ref().is_some_and(gate::Gate::checked)
+            || state.target.as_ref().is_some_and(turn::Target::checked),
     ))
 }
 pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
@@ -1504,9 +1516,10 @@ pub(super) fn depth_guide(
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
 pub(super) use gate::{draw_gate, Pass};
-pub(super) use turn::Travel;
+pub(super) use turn::{Comparison, Travel};
 pub(super) enum FitQuestion {
     Turn(Travel),
+    Target(Comparison),
     Gate(Pass),
     Swaps(Comparison),
     Depth(Insertion),
@@ -1528,6 +1541,9 @@ pub(super) fn fit_question(
         return None;
     }
     if let Some(turn) = state.turn {
+        if let Some(target) = &state.target {
+            return target.compare(turn, state.units).map(FitQuestion::Target);
+        }
         return Some(FitQuestion::Turn(turn.travel(state.units)));
     }
     if let Some(pass) = gate::result(state) {
@@ -1730,6 +1746,12 @@ pub(crate) fn canvas(
 pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool, String> {
     if !active(world) {
         return Ok(false);
+    }
+    if world.resource::<State>().target.is_some() {
+        let mut state = world.resource_mut::<State>();
+        state.target = None;
+        state.generation = state.generation.saturating_add(1);
+        return Ok(true);
     }
     turn::restore(world, owner)?;
     let mut state = world.resource_mut::<State>();
