@@ -30,6 +30,19 @@
       "caption": "Same shelf · door from 28 · 1 mm clear"
     }
   },
+  "section_relief": {
+    "base": "M20 110H293M26 30H110V46H150V110H26M32 30l-7 10 7 10 -7 10 7 10 -7 10 7 10 -7 10 7 10M210 5v6m0 107v5",
+    "pick": "M170 14H250V110H170ZM210 14v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v3",
+    "result": "M150 75H170M156 70l-6 5 6 5M164 70l6 5 -6 5M210 8H250M243 3l7 5 -7 5M250 14V110",
+    "caption": "Move · 1 mm gap · outside at 34 mm",
+    "change": {
+      "base": "M20 110H293M26 30H110V46H150V110H26M32 30l-7 10 7 10 -7 10 7 10 -7 10 7 10 -7 10 7 10M210 5v6m0 107v5",
+      "pick": "M130 14H210V110H170V38H130Z",
+      "result": "M150 75H170M156 70l-6 5 6 5M164 70l6 5 -6 5M170 95H210M177 90l-7 5 7 5M203 90l7 5 -7 5M170 38V110M170 38H130",
+      "predict": "Recess · how much door remains?",
+      "caption": "Cut · 1 mm gap · 2 mm of door left"
+    }
+  },
   "measure_step": {
     "base": "M12 14H162V114H12ZM43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M113.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M216 18H300V54H216ZM216 74H300V110H216ZM251 31L257 26V46M251 46H263M251 87Q252 80 258 82Q265 84 260 91L251 102H264",
     "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",

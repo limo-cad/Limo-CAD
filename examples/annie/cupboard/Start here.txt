@@ -72,6 +72,20 @@ Use History on a bar. Follow Needs to Closed door or End tab and edit
 the sketch. Finish, reopen Section Analysis and choose Recheck. Compare
 the whole pair. Which change would you ask the customer to approve?
 
+One more order
+Keep the whole lip. Leave 1 mm of room. The case is only 32 mm deep.
+Point to something you could move. Point to something you could cut.
+Which part would you leave alone? Sketch a third idea if you prefer.
+In Find a tool, search for Move a part or cut a recess.
+With Annie on, use Whole pair > Gap ideas on the original two bodies.
+Keep body 1. Try 1 mm. Open each idea and save it under a different name.
+                    Outside depth    Least space    What might fail?
+My prediction       _____________    ___________    _________________
+Move                _____________    ___________    _________________
+Cut                 _____________    ___________    _________________
+Now the case can grow to 35 mm but the door must stay solid and uncut.
+Would you keep your choice? __________________________________________
+
 Want a physical check?
 Frame and Shelf are separate editable designs with matching 3MF files.
 An adult handles slicing, printing and small parts. Check the scale in

@@ -19,6 +19,8 @@ pub(super) mod links;
 #[path = "annie_pins.rs"]
 pub(super) mod pins;
 
+#[path = "annie_clearance.rs"]
+pub(super) mod clearance;
 #[path = "annie_hinge.rs"]
 pub(super) mod hinge;
 
@@ -29,6 +31,7 @@ pub(super) enum Brief {
     Coupons(coupons::Plan),
     Covers(covers::Plan),
     Links(links::Plan),
+    Clearance(clearance::Plan),
     Cam(order::Cam),
     Drive(drive::Brief),
     Hinge(hinge::Brief),
@@ -49,6 +52,7 @@ pub(super) struct Mode {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Kind {
     Solid,
+    Clearance(u64),
     Drive,
     Cam,
 }
@@ -272,6 +276,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             Brief::Coupons(plan) => return plan.studies(),
             Brief::Covers(plan) => return plan.studies(),
             Brief::Links(plan) => return plan.studies(),
+            Brief::Clearance(plan) => return plan.studies(snapshot),
             Brief::Wheel(_) => {}
         }
     }
@@ -559,6 +564,10 @@ pub(super) fn plan_pins(world: &mut World, receipt: DocumentReceipt, plan: pins:
     start(world, receipt, Brief::Pins(plan));
 }
 
+pub(super) fn plan_clearance(world: &mut World, receipt: DocumentReceipt, plan: clearance::Plan) {
+    start(world, receipt, Brief::Clearance(plan));
+}
+
 pub(super) fn plan_cams(world: &mut World, receipt: DocumentReceipt, plan: order::Cam) {
     start(world, receipt, Brief::Cam(plan));
 }
@@ -618,10 +627,10 @@ pub(super) fn draft(
                 title: idea.name.into(),
                 observation: idea.evidence.clone(),
                 action: idea.next_check.into(),
-                body_id: if idea.kind == Kind::Drive {
-                    None
-                } else {
-                    body_id
+                body_id: match idea.kind {
+                    Kind::Drive => None,
+                    Kind::Clearance(changed) => Some(changed),
+                    _ => body_id,
                 },
                 lesson: None,
             },
