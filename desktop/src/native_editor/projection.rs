@@ -26,6 +26,10 @@ pub(crate) enum Command {
         generation: u64,
         source: Option<SketchCurveRef>,
     },
+    Review {
+        generation: u64,
+        id: u32,
+    },
     Remove {
         generation: u64,
         id: u32,
@@ -45,6 +49,7 @@ struct Reference {
     id: u32,
     source: SketchCurveRef,
     error: Option<String>,
+    constrained: bool,
 }
 
 pub(super) struct Picker {
@@ -54,6 +59,18 @@ pub(super) struct Picker {
     existing: bool,
     start: usize,
     selected: Option<SketchCurveRef>,
+    line: Option<(SketchPoint, SketchPoint)>,
+}
+
+impl Picker {
+    fn reviewed(&self) -> Option<&Reference> {
+        let selected = self.selected.filter(|_| self.existing)?;
+        self.references.iter().find(|r| r.source == selected)
+    }
+    fn reset_choice(&mut self) {
+        self.selected = None;
+        self.line = None;
+    }
 }
 
 fn query(engine: &AppState, method: &str) -> Result<Value, String> {
@@ -118,6 +135,7 @@ pub(super) fn execute(
             existing: false,
             start: 0,
             selected: None,
+            line: None,
         });
         return Ok(json!({"projection_picker":true}));
     }
@@ -130,6 +148,7 @@ pub(super) fn execute(
         | Command::Page { generation, .. }
         | Command::Select { generation, .. }
         | Command::Confirm { generation, .. }
+        | Command::Review { generation, .. }
         | Command::Remove { generation, .. } => generation,
         _ => unreachable!(),
     };
@@ -141,7 +160,7 @@ pub(super) fn execute(
             clear_preview(world, engine, bridge, owner)?;
             picker.existing = existing;
             picker.start = 0;
-            picker.selected = None;
+            picker.reset_choice();
         }
         Command::Page { start, .. } => {
             let count = if picker.existing {
@@ -153,7 +172,7 @@ pub(super) fn execute(
                 return Err("Projection page no longer exists".into());
             }
             picker.start = start;
-            picker.selected = None;
+            picker.reset_choice();
             clear_preview(world, engine, bridge, owner)?;
         }
         Command::Select { source, .. } => {
@@ -166,9 +185,9 @@ pub(super) fn execute(
             {
                 return Err("Projection source is no longer available".into());
             }
-            picker.selected = None;
+            picker.reset_choice();
             clear_preview(world, engine, bridge, owner)?;
-            let preview = bridge
+            let (preview, line) = bridge
                 .with_native_document_receipt(engine, owner, |revision| {
                     if revision != expected.revision {
                         return Err("The sketch changed; reopen Project".into());
@@ -179,10 +198,11 @@ pub(super) fn execute(
                     ))?;
                     let edge: limo_cad_sketch::ProjectedEdgeDto =
                         serde_json::from_value(value).map_err(|error| error.to_string())?;
-                    preview_layer(
+                    let preview = preview_layer(
                         expected.basis.ok_or("Projection target has no plane")?,
                         &edge,
-                    )
+                    )?;
+                    Ok((preview, edge.straight_line()))
                 })
                 .map_err(|_| localization::translate(world, "projection.unavailable").to_owned())?;
             bridge.with_native_document_receipt(engine, owner, |revision| {
@@ -192,6 +212,13 @@ pub(super) fn execute(
                 native_viewport::apply_interface_preview(world, &owner.document_id, preview)
             })?;
             picker.selected = Some(source);
+            if picker
+                .sources
+                .iter()
+                .any(|s| s.source == source && s.kind == "line")
+            {
+                picker.line = line;
+            }
         }
         Command::Confirm { source, .. } => {
             if source != picker.selected {
@@ -209,9 +236,20 @@ pub(super) fn execute(
                 Completion::Projection,
             );
         }
+        Command::Review { id, .. } => {
+            let reference = picker
+                .references
+                .iter()
+                .find(|r| picker.existing && r.id == id)
+                .ok_or("Choose a current projection under References")?;
+            picker.selected = Some(reference.source);
+        }
         Command::Remove { id, .. } => {
-            if !picker.references.iter().any(|item| item.id == id) {
-                return Err("Projection no longer exists".into());
+            if picker
+                .reviewed()
+                .is_none_or(|r| r.id != id || r.constrained)
+            {
+                return Err("Review the selected projection and its constraints first".into());
             }
             return queue_mutation(
                 world,
@@ -273,7 +311,51 @@ pub(super) fn synchronize(
         };
         let tr = |key| localization::translate(world, key).to_owned();
         let title = tr("projection.title");
-        let instruction = tr("projection.instruction");
+        let reviewed = picker.reviewed();
+        let instruction = if let Some(item) = reviewed {
+            let note = tr(if item.constrained {
+                "projection.constrained"
+            } else if item
+                .error
+                .as_deref()
+                .is_some_and(|message| message.ends_with("MissingSource"))
+            {
+                "projection.lost"
+            } else if item.error.is_some() {
+                "projection.unavailable"
+            } else {
+                "projection.linked"
+            });
+            format!(
+                "{}  {}:{}\n{note}",
+                tr("projection.source"),
+                item.source.feature.0,
+                item.source.entity.0
+            )
+        } else if picker.existing {
+            tr("projection.reviewHint")
+        } else if let Some((a, b)) = picker.line {
+            let n = |value: f64| {
+                let text = crate::session_bridge::native_interface::feature::trial_number(value);
+                if text.parse::<f64>().is_ok_and(|visible| {
+                    (visible - value).abs() > 8. * f64::EPSILON * value.abs().max(1.)
+                }) {
+                    format!("≈{text}")
+                } else {
+                    text
+                }
+            };
+            let length = (b - a).length();
+            let ends = format!("({}, {}) → ({}, {})", n(a.x), n(a.y), n(b.x), n(b.y));
+            format!(
+                "{} · {} mm\n{ends}\n{}",
+                tr("projection.sketchXY"),
+                n(length),
+                tr("projection.checkEnds")
+            )
+        } else {
+            tr("projection.instruction")
+        };
         let add = tr("projection.add");
         let references = tr("projection.references");
         let close = tr("projection.close");
@@ -286,6 +368,7 @@ pub(super) fn synchronize(
             "projection.noSources"
         });
         let missing = tr("projection.missing");
+        let review = tr("projection.review");
         let remove = tr("projection.remove");
         let kinds = [
             ("line", tr("projection.line")),
@@ -367,16 +450,16 @@ pub(super) fn synchronize(
             let (caption, command, disabled) = if picker.existing {
                 let item = &picker.references[index];
                 let caption = if item.error.is_some() {
-                    format!("{remove} {} · {missing}", item.id)
+                    format!("{review} {} · {missing}", item.id)
                 } else {
                     format!(
-                        "{remove} {} · {}:{}",
+                        "{review} {} · {}:{}",
                         item.id, item.source.feature.0, item.source.entity.0
                     )
                 };
                 (
                     caption,
-                    Command::Remove {
+                    Command::Review {
                         generation,
                         id: item.id,
                     },
@@ -406,6 +489,7 @@ pub(super) fn synchronize(
             let mut control = InterfaceControl::button("sketch/projection", &caption);
             control.selected = match &command {
                 Command::Select { source, .. } => Some(picker.selected == Some(*source)),
+                Command::Review { id, .. } => Some(reviewed.is_some_and(|r| r.id == *id)),
                 _ => None,
             };
             control.disabled = disabled;
@@ -454,18 +538,34 @@ pub(super) fn synchronize(
                 41,
             )?;
         }
-        let mut control = InterfaceControl::button("sketch/projection", &confirm);
-        control.disabled = picker.existing || picker.selected.is_none();
+        let (label, action, disabled) = if let Some(item) = reviewed {
+            (
+                format!("{remove} {}", item.id),
+                Command::Remove {
+                    generation,
+                    id: item.id,
+                },
+                item.constrained,
+            )
+        } else {
+            (
+                confirm,
+                Command::Confirm {
+                    generation,
+                    source: picker.selected,
+                },
+                picker.existing || picker.selected.is_none(),
+            )
+        };
+        let mut control = InterfaceControl::button("sketch/projection", &label);
+        control.disabled = disabled;
         panel.widgets.button(
             world,
             camera,
             "confirm",
             control,
             None,
-            NativeCommand::Sketch(EditorCommand::Projection(Command::Confirm {
-                generation,
-                source: picker.selected,
-            })),
+            NativeCommand::Sketch(EditorCommand::Projection(action)),
             rect(left + 10., top + height - 34., width / 2. - 12., 26.),
             None,
             41,
@@ -524,6 +624,7 @@ mod tests {
                 existing: false,
                 start: 0,
                 selected: None,
+                line: None,
             }),
             ..Default::default()
         }

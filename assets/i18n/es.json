@@ -1,5 +1,13 @@
 {
   "projection": {
+    "review": "Revisar",
+    "reviewHint": "Elija un enlace para revisarlo. Quitar modifica el croquis. Cancelar conserva los enlaces.",
+    "source": "Origen",
+    "lost": "Falta la curva. La nueva línea tiene otra identidad. Revise el croquis anterior antes de quitar el enlace.",
+    "linked": "El enlace funciona. Quitarlo puede abrir el perfil. Cancele para conservarlo.",
+    "constrained": "Hay restricciones que usan el enlace. No se puede quitar. Revíselas antes de cambiar el origen.",
+    "sketchXY": "XY del croquis",
+    "checkEnds": "¿Coinciden los dos extremos?",
     "title": "Proyectar",
     "instruction": "Elija una curva anterior para previsualizar y confirmar. Cancelar no cambia el croquis. Los círculos requieren planos paralelos.",
     "add": "Añadir",

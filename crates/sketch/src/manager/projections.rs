@@ -135,7 +135,9 @@ impl SketchManager {
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
         Ok(
             serde_json::json!({"projections":session.projection_bindings().iter().map(|binding|
-            serde_json::json!({"id":binding.id,"source":binding.source,"error":self.resolve_projection(target,session.basis(),binding).err()})
+            serde_json::json!({"id":binding.id,"source":binding.source,
+                "constrained":session.projection_has_constraints(binding.id),
+                "error":self.resolve_projection(target,session.basis(),binding).err()})
         ).collect::<Vec<_>>() }),
         )
     }

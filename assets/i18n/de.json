@@ -1,5 +1,13 @@
 {
   "projection": {
+    "review": "Prüfen",
+    "reviewHint": "Verknüpfung zum Prüfen wählen. Entfernen ändert die Skizze. Abbrechen behält alle Verknüpfungen.",
+    "source": "Quelle",
+    "lost": "Die Kurve fehlt. Eine neue Linie hat eine eigene Kennung. Vor dem Entfernen die frühere Skizze prüfen.",
+    "linked": "Die Verknüpfung funktioniert. Entfernen kann ein Profil öffnen. Abbrechen behält die Verknüpfung.",
+    "constrained": "Abhängige Bedingungen verhindern das Entfernen. Vor Änderungen an der Quelle die Bedingungen prüfen.",
+    "sketchXY": "Skizzen-XY",
+    "checkEnds": "Stimmen beide Endpunkte?",
     "title": "Projizieren",
     "instruction": "Frühere Skizzenkurve für die Vorschau wählen, dann bestätigen. Abbrechen ändert nichts. Kreiskurven brauchen parallele Ebenen.",
     "add": "Hinzufügen",

@@ -1215,10 +1215,10 @@
     "goal": "A line is back in the same place. Can an earlier projection still use it? Follow the first failed step before changing the solid.",
     "steps": [
       "Open LostEdge in B5j. First error points to Tab outline. Follow Needs to Bottom rail. The new line has the same ends but a new identity.",
-      "On this copy edit Tab outline. In Edit → Project → References remove the missing link. Reopen Project. Preview the bottom rail and confirm. Finish sketch.",
+      "Edit Tab outline. In Edit → Project → References, Review 1 then Remove 1. Reopen Project. Preview Bottom rail. Check both ends, confirm and finish.",
       "Compare NewEdge. If only Extrude2 fails, edit it. Clear the profile. Pick inside the small rectangle. Check Create Body and 4 mm. Try rebuild before OK."
     ],
-    "fix": "Missing or unclear source? Cancel and inspect the earlier sketch. Check attached constraints before removing a link. Compare LinkedTab on a separate copy.",
+    "fix": "Unsure? Cancel after Review. Inspect the earlier sketch. Constraints can keep a link in use. Compare LinkedTab in a new tab.",
     "change": "Compare FixedTab. Hide the small body in Browser. Is there a failed step now? Would you choose another profile?",
     "art": "history_projection",
     "answer": "The tab still exists. Show it with the eye. Check for two bodies and a 12 × 8 × 4 mm tab. Keep the original plate and its hole."
