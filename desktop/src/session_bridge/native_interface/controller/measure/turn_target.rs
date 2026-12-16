@@ -213,6 +213,81 @@ pub(in super::super) fn act(
     Ok(json!({"handled":true,"read_only":true}))
 }
 
+// Rotate the line of centers onto the page. Both diameters and the
+// center spacing use the same scale. The readings resolve subpixel gaps.
+fn rim_detail(
+    world: &mut World,
+    camera: Entity,
+    widgets: &mut chrome::Widgets,
+    [x, y, w, h]: [f32; 4],
+    [near, mark]: [usize; 2],
+    diameters: [f64; 2],
+    gap: f64,
+) {
+    let theme = native_viewport::ui::theme(world);
+    let [a, b] = diameters.map(|d| d / 2.);
+    let distance = (a + b + gap).max(0.);
+    let min = (-a).min(distance - b);
+    let max = a.max(distance + b);
+    let scale = (f64::from(w - 80.) / (max - min)).min(f64::from(h - 8.) / (2. * a.max(b)));
+    let px_at = |v: f64| x + w / 2. + ((v - (max + min) * 0.5) * scale) as f32;
+    let cy = y + h / 2.;
+    let z = MEASURE_CONTENT;
+    for (key, cx, r, color, label, left) in [
+        ("near", px_at(0.), a, theme.ink, format!("#{near}"), x + 3.),
+        (
+            "trial",
+            px_at(distance),
+            b,
+            theme.accent,
+            format!("Try {mark}"),
+            x + w - 36.,
+        ),
+    ] {
+        let radius = (r * scale) as f32;
+        let disk = |r| Node {
+            border_radius: BorderRadius::MAX,
+            ..chrome::rect(cx - r, cy - r, r * 2., r * 2.)
+        };
+        widgets.panel(
+            world,
+            camera,
+            &format!("radius-{key}"),
+            disk(radius),
+            color.with_alpha(0.33),
+            z,
+        );
+        widgets.panel(
+            world,
+            camera,
+            &format!("radius-{key}-dot"),
+            disk(1.75),
+            color,
+            z + 1,
+        );
+        widgets.text(
+            world,
+            camera,
+            &format!("radius-{key}-name"),
+            chrome::rect(left, cy - 8., 36., 18.),
+            &label,
+            11.,
+            z,
+        );
+    }
+    let (a, b) = (px_at(a), px_at(distance - b));
+    if (a - b).abs() >= 1. {
+        widgets.panel(
+            world,
+            camera,
+            "radius-web",
+            chrome::rect(a.min(b), cy - 1.5, (a - b).abs(), 3.),
+            theme.ink,
+            z + 2,
+        );
+    }
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -323,6 +398,7 @@ pub(super) fn paint(
         })
     };
     let proposal = result.as_ref().and_then(Comparison::candidate);
+    let trial = result.as_ref().and_then(|c| c.trial);
     let mut lines = vec![format!("Arc ≈ {} {unit}", display(arc, units))];
     if let Some(c) = result {
         let direction = match c.outcome {
@@ -376,7 +452,6 @@ pub(super) fn paint(
                     readout::trial_length(separation, units)
                 ),
                 "Picked rims only · no edit".into(),
-                "Check outer walls too.".into(),
             ];
         }
     } else if target.checked {
@@ -398,9 +473,25 @@ pub(super) fn paint(
         } else {
             0.
         };
+    if let Some((near, gap)) = trial {
+        // The trip and its margin stay above. Use the remaining space
+        // for the second decision, even at a high Windows display scale.
+        let height = (available - lines.len() as f32 * 16.).min(68.);
+        if height >= 32. {
+            available -= height;
+            let diameters = [t.bores[near - 1], t.bores[i]];
+            rim_detail(
+                world,
+                camera,
+                widgets,
+                [x + 10., y + 130. + available, inner, height],
+                [near, mark],
+                diameters,
+                gap,
+            );
+        }
     // Like the paper strip in A2h, put the arc mark against the goal band.
-    // The unrounded comparison above resolves subpixel differences.
-    if let Some([lo, hi]) = target
+    } else if let Some([lo, hi]) = target
         .bounds(units)
         .filter(|_| available >= 143. && target.checked)
     {
