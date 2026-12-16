@@ -519,6 +519,11 @@
       "observation": "I tried {percent}% on a copy. Point {point} reached ({x}, {y}) mm. I counted {others} more moving with it.",
       "action": "Would that motion suit the part?"
     },
+    "slide_snap": {
+      "title": "Why might the drag differ?",
+      "observation": "I tried the exact position. The grid may pull a drag toward ({gx}, {gy}) mm.",
+      "action": "Cancel Project. Compare a pull with Snap on and off in a spare copy. Restore Snap afterward."
+    },
     "slide_test": {
       "title": "One spot at a time",
       "observation": "A trial checks one position. It can’t tell us whether the whole path is clear.",
@@ -3434,6 +3439,7 @@
     "slide_blocked": "question",
     "slide_same": "question",
     "slide_moved": "question",
+    "slide_snap": "encourage",
     "slide_test": "encourage",
     "link_held_y": "curious",
     "link_held_x": "curious",

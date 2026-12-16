@@ -1,5 +1,6 @@
 {
   "projection": {
+    "snap": "Grid may snap to",
     "slide": "Try a slide",
     "tryAt": "Try {percent}%",
     "predict": "How far could this point slide? Choose a spot along the edge. Only the copy moves. The ring marks the start and the dot marks the target.",

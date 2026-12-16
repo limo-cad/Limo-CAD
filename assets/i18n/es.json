@@ -1,5 +1,6 @@
 {
   "projection": {
+    "snap": "La rejilla puede atraer a",
     "slide": "Probar posición",
     "tryAt": "Probar {percent}%",
     "predict": "¿Hasta dónde puede deslizarse? Elige un sitio en la arista. Se prueba en una copia. El aro indica el inicio y el punto, el destino.",
