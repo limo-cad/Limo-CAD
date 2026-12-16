@@ -574,7 +574,13 @@ fn button(
 // Project equal reference lengths into the plane normal to the actual
 // camera. These are dimensions on a flat drawing, independent of zoom
 // and perspective. No change to the active view or selection.
-fn rulers(world: &World, projection: Projection) -> Option<[f32; 3]> {
+#[derive(Clone, Copy)]
+enum Rulers {
+    Axes([f32; 3]),
+    Measured(measure::DrawingSpan),
+}
+
+fn rulers(world: &World, projection: Projection) -> Option<Rulers> {
     workbench::dial(world)?;
     let (_, eye, _, _) = native_viewport::interface_view(world);
     let normal = match projection {
@@ -584,7 +590,68 @@ fn rulers(world: &World, projection: Projection) -> Option<[f32; 3]> {
         Projection::Top => Vec3::Z,
         Projection::Front => Vec3::NEG_Y,
     };
-    Some([Vec3::X, Vec3::Y, Vec3::Z].map(|axis| normal.cross(axis).length().min(1.)))
+    Some(if let Some(hit) = measure::drawing_span(world, normal) {
+        Rulers::Measured(hit)
+    } else {
+        Rulers::Axes([Vec3::X, Vec3::Y, Vec3::Z].map(|axis| normal.cross(axis).length().min(1.)))
+    })
+}
+
+fn draw_measurement(
+    world: &mut World,
+    camera: Entity,
+    widgets: &mut chrome::Widgets,
+    [x, y, width, height]: [f32; 4],
+    span: measure::DrawingSpan,
+) {
+    let theme = native_viewport::ui::theme(world);
+    let labels = if span.rim {
+        ["Diameter", "Narrow"]
+    } else {
+        ["Minimum", "On page"]
+    };
+    let start = x + 70.;
+    let bar = (width - 168.).max(12.);
+    for (i, length) in span.lengths().into_iter().enumerate() {
+        let mid = y + height * (0.25 + 0.5 * i as f32);
+        let fraction = if i == 0 { 1. } else { span.fraction as f32 };
+        widgets.text(
+            world,
+            camera,
+            &format!("project-what-{i}"),
+            rect(x, mid - 9., 68., 19.),
+            labels[i],
+            12.,
+            61,
+        );
+        widgets.panel(
+            world,
+            camera,
+            &format!("project-line-{i}"),
+            rect(start, mid - 2., bar, 4.),
+            theme.edge,
+            61,
+        );
+        if fraction > 0. {
+            widgets.panel(
+                world,
+                camera,
+                &format!("project-length-{i}"),
+                rect(start, mid - 4., bar * fraction, 8.),
+                if i == 0 { theme.ink } else { theme.accent },
+                62,
+            );
+        }
+        widgets.text(
+            world,
+            camera,
+            &format!("project-size-{i}"),
+            rect(start + bar + 8., mid - 9., 90., 19.),
+            &length,
+            12.,
+            61,
+        );
+    }
 }
 
 fn draw_rulers(
@@ -680,6 +747,10 @@ pub(super) fn paint(
         } else {
             None
         };
+        let measured = match projected {
+            Some(Rulers::Measured(span)) => Some(span),
+            _ => None,
+        };
         let planes = faces.and_then(Result::ok);
         let retry = faces.and_then(Result::err);
         let rim = if id == "measure_wall" && step < 3 {
@@ -750,6 +821,9 @@ pub(super) fn paint(
                 rect(x, y, w, question_h - 2.),
                 if let Some(found) = &location {
                     found.aim
+                } else if let Some(span)=measured {
+                    if span.rim{"Could this circular rim look like a line? Which view would you use to mark the diameter?"}
+                    else{"How much of the shortest line can you see from here? Would you order a spacer by the length on the page?"}
                 } else if entry.is_some() {
                     "What limits travel here? Check the width and the path separately."
                 } else if id=="measure_planes" && step==4 {
@@ -822,7 +896,14 @@ pub(super) fn paint(
                 );
             }
             "Current design   ·   Marker position"
-        } else if let Some(spans) = projected {
+        } else if let Some(hit) = measured {
+            draw_measurement(world, camera, widgets, [x, top, w, img_h], hit);
+            match projection {
+                Projection::Here => "My view · parallel projection of your pick",
+                Projection::Top => "Top · looking along Z",
+                Projection::Front => "Front · looking along Y",
+            }
+        } else if let Some(Rulers::Axes(spans)) = projected {
             draw_rulers(world, camera, widgets, [x, top, w, img_h], spans);
             match projection {
                 Projection::Here => "Your view   ·   Three 10 mm lines projected flat",
@@ -1109,6 +1190,16 @@ pub(super) fn paint(
             .map(|pair| pair.guidance(step))
             .or_else(|| retry.map(|issue| issue.guidance(step).to_owned()))
             .or_else(|| rim.map(|(r, _)| r.guidance(step)))
+            .or_else(||measured.map(|m|match (m.rim,step,m.fraction) {
+                (true,0,_)=>"Narrow shows the short way across the projected rim. Try Top and Front. Which gives the full diameter? My view uses the camera direction.",
+                (false,0,_)=>"On page follows one shortest line from Measure. Try Top and Front. The model and your picks stay put. Which view hides more?",
+                (true,_,n) if n<1e-6=>"The rim is edge on. Its narrow span vanishes. Close Help and try Face on in Measure before sizing the opening.",
+                (true,_,n) if n>0.999999=>"The rim faces you. Compare the diameter in Measure. Turn the part and try again. Does the same pin still fit?",
+                (true,_,_)=>"The rim projects as an oval. Its narrow span would give the wrong drill size. Close Help and try Face on in Measure.",
+                (false,_,n) if n<1e-6=>"The two ends line up in this view. Their marks can coincide even when the parts are apart. Check Minimum before changing the part.",
+                (false,_,n) if n>0.999999=>"This line lies across the view. Its full length survives. Try a different angle. Measure still has the original minimum.",
+                _=>"Some of the line runs toward you. Its flat drawing is shorter. For two round edges, check centre spacing separately."
+            }.to_owned()))
             .or(local);
         let local=match (section,prompt) {
             (Some(check),_)=>Some(check.guidance(step)),

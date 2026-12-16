@@ -266,7 +266,11 @@ Open a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose
 
 ## What disappears in Top view?
 
-Open the book on the orientation dial, or use **Find a tool → Orbit, pan, zoom and fit**. The three bars use imaginary 10 mm sticks placed along the global axes. My view projects them onto a flat drawing at your camera angle. **Try Top** and **Try Front** change only the chart. **My view** returns to the current projection. In Top, X and Y measure 10 mm and Z vanishes. In Front, Y vanishes. Isometric shortens all three equally to about 8.16 mm. These numbers do not describe a selected edge. Close the book, choose a view and measure the edge itself.
+Open the book on the orientation dial, or use **Find a tool → Orbit, pan, zoom and fit**. The three bars use imaginary 10 mm sticks placed along the global axes. My view projects them onto a flat drawing at your camera angle. **Try Top** and **Try Front** change only the chart. **My view** returns to the current projection. In Top, X and Y measure 10 mm and Z vanishes. In Front, Y vanishes. Isometric shortens all three equally to about 8.16 mm. The three sticks are a reference when there is no suitable measurement.
+
+With **Measure** open, pick one full circular rim. Choose **Orbit, pan, zoom and fit** on the orientation dial. Compare Diameter with Narrow, the short axis of the same circle projected onto a flat page. Try Top and Front. The book leaves the camera and picks alone. A full-size rim viewed edge on can appear to have zero width. Use **My view** after turning the real model to see the effect of the camera direction. This comparison is a parallel projection, independent of perspective and zoom.
+
+With two separated picks, the same book follows the endpoints of one shortest line returned by Measure. Minimum is the true distance. On page measures that segment in the chosen projection. Two ends can appear to coincide. They can still have a gap in depth. For circular edges this line is independent of centre spacing. Clear the picks or close Measure to return to the example sticks.
 
 ## Which hole travels farther?
 

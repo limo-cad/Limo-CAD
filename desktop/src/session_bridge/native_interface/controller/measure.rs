@@ -28,7 +28,7 @@ mod turn;
 use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
-pub(super) use sight::pick_camera;
+pub(super) use sight::{drawing_span, pick_camera, DrawingSpan};
 #[cfg(test)]
 mod tests;
 
