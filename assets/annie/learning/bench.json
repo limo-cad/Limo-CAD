@@ -2206,7 +2206,7 @@
     },
     "radius_inside": {
       "title": "That trip fits",
-      "observation": "At a trial radius of {arm}, center {mark} travels about {arc}. That’s inside the limits.",
+      "observation": "At a trial radius of {arm}, center {mark} travels about {arc}. That’s inside the travel limits.",
       "action": "Now try Room? Could the new opening cut into another one? The real hole is still where it was."
     },
     "radius_short": {
@@ -2236,7 +2236,7 @@
     },
     "radius_next": {
       "title": "Test the idea",
-      "observation": "Try {mark} is a drawing over the part. Its hole and path are proposals.",
+      "observation": "The circle marked Try {mark} is the proposed hole. The other circle is the closest picked rim.",
       "action": "Choose Original holes, then History {mark}. In a copy, edit the hole location. Check both the arc and the walls."
     },
     "target_short": {

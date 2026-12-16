@@ -332,7 +332,16 @@
     "base": "M48 105H142M48 105V11M48 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M142 100a5 5 0 1 0 0 10a5 5 0 1 0 0 -10M191 105H285M191 105V11M191 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M266 100a5 5 0 1 0 0 10a5 5 0 1 0 0 -10",
     "pick": "M142 105A94 94 0 0 0 48 11M59 3L48 11L59 20M285 105A94 94 0 0 0 191 11",
     "result": "M266 105A75 75 0 0 0 191 30M201 22L191 30L201 38M275 56L256 68L268 69M256 68L260 56",
-    "caption": "Same turn · closer center · shorter arc"
+    "start": "Two flags turn around their left holes",
+    "compare": "Follow the hole centers through 90°",
+    "caption": "Same turn · closer center · shorter arc",
+    "change": {
+      "base": "M160 8V120M35 105H130M35 105V12M35 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M130 97a8 8 0 1 0 0 16a8 8 0 1 0 0 -16M195 105H290M195 105V12M195 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M290 97a8 8 0 1 0 0 16a8 8 0 1 0 0 -16",
+      "pick": "M130 87a18 18 0 1 0 0 36a18 18 0 1 0 0 -36M126 105h8M130 101v8M271 97a8 8 0 1 0 0 16a8 8 0 1 0 0 -16M267 105h8M271 101v8M289 76H271l6-5M271 76l6 5",
+      "result": "M130 105A95 95 0 0 0 35 10M44 3l-9 7 9 7M271 105A76 76 0 0 0 195 29M204 22l-9 7 9 7",
+      "predict": "Wider or closer? Which trip changes?",
+      "caption": "Only moving the center shortens this trip"
+    }
   },
   "measure_turn": {
     "base": "M53 103H139M53 103V17M53 96a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M139 98a5 5 0 1 0 0 10a5 5 0 1 0 0 -10M53 12a5 5 0 1 0 0 10a5 5 0 1 0 0 -10M185 103H271M185 103V17M185 96a7 7 0 1 0 0 14a7 7 0 1 0 0 -14",

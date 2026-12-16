@@ -293,12 +293,16 @@ impl Turn {
         let angle = self.angle();
         let start = at(pivot);
         let fixed = [1., 0.69, 0.09, 1.];
-        line(
-            start,
-            start,
-            fixed,
-            Some(format!("Pivot {}", self.pivot + 1)),
-        );
+        // The panel names the pivot and the proposed replacement. During
+        // a close pass a screen-sized label here would hide both rims.
+        if trial.is_none() {
+            line(
+                start,
+                start,
+                fixed,
+                Some(format!("Pivot {}", self.pivot + 1)),
+            );
+        }
         for (index, i) in self.moving().enumerate() {
             let ink = if trial == Some(i) {
                 [0.14, 0.79, 0.51, 1.]
@@ -344,12 +348,9 @@ impl Turn {
                 }
             }
             line(start, from, ink, None);
-            let label = if trial == Some(i) {
-                format!("Try {}", i + 1)
-            } else {
-                (i + 1).to_string()
-            };
-            line(from, from, ink, Some(label));
+            if trial.is_none() {
+                line(from, from, ink, Some((i + 1).to_string()));
+            }
         }
     }
 }
