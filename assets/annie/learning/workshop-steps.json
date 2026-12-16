@@ -213,7 +213,7 @@
     "Keep the foot level. Put a dot on the top of the disk. If the dot slips past the end, can the corner still touch lower down?",
     "At 90° the flat touches at 6 mm. At 270° a corner touches at about 5.74 mm. Try Center and Check. The same foot now has 0.25 mm to spare.",
     "Try NightCam with a 2.5 mm foot. Will the push stay on the flat for a full turn? Predict with the guide centered, then with a 0.5 mm shift to the right.",
-    "Centered, the top travels 1 mm each way under a foot that reaches 1.25 mm each way. Shift right and it goes 0.25 mm past the left end. What if you shift left?"
+    "NightCam leaves 0.25 mm centered. Shift right and the top goes 0.25 mm past an end. Can Bird24 lift 2.4 mm on a centered 2.5 mm foot? Try a 0.1 mm shift."
   ],
   "C2f": [
     "A 6.15 mm pin needs 0.2 to 0.4 mm total gap and at least 8 mm of guide. Both solid ABS estimates must be 4.80 g or less. Reed, Pebble or neither?",

@@ -1580,12 +1580,20 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
                 ("{flat}", n(trial.margin.abs())),
             ];
             let cards = if trial.wall <= 1e-6 {
-                ["bore_break", "bore_room", "bore_edit"]
+                ["bore_break", "bore_room", "bore_recover"]
             } else {
                 [trial.result(), "bore_rise", "bore_edit"]
             };
             FitAdvice {
-                labels: ["This move", "Wide card", "Make it"],
+                labels: [
+                    "This move",
+                    "Wide card",
+                    if trial.wall <= 1e-6 {
+                        "Fix it?"
+                    } else {
+                        "Which edit?"
+                    },
+                ],
                 cards: cards.map(|key| card(key, None, vars)),
             }
         }

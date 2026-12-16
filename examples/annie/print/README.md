@@ -6,6 +6,8 @@
 
 **C2f · Room for a mounting pad** · [Reed](../mass/Reed.limo) and [Pebble](../mass/Pebble.limo) guide the same 6.15 mm pin. Can the lighter plate lose the first order? Try the [paper pad](../../../assets/annie/learning/output/pdf/room-for-a-mounting-pad.pdf) before moving Hole2. Keep the new layout as a separate file. Both mass estimates assume solid material.
 
+**C2g · On the flat or on a corner?** Start with OffsetCam, compare the opposite side and then try NightCam. In **Cam lift → Foot**, predict the push before moving the guide. Bird24 is a worked repair of OffsetCam. Leave it closed until you have your own idea. Open a copy and check whether a 2.5 mm foot can stay on the flat through 2.4 mm of rise. How much can its guide move? The saved models represent the disks. Measure supplies a temporary guide and foot.
+
 **C2e · Will the bird bump its head?** KeepLift and KeepSize use a 7 mm through hole and retain the same 1.75 mm minimum rim. Compare their motion with **Measure → Cam lift** on each flat end. NightCam changes the bore and offset. Try the [two checks](../../../assets/annie/learning/output/pdf/will-the-bird-bump-its-head.pdf) before turning it. These editable models assume a fixed axle and a broad, level follower that stays in contact.
 
 **C2d · A wheel or a cam?** LowWheel and OffsetCam are separate editable designs. Each disk is 12 mm across with a 6 mm through-hole. Only the hole center moves. The cam has a 1.25 mm offset. Pick the flat ring and open Measure. Predict what a 7 mm hole does to each side before editing Hole1. Open CartWheel for a new order. OffsetCam is a CAD exercise with a paper motion model.

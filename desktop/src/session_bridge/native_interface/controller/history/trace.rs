@@ -590,12 +590,19 @@ pub(super) fn paint(
                 ..
             } = s
             {
+                let coordinate = |v: f64| {
+                    if v != 0. && v.abs() < 1e-9 {
+                        "≈0".to_owned()
+                    } else {
+                        measure::gate_number(v)
+                    }
+                };
                 return format!(
                     "Face U {}   V {} mm\nPart start X {}   Y {}",
                     measure::gate_number(u),
                     measure::gate_number(v),
-                    measure::gate_number(x),
-                    measure::gate_number(y)
+                    coordinate(x),
+                    coordinate(y)
                 );
             }
         }
