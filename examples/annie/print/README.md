@@ -32,6 +32,8 @@
 
 **C3e · Same circle, same order?** CirclePage and WheelPage are editable parts with drawing sheets. In Drawing, follow the arrow to the hole in the block or the outer rim on the wheel. Predict the allowed widths before changing Dimension type. Check both ends. Try Reset annotation or Keep limits. Save a separate copy. The labels are drawing exercises, not inspection reports.
 
+**A2n · Which arm can we use?** Try the order cards first. Use Top and Measure → Circular rims. Pick the left pivot and then the right flag hole on the same flat face. KeepTurn has a 9.87 mm span. Give it 90°. KeepSpacing has a 12.5 mm span. Try 71°. The upper hole on the L is for a drive pin. Both studies have 1 mm holes, while the original BellCrank has 3 mm holes. Could the original pins go through? The proposed angles are separate from the parts. No physical stop is included.
+
 **B5k · What holds it there?** Work on separate copies of Lime and Plum. Choose Top and Fit. Expand Sketches in the Browser and edit Index mark with the pencil. Both marks start in the middle. Pull sideways at the joint, then compare the rules in Edit → Project → References → Review 1. Can you make Lime resist a sideways pull without changing how it touches the rail?
 
 Try Kite before opening Flag. Edit Side stop. Keep the bar level and move its left tip up 10 mm along the mount. If the right tip is a real attachment, would you challenge the order? If that tip may move, try Constrain → Fix/Unfix on it. Check that the tips share a height of 30 mm and the drilled mount is intact. Flag is one movable result. It does not lock the new height.
