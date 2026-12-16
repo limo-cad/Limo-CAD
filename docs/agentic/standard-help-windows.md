@@ -670,9 +670,15 @@ For a separate placement check, select **Body1** under **CAD occurrence or body*
 
 With Annie enabled on a normal design tab, select one closed circular edge and choose **Ask here → Turn this rim**. Compare **Tilt 60°** and **Look straight**. Use **Back to pick** to restore the camera or **Measure pick** to check the same edge. A round edge by itself does not establish a passage. Try the [partner activity](../../assets/annie/learning/tutor/look.md#a2b--the-rim-looks-squeezed) with the end of a pin.
 
+## Would changing one opening rescue the lid?
+
+On a copy of [LidA](../../examples/annie/two-pins/LidA.limo), edit **Lid layout**. Select the first Ø6.30. Type **6.5** and choose **Try size → ?**. With two circles the card reports both diameters, selected one first, and centre spacing. Open **Practice F1 → Read steps → Try in CAD**. Predict before choosing **Hold first**, **Split evenly** or **Best shift**. The middle tick on each bar means contact. Left means overlap, right means room. These are sketch circles. The exercise assumes two through holes and a rigid pair of 6 mm pins spaced 24 mm apart.
+
+Back in the field, change 6.5 to 6.7. Keep the edit with Enter and Finish Sketch. From Top, hide Body2 and Body3, measure the two inside rims from left to right and choose **Two pins**. Use 6, 24 and 0.04. With the first pin centred the other overlaps by 0.25 mm. A 0.30 mm shift toward the second hole leaves 0.05 mm on each side. This proposal does not move the model. Restore both pins and check Inspect. The actual right pin still intersects the lid. On [LidB](../../examples/annie/two-pins/LidB.limo), the second opening is a slot. Check both ends and the slot direction in the solid.
+
 ## Predict a sketch change before rebuilding
 
-Edit **Box stock** from the history menu. Select a driving length. Type a value and choose **Try size** before Enter. The orange dots outline the solved copy for lines and circles. X and Y refer to the sketch axes. Points by themselves, projected boundaries and later solid features are outside that comparison. A length preview cannot tell you that the shelf clears the door in its assembly. **?** at the field opens the illustrated guide.
+Edit **Box stock** from the history menu. Select a driving length. Type a value and choose **Try size** before Enter. The orange dots outline the solved copy, including arcs. A spline shows its sampled path without claiming exact spans. X and Y refer to the sketch axes. Points by themselves, projected boundaries and later solid features are outside that comparison. A length preview cannot tell you that the shelf clears the door in its assembly. **?** at the field opens the illustrated guide.
 
 At 1360 × 860, widening 25 to 31 gave three different answers. Dark 175%, the Equal lid became 31 × 31 in the trial. Esc and Finish Sketch kept 25 × 25 × 10. Light 100%, the independent side remained 25 through the guide and back. Enter and Finish Sketch gave 31 × 25 × 10. Light 150%, [Sample 4](../../examples/annie/cupboard/Sample4.limo) proposed 31 × 19. Trying d1 + 2 as the value of d1 retired the outline and showed a loop. Replacing it with 29 and finishing produced 29 × 21 × 10. Measure both ways after rebuilding. A later hole or offset still needs its own check.
 

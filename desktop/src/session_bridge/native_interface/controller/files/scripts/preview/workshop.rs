@@ -466,6 +466,11 @@ pub(super) fn choose(
                     "B5i" => covers::available(step, n),
                     "C3d" => matches!(step, 0 | 4) && n <= 3,
                     "B2b" => step <= 5 && n < 4,
+                    "F1" => {
+                        matches!(step, 1..=3)
+                            && (1..=3).contains(&n)
+                            && lid_trial::current(world).is_some_and(|t| t.separate())
+                    }
                     "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
@@ -1044,80 +1049,8 @@ fn foot_question(world: &World, step: usize) -> Option<String> {
     Some(format!("{title}\n{question}"))
 }
 
-#[derive(serde::Deserialize)]
-struct LidTrial {
-    diameter: f64,
-    spacing: f64,
-    minimum: f64,
-    prompt: String,
-    trial: String,
-    best: String,
-    touch: String,
-    overlap: String,
-    joined: String,
-    separate: String,
-    enough: String,
-    short: String,
-}
-
-static LID: LazyLock<LidTrial> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../assets/annie/learning/lid-trial.json"
-    )))
-    .expect("workshop pin order")
-});
-
-// The exercise supplies the order. The sketch supplies only two circles.
-// Use Measure's best translation without treating them as verified bores.
-fn lid_trial(world: &World) -> Option<String> {
-    let doc =
-        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
-    let (
-        _,
-        crate::native_editor::SizeReading::Circles {
-            diameters: [a, b],
-            spacing,
-        },
-    ) = crate::native_editor::size_question(world, &doc.owner, doc.revision)?
-    else {
-        return None;
-    };
-    let n = measure::gate_number;
-    if [a, b, spacing].iter().any(|&v| n(v).len() > 6) {
-        return None;
-    }
-    let (result, verdict) = if spacing <= (a + b) * 0.5 + 1e-8 {
-        (LID.joined.clone(), &LID.separate)
-    } else {
-        let (_, gap) =
-            measure::pair_position([a / 2., b / 2.], spacing, LID.diameter, LID.spacing, false);
-        let result = if gap.abs() < 1e-9 {
-            LID.touch.clone()
-        } else {
-            (if gap < 0. { &LID.overlap } else { &LID.best }).replace("{gap}", &n(gap.abs()))
-        };
-        (
-            result,
-            if gap + 1e-9 >= LID.minimum {
-                &LID.enough
-            } else {
-                &LID.short
-            },
-        )
-    };
-    Some(
-        LID.trial
-            .replace("{a}", &n(a))
-            .replace("{b}", &n(b))
-            .replace("{pitch}", &n(spacing))
-            .replace("{pin}", &n(LID.diameter))
-            .replace("{spacing}", &n(LID.spacing))
-            .replace("{result}", &result)
-            .replace("{verdict}", verdict)
-            .replace("{limit}", &n(LID.minimum)),
-    )
-}
+#[path = "lid_trial.rs"]
+mod lid_trial;
 
 fn read_step(
     world: &mut World,
@@ -1151,17 +1084,12 @@ fn read_step(
         && world.resource::<Library>().link.available(step, 0);
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
     let lid = if matches!(step, 1..=3) && h >= 262. && width >= 290. && sheet(i)?.key == "F1" {
-        lid_trial(world)
+        lid_trial::current(world)
     } else {
         None
     };
-    let order = lid.as_ref().map(|_| {
-        LID.prompt
-            .replace("{limit}", &measure::gate_number(LID.minimum))
-    });
-    let contact = if lid.is_some() {
-        lid
-    } else if shelves && matches!(step, 1..=3) {
+    let order = lid.as_ref().map(|_| lid_trial::prompt(step));
+    let contact = if shelves && matches!(step, 1..=3) {
         shelves::current(world)
     } else if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
         super::super::super::super::print_intent::workshop_zone(world)
@@ -1176,7 +1104,8 @@ fn read_step(
     } else {
         None
     };
-    let pad = contact.is_some()
+    let pad = lid.is_some()
+        || contact.is_some()
         || corners
         || rim
         || links
@@ -1224,7 +1153,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if let Some(observation) = contact {
+    let text_end = if let Some(trial) = lid {
+        let top = bottom - 122.;
+        trial.paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if let Some(observation) = contact {
         let top = bottom - 81.;
         widgets.text(
             world,

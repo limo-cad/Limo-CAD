@@ -24,7 +24,7 @@
     "goal": "A lid can stay the same size while its holes change. Will the pins enter together? Compare circle sizes and centre spacing before you rebuild.",
     "steps": [
       "In Design History edit a sketch with two circles. On a copy of LidA choose Lid layout. Pick one diameter and type 6.5 in place of 6.3.",
-      "Choose Try size. Read both diameters, edited one first. The centres stay 24.4 mm apart on this lid. Choose Practice F1 → Read steps → Try in CAD to try a pair of pins.",
+      "Choose Try size. Read both diameters, edited one first. The centres stay 24.4 mm apart on this lid. In Practice F1 → Read steps → Try in CAD, compare Hold first, Split evenly and Best shift.",
       "Esc keeps the old circle. To check a solid, press Enter and Finish Sketch. Measure two through rims on one face → Two pins → Check pair. Use Inspect to check the actual position."
     ],
     "fix": "Only two full circles with a driving diameter or radius give this reading. A slot has ends and straight sides. Test its direction in Inspect. A sketch alone cannot confirm an opening.",
