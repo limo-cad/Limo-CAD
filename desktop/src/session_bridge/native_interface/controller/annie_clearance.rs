@@ -115,7 +115,7 @@ pub(in super::super) fn choices(
     let mode = world.get_resource::<Mode>()?;
     let shared = world.get_resource::<Display>()?.0 .0.lock().ok()?;
     let (plan, ideas) = current(&shared, mode, owner, revision)?;
-    let mut sizes = [None; 2];
+    let mut sizes = [None, None];
     let mut available = [false; 2];
     for draft in ideas {
         let Kind::Clearance { cut, span, .. } = draft.kind else {
