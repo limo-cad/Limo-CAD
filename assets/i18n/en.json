@@ -1,5 +1,14 @@
 {
   "projection": {
+    "peek": "View sketch",
+    "back": "Back to list",
+    "midpoint": "Midpoint · point",
+    "onEdge": "On edge · point",
+    "distance": "Distance · entity",
+    "angle": "Angle · line",
+    "relation": "Constraint · entity",
+    "inUse": "Constraints {count} · Cancel to keep this link.",
+    "brokenInUse": "Constraints {count} · Check the source first.",
     "review": "Review",
     "reviewHint": "Choose a link to inspect it. Remove changes the sketch. Cancel keeps every link.",
     "source": "Source",

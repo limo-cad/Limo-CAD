@@ -133,13 +133,25 @@ impl SketchManager {
     pub fn sketch_projections(&self) -> Result<serde_json::Value, SessionError> {
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
-        Ok(
-            serde_json::json!({"projections":session.projection_bindings().iter().map(|binding|
-            serde_json::json!({"id":binding.id,"source":binding.source,
-                "constrained":session.projection_has_constraints(binding.id),
-                "error":self.resolve_projection(target,session.basis(),binding).err()})
-        ).collect::<Vec<_>>() }),
-        )
+        let projections = session.projection_bindings().iter().map(|binding| {
+            let mut uses = session.projection_uses(binding);
+            let first = uses.next().map(|(id, relation, entity)| {
+                let position = match session.sketch().entity(entity) {
+                    Some(crate::Entity::Point { position }) => Some([position.x, position.y]),
+                    _ => None,
+                };
+                serde_json::json!({"constraint": id, "relation": relation, "entity": entity, "position": position})
+            });
+            let count = usize::from(first.is_some()) + uses.count();
+            let sketch = self.finished.iter().find(|s| s.feature_id == binding.source.feature)
+                .map(|s| s.session.name().chars().take(80).collect::<String>());
+            serde_json::json!({
+                "id":binding.id, "source":binding.source, "sketch":sketch,
+                "constrained":count != 0, "constraint_count":count, "first_use":first,
+                "error":self.resolve_projection(target,session.basis(),binding).err()
+            })
+        }).collect::<Vec<_>>();
+        Ok(serde_json::json!({"projections": projections}))
     }
 
     pub fn project_curves(
@@ -213,14 +225,12 @@ impl SketchManager {
         }
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let active = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
-        if !active
+        let binding = active
             .projection_bindings()
             .iter()
-            .any(|binding| binding.id == id)
-        {
-            return Err(SessionError::Solid("Projection no longer exists".into()));
-        }
-        if active.projection_has_constraints(id) {
+            .find(|binding| binding.id == id)
+            .ok_or_else(|| SessionError::Solid("Projection no longer exists".into()))?;
+        if active.projection_uses(binding).next().is_some() {
             return Err(SessionError::Solid(
                 "Remove constraints using this projection before deleting it".into(),
             ));

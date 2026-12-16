@@ -1,5 +1,14 @@
 {
   "projection": {
+    "peek": "Ver croquis",
+    "back": "Volver a la lista",
+    "midpoint": "Mitad · punto",
+    "onEdge": "En arista · punto",
+    "distance": "Distancia · entidad",
+    "angle": "Ángulo · línea",
+    "relation": "Restricción · entidad",
+    "inUse": "Restricciones {count} · Cancelar conserva el enlace.",
+    "brokenInUse": "Restricciones {count} · Revise el origen primero.",
     "review": "Revisar",
     "reviewHint": "Elija un enlace para revisarlo. Quitar modifica el croquis. Cancelar conserva los enlaces.",
     "source": "Origen",
