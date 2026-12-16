@@ -42,6 +42,9 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [A2c](../../assets/annie/learning/tutor/look.md#a2c) | Both say six. Will the pin go in? | A2 or a partner | Choose OpeningA, OpeningB and FitPin on A2c. [Print the number line](../../assets/annie/learning/output/pdf/both-say-six.pdf). |
 | [A2e](../../assets/annie/learning/tutor/look.md#a2e) | Did the hole shrink? | A1 or a paper ring | [Turn one rim, then check a new order](annie-workshop-native.md#did-the-hole-shrink) |
 | [A2d](../../assets/annie/learning/tutor/look.md#a2d) | Which way is X? Does a link need replacing? | Pick a corner, or point while a partner drives | [Mark the endpoints](../../assets/annie/learning/sheets/A2d.svg). On A2d choose QuarterTurn, then return for TwoStops. |
+| [A2g](../../assets/annie/learning/tutor/look.md#a2g) | Which dot goes farther? | Hold a pivot or use A2 | [Turn a paper crank](../../assets/annie/learning/sheets/A2g.svg) |
+| [A2h](../../assets/annie/learning/tutor/look.md#a2h) | Can a wider hole shorten the trip? | A2g | [Check a flag](../../assets/annie/learning/sheets/A2h.svg) |
+| [A2n](../../assets/annie/learning/tutor/look.md#a2n) | Which arm can we use? | A2g or a paper turn | [Choose an order](../../assets/annie/learning/output/pdf/which-arm-can-we-use.pdf) or use **By question → Which rule can change?** |
 | [B1](../../assets/annie/learning/tutor/shape.md#b1) | Which step controls height? | A2 | Make a taller tile |
 | [B2](../../assets/annie/learning/tutor/shape.md#b2) | Which sides must stay equal? | B1 | Square lid |
 | [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Help → Annie’s workshop → B2b or Next lesson after B2 |

@@ -16,6 +16,7 @@
       "A2f",
       "A2g",
       "A2h",
+      "A2n",
       "C3f",
       "C3g",
       "C3h"
@@ -24,6 +25,15 @@
       "Hold two fingers apart. Turn your hand. Did the gap change or just the view?",
       "Two labels both say six. Before you zoom in, name a reading that could settle the order.",
       "Can a width pass the old order but fail the new one? Try the hole, then the wheel."
+    ]
+  },
+  {
+    "question": "Which rule can change?",
+    "sheets": ["A2n", "A2g", "A2h", "B5k", "R1"],
+    "prompts": [
+      "Hold your thumb still. Swing a finger. Point to what has to stay put.",
+      "Pick an order before seeing the answer. Could both designs pass the travel check and still miss the order?",
+      "Keep both pins and the stop. Change just the order so a rejected design can work."
     ]
   },
   {
