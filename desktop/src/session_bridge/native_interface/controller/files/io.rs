@@ -12,6 +12,11 @@ use limo_cad_solid::{
 mod step;
 pub(super) use step::EMPTY as EMPTY_STEP;
 
+fn fingerprint(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    STANDARD.encode(Sha256::digest(bytes))
+}
+
 const MAX_STEP_IMPORT_BYTES: u64 = 96 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -512,18 +517,28 @@ pub(super) fn import(
                 .file_name()
                 .ok_or("STEP file has no name")?
                 .to_string_lossy();
-            services.bridge.apply_native_mutation_at(
+            let digest = fingerprint(&bytes);
+            let mut result = services.bridge.apply_native_mutation_at(
                 &services.engine,
                 &receipt.owner,
                 receipt.revision,
                 "solid_import_step",
                 &json!({"file_name":file_name,"data_base64":STANDARD.encode(bytes)}),
                 || guard.validate(),
-            )
+            )?;
+            if let Some(fields) = result.value.as_object_mut() {
+                fields.insert("step_fingerprint".into(), json!(digest));
+            }
+            Ok(result)
         },
         move |world, services, result| {
-            let result = result?;
+            let mut result = result?;
+            let digest = result
+                .value
+                .as_object_mut()
+                .and_then(|v| v.remove("step_fingerprint"));
             let owner = result.context.clone();
+            let revision = result.engine_revision;
             let mut output = finish_mutation(
                 &services.engine,
                 &services.bridge,
@@ -553,7 +568,17 @@ pub(super) fn import(
                                 &owner.document_id,
                                 None,
                                 Some(view),
-                            )
+                            )?;
+                            if let Some(id) = imported {
+                                body_appearance::received::start(
+                                    world,
+                                    &owner,
+                                    revision,
+                                    id,
+                                    digest.as_ref().and_then(Value::as_str),
+                                );
+                            }
+                            Ok(())
                         });
                 if let Err(error) = selection {
                     output["presentation_error"] = json!(error);
@@ -654,6 +679,7 @@ pub(super) fn export(
     }
     let written_receipt = receipt.clone();
     let written_generation = intent.bambu.generation;
+    let outgoing = intent.step.clone();
     let written_bambu = intent.bambu.enabled;
     let operation = written_bambu
         .then(|| export_operation::begin(world, &receipt, &intent))
@@ -703,6 +729,14 @@ pub(super) fn export(
         },
         move |world, services, result| {
             let mut value = result?.value;
+            if let Some(review) = outgoing {
+                if let Some(Value::String(digest)) = value
+                    .as_object_mut()
+                    .and_then(|v| v.remove("step_fingerprint"))
+                {
+                    body_appearance::received::sent(world, digest, review.samples());
+                }
+            }
             if written_bambu {
                 super::bambu::after_write(
                     world,
@@ -765,7 +799,7 @@ pub(super) fn step_write_snapshot(
             if overwrite { limo_cad_project_file::write_binary_file_atomic(path, finished.bytes()) }
             else { limo_cad_project_file::write_binary_file_new(path, finished.bytes()) }.map_err(|e| e.to_string())?;
             Ok(NativeMutationResult { context: receipt.owner.clone(), engine_revision: revision,
-                value: json!({"exported":true,"path":path,"bytes":finished.bytes().len(),"export_mode":"portable_model","report":null,"requires_reslicing":false,"written_template":null}) })
+                value: json!({"exported":true,"path":path,"bytes":finished.bytes().len(),"step_fingerprint":fingerprint(finished.bytes()),"export_mode":"portable_model","report":null,"requires_reslicing":false,"written_template":null}) })
         })
     })
 }
