@@ -663,6 +663,8 @@ Open [CirclePage](../../examples/annie/CirclePage.limo) on a copy. In **Drawing*
 
 To make the page from scratch, start with [the coupon](../../examples/annie/print-fit.limo). Choose **Drawing → New Sheet → Front View → Diameter**. If you see no ring, ask which way the hole runs. Use **Sheet setup**, add **Top View**, choose **Diameter** again and pick the circular edge. Look for ⌀6.30 mm. Trace the leader to the edge before reading the number.
 
+On [CirclePage](../../examples/annie/CirclePage.limo), follow the arrow from the hole to the label on the upper right. Export the sheet to PDF. Check the side of the hole, the diameter sign and both ends of the tolerance. If another view hides the note, move that view on paper or drag the note into clear space. Leave the hole alone.
+
 1. Change **Dimension type** to **Radius**. The sheet still shows the earlier value until you choose **Apply annotation**. Try **Reset annotation** first. Change to Radius again and apply. The new label reads R3.15 mm. The leader still points to the same circular edge.
 2. Switch back to Diameter and apply. Use **More fields** to reach **Tolerance mode**. Choose **Plus/minus**, set **Upper tolerance** to 0.10 mm and apply. The label now reads ⌀6.30 mm ±0.10. Which two hole strips on [C3c](../../assets/annie/learning/output/pdf/can-we-mix-the-boxes.pdf) could the shop supply?
 3. The drawing allows a diameter from 6.20 to 6.40 mm. This annotation neither changes the cut nor measures a printer. In Solid Modeling, try **Measure → Pin gap** with 6 for the pin and 0.10 for each tolerance. Those values are your proposed comparison. Measure does not silently import a drawing tolerance.
