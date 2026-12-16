@@ -2777,7 +2777,7 @@
     "oval_slant_hidden": {
       "title": "A catch on the slant",
       "observation": "{pair} has {x} mm spare across and {y} mm up. On a slant the pin is {gap} mm too wide in total.",
-      "action": "Where would you put the fences now? Try less flattening before enlarging the hole."
+      "action": "Choose Turn fences. Which way would fool us? Could less flattening help?"
     },
     "oval_slant_catch": {
       "title": "A catch in this model",
@@ -2796,8 +2796,8 @@
     },
     "oval_slant_why": {
       "title": "Turn the fences",
-      "observation": "Across and up check two widths. A turned pin can stick out between them.",
-      "action": "I check the direction where the squared widths favor the pin most. That can reveal a catch or rule one out for these ovals."
+      "observation": "Hold your hands like two flat fences. A bulge can slip past a width check and a height check.",
+      "action": "After Check four, use Turn fences. Compare the two numbers above the shapes. Can the pin be wider even once and still fit?"
     },
     "oval_guess": {
       "title": "Try {pair}",

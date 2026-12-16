@@ -20,6 +20,7 @@ pub(crate) enum Action {
     Shorten,
     Rotate,
     Tilt,
+    Fences,
     Solve,
     UseSizes,
     Predict(Option<Guess>),
@@ -465,7 +466,11 @@ pub(super) fn act(
             *turned = !*turned;
             b.oval.checked = false;
         }
+        (Page::Ovals, Action::Fences) if b.oval.checked && b.oval.tilted[b.oval.pair / 2] => {
+            b.oval.fences = b.oval.fences.next();
+        }
         (Page::Ovals, Action::Solve) => {
+            b.oval.fences = ovals::Fences::Slant;
             b.oval.check(&gaps)?;
             b.oval.checked = true;
         }
@@ -546,7 +551,13 @@ pub(super) fn act(
     if page != b.page
         || matches!(
             action,
-            Action::Next | Action::Try(_) | Action::Clue | Action::Rotate | Action::Solve
+            Action::Next
+                | Action::Try(_)
+                | Action::Clue
+                | Action::Rotate
+                | Action::Tilt
+                | Action::Fences
+                | Action::Solve
         )
     {
         state.generation = state.generation.saturating_add(1);
