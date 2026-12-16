@@ -985,17 +985,17 @@
     "group": "Everyday",
     "title": "Import STEP",
     "practice": "A2k",
-    "questions": ["check imported STEP", "where is my other part", "one Browser row", "measure imported edge", "read a stp file"],
+    "questions": ["check imported STEP", "where is my other part", "one Browser row", "measure imported edge", "read a stp file", "hole goes through", "section through a rim", "blind pocket"],
     "goal": "Check the size of an exchanged solid.",
     "steps": [
       "Find a reliable span in the sender's drawing. Start on a separate document and choose File, Import STEP.",
       "Fit the view. A Browser row can hold several pieces. Next sample compares edge ends or a closed rim with the last matching export.",
-      "Try Measure edge or Measure rim. Close Measure to return. Check a rim’s centre as well as its diameter. Use Section Analysis for depth."
+      "Try Measure rim. Close Measure, then use Section at the same rim. Look for a floor in the hatched diagram. Close Section to return."
     ],
-    "fix": "Import adds a step in this tab. Undo if misplaced. Without a matching export, compare against the drawing. Check units before resizing.",
-    "change": "Can the right bounding box hide a missing hole?",
+    "fix": "No match? Check the drawing and units. If Section is unavailable, try a different closed rim. Undo a misplaced import on this tab.",
+    "change": "Two matching circles on opposite faces. Is the passage open?",
     "art": "step",
-    "answer": "Yes. An internal hole can disappear without moving any outside face. Count and measure the openings."
+    "answer": "Two pockets can leave material between them. Follow the gap in section. For a tilted opening one world plane may miss part of the path."
   },
   {
     "id": "files_export",

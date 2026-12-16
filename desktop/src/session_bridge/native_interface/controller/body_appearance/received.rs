@@ -261,6 +261,38 @@ impl Report {
     }
 }
 
+/// Use the centre and plane of the actual returned edge. A match with an
+/// earlier export is optional. Never cut at the rounded display coordinates.
+pub(in super::super) fn rim(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+    generation: u64,
+    index: usize,
+) -> Option<(DVec3, DVec3)> {
+    let s = world.get_resource::<State>()?;
+    let r = s.incoming.as_ref()?;
+    if s.generation != generation || r.index != index || !question(world, owner, revision)?.unique {
+        return None;
+    }
+    let edge_id = r.edge?;
+    let snapshot = native_viewport::interface_geometry(world);
+    let edge = snapshot
+        .scene
+        .bodies
+        .iter()
+        .find(|b| b.id.0 == r.key.body)?
+        .edges
+        .iter()
+        .find(|e| e.id == edge_id)?;
+    let sample = Sample::of_edge(edge);
+    let Sample::Rim { centre, normal, .. } = sample else {
+        return None;
+    };
+    (normal.length_squared() > 0. && centre.is_finite() && r.samples.get(index)?.same(sample))
+        .then_some((centre, normal))
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -319,6 +351,26 @@ pub(super) fn paint(
     let many = r.samples.len() > 1;
     let rim = matches!(r.samples.get(r.index), Some(Sample::Rim { .. }));
     let busy = worker::busy(world);
+    let half = (w - 26.) / 2.;
+    if rim {
+        let mut cut =
+            InterfaceControl::button("body/appearance", "Section through imported rim centre");
+        cut.disabled = busy || r.edge.is_none();
+        state.widgets.button(
+            world,
+            camera,
+            "step-section",
+            cut,
+            Some("Section"),
+            NativeCommand::SectionReview(
+                state.generation,
+                section_review::Command::OpenRim(r.index),
+            ),
+            rect(w - 10. - half, y + h - 70., half, 29.),
+            None,
+            47,
+        )?;
+    }
     for (key, label, caption, command, offset, disabled) in [
         (
             "sample",
@@ -361,7 +413,12 @@ pub(super) fn paint(
             button,
             Some(caption),
             NativeCommand::BodyAppearance(state.generation, command),
-            rect(10., y + h - offset, w - 20., 29.),
+            rect(
+                10.,
+                y + h - offset,
+                if rim && key == "edge" { half } else { w - 20. },
+                29.,
+            ),
             None,
             47,
         )?;
