@@ -2912,6 +2912,7 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
             midpoint,
             ends,
             fixed,
+            trial,
         } => {
             vars.push(("{point}", point.to_string()));
             let observation = if let Some([a, b]) = ends {
@@ -2929,6 +2930,23 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
             } else {
                 "link_contact"
             };
+            let observation = if let Some(t) = trial {
+                vars.extend([
+                    ("{percent}", (t.quarter * 25).to_string()),
+                    ("{x}", crate::native_editor::projection_number(t.target[0])),
+                    ("{y}", crate::native_editor::projection_number(t.target[1])),
+                    ("{others}", t.others.to_string()),
+                ]);
+                if !t.reached {
+                    "slide_blocked"
+                } else if t.already {
+                    "slide_same"
+                } else {
+                    "slide_moved"
+                }
+            } else {
+                observation
+            };
             if midpoint {
                 [observation, "link_mid_rule", "link_pull"]
             } else if let Some((other, same_y)) = fixed {
@@ -2939,7 +2957,15 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
                     "link_keep",
                 ]
             } else {
-                [observation, "link_slide_rule", "link_pull"]
+                [
+                    observation,
+                    "link_slide_rule",
+                    if trial.is_some() {
+                        "slide_test"
+                    } else {
+                        "link_pull"
+                    },
+                ]
             }
         }
     };

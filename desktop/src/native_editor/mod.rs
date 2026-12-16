@@ -293,6 +293,12 @@ pub(crate) fn navigation_reserve(height: f32) -> f32 {
     52_f32.min((height - 192.).max(0.))
 }
 
+pub(crate) fn showing_projection_or_error(world: &World) -> bool {
+    world
+        .get_resource::<Editor>()
+        .is_some_and(|editor| editor.projection.is_some() || !editor.error.is_empty())
+}
+
 pub(crate) fn status(world: &World) -> Option<String> {
     let editor = world.get_resource::<Editor>()?;
     if !editor.error.is_empty() {

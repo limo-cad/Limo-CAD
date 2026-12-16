@@ -1,5 +1,13 @@
 {
   "projection": {
+    "slide": "Try a slide",
+    "tryAt": "Try {percent}%",
+    "predict": "How far could this point slide? Choose a spot along the edge. I’ll try it on a copy. The ring marks the original and the dot marks the target.",
+    "reached": "Reached · Other points moved {count}",
+    "already": "Already here · Try another spot",
+    "blocked": "Couldn’t reach this spot",
+    "target": "Target",
+    "unchanged": "Preview only · Sketch unchanged",
     "held": "{count} direct · Shares {axis} with fixed point #{point}",
     "ends": "To ends",
     "help": "Help with projected sketch links",
