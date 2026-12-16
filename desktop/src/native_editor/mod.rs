@@ -140,8 +140,56 @@ pub(crate) enum SizeLink {
     Dropped,
 }
 
+/// The circle is at the origin. The positive first axis runs from it
+/// toward the midpoint of the slot. These are solved sketch coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct SketchSlot {
+    pub(crate) diameter: f64,
+    pub(crate) width: f64,
+    ends: [bevy::math::DVec2; 2],
+}
+
+impl SketchSlot {
+    pub(crate) fn travel(self) -> f64 {
+        self.ends[0].distance(self.ends[1])
+    }
+
+    pub(crate) fn direction(self) -> &'static str {
+        let delta = (self.ends[1] - self.ends[0]).abs();
+        if delta.y < 1e-6 {
+            "along"
+        } else if delta.x < 1e-6 {
+            "across"
+        } else {
+            "angled"
+        }
+    }
+
+    // A disk swept along the segment forms the slot. The signed margin
+    // is radial room less the offset to the nearest point on that segment.
+    fn offset(self, p: bevy::math::DVec2) -> f64 {
+        let [a, b] = self.ends;
+        let line = b - a;
+        let t = ((p - a).dot(line) / line.length_squared()).clamp(0., 1.);
+        p.distance(a + line * t)
+    }
+
+    pub(crate) fn margins(self, pin: f64, along: f64, across: f64) -> [f64; 2] {
+        let offset = self.offset(bevy::math::DVec2::new(along, across));
+        [
+            (self.diameter - pin) * 0.5,
+            (self.width - pin) * 0.5 - offset,
+        ]
+    }
+
+    pub(crate) fn web(self) -> f64 {
+        self.offset(bevy::math::DVec2::ZERO) - (self.width + self.diameter) * 0.5
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum SizeReading {
+    Slot(SketchSlot),
     Circles {
         diameters: [f64; 2],
         spacing: f64,

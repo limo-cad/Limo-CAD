@@ -886,12 +886,10 @@ pub(super) fn synchronize(
                             ),
                             Some("?"),
                             crate::session_bridge::native_interface::controller::files::edit_help(
-                                if trial.is_some_and(|t| {
-                                    matches!(t.reading, SizeReading::Circles { .. })
-                                }) {
-                                    "sketch_two_circles"
-                                } else {
-                                    "sketch_try_size"
+                                match trial.map(|t| t.reading) {
+                                    Some(SizeReading::Slot(_)) => "pin_layouts",
+                                    Some(SizeReading::Circles { .. }) => "sketch_two_circles",
+                                    _ => "sketch_try_size",
                                 },
                             ),
                             rect(left + 165., trial_y + 4., 28., 28.),

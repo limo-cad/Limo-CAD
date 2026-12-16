@@ -473,6 +473,7 @@ pub(super) fn choose(
                             && (1..=3).contains(&n)
                             && lid_trial::current(world).is_some_and(|t| t.separate())
                     }
+                    "F1d" => (1..=5).contains(&step) && (1..=3).contains(&n),
                     "C3i" | "A2" => matches!(step, 0 | 4) && n < 6,
                     "D1b" => matches!(step, 0 | 2 | 4) && (1..=4).contains(&n),
                     "B5g" => pin_sections::available(step, world.resource::<Library>().pad, n),
@@ -549,6 +550,8 @@ pub(super) fn choose(
                 library.pad = match (sheet(i)?.key, step) {
                     ("B2b", Some(3)) => 1,
                     ("F1", Some(3)) => 3,
+                    ("F1d", Some(3)) => 2,
+                    ("F1d", Some(5)) => 3,
                     _ => 0,
                 };
             }
@@ -1059,6 +1062,8 @@ fn foot_question(world: &World, step: usize) -> Option<String> {
 
 #[path = "lid_trial.rs"]
 mod lid_trial;
+#[path = "pin_map.rs"]
+mod pin_map;
 
 fn read_step(
     world: &mut World,
@@ -1096,7 +1101,12 @@ fn read_step(
     } else {
         None
     };
-    let order = lid.as_ref().map(|_| lid_trial::prompt(step));
+    let pin_map = matches!(step, 1..=5) && h >= 262. && width >= 290. && sheet(i)?.key == "F1d";
+    let order = if pin_map {
+        Some(pin_map::prompt(step))
+    } else {
+        lid.as_ref().map(|_| lid_trial::prompt(step))
+    };
     let contact = if shelves && matches!(step, 1..=3) {
         shelves::current(world)
     } else if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
@@ -1113,6 +1123,7 @@ fn read_step(
         None
     };
     let pad = lid.is_some()
+        || pin_map
         || contact.is_some()
         || corners
         || rim
@@ -1161,7 +1172,11 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if let Some(trial) = lid {
+    let text_end = if pin_map {
+        let top = bottom - 120.;
+        pin_map::paint(world, widgets, camera, [left, top, width], i, step)?;
+        top
+    } else if let Some(trial) = lid {
         let top = bottom - 122.;
         trial.paint(world, widgets, camera, [left, top, width], i, step)?;
         top

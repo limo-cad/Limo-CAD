@@ -1893,6 +1893,36 @@
       "observation": "X span goes from {a} to {x} mm. Y goes from {b} to {y} mm.",
       "action": "Which change matters to the part you’re making?"
     },
+    "size_slot": {
+      "title": "A circle and a slot",
+      "observation": "The circle is {round} mm across. The slot is {width} mm wide. Its end centres are {run} mm apart.",
+      "action": "Imagine a pin sliding between the ends. Which way can it move farther?"
+    },
+    "slot_along": {
+      "title": "Along the pin line",
+      "observation": "The slot points away from the circle. Extra length can take up a spacing error along that line.",
+      "action": "Move the second pin sideways instead. Which wall gets closer?"
+    },
+    "slot_across": {
+      "title": "Across the pin line",
+      "observation": "The slot runs across the line from the circle to the slot midpoint.",
+      "action": "If the pins are too far apart, will a longer slot in that direction help?"
+    },
+    "slot_angled": {
+      "title": "An angled slot",
+      "observation": "The slot runs diagonally to the line from the circle to the slot midpoint.",
+      "action": "Find the nearest point between its end centres. It might be one of the ends."
+    },
+    "slot_overlap": {
+      "title": "Look between them",
+      "observation": "I can’t confirm a strip of material between the circle and slot.",
+      "action": "Try a smaller opening or move them apart before checking two pins."
+    },
+    "slot_check": {
+      "title": "Try a pin position",
+      "observation": "These curves are still in a sketch. I don’t know if the pins can go all the way through.",
+      "action": "Try the ? beside Try size, then Practice F1d. After rebuilding, check the actual solids in Inspect."
+    },
     "size_circles": {
       "title": "Two sketch circles",
       "observation": "The diameters are {a} and {b} mm. Their centres are {pitch} mm apart.",

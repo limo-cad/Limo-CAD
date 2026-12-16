@@ -249,6 +249,100 @@ fn two_circles(sketch: &SketchDto, id: limo_cad_sketch::ConstraintId) -> Option<
     })
 }
 
+// Match an actual pair of semicircles joined by both common tangents.
+// Work in the sketch plane. The horizontal direction of the trial map is
+// from the circle to the middle of the slot, independent of the camera.
+fn round_and_slot(sketch: &SketchDto, id: limo_cad_sketch::ConstraintId) -> Option<SizeReading> {
+    use bevy::math::DVec2;
+    use std::f64::consts::PI;
+    const EPS: f64 = 1e-6;
+    let dim = sketch.dimensions.iter().find(|d| d.constraint_id == id)?;
+    let [target] = dim.entities.as_slice() else {
+        return None;
+    };
+    if !matches!(dim.kind.as_str(), "diameter" | "radius") || dim.reference_edge.is_some() {
+        return None;
+    }
+    let mut arcs = Vec::new();
+    let mut circle = None;
+    for entity in &sketch.entities {
+        match entity {
+            EntityDto::Circle {
+                id, center, radius, ..
+            } if circle.is_none() => {
+                circle = Some((id, DVec2::new(center.x, center.y), *radius));
+            }
+            EntityDto::Arc {
+                id,
+                center,
+                radius,
+                start_angle,
+                end_angle,
+                ..
+            } if arcs.len() < 2 && (sweep(*start_angle, *end_angle) - PI).abs() < EPS => {
+                arcs.push((
+                    id,
+                    DVec2::new(center.x, center.y),
+                    *radius,
+                    DVec2::from_angle(*start_angle),
+                ));
+            }
+            EntityDto::Point { .. } | EntityDto::Line { .. } => (),
+            _ => return None,
+        }
+    }
+    let (round, origin, r) = circle?;
+    let [(one, p, a, start), (two, q, b, end)] = arcs.as_slice() else {
+        return None;
+    };
+    if ![round, *one, *two].contains(&target)
+        || (*a - *b).abs() > EPS
+        || a.min(r) <= EPS
+        || !b.is_finite()
+    {
+        return None;
+    }
+    let axis = (*q - *p).try_normalize()?;
+    let normal = axis.perp();
+    // Sweeps are counterclockwise, so the first arc must wrap away from q.
+    if start.distance(normal) > EPS || end.distance(-normal) > EPS {
+        return None;
+    }
+    for sign in [-1., 1.] {
+        let l = *p + normal * (sign * *a);
+        let h = *q + normal * (sign * *b);
+        if !sketch.entities.iter().any(|e| {
+            let EntityDto::Line {
+                start,
+                end,
+                consumed: false,
+                ..
+            } = e
+            else {
+                return false;
+            };
+            let s = DVec2::new(start.x, start.y);
+            let t = DVec2::new(end.x, end.y);
+            (s.distance(l) < EPS && t.distance(h) < EPS)
+                || (s.distance(h) < EPS && t.distance(l) < EPS)
+        }) {
+            return None;
+        }
+    }
+    let along = ((*p + *q) * 0.5 - origin).try_normalize()?;
+    let local = |v: DVec2| [(v - origin).dot(along), (v - origin).dot(along.perp())];
+    let ends = [local(*p), local(*q)];
+    if ends.iter().flatten().any(|x| !x.is_finite()) || !r.is_finite() || !a.is_finite() {
+        return None;
+    }
+    let layout = SketchSlot {
+        diameter: 2. * r,
+        width: 2. * *a,
+        ends: ends.map(DVec2::from_array),
+    };
+    (layout.travel() > EPS).then_some(SizeReading::Slot(layout))
+}
+
 fn pair_lines(diameters: [f64; 2], spacing: f64) -> [String; 2] {
     let [a, b] = diameters.map(value_label);
     let sizes = format!("Ø   {a}  and  {b}");
@@ -339,19 +433,39 @@ pub(in super::super) fn try_size(
             Ok(
                 match serde_json::from_value(v).map_err(|e| e.to_string())? {
                     Outcome::Solved(copy) => {
-                        let reading = two_circles(&copy, id).unwrap_or_else(|| {
-                            match (spans(&sketch), spans(&copy)) {
+                        let reading = two_circles(&copy, id)
+                            .or_else(|| round_and_slot(&copy, id))
+                            .unwrap_or_else(|| match (spans(&sketch), spans(&copy)) {
                                 (Some(before), Some(after)) => SizeReading::Spans {
                                     before,
                                     after,
                                     link: solved_link(&sketch, &copy, id),
                                 },
                                 _ => SizeReading::Other,
-                            }
-                        });
+                            });
                         let lines = match reading {
                             SizeReading::Circles { diameters, spacing } => {
                                 pair_lines(diameters, spacing)
+                            }
+                            SizeReading::Slot(slot) => {
+                                let width = value_label(slot.width);
+                                let travel = value_label(slot.travel());
+                                let direction = slot.direction();
+                                let line = format!("Slot {width} · {direction}");
+                                [
+                                    if line.chars().count() <= 22 {
+                                        line
+                                    } else {
+                                        format!("Slot runs {direction}")
+                                    },
+                                    if slot.web() <= 1e-6 {
+                                        "Check overlap".into()
+                                    } else if travel.len() <= 9 {
+                                        format!("End centres · {travel}")
+                                    } else {
+                                        "Check slot ends".into()
+                                    },
+                                ]
                             }
                             _ => compare(&sketch, &copy),
                         };
