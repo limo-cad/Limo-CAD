@@ -326,6 +326,24 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **For a script designer.** Choose **Foot script** on the new problem. You can also use Scripts → Browse examples, search for `raise a part` and open [Move a foot without stretching it](../../../../examples/scripts/lifted-foot.limo.jsonc). Change Plane offset to 9. Leave the search at 6 once. What can that line touch now? Review script → Dimensions → Edge search Z. Change it to 9 and run in a new design. The plane edit in history carried the selected edges with the solid. A literal search in a script asks the question again at a fixed coordinate. Try 19. Four edges can pass the count at the wrong end.
 
+### B5k
+
+**Will it stay in the middle?** Start after a first sketch or B5j. Bring [the two rails and pointer](../output/pdf/will-it-stay-in-the-middle.pdf). A guide needs to mark halfway between two ends. Decide what to keep when somebody tugs the mark. This is a guide drawn in a sketch. It does not cut a hole.
+
+**At five.** “Would you hold my finger in the middle? Now let me slide it, but keep it touching.” Use two thumbs for the rail ends. Take turns giving the rule with a gesture. A child who says both pictures look the same has spotted the problem. Ask for a test that could tell them apart.
+
+**At eight.** Cover the Help answer. Open [Lime](../../../../examples/annie/Lime.limo) and [Plum](../../../../examples/annie/Plum.limo) separately. Each mark touches the 40–52 mm rail at (46, 0). Both are vertical. “If I only send you this drawing, which rule am I asking for?” Accept either design proposal with a stated assumption. Save the prediction before looking at the constraints.
+
+**Hints, one at a time.** If they say “vertical”, keep the pointer upright and slide it. If they drag the far end, put a finger where the two lines meet. If neither moves, cancel Project, check that Index mark is being edited and try Select. A missed pick, a fixed point or another dimension could also stop a drag. Check the relation before naming the cause.
+
+**Show me.** Edit Index mark, the last step. Use Top. Under Edit → Project → References choose Review 1. Identify Bottom rail and point 1. Use View sketch to see the joint. Back to list returns to the same link. Remove is disabled because a constraint uses it. Cancel keeps the link. On a fresh copy try moving the joint toward (50, 0). Review again. Which distance to an end changed?
+
+**Check.** Lime’s On edge lets the point slide. At 50 the two distances are 10 and 2 mm. Plum’s Midpoint keeps them at 6 and 6. A rejected pull leaves the point at 46. Finish the sketch. Both solids and all seven steps should survive. A second body alone cannot tell you which rule was used. If the mark has moved in Lime, undo the move while editing or reopen a clean copy.
+
+**A different order.** A sliding stop must touch the rail at 50 today and 42 tomorrow. Before offering a hint ask for a rule, two positions and one impossible move. On edge can reach both. At 42 the distances switch to 2 and 10. Neither relation permits (42, 1) on this rail. For a stretch, move the right end on paper from 52 to 56. A midpoint would follow to 48. A mark fixed at 46 would fail. Ask whether the real stop also needs a way to lock after it slides.
+
+Record the first prediction and the evidence that changed it. Keep a demonstration and a coached attempt separate. Count transfer only for an unprompted choice and explanation on the new order before the reveal.
+
 ### B5j
 
 [The line is back. Is the tab?](../output/pdf/the-line-is-back.pdf) follows B5 or any practice opening Design History. The parts are separate copies. Two have real rebuild errors on purpose. Choose a repair that restores the small tab without changing the drilled plate.

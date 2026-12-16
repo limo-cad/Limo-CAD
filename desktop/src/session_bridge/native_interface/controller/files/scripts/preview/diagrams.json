@@ -234,6 +234,21 @@
       "caption": "Top shows the smaller Y · Front stays the same"
     }
   },
+  "projection_use": {
+    "start": "Two marks at 46 · Can either slide?",
+    "compare": "Pull the joint toward the right end",
+    "base": "M20 52H140M20 43V61M140 43V61M180 52H300M180 43V61M300 43V61",
+    "pick": "M74 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M80 58V110M234 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M240 58V110",
+    "result": "M114 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M120 58V110M89 36H120M112 29L120 36L112 43M211 33H269M211 28V38M269 28V38M240 25V41",
+    "caption": "Lime moves to 50 · Plum holds at 46",
+    "change": {
+      "base": "M20 52H140M20 43V61M140 43V61M180 52H300M180 43V61M300 43V61",
+      "pick": "M114 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M120 58V110M234 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M240 58V110",
+      "result": "M34 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M40 58V110M117 31H41M49 24L41 31L49 38M210 35L228 17M228 35L210 17",
+      "predict": "New job · From 50 to 42",
+      "caption": "On edge can reach both positions"
+    }
+  },
   "history_projection": {
     "start": "Which line would close the outline?",
     "compare": "The bottom line comes from an earlier sketch",
