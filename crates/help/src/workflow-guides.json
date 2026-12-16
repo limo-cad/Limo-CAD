@@ -989,8 +989,8 @@
     "goal": "Check the size of an exchanged solid.",
     "steps": [
       "Find a reliable span in the sender's drawing. Start on a separate document and choose File, Import STEP.",
-      "Fit the view. One Browser row can contain several pieces. If the file matches your last STEP export here, Next sample checks a different edge.",
-      "Try Measure edge. Close Measure to return. Count the pieces and check a hole too. Two matching ends cannot prove the whole shape arrived."
+      "Fit the view. A Browser row can hold several pieces. Next sample compares edge ends or a closed rim with the last matching export.",
+      "Try Measure edge or Measure rim. Close Measure to return. Check a rim’s centre as well as its diameter. Use Section Analysis for depth."
     ],
     "fix": "Import adds a step in this tab. Undo if misplaced. Without a matching export, compare against the drawing. Check units before resizing.",
     "change": "Can the right bounding box hide a missing hole?",

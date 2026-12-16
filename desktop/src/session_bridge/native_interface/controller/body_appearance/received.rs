@@ -5,22 +5,85 @@ use bevy::math::DVec3;
 use limo_cad_core::EdgeId;
 use limo_cad_solid::Point3Dto;
 
-type Ends = [DVec3; 2];
+/// Point samples are in the exported file's axes, independent of the current
+/// camera, named-view offsets, and the lifetime of the source tab.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in super::super) enum Sample {
+    Ends([DVec3; 2]),
+    Rim {
+        centre: DVec3,
+        diameter: f64,
+        normal: DVec3,
+    },
+    Other,
+}
+
+impl Sample {
+    fn of_edge(edge: &limo_cad_solid::EdgeDto) -> Self {
+        let p = |v: &Point3Dto| DVec3::new(v.x, v.y, v.z);
+        if let Some(c) = edge.circle.as_ref().filter(|c| c.closed) {
+            return Self::Rim {
+                centre: p(&c.center),
+                diameter: 2. * c.radius,
+                normal: p(&c.normal).normalize_or_zero(),
+            };
+        }
+        if let (Some(a), Some(b)) = (edge.points.first(), edge.points.last()) {
+            let ends = [p(a), p(b)];
+            if ends[0].distance(ends[1]) > 0.0005 {
+                return Self::Ends(ends);
+            }
+        }
+        Self::Other
+    }
+    fn same(self, other: Self) -> bool {
+        let near = |a: DVec3, b: DVec3| a.distance(b) <= 0.001;
+        match (self, other) {
+            (Self::Ends([a, b]), Self::Ends([c, d])) => {
+                near(a, c) && near(b, d) || near(a, d) && near(b, c)
+            }
+            (
+                Self::Rim {
+                    centre: a,
+                    diameter: d,
+                    normal: u,
+                },
+                Self::Rim {
+                    centre: b,
+                    diameter: e,
+                    normal: v,
+                },
+            ) => near(a, b) && (d - e).abs() <= 0.001 && u.dot(v).abs() >= 1. - 1e-8,
+            _ => false,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in super::super) struct Reading {
+    pub index: usize,
+    pub count: usize,
+    pub sample: Sample,
+    pub sent: bool,
+    pub unique: bool,
+}
+
 #[derive(Resource)]
 struct Outgoing {
     digest: String,
-    pairs: Arc<[Option<Ends>]>,
+    samples: Arc<[Sample]>,
 }
-pub(in super::super) fn sent(world: &mut World, digest: String, pairs: Vec<Option<Ends>>) {
+pub(in super::super) fn sent(world: &mut World, digest: String, samples: Vec<Sample>) {
     world.insert_resource(Outgoing {
         digest,
-        pairs: pairs.into(),
+        samples: samples.into(),
     });
 }
 
 pub(super) struct Report {
     pub(super) key: Key,
-    pairs: Option<Arc<[Option<Ends>]>>,
+    samples: Arc<[Sample]>,
+    sent: bool,
     pub(super) index: usize,
     pub(super) text: String,
     pub(super) edge: Option<EdgeId>,
@@ -33,17 +96,49 @@ pub(in super::super) fn start(
     body: u64,
     digest: Option<&str>,
 ) {
-    let pairs = world
+    let reference = world
         .get_resource::<Outgoing>()
-        .filter(|r| Some(r.digest.as_str()) == digest)
-        .map(|r| r.pairs.clone());
+        .filter(|r| Some(r.digest.as_str()) == digest);
+    let samples = if let Some(reference) = reference {
+        reference.samples.clone()
+    } else {
+        let mut longest = None;
+        let mut length = 0.;
+        let mut rims = Vec::new();
+        if let Some(part) = native_viewport::interface_geometry(world)
+            .scene
+            .bodies
+            .iter()
+            .find(|b| b.id.0 == body)
+        {
+            for edge in &part.edges {
+                let sample = Sample::of_edge(edge);
+                match sample {
+                    Sample::Ends([a, b]) if a.distance(b) > length => {
+                        longest = Some(sample);
+                        length = a.distance(b);
+                    }
+                    Sample::Rim { .. } => rims.push(sample),
+                    _ => {}
+                }
+            }
+        }
+        if let Some(edge) = longest {
+            rims.insert(0, edge);
+        }
+        if rims.is_empty() {
+            rims.push(Sample::Other);
+        }
+        rims.into()
+    };
     let mut report = Report {
         key: Key {
             owner: owner.clone(),
             revision,
             body,
         },
-        pairs,
+        samples,
+        sent: reference.is_some(),
         index: 0,
         text: String::new(),
         edge: None,
@@ -51,6 +146,12 @@ pub(in super::super) fn start(
     report.read(world, 0);
     world.init_resource::<State>();
     world.resource_mut::<State>().incoming = Some(report);
+}
+
+pub(in super::super) fn showing(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && s.incoming.is_some())
 }
 
 pub(in super::super) fn checking(world: &World, owner: &DocumentContext, revision: u64) -> bool {
@@ -71,63 +172,92 @@ fn xyz(p: DVec3) -> String {
     format!("({x}, {y}, {z})")
 }
 
+pub(in super::super) fn question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Reading> {
+    let state = world.get_resource::<State>()?;
+    let r = state.incoming.as_ref()?;
+    (state.visible
+        && selected(world) == Some(r.key.body)
+        && r.key.owner == *owner
+        && r.key.revision == revision
+        && native_viewport::annie_review_visible(world, &owner.document_id, Some(r.key.body)))
+    .then_some(Reading {
+        index: r.index,
+        count: r.samples.len(),
+        sample: *r.samples.get(r.index)?,
+        sent: r.sent,
+        unique: r.edge.is_some(),
+    })
+}
+
 impl Report {
     pub(super) fn read(&mut self, world: &World, i: usize) {
         self.edge = None;
-        let body_id = self.key.body;
-        self.text=format!("One Browser row, B{body_id}.\nIt can hold several pieces.\n\nCheck a known span and a hole or corner against the drawing.");
+        self.text =
+            "One Browser row can hold several pieces. Check a known span against the drawing."
+                .to_owned();
         let Some(body) = native_viewport::interface_geometry(world)
             .scene
             .bodies
             .iter()
-            .find(|b| b.id.0 == body_id)
+            .find(|b| b.id.0 == self.key.body)
         else {
             return;
         };
-        let edges = body.edges.iter().filter_map(|edge| {
-            let p = |v: &Point3Dto| DVec3::new(v.x, v.y, v.z);
-            let a = p(edge.points.first()?);
-            let b = p(edge.points.last()?);
-            (a.distance(b) > 0.0005).then_some((edge.id, a, b))
-        });
-        let Some(pairs) = &self.pairs else {
-            if let Some((id, a, b)) =
-                edges.max_by(|(_, a, b), (_, c, d)| a.distance(*b).total_cmp(&c.distance(*d)))
-            {
-                self.text=format!("B{body_id} can hold several pieces.\nNo matching export here.\n\nTry these edge ends in mm\n{}\n{}\nCheck against the drawing.",xyz(a),xyz(b));
-                self.edge = Some(id);
-            }
-            return;
-        };
-        if pairs.is_empty() {
+        if self.samples.is_empty() {
             return;
         }
-        self.index = i % pairs.len();
+        self.index = i % self.samples.len();
+        let sample = self.samples[self.index];
+        let source = if self.sent {
+            "Last export"
+        } else {
+            "This file"
+        };
         let title = format!(
-            "Last export   ·   sample {} / {}",
+            "{source}   ·   sample {} / {}",
             self.index + 1,
-            pairs.len()
+            self.samples.len()
         );
-        let Some([a, b]) = pairs[self.index] else {
-            self.text=format!("{title}\n\nNo distinct edge ends for this copy. Measure a known rim or span instead.");
-            return;
+        let detail = match sample {
+            Sample::Ends([a, b]) => format!("Edge ends   ·   XYZ in mm\n{}\n{}", xyz(a), xyz(b)),
+            Sample::Rim {
+                centre, diameter, ..
+            } => format!(
+                "Closed rim   ·   Ø {diameter:.3} mm\nCentre XYZ in mm\n{}",
+                xyz(centre)
+            ),
+            Sample::Other => return,
         };
-        let near = |v: DVec3, w: DVec3| v.distance(w) <= 0.001;
-        let mut matches =
-            edges.filter(|&(_, c, d)| near(a, c) && near(b, d) || near(b, c) && near(a, d));
-        let status = match (matches.next(), matches.next()) {
-            (Some((id, _, _)), None) => {
-                self.edge = Some(id);
-                "Both ends match within 0.001 mm."
+        let mut hits = body
+            .edges
+            .iter()
+            .filter(|e| sample.same(Sample::of_edge(e)));
+        let status = match (hits.next(), hits.next()) {
+            (Some(e), None) => {
+                self.edge = Some(e.id);
+                if !self.sent {
+                    "No matching export here."
+                } else if matches!(sample, Sample::Rim { .. }) {
+                    "Centre and Ø within 0.001 mm."
+                } else {
+                    "Both ends match within 0.001 mm."
+                }
             }
-            (Some(_), Some(_)) => "Several edges fit these points.",
-            _ => "No single edge matched.\nCheck for a split or moved edge.",
+            (Some(_), Some(_)) => "Several edges fit this sample.",
+            _ => "No match. Check for split edges.",
         };
-        self.text = format!(
-            "{title}\n{status}\n\nSent XYZ in mm\n{}\n{}\nOne row can hold several pieces.",
-            xyz(a),
-            xyz(b)
-        );
+        let hint = if !self.sent {
+            "Check against the drawing."
+        } else if matches!(sample, Sample::Rim { .. }) {
+            "Check depth in a section."
+        } else {
+            "One row can hold several pieces."
+        };
+        self.text = format!("{title}\n{status}\n\n{detail}\n{hint}");
     }
 }
 
@@ -186,7 +316,8 @@ pub(super) fn paint(
         None,
         47,
     )?;
-    let many = r.pairs.as_ref().is_some_and(|v| v.len() > 1);
+    let many = r.samples.len() > 1;
+    let rim = matches!(r.samples.get(r.index), Some(Sample::Rim { .. }));
     let busy = worker::busy(world);
     for (key, label, caption, command, offset, disabled) in [
         (
@@ -199,8 +330,12 @@ pub(super) fn paint(
         ),
         (
             "edge",
-            "Measure imported edge",
-            "Measure edge",
+            if rim {
+                "Measure imported rim"
+            } else {
+                "Measure imported edge"
+            },
+            if rim { "Measure rim" } else { "Measure edge" },
             Command::MeasureStepSample,
             70.,
             r.edge.is_none(),

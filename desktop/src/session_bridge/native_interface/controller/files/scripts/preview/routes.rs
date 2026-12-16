@@ -2,7 +2,7 @@
 //! No translated captions, document writes or command replay.
 use super::super::super::super::{
     assembly,
-    body_appearance::Command as Appearance,
+    body_appearance::{self, Command as Appearance},
     browser::BrowserCommand,
     history::HistoryCommand,
     named_views::Command as View,
@@ -144,6 +144,9 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
             "drawing_pdf"
         }
         N::Drawing(cmd) if drawing_editor::edits_view(world, cmd) => "drawing_pdf",
+        // The imported landmarks sit directly above Fit on a short canvas.
+        // The dial's book still opens the complete navigation guide.
+        N::Fit if body_appearance::received::showing(world) => return None,
         N::Fit | N::Orient(_) | N::Workbench(Work::Navigation(_)) => "navigate",
         N::Undo | N::Redo => "undo",
         N::History(HistoryCommand::Rollback(_) | HistoryCommand::RollbackMarker) => "history",

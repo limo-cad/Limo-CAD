@@ -673,6 +673,46 @@
       "observation": "I can see your joint, but I haven't measured this pose.",
       "action": "Point to the closest spots. Will they touch? Close this and choose Check gap."
     },
+    "sent_edge": {
+      "title": "Trace the edge between the dots",
+      "observation": "Sample {index} of {count}. The ends are {span} mm apart. The gaps along X, Y and Z are {dx}, {dy} and {dz} mm.",
+      "action": "If I turn the part, which distance stays the same? Trace the edge. A curved path can be longer than the gap."
+    },
+    "sent_rim": {
+      "title": "Would this circle locate the part?",
+      "observation": "Sample {index} of {count}. I see a closed rim {dia} mm across. Its file centre is X {x}, Y {y}, Z {z} mm.",
+      "action": "Find that centre on the drawing. Could a different rim be just as wide?"
+    },
+    "sent_unknown": {
+      "title": "Let’s use a second clue",
+      "observation": "I can’t identify one edge from this sample. The file may split an edge or put several in the same place.",
+      "action": "Try another sample or measure between two known corners."
+    },
+    "sent_row": {
+      "title": "One row can hold a pair",
+      "observation": "I see one imported body. Several pieces can share that Browser row. A sample checks just one place.",
+      "action": "How many separate pieces can you point to? Turn the view to look for a hidden one."
+    },
+    "sent_span": {
+      "title": "Could a missing hole pass?",
+      "observation": "Both ends match the last file I wrote. A missing hole could leave them just where they were.",
+      "action": "Check a rim or look through a section. What else did your partner ask for?"
+    },
+    "sent_size": {
+      "title": "Is that a hole or a post?",
+      "observation": "The centre, diameter and plane agree at this rim. The same circle could bound a post, a blind hole or a passage.",
+      "action": "Take a section through its centre. Trace where the material stops."
+    },
+    "sent_outside": {
+      "title": "What did the sender ask for?",
+      "observation": "I can measure this file. I don’t have a matching export here to compare it with.",
+      "action": "Ask for a dimension and the point it starts from. Check both in the same units."
+    },
+    "sent_ambiguous": {
+      "title": "I’d leave this one open",
+      "observation": "I have the matching file. This sample did not identify one edge, so I can’t confirm its position.",
+      "action": "Find a reference on the drawing. Try a different landmark before accepting the part."
+    },
     "place_read": {
       "title": "Which copy are we following?",
       "observation": "The trial moved {moved} in all. For O{item} I get this in world axes. {delta}.",
@@ -2898,6 +2938,14 @@
     "paper_aligned": "explain",
     "paper_huge": "curious",
     "pose_predict": "question",
+    "sent_edge": "curious",
+    "sent_rim": "question",
+    "sent_unknown": "encourage",
+    "sent_row": "curious",
+    "sent_span": "question",
+    "sent_size": "question",
+    "sent_outside": "rest",
+    "sent_ambiguous": "encourage",
     "place_read": "curious",
     "place_frame": "question",
     "place_parent": "question",

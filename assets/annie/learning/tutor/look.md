@@ -264,6 +264,8 @@ At five, let a partner be the picker. Trace two different answers with a finger.
 
 **A return trip with an adult.** For a new order ask for both pieces. Export both to a new STEP file and import into a blank tab. A single Browser row can contain two shapes. Check both positions and try **Next sample → Measure edge**. Ask what might still be wrong. Removing a hole far from this edge could leave both endpoints in place. One matching sample cannot certify the file. Close Measure, then Undo the import on the practice tab.
 
+**Try to fool the check.** If you exchange QuarterTurn, look through **Next sample** for a closed rim. The two openings have the same diameter. Ask which rim belongs to the plate your partner wanted. **Measure rim** gives an independent reading from the imported edge. In **Ask here**, try **One row?** and **Enough?** A circular edge might also be the end of a post. A section through the middle can distinguish solid from empty space. On a different file, compare to the partner’s drawing. The app has no matching export to rely on.
+
 **Another design.** Withhold the answer in QuarterTurn. Request X 15, Y 10. The lower plate has the requested hole. The upper plate has centre (10, 50) in Top. The diameter is 6.3 mm on both. A correct pick based only on diameter is unresolved. Ask for a way to disprove it. For a stretch, ask whether two holes with the same centre and diameter must be equally deep. What would a section tell you?
 
 Record a demonstration as shown. If you supplied the axis or the copy, record supported practice. For independent transfer keep the new request, first choice, evidence, repair and any hints separate. An adult walkthrough and an automatic match earn no learner credit.
