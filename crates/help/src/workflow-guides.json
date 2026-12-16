@@ -1412,6 +1412,23 @@
     "answer": "The CAD gap stays the same. Printed surfaces can vary with orientation. Moving just one part can change the gap."
   },
   {
+    "id": "print_limit_coupon",
+    "practice": "C3i",
+    "questions": ["test my hole limits", "make a tolerance coupon", "plan coupons", "what size holes should I print", "smallest hole biggest pin"],
+    "group": "Everyday",
+    "title": "Test holes at your limits",
+    "goal": "Choose three hole sizes that answer a question about your part. Will the largest allowed pin clear the smallest allowed hole?",
+    "steps": [
+      "In C3i open Strip7. Measure the middle rim, 7.3 mm. In Pin gap set the pin to 7 mm. Set hole ± to 0.2 and pin ± to 0.1. Check gaps.",
+      "Pair the largest pin, 7.1, with each hole in turn. At 7.1 it touches. At 7.3 and 7.5 there is 0.2 and 0.4 mm total space. Keep the same pin.",
+      "On a copy, edit the outside holes to 7.1 and 7.5 mm and measure all three. Or with Annie on, use Ask here → Plan coupons → Build both. Open each idea separately."
+    ],
+    "fix": "Seeing one size? Hole ± sets the range. Keep zero if that is the design. To try a range on a copy, enter a hole tolerance and check again.",
+    "change": "The middle hole stays at 7.3. Try hole ±0.1 and the same pin limits. Are we sure a printed pin will slide now?",
+    "art": "limit_coupon",
+    "answer": "The tightest CAD pair now has 0.1 mm total space. The print is still an open question. With an adult, record the setup and sizes. Stop at resistance."
+  },
+  {
     "id": "print_fit",
     "practice": "C3i",
     "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide"],

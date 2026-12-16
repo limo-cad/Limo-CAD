@@ -1,4 +1,4 @@
-//! A diameter from a local question. Both drafts have the same three
+//! A pin question or a checked hole range. Both drafts have the same three
 //! through bores, so changing the layout doesn't change the fit trial.
 use super::*;
 use serde::Deserialize;
@@ -26,14 +26,33 @@ static COPY: LazyLock<Layouts> = LazyLock::new(|| {
 });
 
 #[derive(Clone, Copy, PartialEq)]
-pub(in super::super) struct Plan(f64);
+pub(in super::super) struct Plan([f64; 3]);
 
 impl Plan {
     pub(in super::super) fn new(pin: f64) -> Option<Self> {
-        (2.0..=20.0).contains(&pin).then_some(Self(pin))
+        (2.0..=20.0)
+            .contains(&pin)
+            .then_some(Self([pin, pin + 0.3, pin + 0.6]))
+    }
+
+    pub(in super::super) fn from_range(range: super::super::measure::FitRange) -> Option<Self> {
+        let holes = [range.tight[0], range.nominal_hole, range.loose[0]];
+        let [small, center, large] = holes;
+        // Use the existing coupon envelope. Do not offer three apparently
+        // identical sizes or silently round a checked limit for the brief.
+        (small >= 2.
+            && large <= 20.6
+            && small < center
+            && center < large
+            && holes.iter().all(|&d| {
+                super::super::measure::gate_number(d)
+                    .parse::<f64>()
+                    .is_ok_and(|shown| (d - shown).abs() <= 8. * f64::EPSILON * d)
+            }))
+        .then_some(Self(holes))
     }
     pub(in super::super) fn dimensions(self) -> [(&'static str, String); 5] {
-        use super::super::annie_tutor::mm;
+        use super::super::measure::gate_number as mm;
         let [pin, middle, large] = self.bores();
         let pitch = self.pitch();
         [
@@ -46,7 +65,7 @@ impl Plan {
     }
 
     fn bores(self) -> [f64; 3] {
-        [self.0, self.0 + 0.3, self.0 + 0.6]
+        self.0
     }
 
     // Half a pitch to the outside leaves at least 2 mm at the biggest hole.
@@ -86,7 +105,7 @@ impl Plan {
         for (key, value) in self.dimensions() {
             evidence = evidence.replace(key, &value);
         }
-        evidence = evidence.replace("{long}", &super::super::annie_tutor::mm(w));
+        evidence = evidence.replace("{long}", &super::super::measure::gate_number(w));
         finish(engine, &copy.name, evidence, &copy.action).map(Arc::new)
     }
 
