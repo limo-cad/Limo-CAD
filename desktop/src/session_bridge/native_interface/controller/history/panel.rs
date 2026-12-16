@@ -14,6 +14,7 @@ pub(crate) fn synchronize(
             owner: owner.clone(),
             revision,
         };
+        saved::refresh(world, &receipt);
         if state
             .snapshot
             .as_ref()
@@ -192,7 +193,24 @@ pub(crate) fn synchronize(
             )?;
         }
         state.scroll = state.scroll.min(count.saturating_sub(1));
-        let strip = transport_x + 130.;
+        let mut strip = transport_x + 130.;
+        if let Some(feature) = saved::reading(world, owner, revision)
+            .map(|d| d.feature)
+            .filter(|_| width - strip >= 240.)
+        {
+            state.widgets.button(
+                world,
+                camera,
+                "compare-saved",
+                control("Compare with the working tab at open", None, locked),
+                Some("Compare"),
+                NativeCommand::History(HistoryCommand::Trace(trace::Action::Open(feature))),
+                rect(strip, y + 9., 76., 30.),
+                None,
+                24,
+            )?;
+            strip += 82.;
+        }
         let start = |index| if index == 0 { strip } else { strip + 30. };
         let list_x = start(state.scroll);
         let feature_width = |index: usize| {

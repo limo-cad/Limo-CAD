@@ -614,6 +614,17 @@ pub(super) fn paint(
         .copies
         .as_ref()
         .filter(|_| trace.trail.is_empty() && !from_depth);
+    let saved = state
+        .snapshot
+        .as_ref()
+        .and_then(|(receipt, _)| saved::reading(world, &receipt.owner, receipt.revision))
+        .filter(|d| !trace.body && trace.section.is_none() && d.feature == focus.id.0)
+        .map(|d| {
+            format!(
+                "{} on disk   {}\nWorking tab at open   {}",
+                d.field, d.disk, d.work
+            )
+        });
     let measured = trace.comparison.as_ref();
     let comparison = insertion
         .as_ref()
@@ -623,6 +634,7 @@ pub(super) fn paint(
         })
         .or_else(|| measured.map(|c| c.line.clone()))
         .or_else(|| trace.section.as_ref().map(|s| s.line.clone()))
+        .or_else(|| saved.clone())
         .or_else(|| copies.map(CopyUse::label));
     let settings_h = setting.as_ref().map_or(0., |line| {
         if line.contains('\n') || line.chars().count() > 38 {
@@ -748,6 +760,8 @@ pub(super) fn paint(
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
+    } else if saved.is_some() {
+        "One input differs. Choose Find step. Which edge or face could show whether a later step changed the result?"
     } else if let Some(section) = &trace.section {
         if !section.hit {
             "This line missed the body. Return to Section and find a line through both parts before editing."

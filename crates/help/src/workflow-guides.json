@@ -929,7 +929,7 @@
     "steps": [
       "Start on a tab with a saved file. Before saving again, pick one size you changed. Predict what Measure will say in each version.",
       "Choose File → Open saved copy. A new Copy tab reads the file on disk. Your first tab keeps its edits. Someone else may have saved that file too.",
-      "Measure the same edge in each tab. Check the feature that sets its size in Design History. To keep a version separately, use Save As with a new name."
+      "Compare in Design History shows one changed input when available. Measure the same edge in both tabs. Use Save As with a new name to keep a version separately."
     ],
     "fix": "Dimmed? This tab needs a file first. If the file moved, keep the tab open and save your work elsewhere. This cannot recover edits that never reached disk.",
     "change": "Both tabs have three steps and a Hole1. Which one would you send for a 6.3 mm opening?",

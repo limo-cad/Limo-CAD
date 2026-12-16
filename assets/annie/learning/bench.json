@@ -673,6 +673,21 @@
       "observation": "I can see your joint, but I haven't measured this pose.",
       "action": "Point to the closest spots. Will they touch? Close this and choose Check gap."
     },
+    "disk_pair": {
+      "title": "Which one would you keep?",
+      "observation": "This is a copy from disk. {field} was {disk} here and {work} in the other tab when you opened it.",
+      "action": "Choose Compare in Design History. Point to where you expect that difference to show up."
+    },
+    "disk_count": {
+      "title": "Could both be right?",
+      "observation": "Editing a size can leave the same number of steps. I compared a setting. A later cut could change the final shape.",
+      "action": "Pick the same edge or faces in both tabs. What reading would make you change your mind?"
+    },
+    "disk_keep": {
+      "title": "Keep both choices",
+      "observation": "Opening this copy left the other tab in place. I can't tell which design was intended.",
+      "action": "Use Save As with a fresh name for each version you want to keep. Reopen and check the feature that matters."
+    },
     "cut_clear": {
       "title": "How wide is the path?",
       "observation": "I found no material on the centre line in that slice. A pin needs room on both sides too.",
@@ -2968,6 +2983,9 @@
     "paper_aligned": "explain",
     "paper_huge": "curious",
     "pose_predict": "question",
+    "disk_pair": "question",
+    "disk_count": "question",
+    "disk_keep": "question",
     "cut_clear": "curious",
     "cut_block": "question",
     "cut_many": "curious",
