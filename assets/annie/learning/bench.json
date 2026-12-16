@@ -1869,6 +1869,16 @@
       "observation": "Step {index} is {kind}. It is suppressed. Moving the marker past it leaves it switched off.",
       "action": "Check the suppression setting before editing the dimensions."
     },
+    "lost_projection": {
+      "title": "Which curve did we borrow?",
+      "observation": "The sketch at step {index} lost a projected curve. Redrawing it in the same spot gives it a new identity.",
+      "action": "Trace Needs. Check the original curve before replacing a link. Then check Used by. Did the solid come back?"
+    },
+    "lost_region": {
+      "title": "Which patch should rise?",
+      "observation": "Extrude at step {index} lost its profile. A loop can look the same and still be a new region.",
+      "action": "Check the sketch first. In Edit Extrude, clear the old pick and choose the region again. Try rebuild and check both ends."
+    },
     "error": {
       "title": "Find the first failed step",
       "observation": "The first active failure is {kind} at position {index}. History is at {at} of {total}.",
@@ -3509,6 +3519,8 @@
     "failed": "curious",
     "rollback": "curious",
     "suppressed": "curious",
+    "lost_projection": "curious",
+    "lost_region": "curious",
     "error": "curious",
     "floor_start": "curious",
     "through_floor": "curious",

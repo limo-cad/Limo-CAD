@@ -326,6 +326,20 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **For a script designer.** Choose **Foot script** on the new problem. You can also use Scripts → Browse examples, search for `raise a part` and open [Move a foot without stretching it](../../../../examples/scripts/lifted-foot.limo.jsonc). Change Plane offset to 9. Leave the search at 6 once. What can that line touch now? Review script → Dimensions → Edge search Z. Change it to 9 and run in a new design. The plane edit in history carried the selected edges with the solid. A literal search in a script asks the question again at a fixed coordinate. Try 19. Four edges can pass the count at the wrong end.
 
+### B5j
+
+[The line is back. Is the tab?](../output/pdf/the-line-is-back.pdf) follows B5 or any practice opening Design History. The parts are separate copies. Two have real rebuild errors on purpose. Choose a repair that restores the small tab without changing the drilled plate.
+
+**Predict.** Cover the bottom line on the sheet. Ask a partner to lend a pencil to close the rectangle. Trade it for another in the same place. “I can see the line. Why would the tab care whose pencil it is?” Listen for another idea, including a hidden body. Check the eye and the body count before following an error.
+
+**Show me, if needed.** Compare [LinkedTab](../../../../examples/annie/LinkedTab.limo) and [LostEdge](../../../../examples/annie/LostEdge.limo). The replacement edge has the same two endpoints. The projection still asks for the earlier line. Choose First error, follow Needs to Bottom rail and Back to Tab outline. Check the earlier source before changing a link. A red pull can be a consequence of a failed sketch.
+
+**Repair on a copy.** In Tab outline, use Edit → Project → References. In this exercise the missing reference has no attached constraints. Remove it, reopen Project and preview the replacement bottom line from Bottom rail. Confirm only the intended line. Finish sketch. If a link still has constraints, stop and check what depends on it. Compare [NewEdge](../../../../examples/annie/NewEdge.limo) for the same state without doing this step.
+
+**New decision.** Let a partner take over before showing the next step. The outline closes now. Is the tab back? The extrusion still asks for its old region. In First error choose Edit, clear the old profile and select inside the small rectangle. Check Create Body, 4 mm and Try rebuild before OK. Compare [FixedTab](../../../../examples/annie/FixedTab.limo). Look for two bodies, a separate 12 × 8 × 4 mm tab and the unchanged 30 × 20 × 8 mm plate with a 6.3 mm opening. A 3 mm pull leaves the footprint and the other solid alone.
+
+**Transfer.** On a different copy hide the small body using its eye. Ask for evidence before any edit. The body is still listed and the build is healthy. Restoring visibility should be enough. Record a demonstration, a supported repair and a fresh diagnosis separately. Returning to FixedTab shows an answer and earns no credit.
+
 ### B5i · A cover for two pads
 
 **Decision.** Choose the step under a rigid cover that rests on both pads with the top level. Bring [the two covers](../output/pdf/a-cover-for-two-pads.pdf) or trace them from the same page. The stand and covers have matching enlargement. Start after picking a face in A2. This can come before A2d. It needs no arithmetic.

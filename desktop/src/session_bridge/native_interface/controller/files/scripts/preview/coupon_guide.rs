@@ -67,7 +67,10 @@ impl Guide {
             } else {
                 &notes.question
             },
-            caption: format!("{mode}  ·  Pin Ø{} mm", number(range.tight[1])),
+            caption: format!(
+                "{mode}  ·  Pin Ø{} mm  ·  Total gap",
+                number(range.tight[1])
+            ),
             instruction: instruction.clone(),
             rows,
             shown: match page {
@@ -89,19 +92,19 @@ impl Guide {
         let row = h / 3.;
         for (i, [hole, gap]) in self.rows.into_iter().enumerate() {
             let top = y + row * i as f32;
-            let result = if i >= self.shown {
-                "Gap?".into()
-            } else if gap == 0. {
-                "Touch".into()
-            } else if gap < 0. {
-                "Overlap".into()
+            // The verdict and its gap are one reveal. Keep both hidden
+            // until the learner asks to see this row.
+            let (result, space) = if i < self.shown {
+                let label = if gap == 0. {
+                    "Touch"
+                } else if gap < 0. {
+                    "Overlap"
+                } else {
+                    "Clear"
+                };
+                (label.to_owned(), format!("{} mm", number(gap)))
             } else {
-                "Clear".into()
-            };
-            let space = if i < self.shown {
-                String::new()
-            } else {
-                format!("{} mm", number(gap))
+                ("Gap?".to_owned(), String::new())
             };
             let diameter = format!("Ø{} mm", number(hole));
             for (j, (value, start, width)) in [
