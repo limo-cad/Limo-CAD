@@ -248,6 +248,26 @@ If stuck, ask “Where is the dot on the paper?” Then “Whose arrow points up
 
 **Fresh challenge.** On TwoStops, move the shared origin 3 mm along X. Where will the lower left corner of the right block go? Let the learner choose how to check, then ask what would have to be true for “it always moves down” to work. That copy turns clockwise. Its corner goes from (36, 12, 10) to (36, 15, 10) mm. Keep this check separate from the earlier link order. Use a fresh copy for each. For independent transfer record a prediction made before the trial, the corner checked, what actually changed and any help. A correct guess after tracing together is supported practice. Another order for a fresh attempt is to change Y instead of X on the turned copy. Ask which mark would disprove the prediction.
 
+### A2k
+
+#### Can I send the right stop?
+
+[Map and order slip](../output/pdf/send-the-right-stop.pdf) · [Editable sheet](../sheets/A2k.svg) · [TwoStops](../../../../examples/annie/frames/TwoStops.limo) · [QuarterTurn](../../../../examples/annie/frames/QuarterTurn.limo)
+
+**Decision.** Which placed copy belongs in this file? Start once you can match a corner on a top view to a point in the model. Cover the right column and the new order first. “You’re the designer. I asked for a stop with a 27 mm edge. Do you have enough to go on?” Welcome a refusal. If the first answer is A, lay another finger along the highlighted edge on B. If the first answer is B because it looks tall, turn the page. Ask what stayed the same.
+
+At five, let a partner be the picker. Trace two different answers with a finger. Give the extra clue only when asked or after a pause. At eight, ask for a question that would settle it. Accept “which way does it run?” on this map. Ask whether it would still work for two upright copies. A child can ask to see the other drawing, or offer the two endpoints instead.
+
+**Try the order.** Start with both visible in TwoStops. Choose **Top**, **Fit** and **Assembly**. Select Body1. Under **File → Export Selected Body as STEP** the long edge runs from (27, 25, 10) to (0, 25, 10) mm. If the learner thinks the length proves a match, ask which number stays at 61. Cancel and choose Clockwise instead. Either endpoint order works.
+
+**Show me.** Walk a finger from (61, 12, 10) to (61, 39, 10) on the top of the right stop. Only Y changes. The difference is 27 mm. Ask your partner to catch you if you choose All Bodies for a one-piece order. Next copy looks through the list. It never narrows it. Cancel is a complete exercise. No file has to leave this computer.
+
+**A return trip with an adult.** For a new order ask for both pieces. Export both to a new STEP file and import into a blank tab. A single Browser row can contain two shapes. Check both positions and try **Next sample → Measure edge**. Ask what might still be wrong. Removing a hole far from this edge could leave both endpoints in place. One matching sample cannot certify the file. Close Measure, then Undo the import on the practice tab.
+
+**Another design.** Withhold the answer in QuarterTurn. Request X 15, Y 10. The lower plate has the requested hole. The upper plate has centre (10, 50) in Top. The diameter is 6.3 mm on both. A correct pick based only on diameter is unresolved. Ask for a way to disprove it. For a stretch, ask whether two holes with the same centre and diameter must be equally deep. What would a section tell you?
+
+Record a demonstration as shown. If you supplied the axis or the copy, record supported practice. For independent transfer keep the new request, first choice, evidence, repair and any hints separate. An adult walkthrough and an automatic match earn no learner credit.
+
 ### A2h
 
 [Stop the flag](../sheets/A2h.svg) · [Printable page](../output/pdf/stop-the-flag.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [WideFlag](../../../../examples/annie/frames/WideFlag.limo) · [ShortFlag](../../../../examples/annie/frames/ShortFlag.limo)

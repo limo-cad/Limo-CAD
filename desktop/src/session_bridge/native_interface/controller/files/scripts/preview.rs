@@ -83,6 +83,10 @@ impl Action {
         Self::Directory(directory::Choice::Guide(page))
     }
 
+    pub(crate) fn step_help() -> Self {
+        Self::Directory(directory::Choice::Guide("files_step"))
+    }
+
     pub(crate) fn appearance_help() -> Self {
         Self::Directory(directory::Choice::Guide("appearance"))
     }

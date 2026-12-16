@@ -984,13 +984,15 @@
     "id": "files_step",
     "group": "Everyday",
     "title": "Import STEP",
+    "practice": "A2k",
+    "questions": ["check imported STEP", "where is my other part", "one Browser row", "measure imported edge", "read a stp file"],
     "goal": "Check the size of an exchanged solid.",
     "steps": [
       "Find a reliable span in the sender's drawing. Start on a separate document and choose File, Import STEP.",
-      "Import adds a step to the active design. Use a new tab to avoid doubling the original. Fit the view and look for the expected openings.",
-      "Measure the known span and locate a rim centre. Count the actual pieces. A single import step can bring in several shapes."
+      "Fit the view. One Browser row can contain several pieces. If the file matches your last STEP export here, Next sample checks a different edge.",
+      "Try Measure edge. Close Measure to return. Count the pieces and check a hole too. Two matching ends cannot prove the whole shape arrived."
     ],
-    "fix": "Wrong tab? Undo the import. For a scale error, compare units with the sender before resizing anything. Keep the source file for its sketches.",
+    "fix": "Import adds a step in this tab. Undo if misplaced. Without a matching export, compare against the drawing. Check units before resizing.",
     "change": "Can the right bounding box hide a missing hole?",
     "art": "step",
     "answer": "Yes. An internal hole can disappear without moving any outside face. Count and measure the openings."
@@ -1365,14 +1367,16 @@
     "id": "files_step_out",
     "group": "Everyday",
     "title": "Export STEP",
+    "practice": "A2k",
+    "questions": ["send one copy", "wrong part in STEP", "share a solid", "hidden copies", "check STEP copies"],
     "goal": "Send the right copies, in their assembled positions, to another CAD system.",
     "steps": [
       "Save the .limo for its history. In Assembly, pick one copy for a single part. A body alone can include several copies.",
       "File → Export All Bodies as STEP or Export Selected Body as STEP. Count the copies. Next copy shows each placement without changing the order.",
-      "Note two endpoints and a rim centre. Continue to a new file. In a new tab import it, fit the view and measure those points."
+      "Note two endpoints or a rim centre. Continue to a new file. Import in a new tab. Fit the view and check the same points."
     ],
     "fix": "Wrong count? Cancel. Show the body in the Browser, then the copy and its parents in Assembly. Exploded offsets stay out of STEP.",
-    "change": "Both plates measure 27 mm along the long edge. Can you tell which one was turned?",
+    "change": "In TwoStops both long edges measure 27 mm. Can a length tell you which copy was turned?",
     "art": "stepout",
     "answer": "Length survives a turn. Compare the two endpoint coordinates. If only Y changes along that edge, it runs along world Y. A rim centre helps distinguish where the plate landed."
   },
