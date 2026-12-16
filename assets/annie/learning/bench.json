@@ -1863,6 +1863,56 @@
       "observation": "At {angle}° the top is right at the edge. I can’t see spare width there.",
       "action": "What if the guide lets the foot slide a little sideways?"
     },
+    "zone_air": {
+      "title": "Only air here",
+      "observation": "Even the farthest point stays inside the hole. It misses the wall by {distance} mm.",
+      "action": "Point to the side you want to change. Which way would you slide the zone?"
+    },
+    "zone_touch": {
+      "title": "Right at the wall",
+      "observation": "The far edge meets the bore within the CAD check’s precision.",
+      "action": "A touch gives no useful band. Try a slightly bigger zone."
+    },
+    "zone_patch": {
+      "title": "It reaches the wall",
+      "observation": "Some of this zone crosses the bore. The farthest point goes {distance} mm past the rim.",
+      "action": "Trace the rim. Did you want a patch or a ring?"
+    },
+    "zone_ring": {
+      "title": "All the way around",
+      "observation": "The cylinder shares the hole’s axis. Its radius reaches {distance} mm past the rim.",
+      "action": "Will the next layer up still be inside this zone?"
+    },
+    "zone_off": {
+      "title": "This zone is off",
+      "observation": "A disabled zone requests no local change.",
+      "action": "Would you enable it for every copy?"
+    },
+    "zone_unknown": {
+      "title": "I can’t tell from this shape",
+      "observation": "I can see a request. I can’t confirm where it meets material.",
+      "action": "Compare a layer in the zone with one beyond it."
+    },
+    "zone_shift": {
+      "title": "Move or grow?",
+      "observation": "Move sets the center in the part’s axes. Size changes the reach on both sides.",
+      "action": "Pick one. Which part of the rim should it reach first?"
+    },
+    "zone_ring_try": {
+      "title": "A patch or a ring?",
+      "observation": "A centered cylinder can reach all around. A box can touch only at its corners.",
+      "action": "Try a cylinder radius just below the hole radius. What disappears?"
+    },
+    "zone_copies": {
+      "title": "Whose settings?",
+      "observation": "The zone belongs to the part. Every copy gets the same request.",
+      "action": "Check the selected part before Apply."
+    },
+    "zone_slice": {
+      "title": "Look at the paths",
+      "observation": "I can’t see a sliced layer here. Extra walls need space and slicer support.",
+      "action": "Check inside and outside the zone. What did the slicer actually add?"
+    },
     "foot_corner": {
       "title": "A corner can still touch",
       "observation": "At {angle}° the top is {gap} mm past the foot. A corner reaches the curve lower down.",
@@ -2447,6 +2497,13 @@
   "cues": {
     "foot_top": "question",
     "foot_end": "curious",
+    "zone_air": "curious",
+    "zone_touch": "question",
+    "zone_patch": "encourage",
+    "zone_ring": "curious",
+    "zone_off": "rest",
+    "zone_shift": "question",
+    "zone_ring_try": "question",
     "foot_corner": "curious",
     "foot_unsupported": "curious",
     "foot_covers": "encourage",

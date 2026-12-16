@@ -416,7 +416,13 @@ pub(super) fn paint(
         let ry = y + first + i as f32 * 49.;
         let displayed_label = field
             .and_then(|field| state.errors.get(field_key(field)))
-            .map(|(_, error)| format!("{label} · {error}"))
+            .map(|(_, error)| {
+                if local {
+                    format!("{label} · Invalid")
+                } else {
+                    format!("{label} · {error}")
+                }
+            })
             .unwrap_or_else(|| {
                 if let Some(Field::Modifier(modifiers::Field::Translation(i))) = field {
                     format!("Center {} · part coordinates", ["X", "Y", "Z"][i])

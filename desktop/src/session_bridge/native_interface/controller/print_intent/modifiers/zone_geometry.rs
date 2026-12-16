@@ -5,34 +5,75 @@ use crate::session_bridge::native_interface::controller::passage;
 use bevy::math::{DQuat, DVec3};
 const EPS: f64 = 1e-6;
 
-pub(in super::super) fn read(world: &World, state: &State) -> Option<String> {
-    let draft = state.modifier_draft.as_ref()?;
-    if !state.modifier_scope || state.document.is_none() {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Reading {
+    Air(f64),
+    Touch,
+    Cross(f64),
+    Ring(f64),
+    Unknown,
+    Off,
+}
+
+impl Reading {
+    pub(crate) fn caption(self) -> String {
+        // Classify before rounding. A very small gap must never become
+        // a claim of contact in the display.
+        let distance = |v: f64| {
+            if !(0.001..1e4).contains(&v) {
+                return measure::gate_number(v);
+            }
+            let rounded = (v * 1000.).round() / 1000.;
+            let sign = if (rounded - v).abs() > 1e-10 {
+                "≈"
+            } else {
+                ""
+            };
+            format!("{sign}{}", measure::gate_number(rounded))
+        };
+        match self {
+            Self::Air(v) => format!("In air · {} mm to wall. Move zone.", distance(v)),
+            Self::Touch => "At bore wall · Check the slice.".into(),
+            Self::Cross(v) => format!("Crosses wall · Up to {} mm past rim.", distance(v)),
+            Self::Ring(v) => format!("All around · {} mm past rim.", distance(v)),
+            Self::Off => "Zone off · No local override.".into(),
+            Self::Unknown => "Check overlap in the slicer preview.".into(),
+        }
+    }
+}
+
+pub(in super::super) fn value(state: &State) -> Option<PrintModifierDto> {
+    if !state.modifier_scope
+        || state.document.is_none()
+        || !state.errors.is_empty()
+        || state.error.is_some()
+    {
         return None;
     }
-    if !state.errors.is_empty() || state.error.is_some() {
-        return Some("Fix the draft to check the zone.".into());
-    }
-    let Ok(zone) = draft.value(&state.draft, state.units) else {
-        return Some("Check the zone size and position.".into());
-    };
+    let zone = state
+        .modifier_draft
+        .as_ref()?
+        .value(&state.draft, state.units)
+        .ok()?;
+    (zone.body_id.0 == state.body).then_some(zone)
+}
+
+pub(in super::super) fn read(world: &World, state: &State) -> Option<Reading> {
+    let zone = value(state)?;
     if !zone.enabled {
-        return Some("Zone off · No local override.".into());
-    }
-    if zone.body_id.0 != state.body {
-        return None;
+        return Some(Reading::Off);
     }
     let scene = native_viewport::interface_geometry(world).scene;
     let part = scene.bodies.iter().find(|b| b.id == zone.body_id)?;
     if !scene.errors.is_empty() || !part.display_warnings.is_empty() {
-        return Some("Fix model warnings to check the zone.".into());
+        return None;
     }
-    Some(check(part, &zone).unwrap_or_else(|| "Check overlap in the slicer preview.".into()))
+    Some(check(part, &zone).unwrap_or(Reading::Unknown))
 }
 
 // Restrict the void proof to a simple through bore. A second internal
 // shell or an island inside the hole would require a solid intersection.
-fn check(body: &limo_cad_solid::BodyDto, zone: &PrintModifierDto) -> Option<String> {
+fn check(body: &limo_cad_solid::BodyDto, zone: &PrintModifierDto) -> Option<Reading> {
     let forms = body.faces.iter().filter(|f| f.plane.is_some()).count();
     let plain = matches!((body.faces.len(), forms), (7, 6) | (4, 2));
     if !plain || body.faces.iter().any(|f| f.outer_shell != Some(true)) {
@@ -94,13 +135,18 @@ fn check(body: &limo_cad_solid::BodyDto, zone: &PrintModifierDto) -> Option<Stri
         return None;
     }
     let gap = start.radius - farthest;
-    let n = measure::gate_number;
     if gap > EPS {
-        Some(format!("In air · {} mm to wall. Move zone.", n(gap)))
+        Some(Reading::Air(gap))
     } else if gap.abs() <= EPS {
-        Some("At bore wall · Check the slice.".into())
+        Some(Reading::Touch)
+    } else if matches!(zone.primitive, PrintModifierPrimitiveDto::Cylinder { .. })
+        && radius(position) < EPS
+        && gap < -3. * EPS
+    {
+        // Only report a uniform band for a concentric aligned cylinder.
+        Some(Reading::Ring(-gap))
     } else if inside < start.radius - EPS {
-        Some(format!("Crosses wall · {} mm past bore.", n(-gap)))
+        Some(Reading::Cross(-gap))
     } else {
         None
     }

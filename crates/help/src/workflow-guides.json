@@ -1358,10 +1358,11 @@
     "id": "print_modifier",
     "group": "Everyday",
     "title": "Print modifiers",
+    "practice": "C3j",
     "goal": "Add extra walls near a hole. A zone in empty air changes nothing. Every copy of the part shares the zone.",
     "steps": [
       "On a copy, pick Body1 in Browser → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
-      "Try a 2 mm cube centered in a 6.3 mm through hole. Use Size for all three sides. Under Move, add 3 mm to center X in part axes. Which side crosses the wall?",
+      "In C3j use FitCoupon. Under Size set all sides to 2 mm. Move center X from 15 to 18 in part axes. Which side of the hole does it reach?",
       "Choose Walls and request 4. Apply saves the request. Compare paths inside and outside the zone in a supported slicer. Use Discard before Apply to leave the part alone."
     ],
     "fix": "If a zone stays in air, move or widen it. Check enabled, part and scope. Use Discard to leave an unfinished draft before changing scope.",
