@@ -23,6 +23,10 @@ struct Notes {
     clears: String,
     stops: String,
     tight: String,
+    across: String,
+    up: String,
+    wide: String,
+    reflect: [String; 3],
     measured: String,
     kit: String,
     read: String,
@@ -72,8 +76,64 @@ pub(super) fn using_measure(world: &World) -> bool {
 pub(super) fn available(world: &World, n: usize) -> bool {
     n < LIVE || (n < 2 * LIVE && (n.is_multiple_of(3) || measure::workshop_end(world).is_some()))
 }
-pub(super) fn prompt(step: usize) -> &'static str {
-    &NOTES.live[usize::from(step == 4)]
+#[derive(Clone, Copy)]
+pub(super) struct Trial {
+    pass: Option<measure::Pass>,
+    picked: bool,
+}
+pub(super) fn trial(world: &World, step: usize) -> Trial {
+    let index = usize::from(step == 4);
+    let state = world.resource::<Library>().pad;
+    let opening = NOTES.jobs[index].gates[state % LIVE / 3];
+    let end = if using_measure(world) {
+        measure::workshop_end(world)
+    } else {
+        ENDS[index]
+    };
+    let pass = end.map(|body| {
+        let flat = measure::Pass {
+            along: "X",
+            body,
+            opening,
+        };
+        if state % 3 == 2 {
+            flat.rolled()
+        } else {
+            flat
+        }
+    });
+    Trial {
+        pass,
+        picked: !state.is_multiple_of(3),
+    }
+}
+pub(super) fn prompt<'a>(world: &World, step: usize, original: &'a str, trial: Trial) -> &'a str {
+    if using_measure(world) {
+        if let Trial {
+            pass: Some(pass),
+            picked: true,
+        } = trial
+        {
+            let tight = pass.spare().iter().filter(|&&delta| delta <= 1e-6).count();
+            return &NOTES.reflect[tight];
+        }
+        return &NOTES.live[usize::from(step == 4)];
+    }
+    if step == 0 && world.resource::<Library>().pad >= 3 {
+        &NOTES.wide
+    } else {
+        original
+    }
+}
+fn gap(delta: f64) -> String {
+    let line = if delta > 1e-6 {
+        &NOTES.clears
+    } else if delta < -1e-6 {
+        &NOTES.stops
+    } else {
+        &NOTES.tight
+    };
+    line.replace("{d}", &measure::gate_number(delta.abs()))
 }
 pub(super) fn next(step: usize) -> &'static str {
     &NOTES.resume[usize::from(step == 4)]
@@ -86,29 +146,18 @@ pub(super) fn paint(
     [x, top, w]: [f32; 3],
     sheet: usize,
     step: usize,
+    trial: Trial,
 ) -> Result<(), String> {
     let index = usize::from(step == 4);
     let job = &NOTES.jobs[index];
-    let state = world.resource::<Library>().pad;
     let live = using_measure(world);
     let offset = if live { LIVE } else { 0 };
-    let (gate, pose) = ((state - offset) / 3, state % 3);
-    let end = if live {
-        measure::workshop_end(world)
-    } else {
-        ENDS[index]
-    };
+    let gate = world.resource::<Library>().pad % LIVE / 3;
+    let Trial { pass: end, picked } = trial;
     let opening = job.gates[gate];
     let mut message = pair(&NOTES.opening, opening);
     message.push('\n');
-    if let Some(body) = end {
-        let flat = measure::Pass {
-            along: "X",
-            body,
-            opening,
-        };
-        let pass = if pose == 2 { flat.rolled() } else { flat };
-        let picked = pose != 0;
+    if let Some(pass) = end {
         measure::draw_gate(
             world,
             widgets,
@@ -123,16 +172,14 @@ pub(super) fn paint(
             pass.body,
         ));
         message.push('\n');
-        let line = if !picked {
-            &NOTES.request
-        } else if pass.clears() {
-            &NOTES.clears
-        } else if pass.blocked() {
-            &NOTES.stops
+        if picked {
+            let [width, height] = pass.spare().map(gap);
+            message.push_str(&NOTES.across.replace("{gap}", &width));
+            message.push('\n');
+            message.push_str(&NOTES.up.replace("{gap}", &height));
         } else {
-            &NOTES.tight
-        };
-        message.push_str(&line.replace("{d}", &measure::gate_number(pass.limit().abs())));
+            message.push_str(&NOTES.request);
+        }
     } else {
         message.push_str(if live { &NOTES.read } else { &NOTES.missing });
     }

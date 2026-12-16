@@ -1946,7 +1946,7 @@
     },
     "routes_tie_miss": {
       "title": "{ties} ways tie and still miss",
-      "observation": "Each misses by about {gap} mm. One puts {span} mm across a {limit} mm space.",
+      "observation": "Each misses by about {gap} mm. One needs {span} mm where we have {limit} mm.",
       "action": "Add {gap} mm there. How much room is left?"
     },
     "routes_tie": {
