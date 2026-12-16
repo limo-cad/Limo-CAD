@@ -515,6 +515,21 @@ pub(super) fn paint(
         );
     };
     line(world, widgets, "paper-review", 120., 22., "On paper", 14.);
+    if check.slides.iter().any(Option::is_some) || check.moved.is_some() {
+        widgets.button(
+            world,
+            camera,
+            "slide-guide",
+            InterfaceControl::button("drawing/editor", "Help moving a view"),
+            Some(""),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help("drawing_slide"),
+            )),
+            rect(w - 153., 115., 28., 28.),
+            Some(Icon::Book),
+            46,
+        )?;
+    }
     panel::button(
         (world, camera, widgets),
         "paper-back",

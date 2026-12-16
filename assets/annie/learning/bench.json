@@ -829,6 +829,51 @@
       "observation": "Your draft spans about {draft} mm. The PDF still uses about {page} mm.",
       "action": "Point to the width you want. What step will put it on the page?"
     },
+    "mate_pin": {
+      "title": "Which pin is hardest to pass?",
+      "observation": "You tried a {mate} {unit} pin. The smallest holes are {sheet} {unit} on the sheet and {draft} {unit} in the draft.",
+      "action": "Put a finger on each left end. Which hole could catch the pin?"
+    },
+    "mate_cover": {
+      "title": "Will the cover rub?",
+      "observation": "You tried a {mate} {unit} opening. The largest wheels are {sheet} {unit} on the sheet and {draft} {unit} in the draft.",
+      "action": "Look at the right ends. Could a smaller wheel hide the problem?"
+    },
+    "mate_both": {
+      "title": "Both leave space by size",
+      "observation": "Even the tightest pair has a positive gap under either order.",
+      "action": "How much room do you need? A tiny gap might be too small for the job."
+    },
+    "mate_sheet": {
+      "title": "Only the sheet leaves space",
+      "observation": "The tightest pair clears on the sheet. The draft allows an overlap.",
+      "action": "Want to keep the old order? Try Back to label → Keep limits if offered. Check again."
+    },
+    "mate_draft": {
+      "title": "Only the draft leaves space",
+      "observation": "The sheet permits an overlap. The draft leaves a gap even for the tightest pair.",
+      "action": "A tighter order might cost more. Could you change the other part instead?"
+    },
+    "mate_neither": {
+      "title": "One good pair could fool us",
+      "observation": "Both orders allow a pair that overlaps.",
+      "action": "Try changing just the mating size. Which way would make more room?"
+    },
+    "mate_touch": {
+      "title": "Touch means zero gap",
+      "observation": "At least one order allows the two widths to match exactly.",
+      "action": "Find the mark on an end. Which way could you move it to leave space in both orders?"
+    },
+    "mate_tilt": {
+      "title": "What if the pin leans?",
+      "observation": "I only compared widths. I don't know whether a real pin will slide all the way through.",
+      "action": "Tilt a pencil over a paper ring. Does lining it up matter even if its width stays the same?"
+    },
+    "mate_center": {
+      "title": "Where is the axle?",
+      "observation": "I compared widths as if the wheel and cover shared a center. I haven't checked the axle.",
+      "action": "Point to one side. If the axle moved toward it, where would the space disappear first?"
+    },
     "paper_position": {
       "title": "Where will the view print?",
       "observation": "The draft puts view {view} at Paper {axis} ≈ {position} mm. The PDF still uses {old} mm on that axis.",

@@ -28,6 +28,64 @@ impl Trial {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct Mate {
+    sheet: u64,
+    annotation: u64,
+    pub pin: bool,
+    pub extremes: [f64; 2],
+    pub size: f64,
+    pub unit: &'static str,
+}
+
+fn diameter(text: &str, kind: Kind) -> Option<f64> {
+    text.parse::<f64>().ok().filter(|v| {
+        v.is_finite()
+            && (*v > 0. || (*v == 0. && kind == Kind::Reading))
+            && text.len() <= 15
+            && text.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+    })
+}
+
+pub(crate) fn question(
+    world: &World,
+    owner: &super::DocumentContext,
+    revision: u64,
+) -> Option<Mate> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if !e.trying_size
+        || stamp.owner != *owner
+        || stamp.revision != revision
+        || workspace(world) != Workspace::Drawing
+    {
+        return None;
+    }
+    let (key, pin) = match e.trial.kind {
+        Kind::Reading => return None,
+        Kind::Pin => ("trial-pin", true),
+        Kind::Cover => ("trial-cover", false),
+    };
+    let state = world.get_resource::<Workbench>()?;
+    let annotation = e.selected?;
+    if state.unresolved().contains(&annotation)
+        || e.widgets
+            .entity(key)
+            .is_some_and(|field| interface_shell::fields::has_uncommitted_edit(world, field))
+    {
+        return None;
+    }
+    let limits = e.radial_limits(state)?;
+    Some(Mate {
+        sheet: stamp.sheet_id,
+        annotation,
+        pin,
+        extremes: limits.ranges.map(|ends| ends[usize::from(!pin)]),
+        size: diameter(e.trial.values[e.trial.kind as usize].trim(), e.trial.kind)?,
+        unit: limits.unit,
+    })
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -50,12 +108,7 @@ pub(super) fn paint(
     let typing =
         previous.is_some_and(|entity| interface_shell::fields::has_uncommitted_edit(world, entity));
     let sample = if typing { "" } else { current.trim() };
-    let value = sample.parse::<f64>().ok().filter(|v| {
-        v.is_finite()
-            && (*v > 0. || (*v == 0. && kind == Kind::Reading))
-            && sample.len() <= 15
-            && sample.bytes().all(|b| b.is_ascii_digit() || b == b'.')
-    });
+    let value = diameter(sample, kind);
     let title = format!("{name} ({})", limits.unit);
     e.widgets.text(
         world,
@@ -76,7 +129,7 @@ pub(super) fn paint(
         world,
         camera,
         "trial-underline",
-        rect(124., 144., width - 134., 1.),
+        rect(124., 144., width - 168., 1.),
         theme.mute,
         45,
     );
@@ -87,7 +140,7 @@ pub(super) fn paint(
         input,
         Some(current),
         native(e.serial, Command::TrialDiameter(kind)),
-        rect(124., 116., width - 134., 28.),
+        rect(124., 116., width - 168., 28.),
         None,
         46,
     )?;
@@ -99,6 +152,19 @@ pub(super) fn paint(
     let places = |s: &str| s.split_once('.').map_or(0, |(_, tail)| tail.len());
     let input_digits = if value.is_some() { places(sample) } else { 0 };
     let empty = current.trim().is_empty();
+    e.widgets.button(
+        world,
+        camera,
+        "trial-guide",
+        InterfaceControl::button("drawing/annotation", "Help with the tightest pair"),
+        Some(""),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::panel_help("drawing_mates"),
+        )),
+        rect(width - 38., 116., 28., 28.),
+        Some(Icon::Book),
+        46,
+    )?;
     let half = (width - 26.) / 2.;
     button(
         (world, camera, e),
