@@ -2256,7 +2256,8 @@ fn synchronize(
     // and hit-test canvas too, so the moving pair stays in sight.
     let joint_open = assembly::joint::active(world);
     let zone_open = print_intent::local_zone_active(world);
-    let side = (if zone_open {
+    let docked_print = print_intent::docked(world);
+    let side = (if docked_print {
         print_intent::zone_width(width) + 8.
     } else if joint_open {
         380_f32
@@ -2944,7 +2945,7 @@ fn synchronize(
         .then(|| Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)));
     section_review::synchronize(world, camera, services, &owner, (width, height), sidebar)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    let editing_on_left = zone_open || joint_open || feature::panel::covers_browser(world);
+    let editing_on_left = docked_print || joint_open || feature::panel::covers_browser(world);
     let browser_visible = !editing_on_left
         && !assembly::active(world)
         && workbench::workspace(world) == workbench::Workspace::Solid;

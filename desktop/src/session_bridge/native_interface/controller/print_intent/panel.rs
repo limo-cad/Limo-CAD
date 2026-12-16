@@ -10,25 +10,27 @@ pub(super) fn paint(
     height: f32,
 ) -> Result<(), String> {
     let local = state.modifier_scope;
+    let docked = !state.height_scope;
+    let parent = baseline(state);
     if !(local && annie::answering_pick(world)) {
         modifiers::paint_labels(world, camera, state);
     }
     // Dock beside the model. A 470-unit card over the center can hide
     // the entire zone and leave just two fields at high display scales.
-    let w = if local { zone_width(width) } else { 470. }.min(width);
-    let x = if local {
+    let w = if docked { zone_width(width) } else { 470. }.min(width);
+    let x = if docked {
         8.
     } else {
         (width - 156. - w).max(284.)
     }
     .min(width - w);
-    let y = if local {
+    let y = if docked {
         (height - 400.).clamp(44., 124.)
     } else {
         (height - 365.).clamp(44., 132.)
     };
     let h = (height - y - 62.).clamp(200., 550.);
-    let first = if local { 94. } else { 53. };
+    let first = if docked { 94. } else { 53. };
     let per_page = (((h - first - 42.) / 49.).floor() as usize).clamp(1, 8);
     {
         let fill = native_viewport::ui::theme(world).panel.with_alpha(1.);
@@ -41,8 +43,15 @@ pub(super) fn paint(
             49,
         )
     };
-    if local {
-        let mut help = InterfaceControl::button("body/print-intent", "Local modifier help");
+    if docked {
+        let mut help = InterfaceControl::button(
+            "body/print-intent",
+            if local {
+                "Local modifier help"
+            } else {
+                "Print settings help"
+            },
+        );
         help.disabled = worker::busy(world);
         state.widgets.button(
             world,
@@ -51,34 +60,65 @@ pub(super) fn paint(
             help,
             Some("Help"),
             NativeCommand::File(files::FileCommand::ScriptPreview(
-                files::TutorPreviewAction::panel_help("print_modifier"),
+                files::TutorPreviewAction::panel_help(if local {
+                    "print_modifier"
+                } else {
+                    "print_presets"
+                }),
             )),
             chrome::rect(x + w - 69., y + 5., 60., 25.),
             Some(interface_shell::ribbon::Icon::Book),
             51,
         )?;
         let visible = native_viewport::interface_visible_occurrences(world, state.body).len();
-        let title = if state.dirty() {
-            "Zone draft"
+        let title = if local {
+            let name = if state.dirty() {
+                "Zone draft"
+            } else {
+                "Print zone"
+            };
+            format!("{name} · All copies · {visible} visible")
         } else {
-            "Print zone"
+            let name = if state.project {
+                "Project defaults"
+            } else {
+                "Part · All copies"
+            };
+            if state.dirty() {
+                format!("{name} · Draft")
+            } else {
+                name.into()
+            }
         };
         state.widgets.text(
             world,
             camera,
             "print-intent-title",
             chrome::rect(x + 10., y + 7., w - 82., 20.),
-            &format!("{title} · All copies · {visible} visible"),
+            &title,
             12.,
             51,
         );
-        let hint = state.zone_hint.as_deref().unwrap_or(
-            if state.document.is_none() || state.loaded_revision.is_none() {
-                "Loading local settings…"
+        let hint = if state.document.is_none() || state.loaded_revision.is_none() {
+            "Loading print settings…"
+        } else if local {
+            state
+                .zone_hint
+                .as_deref()
+                .unwrap_or("Choose a zone or create one below.")
+        } else if let Some((_, message)) = state.errors.values().next() {
+            if message.contains("infill") || message.contains("Infill") {
+                "Use 0 to 100% infill, or leave blank."
             } else {
-                "Choose a zone or create one below."
-            },
-        );
+                "Use a whole count from 0 to 1000."
+            }
+        } else if state.error.is_some() {
+            "Settings changed. Discard to reload."
+        } else if !state.preset.is_empty() && state.dirty() {
+            "Preset copied. Apply to keep changes."
+        } else {
+            "Blank inherits. Zero sets a value."
+        };
         state.widgets.text(
             world,
             camera,
@@ -145,7 +185,7 @@ pub(super) fn paint(
             "Print preset behavior".into(),
             None,
             None,
-            Some("Presets copy requests; saved parts keep their own values.".into()),
+            Some("Copies values. No live link.".into()),
         ),
         (
             "Print preset name".into(),
@@ -211,6 +251,56 @@ pub(super) fn paint(
         rows.retain(|(_, field, command, _)| {
             !matches!(field, Some(Field::CopyFrom)) && !matches!(command, Some(Command::Copy))
         });
+    }
+    if state.project {
+        rows.retain(|(_, f, cmd, _)| {
+            !matches!(f, Some(Field::CopyFrom | Field::Body)) && !matches!(cmd, Some(Command::Copy))
+        });
+    }
+    if docked && !local {
+        if !state.project {
+            if let Some(index) = rows
+                .iter()
+                .position(|(_, _, cmd, _)| *cmd == Some(Command::Copy))
+            {
+                rows.insert(
+                    index + 1,
+                    (
+                        "Copy into this draft".into(),
+                        None,
+                        None,
+                        Some("Fields only. Review before Apply.".into()),
+                    ),
+                );
+            }
+        }
+        rows.extend([
+            (
+                "File support".into(),
+                None,
+                None,
+                Some(
+                    match state.target.as_str() {
+                        "portable" => "Portable 3MF skips requests.",
+                        "bambu_studio" => "Check a saved project template.",
+                        _ => "Transfer unverified. Check slicer.",
+                    }
+                    .into(),
+                ),
+            ),
+            (
+                "To change just one field".into(),
+                None,
+                None,
+                Some("Clear its value, then Apply.".into()),
+            ),
+            (
+                "To clear all requests here".into(),
+                None,
+                None,
+                Some("Inherit, then Apply or Discard.".into()),
+            ),
+        ]);
     }
     if state.height_scope {
         rows.splice(2..2, heights::rows(state));
@@ -382,10 +472,9 @@ pub(super) fn paint(
         ));
     }
     state.scroll = state.scroll.min(rows.len().saturating_sub(per_page));
-    if local {
+    if docked {
         use modifiers::Field as Zone;
-        let pitch = (w - 16.) / 6.;
-        for (i, (label, caption, field)) in [
+        let zones = [
             ("Choose print settings scope", "Scope", Field::Scope),
             (
                 "Choose or create a local modifier",
@@ -408,16 +497,33 @@ pub(super) fn paint(
                 "File",
                 Field::Target,
             ),
-        ]
-        .into_iter()
-        .enumerate()
-        {
+        ];
+        let general = [
+            ("Choose print settings scope", "Scope", Field::Scope),
+            ("Edit walls, infill and shells", "Walls", Field::Walls),
+            ("Choose or save a print preset", "Presets", Field::Preset),
+            ("Check print file support", "File", Field::Target),
+            (
+                "Copy print requests from another part",
+                "Copy",
+                Field::CopyFrom,
+            ),
+        ];
+        let groups = if local {
+            &zones[..]
+        } else if state.project {
+            &general[..4]
+        } else {
+            &general[..]
+        };
+        let pitch = (w - 16.) / groups.len() as f32;
+        for (i, &(label, caption, field)) in groups.iter().enumerate() {
             let index = rows.iter().position(|(_, f, _, _)| *f == Some(field));
             let mut control = InterfaceControl::button("body/print-intent", label);
             control.disabled = worker::busy(world)
                 || state.document.is_none()
                 || index.is_none()
-                || (i >= 2 && state.modifier_draft.is_none());
+                || (local && i >= 2 && state.modifier_draft.is_none());
             control.selected = Some(index == Some(state.scroll));
             state.widgets.button(
                 world,
@@ -446,20 +552,17 @@ pub(super) fn paint(
         let displayed_label = field
             .and_then(|field| state.errors.get(field_key(field)))
             .map(|(_, error)| {
-                if local {
+                if docked {
                     format!("{label} · Invalid")
                 } else {
                     format!("{label} · {error}")
                 }
             })
             .unwrap_or_else(|| {
-                if local && field == Some(Field::Target) {
+                if docked && field == Some(Field::Target) {
                     return "Check format · preview only".into();
                 }
-                if let Some(comparison) = field
-                    .filter(|_| local)
-                    .and_then(|f| modifiers::compare(state, f))
-                {
+                if let Some(comparison) = field.and_then(|f| compare(state, f, parent.as_ref()?)) {
                     return comparison;
                 }
                 if let Some(Field::Modifier(modifiers::Field::Translation(i))) = field {
@@ -480,6 +583,15 @@ pub(super) fn paint(
         let mut control = InterfaceControl::button("body/print-intent", &label);
         control.disabled = worker::busy(world) || state.document.is_none();
         control.disabled |= modifiers::disabled(state, field, command);
+        if command == Some(Command::Copy) {
+            control.disabled |= state.copy_from.is_empty() || state.dirty();
+        }
+        if command == Some(Command::DeletePreset) {
+            control.disabled |= state.preset.is_empty();
+        }
+        if command == Some(Command::SavePreset) {
+            control.disabled |= state.preset_name.trim().is_empty() || !state.errors.is_empty();
+        }
         control.disabled |= heights::disabled(state, field, command);
         if state.height_scope
             && !heights::has_draft(state)

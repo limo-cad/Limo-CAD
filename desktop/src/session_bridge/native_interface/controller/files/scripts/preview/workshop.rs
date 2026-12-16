@@ -1071,7 +1071,7 @@ fn read_step(
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
     let contact = if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
         super::super::super::super::print_intent::workshop_zone(world)
-    } else if matches!(step, 1..=5) && h >= 262. && width >= 290. && sheet(i)?.key == "C3k" {
+    } else if matches!(step, 1..=3) && h >= 262. && width >= 290. && sheet(i)?.key == "C3k" {
         super::super::super::super::print_intent::workshop_walls(world)
     } else if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
         foot_question(world, step)
