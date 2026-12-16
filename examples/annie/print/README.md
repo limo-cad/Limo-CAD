@@ -1,5 +1,7 @@
 # The cart shop
 
+**C3l · Where do the last two start?** Use the [stripe cards](../../../assets/annie/learning/output/pdf/where-do-the-last-two-start.pdf) on FitCoupon and CartWheel. Both rest on their flat base. Predict each starting height before choosing **Part print settings → Print-Z settings ranges → Setup → Create print height range → Band**. A top band can cover a different fraction of each part even when the depth stays the same. Keep each experiment on its own tab.
+
 **C3k · Will four stay four?** In [SameFour](SameFour.limo) the ring and part both request four walls. Change the part to five and compare a blank zone field with the saved four. In [MoreHere](MoreHere.limo) a patch asks for four over a project default of two. Try zero, blank and Discard. These files store editable settings. Check the actual paths in a slicer.
 
 **C3j · What reaches the wall?** Try [FitCoupon](FitCoupon.limo) before [WallPatch](WallPatch.limo) and [WallRing](WallRing.limo). The latter two save different local requests on the same solid. Select Body1 → Part print settings → Local modifiers. Compare Size, Move and Walls. The patch has a 2 mm box at X 18. The ring has a centered cylinder of radius 4 mm. Both request four walls. Test another idea on [LargerBore](../mass/LargerBore.limo). Check in a supported slicer before making any claim about paths.

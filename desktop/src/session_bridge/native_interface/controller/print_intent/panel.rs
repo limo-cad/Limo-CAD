@@ -10,7 +10,8 @@ pub(super) fn paint(
     height: f32,
 ) -> Result<(), String> {
     let local = state.modifier_scope;
-    let docked = !state.height_scope;
+    let band = state.height_scope && !state.height_editor.profile;
+    let docked = !state.height_scope || band;
     let parent = baseline(state);
     if !(local && annie::answering_pick(world)) {
         modifiers::paint_labels(world, camera, state);
@@ -46,7 +47,9 @@ pub(super) fn paint(
     if docked {
         let mut help = InterfaceControl::button(
             "body/print-intent",
-            if local {
+            if band {
+                "Print height help"
+            } else if local {
                 "Local modifier help"
             } else {
                 "Print settings help"
@@ -60,7 +63,9 @@ pub(super) fn paint(
             help,
             Some("Help"),
             NativeCommand::File(files::FileCommand::ScriptPreview(
-                files::TutorPreviewAction::panel_help(if local {
+                files::TutorPreviewAction::panel_help(if band {
+                    "print_height"
+                } else if local {
                     "print_modifier"
                 } else {
                     "print_presets"
@@ -71,12 +76,14 @@ pub(super) fn paint(
             51,
         )?;
         let visible = native_viewport::interface_visible_occurrences(world, state.body).len();
-        let mut title = if state.project {
+        let mut title = if band {
+            format!("Body {} · Print Z", state.body)
+        } else if state.project {
             "Project defaults".to_owned()
         } else {
             format!("Body {} · All copies", state.body)
         };
-        if local || (!state.project && visible != 1) {
+        if local || (!state.project && !band && visible != 1) {
             title.push_str(&format!(" · {visible} visible"));
         }
         if state.dirty() {
@@ -91,8 +98,12 @@ pub(super) fn paint(
             12.,
             51,
         );
+        let height_hint;
         let hint = if state.document.is_none() || state.loaded_revision.is_none() {
             "Loading print settings…"
+        } else if band {
+            height_hint = heights::guide(state);
+            &height_hint
         } else if local {
             state
                 .zone_hint
@@ -249,7 +260,7 @@ pub(super) fn paint(
             !matches!(f, Some(Field::CopyFrom | Field::Body)) && !matches!(cmd, Some(Command::Copy))
         });
     }
-    if docked && !local {
+    if docked && !local && !band {
         if !state.project {
             if let Some(index) = rows
                 .iter()
@@ -403,7 +414,7 @@ pub(super) fn paint(
                     if state.project {
                         " · project defaults"
                     } else if state.height_scope {
-                        " ? print-Z range"
+                        " · print-Z range"
                     } else if state.modifier_scope {
                         " · local modifier"
                     } else {
@@ -501,7 +512,33 @@ pub(super) fn paint(
                 Field::CopyFrom,
             ),
         ];
-        let groups = if local {
+        let bands = [
+            ("Choose print settings scope", "Scope", Field::Scope),
+            (
+                "Choose or create a print height range",
+                "Setup",
+                Field::Height(heights::Field::Saved),
+            ),
+            (
+                "Set band limits and depth from top",
+                "Band",
+                Field::Height(heights::Field::Coordinate),
+            ),
+            ("Edit walls and infill in this band", "Walls", Field::Walls),
+            (
+                "Edit print speeds in this band",
+                "Speed",
+                Field::Height(heights::Field::Speed(0)),
+            ),
+            (
+                "Compare the print layout and copies",
+                "Review",
+                Field::Height(heights::Field::Replacement),
+            ),
+        ];
+        let groups = if band {
+            &bands[..]
+        } else if local {
             &zones[..]
         } else if state.project {
             &general[..4]
@@ -510,12 +547,19 @@ pub(super) fn paint(
         };
         let pitch = (w - 16.) / groups.len() as f32;
         for (i, &(label, caption, field)) in groups.iter().enumerate() {
-            let index = rows.iter().position(|(_, f, _, _)| *f == Some(field));
+            let index = if band && field == Field::Height(heights::Field::Replacement) {
+                rows.iter().position(|(_, _, cmd, _)| {
+                    *cmd == Some(Command::Height(heights::Command::ReviewRebind))
+                })
+            } else {
+                rows.iter().position(|(_, f, _, _)| *f == Some(field))
+            };
             let mut control = InterfaceControl::button("body/print-intent", label);
             control.disabled = worker::busy(world)
                 || state.document.is_none()
                 || index.is_none()
-                || (local && i >= 2 && state.modifier_draft.is_none());
+                || (local && i >= 2 && state.modifier_draft.is_none())
+                || (band && i >= 2 && !heights::has_draft(state));
             control.selected = Some(index == Some(state.scroll));
             state.widgets.button(
                 world,

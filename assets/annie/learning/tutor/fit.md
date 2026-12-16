@@ -282,6 +282,18 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
 
+## C3l · Where do the last two start?
+
+**Decision.** A cord rubs the top of the guide. Ask for an extra wall near that end. Should the request start 2 mm up or 2 mm down? Start after locating a part in Browser. Use [two stacks and three stripe cards](../output/pdf/where-do-the-last-two-start.pdf). Each drawn space represents 1 mm. Real layers can be much thinner. No printer is needed.
+
+**Point or act.** “I’ll be the plate. Can you show me which way we build?” Hold a hand flat. Build a tower of eight blocks. Point to its last two blocks or put a card on stack A. Show where the stripe begins. Keep the first guess visible. Someone who says “two” might be measuring down. Ask where they started counting before you offer a hint.
+
+**Try it.** First ask for both ends measured from the base. If the count includes the zero line, touch the spaces instead. If a learner picks 2 to 4, cover those spaces and check what is above. If they want to see it, count down from 8, then up from 0. Mark this as a demonstration. In [FitCoupon](../../../../examples/annie/print/FitCoupon.limo), choose Body1 → Part print settings → Settings scope → Print-Z settings ranges. Choose Setup → Create print height range. In Band keep Object bottom and set Depth from top to 2 mm. Read back 6 and 8. Change the ends to 3 and 5. Both stripes are 2 mm deep. Only one reaches the top. Try 9 mm for depth, explain the warning and restore 2 mm. Use Walls to request a count and Discard to leave the original alone.
+
+**Try a different height.** Hide the cards before [CartWheel](../../../../examples/annie/print/CartWheel.limo). Ask for a prediction on its flat face before opening Band. From the base, 2 to 4 now works. If the learner offers the right start because “it’s always two”, draw C six spaces tall. The start is 4. Invite another valid rule. Record first answers, any help and the later explanation separately. An adult demonstration or coached retry leaves independent transfer open.
+
+**Stretch.** Imagine a group whose bottom is 3 mm above plate zero and whose height is 8 mm. Locate its last 2 mm in each frame. The same stripe is 6 to 8 from the group bottom and 9 to 11 from the plate. Orbit changes neither. Turning the part in its print layout can change both. Visible siblings in the same printable group count toward the bounds. Height alone cannot establish material at the cord or an extra toolpath. Check the slice and inspect that location before testing a physical sample with an adult.
+
 ## C3k · Will four stay four?
 
 **Decision.** Keep a special wall request near a rubbing cord or let it follow the rest of the part? Start after C3j or any experience finding a hole and its wall. Use the [cards](../output/pdf/will-four-stay-four.pdf). The partner can cut them or just point. Each outlined circle stands for the same ring in a different plan. We are counting requested walls, before slicing.
