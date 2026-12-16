@@ -1821,7 +1821,7 @@
     "gate_inside_hit": {
       "title": "A corner is out",
       "observation": "At {angle}°, the box needs another {gap} mm of opening.",
-      "action": "Would sliding it sideways help the opposite corner?"
+      "action": "Find opposite rings. If you slide away from one wall, what happens at the other?"
     },
     "gate_inside_touch": {
       "title": "Right on the frame",
@@ -1839,13 +1839,13 @@
       "action": "Find Widest and Tallest. Check each against its own side of the gate."
     },
     "gate_inside_all": {
-      "title": "All the way round",
+      "title": "Room for a quarter turn",
       "observation": "A centered turn leaves at least {room} mm in total across each direction.",
       "action": "If you had to leave that much on each side, would this work?"
     },
     "gate_inside_stop": {
       "title": "No clear turn",
-      "observation": "This rectangular box uses up the smaller opening during the turn.",
+      "observation": "The box needs {diagonal} mm in both directions during the turn. The smaller span leaves no clear gap.",
       "action": "Could you finish turning before you enter? A rounded part might need less room than its box."
     },
     "gate_inside_scope": {

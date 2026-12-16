@@ -202,7 +202,7 @@
     "goal": "A rectangular case slides straight through in two poses. Does it clear the opening at every angle between them?",
     "steps": [
       "Open FitCoupon in A2i. Select Body1 in the Browser. Choose Measure → Gate. Travel along X. Enter 21 mm for width and height. Choose Check.",
-      "Choose Turn inside. Compare 0°, 45° and 90°. Do all three leave room? Pick Widest. Look at the corners that reach the sides.",
+      "Choose Turn inside. Compare 0°, 45° and 90°. Do all three leave room? Pick Widest. Rings mark corners that touch or cross the frame.",
       "At about 21.8° the box needs 21.54 mm across. Tallest finds the same span at a different angle. Back returns to the sizes. Roll 90° tests turning before entry."
     ],
     "fix": "No Turn inside? Choose one body and Check two positive sizes. A box can fail where a rounded part clears. Inspect the actual corners before ruling out the part.",

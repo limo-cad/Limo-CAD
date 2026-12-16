@@ -108,7 +108,14 @@
     "base": "M23 13h99v99H23ZM191 13h99v99h-99Z",
     "pick": "M52.50 15.83L119.17 82.50L92.50 109.17L25.83 42.50ZM138 62h33m-9-9 9 9-9 9",
     "result": "M203.74 27.49L291.27 62.5L277.26 97.51L189.73 62.5ZM189.73 62.5H291.27",
-    "caption": "Halfway clears · Widest crosses both sides"
+    "caption": "Halfway clears · Widest crosses both sides",
+    "change": {
+      "base": "M23 16.75h99v94.5H23ZM191 14.5h99v99h-99Z",
+      "pick": "M72.5 15.53L105.92 99.1L72.5 112.47L39.08 28.9ZM72.5 15.53v96.94",
+      "result": "M240.5 15.53L273.92 99.1L240.5 112.47L207.08 28.9ZM240.5 15.53v96.94",
+      "predict": "Tallest in 22 × 21 mm · What if both sides were 22?",
+      "caption": "Same 21.54 mm reach · Only the taller gate clears"
+    }
   },
   "measure_gate": {
     "base": "M55 10h45v105H55ZM211 10h45v105h-45Z",

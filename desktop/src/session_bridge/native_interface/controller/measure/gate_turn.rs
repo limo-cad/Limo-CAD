@@ -15,7 +15,7 @@ pub(crate) enum Pose {
 #[derive(Clone, Copy)]
 pub(crate) struct Turn {
     pub angle: f64,
-    pub(super) span: [f64; 2],
+    span: [f64; 2],
     pub room: [f64; 2],
     pub diagonal: f64,
     pub minimum: f64,
@@ -53,12 +53,13 @@ impl Pose {
 
 impl Turn {
     pub(super) fn report(self) -> String {
-        let show = |n| {
-            let v = fit::number(n);
-            if v.len() > 7 {
-                format!("{n:.3e}")
+        // Use readable millimeters for the sketch. Keep the decision
+        // and the remaining gap at measurement precision.
+        let show = |n: f64| {
+            if (0.01..10_000.).contains(&n) {
+                fit::number((n * 1000.).round() / 1000.)
             } else {
-                v
+                fit::number(n)
             }
         };
         let [w, h] = self.span;
