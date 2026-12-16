@@ -209,6 +209,14 @@ pub(crate) fn size_question(
     owner: &DocumentContext,
     revision: u64,
 ) -> Option<(u64, SizeReading)> {
+    size_report(world, owner, revision).map(|(serial, reading, _)| (serial, reading))
+}
+
+pub(crate) fn size_report<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<(u64, SizeReading, &'a [String; 2])> {
     let e = world.get_resource::<Editor>()?;
     let stamp = e.stamp.as_ref()?;
     if &stamp.owner != owner
@@ -220,7 +228,11 @@ pub(crate) fn size_question(
     }
     let result = e.interaction.trial.as_ref()?;
     let field = panel::dimension_field(world, e.form_serial)?;
-    panel::matches_trial(world, e, field, result).then_some((e.form_serial, result.reading))
+    panel::matches_trial(world, e, field, result).then_some((
+        e.form_serial,
+        result.reading,
+        &result.lines,
+    ))
 }
 
 fn synchronize_stamp(editor: &mut Editor, next: Stamp) -> bool {

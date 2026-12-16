@@ -28,6 +28,7 @@ mod panel;
 mod prepared;
 mod routes;
 mod scope;
+mod size_guide;
 mod steps;
 mod workshop;
 #[cfg(test)]

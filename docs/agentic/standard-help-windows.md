@@ -252,6 +252,14 @@ With Annie enabled before measuring, close Measure and choose **Ask here → Las
 
 **Best side gap** is the largest possible minimum gap at the two holes. A negative value means unavoidable overlap with these dimensions. Zero means contact at best. A positive result can still miss your requirement. The calculation allows the two pins to shift together and ignores other bodies, tilt, tolerances and deformation. A fixed first pin removes that freedom. Check slots and blind holes separately.
 
+## Follow an edit without accepting it
+
+With Annie off, open a copy of **Sample 4** in workshop B2b. Edit **Box stock** and try 31 mm on the front. Choose **Try size** and then **?**. The two bars for each axis show the starting span above and the trial below on one scale. The side follows 50 − 31. A 19 mm depth clears a 26 mm door but leaves a 22 mm book overhanging by 3 mm. Close Help to keep editing. Check the solid separately after finishing the sketch.
+
+Try entering 25 on the original side, in place of its formula. Matching spans can hide a lost dependency. Before committing, compare **Try size** and **?**. Close Help, press Esc and try 29 on the front. If the side follows to 21 mm, the formula survived. Try a reference to the input itself to see a rejected edit. The guide uses the current dimension text and document revision. Without a current result it returns to its illustrated example.
+
+After checking a proposed diameter in **Size hole**, choose **History** and edit the matching hole. On a single plain hole **Use … from Measure** fills the diameter in millimetres. Choose **Try rebuild** to check the finished passage. **Hide trial** lets you revise the setting. **OK** commits it and **Cancel** keeps your previous part.
+
 ## What the examples do
 
 | Examples | What to look for |
