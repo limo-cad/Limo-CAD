@@ -286,7 +286,7 @@
       "Radius runs from the pivot. Arc follows the turn. Chord runs straight from start to finish. Choose Pivot to fix the next hole and start again."
     ],
     "fix": "Back keeps the original pair. Click a wrong rim again to drop it. Use Top and move the panel with its heading. A blind hole or another part needs a different check.",
-    "change": "After one complete turn, a center is back where it started. Did it travel zero? Advance by 30° until the angle reads 360°.",
+    "change": "A hole center is 10 mm from the pivot. Predict its arc and chord at 360°. Step by 30° to check. If it ends where it started, did it travel zero?",
     "answer": "The chord is zero. The arc is a full circumference. A center 10 mm from the pivot travels about 62.83 mm. Check collisions and real joint limits separately.",
     "art": "measure_turn"
   },
