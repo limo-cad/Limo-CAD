@@ -324,15 +324,15 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
             p.length,
             1,
         );
-        add(
-            if matches!(state.selections[index].target, MeasurementTarget::Body) {
-                "Surface area"
-            } else {
-                "Area"
-            },
-            p.area,
-            2,
-        );
+        // Keep X, Y and Z together on the first page of a body reading.
+        // The copy command reads these same rows by index.
+        let body = matches!(state.selections[index].target, MeasurementTarget::Body);
+        if let Some(spans) = p.size.filter(|_| body) {
+            for (axis, span) in ["Size X", "Size Y", "Size Z"].into_iter().zip(spans) {
+                add(axis, Some(span), 1);
+            }
+        }
+        add(if body { "Surface area" } else { "Area" }, p.area, 2);
         add("Loop length", p.loop_length, 1);
         add("Volume", p.volume, 3);
         add("Radius", p.radius, 1);
@@ -342,7 +342,7 @@ pub(super) fn rows(state: &State, units: UnitSystem) -> Vec<Row> {
         for (position, prefix) in [
             (p.position, "Position"),
             (p.center, "Center"),
-            (p.size, "Size"),
+            (p.size.filter(|_| !body), "Size"),
         ] {
             if let Some(position) = position {
                 for (i, axis) in ["X", "Y", "Z"].iter().enumerate() {

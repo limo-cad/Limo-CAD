@@ -41,6 +41,12 @@
 
 **Let the learner object.** “The square has more room, so I want that one.” Use **New problem** before revealing the result. With Strip7, compare 12 × 5 and 8 × 8 mm along X. Let someone name two sizes that matter before doing any arithmetic. A 60 mm² gate can work when a 64 mm² gate fails. If they suggest a diagonal approach, accept the question. These checks cover only two poses. A different pose needs another check.
 
+**Now make the other answer work.** On a separate [plain board](../../../../examples/annie/independent-square.limo) open the first sketch in Design History. Keep X at 25 mm and change its Y dimension from 25 to 8 mm. Finish. Can a board with a 10 mm extrusion go through the tall gate? Ask someone to argue against your idea before checking. A learner can hold two fingers for the short span, sketch both ends or calculate the limits.
+
+Choose the body in the Browser, open Measure and read all three spans. Leave Measure open and go to **Help → Annie’s workshop → A2 → Read steps → My part**. Along X the end is now 8 × 10 mm. In the 9 × 21 gate the board clears flat. The rolled board is 1 mm too wide. **Kit part** reverses the answer. A learner who guessed “always roll” gets a chance to revise the rule.
+
+For a separate challenge choose **New problem → My part → Square gate**. “If I make the extrusion shorter, will that do it?” Let them try 7 mm on a copy. The 8 mm side still touches. Leave the square opening alone and ask what else they could change. One possible repair is 7 mm for Y too. That leaves 1 mm total both ways. Ask which part of the original job a smaller board might no longer do. Record a shown repair separately. For an independent check, give them a fresh part and the new limits. Cover the results until they have predicted and explained a pose.
+
 **Which end first?** Pick a [sliding guide](../../../../examples/annie/rounding/Inlet.limo) on a copy. Hold a small box end first. Point along the direction it will travel. Ask “Which two lengths do you still see?” Now turn the box so the long edge has to fit across the gate. Keep the opening the same. Let two people defend different choices.
 
 - Before **Six ways**, mark every pose you think can pass a 9 × 21 mm opening. For a hint, cover the dimension pointing through the gate. For **Show me**, pick X with Z across and Y up. The 8 and 20 mm spans each leave 1 mm total. Check which span blocks the other five. Leave the body still and change the camera. Should that alter your answer?

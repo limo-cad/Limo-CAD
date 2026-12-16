@@ -1483,11 +1483,10 @@ fn queue(
     )
 }
 
-// The gate no longer needs a viewport pick. Keep view controls outside
-// its panel so the user can check which end corresponds to an axis.
-pub(super) fn right_gate(world: &World, width: f32) -> Option<f32> {
+// Leave the dial available when comparing a body to the X, Y and Z readings.
+pub(super) fn right_body_panel(world: &World, width: f32) -> Option<f32> {
     let state = world.get_resource::<State>()?;
-    (state.visible && state.gate.is_some() && !state.panel_left())
+    (state.visible && gate::size(state).is_some() && !state.panel_left())
         .then(|| panel::panel_width(width))
 }
 

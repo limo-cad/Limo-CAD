@@ -1107,6 +1107,7 @@ fn read_step(
     let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
     let scanner = matches!(step, 0 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "D1b";
     let delivery = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2";
+    let parcel = delivery.then(|| delivery::trial(world, step));
     let rim =
         h >= 262. && width >= 290. && sheet(i)?.key == "B5h" && rim_search::available(step, 1);
     let cover = h >= 262. && width >= 290. && sheet(i)?.key == "B5i" && covers::available(step, 0);
@@ -1188,8 +1189,8 @@ fn read_step(
     let prompt = &STEPS[sheet(i)?.key][step];
     let message = if let Some(text) = &order {
         text
-    } else if delivery && delivery::using_measure(world) {
-        delivery::prompt(step)
+    } else if let Some(trial) = parcel {
+        delivery::prompt(world, step, prompt, trial)
     } else if guides {
         growth::message(step, world.resource::<Library>().growth, prompt)
     } else {
@@ -1242,9 +1243,9 @@ fn read_step(
         let top = bottom - 114.;
         rim_search::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
-    } else if delivery {
+    } else if let Some(trial) = parcel {
         let top = bottom - 114.;
-        delivery::paint(world, widgets, camera, [left, top, width], i, step)?;
+        delivery::paint(world, widgets, camera, [left, top, width], i, step, trial)?;
         top
     } else if scanner {
         let top = bottom - 114.;
