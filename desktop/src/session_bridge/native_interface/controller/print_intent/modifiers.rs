@@ -405,36 +405,61 @@ pub(super) fn synchronize_overlay(
     state: &mut State,
     owner: &DocumentContext,
 ) -> Result<(), String> {
-    if state.modifier_overlays.hidden {
-        return restore_overlay(world, state);
-    }
-    let mut zones: Vec<_> = state
-        .document
-        .as_ref()
-        .map(|d| {
-            d.modifiers
-                .iter()
-                .filter(|m| m.body_id.0 == state.body)
-                .cloned()
-                .collect()
-        })
-        .unwrap_or_default();
-    if state.modifier_scope {
-        if let Some(draft) = &state.modifier_draft {
-            // A broken draft must not silently show its saved pose.
-            zones.retain(|m| m.id != draft.modifier.id);
-            if state.errors.is_empty() && state.error.is_none() {
-                if let Ok(value) = draft.value(&state.draft, state.units) {
-                    zones.push(value);
+    let band = state.height_scope && !state.height_editor.profile;
+    let (zones, key) = if band {
+        let Some(heights::Band::Range {
+            start, end, plate, ..
+        }) = heights::question(state)
+        else {
+            return restore_overlay(world, state);
+        };
+        let model = native_viewport::interface_navigation_source(world).0[0];
+        let key = serde_json::to_string(&(
+            "band",
+            model,
+            state.body,
+            state.generation,
+            state.loaded_revision,
+            heights::layout(state),
+            start,
+            end,
+            plate,
+        ))
+        .map_err(|error| error.to_string())?;
+        (Vec::new(), key)
+    } else {
+        if state.modifier_overlays.hidden {
+            return restore_overlay(world, state);
+        }
+        let mut zones: Vec<_> = state
+            .document
+            .as_ref()
+            .map(|d| {
+                d.modifiers
+                    .iter()
+                    .filter(|m| m.body_id.0 == state.body)
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+        if state.modifier_scope {
+            if let Some(draft) = &state.modifier_draft {
+                // A broken draft must not silently show its saved pose.
+                zones.retain(|m| m.id != draft.modifier.id);
+                if state.errors.is_empty() && state.error.is_none() {
+                    if let Ok(value) = draft.value(&state.draft, state.units) {
+                        zones.push(value);
+                    }
                 }
             }
         }
-    }
-    if zones.is_empty() {
-        return restore_overlay(world, state);
-    }
-    let (_, camera) = native_viewport::interface_camera_snapshot(world);
-    let key=serde_json::to_string(&json!({"zones":zones,"stamp":native_viewport::interface_navigation_source(world).0,"camera":camera,"selected":state.modifier_selection,"draft":state.dirty()})).map_err(|e|e.to_string())?;
+        if zones.is_empty() {
+            return restore_overlay(world, state);
+        }
+        let (_, camera) = native_viewport::interface_camera_snapshot(world);
+        let key=serde_json::to_string(&json!({"zones":zones,"stamp":native_viewport::interface_navigation_source(world).0,"camera":camera,"selected":state.modifier_selection,"draft":state.dirty()})).map_err(|e|e.to_string())?;
+        (zones, key)
+    };
     if state.modifier_overlays.revision != Some(native_viewport::interface_preview_revision(world))
     {
         state.modifier_overlays.original = None;
@@ -450,6 +475,11 @@ pub(super) fn synchronize_overlay(
         .clone();
     let mut preview = original.as_ref().clone();
     let mut labels = vec![];
+    if band {
+        if let Some(surface) = heights::surface::overlay(world, state) {
+            preview.triangles.push(surface);
+        }
+    }
     for modifier in zones {
         let (vertices, edges) = primitive(&modifier.primitive);
         let local = Transform::from_translation(Vec3::from_array(

@@ -1878,6 +1878,51 @@
       "observation": "Some of this zone crosses the bore. The farthest point goes {distance} mm past the rim.",
       "action": "Trace the rim. Did you want a patch or a ring?"
     },
+    "band_top": {
+      "title": "Right at the top",
+      "observation": "From the {origin}, {start} to {end} mm covers the top {depth} mm.",
+      "action": "Which faces meet that band? Orbit to see the far side."
+    },
+    "band_inside": {
+      "title": "Room above",
+      "observation": "The band ends at {end} mm from the {origin}. There’s {gap} mm above it.",
+      "action": "Want the same depth at the top? Try {depth} mm in Depth from top."
+    },
+    "band_shared": {
+      "title": "Different tops",
+      "observation": "The band runs from {start} to {end} mm from the {origin}. The copies end at different heights.",
+      "action": "Which copy reaches higher? Check the layout before you change them all."
+    },
+    "band_turn": {
+      "title": "Which way is up?",
+      "observation": "Print Z follows the layout. Orbit moves your eye.",
+      "action": "Would the same heights reach the same feature if you laid the part on its side?"
+    },
+    "band_walls": {
+      "title": "Check the paths",
+      "observation": "This band asks for {count} walls. Look near {mid} mm from the {origin}.",
+      "action": "Compare that layer with the band on and off. Can the paths fit?"
+    },
+    "band_paths": {
+      "title": "Inside the stripe",
+      "observation": "Try a slice near {mid} mm from the {origin}.",
+      "action": "Look for material there. Then compare that layer with the band on and off."
+    },
+    "band_fix": {
+      "title": "Check the band",
+      "observation": "{reason}",
+      "action": "Where’s zero? Check the layout and the two ends before applying."
+    },
+    "band_off": {
+      "title": "This band is off",
+      "observation": "These heights won’t request a change while the band is off.",
+      "action": "Check Enabled just below the name. Discard returns to the saved version."
+    },
+    "band_retry": {
+      "title": "Before slicing",
+      "observation": "I can’t see an active, usable band here.",
+      "action": "Check Setup and Band. Try Ask here again after your change."
+    },
     "zone_ring": {
       "title": "All the way around",
       "observation": "The cylinder shares the hole’s axis. Its radius reaches {distance} mm past the rim.",
@@ -2530,6 +2575,15 @@
     "zone_air": "curious",
     "zone_touch": "question",
     "zone_patch": "encourage",
+    "band_top": "encourage",
+    "band_inside": "curious",
+    "band_shared": "curious",
+    "band_turn": "question",
+    "band_walls": "curious",
+    "band_paths": "question",
+    "band_fix": "question",
+    "band_off": "rest",
+    "band_retry": "curious",
     "zone_ring": "curious",
     "zone_off": "rest",
     "zone_shift": "question",

@@ -7,6 +7,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 mod heights;
 mod modifiers;
 mod panel;
+pub(super) use heights::Band;
 pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
 mod tests;
@@ -1078,11 +1079,25 @@ pub(super) fn synchronize(
     Ok(())
 }
 
+pub(super) fn band_question(world: &World, owner: &DocumentContext, revision: u64) -> Option<Band> {
+    let state = current_print(world, owner, revision)?;
+    heights::question(state)
+}
+
 pub(super) fn zone_question(
     world: &World,
     owner: &DocumentContext,
     revision: u64,
 ) -> Option<Reading> {
+    let state = current_print(world, owner, revision)?;
+    modifiers::zone_geometry::read(world, state)
+}
+
+fn current_print<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a State> {
     let state = world.get_resource::<State>()?;
     if !state.visible
         || state.owner.as_ref() != Some(owner)
@@ -1093,13 +1108,16 @@ pub(super) fn zone_question(
     {
         return None;
     }
-    modifiers::zone_geometry::read(world, state)
+    Some(state)
 }
 
 // A draft may move without advancing the saved document revision.
 // This comparison stays local and is never included in the prompt.
 pub(super) fn zone_focus(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    if state.height_scope && !state.height_editor.profile {
+        return heights::focus(state);
+    }
     let zone = modifiers::zone_geometry::value(state)?;
     serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
 }
@@ -1174,9 +1192,9 @@ pub(crate) fn docked(world: &World) -> bool {
 }
 
 pub(crate) fn local_zone_active(world: &World) -> bool {
-    world
-        .get_resource::<State>()
-        .is_some_and(|s| s.visible && s.modifier_scope)
+    world.get_resource::<State>().is_some_and(|s| {
+        s.visible && (s.modifier_scope || (s.height_scope && !s.height_editor.profile))
+    })
 }
 
 pub(crate) fn caption(world: &World) -> Option<String> {
