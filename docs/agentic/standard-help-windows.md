@@ -208,6 +208,8 @@ Search **mix the parts** or **gap rule**. After **Check gaps** on a single openi
 
 On a 6.30 mm opening with a 6 mm pin and ±0.10 on each diameter, try 0.20 through 0.40. Increasing the trial pin to 6.10 changes the gap range from 0.10–0.50 to 0–0.40. Lowering it to 5.90 gives 0.20–0.60. Both ranges are too wide. Return to **Pin gap**. With ±0.05 on each diameter, 6.10 is still too tight. A 6 mm pin now meets both limits exactly. This checks sizes only. A blind hole may still be too shallow.
 
+**Hold the pin and try a different opening.** After **Compare**, choose **Size hole**. The trial pin and its variation stay fixed. The CAD row uses the selected opening with the original hole tolerance. The Trial row uses the two fields on this page. Compare both with the same total gap limits. To see why a diameter change can fail, open [Inlet](../../examples/annie/rounding/Inlet.limo), measure the 7.35 mm inside rim and try a 7 mm pin with hole ±0.20 and pin ±0.10 mm. Set Least to 0.10 and Most to 0.60. **Try hole** at 7.40 mm. The tight gap reaches 0.10, but the loose gap grows to 0.70. Try 7.35 with ±0.15 instead. Check whether your process can hold that variation before accepting it. **Back** returns to the pin comparison. **History** traces the measured solid. No trial changes it.
+
 ### Ask about this measurement
 
 Use the book beside the arrow on **Measure**. Start with no picks for precision and units. Pick one round edge for rim Help, two round edges for two pins or two corners for distance along an axis. Inside **Pin gap**, the book follows **Gap rule**, **Depth**, **Swaps** and **Real parts**. A round edge can belong to a post. The article explains what to check, and the tool checks the geometry.

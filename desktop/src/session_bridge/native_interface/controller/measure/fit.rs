@@ -220,9 +220,29 @@ struct Rule {
     open: bool,
     fields: [String; 3],
     checked: bool,
+    hole: Option<HoleTrial>,
     depth: bool,
     length: String,
     tried: bool,
+}
+
+/// Scratch dimensions for the other half of a fit. Keep the pin and the
+/// two limits from the comparison. Never replace the measured diameter.
+struct HoleTrial {
+    fields: [String; 2],
+    checked: bool,
+}
+
+impl HoleTrial {
+    fn check(&self, original: &Comparison, pin_tol: f64) -> Result<Comparison, &'static str> {
+        let [hole, tol] = self.fields.each_ref().map(|s| dimension(s));
+        let hole = hole
+            .filter(|d| *d > 0.)
+            .ok_or("Enter a positive hole diameter in mm.")?;
+        let pin = original.proposed.nominal.pin;
+        let gaps = Gaps::for_hole(hole, [Some(pin), tol, Some(pin_tol)])?;
+        Ok(Comparison::new(original.low, original.high, gaps))
+    }
 }
 
 struct Comparison {
@@ -234,6 +254,53 @@ struct Comparison {
 }
 
 impl Comparison {
+    fn misses(&self) -> (bool, bool) {
+        (
+            self.proposed.small.gap() + self.eps < self.low,
+            self.proposed.large.gap() - self.eps > self.high,
+        )
+    }
+
+    fn verdict(&self) -> &'static str {
+        match self.misses() {
+            (true, true) => "Misses both ends",
+            (true, false) => "Too tight at the low end",
+            (false, true) => "Too loose at the high end",
+            _ => "Trial meets both limits",
+        }
+    }
+
+    fn hole_answer(&self, measured: &Comparison, pin_tol: f64) -> String {
+        let half = (self.high - self.low) * 0.5;
+        let center = self.proposed.nominal.pin + self.low + half;
+        let range = |g: &Gaps| format!("{} … {}", number(g.small.gap()), number(g.large.gap()));
+        let tip = if pin_tol > half + self.eps {
+            "Even an exact hole fails. The pin alone varies too much. Can you sort the pins?".into()
+        } else if self.spread > half + self.eps {
+            format!(
+                "No diameter works at this ±. Try Ø {} with hole ±{} mm. Check real parts.",
+                number(center),
+                number((half - pin_tol).max(0.))
+            )
+        } else if self.misses() != (false, false) {
+            format!(
+                "Keep both ± values. Predict both gaps at Ø {} mm, then try it.",
+                number(center)
+            )
+        } else if self.proposed.small.gap() <= self.eps {
+            "Zero room can meet the rule. Will the pin slide? Check the least gap.".into()
+        } else {
+            "Size check only. Check depth and measure real pairs. History shows the original."
+                .into()
+        };
+        format!(
+            "{}\nTotal gap (mm)\nCAD     {}\nTrial     {}\n{tip}",
+            self.verdict(),
+            range(&measured.proposed),
+            range(&self.proposed)
+        )
+    }
+
     fn check(study: &Study) -> Result<Self, &'static str> {
         let [low, high, pin] = study.rule.fields.each_ref().map(|s| dimension(s));
         let low = low.ok_or("Enter the least total gap in mm.")?;
@@ -243,33 +310,30 @@ impl Comparison {
         }
         let [_, hole_tol, pin_tol] = study.inputs();
         let proposed = study.pairs([pin, hole_tol, pin_tol])?;
+        Ok(Self::new(low, high, proposed))
+    }
+
+    fn new(low: f64, high: f64, proposed: Gaps) -> Self {
         let spread = (proposed.large.gap() - proposed.small.gap()) * 0.5;
         // Compare the unrounded differences. Equal endpoints count even
         // when subtracting two diameters lost a few low bits.
         let eps = 8. * f64::EPSILON * proposed.large.hole.max(proposed.small.pin);
-        Ok(Self {
+        Self {
             low,
             high,
             proposed,
             spread,
             eps,
-        })
+        }
     }
 
     fn explain(&self, baseline: &Gaps, target: Target) -> String {
         let range = |g: &Gaps| format!("{} … {}", number(g.small.gap()), number(g.large.gap()));
-        let tight = self.proposed.small.gap() + self.eps < self.low;
-        let loose = self.proposed.large.gap() - self.eps > self.high;
-        let verdict = match (tight, loose) {
-            (true, true) => "Misses both ends",
-            (true, false) => "Too tight at the low end",
-            (false, true) => "Too loose at the high end",
-            _ => "Trial meets both limits",
-        };
+        let verdict = self.verdict();
         let total = (self.high - self.low) / 2.;
         let goal = self.proposed.nominal.hole - (self.low + total);
         let pin_tol = self.proposed.nominal.pin - self.proposed.large.pin;
-        let tip = if !tight && !loose {
+        let tip = if self.misses() == (false, false) {
             match target {
                 Target::One {
                     path: Channel::Floor(d),
@@ -321,6 +385,17 @@ pub(in super::super) fn example_pin(width: f64) -> f64 {
     }
 }
 
+/// Extreme pairs behind the current readout. A rule is only known
+/// after the designer supplies both limits and checks the trial.
+pub(crate) struct FitRange {
+    pub tight: [f64; 3],
+    pub loose: [f64; 3],
+    pub limits: Option<[f64; 2]>,
+    pub misses: (bool, bool),
+    pub too_wide: bool,
+    pub hole_trial: bool,
+}
+
 pub(crate) struct PinSection {
     pub pin: f64,
     pub gap: f64,
@@ -361,11 +436,59 @@ impl Study {
         })
     }
 
+    pub(super) fn fit_range(&self) -> Option<FitRange> {
+        if !self.revealed || self.rule.depth || self.bench.open() || self.post.open {
+            return None;
+        }
+        let checked = if self.rule.hole.as_ref().is_some_and(|h| h.checked) {
+            Some(self.hole_check().ok()?.1)
+        } else if self.rule.hole.is_some() {
+            return None;
+        } else if self.rule.open {
+            if !self.rule.checked {
+                return None;
+            }
+            Some(Comparison::check(self).ok()?)
+        } else {
+            None
+        };
+        let baseline = self.gaps().ok()?;
+        let gaps = checked.as_ref().map_or(&baseline, |c| &c.proposed);
+        let values = |p: &Pair| [p.hole, p.pin, p.gap()];
+        Some(FitRange {
+            tight: values(&gaps.small),
+            loose: values(&gaps.large),
+            limits: checked.as_ref().map(|c| [c.low, c.high]),
+            misses: checked.as_ref().map_or((false, false), Comparison::misses),
+            too_wide: checked
+                .as_ref()
+                .is_some_and(|c| c.spread > (c.high - c.low) * 0.5 + c.eps),
+            hole_trial: self.rule.hole.is_some(),
+        })
+    }
+
     pub(super) fn trace_ready(&self) -> bool {
-        (self.rule.depth && self.rule.tried) || self.post_margin().is_some()
+        (self.rule.depth && self.rule.tried)
+            || self.post_margin().is_some()
+            || self.rule.hole.as_ref().is_some_and(|h| h.checked)
+    }
+
+    fn hole_check(&self) -> Result<(Comparison, Comparison, f64), &'static str> {
+        let original = Comparison::check(self)?;
+        let pin_tol = self.inputs()[2].ok_or("Check the pin tolerance.")?;
+        let trial = self.rule.hole.as_ref().ok_or("Choose Size hole first.")?;
+        let proposed = trial.check(&original, pin_tol)?;
+        Ok((original, proposed, pin_tol))
     }
 
     fn rule_answer(&self) -> String {
+        if let Some(hole) = &self.rule.hole {
+            return match self.hole_check() {
+                Err(reason) => reason.into(),
+                Ok((original, trial, tol)) if hole.checked => trial.hole_answer(&original, tol),
+                Ok(_) => "Keep the pin. Change the hole diameter or its ± value. Which one moves both gaps together?\n\nThis trial leaves the part alone.".into(),
+            };
+        }
         match (Comparison::check(self), self.gaps()) {
             (Err(problem), _) => format!("{problem}\nTry 0.20 and 0.40 mm. Both ends count."),
             (Ok(check), Ok(start)) if self.rule.checked => check.explain(&start, self.target),
@@ -401,6 +524,7 @@ impl Study {
     pub(super) fn back_to_gap(&mut self) -> bool {
         std::mem::take(&mut self.post.open)
             || std::mem::take(&mut self.rule.depth)
+            || self.rule.hole.take().is_some()
             || std::mem::take(&mut self.rule.open)
             || self.bench.back()
     }
@@ -426,6 +550,8 @@ impl Study {
             "Post XY"
         } else if self.rule.depth {
             "Depth"
+        } else if self.rule.hole.is_some() {
+            "Size hole"
         } else if self.rule.open {
             "Gap rule"
         } else if self.bench.open() {
@@ -684,6 +810,40 @@ pub(super) fn act(
             state.overlay_key = None;
             return Ok(json!({"handled":true,"read_only":true}));
         }
+        if study.rule.open
+            && !study.rule.depth
+            && command == Command::SizeHole
+            && active
+            && study.rule.checked
+        {
+            if study.rule.hole.take().is_none() {
+                let diameter = Comparison::check(study)?.proposed.nominal.hole;
+                study.rule.hole = Some(HoleTrial {
+                    fields: [number(diameter), study.fields[1].clone()],
+                    checked: false,
+                });
+            }
+            state.generation = state.generation.saturating_add(1);
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
+        if study.rule.hole.is_some() {
+            let ready = study.hole_check().is_ok();
+            let h = study.rule.hole.as_mut().ok_or("Open Size hole first.")?;
+            match (command, input) {
+                (Command::Allowance(i @ 0..=1), ControlInput::SetValue(value)) => {
+                    h.fields[i].clone_from(value);
+                    h.checked = false;
+                }
+                (Command::Allowance(0..=1), ControlInput::Key(k))
+                    if k == &KeyChord::plain("Enter") =>
+                {
+                    h.checked = ready
+                }
+                (Command::CheckGap, _) if active && ready => h.checked = !h.checked,
+                _ => return Err("Back to Gap rule to change the pin or limits.".into()),
+            }
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
         if study.rule.open && command == Command::Reach && active {
             study.rule.depth = !study.rule.depth;
             state.generation = state.generation.saturating_add(1);
@@ -801,6 +961,8 @@ pub(super) fn paint(
     };
     let row = |top, height| chrome::rect(x + 10., y + top, w - 20., height);
     let rule = study.rule.open;
+    let hole = study.rule.hole.as_ref();
+    let size_button = rule && study.rule.checked && hole.is_none();
     let compare = study.two() && study.revealed;
     let swap = !rule
         && study.revealed
@@ -822,16 +984,24 @@ pub(super) fn paint(
         "measure-pin-back",
         InterfaceControl::button(
             "solid/measure",
-            if rule {
+            if hole.is_some() {
+                "Back to Gap rule"
+            } else if rule {
                 "Back to Pin gap"
             } else {
                 "Back to measurement"
             },
         ),
-        Some(if rule { "Pin gap" } else { "Back" }),
+        Some(if rule && hole.is_none() {
+            "Pin gap"
+        } else {
+            "Back"
+        }),
         NativeCommand::Measure(
             state.generation,
-            if rule {
+            if hole.is_some() {
+                Command::SizeHole
+            } else if rule {
                 Command::Rule
             } else {
                 Command::BackToMeasure
@@ -932,7 +1102,32 @@ pub(super) fn paint(
     } else {
         description
     };
-    let (title, description) = if rule {
+    if size_button {
+        let e = widgets.button(
+            world,
+            camera,
+            "size-hole",
+            InterfaceControl::button("solid/measure", "Size the hole for this trial pin"),
+            Some("Size hole"),
+            NativeCommand::Measure(state.generation, Command::SizeHole),
+            box_at(w - 84., 37., 74., 24.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    }
+    let (title, description) = if hole.is_some() {
+        let [least, most, pin] = &study.rule.fields;
+        (
+            format!("Keep pin Ø {} ±{} mm", pin.trim(), study.fields[2].trim()),
+            format!("Gap {} to {} mm · ends count", least.trim(), most.trim()),
+        )
+    } else if size_button {
+        (
+            title,
+            format!("Start pin Ø {} mm · total gap", study.fields[0].trim()),
+        )
+    } else if rule {
         (
             format!("{} · pin Ø {}", title, study.fields[0].trim()),
             "Total gap (mm) · ends count".to_owned(),
@@ -944,13 +1139,13 @@ pub(super) fn paint(
         world,
         camera,
         "pin-rim",
-        if offer_rule || ideas || starter.is_some() {
+        if offer_rule || size_button || ideas || starter.is_some() {
             chrome::rect(x + 10., y + 41., w - 98., 19.)
         } else {
             row(41., 19.)
         },
         &title,
-        if offer_rule { 11.5 } else { 12. },
+        if offer_rule || size_button { 11.5 } else { 12. },
         MEASURE_CONTENT,
     );
     widgets.text(
@@ -968,26 +1163,38 @@ pub(super) fn paint(
     );
     let start = if offer_post { 92. } else { 83. };
     let spacing = if h < 350. { 28. } else { 32. };
-    let labels = if rule {
-        [
+    let labels: &[(&str, &str)] = if hole.is_some() {
+        &[
+            ("Trial hole diameter in millimeters", "Hole Ø (mm)"),
+            ("Trial hole tolerance in millimeters", "Hole ± (mm)"),
+        ]
+    } else if rule {
+        &[
             ("Minimum total gap in millimeters", "Least (mm)"),
             ("Maximum total gap in millimeters", "Most (mm)"),
             ("Trial pin diameter in millimeters", "Try Ø (mm)"),
         ]
     } else if study.two() {
-        [
+        &[
             ("Pin diameter in millimeters", "Pin Ø (mm)"),
             ("Pin center spacing in millimeters", "Spacing (mm)"),
             ("Required side gap in millimeters", "Side gap (mm)"),
         ]
     } else {
-        [
+        &[
             ("Pin diameter in millimeters", "Pin Ø (mm)"),
             ("Hole diameter tolerance in millimeters", "Hole ± (mm)"),
             ("Pin diameter tolerance in millimeters", "Pin ± (mm)"),
         ]
     };
-    for (index, (label, caption)) in labels.into_iter().enumerate() {
+    let fields: &[String] = if let Some(hole) = hole {
+        &hole.fields
+    } else if rule {
+        &study.rule.fields
+    } else {
+        &study.fields
+    };
+    for (index, &(label, caption)) in labels.iter().enumerate() {
         let top = start + index as f32 * spacing;
         widgets.text(
             world,
@@ -1000,12 +1207,7 @@ pub(super) fn paint(
         );
         let mut control = InterfaceControl::button("solid/measure", label);
         control.field = ControlField::Text {
-            value: (if rule {
-                &study.rule.fields
-            } else {
-                &study.fields
-            })[index]
-                .clone(),
+            value: fields[index].clone(),
             read_only: false,
             selection: None,
         };
@@ -1054,7 +1256,20 @@ pub(super) fn paint(
         )?;
         interface_shell::caption_size(world, e, 12.);
     }
-    if rule {
+    if hole.is_some_and(|h| h.checked) {
+        let e = widgets.button(
+            world,
+            camera,
+            "hole-history",
+            InterfaceControl::button("solid/measure", "Trace the measured body in Design History"),
+            Some("History"),
+            NativeCommand::Measure(state.generation, Command::BodyHistory),
+            box_at(14. + button_width, h - 39., button_width, 28.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    } else if rule && hole.is_none() {
         let e = widgets.button(
             world,
             camera,
@@ -1068,7 +1283,13 @@ pub(super) fn paint(
         )?;
         interface_shell::caption_size(world, e, 12.);
     }
-    let label = if rule {
+    let label = if let Some(hole) = hole {
+        if hole.checked {
+            "Hide result"
+        } else {
+            "Try hole"
+        }
+    } else if rule {
         if study.rule.checked {
             "Hide result"
         } else {
@@ -1086,7 +1307,9 @@ pub(super) fn paint(
         "Check gaps"
     };
     let mut reveal = InterfaceControl::button("solid/measure", label);
-    reveal.disabled = if rule {
+    reveal.disabled = if hole.is_some() {
+        study.hole_check().is_err()
+    } else if rule {
         Comparison::check(study).is_err()
     } else {
         !study.ready()
@@ -1097,7 +1320,9 @@ pub(super) fn paint(
         "pin-check",
         reveal,
         Some(
-            if (compare || swap || (rule && study.rule.checked)) && w < 285. {
+            if (compare || swap || (rule && hole.map_or(study.rule.checked, |h| h.checked)))
+                && w < 285.
+            {
                 "Hide"
             } else {
                 label
@@ -1111,7 +1336,7 @@ pub(super) fn paint(
     if rule {
         interface_shell::caption_size(world, check, 11.);
     }
-    let top = start + 4. + spacing * 3.;
+    let top = start + 4. + spacing * labels.len() as f32;
     if rule {
         widgets.text(
             world,
