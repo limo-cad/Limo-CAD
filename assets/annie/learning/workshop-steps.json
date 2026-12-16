@@ -83,7 +83,7 @@
     "I’d order a stiff 4 mm link. Would you? Ask for a view or try a link. Its far hole has to land on the dot.",
     "Open StepStand. Choose Top → Measure → Vertices. At the bottom of the picture, pick the two corners on either side of the gap. Try Plan, then Link.",
     "Pin one end. Swing the link from Flat to Up. Where is the far hole closest to the dot? Trace its path with your finger.",
-    "The hole traces a circle. Aiming at the dot gets it closest. With 4 mm across and 3 mm up, I need 5 mm between holes. Could the link hit a pad?",
+    "The hole traces a circle. Aiming at the dot gets it closest. StepStand needs 5 mm between holes. Would the same link reach on Pier? Check both corners before ordering.",
     "Would you order the same link twice? Predict for each post pair. Try East and West. In CAD, pick the bottom inside corners of the two top faces in Top.",
     "East is level. Its 20 mm link reaches. West rises 15 mm and needs 25 mm. Would either paper piece work on HighPad? Check the two corners across its gap."
   ],
@@ -155,7 +155,7 @@
     "Lower a level cover onto both pads. The left top is at 5 mm, the right at 8. Which cover touches both at once? Point first. Then try A and B.",
     "Open StepStand. Choose Top, then Measure → Faces. Pick the two pad tops. Use the arrow to move Measure if it covers one. Try History.",
     "Try tracing the shortest line with one finger. Now move the other finger straight up. Which motion matches the step under a cover?",
-    "A touches on the left and leaves 2 mm of air on the right. B touches both. The shortest line slants 4 across and 3 up. It measures 5.",
+    "A leaves 2 mm of air on the right. B touches both pads. Try Pier. Both stands are 8 mm tall. Could you need a third cover?",
     "Now the right pad rises to 10 mm. The left stays at 5. Pick a cover before lowering it. What floats if you choose the other one?",
     "A touches both. B floats 2 mm on the left. Open Fixed lip or Spacer. Change Extrude2 from 3 to 5 mm. What could you keep if the stand changes?"
   ],

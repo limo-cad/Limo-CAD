@@ -1542,7 +1542,15 @@ fn open_saved_copy(
                     prepared.project_load_snapshot(&snapshot),
                 )?;
                 let title = prepared.document_name();
-                let name = format!("{prefix} · {}", title.chars().take(72).collect::<String>());
+                let label = if title == "Untitled" {
+                    path.file_stem()
+                        .and_then(|s| s.to_str())
+                        .filter(|s| !s.trim().is_empty())
+                        .unwrap_or(&title)
+                } else {
+                    &title
+                };
+                let name = format!("{prefix} · {}", label.chars().take(72).collect::<String>());
                 super::annie_creative::call(
                     &prepared,
                     "cad_set_document_name",

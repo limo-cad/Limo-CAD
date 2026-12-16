@@ -256,14 +256,7 @@ pub(crate) fn reduce(
             }
             Command::MeasureStepSample => {
                 let edge_id = report.edge.ok_or("Choose an edge in Measure.")?;
-                return measure::inspect(
-                    world,
-                    engine,
-                    bridge,
-                    &key.owner,
-                    body,
-                    limo_cad_occt::measurement::MeasurementTarget::Edge { edge_id },
-                );
+                return measure::inspect_edge(world, engine, bridge, &key.owner, body, edge_id);
             }
             _ => return Err("Finish the STEP check first.".into()),
         }
