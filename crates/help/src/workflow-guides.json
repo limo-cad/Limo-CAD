@@ -923,17 +923,18 @@
   {
     "id": "startup",
     "group": "Everyday",
-    "title": "Start and recover work",
-    "goal": "Resume the right version of a design.",
+    "title": "Open saved copy",
+    "goal": "Compare the file on disk with unfinished work without giving up either version.",
+    "questions": ["compare last save", "unsaved changes", "recover a project", "start and recover work", "where is autosave", "what changed since I saved", "see both versions"],
     "steps": [
-      "At launch, check which document and revision are active. Read any recovery message before dismissing it.",
-      "If a recovery copy is offered, compare its history with the last saved file. Save recovered work under a separate name.",
-      "Reopen the separate copy and find your last intended edit before deciding which version to continue."
+      "Start on a tab with a saved file. Before saving again, pick one size you changed. Predict what Measure will say in each version.",
+      "Choose File → Open saved copy. A new Copy tab reads the file on disk. Your first tab keeps its edits. Someone else may have saved that file too.",
+      "Measure the same edge in each tab. Check the feature that sets its size in Design History. To keep a version separately, use Save As with a new name."
     ],
-    "fix": "If launch fails, record the message and runtime path. Keep the project and recovery files intact for diagnosis.",
-    "change": "Two tabs have similar names. Which recent edit could identify the newer design?",
+    "fix": "Dimmed? This tab needs a file first. If the file moved, keep the tab open and save your work elsewhere. This cannot recover edits that never reached disk.",
+    "change": "Both tabs have three steps and a Hole1. Which one would you send for a 6.3 mm opening?",
     "art": "recover",
-    "answer": "Look for a specific new feature and measure its changed size. A filename alone cannot identify the revision."
+    "answer": "Measure the circular edge in both. A change from 6.3 to 7.5 mm can leave the same three steps. If both rims match, check the depth too."
   },
   {
     "id": "files_new",

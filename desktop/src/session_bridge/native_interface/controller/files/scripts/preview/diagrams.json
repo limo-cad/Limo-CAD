@@ -698,10 +698,16 @@
     "caption": "Shared volume differs from contact"
   },
   "recover": {
-    "base": "M32 22H119L131 34V104H32ZM185 22H272L284 34V104H185Z",
-    "pick": "M46 46h63M46 62h48M46 78h63",
-    "result": "M197 46h63M197 62h48M197 78h63M197 93h44",
-    "caption": "Look for the last intended change"
+    "base": "M14 16H140V100H14ZM180 16H306V100H180ZM28 112H52M65 112H89M102 112H126M194 112H218M231 112H255M268 112H292",
+    "pick": "M61.25 58a15.75 15.75 0 1 0 31.5 0a15.75 15.75 0 1 0 -31.5 0M61.25 58h31.5",
+    "result": "M224.25 58a18.75 18.75 0 1 0 37.5 0a18.75 18.75 0 1 0 -37.5 0M224.25 58h37.5",
+    "caption": "Three steps each · check the hole size",
+    "change": {
+      "base": "M14 42H61.25V82H14ZM92.75 42H140V82H92.75ZM180 42H227.25V57H258.75V42H306V82H180Z",
+      "pick": "M77 24V101M69 93L77 101L85 93",
+      "result": "M243 24V57M235 49L243 57L251 49M227.25 57H258.75",
+      "caption": "The same rim can hide a floor"
+    }
   },
   "tabs": {
     "base": "M50 22H270V106H50ZM50 49H270M154 22V49",

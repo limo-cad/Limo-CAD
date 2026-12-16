@@ -98,7 +98,7 @@ fn file_menu_targets_survive_reflow_without_rebinding_commands() {
         synchronize(world, &services, &fixture.owner(), w, h).unwrap();
         let mut boxes = Vec::new();
         let mut items = Vec::new();
-        for i in 0..19 {
+        for i in 0..FileMenuLayout::COUNT {
             let id = entity(world, &format!("file-item-{i}"));
             let node = world.get::<Node>(id).unwrap();
             let (Val::Px(x), Val::Px(y), Val::Px(width), Val::Px(height)) =
@@ -151,10 +151,10 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
         "new",
         "file-item-0",
         "file-item-4",
-        "file-item-13",
         "file-item-14",
         "file-item-15",
-        "file-item-17",
+        "file-item-16",
+        "file-item-18",
     ]
     .into_iter()
     .map(|key| {
@@ -187,10 +187,10 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
             ("new", "topbar.newDesign"),
             ("file-item-0", "file.open"),
             ("file-item-4", "file.rename"),
-            ("file-item-13", "file.exportDrawingDxf"),
-            ("file-item-14", "file.exportDrawingSvg"),
-            ("file-item-15", "file.exportDrawingPdf"),
-            ("file-item-17", "topbar.settings"),
+            ("file-item-14", "file.exportDrawingDxf"),
+            ("file-item-15", "file.exportDrawingSvg"),
+            ("file-item-16", "file.exportDrawingPdf"),
+            ("file-item-18", "topbar.settings"),
             ("file-backdrop", "file.closeMenu"),
         ] {
             assert_eq!(

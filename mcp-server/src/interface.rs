@@ -12,6 +12,7 @@ pub fn with_file_options(mut schema: Value) -> Value {
             [
                 "new",
                 "close",
+                "open_saved_copy",
                 "import_step",
                 "export_step",
                 "export_3mf",

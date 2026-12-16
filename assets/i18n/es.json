@@ -151,6 +151,8 @@
     "cancel": "Cancelar",
     "discard": "No guardar",
     "saveAs": "Guardar como…",
+    "savedCopy": "Abrir copia guardada",
+    "savedCopyName": "Copia",
     "rename": "Renombrar proyecto…",
     "renamePrompt": "Nombre del proyecto",
     "renameHint": "Haga doble clic para renombrar el proyecto",
