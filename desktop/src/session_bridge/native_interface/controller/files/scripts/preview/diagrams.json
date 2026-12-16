@@ -225,13 +225,13 @@
     "base": "M32 9H116V65H32ZM32 90H116V118H32ZM153 37H173M166 30L173 37L166 44",
     "pick": "M203 9H287V65H203Z",
     "result": "M203 104H287V118H203ZM152 104H173M166 97L173 104L166 111M293 104H299V118H293",
-    "caption": "Only the front shows the smaller Z",
+    "caption": "Front shows the smaller Z · Top stays the same",
     "change": {
       "base": "M32 9H116V65H32ZM32 90H116V118H32ZM153 37H173M166 30L173 37L166 44",
       "pick": "M203 90H287V118H203Z",
       "result": "M203 37H287V65H203ZM293 37H299V65H293",
       "predict": "The depth changes. Which view shows it?",
-      "caption": "Only the top shows the smaller Y"
+      "caption": "Top shows the smaller Y · Front stays the same"
     }
   },
   "history_projection": {
