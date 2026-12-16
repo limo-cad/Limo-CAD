@@ -49,10 +49,19 @@ pub(super) struct Mode {
     drafts: HashMap<String, Draft>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq)]
 pub(super) enum Kind {
     Solid,
-    Clearance(u64),
+    Clearance {
+        body: u64,
+        cut: bool,
+        span: f64,
+    },
+    Compare {
+        pass: u64,
+        movement: bool,
+        recess: bool,
+    },
     Drive,
     Cam,
 }
@@ -629,7 +638,7 @@ pub(super) fn draft(
                 action: idea.next_check.into(),
                 body_id: match idea.kind {
                     Kind::Drive => None,
-                    Kind::Clearance(changed) => Some(changed),
+                    Kind::Clearance { body, .. } => Some(body),
                     _ => body_id,
                 },
                 lesson: None,

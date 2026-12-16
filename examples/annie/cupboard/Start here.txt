@@ -78,7 +78,8 @@ Point to something you could move. Point to something you could cut.
 Which part would you leave alone? Sketch a third idea if you prefer.
 In Find a tool, search for Move a part or cut a recess.
 With Annie on, use Whole pair > Gap ideas on the original two bodies.
-Keep body 1. Try 1 mm. Open each idea and save it under a different name.
+Keep body 1. Try 1 mm. Compare outside sizes. Choose Open cut or Open move.
+Use Back to source for the other. Save each copy under a different name.
                     Outside depth    Least space    What might fail?
 My prediction       _____________    ___________    _________________
 Move                _____________    ___________    _________________

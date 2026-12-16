@@ -21,7 +21,7 @@ impl Order {
         let gap =
             coordinate(&self.text, units).map_err(|_| "Enter a length, for example 0.5 mm.")?;
         if !gap.is_finite() || gap < 0.001 {
-            return Err("Enter a positive gap of at least 0.001 mm.");
+            return Err("Use 0.001 mm or more.");
         }
         if gap <= now + 1e-7 {
             return Err("This pair already has that much space. Try a larger goal.");
@@ -170,11 +170,17 @@ pub(super) fn paint(
         field,
         None,
         NativeCommand::SectionReview(generation, Command::Room(Action::Gap)),
-        chrome::rect(left + 57., y + 91., width - 121., 27.),
+        Node {
+            border: UiRect::all(px(1.)),
+            border_radius: BorderRadius::all(px(5.)),
+            padding: UiRect::horizontal(px(4.)),
+            align_items: AlignItems::Center,
+            ..chrome::rect(left + 57., y + 91., width - 122., 27.)
+        },
         None,
         z,
     )?;
-    let explanation=format!("Move body {} along {axis} or cut a recess? Predict the outside size. Open Ideas to compare the copies.",b.0);
+    let explanation=format!("Move body {} along {axis} or cut a recess? Predict the outside size. Compare the checked copies before you choose.",b.0);
     let info = match request {
         Ok(_) => explanation.as_str(),
         Err(message) => message,
