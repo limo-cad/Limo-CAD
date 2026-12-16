@@ -109,6 +109,13 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::PrintIntent(_, Print::Info | Print::Apply) => "print_prep",
         N::Presentation(Present::Configure | Present::Show | Present::Step) => "present",
         N::Drawing(D::Annotation(_, draw::Command::Tool(tool))) => drawing(*tool),
+        N::Drawing(D::Annotation(
+            _,
+            draw::Command::TrySize
+            | draw::Command::TryExample
+            | draw::Command::TrialDiameter(_)
+            | draw::Command::TryMate(_),
+        )) => "drawing_mates",
         N::Drawing(D::AutoLayout) => "drawing_auto_layout",
         N::Drawing(D::Sheet | D::SheetChoice) => "drawing_sheet",
         N::Drawing(D::ViewChoice) => "drawing_projected_view",

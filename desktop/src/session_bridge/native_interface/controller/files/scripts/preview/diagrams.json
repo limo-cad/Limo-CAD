@@ -653,6 +653,21 @@
     "result": "M105 66H213M105 58v16M213 58v16M116 47H202",
     "caption": "Compare a known span on the page"
   },
+  "drawing_mates": {
+    "start": "Hole widths · sheet above, draft below",
+    "compare": "The same pin · check both left ends",
+    "base": "M100 22H220V48H100ZM40 80H280V106H40ZM160 19V51M160 77V109",
+    "pick": "M70 11V59M64 11H76M70 69V117M64 69H76",
+    "result": "M70 55H100M70 50V60M100 50V60M40 113H70M40 108V118M70 108V118",
+    "caption": "Sheet leaves a gap · draft can overlap",
+    "change": {
+      "base": "M40 22H280V48H40ZM100 80H220V106H100ZM160 19V51M160 77V109",
+      "pick": "M250 11V59M244 11H256M250 69V117M244 69H256",
+      "result": "M250 55H280M250 50V60M280 50V60M220 113H250M220 108V118M250 108V118",
+      "predict": "Cover opening · which end matters now?",
+      "caption": "Wheel widths · only the draft always has space"
+    }
+  },
   "drawing_slide": {
     "start": "Front · find the middle of the narrow view",
     "compare": "Orange is Top · where could you move it?",
