@@ -688,6 +688,16 @@ For a trial on an editable slot, open **One slot** in Design History, select an 
 
 To make a new pair, use an unedited LidA with Annie on. Measure both round openings. Enter 6, 24.2 and 0.04 in Two pins. Choose **Check pair → Fix first → Lid ideas**. Open **Round pair**, save separately, then go back to the source and open **One slot**. The new 3 mm plates use the checked spacing and the measured spacing. They omit other source features. For a refused pick, use **Back** and deselect it. For a slot, return to the map or inspect a model that includes the pins.
 
+## Which copy will move?
+
+Choose **Help → Find a tool → Who moves → Assembly structure → Practice A2j** for [Hold the mark](../../assets/annie/learning/output/pdf/hold-the-mark.pdf). It includes two cutouts. Open the [QuarterTurn](../../examples/annie/frames/QuarterTurn.limo) copy. Choose Top and Fit. In **Assembly → Structure** select **Quarter turn**. Scroll down to **Selected instance**.
+
+* For one placement, change X from 20 to 22 mm. Choose **Who moves?** and **Next**. The upper copy shifts 2 mm right, the lower stays put. **Reset** the placement.
+* For a shared origin, change X under **Component coordinate system** from 0 to 2 mm. Predict before checking. The upper plate shifts down 2 mm and the lower plate left 2 mm. In the guide the live numbers refer to the row being read. The tree picture is an illustration. With Annie enabled choose **Ask here → Why?** to try this with your hands.
+* **Apply** commits one group and clears the other fields. On a practice copy, use **Measure → Vertices** on the upper copy’s bottom right corner. It should be (20, 33, 8) mm. Undo. In [TwoStops](../../examples/annie/frames/TwoStops.limo), the clockwise copy goes up instead. With shared origin X at 3 mm, the lower left corner of the right block on its top face is (36, 15, 10) mm.
+
+The trial compares rigid poses before and after one edit using the assembly solver. It counts changed instances with solids, including hidden ones. A joint can hold a copy still or bring a different part along. A turn changes the shift from point to point. Pick a corner to check. Optional pink edges show one proposed copy over the current body. Hidden, displaced, incomplete or very dense displays can omit them. No trial checks the intervening path. Use **Inspect** after Apply for the resulting pose. A rejected value disables the two actions for that group. Scroll below the fields for details, correct the value or choose **Reset**. Collapsing Selected instance makes the usual appearance tools available.
+
 ## Predict a sketch change before rebuilding
 
 Edit **Box stock** from the history menu. Select a driving length. Type a value and choose **Try size** before Enter. The orange dots outline the solved copy, including arcs. A spline shows its sampled path without claiming exact spans. X and Y refer to the sketch axes. Points by themselves, projected boundaries and later solid features are outside that comparison. A length preview cannot tell you that the shelf clears the door in its assembly. **?** at the field opens the illustrated guide.

@@ -31,6 +31,14 @@
     "Open TwoStops. In Top view link the bottom right of the left block to the bottom left of the right block, on top. Will a 20 mm straight link match?",
     "Global steps are +9 and +12 mm. The other arrows give −12 and +9. Both span 15 mm. This link is 5 mm too long. Which change moved an endpoint?"
   ],
+  "A2j": [
+    "Two copies use the same plate. Which would you change to slide only the upper one right? Point to where its corner will go. Try the two paper cards.",
+    "In QuarterTurn choose Top, Fit, Assembly → Structure → Quarter turn. Under Instance placement change X from 20 to 22. Choose Who moves? Then Next.",
+    "Reset. In Component coordinate system change X from 0 to 2. Keep the new mark in the old spot. Point along each plate’s X arrow. Which way must each plate go?",
+    "Choose Who moves? Only one plate moved for the first order. Now the lower plate goes left and the upper one down. Apply on your copy. Corner B is at 20, 33, 8 mm. Undo.",
+    "Open TwoStops. Pick Clockwise in Structure. If the shared origin moves 3 mm along X, will this copy go down? Predict before Who moves? Use Measure to settle it.",
+    "This copy’s X arrow points down. Its block goes up. After Apply, the lower left corner on top of the right block is at 36, 15, 10 mm. How could you move just that block?"
+  ],
   "A2h": [
     "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",
     "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Try Turn and 90°. Which reading counts? Use Target to check 15 to 16 mm.",

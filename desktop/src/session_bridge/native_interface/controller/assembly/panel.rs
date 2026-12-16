@@ -764,12 +764,37 @@ pub(super) fn paint(
                     } else {
                         &draft.placement
                     };
-                    p.text(
-                        &format!("{tag}-pose-label"),
-                        &format!("{}   ·   X     Y     Z", title.to_uppercase()),
-                        (8., y, width - 16., 18.),
-                        9.,
-                    );
+                    let error = transform.value(state.units).err();
+                    if error.is_some() {
+                        let key = format!("{tag}-check");
+                        let first = [&transform.translation, &transform.rotation]
+                            .into_iter()
+                            .enumerate()
+                            .find_map(|(group, fields)| {
+                                fields
+                                    .iter()
+                                    .position(|field| field.evaluate(state.units, &[]).is_err())
+                                    .map(|i| (group, i))
+                            });
+                        let message = if let Some((group, i)) = first {
+                            format!(
+                                "Check {} {} · See details below",
+                                ["X", "Y", "Z"][i],
+                                if group == 0 { "distance" } else { "angle" }
+                            )
+                        } else {
+                            "Check the size · See details below".into()
+                        };
+                        p.text(&key, &message, (8., y, width - 16., 18.), 11.);
+                        p.warning(&key);
+                    } else {
+                        p.text(
+                            &format!("{tag}-pose-label"),
+                            &format!("{}   ·   X     Y     Z", title.to_uppercase()),
+                            (8., y, width - 16., 18.),
+                            9.,
+                        );
+                    }
                     y += 22.;
                     let w = (width - 42.) / 3.;
                     for rotation in [false, true] {
@@ -813,7 +838,6 @@ pub(super) fn paint(
                         }
                         y += 32.;
                     }
-                    let error = transform.value(state.units).err();
                     let kind = if definition {
                         "component origin"
                     } else {
@@ -886,7 +910,7 @@ pub(super) fn paint(
                         let who = if row.same_part { "copy" } else { "other part" };
                         let visibility = if row.visible { "" } else { " · hidden" };
                         let summary = format!(
-                            "World · {} moved · {} using this part",
+                            "World axes · {} moved · {} of this part",
                             change.moved, change.copies
                         );
                         let detail = row.reading();

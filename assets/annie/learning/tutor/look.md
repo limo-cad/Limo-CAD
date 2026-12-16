@@ -232,7 +232,13 @@ Record the prediction, the marks and arrows actually used, any help, the check a
 
 </details>
 
+### A2j
+
 #### Which copy will follow?
+
+[Cutout page](../output/pdf/hold-the-mark.pdf) · [Editable cards](../sheets/A2j.svg) · [QuarterTurn](../../../../examples/annie/frames/QuarterTurn.limo) · [TwoStops](../../../../examples/annie/frames/TwoStops.limo)
+
+Start once the learner can point to the same corner after turning the paper. A2d is one way to get there. One grid interval represents 2 mm. The inset dot and square stand for the old and new origins. Their offset is what matters. Keep the arrows parallel to the ones on the page. A partner can hold the marks while the learner directs each move.
 
 **Try a move after the arrow game.** Use a separate QuarterTurn copy. One order asks you to move just the upper plate right by 2 mm. Another asks you to put the reusable part’s origin 2 mm to the right on the part. Will both orders put that plate in the same place? Wait for the prediction. “Hold one finger on the dot. I’ll move the paper. Tell me if I move the wrong thing.” A younger partner can point or slide the paper. An older partner can mark the two corners on a tracing and give a direction for each.
 
@@ -240,7 +246,7 @@ In **Assembly → Structure**, select **Quarter turn**. In **Instance placement*
 
 If stuck, ask “Where is the dot on the paper?” Then “Whose arrow points up?” To demonstrate, slide the mark on a strip to the right by two squares. Hold the new mark where the old one was. Rotate the setup and repeat. Record a demonstration separately. To check in CAD, apply only the origin edit on the copy. The upper plate’s bottom right top corner B goes from (20, 35, 8) to (20, 33, 8) mm. Measure it and Undo. A trial alone gives no credit.
 
-**Fresh challenge.** On TwoStops, move the shared origin 3 mm along X. Where will the lower left corner of the right block go? Let the learner choose how to check, then ask what would have to be true for “it always moves down” to work. That copy turns clockwise. Its corner goes from (36, 12, 10) to (36, 15, 10) mm. Keep this check separate from the earlier link order. Use a fresh copy for each.
+**Fresh challenge.** On TwoStops, move the shared origin 3 mm along X. Where will the lower left corner of the right block go? Let the learner choose how to check, then ask what would have to be true for “it always moves down” to work. That copy turns clockwise. Its corner goes from (36, 12, 10) to (36, 15, 10) mm. Keep this check separate from the earlier link order. Use a fresh copy for each. For independent transfer record a prediction made before the trial, the corner checked, what actually changed and any help. A correct guess after tracing together is supported practice. Another order for a fresh attempt is to change Y instead of X on the turned copy. Ask which mark would disprove the prediction.
 
 ### A2h
 
