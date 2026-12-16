@@ -7,6 +7,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 mod heights;
 mod modifiers;
 mod panel;
+pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
 mod tests;
 
@@ -814,10 +815,33 @@ pub(super) fn synchronize(
         .bridge
         .native_document_receipt(&services.engine, owner)?
         .revision;
-    let current = state.loaded_revision == Some(revision) && state.document.is_some();
-    state.zone_hint = (can_paint && current && state.modifier_scope)
-        .then(|| modifiers::zone_geometry::read(world, &state))
-        .flatten();
+    let current = state.loaded_revision == Some(revision)
+        && state.document.is_some()
+        && world
+            .get_resource::<NativeRenderedDocument>()
+            .is_some_and(|d| d.owner == *owner && d.revision == revision);
+    state.zone_hint =
+        (can_paint && current && state.modifier_scope && state.modifier_draft.is_some()).then(
+            || {
+                if let Some((_, error)) = state.errors.values().next() {
+                    if error.contains("Modifier dimensions") {
+                        "Use a size above 0 and up to 1,000,000 mm.".into()
+                    } else if error.contains("count") {
+                        "Use a whole count from 0 to 1000.".into()
+                    } else if error.contains("infill") {
+                        "Use 0 to 100% infill, or leave blank.".into()
+                    } else {
+                        "Fix the marked field or choose Discard.".into()
+                    }
+                } else if state.error.is_some() {
+                    "Settings changed. Discard to reload.".into()
+                } else {
+                    modifiers::zone_geometry::read(world, &state)
+                        .map(Reading::caption)
+                        .unwrap_or_else(|| "Check the model and zone dimensions.".into())
+                }
+            },
+        );
     let result = if can_paint {
         if current {
             modifiers::synchronize_overlay(world, &mut state, owner)?;
@@ -908,6 +932,32 @@ pub(super) fn synchronize(
         )?;
     }
     Ok(())
+}
+
+pub(super) fn zone_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Reading> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref() != Some(owner)
+        || state.loaded_revision != Some(revision)
+        || !world
+            .get_resource::<NativeRenderedDocument>()
+            .is_some_and(|d| d.owner == *owner && d.revision == revision)
+    {
+        return None;
+    }
+    modifiers::zone_geometry::read(world, state)
+}
+
+// A draft may move without advancing the saved document revision.
+// This comparison stays local and is never included in the prompt.
+pub(super) fn zone_focus(world: &World) -> Option<String> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    let zone = modifiers::zone_geometry::value(state)?;
+    serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
 }
 
 pub(crate) fn local_zone_active(world: &World) -> bool {

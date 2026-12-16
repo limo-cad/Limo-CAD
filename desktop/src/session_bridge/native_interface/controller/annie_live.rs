@@ -122,6 +122,7 @@ pub(super) struct Focus {
     preview: bool,
     rejection: Option<u64>,
     measurement_generation: Option<(u64, bool)>,
+    print_zone: Option<String>,
     last_measurement: Option<u64>,
     last_cut: Option<u64>,
     sweep_generation: Option<u64>,
@@ -166,6 +167,7 @@ impl Focus {
             preview: native_viewport::interface_transient(world),
             rejection: annie::rejection_id(world, receipt),
             measurement_generation: measure::annie_generation(world, receipt),
+            print_zone: print_intent::zone_focus(world),
             last_cut: section_review::last_cut(world, receipt).map(|c| c.generation),
             sweep_generation: assembly::sweep(world, &receipt.owner, receipt.revision)
                 .map(|s| s.generation),

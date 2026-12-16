@@ -282,6 +282,22 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
 
+## C3j · What reaches the wall?
+
+**After C1 or a first measurement.** Pick a round rim and find its diameter. We want extra wall paths on one side of a hole where a cord rubs. Another designer wants them all around. Which parts of the tile should the slicer treat differently? Use the [sheet and two squares](../output/pdf/what-reaches-the-wall.pdf) before opening the worked examples.
+
+**A pointing turn.** “I can see orange over the hole. Where is the plastic under it?” A partner can hold the sheet or cut the squares. Put the smaller square on the cross. Slide its middle to the dot. Trace where it covers solid tile. Let the child disagree about which side the cord pulls on. Move the dot for their idea. Swap roles.
+
+**A prediction to keep.** Draw the places where paths could change. Ask what stays the same if the hole gets wider. If the center seems to settle it, hide the center with a finger and ask about a corner. If a side length seems enough, lay a thread across opposite corners. Ask which span is longer. Pause before measuring. Record the original idea even when it changes.
+
+**Show me on a copy.** Open FitCoupon from C3j. Top → Body1 → Part print settings → Settings scope → Local modifiers. Choose Zones, create a modifier, then Size. Enter 2 mm for each side. The center is (15, 10, 4) mm in the part. The 6.3 mm hole is empty there. Move center X to 18 for the right side or 12 for the left. Try Walls → 4. This is a request for every copy of the part. Discard before leaving or Apply on a separate practice tab. Keep the original. Open [WallPatch](../../../../examples/annie/print/WallPatch.limo) and [WallRing](../../../../examples/annie/print/WallRing.limo) separately and compare their saved zones.
+
+**Check the geometry.** At the middle of the 8 mm tile, the small square reaches √2 mm from center, short by about 1.736 mm. Moving 3 mm puts a far corner at √17 mm. The near edge is still in the hole. The other design uses a centered cylinder of radius 4 mm and height 2 mm. It reaches 0.85 mm past the rim all around between Z 3 and 5 mm. Neither request changes the CAD solid.
+
+**Independent turn.** Before a hint or answer, try the big square in A and B. Keep the box centered and set all sides to 4.6 mm. Its corners are 2.3√2 ≈ 3.253 mm from the axis. They cross the wall of FitCoupon but fall short of [LargerBore](../../../../examples/annie/mass/LargerBore.limo). The centers are identical. Ask for a second design that reaches all around. A centered 3.2 mm radius cylinder leaves just 0.05 mm beyond A and misses B by 0.1 mm. A radius above 3.3 mm reaches both. Rotating the square about the hole axis moves the corners without changing their reach.
+
+**What could prove us wrong?** In a supported slice preview, compare an affected layer against the same layer without the zone, then check above it. A thin overlap may add no path. A default of four walls could also hide a change. Four requested walls alone cannot establish strength or wear. Record demonstrated, prompted or independent work separately, plus the prediction and what changed it. Leave physical results blank until supervised trials record material, printer, setup, orientation and observed result.
+
 ## C3i · Which tray?
 
 **Decision.** Choose a test piece for a tray, then decide whether to spend material on a full part. Start after A2 and C1 or have a partner operate Measure. Use [one sheet](../output/pdf/which-tray.pdf), two paper rectangles cut by an adult and a pencil. Cover the new order. Both trays and both pieces are enlarged together. Keep the edges parallel and the parts flat. The diagram cannot test a real pin.

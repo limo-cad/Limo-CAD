@@ -239,6 +239,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3j": [
+    "We want extra walls near a hole. Slide the small paper square from the cross to the dot. Point to where you expect the paths to change. What if the square stays in the hole?",
+    "Open FitCoupon. In Top view pick Body1 → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
+    "Try Size. Set X, Y and Z to 2 mm. Under Move, change center X from 15 to 18. Can you reach the other side? Use Discard to leave a draft.",
+    "Compare WallPatch and WallRing. Both request 4 walls. Only the ring reaches all around. Check the paths in a slicer with an adult.",
+    "Center a 4.6 mm cube in FitCoupon. Predict before trying LargerBore. Could the corners reach the wall in just one of them?",
+    "A corner is about 3.253 mm from center. That beats 3.15 mm and misses 3.3 mm. Try a cylinder of radius 3.2 mm. What changes? Would a slice add any paths?"
+  ],
   "C3i": [
     "One flat piece per tray. Line up the edges. Which fits 36 × 16 mm? What about 24 × 24? Point before you try.",
     "Open Strip7 and Triangle7 one at a time. Choose Top. Select Body1 in the Browser. Check both outside lengths. Which piece takes less solid material?",

@@ -561,7 +561,12 @@ pub(super) fn paint_labels(world: &mut World, camera: Entity, state: &mut State)
             bounds.x as f32,
             ((bounds.x + bounds.width) as f32 - width).max(bounds.x as f32),
         );
-        let top = (y - 28.).max(bounds.y as f32);
+        // Keep the rim and the zone corners clear at enlarged UI scales.
+        let top = if y + 74. < (bounds.y + bounds.height) as f32 {
+            y + 48.
+        } else {
+            (y - 68.).max(bounds.y as f32)
+        };
         {
             let fill = native_viewport::ui::theme(world).panel.with_alpha(0.9);
             workbench::card(

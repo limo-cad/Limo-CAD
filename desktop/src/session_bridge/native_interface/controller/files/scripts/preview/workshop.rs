@@ -147,6 +147,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("C3g", None, None),
     sheet!("C3h", None, None),
     sheet!("C3i", None, None),
+    sheet!("C3j", None, None),
     sheet!("C4", 12, Some("d-screw-vise-fit")),
     sheet!("D1", 13, None),
     sheet!("D1b", None, None),
@@ -254,6 +255,9 @@ impl Sheet {
             "C3h" => &["StockTrial"],
             "C3i" if matches!(step, Some(4 | 5)) => &["Strip54", "Triangle54"],
             "C3i" => &["Strip7", "Triangle7"],
+            "C3j" if step == Some(3) => &["WallPatch", "WallRing"],
+            "C3j" if matches!(step, Some(4 | 5)) => &["LargerBore", "FitCoupon"],
+            "C3j" => &["FitCoupon"],
             "D1" => &["slider-stop", "Travel390"],
             "D1b" if matches!(step, Some(4 | 5)) => &["ScanC", "ScanD"],
             "D1b" => &["ScanA", "ScanB", "ScanC"],
@@ -1062,12 +1066,18 @@ fn read_step(
         && sheet(i)?.key == "A2f"
         && world.resource::<Library>().link.available(step, 0);
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
-    let contact =
-        if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
-            foot_question(world, step)
-        } else {
-            None
-        };
+    let contact = if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
+        world
+            .get_resource::<NativeRenderedDocument>()
+            .and_then(|d| {
+                super::super::super::super::print_intent::zone_question(world, &d.owner, d.revision)
+            })
+            .map(|reading| format!("This zone\n{}", reading.caption()))
+    } else if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
+        foot_question(world, step)
+    } else {
+        None
+    };
     let pad = contact.is_some()
         || corners
         || rim

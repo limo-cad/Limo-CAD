@@ -1520,6 +1520,23 @@ pub(super) struct FitAdvice {
     cards: [Response; 3],
 }
 
+fn zone_advice(reading: print_intent::Reading) -> FitAdvice {
+    use print_intent::Reading;
+    let (key, value, next) = match reading {
+        Reading::Air(v) => ("zone_air", v, "zone_shift"),
+        Reading::Cross(v) => ("zone_patch", v, "zone_ring_try"),
+        Reading::Ring(v) => ("zone_ring", v, "zone_ring_try"),
+        Reading::Touch => ("zone_touch", 0., "zone_shift"),
+        Reading::Off => ("zone_off", 0., "zone_copies"),
+        Reading::Unknown => ("zone_unknown", 0., "zone_copies"),
+    };
+    let vars = [("{distance}", measure::gate_number(value))];
+    FitAdvice {
+        labels: ["This zone", "What if?", "Check slice"],
+        cards: [key, next, "zone_slice"].map(|id| card(id, None, &vars)),
+    }
+}
+
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
         measure::FitQuestion::Post(m) => {
@@ -2068,6 +2085,10 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
+    if let Some(reading) = print_intent::zone_question(world, &receipt.owner, receipt.revision) {
+        result.fit = Some(zone_advice(reading));
+        return result;
+    }
     if let Some(edit) = result.edit {
         let mut advice = edit_advice(edit.rebuild);
         if let Some(mass) = edit.mass {
@@ -2700,6 +2721,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && native_viewport::annie_review_visible(world, &owner.document_id, None)
                     && (measure::available(world)
                         || ((joint
+                            || print_intent::zone_question(world, owner, d.revision).is_some()
                             || named_views::order(world, owner, d.revision).is_some()
                             || workbench::cam::cam_question(world, owner, d.revision).is_some()
                             || workbench::drawing_authoring::ordinate_question(
