@@ -9,8 +9,10 @@ pub(super) fn paint(
     width: f32,
     height: f32,
 ) -> Result<(), String> {
-    modifiers::paint_labels(world, camera, state);
     let local = state.modifier_scope;
+    if !(local && annie::answering_pick(world)) {
+        modifiers::paint_labels(world, camera, state);
+    }
     // Dock beside the model. A 470-unit card over the center can hide
     // the entire zone and leave just two fields at high display scales.
     let w = if local { zone_width(width) } else { 470. }.min(width);

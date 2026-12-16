@@ -60,7 +60,13 @@ pub(super) fn synchronize(
         // Move the view buttons alongside the same full-size drag target.
         let wide = height < 620. && width - side >= 280.;
         let (dial_width, dial_height) = if wide { (252., 84.) } else { (132., 174.) };
-        let x = width - dial_width - 12.;
+        // The local print editor and its answer use opposite sides.
+        // Keep the entire dial, including its drag target, off the text.
+        let x = if print_intent::local_zone_active(world) && annie::answering_pick(world) {
+            (width - dial_width - print_intent::answer_width(width, side) - 6.).max(side)
+        } else {
+            width - dial_width - 12.
+        };
         let y = 132.;
         card(
             (&mut state.widgets, world, camera),

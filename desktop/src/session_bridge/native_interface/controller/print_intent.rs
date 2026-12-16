@@ -960,6 +960,10 @@ pub(super) fn zone_focus(world: &World) -> Option<String> {
     serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
 }
 
+pub(super) fn answer_width(width: f32, side: f32) -> f32 {
+    (width * 0.26).clamp(220., 276.).min(width - side)
+}
+
 pub(super) fn zone_width(width: f32) -> f32 {
     (width * 0.36).clamp(300., 366.)
 }

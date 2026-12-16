@@ -1363,7 +1363,12 @@ impl State {
                 .min(sidebar.height() - 72.)
         };
         let height = height.min(available);
-        let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - 8.);
+        let clearance = if print_intent::local_zone_active(world) {
+            60.
+        } else {
+            8.
+        };
+        let origin = Vec2::new(sidebar.min.x + 8., sidebar.max.y - height - clearance);
         let bounds = Rect::from_corners(origin, origin + Vec2::new(sidebar.width() - 16., height));
         if answering_paper(world) {
             // Portrait mode borrows the CAD render target. Only Drawing
