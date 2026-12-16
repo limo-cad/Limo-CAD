@@ -205,6 +205,7 @@ pub(super) struct Rim {
     pub(super) inner: f64,
     pub(super) offset: f64,
     pub(super) disk_depth: Option<f64>,
+    pub(super) bore_edge: limo_cad_core::EdgeId,
     outside: DVec3,
     bore: DVec3,
     axis: DVec3,
@@ -264,6 +265,7 @@ impl Rim {
             _ => None,
         };
         let outside = point(&outer.center);
+        let bore_edge = bore.id;
         let bore = point(&inner.center);
         let axis = if offset > 1e-6 {
             (bore - outside) / offset
@@ -273,6 +275,7 @@ impl Rim {
                 .any_orthonormal_vector()
         };
         let rim = Self {
+            bore_edge,
             disk_depth,
             outside,
             bore,

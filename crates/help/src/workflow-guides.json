@@ -239,6 +239,32 @@
     "art": "measure_gate"
   },
   {
+    "id": "measure_bore_move",
+    "practice": "C2g",
+    "group": "Solid",
+    "title": "Move a cam bore without losing too much lift",
+    "questions": [
+      "bore position",
+      "change the rise",
+      "offset cam",
+      "thicker cam wall",
+      "axle off center",
+      "follower guide",
+      "cam height",
+      "keeps hitting the edge"
+    ],
+    "goal": "Can you keep a centered 2.5 mm foot on the flat and still lift the bird at least 2.4 mm? Try moving the axle.",
+    "steps": [
+      "From C2g open OffsetCam. In Top view use Measure on the flat ring. Choose Cam lift → Foot. Enter width 2.5 mm, leave Shift blank and choose Check.",
+      "Choose Bore. Try an offset of 1 mm and Compare. The wall grows to 2 mm. The top stays on the flat, but the wide card rises only 2 mm.",
+      "Try 1.2 mm. The rise reaches 2.4 mm with 0.05 mm spare on the flat. History looks for the original hole. Compare leaves the part alone."
+    ],
+    "fix": "Offset is the distance between centers. At 3 mm the hole meets the outside. Try a smaller distance. With no unique rim match in History, follow Needs and check the sketch.",
+    "change": "Keep 1.2 mm and move the guide 0.1 mm right. Does the top stay on the flat? Would a larger hole restore the margin?",
+    "answer": "The top goes 0.05 mm past the left end. A larger hole costs wall and leaves the path unchanged. Try a wider foot or center it. Recheck real guide play separately.",
+    "art": "measure_bore_move"
+  },
+  {
     "id": "measure_foot",
     "practice": "C2g",
     "group": "Solid",

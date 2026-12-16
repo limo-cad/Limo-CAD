@@ -62,7 +62,13 @@ In **Help → Find a tool** search for *narrow card*. Try [OffsetCam](../../exam
 2. Choose **Farthest**. This puts the high point as far from the foot center as possible. The foot runs from +0.5 to +3.5 mm. At 270° the top is at −1.25 mm. Follow the ring at the left corner. The disk can still reach it, about 5.739 mm above the axle. **Back** keeps the angle and restores the wide card at 6 mm.
 3. Try **Center → Check** with the same 3 mm width. The top now stays inside by at least 0.25 mm through the full turn. Reduce the width to 2.5 mm. At two positions the top just reaches the edge. A blank shift centers the foot.
 
-Height is for the current angle. The turn line reports how far the top stays inside the nearer end at worst, or how far it goes outside. At an edge the foot can rest lower than the wide card. If neither the face nor a corner can rest on the upper arc, there is no supported height. The analysis assumes a level, vertically guided foot, a rigid round disk, one axle and ideal contact. Check the actual guide, side loads, friction and continued contact separately.
+The Foot bar spans the level foot. The Top bar spans the entire sideways sweep of the disk’s top. Watch the tick move along that bar. Height is for the current angle. The last line reports how far the top stays inside the nearer end at worst, or how far it goes outside. At an edge the foot can rest lower than the wide card. If neither the face nor a corner can rest on the upper arc, there is no supported height. The analysis assumes a level, vertically guided foot, a rigid round disk, one axle and ideal contact. Check the actual guide, side loads, friction and continued contact separately.
+
+### Keep enough lift after a repair
+
+Try **Help → Annie’s workshop → C2g** or search for **bore position**. Use a separate copy of OffsetCam with a centered 2.5 mm foot. After **Check** choose **Bore**. Enter the proposed distance between the two centers. **Compare** keeps both diameters and the guide fixed. A 1 mm offset improves the wall from 1.75 to 2 mm and keeps the top 0.25 mm inside. The wide card rises only 2 mm. Try 1.2 mm for a job that requires at least 2.4 mm of rise. The 0.05 mm spare width may be too little for the real guide. Try 3 mm to see why the ring needs a wall.
+
+**History** follows the actual inner rim. A rim match means the diameter, axis and extent are consistent with one completed hole feature. Confirm the saved face coordinates. They can start somewhere other than the disk center. With no unique match, use the last active step and follow **Needs** to inspect the sketches. Close History to keep comparing. Choose **Edit** on a copy to try a real change. Check the rebuilt diameter, nearest wall, rise and contact on a fresh measurement. **Back** from Bore returns to the unchanged foot and angle. A corner contact can give a different height from the wide card.
 
 ## Does the strip go around the holes?
 
