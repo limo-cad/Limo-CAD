@@ -145,7 +145,12 @@ pub(super) fn paint(
         ctrl,
         None,
         command(Action::Shorten),
-        area(width - 70., 60., 70., 27.),
+        Node {
+            border: UiRect::all(px(1.)),
+            border_radius: BorderRadius::all(px(5.)),
+            padding: UiRect::axes(px(5.), px(3.)),
+            ..area(width - 70., 60., 70., 27.)
+        },
         None,
         z,
     )?;
@@ -154,7 +159,7 @@ pub(super) fn paint(
     match &cells {
         Ok(pairs) => {
             let now = pairs[trial.pair];
-            let side = (first - 156.).clamp(16., half - 10.);
+            let side = (first - 165.).clamp(16., half - 10.);
             let max = g.nominal.pin.max(g.nominal.hole);
             for (col, key, label, dims, tint) in [
                 (
@@ -184,29 +189,39 @@ pub(super) fn paint(
                     font,
                     z,
                 );
-                let circle = area(
-                    start + (half - side) / 2.,
-                    123. + (first - 157. - side).max(0.) * 0.5,
-                    side,
-                    side,
-                );
-                widgets.panel(
-                    world,
-                    camera,
-                    key,
-                    Node {
-                        border_radius: BorderRadius::MAX,
-                        ..circle
-                    },
-                    tint,
-                    z,
-                );
-                if let Some(id) = widgets.entity(key) {
-                    let scale = Vec2::from_array(dims.map(|d| (d / max) as f32));
-                    let transform = bevy::ui::UiTransform { scale, ..default() };
-                    if world.get::<bevy::ui::UiTransform>(id) != Some(&transform) {
-                        world.entity_mut(id).insert(transform);
+                // Put the rim outside the scaled opening. A filled pin and
+                // a hollow guide stay distinguishable without relying on hue.
+                let scale = Vec2::from_array(dims.map(|d| (d / max) as f32));
+                let mut disk = |key: &str, size: f32, color, layer| {
+                    let circle = area(
+                        start + (half - size) * 0.5,
+                        122. + (first - 156. - size) * 0.5,
+                        size,
+                        size,
+                    );
+                    widgets.panel(
+                        world,
+                        camera,
+                        key,
+                        Node {
+                            border_radius: BorderRadius::MAX,
+                            ..circle
+                        },
+                        color,
+                        layer,
+                    );
+                    if let Some(id) = widgets.entity(key) {
+                        let transform = bevy::ui::UiTransform { scale, ..default() };
+                        if world.get::<bevy::ui::UiTransform>(id) != Some(&transform) {
+                            world.entity_mut(id).insert(transform);
+                        }
                     }
+                };
+                if col == 0. {
+                    disk(key, side, tint, z);
+                } else {
+                    disk(key, side + 4., tint, z);
+                    disk("oval-opening", side, theme.panel.with_alpha(1.), z + 1);
                 }
             }
             widgets.text(

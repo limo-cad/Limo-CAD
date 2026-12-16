@@ -441,7 +441,7 @@
       "flattened print",
       "print orientation"
     ],
-    "practice": "C3d",
+    "practice": "C3n",
     "group": "Solid",
     "title": "Why does a pin fit after a turn?",
     "goal": "Test one possible explanation for two opposite catches. Start with the measured hole and the pin size. Try straight, centered ovals in two poses.",
@@ -452,7 +452,7 @@
     ],
     "fix": "Clear the field for round parts. Use less than either diameter. These are invented shapes. Rules returns to your practice choices without changing reports.",
     "change": "Turn A 90°. The guides and pin B stay still. Which catches move? What if you use 0.30 mm instead of 0.40?",
-    "answer": "A now clears 1 and catches in 2. B still catches in 2. With 0.30 mm loss the crossed axes just touch. Real prints need a supervised check.",
+    "answer": "At 0.40 mm loss A now clears 1 and catches in 2. B still catches in 2. At 0.30 mm those catches become contact. Check real prints with an adult.",
     "art": "measure_ovals"
   },
   {

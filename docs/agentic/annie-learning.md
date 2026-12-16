@@ -36,6 +36,8 @@ Compare the drives at 0.80 mm with stopping off and 200 samples per second. Can 
 
 **Choose a link length.** Open **Help → Annie’s workshop → A2d**. Give the builder [the sheet](../../assets/annie/learning/output/pdf/which-way-is-x.pdf) and keep [the partner prompts](../../assets/annie/learning/tutor/look.md#a2d) separate. Open QuarterTurn from **Save 3D kit**. Change only the arrows in Measure, then try the second part in TwoStops. What would make you cut a longer link?
 
+**Test another explanation.** [C3n](../../assets/annie/learning/tutor/fit.md#c3n) follows C3d. Turn one of the [paper pins](../../assets/annie/learning/output/pdf/will-a-quarter-turn-help.pdf) and compare the other pin’s results. In Measure use Try ovals with the same parts. Switch to LargerBore for a different answer. Keep this hypothetical model separate from physical observations.
+
 **Trace a catch.** In [C3d](../../assets/annie/learning/tutor/fit.md#c3d), stop before changing a hole. Predict one useful swap on the [sheet](../../assets/annie/learning/output/pdf/which-piece-would-you-check.pdf). Open a copy of FitCoupon, then use **Measure → Pin gap → Check gaps → Swaps**. Try the same idea on LargerBore. A new combination can fail even when both parts have worked elsewhere.
 
 **Send a spare.** Try [C3c · Can we mix the boxes?](annie-workshop-native.md#can-we-mix-the-boxes). Match pairs with paper strips. Swap the pins. Use **Measure → Pin gap** on a real opening to find out whether checking two good pairs settles a whole order.
