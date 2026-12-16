@@ -352,6 +352,22 @@ Record a demonstration as shown. If you supplied the axis or the copy, record su
 
 **Record separately.** Mark demonstration when the answer was visible, supported practice when someone gave a hint and independent transfer only for a new prediction with a reason and a check before help. Record exact words or gestures, the first wrong turn, what changed the choice and what still needs testing. For a physical claim, record material, printer, setup, orientation and supervised result separately.
 
+### A2n
+
+[Which arm can we use?](../sheets/A2n.svg) · [Order cards](../output/pdf/which-arm-can-we-use.pdf) · [Original crank](../../../../examples/annie/frames/BellCrank.limo)
+
+**Decision.** Start after A2g or a paper turn. A flag has to travel 15 to 16 mm along a curve. Agree on the order before opening any proposed design. “What did the shop ask us to keep?” A new hole can give a lovely arc and miss the pin it needs to fit.
+
+**Point or act.** At five, hold a thumb on P. Trace from one yellow dot to the other. Have a partner hold two fingertips still for fixed pins, or make a square corner with their hands for the fixed stop. Invite a thumbs down for both. A rough thread check is enough to question the drawing.
+
+**Predict on your own.** At eight, hide the other cards and cover the names above the diagrams. Pick one, both or neither. Say which measurement might change your mind. Keep a separate R1 row for the prediction. If the answer is “both go far enough”, ask whether both arms can go on the same pins. If they compare straight lengths, bend thread around each trail. If they disagree about which arc is longer, ask how small a difference their method could settle.
+
+**Show me.** The first order needs A. The second needs B. Both proposed paths fit the travel band. In A, 9.87 × π/2 gives 15.504 mm. In B, 12.5 × 71π/180 gives 15.490 mm. The difference of about 0.014 mm is too small to rank by hand here. Reject both for order 3. The original spacing with the full turn gives 19.635 mm. The upper hole on BellCrank plays the flag. On the two proposed layouts the right hole plays it. Pivot at the left end or the elbow. A wide hole has the same center.
+
+**Build and question it.** In a copy of BellCrank use Top → Measure → Circular rims. Pick elbow then upper hole. In Turn choose 90°, then Target. Enter 15 and 16 mm. After Check, Ask here → Plan arms → Build both proposes two editable studies. Save each separately. Measure their centers. Repeat the calculation or use Turn. The angle is a proposed operating condition. Neither file installs a stop. The L needs room for the extra drive pin. For a wrong pick check the radius first. The original right pin is 25 mm away. Back out and reselect if needed.
+
+**New order.** Keep the original pins and 90° but ask for 19 to 20 mm. Give only the order and an unmarked copy. A prediction that the original arm works, followed by the upper-hole check, is evidence for this task only. Record a shown plan as a demonstration, a hint or a suggested dimension as supported practice, and only a fresh unaided choice with a check as independent transfer. For a stretch, give the other pin a separate job. Does a shorter turn still work for it?
+
 ### A2h
 
 [Stop the flag](../sheets/A2h.svg) · [Printable page](../output/pdf/stop-the-flag.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [WideFlag](../../../../examples/annie/frames/WideFlag.limo) · [ShortFlag](../../../../examples/annie/frames/ShortFlag.limo)
