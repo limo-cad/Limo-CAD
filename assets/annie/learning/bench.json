@@ -1888,6 +1888,61 @@
       "observation": "The proposed band is {start} to {end} mm from the {origin}.",
       "action": "Which surfaces turn blue? If that reaches too far, try a local modifier instead."
     },
+    "size_spans": {
+      "title": "Sketch trial only",
+      "observation": "X span goes from {a} to {x} mm. Y goes from {b} to {y} mm.",
+      "action": "Which change matters to the part you’re making?"
+    },
+    "size_trade": {
+      "title": "One grows, one shrinks",
+      "observation": "The spans changed in opposite directions.",
+      "action": "Does their sum stay fixed? Try a second size, then check the formula."
+    },
+    "size_pair": {
+      "title": "Two spans moved",
+      "observation": "Both got bigger or both got smaller.",
+      "action": "Look for Equal or a formula. One trial alone can’t tell us the rule."
+    },
+    "size_same": {
+      "title": "Check inside too",
+      "observation": "A hole can move while the outside stays the same.",
+      "action": "After the edit, measure from the hole to the edge you care about."
+    },
+    "size_one": {
+      "title": "One span changed",
+      "observation": "The other span held its size in this trial.",
+      "action": "Could an edge have moved without changing that span? Check both ends from the origin."
+    },
+    "size_solid": {
+      "title": "Can I use the part?",
+      "observation": "I checked the sketch. Later features still have to rebuild.",
+      "action": "Esc keeps the original. To keep the edit, press Enter, finish the sketch and measure the solid."
+    },
+    "size_loop": {
+      "title": "The rule comes back to itself",
+      "observation": "A size needs its own answer before it can finish.",
+      "action": "Which size could you set first without using the other one?"
+    },
+    "size_rule": {
+      "title": "Find a starting size",
+      "observation": "A driving number can give a formula its starting value.",
+      "action": "Check the names and signs. Follow each name back to the number that sets it."
+    },
+    "size_stop": {
+      "title": "No result yet",
+      "observation": "I couldn’t verify a new shape. Your sketch is still here.",
+      "action": "Try a smaller change. If it also stops, check the other rules on that edge."
+    },
+    "size_retry": {
+      "title": "Keep the old shape",
+      "observation": "The trial left the sketch alone.",
+      "action": "Press Esc to keep the old rule. Or type a new value and choose Try size again."
+    },
+    "size_curve": {
+      "title": "The sketch solved",
+      "observation": "I don’t have both spans for this outline.",
+      "action": "Which part of the curve could stick out? Check the widest place on the part."
+    },
     "edit_band_review": {
       "title": "Check the print layout",
       "observation": "This trial no longer matches a saved band’s layout.",
@@ -2610,6 +2665,17 @@
     "edit_band_short": "question",
     "band_proposal": "curious",
     "edit_band_fits": "curious",
+    "size_spans": "curious",
+    "size_trade": "curious",
+    "size_pair": "curious",
+    "size_same": "curious",
+    "size_one": "curious",
+    "size_solid": "curious",
+    "size_loop": "curious",
+    "size_rule": "curious",
+    "size_stop": "curious",
+    "size_retry": "curious",
+    "size_curve": "curious",
     "edit_band_review": "curious",
     "band_top": "encourage",
     "band_inside": "curious",

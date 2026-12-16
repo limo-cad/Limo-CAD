@@ -24,7 +24,7 @@
     "goal": "Will widening the front also move the back? Compare a solved copy of the sketch with the shape you have now.",
     "steps": [
       "Edit a sketch in Design History. Turn on Dimensions in Sketch Palette. Click a driving number. Before typing, point to an edge you expect to stay put.",
-      "Type the new length. Choose Try size before pressing Enter. Compare X and Y spans in sketch coordinates. These are overall sizes across the drawn lines and circles.",
+      "Type the new length. Choose Try size before pressing Enter. Compare the dotted trial with the original. X and Y are the overall spans of the drawn lines and circles in sketch coordinates.",
       "Press Esc to keep the original. To keep the edit, press Enter, Finish Sketch and measure the rebuilt part. A successful sketch can still break a later feature."
     ],
     "fix": "Reference values follow the shape. Pick a driving number. If a formula loops back, try a number or a different input. For arcs and splines, check the outline separately.",
