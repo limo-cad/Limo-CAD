@@ -1,5 +1,7 @@
 {
   "projection": {
+    "ends": "To ends",
+    "help": "Help with projected sketch links",
     "peek": "View sketch",
     "back": "Back to list",
     "midpoint": "Midpoint · point",

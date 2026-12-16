@@ -1214,7 +1214,7 @@
     "questions": ["point moves along edge", "cannot remove projection", "why is remove disabled", "midpoint constraint", "point won't move", "why did it slide", "project references", "on edge", "stay centered"],
     "goal": "Two marks look centered. Can a mark slide and still obey its rule? Decide which to use for a center guide.",
     "steps": [
-      "In B5k open Lime and Plum separately. Edit Index mark. In Top find where the mark meets the rail. Both start at 46 mm.",
+      "Open Lime or Plum in B5k. Choose Top and Fit. Expand Sketches in Browser. Edit Index mark with its pencil. Both start at 46 mm.",
       "Use Edit → Project → References → Review 1. Check the source and the first constraint. View sketch uncovers the joint. Back to list keeps the pick.",
       "Cancel Project. In Select pull the joint to the right. On edge allows sliding here. Midpoint keeps equal distances to both ends. Undo any move."
     ],

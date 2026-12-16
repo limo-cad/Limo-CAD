@@ -1,5 +1,7 @@
 {
   "projection": {
+    "ends": "到两端的距离",
+    "help": "草图投影链接帮助",
     "peek": "查看草图",
     "back": "返回列表",
     "midpoint": "中点 · 点",

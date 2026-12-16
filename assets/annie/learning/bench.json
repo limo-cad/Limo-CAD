@@ -504,6 +504,81 @@
       "observation": "The limits look the same. Volume goes from about {from} to {to} mm³.",
       "action": "What changed inside the part?"
     },
+    "link_missing": {
+      "title": "Which line was it?",
+      "observation": "I can’t resolve link {link}. A line drawn in the same place can have a new identity.",
+      "action": "Cancel and check the earlier sketch before you replace anything."
+    },
+    "link_identity": {
+      "title": "Why can the picture look right?",
+      "observation": "The link asks for a particular curve. Matching ends alone cannot reconnect it.",
+      "action": "Check the first failed step. Which sketch supplies the curve?"
+    },
+    "link_earlier": {
+      "title": "What needs this link?",
+      "observation": "I found {count} direct constraints here. A later feature may also need the profile.",
+      "action": "Keep the original. Compare the source and its users on a copy."
+    },
+    "link_profile": {
+      "title": "Is it safe to remove?",
+      "observation": "Link {link} has no direct constraints. It could still close a profile.",
+      "action": "Point to the gap you would leave if this curve were gone."
+    },
+    "link_loop": {
+      "title": "Does a pull need this line?",
+      "observation": "A shaded region can depend on a borrowed edge. Removing it may open the loop.",
+      "action": "Trace a way around the outline without using that edge."
+    },
+    "link_compare": {
+      "title": "How could you check?",
+      "observation": "I haven’t tested a removal. I’d keep this link while we look.",
+      "action": "Cancel. Try the broken tab in Workshop B5j on a separate copy."
+    },
+    "link_dimension": {
+      "title": "What is holding this link?",
+      "observation": "A dimension uses link {link}. It needs the earlier curve to measure from.",
+      "action": "Which part of your sketch does that dimension locate?"
+    },
+    "link_dimension_why": {
+      "title": "Should the number stay put?",
+      "observation": "Keeping a distance or angle to a moving line can move something else.",
+      "action": "Trace both sides of the dimension before editing the source."
+    },
+    "link_middle": {
+      "title": "What keeps it halfway?",
+      "observation": "Point {point} uses Midpoint. Its distances to the two ends read {a} mm and {b} mm.",
+      "action": "If you tug along this line, what should stay the same?"
+    },
+    "link_slide": {
+      "title": "Could the mark slide?",
+      "observation": "Point {point} uses On edge. Its distances to the ends read {a} mm and {b} mm.",
+      "action": "Would you want to keep both distances equal or just keep contact?"
+    },
+    "link_mid_curve": {
+      "title": "Where must it stay?",
+      "observation": "Point {point} uses Midpoint on this reference. I have no straight span to compare.",
+      "action": "Which part of the curve would you expect the point to follow?"
+    },
+    "link_contact": {
+      "title": "Could this point move?",
+      "observation": "Point {point} must touch this curve. That alone does not decide its place along it.",
+      "action": "Which way would you try to move it?"
+    },
+    "link_mid_rule": {
+      "title": "Is a centered picture enough?",
+      "observation": "A sliding point could look centered too. The midpoint rule keeps this point halfway along the reference.",
+      "action": "Show me what would happen if one end moved."
+    },
+    "link_slide_rule": {
+      "title": "What does On edge promise?",
+      "observation": "Just contact. A point can slide through the middle. Another constraint could still hold it there.",
+      "action": "What could you test before relying on this mark?"
+    },
+    "link_pull": {
+      "title": "Try the joint on a copy",
+      "observation": "A blocked move alone can’t tell us which rule stopped it.",
+      "action": "Cancel Project. Drag the point along the curve. Review the link again, then undo any move."
+    },
     "edit_block": {
       "title": "Does the new block fit your plan?",
       "observation": "The trial adds B{body}. Along the part axes I get X {x}, Y {y} and Z {z} in millimeters.",
@@ -3321,6 +3396,21 @@
     "edit_shape": "curious",
     "edit_verify": "encourage",
     "edit_material": "question",
+    "link_missing": "question",
+    "link_identity": "curious",
+    "link_earlier": "encourage",
+    "link_profile": "question",
+    "link_loop": "curious",
+    "link_compare": "encourage",
+    "link_dimension": "question",
+    "link_dimension_why": "curious",
+    "link_middle": "question",
+    "link_slide": "question",
+    "link_mid_curve": "question",
+    "link_contact": "question",
+    "link_mid_rule": "curious",
+    "link_slide_rule": "curious",
+    "link_pull": "encourage",
     "edit_block": "question",
     "edit_block_side": "curious",
     "edit_block_check": "encourage",

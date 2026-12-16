@@ -1,5 +1,7 @@
 {
   "projection": {
+    "ends": "Zu den Enden",
+    "help": "Hilfe zu projizierten Skizzenkurven",
     "peek": "Skizze zeigen",
     "back": "Zur Liste",
     "midpoint": "Mitte · Punkt",
