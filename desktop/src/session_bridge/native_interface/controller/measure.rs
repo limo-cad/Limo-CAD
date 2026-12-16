@@ -998,7 +998,11 @@ pub(crate) fn reduce(
                     | Command::AnchorFirst
                     | Command::BackToMeasure
             ) {
-                return fit::act(world, *command, &action.control.input);
+                let result = fit::act(world, *command, &action.control.input)?;
+                if *command == Command::SlidePin {
+                    annie::pin_moved(world);
+                }
+                return Ok(result);
             }
             if let Command::Turn(op) = command {
                 if !super::super::is_activation(&action.control.input) {

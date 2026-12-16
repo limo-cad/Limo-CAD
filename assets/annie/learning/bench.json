@@ -690,13 +690,13 @@
     },
     "pin_center": {
       "title": "Where is the spare room?",
-      "observation": "The pink ring is your {pin} mm trial pin. I see {half} mm on each side in this centered position.",
-      "action": "Point to one gap. Push the pin that way in your mind. Predict the other gap, then try Touch wall."
+      "observation": "The pink ring is your {pin} mm trial pin. Centered, it leaves {half} mm each side.",
+      "action": "Point to one gap. If you close it, what happens opposite? Try Touch wall."
     },
     "pin_touch": {
       "title": "One side is touching",
-      "observation": "The pin moved {half} mm sideways. The gap across from the contact is now {gap} mm.",
-      "action": "Did we cut a bigger hole? Try Centre pin and point to what moves."
+      "observation": "You moved the pin {half} mm. The gap opposite is now {gap} mm.",
+      "action": "Did the hole grow? Try Centre pin. Point to what moves."
     },
     "pin_split": {
       "title": "Two shares of one gap",
