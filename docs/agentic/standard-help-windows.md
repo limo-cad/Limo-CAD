@@ -670,6 +670,14 @@ For a separate placement check, select **Body1** under **CAD occurrence or body*
 
 With Annie enabled on a normal design tab, select one closed circular edge and choose **Ask here → Turn this rim**. Compare **Tilt 60°** and **Look straight**. Use **Back to pick** to restore the camera or **Measure pick** to check the same edge. A round edge by itself does not establish a passage. Try the [partner activity](../../assets/annie/learning/tutor/look.md#a2b--the-rim-looks-squeezed) with the end of a pin.
 
+## Keep a print request on the intended surfaces
+
+Use disposable copies. **Part print settings** is in the selected body’s Browser actions. In Settings scope choose **Print-Z settings ranges**. The Band tab uses the printable group bottom or plate zero. At 1360 × 860, dark 175%, FitCoupon gave 6–8 mm from a depth of 2. A depth of 9 was refused. Changing to 3–5 kept the width and moved the stripe. Light 150%, CartWheel refused 6–8 and accepted 2–4. The Help book opens the illustrated height guide. Practice opens C3l.
+
+In [HighOnly](../../examples/annie/print/HighOnly.limo), double-click Extrude3 in Design History. At 175% use Distance above the model. Type 5 and click **Try rebuild** before Enter. The saved range is 6–8, outside 0–5. The copy remains unchanged in this trial. Ask here → Print band is optional. Choose Hide trial and OK to keep the shorter stand. Return to Band, enter depth 2 and use **Review → Review height rebind**. Compare the old and new layout. Changing depth to 1 retired the review. Restoring 2 and reviewing again allowed **Apply reviewed height rebind**. The separately saved file retained four walls at 3–5, a 5 mm top and the three extrusion distances 2, 5 and 5.
+
+In [BothPads](../../examples/annie/print/BothPads.limo) at 150%, the same trial left 3–5 inside the new limits. Cancel preserved the six-step model. A valid interval still needs review against the changed layout. Neither a highlighted surface nor a saved request proves what a slicer will emit. Multiple layouts, external slicing and physical results need separate checks.
+
 ## Bring a part back onto the plate
 
 With Annie off, open **Help → Find a tool → 3D print layout and preflight**. On a copy of [the fitting sample](../../examples/annie/print-fit.limo), open **Named Views** in the Browser. Use the arrows at the bottom of the panel to reach the next fields. Choose **Print layout** for **View purpose**. Choose **Bambu X2D** from the local list and select **Body1** under **CAD occurrence or body**.

@@ -1139,6 +1139,24 @@ pub(super) fn zone_width(width: f32) -> f32 {
     (width * 0.36).clamp(300., 366.)
 }
 
+pub(super) fn workshop_repair(world: &World) -> Option<String> {
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    if let Some(edit) = feature::edit_question(world, &rendered.owner, rendered.revision) {
+        let n = measure::gate_number;
+        let line = match edit.band? {
+            BandChange::Review => "Check the layout and all copies.".into(),
+            BandChange::Top {
+                start, end, top, ..
+            }
+            | BandChange::Inside { start, end, top } => {
+                format!("Saved {}–{} mm · Trial top {} mm", n(start), n(end), n(top))
+            }
+        };
+        return Some(format!("Open tab · Trial only\n{line}"));
+    }
+    workshop_band(world)
+}
+
 pub(super) fn workshop_band(world: &World) -> Option<String> {
     let rendered = world.get_resource::<NativeRenderedDocument>()?;
     let state = world.get_resource::<State>()?;

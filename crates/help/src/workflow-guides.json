@@ -1383,6 +1383,30 @@
     "answer": "Only one side. For a ring, center a cylinder on the hole, align its axis and try a radius above 3.15 mm. Verify the affected layers."
   },
   {
+    "id": "print_rebind",
+    "group": "Everyday",
+    "title": "Repair a print band after an edit",
+    "goal": "A feature can rebuild while a print request misses the part. Check both the heights and the surfaces you want to change.",
+    "practice": "C3m",
+    "questions": [
+      "Review height rebind",
+      "Layout changed",
+      "Print band outside the part",
+      "Extra walls on just one pad",
+      "Print settings after editing Extrude",
+      "Why is Apply disabled in Print Z?"
+    ],
+    "steps": [
+      "On a copy of HighOnly, double-click Extrude3 in Design History. Type 5 in Distance over the model. Click Try rebuild before pressing Enter. The old 6 to 8 mm band sits above the new top.",
+      "Cancel to keep the tall stand. To try a repair choose Hide trial and OK. Pick Body1 → Part print settings. Set Settings scope to Print-Z settings ranges. In Band enter 2 mm for Depth from top.",
+      "Choose Review → Review height rebind. Both pads meet the proposed stripe. Choose Apply reviewed height rebind only if you want both. Discard leaves the old request for repair."
+    ],
+    "fix": "Changed a limit? Review again. For just one pad, discard the draft and remove or disable the old request before adding a local modifier. Check the slice.",
+    "change": "On BothPads the saved band is 3 to 5 mm. Shorten the right pad to 5 mm. Must either end of the band move?",
+    "art": "rebind",
+    "answer": "Both ends fit. The layout still changed. Review the same interval on the new shape. A layer at 4 mm crosses both pads. Check the actual wall paths in a slicer."
+  },
+  {
     "id": "print_height",
     "group": "Everyday",
     "title": "Height ranges and layer profile",

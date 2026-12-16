@@ -882,6 +882,19 @@
     "result": "M272 55H280M273 60H280M273 65H280M273 70H280M272 75H280",
     "caption": "In the hole → Across the wall"
   },
+  "rebind": {
+    "base": "M12 110H308M22 110V50H70V86H96V14H144V110M176 110V50H224V86H250V50H298V110",
+    "pick": "M15 14H305M15 38H305",
+    "result": "M96 14H144V38H96ZM96 26H144",
+    "caption": "The old stripe misses the shorter stand.",
+    "change": {
+      "base": "M12 110H308M22 110V50H70V86H96V14H144V110M176 110V50H224V86H250V50H298V110",
+      "pick": "M14 50H306M14 74H306",
+      "result": "M22 50H70V74H22ZM96 50H144V74H96ZM176 50H224V74H176ZM250 50H298V74H250Z",
+      "predict": "Keep the lower stripe at the same height. How many pads does it reach on each stand?",
+      "caption": "The lower stripe meets both pads on each stand."
+    }
+  },
   "band": {
     "base": "M20 111H300M68 111V15H156V111M68 99H156M68 87H156M68 75H156M68 63H156M68 51H156M68 39H156M68 27H156",
     "pick": "M57 39H167M57 15H167",

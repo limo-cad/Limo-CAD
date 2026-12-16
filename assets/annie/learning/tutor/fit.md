@@ -282,6 +282,18 @@ Use [FitCoupon and FitPin](../../../../examples/annie/print/README.md). Show a s
 
 Record a demonstration, a prompted attempt and an independent first explanation separately. A worked solution, a revealed answer or a helpful hint cannot count as independent transfer on that question. Keep a surprising explanation in the learner’s words.
 
+## C3m · Did the stripe come down too?
+
+**Decision.** Our cord rubs the right pad. We asked for four walls there. Now both pads must be level. Which matters more, keeping the same height, the same depth down from the top, or covering only the cord contact? Accept a different choice with a reason. Start after C3l or a quick demonstration of measuring up from the base. Use [the strip sheet](../output/pdf/did-the-stripe-come-down-too.pdf) and a disposable copy of [HighOnly](../../../../examples/annie/print/HighOnly.limo).
+
+**Act it out.** “You’re the stripe. I’ll move the pad. Do you want to move too?” Let a learner hold the strip at 6 to 8 or point with two fingers. Lower the top from 8 to 5. Ask for a first decision before touching the mouse. If they expect the strip to move by itself, ask which numbers were saved. If they say it disappears, ask whether the request was deleted or now sits above the part.
+
+**Show me.** Double-click Extrude3 in Design History. Type 5 in Distance over the model. Click Try rebuild before pressing Enter. Compare the trial top with the old stripe. Cancel keeps the original. On a practice copy choose Hide trial → OK and select Body1 → Part print settings → Settings scope → Print-Z settings ranges. In Band enter 2 for Depth from top. Under Review choose Review height rebind. The proposed stripe starts at 3 and ends at 5. At 4 mm a horizontal line passes through both pads, above the 2 mm bridge. Point to both blue areas. Ask whether this still solves the cord problem. Discard keeps the old request unresolved. Apply reviewed height rebind accepts the new one. Save separately.
+
+**Disagree and check.** “I picked the right pad so only it gets the extra walls.” Both pads belong to one body. A height request spans the group at that level. If only one pad should change, remove or disable the old request and try a local modifier over the contact, as in C3j. If both pads may wear, a single height range could be easier to maintain. Check the actual slice at 4 mm. Neither an extra path nor a stronger print follows from the blue surface alone.
+
+**Try without help.** Hide the demonstration. [BothPads](../../../../examples/annie/print/BothPads.limo) already uses 3 to 5. Predict what happens after the same edit and why. The range fits, though the changed layout still needs review. If the reason is “it always follows the top”, grow HighOnly to 10 instead. The old 6 to 8 now fits inside. A top stripe would run from 8 to 10. Record each first prediction, any hint or demonstration, and the independent explanation separately. Watching the strip move earns no independent credit.
+
 ## C3l · Where do the last two start?
 
 **Decision.** A cord rubs the top of the guide. Ask for an extra wall near that end. Should the request start 2 mm up or 2 mm down? Start after locating a part in Browser. Use [two stacks and three stripe cards](../output/pdf/where-do-the-last-two-start.pdf). Each drawn space represents 1 mm. Real layers can be much thinner. No printer is needed.

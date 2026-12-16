@@ -305,7 +305,7 @@ fn synchronize_owned(
     } else if edit.is_some_and(super::Editor::compares_band) {
         (
             "Help repairing a print height after an edit",
-            "print_height",
+            "print_rebind",
         )
     } else if edit.is_some_and(super::Editor::compares_end) {
         ("Help with the end of a hole", "through_cut")

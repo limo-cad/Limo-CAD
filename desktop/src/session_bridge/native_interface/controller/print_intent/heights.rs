@@ -313,7 +313,29 @@ pub(in super::super) enum Band {
         plate: bool,
         top: Option<f64>,
         walls: Option<u32>,
+        proposed: bool,
     },
+}
+
+pub(super) fn needs_review(state: &State) -> bool {
+    let e = &state.height_editor;
+    !e.profile
+        && e.draft
+            .as_ref()
+            .is_some_and(|d| d["binding"] != e.context["binding"])
+}
+
+// Use exactly the placement the worker checked for this proposal. A draft can
+// still carry the old binding until Apply. Never colour that obsolete pose.
+fn reviewed(state: &State) -> bool {
+    let e = &state.height_editor;
+    e.review.as_ref().is_some_and(|r| {
+        r.kind == Command::ReviewRebind
+            && r.model == state.expected_model
+            && r.layout == layout(state)
+            && r.value["binding"] == e.context["binding"]
+            && record(state, false).is_ok_and(|v| r.record == v)
+    })
 }
 
 pub(super) fn question(state: &State) -> Option<Band> {
@@ -325,7 +347,8 @@ pub(super) fn question(state: &State) -> Option<Band> {
     if !state.errors.is_empty() || state.error.is_some() {
         return check();
     }
-    if draft["binding"] != state.height_editor.context["binding"] {
+    let proposed = needs_review(state);
+    if proposed && !reviewed(state) {
         return check();
     }
     let Some(span) = limits(state) else {
@@ -345,6 +368,7 @@ pub(super) fn question(state: &State) -> Option<Band> {
         plate: draft["coordinate"] == "build_plate",
         top: span.shared_top.then_some(span.ceiling),
         walls: state.draft.wall_count,
+        proposed,
     })
 }
 
@@ -429,11 +453,7 @@ pub(super) fn guide(state: &State) -> String {
         };
     }
     if changed {
-        return if editor
-            .review
-            .as_ref()
-            .is_some_and(|r| r.kind == Command::ReviewRebind)
-        {
+        return if reviewed(state) {
             format!("Reviewed {}–{} mm. Apply in Review.", n(start), n(end))
         } else {
             format!("{}–{} mm fits. Review new layout.", n(start), n(end))

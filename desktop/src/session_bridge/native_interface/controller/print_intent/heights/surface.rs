@@ -26,7 +26,13 @@ fn clip(input: &[Vertex], output: &mut Vec<Vertex>, plane: f64, lower: bool) {
 
 pub(in super::super) fn overlay(world: &World, state: &State) -> Option<ViewportTriangleLayer> {
     let draft = state.height_editor.draft.as_ref()?;
-    let range: PrintHeightRangeDto = serde_json::from_value(draft.clone()).ok()?;
+    let mut range: PrintHeightRangeDto = serde_json::from_value(draft.clone()).ok()?;
+    if needs_review(state) {
+        if !reviewed(state) {
+            return None;
+        }
+        range.binding = binding(state).ok()?;
+    }
     let geometry = native_viewport::interface_geometry(world);
     let mesh = &geometry
         .scene
