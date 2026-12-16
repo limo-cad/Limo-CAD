@@ -56,12 +56,12 @@
   },
   "pair_gap": {
     "title": "Air between the parts",
-    "guide": "Each bar is one body. This line finds a gap. Keep it and try another height. Check the whole pair in Assembly Inspect.",
+    "guide": "Try Ends. Which two coordinates leave this gap? Check another height and the whole pair in Assembly Inspect.",
     "ask": "Could they touch somewhere else? Try another line. Check both parts in Assembly Inspect before deciding."
   },
   "pair_overlap": {
     "title": "Both parts want that space",
-    "guide": "Each bar is one body. See where they overlap? Keep this line. Try another height. Check the pair in Assembly Inspect.",
+    "guide": "Try Ends. Find where the two bars share space. Which sketch sets that edge? Check the pair in Assembly Inspect.",
     "ask": "One solid stretch can hide an overlap. If another line misses a part, does that undo this collision?"
   },
   "pair_touch": {
@@ -71,7 +71,7 @@
   },
   "one_of_two": {
     "title": "One part is missing here",
-    "guide": "The line crosses just one of the two parts. It cannot give their gap. Try Mid {axis} or change the plane offset.",
+    "guide": "Only one bar. Use Ends to see which part we missed. Try Mid {axis} or change the plane offset.",
     "ask": "Where could we draw a line that goes through both parts? Look for a height they share."
   },
   "union": {

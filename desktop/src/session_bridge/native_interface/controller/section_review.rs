@@ -32,6 +32,7 @@ pub(crate) enum Command {
     Close,
     ToggleView,
     Compare(reading::Action),
+    TraceBody(BodyId),
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
@@ -56,6 +57,7 @@ struct State {
     side: String,
     show_diagram: bool,
     comparing: bool,
+    ends: bool,
     kept: Option<reading::Kept>,
     cutaway: Option<Arc<native_viewport::section_view::PreparedCutaway>>,
     report: Option<SectionReview>,
@@ -74,6 +76,7 @@ impl State {
         self.generation = self.generation.saturating_add(1);
         self.report = None;
         self.pair = None;
+        self.ends = false;
         self.image = None;
         self.prepared_image = None;
         self.cutaway = None;
@@ -102,6 +105,7 @@ impl State {
         if self.value(field) == value {
             return;
         }
+        self.ends = false;
         match field {
             Field::Body => self.body = value,
             Field::Plane => self.plane = value,
@@ -483,6 +487,17 @@ pub(crate) fn reduce(
         }
         _ => {}
     }
+    if let Command::TraceBody(body) = command {
+        let summary =
+            reading::span(state, *body).ok_or("Compare a current pair of bodies first.")?;
+        let result = history::body_history(world, engine, bridge, receipt, body.0)?;
+        if history::tracing(world) {
+            history::section_origin(world, summary);
+            let mut state = world.resource_mut::<State>();
+            state.controls_generation = state.controls_generation.saturating_add(1);
+        }
+        return Ok(result);
+    }
     if let Command::Compare(action) = command {
         return reading::act(&mut world.resource_mut::<State>(), *action);
     }
@@ -654,6 +669,11 @@ pub(crate) fn synchronize(
             native_viewport::section_view::mark_probes(world, reading::probes(&state));
         } else {
             native_viewport::section_view::clear(world);
+        }
+        // The history card occupies the same column. Keep the actual
+        // cut and its two readings behind it, with no live panel controls.
+        if history::tracing(world) {
+            return Ok(());
         }
         paint(world, camera, &mut state, width, height, sidebar)
     })();

@@ -8,6 +8,7 @@ use workspace::DocumentReceipt;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
     Toggle,
+    Ends,
     Keep,
     Restore,
     Lower,
@@ -19,6 +20,7 @@ pub(crate) enum Action {
 // their shared length. Each is a sample on this line in source space.
 #[derive(Clone, Copy)]
 pub(super) struct PairProbe {
+    ids: [BodyId; 2],
     rows: [Option<[f64; 2]>; 2],
     next: Option<f64>,
 }
@@ -68,7 +70,11 @@ impl PairProbe {
                 };
                 (target.is_finite() && target != at).then_some(target)
             });
-        Some(Self { rows, next })
+        Some(Self {
+            ids: [a.request.body_id, b.request.body_id],
+            rows,
+            next,
+        })
     }
 
     fn separation(self) -> Option<f64> {
@@ -325,6 +331,7 @@ fn move_to(state: &State, action: Action) -> Option<f64> {
 pub(super) fn act(state: &mut State, action: Action) -> Result<Value, String> {
     if action == Action::Toggle {
         state.comparing = !state.comparing;
+        state.ends = false;
         state.controls_generation = state.controls_generation.saturating_add(1);
         return Ok(json!({"comparing":state.comparing}));
     }
@@ -332,6 +339,13 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<Value, String> {
         return Err("Open Compare in Section Analysis".into());
     }
     match action {
+        Action::Ends => {
+            if !state.ends && Line::read(state).and_then(|l| l.pair).is_none() {
+                return Err("Choose a line across a pair of bodies first.".into());
+            }
+            state.ends = !state.ends;
+            state.controls_generation = state.controls_generation.saturating_add(1);
+        }
         Action::Keep => {
             let line = Line::read(state).ok_or("Choose a probe on a current section first")?;
             state.kept = Some(Kept {
@@ -516,6 +530,166 @@ pub(super) fn remember(world: &mut World) {
     });
 }
 
+fn endpoints(pair: PairProbe, row: usize, axis: &str) -> String {
+    match pair.rows[row] {
+        Some([a, b]) => format!("{axis} ≈ {} to {} mm", number(a), number(b)),
+        None => "No span here".into(),
+    }
+}
+
+pub(super) fn span(state: &State, body: BodyId) -> Option<String> {
+    if !state.comparing || !state.ends {
+        return None;
+    }
+    let line = Line::read(state)?;
+    let pair = line.pair?;
+    let i = pair.ids.iter().position(|v| *v == body)?;
+    Some(format!(
+        "Body {} · {}\n{}",
+        body.0,
+        endpoints(pair, i, line.request.plane.labels()[0]),
+        line.position()
+    ))
+}
+
+// Preserve the order and scale of the two lanes in Compare, even
+// when only one body reaches this height.
+fn paint_ends(
+    world: &mut World,
+    camera: Entity,
+    state: &mut State,
+    column: SectionColumn,
+    h: f32,
+    line: &Line,
+    pair: PairProbe,
+) -> Result<(), String> {
+    let SectionColumn { x, y, w } = column;
+    let left = x + 12.;
+    let inner = w - 24.;
+    let theme = native_viewport::ui::theme(world);
+    let axis = line.request.plane.labels()[0];
+    let z = 72;
+    let g = state.controls_generation;
+    let font = if w < 260. { 11. } else { 12. };
+    let widgets = &mut state.widgets;
+    widgets.text(
+        world,
+        camera,
+        "ends-pos",
+        chrome::rect(left, y + 36., inner, 18.),
+        &line.position(),
+        font,
+        z,
+    );
+    widgets.text(
+        world,
+        camera,
+        "ends-gap",
+        chrome::rect(left, y + 54., inner, 18.),
+        &pair.result(),
+        font,
+        z,
+    );
+    let [lo, _, hi, _] = line.bounds;
+    let pitch = (h - 238.).clamp(58., 80.);
+    for (row, id) in pair.ids.into_iter().enumerate() {
+        let at = y + 77. + pitch * row as f32;
+        let name = state
+            .bodies
+            .iter()
+            .find(|(key, _)| *key == id.0)
+            .map(|(_, s)| s.as_str())
+            .unwrap_or("");
+        let title = format!("Body {} · {name}", id.0);
+        let ink = if row == 0 { theme.ink } else { theme.accent };
+        let n = ((inner - 72.) / 8.5) as usize;
+        let label = if title.chars().count() > n {
+            format!(
+                "{}…",
+                title.chars().take(n.saturating_sub(1)).collect::<String>()
+            )
+        } else {
+            title.clone()
+        };
+        widgets.text(
+            world,
+            camera,
+            &format!("end-name-{row}"),
+            chrome::rect(left, at + 3., inner - 69., 18.),
+            &label,
+            font,
+            z,
+        );
+        widgets.button(
+            world,
+            camera,
+            &format!("ends-history-{row}"),
+            control(&format!("Find {title} in Design History")),
+            Some("History"),
+            NativeCommand::SectionReview(g, Command::TraceBody(id)),
+            chrome::rect(left + inner - 65., at - 2., 65., 24.),
+            None,
+            z,
+        )?;
+        widgets.text(
+            world,
+            camera,
+            &format!("end-span-{row}"),
+            chrome::rect(left, at + 25., inner, 18.),
+            &endpoints(pair, row, axis),
+            font,
+            z,
+        );
+        widgets.panel(
+            world,
+            camera,
+            &format!("end-track-{row}"),
+            chrome::rect(left, at + 44., inner, 5.),
+            theme.edge,
+            z - 1,
+        );
+        if let Some([a, b]) = pair.rows[row].filter(|_| hi > lo) {
+            let pos = |value: f64| inner * ((value - lo) / (hi - lo)) as f32;
+            widgets.panel(
+                world,
+                camera,
+                &format!("end-bar-{row}"),
+                chrome::rect(left + pos(a), at + 44., (pos(b) - pos(a)).max(1.), 5.),
+                ink,
+                z,
+            );
+        }
+    }
+    let note = if pair.rows.contains(&None) {
+        "One bar doesn’t prove a gap. Choose another line."
+    } else {
+        "Which end would you change? Try History and follow Needs."
+    };
+    if h >= 302. {
+        widgets.text(
+            world,
+            camera,
+            "ends-hint",
+            chrome::rect(left, y + h - 87., inner, 45.),
+            note,
+            font,
+            z,
+        );
+    }
+    widgets.button(
+        world,
+        camera,
+        "ends-back",
+        control("Return to both probe lines"),
+        Some("Back to lines"),
+        NativeCommand::SectionReview(g, Command::Compare(Action::Ends)),
+        chrome::rect(left, y + h - 34., inner, 26.),
+        None,
+        z,
+    )?;
+    Ok(())
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -526,6 +700,13 @@ pub(super) fn paint(
     let SectionColumn { x, y, w } = column;
     let theme = native_viewport::ui::theme(world);
     let now = Line::read(state);
+    if let Some((line, pair)) = now
+        .as_ref()
+        .filter(|_| state.ends)
+        .and_then(|l| l.pair.map(|p| (l, p)))
+    {
+        return paint_ends(world, camera, state, column, h, line, pair);
+    }
     let kept = state.kept.as_ref().map(|k| &k.line);
     let note = advice(state);
     let slim = h < 300.;
@@ -645,7 +826,21 @@ pub(super) fn paint(
         72,
     );
     let third = (width - 12.) / 3.;
-    let half = (width - 6.) / 2.;
+    let paired = now.as_ref().is_some_and(|l| l.pair.is_some());
+    let half = if paired { third } else { (width - 6.) / 2. };
+    if paired {
+        state.widgets.button(
+            world,
+            camera,
+            "cut-ends",
+            control("Identify bodies and locate section ends"),
+            Some("Ends"),
+            NativeCommand::SectionReview(state.controls_generation, Command::Compare(Action::Ends)),
+            chrome::rect(left + 2. * (third + 6.), bottom + 32., third, 26.),
+            None,
+            72,
+        )?;
+    }
     for (key, action, caption, label, start, row, size) in [
         (
             "lower",
