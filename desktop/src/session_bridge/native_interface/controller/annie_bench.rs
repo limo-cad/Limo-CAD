@@ -1520,6 +1520,55 @@ pub(super) struct FitAdvice {
     cards: [Response; 3],
 }
 
+fn band_advice(reading: print_intent::Band) -> FitAdvice {
+    use print_intent::Band;
+    let n = measure::gate_number;
+    let (here, check) = match reading {
+        Band::Check(reason) => (
+            card("band_fix", None, &[("{reason}", reason)]),
+            simple("band_retry"),
+        ),
+        Band::Off => (simple("band_off"), simple("band_retry")),
+        Band::Range {
+            start,
+            end,
+            plate,
+            top,
+            walls,
+        } => {
+            let key = match top {
+                None => "band_shared",
+                Some(z) if (z - end).abs() < 1e-7 => "band_top",
+                Some(_) => "band_inside",
+            };
+            let mut vars = vec![
+                ("{start}", n(start)),
+                ("{end}", n(end)),
+                ("{depth}", n(end - start)),
+                (
+                    "{origin}",
+                    if plate { "plate" } else { "group bottom" }.to_owned(),
+                ),
+                ("{mid}", n((start + end) * 0.5)),
+            ];
+            if let Some(z) = top {
+                vars.push(("{gap}", n(z - end)));
+            }
+            let slice = if let Some(count) = walls {
+                vars.push(("{count}", count.to_string()));
+                "band_walls"
+            } else {
+                "band_paths"
+            };
+            (card(key, None, &vars), card(slice, None, &vars))
+        }
+    };
+    FitAdvice {
+        labels: ["This band", "Which way?", "Check slice"],
+        cards: [here, simple("band_turn"), check],
+    }
+}
+
 fn zone_advice(world: &World, reading: print_intent::Reading) -> FitAdvice {
     use print_intent::Reading;
     let (key, value, next) = match reading {
@@ -2106,6 +2155,10 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         circle: None,
         rim: None,
     };
+    if let Some(band) = print_intent::band_question(world, &receipt.owner, receipt.revision) {
+        result.fit = Some(band_advice(band));
+        return result;
+    }
     if let Some(reading) = print_intent::zone_question(world, &receipt.owner, receipt.revision) {
         result.fit = Some(zone_advice(world, reading));
         return result;
@@ -2742,6 +2795,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && native_viewport::annie_review_visible(world, &owner.document_id, None)
                     && (measure::available(world)
                         || ((joint
+                            || print_intent::band_question(world, owner, d.revision).is_some()
                             || print_intent::zone_question(world, owner, d.revision).is_some()
                             || named_views::order(world, owner, d.revision).is_some()
                             || workbench::cam::cam_question(world, owner, d.revision).is_some()

@@ -2862,7 +2862,8 @@ fn synchronize(
     let joint_answer = joint_open && annie::answering_joint(world);
     let zone_answer = zone_open
         && annie::answering_pick(world)
-        && print_intent::zone_question(world, &owner, revision).is_some();
+        && (print_intent::zone_question(world, &owner, revision).is_some()
+            || print_intent::band_question(world, &owner, revision).is_some());
     let show_companion = annie_enabled
         && (!editing_on_left || joint_answer || edit_answer || zone_answer)
         && !body_appearance::editing(world)
