@@ -264,17 +264,33 @@ impl Turn {
     fn moving(self) -> impl Iterator<Item = usize> {
         (0..self.count).filter(move |i| *i != self.pivot)
     }
+    pub(super) fn focus(self, target: &Target, endpoint: bool) -> DVec3 {
+        let t = target.pictured(self);
+        let pivot = t.centers[t.pivot];
+        let start = t.centers[target.moving];
+        if endpoint {
+            pivot + DQuat::from_axis_angle(t.axis, t.angle()) * (start - pivot)
+        } else {
+            start
+        }
+    }
+
+    fn angle(self) -> f64 {
+        if self.reverse {
+            -self.radians()
+        } else {
+            self.radians()
+        }
+    }
+
     pub(super) fn draw(
         self,
+        trial: Option<usize>,
         at: impl Fn(DVec3) -> Vec3,
         line: &mut impl FnMut(Vec3, Vec3, [f32; 4], Option<String>),
     ) {
         let pivot = self.centers[self.pivot];
-        let angle = if self.reverse {
-            -self.radians()
-        } else {
-            self.radians()
-        };
+        let angle = self.angle();
         let start = at(pivot);
         let fixed = [1., 0.69, 0.09, 1.];
         line(
@@ -284,13 +300,29 @@ impl Turn {
             Some(format!("Pivot {}", self.pivot + 1)),
         );
         for (index, i) in self.moving().enumerate() {
-            let ink = if index == 0 {
+            let ink = if trial == Some(i) {
+                [0.14, 0.79, 0.51, 1.]
+            } else if index == 0 {
                 [0., 0.63, 1., 1.]
             } else {
                 [1., 0.19, 0.59, 1.]
             };
             let arm = self.centers[i] - pivot;
             let mut from = at(self.centers[i]);
+            if trial == Some(i) {
+                let radial = arm.normalize() * (self.bores[i] * 0.5);
+                let circle = |k: usize| {
+                    at(self.centers[i]
+                        + DQuat::from_axis_angle(self.axis, std::f64::consts::TAU * k as f64 / 64.)
+                            * radial)
+                };
+                let mut prior = circle(0);
+                for k in 1..=64 {
+                    let next = circle(k);
+                    line(prior, next, ink, None);
+                    prior = next;
+                }
+            }
             line(start, from, [0.43, 0.49, 0.57, 1.], None);
             let segments = self.degrees.div_ceil(3);
             for n in 1..=segments {
@@ -312,7 +344,12 @@ impl Turn {
                 }
             }
             line(start, from, ink, None);
-            line(from, from, ink, Some((i + 1).to_string()));
+            let label = if trial == Some(i) {
+                format!("Try {}", i + 1)
+            } else {
+                (i + 1).to_string()
+            };
+            line(from, from, ink, Some(label));
         }
     }
 }

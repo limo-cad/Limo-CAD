@@ -1953,6 +1953,32 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
 }
 
 fn target_advice(c: measure::TravelCheck) -> FitAdvice {
+    if let Some((near, gap)) = c.trial {
+        let vars = [
+            ("{mark}", c.mark.to_string()),
+            ("{arm}", c.radius),
+            ("{arc}", c.arc),
+            ("{near}", near.to_string()),
+            ("{gap}", mm(gap.abs())),
+            ("{margin}", c.margin),
+        ];
+        let trip = match c.outcome {
+            std::cmp::Ordering::Less => "radius_short",
+            std::cmp::Ordering::Greater => "radius_long",
+            std::cmp::Ordering::Equal => "radius_inside",
+        };
+        let room = if gap < -1e-9 {
+            "radius_overlap"
+        } else if gap <= 1e-9 {
+            "radius_touch"
+        } else {
+            "radius_gap"
+        };
+        return FitAdvice {
+            labels: ["Trial trip", "Room?", "What next?"],
+            cards: [trip, room, "radius_next"].map(|key| card(key, None, &vars)),
+        };
+    }
     let vars = [
         ("{pivot}", c.pivot.to_string()),
         ("{mark}", c.mark.to_string()),
@@ -3635,7 +3661,11 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
             s.answers.clone(),
             Response {
                 text,
-                cue: AnnieExpression::Question,
+                cue: if s.page == Local::MatchBores && !s.answers.rim_plan()?.separate() {
+                    AnnieExpression::Curious
+                } else {
+                    AnnieExpression::Question
+                },
             },
             s.page,
         ));

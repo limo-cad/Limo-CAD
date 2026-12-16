@@ -1293,6 +1293,17 @@ impl State {
 
         let mut target = AnnieTarget {
             document: owner.document_id.clone(),
+            measure_focus: local
+                .as_ref()
+                .filter(|_| topic.is_none())
+                .and_then(|(_, _, page)| {
+                    let endpoint = match page {
+                        Local::FitResult | Local::FitNext => true,
+                        Local::FitLimits | Local::MatchBores | Local::PlanLinks => false,
+                        _ => return None,
+                    };
+                    measure::turn_focus(world, owner, generation, endpoint)
+                }),
             body_id: finding
                 .body_id
                 .filter(|&id| native_viewport::interface_visible_occurrences(world, id).len() == 1),

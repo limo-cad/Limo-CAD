@@ -24,6 +24,10 @@ Open a design, enable Annie, choose **Learn**, and run **Look around a part** in
 - The [performance](../../desktop/src/native_viewport/viewport_renderer/annie_acting.rs) responds to the current lesson, error, explanation and completion. A change of expression blends from the last pose. The eyes lead the hand. A settled silent pose stops asking for frames.
 - On Windows the [speech worker](../../desktop/src/session_bridge/native_interface/controller/annie_voice.rs) requests local speech and mouth-shape events from the same voice. The renderer groups these events into several visible shapes. Voices that supply no mouth events retain the lesson expression. Text, choices and mute remain available. Speech input stays separate.
 
+## Watch a travel decision
+
+On a checked Measure → Turn → Target, ask about the trip, then the hole position. Annie looks toward the numbered end of the path for the trip and toward its starting center for the position. In **Try radius** the proposed center replaces the original one for the question. **Room?** draws attention to the new opening. An arc inside the limits can still leave two holes overlapping. Switching the checked hole or editing the limits closes the answer. The gaze follows the placed part without selecting it.
+
 ## A second look at selection
 
 The [small-window trial](annie-selection-windows.md) compares the eyes after two different clicks on one face, two straight edges and two hole rims. The same Browser row lights up each time. The [partner exercise](../../assets/annie/learning/tutor/look.md#the-wrong-parcel) uses that surprise to teach selection.

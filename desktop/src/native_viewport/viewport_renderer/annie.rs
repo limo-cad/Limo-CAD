@@ -349,13 +349,22 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
             return None;
         }
         let (center, width) = frame(&camera, layout, logical, teaching);
-        let focus = project(&camera, layout.focus).map_or(Vec2::ZERO, |p| p.0);
+        // A changed flag or question can redirect the eyes without
+        // changing the selection or invalidating the cached body bounds.
+        let reading = cue
+            .and_then(|c| c.measure_focus)
+            .and_then(|p| project(&camera, p))
+            .map(|p| p.0)
+            .filter(|p| p.abs().max_element() <= 1.);
+        let focus = reading
+            .or_else(|| project(&camera, layout.focus).map(|p| p.0))
+            .unwrap_or_default();
         let gaze = ((focus - center) * Vec2::new(camera.aspect, 1.)).normalize_or_zero();
         let cue = acting::Cue {
             expression,
             viseme,
             gaze,
-            tracking: layout.requested,
+            tracking: reading.is_some() || layout.requested,
         };
         let (joints, active) = state.acting.sample(now, cue);
         if active {

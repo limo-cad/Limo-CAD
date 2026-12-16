@@ -5214,6 +5214,7 @@ pub(crate) enum AnnieExpression {
 #[derive(Resource, PartialEq)]
 pub(crate) struct AnnieTarget {
     pub document: String,
+    pub measure_focus: Option<Vec3>,
     pub portrait: Option<Rect>,
     pub body_id: Option<u64>,
     pub teaching: bool,

@@ -2204,6 +2204,41 @@
       "observation": "The pink ring is a proposal. I held both sizes fixed. I haven’t checked what’s behind the rim.",
       "action": "Try a smaller hole or a larger pin using ± in Pin gap. What changes at the tight end?"
     },
+    "radius_inside": {
+      "title": "That trip fits",
+      "observation": "At a trial radius of {arm}, center {mark} travels about {arc}. That’s inside the limits.",
+      "action": "Now try Room? Could the new opening cut into another one? The real hole is still where it was."
+    },
+    "radius_short": {
+      "title": "A little short",
+      "observation": "At {arm}, the trial arc is about {arc}. It misses by about {margin}.",
+      "action": "I rounded the radius to 0.01 mm. Try a little farther out. The part hasn’t changed."
+    },
+    "radius_long": {
+      "title": "A little too far",
+      "observation": "At {arm}, the trial arc is about {arc}. It goes over by about {margin}.",
+      "action": "I rounded the radius to 0.01 mm. Try a little closer in. The part hasn’t changed."
+    },
+    "radius_gap": {
+      "title": "Between the rims",
+      "observation": "At this position the nearest other picked rim is #{near}. The gap is about {gap} mm.",
+      "action": "Could the outside edge be closer? I only checked the holes you picked. Try measuring that wall on a copy."
+    },
+    "radius_overlap": {
+      "title": "Those holes would meet",
+      "observation": "At this position the trial opening overlaps hole {near} by about {gap} mm.",
+      "action": "Choose Original holes. Could we change the angle instead? Check the other arm before agreeing."
+    },
+    "radius_touch": {
+      "title": "No strip left",
+      "observation": "The trial rim and rim {near} are at contact to the precision of this check.",
+      "action": "Where would the material between those holes go? Try Original holes and see if a different angle helps."
+    },
+    "radius_next": {
+      "title": "Test the idea",
+      "observation": "Try {mark} is a drawing over the part. Its hole and path are proposals.",
+      "action": "Choose Original holes, then History {mark}. In a copy, edit the hole location. Check both the arc and the walls."
+    },
     "target_short": {
       "title": "Can it reach?",
       "observation": "At {angle}°, center {mark} travels about {arc}. It falls short by about {margin}.",
@@ -3611,6 +3646,13 @@
     "post_wide": "question",
     "post_range": "curious",
     "post_fixed": "question",
+    "radius_inside": "encourage",
+    "radius_short": "curious",
+    "radius_long": "curious",
+    "radius_gap": "explain",
+    "radius_overlap": "curious",
+    "radius_touch": "curious",
+    "radius_next": "question",
     "target_short": "curious",
     "target_over": "question",
     "target_inside": "encourage",
