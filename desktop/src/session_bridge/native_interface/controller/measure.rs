@@ -1516,10 +1516,10 @@ pub(super) fn depth_guide(
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
 pub(super) use gate::{draw_gate, Pass};
-pub(super) use turn::{Comparison, Travel};
+pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
     Turn(Travel),
-    Target(Comparison),
+    Target(TravelCheck),
     Gate(Pass),
     Swaps(Comparison),
     Depth(Insertion),
