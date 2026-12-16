@@ -1358,16 +1358,16 @@
     "id": "print_modifier",
     "group": "Everyday",
     "title": "Print modifiers",
-    "goal": "Apply a local setting to a region of one part.",
+    "goal": "Add extra walls near a hole. A zone in empty air changes nothing. Every copy of the part shares the zone.",
     "steps": [
-      "Choose the body in Print settings. Find the small region that needs a different setting. Start with a visible reference edge.",
-      "Create a modifier. Inspect its shape, dimensions and placement with overlays on. Set the intended override and apply.",
-      "Review the intersection with the body. Compare a slice inside the modifier and one outside in a compatible slicer."
+      "On a copy, pick Body1 in Browser → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
+      "Try a 2 mm cube centered in a 6.3 mm through hole. Use Size for all three sides. Under Move, add 3 mm to center X in part axes. Which side crosses the wall?",
+      "Choose Walls and request 4. Apply saves the request. Compare paths inside and outside the zone in a supported slicer. Use Discard before Apply to leave the part alone."
     ],
-    "fix": "If everything changed, check whether you edited the body default. An enabled modifier outside the part may affect nothing.",
-    "change": "What must move if you want the local setting around a different hole?",
+    "fix": "If a zone stays in air, move or widen it. Check enabled, part and scope. Use Discard to leave an unfinished draft before changing scope.",
+    "change": "Does the shifted cube reach around the whole hole?",
     "art": "modifier",
-    "answer": "Move the modifier volume to overlap the new hole region. Recheck the layers where it begins and ends."
+    "answer": "Only one side. For a ring, center a cylinder on the hole, align its axis and try a radius above 3.15 mm. Verify the affected layers."
   },
   {
     "id": "print_height",

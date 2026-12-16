@@ -134,6 +134,9 @@ pub(in super::super) fn caption(world: &World) -> Option<String> {
     if cam::foot::active(state) {
         return cam::foot::caption(state);
     }
+    if let Some(text) = cam::caption(state) {
+        return Some(text);
+    }
     if state.gate.is_some() {
         return gate::caption(state);
     }

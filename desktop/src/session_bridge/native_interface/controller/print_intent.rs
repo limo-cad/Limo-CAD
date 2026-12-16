@@ -37,6 +37,7 @@ pub(crate) enum Command {
     Copy,
     Close,
     Scroll(i32),
+    Jump(usize),
     Info,
     Modifier(modifiers::Command),
     Height(heights::Command),
@@ -70,6 +71,7 @@ struct State {
     errors: std::collections::BTreeMap<&'static str, (String, String)>,
     error: Option<String>,
     scroll: usize,
+    zone_hint: Option<String>,
     widgets: chrome::Widgets,
 }
 impl State {
@@ -517,6 +519,10 @@ pub(crate) fn reduce(
     let mut state = world.resource_mut::<State>();
     match command {
         Command::Info => return Ok(json!({"read_only":true})),
+        Command::Jump(row) => {
+            state.scroll = *row;
+            return Ok(json!({"handled":true}));
+        }
         Command::Scroll(delta) => {
             state.scroll = state.scroll.saturating_add_signed(*delta as isize);
             return Ok(json!({"handled":true}));
@@ -804,17 +810,25 @@ pub(super) fn synchronize(
     let can_paint = state.visible
         && !named_views::presentation_locked(world)
         && native_viewport::interface_view(world).2.mode != native_viewport::ViewportMode::Sketch;
+    let revision = services
+        .bridge
+        .native_document_receipt(&services.engine, owner)?
+        .revision;
+    let current = state.loaded_revision == Some(revision) && state.document.is_some();
+    state.zone_hint = (can_paint && current && state.modifier_scope)
+        .then(|| modifiers::zone_geometry::read(world, &state))
+        .flatten();
     let result = if can_paint {
-        modifiers::synchronize_overlay(world, &mut state, owner)?;
+        if current {
+            modifiers::synchronize_overlay(world, &mut state, owner)?;
+        } else {
+            modifiers::restore_overlay(world, &mut state)?;
+        }
         panel::paint(world, camera, &mut state, width, height)
     } else {
         modifiers::restore_overlay(world, &mut state)
     };
     state.widgets.finish(world);
-    let revision = services
-        .bridge
-        .native_document_receipt(&services.engine, owner)?
-        .revision;
     let reload = can_paint && state.loaded_revision != Some(revision) && !worker::busy(world);
     let generation = state.generation;
     let target = state.target.clone();
@@ -896,7 +910,30 @@ pub(super) fn synchronize(
     Ok(())
 }
 
+pub(crate) fn local_zone_active(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && s.modifier_scope)
+}
+
 pub(crate) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
-    Some(format!("Requested print settings apply to every occurrence of body {}. Blank = Inherit; 0 = explicit. {}",state.body,state.error.as_deref().unwrap_or("")))
+    let scope = if state.project {
+        "Project defaults for inherited values.".to_owned()
+    } else if state.modifier_scope {
+        let count = native_viewport::interface_visible_occurrences(world, state.body).len();
+        format!(
+            "Local zone on every copy of body {}. {count} visible. {}",
+            state.body,
+            state.zone_hint.as_deref().unwrap_or("Choose a zone.")
+        )
+    } else if state.height_scope {
+        "Print height follows the bound layout.".to_owned()
+    } else {
+        format!("Part settings apply to every copy of body {}.", state.body)
+    };
+    Some(format!(
+        "{scope} Blank inherits. Zero is explicit. {}",
+        state.error.as_deref().unwrap_or("")
+    ))
 }

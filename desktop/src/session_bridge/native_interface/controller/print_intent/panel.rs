@@ -10,11 +10,29 @@ pub(super) fn paint(
     height: f32,
 ) -> Result<(), String> {
     modifiers::paint_labels(world, camera, state);
-    let w = 470.;
-    let x = (width - 156. - w).max(284.);
-    let y = 132.;
-    let h = (height - y - 108.).clamp(260., 550.);
-    let per_page = (((h - 124.) / 51.).floor() as usize).clamp(1, 8);
+    let local = state.modifier_scope;
+    // Dock beside the model. A 470-unit card over the center can hide
+    // the entire zone and leave just two fields at high display scales.
+    let w = if local {
+        (width * 0.36).clamp(300., 366.)
+    } else {
+        470.
+    }
+    .min(width);
+    let x = if local {
+        8.
+    } else {
+        (width - 156. - w).max(284.)
+    }
+    .min(width - w);
+    let y = if local {
+        (height - 400.).clamp(44., 124.)
+    } else {
+        (height - 365.).clamp(44., 132.)
+    };
+    let h = (height - y - 62.).clamp(200., 550.);
+    let first = if local { 94. } else { 53. };
+    let per_page = (((h - first - 42.) / 49.).floor() as usize).clamp(1, 8);
     {
         let fill = native_viewport::ui::theme(world).panel.with_alpha(1.);
         workbench::card(
@@ -26,28 +44,77 @@ pub(super) fn paint(
             49,
         )
     };
-    state.widgets.text(
-        world,
-        camera,
-        "print-intent-title",
-        chrome::rect(x + 12., y + 8., w - 24., 18.),
-        "Print Settings · requested",
-        13.,
-        51,
-    );
-    state.widgets.text(
-        world,
-        camera,
-        "print-intent-inherit",
-        chrome::rect(x + 12., y + 29., w - 24., 18.),
-        if state.height_scope && state.height_editor.profile {
-            "Variable layers are explicit. Samples use object-bottom Z; all repeats are bound."
+    if local {
+        let mut help = InterfaceControl::button("body/print-intent", "Local modifier help");
+        help.disabled = worker::busy(world);
+        state.widgets.button(
+            world,
+            camera,
+            "print-modifier-help",
+            help,
+            Some("Help"),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help("print_modifier"),
+            )),
+            chrome::rect(x + w - 69., y + 5., 60., 25.),
+            Some(interface_shell::ribbon::Icon::Book),
+            51,
+        )?;
+        let visible = native_viewport::interface_visible_occurrences(world, state.body).len();
+        let title = if state.dirty() {
+            "Zone draft"
         } else {
-            "Blank = Inherit. 0 is explicit. All intentional repeats share part settings."
-        },
-        10.,
-        51,
-    );
+            "Print zone"
+        };
+        state.widgets.text(
+            world,
+            camera,
+            "print-intent-title",
+            chrome::rect(x + 10., y + 7., w - 82., 20.),
+            &format!("{title} · All copies · {visible} visible"),
+            12.,
+            51,
+        );
+        let hint = state.zone_hint.as_deref().unwrap_or(
+            if state.document.is_none() || state.loaded_revision.is_none() {
+                "Loading local settings…"
+            } else {
+                "Choose a zone or create one below."
+            },
+        );
+        state.widgets.text(
+            world,
+            camera,
+            "print-zone-check",
+            chrome::rect(x + 10., y + 33., w - 20., 20.),
+            hint,
+            11.,
+            51,
+        );
+    } else {
+        state.widgets.text(
+            world,
+            camera,
+            "print-intent-title",
+            chrome::rect(x + 12., y + 8., w - 24., 18.),
+            "Print Settings · requested",
+            13.,
+            51,
+        );
+        state.widgets.text(
+            world,
+            camera,
+            "print-intent-inherit",
+            chrome::rect(x + 12., y + 29., w - 24., 18.),
+            if state.height_scope && state.height_editor.profile {
+                "Layer samples start at the object bottom. All repeats are bound."
+            } else {
+                "Blank inherits. Zero is explicit. Part settings apply to every copy."
+            },
+            10.,
+            51,
+        );
+    }
     let mut rows: PrintRows = vec![
         ("Settings scope".into(), Some(Field::Scope), None, None),
         ("Print settings part".into(), Some(Field::Body), None, None),
@@ -291,6 +358,54 @@ pub(super) fn paint(
         ));
     }
     state.scroll = state.scroll.min(rows.len().saturating_sub(per_page));
+    if local {
+        use modifiers::Field as Zone;
+        let pitch = (w - 16.) / 5.;
+        for (i, (label, caption, field)) in [
+            ("Choose print settings scope", "Scope", Field::Scope),
+            (
+                "Choose or create a local modifier",
+                "Zones",
+                Field::Modifier(Zone::Saved),
+            ),
+            (
+                "Edit modifier shape and size",
+                "Size",
+                Field::Modifier(Zone::Shape),
+            ),
+            (
+                "Move the modifier center in part coordinates",
+                "Move",
+                Field::Modifier(Zone::Translation(0)),
+            ),
+            ("Edit local walls and infill", "Walls", Field::Walls),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let index = rows.iter().position(|(_, f, _, _)| *f == Some(field));
+            let mut control = InterfaceControl::button("body/print-intent", label);
+            control.disabled = worker::busy(world)
+                || state.document.is_none()
+                || index.is_none()
+                || (i >= 2 && state.modifier_draft.is_none());
+            control.selected = Some(index == Some(state.scroll));
+            state.widgets.button(
+                world,
+                camera,
+                &format!("print-zone-{i}"),
+                control,
+                Some(caption),
+                NativeCommand::PrintIntent(
+                    state.generation,
+                    Command::Jump(index.unwrap_or_default()),
+                ),
+                chrome::rect(x + 8. + i as f32 * pitch, y + 56., pitch - 2., 27.),
+                None,
+                51,
+            )?;
+        }
+    }
     let total = rows.len();
     for (i, (label, field, command, information)) in rows
         .into_iter()
@@ -298,11 +413,17 @@ pub(super) fn paint(
         .take(per_page)
         .enumerate()
     {
-        let ry = y + 53. + i as f32 * 51.;
+        let ry = y + first + i as f32 * 49.;
         let displayed_label = field
             .and_then(|field| state.errors.get(field_key(field)))
             .map(|(_, error)| format!("{label} · {error}"))
-            .unwrap_or_else(|| label.clone());
+            .unwrap_or_else(|| {
+                if let Some(Field::Modifier(modifiers::Field::Translation(i))) = field {
+                    format!("Center {} · part coordinates", ["X", "Y", "Z"][i])
+                } else {
+                    label.clone()
+                }
+            });
         state.widgets.text(
             world,
             camera,
@@ -384,12 +505,13 @@ pub(super) fn paint(
             51,
         )?;
     }
-    for (label, caption, command, offset, w, disabled) in [
+    let step = (w - 76.) / 4.;
+    for (label, caption, command, offset, width, disabled) in [
         (
             "Previous print settings fields",
             "↑",
             Command::Scroll(-1),
-            12.,
+            7.,
             28.,
             state.scroll == 0,
         ),
@@ -397,7 +519,7 @@ pub(super) fn paint(
             "More print settings fields",
             "↓",
             Command::Scroll(1),
-            43.,
+            38.,
             28.,
             state.scroll + per_page >= total,
         ),
@@ -405,32 +527,32 @@ pub(super) fn paint(
             "Reset print settings to inheritance",
             "Inherit",
             Command::Inherit,
-            82.,
-            76.,
+            69.,
+            step - 2.,
             false,
         ),
         (
             "Discard print settings draft",
             "Discard",
             Command::Discard,
-            164.,
-            76.,
+            69. + step,
+            step - 2.,
             false,
         ),
         (
             "Apply print settings",
             "Apply",
             Command::Apply,
-            246.,
-            76.,
+            69. + 2. * step,
+            step - 2.,
             false,
         ),
         (
             "Close print settings",
             "Close",
             Command::Close,
-            328.,
-            76.,
+            69. + 3. * step,
+            step - 2.,
             false,
         ),
     ] {
@@ -451,7 +573,7 @@ pub(super) fn paint(
             control,
             Some(caption),
             NativeCommand::PrintIntent(state.generation, command),
-            chrome::rect(x + offset, y + h - 38., w, 26.),
+            chrome::rect(x + offset, y + h - 38., width, 28.),
             None,
             51,
         )?;

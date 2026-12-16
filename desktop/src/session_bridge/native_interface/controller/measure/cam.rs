@@ -57,6 +57,40 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<(), String> {
     Ok(())
 }
 
+pub(super) fn caption(state: &State) -> Option<String> {
+    if !eligible(state) {
+        return None;
+    }
+    let cam = state.cam.as_ref()?;
+    let r = state.rim?;
+    let height = r.outer - r.offset * (cam.step as f64 * std::f64::consts::FRAC_PI_4).cos();
+    let (now, status) = readings(state, cam, height, r.offset);
+    Some(format!(
+        "Fixed axle · Flat card in contact. {now}. {status}"
+    ))
+}
+
+fn readings(state: &State, cam: &Cam, height: f64, offset: f64) -> (String, String) {
+    let reading = |value| readout::format_value(value, 1, state.units, state);
+    let status = if cam.checked {
+        format!("Lift  {}", reading(2. * offset))
+    } else if cam.step == 0 {
+        "Predict the rise before turning.".into()
+    } else if cam.step == 4 {
+        "How far did the card rise?".into()
+    } else if cam.step == 8 {
+        "One turn. Back at the start?".into()
+    } else {
+        "Will the next turn raise the card?".into()
+    };
+    let now = format!(
+        "{}°  ·  Above axle {}",
+        cam.step as u16 * 45,
+        reading(height)
+    );
+    (now, status)
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -204,23 +238,7 @@ pub(super) fn paint(
             }
         }
     }
-    let reading = |value| readout::format_value(value, 1, state.units, state);
-    let status = if cam.checked {
-        format!("Lift  {}", reading(2. * r.offset))
-    } else if cam.step == 0 {
-        "Predict the rise before turning.".into()
-    } else if cam.step == 4 {
-        "How far did the card rise?".into()
-    } else if cam.step == 8 {
-        "One turn. Back at the start?".into()
-    } else {
-        "Will the next turn raise the card?".into()
-    };
-    let now = format!(
-        "{}°  ·  Above axle {}",
-        cam.step as u16 * 45,
-        reading(height)
-    );
+    let (now, status) = readings(state, cam, height, r.offset);
     for (key, yy, text) in [
         ("lift-height", foot - 56., now),
         ("lift-result", foot - 31., status),
