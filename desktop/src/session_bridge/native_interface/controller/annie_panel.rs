@@ -150,6 +150,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             ]);
             let mut trial = vec![(next, Annie(Here(Local::FitNext)))];
             match v.turn {
+                Some(bench::Turn::PlanArms) => {
+                    trial.push(("Plan arms", Annie(Here(Local::PlanLinks))))
+                }
+                Some(bench::Turn::BuildLinks) => {
+                    trial.push(("Build both", Annie(Here(Local::BuildLinks))))
+                }
                 Some(bench::Turn::PlanCoupon) => {
                     trial.push(("Plan coupons", Annie(Here(Local::PlanCoupon))))
                 }
@@ -244,6 +250,7 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(checks);
         if let Some(turn) = v.turn {
             rows.push(match turn {
+                bench::Turn::PlanArms => vec![("Plan arms", Annie(Here(Local::PlanLinks)))],
                 bench::Turn::BuildLinks => {
                     vec![("Build in Creative", Annie(Here(Local::BuildLinks)))]
                 }

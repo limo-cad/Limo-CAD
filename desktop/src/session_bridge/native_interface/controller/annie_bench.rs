@@ -26,6 +26,7 @@ pub(super) enum Turn {
     Cover,
     BuildCovers,
     BuildLinks,
+    PlanArms,
     Pair {
         proposal: Option<Local>,
         digits: bool,
@@ -264,6 +265,7 @@ pub(super) struct Answers {
     display: Option<Response>,
     coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
     checked_holes: Option<measure::FitRange>,
+    travel: Option<measure::TravelCheck>,
     history: Response,
     whereabouts: Option<Response>,
     rounds: Option<rounds::Rounds>,
@@ -426,6 +428,11 @@ impl Answers {
                 }
                 Local::PlanCovers => return self.cover_plan().map(|_| Turn::BuildCovers),
                 Local::PlanLinks => return self.link.map(|_| Turn::BuildLinks),
+                Local::FitResult | Local::FitLimits | Local::FitNext
+                    if self.travel.is_some() && self.link.is_some() =>
+                {
+                    return Some(Turn::PlanArms)
+                }
                 Local::FitResult | Local::FitLimits | Local::FitNext
                     if self.checked_holes.is_some() =>
                 {
@@ -2235,6 +2242,10 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         Some(measure::FitQuestion::Range(r)) => Some(*r),
         _ => None,
     };
+    let travel = match &question {
+        Some(measure::FitQuestion::Target(t)) => Some(t.clone()),
+        _ => None,
+    };
     let mut result = Answers {
         checked_holes: None,
         study: default(),
@@ -2261,9 +2272,13 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         stem: None,
         head_change: None,
         revisit,
-        link: last
-            .filter(|_| revisit == Some(measure::Revisit::Points))
-            .and_then(|(_, report)| annie_creative::links::Plan::new(report.distance?)),
+        link: if let Some(t) = &travel {
+            annie_creative::links::Plan::for_travel(t)
+        } else {
+            last.filter(|_| revisit == Some(measure::Revisit::Points))
+                .and_then(|(_, report)| annie_creative::links::Plan::new(report.distance?))
+        },
+        travel,
         report,
         gap: compare_rim(world, receipt, &mut trial),
         trial,
@@ -3492,6 +3507,10 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.answers.travel.as_ref().is_none_or(|saved| {
+                matches!(measure::fit_question(world, &receipt.owner, receipt.revision),
+                    Some(measure::FitQuestion::Target(now)) if &now == saved)
+            })
             && s.answers.checked_holes.is_none_or(|saved| {
                 matches!(measure::fit_question(world, &receipt.owner, receipt.revision),
                     Some(measure::FitQuestion::Range(now)) if now == saved)
@@ -3879,16 +3898,24 @@ pub(super) fn act(
                         && world
                             .get_resource::<Interaction>()
                             .is_some_and(|i| i.topic.is_none())
-                        && annie_live::last_report(world, &receipt).is_some_and(
-                            |(picks, report)| {
-                                measure::revisit(world, picks, report)
-                                    == Some(measure::Revisit::Points)
-                                    && report.distance.and_then(annie_creative::links::Plan::new)
-                                        == Some(*plan)
-                            },
-                        )
+                        && if let Some(saved) = &session.answers.travel {
+                            matches!(measure::fit_question(world, &receipt.owner,receipt.revision),
+                                Some(measure::FitQuestion::Target(now)) if &now == saved
+                                    && annie_creative::links::Plan::for_travel(&now) == Some(*plan))
+                        } else {
+                            annie_live::last_report(world, &receipt).is_some_and(
+                                |(picks, report)| {
+                                    measure::revisit(world, picks, report)
+                                        == Some(measure::Revisit::Points)
+                                        && report
+                                            .distance
+                                            .and_then(annie_creative::links::Plan::new)
+                                            == Some(*plan)
+                                },
+                            )
+                        }
                 })
-                .ok_or("Check the two points again before building links")?;
+                .ok_or("Check the measurement again before building links")?;
             world.remove_resource::<Session>();
             world.resource_mut::<Interaction>().reset();
             annie_creative::plan_links(world, receipt, plan);

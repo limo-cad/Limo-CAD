@@ -19,7 +19,10 @@ pub(in super::super) struct Target {
     prior_stop: Option<u16>,
 }
 
+#[derive(Clone, PartialEq)]
 pub(in super::super::super) struct Comparison {
+    pub radius_mm: f64,
+    pub limits_mm: [f64; 2],
     pub mark: usize,
     pub pivot: usize,
     pub degrees: u16,
@@ -71,6 +74,8 @@ impl Target {
         let stop = (outcome != std::cmp::Ordering::Equal && (lo..=hi).contains(&travel))
             .then_some(degrees);
         Some(Comparison {
+            radius_mm: radius,
+            limits_mm: [lo, hi],
             stop,
             prior_stop: self.prior_stop,
             mark: self.moving + 1,
