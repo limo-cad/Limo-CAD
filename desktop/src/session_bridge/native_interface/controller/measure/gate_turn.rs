@@ -10,12 +10,14 @@ pub(crate) enum Pose {
     End,
     Widest,
     Tallest,
+    Hold { half_degrees: u8, searched: bool },
 }
 
 #[derive(Clone, Copy)]
 pub(crate) struct Turn {
     pub angle: f64,
-    span: [f64; 2],
+    pub span: [f64; 2],
+    pub held: Option<bool>,
     pub room: [f64; 2],
     pub diagonal: f64,
     pub minimum: f64,
@@ -28,6 +30,7 @@ impl Pose {
         let [width, height] = pass.opening;
         let diagonal = w.hypot(h);
         let angle = match self {
+            Self::Hold { half_degrees, .. } => (f64::from(half_degrees) * 0.5).to_radians(),
             Self::Start => 0.,
             Self::Half => std::f64::consts::FRAC_PI_4,
             Self::End => std::f64::consts::FRAC_PI_2,
@@ -36,8 +39,14 @@ impl Pose {
         };
         let (sin, cos) = angle.sin_cos();
         let span = match self {
-            Self::Start => [w, h],
-            Self::End => [h, w],
+            Self::Start
+            | Self::Hold {
+                half_degrees: 0, ..
+            } => [w, h],
+            Self::End
+            | Self::Hold {
+                half_degrees: 180, ..
+            } => [h, w],
             _ => [w * cos + h * sin, w * sin + h * cos],
         };
         Turn {
@@ -46,6 +55,11 @@ impl Pose {
             room: [width - span[0], height - span[1]],
             diagonal,
             minimum: width.min(height) - diagonal,
+            held: if let Self::Hold { searched, .. } = self {
+                Some(searched)
+            } else {
+                None
+            },
             peak: matches!(self, Self::Widest | Self::Tallest),
         }
     }

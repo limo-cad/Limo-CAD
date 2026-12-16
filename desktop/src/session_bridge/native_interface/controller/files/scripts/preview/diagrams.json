@@ -130,6 +130,19 @@
     "result": "M115 90H215M115 83V97M215 83V97M237 89l7 7 13-15",
     "caption": "Gap limits · Shift · Narrow"
   },
+  "measure_tilt": {
+    "base": "M18 16h112v96H18ZM190 16h112v96H190Z",
+    "pick": "M34.40 13.09L124.91 103.60L113.60 114.91L23.09 24.40ZM140 64h40m-9-9 9 9-9 9",
+    "result": "M201.30 17.51L300.77 98.06L290.70 110.49L191.23 29.94Z",
+    "caption": "45° catches above and below · 39° clears both ways",
+    "change": {
+      "base": "M17.6 19.36h112.8v89.28H17.6ZM189.6 19.36h112.8v89.28H189.6Z",
+      "pick": "M26.93 19.91L130.48 95.15L121.07 108.09L17.52 32.85Z",
+      "result": "M199.31 19.50L302.21 95.64L292.69 108.50L189.79 32.36Z",
+      "predict": "36° and 36.5° · Can you trust the line thickness?",
+      "caption": "Read the gaps · Only 36.5° clears in this pair"
+    }
+  },
   "measure_inside": {
     "base": "M23 13h99v99H23ZM191 13h99v99h-99Z",
     "pick": "M52.50 15.83L119.17 82.50L92.50 109.17L25.83 42.50ZM138 62h33m-9-9 9 9-9 9",

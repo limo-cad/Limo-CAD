@@ -7,6 +7,8 @@ use limo_cad_interface::ControlInput;
 mod compare;
 #[path = "gate_turn.rs"]
 mod inside;
+#[path = "gate_tilt.rs"]
+mod tilt;
 pub(super) use compare::best;
 use compare::{comparison, routes};
 pub(super) use inside::Turn as GateTurn;
@@ -23,6 +25,8 @@ pub(crate) enum Action {
     Inside(Option<inside::Pose>),
     Roll,
     Compare,
+    Tilt,
+    SearchAngles,
     Select(usize),
     Set(usize),
     Check,
@@ -136,10 +140,18 @@ impl Gate {
             "Enter two positive sizes in mm. Try 9 wide and 21 high.".into()
         }
     }
+    pub(super) fn tilted(&self) -> bool {
+        matches!(self.pose, Some(inside::Pose::Hold { .. }))
+    }
     pub(super) fn inside(&self) -> bool {
-        self.pose.is_some()
+        self.pose.is_some() && !self.tilted()
     }
     pub(super) fn leave_turn(&mut self) -> bool {
+        if self.tilted() {
+            self.pose = None;
+            self.comparing = true;
+            return true;
+        }
         std::mem::take(&mut self.comparing) || self.pose.take().is_some()
     }
     pub(super) fn turning(&self, pass: Pass) -> Option<GateTurn> {
@@ -169,6 +181,21 @@ pub(super) fn act(
     } else {
         let g = state.gate.as_mut().ok_or("Open Gate first")?;
         match action {
+            Action::Tilt if activate && g.comparing => {
+                g.comparing = false;
+                g.pose = Some(inside::Pose::Hold {
+                    half_degrees: 90,
+                    searched: false,
+                });
+            }
+            Action::Compare if activate && g.tilted() => {
+                g.leave_turn();
+            }
+            Action::SearchAngles if activate && g.tilted() => {
+                g.pose = Some(tilt::search(
+                    g.trial(dims).ok_or("Check the opening first")?,
+                ));
+            }
             Action::Compare if activate && g.checked && g.pose.is_none() => {
                 g.comparing = !g.comparing
             }
@@ -178,6 +205,15 @@ pub(super) fn act(
                 g.comparing = false;
             }
             _ if g.comparing => return Err("Pick a row or go back to change the opening.".into()),
+            Action::Inside(Some(
+                pose @ inside::Pose::Hold {
+                    half_degrees: 0..=180,
+                    ..
+                },
+            )) if activate && g.tilted() => g.pose = Some(pose),
+            Action::Inside(Some(inside::Pose::Hold { .. })) => {
+                return Err("Choose Tilt first in Six ways.".into())
+            }
             Action::Inside(pose) if activate && g.checked => g.pose = pose,
             _ if g.pose.is_some() => return Err("Go back to change the gate size.".into()),
             Action::Set(i @ 0..=1) => {
@@ -222,6 +258,10 @@ pub(super) fn caption(state: &State) -> Option<String> {
                 .collect::<Vec<_>>()
                 .join("\n")
         ));
+    }
+    if gate.tilted() {
+        let pass = gate.trial(dims)?;
+        return Some(tilt::reading(pass, gate.turning(pass)?));
     }
     if let Some(turn) = gate.trial(dims).and_then(|p| gate.turning(p)) {
         return Some(format!(
@@ -424,6 +464,9 @@ pub(super) fn paint(
     let trial = gate.trial(dims);
     let shown = trial.filter(|_| gate.checked);
     if let (Some(pass), Some(pose)) = (shown, gate.pose) {
+        if let inside::Pose::Hold { .. } = pose {
+            return tilt::paint(world, camera, state, [x, y, w, h], pass, pose);
+        }
         return inside::paint(world, camera, state, [x, y, w, h], pass, pose);
     }
     if gate.comparing {
