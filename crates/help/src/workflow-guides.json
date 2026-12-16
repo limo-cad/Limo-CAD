@@ -50,6 +50,35 @@
     "art": "section_pair"
   },
   {
+    "id": "section_relief",
+    "practice": "B2c",
+    "questions": [
+      "gap ideas",
+      "clearance ideas",
+      "make room",
+      "cut a recess",
+      "door sticks",
+      "move or cut",
+      "allow room for a tab",
+      "avoid a collision",
+      "keep the outside size",
+      "leave a gap",
+      "relief cut"
+    ],
+    "group": "Solid",
+    "title": "Move a part or cut a recess?",
+    "goal": "Keep a lip, leave 1 mm of space and fit a 32 mm case. Which fix would you try? Both drawings look across the lip at X 21.",
+    "steps": [
+      "In B2c open End tab on the last step. Check both bodies in Section Analysis. Set YZ, X 21 and Probe Z 5 mm. Compare → Ends. The lip reaches Y 29.",
+      "On a copy follow the door’s History → Needs → Closed door. Edit 28 to 30 mm. Finish. Use Section Analysis → Recheck → Whole pair.",
+      "Check the outside face. The 4 mm door now ends at 34. Undo on the copy. How could you keep the face at 32 and clear the lip?"
+    ],
+    "fix": "Lost the section? Select both bodies again and repeat the line. Check the original door starts at 28 before trying a different fix.",
+    "change": "From XY, try a rectangle over X 17–25 and Y 27–30 mm. Extrude Cut 9 mm up into the door alone. Where should you check for a thin wall?",
+    "answer": "At the lip the door now runs from 30 to 32. Verify 1 mm clear with Whole pair. A 2 mm wall may be too thin. If cuts are forbidden, ask for a deeper case.",
+    "art": "section_relief"
+  },
+  {
     "id": "measure_step",
     "practice": "B5f",
     "group": "Solid",

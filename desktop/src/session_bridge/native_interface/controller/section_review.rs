@@ -13,6 +13,7 @@ use limo_cad_occt::section_review::{
 };
 mod preview;
 mod reading;
+mod room;
 mod whole;
 pub(super) use reading::{last_cut, try_line, LastCut, Trial};
 
@@ -37,6 +38,7 @@ pub(crate) enum Command {
     Recheck,
     Whole,
     Nearby,
+    Room(room::Action),
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
@@ -429,6 +431,9 @@ pub(crate) fn reduce(
         .ok_or("Open Section Analysis")?;
     if !state.controls_current(&action.context, receipt.revision, generation) {
         return Err("The section controls or source model changed; inspect again".into());
+    }
+    if let Command::Room(request) = command {
+        return room::act(world, receipt, *request, &action.control.input);
     }
     if let Command::Field(field) = command {
         let value = if let ControlInput::SetValue(value) = &action.control.input {

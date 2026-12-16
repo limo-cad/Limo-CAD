@@ -334,6 +334,17 @@
       ]
     },
     {
+      "id": "section_relief",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "sectionAnalysis",
+          "label_key": "ribbon.solid.sectionAnalysis"
+        }
+      ]
+    },
+    {
       "id": "assembly_workspace",
       "state": "illustrated",
       "entry_points": [
