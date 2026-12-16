@@ -2807,6 +2807,17 @@ fn exchange_advice(r: body_appearance::received::Reading) -> FitAdvice {
     } else {
         why
     };
+    let (description, what) = match r.wall {
+        Some(passage::Channel::Floor(depth)) => {
+            vars.push(("{depth}", coord(depth)));
+            ("This side", "sent_floor")
+        }
+        Some(passage::Channel::Exit(depth)) => {
+            vars.push(("{depth}", coord(depth)));
+            ("This side", "sent_exit")
+        }
+        None => (description, what),
+    };
     use section_review::Trace;
     let (middle_key, middle, scope) = match r.trace {
         Some(Trace::Block { axis, start, end }) => {

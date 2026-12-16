@@ -34,6 +34,7 @@ pub(crate) enum Command {
     History,
     Return,
     NextStepSample,
+    TraceStepWall(usize),
     MeasureStepSample,
 }
 
@@ -248,6 +249,11 @@ pub(crate) fn reduce(
                 });
                 return Ok(json!({"sample":report+1}));
             }
+            Command::TraceStepWall(i) if *i == report.index => {
+                let show = !report.show_wall;
+                state.incoming.as_mut().unwrap().show_wall = show;
+                return Ok(json!({"wall_visible":show}));
+            }
             Command::MeasureStepSample => {
                 let edge_id = report.edge.ok_or("Choose an edge in Measure.")?;
                 return measure::inspect(
@@ -372,6 +378,7 @@ pub(crate) fn reduce(
         | Command::History
         | Command::Return
         | Command::NextStepSample
+        | Command::TraceStepWall(_)
         | Command::MeasureStepSample
         | Command::PrintSettings => {
             unreachable!()

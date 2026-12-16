@@ -60,6 +60,7 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("rounding", "OpeningB.limo"),
     companion!("rounding", "Cove.limo"),
     companion!("rounding", "Dune.limo"),
+    companion!("rounding", "Shoal.limo"),
     companion!("frames", "QuarterTurn.limo"),
     companion!("frames", "TwoStops.limo"),
     companion!("frames", "PostEast.limo"),

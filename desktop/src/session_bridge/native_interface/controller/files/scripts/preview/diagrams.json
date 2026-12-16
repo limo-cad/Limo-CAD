@@ -722,10 +722,16 @@
     "caption": "Read the document name before choosing"
   },
   "step": {
-    "base": "M44 103V24H96L108 37H157V103Z",
-    "pick": "M73 71H191M181 62l10 9-10 9",
-    "result": "M200 48h61v46h-61ZM216 71a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M200 33h61M200 28v10M261 28v10",
-    "caption": "Check a known size after import"
+    "base": "M10 24H130V104H10ZM57.4 64a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0",
+    "pick": "M2 64H138M128 57l10 7-10 7M57.4 64a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0",
+    "result": "M158 44H217.25V59H248.75V44H308V84H248.75V69H217.25V84H158ZM233 28V100",
+    "caption": "Two pockets can leave a stop between them",
+    "change": {
+      "base": "M10 24H130V104H10ZM57.4 64a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0",
+      "pick": "M2 64H138M128 57l10 7-10 7",
+      "result": "M158 44H217.25V84H158ZM248.75 44H308V84H248.75ZM233 28V100",
+      "caption": "A through-hole has no floor in this slice"
+    }
   },
   "mesh": {
     "base": "M42 63a45 45 0 1 0 90 0a45 45 0 1 0 -90 0",

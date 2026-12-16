@@ -90,8 +90,13 @@ impl Axis {
     }
 
     // A screen-size diagram, with the full dimensioned SVG kept for export.
-    pub(super) fn display(self, r: &SectionReview) -> Option<String> {
-        let spans = self.spans(r)?;
+    pub(super) fn display(line: Option<Self>, r: &SectionReview) -> Option<String> {
+        if r.request.probe_mm.is_some()
+            || !r.source_errors.is_empty()
+            || r.outcome != SectionOutcome::MaterialSection
+        {
+            return None;
+        }
         let [x, y, right, top] = r.bounds_mm?;
         let (w, h) = (right - x, top - y);
         let scale = (696. / w).min(346. / h);
@@ -101,25 +106,22 @@ impl Axis {
                 290. - (b - y - h * 0.5) * scale,
             ]
         };
-        let uv = |s| {
-            if self.along == 0 {
-                pos([s, self.at])
-            } else {
-                pos([self.at, s])
-            }
-        };
-        let (lo, hi) = if self.along == 0 {
-            (x, right)
-        } else {
-            (y, top)
-        };
-        let [a, b] = uv(lo - 36. / scale);
-        let [c, d] = uv(hi + 36. / scale);
+
         let mut svg = String::from(
             r##"<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="white"/>"##,
         );
         let axis = r.request.plane.labels();
-        write!(svg,r##"<text x="40" y="64" font-size="42" font-family="sans-serif" fill="#173245">{} at {} {:.3} mm</text>"##,axis[self.along],axis[1-self.along],self.at).ok()?;
+        let title = if let Some(mark) = line {
+            format!(
+                "{} at {} {:.3} mm",
+                axis[mark.along],
+                axis[1 - mark.along],
+                mark.at
+            )
+        } else {
+            format!("{} × {} section", axis[0], axis[1])
+        };
+        write!(svg,r##"<text x="40" y="64" font-size="42" font-family="sans-serif" fill="#173245">{title}</text>"##).ok()?;
         // Sample the hatch with the same half-open crossings as the probe.
         svg.push_str(r##"<g fill="none" stroke="#93c9bc" stroke-width="4">"##);
         for j in 0..(h * scale / 10.).floor() as usize {
@@ -142,20 +144,42 @@ impl Axis {
             }
             svg.push_str("\"/>");
         }
-        write!(svg,r##"</g><path d="M{a} {b}L{c} {d}" stroke="#1164a2" stroke-width="5" stroke-dasharray="13 9"/>"##).ok()?;
-        for s in &spans {
-            let [l, t] = uv(s.start_mm);
-            let [u, v] = uv(s.end_mm);
-            write!(
-                svg,
-                r##"<path d="M{l} {t}L{u} {v}" stroke="#a33712" stroke-width="14"/>"##
-            )
-            .ok()?;
-        }
-        let caption = if spans.is_empty() {
-            "No material on line"
+        let dimensions;
+        let caption = if let Some(mark) = line {
+            let spans = mark.spans(r)?;
+            let uv = |s| {
+                if mark.along == 0 {
+                    pos([s, mark.at])
+                } else {
+                    pos([mark.at, s])
+                }
+            };
+            let (lo, hi) = if mark.along == 0 {
+                (x, right)
+            } else {
+                (y, top)
+            };
+            let [a, b] = uv(lo - 36. / scale);
+            let [c, d] = uv(hi + 36. / scale);
+            write!(svg,r##"</g><path d="M{a} {b}L{c} {d}" stroke="#1164a2" stroke-width="5" stroke-dasharray="13 9"/>"##).ok()?;
+            for s in &spans {
+                let [l, t] = uv(s.start_mm);
+                let [u, v] = uv(s.end_mm);
+                write!(
+                    svg,
+                    r##"<path d="M{l} {t}L{u} {v}" stroke="#a33712" stroke-width="14"/>"##
+                )
+                .ok()?;
+            }
+            if spans.is_empty() {
+                "No material on line"
+            } else {
+                "Solid bar = material"
+            }
         } else {
-            "Solid bar = material"
+            svg.push_str("</g>");
+            dimensions = format!("{w:.3} × {h:.3} mm");
+            dimensions.as_str()
         };
         write!(svg,r##"<text x="40" y="565" font-size="42" font-family="sans-serif" fill="#173245">{caption}</text></svg>"##).ok()?;
         Some(svg)

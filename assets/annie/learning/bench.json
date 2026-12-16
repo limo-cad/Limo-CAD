@@ -693,6 +693,16 @@
       "observation": "That line samples the whole section, even a second part in its way. It cannot tell us how a print will fit.",
       "action": "Point to the entry side. Check the walls and how far the pin needs to go."
     },
+    "sent_floor": {
+      "title": "I found a floor",
+      "observation": "The straight wall from this rim runs {depth} mm to a flat bottom. That measures how far in the stop is.",
+      "action": "Which end are you looking from? Could the other pocket be deeper? Check a section."
+    },
+    "sent_exit": {
+      "title": "I found another opening",
+      "observation": "The wall from this rim meets an open end after {depth} mm. That is the length of this straight passage.",
+      "action": "Trace to the far side. Is there another piece in the way? Check the pin width too."
+    },
     "sent_edge": {
       "title": "Trace the edge between the dots",
       "observation": "Sample {index} of {count}. The ends are {span} mm apart. The gaps along X, Y and Z are {dx}, {dy} and {dz} mm.",
@@ -2962,6 +2972,8 @@
     "cut_block": "question",
     "cut_many": "curious",
     "cut_limit": "encourage",
+    "sent_floor": "question",
+    "sent_exit": "curious",
     "sent_edge": "curious",
     "sent_rim": "question",
     "sent_unknown": "encourage",
