@@ -688,6 +688,61 @@
       "observation": "Suppose the same cut grew to {wider} mm across. Its edge would move 0.5 mm out on each side.",
       "action": "Sketch the cut from the side. If the floor stays put, can an axle pass? Mark where you’d start the cut."
     },
+    "fit_pairs": {
+      "title": "Which two would you try?",
+      "observation": "The tight pair is {small} minus {big_pin}, or {tight} mm. The loose pair is {big} minus {small_pin}, or {loose} mm.",
+      "action": "Hold your fingers apart for the hole. Would a smaller pin give you more room or less?"
+    },
+    "fit_spread": {
+      "title": "Can the whole range fit?",
+      "observation": "Your gaps span {span} mm. The rule allows only {allowed} mm from end to end.",
+      "action": "Slide a strip that’s too long between two marks. What would you have to change to make both ends fit?"
+    },
+    "fit_tight": {
+      "title": "A little more room",
+      "observation": "The tight end is {tight} mm. You asked for at least {least} mm.",
+      "action": "Try a larger hole. What might happen at the loose end?"
+    },
+    "fit_loose": {
+      "title": "How much play?",
+      "observation": "The loose end is {loose} mm. Your limit is {most} mm.",
+      "action": "A smaller hole could help. Check the tightest pair before you decide."
+    },
+    "fit_inside": {
+      "title": "Both sizes pass the rule",
+      "observation": "The whole range lies between your limits of {least} and {most} mm. That includes the ends.",
+      "action": "A bent pin could still stick. What else should we check before we make a batch?"
+    },
+    "fit_contact": {
+      "title": "No room to spare",
+      "observation": "The tight pair has zero gap. Two perfect circles can touch all the way around.",
+      "action": "If you want it to slide, what could a rough patch do?"
+    },
+    "fit_overlap": {
+      "title": "Can these two go together?",
+      "observation": "A gap of {tight} mm means the pin is wider than the opening in this pair.",
+      "action": "Would pushing the pin to the side help? Compare the two widths before deciding."
+    },
+    "fit_need_rule": {
+      "title": "Is that too loose?",
+      "observation": "The loose pair has {loose} mm across. I don’t know how much play the job allows.",
+      "action": "Should the pin turn or hold something steady? Use Gap rule when you know both limits."
+    },
+    "fit_test": {
+      "title": "Which parts would you keep?",
+      "observation": "I used the sizes you entered. I haven’t measured any prints.",
+      "action": "For a slide, pair the smallest hole with the widest pin first. What would a test of just that pair miss?"
+    },
+    "fit_hold": {
+      "title": "Keep this pin",
+      "observation": "Changing the hole by a tenth moves both gaps by a tenth if the tolerances stay the same.",
+      "action": "Try Size hole. Predict the tight end first. Change only Hole ± on your second try."
+    },
+    "fit_hole": {
+      "title": "What will you change?",
+      "observation": "These are trial sizes. Your CAD hole is still the same.",
+      "action": "Use History to find the original cut. Change a copy if needed and measure it again. How will you check real parts?"
+    },
     "pin_center": {
       "title": "Where is the spare room?",
       "observation": "The pink ring is your {pin} mm trial pin. Centered, it leaves {half} mm each side.",

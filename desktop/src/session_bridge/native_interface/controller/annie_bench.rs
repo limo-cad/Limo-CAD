@@ -1616,6 +1616,51 @@ fn zone_advice(world: &World, reading: print_intent::Reading) -> FitAdvice {
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
         measure::FitQuestion::Guided(width, wall) => guided_wall(width, wall),
+        measure::FitQuestion::Range(r) => {
+            let n = measure::gate_number;
+            let [small, big_pin, tight] = r.tight;
+            let [big, small_pin, loose] = r.loose;
+            let mut vars = vec![
+                ("{small}", n(small)),
+                ("{big_pin}", n(big_pin)),
+                ("{tight}", n(tight)),
+                ("{big}", n(big)),
+                ("{small_pin}", n(small_pin)),
+                ("{loose}", n(loose)),
+                ("{span}", n(loose - tight)),
+            ];
+            let ask = if let Some([low, high]) = r.limits {
+                vars.extend([
+                    ("{least}", n(low)),
+                    ("{most}", n(high)),
+                    ("{allowed}", n(high - low)),
+                ]);
+                match r.misses {
+                    _ if r.too_wide => "fit_spread",
+                    (true, _) => "fit_tight",
+                    (_, true) => "fit_loose",
+                    _ if tight <= 0. => "fit_contact",
+                    _ => "fit_inside",
+                }
+            } else if tight < 0. {
+                "fit_overlap"
+            } else if tight == 0. {
+                "fit_contact"
+            } else {
+                "fit_need_rule"
+            };
+            let next = if r.hole_trial {
+                "fit_hole"
+            } else if r.limits.is_some() {
+                "fit_hold"
+            } else {
+                "fit_test"
+            };
+            FitAdvice {
+                labels: ["Which pair?", "What fails?", "Try next"],
+                cards: ["fit_pairs", ask, next].map(|k| card(k, None, &vars)),
+            }
+        }
         measure::FitQuestion::Pin(p) => {
             let n = measure::gate_number;
             let vars = [

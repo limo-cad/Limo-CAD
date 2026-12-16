@@ -62,6 +62,7 @@ pub(crate) enum Command {
     CheckGap,
     ExamplePin,
     SlidePin,
+    SizeHole,
     Post,
     Rule,
     Reach,
@@ -991,6 +992,7 @@ pub(crate) fn reduce(
                     | Command::CheckGap
                     | Command::ExamplePin
                     | Command::SlidePin
+                    | Command::SizeHole
                     | Command::Post
                     | Command::Rule
                     | Command::Reach
@@ -1678,6 +1680,7 @@ pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
     Guided(f64, passage::Channel),
     Pin(fit::PinSection),
+    Range(fit::FitRange),
     Foot(cam::foot::Contact),
     Bore([cam::foot::bore::Offer; 2]),
     Post(fit::post::Margin),
@@ -1731,6 +1734,9 @@ pub(super) fn fit_question(
     let study = state.fit.as_ref()?;
     if let Some(section) = study.pin_section() {
         return Some(FitQuestion::Pin(section));
+    }
+    if let Some(range) = study.fit_range() {
+        return Some(FitQuestion::Range(range));
     }
     if let Some(m) = study.post_margin() {
         return Some(FitQuestion::Post(m));
