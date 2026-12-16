@@ -1537,14 +1537,11 @@ pub(super) fn depth_guide(
 }
 pub(super) use gate::{draw_gate, Pass};
 
-/// The workbook reads the exact gate the designer has checked. A pending
-/// size edit, a hidden panel or a different placement has no result.
-pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTurn>)> {
-    let state = world.get_resource::<State>()?;
-    if !state.visible || history::tracing(world) {
+/// Read only checked proposals from the visible, current placement.
+fn workshop_current(world: &World, state: &State) -> Option<()> {
+    if !state.visible || history::tracing(world) || worker::busy(world) {
         return None;
     }
-    let pass = gate::result(state)?;
     let services = world.get_resource::<NativeServices>()?;
     let receipt = services
         .bridge
@@ -1557,6 +1554,20 @@ pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTur
     {
         return None;
     }
+    Some(())
+}
+
+pub(super) fn workshop_foot(world: &World) -> Option<cam::foot::Contact> {
+    let state = world.get_resource::<State>()?;
+    let contact = cam::foot::contact(state)?;
+    workshop_current(world, state)?;
+    Some(contact)
+}
+
+pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTurn>)> {
+    let state = world.get_resource::<State>()?;
+    let pass = gate::result(state)?;
+    workshop_current(world, state)?;
     Some((pass, state.gate.as_ref()?.turning(pass)))
 }
 pub(super) use turn::{Comparison as TravelCheck, Travel};
@@ -1816,7 +1827,7 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
         || state
             .cam
             .as_mut()
-            .is_some_and(|cam| cam.foot.take().is_some())
+            .is_some_and(|cam| std::mem::take(&mut cam.foot_open))
         || state.cam.take().is_some()
         || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
         || state.fit.take().is_some()

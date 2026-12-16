@@ -26,7 +26,7 @@ pub(crate) enum Action {
 #[derive(Clone, Copy)]
 pub(crate) struct Contact {
     pub shift: f64,
-    width: f64,
+    pub width: f64,
     pub reach: f64,
     pub allowance: f64,
     pub limit: f64,
@@ -54,15 +54,14 @@ impl Draft {
 }
 
 pub(in super::super) fn active(state: &State) -> bool {
-    state.cam.as_ref().is_some_and(|c| c.foot.is_some()) && eligible(state)
+    state.cam.as_ref().is_some_and(|c| c.foot_open) && eligible(state)
 }
 
 pub(in super::super) fn checked(state: &State) -> bool {
     state
         .cam
         .as_ref()
-        .and_then(|c| c.foot.as_ref())
-        .is_some_and(|d| d.applied)
+        .is_some_and(|c| c.foot_open && c.foot.applied)
 }
 
 pub(in super::super) fn contact(state: &State) -> Option<Contact> {
@@ -71,7 +70,7 @@ pub(in super::super) fn contact(state: &State) -> Option<Contact> {
     }
     let rim = state.rim?;
     let cam = state.cam.as_ref()?;
-    let [width, shift] = cam.foot.as_ref()?.sizes()?;
+    let [width, shift] = cam.foot.sizes()?;
     let angle = u16::from(cam.step) * 45;
     let (sin, cos) = f64::from(angle).to_radians().sin_cos();
     let cx = rim.offset * sin;
@@ -126,15 +125,15 @@ impl Contact {
             _ => "On flat",
         };
         let now = self.height.map_or_else(
-            || "No height to report".to_owned(),
+            || "Try Center, then Check".to_owned(),
             |y| format!("Height  {} mm", fit::number(y)),
         );
         let all = if self.limit > EPS {
-            format!("Turn · {} mm inside", fit::number(self.limit))
+            format!("At worst · {} mm spare", fit::number(self.limit))
         } else if self.limit >= -EPS {
-            "Turn · Reaches edge".to_owned()
+            "Top reaches the edge".to_owned()
         } else {
-            format!("Turn · {} mm outside", fit::number(-self.limit))
+            format!("At worst · {} mm past end", fit::number(-self.limit))
         };
         format!("{}° · {spot}\n{now}\n{all}", self.angle)
     }
@@ -149,7 +148,7 @@ pub(in super::super) fn act(
         return Err("Open Foot from Cam lift".into());
     }
     let cam = state.cam.as_mut().ok_or("Open Cam lift")?;
-    let draft = cam.foot.as_mut().ok_or("Open Foot")?;
+    let draft = &mut cam.foot;
     let activate = crate::session_bridge::native_interface::is_activation(input);
     if matches!(action, Action::Width | Action::Shift) {
         if let ControlInput::SetValue(value) = input {
@@ -167,7 +166,7 @@ pub(in super::super) fn act(
         return Err("Activate a foot control".into());
     }
     match action {
-        Action::Back => cam.foot = None,
+        Action::Back => cam.foot_open = false,
         Action::Center => {
             draft.fields[1] = "0".to_owned();
             draft.applied = false;
@@ -186,6 +185,7 @@ pub(in super::super) fn act(
             cam.step = if shift > 0. { 6 } else { 2 };
         }
     }
+    cam.visited |= 1 << cam.step;
     state.generation = state.generation.saturating_add(1);
     Ok(json!({"handled":true,"read_only":true}))
 }
@@ -253,8 +253,49 @@ fn draw(world: &mut World, camera: Entity, state: &mut State, [x, y, w, h]: [f32
     );
 }
 
+// A magnified comparison along the foot. The dark mark travels with
+// the disk's top. Its track shows all horizontal positions in one turn.
+fn track(world: &mut World, camera: Entity, state: &mut State, [x, y, w]: [f32; 3], c: Contact) {
+    let theme = native_viewport::ui::theme(world);
+    let z = MEASURE_CONTENT;
+    let (left, right) = (c.shift - c.width * 0.5, c.shift + c.width * 0.5);
+    let lo = left.min(-c.reach);
+    let hi = right.max(c.reach);
+    let at = |u: f64| x + 43. + (w - 50.) * ((u - lo) / (hi - lo).max(f64::EPSILON)) as f32;
+    for (name, label, dy, from, to, color) in [
+        ("span", "Foot", 0., left, right, theme.ink),
+        ("sweep", "Top", 16., -c.reach, c.reach, theme.accent),
+    ] {
+        state.widgets.text(
+            world,
+            camera,
+            &format!("foot-{name}-name"),
+            chrome::rect(x, y + dy, 40., 16.),
+            label,
+            11.,
+            z,
+        );
+        state.widgets.panel(
+            world,
+            camera,
+            &format!("foot-{name}"),
+            chrome::rect(at(from), y + dy + 5., (at(to) - at(from)).max(1.), 5.),
+            color,
+            z,
+        );
+    }
+    state.widgets.panel(
+        world,
+        camera,
+        "foot-here",
+        chrome::rect(at(c.cx) - 1., y + 11., 2., 19.),
+        theme.ink,
+        z + 1,
+    );
+}
+
 pub(in super::super) fn caption(state: &State) -> Option<String> {
-    let d = state.cam.as_ref()?.foot.as_ref()?;
+    let d = &state.cam.as_ref()?.foot;
     if let Some(c) = contact(state) {
         return Some(format!(
             "Cam follower · Width {} mm · Shift {} mm\n{}",
@@ -280,11 +321,7 @@ pub(in super::super) fn paint(
     let generation = state.generation;
     let inner = w - 20.;
     let size = if w < 252. { 11. } else { 12. };
-    let draft = state
-        .cam
-        .as_ref()
-        .and_then(|c| c.foot.as_ref())
-        .ok_or("Open Foot first")?;
+    let draft = &state.cam.as_ref().ok_or("Open Foot first")?.foot;
     let valid = draft.sizes().is_some();
     let node = |dx, dy, width, height| Node {
         border: UiRect::all(px(1.)),
@@ -295,7 +332,7 @@ pub(in super::super) fn paint(
     };
     let command = |action| NativeCommand::Measure(generation, Command::Foot(action));
     for (i, (caption, label, action)) in [
-        ("Foot (mm)", "Follower width in millimeters", Action::Width),
+        ("Width (mm)", "Follower width in millimeters", Action::Width),
         (
             "Shift (mm)",
             "Follower center shift in millimeters, positive right",
@@ -342,13 +379,12 @@ pub(in super::super) fn paint(
     let mut pos = 105.;
     let note = if let Some(c) = check {
         pos = foot - 53.;
-        draw(
-            world,
-            camera,
-            state,
-            [x + 10., y + 101., inner, pos - 102.],
-            c,
-        );
+        let mut room = pos - 102.;
+        if room >= 106. {
+            track(world, camera, state, [x + 10., y + pos - 36., inner], c);
+            room -= 38.;
+        }
+        draw(world, camera, state, [x + 10., y + 101., inner, room], c);
         c.reading()
     } else if valid {
         "Will the top stay under the foot all the way around? Check, then turn by 45°.".to_owned()

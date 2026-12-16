@@ -200,12 +200,13 @@
     "sheets": [
       "C2",
       "C2d",
-      "C2e"
+      "C2e",
+      "C2g"
     ],
     "prompts": [
       "Make a circle with one hand. Turn it around a finger in the middle, then near one edge.",
       "A toymaker wants the bird to bob once each turn. Which center should stay still?",
-      "Two cams save the rim. Which can lift the bird without hitting the stop?"
+      "Choose a disk that clears the stop. Now narrow the foot. Can you keep the push on the flat?"
     ]
   }
 ]

@@ -10,7 +10,8 @@ pub(super) struct Cam {
     step: u8,
     checked: bool,
     visited: u16,
-    pub(super) foot: Option<foot::Draft>,
+    pub(super) foot_open: bool,
+    foot: foot::Draft,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -44,7 +45,7 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<(), String> {
         (Action::Start, Some(cam)) => cam.step = 0,
         (Action::Turn, Some(cam)) => cam.step = cam.step % 8 + 1,
         (Action::High, Some(cam)) => cam.step = 4,
-        (Action::Foot, Some(cam)) => cam.foot = Some(foot::Draft::default()),
+        (Action::Foot, Some(cam)) => cam.foot_open = true,
         (Action::Check, Some(cam)) => cam.checked = !cam.checked,
         (Action::Back, Some(_)) => state.cam = None,
         _ => return Err("Return to the current cam reading".into()),
