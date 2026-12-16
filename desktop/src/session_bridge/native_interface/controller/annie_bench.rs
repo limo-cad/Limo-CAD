@@ -2557,6 +2557,23 @@ fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
             };
             (card("size_circles", None, &vars), key, "size_rims")
         }
+        SizeReading::Slot(slot) => {
+            vars.extend([
+                ("{round}", n(slot.diameter)),
+                ("{width}", n(slot.width)),
+                ("{run}", n(slot.travel())),
+            ]);
+            let why = if slot.web() <= 1e-6 {
+                "slot_overlap"
+            } else {
+                match slot.direction() {
+                    "along" => "slot_along",
+                    "across" => "slot_across",
+                    _ => "slot_angled",
+                }
+            };
+            (card("size_slot", None, &vars), why, "slot_check")
+        }
         SizeReading::Cycle => (simple("size_loop"), "size_rule", "size_retry"),
         SizeReading::Unsolved => (simple("size_stop"), "size_rule", "size_retry"),
         SizeReading::Other => (simple("size_curve"), "size_same", "size_solid"),

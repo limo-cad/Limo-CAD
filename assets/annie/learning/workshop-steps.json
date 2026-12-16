@@ -328,7 +328,7 @@
     "The tightest pair leaves 6.55 − 6.35 = 0.20 mm. The loosest leaves 6.65 − 6.25 = 0.40 mm. Every pair meets this size rule. What could still stop a real pin?"
   ],
   "F1d": [
-    "Keep the lid straight and pin 1 centred. Pin 2 is 0.2 mm too far right. Point to the lid you would try. Would you pick it again if the pin were too far up instead?",
+    "Keep pin 1 centred. No turning. Pin 2 is 0.2 mm too far right. Point to the lid you would try. What if it were too far up? Open a copy below or choose Try in CAD for the map.",
     "Open Matched and Sliding. Look from Top. In Measure pick both round rims on Matched. How far apart are their centres? In Sliding zoom in on the second opening. Which way is it longer?",
     "Use the cross on each map. The point is the centre of pin 2. Move four dots right. Go back to the cross and try four up. On the line the pin touches. What happens beyond it?",
     "The 6 mm pin has 0.15 mm each way in a 6.3 mm circle. At 24.4 mm instead of 24.2 it hits. Sliding adds 0.2 mm to the right. Neither lid gains any room going up.",
