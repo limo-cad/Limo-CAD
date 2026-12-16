@@ -181,6 +181,33 @@ pub(super) fn paint(
     ];
     if state.modifier_scope {
         rows.splice(2..2, modifiers::rows(state));
+        rows.extend([
+            (
+                "Local requests in this format".into(),
+                None,
+                None,
+                Some(modifiers::handoff(state).into()),
+            ),
+            (
+                "Before export".into(),
+                None,
+                None,
+                Some(
+                    if state.dirty() {
+                        "Apply to keep this draft."
+                    } else {
+                        "Keep the editable .limo file."
+                    }
+                    .into(),
+                ),
+            ),
+            (
+                "Compare in the slicer".into(),
+                None,
+                None,
+                Some("Same layer, zone on and off.".into()),
+            ),
+        ]);
         rows.retain(|(_, field, command, _)| {
             !matches!(field, Some(Field::CopyFrom)) && !matches!(command, Some(Command::Copy))
         });
@@ -357,7 +384,7 @@ pub(super) fn paint(
     state.scroll = state.scroll.min(rows.len().saturating_sub(per_page));
     if local {
         use modifiers::Field as Zone;
-        let pitch = (w - 16.) / 5.;
+        let pitch = (w - 16.) / 6.;
         for (i, (label, caption, field)) in [
             ("Choose print settings scope", "Scope", Field::Scope),
             (
@@ -376,6 +403,11 @@ pub(super) fn paint(
                 Field::Modifier(Zone::Translation(0)),
             ),
             ("Edit local walls and infill", "Walls", Field::Walls),
+            (
+                "Check local print requests by file type",
+                "File",
+                Field::Target,
+            ),
         ]
         .into_iter()
         .enumerate()
@@ -421,6 +453,15 @@ pub(super) fn paint(
                 }
             })
             .unwrap_or_else(|| {
+                if local && field == Some(Field::Target) {
+                    return "Check format · preview only".into();
+                }
+                if let Some(comparison) = field
+                    .filter(|_| local)
+                    .and_then(|f| modifiers::compare(state, f))
+                {
+                    return comparison;
+                }
                 if let Some(Field::Modifier(modifiers::Field::Translation(i))) = field {
                     format!("Center {} · part coordinates", ["X", "Y", "Z"][i])
                 } else {

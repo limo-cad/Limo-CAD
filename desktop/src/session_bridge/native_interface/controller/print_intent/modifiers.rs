@@ -351,12 +351,6 @@ pub(super) fn write(
                 json!({"modifier":modifier}),
             ))
         }
-        super::Command::Inherit => {
-            if state.modifier_original.is_none() {
-                return Err("Save the new modifier before resetting its requests".into());
-            }
-            Ok(("print_modifier_reset", json!({"id":draft.modifier.id})))
-        }
         super::Command::Modifier(Command::Delete) => {
             if state.dirty() {
                 return Err(
@@ -735,6 +729,114 @@ pub(super) fn disabled(
     ) && (state.modifier_original.is_none() || state.dirty())
         || matches!(field, Some(super::Field::Modifier(Field::Saved))) && state.dirty()
 }
+
+pub(super) fn inherit(state: &mut State) {
+    // Keep placement, dimensions and their separate validation errors.
+    state.draft = PrintSettingsDto::default();
+    for field in [
+        super::Field::Walls,
+        super::Field::Density,
+        super::Field::Pattern,
+        super::Field::Top,
+        super::Field::Bottom,
+    ] {
+        state.errors.remove(super::field_key(field));
+    }
+    state.preset.clear();
+}
+
+pub(super) fn base(state: &State) -> Option<&Value> {
+    state.loaded_revision?;
+    state.effective["parts"]
+        .as_array()?
+        .iter()
+        .find(|part| part["body_id"] == state.body && part["binding"] == "live")
+}
+
+// The engine resolved profile → project → part before any local overrides.
+// Leave missing settings unknown. In particular, zero is a real count.
+pub(super) fn compare(state: &State, field: super::Field) -> Option<String> {
+    use super::Field as Input;
+    let name = match field {
+        Input::Walls => "Walls",
+        Input::Density => "Infill (%)",
+        Input::Pattern => "Pattern",
+        Input::Top => "Top layers",
+        Input::Bottom => "Bottom layers",
+        _ => return None,
+    };
+    let key = super::field_key(field);
+    if state.errors.contains_key(key) {
+        return Some(format!("{name} · Invalid"));
+    }
+    let part = base(state)?;
+    if !state.modifier_draft.as_ref()?.modifier.enabled {
+        return Some(format!("{name} · Zone off"));
+    }
+    let origin = match part["sources"][key].as_str() {
+        Some("part") => "part",
+        Some("project_default") => "project",
+        Some("profile") => "profile",
+        _ => return Some(format!("{name} · Base unknown")),
+    };
+    let before = &part["settings"][key];
+    let value = before
+        .as_str()
+        .map(str::to_owned)
+        .unwrap_or_else(|| before.to_string());
+    let requested = &json!(state.draft)[key];
+    let effect = if requested.is_null() {
+        "follows"
+    } else if requested == before {
+        "matches"
+    } else if field == Input::Pattern {
+        "differs from"
+    } else if requested.as_f64()? > before.as_f64()? {
+        "above"
+    } else {
+        "below"
+    };
+    if value.len() > 12 {
+        return Some(format!("{name} · {effect} {origin}"));
+    }
+    Some(format!("{name} · {effect} {origin} ({value})"))
+}
+
+pub(super) fn handoff(state: &State) -> &'static str {
+    use limo_cad_core::{
+        configured_print_fields, print_setting_capabilities, PrintIntentScopeDto,
+        PrintIntentTargetDto,
+    };
+    let Some(zone) = &state.modifier_draft else {
+        return "Choose a zone to compare.";
+    };
+    if !zone.modifier.enabled {
+        return "Zone off · no local request sent.";
+    }
+    if !state.errors.is_empty() || state.error.is_some() {
+        return "Fix the draft before comparing.";
+    }
+    let fields = configured_print_fields(&state.draft);
+    if fields.is_empty() {
+        return "All fields inherit · no local request.";
+    }
+    let target =
+        serde_json::from_value(json!(state.target)).unwrap_or(PrintIntentTargetDto::Portable);
+    let caps = print_setting_capabilities(target, PrintIntentScopeDto::Modifier);
+    if caps
+        .iter()
+        .any(|c| !c.supported && fields.contains(&c.field))
+    {
+        if target == PrintIntentTargetDto::Portable {
+            "Portable 3MF skips zones."
+        } else {
+            "Zone transfer unverified here."
+        }
+    } else {
+        "Use a saved template. Check paths."
+    }
+}
+
 pub(super) fn report_rows(state: &State, rows: &mut Vec<Row>) {
     let Some(report) = state.effective["modifiers"].as_array().and_then(|ms| {
         ms.iter()

@@ -1365,16 +1365,19 @@
       "Change infill in one spot",
       "Why does my modifier do nothing?",
       "Local print settings",
-      "Where does my zone overlap the part?"
+      "Where does my zone overlap the part?",
+      "Does this add walls?",
+      "Is the wall count inherited?",
+      "Which file keeps local settings?"
     ],
     "practice": "C3j",
     "goal": "Add extra walls near a hole. A zone in empty air changes nothing. Every copy of the part shares the zone.",
     "steps": [
       "On a copy, pick Body1 in Browser → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
       "In C3j use FitCoupon. Under Size set all sides to 2 mm. Move center X from 15 to 18 in part axes. Which side of the hole does it reach?",
-      "Under Walls request 4. Discard leaves the part alone. Apply saves the request in CAD. Portable 3MF and STL skip zones. Check the paths in a supported slicer."
+      "Under Walls request 4. Read the source beside the field. File checks the format. Apply saves to CAD. Portable 3MF and STL skip zones. Check sliced paths."
     ],
-    "fix": "If a zone stays in air, move or widen it. Check enabled, part and scope. Use Discard to leave an unfinished draft before changing scope.",
+    "fix": "Move or widen a zone in air. If walls match, try a different count. Inherit clears local requests in the draft. Discard restores the saved zone.",
     "change": "Does the shifted cube reach around the whole hole?",
     "art": "modifier",
     "answer": "Only one side. For a ring, center a cylinder on the hole, align its axis and try a radius above 3.15 mm. Verify the affected layers."

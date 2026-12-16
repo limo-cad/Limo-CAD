@@ -1520,7 +1520,7 @@ pub(super) struct FitAdvice {
     cards: [Response; 3],
 }
 
-fn zone_advice(reading: print_intent::Reading) -> FitAdvice {
+fn zone_advice(world: &World, reading: print_intent::Reading) -> FitAdvice {
     use print_intent::Reading;
     let (key, value, next) = match reading {
         Reading::Air(v) => ("zone_air", v, "zone_shift"),
@@ -1531,9 +1531,30 @@ fn zone_advice(reading: print_intent::Reading) -> FitAdvice {
         Reading::Unknown => ("zone_unknown", 0., "zone_copies"),
     };
     let vars = [("{distance}", measure::gate_number(value))];
+    let slice = match (reading, print_intent::walls(world)) {
+        (Reading::Off, _) => simple("zone_disabled"),
+        (Reading::Air(_) | Reading::Touch, _) => simple("zone_misses"),
+        (_, Some((walls, base))) => {
+            let id = match base {
+                Some(b) if b == u64::from(walls) => "zone_same",
+                Some(b) if b > u64::from(walls) => "zone_less",
+                Some(_) => "zone_more",
+                None => "zone_base",
+            };
+            card(
+                id,
+                None,
+                &[
+                    ("{walls}", walls.to_string()),
+                    ("{base}", base.unwrap_or_default().to_string()),
+                ],
+            )
+        }
+        _ => simple("zone_slice"),
+    };
     FitAdvice {
         labels: ["This zone", "What if?", "Check slice"],
-        cards: [key, next, "zone_slice"].map(|id| card(id, None, &vars)),
+        cards: [card(key, None, &vars), card(next, None, &vars), slice],
     }
 }
 
@@ -2086,7 +2107,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         rim: None,
     };
     if let Some(reading) = print_intent::zone_question(world, &receipt.owner, receipt.revision) {
-        result.fit = Some(zone_advice(reading));
+        result.fit = Some(zone_advice(world, reading));
         return result;
     }
     if let Some(edit) = result.edit {
