@@ -654,8 +654,9 @@
     "caption": "Compare a known span on the page"
   },
   "drawing_slide": {
-    "start": "Top covers Front · keep the scale",
-    "compare": "Slide Y · do the centers still line up?",
+    "start": "Front · find the middle of the narrow view",
+    "compare": "Orange is Top · where could you move it?",
+    "hide_pick_after_move": true,
     "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
     "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
     "result": "M158.5 14.5H233.5V64.5H158.5ZM188.125 39.5a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M146 92V39.5l-7 8M146 39.5l7 8M187 78H205",
@@ -664,7 +665,8 @@
       "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
       "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
       "result": "M96 67H171V117H96ZM125.625 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M196 54H133.5l8 -7M133.5 54l8 7",
-      "predict": "Slide X instead · do both centers stay level?",
+      "hide_pick_after_move": true,
+      "predict": "Which way keeps the centers level?",
       "caption": "Side by side · centers at the same height"
     }
   },

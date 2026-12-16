@@ -829,6 +829,11 @@
       "observation": "Your draft spans about {draft} mm. The PDF still uses about {page} mm.",
       "action": "Point to the width you want. What step will put it on the page?"
     },
+    "paper_position": {
+      "title": "Where will the view print?",
+      "observation": "The draft puts view {view} at Paper {axis} ≈ {position} mm. The PDF still uses {old} mm on that axis.",
+      "action": "Point to where you want it. Check the caption too. Apply puts the draft on the sheet."
+    },
     "paper_overlap": {
       "title": "Is there room for both?",
       "observation": "The boxes for views {view} and {other} overlap. There may be empty space inside each box.",
