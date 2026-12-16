@@ -189,7 +189,7 @@ impl Margin {
             "on ring"
         };
         let text = format!(
-            "Post dot · {position}\nX shift {}\nY shift {}",
+            "Nominal · {position}\nX shift {}\nY shift {}",
             number(d.x),
             number(d.y)
         );
@@ -234,7 +234,28 @@ impl Margin {
         } else if self.tight < 0. && self.tight != self.loose {
             out.push_str("\nNegative means short.");
         } else if self.tight == 0. {
-            out.push_str("\nNo room for error.");
+            out.push_str(if self.tight == self.loose {
+                "\nNo room for error."
+            } else {
+                "\nTight pair touches."
+            });
+        } else if self.near < 0. {
+            let d = self.axis - self.rim;
+            let scale = self
+                .axis
+                .abs()
+                .max(self.rim.abs())
+                .max_element()
+                .max(self.pin);
+            if self.centered - d.x.abs().max(d.y.abs()) > 8. * f64::EPSILON * scale
+                && self.tight == self.loose
+            {
+                out.push_str("\nX or Y alone clears.\nTogether they miss.");
+            } else if self.tight == self.loose {
+                out.push_str("\nCheck moves in History.");
+            }
+        } else if self.tight > 0. && self.tight == self.loose {
+            out.push_str("\nCheck depth too.");
         }
         out
     }
@@ -242,7 +263,7 @@ impl Margin {
 
 pub(super) fn answer(study: &Study) -> String {
     match study.trial() {
-        Err(problem)=>problem.into(),
+        Err(problem) => problem.into(),
         Ok(m) if study.post.checked => m.result(),
         Ok(_) => "Which side runs out of room first? Check XY draws the post in pink. On the small map, its center must stay inside the ring for a gap.".into(),
     }

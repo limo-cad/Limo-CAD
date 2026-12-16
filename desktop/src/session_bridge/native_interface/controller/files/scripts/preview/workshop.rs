@@ -114,6 +114,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B2b", None, Some("annie-shelf")),
     sheet!("B2c", None, None),
     sheet!("B2d", None, None),
+    sheet!("B2e", None, None),
     sheet!("B3", 6, Some("annie-hole-size")),
     sheet!("B4", 7, Some("annie-rim")),
     sheet!("B5", 8, Some("annie-history")),
@@ -192,6 +193,8 @@ impl Sheet {
             "B2d" if step == Some(4) => &["PlateStop"],
             "B2d" if step == Some(5) => &["ShiftedPlate", "NotchedPlate"],
             "B2d" => &["EndTab"],
+            "B2e" if step == Some(3) => &["ShiftedPlate", "NewMount"],
+            "B2e" => &["ShiftedPlate"],
             "B2c" if step == Some(5) => &["CupboardD", "EndTab"],
             "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
             "B5h" if matches!(step, Some(0..=2)) => &["EdgeStart"],
@@ -603,7 +606,7 @@ pub(super) fn choose(
             }
             let entry = sheet(i)?;
             let export = match entry.key {
-                "B2b" | "B2c" | "B2d" => Export::Shelves,
+                "B2b" | "B2c" | "B2d" | "B2e" => Export::Shelves,
                 "F1" | "F1b" | "F1c" => Export::Lids,
                 _ if entry.offers_kit() => Export::Cart,
                 _ => return Err("Choose a worksheet with companion models".into()),
@@ -898,6 +901,7 @@ fn button(
             Choice::Sample(_, "PlateStop") => "Plate stop",
             Choice::Sample(_, "ShiftedPlate") => "Shifted",
             Choice::Sample(_, "NotchedPlate") => "Notched",
+            Choice::Sample(_, "NewMount") => "New mount",
             Choice::Sample(_, "ScanA") => "Scan A",
             Choice::Sample(_, "ScanB") => "Scan B",
             Choice::Sample(_, "ScanC") => "Scan C",
@@ -1553,7 +1557,7 @@ pub(super) fn paint(
                 let (caption, choice) = match entry.key {
                     "F1b" | "F1c" => ("Save lids", Choice::Companions(i)),
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
-                    "B2b" | "B2c" | "B2d" => ("Save shelves", Choice::Companions(i)),
+                    "B2b" | "B2c" | "B2d" | "B2e" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
                     "R1" | "C3b" | "B5h" | "B5i" => ("Save sheet PDF", Choice::SaveSheet(i)),
                     _ => ("Save book", Choice::Save),
