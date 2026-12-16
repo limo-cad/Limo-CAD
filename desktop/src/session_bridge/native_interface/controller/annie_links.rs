@@ -41,6 +41,7 @@ struct Travel {
     new_span: f64,
     degrees: u16,
     stop: u16,
+    limits_mm: [f64; 2],
 }
 
 impl Plan {
@@ -56,6 +57,9 @@ impl Plan {
     /// Offer both choices only when each proposed dimension still meets
     /// the real limits after rounding. A stop is a condition on the turn.
     pub(in super::super) fn for_travel(check: &super::super::measure::TravelCheck) -> Option<Self> {
+        if check.partner.is_some() {
+            return None;
+        }
         let stop = check.stop?;
         let degrees = check.degrees;
         let [lo, hi] = check.limits_mm;
@@ -75,6 +79,7 @@ impl Plan {
             new_span,
             degrees,
             stop,
+            limits_mm: check.limits_mm,
         });
         Some(plan)
     }
@@ -212,13 +217,20 @@ impl Plan {
             (false, true) => &BOOK.corner,
             (false, false) => &BOOK.bar,
         };
-        finish(
+        let mut idea = finish(
             engine,
             &text.name,
             self.fill(&text.observation),
             &text.action,
-        )
-        .map(Arc::new)
+        )?;
+        if let Some(t) = self.travel {
+            idea.kind = Kind::Arm(super::super::measure::ArmTarget {
+                degrees: if corner { t.stop } else { t.degrees },
+                limits_mm: t.limits_mm,
+                corner,
+            });
+        }
+        Ok(Arc::new(idea))
     }
     pub(super) fn studies(self) -> Result<Vec<Arc<Idea>>, &'static str> {
         let bar = self

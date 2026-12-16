@@ -535,6 +535,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         rows.push(tools);
         return rows;
     }
+    if matches!(v.draft_kind, Some(annie_creative::Kind::Arm(_))) {
+        rows.push(vec![("Check travel", Annie(ViewArm))]);
+        return rows;
+    }
     if v.draft_kind == Some(annie_creative::Kind::Cam) {
         rows.push(vec![("Test cam lift", Annie(ViewCam))]);
         return rows;

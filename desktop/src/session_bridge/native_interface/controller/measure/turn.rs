@@ -31,6 +31,99 @@ pub(super) struct Turn {
     reverse: bool,
 }
 
+// These two new layouts have the pivot and flag on the lower row of
+// the top face. Resolve the edges on the opened solid. A rebuild may
+// assign different edge IDs than the study that proposed the layout.
+#[derive(Clone, Copy, PartialEq)]
+pub(in super::super) struct ArmTarget {
+    pub degrees: u16,
+    pub limits_mm: [f64; 2],
+    pub corner: bool,
+}
+
+pub(in super::super) fn inspect_arm(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: &workspace::DocumentReceipt,
+    body: u64,
+    target: ArmTarget,
+) -> Result<Value, String> {
+    if active(world) || !available(world) {
+        return Err("Finish the current tool before checking the arm".into());
+    }
+    let owner = &receipt.owner;
+    bridge.with_native_document_receipt(engine, owner, |revision| {
+        let retry = "Choose the pivot and flag again in Measure";
+        if revision != receipt.revision {
+            return Err(retry.into());
+        }
+        let occurrences = native_viewport::interface_visible_occurrences(world, body);
+        let [occurrence_id] = occurrences.as_slice() else {
+            return Err(retry.into());
+        };
+        let scene = native_viewport::interface_geometry(world).scene;
+        let part = scene.bodies.iter().find(|b| b.id.0 == body).ok_or(retry)?;
+        let mut rims: Vec<_> = part
+            .edges
+            .iter()
+            .filter_map(|edge| {
+                let c = edge.circle?;
+                (c.closed && c.center.z > 1e-6).then_some((c.center, edge.id))
+            })
+            .collect();
+        if rims.len() != 2 + usize::from(target.corner) {
+            return Err(retry.into());
+        }
+        rims.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
+        if (rims[0].0.y - rims[1].0.y).abs() > 1e-6 {
+            return Err(retry.into());
+        }
+        rims[..2].sort_by(|a, b| a.0.x.total_cmp(&b.0.x));
+        let [a, b] = [rims[0].1, rims[1].1].map(|edge_id| MeasurementSelection {
+            body_id: BodyId(body),
+            occurrence_id: *occurrence_id,
+            target: MeasurementTarget::Edge { edge_id },
+        });
+        let third = rims.get(2).map(|r| r.1);
+        open(world, engine, owner, revision, Some(a))?;
+        let mut state = world.resource_mut::<State>();
+        state.selections.push(b);
+        state.filter = "rim".into();
+        state.requested = Some(Requested::Arm(target, third));
+        Ok(())
+    })?;
+    queue(world, engine, bridge, owner)
+}
+
+pub(super) fn check_arm(
+    world: &mut World,
+    owner: &DocumentContext,
+    goal: ArmTarget,
+    third: Option<limo_cad_core::EdgeId>,
+) -> Result<(), String> {
+    act(world, Action::Open)?;
+    if let Some(edge_id) = third {
+        let pivot = &world.resource::<State>().selections[0];
+        let drive = MeasurementSelection {
+            target: MeasurementTarget::Edge { edge_id },
+            ..pivot.clone()
+        };
+        add(world, Some(drive));
+    }
+    let mut state = world.resource_mut::<State>();
+    let turn = state
+        .turn
+        .as_mut()
+        .filter(|t| t.third == third)
+        .ok_or("Choose the through holes on one face of the arm")?;
+    turn.degrees = goal.degrees;
+    sight::change(world, owner, Some(sight::View::Turn))?;
+    let mut state = world.resource_mut::<State>();
+    state.target = Some(Target::for_arm(goal, state.units));
+    Ok(())
+}
+
 pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
     let state = world.resource::<State>();
     let start = state.turn.is_some_and(|t| t.degrees == 0);

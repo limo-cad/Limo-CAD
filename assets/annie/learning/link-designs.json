@@ -22,12 +22,12 @@
   "move_hole": {
     "name": "Keep the turn",
     "observation": "The two centers are {short} mm apart. At {turn}° the right one would travel about {bar_arc} mm around the left.",
-    "action": "Use Measure → Circular rims. Pick left then right. Try Turn. Does the new spacing still fit the pins?"
+    "action": "Check travel uses the new holes and your limits. Could both old pins still line up? Try Back to source."
   },
   "change_stop": {
     "name": "Keep the spacing",
     "observation": "The right hole is {span} mm from the elbow. With a {stop}° stop its center would travel about {crank_arc} mm.",
-    "action": "The upper hole is for a drive pin. Try Turn with all three centers. Check room for both arms. The stop is a proposal."
+    "action": "Check travel tries the proposed stop. Switch to the upper drive hole. Will it travel as far? No stop is built in."
   },
   "bar": {
     "name": "Straight link",

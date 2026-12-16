@@ -32,6 +32,7 @@ use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
 pub(super) use sight::{drawing_span, pick_camera, DrawingSpan};
+pub(super) use turn::{inspect_arm, ArmTarget};
 #[cfg(test)]
 mod tests;
 
@@ -78,9 +79,9 @@ pub(crate) enum Command {
     Scroll(i32),
 }
 
-enum RequestedFit {
-    Pin(f64),
-    Pair,
+enum Requested {
+    Fit(Option<f64>),
+    Arm(ArmTarget, Option<limo_cad_core::EdgeId>),
 }
 
 #[derive(Clone, Copy)]
@@ -107,7 +108,7 @@ struct State {
     panel_moved: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
-    requested_fit: Option<RequestedFit>,
+    requested: Option<Requested>,
     proposed_lip: Option<f64>,
     rim_trace: Option<bool>,
     guided_edge: Option<GuidedEdge>,
@@ -158,7 +159,7 @@ impl Default for State {
             panel_moved: false,
             selections: vec![],
             report: None,
-            requested_fit: None,
+            requested: None,
             proposed_lip: None,
             rim_trace: None,
             guided_edge: None,
@@ -222,7 +223,7 @@ impl State {
         self.target = None;
         self.gate = None;
         self.fit = None;
-        self.requested_fit = None;
+        self.requested = None;
         self.proposed_lip = None;
         self.hover_points.clear();
         self.scroll = 0;
@@ -776,7 +777,7 @@ pub(super) fn inspect_pin(
     pin: f64,
 ) -> Result<Value, String> {
     let pending = inspect(world, engine, bridge, owner, pick.body_id.0, pick.target)?;
-    world.resource_mut::<State>().requested_fit = Some(RequestedFit::Pin(pin));
+    world.resource_mut::<State>().requested = Some(Requested::Fit(Some(pin)));
     Ok(pending)
 }
 
@@ -876,7 +877,7 @@ pub(super) fn inspect_reading(
             state.filter = "vertex".into();
         }
         if expected == Revisit::Pins {
-            state.requested_fit = Some(RequestedFit::Pair);
+            state.requested = Some(Requested::Fit(None));
         }
         state.on_left = expected != Revisit::Planes;
         Ok(())
@@ -1455,12 +1456,19 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
-            if let Some(request) = state.requested_fit.take() {
-                let study = match request {
-                    RequestedFit::Pin(pin) => fit::study(world, Some(pin)),
-                    RequestedFit::Pair => fit::study(world, None),
-                };
-                world.resource_mut::<State>().fit = study;
+            if let Some(request) = state.requested.take() {
+                match request {
+                    Requested::Arm(goal, third) if state.report.is_some() => {
+                        if let Err(message) = turn::check_arm(world, &expected, goal, third) {
+                            world.resource_mut::<State>().message = message;
+                        }
+                    }
+                    Requested::Arm(..) => {}
+                    Requested::Fit(pin) => {
+                        let study = fit::study(world, pin);
+                        world.resource_mut::<State>().fit = study;
+                    }
+                }
             }
             if annie_cloud::enabled(world) {
                 let state = world.resource::<State>();
