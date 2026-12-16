@@ -77,6 +77,8 @@ For a fixed door, reopen the untouched copy. Follow the other bar to **End tab**
 
 **B2d** includes [two paper doors](../../../assets/annie/learning/output/pdf/move-it-or-cut-it.pdf), [the moved door](MovedDoor.limo) and [the recess](SmallRecess.limo). Compare the last features in Design History. On a fresh [plate with a stop](PlateStop.limo) keep the stop and the hole center fixed. Aim for 0.75 mm at rest. Predict first, then open [the shifted plate](ShiftedPlate.limo) and [the notched plate](NotchedPlate.limo). Measure the center from the model origin. How could both gaps be right while one hole is in the wrong place?
 
+**B2e** keeps the shifted plate rectangular. With the block and post fixed, predict where to put the opening on a fresh plate. Use the [face strip](../../../assets/annie/learning/output/pdf/keep-the-post-still.pdf) and a copy of [Shifted](ShiftedPlate.limo). Edit Hole1, then measure after MoveCopy1. Check the gap to the stop too. Compare with [New mount](NewMount.limo) after trying. Change the post to X 14 for a new order.
+
 A and B each contain 6,750 mm³ of shelf. B and D use identical shelves. A and C have the same gap. Each pair challenges a different shortcut. If a learner says “one millimeter,” ask which way and where. If they say “the red part,” ask which dimension they would change first. Accept a finger tracing a side or a drawing of the contact.
 
 A controlled edit to **27 × 25 × 10** should leave 1 mm in A, B and C and 3 mm in D. A 2 mm search skips this pair. Measure pair finds 3 mm. At 4 mm the same 3 mm gap triggers a warning. The shelf and door did not move. That last repair spoils the neighbor's order. Ask when to undo it.

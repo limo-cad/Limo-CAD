@@ -43,6 +43,7 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B2b](../../assets/annie/learning/tutor/shape.md#b2b) | How do I widen a shelf and still close the door? | B1, then B2 for contrast | Help → Annie’s workshop → B2b or Next lesson after B2 |
 | [B2c](../../assets/annie/learning/tutor/shape.md#b2c) | Can a shelf clear the door and still be the wrong order? | A2 and a top view. B2b helps with repairs. | [Try four closed positions](annie-workshop-native.md#would-you-send-it) |
 | [B2d](../../assets/annie/learning/tutor/shape.md#b2d) | Can you keep the lip and still fit the case? | Read a ruler with a partner or try B2c | [Slide two paper doors](../../assets/annie/learning/output/pdf/move-it-or-cut-it.pdf), compare checked copies, then keep a mounting hole aligned on a different part. |
+| [B2e](../../assets/annie/learning/tutor/shape.md#b2e) | Can the shifted plate work without a notch? | Count quarter steps or point with a partner | [Slide the face ruler](../../assets/annie/learning/output/pdf/keep-the-post-still.pdf), follow the measured body into History and edit the earlier hole. Test a different bench. |
 | [B3](../../assets/annie/learning/tutor/shape.md#b3) | Which dimension matches the drawing? | A2 | Fit a pin through |
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
@@ -105,7 +106,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, A2e, B2c, B2d, B5b, B5c, B5d, B5e, B5f, B5g, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, A2e, B2c, B2d, B2e, B5b, B5c, B5d, B5e, B5f, B5g, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 

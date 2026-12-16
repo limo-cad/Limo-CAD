@@ -95,6 +95,15 @@ Now compare ShiftedPlate and NotchedPlate. In Section Analysis try XZ,
 Y 6, Probe Z 5. Use Compare > Ends > Whole pair. In Top view, measure
 the rim. Which center still lines up with the post? ___________________
 
+Keep the post still
+On a new rectangular plate the opening can move. Keep the plate shifted.
+Start from ShiftedPlate. Pick the rim and try Pin gap with a 6 mm pin.
+Check gaps > Post XY. Use 15 and 10. Check XY > History. Follow Needs.
+Which way from face zero? _______  Try Position U _______  V _______
+After OK, measure the rim again. Check the minimum at the stop too.
+Compare with NewMount after your own attempt. Now put the post at X 14.
+My new U _______  Final center _______  Minimum gap to stop _______
+
 Want a physical check?
 Frame and Shelf are separate editable designs with matching 3MF files.
 An adult handles slicing, printing and small parts. Check the scale in
