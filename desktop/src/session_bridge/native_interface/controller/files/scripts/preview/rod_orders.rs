@@ -13,6 +13,7 @@ struct Notes {
     orders: [Order; 2],
     hole_tolerance: f64,
     pin_tolerance: f64,
+    redesign: Redesign,
     nominal: String,
     tight: String,
     pick: String,
@@ -28,6 +29,19 @@ struct Notes {
     touch: String,
     check: String,
 }
+#[derive(Deserialize)]
+struct Redesign {
+    rule: [f64; 2],
+    hole: String,
+    limits: String,
+    ends: String,
+    before: String,
+    narrow: String,
+    wide: String,
+    exact: String,
+    buttons: [String; 4],
+}
+
 static NOTES: LazyLock<Notes> = LazyLock::new(|| {
     serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -35,6 +49,141 @@ static NOTES: LazyLock<Notes> = LazyLock::new(|| {
     )))
     .expect("A2m rod orders")
 });
+// Try seven diameters between the two drawings. Each move hides
+// the old answer. Checking is a rehearsal, never a recorded attempt.
+const CHOICES: usize = 7;
+pub(super) fn available(current: usize, next: usize) -> bool {
+    let index = current % CHOICES;
+    next == (current + CHOICES) % (2 * CHOICES) || (next < CHOICES && next.abs_diff(index) == 1)
+}
+
+pub(super) fn redesign(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, w, h]: [f32; 4],
+    sheet: usize,
+) -> Result<(), String> {
+    let n = measure::gate_number;
+    let state = world.resource::<Library>().pad;
+    let checked = state >= CHOICES;
+    let index = state % CHOICES;
+    let note = &*NOTES;
+    let lesson = &note.redesign;
+    let [Some(a), Some(b)] = HOLES[1] else {
+        return Err(note.check.clone());
+    };
+    let hole = a + (b - a) * index as f64 / (CHOICES - 1) as f64;
+    let sizes = [note.orders[1].pin, note.hole_tolerance, note.pin_tolerance];
+    let [low, high] = measure::paper_limits(hole, sizes).ok_or_else(|| note.check.clone())?;
+    let [least, most] = lesson.rule;
+    let eps = 8. * f64::EPSILON * (hole + sizes[1]).max(sizes[0] + sizes[2]);
+    let message = if !checked {
+        &lesson.before
+    } else if low < least - eps {
+        &lesson.narrow
+    } else if high > most + eps {
+        &lesson.wide
+    } else {
+        &lesson.exact
+    };
+    let theme = native_viewport::ui::theme(world);
+    let values = if checked {
+        lesson
+            .ends
+            .replace("{lo}", &n(low))
+            .replace("{hi}", &n(high))
+    } else {
+        lesson.limits.clone()
+    };
+    widgets.colored_text(
+        world,
+        camera,
+        "design-size",
+        rect(x, y, w, 21.),
+        &lesson.hole.replace("{d}", &n(hole)),
+        14.,
+        62,
+        theme.ink,
+    );
+    widgets.text(
+        world,
+        camera,
+        "design-limits",
+        rect(x, y + 23., w, 19.),
+        &values,
+        12.,
+        62,
+    );
+    if h > 120. {
+        // Both bars share a scale. The end marks denote the permitted
+        // interval. The second bar is the range for the proposed hole.
+        let span = most - least;
+        let at = |v: f64| x + 6. + (w - 12.) * ((v - least + span * 0.5) / (2. * span)) as f32;
+        let left = at(least);
+        let right = at(most);
+        widgets.panel(
+            world,
+            camera,
+            "design-allowed",
+            rect(left, y + 49., right - left, 7.),
+            theme.mute,
+            62,
+        );
+        for (id, pos) in [("design-min", left), ("design-max", right)] {
+            widgets.panel(
+                world,
+                camera,
+                id,
+                rect(pos - 1., y + 44., 2., 32.),
+                theme.ink,
+                62,
+            );
+        }
+        if checked {
+            widgets.panel(
+                world,
+                camera,
+                "design-proposal",
+                rect(at(low), y + 63., at(high) - at(low), 8.),
+                theme.accent,
+                63,
+            );
+        }
+    }
+    widgets.text(
+        world,
+        camera,
+        "design-feedback",
+        rect(x, y + h - 71., w, 33.),
+        message,
+        12.,
+        62,
+    );
+    let col = (w + 4.) / 3.;
+    let buttons = [
+        (0, index.checked_sub(1)),
+        (
+            if checked { 3 } else { 1 },
+            Some((state + CHOICES) % (2 * CHOICES)),
+        ),
+        (2, (index + 1 < CHOICES).then_some(index + 1)),
+    ];
+    for (i, (label, next)) in buttons.into_iter().enumerate() {
+        let Some(next) = next else { continue };
+        let hit = button(
+            world,
+            widgets,
+            camera,
+            &lesson.buttons[label],
+            Choice::Pad(sheet, 5, next),
+            rect(x + col * i as f32, y + h - 33., col - 4., 28.),
+        )?;
+        interface_shell::caption_size(world, hit, 12.);
+    }
+    Ok(())
+}
+
 fn width(name: &str) -> Option<f64> {
     let archive =
         limo_cad_project_file::ProjectArchive::decode(kit::model(name).ok()?.to_vec()).ok()?;

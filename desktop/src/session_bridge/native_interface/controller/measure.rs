@@ -21,7 +21,7 @@ pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
 mod gate;
 pub(super) use fit::{
     caption as fit_caption, example_pin, hole_spacing, number as gate_number, pair_position,
-    paper_gap,
+    paper_gap, paper_limits,
 };
 mod overlay;
 mod panel;

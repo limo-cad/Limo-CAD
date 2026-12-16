@@ -12,6 +12,8 @@ In **Measure**, pick a complete inside rim. Open **Pin gap**. Enter the diameter
 
 On [Reef](../../examples/annie/rounding/Reef.limo) enter 7 mm. The two 0.1 mm gaps become one 0.2 mm gap opposite contact. Changing an input clears the drawing. Try ±0.15 mm on the hole and ±0.1 mm on the pin. The tightest pair overlaps by 0.05 mm. Choose **Back** to return to the measurement.
 
+In **Help → Find a tool**, search for **copy unsaved changes**. Choose **Practice A2m → Read steps → New problem → See answer**. Change the proposed hole before checking both ends. The marks bound the accepted interval. The colored bar is the range across the possible pairs. These controls leave your model alone. To verify the middle proposal, open a copy of [Inlet](../../examples/annie/rounding/Inlet.limo) and repeat the same 7 mm pin and tolerances. Change **Hole ±** from 0.15 to 0.20. Which end fails now?
+
 ## Find the working tab before saving
 
 With two or more designs open, click the number beside **+** for **Open documents**. Look for the project name, filename and save state. Choose the entry to see its Browser and Design History. If you are editing a sketch or feature, finish or cancel the edit first. On a focused tab, Left and Right move one document at a time.
