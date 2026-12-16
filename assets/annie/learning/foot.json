@@ -6,5 +6,6 @@
   "foot_unsupported": "Nothing holds it up here. Try Center and Check. Can the same foot work?",
   "foot_covers": "At least {margin} mm to spare. How far could the guide move before the first edge touch?",
   "foot_limit": "The top just reaches an end. A wider foot might help. What else could you move?",
+  "foot_farthest": "Here the top is {gap} mm past the end. Point to the corner. What happens if you move the guide the other way?",
   "foot_short": "The top can go {margin} mm past an end. Try Farthest. Will anything still touch?"
 }

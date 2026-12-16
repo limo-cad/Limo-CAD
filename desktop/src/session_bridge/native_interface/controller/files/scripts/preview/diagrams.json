@@ -123,6 +123,19 @@
     "result": "M213.5 12.5h40v100h-40ZM269 61l8 8 16-18",
     "caption": "20 × 8 through 9 × 21 · Roll first"
   },
+  "measure_bore_move": {
+    "base": "M20 64a48 48 0 1 0 96 0a48 48 0 1 0-96 0M184 64a48 48 0 1 0 96 0a48 48 0 1 0-96 0",
+    "pick": "M54 64a24 24 0 1 0 48 0a24 24 0 1 0-48 0M216 64a24 24 0 1 0 48 0a24 24 0 1 0-48 0",
+    "result": "M102 64H116M102 59v10M116 59v10M264 64H280M264 59v10M280 59v10M68 60v8M78 60v8M68 64h10M232 60v8M240 60v8M232 64h8",
+    "caption": "Offset 1.25 → 1 mm · More wall, less rise",
+    "change": {
+      "base": "M20 54H129M175 54H284",
+      "pick": "M24 34h100v14H24zM183 34h100v14H183z",
+      "result": "M26 72H122M26 63v18M122 63v18M181 72h96M181 63v18M277 63v18M181 64V42",
+      "predict": "Top travels along the lower line. Which foot covers it?",
+      "caption": "Same travel · The top slips past the left end"
+    }
+  },
   "measure_foot": {
     "base": "M42 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M76 68h8m-4-4v8M182 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M236 68h8m-4-4v8",
     "pick": "M84 20v-9h24v9zM244 22.09v-9h24v9zM90 20v11M230 20v11",

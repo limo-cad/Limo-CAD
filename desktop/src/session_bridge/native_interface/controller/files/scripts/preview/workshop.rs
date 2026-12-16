@@ -1007,7 +1007,13 @@ fn foot_question(world: &World, step: usize) -> Option<String> {
         )))
         .expect("C2g contact prompts")
     });
-    let situation = if step == 4 && c.height.is_some() {
+    let situation = if step == 4
+        && c.height.is_some()
+        && (c.allowance - c.limit).abs() <= 1e-6
+        && c.limit < -1e-6
+    {
+        "foot_farthest"
+    } else if step == 4 && c.height.is_some() {
         c.full()
     } else {
         c.position()

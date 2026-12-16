@@ -4,11 +4,14 @@
 use super::*;
 use limo_cad_interface::ControlInput;
 const EPS: f64 = 1e-6;
+#[path = "cam_bore.rs"]
+pub(in super::super) mod bore;
 
 #[derive(Default)]
 pub(in super::super) struct Draft {
     fields: [String; 2],
     applied: bool,
+    trial: Option<bore::Trial>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -21,6 +24,9 @@ pub(crate) enum Action {
     Advance,
     Worst,
     Center,
+    Bore,
+    Offset,
+    Compare,
 }
 
 #[derive(Clone, Copy)]
@@ -61,7 +67,7 @@ pub(in super::super) fn checked(state: &State) -> bool {
     state
         .cam
         .as_ref()
-        .is_some_and(|c| c.foot_open && c.foot.applied)
+        .is_some_and(|c| c.foot_open && c.foot.applied && c.foot.trial.is_none())
 }
 
 pub(in super::super) fn contact(state: &State) -> Option<Contact> {
@@ -150,6 +156,18 @@ pub(in super::super) fn act(
     let cam = state.cam.as_mut().ok_or("Open Cam lift")?;
     let draft = &mut cam.foot;
     let activate = crate::session_bridge::native_interface::is_activation(input);
+    if let Some(trial) = draft.trial.as_mut() {
+        if action == Action::Back && activate {
+            draft.trial = None;
+            state.generation = state.generation.saturating_add(1);
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
+        let result = bore::act(trial, action, input)?;
+        if bore::checked(state) && !matches!(input, ControlInput::SetValue(_)) {
+            state.generation = state.generation.saturating_add(1);
+        }
+        return Ok(result);
+    }
     if matches!(action, Action::Width | Action::Shift) {
         if let ControlInput::SetValue(value) = input {
             let field = &mut draft.fields[usize::from(action == Action::Shift)];
@@ -178,6 +196,8 @@ pub(in super::super) fn act(
             draft.applied = true;
         }
         _ if !draft.applied => return Err("Check the foot dimensions first".into()),
+        Action::Bore => draft.trial = Some(bore::Trial::default()),
+        Action::Compare | Action::Offset => return Err("Open Bore first".into()),
         Action::Start => cam.step = 0,
         Action::Advance => cam.step = cam.step % 8 + 1,
         Action::Worst => {
@@ -295,6 +315,9 @@ fn track(world: &mut World, camera: Entity, state: &mut State, [x, y, w]: [f32; 
 }
 
 pub(in super::super) fn caption(state: &State) -> Option<String> {
+    if bore::active(state) {
+        return bore::caption(state);
+    }
     let d = &state.cam.as_ref()?.foot;
     if let Some(c) = contact(state) {
         return Some(format!(
@@ -318,6 +341,9 @@ pub(in super::super) fn paint(
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
     let z = MEASURE_CONTENT;
+    if bore::active(state) {
+        return bore::paint(world, camera, state, [x, y, w, h]);
+    }
     let generation = state.generation;
     let inner = w - 20.;
     let size = if w < 252. { 11. } else { 12. };
@@ -411,7 +437,15 @@ pub(in super::super) fn paint(
         ),
         (Action::Back, "Back", "Back to Cam lift"),
         (Action::Center, "Center", "Center the foot above the axle"),
-        (Action::Check, "Check", "Check follower dimensions"),
+        if check.is_some() {
+            (
+                Action::Bore,
+                "Bore",
+                "Compare a different cam bore position",
+            )
+        } else {
+            (Action::Check, "Check", "Check follower dimensions")
+        },
     ]
     .into_iter()
     .enumerate()

@@ -400,6 +400,26 @@ pub(super) fn history_pick(
     if let Some(turn) = state.turn {
         return turn.history(state);
     }
+    if cam::foot::bore::active(state) {
+        let r = state.rim?;
+        let n = fit::number;
+        return Some(HistoryPick {
+            selection: MeasurementSelection {
+                target: MeasurementTarget::Edge {
+                    edge_id: r.bore_edge,
+                },
+                ..selection.clone()
+            },
+            line: format!(
+                "Now · Offset {} mm · Wall {} mm\nWide card rise {} mm",
+                n(r.offset),
+                n(r.minimum()),
+                n(2. * r.offset)
+            ),
+            planes: None,
+            shoulder: None,
+        });
+    }
     let post = state.fit.as_ref().and_then(fit::Study::post_margin);
     if !ordinary_pick(state) && post.is_none() {
         return None;
@@ -457,6 +477,12 @@ pub(super) fn history_pick(
         line,
         shoulder: state.shoulder,
     })
+}
+
+pub(super) fn cam_bore_in_view(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && cam::foot::bore::active(s))
 }
 
 pub(super) fn post_in_view(world: &World) -> bool {
@@ -874,6 +900,7 @@ pub(crate) fn reduce(
                     .ok_or("Pick a body, edge or face first.")?;
                 if !super::super::is_activation(&action.control.input)
                     || !(ordinary_pick(state)
+                        || cam::foot::bore::active(state)
                         || state.selections.len() == 1
                             && state.fit.as_ref().is_some_and(fit::Study::trace_ready))
                 {
@@ -1390,6 +1417,7 @@ pub(super) fn annie_generation(
         state.generation,
         state.fit.as_ref().is_some_and(fit::Study::trace_ready)
             || cam::foot::checked(state)
+            || cam::foot::bore::checked(state)
             || state.gate.as_ref().is_some_and(gate::Gate::checked)
             || state.target.as_ref().is_some_and(turn::Target::checked),
     ))
@@ -1573,6 +1601,7 @@ pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTur
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
     Foot(cam::foot::Contact),
+    Bore([cam::foot::bore::Offer; 2]),
     Post(fit::post::Margin),
     Turn(Travel),
     Target(TravelCheck),
@@ -1602,6 +1631,9 @@ pub(super) fn fit_question(
             return target.compare(turn, state.units).map(FitQuestion::Target);
         }
         return Some(FitQuestion::Turn(turn.travel(state.units)));
+    }
+    if let Some(pair) = cam::foot::bore::comparison(state) {
+        return Some(FitQuestion::Bore(pair));
     }
     if let Some(contact) = cam::foot::contact(state) {
         return Some(FitQuestion::Foot(contact));
@@ -1827,7 +1859,7 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
         || state
             .cam
             .as_mut()
-            .is_some_and(|cam| std::mem::take(&mut cam.foot_open))
+            .is_some_and(|cam| cam::foot::bore::leave(cam) || std::mem::take(&mut cam.foot_open))
         || state.cam.take().is_some()
         || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
         || state.fit.take().is_some()

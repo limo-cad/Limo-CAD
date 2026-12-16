@@ -1813,6 +1813,41 @@
       "observation": "After a quarter turn the box spans {swap} mm. One size matches the opening too closely to claim a gap.",
       "action": "Would you count on that with a real part?"
     },
+    "bore_break": {
+      "title": "Keep a ring of material",
+      "observation": "With this offset the hole reaches the outside. I can’t treat this as a disk on an axle.",
+      "action": "Move the hole inward. Where would you check the thinnest wall?"
+    },
+    "bore_room": {
+      "title": "A limit on the rise",
+      "observation": "A wide card rises twice the offset only while the disk can turn on its axle.",
+      "action": "Try a smaller offset. Does the wall come back?"
+    },
+    "bore_flat": {
+      "title": "The flat reaches",
+      "observation": "At {offset} mm offset the trial leaves {flat} mm on the flat at worst. The thin wall is {wall} mm.",
+      "action": "Will the bird rise far enough?"
+    },
+    "bore_past": {
+      "title": "Still past an end",
+      "observation": "Here the top can miss the foot by {flat} mm. The bore would still have {wall} mm of wall.",
+      "action": "Could you move the guide before changing the disk?"
+    },
+    "bore_edge": {
+      "title": "Right on the end",
+      "observation": "This trial leaves {wall} mm of wall. The top would just reach an end of the foot.",
+      "action": "Would a little side play change your decision?"
+    },
+    "bore_rise": {
+      "title": "Compare the rise",
+      "observation": "A wide card rises {old} mm now. The trial gives {rise} mm. A corner can change that answer.",
+      "action": "Check that the top stays under the foot."
+    },
+    "bore_edit": {
+      "title": "Only a proposal",
+      "observation": "The part still has its original bore. History looks for a hole with the same size and axis.",
+      "action": "On a copy, edit its position. Check wall, rise and foot again."
+    },
     "foot_top": {
       "title": "On the flat",
       "observation": "At {angle}° the top sits {gap} mm inside the nearer end of the foot.",
@@ -2405,6 +2440,22 @@
     }
   },
   "cues": {
+    "foot_top": "question",
+    "foot_end": "curious",
+    "foot_corner": "curious",
+    "foot_unsupported": "curious",
+    "foot_covers": "encourage",
+    "foot_limit": "question",
+    "foot_short": "curious",
+    "foot_center": "question",
+    "foot_compare": "explain",
+    "bore_break": "curious",
+    "bore_room": "question",
+    "bore_flat": "question",
+    "bore_past": "curious",
+    "bore_edge": "curious",
+    "bore_rise": "explain",
+    "bore_edit": "explain",
     "gate_inside_try": "curious",
     "gate_inside_limit": "question",
     "gate_inside_all": "encourage",

@@ -581,8 +581,9 @@ pub(super) fn paint(
     let w = (width * 0.40).clamp(312., 388.).min(width - 16.);
     let x = 8.;
     let post = trace.body && measure::post_in_view(world);
+    let bore = trace.body && measure::cam_bore_in_view(world);
     let setting = trace.links.settings.get(&focus.id).copied().map(|s| {
-        if post {
+        if post || bore {
             if let HistorySetting::Hole {
                 explicit_center: Some([x, y, _]),
                 face_position: Some([u, v]),
@@ -805,6 +806,10 @@ pub(super) fn paint(
             Some(HistorySetting::Fillet{..})=>"This radius rounds a corner. Did it move either flat? Follow Needs to find the step that made the solid.",
             _=>"Follow Needs to find the outline and pull. Compare both plane positions after an edit on a copy."
         }
+    } else if bore && matching {
+        "The bore matches. On a copy, change its position. Measure from the disk center again. Did the rise change twice as much?"
+    } else if bore && trace.trail.is_empty() {
+        "No unique hole match. Follow Needs to the circles. Which dimension places the bore relative to the outside?"
     } else if matching {
         "The size and axis match. Try Edit on a copy. Check both ends of this hole and any hole that should stay the same."
     } else if let Some(hint) = hint {

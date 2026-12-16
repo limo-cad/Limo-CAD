@@ -1570,6 +1570,25 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             ],
             cards: swaps(table),
         },
+        measure::FitQuestion::Bore([now, trial]) => {
+            let n = measure::gate_number;
+            let vars = &[
+                ("{offset}", n(trial.offset)),
+                ("{old}", n(2. * now.offset)),
+                ("{rise}", n(2. * trial.offset)),
+                ("{wall}", n(trial.wall)),
+                ("{flat}", n(trial.margin.abs())),
+            ];
+            let cards = if trial.wall <= 1e-6 {
+                ["bore_break", "bore_room", "bore_edit"]
+            } else {
+                [trial.result(), "bore_rise", "bore_edit"]
+            };
+            FitAdvice {
+                labels: ["This move", "Wide card", "Make it"],
+                cards: cards.map(|key| card(key, None, vars)),
+            }
+        }
         measure::FitQuestion::Foot(c) => {
             let gap = measure::gate_number;
             let vars = &[
