@@ -2524,6 +2524,36 @@
       "observation": "The top travels {offset} mm each way. A centered foot needs more than {need} mm to keep it inside.",
       "action": "Try that exact width. Would you count a touch at the end?"
     },
+    "oval_guess": {
+      "title": "Try {pair}",
+      "observation": "Compare the widths, then the heights. We need room both ways.",
+      "action": "Point to the tighter direction. What would surprise you when we check?"
+    },
+    "oval_catch": {
+      "title": "{pair} catches in this model",
+      "observation": "The gaps are {x} mm across and {y} mm up. A minus means the pin sticks out.",
+      "action": "Would turning just this pin help its other pairing too?"
+    },
+    "oval_pass": {
+      "title": "{pair} clears in this model",
+      "observation": "We have {x} mm across and {y} mm up in total. Both gaps are positive.",
+      "action": "Turn only this pin. Which gap do you expect to shrink?"
+    },
+    "oval_touch": {
+      "title": "{pair} touches",
+      "observation": "The gaps are {x} mm across and {y} mm up. One direction has no spare room.",
+      "action": "Would a turn create room, or put the contact somewhere else?"
+    },
+    "oval_turn": {
+      "title": "Keep the guide still",
+      "observation": "A quarter turn swaps the two pin sizes. Only that pin changes, in both guides.",
+      "action": "Predict both squares in its row. Then turn it and check again."
+    },
+    "oval_real": {
+      "title": "One possible explanation",
+      "observation": "I assumed straight, centered ovals. These numbers can’t tell me what your printer did.",
+      "action": "With an adult, compare cooled parts across two directions. Check more than one height."
+    },
     "tilt_room": {
       "title": "Hold it at {angle}°",
       "observation": "The box clears this empty frame by {gap} mm in the tighter direction, counting both sides.",

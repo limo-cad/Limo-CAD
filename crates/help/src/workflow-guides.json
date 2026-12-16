@@ -425,8 +425,35 @@
     ],
     "fix": "Clear a box for the starting diameter. Use positive mm values. A pass here needs a positive total gap. A real fit also depends on shape and alignment.",
     "change": "In case 4 only A in 1 and B in 2 catch. Could different round diameters alone produce those two catches?",
-    "answer": "Guide 1 passes B and stops A, so A would have to be wider. Guide 2 says the reverse. Check shape and alignment before changing a diameter.",
+    "answer": "Guide 1 passes B and stops A, so A would have to be wider. Guide 2 says the reverse. In Rules choose Try ovals. What if you turn only A?",
     "art": "measure_sizes"
+  },
+  {
+    "id": "measure_ovals",
+    "questions": [
+      "try ovals",
+      "out of round",
+      "oval pin",
+      "deformed hole",
+      "pin sticks when turned",
+      "two opposite catches",
+      "crossed catches",
+      "flattened print",
+      "print orientation"
+    ],
+    "practice": "C3d",
+    "group": "Solid",
+    "title": "Why does a pin fit after a turn?",
+    "goal": "Test one possible explanation for two opposite catches. Start with the measured hole and the pin size. Try straight, centered ovals in two poses.",
+    "steps": [
+      "Measure the inner rim of FitCoupon. In Pin gap enter 6 mm and zero for both tolerances. Check gaps → Swaps → Try a rule → Try ovals.",
+      "Remove 0.4 mm from one axis of every part. Compare A with guide 1. The pin is 6 × 5.6 mm. The opening is 5.9 × 6.3. Which direction catches?",
+      "Choose Check four. A catches in 1 and B catches in 2. Both other pairs clear. Pick a pair to read both gaps. A minus means the pin sticks out."
+    ],
+    "fix": "Clear the field for round parts. Use less than either diameter. These are invented shapes. Rules returns to your practice choices without changing reports.",
+    "change": "Turn A 90°. The guides and pin B stay still. Which catches move? What if you use 0.30 mm instead of 0.40?",
+    "answer": "A now clears 1 and catches in 2. B still catches in 2. With 0.30 mm loss the crossed axes just touch. Real prints need a supervised check.",
+    "art": "measure_ovals"
   },
   {
     "id": "measure_trials",

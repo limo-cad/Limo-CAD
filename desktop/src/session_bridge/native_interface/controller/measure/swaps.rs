@@ -2,8 +2,12 @@
 //! the operator's observations are independent, even when revisiting a panel.
 use super::*;
 
+#[path = "swap_ovals.rs"]
+mod ovals;
 #[path = "swap_widths.rs"]
 mod widths;
+pub(in super::super) use ovals::reading as oval_reading;
+pub(in super::super::super) use ovals::Reading as Oval;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -12,6 +16,10 @@ pub(crate) enum Action {
     Try(usize),
     Ideas,
     Sizes,
+    Ovals,
+    Shorten,
+    Rotate,
+    Solve,
     UseSizes,
     Predict(Option<Guess>),
     Clue,
@@ -31,6 +39,7 @@ enum Page {
     Practice,
     Ideas,
     Sizes,
+    Ovals,
     Setup,
     Review,
     Trials,
@@ -47,6 +56,7 @@ pub(super) struct Bench {
     clue: bool,
     proposed: [String; 4],
     draft: [String; 4],
+    oval: ovals::Trial,
     setup: [String; 4],
     supervised: bool,
     results: [Option<bool>; 4],
@@ -144,6 +154,9 @@ fn pattern(results: [Option<bool>; 4]) -> &'static str {
 
 impl Bench {
     pub(super) fn summary(&self, study: &Study) -> String {
+        if self.page == Page::Ovals {
+            return self.oval.summary(study);
+        }
         if self.page == Page::Sizes {
             let detail = study
                 .gaps()
@@ -172,6 +185,7 @@ impl Bench {
             Page::Closed => None,
             Page::Practice | Page::Ideas => Some("measure_swaps"),
             Page::Sizes => Some("measure_sizes"),
+            Page::Ovals => Some("measure_ovals"),
             Page::Setup | Page::Review | Page::Trials => Some("measure_trials"),
         }
     }
@@ -184,7 +198,7 @@ impl Bench {
         self.page = match self.page {
             Page::Closed => return false,
             Page::Review => Page::Trials,
-            Page::Sizes => Page::Ideas,
+            Page::Sizes | Page::Ovals => Page::Ideas,
             Page::Practice => Page::Closed,
             Page::Setup | Page::Trials | Page::Ideas => Page::Practice,
         };
@@ -310,6 +324,7 @@ impl Bench {
             Page::Practice => format!("Practice {} · invented results", self.example + 1),
             Page::Ideas => "Which pairs will catch?".into(),
             Page::Sizes => "Round sizes · Ø in mm".into(),
+            Page::Ovals => "Oval model · mm".into(),
             Page::Trials => "Your trials · tap to change".into(),
             Page::Review => "Your setup · one batch".into(),
             _ => "Cooled parts · one setup".into(),
@@ -407,7 +422,7 @@ pub(super) fn act(
     let gaps = study.gaps()?;
     let b = &mut study.bench;
     let page = b.page;
-    if !matches!(action, Action::Entry(_))
+    if !matches!(action, Action::Entry(_) | Action::Shorten)
         && !crate::session_bridge::native_interface::is_activation(input)
     {
         return Err("Choose a swap control".into());
@@ -427,6 +442,27 @@ pub(super) fn act(
             b.proposed = default();
         }
         (Page::Practice, Action::Ideas) => b.page = Page::Ideas,
+        (Page::Ideas, Action::Ovals) => b.page = Page::Ovals,
+        (Page::Ovals, Action::Shorten) => {
+            let ControlInput::SetValue(text) = input else {
+                return Err("Enter the loss in mm.".into());
+            };
+            if text.len() > 32 || text.chars().any(char::is_control) {
+                return Err("Use a short number in mm.".into());
+            }
+            b.oval.loss.clone_from(text);
+            b.oval.checked = false;
+        }
+        (Page::Ovals, Action::Try(i @ 0..=3)) => b.oval.pair = i,
+        (Page::Ovals, Action::Rotate) => {
+            let turned = &mut b.oval.turned[b.oval.pair / 2];
+            *turned = !*turned;
+            b.oval.checked = false;
+        }
+        (Page::Ovals, Action::Solve) => {
+            b.oval.check(&gaps)?;
+            b.oval.checked = true;
+        }
         (Page::Ideas, Action::Sizes) => {
             b.draft.clone_from(&b.proposed);
             b.page = Page::Sizes;
@@ -501,7 +537,12 @@ pub(super) fn act(
         }
         _ => return Err("Go back to Pin gap and check the current pair".into()),
     }
-    if page != b.page || matches!(action, Action::Next | Action::Try(_) | Action::Clue) {
+    if page != b.page
+        || matches!(
+            action,
+            Action::Next | Action::Try(_) | Action::Clue | Action::Rotate | Action::Solve
+        )
+    {
         state.generation = state.generation.saturating_add(1);
     }
     Ok(json!({"handled":true,"read_only":true}))
@@ -515,6 +556,9 @@ pub(super) fn paint(
 ) -> Result<(), String> {
     let study = state.fit.as_ref().ok_or("Open Pin gap")?;
     let b = &study.bench;
+    if b.page == Page::Ovals {
+        return ovals::paint(world, camera, state, [x, y, w, h]);
+    }
     let generation = state.generation;
     let widgets = &mut state.widgets;
     let row = |top, height| chrome::rect(x + 10., y + top, w - 20., height);
@@ -844,6 +888,15 @@ pub(super) fn paint(
             "Try two pin and guide diameters",
             "Try sizes",
             bounds(16. + half, h - 78., half, 30.),
+            true,
+        )?;
+        button(
+            world,
+            widgets,
+            Action::Ovals,
+            "Try oval pins and guides",
+            "Try ovals",
+            bounds(16. + half, h - 39., half, 28.),
             true,
         )?;
         return Ok(());

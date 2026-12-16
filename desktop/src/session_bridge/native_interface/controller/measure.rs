@@ -1737,6 +1737,7 @@ pub(super) enum FitQuestion {
     Best(gate::Choice),
     Inside(gate::GateTurn),
     Swaps(Comparison),
+    Oval(fit::swaps::Oval),
     Depth(Insertion),
 }
 pub(super) use fit::swaps::{swap_predictions, Comparison};
@@ -1794,6 +1795,9 @@ pub(super) fn fit_question(
     }
     if let Some(r) = fit::reach::reading(study) {
         return Some(FitQuestion::Depth(r));
+    }
+    if let Some(oval) = fit::swaps::oval_reading(study) {
+        return Some(FitQuestion::Oval(oval));
     }
     fit::swaps::comparison(study).map(FitQuestion::Swaps)
 }
