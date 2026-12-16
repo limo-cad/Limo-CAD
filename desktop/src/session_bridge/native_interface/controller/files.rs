@@ -313,6 +313,34 @@ fn remember_view(world: &mut World, owner: &DocumentContext) {
     }
 }
 
+/// Only the bundled repair pair intentionally opens with a failed rebuild.
+/// Check both the first failed dependency and the effect on the final solid.
+fn workshop_model_ready(prepared: &AppState, name: &str) -> bool {
+    use super::history::{first_error, missing_input, MissingInput};
+    let scene = prepared.solid_scene_snapshot();
+    let (expected, diagnostic) = match name {
+        "LostEdge" => (
+            MissingInput::Projection,
+            "Broken history reference: sketch 'Tab outline' was not found",
+        ),
+        "NewEdge" => (
+            MissingInput::Region,
+            "Broken history reference: profile 0 was not found in 'Tab outline'",
+        ),
+        _ => return scene.errors.is_empty() && !scene.bodies.is_empty(),
+    };
+    let [error] = scene.errors.as_slice() else {
+        return false;
+    };
+    scene.bodies.len() == 1
+        && error.feature_id.0 == 6
+        && error.message == diagnostic
+        && prepared.with_document(|document| {
+            first_error(document.features()).and_then(|(_, feature)| missing_input(feature))
+                == Some(expected)
+        })
+}
+
 /// Rebuild a bundled model before changing the active document. Just like
 /// Creative drafts, these copies start unsaved and have no project path.
 fn open_workshop_copy(
@@ -344,8 +372,7 @@ fn open_workshop_copy(
             crate::session_bridge::parse_engine_envelope(
                 prepared.project_load_snapshot(&snapshot),
             )?;
-            let scene = prepared.solid_scene_snapshot();
-            if !scene.errors.is_empty() || scene.bodies.is_empty() {
+            if !workshop_model_ready(&prepared, name) {
                 return Err(format!(
                     "{name} could not rebuild. The original tab is unchanged."
                 ));
