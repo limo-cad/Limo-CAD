@@ -614,6 +614,10 @@ pub(super) fn show_rim(
     Ok(result)
 }
 
+pub(super) fn dock_step(world: &mut World) {
+    world.resource_mut::<State>().on_left = true;
+}
+
 pub(super) fn tracing(world: &World) -> bool {
     world
         .get_resource::<State>()

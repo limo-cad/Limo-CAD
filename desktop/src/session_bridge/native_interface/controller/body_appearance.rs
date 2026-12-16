@@ -9,6 +9,7 @@ mod mass;
 pub(crate) use mass::{trial_limit, MassReading, TrialLimit};
 mod panel;
 pub(crate) mod preferences;
+pub(super) mod received;
 #[cfg(test)]
 mod tests;
 use draft::{Draft, Field};
@@ -32,6 +33,8 @@ pub(crate) enum Command {
     Reveal,
     History,
     Return,
+    NextStepSample,
+    MeasureStepSample,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -52,6 +55,7 @@ struct State {
     details: bool,
     reading: Option<(String, usize)>,
     comparison: Option<mass::Comparison>,
+    incoming: Option<received::Report>,
     errors: std::collections::BTreeMap<Field, (String, String)>,
     slicer_target: limo_cad_export::SlicerTarget,
     preference: preferences::Observer,
@@ -103,7 +107,10 @@ pub(super) fn compare_pick(
 }
 
 pub(super) fn comparison_sidebar(world: &World, width: f32) -> bool {
-    comparing(world) && (width < 1060. || annie_cloud::enabled(world))
+    (comparing(world) && (width < 1060. || annie_cloud::enabled(world)))
+        || world
+            .get_resource::<State>()
+            .is_some_and(|state| state.visible && state.incoming.is_some())
 }
 
 pub(super) fn editing(world: &World) -> bool {
@@ -226,6 +233,38 @@ pub(crate) fn reduce(
     if !state.visible || state.key.as_ref() != Some(&key) || state.generation != generation {
         return Err("The body changed before the appearance edit was applied".into());
     }
+    if let Some(report) = &state.incoming {
+        if !super::super::is_activation(&action.control.input) {
+            return Err("Choose a STEP check.".into());
+        }
+        match command {
+            Command::Return => state.incoming = None,
+            Command::NextStepSample => {
+                let next = report.index + 1;
+                let report = world.resource_scope(|world, mut state: Mut<State>| {
+                    let report = state.incoming.as_mut().unwrap();
+                    report.read(world, next);
+                    report.index
+                });
+                return Ok(json!({"sample":report+1}));
+            }
+            Command::MeasureStepSample => {
+                let edge_id = report.edge.ok_or("Choose an edge in Measure.")?;
+                let value = measure::inspect(
+                    world,
+                    engine,
+                    bridge,
+                    &key.owner,
+                    body,
+                    limo_cad_occt::measurement::MeasurementTarget::Edge { edge_id },
+                )?;
+                measure::dock_step(world);
+                return Ok(value);
+            }
+            _ => return Err("Finish the STEP check first.".into()),
+        }
+        return Ok(json!({"read_only":true}));
+    }
     if let Command::Read(index) = command {
         if !super::super::is_activation(&action.control.input) || state.reading.is_some() {
             return Err("Choose a material record".into());
@@ -334,6 +373,8 @@ pub(crate) fn reduce(
         | Command::Reveal
         | Command::History
         | Command::Return
+        | Command::NextStepSample
+        | Command::MeasureStepSample
         | Command::PrintSettings => {
             unreachable!()
         }
@@ -444,6 +485,11 @@ pub(super) fn synchronize(
 ) -> Result<(), String> {
     let body = selected(world);
     let mut state = world.remove_resource::<State>().unwrap_or_default();
+    if state.incoming.as_ref().is_some_and(|r| {
+        r.key.owner != *owner || (body != Some(r.key.body) && !measure::active(world))
+    }) {
+        state.incoming = None;
+    }
     let same_selection = state
         .key
         .as_ref()
@@ -498,6 +544,9 @@ pub(super) fn synchronize(
             revision: receipt.revision,
             body,
         };
+        if state.incoming.as_ref().is_some_and(|r| r.key != key) {
+            state.incoming = None;
+        }
         if state.key.as_ref() != Some(&key) {
             let (name, appearance) = services.bridge.with_native_document_receipt(
                 &services.engine,
@@ -553,7 +602,11 @@ pub(super) fn synchronize(
         if history::modal(world).is_none()
             && (!annie::answering_pick(world) || state.comparison.is_some())
         {
-            panel::paint(world, camera, &mut state, width, height)?;
+            if state.incoming.is_some() {
+                received::paint(world, camera, &mut state, width, height)?;
+            } else {
+                panel::paint(world, camera, &mut state, width, height)?;
+            }
         }
         state.visible = true;
         Ok(())
@@ -591,6 +644,9 @@ pub(crate) fn caption(world: &World) -> Option<String> {
         return None;
     }
     state.key.as_ref()?;
+    if let Some(report) = &state.incoming {
+        return Some(report.text.clone());
+    }
     if let Some((text, _)) = &state.reading {
         return Some(text.clone());
     }

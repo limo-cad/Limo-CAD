@@ -2195,6 +2195,13 @@ fn synchronize(
             Vec2::new(side, top + inset),
             Vec2::new(right, (height - bottom - 40.).max(top + inset + 1.)),
         )
+    } else if height < 620. && body_appearance::received::checking(world, &owner, revision) {
+        // Reserve the short dial and bottom navigation strip for both Fit and picking.
+        let start = top + 100.;
+        Rect::from_corners(
+            Vec2::new(side, start),
+            Vec2::new(width, (height - bottom - 52.).max(start + 1.)),
+        )
     } else if docked_print && height < 620. {
         let start = top + 64.;
         Rect::from_corners(

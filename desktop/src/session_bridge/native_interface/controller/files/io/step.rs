@@ -4,7 +4,7 @@ use super::*;
 use bevy::math::{DQuat, DVec3};
 use limo_cad_solid::{BodyDto, Point3Dto, SolidSceneDto};
 
-pub(in super::super) const EMPTY: &str = "No visible copies for STEP. Show the body in the Browser and the copy and its parents in Assembly. Then export again.";
+pub(in super::super) const EMPTY: &str = "No visible copies for STEP. Cancel, show the body in the Browser, then show the copy and its parents in Assembly. Try the export again.";
 
 #[derive(Clone, Debug, PartialEq)]
 struct Order {
@@ -12,10 +12,12 @@ struct Order {
     hidden: usize,
 }
 
+type Landmark = (String, Option<[DVec3; 2]>);
+
 #[derive(Clone, Debug)]
 pub(in super::super) struct Review {
     order: Arc<Order>,
-    checks: Arc<[String]>,
+    checks: Arc<[Landmark]>,
     index: usize,
 }
 
@@ -84,6 +86,9 @@ impl Review {
         })
     }
 
+    pub(super) fn samples(&self) -> Vec<Option<[DVec3; 2]>> {
+        self.checks.iter().map(|(_, pair)| *pair).collect()
+    }
     pub(in super::super) fn len(&self) -> usize {
         self.order.placed.len()
     }
@@ -110,7 +115,7 @@ impl Review {
     pub(in super::super) fn current(&self) -> Option<(&StepOccurrencePlacementDto, &str, usize)> {
         Some((
             self.order.placed.get(self.index)?,
-            self.checks.get(self.index)?,
+            &self.checks.get(self.index)?.0,
             self.index + 1,
         ))
     }
@@ -147,11 +152,12 @@ fn xyz(p: DVec3) -> String {
     format!("({}, {}, {})", number(p.x), number(p.y), number(p.z))
 }
 
-fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> String {
+fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> (String, Option<[DVec3; 2]>) {
     let q = DQuat::from_array(copy.rotation).normalize();
     let t = DVec3::from_array(copy.translation);
     let place = |p: &Point3Dto| t + q * DVec3::new(p.x, p.y, p.z);
     let mut lines = Vec::new();
+    let mut ends = None;
     // Endpoints are useful even for a curved edge. Their separation is a chord.
     if let Some((a, b, d)) = body
         .edges
@@ -164,6 +170,7 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> String {
         })
         .max_by(|a, b| a.2.total_cmp(&b.2))
     {
+        ends = Some([a, b]);
         lines.push(format!(
             "Edge ends   {}   to   {}\nPoint distance   {} mm",
             xyz(a),
@@ -189,5 +196,5 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> String {
             xyz(t)
         ));
     }
-    lines.join("\n")
+    (lines.join("\n"), ends)
 }
