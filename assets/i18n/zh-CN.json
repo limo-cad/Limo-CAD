@@ -1,5 +1,13 @@
 {
   "projection": {
+    "slide": "试着滑动",
+    "tryAt": "试一下 {percent}%",
+    "predict": "这个点能滑多远？在边上选一个位置，用副本试一试。圆环表示原位置，圆点表示目标。",
+    "reached": "已到达 · 其他移动的点数 {count}",
+    "already": "已在此处 · 试试其他位置",
+    "blocked": "未能到达此处",
+    "target": "目标",
+    "unchanged": "仅预览 · 草图未更改",
     "held": "{count} 个直接约束 · 与固定点 #{point} 的 {axis} 相同",
     "ends": "到两端的距离",
     "help": "草图投影链接帮助",

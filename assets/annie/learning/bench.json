@@ -504,6 +504,26 @@
       "observation": "The limits look the same. Volume goes from about {from} to {to} mm³.",
       "action": "What changed inside the part?"
     },
+    "slide_blocked": {
+      "title": "What stopped the slide?",
+      "observation": "I tried point {point} at {percent}% in a copy. It couldn’t reach ({x}, {y}) mm. Your sketch is unchanged.",
+      "action": "Could another spot work?"
+    },
+    "slide_same": {
+      "title": "Did we test a move?",
+      "observation": "Point {point} already sits at {percent}%. Staying at ({x}, {y}) mm doesn’t tell us whether it can slide.",
+      "action": "Which other spot would you try?"
+    },
+    "slide_moved": {
+      "title": "What moved with it?",
+      "observation": "In a copy, point {point} reached ({x}, {y}) mm at {percent}%. Other points that moved · {others}.",
+      "action": "Would that motion suit the part?"
+    },
+    "slide_test": {
+      "title": "One spot at a time",
+      "observation": "A trial checks one position. It can’t tell us whether the whole path is clear.",
+      "action": "Try the opposite quarter. Would a stop need to reach both?"
+    },
     "link_held_y": {
       "title": "What keeps it level?",
       "observation": "Point {point} shares its height with fixed point {other}. Moving it up or down would break that rule.",
@@ -3411,6 +3431,10 @@
     "edit_shape": "curious",
     "edit_verify": "encourage",
     "edit_material": "question",
+    "slide_blocked": "question",
+    "slide_same": "question",
+    "slide_moved": "question",
+    "slide_test": "encourage",
     "link_held_y": "curious",
     "link_held_x": "curious",
     "link_keep": "encourage",

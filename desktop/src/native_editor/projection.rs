@@ -34,6 +34,11 @@ pub(crate) enum Command {
         generation: u64,
         id: u32,
     },
+    TrySlide {
+        generation: u64,
+        id: u32,
+        quarter: Option<u8>,
+    },
     Remove {
         generation: u64,
         id: u32,
@@ -68,6 +73,26 @@ struct Usage {
     aligned_with_fixed: Option<Alignment>,
 }
 
+impl Reference {
+    fn can_slide_test(&self) -> bool {
+        self.error.is_none()
+            && self
+                .first_use
+                .as_ref()
+                .is_some_and(|usage| usage.end_distances_mm.is_some())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+pub(crate) struct Slide {
+    pub quarter: u8,
+    pub target: [f64; 2],
+    pub ends: [f64; 2],
+    pub reached: bool,
+    pub already: bool,
+    pub others: usize,
+}
+
 #[derive(Clone, Deserialize)]
 struct Alignment {
     point: u64,
@@ -92,6 +117,7 @@ pub(crate) enum LinkReading {
         midpoint: bool,
         ends: Option<[f64; 2]>,
         fixed: Option<(u64, bool)>,
+        trial: Option<Slide>,
     },
 }
 
@@ -114,6 +140,7 @@ pub(crate) fn question(
                 point: usage.entity,
                 midpoint: usage.relation == "midpoint",
                 ends: usage.end_distances_mm,
+                trial: picker.trial,
                 fixed: usage
                     .aligned_with_fixed
                     .as_ref()
@@ -140,6 +167,8 @@ pub(super) struct Picker {
     start: usize,
     selected: Option<SketchCurveRef>,
     line: Option<(SketchPoint, SketchPoint)>,
+    trying: bool,
+    trial: Option<Slide>,
 }
 
 impl Picker {
@@ -150,6 +179,8 @@ impl Picker {
     fn reset_choice(&mut self) {
         self.selected = None;
         self.line = None;
+        self.trying = false;
+        self.trial = None;
     }
 }
 
@@ -217,6 +248,8 @@ pub(super) fn execute(
             start: 0,
             selected: None,
             line: None,
+            trying: false,
+            trial: None,
         });
         return Ok(json!({"projection_picker":true}));
     }
@@ -230,6 +263,7 @@ pub(super) fn execute(
         | Command::Page { generation, .. }
         | Command::Select { generation, .. }
         | Command::Confirm { generation, .. }
+        | Command::TrySlide { generation, .. }
         | Command::Review { generation, .. }
         | Command::Remove { generation, .. } => generation,
         _ => unreachable!(),
@@ -320,52 +354,74 @@ pub(super) fn execute(
                 Completion::Projection,
             );
         }
-        Command::Review { id, .. } => {
+        Command::Review { id, .. } | Command::TrySlide { id, .. } => {
             let reference = picker
                 .references
                 .iter()
                 .find(|r| picker.existing && r.id == id)
                 .ok_or("Choose a current projection under References")?;
-            clear_preview(world, engine, bridge, owner)?;
-            if let (Some(basis), Some(position)) = (
-                expected.basis,
-                reference
-                    .first_use
-                    .as_ref()
-                    .and_then(|usage| usage.position),
-            ) {
-                let center = basis.to_3d(position).map(|v| v as f32);
-                if center.iter().all(|v| v.is_finite()) {
-                    bridge.with_native_document_receipt(engine, owner, |revision| {
-                        if revision != expected.revision {
-                            return Err("The sketch changed; reopen Project".into());
-                        }
-                        let (_, camera, _, size) = native_viewport::interface_view(world);
-                        let distance =
-                            Vec3::from_array(camera.position).distance(Vec3::from_array(center));
-                        let radius = (distance
-                            * (camera.vertical_fov_degrees.to_radians() * 0.5).tan()
-                            * 16.
+            let trying = matches!(command, Command::TrySlide { .. });
+            if trying && (!reference.can_slide_test() || picker.selected != Some(reference.source))
+            {
+                return Err("Review the point on a straight edge first".into());
+            }
+            let trial = bridge.with_native_document_receipt(engine, owner, |revision| {
+                if revision != expected.revision {
+                    return Err("The sketch changed; reopen Project".into());
+                }
+                let trial = if let Command::TrySlide {
+                    quarter: Some(q), ..
+                } = command
+                {
+                    if !picker.trying {
+                        return Err("Open the slide preview first".into());
+                    }
+                    let value = crate::session_bridge::parse_engine_envelope(
+                        engine.engine_call("sketch_projection_slide", &json!([id, q]).to_string()),
+                    )?;
+                    Some(serde_json::from_value::<Slide>(value).map_err(|e| e.to_string())?)
+                } else {
+                    None
+                };
+                let mut preview = ViewportPreview::default();
+                if let (Some(basis), Some(position)) = (
+                    expected.basis,
+                    reference.first_use.as_ref().and_then(|u| u.position),
+                ) {
+                    let center = basis.to_3d(position).map(|v| v as f32);
+                    let (_, camera, _, size) = native_viewport::interface_view(world);
+                    let distance =
+                        Vec3::from_array(camera.position).distance(Vec3::from_array(center));
+                    let radius =
+                        (distance * (camera.vertical_fov_degrees.to_radians() * 0.5).tan() * 16.
                             / size[1].max(1.))
                         .max(0.01);
-                        native_viewport::apply_interface_preview(
-                            world,
-                            &owner.document_id,
-                            ViewportPreview {
-                                points: vec![native_viewport::ViewportPointLayer {
-                                    color: [1.; 4],
-                                    color_role: native_viewport::ViewportColorRole::SketchPreview,
-                                    radius,
-                                    hollow: true,
-                                    positions: center.to_vec().into(),
-                                }],
-                                ..default()
-                            },
-                        )
-                    })?;
+                    let mut mark = |point: [f32; 3], hollow| {
+                        if point.iter().all(|v| v.is_finite()) && radius.is_finite() {
+                            preview.points.push(native_viewport::ViewportPointLayer {
+                                color: [1.; 4],
+                                color_role: if hollow {
+                                    native_viewport::ViewportColorRole::SketchPreview
+                                } else {
+                                    native_viewport::ViewportColorRole::SketchDimension
+                                },
+                                radius: if hollow { radius } else { radius * 0.63 },
+                                hollow,
+                                positions: point.to_vec().into(),
+                            });
+                        }
+                    };
+                    mark(center, true);
+                    if let Some(t) = trial {
+                        mark(basis.to_3d(t.target).map(|v| v as f32), false);
+                    }
                 }
-            }
+                native_viewport::apply_interface_preview(world, &owner.document_id, preview)?;
+                Ok(trial)
+            })?;
             picker.selected = Some(reference.source);
+            picker.trying = trying;
+            picker.trial = trial;
         }
         Command::Remove { id, .. } => {
             if picker
@@ -556,7 +612,9 @@ pub(super) fn synchronize(
             (canvas.height as f32 - 8.).clamp(236., 372.)
         };
         let help = tr("projection.help");
-        let fold = tr(if picker.folded {
+        let fold = tr(if picker.folded && picker.trying {
+            "projection.slide"
+        } else if picker.folded {
             "projection.back"
         } else {
             "projection.peek"
@@ -643,61 +701,208 @@ pub(super) fn synchronize(
             11.,
             41,
         );
-        for (key, label, existing, x) in [
-            ("add", &add, false, left + 10.),
-            ("references", &references, true, left + width / 2.),
-        ] {
-            let mut control = InterfaceControl::button("sketch/projection", label);
-            control.selected = Some(picker.existing == existing);
-            panel.widgets.button(
-                world,
-                camera,
-                key,
-                control,
-                None,
-                NativeCommand::Sketch(EditorCommand::Projection(Command::Tab {
-                    generation,
-                    existing,
-                })),
-                rect(x, top + 98., width / 2. - 12., 26.),
-                None,
-                41,
-            )?;
-        }
-        let count = if picker.existing {
-            picker.references.len()
-        } else {
-            picker.sources.len()
-        };
-        let per_page = ((height - 204.) / 28.).floor().max(1.) as usize;
-        if count == 0 {
+        if let Some(item) = reviewed.filter(|_| picker.trying) {
+            let span = (width - 16.) / 3.;
+            for quarter in 1..=3_u8 {
+                let label =
+                    tr("projection.tryAt").replace("{percent}", &(quarter * 25).to_string());
+                let mut control = InterfaceControl::button("sketch/projection", &label);
+                control.selected = Some(picker.trial.is_some_and(|t| t.quarter == quarter));
+                panel.widgets.button(
+                    world,
+                    camera,
+                    &format!("slide-{quarter}"),
+                    control,
+                    Some(&format!("{}%", quarter * 25)),
+                    NativeCommand::Sketch(EditorCommand::Projection(Command::TrySlide {
+                        generation,
+                        id: item.id,
+                        quarter: Some(quarter),
+                    })),
+                    rect(
+                        left + 10. + f32::from(quarter - 1) * span,
+                        top + 98.,
+                        span - 4.,
+                        26.,
+                    ),
+                    None,
+                    41,
+                )?;
+            }
+            let result = if let Some(t) = picker.trial {
+                let status = tr(if !t.reached {
+                    "projection.blocked"
+                } else if t.already {
+                    "projection.already"
+                } else {
+                    "projection.reached"
+                })
+                .replace("{count}", &t.others.to_string());
+                let [x, y] = t.target;
+                let [a, b] = t.ends;
+                format!(
+                    "{status}\n{} · ({}, {}) mm\n{} · {} mm / {} mm\n{}",
+                    tr("projection.target"),
+                    n(x),
+                    n(y),
+                    tr("projection.ends"),
+                    n(a),
+                    n(b),
+                    tr("projection.unchanged")
+                )
+            } else {
+                tr("projection.predict")
+            };
             panel.widgets.text(
                 world,
                 camera,
-                "empty",
-                rect(left + 10., top + 128., width - 20., height - 204.),
-                &empty,
+                "trial-result",
+                rect(left + 10., top + 130., width - 20., height - 168.),
+                &result,
                 11.,
                 41,
             );
-        }
-        for (row, index) in (picker.start..count).take(per_page).enumerate() {
-            let (caption, command, disabled) = if picker.existing {
-                let item = &picker.references[index];
-                let caption = if item
-                    .error
-                    .as_deref()
-                    .is_some_and(|e| e.ends_with("MissingSource"))
-                {
-                    format!("{review} {} · {missing}", item.id)
+        } else {
+            for (key, label, existing, x) in [
+                ("add", &add, false, left + 10.),
+                ("references", &references, true, left + width / 2.),
+            ] {
+                let mut control = InterfaceControl::button("sketch/projection", label);
+                control.selected = Some(picker.existing == existing);
+                panel.widgets.button(
+                    world,
+                    camera,
+                    key,
+                    control,
+                    None,
+                    NativeCommand::Sketch(EditorCommand::Projection(Command::Tab {
+                        generation,
+                        existing,
+                    })),
+                    rect(x, top + 98., width / 2. - 12., 26.),
+                    None,
+                    41,
+                )?;
+            }
+            let count = if picker.existing {
+                picker.references.len()
+            } else {
+                picker.sources.len()
+            };
+            let per_page = ((height - 204.) / 28.).floor().max(1.) as usize;
+            if count == 0 {
+                panel.widgets.text(
+                    world,
+                    camera,
+                    "empty",
+                    rect(left + 10., top + 128., width - 20., height - 204.),
+                    &empty,
+                    11.,
+                    41,
+                );
+            }
+            for (row, index) in (picker.start..count).take(per_page).enumerate() {
+                let (caption, command, disabled) = if picker.existing {
+                    let item = &picker.references[index];
+                    let caption = if item
+                        .error
+                        .as_deref()
+                        .is_some_and(|e| e.ends_with("MissingSource"))
+                    {
+                        format!("{review} {} · {missing}", item.id)
+                    } else {
+                        format!(
+                            "{review} {} · {}:{}",
+                            item.id, item.source.feature.0, item.source.entity.0
+                        )
+                    };
+                    (
+                        caption,
+                        Command::Review {
+                            generation,
+                            id: item.id,
+                        },
+                        false,
+                    )
                 } else {
-                    format!(
-                        "{review} {} · {}:{}",
-                        item.id, item.source.feature.0, item.source.entity.0
+                    let item = &picker.sources[index];
+                    let kind = kinds
+                        .iter()
+                        .find(|(kind, _)| *kind == item.kind)
+                        .map_or(item.kind.as_str(), |(_, label)| label.as_str());
+                    (
+                        format!(
+                            "{}:{} · {kind} · {}",
+                            item.source.feature.0, item.entity, item.sketch
+                        ),
+                        Command::Select {
+                            generation,
+                            source: item.source,
+                        },
+                        picker
+                            .references
+                            .iter()
+                            .any(|reference| reference.source == item.source),
                     )
                 };
+                let mut control = InterfaceControl::button("sketch/projection", &caption);
+                control.selected = match &command {
+                    Command::Select { source, .. } => Some(picker.selected == Some(*source)),
+                    Command::Review { id, .. } => Some(reviewed.is_some_and(|r| r.id == *id)),
+                    _ => None,
+                };
+                control.disabled = disabled;
+                panel.widgets.button(
+                    world,
+                    camera,
+                    &format!("row-{row}"),
+                    control,
+                    None,
+                    NativeCommand::Sketch(EditorCommand::Projection(command)),
+                    rect(left + 10., top + 128. + row as f32 * 28., width - 20., 26.),
+                    None,
+                    41,
+                )?;
+            }
+            for (key, label, start, disabled, x) in [
                 (
-                    caption,
+                    "previous",
+                    previous,
+                    picker.start.saturating_sub(per_page),
+                    picker.start == 0,
+                    left + 10.,
+                ),
+                (
+                    "next",
+                    next,
+                    picker.start + per_page,
+                    picker.start + per_page >= count,
+                    left + width / 2.,
+                ),
+            ] {
+                let mut control = InterfaceControl::button("sketch/projection", &label);
+                control.disabled = disabled;
+                panel.widgets.button(
+                    world,
+                    camera,
+                    key,
+                    control,
+                    None,
+                    NativeCommand::Sketch(EditorCommand::Projection(Command::Page {
+                        generation,
+                        start,
+                    })),
+                    rect(x, top + height - 66., width / 2. - 12., 26.),
+                    None,
+                    41,
+                )?;
+            }
+        }
+        let (label, action, disabled) = if let Some(item) = reviewed.filter(|r| r.can_slide_test())
+        {
+            if picker.trying {
+                (
+                    tr("projection.back"),
                     Command::Review {
                         generation,
                         id: item.id,
@@ -705,79 +910,17 @@ pub(super) fn synchronize(
                     false,
                 )
             } else {
-                let item = &picker.sources[index];
-                let kind = kinds
-                    .iter()
-                    .find(|(kind, _)| *kind == item.kind)
-                    .map_or(item.kind.as_str(), |(_, label)| label.as_str());
                 (
-                    format!(
-                        "{}:{} · {kind} · {}",
-                        item.source.feature.0, item.entity, item.sketch
-                    ),
-                    Command::Select {
+                    tr("projection.slide"),
+                    Command::TrySlide {
                         generation,
-                        source: item.source,
+                        id: item.id,
+                        quarter: None,
                     },
-                    picker
-                        .references
-                        .iter()
-                        .any(|reference| reference.source == item.source),
+                    false,
                 )
-            };
-            let mut control = InterfaceControl::button("sketch/projection", &caption);
-            control.selected = match &command {
-                Command::Select { source, .. } => Some(picker.selected == Some(*source)),
-                Command::Review { id, .. } => Some(reviewed.is_some_and(|r| r.id == *id)),
-                _ => None,
-            };
-            control.disabled = disabled;
-            panel.widgets.button(
-                world,
-                camera,
-                &format!("row-{row}"),
-                control,
-                None,
-                NativeCommand::Sketch(EditorCommand::Projection(command)),
-                rect(left + 10., top + 128. + row as f32 * 28., width - 20., 26.),
-                None,
-                41,
-            )?;
-        }
-        for (key, label, start, disabled, x) in [
-            (
-                "previous",
-                previous,
-                picker.start.saturating_sub(per_page),
-                picker.start == 0,
-                left + 10.,
-            ),
-            (
-                "next",
-                next,
-                picker.start + per_page,
-                picker.start + per_page >= count,
-                left + width / 2.,
-            ),
-        ] {
-            let mut control = InterfaceControl::button("sketch/projection", &label);
-            control.disabled = disabled;
-            panel.widgets.button(
-                world,
-                camera,
-                key,
-                control,
-                None,
-                NativeCommand::Sketch(EditorCommand::Projection(Command::Page {
-                    generation,
-                    start,
-                })),
-                rect(x, top + height - 66., width / 2. - 12., 26.),
-                None,
-                41,
-            )?;
-        }
-        let (label, action, disabled) = if let Some(item) = reviewed {
+            }
+        } else if let Some(item) = reviewed {
             (
                 format!("{remove} {}", item.id),
                 Command::Remove {
@@ -865,6 +1008,8 @@ mod tests {
                 start: 0,
                 selected: None,
                 line: None,
+                trying: false,
+                trial: None,
             }),
             ..Default::default()
         }

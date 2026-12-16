@@ -464,7 +464,10 @@ fn paint_scoped_hint(
     // The Measure inspector occupies the same edge at a higher layer.
     // Do not leave a book for a ribbon control peeking out behind it.
     // A lingering keyboard anchor can put a second lesson over the local answer.
-    let allowed = !super::super::super::super::annie::answering_pick(world)
+    // A Browser hover card can hide both the Project controls and the
+    // reason for a rejected drag. Project has its own contextual Help.
+    let allowed = !crate::native_editor::showing_projection_or_error(world)
+        && !super::super::super::super::annie::answering_pick(world)
         && !super::super::super::super::measure::active(world)
         && !world.resource::<Files>().script.preview.open
         && scope::allows(scope, scope)

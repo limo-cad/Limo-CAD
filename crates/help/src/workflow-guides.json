@@ -1227,7 +1227,7 @@
     "steps": [
       "Choose Practice B5k → Kite. Choose Top and Fit. In Browser edit Side stop. Pull the left tip up the edge. Which end resists?",
       "Choose Edit → Project → References → Review 1. On edge keeps contact. Horizontal makes both heights match. Look for the lock at the far end.",
-      "If that end may move, Cancel Project. Choose Constrain → Fix/Unfix and click the right tip. Pull the left tip up. Check 30 and 10 mm. Undo both edits."
+      "Try a slide → 75%. If the far tip may move, Cancel. Use Fix/Unfix on that tip. Pull the left tip up. Check 30 and 10 mm. Undo both edits."
     ],
     "fix": "Locked the whole line by mistake? Undo once. Pick the dot, clear of the line. If the far end must stay fixed, keep the original and revisit the design.",
     "change": "Turn the job sideways. The top of a vertical bar is fixed. Can its bottom slide right on a horizontal rail while the bar stays vertical?",
@@ -1239,14 +1239,14 @@
     "practice": "B5k",
     "group": "Sketch",
     "title": "Why a point slides or stays put",
-    "questions": ["point moves along edge", "cannot remove projection", "why is remove disabled", "midpoint constraint", "point won't move", "why did it slide", "project references", "on edge", "stay centered"],
+    "questions": ["try a slide", "preview a drag", "point moves along edge", "cannot remove projection", "why is remove disabled", "midpoint constraint", "point won't move", "why did it slide", "project references", "on edge", "stay centered"],
     "goal": "Two marks look centered. Can a mark slide and still obey its rule? Decide which to use for a center guide.",
     "steps": [
       "Open Lime or Plum in B5k. Choose Top and Fit. Expand Sketches in Browser. Edit Index mark with its pencil. Both start at 46 mm.",
-      "Use Edit → Project → References → Review 1. Check the source and the first constraint. View sketch uncovers the joint. Back to list keeps the pick.",
-      "Cancel Project. In Select pull the joint to the right. On edge allows sliding here. Midpoint keeps equal distances to both ends. Undo any move."
+      "Use Edit → Project → References → Review 1. Choose Try a slide. Predict what 75% will do. The dot shows the target. The ring stays put.",
+      "At 75% only Lime reaches 49 mm. Try 50%. Both marks start there. Could you have told them apart with that check alone? Cancel keeps your sketch."
     ],
-    "fix": "Remove disabled? A constraint uses the link. Cancel keeps it. If the point won't slide, check both ends of the line. Try Kite in B5k → New problem.",
+    "fix": "A constraint can prevent removal. Try a slide needs a point on a straight link. If it sticks, check the other end of the line. Try Kite in B5k.",
     "change": "A stop must touch the rail at 50 mm today and 42 mm tomorrow. Which rule lets you do both, and how could you check it on a copy?",
     "art": "projection_use",
     "answer": "Use On edge. On this rail the distances to the ends swap from 10 and 2 mm to 2 and 10. Midpoint keeps both at 6. Neither rule lets you lift the joint off the rail."

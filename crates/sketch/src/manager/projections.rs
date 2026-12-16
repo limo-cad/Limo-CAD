@@ -130,6 +130,84 @@ impl SketchManager {
         Ok(serde_json::json!({"sources":sources,"supported":"sketch_curves","maximum":512}))
     }
 
+    /// Run the normal point drag on an isolated sketch. A missed target only
+    /// describes this solve, never a global claim about degrees of freedom.
+    pub fn projection_slide(
+        &self,
+        id: u32,
+        quarter: u32,
+    ) -> Result<serde_json::Value, SessionError> {
+        let feature = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
+        let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
+        let unsupported = || {
+            SessionError::InvalidConstraint(
+                "Choose a point linked to a straight edge and a quarter along it".into(),
+            )
+        };
+        let link = session
+            .projection_bindings()
+            .iter()
+            .find(|link| link.id == id)
+            .ok_or_else(unsupported)?;
+        let (_, _, point) = session
+            .projection_uses(link)
+            .next()
+            .filter(|(_, relation, _)| matches!(*relation, "on_edge" | "midpoint"))
+            .ok_or_else(unsupported)?;
+        if !(1..=3).contains(&quarter)
+            || !self.finished.iter().any(|s| {
+                s.feature_id == link.source.feature
+                    && matches!(
+                        s.session.sketch().entity(link.source.entity),
+                        Some(crate::Entity::Line { .. })
+                    )
+            })
+        {
+            return Err(unsupported());
+        }
+        let (a, b) = self
+            .resolve_projection(feature, session.basis(), link)
+            .map_err(SessionError::InvalidConstraint)?
+            .straight_line()
+            .ok_or_else(unsupported)?;
+        let start = session
+            .sketch()
+            .point_position(point)
+            .ok_or(SessionError::NotAPoint(point))?;
+        let goal = a + (b - a) * (f64::from(quarter) / 4.);
+        let mut copy = SketchSession::from_project_state(session.project_state(feature))?;
+        let reached = match copy.move_point(MovePointRequest {
+            point_id: point,
+            to_raw: goal,
+            ctrl_held: true,
+            phase: crate::dto::DragPhase::Single,
+        }) {
+            Ok(_) => copy
+                .sketch()
+                .point_position(point)
+                .is_some_and(|p| p.distance(goal) < 1e-7),
+            Err(SessionError::InvalidConstraint(_)) => false,
+            Err(error) => return Err(error),
+        };
+        let others = session
+            .sketch()
+            .entities()
+            .filter(|(id, _)| {
+                *id != point
+                    && session
+                        .sketch()
+                        .point_position(*id)
+                        .zip(copy.sketch().point_position(*id))
+                        .is_some_and(|(before, after)| before.distance(after) > 1e-7)
+            })
+            .count();
+        Ok(
+            serde_json::json!({"quarter":quarter, "target":[goal.x,goal.y],
+            "ends":[goal.distance(a),goal.distance(b)], "reached":reached,
+            "already":start.distance(goal) < 1e-7, "others":others}),
+        )
+    }
+
     pub fn sketch_projections(&self) -> Result<serde_json::Value, SessionError> {
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
