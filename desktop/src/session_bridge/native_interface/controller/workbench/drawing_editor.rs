@@ -19,6 +19,30 @@ pub(crate) fn edits_view(world: &World, cmd: &Command) -> bool {
     }
 }
 
+/// The renderer gets a temporary sheet. Export and history continue to read
+/// the applied document until the single guarded Apply swap operation.
+pub(super) fn preview_order(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+    sheet: &mut std::borrow::Cow<'_, limo_cad_sketch::DrawingSheetDto>,
+) -> Result<(), String> {
+    let Some(editor) = world.get_resource::<Editor>().filter(|e| {
+        e.swapping
+            && e.owner.as_ref() == Some(owner)
+            && e.revision == revision
+            && e.document.active_sheet_id == Some(sheet.id)
+            && !e.draft.as_ref().is_some_and(Draft::dirty)
+            && !drawing_authoring::owns_panel(world)
+    }) else {
+        return Ok(());
+    };
+    if let Some(index) = editor.paper_view {
+        paper::swap(sheet.to_mut(), index)?;
+    }
+    Ok(())
+}
+
 pub(crate) fn on_paper(
     world: &World,
     owner: &DocumentContext,
@@ -224,7 +248,8 @@ pub(crate) fn reduce(
                 .ok_or("Select a sheet to review")?;
             if matches!(command, Command::SwapPreview) {
                 if !editor.reading.is_some_and(|r| {
-                    Some(r.index) == editor.paper_view && r.order.is_some_and(|p| p.offer)
+                    Some(r.index) == editor.paper_view
+                        && r.order.is_some_and(|p| p.offer || p.preview)
                 }) {
                     return Err("Review the pair on this sheet again".into());
                 }
@@ -504,7 +529,7 @@ pub(crate) fn reduce(
                             .reading
                             .filter(|r| {
                                 Some(r.index) == editor.paper_view
-                                    && r.order.is_some_and(|p| p.preview)
+                                    && r.order.is_some_and(|p| p.preview && p.offer)
                                     && editor.swapping
                             })
                             .ok_or("Preview the two positions first")?;
@@ -648,6 +673,7 @@ pub(super) fn synchronize(
                 .map(|(_, document)| Arc::clone(document))
                 .unwrap_or_else(|| services.engine.shared_drawing_snapshot());
             editor.paper_view = None;
+            editor.swapping = false;
             editor.owner = Some(owner.clone());
             editor.revision = receipt.revision;
             let selected = selected

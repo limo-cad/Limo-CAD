@@ -250,6 +250,9 @@ impl Review {
             check.order =
                 order::Order::read(change.as_ref().map_or(sheet, |(_, preview)| preview), index);
         }
+        if let Some(pair) = check.order.as_mut() {
+            pair.preview = editor.swapping && pair.free_pair && pair.reversed() && !check.pending;
+        }
         let editing = editor
             .draft
             .as_ref()
@@ -268,6 +271,7 @@ impl Review {
             let mut others = Vec::new();
             let mut occupied = Vec::new();
             let mut moving = None;
+            let mut displayed_pair = true;
             for (source, geometry) in projections.values() {
                 if source.derivation.is_some() || geometry.visible.is_empty() {
                     continue;
@@ -304,6 +308,7 @@ impl Review {
                     if let Some(idx) = sheet.views.iter().position(|v| v.id == source.id) {
                         let mut moved = source.clone();
                         moved.position[1] = sheet.views[1 - idx].position[1];
+                        displayed_pair &= source.position == moved.position;
                         pair.boxes[idx] = size(&moved).map(|s| {
                             s.with_caption(&moved, geometry, sheet.style.small_text_height_mm)
                                 .0
@@ -335,7 +340,7 @@ impl Review {
                     .max(span[0])
                     .max(applied.span[0])
                     .max(draft.map_or(0., |s| s.span[0]));
-                if source == view {
+                if source.id == view.id {
                     check.model = Some(span);
                     check.applied = Some(applied);
                     check.draft = draft;
@@ -349,8 +354,7 @@ impl Review {
                 }
             }
             if let Some(order) = check.order.as_mut() {
-                order.offer = order.fits(paper);
-                order.preview = order.offer && editor.swapping;
+                order.offer = order.fits(paper) && (!order.preview || displayed_pair);
             }
             if let Some(current) = check.draft.or(check.applied) {
                 // A box overlap is a prompt to inspect the linework. Empty
@@ -426,7 +430,13 @@ impl Review {
         for (key, size, color, z) in [
             ("paper-swap-first", proposed[0], DRAFT, 18),
             ("paper-swap-second", proposed[1], DRAFT, 18),
-            ("paper-current", self.applied, accent, 17),
+            (
+                "paper-current",
+                self.applied
+                    .filter(|_| !self.order.is_some_and(|p| p.preview)),
+                accent,
+                17,
+            ),
             ("paper-proposed", self.draft, DRAFT, 18),
             ("paper-caption", self.caption, DRAFT, 18),
         ] {
@@ -601,7 +611,11 @@ pub(super) fn paint(
             "order-scope",
             181.,
             32.,
-            "Orange includes room for captions. The PDF still uses the old positions.",
+            if pair.offer {
+                "Preview only. The PDF still uses the old positions."
+            } else {
+                "Waiting for both views. Cancel to return to the sheet."
+            },
             11.,
         );
         for (i, (name, before, after)) in [
@@ -628,7 +642,7 @@ pub(super) fn paint(
             272.,
             48.,
             if editor.message.is_empty() {
-                "Both scales stay put. Check labels and dimensions in the PDF after Apply."
+                "Check both names and each dimension. The scales stay the same."
             } else {
                 &editor.message
             },
@@ -647,7 +661,7 @@ pub(super) fn paint(
                 label,
                 cmd,
                 rect(10. + i as f32 * (w - 14.) * 0.5, 329., (w - 26.) / 2., 30.),
-                false,
+                i == 1 && !pair.offer,
             )?;
         }
         return Ok(());

@@ -355,9 +355,9 @@
     "Point to the picture with the hole. Put it above or below Front. A shop asks for first angle. If both pictures fit, could the page still mislead someone?",
     "Open TwoScales. In Drawing choose On paper. Find the projection in the title box. Predict before Try swap. Which picture would move down? Cancel swap once.",
     "Look down at your hand. Imagine the paper catching its outline underneath. Would the picture land near your eyes or under your hand?",
-    "In first angle, Top goes below Front. Try swap moves Top to Y 120 and Front to Y 50. Check both scales. Apply swap on a copy. Inspect a PDF, then Undo.",
-    "Another shop wants third angle. Place the cards without a hint. Would making the view of the hole smaller change your choice? What else needs to match?",
-    "Top now goes above Front. Third angle puts the paper between you and the part. The view scale can change without changing its side. Check the sheet’s Projection too."
+    "In first angle, Top goes below Front. Try swap moves Top to Y 120 and Front to Y 50. Apply swap on a copy. Compare FirstAngle, then Undo.",
+    "A shop asks for third angle on CirclePage. Place the cards before opening the part. Would you move the views, change the sheet or do both? Why?",
+    "Top is already above Front. In Sheet setup choose Third angle under Projection. Apply. Compare ThirdAngle. Would a smaller Top change its side?"
   ],
   "C3f": [
     "We need a strip as wide as the real tile. Point to the edge you would copy. Would you trust either picture? What could you check first?",

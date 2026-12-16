@@ -219,6 +219,7 @@ pub(in super::super) fn paint(
         }
         preview.annotations.clear();
     }
+    super::super::drawing_editor::preview_order(world, &owner, receipt.revision, &mut preview)?;
     let sheet = preview.as_ref();
     let (sheet_w, sheet_h) = sheet_size(sheet);
     let sheet_mm = [sheet_w as f64, sheet_h as f64];
