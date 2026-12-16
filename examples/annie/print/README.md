@@ -32,6 +32,12 @@
 
 **C3e · Same circle, same order?** CirclePage and WheelPage are editable parts with drawing sheets. In Drawing, follow the arrow to the hole in the block or the outer rim on the wheel. Predict the allowed widths before changing Dimension type. Check both ends. Try Reset annotation or Keep limits. Save a separate copy. The labels are drawing exercises, not inspection reports.
 
+**B5k · What holds it there?** Work on separate copies of Lime and Plum. Choose Top and Fit. Expand Sketches in the Browser and edit Index mark with the pencil. Both marks start in the middle. Pull sideways at the joint, then compare the rules in Edit → Project → References → Review 1. Can you make Lime resist a sideways pull without changing how it touches the rail?
+
+Try Kite before opening Flag. Edit Side stop. Keep the bar level and move its left tip up 10 mm along the mount. If the right tip is a real attachment, would you challenge the order? If that tip may move, try Constrain → Fix/Unfix on it. Check that the tips share a height of 30 mm and the drilled mount is intact. Flag is one movable result. It does not lock the new height.
+
+**B5j · Where did the tab go?** LinkedTab is the starting point. LostEdge and NewEdge deliberately open with a rebuild error. Follow First error on each. Repair the earlier sketch first, then the profile used by Extrude2. Compare with FixedTab after your attempt. Check for two bodies and a 12 × 8 × 4 mm tab. Which dimensions could you miss from above?
+
 **B5g · What stops the pin?** Use StraightPin and ShoulderPin with GuideB and GuideC. Keep both pins for GuideA. Check how far the stem reaches from the wide head before changing Extrude2. The two pin meshes are separate 3MF previews.
 
 **B5f · Which hole will change?** Use [Robin](Robin.limo) then [Wren](Wren.limo) with the [order card](../../../assets/annie/learning/output/pdf/which-hole-will-change.pdf). Both are 60 × 40 × 6 mm with two 6.8 mm openings. In Top, enlarge only the left opening to 8 mm on each copy. Can a correct total area hide a wrong edit?

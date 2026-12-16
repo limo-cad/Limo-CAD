@@ -1,21 +1,21 @@
 ---
 type: Concept
 title: Fix/UnFix
-description: Lock a circle's position and radius, then release that same geometry.
+description: A circle can look the same before and after you lock it. What could prove the difference?
 status: stable
-updated: 2026-10-23
+updated: 2026-12-16
 topics: show-me, sketch, sketch_fix_unfix
 keywords: sketch fix unfix, show-me-sketch-constraints
 related_recipes: show-me-sketch-constraints
 ---
 
-1. The R4 circle at (20,20) is unconstrained. Select its circular boundary.
+1. The free circle has radius 4 mm and center (20, 20). Select its rim. What should happen to the size if you fix the whole circle?
 
-2. Choose Fix/UnFix once to lock the circle at its current position and size.
+2. Choose Constrain → Fix/UnFix once. The center and radius must both stay put. Look for the lock.
 
-3. The fixed snapshot shows fully defined geometry. Select the same circle and choose Fix/UnFix again.
+3. The circle is fully defined. Select the same rim and choose Fix/UnFix again. Predict what will change in the drawing.
 
-4. The circle stays at its last position but is free to edit again; its Fix relationship has been removed.
+4. The lock disappears. The circle stays where it was. In a copy, try changing its size. If it still resists, check for a driving dimension.
 
 Try this if you get stuck
 If a circle remains locked after UnFix, inspect its dimensions and other constraints.

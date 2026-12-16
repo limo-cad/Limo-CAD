@@ -28,6 +28,8 @@ For example, open **Can I trust this reading?** Ask a partner to move **C3e** ab
 
 **Contents** returns to the plan. Opening a sample makes a separate tab. Return through Help to resume the same step. **Reset order** restores the suggested order for this question. **All sheets** returns to the complete list. Each question keeps its own order during this app session. Printed page numbers stay fixed. [Questions and suggested sequences](../../assets/annie/learning/workshop-paths.json) are separate from [the activity text](../../assets/annie/learning/workshop-steps.json).
 
+**What holds it there?** Start with the B5k paper pointer. Move B1 to the front for a first sketch. When the learner wants to know where a line came from, use B5j. If they think two matching parts will always change together, try B5f. Use R1 to note the first prediction and the help actually given. Keep the first independent attempt at Kite separate from any second try after a diagram or a solver message.
+
 ## Movable course map
 
 Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a pin already on the bench, try A2 → B3 → C1 → C3. Stop after one decision and a saved result if that is enough for today. An adult can prepare the more involved models in advance.
@@ -50,6 +52,8 @@ Choose a job and check **Needs**. A first visit might go A1 → A2 → B1. For a
 | [B4](../../assets/annie/learning/tutor/shape.md#b4) | How can we leave a wider rim? | B3 | Save the mount |
 | [B5](../../assets/annie/learning/tutor/shape.md#b5) | Is there an edit to undo? | B3 | Help → Annie’s workshop → B5 → Open CAD job |
 | [B5b](../../assets/annie/learning/tutor/shape.md#b5b--where-did-the-axle-stop) | Can an axle get through a “Through all” hole? | B3 and one rim reading | [Trace and repair the guide](annie-workshop-native.md#where-did-the-axle-stop) |
+| [B5k](../../assets/annie/learning/tutor/shape.md#b5k) | What keeps a mark in the middle? | Edit a sketch, or point with a partner | [Cut out a pointer](../../assets/annie/learning/output/pdf/will-it-stay-in-the-middle.pdf), pull two marks, then try the side stop. |
+| [B5j](../../assets/annie/learning/tutor/shape.md#b5j) | Can a replacement line leave the tab broken? | Follow a sketch into an extrusion | [Recover the input and the profile](../../assets/annie/learning/output/pdf/the-line-is-back.pdf), then check the new solid from the side. |
 | [B5i](../../assets/annie/learning/tutor/shape.md#b5i--a-cover-for-two-pads) | Which step lets a cover rest on both pads? | Pick a face | [Two cutouts](../../assets/annie/learning/output/pdf/a-cover-for-two-pads.pdf), [StepStand](../../examples/annie/StepStand.limo), [ThickerBridge](../../examples/annie/ThickerBridge.limo) [HighPad](../../examples/annie/HighPad.limo), [Fixed lip](../../examples/annie/FixedCover.limo) and [Spacer](../../examples/annie/LooseCover.limo). Predict first contact and change the last pull. |
 | [B5h](../../assets/annie/learning/tutor/shape.md#b5h--find-the-rim-again) | Can a check find four wrong edges? | Change an extrusion | [Slide a paper line](../../assets/annie/learning/output/pdf/find-the-rim-again.pdf), reopen a [partial block](../../examples/annie/EdgeStart.limo) and compare [A](../../examples/annie/EdgeA.limo) and [B](../../examples/annie/EdgeB.limo). Lift [Runner](../../examples/annie/Runner.limo) and compare [FootA](../../examples/annie/FootA.limo) and [FootB](../../examples/annie/FootB.limo) at the same top height. |
 | [B5g](../../assets/annie/learning/tutor/shape.md#b5g--what-stops-the-pin) | Can the head stop while the tip goes too far? | One rim and a wall depth | [Slide, compare and shorten two pins](annie-workshop-native.md#what-stops-the-pin) |
@@ -108,7 +112,7 @@ Read the situation and the promise aloud, including any sizes the learner needs.
 
 Record help with reading and controls separately. A child who directs a parent can make an independent design decision.
 
-Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. On A2c, A2d, A2e, B2c, B2d, B2e, B5b, B5c, B5d, B5e, B5f, B5g, C1b, C2b, C2c, C2d, C3b, C3c, C3d, C3e and C3f, **Save sheet PDF** also saves the current supplement. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
+Open **Help → Annie’s workshop → R1 · Partner record → Save sheet PDF** for a [blank page](../../assets/annie/learning/output/pdf/partner-record.pdf). Keep the notes private. Mark an adult rehearsal separately. Use **Save sheet PDF** on a supplement to save that page, or save the current question plan for a packet in your chosen order. Choose a new name. **Save workbook PDF** on the contents page keeps the original 26 pages.
 
 **Try to fool the check.** Two builders both choose Front after looking down. One heard “look from the front” and repeated it. The other picked a side and traced the hidden height. Both can finish the guided job. Ask each to choose a view for a different purpose, such as comparing the depths of two trays with matching fronts. An overhead view can reveal that difference. A side view can too. Accept either if the learner shows the two edges that matter.
 
