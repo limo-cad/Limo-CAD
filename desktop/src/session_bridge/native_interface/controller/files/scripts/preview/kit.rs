@@ -33,6 +33,7 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("KeepLift.limo"),
     companion!("KeepSize.limo"),
     companion!("NightCam.limo"),
+    companion!("Bird24.limo"),
     companion!("FitPin.limo"),
     companion!("FitPin.3mf"),
     companion!("guide-ends", "GuideA.limo"),

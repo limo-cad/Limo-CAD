@@ -1843,6 +1843,11 @@
       "observation": "A wide card rises {old} mm now. The trial gives {rise} mm. A corner can change that answer.",
       "action": "Check that the top stays under the foot."
     },
+    "bore_recover": {
+      "title": "Bring the bore back",
+      "observation": "The original wall is still there. This trial would lose it.",
+      "action": "Try zero offset. The hole moves to the middle. Would the bird still rise?"
+    },
     "bore_edit": {
       "title": "Only a proposal",
       "observation": "The part still has its original bore. History looks for a hole with the same size and axis.",
@@ -2456,6 +2461,7 @@
     "bore_edge": "curious",
     "bore_rise": "explain",
     "bore_edit": "explain",
+    "bore_recover": "question",
     "gate_inside_try": "curious",
     "gate_inside_limit": "question",
     "gate_inside_all": "encourage",

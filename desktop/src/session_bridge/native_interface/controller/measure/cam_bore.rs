@@ -49,10 +49,10 @@ impl Offer {
         } else if self.margin <= EPS {
             "Top reaches an end".to_owned()
         } else {
-            format!("Flat spare {} mm", n(self.margin))
+            format!("{} mm to spare on the flat", n(self.margin))
         };
         format!(
-            "Wall {} mm · Wide rise {} mm\n{top}",
+            "Wall {} mm · Card rise {} mm\n{top}",
             n(self.wall),
             n(2. * self.offset)
         )
@@ -123,7 +123,9 @@ fn lines(state: &State) -> Option<[String; 3]> {
     let (trial, note) = if let Some([_, next]) = comparison(state) {
         let tip = if next.wall <= EPS {
             "Keep the hole inside the rim. Try a smaller offset."
-        } else if next.margin <= EPS {
+        } else if next.margin.abs() <= EPS {
+            "Just at the edge. How much play does the guide allow?"
+        } else if next.margin < -EPS {
             "The wide card can hide a corner push. Move the guide or widen the foot."
         } else if next.offset < now.offset - EPS {
             "The wall gains what the offset loses. Is there still enough rise?"
@@ -159,6 +161,45 @@ pub(super) fn caption(state: &State) -> Option<String> {
         "Cam bore · Read only\n{}",
         lines(state)?.join("\n")
     ))
+}
+
+// Section along the line through both centers. Both strips use the same
+// outside diameter, with the bore toward the right. Skip a trial beyond the rim.
+fn section(
+    world: &mut World,
+    camera: Entity,
+    state: &mut State,
+    [x, y, w]: [f32; 3],
+    which: &str,
+    offset: f64,
+) {
+    let Some(r) = state.rim else { return };
+    let theme = native_viewport::ui::theme(world);
+    let at = |u: f64| w * (0.5 + 0.5 * u / r.outer).clamp(0., 1.) as f32;
+    let a = at(offset - r.inner);
+    let b = at(offset + r.inner);
+    for (side, dx, length) in [("far", 0., a), ("near", b, w - b)] {
+        if length > 0. {
+            state.widgets.panel(
+                world,
+                camera,
+                &format!("bore-{which}-{side}"),
+                chrome::rect(x + dx, y, length, 6.),
+                theme.accent,
+                MEASURE_CONTENT,
+            );
+        }
+    }
+    if offset <= r.outer {
+        state.widgets.panel(
+            world,
+            camera,
+            &format!("bore-{which}-axis"),
+            chrome::rect(x + at(offset) - 1., y - 2., 2., 10.),
+            theme.ink,
+            MEASURE_CONTENT + 1,
+        );
+    }
 }
 
 pub(super) fn paint(
@@ -233,6 +274,26 @@ pub(super) fn paint(
             size,
             z,
         );
+    }
+    if row >= 74. {
+        if let Some(pair) = comparison(state) {
+            for (i, which) in ["now", "trial"].into_iter().enumerate() {
+                let offer = pair[i];
+                if offer.wall >= -EPS
+                    && (inner >= 250.
+                        || offer.line().lines().all(|line| line.chars().count() <= 32))
+                {
+                    section(
+                        world,
+                        camera,
+                        state,
+                        [x + 10., y + 73. + (i + 1) as f32 * row - 19., inner],
+                        which,
+                        offer.offset,
+                    );
+                }
+            }
+        }
     }
     let col = (inner - 8.) / 3.;
     for (i, (name, title, command)) in [
