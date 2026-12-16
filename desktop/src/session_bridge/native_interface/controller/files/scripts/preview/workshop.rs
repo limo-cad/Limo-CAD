@@ -212,6 +212,7 @@ impl Sheet {
             "A2f" => &["StepStand", "Pier"],
             "A2g" => &["BellCrank", "Link25"],
             "A2h" => &["BellCrank", "WideFlag", "ShortFlag"],
+            "A2n" if matches!(step, None | Some(3)) => &["KeepTurn", "KeepSpacing", "BellCrank"],
             "A2n" => &["BellCrank"],
             // Keep the third rule out of the first prediction.
             "B2b" if step == Some(5) => &["Sample 1", "Sample 3", "Sample 4"],
