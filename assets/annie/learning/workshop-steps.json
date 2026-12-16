@@ -85,7 +85,7 @@
     "Open End tab. In Section Analysis select both bodies. Try YZ, X 21, Probe Z 5 mm. Compare → Ends → Whole pair. With Annie on, try Gap ideas. Keep body 1. Ask for 1 mm.",
     "Open both copies. At X 21 and Z 5 each door starts at 30. A ends at 34. B ends at 32 but leaves only 2 mm of wall. Now 35 is allowed and no cuts. Would you switch?",
     "Open Plate stop. The stop stays put. Leave 0.75 mm and keep the hole at X 15. Move the plate or cut it? Pick a check before opening the other copies.",
-    "Try XZ, Y 6, Probe Z 5 on both pairs. Each clears by 0.75 mm. Measure the round rim. Moving puts its center at X 12.25. The notch keeps X 15. What if the notch covered a screw?"
+    "Both clear by 0.75 mm at Y 6, Z 5. Measure the rim → Pin gap. Enter 6 → Check gaps → Post XY. Try X 15, Y 10. Moving the plate puts the hole at X 12.25. What does the notch keep?"
   ],
   "B5": [
     "A block has one hole. I can make the whole block vanish or leave just the hole missing. Point to two controls you might try. What stays in the list?",

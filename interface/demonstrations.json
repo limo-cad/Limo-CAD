@@ -246,6 +246,17 @@
       ]
     },
     {
+      "id": "measure_post",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
       "id": "measure_rim",
       "state": "illustrated",
       "entry_points": [

@@ -1522,6 +1522,37 @@ pub(super) struct FitAdvice {
 
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
+        measure::FitQuestion::Post(m) => {
+            let n = measure::gate_number;
+            let vars = [
+                ("{shift}", n(m.offset)),
+                ("{half}", n(m.centered.abs())),
+                ("{near}", n(m.near.abs())),
+                ("{tight}", n(m.tight)),
+                ("{loose}", n(m.loose)),
+            ];
+            let outcome = if m.near < 0. {
+                "post_short"
+            } else if m.near > 0. {
+                "post_room"
+            } else {
+                "post_touch"
+            };
+            let why = if m.centered < 0. {
+                "post_wide"
+            } else {
+                "post_halve"
+            };
+            let range = if m.tight == m.loose {
+                "post_fixed"
+            } else {
+                "post_range"
+            };
+            FitAdvice {
+                labels: ["Will it line up?", "Why half?", "Try a change"],
+                cards: [outcome, why, range].map(|k| card(k, None, &vars)),
+            }
+        }
         measure::FitQuestion::Target(c) => target_advice(c),
         measure::FitQuestion::Turn(t) => FitAdvice {
             labels: ["My turn", "Arc or chord?", "Will it hit anything?"],

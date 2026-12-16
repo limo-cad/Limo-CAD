@@ -4,6 +4,8 @@ use super::super::passage::{channel, Channel};
 use super::*;
 use limo_cad_interface::ControlInput;
 
+#[path = "post.rs"]
+pub(super) mod post;
 #[path = "reach.rs"]
 pub(super) mod reach;
 #[path = "spacing.rs"]
@@ -25,6 +27,8 @@ pub(super) struct Study {
     fixed: bool,
     bench: swaps::Bench,
     rule: Rule,
+    vertical_rim: Option<DVec3>,
+    post: post::Post,
 }
 
 pub(super) fn diameter(state: &State) -> Option<f64> {
@@ -67,7 +71,7 @@ pub(super) fn pair_candidate(state: &State) -> bool {
         })
 }
 
-fn inspect(world: &World, state: &State, d: f64) -> Option<Channel> {
+fn inspect(world: &World, state: &State, d: f64) -> Option<(Channel, Option<DVec3>)> {
     let scene = native_viewport::interface_geometry(world).scene;
     if !scene.errors.is_empty() {
         return None;
@@ -82,7 +86,24 @@ fn inspect(world: &World, state: &State, d: f64) -> Option<Channel> {
     if (circle.radius * 2. - d).abs() > 1e-6 {
         return None;
     }
-    channel(body, rim)
+    let passage = channel(body, rim)?;
+    // Use the selected occurrence's placed center and axis. A horizontal
+    // circle in the part can be a tilted ellipse in the model's top view.
+    let n = circle.normal;
+    let center = state
+        .report
+        .as_ref()?
+        .selections
+        .first()?
+        .center
+        .map(DVec3::from_array);
+    let vertical = center.filter(|p| {
+        p.is_finite()
+            && DVec3::new(n.x, n.y, n.z)
+                .try_normalize()
+                .is_some_and(|axis| (state.rotation(0) * axis).cross(DVec3::Z).length() < 1e-10)
+    });
+    Some((passage, vertical))
 }
 
 pub(in super::super) fn number(value: f64) -> String {
@@ -114,6 +135,9 @@ pub(in super::super) fn caption(world: &World) -> Option<String> {
         return gate::caption(state);
     }
     let study = state.fit.as_ref()?;
+    if study.post.open {
+        return Some(post::answer(study));
+    }
     if study.bench.open() {
         return Some(study.bench.summary(study));
     }
@@ -280,8 +304,8 @@ pub(super) fn dimension(text: &str) -> Option<f64> {
 }
 
 impl Study {
-    pub(super) fn insertion_visible(&self) -> bool {
-        self.rule.depth && self.rule.tried
+    pub(super) fn trace_ready(&self) -> bool {
+        (self.rule.depth && self.rule.tried) || self.post_margin().is_some()
     }
 
     fn rule_answer(&self) -> String {
@@ -318,13 +342,16 @@ impl Study {
     }
 
     pub(super) fn back_to_gap(&mut self) -> bool {
-        std::mem::take(&mut self.rule.depth)
+        std::mem::take(&mut self.post.open)
+            || std::mem::take(&mut self.rule.depth)
             || std::mem::take(&mut self.rule.open)
             || self.bench.back()
     }
 
     pub(super) fn guide(&self) -> &'static str {
-        if self.rule.depth {
+        if self.post.open {
+            "measure_post"
+        } else if self.rule.depth {
             "measure_depth"
         } else if self.rule.open {
             "measure_gap_rule"
@@ -338,7 +365,9 @@ impl Study {
     }
 
     pub(super) fn title(&self) -> &'static str {
-        if self.rule.depth {
+        if self.post.open {
+            "Post XY"
+        } else if self.rule.depth {
             "Depth"
         } else if self.rule.open {
             "Gap rule"
@@ -495,12 +524,17 @@ pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
             fixed: false,
             bench: default(),
             rule: default(),
+            post: default(),
+            vertical_rim: None,
         });
     }
     let diameter = diameter(state)?;
+    let opening = inspect(world, state, diameter);
     Some(Study {
-        target: match inspect(world, state, diameter) {
-            Some(path) => Target::One { diameter, path },
+        vertical_rim: opening.and_then(|(_, rim)| rim),
+        post: default(),
+        target: match opening {
+            Some((path, _)) => Target::One { diameter, path },
             None => Target::Refused {
                 pair: false,
                 reason: NOT_A_HOLE,
@@ -533,6 +567,23 @@ pub(super) fn act(
     }
     let mut state = world.resource_mut::<State>();
     if let Some(study) = state.fit.as_mut() {
+        if command == Command::Post
+            && active
+            && !study.bench.open()
+            && !study.rule.open
+            && study.revealed
+            && study.vertical_rim.is_some()
+            && study.gaps().is_ok()
+        {
+            study.post.open = !study.post.open;
+            state.generation = state.generation.saturating_add(1);
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
+        if study.post.open {
+            post::act(study, command, input)?;
+            state.overlay_key = None;
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
         if study.rule.open && command == Command::Reach && active {
             study.rule.depth = !study.rule.depth;
             state.generation = state.generation.saturating_add(1);
@@ -588,6 +639,7 @@ pub(super) fn act(
             if let ControlInput::SetValue(value) = input {
                 if study.fields[index] != *value {
                     study.bench = default();
+                    study.post = default();
                     study.rule.checked = false;
                     study.rule.tried = false;
                     study.rule.fields[2].clear();
@@ -620,6 +672,9 @@ pub(super) fn paint(
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
     let study = state.fit.as_ref().ok_or("Open Pin gap")?;
+    if study.post.open {
+        return post::paint(world, camera, state, [x, y, w, h]);
+    }
     if study.rule.depth {
         return reach::paint(world, camera, state, [x, y, w, h]);
     }
@@ -704,6 +759,34 @@ pub(super) fn paint(
         )?;
         interface_shell::caption_size(world, e, 11.);
     }
+    let offer_post = offer_rule && study.vertical_rim.is_some();
+    let description = if offer_post {
+        let e = widgets.button(
+            world,
+            camera,
+            "post-open",
+            InterfaceControl::button("solid/measure", "Check a fixed post at model X and Y"),
+            Some("Post XY"),
+            NativeCommand::Measure(state.generation, Command::Post),
+            box_at(w - 84., 64., 74., 24.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+        match study.target {
+            Target::One {
+                path: Channel::Floor(z),
+                ..
+            } => format!("Floor · {} mm", number(z)),
+            Target::One {
+                path: Channel::Exit(z),
+                ..
+            } => format!("Through · {} mm", number(z)),
+            _ => description,
+        }
+    } else {
+        description
+    };
     let (title, description) = if rule {
         (
             format!("{} · pin Ø {}", title, study.fields[0].trim()),
@@ -729,11 +812,16 @@ pub(super) fn paint(
         world,
         camera,
         "pin-depth",
-        row(60., 22.),
+        if offer_post {
+            chrome::rect(x + 10., y + 68., w - 98., 20.)
+        } else {
+            row(60., 22.)
+        },
         &description,
         11.,
         MEASURE_CONTENT,
     );
+    let start = if offer_post { 92. } else { 83. };
     let spacing = if h < 350. { 28. } else { 32. };
     let labels = if rule {
         [
@@ -755,7 +843,7 @@ pub(super) fn paint(
         ]
     };
     for (index, (label, caption)) in labels.into_iter().enumerate() {
-        let top = 83. + index as f32 * spacing;
+        let top = start + index as f32 * spacing;
         widgets.text(
             world,
             camera,
@@ -878,7 +966,7 @@ pub(super) fn paint(
     if rule {
         interface_shell::caption_size(world, check, 11.);
     }
-    let top = 87. + spacing * 3.;
+    let top = start + 4. + spacing * 3.;
     if rule {
         widgets.text(
             world,
