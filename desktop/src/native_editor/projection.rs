@@ -504,7 +504,8 @@ pub(super) fn synchronize(
         let Some(picker) = editor.projection.as_ref() else {
             return Ok(());
         };
-        let tr = |key| localization::translate(world, key).to_owned();
+        let locale = localization::locale(world);
+        let tr = |key| crate::app_preferences::locale::translate(locale, key).to_owned();
         let title = tr("projection.title");
         let reviewed = picker.reviewed();
         let n = reading;

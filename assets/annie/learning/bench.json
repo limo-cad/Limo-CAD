@@ -516,7 +516,7 @@
     },
     "slide_moved": {
       "title": "What moved with it?",
-      "observation": "In a copy, point {point} reached ({x}, {y}) mm at {percent}%. Other points that moved · {others}.",
+      "observation": "I tried {percent}% on a copy. Point {point} reached ({x}, {y}) mm. I counted {others} more moving with it.",
       "action": "Would that motion suit the part?"
     },
     "slide_test": {
