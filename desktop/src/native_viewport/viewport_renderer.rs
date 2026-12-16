@@ -6,6 +6,9 @@
 //! Its compilation queue cannot hold up a menu frame or a Winit input update.
 
 use super::*;
+use crate::session_bridge::native_interface::controller::print_intent::{
+    preview_target, PreviewTarget,
+};
 use bevy::{
     app::AppExit,
     asset::AssetId,
@@ -79,6 +82,7 @@ fn report_render_error(
 #[derive(Clone, PartialEq)]
 struct Stamp {
     changed: [u32; 8],
+    print_target: Option<PreviewTarget>,
     annie: Option<annie::Pose>,
     size: UVec2,
     scale: f32,
@@ -91,6 +95,7 @@ impl Stamp {
 
     fn matches_viewport(&self, other: &Self) -> bool {
         self.changed == other.changed
+            && self.print_target == other.print_target
             && self.size == other.size
             && self.scale == other.scale
             && self.portrait() == other.portrait()
@@ -102,6 +107,7 @@ impl Stamp {
         let size = world.resource::<ViewportSizeResource>();
         let scale = window.scale_factor();
         Some(Self {
+            print_target: preview_target(world),
             changed: [
                 world
                     .get_resource_ref::<ModelResource>()?
@@ -210,7 +216,23 @@ impl Snapshot {
             preview: changed(2).then(|| world.resource::<PreviewResource>().clone()),
             stock: changed(3).then(|| world.resource::<CamStockResource>().clone()),
             palette: changed(4).then(|| *world.resource::<PaletteResource>()),
-            presentation: changed(5).then(|| world.resource::<PresentationResource>().clone()),
+            // Emphasize the print destination on the worker only. Keep the
+            // Browser selection (including face and occurrence) for Close.
+            presentation: (changed(5)
+                || previous.is_none_or(|p| p.print_target != stamp.print_target))
+            .then(|| {
+                let mut view = world.resource::<PresentationResource>().clone();
+                if let Some(target) = stamp.print_target {
+                    view.0.selected_occurrence_id = None;
+                    view.0.selected_face_ids.clear();
+                    view.0.selected_edge_ids.clear();
+                    view.0.selected_body_ids.clear();
+                    if let PreviewTarget::Part(id) = target {
+                        view.0.selected_body_ids.push(id);
+                    }
+                }
+                view
+            }),
             section: changed(6).then(|| world.resource::<section_view::State>().clone()),
             viewport: *world.resource::<ViewportSizeResource>(),
             retained_sessions: changed(7).then(|| {

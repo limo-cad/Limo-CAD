@@ -140,6 +140,29 @@ impl State {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum PreviewTarget {
+    Project,
+    Part(u64),
+}
+
+pub(crate) fn preview_target(world: &World) -> Option<PreviewTarget> {
+    let state = world.get_resource::<State>()?;
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    if !state.visible
+        || state.height_scope
+        || state.owner.as_ref() != Some(&rendered.owner)
+        || state.loaded_revision != Some(rendered.revision)
+    {
+        return None;
+    }
+    Some(if state.project {
+        PreviewTarget::Project
+    } else {
+        PreviewTarget::Part(state.body)
+    })
+}
+
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
@@ -239,6 +262,9 @@ pub(crate) fn open(
         .generation
         .checked_add(1)
         .ok_or("Print settings generation exhausted")?;
+    state.preset.clear();
+    state.preset_name.clear();
+    state.copy_from.clear();
     state.target = "portable".into();
     state.scroll = 0;
     Ok(json!({"opened":true,"body_id":body,"all_occurrences":true}))
