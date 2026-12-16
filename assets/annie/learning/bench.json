@@ -350,12 +350,12 @@
     },
     "edit_post_space": {
       "title": "Which side has less?",
-      "observation": "The tightest place around this trial post has {margin} mm free at the sizes you entered.",
+      "observation": "At nominal sizes, the nearest rim is {margin} mm from your post.",
       "action": "Would you spend that space on a thicker post or keep it for variation?"
     },
     "edit_post_offset": {
       "title": "What moved?",
-      "observation": "I held your post still. Its distance from the hole center went from {from} to {to} mm after the later steps.",
+      "observation": "I held your post still. The centers were {from} mm apart. In the rebuilt copy they’re {to} mm apart.",
       "action": "Point to the pink center. Does the rim come closer or move away?"
     },
     "edit_post_limit": {
