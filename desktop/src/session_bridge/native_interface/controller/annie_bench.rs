@@ -1558,6 +1558,11 @@ fn target_advice(c: measure::TravelCheck) -> FitAdvice {
         ("{arc}", c.arc),
         ("{arm}", c.radius),
         ("{mid}", c.midpoint_radius),
+        ("{stop}", c.stop.map(|n| n.to_string()).unwrap_or_default()),
+        (
+            "{prior}",
+            c.prior_stop.map(|n| n.to_string()).unwrap_or_default(),
+        ),
         ("{margin}", c.margin),
     ];
     let outcome = match c.outcome {
@@ -1565,9 +1570,18 @@ fn target_advice(c: measure::TravelCheck) -> FitAdvice {
         std::cmp::Ordering::Equal => "target_inside",
         std::cmp::Ordering::Greater => "target_over",
     };
+    let (radius, angle) = if c.outcome == std::cmp::Ordering::Equal {
+        ("target_keep", "target_angle")
+    } else if c.prior_stop.is_some() {
+        ("target_move", "target_restore")
+    } else if c.stop.is_some() {
+        ("target_move", "target_stop")
+    } else {
+        ("target_move", "target_no_stop")
+    };
     FitAdvice {
-        labels: ["In range?", "Where to move?", "Keep the hole?"],
-        cards: [outcome, "target_move", "target_angle"].map(|k| card(k, None, &vars)),
+        labels: ["In range?", "Hole position", "Keep the hole?"],
+        cards: [outcome, radius, angle].map(|k| card(k, None, &vars)),
     }
 }
 

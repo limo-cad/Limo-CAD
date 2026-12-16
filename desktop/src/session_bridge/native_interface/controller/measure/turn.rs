@@ -52,7 +52,7 @@ pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
                 reverse: false,
             });
         }
-        (Action::Step, Some(t)) => t.degrees = t.degrees % 360 + 30,
+        (Action::Step, Some(t)) => t.degrees = (t.degrees + 29) % 360 + 1,
         (Action::Quarter, Some(t)) => t.degrees = 90,
         (Action::Reverse, Some(t)) => t.reverse = !t.reverse,
         (Action::Pivot, Some(t)) => {
@@ -289,7 +289,7 @@ impl Turn {
             let arm = self.centers[i] - pivot;
             let mut from = at(self.centers[i]);
             line(start, from, [0.43, 0.49, 0.57, 1.], None);
-            let segments = self.degrees / 3;
+            let segments = self.degrees.div_ceil(3);
             for n in 1..=segments {
                 let theta = angle * f64::from(n) / f64::from(segments);
                 let to = at(pivot + DQuat::from_axis_angle(self.axis, theta) * arm);

@@ -8,6 +8,7 @@ pub(crate) enum TargetAction {
     Limit(usize),
     Other,
     Check,
+    Stop,
     Back,
 }
 
@@ -15,6 +16,7 @@ pub(in super::super) struct Target {
     moving: usize,
     limits: [String; 2],
     checked: bool,
+    prior_stop: Option<u16>,
 }
 
 pub(in super::super::super) struct Comparison {
@@ -26,6 +28,8 @@ pub(in super::super::super) struct Comparison {
     pub midpoint_radius: String,
     pub outcome: std::cmp::Ordering,
     pub margin: String,
+    pub stop: Option<u16>,
+    pub prior_stop: Option<u16>,
 }
 
 impl Target {
@@ -59,13 +63,22 @@ impl Target {
                 readout::trial_length(v, units)
             }
         };
+        let midpoint = (lo + hi) * 0.5;
+        // A movable stop is a separate design choice. Offer the nearest
+        // whole degree to midrange only if it actually satisfies both limits.
+        let degrees = (midpoint / radius).to_degrees().round().clamp(1., 360.) as u16;
+        let travel = radius * f64::from(degrees).to_radians();
+        let stop = (outcome != std::cmp::Ordering::Equal && (lo..=hi).contains(&travel))
+            .then_some(degrees);
         Some(Comparison {
+            stop,
+            prior_stop: self.prior_stop,
             mark: self.moving + 1,
             pivot: t.pivot + 1,
             degrees: t.degrees,
             radius: length(radius),
             arc: length(arc),
-            midpoint_radius: length((lo + hi) * 0.5 / t.radians()),
+            midpoint_radius: length(midpoint / t.radians()),
             outcome,
             margin: length((arc - lo).abs().min((hi - arc).abs())),
         })
@@ -87,6 +100,7 @@ pub(in super::super) fn act(
             moving: turn.moving().next().ok_or("Choose a moving center.")?,
             limits: Default::default(),
             checked: false,
+            prior_stop: None,
         });
     } else {
         let target = state.target.as_mut().ok_or("Open Target first.")?;
@@ -111,6 +125,19 @@ pub(in super::super) fn act(
                 target.checked = false;
             }
             TargetAction::Check if active => target.checked = true,
+            TargetAction::Stop if active => {
+                let degrees = if let Some(previous) = target.prior_stop.take() {
+                    previous
+                } else {
+                    let angle = target
+                        .compare(turn, state.units)
+                        .and_then(|c| c.stop)
+                        .ok_or("Check the arc limits again.")?;
+                    target.prior_stop = Some(turn.degrees);
+                    angle
+                };
+                state.turn = Some(Turn { degrees, ..turn });
+            }
             TargetAction::Back if active => state.target = None,
             _ => return Err("Use a Target control.".into()),
         }
@@ -214,6 +241,19 @@ pub(super) fn paint(
         )?;
     }
     let result = target.compare(t, units);
+    let option = if let Some(old) = target.prior_stop {
+        Some((
+            format!("Restore the {old} degree stop"),
+            format!("Restore {old}°"),
+        ))
+    } else {
+        result.as_ref().and_then(|c| c.stop).map(|angle| {
+            (
+                format!("Try a {angle} degree stop with the same holes"),
+                format!("Keep holes · Try {angle}°"),
+            )
+        })
+    };
     let mut lines = vec![format!("Arc ≈ {} {unit}", display(arc, units))];
     if let Some(c) = result {
         let direction = match c.outcome {
@@ -223,19 +263,33 @@ pub(super) fn paint(
         };
         lines[0] = format!("Arc ≈ {}", c.arc);
         lines.push(format!("{direction} {}", c.margin));
-        lines.push(format!("Radius now ≈ {}", c.radius));
-        lines.push(format!("Aim for radius ≈ {}", c.midpoint_radius));
-        if h >= 298. {
-            lines.push(
-                match c.outcome {
-                    std::cmp::Ordering::Less => "Move the center out.",
-                    std::cmp::Ordering::Greater => "Move the center in.",
-                    std::cmp::Ordering::Equal => "Keep this radius.",
-                }
-                .into(),
-            );
-            lines.push("Check walls and stops separately.".into());
+        let inside = c.outcome == std::cmp::Ordering::Equal;
+        if inside {
+            lines.push(format!("Keep radius ≈ {}", c.radius));
+            if h >= 298. {
+                lines.push("The center meets both limits.".into());
+            }
+        } else {
+            if h >= 298. {
+                lines.push(format!("Radius now ≈ {}", c.radius));
+            }
+            let action = if c.outcome == std::cmp::Ordering::Less {
+                "Out"
+            } else {
+                "In"
+            };
+            lines.push(format!("{action} to radius ≈ {}", c.midpoint_radius));
         }
+        if h >= 298. {
+            if let Some(degrees) = target.prior_stop {
+                lines.push(format!("Was {degrees}° · same holes"));
+            } else if c.stop.is_some() {
+                lines.push("Or change the stop below.".into());
+            } else if !inside {
+                lines.push("No match at 1° steps.".into());
+            }
+        }
+        lines.push("Check walls and stops too.".into());
     } else if target.checked {
         lines.push("Start at zero or above.".into());
         lines.push("Max must exceed Min.".into());
@@ -247,7 +301,52 @@ pub(super) fn paint(
         lines.push("Will it travel far enough?".into());
         lines.push("Enter both limits. Try Check.".into());
     }
-    let step = ((h - 174.) / lines.len() as f32).clamp(17., 27.);
+    let mut available = h - 174. - if option.is_some() { 32. } else { 0. };
+    // Like the paper strip in A2h, put the arc mark against the goal band.
+    // The unrounded comparison above resolves subpixel differences.
+    if let Some([lo, hi]) = target
+        .bounds(units)
+        .filter(|_| available >= 143. && target.checked)
+    {
+        let left = lo.min(arc);
+        let span = hi.max(arc) - left;
+        let pos = |v: f64| 6. + (inner - 12.) * ((v - left) / span) as f32;
+        let theme = native_viewport::ui::theme(world);
+        available -= 39.;
+        let baseline = 140. + available;
+        for (name, dx, dy, width, height, ink, order) in [
+            ("track", 0., -1., inner, 2., theme.ink.with_alpha(0.42), 0),
+            (
+                "band",
+                pos(lo),
+                -5.,
+                (pos(hi) - pos(lo)).max(2.),
+                10.,
+                theme.accent,
+                1,
+            ),
+            ("mark", pos(arc) - 1.5, -9., 3., 18., theme.ink, 2),
+        ] {
+            widgets.panel(
+                world,
+                camera,
+                &format!("target-{name}"),
+                area(dx, baseline + dy, width, height),
+                ink,
+                z + order,
+            );
+        }
+        widgets.text(
+            world,
+            camera,
+            "target-key",
+            area(0., baseline + 11., inner, 18.),
+            "Band = target · Line = arc",
+            font,
+            z,
+        );
+    }
+    let step = (available / lines.len() as f32).clamp(13., 29.);
     for (j, line) in lines.iter().enumerate() {
         widgets.text(
             world,
@@ -258,6 +357,20 @@ pub(super) fn paint(
             font,
             z,
         );
+    }
+    if let Some((label, caption)) = option {
+        let b = widgets.button(
+            world,
+            camera,
+            "target-stop",
+            InterfaceControl::button("solid/measure", label),
+            Some(&caption),
+            command(TargetAction::Stop),
+            outline(0., h - 70., inner),
+            None,
+            z,
+        )?;
+        interface_shell::caption_size(world, b, font);
     }
     let width = (inner - 8.) / 3.;
     for (j, (label, caption, action)) in [
