@@ -96,11 +96,7 @@ pub(super) fn radial_drag_geometry(
     offset: f64,
 ) -> Option<super::RadialDrag> {
     let c = (Resolver { view, projection }).circle(feature)?;
-    let angle = angle.to_radians();
-    let shoulder = add(
-        c.center,
-        scale([angle.cos(), angle.sin()], c.radius + offset),
-    );
+    let shoulder = radial_leader(c.center, c.radius, angle, offset).shoulder;
     shoulder
         .iter()
         .chain(&c.center)
@@ -916,23 +912,20 @@ fn render_view(
             ..
         } => {
             let c = r.circle(feature)?;
-            let angle = leader_angle_deg.to_radians();
-            let dir = [angle.cos(), angle.sin()];
-            let feature = add(c.center, scale(dir, c.radius));
-            let shoulder = add(c.center, scale(dir, c.radius + offset));
+            let leader = radial_leader(c.center, c.radius, *leader_angle_deg, *offset);
             art.polyline(
-                &[c.center, feature, shoulder],
+                &[c.center, leader.edge, leader.shoulder],
                 &style.dimension,
                 Ink::Drawing,
             );
-            art.arrow(feature, c.center, style.arrow_size_mm, Ink::Drawing);
+            art.arrow(leader.edge, c.center, style.arrow_size_mm, Ink::Drawing);
             let (value, symbol) = if *mode == DrawingRadialDimensionMode::Diameter {
                 (c.model_radius * 2., "⌀")
             } else {
                 (c.model_radius, "R")
             };
             art.label(
-                add(shoulder, [if dir[0] >= 0. { 2. } else { -2. }, -1.]),
+                leader.baseline,
                 text::dimension(
                     value,
                     *precision,
@@ -942,7 +935,7 @@ fn render_view(
                     presentation,
                 ),
                 style.text_height_mm,
-                if dir[0] >= 0. { 1. } else { -1. },
+                leader.align,
                 true,
                 Ink::Drawing,
             );
