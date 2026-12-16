@@ -507,7 +507,7 @@
     "slide_blocked": {
       "title": "What stopped the slide?",
       "observation": "I tried point {point} at {percent}% in a copy. It couldn’t reach ({x}, {y}) mm. Your sketch is unchanged.",
-      "action": "Could another spot work?"
+      "action": "Which rule would this move break?"
     },
     "slide_same": {
       "title": "Did we test a move?",

@@ -175,7 +175,7 @@ impl Plan {
             engine,
             &text.name,
             self.fill(&text.observation),
-            &self.fill(&text.action),
+            &text.action,
         )
         .map(Arc::new)
     }
