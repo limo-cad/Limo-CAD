@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
 <title>C3e · Same circle, same order?</title>
-<desc>Compare two ways to label a hole. Use the two half strips to show the full travel. Then try a wheel with the order reversed.</desc>
+<desc>Compare two ways to label a hole. A dot marks the 6.48 mm sample. A triangle marks the 6.15 mm pin. Compare each possible hole with the pin, then try a wheel in a cover.</desc>
 <rect width="612" height="792" fill="white"/>
 <g font-family="Calibri, sans-serif" fill="#182F3D">
 <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
@@ -8,7 +8,7 @@
 <text font-family="Calibri" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE DRAWING OFFICE</text>
 <text font-family="Calibri" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
 <text x="36" y="94" font-family="Corbel, sans-serif" font-size="29" font-weight="700">Same circle, same order?</text>
-<text font-family="Calibri" x="36" y="119" font-size="15">The shop made a hole 6.48 mm across. Which order accepts it?</text>
+<text font-family="Calibri" x="36" y="119" font-size="15">A shop made a hole 6.48 mm across. Which order accepts this one hole?</text>
 <g fill="#E4F2EF"><rect x="36" y="137" width="262" height="145" rx="7"/><rect x="314" y="137" width="262" height="145" rx="7"/></g>
 <g fill="#047464" font-weight="700" font-size="13"><text font-family="Calibri" x="50" y="160">A    ALL THE WAY ACROSS</text><text font-family="Calibri" x="328" y="160">B    CENTRE TO EDGE</text></g>
 <g fill="white" stroke="#182F3D" stroke-width="2">
@@ -19,22 +19,26 @@
 <g font-size="18" font-weight="700"><text font-family="Calibri" x="163" y="210">Ø6.30</text><text font-family="Calibri" x="441" y="210">R3.15</text></g>
 <g font-size="15"><text font-family="Calibri" x="163" y="233">±0.10 mm</text><text font-family="Calibri" x="441" y="233">±0.10 mm</text></g>
 <text font-family="Calibri" x="36" y="310" font-size="14">Point to A, B, both or neither. The ± means that much more or less.</text>
-<text font-family="Calibri" x="36" y="342" fill="#047464" font-weight="700" font-size="13">01   MARK THE TWO ENDS</text>
-<text font-family="Calibri" x="36" y="364" font-size="14">Join the smallest and largest widths allowed. The dot marks the shop’s hole.</text>
+<text font-family="Calibri" x="36" y="342" fill="#047464" font-weight="700" font-size="13">01   THE WHOLE BOX   /   SOME HOLES MAY BE SMALLER</text>
+<text font-family="Calibri" x="36" y="364" font-size="14">Mark each range. One tick is 0.01 mm. The dot is the shop’s hole.</text>
 <g stroke="#607784" fill="none">
 <path d="M90 396 H530 M90 438 H530"/>
 <path d="M90 389 v14 M90 431 v14 M101 393 v6 M101 435 v6 M112 393 v6 M112 435 v6 M123 393 v6 M123 435 v6 M134 393 v6 M134 435 v6 M145 393 v6 M145 435 v6 M156 393 v6 M156 435 v6 M167 393 v6 M167 435 v6 M178 393 v6 M178 435 v6 M189 393 v6 M189 435 v6 M200 389 v14 M200 431 v14 M211 393 v6 M211 435 v6 M222 393 v6 M222 435 v6 M233 393 v6 M233 435 v6 M244 393 v6 M244 435 v6 M255 393 v6 M255 435 v6 M266 393 v6 M266 435 v6 M277 393 v6 M277 435 v6 M288 393 v6 M288 435 v6 M299 393 v6 M299 435 v6 M310 389 v14 M310 431 v14 M321 393 v6 M321 435 v6 M332 393 v6 M332 435 v6 M343 393 v6 M343 435 v6 M354 393 v6 M354 435 v6 M365 393 v6 M365 435 v6 M376 393 v6 M376 435 v6 M387 393 v6 M387 435 v6 M398 393 v6 M398 435 v6 M409 393 v6 M409 435 v6 M420 389 v14 M420 431 v14 M431 393 v6 M431 435 v6 M442 393 v6 M442 435 v6 M453 393 v6 M453 435 v6 M464 393 v6 M464 435 v6 M475 393 v6 M475 435 v6 M486 393 v6 M486 435 v6 M497 393 v6 M497 435 v6 M508 393 v6 M508 435 v6 M519 393 v6 M519 435 v6 M530 389 v14 M530 431 v14"/>
 <path d="M508 383 V450" stroke="#A34617" stroke-dasharray="2 3"/></g>
 <g fill="#A34617"><circle cx="508" cy="396" r="4"/><circle cx="508" cy="438" r="4"/></g>
+<path d="M138 383 H152 L145 396 Z M138 425 H152 L145 438 Z" fill="#182F3D"/>
 <g font-size="15" font-weight="700"><text font-family="Calibri" x="50" y="401">A</text><text font-family="Calibri" x="50" y="443">B</text></g>
 <g font-size="12" text-anchor="middle"><text font-family="Calibri" x="90" y="463">6.10</text><text font-family="Calibri" x="200" y="463">6.20</text><text font-family="Calibri" x="310" y="463">6.30</text><text font-family="Calibri" x="420" y="463">6.40</text><text font-family="Calibri" x="530" y="463">6.50</text></g>
-<text font-family="Calibri" x="36" y="492" font-size="14">In CirclePage, switch Diameter to Radius. Compare Sheet Ø with Draft Ø.</text>
-<text font-family="Calibri" x="36" y="514" font-size="14">To keep the first order, try R3.15 ± ______ mm. Check before you apply.</text>
-<rect x="36" y="539" width="540" height="101" rx="7" fill="#E4F2EF"/>
-<text font-family="Calibri" x="50" y="562" fill="#047464" font-weight="700" font-size="13">02   A NEW SHOP   /   WHEELPAGE</text>
-<g font-size="14"><text font-family="Calibri" x="50" y="585">The outside rim says R6.00 ±0.03 mm. A shop offers Ø12.00 ±0.03 mm.</text><text font-family="Calibri" x="50" y="606">Who can accept a wheel 12.05 mm across? Sketch both paths on the</text><text font-family="Calibri" x="50" y="625">back before opening WheelPage. How would you keep the first order?</text></g>
+<text font-family="Calibri" x="36" y="487" font-size="14">The biggest pin is 6.15 mm across. Find its triangle. Could any hole catch it?</text>
+<text font-family="Calibri" x="36" y="507" font-size="14">Mark your guess. In CirclePage switch to Radius. Try size → Try pin.</text>
+<text font-family="Calibri" x="36" y="527" font-size="14">To keep A’s limits, try R3.15 ± ______ mm. Check both ends before you apply.</text>
+<rect x="36" y="542" width="540" height="104" rx="7" fill="#E4F2EF"/>
+<text font-family="Calibri" x="50" y="564" fill="#047464" font-weight="700" font-size="13">02   A NEW JOB   /   WHEELPAGE</text>
+<g font-size="14"><text font-family="Calibri" x="50" y="585">The rim says R6.00 ±0.03 mm. A shop offers Ø12.00 ±0.03 mm.</text>
+<text font-family="Calibri" x="50" y="605">Who takes a 12.05 mm wheel? The tightest cover is 12.045 mm inside.</text>
+<text font-family="Calibri" x="50" y="625">Which order always leaves room across? Sketch first. Use Try cover.</text></g>
 <text font-family="Calibri" x="36" y="667" fill="#047464" font-weight="700" font-size="13">03   TWO HALF TRIPS   /   AN ADULT CAN CUT AROUND THE STRIPS</text>
-<text font-family="Calibri" x="36" y="688" font-size="13">Touch the dots together. Each shaded tip adds 0.10 mm. Count both.</text>
+<text font-family="Calibri" x="36" y="688" font-size="13">Meet at the dots. Each shaded tip adds 0.10 mm. Count both.</text>
 <g fill="#F6D6BB"><rect x="45" y="711" width="36" height="37"/><rect x="531" y="711" width="36" height="37"/></g>
 <g fill="none" stroke="#182F3D" stroke-width="1.2" stroke-dasharray="5 3"><rect x="45" y="711" width="215" height="37"/><rect x="352" y="711" width="215" height="37"/></g>
 <g fill="#047464"><circle cx="256" cy="729.5" r="4"/><circle cx="356" cy="729.5" r="4"/></g>

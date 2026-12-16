@@ -351,11 +351,19 @@
     "Open MovedLayout. A 4 mm strip must lie flat the full height along the left edge. No part may cross a hole. Will it fit now? What about a 12 mm strip?",
     "Now 4 mm fits. The large hole stops us at 15 − 6.45 ÷ 2 = 11.775 mm. A 12 mm strip crosses it. Try the 4 mm strip on the right. Which hole matters there?"
   ],
+  "C3q": [
+    "Point to the picture with the hole. Put it above or below Front. A shop asks for first angle. If both pictures fit, could the page still mislead someone?",
+    "Open TwoScales. In Drawing choose On paper. Find the projection in the title box. Predict before Try swap. Which picture would move down? Cancel swap once.",
+    "Look down at your hand. Imagine the paper catching its outline underneath. Would the picture land near your eyes or under your hand?",
+    "In first angle, Top goes below Front. Try swap moves Top to Y 120 and Front to Y 50. Check both scales. Apply swap on a copy. Inspect a PDF, then Undo.",
+    "Another shop wants third angle. Place the cards without a hint. Would making the view of the hole smaller change your choice? What else needs to match?",
+    "Top now goes above Front. Third angle puts the paper between you and the part. The view scale can change without changing its side. Check the sheet’s Projection too."
+  ],
   "C3f": [
     "We need a strip as wide as the real tile. Point to the edge you would copy. Would you trust either picture? What could you check first?",
     "Open TwoScales. In Drawing choose On paper. Compare Front and Top. Try Zoom. Does the PDF change? Look for the same ends of the tile in each view.",
     "Cover the hole. Start the loose strip at the left end of each orange line. Where does it stop? What if the printer shrank the strip too?",
-    "Front spans 30 mm. Top spans 60. Check the 50 mm mark with a ruler. Try 1:1 on Top, then Reset. Now keep Top large. Edit its Paper Y to 120. In On paper, which slide keeps Top above Front?",
+    "Front spans 30 mm. Top spans 60. Check the 50 mm mark with a ruler. Try 1:1 on Top, then Reset. Now keep Top large. Edit its Paper Y to 120. In On paper, which slide keeps the centers lined up? Check the sheet order in C3q.",
     "A 12 mm wheel is drawn at half size. How wide is the picture? What size wheel should the shop make? In WheelPage use Drawing, On paper, Edit this view. Try Scale 0.5.",
     "The picture spans 6 mm. The wheel is still 12 mm across. Its radius is also 6 mm. Show both sixes. If the view shrank to quarter size, which six would stay?"
   ],

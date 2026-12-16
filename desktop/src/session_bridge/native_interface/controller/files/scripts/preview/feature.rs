@@ -534,9 +534,11 @@ fn paint_scoped_hint(
         };
         // These drawing panels have their own book beside the live input.
         // A focus-triggered card hides the values the user is comparing.
-        if matches!(id, Offer::Illustrated("drawing_mates" | "drawing_slide"))
-            || (matches!(id, Offer::Illustrated("appearance"))
-                && matches!(binding.command, NativeCommand::BodyAppearance(..)))
+        if matches!(
+            id,
+            Offer::Illustrated("drawing_mates" | "drawing_slide" | "drawing_order")
+        ) || (matches!(id, Offer::Illustrated("appearance"))
+            && matches!(binding.command, NativeCommand::BodyAppearance(..)))
             || (matches!(binding.command, NativeCommand::PrintIntent(..))
                 && super::super::super::super::print_intent::docked(world))
         {

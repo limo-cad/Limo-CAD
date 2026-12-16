@@ -640,9 +640,17 @@ In [TwoScales](../../examples/annie/TwoScales.limo) choose **Drawing → On pape
 
 These highlights stay in the application. Export uses the last applied values. When views are linked, scale can change a group. A constrained direction can also snap back. Inspect the other views before you accept the edit.
 
+### Which side should Top go on?
+
+On a copy of TwoScales, compare the projection in the title block with the position of the hole. **Drawing → On paper** checks a unique, upright Top and Front of the same body or assembly scope. For an ordinary pair, first angle puts Top below Front and third angle puts it above. A view can be intentionally placed separately. Check the order and any direction marks before moving it.
+
+**Try swap** previews a trade of paper Y positions for a reversed pair. The orange boxes reserve room for the captions. The current sheet is still used for export. **Cancel swap** leaves it untouched. **Apply swap** changes both positions in one edit. Inspect the scales, notes, dimensions and leaders on a new PDF. **Undo** restores both positions. For TwoScales expect Front at Y 50 and Top at Y 120 mm with both centers still at X 110.
+
+No swap offered? Finish or reset other edits. A proposal needs exactly two free views in the same column and space for both swapped views within the layout margins. For linked views check the parent. If a shop really ordered third angle and Top already sits above Front, check **Sheet setup → Projection**. Changing that field alone does not lay out existing views. Keep the customer's convention.
+
 ### Keep the scale and separate two views
 
-On a copy of TwoScales, select Top as above. Set Paper Y to 120 and return to **On paper**. The views overlap. Keep the 60 mm width and keep the centers in a vertical line. Predict which coordinate can change.
+On a copy of TwoScales, select Top as above. Set Paper Y to 120 and return to **On paper**. The views overlap. This is a spacing experiment. Top above Front would still conflict with the first-angle mark. Keep the 60 mm width and keep the centers in a vertical line. Predict which coordinate can change.
 
 * **Slide X** proposes a move sideways. **Undo slide** restores the 120 mm draft, including any other edits. Try **Slide Y**. At Y ≈ 78 mm Top still spans 60 × 40 mm. Its lower edge is 18 mm above Front, leaving space for the name in the small orange box. The views still share X = 110 mm. Check the leaders and captions on the sheet.
 * **Back to edits → Apply** changes the drawing. **Reset** discards the draft. Export uses the applied sheet. A slide has no effect on a part’s dimensions or a view’s scale. With Annie enabled, choose **Ask here → What can I change?** for the available directions or the proposed coordinate.

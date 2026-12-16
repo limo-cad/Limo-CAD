@@ -616,20 +616,48 @@
     "art": "drawing_mates"
   },
   {
+    "id": "drawing_order",
+    "practice": "C3q",
+    "questions": [
+      "first angle",
+      "third angle",
+      "where does top go",
+      "view order",
+      "trade places",
+      "try swap",
+      "swap views",
+      "projection method",
+      "orthographic",
+      "drawing wrong way up"
+    ],
+    "group": "Drawings",
+    "title": "Check Top against the projection order",
+    "goal": "The hole is visible from above. On a first-angle drawing, should that picture go above or below Front?",
+    "steps": [
+      "Open TwoScales in Drawing. Check the title block. Look for First angle. Choose On paper. Find the view with the hole.",
+      "Choose Try swap. Compare both Paper Y values. The orange boxes include caption space. Cancel swap leaves the sheet alone.",
+      "First angle puts Top below Front. Try swap again and choose Apply swap. Inspect a new PDF. Undo restores both views."
+    ],
+    "fix": "No swap? Finish any pending edit. For a free pair, check Paper X, scale, view names and space for the title. For a linked view, check its parent. Follow the shop’s projection order.",
+    "change": "Another shop specifies third angle. The Top picture is still twice full size. Which view goes above?",
+    "answer": "Top goes above Front. Check the projection on the sheet too. Changing a scale does not change the viewing direction.",
+    "art": "drawing_order"
+  },
+  {
     "id": "drawing_slide",
     "practice": "C3f",
     "questions": ["views overlap", "move a view", "slide X", "slide Y", "drawing falls off the page", "keep drawing scale", "line up views", "on paper"],
     "group": "Drawings",
     "title": "Make room without shrinking a view",
-    "goal": "Separate two drawing views. Keep Top twice full size and centered above Front. Which way can you slide it?",
+    "goal": "Try a spacing idea on a draft. Keep Top twice full size and in the same column as Front. Does that also satisfy the sheet order?",
     "steps": [
       "On a copy of TwoScales choose Drawing → On paper → Next view → Edit this view. Use More fields to reach Paper Y. Enter 120 mm.",
       "Return to On paper. Top covers Front. Try Slide X. Find the centers. Would a line straight down from Top still pass through Front?",
-      "Choose Undo slide, then Slide Y. The width stays 60 mm. Leave room below Top for its name. Back to edits → Apply changes the sheet. Reset discards the draft."
+      "Choose Undo slide, then Slide Y. The width stays 60 mm. Its name now fits, but Top is above Front. First angle calls for Top below. Reset the draft and try On paper → Try swap."
     ],
     "fix": "No slide offered? Check the edited view, its parent, the page edges and other views. Try moving both coordinates by hand. Check a larger sheet if the outline is too big.",
     "change": "A different job needs the two centers at the same height on the sheet. Both start at Y 120. Which slide would you try?",
-    "answer": "Slide X leaves Y at 120. The scale of each view stays the same. Check the exported PDF for readable dimensions.",
+    "answer": "Slide X keeps both centers at Y 120. That meets the spacing request. For a standard Top and Front pair, check the projection before sending anything.",
     "art": "drawing_slide"
   },
   {

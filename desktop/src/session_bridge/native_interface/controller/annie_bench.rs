@@ -3569,7 +3569,54 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
     } else {
         "paper_retry"
     };
-    let (keys, labels) = if reason == "paper_scope" {
+    let (keys, labels) = if let Some(order) = sheet
+        .order
+        .filter(|_| !sheet.pending && sheet.applied.is_some())
+    {
+        let side = if order.top[1] < order.front[1] {
+            "above"
+        } else if order.top[1] > order.front[1] {
+            "below"
+        } else {
+            "level with"
+        };
+        let need = if order.third { "above" } else { "below" };
+        vars.extend([
+            (
+                "{method}",
+                if order.third {
+                    "third angle"
+                } else {
+                    "first angle"
+                }
+                .into(),
+            ),
+            ("{side}", side.into()),
+            ("{need}", need.into()),
+            ("{front_y}", paper_number(order.front[1])),
+            ("{top_y}", paper_number(order.top[1])),
+        ]);
+        if order.preview {
+            (
+                ["paper_exchange", "paper_convention", "paper_trade"],
+                ["What moved?", "Why there?", "Ready to send?"],
+            )
+        } else {
+            let advice = if order.offer {
+                "paper_reversed"
+            } else if !order.stacked() {
+                "paper_offset"
+            } else if order.reversed() || order.front[1] == order.top[1] {
+                "paper_reposition"
+            } else {
+                "paper_order"
+            };
+            (
+                [entry, reason, advice],
+                ["This view", "Why scale?", "View order"],
+            )
+        }
+    } else if reason == "paper_scope" {
         (
             [
                 entry,
