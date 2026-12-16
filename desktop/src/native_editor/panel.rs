@@ -654,6 +654,23 @@ pub(super) fn synchronize(
                         max
                     };
                 }
+                // On compact windows the comparison is above the field.
+                // Leave both outlines visible in the center. Choose this
+                // location before typing so a solve cannot move the input.
+                let left = if editor.interaction.dimension_id.is_some()
+                    && !editor.interaction.dimension_reference
+                    && !editor.interaction.dimension_tool
+                    && bottom - top < 115.
+                    && right - x >= 460.
+                {
+                    if start + 250. < right {
+                        right - 212.
+                    } else {
+                        x + 12.
+                    }
+                } else {
+                    left
+                };
                 (left, top)
             };
             if editor.interaction.dimension_id.is_some() {

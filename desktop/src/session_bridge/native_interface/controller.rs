@@ -2959,8 +2959,10 @@ fn synchronize(
     let annie_enabled = annie_cloud::enabled(world);
     // The appearance editor occupies the usual resting place. The local
     // answer and the comparison both make that space available again.
-    let edit_answer =
-        annie::answering_edit(world) && feature::edit_question(world, &owner, revision).is_some();
+    let edit_answer = annie::answering_edit(world)
+        && (feature::edit_question(world, &owner, revision).is_some()
+            || (sketch_mode
+                && crate::native_editor::size_question(world, &owner, revision).is_some()));
     let joint_answer = joint_open && annie::answering_joint(world);
     let zone_answer = zone_open
         && annie::answering_pick(world)

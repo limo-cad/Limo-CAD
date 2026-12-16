@@ -14,6 +14,12 @@ struct Notes {
     door_line: String,
     depth: String,
     unavailable: String,
+    current: String,
+    room: String,
+    touch: String,
+    crossed: String,
+    enough: String,
+    short: String,
     supports: String,
     overhang: String,
     door_hit: String,
@@ -41,6 +47,47 @@ static DEPTHS: LazyLock<Option<[[f64; 4]; 4]>> = LazyLock::new(|| {
         sample("Sample 4")?,
     ])
 });
+
+// Compare only the proposed Y span. The workbook supplies the limits,
+// not an inference about the purpose or orientation of the user's sketch.
+pub(super) fn current(world: &World) -> Option<String> {
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    let (_, crate::native_editor::SizeReading::Spans { after: [x, y], .. }) =
+        crate::native_editor::size_question(world, &doc.owner, doc.revision)?
+    else {
+        return None;
+    };
+    if x <= 0. || y <= 0. || x > 9999. || y > 9999. {
+        return None;
+    }
+    let label = measure::gate_number;
+    let gap = f64::from(NOTES.door) - y;
+    let short = f64::from(NOTES.book) - y;
+    let door = if gap.abs() <= 1e-7 {
+        NOTES.touch.clone()
+    } else {
+        (if gap > 0. {
+            &NOTES.room
+        } else {
+            &NOTES.crossed
+        })
+        .replace("{gap}", &label(gap.abs()))
+    };
+    let book = if short > 1e-7 {
+        NOTES.short.replace("{gap}", &label(short))
+    } else {
+        NOTES.enough.clone()
+    };
+    Some(
+        NOTES
+            .current
+            .replace("{x}", &label(x))
+            .replace("{y}", &label(y))
+            .replace("{door}", &door)
+            .replace("{book}", &book),
+    )
+}
 
 pub(super) fn paint(
     world: &mut World,

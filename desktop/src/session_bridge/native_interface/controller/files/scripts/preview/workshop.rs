@@ -1075,7 +1075,9 @@ fn read_step(
         && sheet(i)?.key == "A2f"
         && world.resource::<Library>().link.available(step, 0);
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
-    let contact = if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
+    let contact = if shelves && matches!(step, 1..=3) {
+        shelves::current(world)
+    } else if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
         super::super::super::super::print_intent::workshop_zone(world)
     } else if matches!(step, 1..=3) && h >= 262. && width >= 290. && sheet(i)?.key == "C3k" {
         super::super::super::super::print_intent::workshop_walls(world)
