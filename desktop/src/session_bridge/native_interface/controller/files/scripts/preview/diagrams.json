@@ -234,6 +234,21 @@
       "caption": "Top shows the smaller Y · Front stays the same"
     }
   },
+  "fixed_partner": {
+    "start": "Can the left tip rise on its own?",
+    "compare": "Trace the bar to the locked end",
+    "base": "M88 12V116M80 12H96M80 116H96M88 64H200M200 64h24v24h-24ZM205 64v-7a7 7 0 0 1 14 0v7",
+    "pick": "M82 64a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M94 64H200M65 68V38M57 46L65 38L73 46",
+    "result": "M82 38a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M94 38H206M206 38a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M240 68V38M232 46L240 38L248 46",
+    "caption": "Release the lock · Both tips rise",
+    "change": {
+      "base": "M60 99H260M60 91V107M260 91V107M148 43V99M136 20H160V43H136ZM141 20V16a7 7 0 0 1 14 0V20",
+      "pick": "M148 43V93M142 99a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M154 80H192M184 72L192 80L184 88",
+      "result": "M192 32V93M186 99a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M186 32a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M166 32H181M175 26L181 32L175 38",
+      "predict": "Can the lower tip move right?",
+      "caption": "Both tips would have to move right"
+    }
+  },
   "projection_use": {
     "start": "Two marks at 46 · Can either slide?",
     "compare": "Pull the joint toward the right end",

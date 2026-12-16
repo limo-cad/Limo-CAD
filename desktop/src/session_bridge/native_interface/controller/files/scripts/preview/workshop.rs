@@ -463,6 +463,8 @@ pub(super) fn choose(
     } else if previous.is_none() && choice != Choice::Contents(0) {
         return Err("Open the workbook first".into());
     }
+    let challenge = matches!(choice, Choice::Practice(key) if STEPS.contains_key(key))
+        && p.directory.practice_challenge();
     world.init_resource::<Library>();
     let next = match choice {
         Choice::Practice(key) => {
@@ -741,8 +743,8 @@ pub(super) fn choose(
         Choice::Sheet(_) | Choice::Guides | Choice::Practice(_)
     ) || matches!(next, Some(View::Contents(_)))
     {
-        library.step = None;
-        library.before_challenge = None;
+        library.step = challenge.then_some(4);
+        library.before_challenge = challenge.then_some(0);
         library.order = None;
         library.pad = 0;
         library.corners = Default::default();

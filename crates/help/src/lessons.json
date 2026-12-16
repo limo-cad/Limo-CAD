@@ -1080,13 +1080,13 @@
     "action.sketch_equal.result": "Inspect linked sizes",
     "step.sketch_equal.result": "Linked sizes",
     "sketch_fix_unfix.title": "Fix/UnFix",
-    "sketch_fix_unfix.summary": "Lock a circle's position and radius, then release that same geometry.",
+    "sketch_fix_unfix.summary": "A circle can look the same before and after you lock it. What could prove the difference?",
     "sketch_fix_unfix.example": "Lock a circle's position and radius, then release that same geometry.",
     "sketch_fix_unfix.instructions": [
-      "The R4 circle at (20,20) is unconstrained. Select its circular boundary.",
-      "Choose Fix/UnFix once to lock the circle at its current position and size.",
-      "The fixed snapshot shows fully defined geometry. Select the same circle and choose Fix/UnFix again.",
-      "The circle stays at its last position but is free to edit again; its Fix relationship has been removed."
+      "The free circle has radius 4 mm and center (20, 20). Select its rim. What should happen to the size if you fix the whole circle?",
+      "Choose Constrain → Fix/UnFix once. The center and radius must both stay put. Look for the lock.",
+      "The circle is fully defined. Select the same rim and choose Fix/UnFix again. Predict what will change in the drawing.",
+      "The lock disappears. The circle stays where it was. In a copy, try changing its size. If it still resists, check for a driving dimension."
     ],
     "sketch_fix_unfix.selection": "Locate the free circle",
     "action.sketch_fix_unfix.selection": "Locate the free circle",
