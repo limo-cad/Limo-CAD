@@ -506,13 +506,13 @@
     },
     "edit_block": {
       "title": "Does the new block fit your plan?",
-      "observation": "Only the trial has B{body}. Its faces are {x} mm apart in X, {y} in Y and {z} in Z along the part axes.",
-      "action": "Which pair of faces did you want to move?"
+      "observation": "The trial adds B{body}. Along the part axes I get X {x}, Y {y} and Z {z} in millimeters.",
+      "action": "Which size matters for your part?"
     },
     "edit_block_side": {
       "title": "What could the top view hide?",
-      "observation": "A different height can leave the same outline. Two bodies can still be the wrong sizes.",
-      "action": "Switch between Original solid and Trial solid. Look from the side."
+      "observation": "In the part’s XY plane, the block spans {x} by {y} mm. Where did the {z} mm go?",
+      "action": "Close this answer. Look along Y. Which two sizes can you see?"
     },
     "edit_block_check": {
       "title": "What else must stay right?",

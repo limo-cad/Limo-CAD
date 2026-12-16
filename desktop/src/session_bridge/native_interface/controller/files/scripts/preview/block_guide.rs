@@ -20,7 +20,7 @@ static NOTES: LazyLock<Notes> = LazyLock::new(|| {
 
 pub(super) struct Guide {
     pub question: &'static str,
-    pub instruction: &'static str,
+    pub instruction: String,
     pub caption: String,
     spans: [f32; 3],
     page: usize,
@@ -45,15 +45,21 @@ impl Guide {
             return None;
         }
         let page = if step == 3 { back } else { step };
-        let [x, y, z] = spans.map(trial_number);
+        let half = spans[if page >= 4 { 1 } else { 2 }] / 2.;
+        let shown = trial_number(half);
+        let value = if shown.parse::<f64>().is_ok_and(|n| (n - half).abs() < 1e-9) {
+            shown
+        } else {
+            format!("about {shown}")
+        };
         Some(Self {
             question: if page >= 4 {
                 &NOTES.change
             } else {
                 &NOTES.question
             },
-            instruction: &NOTES.steps[step],
-            caption: format!("Trial B{body} · mm   X {x}   Y {y}   Z {z}"),
+            instruction: NOTES.steps[step].replace("{half}", &value),
+            caption: format!("Left · Trial B{body}      Right · What if?"),
             spans: spans.map(|n| n as f32),
             page,
         })

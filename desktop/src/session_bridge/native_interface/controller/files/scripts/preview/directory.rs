@@ -1372,7 +1372,7 @@ pub(super) fn paint(
             .or(local);
         let local = block
             .as_ref()
-            .map(|view| view.instruction.to_owned())
+            .map(|view| view.instruction.clone())
             .or(local);
         let local = coupon
             .as_ref()
