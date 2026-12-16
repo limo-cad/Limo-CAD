@@ -13,6 +13,9 @@ struct DraftText {
 #[derive(Deserialize)]
 struct Book {
     plan: super::super::annie_tutor::Card,
+    travel: super::super::annie_tutor::Card,
+    move_hole: DraftText,
+    change_stop: DraftText,
     bar: DraftText,
     corner: DraftText,
 }
@@ -28,6 +31,14 @@ static BOOK: LazyLock<Book> = LazyLock::new(|| {
 pub(in super::super) struct Plan {
     span: f64,
     bore: f64,
+    travel: Option<Travel>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct Travel {
+    new_span: f64,
+    degrees: u16,
+    stop: u16,
 }
 
 impl Plan {
@@ -35,18 +46,59 @@ impl Plan {
         // The short arm needs room for two bores and the web between them.
         (4.0..=500.).contains(&span).then_some(Self {
             span,
+            travel: None,
             bore: if span >= 12. { 3. } else { 1. },
         })
     }
 
+    /// Offer both choices only when each proposed dimension still meets
+    /// the real limits after rounding. A stop is a condition on the turn.
+    pub(in super::super) fn for_travel(check: &super::super::measure::TravelCheck) -> Option<Self> {
+        let stop = check.stop?;
+        let degrees = check.degrees;
+        let [lo, hi] = check.limits_mm;
+        let radians = f64::from(degrees).to_radians();
+        let new_span = (((lo + hi) / 2.) / radians * 100.).round() / 100.;
+        let span = (check.radius_mm * 1e6).round() / 1e6;
+        if (span - check.radius_mm).abs() > 1e-8
+            || new_span == span
+            || !(lo..=hi).contains(&(new_span * radians))
+            || !(lo..=hi).contains(&(span * f64::from(stop).to_radians()))
+        {
+            return None;
+        }
+        let mut plan = Self::new(span)?;
+        plan.bore = plan.bore.min(Self::new(new_span)?.bore);
+        plan.travel = Some(Travel {
+            new_span,
+            degrees,
+            stop,
+        });
+        Some(plan)
+    }
+
     fn fill(self, line: &str) -> String {
         use super::super::annie_tutor::mm;
-        line.replace("{span}", &mm(self.span))
+        let mut text = line.to_owned();
+        if let Some(t) = self.travel {
+            let arc = |r: f64, d: u16| format!("{:.3}", r * f64::from(d).to_radians());
+            text = text
+                .replace("{short}", &mm(t.new_span))
+                .replace("{turn}", &t.degrees.to_string())
+                .replace("{stop}", &t.stop.to_string())
+                .replace("{bar_arc}", &arc(t.new_span, t.degrees))
+                .replace("{crank_arc}", &arc(self.span, t.stop));
+        }
+        text.replace("{span}", &mm(self.span))
             .replace("{arm}", &mm(self.span / 2.))
             .replace("{bore}", &mm(self.bore))
     }
     pub(in super::super) fn question(self) -> super::super::annie::Finding {
-        let c = &BOOK.plan;
+        let c = if self.travel.is_some() {
+            &BOOK.travel
+        } else {
+            &BOOK.plan
+        };
         super::super::annie::Finding {
             title: c.title.clone(),
             observation: self.fill(&c.observation),
@@ -59,11 +111,15 @@ impl Plan {
     fn build(self, corner: bool) -> Result<Arc<Idea>, String> {
         let width = 3. * self.bore;
         let depth = if self.bore == 1. { 1. } else { 2. };
-        let length = self.span + width;
+        let spacing = match self.travel {
+            Some(t) if !corner => t.new_span,
+            _ => self.span,
+        };
+        let length = spacing + width;
         let arm = if corner { self.span / 2. } else { 0. };
         let engine = plate_stock(length, width, depth)?;
         let pivot = width / 2.;
-        let mut holes = vec![[pivot, pivot], [pivot + self.span, pivot]];
+        let mut holes = vec![[pivot, pivot], [pivot + spacing, pivot]];
         if corner {
             let stock = engine.solid_scene_snapshot().bodies[0].id;
             call(
@@ -109,12 +165,17 @@ impl Plan {
         {
             return Err("Check outline and through holes".into());
         }
-        let text = if corner { &BOOK.corner } else { &BOOK.bar };
+        let text = match (self.travel.is_some(), corner) {
+            (true, true) => &BOOK.change_stop,
+            (true, false) => &BOOK.move_hole,
+            (false, true) => &BOOK.corner,
+            (false, false) => &BOOK.bar,
+        };
         finish(
             engine,
             &text.name,
             self.fill(&text.observation),
-            &text.action,
+            &self.fill(&text.action),
         )
         .map(Arc::new)
     }

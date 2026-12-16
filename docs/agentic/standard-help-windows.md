@@ -348,6 +348,10 @@ Open **Find a tool → Check an arc travel target**. Try a copy of [BellCrank](.
 3. **If the holes must stay**, try **Keep holes · Try 71°**. Look at both paths. Hole 2 now travels about 15.490 mm. Choose **Hole 2 ↔** and check the right end against its own requirement of 39 to 40 mm. It only travels about 30.980 mm. **Restore 90°** brings the right end back into range. **Back** keeps the displayed turn. No features or joint limits change.
 4. For a close call, return to the upper flag at 90°. Check a minimum of 19.635 mm and a maximum of 20 mm. The three-place reading looks equal to the minimum. The unrounded arc falls short by about 0.000046 mm. This is a calculation on the model. It gives no assurance about manufacturing accuracy or collisions.
 
+**Choose a travel design.** With the upper flag still outside the 15–16 mm range at 90°, turn Annie on and choose **Ask here → Plan arms → Build both**. Save **Keep the turn** and **Keep the spacing** separately. These are new lever studies. The first puts a hole 9.87 mm from the pivot. The second uses a 12.5 mm arm, a proposed 71° turn and an extra hole for a drive pin. The stop itself is up to the designer. Recheck both right-hand centers in Measure. A hole can follow the right arc and still miss the original mounting pin. Check the other arm before choosing.
+
+The option needs a missed target, a working whole-degree stop and two constructible layouts. The proposed spacing is rounded to hundredths of a millimeter and each travel is checked again against the original limits. Only spacings from 4 to 500 mm are offered. Changing the limits or mark dismisses the old plan.
+
 **Try** only offers a whole degree from 1 to 360 whose calculated arc meets both limits. A fractional angle might work even when none is offered. Changing a limit retires the earlier advice. **Check** compares again. A passing arc needs separate checks for wall thickness, range of motion and clearance along the path.
 
 ## Does a through cut leave a floor?

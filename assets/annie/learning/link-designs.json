@@ -4,6 +4,21 @@
     "observation": "Your points are {span} mm apart. I can use that as the spacing between two holes.",
     "action": "Try a straight bar and a bell crank with a {arm} mm side arm. I suggest Ø{bore}\u00a0mm holes. Check fit and room to turn separately."
   },
+  "travel": {
+    "title": "Which setting can change?",
+    "observation": "Keep {turn}° and set the hole spacing to {short} mm. Or keep {span} mm and turn {stop}°. Both arcs meet your limits.",
+    "action": "Try a bar and an L with Ø{bore} mm holes. The L has a spare arm. You’d still need a stop."
+  },
+  "move_hole": {
+    "name": "Keep the turn",
+    "observation": "Try {turn}° about the left hole. The right center is {short} mm away. Its arc is about {bar_arc} mm.",
+    "action": "Use Measure → Circular rims. Pick left then right. Try Turn. Does the new spacing still fit the pins?"
+  },
+  "change_stop": {
+    "name": "Keep the spacing",
+    "observation": "Pivot at the elbow. The right center is {span} mm away. At {stop}° it travels about {crank_arc} mm.",
+    "action": "The upper hole is for a drive pin. Try Turn with all three centers. Check room for both arms. The stop is a proposal."
+  },
   "bar": {
     "name": "Straight link",
     "observation": "One bar with two Ø{bore} mm through holes, {span} mm between centers. I checked both ends of each hole.",
