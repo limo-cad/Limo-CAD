@@ -4011,7 +4011,7 @@ fn check_file_menu(t: &mut Trial) {
         .flat_map(|s| s["controls"].as_array().into_iter().flatten())
         .filter(|c| c["surface"] == "file-menu" && c["role"] == "menuitem")
         .collect();
-    assert_eq!(rows.len(), 19);
+    assert_eq!(rows.len(), 21);
     for row in rows {
         let b = &row["bounds"];
         for (axis, dimension) in [("x", "width"), ("y", "height")] {

@@ -177,6 +177,7 @@
     "unsaved": "Cambios sin guardar",
     "saved": "Guardado",
     "openDocuments": "Documentos abiertos",
+    "noFileYet": "Sin archivo",
     "errorTitle": "Error en la operación de archivo",
     "noOpenProject": "Cree o abra un diseño antes de guardar.",
     "finishBeforeSave": "Finalice el croquis activo antes de guardar el proyecto.",

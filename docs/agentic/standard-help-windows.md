@@ -6,6 +6,12 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Find the working tab before saving
+
+With two or more designs open, click the number beside **+** for **Open documents**. Look for the project name, filename and save state. Choose the entry to see its Browser and Design History. If you are editing a sketch or feature, finish or cancel the edit first. On a focused tab, Left and Right move one document at a time.
+
+Try a working part with an unsaved edit, a Trial from **Duplicate current** and a Copy from **Open saved copy**. Starting from Copy, **Previous document** can take you to Trial even when the working part is hidden. Check which part changed before saving. Two identical project names can lead to different files. Use a fresh name for a copy with no file.
+
 ## Find an editable example
 
 Choose **Scripts → Browse examples** and search by a part, an operation or a task. Try `raise a part`, `round corners` or `construction_plane_offset`. The matches include tools the example uses along the way. Open a result to inspect its source. Run in new design is a separate decision. Return to Browse examples to pick a different match or Clear the filter. From B5h choose **Read steps → New problem → Foot script** to jump straight to the raised foot. On **See answer**, try each shelf. A third editable copy appears when neither original reaches the shelf without crossing it.
