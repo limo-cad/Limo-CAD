@@ -80,6 +80,7 @@ enum Cue {
 struct Book {
     cupboard: Vec<String>,
     book_depth: Vec<String>,
+    shelf: BTreeMap<String, String>,
     coupon: Vec<String>,
     cover_step: Vec<String>,
     slider: Vec<String>,
@@ -138,6 +139,9 @@ pub(super) fn parse(input: &str) -> Query {
     if input.chars().any(char::is_numeric) {
         let lower = input.trim().to_lowercase();
         let sentence = lower.trim_end_matches(['?', '!', '.']);
+        if let Some(query) = intent::shelf_question(sentence) {
+            return query;
+        }
         for (category, patterns) in [
             (Size::Cupboard, &BOOK.cupboard),
             (Size::Book, &BOOK.book_depth),
@@ -598,6 +602,12 @@ impl Answers {
                 .block
                 .map(|b| b.answer(Some(n)))
                 .unwrap_or_else(|| simple("need_block")),
+            Query::Shelf(order) => self
+                .study
+                .block
+                .map(|b| b.shelf(order))
+                .unwrap_or_else(|| simple("need_block")),
+            Query::Lesson("shelf_order") => simple("shelf_order"),
             Query::Size(Size::Book, needed) => self
                 .study
                 .block
@@ -717,6 +727,7 @@ impl Answers {
     }
     pub(super) fn aside(&self, topic: Topic, q: Query) -> Option<Response> {
         match topic {
+            Topic::Write if self.study.block.is_some() => Some(simple("write_board")),
             Topic::Write => Some(simple("write")),
             Topic::Reply => Some(self.reply(q)),
             _ => None,

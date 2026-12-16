@@ -48,6 +48,22 @@ Ask again after the second edit. If a number replaced the side rule,
 undo and check that it reads 50 - d1. Which shelf could you use if
 a little book overhang were allowed? Would the book touch the door?
 
+The narrow case
+Try a new order. This case has no hooks. You can turn the shelf before
+putting it in. Allow the book 22 mm from the back and stop short of the
+door at 26 mm. Now you have just 19 mm across.
+On Sample 1, try a 20 mm front. Choose Try size > ? > Test a shelf.
+Point along the edge you want as depth. Choose Compare, then Narrow case.
+What would you change? Could paint make a difference?
+On Sample 4, make the same change. Which rule helps with this job?
+Pick a finished plain board in the Browser and Ask here on each copy.
+    Book 22 mm, door 26 mm, width 19 mm
+Try a different order before looking at anyone else's answer.
+    Book 18 mm, door 21 mm, width 26 mm
+Could a turn save the untrimmed board? Check both spans in Measure.
+My first idea ______________________ What I measured __________________
+What I would change ________________ My next check ____________________
+
 Bring in the door
 Open Would you send it.pdf or choose B2c in Annie's workshop.
 Open CupboardA and CupboardB on separate tabs. Each has two solids.

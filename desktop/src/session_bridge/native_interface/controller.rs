@@ -48,6 +48,7 @@ pub(crate) mod presentation;
 pub(crate) mod print_intent;
 mod retention;
 pub(crate) mod section_review;
+mod shelf;
 pub(crate) mod six_dof;
 pub(crate) mod workbench;
 pub(crate) mod worker;

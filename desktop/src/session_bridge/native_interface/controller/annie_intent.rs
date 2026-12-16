@@ -4,7 +4,34 @@ use super::*;
 use limo_cad_session_publication::annie::finding::{unmeasured_rectangle, workshop_width_profile};
 use limo_cad_solid::BodyDto;
 
+use crate::session_bridge::native_interface::controller::shelf::{Fit, Order};
 const EPS: f64 = 1e-6;
+
+// Keep each limit attached to its own label and unit. Never promote a
+// partial request into approval of a smaller set of requirements.
+pub(super) fn shelf_question(text: &str) -> Option<Query> {
+    let text = text.strip_prefix("shelf ").unwrap_or(text);
+    if !text.starts_with("book ") || (!text.contains(',') && !text.contains("door")) {
+        return None;
+    }
+    let parts = text.split(',').map(str::trim).collect::<Vec<_>>();
+    let read = |s: &str, prefix: &str| {
+        annie_tutor::magnitude(s.strip_prefix(prefix)?.strip_suffix("mm")?.trim())
+    };
+    let order = || {
+        let (book, door, width) = match parts.as_slice() {
+            [b, d] => (*b, *d, None),
+            [b, d, w] => (*b, *d, Some(read(w, "width ")?)),
+            _ => return None,
+        };
+        Some(Query::Shelf(Order {
+            book: read(book, "book ")?,
+            door: read(door, "door ")?,
+            width,
+        }))
+    };
+    Some(order().unwrap_or(Query::Lesson("shelf_order")))
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Rule {
@@ -291,6 +318,55 @@ impl Block {
                 ("{d}", mm(self.depth)),
                 ("{room}", mm(room)),
                 ("{gap}", mm(gap.abs())),
+            ],
+        )
+    }
+    pub(super) fn shelf(self, order: Order) -> Response {
+        let n = measure::gate_number;
+        let describe = |depth: f64, across: f64| {
+            let fit = order.test(depth, across);
+            let (reason, delta) = match fit {
+                Fit::Short(v) => ("board_short", v),
+                Fit::Touch => ("board_touch", 0.),
+                Fit::Past(v) => ("board_hits", v),
+                Fit::Wide(v) => ("board_wide", v),
+                Fit::Flush => ("board_flush", 0.),
+                Fit::Clear(v) => ("board_room", v),
+            };
+            (
+                matches!(fit, Fit::Clear(_) | Fit::Flush),
+                BOOK.shelf[reason].replace("{gap}", &n(delta)),
+            )
+        };
+        let (x, across) = describe(self.width, self.depth);
+        let (y, along) = describe(self.depth, self.width);
+        let key = if order.book >= order.door {
+            "board_impossible"
+        } else {
+            match (x, y) {
+                (true, true) => "board_either",
+                (false, false) => "board_retry",
+                _ => "board_one",
+            }
+        };
+        card(
+            key,
+            Some(self.id),
+            &[
+                (
+                    "{scope}",
+                    match order.width {
+                        Some(w) => BOOK.shelf["case"].replace("{width}", &n(w)),
+                        None => BOOK.shelf["depth"].clone(),
+                    },
+                ),
+                ("{x}", n(self.width)),
+                ("{y}", n(self.depth)),
+                ("{first}", across),
+                ("{second}", along),
+                ("{book}", n(order.book)),
+                ("{door}", n(order.door)),
+                ("{axis}", if x { "X".into() } else { "Y".into() }),
             ],
         )
     }
