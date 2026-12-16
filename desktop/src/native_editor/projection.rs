@@ -65,6 +65,13 @@ struct Usage {
     entity: u64,
     position: Option<[f64; 2]>,
     end_distances_mm: Option<[f64; 2]>,
+    aligned_with_fixed: Option<Alignment>,
+}
+
+#[derive(Clone, Deserialize)]
+struct Alignment {
+    point: u64,
+    coordinate: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -84,6 +91,7 @@ pub(crate) enum LinkReading {
         point: u64,
         midpoint: bool,
         ends: Option<[f64; 2]>,
+        fixed: Option<(u64, bool)>,
     },
 }
 
@@ -106,6 +114,10 @@ pub(crate) fn question(
                 point: usage.entity,
                 midpoint: usage.relation == "midpoint",
                 ends: usage.end_distances_mm,
+                fixed: usage
+                    .aligned_with_fixed
+                    .as_ref()
+                    .map(|a| (a.point, a.coordinate == "y")),
             }
         }
         Some(_) => LinkReading::Dimension,
@@ -483,11 +495,15 @@ pub(super) fn synchronize(
                     .position
                     .map(|[x, y]| format!(" · ({}, {}) mm", n(x), n(y)))
                     .unwrap_or_default();
-                let reason = tr(if item.error.is_some() {
-                    "projection.brokenInUse"
+                let reason = if item.error.is_some() {
+                    tr("projection.brokenInUse")
+                } else if let Some(a) = &usage.aligned_with_fixed {
+                    tr("projection.held")
+                        .replace("{point}", &a.point.to_string())
+                        .replace("{axis}", &a.coordinate.to_ascii_uppercase())
                 } else {
-                    "projection.inUse"
-                });
+                    tr("projection.inUse")
+                };
                 let reason = reason.replace("{count}", &item.constraint_count.to_string());
                 let ends = usage
                     .end_distances_mm

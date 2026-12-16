@@ -1,5 +1,6 @@
 {
   "projection": {
+    "held": "{count} direct · Shares {axis} with fixed point #{point}",
     "ends": "To ends",
     "help": "Help with projected sketch links",
     "peek": "View sketch",

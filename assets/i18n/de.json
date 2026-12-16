@@ -1,5 +1,6 @@
 {
   "projection": {
+    "held": "{count} direkt · Gleiches {axis} wie Fixpunkt #{point}",
     "ends": "Zu den Enden",
     "help": "Hilfe zu projizierten Skizzenkurven",
     "peek": "Skizze zeigen",

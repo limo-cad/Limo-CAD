@@ -344,6 +344,12 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **A different order.** A sliding stop must touch the rail at 50 today and 42 tomorrow. Before offering a hint ask for a rule, two positions and one impossible move. On edge can reach both. At 42 the distances switch to 2 and 10. Neither relation permits (42, 1) on this rail. For a stretch, move the right end on paper from 52 to 56. A midpoint would follow to 48. A mark fixed at 46 would fail. Ask whether the real stop also needs a way to lock after it slides.
 
+**Try a different part without help.** In Read steps, skip straight to New problem and open [Kite](../../../../examples/annie/Kite.limo) before choosing See answer. A stop at the side of a mount needs to go up 10 mm. Keep the bar level and its left end touching the side. Ask for a prediction, then edit Side stop. “It looks like the middle. What else could be holding it?” Have one partner play the mount. The other holds a pencil sideways with its left tip on the mount. Hold the right end still. Can the left tip go up without tilting the pencil?
+
+**Partner key.** On this copy the 40 mm rail runs upward. The contact starts at (60, 20) mm. A second rule keeps the bar horizontal. Its far end at (72, 20) is fixed. Those two conditions keep both ends at the same height, even though the contact uses On edge. If the right end is a real mounting point, question the order. A pivoting arm could be a better proposal if the bar may tilt. Removing the projection would give up contact.
+
+**After the attempt.** Try releasing only the far point on a copy. Aim at (60, 30). Look for 30 and 10 mm to the ends, the far point at (72, 30) and the same drilled body. [Flag](../../../../examples/annie/Flag.limo) is one saved result. It shows a position that still permits sliding. To make a permanent 30 mm stop you would need a rule that keeps it there. A movable guide mark has not tested a physical mechanism.
+
 Record the first prediction and the evidence that changed it. Keep a demonstration and a coached attempt separate. Count transfer only for an unprompted choice and explanation on the new order before the reveal.
 
 ### B5j
