@@ -151,6 +151,8 @@
     "cancel": "取消",
     "discard": "不保存",
     "saveAs": "另存为…",
+    "savedCopy": "打开已保存的副本",
+    "savedCopyName": "副本",
     "rename": "重命名项目…",
     "renamePrompt": "项目名称",
     "renameHint": "双击重命名项目",

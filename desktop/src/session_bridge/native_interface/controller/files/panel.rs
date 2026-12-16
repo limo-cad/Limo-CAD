@@ -18,7 +18,7 @@ struct FileMenuLayout {
 
 impl FileMenuLayout {
     const BREAK: usize = 10;
-    const COUNT: usize = 19;
+    const COUNT: usize = 20;
     const GUTTER: f32 = 12.;
 
     fn new(width: f32, height: f32) -> Self {
@@ -874,6 +874,13 @@ pub(crate) fn synchronize(
                     false,
                 ),
                 (
+                    "file.savedCopy",
+                    FileCommand::OpenSavedCopy,
+                    Icon::FolderOpen,
+                    String::new(),
+                    !tabs.iter().any(|tab| tab.active && tab.path.is_some()),
+                ),
+                (
                     "file.importStep",
                     FileCommand::ImportStep,
                     Icon::Import,
@@ -979,7 +986,7 @@ pub(crate) fn synchronize(
                     x += column + FileMenuLayout::GUTTER;
                     y = 33.;
                 }
-                if matches!(i, 5 | 6 | 12 | 16) {
+                if matches!(i, 6 | 7 | 13 | 17) {
                     state.chrome.panel(
                         world,
                         camera,

@@ -48,6 +48,7 @@ pub(crate) enum FileCommand {
     DismissMenu,
     New,
     Open,
+    OpenSavedCopy,
     Save,
     SaveAs,
     Rename,
@@ -1061,6 +1062,7 @@ fn execute(
         &command,
         FileCommand::New
             | FileCommand::Open
+            | FileCommand::OpenSavedCopy
             | FileCommand::Save
             | FileCommand::SaveAs
             | FileCommand::Close
@@ -1206,6 +1208,7 @@ fn execute(
             )
         }
         FileCommand::Open => choose_path(world, handle, services, receipt, false, None),
+        FileCommand::OpenSavedCopy => open_saved_copy(world, services, receipt),
         FileCommand::Save | FileCommand::SaveAs => {
             let path = if matches!(command, FileCommand::Save) {
                 tabs(world, services, owner)?
@@ -1497,6 +1500,79 @@ fn transition(
         },
     )
 }
+
+/// The archive cache also prepares pending saves. Read the actual file so
+/// a failed write cannot masquerade as a previous successful save.
+fn open_saved_copy(
+    world: &mut World,
+    services: &NativeServices,
+    receipt: DocumentReceipt,
+) -> Result<Value, String> {
+    workbench::drawing_editor::guard_document_switch(world, &receipt.owner)?;
+    let path = tabs(world, services, &receipt.owner)?
+        .into_iter()
+        .find(|t| t.active && t.owner == receipt.owner)
+        .and_then(|t| t.path)
+        .ok_or("Use Save As to give this tab its own file first.")?;
+    let locale = crate::native_viewport::localization::locale(world);
+    let prefix = crate::app_preferences::locale::translate(locale, "file.savedCopyName").to_owned();
+    let workspace = world.resource::<Files>().workspace.clone();
+    remember_view(world, &receipt.owner);
+    worker::enqueue_transaction(
+        world,
+        "open_saved_copy".into(),
+        move |services, guard| {
+            guard.validate()?;
+            let read = || -> Result<_, String> {
+                let bytes =
+                    limo_cad_project_file::read_binary_file(&path).map_err(|e| e.to_string())?;
+                let archive = limo_cad_project_file::ProjectArchive::decode(bytes)
+                    .map_err(|e| e.to_string())?;
+                let prepared = AppState::new();
+                let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
+                crate::session_bridge::parse_engine_envelope(
+                    prepared.project_load_snapshot(&snapshot),
+                )?;
+                let title = prepared.document_name();
+                let name = format!("{prefix} · {}", title.chars().take(72).collect::<String>());
+                super::annie_creative::call(
+                    &prepared,
+                    "cad_set_document_name",
+                    json!({"name":name}),
+                )?;
+                Ok((archive, prepared))
+            };
+            let (archive, prepared) = read().map_err(|e| {
+                format!("Could not open a copy. Keep this tab open and use Save As with a new name. {e}")
+            })?;
+            let opened = workspace
+                .lock()
+                .map_err(|_| "Document workspace lock poisoned")?
+                .open_saved_copy_guarded(
+                    &services.bridge,
+                    &services.engine,
+                    &receipt,
+                    (&path, archive),
+                    &prepared,
+                    || guard.validate(),
+                )?;
+            Ok(NativeMutationResult {
+                context: opened.owner,
+                engine_revision: opened.revision,
+                value: json!({"saved_copy":true}),
+            })
+        },
+        |world, services, result| {
+            Ok(finish_document_transition(
+                world,
+                services,
+                "open_saved_copy",
+                result?,
+            ))
+        },
+    )
+}
+
 fn save(
     world: &mut World,
     receipt: DocumentReceipt,
@@ -1860,6 +1936,12 @@ pub(super) fn request(
             io::export(world, receipt, intent, path, ui["overwrite"] == true)
         }
         "new" => execute(world, handle, services, owner, FileCommand::New),
+        "open_saved_copy" => {
+            if !ui["path"].is_null() || ui["discard_changes"] == true || ui["overwrite"] == true {
+                return Err("Open saved copy reads the active tab's file. Omit path, discard_changes and overwrite.".into());
+            }
+            execute(world, handle, services, owner, FileCommand::OpenSavedCopy)
+        }
         "close" => execute(world, handle, services, owner, FileCommand::Close),
         "rename" => {
             let name = ui["name"].as_str().unwrap_or("").trim();

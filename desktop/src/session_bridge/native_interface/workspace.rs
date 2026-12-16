@@ -341,6 +341,33 @@ impl DocumentWorkspace {
         Ok(receipt)
     }
 
+    /// Give the other tab its own archive for Save As, including attachments.
+    /// The file path belongs to the source tab alone.
+    pub(crate) fn open_saved_copy_guarded(
+        &mut self,
+        bridge: &SessionBridgeState,
+        engine: &AppState,
+        expected: &DocumentReceipt,
+        (path, archive): (&Path, ProjectArchive),
+        prepared: &AppState,
+        validate: impl FnOnce() -> Result<(), String>,
+    ) -> Result<DocumentReceipt, String> {
+        let tab = self
+            .tabs
+            .iter()
+            .find(|t| t.owner == expected.owner)
+            .ok_or("Return to the source tab.")?;
+        if tab.path.as_deref() != Some(path) || tab.saving.upgrade().is_some() {
+            return Err("The save destination changed. Let the save finish and choose Open saved copy again.".into());
+        }
+        let opened = self.open_idea_guarded(bridge, engine, expected, prepared, validate)?;
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.owner == opened.owner) {
+            tab.archive = Some(Arc::new(Mutex::new(archive)));
+            tab.path = None;
+        }
+        Ok(opened)
+    }
+
     pub(crate) fn activate_guarded(
         &mut self,
         bridge: &SessionBridgeState,

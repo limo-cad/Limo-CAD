@@ -151,6 +151,8 @@
     "cancel": "Abbrechen",
     "discard": "Nicht speichern",
     "saveAs": "Speichern unter…",
+    "savedCopy": "Gespeicherte Kopie öffnen",
+    "savedCopyName": "Kopie",
     "rename": "Projekt umbenennen…",
     "renamePrompt": "Projektname",
     "renameHint": "Doppelklicken, um das Projekt umzubenennen",
