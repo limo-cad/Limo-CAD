@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 mod annotations;
 mod blend;
 mod card;
+mod coupon_guide;
 mod diagrams;
 mod directory;
 mod feature;

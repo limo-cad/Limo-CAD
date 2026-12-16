@@ -343,6 +343,14 @@
     "WheelPage has an outside radius of 6.00 ±0.03 mm. A new offer says Ø12.00 ±0.03. Which takes a wheel 12.05 mm across? Predict, then check the outside rim.",
     "The first takes 11.94 to 12.06 mm. The offer takes 11.97 to 12.03. Only the first accepts 12.05. To match it, use Ø12.00 ±0.06. Would you want a tighter rule?"
   ],
+  "C3p": [
+    "A 6.1 mm pin clears the middle hole. Does it clear all three? Point to the one most likely to stick. Or use your hands as the two walls.",
+    "In FitCoupon measure the inside rim. Choose Pin gap. Try a 6 mm pin. Hole ±0.2, pin ±0.1 mm. Check gaps. Open the book beside Pin gap.",
+    "Keep the biggest pin for every hole. In LimitStrip look down from Top. Compare each hole with 6.1 mm. What can a gap of zero tell us?",
+    "The small hole just touches. The others have 0.2 and 0.4 mm total space. Now try LimitSquare. Which fits a 22 mm square tray?",
+    "Try LargerBore with the same pin and both tolerances. Does the biggest pin still touch? What would you change to make it touch again?",
+    "6.4 minus 6.1 leaves 0.3 mm. Try hole ±0.5 mm for contact at the small end. Do you want that much room at the other end? Check both."
+  ],
   "C3n": [
     "Point to a guide that will take A with its arrow up. How could you show me if you disagree? Try the paper pins or make an oval with your hands.",
     "On FitCoupon, measure the inside rim. In Pin gap try 6 mm and zero tolerances. Check gaps → Swaps → Try a rule → Try ovals. Shorten each by 1 mm.",

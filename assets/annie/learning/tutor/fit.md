@@ -364,6 +364,14 @@ Record a demonstration, a prompted attempt and an independent first explanation 
 
 **Record the help.** On R1 distinguish watching Show me, a supported match and a new order decided without a clue. If the result was visible, use another tray and ask for a reason before showing the designs. If an adult supervises a physical trial, record the draft and hole, pin size, material, printer, setup, orientation and actual result. Keep the same pin and process for the next trial. Stop at resistance. A blank result stays unknown.
 
+## C3p
+
+[Keep the same pin](../output/pdf/keep-the-same-pin.pdf) follows C3i. Use [LimitStrip](../../../../examples/annie/print/LimitStrip.limo) and [LimitSquare](../../../../examples/annie/print/LimitSquare.limo). These two studies came from the same Pin gap reading on FitCoupon. Their hole centers form a line or a triangle. Both pieces are 4 mm thick. They compare diameters, so neither tests the full 8 mm length of the guide. What might a short hole let a tilted pin do?
+
+**Disagree.** “The middle has a gap, so all three will slide.” Turn two hands into the walls, move a finger between them or point. Keep one 6.1 mm pin for every hole. If the learner picks the biggest hole first, ask what that pass would tell them about the smallest. If someone uses the loosest gap on screen, check which pin gave that answer.
+
+**Show me.** In Top, LimitStrip goes from 6.1 to 6.3 to 6.5 mm. The first just touches. The next gaps are 0.2 and 0.4 mm across. In LimitSquare find the largest at the top. With edges aligned the strip fits 32 × 12 mm and the square fits 22 × 22 mm. Halving the hole tolerance gives total spaces of 0.1, 0.2 and 0.3 mm for that same pin. Both ends move. The middle stays put.
+
 ### Bring your own limits
 
 After the tray choice, try **Help → Find a tool → Test holes at your limits**. Keep the same pin across a row. A partner can point to a hole or use two fingers as the walls. “I think a little space in the middle means every pair will slide. Will you try to change my mind?” Accept a different prediction. Ask what they kept still. If they move both parts at once, offer the largest pin first, then point to the smallest opening.

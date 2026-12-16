@@ -398,6 +398,22 @@ pub(crate) struct FitRange {
     pub hole_trial: bool,
 }
 
+impl FitRange {
+    /// The loose pair in Measure uses the smallest pin. For a coupon,
+    /// hold the largest pin fixed while changing only the opening.
+    pub(crate) fn coupon_rows(self, half_tolerance: bool) -> [[f64; 2]; 3] {
+        let center = self.nominal_hole;
+        [self.tight[0], center, self.loose[0]].map(|limit| {
+            let hole = if half_tolerance {
+                center + 0.5 * (limit - center)
+            } else {
+                limit
+            };
+            [hole, difference(hole, self.tight[1])]
+        })
+    }
+}
+
 /// Carry a checked size rule into a private rebuild. Each read uses the
 /// rebuilt wall, never a typed feature diameter or a reused edge ID.
 #[derive(Clone, Copy)]
@@ -620,6 +636,8 @@ impl Study {
             id
         } else if self.two() {
             "measure_two_pins"
+        } else if self.fit_range().is_some_and(|r| r.tight[0] < r.loose[0]) {
+            "print_limit_coupon"
         } else {
             "measure_rim"
         }

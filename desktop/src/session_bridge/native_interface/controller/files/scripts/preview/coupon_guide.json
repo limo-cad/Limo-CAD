@@ -1,0 +1,14 @@
+{
+  "question": "Could the largest pin clear the whole set? Keep the pin fixed as you move from the smallest hole to the largest.",
+  "change": "Halve the hole tolerance. Keep the center size and the largest pin. Which gaps change?",
+  "steps": [
+    "These are your three hole sizes. Point to any that might catch the pin. Which would you test first?",
+    "Read the first row. Subtract pin width from hole width. A minus means overlap. Zero means contact. Predict the other two.",
+    "Loosest in Measure uses the smallest pin. We kept the biggest. Compare the last gap with Loosest. Does the pin size vary?",
+    "Start with the smallest hole. Subtract the pin width. The ≈ sign marks a rounded value. We check the full sizes.",
+    "Try half the hole tolerance. Which end gained room? Predict both before comparing. The part stays put."
+  ],
+  "contact": "The small hole just touches. Try a smaller pin or change the hole size. Check both limits before deciding.",
+  "overlap": "The small hole is still too tight. Would changing the center size help? Check the large end for wobble too.",
+  "clear": "All three leave room in CAD. Is there too much at the large end? Close Help to try another rule. Check real prints with an adult."
+}
