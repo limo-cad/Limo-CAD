@@ -33,13 +33,33 @@ pub(crate) enum Command {
     ToggleView,
     Compare(reading::Action),
     TraceBody(BodyId),
+    Recheck,
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
     BodyPage(bool),
 }
+pub(super) struct EndTrace {
+    pub line: String,
+    pub axis: &'static str,
+    pub hit: bool,
+}
+
+// Retain the question across a History edit, never a measured answer.
+struct Recheck {
+    ids: [BodyId; 2],
+    line: SectionReviewRequest,
+}
+impl Recheck {
+    fn available(&self, bodies: &[(u64, String)]) -> bool {
+        self.ids
+            .iter()
+            .all(|id| bodies.iter().any(|(key, _)| *key == id.0))
+    }
+}
 #[derive(Resource, Default)]
 struct State {
+    recheck: Option<Recheck>,
     owner: Option<DocumentContext>,
     revision: u64,
     // Draft edits invalidate analysis without replacing a retained editor's
@@ -362,6 +382,9 @@ pub(crate) fn reduce(
         world.remove_resource::<LastCut>();
         state.preview = None;
         state.reset_controls("Updating section…");
+        if state.owner.as_ref() != Some(&receipt.owner) {
+            state.recheck = None;
+        }
         state.owner = Some(receipt.owner);
         state.revision = receipt.revision;
         state.visible = true;
@@ -370,6 +393,7 @@ pub(crate) fn reduce(
             .iter()
             .map(|b| (b.id.0, b.name.clone()))
             .collect();
+        state.recheck = state.recheck.take().filter(|p| p.available(&state.bodies));
         state.body = scene
             .bodies
             .iter()
@@ -486,6 +510,36 @@ pub(crate) fn reduce(
             return Ok(json!({"handled":true}));
         }
         _ => {}
+    }
+    if *command == Command::Recheck {
+        let mut state = world.resource_mut::<State>();
+        let Recheck { ids: [a, b], line } = state
+            .recheck
+            .take()
+            .filter(|p| p.available(&state.bodies))
+            .ok_or("Choose the two current bodies and set a new probe.")?;
+        state.reset_controls("Checking the edited parts…");
+        state.body = format!("{},{}", a.0, b.0);
+        state.plane = match line.plane {
+            SectionPlane::Xy => "xy",
+            SectionPlane::Xz => "xz",
+            SectionPlane::Yz => "yz",
+        }
+        .into();
+        state.offset = format!("{} mm", line.offset_mm);
+        state.probe = line.probe_mm.map(|p| format!("{p} mm")).unwrap_or_default();
+        state.side = if line.keep_positive {
+            "positive"
+        } else {
+            "negative"
+        }
+        .into();
+        state.source(&engine.solid_scene_snapshot(), false);
+        state.choosing_bodies = false;
+        state.show_diagram = false;
+        state.comparing = true;
+        state.ends = true;
+        return Ok(json!({"rechecking":true}));
     }
     if let Command::TraceBody(body) = command {
         let summary =
@@ -612,6 +666,7 @@ pub(crate) fn synchronize(
             state.visible = false;
             state.reset_controls("");
             state.preview = None;
+            state.recheck = None;
             state.owner = Some(owner.clone());
         }
         if workbench::workspace(world) != workbench::Workspace::Solid {
@@ -637,6 +692,7 @@ pub(crate) fn synchronize(
                 .iter()
                 .map(|b| (b.id.0, b.name.clone()))
                 .collect();
+            state.recheck = state.recheck.take().filter(|p| p.available(&state.bodies));
             let previous = state.body.clone();
             state.body = previous
                 .split(',')
@@ -682,10 +738,27 @@ pub(crate) fn synchronize(
     result
 }
 
+pub(super) fn leave_for_edit(world: &mut World) {
+    let recheck = world.get_resource::<State>().and_then(|s| {
+        if !s.visible || !s.ends || !s.report_current() {
+            return None;
+        }
+        Some(Recheck {
+            ids: s.body_ids().ok()?.try_into().ok()?,
+            line: s.request(s.units).ok()?,
+        })
+    });
+    if escape(world) {
+        world.remove_resource::<LastCut>();
+        world.resource_mut::<State>().recheck = recheck;
+    }
+}
+
 pub(crate) fn escape(world: &mut World) -> bool {
     if active(world) {
         reading::remember(world);
         let mut state = world.resource_mut::<State>();
+        state.recheck = None;
         state.visible = false;
         state.reset_controls("");
         state.preview = None;
@@ -966,15 +1039,35 @@ fn paint_bodies(
 ) -> Result<(), String> {
     let SectionColumn { x, y, w } = column;
 
-    state.widgets.text(
-        world,
-        camera,
-        "section-label-0",
-        chrome::rect(x + 12., y + bodies + 5., 72., 22.),
-        "Bodies",
-        11.,
-        72,
-    );
+    if state.recheck.is_some() {
+        state.widgets.button(
+            world,
+            camera,
+            "section-recheck",
+            control("Recheck section after editing"),
+            Some("Recheck"),
+            NativeCommand::SectionReview(state.controls_generation, Command::Recheck),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(x + 10., y + bodies, 72., 28.)
+            },
+            None,
+            72,
+        )?;
+    } else {
+        state.widgets.text(
+            world,
+            camera,
+            "section-label-0",
+            chrome::rect(x + 12., y + bodies + 5., 72., 22.),
+            "Bodies",
+            11.,
+            72,
+        );
+    }
     let selected = state.body_ids().unwrap_or_default();
     let caption = if selected.len() == 1 {
         state

@@ -481,8 +481,19 @@ pub(super) fn remember(world: &mut World) {
         let at = number(line.request.probe_mm.unwrap());
         let cut = number(line.request.offset_mm);
         if let Some(pair) = line.pair {
+            let spans = [0, 1].map(|i| {
+                let id = pair.ids[i].0;
+                match pair.rows[i] {
+                    Some([a, b]) => {
+                        format!("Body {id} runs from {} to {} mm", number(a), number(b))
+                    }
+                    None => format!("I missed body {id}"),
+                }
+            });
             return format!(
-                "At {n} {cut} mm and {v} {at} mm along {u}. {}.",
+                "At {n} {cut} mm and {v} {at} mm along {u}. {}. {}. {}.",
+                spans[0],
+                spans[1],
                 pair.result()
             );
         }
@@ -509,7 +520,11 @@ pub(super) fn remember(world: &mut World) {
         {
             observation = format!(
                 "Kept line. {} New line. {observation}",
-                describe(&kept.line)
+                if let Some(pair) = kept.line.pair {
+                    format!("{}. {}.", kept.line.position(), pair.result())
+                } else {
+                    describe(&kept.line)
+                }
             );
         }
     }
@@ -537,19 +552,24 @@ fn endpoints(pair: PairProbe, row: usize, axis: &str) -> String {
     }
 }
 
-pub(super) fn span(state: &State, body: BodyId) -> Option<String> {
+pub(super) fn span(state: &State, body: BodyId) -> Option<EndTrace> {
     if !state.comparing || !state.ends {
         return None;
     }
     let line = Line::read(state)?;
     let pair = line.pair?;
     let i = pair.ids.iter().position(|v| *v == body)?;
-    Some(format!(
-        "Body {} · {}\n{}",
-        body.0,
-        endpoints(pair, i, line.request.plane.labels()[0]),
-        line.position()
-    ))
+    let axis = line.request.plane.labels()[0];
+    Some(EndTrace {
+        line: format!(
+            "Body {} · {}\n{}",
+            body.0,
+            endpoints(pair, i, axis),
+            line.position()
+        ),
+        axis,
+        hit: pair.rows[i].is_some(),
+    })
 }
 
 // Preserve the order and scale of the two lanes in Compare, even
@@ -600,7 +620,11 @@ fn paint_ends(
             .find(|(key, _)| *key == id.0)
             .map(|(_, s)| s.as_str())
             .unwrap_or("");
-        let title = format!("Body {} · {name}", id.0);
+        let title = if name.is_empty() || name == format!("Body{}", id.0) {
+            format!("Body {}", id.0)
+        } else {
+            format!("Body {} · {name}", id.0)
+        };
         let ink = if row == 0 { theme.ink } else { theme.accent };
         let n = ((inner - 72.) / 8.5) as usize;
         let label = if title.chars().count() > n {
@@ -627,7 +651,13 @@ fn paint_ends(
             control(&format!("Find {title} in Design History")),
             Some("History"),
             NativeCommand::SectionReview(g, Command::TraceBody(id)),
-            chrome::rect(left + inner - 65., at - 2., 65., 24.),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(left + inner - 65., at - 2., 65., 24.)
+            },
             None,
             z,
         )?;
@@ -683,7 +713,13 @@ fn paint_ends(
         control("Return to both probe lines"),
         Some("Back to lines"),
         NativeCommand::SectionReview(g, Command::Compare(Action::Ends)),
-        chrome::rect(left, y + h - 34., inner, 26.),
+        Node {
+            border: UiRect::all(px(1.)),
+            border_radius: BorderRadius::all(px(5.)),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            ..chrome::rect(left, y + h - 34., inner, 26.)
+        },
         None,
         z,
     )?;

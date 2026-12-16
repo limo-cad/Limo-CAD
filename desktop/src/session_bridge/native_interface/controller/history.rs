@@ -199,7 +199,7 @@ pub(super) fn reveal_failure(
     Ok(json!({"feature_id":id,"history_step":index+1}))
 }
 
-pub(super) fn section_origin(world: &mut World, line: String) {
+pub(super) fn section_origin(world: &mut World, line: section_review::EndTrace) {
     if let Some(trace) = world.resource_mut::<History>().trace.as_mut() {
         trace.section = Some(line);
     }
@@ -597,7 +597,7 @@ fn edit(
             .and_then(|h| h.trace.as_ref())
             .is_some_and(|trace| trace.section.is_some())
         {
-            section_review::escape(world);
+            section_review::leave_for_edit(world);
         }
         escape(world);
     }
