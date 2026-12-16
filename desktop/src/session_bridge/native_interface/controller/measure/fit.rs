@@ -278,7 +278,7 @@ impl Comparison {
             "Even an exact hole fails. The pin alone varies too much. Can you sort the pins?".into()
         } else if self.spread > half + self.eps {
             format!(
-                "No diameter works at this ±. Try Ø {} with hole ±{} mm. Check real parts.",
+                "Changing diameter alone won’t work. Try Ø {} with hole ±{} mm. Check real parts.",
                 number(center),
                 number((half - pin_tol).max(0.))
             )
@@ -396,6 +396,67 @@ pub(crate) struct FitRange {
     pub hole_trial: bool,
 }
 
+/// Carry a checked size rule into a private rebuild. Each read uses the
+/// rebuilt wall, never a typed feature diameter or a reused edge ID.
+#[derive(Clone, Copy)]
+pub(crate) struct HoleGoal {
+    body: BodyId,
+    measured: f64,
+    pub requested: f64,
+    pub tolerance: f64,
+    pub pin: f64,
+    pub pin_tol: f64,
+    pub low: f64,
+    pub high: f64,
+}
+
+pub(crate) fn hole_goal(world: &World, receipt: &workspace::DocumentReceipt) -> Option<HoleGoal> {
+    if !history::tracing(world) {
+        return None;
+    }
+    let state = for_annie(world, receipt)?;
+    let [pick] = state.selections.as_slice() else {
+        return None;
+    };
+    let study = state.fit.as_ref()?;
+    let h = study.rule.hole.as_ref().filter(|h| h.checked)?;
+    let (original, trial, pin_tol) = study.hole_check().ok()?;
+    Some(HoleGoal {
+        body: pick.body_id,
+        measured: original.proposed.nominal.hole,
+        requested: trial.proposed.nominal.hole,
+        tolerance: dimension(&h.fields[1])?,
+        pin: trial.proposed.nominal.pin,
+        pin_tol,
+        low: trial.low,
+        high: trial.high,
+    })
+}
+
+pub(crate) struct HoleResult {
+    pub before: [f64; 2],
+    pub after: [f64; 2],
+    pub misses: (bool, bool),
+}
+
+impl HoleGoal {
+    pub(crate) fn check(self, body: BodyId, old: f64, new: f64) -> Option<HoleResult> {
+        if body != self.body || (old - self.measured).abs() > 1e-6 {
+            return None;
+        }
+        let sizes = [self.pin, self.tolerance, self.pin_tol];
+        let before = paper_limits(old, sizes)?;
+        let gaps = Gaps::for_hole(new, sizes.map(Some)).ok()?;
+        let after = [gaps.small.gap(), gaps.large.gap()];
+        let result = Comparison::new(self.low, self.high, gaps);
+        Some(HoleResult {
+            before,
+            after,
+            misses: result.misses(),
+        })
+    }
+}
+
 pub(crate) struct PinSection {
     pub pin: f64,
     pub gap: f64,
@@ -434,6 +495,18 @@ impl Study {
             at_wall: self.at_wall,
             blind: matches!(path, Channel::Floor(_)),
         })
+    }
+
+    pub(super) fn hole_note(&self) -> Option<String> {
+        let trial = self.rule.hole.as_ref().filter(|h| h.checked)?;
+        let (_, proposed, _) = self.hole_check().ok()?;
+        Some(format!(
+            "Plan Ø {} ±{} mm\nTotal gap wanted   {} to {} mm",
+            number(proposed.proposed.nominal.hole),
+            trial.fields[1].trim(),
+            number(proposed.low),
+            number(proposed.high)
+        ))
     }
 
     pub(super) fn fit_range(&self) -> Option<FitRange> {

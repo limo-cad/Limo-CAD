@@ -38,6 +38,14 @@ pub(crate) enum Rebuild {
         tight: f64,
     },
     PostUnknown,
+    GapUnknown,
+    GapRule {
+        diameter: f64,
+        tight: f64,
+        loose: f64,
+        misses: (bool, bool),
+        through: bool,
+    },
     MovedBore {
         axis: char,
         from: f64,
@@ -364,6 +372,79 @@ fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<String> {
     } else {
         format!("{} mm", size(p.minimum_clearance_mm))
     })
+}
+
+// Size hole describes a proposed diameter. A rebuild measures the actual
+// completed passage, which may differ after the rest of the history runs.
+fn gap_comparison(
+    goal: measure::HoleGoal,
+    before: &ViewportModel,
+    after: &ViewportModel,
+    lines: &mut Vec<String>,
+) -> Rebuild {
+    let check = || {
+        use super::super::controller::single_bore;
+        let a = &before.document.scene;
+        let b = &after.document.scene;
+        let from = single_bore(a)?;
+        let to = single_bore(b)?;
+        if a.bodies[0].id != b.bodies[0].id {
+            return None;
+        }
+        let sizes = goal.check(a.bodies[0].id, from.diameter, to.diameter)?;
+        Some((to, sizes))
+    };
+    let Some((bore, sizes)) = check() else {
+        lines.insert(
+            1,
+            "Gap unverified · Measure one clear opening again.".into(),
+        );
+        return Rebuild::GapUnknown;
+    };
+    let [tight, loose] = sizes.after;
+    let verdict = match sizes.misses {
+        (true, true) => "Misses both ends",
+        (true, false) => "Too tight",
+        (false, true) => "Too loose",
+        _ => "Both limits met",
+    };
+    let end = if bore.through { "Exit" } else { "Floor" };
+    lines.splice(
+        1..1,
+        [
+            format!(
+                "{verdict} · {} to {} mm required",
+                size(goal.low),
+                size(goal.high)
+            ),
+            format!(
+                "Hole Ø {} planned · {} rebuilt",
+                size(goal.requested),
+                size(bore.diameter)
+            ),
+            format!(
+                "Total gaps (mm) · {} … {} → {} … {}",
+                size(sizes.before[0]),
+                size(sizes.before[1]),
+                size(tight),
+                size(loose)
+            ),
+            format!(
+                "Pin Ø {} ±{} · Hole ±{} mm",
+                size(goal.pin),
+                size(goal.pin_tol),
+                size(goal.tolerance)
+            ),
+            format!("{end} at {} mm · Check depth too", size(bore.depth)),
+        ],
+    );
+    Rebuild::GapRule {
+        diameter: bore.diameter,
+        tight,
+        loose,
+        misses: sizes.misses,
+        through: bore.through,
+    }
 }
 
 fn post_comparison(
@@ -813,6 +894,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
     let receipt = editor.snapshot.receipt.clone();
     let mass_limit = editor.mass_limit;
     let post = editor.post_goal;
+    let hole = editor.hole_goal;
     let result_view = Arc::new(std::sync::OnceLock::new());
     let retained = result_view.clone();
     worker::enqueue_document_io(
@@ -847,7 +929,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         let mut mass = None;
                         let limits = compare(&before, &after, &names, &mut reading);
                         // Keep both clearances together above the fold for a post trial.
-                        if post.is_none() || reading != Rebuild::Same {
+                        if (post.is_none() && hole.is_none()) || reading != Rebuild::Same {
                             lines.push("Mesh limits (mm)   ·   Now → Trial".into());
                             lines.extend(limits);
                         }
@@ -956,6 +1038,9 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             if mm(from) != mm(to) && !matches!(reading, Rebuild::Passage { .. }) {
                                 reading = Rebuild::Margin { from, to, diameter };
                             }
+                        }
+                        if let Some(goal) = hole {
+                            reading = gap_comparison(goal, &before, &after, &mut lines);
                         }
                         let posts = post.and_then(|goal| {
                             post_comparison(goal, &before, &after, &mut lines, &mut reading)

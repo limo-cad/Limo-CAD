@@ -809,12 +809,14 @@ pub(super) fn paint(
             }
         });
     let measured = trace.comparison.as_ref();
+    let hole = trace.body.then(|| measure::hole_in_view(world)).flatten();
     let comparison = insertion
         .as_ref()
         .map(|r| {
             let end = if r.floor { "Floor" } else { "Exit" };
             format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
         })
+        .or_else(|| hole.clone())
         .or_else(|| measured.map(|c| c.line.clone()))
         .or_else(|| trace.section.as_ref().map(|s| s.line.clone()))
         .or_else(|| saved.clone())
@@ -955,6 +957,12 @@ pub(super) fn paint(
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
+    } else if hole.is_some() {
+        if focus.kind == FeatureKind::Hole {
+            "Is this the right opening? Edit the diameter and choose Try rebuild. Check the gap before Apply."
+        } else {
+            "Follow Needs to find the cut. Which step sets the opening on the finished part?"
+        }
     } else if saved.is_some() {
         match focus.kind {
             FeatureKind::Hole if direct => "Predict the depth. Choose Check rim, then Measure. Could a later step have changed the opening?",

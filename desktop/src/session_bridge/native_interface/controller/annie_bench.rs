@@ -2768,6 +2768,36 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
                 },
             ]
         }
+        R::GapUnknown => ["edit_fit_unknown", "edit_shape", "edit_verify"],
+        R::GapRule {
+            diameter,
+            tight,
+            loose,
+            misses,
+            through,
+        } => {
+            let n = measure::fit_number;
+            vars.extend([
+                ("{diameter}", n(diameter)),
+                ("{tight}", n(tight)),
+                ("{loose}", n(loose)),
+            ]);
+            let result = match misses {
+                (true, true) => "edit_fit_both",
+                (true, false) => "edit_fit_tight",
+                (false, true) => "edit_fit_loose",
+                _ => "edit_fit_met",
+            };
+            [
+                result,
+                "edit_fit_sizes",
+                if through {
+                    "edit_fit_real"
+                } else {
+                    "edit_fit_floor"
+                },
+            ]
+        }
         R::PostUnknown => ["edit_post_unknown", "edit_offsets", "edit_relocate"],
         R::MovedBore {
             axis,
