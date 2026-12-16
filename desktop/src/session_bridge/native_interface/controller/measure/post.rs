@@ -104,6 +104,105 @@ impl Margin {
         }
     }
 
+    pub(in super::super) fn history_line(&self) -> String {
+        let pair = |p: DVec3| format!("X {}   Y {}", number(p.x), number(p.y));
+        let line = format!(
+            "Model rim {}\nTrial post {} mm",
+            pair(self.rim),
+            pair(self.axis)
+        );
+        if line.lines().any(|l| l.chars().count() > 38) {
+            format!("Model center offset {} mm", number(self.offset))
+        } else {
+            line
+        }
+    }
+
+    // A millimeter-scale hole can hide a micron-scale miss. Draw the locus of
+    // allowable post centers instead. Keep the numeric decision at full precision.
+    fn center_map(
+        &self,
+        world: &mut World,
+        camera: Entity,
+        widgets: &mut chrome::Widgets,
+        [x, y, w, h]: [f32; 4],
+    ) {
+        let theme = native_viewport::ui::theme(world);
+        let (cx, cy) = (x + 43., y + h - 81.);
+        let scale = 28. / self.offset.max(self.centered);
+        let radius = (scale * self.centered) as f32;
+        let d = self.axis - self.rim;
+        let (dx, dy) = ((scale * d.x) as f32, (-scale * d.y) as f32);
+        let disc = |x, y, r: f32| Node {
+            border_radius: BorderRadius::all(px(r)),
+            ..chrome::rect(x - r, y - r, r * 2., r * 2.)
+        };
+        let z = MEASURE_CONTENT;
+        widgets.panel(
+            world,
+            camera,
+            "post-limit",
+            disc(cx, cy, radius),
+            theme.ink,
+            z,
+        );
+        if radius > 1.5 {
+            widgets.panel(
+                world,
+                camera,
+                "post-inner",
+                disc(cx, cy, radius - 1.5),
+                theme.panel.with_alpha(1.),
+                z + 1,
+            );
+        }
+        for (key, left, top, width, height) in [
+            ("post-axis-x", cx - 4., cy - 0.5, 8., 1.),
+            ("post-axis-y", cx - 0.5, cy - 4., 1., 8.),
+            ("post-leg-x", cx + dx.min(0.), cy - 0.5, dx.abs(), 1.),
+            ("post-leg-y", cx + dx - 0.5, cy + dy.min(0.), 1., dy.abs()),
+        ] {
+            if width >= 1. && height >= 1. {
+                widgets.panel(
+                    world,
+                    camera,
+                    key,
+                    chrome::rect(left, top, width, height),
+                    theme.mute,
+                    z + 2,
+                );
+            }
+        }
+        widgets.panel(
+            world,
+            camera,
+            "post-dot",
+            disc(cx + dx, cy + dy, 3.),
+            theme.accent,
+            z + 3,
+        );
+        let position = if self.near < 0. {
+            "outside"
+        } else if self.near > 0. {
+            "inside"
+        } else {
+            "on ring"
+        };
+        let text = format!(
+            "Post dot · {position}\nX shift {}\nY shift {}",
+            number(d.x),
+            number(d.y)
+        );
+        widgets.text(
+            world,
+            camera,
+            "post-deltas",
+            chrome::rect(x + 83., cy - 23., w - 92., 50.),
+            &text,
+            11.,
+            z,
+        );
+    }
     fn result(&self) -> String {
         let condition = if self.near < 0. {
             "Short by"
@@ -113,7 +212,12 @@ impl Margin {
             "Near side"
         };
         let mut out = format!(
-            "Centered · {} per side\nOffset · {}\n{condition} · {} mm",
+            "{} · {} mm\nOffset · {}\n{condition} · {} mm",
+            if self.centered < 0. {
+                "Per side"
+            } else {
+                "Offset limit"
+            },
             number(self.centered),
             number(self.offset),
             number(self.near.abs())
@@ -125,20 +229,14 @@ impl Margin {
                 number(self.loose)
             ));
         }
-        let message = if self.loose < 0. {
-            if self.centered < 0. {
-                "Too wide even on center at nominal size."
-            } else {
-                "Outside the opening. Must the post stay there?"
-            }
-        } else if self.tight < 0. {
-            "A tight pair misses. Negative means short."
+        if self.centered < 0. {
+            out.push_str("\nToo wide even on center.");
+        } else if self.tight < 0. && self.tight != self.loose {
+            out.push_str("\nNegative means short.");
         } else if self.tight == 0. {
-            "Contact leaves no room for error."
-        } else {
-            "Room at the rim. Check depth and the rest of the part."
-        };
-        format!("{out}\n{message}")
+            out.push_str("\nNo room for error.");
+        }
+        out
     }
 }
 
@@ -146,7 +244,7 @@ pub(super) fn answer(study: &Study) -> String {
     match study.trial() {
         Err(problem)=>problem.into(),
         Ok(m) if study.post.checked => m.result(),
-        Ok(_) => "Point to the side that will run out of room first. Will the post stay inside the rim? Check to draw it in pink.".into(),
+        Ok(_) => "Which side runs out of room first? Check XY draws the post in pink. On the small map, its center must stay inside the ring for a gap.".into(),
     }
 }
 
@@ -238,15 +336,33 @@ pub(super) fn paint(
             MEASURE_CONTENT,
         )?;
     }
-    widgets.text(
-        world,
-        camera,
-        "post-result",
-        area(10., 156., w - 20., h - 202.),
-        &answer(study),
-        11.5,
-        MEASURE_CONTENT,
-    );
+    let result = answer(study);
+    if let Some(m) = study.post_margin().filter(|m| {
+        m.centered > 0.
+            && result.lines().count() as f32 * 14. <= h - 268.
+            && result.lines().all(|l| l.chars().count() <= 30)
+    }) {
+        m.center_map(world, camera, widgets, [x, y, w, h]);
+        widgets.text(
+            world,
+            camera,
+            "post-result",
+            area(10., 153., w - 20., h - 268.),
+            &result,
+            11.5,
+            MEASURE_CONTENT,
+        );
+    } else {
+        widgets.text(
+            world,
+            camera,
+            "post-result",
+            area(10., 156., w - 20., h - 202.),
+            &result,
+            11.5,
+            MEASURE_CONTENT,
+        );
+    }
     let width = if show { (w - 28.) / 3. } else { (w - 24.) / 2. };
     let commands = [
         (
