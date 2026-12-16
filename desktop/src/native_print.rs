@@ -40,20 +40,15 @@ impl Page {
         Self::prepare_with_preview(title, svg, true, preview)
     }
 
-    fn prepare_with_preview<T>(
-        title: String,
-        svg: &str,
-        is_workbook: bool,
-        preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
-    ) -> Result<(Self, T), String> {
+    pub(crate) fn workshop_plan<'a>(
+        sheets: impl Iterator<Item = &'a str>,
+    ) -> Result<Vec<u8>, String> {
+        pdf::packet(sheets)
+    }
+    fn resolve(svg: &str, is_workbook: bool) -> Result<(resvg::usvg::Tree, [f64; 2], f32), String> {
         if svg.len() > 32 * 1024 * 1024 || !svg.starts_with("<svg ") {
             return Err("Drawing exceeds the native print preparation limit".into());
         }
-        let title: String = title
-            .chars()
-            .filter(|c| !c.is_control())
-            .take(512)
-            .collect();
         static FONTS: OnceLock<Arc<resvg::usvg::fontdb::Database>> = OnceLock::new();
         let fonts = FONTS.get_or_init(|| {
             Arc::new(limo_cad_occt::drawing_export::load_outline_fonts(Some(
@@ -87,7 +82,21 @@ impl Page {
         {
             return Err("Drawing paper size is outside the supported print range".into());
         }
-        let pdf = pdf::to_pdf(&tree, options.dpi)?;
+        Ok((tree, size_mm, options.dpi))
+    }
+    fn prepare_with_preview<T>(
+        title: String,
+        svg: &str,
+        is_workbook: bool,
+        preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
+    ) -> Result<(Self, T), String> {
+        let title: String = title
+            .chars()
+            .filter(|c| !c.is_control())
+            .take(512)
+            .collect();
+        let (tree, size_mm, dpi) = Self::resolve(svg, is_workbook)?;
+        let pdf = pdf::to_pdf(&tree, dpi)?;
         if pdf.len() > 64 * 1024 * 1024 {
             return Err("Prepared drawing exceeds the print spool limit".into());
         }
