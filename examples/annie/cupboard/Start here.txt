@@ -56,6 +56,15 @@ Assembly Inspect, clearance threshold 2 mm. Try CupboardC. Can the
 door close on the wrong order? Try CupboardD with a new order for
 25 mm across and 27 mm deep. What did the new customer have to change?
 
+Try one more shelf
+Open EndTab.limo. Save a copy. The door is in the same place as D.
+Where would you check first? Sketch what you think will happen.
+Choose both bodies in Section Analysis. Try YZ, X 10 mm and Probe Z 5 mm.
+Choose Compare > Ends. Would you ship it? Pick another line before trying
+Whole pair. What do millimetres tell you? What do cubic millimetres tell you?
+First prediction _____________________  Another place to look __________
+What changed my mind _________________  What else needs checking ________
+
 Want a physical check?
 Frame and Shelf are separate editable designs with matching 3MF files.
 An adult handles slicing, printing and small parts. Check the scale in

@@ -53,6 +53,10 @@ An adult handles printing, cutting and the small pieces. Inspect both models in 
 |---|---|---|---|
 | | | | |
 
+### A change at one end
+
+The maker added a lip to D to hold a loose card. Open [EndTab.limo](EndTab.limo) and keep the lip in your first design. Choose a place to check before opening a section. Can you close the door? Would somebody cutting through a different place agree? Use **Compare → Ends → Whole pair**. Save each proposed fix separately. Which requirement does each fix protect?
+
 <details>
 <summary>Partner check after the prediction</summary>
 
@@ -62,6 +66,8 @@ An adult handles printing, cutting and the small pieces. Inspect both models in 
 | B | 25 × 27 × 10 | 26 | 250 mm³ overlap | Turned size. One mm of intrusion over 25 × 10. |
 | C | 29 × 25 × 10 | 26 | 1 mm gap | Clears but misses the width order. |
 | D | 25 × 27 × 10 | 28 | 1 mm gap | Matches the neighbor’s order. |
+
+EndTab has D’s door at Y 28. At Z 5, X 10 shows a 1 mm gap but X 21 shows a 1 mm overlap. The 6 mm wide lip runs to Y 29 at heights up to 8 mm. It shares 48 mm³ with the door. Repeat at Z 9. The probe now clears the door. The closed parts still intersect. Can you move the door to leave a 1 mm gap and keep the lip? What other dimensions would need checking?
 
 A and B each contain 6,750 mm³ of shelf. B and D use identical shelves. A and C have the same gap. Each pair challenges a different shortcut. If a learner says “one millimeter,” ask which way and where. If they say “the red part,” ask which dimension they would change first. Accept a finger tracing a side or a drawing of the contact.
 

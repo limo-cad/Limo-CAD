@@ -134,6 +134,46 @@
     "guide": "Keep side switches the visible half. The plane, line and sampled material stayed the same. Try moving the probe instead.",
     "ask": "Imagine looking at the same slice from the other side. Which setting would move the slice itself? Try the offset slider."
   },
+  "volume": {
+    "title": "How much do they share?",
+    "guide": "The line measures length. The solids share volume. Would making one part wider change both readings? Try it on a copy.",
+    "ask": "A line gives millimetres. Shared space takes cubic millimetres. If you make the shelf wider, must both numbers grow?"
+  },
+  "missed_overlap": {
+    "title": "The solids still overlap",
+    "guide": "The line missed some shared material. Try another height or offset. One clear line cannot rule out a collision.",
+    "ask": "I found shared volume even though our line missed it. Where else could they meet?"
+  },
+  "whole_touch": {
+    "title": "Too close to call a gap",
+    "guide": "No positive clearance was measured and no significant shared volume was found. Check nearby lines and the allowed clearance.",
+    "ask": "I can’t promise room to move. What gap do you need?"
+  },
+  "missed_parts": {
+    "title": "A line can miss a part",
+    "guide": "The whole parts have a gap here. Our line missed one of them. Try a height and offset that cross both.",
+    "ask": "We missed a part with that line. What would you change to find both?"
+  },
+  "closer_elsewhere": {
+    "title": "A smaller gap",
+    "guide": "The line shows more room than the nearest surfaces. The shortest path may be slanted or in another section.",
+    "ask": "The closest surfaces have less room. Could the shortest path be slanted? Try a new cut."
+  },
+  "same_gap": {
+    "title": "The two distances agree",
+    "guide": "This line matches the minimum gap at the current position. Compare it with the required clearance. Motion needs a separate check.",
+    "ask": "Our line found the smallest gap in this pose. Is it enough for your design? What happens when a part moves?"
+  },
+  "different_pose": {
+    "title": "Two different positions",
+    "guide": "The section uses the original solids. The pair uses the assembly positions. Check the placed parts in Assembly → Inspect before editing.",
+    "ask": "A part has moved in the assembly. The line uses the original position. Which position matters for your decision?"
+  },
+  "different_results": {
+    "title": "Check the part outlines",
+    "guide": "The readings disagree. Check the 2D outline and move the probe away from boundaries before deciding.",
+    "ask": "I can’t reconcile these readings. Could we move the probe away from a boundary and try again?"
+  },
   "unexpected": {
     "title": "Check the result",
     "guide": "The readings differ at the same coordinates. Restore and inspect the 2D outline before drawing a conclusion.",

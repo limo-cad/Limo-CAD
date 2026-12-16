@@ -178,6 +178,7 @@ const SHELVES: &[(&str, &[u8])] = &[
     companion!("cupboard", "CupboardB.limo"),
     companion!("cupboard", "CupboardC.limo"),
     companion!("cupboard", "CupboardD.limo"),
+    companion!("cupboard", "EndTab.limo"),
     companion!("cupboard", "Frame.limo"),
     companion!("cupboard", "Shelf.limo"),
     companion!("cupboard", "Frame.3mf"),

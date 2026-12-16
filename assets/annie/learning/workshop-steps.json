@@ -77,7 +77,7 @@
     "On B, open Section Analysis. Select both bodies. Use YZ and Offset X 10 mm. At Probe Z 5 try Compare → Ends. Try Z 11. Back at Z 5, which end would you move?",
     "A leaves 1 mm and matches the order. B overlaps the door by 1 mm. C leaves 1 mm too, but it is 29 mm across. On a copy of B, try History → Needs → Box stock → Edit. Change one length. Finish. Open Section Analysis → Recheck.",
     "A neighbor wants a shelf 25 mm across, 27 deep and 10 thick. Compare B and D. Could the very same shelf work in one cupboard and fail in the other?",
-    "D leaves 1 mm. The door is 28 mm from the back. In B it is only 26 mm away. Check the closed position. What more would you need to test the swing?"
+    "D leaves 1 mm. Open End tab. At X 10 and Z 5 the gap looks the same. Would you send it? Point to a second place to check. Try Ends → Whole pair. Can you find the trouble?"
   ],
   "B5": [
     "A block has one hole. I can make the whole block vanish or leave just the hole missing. Point to two controls you might try. What stays in the list?",
