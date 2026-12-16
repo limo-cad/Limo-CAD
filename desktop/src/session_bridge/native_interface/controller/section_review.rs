@@ -30,6 +30,7 @@ pub(crate) enum Field {
 pub(crate) enum Command {
     Open,
     OpenDraft,
+    OpenRim(usize),
     Field(Field),
     CopySvg,
     Close,
@@ -411,10 +412,30 @@ pub(crate) fn reduce(
 ) -> Result<Value, String> {
     handle.validate_action(action)?;
     let receipt = bridge.native_document_receipt(engine, &action.context)?;
-    if matches!(command, Command::Open | Command::OpenDraft) {
+    if matches!(
+        command,
+        Command::Open | Command::OpenDraft | Command::OpenRim(_)
+    ) {
         if !super::super::is_activation(&action.control.input) {
             return Err("Activate Section Analysis".into());
         }
+        let rim = if let Command::OpenRim(index) = *command {
+            if !annie_live::installed(world, &receipt) || worker::busy(world) {
+                return Err("Wait for the imported body to finish.".into());
+            }
+            Some(
+                body_appearance::received::rim(
+                    world,
+                    &receipt.owner,
+                    receipt.revision,
+                    generation,
+                    index,
+                )
+                .ok_or("Choose a current closed rim in Check imported STEP.")?,
+            )
+        } else {
+            None
+        };
         let draft = if *command == Command::OpenDraft {
             let Some(annie_creative::Kind::Clearance { line, .. }) =
                 annie_creative::draft_kind(world, &receipt.owner, receipt.revision)
@@ -476,6 +497,24 @@ pub(crate) fn reduce(
         if let Some(line) = draft {
             state.recheck = None;
             line.apply(&mut state, &scene);
+        } else if let Some((centre, normal)) = rim {
+            // A plane through the centre, as close to axial as the three
+            // world planes allow. Prefer a vertical view when there's a tie.
+            let n = normal.abs();
+            let (plane, at) = if n.y <= n.x && n.y <= n.z {
+                ("xz", centre.y)
+            } else if n.x <= n.z {
+                ("yz", centre.x)
+            } else {
+                ("xy", centre.z)
+            };
+            state.recheck = None;
+            state.body = body.id.0.to_string();
+            state.plane = plane.into();
+            state.offset = format!("{at} mm");
+            state.probe.clear();
+            state.source(&scene, false);
+            state.show_diagram = true;
         } else {
             state.source(&scene, true);
             state.probe.clear();
