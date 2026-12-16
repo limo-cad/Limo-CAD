@@ -889,10 +889,17 @@
     "caption": "Inspect the layers inside the band"
   },
   "preset": {
-    "base": "M112 12H208V41H112ZM55 83H130V112H55ZM190 83H265V112H190Z",
-    "pick": "M160 41V58H92V83M160 58H227V83",
-    "result": "M200 93H255V103H200Z",
-    "caption": "One shared source and one local change"
+    "base": "M111 6H209V37H111ZM35 84H133V116H35ZM187 84H285V116H187ZM140 13v18M153 13v18M166 13v18M179 13v18",
+    "pick": "M160 37V57H84V78M78 72L84 78L90 72M216 91v18M229 91v18M242 91v18M255 91v18",
+    "result": "M64 91v18M77 91v18M90 91v18M103 91v18",
+    "caption": "Both ask for four. Only the left follows.",
+    "change": {
+      "base": "M111 6H209V37H111ZM35 84H133V116H35ZM187 84H285V116H187ZM140 13v18M153 13v18M166 13v18M179 13v18M216 91v18M229 91v18M242 91v18M255 91v18",
+      "pick": "M160 37V57H84V78M78 72L84 78L90 72M192 13v18",
+      "result": "M58 91v18M71 91v18M84 91v18M97 91v18M110 91v18",
+      "predict": "The part now asks for five. Which side changes?",
+      "caption": "Blank follows five. The saved four stays."
+    }
   },
   "mouse": {
     "base": "M46 96H142V111H46ZM58 96V56Q94 30 130 56V96",

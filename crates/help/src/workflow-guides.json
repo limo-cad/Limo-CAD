@@ -1401,16 +1401,18 @@
     "id": "print_presets",
     "group": "Everyday",
     "title": "Print presets and inheritance",
-    "goal": "Find out which setting a body will actually use.",
+    "goal": "Decide which wall count should follow the part. A preset copies values into a draft. Blank fields keep following their source.",
+    "practice": "C3k",
+    "questions": ["Part print settings", "Project defaults", "Copy a print preset", "Blank or zero?", "Will four stay four?", "Inherit wall count"],
     "steps": [
-      "Select a body with a saved preset. Note the inherited value before adding a local change.",
-      "Review the preset, override and effective setting. On a copy, use Inherit to return a local field to its parent value.",
-      "Compare the effective result before and after. Check another body that uses the same preset separately."
+      "In C3k open SameFour. Pick Body1 in Browser → Part print settings. The part asks for four walls. Presets can copy values into a draft.",
+      "Set Settings scope to Local modifiers → Walls. The ring also asks for 4. Clear just that field. Which number does the ring follow?",
+      "Blank follows the part. Zero asks for zero. Inherit clears all requests in this draft. Discard restores the saved values. Apply keeps an edit."
     ],
-    "fix": "For an unexpected value, inspect the target, preset and local override in sequence before changing a shared preset.",
-    "change": "Would changing the parent affect a field that still has its own override?",
+    "fix": "Scope locked? Apply or Discard before switching. After Apply, Discard leaves that edit in place. Close settings and use Undo to reverse it.",
+    "change": "Change the part to five. Which ring changes, the blank one or the one set to four?",
     "art": "preset",
-    "answer": "A local override usually keeps its own value. Check the effective setting after restoring inheritance."
+    "answer": "Only the blank ring follows five. The other still asks for four. Check actual paths in a slicer. A count alone cannot establish strength."
   },
   {
     "id": "mouse",
