@@ -5,6 +5,11 @@ use super::*;
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum BandChange {
     Review,
+    Inside {
+        start: f64,
+        end: f64,
+        top: f64,
+    },
     Top {
         start: f64,
         end: f64,
@@ -87,10 +92,16 @@ fn single(engine: &AppState, value: &Value, lines: &mut Vec<String>) -> Option<B
         || (top - end).abs() <= 1e-6
         || range.coordinate != PrintHeightCoordinateDto::ObjectBottom
     {
-        return Some(BandChange::Review);
+        return Some(
+            if fits && range.coordinate == PrintHeightCoordinateDto::ObjectBottom {
+                BandChange::Inside { start, end, top }
+            } else {
+                BandChange::Review
+            },
+        );
     }
     let depth = end - start;
-    if top >= depth && (top - end).abs() > 1e-6 {
+    if top >= depth {
         lines.push(format!(
             "Keep top {} mm? Try {}–{}.",
             n(depth),

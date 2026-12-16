@@ -1535,8 +1535,10 @@ fn band_advice(reading: print_intent::Band) -> FitAdvice {
             plate,
             top,
             walls,
+            proposed,
         } => {
             let key = match top {
+                _ if proposed => "band_proposal",
                 None => "band_shared",
                 Some(z) if (z - end).abs() < 1e-7 => "band_top",
                 Some(_) => "band_inside",
@@ -2171,6 +2173,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             advice.labels[1] = "Print band";
             advice.cards[1] = match band {
                 BandChange::Review => simple("edit_band_review"),
+                BandChange::Inside { start, end, top } => card(
+                    "edit_band_fits",
+                    None,
+                    &[("{start}", n(start)), ("{end}", n(end)), ("{top}", n(top))],
+                ),
                 BandChange::Top {
                     start,
                     end,

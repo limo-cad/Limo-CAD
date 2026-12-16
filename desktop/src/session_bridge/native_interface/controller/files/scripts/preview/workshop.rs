@@ -150,6 +150,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("C3j", None, None),
     sheet!("C3k", None, None),
     sheet!("C3l", None, None),
+    sheet!("C3m", None, None),
     sheet!("C4", 12, Some("d-screw-vise-fit")),
     sheet!("D1", 13, None),
     sheet!("D1b", None, None),
@@ -264,6 +265,8 @@ impl Sheet {
             "C3k" => &["SameFour"],
             "C3l" if matches!(step, Some(4 | 5)) => &["CartWheel"],
             "C3l" => &["FitCoupon"],
+            "C3m" if matches!(step, Some(4 | 5)) => &["BothPads"],
+            "C3m" => &["HighOnly"],
             "D1" => &["slider-stop", "Travel390"],
             "D1b" if matches!(step, Some(4 | 5)) => &["ScanC", "ScanD"],
             "D1b" => &["ScanA", "ScanB", "ScanC"],
@@ -1078,6 +1081,8 @@ fn read_step(
         super::super::super::super::print_intent::workshop_walls(world)
     } else if matches!(step, 1..=3) && h >= 262. && width >= 290. && sheet(i)?.key == "C3l" {
         super::super::super::super::print_intent::workshop_band(world)
+    } else if matches!(step, 1..=3) && h >= 262. && width >= 290. && sheet(i)?.key == "C3m" {
+        super::super::super::super::print_intent::workshop_repair(world)
     } else if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
         foot_question(world, step)
     } else {

@@ -1,5 +1,7 @@
 # The cart shop
 
+**C3m · Did the stripe come down too?** [HighOnly](HighOnly.limo) and [BothPads](BothPads.limo) are separate editable copies of [StepStand](../StepStand.limo). Each asks for four walls on one height interval. Compare 6–8 with 3–5 mm. Use the [sliding strips](../../../assets/annie/learning/output/pdf/did-the-stripe-come-down-too.pdf) before trying Extrude3 at 5 mm in Design History. Inspect both pads before accepting a new layout. Save your own version separately.
+
 **C3l · Where do the last two start?** Use the [stripe cards](../../../assets/annie/learning/output/pdf/where-do-the-last-two-start.pdf) on FitCoupon and CartWheel. Both rest on their flat base. Predict each starting height before choosing **Part print settings → Print-Z settings ranges → Setup → Create print height range → Band**. A top band can cover a different fraction of each part even when the depth stays the same. Keep each experiment on its own tab.
 
 **C3k · Will four stay four?** In [SameFour](SameFour.limo) the ring and part both request four walls. Change the part to five and compare a blank zone field with the saved four. In [MoreHere](MoreHere.limo) a patch asks for four over a project default of two. Try zero, blank and Discard. These files store editable settings. Check the actual paths in a slicer.

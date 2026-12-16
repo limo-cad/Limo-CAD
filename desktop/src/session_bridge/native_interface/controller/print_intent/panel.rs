@@ -63,7 +63,9 @@ pub(super) fn paint(
             help,
             Some("Help"),
             NativeCommand::File(files::FileCommand::ScriptPreview(
-                files::TutorPreviewAction::panel_help(if band {
+                files::TutorPreviewAction::panel_help(if band && heights::needs_review(state) {
+                    "print_rebind"
+                } else if band {
                     "print_height"
                 } else if local {
                     "print_modifier"

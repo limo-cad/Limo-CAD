@@ -239,6 +239,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3m": [
+    "The cord rubs the right pad. We asked for four walls from 6 to 8 mm. Make the two pads level. Does the stripe come down too? Hold the paper strip where you think it lands.",
+    "Open HighOnly. Double-click Extrude3 in Design History. Type 5 in Distance over the model. Click Try rebuild before pressing Enter. Look for the saved band and the trial top.",
+    "Keep a finger at 6. Does either pad reach your finger? Now count down two from the new top. Point to every place the lower stripe touches. Is that what you wanted?",
+    "6 to 8 misses both. On this copy choose Hide trial → OK. In Body1 → Part print settings choose Print-Z settings ranges. Set Band → Depth from top to 2. Review → Review height rebind shows both pads. Discard if you want just one.",
+    "On BothPads the saved stripe is 3 to 5. Shorten the right pad to 5 again. Must the stripe move? Say why before you try it. Would you accept that stripe for the cord?",
+    "The stripe fits. The layout still needs review. Both pads cross 4 mm. If you want only the right one, try a local modifier there instead. Cancel the trial. Check actual paths in a slicer."
+  ],
   "C3l": [
     "Point to the very top of stack A. Our stripe covers the last two spaces. Where will you put its lower edge? Let’s hear a different idea too.",
     "Open FitCoupon. Choose Body1 → Part print settings → Settings scope → Print-Z settings ranges. Pick Setup → Create print height range, then Band.",
