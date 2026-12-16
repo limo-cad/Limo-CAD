@@ -17,16 +17,22 @@ pub struct PreparedInterferenceReview {
     kernel: limo_cad_occt::DetachedInterferenceKernel,
     scene: Arc<SolidSceneDto>,
     request: InterferenceCheckRequestDto,
-    joint_pair: Option<[InstanceBodyPoseDto; 2]>,
+    pair: Option<[InstanceBodyPoseDto; 2]>,
     source: SourceProof,
 }
 pub struct FinishedInterferenceReview {
     report: InterferenceReportDto,
+    pair_at_source: bool,
     source: SourceProof,
 }
 impl PreparedInterferenceReview {
     pub fn inspect(self) -> Result<FinishedInterferenceReview, String> {
-        let report = match self.joint_pair {
+        let pair_at_source = self.pair.is_some_and(|poses| {
+            poses.iter().all(|p| {
+                p.translation == [0.; 3] && p.rotation[..3] == [0.; 3] && p.rotation[3].abs() == 1.
+            })
+        });
+        let report = match self.pair {
             Some(pair) => InterferenceReportDto {
                 exact: true,
                 pairs: vec![self.kernel.inspect_pair(&pair)?],
@@ -36,12 +42,17 @@ impl PreparedInterferenceReview {
                 .inspect(&self.scene, &self.source.poses, &self.request)?,
         };
         Ok(FinishedInterferenceReview {
+            pair_at_source,
             report,
             source: self.source,
         })
     }
 }
 impl FinishedInterferenceReview {
+    /// Only a direct pair query can be compared with a source-space probe.
+    pub fn pair_at_source(&self) -> bool {
+        self.pair_at_source
+    }
     pub fn report(&self) -> &InterferenceReportDto {
         &self.report
     }
@@ -97,7 +108,30 @@ fn joint_pair(
     ])
 }
 
+enum PairChoice {
+    Joint(serde_json::Value),
+    Visible([BodyId; 2]),
+}
+
 impl NativeEngineHost {
+    /// A section identifies definitions. Compare those solids in the solved pose
+    /// only when each has exactly one visible occurrence. No search radius.
+    pub fn prepare_placed_pair_review(
+        &self,
+        bodies: [BodyId; 2],
+    ) -> Result<PreparedInterferenceReview, String> {
+        if bodies[0] == bodies[1] {
+            return Err("Choose two different bodies.".into());
+        }
+        self.prepare_body_review(
+            InterferenceCheckRequestDto {
+                occurrence_ids: vec![],
+                clearance_threshold_mm: 0.,
+            },
+            Some(PairChoice::Visible(bodies)),
+        )
+    }
+
     pub fn prepare_interference_review(
         &self,
         payload: &str,
@@ -118,14 +152,14 @@ impl NativeEngineHost {
                 occurrence_ids: vec![],
                 clearance_threshold_mm: 0.,
             },
-            Some(args),
+            Some(PairChoice::Joint(args)),
         )
     }
 
     fn prepare_body_review(
         &self,
         request: InterferenceCheckRequestDto,
-        joint: Option<serde_json::Value>,
+        choice: Option<PairChoice>,
     ) -> Result<PreparedInterferenceReview, String> {
         let workspace = self.inner.lock().map_err(|_| "engine lock poisoned")?;
         let inner = workspace.active();
@@ -142,10 +176,29 @@ impl NativeEngineHost {
         // Preserve every repeated occurrence pose. Only candidate-pair geometry
         // was accessed by the original exact algorithm; empty reports stay valid.
         let mut identities = BTreeMap::new();
-        let joint_pair = joint
-            .map(|args| joint_pair(&inner.manager, args))
-            .transpose()?;
-        let (ids, source_ids) = if let Some(pair) = joint_pair {
+        let pair = match choice {
+            None => None,
+            Some(PairChoice::Joint(args)) => Some(joint_pair(&inner.manager, args)?),
+            Some(PairChoice::Visible([a, b])) => {
+                let find = |body| {
+                    let mut copies = solution
+                        .instance_body_poses
+                        .iter()
+                        .filter(|p| p.body_id == body && p.visible);
+                    let first = copies
+                        .next()
+                        .ok_or("Show both bodies in the assembly and try again.")?;
+                    if copies.next().is_some() {
+                        return Err(
+                            "Several copies are visible. Choose the pair in Assembly → Inspect.",
+                        );
+                    }
+                    Ok(*first)
+                };
+                Some([find(a)?, find(b)?])
+            }
+        };
+        let (ids, source_ids) = if let Some(pair) = pair {
             let selected = pair.map(|p| p.body_id).into_iter().collect::<BTreeSet<_>>();
             (selected.clone(), selected)
         } else {
@@ -199,7 +252,7 @@ impl NativeEngineHost {
             kernel,
             scene,
             request,
-            joint_pair,
+            pair,
             source,
         })
     }

@@ -20,7 +20,7 @@ pub(crate) enum Action {
 // their shared length. Each is a sample on this line in source space.
 #[derive(Clone, Copy)]
 pub(super) struct PairProbe {
-    ids: [BodyId; 2],
+    pub(super) ids: [BodyId; 2],
     rows: [Option<[f64; 2]>; 2],
     next: Option<f64>,
 }
@@ -77,7 +77,7 @@ impl PairProbe {
         })
     }
 
-    fn separation(self) -> Option<f64> {
+    pub(super) fn separation(self) -> Option<f64> {
         let [l1, h1] = self.rows[0]?;
         let [l2, h2] = self.rows[1]?;
         // Also handles one interval completely inside the other.
@@ -93,7 +93,7 @@ impl PairProbe {
         }
     }
 
-    fn result(self) -> String {
+    pub(super) fn result(self) -> String {
         match self.separation() {
             None => "Only 1 of 2 bodies here".into(),
             Some(n) if n > 0. => format!("Gap ≈ {} mm", number(n)),
@@ -183,7 +183,7 @@ impl Line {
     }
 }
 
-fn number(value: f64) -> String {
+pub(super) fn number(value: f64) -> String {
     if value.abs() >= 1e5 || (value != 0. && value.abs() < 0.001) {
         return format!("{value:.2e}");
     }
@@ -246,6 +246,10 @@ pub(super) fn probes(state: &State) -> Vec<native_viewport::section_view::Probe>
         kept: false,
     });
     probes
+}
+
+pub(super) fn whole_guide(lesson: &str) -> &'static str {
+    &GUIDE[lesson].guide
 }
 
 fn advice(state: &State) -> &'static Advice {
@@ -330,6 +334,7 @@ fn move_to(state: &State, action: Action) -> Option<f64> {
 
 pub(super) fn act(state: &mut State, action: Action) -> Result<Value, String> {
     if action == Action::Toggle {
+        state.whole = None;
         state.comparing = !state.comparing;
         state.ends = false;
         state.controls_generation = state.controls_generation.saturating_add(1);
@@ -531,6 +536,18 @@ pub(super) fn remember(world: &mut World) {
     if state.body.contains(',') && line.pair.is_none() {
         observation.push_str(" Overlapping bodies count once.");
     }
+    let note = if let (Some(whole::Check::Ready { result, lesson, .. }), Some(pair)) =
+        (&state.whole, line.pair)
+    {
+        observation = format!(
+            "Source line at {}. {}. Placed pair. {result}.",
+            line.position(),
+            pair.result()
+        );
+        &GUIDE[*lesson]
+    } else {
+        note
+    };
     world.insert_resource(LastCut {
         receipt: DocumentReceipt {
             owner: owner.clone(),
@@ -706,23 +723,41 @@ fn paint_ends(
             z,
         );
     }
-    widgets.button(
-        world,
-        camera,
-        "ends-back",
-        control("Return to both probe lines"),
-        Some("Back to lines"),
-        NativeCommand::SectionReview(g, Command::Compare(Action::Ends)),
-        Node {
-            border: UiRect::all(px(1.)),
-            border_radius: BorderRadius::all(px(5.)),
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            ..chrome::rect(left, y + h - 34., inner, 26.)
-        },
-        None,
-        z,
-    )?;
+    let half = (inner - 6.) / 2.;
+    for (i, (key, label, caption, command)) in [
+        (
+            "ends-back",
+            "Return to both probe lines",
+            "Back to lines",
+            Command::Compare(Action::Ends),
+        ),
+        (
+            "ends-pair",
+            "Check both whole solids in the current assembly",
+            "Whole pair",
+            Command::Whole,
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        widgets.button(
+            world,
+            camera,
+            key,
+            control(label),
+            Some(caption),
+            NativeCommand::SectionReview(g, command),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(left + i as f32 * (half + 6.), y + h - 34., half, 26.)
+            },
+            None,
+            z,
+        )?;
+    }
     Ok(())
 }
 
@@ -741,6 +776,9 @@ pub(super) fn paint(
         .filter(|_| state.ends)
         .and_then(|l| l.pair.map(|p| (l, p)))
     {
+        if state.whole.is_some() {
+            return whole::paint(world, camera, state, column, h, &line.position(), pair);
+        }
         return paint_ends(world, camera, state, column, h, line, pair);
     }
     let kept = state.kept.as_ref().map(|k| &k.line);

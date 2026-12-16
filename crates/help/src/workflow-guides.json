@@ -35,18 +35,18 @@
   {
     "id": "section_pair",
     "practice": "B2c",
-    "questions": ["section gap", "section overlap", "compare section lines", "two bodies overlap", "where do they touch", "does the door close", "does the door hit the shelf", "one solid span", "section ends", "which part sticks out", "where does the overlap start", "only one body here", "probe missed a part", "check a gap between parts", "recheck after editing", "repeat a section", "which dimension sets the gap"],
+    "questions": ["section gap", "section overlap", "compare section lines", "two bodies overlap", "where do they touch", "does the door close", "does the door hit the shelf", "one solid span", "section ends", "which part sticks out", "where does the overlap start", "only one body here", "probe missed a part", "check a gap between parts", "recheck after editing", "repeat a section", "which dimension sets the gap", "whole pair", "shared volume", "section looks clear", "does the whole part fit"],
     "group": "Solid",
     "title": "Check a gap in section",
     "goal": "Do two parts share space? A single strip of material can hide an overlap. Read the two bars on the same scale.",
     "steps": [
       "Try Door B from workshop B2c. Open Check → Section Analysis. In Bodies choose Select all, then Done. Set YZ and Offset X to 10 mm.",
-      "Enter 5 mm for Probe Z. Choose Compare → Ends. Along Y the shelf ends at 27 and the door starts at 26. Point to the overlap.",
-      "Choose History on the long bar. Follow Needs to Box stock. On a copy, edit its depth to 25 mm. Finish sketch. Open Section Analysis → Recheck."
+      "Enter 5 mm for Probe Z. Choose Compare → Ends. The shelf ends at Y 27 and the door starts at 26. Try Whole pair. Why mm³?",
+      "Back to ends → History on the long bar → Needs → Box stock. Edit depth to 25 mm on a copy. Finish sketch. Open Section Analysis → Recheck."
     ],
     "fix": "One bar? Try Mid Z. Ends needs two bodies with at most one span each and at least one hit. No Recheck? Edit from the Ends trace, or set both bodies and the same line again.",
-    "change": "Door D has the original 27 mm depth. The door starts at 28 mm. Predict what you’ll see at X 10 and Z 5. Is it enough for a 2 mm gap?",
-    "answer": "Both the edited B and the original D leave 1 mm on this line. One overlap can rule out a position. One clear line can’t certify the rest. Use Assembly → Inspect at 2 mm and check the swing separately.",
+    "change": "Try End tab on the last step of B2c. At X 10 and Z 5 you see a gap. Does the door close? Pick a second cut before using Whole pair.",
+    "answer": "At X 21 the lip reaches 1 mm into the door. Whole pair finds 48 mm³ shared. It checks the placed solids. Sections use their original positions. Check the swing separately.",
     "art": "section_pair"
   },
   {

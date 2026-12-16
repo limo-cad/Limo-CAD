@@ -13,6 +13,7 @@ use limo_cad_occt::section_review::{
 };
 mod preview;
 mod reading;
+mod whole;
 pub(super) use reading::{last_cut, try_line, LastCut, Trial};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +35,7 @@ pub(crate) enum Command {
     Compare(reading::Action),
     TraceBody(BodyId),
     Recheck,
+    Whole,
     Bodies,
     ToggleBody(u64),
     AllBodies(bool),
@@ -78,6 +80,7 @@ struct State {
     show_diagram: bool,
     comparing: bool,
     ends: bool,
+    whole: Option<whole::Check>,
     kept: Option<reading::Kept>,
     cutaway: Option<Arc<native_viewport::section_view::PreparedCutaway>>,
     report: Option<SectionReview>,
@@ -96,6 +99,7 @@ impl State {
         self.generation = self.generation.saturating_add(1);
         self.report = None;
         self.pair = None;
+        self.whole = None;
         self.ends = false;
         self.image = None;
         self.prepared_image = None;
@@ -126,6 +130,7 @@ impl State {
             return;
         }
         self.ends = false;
+        self.whole = None;
         match field {
             Field::Body => self.body = value,
             Field::Plane => self.plane = value,
@@ -510,6 +515,9 @@ pub(crate) fn reduce(
             return Ok(json!({"handled":true}));
         }
         _ => {}
+    }
+    if *command == Command::Whole {
+        return whole::toggle(world, receipt);
     }
     if *command == Command::Recheck {
         let mut state = world.resource_mut::<State>();
