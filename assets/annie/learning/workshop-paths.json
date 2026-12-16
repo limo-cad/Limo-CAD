@@ -71,7 +71,7 @@
   },
   {
     "question": "Which edges will change?",
-    "sheets": ["B1", "B5h", "B5f", "B5", "B5j"],
+    "sheets": ["B1", "B5h", "B5f", "B5", "B5j", "B5k"],
     "prompts": [
       "Trace the part you touch and the edges you want to leave alone.",
       "One number grows a block. Another searches for its rim. What happens when only the first changes?",

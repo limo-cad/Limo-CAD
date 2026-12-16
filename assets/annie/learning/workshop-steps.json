@@ -151,6 +151,14 @@
     "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
   ],
+  "B5k": [
+    "Both marks sit halfway along a rail. Which one will stay there if you pull sideways? Point or say what you need to see.",
+    "Open Lime. Edit Index mark in Browser. In Top, find the joint between the short mark and the rail. Try sliding just that point.",
+    "Use Edit → Project → References → Review 1. What holds the point? View sketch uncovers it. Back to list keeps your place.",
+    "Try Plum on a new copy. Its mark starts at the same place. Does a blocked move prove why it stayed there? Look for the rule.",
+    "On edge keeps contact. Midpoint also keeps equal distances to the two ends. Cancel Project before pulling. Check the two solids.",
+    "A new stop must reach 50 today and 42 tomorrow. Which rule would you use? Show a move neither rule allows. What else could block the slide?"
+  ],
   "B5j": [
     "Follow the line from Bottom rail to the tab. If I redraw it in the same place, will the tab still stand? Show me with a pencil.",
     "Open LostEdge. The plate is still there. Is its neighbor hidden or broken? Check Bodies and First error in Design History.",
