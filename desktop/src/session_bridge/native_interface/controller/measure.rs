@@ -1556,6 +1556,31 @@ impl FaceProblem {
     }
 }
 
+pub(super) fn coupon_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<FitRange> {
+    let state = world.get_resource::<State>()?;
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    if !state.visible
+        || worker::busy(world)
+        || state.owner.as_ref()? != owner
+        || doc.owner != *owner
+        || doc.revision != state.revision
+        || state.report.is_none()
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+    {
+        return None;
+    }
+    let study = state.fit.as_ref()?;
+    if study.guide() != "print_limit_coupon" {
+        return None;
+    }
+    study.fit_range()
+}
+
 pub(super) fn plane_guide(
     world: &World,
     owner: &DocumentContext,

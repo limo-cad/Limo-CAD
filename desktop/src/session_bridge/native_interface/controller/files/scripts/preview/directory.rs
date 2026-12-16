@@ -826,6 +826,18 @@ pub(super) fn paint(
             None
         };
         let back = d.hint_from;
+        let coupon = if id == "print_limit_coupon" {
+            world
+                .resource::<Files>()
+                .script
+                .preview
+                .menu_opener
+                .as_ref()
+                .and_then(|(owner, book)| measure::coupon_guide(world, owner, *book))
+                .map(|range| coupon_guide::Guide::new(range, step, back))
+        } else {
+            None
+        };
         let entry = if step == 3 && back >= 4 {
             None
         } else {
@@ -852,7 +864,9 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if location.is_some()
+        let img_h = if coupon.is_some() {
+            available.clamp(69., 86.)
+        } else if location.is_some()
             || projected.is_some()
             || context.is_some()
             || sketch.is_some()
@@ -887,7 +901,9 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if let Some(job) = &shelf {
+                if let Some(study) = &coupon {
+                    study.question
+                } else if let Some(job) = &shelf {
                     &job.question
                 } else if let Some(trial) = &sketch {
                     trial.question
@@ -918,7 +934,10 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some(job) = &shelf {
+        let caption = if let Some(study) = &coupon {
+            study.draw(world, widgets, camera, [x, top, w, img_h]);
+            study.caption.as_str()
+        } else if let Some(job) = &shelf {
             job.draw(world, widgets, camera, [x, top, w, img_h]);
             job.caption.as_str()
         } else if let Some(trial) = &sketch {
@@ -1345,6 +1364,10 @@ pub(super) fn paint(
             .as_ref()
             .and_then(|(_, _, _, note)| (!note.is_empty()).then(|| (*note).to_owned()))
             .or(local);
+        let local = coupon
+            .as_ref()
+            .map(|study| study.instruction.clone())
+            .or(local);
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
@@ -1496,7 +1519,8 @@ pub(super) fn paint(
                     } else {
                         "Sketch trial · No edits"
                     }
-                } else if context.is_some()
+                } else if coupon.is_some()
+                    || context.is_some()
                     || faces.is_some()
                     || location.is_some()
                     || measured.is_some()
