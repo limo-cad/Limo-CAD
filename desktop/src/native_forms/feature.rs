@@ -1364,7 +1364,7 @@ fn validate_source(source: &ProfileSource, model: &FormModel<'_>) -> Result<(), 
                         && profile.area.abs() > 1e-9
                 }) {
                     return Err(format!(
-                        "Profile {index} is not an available material region"
+                        "Profile {index} unavailable. Clear and pick the closed region again."
                     ));
                 }
             }

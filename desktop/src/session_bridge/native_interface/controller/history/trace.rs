@@ -885,8 +885,13 @@ pub(super) fn paint(
     } else {
         failure
     };
+    let missing = failure.and_then(|_| missing_input(focus));
     let comparison = problem
-        .map(|s| short(s, if w < 350. { 65 } else { 79 }))
+        .map(|s| match missing {
+            Some(MissingInput::Projection) => "A projected curve lost its source.".to_owned(),
+            Some(MissingInput::Region) => "The saved profile is missing.".to_owned(),
+            None => short(s, if w < 350. { 65 } else { 79 }),
+        })
         .or_else(|| {
             insertion
                 .as_ref()
@@ -1044,6 +1049,10 @@ pub(super) fn paint(
         "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
         "This step is skipped. Its saved links can still constrain the order."
+    } else if missing == Some(MissingInput::Projection) {
+        "Check the earlier curve under Needs. A redraw has a new link. Edit the sketch and review Project. Check Used by after repair."
+    } else if missing == Some(MissingInput::Region) {
+        "A closed outline can have a new profile. Edit, clear the old pick and click inside the intended region. Try rebuild first."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         if inputs == 0 {
             "Check the saved setting and its support on a copy. After a repair, inspect the later steps too."

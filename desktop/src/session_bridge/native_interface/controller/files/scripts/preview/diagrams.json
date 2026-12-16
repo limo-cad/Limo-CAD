@@ -219,6 +219,21 @@
       "caption": "Both catches follow guide 1"
     }
   },
+  "history_projection": {
+    "start": "Which line would close the outline?",
+    "compare": "The bottom line comes from an earlier sketch",
+    "base": "M15 89H75M111 89V35H171V89M83 62H99M94 57L99 62L94 67",
+    "pick": "M111 89H171M15 89H75M184 62H204M199 57L204 62L199 67",
+    "result": "M218 61L239 36H300L279 61ZM218 61V91H279V61M279 91L300 66V36",
+    "caption": "Line → Region → Solid · Check both links",
+    "change": {
+      "base": "M34 54L55 29H116L95 54ZM34 54V84H95V54M95 84L116 59V29",
+      "pick": "M139 58Q163 32 187 58Q163 84 139 58ZM156 58a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M140 82L186 34",
+      "result": "M210 54L231 29H292L271 54ZM210 54V84H271V54M271 84L292 59V29",
+      "predict": "Eye off · Check the body list first",
+      "caption": "Eye on · Same body and history"
+    }
+  },
   "limit_coupon": {
     "start": "Small to large · Gaps enlarged",
     "compare": "One pin size · Which hole just touches?",

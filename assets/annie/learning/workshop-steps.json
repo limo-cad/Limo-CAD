@@ -151,6 +151,14 @@
     "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
     "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
   ],
+  "B5j": [
+    "Follow the line from Bottom rail to the tab. If I redraw it in the same place, will the tab still stand? Show me with a pencil.",
+    "Open LostEdge. The plate is still there. Is its neighbor hidden or broken? Check Bodies and First error in Design History.",
+    "Tab outline needs a line from Bottom rail. The new line looks right. Does the outline know which one to borrow? Follow Needs.",
+    "Compare NewEdge. The outline now uses the new line. Has the tab returned? Check First error again. Which step needs a new pick?",
+    "In NewEdge use Edit on Extrude2. Clear the old pick. Choose inside the small rectangle. Keep Create Body and 4 mm. Try rebuild.",
+    "Compare FixedTab. Check two bodies and a 12 × 8 × 4 mm tab. Try 3 mm on a copy. Does the 6.3 mm hole on the other body change?"
+  ],
   "B5i": [
     "Lower a level cover onto both pads. The left top is at 5 mm, the right at 8. Which cover touches both at once? Point first. Then try A and B.",
     "Open StepStand. Choose Top, then Measure → Faces. Pick the two pad tops. Use the arrow to move Measure if it covers one. Try History.",

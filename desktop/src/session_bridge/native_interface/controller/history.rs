@@ -140,6 +140,34 @@ pub(super) fn for_annie<'a>(
 pub(super) fn annie_selection(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
     for_annie(world, receipt)?.1
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum MissingInput {
+    Projection,
+    Region,
+}
+
+// Only specialize the two diagnoses that identify a lost reference.
+// Keep the original diagnostic for all other rebuild failures.
+pub(super) fn missing_input(feature: &Feature) -> Option<MissingInput> {
+    let limo_cad_core::FeatureStatus::Error { message } = &feature.status else {
+        return None;
+    };
+    match feature.kind {
+        FeatureKind::Sketch
+            if message.starts_with("Projection:") && message.ends_with("MissingSource") =>
+        {
+            Some(MissingInput::Projection)
+        }
+        FeatureKind::Extrude
+            if message.starts_with("Broken history reference: profile ")
+                && message.contains(" was not found in ") =>
+        {
+            Some(MissingInput::Region)
+        }
+        _ => None,
+    }
+}
+
 // Only operations that the current marker has actually reached can fail now.
 pub(super) fn first_error(tree: &FeatureTree) -> Option<(usize, &Feature)> {
     tree.features

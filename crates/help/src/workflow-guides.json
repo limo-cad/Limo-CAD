@@ -1190,6 +1190,23 @@
     "answer": "The arm follows the face. Its Z range shifts from 9–17 to 3–11 mm. Both ends move by 6 mm. Rounded mesh limits can miss a hole inside. After OK, Measure the actual gap at the pose you need."
   },
   {
+    "id": "history_projection",
+    "practice": "B5j",
+    "group": "Sketch",
+    "title": "Repair a missing projected edge",
+    "questions": ["my extrusion disappeared", "first error", "lost sketch reference", "project geometry", "broken projection", "missing source", "profile unavailable", "my sketch is closed but won't extrude"],
+    "goal": "A line is back in the same place. Can an earlier projection still use it? Follow the first failed step before changing the solid.",
+    "steps": [
+      "Open LostEdge in B5j. First error points to Tab outline. Follow Needs to Bottom rail. The new line has the same ends but a new identity.",
+      "On this copy edit Tab outline. In Edit → Project → References remove the missing link. Reopen Project. Preview the bottom rail and confirm. Finish sketch.",
+      "Compare NewEdge. If only Extrude2 fails, edit it. Clear the profile. Pick inside the small rectangle. Check Create Body and 4 mm. Try rebuild before OK."
+    ],
+    "fix": "Missing or unclear source? Cancel and inspect the earlier sketch. Check attached constraints before removing a link. Compare LinkedTab on a separate copy.",
+    "change": "Compare FixedTab. Hide the small body in Browser. Is there a failed step now? Would you choose another profile?",
+    "art": "history_projection",
+    "answer": "The tab still exists. Show it with the eye. Check for two bodies and a 12 × 8 × 4 mm tab. Keep the original plate and its hole."
+  },
+  {
     "id": "history_edit",
     "practice": "B5f",
     "questions": ["what breaks if I delete this", "which sketch made this", "what depends on this feature", "check rim", "through all leaves a floor", "where does the cut start"],

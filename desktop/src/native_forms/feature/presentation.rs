@@ -137,6 +137,12 @@ impl SolidForm {
                         .find(|b| b.id == face.body_id)
                         .map(|b| format!("{} · planar face selected", b.name))
                         .unwrap_or_else(|| row.label.clone()),
+                    ProfileSource::Profiles { sketch_name, .. }
+                        if self.kind() == K::Extrude
+                            && validate_source(&self.source, model).is_err() =>
+                    {
+                        format!("Check profile · {sketch_name}")
+                    }
                     _ => {
                         let profiles = self.selected_profiles();
                         let count = profiles.len();

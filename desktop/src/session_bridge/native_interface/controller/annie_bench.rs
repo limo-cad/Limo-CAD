@@ -1080,7 +1080,12 @@ fn history_answer(tree: &FeatureTree, selected: Option<u64>) -> Response {
         .find(|(_, f)| matches!(f.status, FeatureStatus::Error { .. }));
     let mut vars = vec![("{at}", at.to_string()), ("{total}", total.to_string())];
     let (key, (i, f)) = if let Some(f) = failed {
-        ("error", f)
+        let key = match history::missing_input(f.1) {
+            Some(history::MissingInput::Projection) => "lost_projection",
+            Some(history::MissingInput::Region) => "lost_region",
+            None => "error",
+        };
+        (key, f)
     } else if let Some((i, f)) = tree
         .features
         .iter()
