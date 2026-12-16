@@ -14,6 +14,7 @@ mod inspect;
 pub(crate) mod joint;
 pub(crate) mod motion;
 mod panel;
+mod placement;
 pub(crate) mod studies;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -63,6 +64,9 @@ pub(crate) enum Command {
     Add(bool),
     Edit(u64, EditField),
     Rename(u64, bool),
+    TryTransform(u64, bool),
+    ResetTransform(u64, bool),
+    NextCopy(u64, bool),
     ApplyTransform(u64, bool),
     Parents,
     Parent(u64, Option<u64>),
@@ -121,6 +125,7 @@ struct Draft {
     definition_name: String,
     placement: TransformDraft,
     origin: TransformDraft,
+    trial: Option<placement::Trial>,
 }
 impl Draft {
     fn new(o: &ComponentOccurrenceDto, d: &ComponentDefinitionDto, units: UnitSystem) -> Self {
@@ -130,9 +135,11 @@ impl Draft {
             definition_name: d.name.clone(),
             placement: TransformDraft::new(o.local_pose, units),
             origin: TransformDraft::new(d.local_coordinate_system, units),
+            trial: None,
         }
     }
     fn set(&mut self, field: EditField, text: &str) -> Result<(), String> {
+        self.trial = None;
         match field {
             EditField::Name => self.name = text.into(),
             EditField::DefinitionName => self.definition_name = text.into(),
@@ -212,6 +219,54 @@ impl Browser {
         self.enabled = enabled;
     }
 }
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct PlacementReading {
+    pub(super) origin: bool,
+    pub(super) selected: u64,
+    pub(super) moved: usize,
+    pub(super) item: u64,
+    pub(super) shift: String,
+}
+impl PlacementReading {
+    pub(super) fn guidance(&self) -> String {
+        let kind = if self.origin {
+            "Shared origin"
+        } else {
+            "Instance placement"
+        };
+        format!("{kind} trial · {} moved. O{} · {}. Compare in world axes. Reset to leave the assembly alone.",self.moved,self.item,self.shift)
+    }
+}
+
+pub(super) fn placement_reading(world: &World) -> Option<PlacementReading> {
+    let state = world.get_resource::<Browser>()?;
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    let draft = state.draft.as_ref()?;
+    if !state.enabled
+        || state.tab != Tab::Structure
+        || !state.inspector
+        || state.owner.as_ref() != Some(&doc.owner)
+        || state.revision != doc.revision
+        || native_viewport::interface_view(world)
+            .2
+            .selected_occurrence_id
+            != Some(draft.occurrence)
+    {
+        return None;
+    }
+    let trial = draft.trial.as_ref()?;
+    let change = trial.result.as_ref().ok()?;
+    let row = &change.rows[change.current];
+    Some(PlacementReading {
+        origin: trial.definition,
+        selected: draft.occurrence,
+        moved: change.moved,
+        item: row.id,
+        shift: row.reading(),
+    })
+}
+
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }
@@ -809,6 +864,45 @@ pub(crate) fn reduce(
                     "assembly_update_occurrence",
                     json!({"occurrence":{"id":id,"parent_occurrence_id":parent}}),
                 ));
+            }
+            Command::TryTransform(id, definition)
+            | Command::ResetTransform(id, definition)
+            | Command::NextCopy(id, definition) => {
+                let draft = state
+                    .draft
+                    .as_mut()
+                    .filter(|d| {
+                        d.occurrence == id && selected == Some(id) && state.tab == Tab::Structure
+                    })
+                    .ok_or("Select the instance again.")?;
+                if matches!(command, Command::ResetTransform(..)) {
+                    let o = find(&a, id)?;
+                    if definition {
+                        let d = a
+                            .component_structure
+                            .definitions
+                            .iter()
+                            .find(|d| d.id == o.component_id)
+                            .ok_or("Select the component again.")?;
+                        draft.origin = TransformDraft::new(d.local_coordinate_system, state.units);
+                    } else {
+                        draft.placement = TransformDraft::new(o.local_pose, state.units);
+                    }
+                    draft.trial = None;
+                } else if matches!(command, Command::NextCopy(..)) {
+                    let change = draft
+                        .trial
+                        .as_mut()
+                        .filter(|t| t.definition == definition)
+                        .and_then(|t| t.result.as_mut().ok())
+                        .ok_or("Try the edit again.")?;
+                    change.current = (change.current + 1) % change.rows.len();
+                } else {
+                    draft.trial = Some(placement::Trial {
+                        definition,
+                        result: placement::solve(world, &a, draft, state.units, definition),
+                    });
+                }
             }
             Command::Rename(id, definition) | Command::ApplyTransform(id, definition) => {
                 let o = find(&a, id)?;

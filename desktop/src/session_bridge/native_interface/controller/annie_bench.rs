@@ -275,6 +275,7 @@ pub(super) struct Answers {
     edit: Option<feature::EditReading>,
     sketch_size: Option<(u64, crate::native_editor::SizeReading)>,
     joint: Option<assembly::joint::PoseQuestion>,
+    placement: Option<assembly::PlacementReading>,
     pub(super) plan: Option<(&'static str, Response)>,
     gap: Response,
     trial: Option<section_review::Trial>,
@@ -2072,6 +2073,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         edit: feature::edit_question(world, &receipt.owner, receipt.revision),
         sketch_size: crate::native_editor::size_question(world, &receipt.owner, receipt.revision),
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
+        placement: assembly::placement_reading(world),
         fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             if let annie_creative::Brief::Hinge(_) = annie_creative::motion_brief(&s)? {
@@ -2232,6 +2234,25 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             advice.cards[2] = card(key, None, &values);
         }
         result.fit = Some(advice);
+        result.sweep = None;
+        result.plan = None;
+        return result;
+    }
+    if let Some(r) = &result.placement {
+        let vars = [
+            ("{moved}", r.moved.to_string()),
+            ("{item}", r.item.to_string()),
+            ("{delta}", r.shift.clone()),
+        ];
+        let why = if r.origin {
+            "place_frame"
+        } else {
+            "place_parent"
+        };
+        result.fit = Some(FitAdvice {
+            labels: ["Who moves?", "Why?", "Check it"],
+            cards: ["place_read", why, "place_try"].map(|key| card(key, None, &vars)),
+        });
         result.sweep = None;
         result.plan = None;
         return result;
@@ -2926,6 +2947,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
         && world
             .get_resource::<NativeRenderedDocument>()
             .is_some_and(|d| {
+                let placement = assembly::placement_reading(world).is_some();
                 let joint = assembly::joint::question(world, owner, d.revision).is_some();
                 if feature::edit_question(world, owner, d.revision).is_some()
                     || crate::native_editor::size_question(world, owner, d.revision).is_some()
@@ -2938,6 +2960,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && native_viewport::annie_review_visible(world, &owner.document_id, None)
                     && (measure::available(world)
                         || ((joint
+                            || placement
                             || print_intent::band_question(world, owner, d.revision).is_some()
                             || print_intent::zone_question(world, owner, d.revision).is_some()
                             || named_views::order(world, owner, d.revision).is_some()
@@ -2958,6 +2981,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                     && !has_rejection(world, owner, d.revision)
                     && (!assembly::active(world)
                         || joint
+                        || placement
                         || assembly::sweep(world, owner, d.revision).is_some())
             })
 }
@@ -2969,6 +2993,7 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
             && s.answers.sketch_size
                 == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
+            && s.answers.placement == assembly::placement_reading(world)
             && s.answers.joint == assembly::joint::question(world, &receipt.owner, receipt.revision)
             && s.answers.cam
                 == workbench::cam::cam_question(world, &receipt.owner, receipt.revision)

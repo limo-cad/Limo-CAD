@@ -1,7 +1,10 @@
 //! Search the same feature Help with Annie off. Choosing a guide only changes
 //! the preview. It never activates the tool that owns a book button.
 use super::super::super::super::chrome::{self, rect};
-use super::super::super::super::{assembly::studies, browser, measure, workbench};
+use super::super::super::super::{
+    assembly::{self, studies},
+    browser, measure, workbench,
+};
 use super::*;
 use limo_cad_help::guides;
 use std::sync::OnceLock;
@@ -1186,6 +1189,13 @@ pub(super) fn paint(
                 format!("Driver {} needs one key at this time. For a pause, repeat a position at two times. For a turn, decide when to head back.", pair.driver)
             }
         });
+        let local = if matches!(id, "assembly_workspace" | "assembly_move") && step == 0 {
+            assembly::placement_reading(world)
+                .map(|r| r.guidance())
+                .or(local)
+        } else {
+            local
+        };
         let local = planes
             .map(|pair| pair.guidance(step))
             .or_else(|| retry.map(|issue| issue.guidance(step).to_owned()))

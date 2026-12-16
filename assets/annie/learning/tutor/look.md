@@ -232,6 +232,16 @@ Record the prediction, the marks and arrows actually used, any help, the check a
 
 </details>
 
+#### Which copy will follow?
+
+**Try a move after the arrow game.** Use a separate QuarterTurn copy. One order asks you to move just the upper plate right by 2 mm. Another asks you to put the reusable part’s origin 2 mm to the right on the part. Will both orders put that plate in the same place? Wait for the prediction. “Hold one finger on the dot. I’ll move the paper. Tell me if I move the wrong thing.” A younger partner can point or slide the paper. An older partner can mark the two corners on a tracing and give a direction for each.
+
+In **Assembly → Structure**, select **Quarter turn**. In **Instance placement**, change X from 20 to 22. Choose **Who moves?** and **Next**. The upper plate shifts right 2 mm. Its sibling stays still. **Reset**. Under **Component coordinate system**, change X from 0 to 2. Try again. The same number in two boxes can be a different instruction. A copy puts the marked point at its placement. Holding the new mark there sends the lower plate left and the upper one down.
+
+If stuck, ask “Where is the dot on the paper?” Then “Whose arrow points up?” To demonstrate, slide the mark on a strip to the right by two squares. Hold the new mark where the old one was. Rotate the setup and repeat. Record a demonstration separately. To check in CAD, apply only the origin edit on the copy. The upper plate’s bottom right top corner B goes from (20, 35, 8) to (20, 33, 8) mm. Measure it and Undo. A trial alone gives no credit.
+
+**Fresh challenge.** On TwoStops, move the shared origin 3 mm along X. Where will the lower left corner of the right block go? Let the learner choose how to check, then ask what would have to be true for “it always moves down” to work. That copy turns clockwise. Its corner goes from (36, 12, 10) to (36, 15, 10) mm. Keep this check separate from the earlier link order. Use a fresh copy for each.
+
 ### A2h
 
 [Stop the flag](../sheets/A2h.svg) · [Printable page](../output/pdf/stop-the-flag.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [WideFlag](../../../../examples/annie/frames/WideFlag.limo) · [ShortFlag](../../../../examples/annie/frames/ShortFlag.limo)

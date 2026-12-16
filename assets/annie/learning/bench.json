@@ -673,6 +673,26 @@
       "observation": "I can see your joint, but I haven't measured this pose.",
       "action": "Point to the closest spots. Will they touch? Close this and choose Check gap."
     },
+    "place_read": {
+      "title": "Which copy are we following?",
+      "observation": "The trial moved {moved} in all. For O{item} I get this in world axes. {delta}.",
+      "action": "Point to where a corner would go. Does the next copy agree?"
+    },
+    "place_frame": {
+      "title": "Hold your finger on the mark",
+      "observation": "Each copy lines up its new origin with its own placement. Slide the mark right on a strip. To keep the mark under your finger, the strip slides left.",
+      "action": "Turn the strip a quarter turn. Which way now?"
+    },
+    "place_parent": {
+      "title": "Who carries this part?",
+      "observation": "The numbers place one copy in its parent’s axes. The parent can turn those arrows. Joints can carry another part along or hold this one still.",
+      "action": "Find the parent. Point along its X arrow."
+    },
+    "place_try": {
+      "title": "Can we check one corner?",
+      "observation": "This is a trial. I haven’t checked for a collision.",
+      "action": "On a copy, measure a corner before and after Apply. Try Undo. To leave this design alone choose Reset."
+    },
     "pose_slider": {
       "title": "Where did we put zero?",
       "observation": "Slide reads {offset} mm along the connector axis. The nearest surfaces can be elsewhere.",
@@ -2878,6 +2898,10 @@
     "paper_aligned": "explain",
     "paper_huge": "curious",
     "pose_predict": "question",
+    "place_read": "curious",
+    "place_frame": "question",
+    "place_parent": "question",
+    "place_try": "encourage",
     "pose_slider": "question",
     "pose_overlap": "curious",
     "pose_touch": "curious",
