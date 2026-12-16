@@ -50,6 +50,15 @@ impl Plans {
         self.orders.get(&p).map(Vec::as_slice)
     }
 
+    // Freeze all pages, including rows outside the current scroll window.
+    pub(super) fn packet(&self) -> Result<Vec<&'static Sheet>, String> {
+        self.order()
+            .filter(|ids| !ids.is_empty())
+            .ok_or("Choose a question first.")?
+            .iter()
+            .map(|&i| sheet(i))
+            .collect()
+    }
     pub(super) fn position(&self, id: usize) -> usize {
         self.order()
             .and_then(|row| row.iter().position(|&s| s == id))
@@ -183,14 +192,15 @@ pub(super) fn paint(
         28.
     };
     // Fit the entire short list before sending one last choice to another page.
-    let space = available - 125. - intro;
+    let save_height = if path.is_some() { 34. } else { 0. };
+    let space = available - 125. - intro - save_height;
     let pitch = (space / len as f32).floor().clamp(34., 40.);
     let rows = ((space / pitch).floor() as usize).clamp(1, len);
     let index = index.min(len - 1);
     let start = index / rows * rows;
     let end = (start + rows).min(len);
     let foot = y + intro + pitch * (end - start) as f32 + 6.;
-    let height = foot - card.y + 70.;
+    let height = foot - card.y + 70. + save_height;
     directory::remember_list(
         world,
         directory::Library::Workshop,
@@ -333,6 +343,32 @@ pub(super) fn paint(
                 rect(x + i as f32 * slot, foot + 29., slot - 4., 28.),
             )?;
         }
+        let label = format!("Save {len} sheets");
+        let save = button(
+            world,
+            widgets,
+            camera,
+            &label,
+            Choice::SavePlan,
+            rect(x, foot + 62., 117., 28.),
+        )?;
+        interface_shell::caption_size(world, save, 12.);
+        let note = world.resource::<Library>().message.clone();
+        let msg = if note.is_empty() {
+            "PDF in this order"
+        } else {
+            &note
+        };
+        widgets.colored_text(
+            world,
+            camera,
+            "plan-save-note",
+            rect(x + 124., foot + 61., w - 124., 32.),
+            msg,
+            11.,
+            61,
+            theme.mute,
+        );
     } else {
         button(
             world,

@@ -24,6 +24,8 @@ For example, open **Can I trust this reading?** Ask a partner to move **C3e** ab
 
 **Partner check for Stretch.** There is no hole like that. The proposed radius order contains every width the old diameter order accepts. A wheel can do it. The proposed diameter order is narrower, so 12.05 mm meets only the original order. If the learner thinks both answers must be the same, invite them to mark the four ends. Give credit for a reasoned “impossible” even if the question sounded like a request for a number.
 
+**Take this plan to the table.** Choose **Save sheets** at the bottom of the question. The button shows how many sheets you will get. The PDF follows your order across all pages, including extra activities like [The corner that got away](../../assets/annie/learning/output/pdf/the-corner-that-got-away.pdf). Choose a fresh file name. You can return to the plan and rearrange the sheets for a second partner. **All sheets** also offers the original 26-page book.
+
 **Contents** returns to the plan. Opening a sample makes a separate tab. Return through Help to resume the same step. **Reset order** restores the suggested order for this question. **All sheets** returns to the complete list. Each question keeps its own order during this app session. Printed page numbers stay fixed. [Questions and suggested sequences](../../assets/annie/learning/workshop-paths.json) are separate from [the activity text](../../assets/annie/learning/workshop-steps.json).
 
 ## Movable course map

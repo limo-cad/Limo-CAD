@@ -322,6 +322,7 @@ pub(crate) enum Choice {
     Model(usize),
     FootScript(usize),
     Save,
+    SavePlan,
     Kit,
     Companions(usize),
     Sample(usize, &'static str),
@@ -614,11 +615,15 @@ pub(super) fn choose(
             };
             return save_workshop(world, handle, export);
         }
+        Choice::SavePlan if matches!(previous, Some(View::Contents(_))) => {
+            let sheets = world.resource::<Library>().plans.packet()?;
+            return save_workshop(world, handle, Export::Plan(sheets));
+        }
         Choice::Save => return save_workshop(world, handle, Export::Book),
         Choice::Kit if matches!(previous, Some(View::Contents(_))) => {
             return save_workshop(world, handle, Export::Cart)
         }
-        Choice::Kit => return Err("Return to workshop contents first".into()),
+        Choice::Kit | Choice::SavePlan => return Err("Return to workshop contents first".into()),
     };
     let preview = &mut world.resource_mut::<Files>().script.preview;
     preview.workbook = next;
@@ -650,6 +655,7 @@ pub(super) fn choose(
 
 enum Export {
     Book,
+    Plan(Vec<&'static Sheet>),
     Sheet { key: &'static str, pdf: Vec<u8> },
     Cart,
     Lids,
@@ -688,6 +694,11 @@ fn save_workshop(
             rfd::FileDialog::new().set_title("Choose where to create Annie Shelves")
         } else if kit {
             rfd::FileDialog::new().set_title("Choose where to create Annie Cart Shop")
+        } else if let Export::Plan(entries) = &export {
+            rfd::FileDialog::new()
+                .set_title(format!("Save these {} sheets in this order", entries.len()))
+                .set_file_name(format!("annie-plan-{}.pdf", entries[0].key))
+                .add_filter("PDF", &["pdf"])
         } else if let Export::Sheet { key, .. } = &export {
             rfd::FileDialog::new()
                 .set_title(format!("Save worksheet {key}"))
@@ -723,6 +734,13 @@ fn save_workshop(
                 }
                 (Some(path), Export::Sheet { key, pdf }) => {
                     save_pdf(&path, &pdf).map(|_| format!("Saved worksheet {key}"))
+                }
+                (Some(path), Export::Plan(entries)) => {
+                    Page::workshop_plan(entries.iter().map(|entry| entry.svg))
+                        .and_then(|pdf| save_pdf(&path, &pdf))
+                        .map(|_| {
+                            format!("Saved {} sheets · {} first", entries.len(), entries[0].key)
+                        })
                 }
                 (Some(path), Export::Book) => {
                     save_pdf(&path, BOOK).map(|_| "Saved the 26-page book".into())
@@ -856,6 +874,8 @@ fn button(
         }
     } else if matches!(choice, Choice::Sample(_, _)) {
         format!("Open a copy of {label} in a new tab")
+    } else if choice == Choice::SavePlan {
+        "Save the current plan as a PDF in this order".to_owned()
     } else if matches!(choice, Choice::FootScript(_)) {
         "Review the foot script without running it".to_owned()
     } else if let Choice::Browse(Browse::Raise(id)) = choice {
@@ -864,6 +884,9 @@ fn button(
         label.to_owned()
     };
     let mut control = InterfaceControl::button("document/scripts", &accessible);
+    if choice == Choice::SavePlan {
+        control.disabled = world.resource::<Library>().saving.is_some();
+    }
     if let Choice::Browse(Browse::Prompt(n)) = choice {
         control.selected = Some(world.resource::<Library>().plans.prompt == n);
     }
@@ -907,6 +930,7 @@ fn button(
             Choice::Sample(_, "ScanB") => "Scan B",
             Choice::Sample(_, "ScanC") => "Scan C",
             Choice::Sample(_, "ScanD") => "Scan D",
+            Choice::Save if label == "Save workbook PDF" => "Book · 26 pages",
             Choice::Sample(_, "Hold") => "Hold short",
             Choice::Sample(_, "Back") => "Slide back",
             Choice::Sample(_, "FixedCover") => "Fixed lip",
