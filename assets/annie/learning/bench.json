@@ -1668,6 +1668,41 @@
       "observation": "At {angle}°, hole {mark} travels {arc} along the curve. Pull a string straight between its stops and you get {chord}.",
       "action": "What will the string measure after a full turn?"
     },
+    "post_room": {
+      "title": "Room at the rim",
+      "observation": "Your proposed post is {shift} mm off center. At nominal sizes I get about {near} mm left on the near side.",
+      "action": "Point to the tight side. If both centers match, what could make one side tight first? Check depth too."
+    },
+    "post_touch": {
+      "title": "Just touching",
+      "observation": "The offset uses the whole allowance. I get contact at nominal sizes.",
+      "action": "What tiny change would give you room? Try it here. A real print could still catch."
+    },
+    "post_short": {
+      "title": "The post misses",
+      "observation": "The centers are {shift} mm apart. At nominal sizes you’re about {near} mm short of getting the post inside this rim.",
+      "action": "If that post is fixed, which part can move? Check History for a move after the hole was made."
+    },
+    "post_halve": {
+      "title": "Two sides share the gap",
+      "observation": "Centered, each side has about {half} mm. Move the post and one side gives up the full distance between centers.",
+      "action": "Try changing X and Y together. Trace the diagonal with your finger. Which is longer, the diagonal or one step?"
+    },
+    "post_wide": {
+      "title": "Too wide?",
+      "observation": "At nominal sizes, even centered, the pin needs about {half} mm more room on each side.",
+      "action": "First try a smaller pin in Pin gap. Can moving a center alone make a wide pin narrower?"
+    },
+    "post_range": {
+      "title": "What if sizes vary?",
+      "observation": "With those centers the near side ranges from {tight} to {loose} mm across your size limits. Negative means short.",
+      "action": "Keep the post fixed. Try a change in the plate on a copy. Measure again. What would you have to test on real parts?"
+    },
+    "post_fixed": {
+      "title": "Keep the post here",
+      "observation": "The pink ring is a proposal. I held both sizes fixed. I haven’t checked what’s behind the rim.",
+      "action": "Try a smaller hole or a larger pin using ± in Pin gap. What changes at the tight end?"
+    },
     "target_short": {
       "title": "Can it reach?",
       "observation": "At {angle}°, center {mark} travels about {arc}. It falls short by about {margin}.",
@@ -2405,6 +2440,13 @@
     "pivot_start": "question",
     "pivot_return": "encourage",
     "pivot_chord": "question",
+    "post_room": "encourage",
+    "post_touch": "question",
+    "post_short": "curious",
+    "post_halve": "curious",
+    "post_wide": "question",
+    "post_range": "curious",
+    "post_fixed": "question",
     "target_short": "curious",
     "target_over": "question",
     "target_inside": "encourage",

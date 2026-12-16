@@ -159,7 +159,9 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 }
             }
         }
-        if let (Some(turn), [pick, _]) = (&state.turn, state.selections.as_slice()) {
+        if let Some(post) = state.fit.as_ref().and_then(fit::Study::post_margin) {
+            post.draw(&mut line);
+        } else if let (Some(turn), [pick, _]) = (&state.turn, state.selections.as_slice()) {
             let transform = native_viewport::interface_body_transform(
                 world,
                 pick.body_id.0,

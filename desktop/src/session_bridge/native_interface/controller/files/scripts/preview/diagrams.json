@@ -79,6 +79,19 @@
     "result": "M220 50a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M252 82V114M247 90l5 -8 5 8M247 106l5 8 5 -8M177 114H300",
     "caption": "Same bottom edge · Point or whole rim?"
   },
+  "measure_post": {
+    "base": "M18 10H290V117H18ZM164 1v13m0 8v10m0 8v10m0 28v10m0 8v10m0 8v12M115 64h10M120 59v10",
+    "pick": "M69.6 64a50.4 50.4 0 1 0 100.8 0a50.4 50.4 0 1 0 -100.8 0",
+    "result": "M116 64a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M120 64h44m-6-5 6 5 -6 5M164 59v10M170.4 64H212m-6 -5 6 5 -6 5M176.4 59l-6 5 6 5",
+    "caption": "Shifted · 2.75 mm offset · 2.60 mm short",
+    "change": {
+      "base": "M62 10H310V36H277V92H310V117H62ZM164 1v13m0 8v10m0 8v10m0 28v10m0 8v10m0 8v12",
+      "pick": "M113.6 64a50.4 50.4 0 1 0 100.8 0a50.4 50.4 0 1 0 -100.8 0",
+      "result": "M116 64a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M159 64h10M164 59v10M215 64h28l-8-5m8 5-8 5",
+      "predict": "Notched · did the hole move?",
+      "caption": "Notched · centered · 0.15 mm per side"
+    }
+  },
   "measure_rim": {
     "base": "M10 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M118 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M226 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M47 64h10M52 59v10M155 64h10M160 59v10",
     "pick": "M52 64H94M86 59l8 5 -8 5M268 22a42 42 0 1 1 -7 .6M254 19l7 4 -4 7",

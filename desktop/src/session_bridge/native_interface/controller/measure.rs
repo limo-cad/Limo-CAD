@@ -54,6 +54,7 @@ pub(crate) enum Command {
     Gate(gate::Action),
     Allowance(usize),
     CheckGap,
+    Post,
     Rule,
     Reach,
     BodyHistory,
@@ -859,12 +860,9 @@ pub(crate) fn reduce(
                 if !super::super::is_activation(&action.control.input)
                     || !(ordinary_pick(state)
                         || state.selections.len() == 1
-                            && state
-                                .fit
-                                .as_ref()
-                                .is_some_and(fit::Study::insertion_visible))
+                            && state.fit.as_ref().is_some_and(fit::Study::trace_ready))
                 {
-                    return Err("Finish the measurement or try the insertion first.".into());
+                    return Err("Finish the measurement or check the proposed pin first.".into());
                 }
                 trace = Some((
                     workspace::DocumentReceipt {
@@ -880,6 +878,7 @@ pub(crate) fn reduce(
                 Command::Pin
                     | Command::Allowance(_)
                     | Command::CheckGap
+                    | Command::Post
                     | Command::Rule
                     | Command::Reach
                     | Command::Swap(_)
@@ -1364,13 +1363,10 @@ pub(super) fn annie_generation(
     receipt: &workspace::DocumentReceipt,
 ) -> Option<(u64, bool)> {
     let state = for_annie(world, receipt)?;
-    // A field edit retires a checked insertion while keeping the textbox focused.
+    // A field edit retires the checked proposal while keeping the textbox focused.
     Some((
         state.generation,
-        state
-            .fit
-            .as_ref()
-            .is_some_and(fit::Study::insertion_visible)
+        state.fit.as_ref().is_some_and(fit::Study::trace_ready)
             || state.gate.as_ref().is_some_and(gate::Gate::checked)
             || state.target.as_ref().is_some_and(turn::Target::checked),
     ))
@@ -1519,6 +1515,7 @@ pub(super) fn depth_guide(
 pub(super) use gate::{draw_gate, Pass};
 pub(super) use turn::{Comparison as TravelCheck, Travel};
 pub(super) enum FitQuestion {
+    Post(fit::post::Margin),
     Turn(Travel),
     Target(TravelCheck),
     Gate(Pass),
@@ -1551,6 +1548,9 @@ pub(super) fn fit_question(
         return Some(FitQuestion::Gate(pass));
     }
     let study = state.fit.as_ref()?;
+    if let Some(m) = study.post_margin() {
+        return Some(FitQuestion::Post(m));
+    }
     if let Some(r) = fit::reach::reading(study) {
         return Some(FitQuestion::Depth(r));
     }
