@@ -400,7 +400,7 @@ pub(crate) struct FitRange {
 /// rebuilt wall, never a typed feature diameter or a reused edge ID.
 #[derive(Clone, Copy)]
 pub(crate) struct HoleGoal {
-    body: BodyId,
+    pub body: BodyId,
     measured: f64,
     pub requested: f64,
     pub tolerance: f64,
@@ -410,14 +410,18 @@ pub(crate) struct HoleGoal {
     pub high: f64,
 }
 
-pub(crate) fn hole_goal(world: &World, receipt: &workspace::DocumentReceipt) -> Option<HoleGoal> {
-    if !history::tracing(world) {
-        return None;
-    }
+pub(crate) fn hole_goal(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+    id: u64,
+) -> Option<HoleGoal> {
     let state = for_annie(world, receipt)?;
     let [pick] = state.selections.as_slice() else {
         return None;
     };
+    if !history::traced_hole(world, receipt, pick, id) {
+        return None;
+    }
     let study = state.fit.as_ref()?;
     let h = study.rule.hole.as_ref().filter(|h| h.checked)?;
     let (original, trial, pin_tol) = study.hole_check().ok()?;

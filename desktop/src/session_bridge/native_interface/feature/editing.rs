@@ -581,7 +581,7 @@ pub(super) fn begin(
     })?;
     // History closes its trace as soon as the async edit is accepted.
     let post_goal = super::super::controller::measure::post_goal(world, &receipt);
-    let hole_goal = super::super::controller::measure::hole_goal(world, &receipt);
+    let hole_goal = super::super::controller::measure::hole_goal(world, &receipt, id);
     {
         use super::super::controller::worker;
         if worker::available(world) {

@@ -295,6 +295,14 @@ impl SolidForm {
         self.changed();
         Ok(())
     }
+    pub(crate) fn plain_hole_diameter(&self) -> Option<&str> {
+        let hole = self.hole.as_ref()?;
+        (self.is_feature_edit()
+            && self.hole_position_count() == 1
+            && hole.style == HoleStyle::Simple
+            && !hole.threaded)
+            .then(|| hole.diameter.text())
+    }
     pub(super) fn hole_position_count(&self) -> usize {
         self.hole
             .as_ref()
