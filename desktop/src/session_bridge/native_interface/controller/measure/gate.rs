@@ -284,16 +284,31 @@ fn draw_frame(
         }
     }
     if let Some(t) = turn {
-        let tint = if t.room.into_iter().any(|d| d <= RESOLUTION) {
-            theme.ink
-        } else {
-            theme.accent
-        };
+        let (sin, cos) = t.angle.sin_cos();
         for (i, signs) in [[1., -1.], [1., 1.], [-1., 1.], [-1., -1.]]
             .into_iter()
             .enumerate()
         {
+            // Use the projected position of this specific corner in mm.
+            // A single tight side need not implicate the other two corners.
+            let dx = f64::from(signs[0]) * body[0];
+            let dy = f64::from(signs[1]) * body[1];
+            let tight = (dx * cos - dy * sin).abs() + RESOLUTION >= width
+                || (dx * sin + dy * cos).abs() + RESOLUTION >= height;
             let p = rotation * Vec2::new(signs[0] * bw * 0.5, signs[1] * bh * 0.5);
+            if tight {
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("gate-ring-{i}"),
+                    Node {
+                        border_radius: BorderRadius::all(px(6.)),
+                        ..area(cx + p.x - 6., cy + p.y - 6., 12., 12.)
+                    },
+                    theme.ink,
+                    z + 3,
+                );
+            }
             widgets.panel(
                 world,
                 camera,
@@ -302,12 +317,15 @@ fn draw_frame(
                     border_radius: BorderRadius::all(px(3.)),
                     ..area(cx + p.x - 3., cy + p.y - 3., 6., 6.)
                 },
-                tint,
-                z + 2,
+                if tight {
+                    theme.panel.with_alpha(1.)
+                } else {
+                    theme.accent
+                },
+                z + 4,
             );
         }
     }
-    let span = turn.map_or(body, |t| t.span);
     if opening.is_some() {
         let rw = draw(width).max(1.);
         let rh = draw(height).max(1.);
@@ -323,7 +341,7 @@ fn draw_frame(
         }
         // A subpixel interference can look clear. Mark the two tight
         // sides without exaggerating either of the actual spans.
-        if span[0] + RESOLUTION >= width {
+        if turn.is_none() && body[0] + RESOLUTION >= width {
             for (i, edge) in [left, left + rw].into_iter().enumerate() {
                 widgets.panel(
                     world,
@@ -335,7 +353,7 @@ fn draw_frame(
                 );
             }
         }
-        if span[1] + RESOLUTION >= height {
+        if turn.is_none() && body[1] + RESOLUTION >= height {
             for (i, edge) in [top, top + rh].into_iter().enumerate() {
                 widgets.panel(
                     world,
