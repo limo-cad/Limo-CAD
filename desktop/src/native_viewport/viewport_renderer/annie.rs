@@ -177,7 +177,14 @@ fn frame(
     } else {
         (px, -0.37)
     };
-    let center_x = 18. + 0.445 * px;
+    // When a question leaves a narrow canvas, use the measured gap
+    // beside the part. A fixed inset can hide half the face behind it.
+    let (px, center_x) = if size.x < 400. && crowded {
+        let px = px.min((space - 10.).max(36.));
+        (px, 5. + 0.5 * px)
+    } else {
+        (px, 18. + 0.445 * px)
+    };
     (Vec2::new(-1. + 2. * center_x / size.x, y), px / size.y)
 }
 

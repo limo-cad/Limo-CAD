@@ -980,6 +980,21 @@ pub(super) fn zone_width(width: f32) -> f32 {
     (width * 0.36).clamp(300., 366.)
 }
 
+pub(super) fn workshop_walls(world: &World) -> Option<String> {
+    let d = world.get_resource::<NativeRenderedDocument>()?;
+    let reading = zone_question(world, &d.owner, d.revision)?;
+    let state = world.get_resource::<State>()?;
+    let comparison = modifiers::compare(state, Field::Walls)?;
+    let count = state
+        .draft
+        .wall_count
+        .map_or_else(|| "blank".to_string(), |n| n.to_string());
+    Some(format!(
+        "Open tab · Zone field {count}\n{comparison}\n{}",
+        reading.caption()
+    ))
+}
+
 pub(super) fn workshop_zone(world: &World) -> Option<String> {
     use limo_cad_core::PrintModifierPrimitiveDto as Shape;
     let d = world.get_resource::<NativeRenderedDocument>()?;

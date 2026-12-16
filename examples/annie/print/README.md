@@ -1,5 +1,7 @@
 # The cart shop
 
+**C3k · Will four stay four?** In [SameFour](SameFour.limo) the ring and part both request four walls. Change the part to five and compare a blank zone field with the saved four. In [MoreHere](MoreHere.limo) a patch asks for four over a project default of two. Try zero, blank and Discard. These files store editable settings. Check the actual paths in a slicer.
+
 **C3j · What reaches the wall?** Try [FitCoupon](FitCoupon.limo) before [WallPatch](WallPatch.limo) and [WallRing](WallRing.limo). The latter two save different local requests on the same solid. Select Body1 → Part print settings → Local modifiers. Compare Size, Move and Walls. The patch has a 2 mm box at X 18. The ring has a centered cylinder of radius 4 mm. Both request four walls. Test another idea on [LargerBore](../mass/LargerBore.limo). Check in a supported slicer before making any claim about paths.
 
 **C3h · Where does zero go?** Open StockTrial in Manufacture and choose Work zero. Try Model box point for WCS origin. ModelOrigin shows this change applied. CenterTrial is a thinner plate with a different choice of anchors. Predict the effect before opening the other box. Each design contains one editable setup without operations. Use these for a coordinate comparison only.

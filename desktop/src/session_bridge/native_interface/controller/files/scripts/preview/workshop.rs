@@ -148,6 +148,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("C3h", None, None),
     sheet!("C3i", None, None),
     sheet!("C3j", None, None),
+    sheet!("C3k", None, None),
     sheet!("C4", 12, Some("d-screw-vise-fit")),
     sheet!("D1", 13, None),
     sheet!("D1b", None, None),
@@ -258,6 +259,8 @@ impl Sheet {
             "C3j" if step == Some(3) => &["WallPatch", "WallRing"],
             "C3j" if matches!(step, Some(4 | 5)) => &["LargerBore", "FitCoupon"],
             "C3j" => &["FitCoupon"],
+            "C3k" if matches!(step, Some(4 | 5)) => &["MoreHere"],
+            "C3k" => &["SameFour"],
             "D1" => &["slider-stop", "Travel390"],
             "D1b" if matches!(step, Some(4 | 5)) => &["ScanC", "ScanD"],
             "D1b" => &["ScanA", "ScanB", "ScanC"],
@@ -1068,6 +1071,8 @@ fn read_step(
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
     let contact = if matches!(step, 1..=4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3j" {
         super::super::super::super::print_intent::workshop_zone(world)
+    } else if matches!(step, 1..=5) && h >= 262. && width >= 290. && sheet(i)?.key == "C3k" {
+        super::super::super::super::print_intent::workshop_walls(world)
     } else if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
         foot_question(world, step)
     } else {
