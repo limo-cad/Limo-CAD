@@ -542,7 +542,13 @@ pub(super) fn choose(
             // The answer is about the cover they just lowered. Keep it on
             // the same stand while checking. A new order starts clear.
             if !(sheet(i)?.key == "B5i" && library.step == Some(4) && step == Some(5)) {
-                library.pad = usize::from(sheet(i)?.key == "B2b" && step == Some(3));
+                // Reuse the same selection for rendering and the accessible
+                // button state. Only Show me starts with an answer.
+                library.pad = match (sheet(i)?.key, step) {
+                    ("B2b", Some(3)) => 1,
+                    ("F1", Some(3)) => 3,
+                    _ => 0,
+                };
             }
             library.growth = match step {
                 Some(3) => 1,

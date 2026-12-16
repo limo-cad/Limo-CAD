@@ -99,10 +99,7 @@ impl Trial {
             );
             return Ok(());
         }
-        let mode = match world.resource::<Library>().pad {
-            0 if step == 3 => 3,
-            n => n,
-        };
+        let mode = world.resource::<Library>().pad;
         let error = self.spacing - ORDER.spacing;
         if mode == 0 {
             text(
@@ -229,9 +226,6 @@ impl Trial {
                 rect(x + idx as f32 * col, y + 88., col - 4., 28.),
             )?;
             interface_shell::caption_size(world, e, 12.);
-            if idx + 1 == mode {
-                interface_shell::primary_button(world, e);
-            }
         }
         Ok(())
     }
