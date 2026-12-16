@@ -11,6 +11,13 @@ bodies visible. Set Clearance to 0.4 mm. Choose Check current. Body1 is the
 lid. Body2 and Body3 are the pins. The models already show them together.
 Do not print all three as a single part.
 
+F1d    Which way can it miss?
+
+Matched and Sliding are single plates without pins. Use the map on F1d.
+Open both in Top. Keep pin 1 centred and the lid straight. Pin 2 can be
+0.2 mm farther right or 0.2 mm farther up. Which change can the slot take?
+Choose before checking the short straight sides in the One slot sketch.
+
 F1b    Did we pack the right part?
 
 Only the lid needs replacing. With LidD open, choose Named Views, then

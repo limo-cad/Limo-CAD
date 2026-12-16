@@ -676,6 +676,12 @@ On a copy of [LidA](../../examples/annie/two-pins/LidA.limo), edit **Lid layout*
 
 Back in the field, change 6.5 to 6.7. Keep the edit with Enter and Finish Sketch. From Top, hide Body2 and Body3, measure the two inside rims from left to right and choose **Two pins**. Use 6, 24 and 0.04. With the first pin centred the other overlaps by 0.25 mm. A 0.30 mm shift toward the second hole leaves 0.05 mm on each side. This proposal does not move the model. Restore both pins and check Inspect. The actual right pin still intersects the lid. On [LidB](../../examples/annie/two-pins/LidB.limo), the second opening is a slot. Check both ends and the slot direction in the solid.
 
+### Would a slot help?
+
+With Annie off, search **Find a tool** for **slot direction**. **Choose a round hole or a slot → Practice F1d** has the [pin centre map](../../assets/annie/learning/sheets/F1d.svg) and two editable samples in **Read steps**. Hold the first pin centred and prevent rotation. At 24.4 mm [Matched](../../examples/annie/two-pins/Matched.limo) misses by 0.05 mm and [Sliding](../../examples/annie/two-pins/Sliding.limo) keeps 0.15. Moving 0.2 mm across instead of along the slot makes both miss by 0.05. These are plates without pins. Inspect cannot check the absent parts.
+
+To make a new pair, use an unedited LidA with Annie on. Measure both round openings. Enter 6, 24.2 and 0.04 in Two pins. Choose **Check pair → Fix first → Lid ideas**. Open **Round pair**, save separately, then go back to the source and open **One slot**. The new 3 mm plates use the checked spacing and the measured spacing. They omit other source features. For a refused pick, use **Back** and deselect it. For a slot, return to the map or inspect a model that includes the pins.
+
 ## Predict a sketch change before rebuilding
 
 Edit **Box stock** from the history menu. Select a driving length. Type a value and choose **Try size** before Enter. The orange dots outline the solved copy, including arcs. A spline shows its sampled path without claiming exact spans. X and Y refer to the sketch axes. Points by themselves, projected boundaries and later solid features are outside that comparison. A length preview cannot tell you that the shelf clears the door in its assembly. **?** at the field opens the illustrated guide.

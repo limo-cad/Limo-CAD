@@ -4,6 +4,12 @@
 
 Start with the [pin strip in the workbook](../../../assets/annie/learning/sheets/F1.svg) under **Help → Annie’s workshop → F1**. Choose **Save lids** there and open copies from the new **Annie Lids** folder. For guidance, turn Annie on and choose **Open CAD job → Run in new design** on F1. It builds an editable version of C. Predict together, then use **Show me** and **Check current**. The letters below identify a new set of six designs. They are independent practice files with no Annie score. An adult can drive the controls while the learner chooses which result to check. Keep all three bodies visible for inspection. These models show the pins **inside** the lid at a particular alignment. Do not print the three bodies as one piece.
 
+## F1d · Which way can it miss?
+
+[Matched](Matched.limo) and [Sliding](Sliding.limo) are **single plates** made with Lid ideas from a 24.2 mm order on LidA. Each has an editable sketch and a 3 mm extrusion. They have no pins. Compare the plates with the [pin centre map](../../../assets/annie/learning/sheets/F1d.svg). Assume pin 1 stays centred and the lid cannot rotate. What if the second pin is 0.2 mm farther away? What if it moves 0.2 mm across instead?
+
+In Top, measure the two round openings on Matched. Sliding has a 6.3 mm wide slot whose end centres are 24.2 and 24.4 mm from the first opening. Zoom in on the short straight edges. Use the [partner notes](../../../assets/annie/learning/tutor/fit.md#f1d) after making a prediction. For a model with both pins present, go back to the A–F pairs below.
+
 ## Make a prediction before opening each pair
 
 1. **[A](LidA.limo) and [F](LidF.limo)** both have two 6.3 mm openings. Find the left pin in Top view. Can you keep it centered while fitting the right pin? Measure center to center. Which number would you change first?

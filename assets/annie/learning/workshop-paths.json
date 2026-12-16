@@ -98,7 +98,8 @@
       "C1b",
       "C3c",
       "C3e",
-      "F1"
+      "F1",
+      "F1d"
     ],
     "prompts": [
       "Point to the space beside a pin. Slide it to one side. Where is the space now?",

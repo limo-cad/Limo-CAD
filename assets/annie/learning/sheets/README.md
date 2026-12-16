@@ -70,6 +70,7 @@
 | E3 | [The tight cap](E3.svg) · 16 | [Thickness strips](P2.svg) · 18 | 23 | Tests end spacing separately from bore diameter. |
 | R1 | [Partner record](R1.svg) · [blank PDF](../output/pdf/partner-record.pdf) | A pencil | [How to record help](../../../../docs/agentic/annie-workshop.md#how-to-tell-what-a-learner-learned) | Separates the first try from a fresh decision. Keep completed pages private. |
 | F1 | [Two pins and a lid](F1.svg) · 25 | Strip on the page | 26 | Tests both locations simultaneously. |
+| F1d | [Which way can it miss?](F1d.svg) · [PDF](../output/pdf/which-way-can-it-miss.pdf) | Matched and Sliding | [Partner](../tutor/fit.md#f1d) | Use a map of the second pin centre to choose between a round hole and a slot. |
 | F1b | [Did we pack the right part?](F1b.svg) · [PDF](../output/pdf/did-we-pack-the-right-part.pdf) | LidD and TwoLids | [Partner](../tutor/fit.md#f1b--did-we-pack-the-right-part) | Choose bodies and count their copies on a virtual plate. |
 | F1c | [Which lids get thicker?](F1c.svg) · [PDF](../output/pdf/which-lids-get-thicker.pdf) | StarOrder | [Partner](../tutor/fit.md#f1c--which-lids-get-thicker) | Predict which copies change and check a different pair of parts. |
 

@@ -237,6 +237,19 @@
     "result": "M271 103L185 17M193 34L185 17L202 25M255 96L271 103L263 87",
     "caption": "Arc follows the turn · chord cuts across"
   },
+  "pin_layouts": {
+    "base": "M160 10V118M34 69a36 36 0 1 0 72 0a36 36 0 1 0 -72 0M211 33H259a36 36 0 1 1 0 72H211a36 36 0 1 1 0 -72M62 69h16M70 61v16M203 69h16M211 61v16",
+    "pick": "M70 69H118M211 69H259M109 63l9 6 -9 6M250 63l9 6 -9 6",
+    "result": "M113 64l10 10M113 74l10 -10M251 70l6 6 12 -15",
+    "caption": "Pin centre moves right · only the slot has room",
+    "change": {
+      "base": "M160 10V118M34 69a36 36 0 1 0 72 0a36 36 0 1 0 -72 0M211 33H259a36 36 0 1 1 0 72H211a36 36 0 1 1 0 -72M62 69h16M70 61v16M203 69h16M211 61v16",
+      "pick": "M70 69V21M211 69V21M64 30l6 -9 6 9M205 30l6 -9 6 9",
+      "result": "M65 16l10 10M65 26l10 -10M206 16l10 10M206 26l10 -10",
+      "predict": "Start at the cross again. Move up by the same amount. Which opening works?",
+      "caption": "Pin centre moves up · both hit a wall"
+    }
+  },
   "measure_two_pins": {
     "base": "M11 16H309V112H11ZM25 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M215 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M65 14v19M255 14v19M65 95v18M255 95v18",
     "pick": "M44 64a29 29 0 1 0 58 0a29 29 0 1 0 -58 0M218 64a29 29 0 1 0 58 0a29 29 0 1 0 -58 0M73 58v12M247 58v12M73 64H247",
