@@ -171,7 +171,7 @@ features = ["std"]
 default-features = false
 
 [dependencies.wgpu-types]
-version = "31"
+version = "30"
 features = ["serde"]
 default-features = false
 
