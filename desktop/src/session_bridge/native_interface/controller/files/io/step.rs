@@ -182,23 +182,40 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> Landmark {
             number(d)
         ));
     }
-    if let Some(rim) = body
+    // Opposite entrances may have the same diameter and different floors.
+    // Keep both in the order. A circular floor itself is not an entrance.
+    let entrances = body
+        .faces
+        .iter()
+        .filter(|face| face.plane.is_some() && face.outer_shell == Some(true))
+        .flat_map(|face| face.planar_inner_ring_edge_keys.iter())
+        .collect::<std::collections::HashSet<_>>();
+    let rims = body
         .edges
         .iter()
-        .filter_map(|e| e.circle.as_ref())
-        .find(|c| c.closed)
-    {
-        let sample = Sample::Rim {
+        .filter_map(|e| e.circle.as_ref().filter(|c| c.closed).map(|c| (&e.key, c)));
+    let mut named = false;
+    let has_entrances = rims.clone().any(|(key, _)| entrances.contains(key));
+    for (key, rim) in rims {
+        if has_entrances && !entrances.contains(key) {
+            continue;
+        }
+        samples.push(Sample::Rim {
             centre: place(&rim.center),
             diameter: 2. * rim.radius,
             normal: q * DVec3::new(rim.normal.x, rim.normal.y, rim.normal.z).normalize_or_zero(),
-        };
-        samples.push(sample);
-        lines.push(format!(
-            "Rim   Ø {} mm   ·   centre {}",
-            number(2. * rim.radius),
-            xyz(place(&rim.center))
-        ));
+        });
+        if !named {
+            lines.push(format!(
+                "Rim   Ø {} mm   ·   centre {}",
+                number(2. * rim.radius),
+                xyz(place(&rim.center))
+            ));
+            named = true;
+        }
+        if !has_entrances {
+            break;
+        }
     }
     if lines.is_empty() {
         samples.push(Sample::Other);

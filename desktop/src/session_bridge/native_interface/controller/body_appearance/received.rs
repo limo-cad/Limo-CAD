@@ -67,6 +67,7 @@ pub(in super::super) struct Reading {
     pub sent: bool,
     pub unique: bool,
     pub trace: Option<section_review::Trace>,
+    pub wall: Option<passage::Channel>,
 }
 
 #[derive(Resource)]
@@ -89,6 +90,8 @@ pub(super) struct Report {
     pub(super) text: String,
     pub(super) edge: Option<EdgeId>,
     trace: Option<section_review::Trace>,
+    wall: Option<passage::Channel>,
+    pub(super) show_wall: bool,
 }
 
 pub(in super::super) fn start(
@@ -145,6 +148,8 @@ pub(in super::super) fn start(
         text: String::new(),
         edge: None,
         trace: None,
+        wall: None,
+        show_wall: false,
     };
     report.read(world, 0);
     world.init_resource::<State>();
@@ -194,6 +199,7 @@ pub(in super::super) fn question(
         sent: r.sent,
         unique: r.edge.is_some(),
         trace: r.trace,
+        wall: r.wall.filter(|_| r.show_wall),
     })
 }
 
@@ -201,6 +207,8 @@ impl Report {
     pub(super) fn read(&mut self, world: &World, i: usize) {
         self.edge = None;
         self.trace = None;
+        self.wall = None;
+        self.show_wall = false;
         self.text =
             "One Browser row can hold several pieces. Check a known span against the drawing."
                 .to_owned();
@@ -244,6 +252,7 @@ impl Report {
         let status = match (hits.next(), hits.next()) {
             (Some(e), None) => {
                 self.edge = Some(e.id);
+                self.wall = passage::channel(body, e);
                 if !self.sent {
                     "No matching export here."
                 } else if matches!(sample, Sample::Rim { .. }) {
@@ -350,13 +359,22 @@ pub(super) fn paint(
         15.,
         47,
     );
-    let detail = r.trace.map(|trace| {
-        format!(
-            "{}\n{}",
-            r.text.lines().take(6).collect::<Vec<_>>().join("\n"),
-            trace.label()
-        )
-    });
+    let detail = if r.trace.is_some() || r.show_wall {
+        let mut parts = vec![r.text.lines().take(6).collect::<Vec<_>>().join("\n")];
+        if r.show_wall {
+            parts.push(match r.wall {
+                Some(passage::Channel::Floor(d)) => format!("Floor at {d:.3} mm from rim"),
+                Some(passage::Channel::Exit(d)) => format!("Exit at {d:.3} mm from rim"),
+                None => "Wall unclear. Try Section.".into(),
+            });
+        }
+        if let Some(trace) = r.trace {
+            parts.push(trace.label());
+        }
+        Some(parts.join("\n"))
+    } else {
+        None
+    };
     state.widgets.text(
         world,
         camera,
@@ -385,6 +403,32 @@ pub(super) fn paint(
     let rim = matches!(r.samples.get(r.index), Some(Sample::Rim { .. }));
     let busy = worker::busy(world);
     let half = (w - 26.) / 2.;
+    let wall = rim && r.edge.is_some();
+    if wall {
+        let mut label = InterfaceControl::button("body/appearance", "Trace wall from this rim");
+        label.disabled = busy;
+        label.selected = Some(r.show_wall);
+        state.widgets.button(
+            world,
+            camera,
+            "step-wall",
+            label,
+            Some(if r.show_wall {
+                "Hide depth"
+            } else {
+                "Trace wall"
+            }),
+            NativeCommand::BodyAppearance(state.generation, Command::TraceStepWall(r.index)),
+            rect(
+                if many { w - 10. - half } else { 10. },
+                y + h - 103.,
+                if many { half } else { w - 20. },
+                29.,
+            ),
+            None,
+            47,
+        )?;
+    }
     if rim {
         let mut cut =
             InterfaceControl::button("body/appearance", "Section through imported rim centre");
@@ -449,7 +493,11 @@ pub(super) fn paint(
             rect(
                 10.,
                 y + h - offset,
-                if rim && key == "edge" { half } else { w - 20. },
+                if (rim && key == "edge") || (wall && key == "sample") {
+                    half
+                } else {
+                    w - 20.
+                },
                 29.,
             ),
             None,

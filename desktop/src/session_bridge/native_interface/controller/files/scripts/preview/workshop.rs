@@ -192,7 +192,7 @@ impl Sheet {
             "A2c" => &["OpeningA", "OpeningB", "FitPin"],
             "A2d" | "A2j" => &["QuarterTurn", "TwoStops"],
             "A2k" => &["TwoStops", "QuarterTurn"],
-            "A2l" => &["Dune", "Cove"],
+            "A2l" => &["Dune", "Cove", "Shoal"],
             "A2e" if matches!(step, Some(4 | 5) | None) => &["Latch", "Corner"],
             "A2e" => &["Latch"],
             "A2f" if matches!(step, Some(4 | 5)) => &["PostEast", "PostWest", "HighPad"],

@@ -56,7 +56,11 @@ pub(super) fn prepare(
     let reports: Vec<_> = finished.iter().map(|r| r.report().clone()).collect();
     let report = limo_cad_occt::section_review::combine(&reports)?;
     let image = if diagram && !report.svg.is_empty() {
-        let display = axis.and_then(|line| line.display(&report));
+        let display = if source.len() == 1 {
+            rim::Axis::display(axis, &report)
+        } else {
+            None
+        };
         Some(rasterize(display.as_deref().unwrap_or(&report.svg))?)
     } else {
         None

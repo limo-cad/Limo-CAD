@@ -52,8 +52,8 @@
     "Try Dune. Look from above and below. Under Check open Section Analysis. Find XZ. Where should the slice go to catch the middle of the circle?",
     "Think of two fingers digging from opposite ends. Could they stop before they meet? If the opening vanishes at Y 2, try a slice halfway across the 20 mm side.",
     "Set Offset Y to 10 mm. Look at the diagram. Dune has two 3 mm pockets in an 8 mm plate. The strip between them is 2 mm thick. Close the section. Try Cove at the same place.",
-    "New order. Let the pin in at least 2 mm, then stop it before 4 mm. Pick a part or tell me why you need a different one. Show where the pin would stop.",
-    "In the model, Cove lets it through. Dune stops it 3 mm in. If each pocket grew 1.5 mm deeper, would there still be a stop? A real printed fit needs its own trial."
+    "Choose Dune or Cove to stop the pin after at least 2 mm but before 4 mm. Now try Shoal alone. Stop it between 4 and 6 mm. Which face goes first? Show me why.",
+    "Dune stops the pin 3 mm in. Cove lets it through. For Shoal start underneath at Z 0. The pocket there is 5 mm deep. Coming from the top it is only 2 mm. A print still needs a trial."
   ],
   "A2h": [
     "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",

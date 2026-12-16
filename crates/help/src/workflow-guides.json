@@ -986,11 +986,11 @@
     "title": "Import STEP",
     "practice": "A2l",
     "questions": ["check imported STEP", "where is my other part", "one Browser row", "measure imported edge", "read a stp file", "hole goes through", "section through a rim", "blind pocket"],
-    "goal": "Check the size of an exchanged solid.",
+    "goal": "Check the size and depth of an opening in a received solid.",
     "steps": [
       "Find a reliable span in the sender's drawing. Start on a separate document and choose File, Import STEP.",
-      "Fit the view. A Browser row can hold several pieces. Next sample compares edge ends or a closed rim with the last matching export.",
-      "Try Measure rim. Close Measure, then use Section at the same rim. Look for a floor in the hatched diagram. Close Section to return."
+      "Fit the view. A Browser row can hold several pieces. Use Next sample to find a rim. Compare its size and centre with the drawing.",
+      "Use Trace wall for depth from this end. Use Section for material along the centre line. Close to return. Measure rim checks diameter."
     ],
     "fix": "No match? Check the drawing and units. If Section is unavailable, try a different closed rim. Undo a misplaced import on this tab.",
     "change": "Two matching circles on opposite faces. Is the passage open?",

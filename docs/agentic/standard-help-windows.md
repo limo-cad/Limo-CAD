@@ -702,6 +702,8 @@ The trial compares rigid poses before and after one edit using the assembly solv
 
 Find **Import STEP** with **hole goes through**. **Practice A2l** opens [Can a pin get through?](../../assets/annie/learning/output/pdf/can-a-pin-get-through.pdf) with editable [Dune](../../examples/annie/rounding/Dune.limo) and [Cove](../../examples/annie/rounding/Cove.limo). Open either in a separate tab. In the original design use Check → Section Analysis, XZ, Offset Y 10 mm. In a fresh STEP import use Next sample → Measure rim → Close → Section. The comparison needs the last export’s exact bytes, while measuring and sectioning can use the imported geometry alone. A non-unique sample leaves those shortcuts unavailable. Close to return to the same sample. Undo the import in the practice tab.
 
+On [Shoal](../../examples/annie/rounding/Shoal.limo), the lower and upper openings are both 6.3 mm across. Look at the rim’s Z coordinate before choosing Trace wall. The floor is 5 mm from the bottom, 2 mm from the top. Section through either opening shows the same 4 mm of material. Change the sample to clear both readings. The wall check requires a simple straight cylindrical face bounded by an entrance and a verified floor or exit. Use Section if the connection cannot be established.
+
 A section through a centre can miss an inclined axis. The centre-line reading is available for axis-aligned rims and uses the sampled section contours across the imported body, including other pieces. It is neither a volume check nor a printer test. A single Browser row or a matching edge cannot establish how many solids arrived.
 
 ## Send a placed copy and check the returned edge
