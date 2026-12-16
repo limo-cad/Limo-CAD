@@ -416,6 +416,12 @@ Record a demonstration, an attempt after a hint and an unaided prediction with a
 
 **Show me.** Front shows the 30 × 8 mm side at full size. Top shows the 30 × 20 mm face at twice full size, so the PDF spans 60 × 40 mm. Select Top in **On paper**. Ask where its edges will land, then choose **Try 1:1**. The orange box is the proposed outline. Check **PDF now** against **Draft** before Apply. Reset once. Apply and check again. The hole remains Ø6.30 mm. Return to the solid to verify. A drawing scale is useful for making small details legible. A shoulder can be intentionally enlarged without changing the order.
 
+**Keep the detail.** On a fresh TwoScales, give the shop two requests. Keep Top 60 mm across. Keep its center directly above Front. Choose **Drawing → On paper → Next view → Edit this view** and set Paper Y to 120. Go back to **On paper**. “Can we keep both promises?” At five, slide one hand away from the other. At eight, predict which coordinate should stay at 110. If the learner wants to shrink Top, compare the new width with the order. If any empty spot seems good, line up the centers with the edge of a card.
+
+**Compare two good-looking proposals.** Show one only if needed. Slide X takes the center to 60 mm across. Both boxes have room, but their centers no longer line up. Undo slide brings back the overlap. Slide Y takes the center to 91 mm down. The 40 mm tall view ends at 111. Front begins at 116. The gap is 5 mm. Trace the leaders and labels before deciding. Ask whether 5 mm would always be enough. Keep this demonstration separate from the next attempt.
+
+**A new request.** On [CirclePage](../../../../examples/annie/CirclePage.limo), put Top at Paper Y 120. This time both centers must stay the same distance down the sheet. Ask for a prediction before offering help. Which coordinate can move? Slide X places Top at 75 mm across. Slide Y separates the boxes but breaks this new rule. Record the reason, including a different workable placement. Reset the draft when done.
+
 **Let a prediction fail.** Try exporting Sheet 2 to a new PDF. A successful save can show just a frame. Find Sheet 1 again. Only that active sheet goes into its own PDF. Use Fit sheet if a zoom left the page hard to find.
 
 **Two different jobs.** A tracing of the width needs two ends. A tracing for the entire face also needs the hole. If someone wants to cut a paper mask for that face, is the 30 mm Front view enough? Invite the learner to turn the part until they can see the hole. Full size alone cannot settle which view to choose.

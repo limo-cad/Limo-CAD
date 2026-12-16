@@ -588,6 +588,23 @@
     "answer": "20 mm before any printer scaling. Check that the driver did not also fit the page to its margins."
   },
   {
+    "id": "drawing_slide",
+    "practice": "C3f",
+    "questions": ["views overlap", "move a view", "slide X", "slide Y", "drawing falls off the page", "keep drawing scale", "line up views", "on paper"],
+    "group": "Drawings",
+    "title": "Make room without shrinking a view",
+    "goal": "Separate two drawing views. Keep Top twice full size and centered above Front. Which way can you slide it?",
+    "steps": [
+      "On a copy of TwoScales choose Drawing → On paper → Next view → Edit this view. Use More fields to reach Paper Y. Enter 120 mm.",
+      "Return to On paper. Top covers Front. Slide X moves Top sideways. Trace down from the center of the hole. Is Front still below it?",
+      "Choose Undo slide, then Slide Y. The width stays 60 mm. Check labels. Back to edits → Apply changes the sheet. Reset discards the draft."
+    ],
+    "fix": "No slide offered? Check the edited view, its parent, the page edges and other views. Try moving both coordinates by hand. Check a larger sheet if the outline is too big.",
+    "change": "A different job needs the two centers at the same height on the sheet. Both start at Y 120. Which slide would you try?",
+    "answer": "Slide X leaves Y at 120. The two views still have different scales. Check the exported PDF for readable dimensions.",
+    "art": "drawing_slide"
+  },
+  {
     "id": "drawing_pdf",
     "group": "Drawings",
     "title": "Export drawing PDF",
@@ -597,7 +614,7 @@
       "Choose Next view. On a scaled view, Try 1:1 previews full scale. Compare PDF now and Draft. Back to edits → Apply updates the sheet.",
       "File → Export Drawing PDF… Use a fresh filename. Open the PDF. Check all views, edges, labels and the revision."
     ],
-    "fix": "Fit sheet restores the page. To keep a view’s size, move it with Paper X or Y. Too big for the page? Reduce Scale or use a larger sheet. Check linked views.",
+    "fix": "If a draft overlaps, try Slide X or Slide Y in On paper. Undo slide returns to your draft. Check labels and alignment. No slide? Edit Paper X or Y. A view larger than the page needs a smaller scale or larger sheet.",
     "change": "The top view shows a 30 mm wide part at twice full size. The front stays at full size. How wide is each on the PDF?",
     "art": "pdf",
     "answer": "Top spans 60 mm. Front spans 30 mm. Both describe one 30 mm width. Check each view before using a page as a template."
