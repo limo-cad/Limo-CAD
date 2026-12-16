@@ -22,6 +22,8 @@ const KIT: &[(&str, &[u8])] = &[
     companion!("FitCoupon.limo"),
     companion!("WallPatch.limo"),
     companion!("WallRing.limo"),
+    companion!("SameFour.limo"),
+    companion!("MoreHere.limo"),
     companion!("Strip7.limo"),
     companion!("Triangle7.limo"),
     companion!("Strip54.limo"),

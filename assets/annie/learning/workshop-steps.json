@@ -239,6 +239,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3k": [
+    "Show four fingers. One person copies the leader. Another keeps four up. If the leader changes to five, what will each hand show?",
+    "Open SameFour. Pick Body1 → Part print settings. Change Requested walls from 4 to 5 and Apply. Now choose Settings scope → Local modifiers → Walls.",
+    "Look for the count in the zone field. What will it follow if you erase that number? Try it. Leave the field blank and come back here.",
+    "With 5 on the part, the ring still asks for 4. A blank wall field follows 5. Discard restores the ring’s 4. The hole is still 6.3 mm across.",
+    "In MoreHere the part follows a project count of 2. The patch asks for 4. Before trying it, predict what a blank field and a zero will each do.",
+    "Blank follows 2. Zero asks for zero walls. The saved 4 asks for two more than the part. Discard. Would you see extra paths? Compare slices with an adult."
+  ],
   "C3j": [
     "We want extra walls near a hole. Slide the small paper square from the cross to the dot. Point to where you expect the paths to change. What if the square stays in the hole?",
     "Open FitCoupon. In Top view pick Body1 → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",

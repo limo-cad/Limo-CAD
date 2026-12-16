@@ -994,7 +994,13 @@ fn render_worker(
             }
         }
         for mut camera in world.query_filtered::<(&mut Camera, &mut bevy::camera::RenderTarget), With<NativeViewportCamera>>().iter_mut(world) {
-            camera.0.viewport = None;
+            // Bevy 0.20 can reuse the previous projection when rotating
+            // through pooled image handles. The camera needs the current
+            // target size on this draw, before any later image event.
+            camera.0.viewport = Some(bevy::camera::Viewport {
+                physical_size: stamp.size,
+                ..default()
+            });
             *camera.1 = bevy::camera::RenderTarget::Image(bevy::camera::ImageRenderTarget { handle: target.clone(), scale_factor: stamp.scale });
         }
         loop {
