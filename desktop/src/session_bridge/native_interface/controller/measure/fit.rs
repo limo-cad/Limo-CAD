@@ -387,7 +387,9 @@ pub(in super::super) fn example_pin(width: f64) -> f64 {
 
 /// Extreme pairs behind the current readout. A rule is only known
 /// after the designer supplies both limits and checks the trial.
+#[derive(Clone, Copy, PartialEq)]
 pub(crate) struct FitRange {
+    pub nominal_hole: f64,
     pub tight: [f64; 3],
     pub loose: [f64; 3],
     pub limits: Option<[f64; 2]>,
@@ -533,6 +535,7 @@ impl Study {
         let gaps = checked.as_ref().map_or(&baseline, |c| &c.proposed);
         let values = |p: &Pair| [p.hole, p.pin, p.gap()];
         Some(FitRange {
+            nominal_hole: gaps.nominal.hole,
             tight: values(&gaps.small),
             loose: values(&gaps.large),
             limits: checked.as_ref().map(|c| [c.low, c.high]),

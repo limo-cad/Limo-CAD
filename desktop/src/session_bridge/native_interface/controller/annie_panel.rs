@@ -148,7 +148,17 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 (result, Annie(Here(Local::FitResult))),
                 (limits, Annie(Here(Local::FitLimits))),
             ]);
-            rows.push(vec![(next, Annie(Here(Local::FitNext)))]);
+            let mut trial = vec![(next, Annie(Here(Local::FitNext)))];
+            match v.turn {
+                Some(bench::Turn::PlanCoupon) => {
+                    trial.push(("Plan coupons", Annie(Here(Local::PlanCoupon))))
+                }
+                Some(bench::Turn::Coupons) => {
+                    trial.push(("Build both", Annie(Here(Local::BuildCoupons))))
+                }
+                _ => {}
+            }
+            rows.push(trial);
             return rows;
         }
         if let Some(sweep) = v.sweep {

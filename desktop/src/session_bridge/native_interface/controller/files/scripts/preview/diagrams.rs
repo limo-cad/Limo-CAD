@@ -14,6 +14,8 @@ struct Diagram {
     base: String,
     pick: String,
     result: String,
+    start: Option<String>,
+    compare: Option<String>,
     caption: String,
     predict: Option<String>,
     // A different arrangement can change the answer to Try a change.
@@ -113,8 +115,14 @@ pub(super) fn frame(
     Ok((
         image,
         match step {
-            0 => "Start with the shape in blue",
-            1 => "Orange shows what to pick or change",
+            0 => diagram
+                .start
+                .as_deref()
+                .unwrap_or("Start with the shape in blue"),
+            1 => diagram
+                .compare
+                .as_deref()
+                .unwrap_or("Orange shows what to pick or change"),
             4 => diagram.predict.as_deref().unwrap_or(&diagram.caption),
             _ => &diagram.caption,
         },

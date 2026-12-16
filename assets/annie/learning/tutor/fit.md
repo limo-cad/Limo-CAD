@@ -364,6 +364,14 @@ Record a demonstration, a prompted attempt and an independent first explanation 
 
 **Record the help.** On R1 distinguish watching Show me, a supported match and a new order decided without a clue. If the result was visible, use another tray and ask for a reason before showing the designs. If an adult supervises a physical trial, record the draft and hole, pin size, material, printer, setup, orientation and actual result. Keep the same pin and process for the next trial. Stop at resistance. A blank result stays unknown.
 
+### Bring your own limits
+
+After the tray choice, try **Help → Find a tool → Test holes at your limits**. Keep the same pin across a row. A partner can point to a hole or use two fingers as the walls. “I think a little space in the middle means every pair will slide. Will you try to change my mind?” Accept a different prediction. Ask what they kept still. If they move both parts at once, offer the largest pin first, then point to the smallest opening.
+
+**Show me on a copy.** At the middle hole on Strip7, try 7.3 ±0.2 mm with a 7 ±0.1 mm pin. The largest pin just touches the smallest hole. In Ask here choose Plan coupons and predict the three diameters before Build both. Each new study has holes of 7.1, 7.3 and 7.5 mm. The original Strip7 keeps 7, 7.3 and 7.6. Which plate would test your prediction? The three holes are target sizes. A printed hole can miss its own target. With an adult, label the holes, measure the actual pin and holes and record the printer, material, setup, orientation and result. Stop at resistance.
+
+**Try without a hint.** On LargerBore use 6.6 ±0.2 mm and a 6 ±0.1 mm pin. Does the largest pin still touch? Ask for a reason before checking. At the tight end, 6.4 − 6.1 leaves 0.3 mm across. If someone says “always use the biggest hole”, ask what happens when a guide needs to limit wobble. Keep an adult demonstration, a prompted check and an independent prediction separate.
+
 ## C3h · Where does zero go?
 
 **Decision.** A partner needs the corner of the finished tile. A second partner needs the corner of the larger block before shaping it. Decide what “the top left corner nearest me” refers to for each job. Starting with a corner is enough background. For a first encounter, [trace the two boxes](../output/pdf/where-does-zero-go.pdf) with a finger. An adult can cut out the tile. The outlines are enlarged. Use a gap half as wide as the original 2 mm margin for 1 mm.

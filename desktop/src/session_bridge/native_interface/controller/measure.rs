@@ -17,7 +17,7 @@ const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
-pub(crate) use fit::{hole_goal, number as fit_number, HoleGoal};
+pub(crate) use fit::{hole_goal, number as fit_number, FitRange, HoleGoal};
 mod gate;
 pub(super) use fit::{
     caption as fit_caption, example_pin, hole_spacing, number as gate_number, pair_position,

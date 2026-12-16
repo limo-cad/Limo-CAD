@@ -219,7 +219,24 @@
       "caption": "Both catches follow guide 1"
     }
   },
+  "limit_coupon": {
+    "start": "Small to large · Gaps enlarged",
+    "compare": "One pin size · Which hole just touches?",
+    "base": "M10 10H310V118H10ZM36 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM128 64a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM220 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z",
+    "pick": "M36 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM136 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM236 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z",
+    "result": "M60 22V40M55 34L60 40L65 34M160 32V40M160 88V96M260 24V40M260 88V104",
+    "caption": "Total space · 0, 0.2 and 0.4 mm",
+    "change": {
+      "base": "M10 10H310V118H10ZM32 64a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM128 64a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM224 64a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z",
+      "pick": "M36 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM136 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM236 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z",
+      "result": "M60 36V40M60 88V92M160 32V40M160 88V96M260 28V40M260 88V100",
+      "predict": "Same pin · Look at the outside holes",
+      "caption": "Total space · 0.1, 0.2 and 0.3 mm"
+    }
+  },
   "measure_ovals": {
+    "start": "Guide 1 is taller · Guide 2 is wider",
+    "compare": "Pin A in guide 1 · Check the width",
     "base": "M30.799999999999997 64a47.2 50.4 0 1 0 94.4 0a47.2 50.4 0 1 0 -94.4 0ZM191.6 64a50.4 47.2 0 1 0 100.8 0a50.4 47.2 0 1 0 -100.8 0Z",
     "pick": "M30 64a48 44.8 0 1 0 96 0a48 44.8 0 1 0 -96 0ZM30 64H126M78 19.2V108.8",
     "result": "M194 64a48 44.8 0 1 0 96 0a48 44.8 0 1 0 -96 0ZM194 64H290M242 19.2V108.8",

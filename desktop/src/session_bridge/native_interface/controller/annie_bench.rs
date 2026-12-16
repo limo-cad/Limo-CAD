@@ -263,6 +263,7 @@ pub(super) struct Answers {
     link: Option<annie_creative::links::Plan>,
     display: Option<Response>,
     coupon: Option<(Response, Option<annie_creative::coupons::Plan>)>,
+    checked_holes: Option<measure::FitRange>,
     history: Response,
     whereabouts: Option<Response>,
     rounds: Option<rounds::Rounds>,
@@ -424,6 +425,11 @@ impl Answers {
                 }
                 Local::PlanCovers => return self.cover_plan().map(|_| Turn::BuildCovers),
                 Local::PlanLinks => return self.link.map(|_| Turn::BuildLinks),
+                Local::FitResult | Local::FitLimits | Local::FitNext
+                    if self.checked_holes.is_some() =>
+                {
+                    return Some(Turn::PlanCoupon)
+                }
                 Local::ExplainReading if self.coupon.is_some() => return Some(Turn::PlanCoupon),
                 Local::PlanCoupon => return self.coupon.as_ref()?.1.map(|_| Turn::Coupons),
                 _ => {}
@@ -2218,7 +2224,13 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         .map(|(t, s)| history_answer(t, s))
         .unwrap_or_else(|| simple("no_history"));
     let mut trial = None;
+    let question = measure::fit_question(world, &receipt.owner, receipt.revision);
+    let range = match &question {
+        Some(measure::FitQuestion::Range(r)) => Some(*r),
+        _ => None,
+    };
     let mut result = Answers {
+        checked_holes: None,
         study: default(),
         slider: None,
         pick: simple("none"),
@@ -2264,7 +2276,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         placement: assembly::placement_reading(world),
         returned: body_appearance::received::question(world, &receipt.owner, receipt.revision),
         saved: history::saved::reading(world, &receipt.owner, receipt.revision).cloned(),
-        fit: measure::fit_question(world, &receipt.owner, receipt.revision).map(fit_advice),
+        fit: question.map(fit_advice),
         plan: assembly::sweep(world, &receipt.owner, receipt.revision).and_then(|s| {
             if let annie_creative::Brief::Hinge(_) = annie_creative::motion_brief(&s)? {
                 let flag = s.report.first_flag?;
@@ -2654,6 +2666,34 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         || history::annie_has_failure(world, &receipt.owner, receipt.revision)
     {
         result.pick = simple("failed");
+        return result;
+    }
+    if let Some(r) = range {
+        let plan = annie_creative::coupons::Plan::from_range(r);
+        let n = measure::gate_number;
+        let answer = if plan.is_some() {
+            let key = if r.hole_trial {
+                "coupon_proposed"
+            } else {
+                "coupon_limits"
+            };
+            card(
+                key,
+                None,
+                &[
+                    ("{small}", n(r.tight[0])),
+                    ("{center}", n(r.nominal_hole)),
+                    ("{large}", n(r.loose[0])),
+                    ("{big_pin}", n(r.tight[1])),
+                ],
+            )
+        } else if r.tight[0] == r.loose[0] {
+            simple("coupon_one_size")
+        } else {
+            simple("coupon_envelope")
+        };
+        result.checked_holes = Some(r);
+        result.coupon = Some((answer, plan));
         return result;
     }
     if view.selected_body_ids.len() > 1
@@ -3336,6 +3376,10 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
     world.get_resource::<Session>().is_some_and(|s| {
         s.receipt == *receipt
             && offered(world, &receipt.owner)
+            && s.answers.checked_holes.is_none_or(|saved| {
+                matches!(measure::fit_question(world, &receipt.owner, receipt.revision),
+                    Some(measure::FitQuestion::Range(now)) if now == saved)
+            })
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
             && s.answers.sketch_size
                 == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
