@@ -219,6 +219,21 @@
       "caption": "Both catches follow guide 1"
     }
   },
+  "trial_block": {
+    "start": "Top above · Front below · Same part axes",
+    "compare": "Compare the two tops. Can you tell their heights?",
+    "base": "M32 9H116V65H32ZM32 90H116V118H32ZM153 37H173M166 30L173 37L166 44",
+    "pick": "M203 9H287V65H203Z",
+    "result": "M203 104H287V118H203ZM152 104H173M166 97L173 104L166 111M293 104H299V118H293",
+    "caption": "Only the front shows the smaller Z",
+    "change": {
+      "base": "M32 9H116V65H32ZM32 90H116V118H32ZM153 37H173M166 30L173 37L166 44",
+      "pick": "M203 90H287V118H203Z",
+      "result": "M203 37H287V65H203ZM293 37H299V65H293",
+      "predict": "The depth changes. Which view shows it?",
+      "caption": "Only the top shows the smaller Y"
+    }
+  },
   "history_projection": {
     "start": "Which line would close the outline?",
     "compare": "The bottom line comes from an earlier sketch",

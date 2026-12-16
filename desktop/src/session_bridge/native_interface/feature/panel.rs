@@ -322,6 +322,8 @@ fn synchronize_owned(
         )
     } else if edit.is_some_and(super::Editor::compares_end) {
         ("Help with the end of a hole", "through_cut")
+    } else if edit.is_some_and(super::Editor::compares_block) {
+        ("Help checking the new block in this trial", "trial_block")
     } else if edit.is_some_and(super::Editor::compares_levels) {
         ("Help comparing plane positions", "face_levels")
     } else {

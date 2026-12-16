@@ -19,6 +19,10 @@ pub(crate) enum Rebuild {
     Unsolved,
     Unknown,
     Same,
+    AddedBlock {
+        body: u64,
+        spans: [f64; 3],
+    },
     FaceLevels {
         axis: char,
         from: [f64; 2],
@@ -170,6 +174,13 @@ impl Editor {
                 .and_then(|t| t.result.as_ref())
                 .is_some_and(|r| r.band.is_some())
     }
+    pub(super) fn compares_block(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .is_some_and(|t| matches!(t.reading, Rebuild::AddedBlock { .. }))
+    }
     pub(super) fn compares_levels(&self) -> bool {
         self.trial_views().is_some()
             && self
@@ -185,6 +196,14 @@ impl Editor {
                 View::Input => return None,
             };
             return Some(format!("{view} · Offset {} mm", size(m.offset)));
+        }
+        if let Rebuild::AddedBlock { body, spans } = self.trial.as_ref()?.reading {
+            let [x, y, z] = spans.map(mm);
+            return match self.trial_views()? {
+                View::Original => Some(format!("Original · No B{body}")),
+                View::Trial => Some(format!("B{body} · {x} × {y} × {z} mm")),
+                View::Input => None,
+            };
         }
         if let Rebuild::FaceLevels { from, to, .. } = self.trial.as_ref()?.reading {
             let (view, [a, b]) = match self.trial_views()? {
@@ -634,6 +653,44 @@ fn passage_change(before: &ViewportModel, after: &ViewportModel) -> Option<Rebui
     })
 }
 
+fn plane_pair(faces: &[limo_cad_solid::FaceDto], i: usize) -> Option<[f64; 2]> {
+    let mut positions = faces.iter().filter_map(|f| {
+        let p = f.plane?;
+        let n = DVec3::from_array(p.normal);
+        (n.is_finite() && (n.abs() - DVec3::AXES[i]).length() < 1e-9 && p.origin[i].is_finite())
+            .then_some(p.origin[i])
+    });
+    let a = positions.next()?;
+    let b = positions.next()?;
+    (positions.next().is_none() && mm(a) != mm(b)).then_some([a.min(b), a.max(b)])
+}
+
+// One new body with three unambiguous face pairs. Use the part planes,
+// even if the camera or a placed occurrence turns. Other solids may also
+// have changed. Don't infer that the original work survived from a count.
+fn added_block(before: &ViewportModel, after: &ViewportModel) -> Option<Rebuild> {
+    let old = &before.document.scene.bodies;
+    let new = &after.document.scene.bodies;
+    if new.len() != old.len() + 1 {
+        return None;
+    }
+    let ids: std::collections::HashSet<_> = old.iter().map(|b| b.id).collect();
+    let mut added = new.iter().filter(|b| !ids.contains(&b.id));
+    let body = added.next()?;
+    if added.next().is_some() || body.faces.len() != 6 || !body.display_warnings.is_empty() {
+        return None;
+    }
+    let span = |axis| {
+        let [a, b] = plane_pair(&body.faces, axis)?;
+        let d = b - a;
+        (d.is_finite() && mm(d) != "0").then_some(d)
+    };
+    Some(Rebuild::AddedBlock {
+        body: body.id.0,
+        spans: [span(0)?, span(1)?, span(2)?],
+    })
+}
+
 // Use the part's plane equations, independent of pose and tessellation.
 // Only compare one changed pair. A stepped, split or ambiguous end needs
 // explicit picks in Measure. Positions describe planes, not a rigid move.
@@ -649,19 +706,7 @@ fn face_change(before: &ViewportModel, after: &ViewportModel) -> Option<Rebuild>
     }
     let mut result = None;
     for (i, axis) in ['X', 'Y', 'Z'].into_iter().enumerate() {
-        let levels = |faces: &[limo_cad_solid::FaceDto]| {
-            let mut zs = faces.iter().filter_map(|f| {
-                let p = f.plane?;
-                let n = DVec3::from_array(p.normal);
-                (n.is_finite()
-                    && (n.abs() - DVec3::AXES[i]).length() < 1e-9
-                    && p.origin[i].is_finite())
-                .then_some(p.origin[i])
-            });
-            let a = zs.next()?;
-            let b = zs.next()?;
-            (zs.next().is_none() && mm(a) != mm(b)).then_some([a.min(b), a.max(b)])
-        };
+        let levels = |faces: &[limo_cad_solid::FaceDto]| plane_pair(faces, i);
         let (Some(from), Some(to)) = (levels(&old.faces), levels(&new.faces)) else {
             continue;
         };
@@ -929,7 +974,21 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         let mut mass = None;
                         let limits = compare(&before, &after, &names, &mut reading);
                         // Keep both clearances together above the fold for a post trial.
-                        if (post.is_none() && hole.is_none()) || reading != Rebuild::Same {
+                        if let Some(block @ Rebuild::AddedBlock { body, spans }) =
+                            added_block(&before, &after)
+                        {
+                            reading = block;
+                            let [x, y, z] = spans.map(mm);
+                            lines.extend([
+                                format!(
+                                    "Bodies {} → {}   ·   New B{body}",
+                                    before.document.scene.bodies.len(),
+                                    after.document.scene.bodies.len()
+                                ),
+                                format!("Part axes (mm)   X {x}   Y {y}   Z {z}"),
+                                "Check the size against your plan.".into(),
+                            ]);
+                        } else if (post.is_none() && hole.is_none()) || reading != Rebuild::Same {
                             lines.push("Mesh limits (mm)   ·   Now → Trial".into());
                             lines.extend(limits);
                         }

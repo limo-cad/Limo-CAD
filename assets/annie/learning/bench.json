@@ -504,6 +504,21 @@
       "observation": "The limits look the same. Volume goes from about {from} to {to} mm³.",
       "action": "What changed inside the part?"
     },
+    "edit_block": {
+      "title": "Does the new block fit your plan?",
+      "observation": "Only the trial has B{body}. Its faces are {x} mm apart in X, {y} in Y and {z} in Z along the part axes.",
+      "action": "Which pair of faces did you want to move?"
+    },
+    "edit_block_side": {
+      "title": "What could the top view hide?",
+      "observation": "A different height can leave the same outline. Two bodies can still be the wrong sizes.",
+      "action": "Switch between Original solid and Trial solid. Look from the side."
+    },
+    "edit_block_check": {
+      "title": "What else must stay right?",
+      "observation": "I checked the three spans. A gap or another feature may still have changed.",
+      "action": "On a copy, measure one feature you meant to keep. If it moved, undo and trace its inputs."
+    },
     "edit_planes": {
       "title": "Which end moved?",
       "observation": "Along the part’s {axis} axis, the low plane goes from {low} to {low_new} mm. The high one goes from {high} to {high_new} mm.",
@@ -3306,6 +3321,9 @@
     "edit_shape": "curious",
     "edit_verify": "encourage",
     "edit_material": "question",
+    "edit_block": "question",
+    "edit_block_side": "curious",
+    "edit_block_check": "encourage",
     "edit_planes": "question",
     "edit_level_shift": "curious",
     "edit_level_span": "question",

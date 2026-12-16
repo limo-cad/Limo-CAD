@@ -1190,6 +1190,23 @@
     "answer": "The arm follows the face. Its Z range shifts from 9–17 to 3–11 mm. Both ends move by 6 mm. Rounded mesh limits can miss a hole inside. After OK, Measure the actual gap at the pose you need."
   },
   {
+    "id": "trial_block",
+    "practice": "B5j",
+    "group": "Solid",
+    "title": "Check a block before you apply",
+    "questions": ["two bodies but wrong size", "is the tab back", "which view shows height", "block dimensions", "how tall is my extrusion", "what changed in trial"],
+    "goal": "Two bodies again. Is the new block tall enough? Imagine keeping X and Y and halving Z. Which view would give it away?",
+    "steps": [
+      "In B5j open NewEdge. Edit the failed extrusion. Clear the profile and pick inside the tab. Try rebuild at 4 mm. Check X, Y and Z on the part.",
+      "Look straight down the part’s Z axis. The top shows X and Y. Cover the lower drawings. Could two different blocks have the same top?",
+      "Look along Y. The front shows the height drop from 4 to 2 mm. Now try 3 mm. The tab still appears. Does it match the plan?"
+    ],
+    "fix": "No block sizes? Look for one extra solid with six flat faces aligned to the part axes. For other shapes, Measure the faces on a copy.",
+    "change": "Keep X and Z. This time halve Y. Which view could fool you now? Point to a pair of faces you would measure.",
+    "art": "trial_block",
+    "answer": "The front still shows the same X and Z. The top gives away the smaller Y. Measure between the front and back faces. Check the other part too."
+  },
+  {
     "id": "history_projection",
     "practice": "B5j",
     "group": "Sketch",

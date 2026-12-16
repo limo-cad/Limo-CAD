@@ -2998,6 +2998,16 @@ fn edit_advice(edit: feature::Rebuild) -> FitAdvice {
             vars.extend([("{from}", reading(from)), ("{to}", reading(to))]);
             ["edit_material", "edit_shape", "edit_verify"]
         }
+        R::AddedBlock { body, spans } => {
+            let [x, y, z] = spans.map(reading);
+            vars.extend([
+                ("{body}", body.to_string()),
+                ("{x}", x),
+                ("{y}", y),
+                ("{z}", z),
+            ]);
+            ["edit_block", "edit_block_side", "edit_block_check"]
+        }
         R::FaceLevels { axis, from, to } => {
             let old = from[1] - from[0];
             let new = to[1] - to[0];
