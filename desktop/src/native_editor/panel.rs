@@ -662,7 +662,7 @@ pub(super) fn synchronize(
                     && !editor.interaction.dimension_tool
                     && right - x >= 460.
                 {
-                    if start < (x + right) * 0.5 || (start + 250. < right && bottom - top < 115.) {
+                    if start + 250. < right {
                         right - 212.
                     } else {
                         x + 12.
