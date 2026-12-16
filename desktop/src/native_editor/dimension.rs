@@ -1,7 +1,10 @@
 //! Read-only selection previews. Enter or a placement click commits one mutation.
 use super::*;
+#[path = "trial_size.rs"]
+mod trial_size;
 use limo_cad_core::EdgeId;
 use limo_cad_sketch::{DimensionDto, DimensionPreviewRequest, ProjectedEdgeDto};
+pub(super) use trial_size::{try_size, Trial};
 
 #[derive(Default)]
 pub(super) struct Links {

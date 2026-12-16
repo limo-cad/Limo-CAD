@@ -47,6 +47,7 @@ pub(crate) enum InteractionCommand {
     DeleteAnnotation(AnnotationTarget),
     CloseAnnotationMenu,
     DimensionText(String),
+    TryDimension,
     ApplyDimension,
     CancelDimension,
     DimensionActions,
@@ -92,6 +93,7 @@ pub(super) struct Interaction {
     pub dimension_id: Option<ConstraintId>,
     pub dimension_reference: bool,
     pub links: dimension::Links,
+    pub trial: Option<dimension::Trial>,
     pub dimension_actions: bool,
     pub reposition_dimension: Option<ConstraintId>,
     pub constraint: Option<limo_cad_sketch::ConstraintDto>,
@@ -518,8 +520,10 @@ pub(super) fn execute(
                 .as_mut()
                 .ok_or("Dimension editor is closed")? = text;
             editor.interaction.dimension_edited = true;
+            editor.interaction.trial = None;
         }
         InteractionCommand::CancelDimension => {
+            editor.interaction.trial = None;
             editor.interaction.dimension = None;
             editor.interaction.dimension_initial_value = None;
             editor.interaction.dimension_edited = false;
@@ -533,6 +537,9 @@ pub(super) fn execute(
         }
         InteractionCommand::DimensionActions => {
             editor.interaction.dimension_actions = !editor.interaction.dimension_actions;
+        }
+        InteractionCommand::TryDimension => {
+            return dimension::try_size(world, editor, sketch);
         }
         InteractionCommand::ApplyDimension => {
             editor.interaction.dimension_edited |=

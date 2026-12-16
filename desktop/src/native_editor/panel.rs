@@ -225,6 +225,7 @@ pub(super) fn group(command: &EditorCommand) -> &'static str {
             | InteractionCommand::DimensionReference
             | InteractionCommand::RepositionDimension
             | InteractionCommand::DimensionText(_)
+            | InteractionCommand::TryDimension
             | InteractionCommand::ApplyDimension
             | InteractionCommand::CancelDimension,
         ) => "sketch/dimension",
@@ -756,6 +757,79 @@ pub(super) fn synchronize(
                     None,
                     41,
                 )?;
+                if !editor.interaction.dimension_actions
+                    && !editor.interaction.dimension_reference
+                    && !editor.interaction.dimension_tool
+                {
+                    let bottom = (canvas.y + canvas.height) as f32
+                        - navigation_reserve(canvas.height as f32);
+                    let trial = editor.interaction.trial.as_ref().filter(|trial| {
+                        editor.interaction.dimension.as_ref() == Some(&trial.draft)
+                            && world
+                                .get::<bevy::text::EditableText>(field)
+                                .is_none_or(|b| {
+                                    !b.is_composing() && b.value().to_string() == trial.draft
+                                })
+                    });
+                    let h = if trial.is_some() { 81. } else { 36. };
+                    let trial_y = if top + 36. + h <= bottom {
+                        top + 34.
+                    } else {
+                        (top - 28. - h).max(canvas.y as f32 + 1.)
+                    };
+                    if trial_y >= top + 32. || trial_y + h <= top - 26. {
+                        let mut bounds = rect(left - 4., trial_y, 204., h);
+                        bounds.border_radius = BorderRadius::all(px(6.));
+                        panel.widgets.panel(
+                            world,
+                            camera,
+                            "dimension-try-frame",
+                            bounds,
+                            theme.panel.with_alpha(1.),
+                            40,
+                        );
+                        let mut control = InterfaceControl::button("sketch/dimension", "Try size");
+                        if let Some(checked) = trial {
+                            control.label = format!(
+                                "Try size · Sketch only · mm · {}",
+                                checked.lines.join(" · ")
+                            );
+                            for (i, line) in checked.lines.iter().enumerate() {
+                                panel.widgets.text(
+                                    world,
+                                    camera,
+                                    if i == 0 { "trial-width" } else { "trial-depth" },
+                                    rect(left + 6., trial_y + 35. + 20. * i as f32, 188., 20.),
+                                    line,
+                                    13.,
+                                    41,
+                                );
+                            }
+                        }
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            &format!("try-size-{}", editor.form_serial),
+                            control,
+                            Some("Try size"),
+                            NativeCommand::Sketch(EditorCommand::Interaction(
+                                InteractionCommand::TryDimension,
+                            )),
+                            rect(left, trial_y + 4., 82., 28.),
+                            None,
+                            41,
+                        )?;
+                        panel.widgets.text(
+                            world,
+                            camera,
+                            "trial-only",
+                            rect(left + 88., trial_y + 8., 108., 21.),
+                            "Sketch only · mm",
+                            12.,
+                            41,
+                        );
+                    }
+                }
                 if editor.interaction.dimension_actions {
                     let bottom = (canvas.y + canvas.height) as f32
                         - navigation_reserve(canvas.height as f32);

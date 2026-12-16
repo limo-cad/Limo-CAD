@@ -89,6 +89,10 @@ If needed, point to the side’s formula, then cover the second half of the loop
 
 ## B2b
 
+**Try a size without accepting it.** Put a book 22 mm deep on a paper shelf. Leave 26 mm from the back to the door. Ask for a 31 mm front. Before clicking Try size, mark where the back might land. In the sketch, click a driving number, type 31 and pause before Enter. Try size solves the current sketch on a copy. Compare X and Y in the plane of the sketch. Equal gives a 31 mm depth that blocks the door. A side set to 50 minus the front gives 19 and leaves the book sticking out. Independent 25 meets both depth requirements. Which change would make you choose a different rule? Try a 29 mm front with a 20 mm book. The formula now leaves 21 mm. An independent side still works. Let the designer defend either choice.
+
+Press Esc to keep the old value or Enter to keep the new one. Finish sketch and measure both directions on the part. A trial checks the sketch alone. Other features can still fail. Keep the first prediction apart from a result someone showed you.
+
 **A square that needs to forget a rule.** Start with the [shelf on a copy](../../../../examples/annie/independent-square.limo) or **Next lesson** from the guided lid. Give one person the front order and another the door. Only the front order changes. “Make my shelf wider. Can you do it without asking the person at the door to move?”
 
 **Use the same shelf twice.** Take [the sheet](../sheets/B2b.svg) or open **B2b** in **Help → Annie’s workshop**. **Print sheet** prints just that supplement. An adult can cut or trace. One square stands for 1 mm in CAD. Keep the entire back edge against the dark line. Ask for a prediction, then turn the shelf and ask again. An A edge against the back gives one empty square in front. A B edge against the back covers one square of the door. Draw the door one square nearer. A now touches. Give a learner a pencil tip for the thickness of paint. Does touching leave any space for it?
