@@ -501,7 +501,9 @@ impl DocumentWorkspace {
         bridge: &SessionBridgeState,
         completed: CompletedSave,
     ) -> Result<DocumentReceipt, String> {
-        completed.result?;
+        completed.result.map_err(|error| format!(
+            "Save failed. Keep your work open. Try Save As with a fresh name in a writable folder. {error}"
+        ))?;
         let work = completed.work;
         let publishers = bridge
             .publishers
