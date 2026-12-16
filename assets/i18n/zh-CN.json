@@ -153,6 +153,8 @@
     "saveAs": "另存为…",
     "savedCopy": "打开已保存的副本",
     "savedCopyName": "副本",
+    "duplicateCurrent": "复制当前设计",
+    "currentCopyName": "试验",
     "rename": "重命名项目…",
     "renamePrompt": "项目名称",
     "renameHint": "双击重命名项目",

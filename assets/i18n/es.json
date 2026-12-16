@@ -153,6 +153,8 @@
     "saveAs": "Guardar como…",
     "savedCopy": "Abrir copia guardada",
     "savedCopyName": "Copia",
+    "duplicateCurrent": "Duplicar diseño actual",
+    "currentCopyName": "Prueba",
     "rename": "Renombrar proyecto…",
     "renamePrompt": "Nombre del proyecto",
     "renameHint": "Haga doble clic para renombrar el proyecto",

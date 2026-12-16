@@ -44,7 +44,7 @@ fn file_menu_targets_survive_reflow_without_rebinding_commands() {
                 panic!("Expected absolute file command")
             };
             assert!(x >= 0. && y >= 28. && x + width <= w && y + height <= h && height >= 24.);
-            assert_eq!(x > 7., split && i >= 10);
+            assert_eq!(x > 7., split && i >= FileMenuLayout::BREAK);
             for &(l, t, r, b) in &boxes {
                 assert!(x >= r || x + width <= l || y >= b || y + height <= t);
             }
@@ -88,10 +88,10 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
         "new",
         "file-item-0",
         "file-item-4",
-        "file-item-14",
         "file-item-15",
         "file-item-16",
-        "file-item-18",
+        "file-item-17",
+        "file-item-19",
     ]
     .into_iter()
     .map(|key| {
@@ -124,10 +124,10 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
             ("new", "topbar.newDesign"),
             ("file-item-0", "file.open"),
             ("file-item-4", "file.rename"),
-            ("file-item-14", "file.exportDrawingDxf"),
-            ("file-item-15", "file.exportDrawingSvg"),
-            ("file-item-16", "file.exportDrawingPdf"),
-            ("file-item-18", "topbar.settings"),
+            ("file-item-15", "file.exportDrawingDxf"),
+            ("file-item-16", "file.exportDrawingSvg"),
+            ("file-item-17", "file.exportDrawingPdf"),
+            ("file-item-19", "topbar.settings"),
             ("file-backdrop", "file.closeMenu"),
         ] {
             assert_eq!(

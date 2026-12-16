@@ -158,6 +158,7 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
             | HistoryCommand::Delete(_),
         ) => "history_edit",
         N::File(FileCommand::OpenSavedCopy) => "startup",
+        N::File(FileCommand::DuplicateCurrent) => "files_trial",
         N::File(FileCommand::New | FileCommand::Open | FileCommand::Activate(_)) => "files_new",
         N::File(FileCommand::Save | FileCommand::SaveAs | FileCommand::Rename) => "files_save",
         N::File(FileCommand::Close | FileCommand::CloseTab(_) | FileCommand::Exit) => "files_close",

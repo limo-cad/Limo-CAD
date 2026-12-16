@@ -49,6 +49,7 @@ pub(crate) enum FileCommand {
     New,
     Open,
     OpenSavedCopy,
+    DuplicateCurrent,
     Save,
     SaveAs,
     Rename,
@@ -1063,6 +1064,7 @@ fn execute(
         FileCommand::New
             | FileCommand::Open
             | FileCommand::OpenSavedCopy
+            | FileCommand::DuplicateCurrent
             | FileCommand::Save
             | FileCommand::SaveAs
             | FileCommand::Close
@@ -1208,7 +1210,8 @@ fn execute(
             )
         }
         FileCommand::Open => choose_path(world, handle, services, receipt, false, None),
-        FileCommand::OpenSavedCopy => open_saved_copy(world, services, receipt),
+        FileCommand::OpenSavedCopy => open_copy(world, services, receipt, CopySource::Disk),
+        FileCommand::DuplicateCurrent => open_copy(world, services, receipt, CopySource::Current),
         FileCommand::Save | FileCommand::SaveAs => {
             let path = if matches!(command, FileCommand::Save) {
                 tabs(world, services, owner)?
@@ -1503,19 +1506,33 @@ fn transition(
 
 /// The archive cache also prepares pending saves. Read the actual file so
 /// a failed write cannot masquerade as a previous successful save.
-fn open_saved_copy(
+#[derive(Clone, Copy, PartialEq)]
+enum CopySource {
+    Disk,
+    Current,
+}
+
+fn open_copy(
     world: &mut World,
     services: &NativeServices,
     receipt: DocumentReceipt,
+    source: CopySource,
 ) -> Result<Value, String> {
     workbench::drawing_editor::guard_document_switch(world, &receipt.owner)?;
     let path = tabs(world, services, &receipt.owner)?
         .into_iter()
         .find(|t| t.active && t.owner == receipt.owner)
-        .and_then(|t| t.path)
-        .ok_or("Use Save As to give this tab its own file first.")?;
+        .ok_or("Return to the design you want to copy.")?
+        .path;
+    let (command, title_key) = match source {
+        CopySource::Disk if path.is_none() => {
+            return Err("Use Save As to give this tab its own file first.".into())
+        }
+        CopySource::Disk => ("open_saved_copy", "file.savedCopyName"),
+        CopySource::Current => ("duplicate_current", "file.currentCopyName"),
+    };
     let locale = crate::native_viewport::localization::locale(world);
-    let prefix = crate::app_preferences::locale::translate(locale, "file.savedCopyName").to_owned();
+    let prefix = crate::app_preferences::locale::translate(locale, title_key).to_owned();
     let workspace = world.resource::<Files>().workspace.clone();
     remember_view(world, &receipt.owner);
     // Keep the same direction and zoom for a direct visual comparison.
@@ -1528,22 +1545,47 @@ fn open_saved_copy(
         .map(|(_, camera)| *camera);
     worker::enqueue_transaction(
         world,
-        "open_saved_copy".into(),
+        command.into(),
         move |services, guard| {
             guard.validate_preparation()?;
             let read = || -> Result<_, String> {
-                let bytes =
-                    limo_cad_project_file::read_binary_file(&path).map_err(|e| e.to_string())?;
-                let archive = limo_cad_project_file::ProjectArchive::decode(bytes)
-                    .map_err(|e| e.to_string())?;
+                let (archive, snapshot) = match source {
+                    CopySource::Disk => {
+                        let file = path.as_deref().ok_or("Save this design first.")?;
+                        let bytes = limo_cad_project_file::read_binary_file(file)
+                            .map_err(|e| e.to_string())?;
+                        let archive = limo_cad_project_file::ProjectArchive::decode(bytes)
+                            .map_err(|e| e.to_string())?;
+                        let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
+                        (Some((file, archive)), snapshot)
+                    }
+                    CopySource::Current => {
+                        // Keep model and domain intent together, including unsaved edits.
+                        // Never serialize an active sketch or read back a stale disk file.
+                        let snapshot = services.bridge.with_native_document_receipt(
+                            &services.engine,
+                            &receipt.owner,
+                            |revision| {
+                                if revision != receipt.revision {
+                                    return Err(
+                                        "This design changed. Choose Duplicate current again."
+                                            .into(),
+                                    );
+                                }
+                                services.engine.project_snapshot()
+                            },
+                        )?;
+                        (None, snapshot)
+                    }
+                };
                 let prepared = AppState::new();
-                let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
                 crate::session_bridge::parse_engine_envelope(
                     prepared.project_load_snapshot(&snapshot),
                 )?;
                 let title = prepared.document_name();
                 let label = if title == "Untitled" {
-                    path.file_stem()
+                    path.as_deref()
+                        .and_then(|file| file.file_stem())
                         .and_then(|s| s.to_str())
                         .filter(|s| !s.trim().is_empty())
                         .unwrap_or(&title)
@@ -1561,22 +1603,30 @@ fn open_saved_copy(
             let (archive, prepared) = read().map_err(|e| {
                 format!("Could not open a copy. Keep this tab open and use Save As with a new name. {e}")
             })?;
-            let difference = history::saved::compare(&prepared, &services.engine);
+            let difference = if source == CopySource::Disk {
+                history::saved::compare(&prepared, &services.engine)
+            } else {
+                None
+            };
             let opened = workspace
                 .lock()
                 .map_err(|_| "Document workspace lock poisoned")?
-                .open_saved_copy_guarded(
+                .open_copy_guarded(
                     &services.bridge,
                     &services.engine,
                     &receipt,
-                    (&path, archive),
+                    archive,
                     &prepared,
                     || guard.validate(),
                 )?;
             Ok(NativeMutationResult {
                 context: opened.owner,
                 engine_revision: opened.revision,
-                value: json!({"saved_copy":true,"difference":difference}),
+                value: if source == CopySource::Disk {
+                    json!({"saved_copy":true,"difference":difference})
+                } else {
+                    json!({"duplicate_current":true})
+                },
             })
         },
         move |world, services, result| {
@@ -1587,13 +1637,10 @@ fn open_saved_copy(
                     (opened.context.epoch, camera),
                 );
             }
-            history::saved::remember(world, &opened);
-            Ok(finish_document_transition(
-                world,
-                services,
-                "open_saved_copy",
-                opened,
-            ))
+            if source == CopySource::Disk {
+                history::saved::remember(world, &opened);
+            }
+            Ok(finish_document_transition(world, services, command, opened))
         },
     )
 }
@@ -1961,6 +2008,18 @@ pub(super) fn request(
             io::export(world, receipt, intent, path, ui["overwrite"] == true)
         }
         "new" => execute(world, handle, services, owner, FileCommand::New),
+        "duplicate_current" => {
+            if !ui["path"].is_null() || ui["discard_changes"] == true || ui["overwrite"] == true {
+                return Err("Duplicate current uses the live tab. Omit path, discard_changes and overwrite.".into());
+            }
+            execute(
+                world,
+                handle,
+                services,
+                owner,
+                FileCommand::DuplicateCurrent,
+            )
+        }
         "open_saved_copy" => {
             if !ui["path"].is_null() || ui["discard_changes"] == true || ui["overwrite"] == true {
                 return Err("Open saved copy reads the active tab's file. Omit path, discard_changes and overwrite.".into());

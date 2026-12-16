@@ -343,12 +343,12 @@ impl DocumentWorkspace {
 
     /// Give the other tab its own archive for Save As, including attachments.
     /// The file path belongs to the source tab alone.
-    pub(crate) fn open_saved_copy_guarded(
+    pub(crate) fn open_copy_guarded(
         &mut self,
         bridge: &SessionBridgeState,
         engine: &AppState,
         expected: &DocumentReceipt,
-        (path, archive): (&Path, ProjectArchive),
+        disk: Option<(&Path, ProjectArchive)>,
         prepared: &AppState,
         validate: impl FnOnce() -> Result<(), String>,
     ) -> Result<DocumentReceipt, String> {
@@ -357,12 +357,29 @@ impl DocumentWorkspace {
             .iter()
             .find(|t| t.owner == expected.owner)
             .ok_or("Return to the source tab.")?;
-        if tab.path.as_deref() != Some(path) || tab.saving.upgrade().is_some() {
-            return Err("The save destination changed. Let the save finish and choose Open saved copy again.".into());
+        if tab.saving.upgrade().is_some() {
+            return Err("Let the save finish before copying this design.".into());
         }
+        let archive = match disk {
+            Some((path, archive)) if tab.path.as_deref() == Some(path) => Some(archive),
+            Some(_) => {
+                return Err("The save destination changed. Choose Open saved copy again.".into())
+            }
+            // Preserve ancillary data without sharing a mutable archive. Save As
+            // will use the duplicate's own model and intents for its next write.
+            None => tab
+                .archive
+                .as_ref()
+                .map(|a| {
+                    a.lock()
+                        .map(|a| a.clone())
+                        .map_err(|_| "Project archive lock poisoned")
+                })
+                .transpose()?,
+        };
         let opened = self.open_idea_guarded(bridge, engine, expected, prepared, validate)?;
         if let Some(tab) = self.tabs.iter_mut().find(|t| t.owner == opened.owner) {
-            tab.archive = Some(Arc::new(Mutex::new(archive)));
+            tab.archive = archive.map(|a| Arc::new(Mutex::new(a)));
             tab.path = None;
         }
         Ok(opened)
