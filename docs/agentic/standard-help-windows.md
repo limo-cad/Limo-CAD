@@ -673,6 +673,13 @@ On [CirclePage](../../examples/annie/CirclePage.limo), follow the arrow from the
 
 **Check a proposed change before applying it.** Select the diameter label on a fresh copy, then switch to Radius. Choose **Try size**. Enter a diameter in the displayed units and press Enter. Both bands use the same scale. The upright marks show your reading. The endpoints count. With 6.40 mm both accept it. With 6.48 mm only the draft does. Try **Find a difference** for a size accepted by just one order. **Back to label** keeps your draft. The trial checks the primary printed size alone. A physical inspection also needs evidence about shape, measurement uncertainty and the mating part.
 
+**Which two sizes get closest?** In **Try size**, choose a job for the circle. Each job remembers its own number while you work on the label. Press Enter after typing. **Try reading** returns to the single measurement.
+
+- On [CirclePage](../../examples/annie/CirclePage.limo), switch to Radius without changing the ±0.10. Choose **Try pin**. Enter 6.15 mm, the largest allowed pin diameter. Look at the left end of each band. The sheet’s smallest hole leaves 0.05 mm across. The draft can overlap by 0.05 mm.
+- On [WheelPage](../../examples/annie/WheelPage.limo), switch to Diameter and keep ±0.03. Choose **Try cover**. Enter 12.045 mm, the smallest inside diameter of the cover. Look at the right end. The largest allowed wheel changes from 12.06 to 12.03 mm. Only the draft guarantees a positive difference in widths.
+
+**Touch on sheet** puts the mark at the limiting sheet size. Touch leaves no space. These are differences across the whole diameter, assuming centered round parts. They cannot prove a printed mechanism will turn. **Back to label** preserves edits. **Reset annotation** discards them.
+
 **Keep the order while changing the label.** Select the saved diameter callout on a fresh CirclePage. Switch to Radius. Compare **Sheet Ø** and **Draft Ø** at the bottom. Choose **Keep limits** to stage the matching allowance, then **Apply annotation**. **Reset annotation** discards the draft. The numbers compare the primary label at its drawing precision, including rounding of each displayed tolerance. A matching radius sometimes needs one more digit.
 
 The shortcut is for resolved full circles with explicit tolerances. It leaves manually edited tolerances and precision alone. For an arc, a basic or reference dimension, a fit class or a case where matching printed endpoints cannot be established, inspect the specification before changing it.

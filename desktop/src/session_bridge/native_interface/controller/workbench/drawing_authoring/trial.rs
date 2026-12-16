@@ -6,6 +6,28 @@ use super::panel::button;
 use super::runtime::{native, Command, Editor};
 use limo_cad_interface::Field;
 
+/// These are different physical quantities. Never recycle a sample as
+/// a mating limit, or treat a wheel as an opening without a choice.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Kind {
+    #[default]
+    Reading,
+    Pin,
+    Cover,
+}
+
+#[derive(Default)]
+pub(super) struct Trial {
+    pub kind: Kind,
+    values: [String; 3],
+}
+
+impl Trial {
+    pub fn set(&mut self, value: String) {
+        self.values[self.kind as usize] = value;
+    }
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -17,17 +39,24 @@ pub(super) fn paint(
     let theme = crate::native_viewport::ui::theme(world);
     let [saved, draft] = limits.ranges;
     let changed = saved != draft;
-    let previous = e.widgets.entity("trial-diameter");
+    let kind = e.trial.kind;
+    let (key, name) = match kind {
+        Kind::Reading => ("trial-diameter", "Trial diameter"),
+        Kind::Pin => ("trial-pin", "Largest pin Ø"),
+        Kind::Cover => ("trial-cover", "Min cover Ø"),
+    };
+    let current = &e.trial.values[kind as usize];
+    let previous = e.widgets.entity(key);
     let typing =
         previous.is_some_and(|entity| interface_shell::fields::has_uncommitted_edit(world, entity));
-    let sample = if typing { "" } else { e.trial_diameter.trim() };
+    let sample = if typing { "" } else { current.trim() };
     let value = sample.parse::<f64>().ok().filter(|v| {
         v.is_finite()
-            && *v >= 0.
+            && (*v > 0. || (*v == 0. && kind == Kind::Reading))
             && sample.len() <= 15
             && sample.bytes().all(|b| b.is_ascii_digit() || b == b'.')
     });
-    let title = format!("Trial diameter ({})", limits.unit);
+    let title = format!("{name} ({})", limits.unit);
     e.widgets.text(
         world,
         camera,
@@ -39,7 +68,7 @@ pub(super) fn paint(
     );
     let mut input = InterfaceControl::button("drawing/annotation", title);
     input.field = Field::Text {
-        value: e.trial_diameter.clone(),
+        value: current.clone(),
         read_only: false,
         selection: None,
     };
@@ -54,10 +83,10 @@ pub(super) fn paint(
     let field = e.widgets.button(
         world,
         camera,
-        "trial-diameter",
+        key,
         input,
-        Some(&e.trial_diameter),
-        native(e.serial, Command::TrialDiameter),
+        Some(current),
+        native(e.serial, Command::TrialDiameter(kind)),
         rect(124., 116., width - 134., 28.),
         None,
         46,
@@ -67,6 +96,9 @@ pub(super) fn paint(
             interface_shell::fields::request_focus(world, field, &stamp.owner);
         }
     }
+    let places = |s: &str| s.split_once('.').map_or(0, |(_, tail)| tail.len());
+    let input_digits = if value.is_some() { places(sample) } else { 0 };
+    let empty = current.trim().is_empty();
     let half = (width - 26.) / 2.;
     button(
         (world, camera, e),
@@ -79,7 +111,9 @@ pub(super) fn paint(
     button(
         (world, camera, e),
         "trial-example",
-        if changed {
+        if kind != Kind::Reading {
+            "Touch on sheet"
+        } else if changed {
             "Find a difference"
         } else {
             "Try upper limit"
@@ -88,6 +122,29 @@ pub(super) fn paint(
         rect(16. + half, 148., half, 28.),
         false,
     )?;
+
+    for (i, (target, label)) in [(Kind::Pin, "Try pin"), (Kind::Cover, "Try cover")]
+        .into_iter()
+        .enumerate()
+    {
+        let (choice, label) = if kind == target {
+            (Kind::Reading, "Try reading")
+        } else {
+            (target, label)
+        };
+        button(
+            (world, camera, e),
+            if i == 0 {
+                "trial-use-pin"
+            } else {
+                "trial-use-cover"
+            },
+            label,
+            Command::TryMate(choice),
+            rect(10. + i as f32 * (half + 6.), 180., half, 28.),
+            false,
+        )?;
+    }
 
     // Same scale, including the trial mark. Reserve room for the exact
     // numbers and result first when the native window is short.
@@ -101,27 +158,42 @@ pub(super) fn paint(
         }
     };
     let graph = bottom >= 354.;
-    let row = if graph { 60. } else { 40. };
+    let row = if graph { 60. } else { 34. };
     for (i, label) in ["Sheet", "Draft"].into_iter().enumerate() {
         let [a, b] = limits.ranges[i];
-        let places = |s: &str| s.split_once('.').map_or(0, |(_, tail)| tail.len());
-        let precision = places(e.trial_diameter.trim()).max(limits.digits[i]);
+        let precision = input_digits.max(limits.digits[i]);
         let difference = |amount: f64, side: &str| {
             let distance = limo_cad_occt::drawing_presentation::text::trim(amount, precision);
             if distance == "0" || distance.len() > 12 {
-                format!("{side} limit")
+                format!("{side} · see limits")
             } else {
                 format!("{distance} {} {side}", limits.unit)
             }
         };
         let result = match value {
+            Some(x) if kind != Kind::Reading => {
+                // Diametral clearance in drawing units. Compare printed
+                // endpoints directly so equality is never a positive gap.
+                let gap = if kind == Kind::Pin { a - x } else { x - b };
+                if gap > 0. {
+                    difference(gap, "gap")
+                } else if gap < 0. {
+                    difference(-gap, "overlap")
+                } else {
+                    "touches".into()
+                }
+            }
             Some(x) if x < a => difference(a - x, "below"),
             Some(x) if x > b => difference(x - b, "above"),
             Some(x) if x == a || x == b => "on the limit".into(),
             Some(_) => "in range".into(),
+            None if typing => "press Enter".into(),
+            None if !empty => "check the size".into(),
+            None if kind == Kind::Pin => "smallest hole".into(),
+            None if kind == Kind::Cover => "largest outside Ø".into(),
             None => "diameter limits".into(),
         };
-        let y = 181. + i as f32 * row;
+        let y = 211. + i as f32 * row;
         e.widgets.text(
             world,
             camera,
@@ -176,7 +248,12 @@ pub(super) fn paint(
     }
     let result = match value {
         None if typing => "Press Enter to check this size.",
-        None if e.trial_diameter.trim().is_empty() => "Which rule will accept it?",
+        None if empty && kind == Kind::Pin => "Will the smallest hole clear it?",
+        None if empty && kind == Kind::Cover => "Will the largest wheel clear it?",
+        None if empty => "Which rule will accept it?",
+        None if kind != Kind::Reading => "Enter a positive diameter.",
+        Some(_) if kind == Kind::Pin => "Smallest hole minus largest pin",
+        Some(_) if kind == Kind::Cover => "Cover opening minus largest outside Ø",
         None => "Enter a size like 6.48.",
         Some(x) => match (
             (saved[0]..=saved[1]).contains(&x),
@@ -188,7 +265,10 @@ pub(super) fn paint(
             (false, false) => "Neither accepts this size.",
         },
     };
-    let y = 181. + 2. * row;
+    let y = 211. + 2. * row;
+    if bottom < y + 19. {
+        return Ok(());
+    }
     e.widgets.text(
         world,
         camera,
@@ -201,6 +281,10 @@ pub(super) fn paint(
     if bottom - y >= 67. {
         let hint = if !e.message.is_empty() {
             &e.message
+        } else if kind == Kind::Pin {
+            "Treat this circle as a hole. Compare\nwidths only. Check the real fit too."
+        } else if kind == Kind::Cover {
+            "Use the smallest opening in the lid.\nA gap across says nothing about tilt."
         } else if value.is_none() {
             "Enter a size across the circle.\nUse the drawing units. Press Enter."
         } else if value.is_some_and(|x| {

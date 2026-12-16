@@ -35,7 +35,8 @@ pub(crate) enum Command {
     TrySize,
     Points(series::Points),
     ReadPoints,
-    TrialDiameter,
+    TrialDiameter(super::trial::Kind),
+    TryMate(super::trial::Kind),
     ReversePoints,
     TryExample,
     Reset,
@@ -82,7 +83,7 @@ pub(super) struct Editor {
     pub trying_size: bool,
     pub reading_points: bool,
     pub reversed: bool,
-    pub trial_diameter: String,
+    pub trial: super::trial::Trial,
     pub tool: Option<Tool>,
     pub pair: LinearPlacement,
     pub angular: angular::Placement,
@@ -113,7 +114,7 @@ pub(super) struct Editor {
 impl Editor {
     fn inactive(&mut self, owner: &DocumentContext) {
         self.trying_size = false;
-        self.trial_diameter.clear();
+        self.trial = Default::default();
         if self
             .stamp
             .as_ref()
@@ -165,7 +166,7 @@ impl Editor {
         )?;
         self.repair = repair::State::default();
         self.trying_size = false;
-        self.trial_diameter.clear();
+        self.trial = Default::default();
         self.fields = fields::from_annotation(draft.annotation());
         self.reading_points = false;
         self.draft = Some(draft);
@@ -187,7 +188,7 @@ impl Editor {
     pub fn clear(&mut self) {
         self.reading_points = false;
         self.trying_size = false;
-        self.trial_diameter.clear();
+        self.trial = Default::default();
         self.draft = None;
         self.repair = repair::State::default();
         self.fields.clear();
@@ -798,12 +799,15 @@ pub(in super::super) fn reduce(
             handle.invalidate_presentation();
             return Ok(json!({"updated":true}));
         }
-        if matches!(command, Command::TrialDiameter) {
-            if !e.trying_size || e.radial_limits(world.resource::<Workbench>()).is_none() {
+        if let Command::TrialDiameter(kind) = command {
+            if !e.trying_size
+                || *kind != e.trial.kind
+                || e.radial_limits(world.resource::<Workbench>()).is_none()
+            {
                 return Err("Check the current dimension first".into());
             }
             if let limo_cad_interface::ControlInput::SetValue(value) = &action.control.input {
-                e.trial_diameter.clone_from(value);
+                e.trial.set(value.clone());
                 e.message.clear();
                 return Ok(json!({"changed":true}));
             }
@@ -1105,14 +1109,27 @@ pub(in super::super) fn reduce(
                     return Err("The dimension changed. Reopen its label.".into());
                 }
                 e.trying_size = !e.trying_size;
+                e.trial.kind = super::trial::Kind::Reading;
+            }
+            Command::TryMate(kind) => {
+                if !e.trying_size || e.radial_limits(world.resource::<Workbench>()).is_none() {
+                    return Err("Open Try size on the current label first".into());
+                }
+                e.trial.kind = *kind;
+                e.message.clear();
             }
             Command::TryExample if e.trying_size => {
                 let limits = e
                     .radial_limits(world.resource::<Workbench>())
                     .ok_or("Check the current dimension first")?;
-                e.trial_diameter = limits.example().to_string();
+                let n = match e.trial.kind {
+                    super::trial::Kind::Reading => limits.example(),
+                    super::trial::Kind::Pin => limits.ranges[0][0],
+                    super::trial::Kind::Cover => limits.ranges[0][1],
+                };
+                e.trial.set(n.to_string());
             }
-            Command::TryExample | Command::TrialDiameter => {
+            Command::TryExample | Command::TrialDiameter(_) => {
                 return Err("Open Try size first".into())
             }
             Command::KeepLimits => {

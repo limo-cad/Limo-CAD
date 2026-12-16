@@ -588,6 +588,34 @@
     "answer": "20 mm before any printer scaling. Check that the driver did not also fit the page to its margins."
   },
   {
+    "id": "drawing_mates",
+    "practice": "C3e",
+    "questions": [
+      "try pin",
+      "try cover",
+      "try size on paper",
+      "which tolerance",
+      "fit a pin",
+      "largest wheel",
+      "smallest hole",
+      "cover rubs",
+      "pin sticks",
+      "keep limits"
+    ],
+    "group": "Drawings",
+    "title": "Check the tightest pair on paper",
+    "goal": "Two orders call for the same nominal hole. Which one leaves space for every pin? Read the two bands from small to large.",
+    "steps": [
+      "In Drawing on a copy of CirclePage, choose the Ø6.30 label. Switch Dimension type to Radius. Leave ±0.10 in place. Which order allows a smaller hole?",
+      "Choose Try size → Try pin. Enter 6.15 mm for the largest pin. Press Enter. Compare the mark with the left end of each hole band.",
+      "6.20 leaves 0.05 mm across. A 6.10 hole can catch by 0.05 mm. Back to label → Keep limits restores the first order in the draft. Repeat the check."
+    ],
+    "fix": "No Try size? Use a resolved full circle with an explicit tolerance. No number? Enter a positive diameter in the shown units. Touch on sheet tries zero gap. Reset annotation discards the draft.",
+    "change": "WheelPage shows the outside of a wheel. Change R6.00 ±0.03 to diameter with the same allowance. Try cover with a 12.045 mm opening. Which order can rub?",
+    "answer": "The largest wheel on the sheet is 12.06 mm. The draft stops at 12.03. Only the draft leaves space for every allowed size. Check alignment, shape and actual parts before promising motion.",
+    "art": "drawing_mates"
+  },
+  {
     "id": "drawing_slide",
     "practice": "C3f",
     "questions": ["views overlap", "move a view", "slide X", "slide Y", "drawing falls off the page", "keep drawing scale", "line up views", "on paper"],
