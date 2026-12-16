@@ -140,6 +140,16 @@ pub(super) fn for_annie<'a>(
 pub(super) fn annie_selection(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
     for_annie(world, receipt)?.1
 }
+// Only operations that the current marker has actually reached can fail now.
+pub(super) fn first_error(tree: &FeatureTree) -> Option<(usize, &Feature)> {
+    tree.features
+        .iter()
+        .take(tree.rollback_index)
+        .enumerate()
+        .find(|(_, f)| {
+            !f.suppressed && matches!(f.status, limo_cad_core::FeatureStatus::Error { .. })
+        })
+}
 pub(super) fn annie_has_failure(world: &World, owner: &DocumentContext, revision: u64) -> bool {
     let Some((receipt, tree)) = world
         .get_resource::<History>()
@@ -147,11 +157,7 @@ pub(super) fn annie_has_failure(world: &World, owner: &DocumentContext, revision
     else {
         return false;
     };
-    receipt.owner == *owner
-        && receipt.revision == revision
-        && tree.features.iter().take(tree.rollback_index).any(|f| {
-            !f.suppressed && matches!(f.status, limo_cad_core::FeatureStatus::Error { .. })
-        })
+    receipt.owner == *owner && receipt.revision == revision && first_error(tree).is_some()
 }
 pub(super) fn annie_history(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
     let (tree, selected) = for_annie(world, receipt)?;
@@ -164,7 +170,7 @@ pub(super) fn annie_history(world: &World, receipt: &DocumentReceipt) -> Option<
     let describe = |f: &Feature| json!({"id":f.id,"kind":f.kind,"failed":failed(f)});
     Some(
         json!({"rollback_index":tree.rollback_index,"total":tree.features.len(),"active":active.clone().count(),
-"selected":selected,"first_failure":active.clone().find(|f|failed(f)).map(describe),
+"selected":selected,"first_failure":first_error(tree).map(|(_,f)|describe(f)),
 "recent_first":active.rev().take(8).map(describe).collect::<Vec<_>>() }),
     )
 }
@@ -184,16 +190,8 @@ pub(super) fn reveal_failure(
     if &receipt.owner != owner || receipt.revision != revision {
         return Err("Design History changed".into());
     }
-    let (index, feature) = history
-        .features
-        .iter()
-        .take(history.rollback_index)
-        .enumerate()
-        .find(|(_, feature)| {
-            !feature.suppressed
-                && matches!(feature.status, limo_cad_core::FeatureStatus::Error { .. })
-        })
-        .ok_or("The current Design History has no failed feature")?;
+    let (index, feature) =
+        first_error(history).ok_or("The current Design History has no failed feature")?;
     let id = feature.id;
     state.selected = Some(id.0);
     state.scroll = index;
