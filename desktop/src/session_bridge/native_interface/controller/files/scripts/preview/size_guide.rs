@@ -64,6 +64,9 @@ pub(super) fn read(world: &World, id: &str, step: usize) -> Option<Guide> {
             }
         }
         SizeReading::Cycle => "cycle",
+        SizeReading::UnknownParameter => "name",
+        SizeReading::ZeroDivisor => "divide",
+        SizeReading::Expression => "expression",
         SizeReading::Unsolved => "unsolved",
         SizeReading::Other => "curve",
         SizeReading::Circles { .. } | SizeReading::Slot(_) => return None,

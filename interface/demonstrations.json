@@ -1607,6 +1607,11 @@
       "state": "partial_entry_audit"
     },
     {
+      "id": "sketch-dimension-editor",
+      "scope": "Edit sketch on Sample 4, driving value, Try size, ? and return with the draft intact. At 150% a changed sum, a circular formula and a corrected 29 by 21 solid. At 175% replacing a formula with a literal preserved both spans and Esc kept the original rule. Check reference conversions, constraints on projections and keyboard-only entry separately.",
+      "state": "partial_entry_audit"
+    },
+    {
       "id": "navigation-picking",
       "scope": "Top and Fit, middle pan, Shift with middle orbit, Front, hover and a repeated rim pick at 150% in standard-help-windows.md. The dial book compares Top, Front and the current projection without changing the camera. A measured 5 mm link and a tilted 6.3 mm rim kept their picks. Clearing restored the three rulers. Wheel, dial drag, shortcuts and annotation picking remain open.",
       "state": "partial_entry_audit"

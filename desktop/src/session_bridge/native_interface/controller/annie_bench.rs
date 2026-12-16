@@ -2725,7 +2725,10 @@ fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
             (card("size_slot", None, &vars), why, "slot_check")
         }
         SizeReading::Cycle => (simple("size_loop"), "size_rule", "size_retry"),
-        SizeReading::Unsolved => (simple("size_stop"), "size_rule", "size_retry"),
+        SizeReading::UnknownParameter => (simple("size_name"), "size_names", "size_retry"),
+        SizeReading::ZeroDivisor => (simple("size_divide"), "size_shares", "size_retry"),
+        SizeReading::Expression => (simple("size_expression"), "size_brackets", "size_retry"),
+        SizeReading::Unsolved => (simple("size_stop"), "size_rule_stop", "size_retry"),
         SizeReading::Other => (simple("size_curve"), "size_same", "size_solid"),
     };
     FitAdvice {
