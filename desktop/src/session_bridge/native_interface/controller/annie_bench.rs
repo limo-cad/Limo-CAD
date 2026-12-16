@@ -1550,7 +1550,7 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     }
 }
 
-fn target_advice(c: measure::Comparison) -> FitAdvice {
+fn target_advice(c: measure::TravelCheck) -> FitAdvice {
     let vars = [
         ("{pivot}", c.pivot.to_string()),
         ("{mark}", c.mark.to_string()),
