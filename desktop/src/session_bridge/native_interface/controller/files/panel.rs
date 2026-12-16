@@ -677,7 +677,12 @@ pub(crate) fn synchronize(
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
             let x = 68. + inset + offset as f32 * tab_width;
-            let label = tab.display_name().to_owned();
+            let mut label = tab.display_name().to_owned();
+            if let Some(hint) =
+                documents::file_hint(&tabs, tab).filter(|h| h.components().count() > 1)
+            {
+                label = format!("{} · {label}", hint.display());
+            }
             state.chrome.panel(
                 world,
                 camera,

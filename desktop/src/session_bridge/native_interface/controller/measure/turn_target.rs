@@ -48,8 +48,9 @@ pub(in super::super::super) struct Partner {
     pub mark: usize,
     pub arc: String,
     pub limits_mm: [f64; 2],
-    pub inside: bool,
+    pub outcome: std::cmp::Ordering,
     pub common: bool,
+    pub finer: Option<String>,
 }
 
 impl Comparison {
@@ -152,29 +153,41 @@ impl Target {
             let [a, b] = Self::bounds(fields, units)?;
             let r = t.lengths(j)[0];
             let other = r * t.radians();
-            let inside = (a..=b).contains(&other);
+            let other_outcome = other.partial_cmp(&other.clamp(a, b))?;
             let start = (lo / radius).max(a / r);
             let end = (hi / radius).min(b / r).min(std::f64::consts::TAU);
             stop = None;
-            if !inside || outcome != std::cmp::Ordering::Equal {
+            let mut finer = None;
+            if other_outcome != std::cmp::Ordering::Equal || outcome != std::cmp::Ordering::Equal {
                 let mid = ((start + end) / 2.).to_degrees();
+                let works = |degrees: f64| {
+                    let theta = degrees.to_radians();
+                    degrees > 0.
+                        && degrees <= 360.
+                        && (lo..=hi).contains(&(radius * theta))
+                        && (a..=b).contains(&(r * theta))
+                };
                 stop = (1u16..=360)
-                    .filter(|&n| {
-                        let theta = f64::from(n).to_radians();
-                        (lo..=hi).contains(&(radius * theta)) && (a..=b).contains(&(r * theta))
-                    })
+                    .filter(|&n| works(f64::from(n)))
                     .min_by(|&x, &y| {
                         (mid - f64::from(x))
                             .abs()
                             .total_cmp(&(mid - f64::from(y)).abs())
                     });
+                // Offer a decimal only if the exact displayed number clears both limits.
+                if stop.is_none() && start <= end {
+                    finer = (1..=6)
+                        .map(|digits| format!("{mid:.digits$}"))
+                        .find(|s| s.parse().is_ok_and(works));
+                }
             }
             Some(Partner {
                 mark: j + 1,
                 arc: length(other),
                 limits_mm: [a, b],
-                inside,
+                outcome: other_outcome,
                 common: start <= end || stop.is_some(),
+                finer,
             })
         } else {
             None
@@ -530,20 +543,26 @@ pub(super) fn paint(
         }
         lines.push("Check walls and stops too.".into());
         if let Some(p) = c.partner {
-            let status = |ok| if ok { "in" } else { "out" };
-            let decision = if inside && p.inside {
-                "Both jobs fit this turn."
-            } else if c.stop.is_some() {
-                "Try one stop for both."
+            let status = |outcome| match outcome {
+                std::cmp::Ordering::Equal => "meets",
+                std::cmp::Ordering::Less => "short",
+                std::cmp::Ordering::Greater => "over",
+            };
+            let decision = if inside && p.outcome == std::cmp::Ordering::Equal {
+                "Both jobs fit this turn.".to_string()
+            } else if let Some(d) = c.stop {
+                format!("Both fit at {d}°.")
+            } else if let Some(d) = p.finer {
+                format!("Both fit at {d}°.")
             } else if p.common {
-                "Needs a fractional angle."
+                "Needs a fractional angle.".into()
             } else {
-                "No shared turn up to 360°."
+                "No shared turn up to 360°.".into()
             };
             lines = vec![
-                format!("#{mark} {} · {}", c.arc, status(inside)),
-                format!("#{} {} · {}", p.mark, p.arc, status(p.inside)),
-                decision.into(),
+                format!("#{mark} {} · {}", c.arc, status(c.outcome)),
+                format!("#{} {} · {}", p.mark, p.arc, status(p.outcome)),
+                decision,
                 format!("Editing limits for #{mark}"),
             ];
         } else if let Some((near, gap)) = c.trial {

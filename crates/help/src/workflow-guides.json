@@ -477,6 +477,7 @@
     "practice": "A2h",
     "group": "Solid",
     "title": "Check an arc travel target",
+    "questions": ["both jobs", "check travel", "one turn", "two arms", "shared stop", "how far does the pin move", "fractional angle", "keep the holes", "try radius"],
     "goal": "A flag must travel 15 to 16 mm in a quarter turn. Work back from that range to a hole position. Measure leaves the part alone.",
     "steps": [
       "Set Measure to Circular rims. Pick the axle then the flag hole on one flat side. Choose Turn, 90° and Target.",
@@ -1017,11 +1018,11 @@
     "group": "Everyday",
     "title": "New, open and switch tabs",
     "goal": "Find your working design among similar tabs before you save.",
-    "questions": ["open documents", "switch document", "where is my original", "which tab is unsaved", "hidden tab", "find my file", "lost my tab"],
+    "questions": ["open documents", "switch document", "where is my original", "which tab is unsaved", "hidden tab", "find my file", "lost my tab", "same filename", "which folder", "two copies", "identical tabs"],
     "steps": [
       "Find the active tab and note any unsaved indicator. Locate one recognizable feature on the current model.",
       "Choose + for a blank design or File → Open for a saved .limo project. To try a change on this design, choose File → Duplicate current.",
-      "Open the numbered list beside +. Match the filename and save state. Pick the original and check its Browser and Design History."
+      "Open the numbered list beside +. When filenames match, check the folders and save state. Pick a copy. Verify a dimension before saving."
     ],
     "fix": "Previous moves one tab. If you land on a trial, use Open documents to choose the original. If switching is blocked, finish or cancel the edit first.",
     "change": "Which model will Save update after you switch tabs?",

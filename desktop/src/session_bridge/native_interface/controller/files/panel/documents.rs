@@ -1,6 +1,27 @@
 //! Switch by document identity, including tabs hidden beyond the title strip.
 use super::*;
 
+// Start at the filename and reveal only enough of the parent chain
+// to tell a pair of saved copies apart, even on different menu pages.
+pub(super) fn file_hint(tabs: &[TabSummary], tab: &TabSummary) -> Option<PathBuf> {
+    let path = tab.path.as_deref()?;
+    let shared = tabs
+        .iter()
+        .filter_map(|t| t.path.as_deref())
+        .filter(|&p| p != path)
+        .map(|p| {
+            p.components()
+                .rev()
+                .zip(path.components().rev())
+                .take_while(|(a, b)| a.as_os_str().eq_ignore_ascii_case(b.as_os_str()))
+                .count()
+        })
+        .max()
+        .unwrap_or(0);
+    let skip = path.components().count().saturating_sub(shared + 1);
+    Some(path.components().skip(skip).collect())
+}
+
 pub(super) fn show(
     world: &mut World,
     state: &mut Widgets,
@@ -87,10 +108,7 @@ pub(super) fn show(
             (_, true) => t("file.unsaved"),
             _ => t("file.saved"),
         };
-        let file = tab
-            .path
-            .as_deref()
-            .and_then(|p| p.file_name())
+        let file = file_hint(tabs, tab)
             .map(|n| format!("{}  ·  ", n.to_string_lossy()))
             .unwrap_or_default();
         let label = format!("{}   {status}  ·  {file}{}", index + 1, tab.display_name());
