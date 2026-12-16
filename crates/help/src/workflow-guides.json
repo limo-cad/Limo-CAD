@@ -222,7 +222,7 @@
       "Choose Check gaps → Gap rule. Enter 0.20 for Least and 0.40 for Most. Both ends count. Compare. The gaps run from 0.10 to 0.50 mm.",
       "Try a 6.10 mm pin. Compare. The high end fits now. Choose Size hole. Predict both gaps at Ø6.40, then Try hole."
     ],
-    "fix": "Most must be at least Least. Check the pin is wider than its ± value. From Try hole choose History → Edit → Try rebuild. Check the gaps. Hide trial to revise.",
+    "fix": "Check the limits are in order and the pin exceeds its ± value. From Try hole use History → Edit → Try rebuild. Hide trial to revise. OK applies the edit.",
     "change": "At Ø6.40 the gaps are 0.10 and 0.50 again. Choose Back, then Pin gap. Set both ± values to 0.05. At Ø6.30 which pin works for every pair, 6 or 6.10 mm?",
     "answer": "Only 6 mm. It leaves 0.20 to 0.40 mm. The larger pin leaves 0.10 to 0.30 mm. Check shape and depth separately. Real prints still need a supervised trial.",
     "art": "measure_gap_rule"
@@ -974,13 +974,14 @@
     "id": "files_save",
     "group": "Everyday",
     "title": "Save, Save As and rename",
+    "questions": ["what file will I overwrite", "which file will save change", "save failed", "save a separate copy", "where will this save"],
     "goal": "Make a variation you can reopen independently.",
     "steps": [
       "Check the tab and its file location. Decide whether the existing design should keep its current geometry.",
       "Choose Save As for a new file and use a distinct name. Confirm the new location before editing. Save the variation.",
       "Open both files and compare one changed dimension. Renaming a document alone does not make a second copy."
     ],
-    "fix": "If the destination already exists, cancel the overwrite and choose a fresh path.",
+    "fix": "Save failed? Leave the tab open. Check its filename. Use Save As in a writable folder under a new name, then reopen and check the change.",
     "change": "Which file should get the next change if the first version has already been printed?",
     "art": "save",
     "answer": "Keep the printed revision for comparison. Apply the next change to the separately named variation."
@@ -989,13 +990,14 @@
     "id": "files_close",
     "group": "Everyday",
     "title": "Close a dirty document",
+    "questions": ["which files still need saving", "save all stopped", "quit without losing work", "close without losing changes"],
     "goal": "Keep a change when closing a tab.",
     "steps": [
       "On a practice copy, make one obvious edit. Find the changed tab before closing it.",
       "Choose Close. Read the file name and choose Cancel first. Reopen Close and save if you want to keep the edit.",
       "Reopen the saved file and verify the changed dimension. Discard would abandon the unsaved edit."
     ],
-    "fix": "A canceled file chooser may leave the tab open. Check its status before exiting.",
+    "fix": "If Save all stops, Cancel the close. Open the number beside +. Save remaining edits separately. Check each copy before closing.",
     "change": "If two tabs are dirty, which changes have you actually saved?",
     "art": "close",
     "answer": "Only documents whose save completed. Check each remaining dirty indicator before exiting."

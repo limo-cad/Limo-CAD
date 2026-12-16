@@ -728,6 +728,38 @@ pub(super) fn paint(
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
+        let save = world
+            .resource::<Files>()
+            .save_status
+            .as_ref()
+            .filter(|_| matches!(id, "files_new" | "files_save" | "files_close") && step < 3);
+        let context = save.map(|tab| {
+            let file = tab.file.as_deref().unwrap_or("No file yet");
+            let mut name = file.chars();
+            let mut short: String = name.by_ref().take(24).collect();
+            if name.next().is_some() {
+                let tail: String = file
+                    .chars()
+                    .rev()
+                    .take(10)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .collect();
+                short = format!("{}…{tail}", file.chars().take(12).collect::<String>());
+            }
+            let status = if tab.dirty {
+                "Unsaved changes"
+            } else {
+                "No pending edits"
+            };
+            (
+                format!("Tab {} of {}   ·   {status}", tab.number, tab.total),
+                short,
+                format!("Other tabs with changes   {}", tab.other_dirty),
+                tab.advice(id, step),
+            )
+        });
         let location = if matches!(id, "browser" | "history") && step < 3 {
             browser::locate(world, id == "browser", step)
         } else {
@@ -792,7 +824,7 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h = if location.is_some() || projected.is_some() {
+        let img_h = if location.is_some() || projected.is_some() || context.is_some() {
             available.clamp(60., 72.)
         } else if section.is_some() {
             available.clamp(53., 90.)
@@ -849,7 +881,36 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some(found) = &location {
+        let caption = if let Some((heading, file, others, _)) = &context {
+            let center = top + img_h * 0.5;
+            widgets.panel(
+                world,
+                camera,
+                "save-state",
+                rect(x, center - 25., 3., 50.),
+                theme.accent,
+                61,
+            );
+            widgets.text(
+                world,
+                camera,
+                "save-active",
+                rect(x + 12., center - 23., w - 12., 20.),
+                heading,
+                13.,
+                61,
+            );
+            widgets.text(
+                world,
+                camera,
+                "save-file",
+                rect(x + 12., center + 1., w - 12., 21.),
+                file,
+                13.,
+                61,
+            );
+            others.as_str()
+        } else if let Some(found) = &location {
             let center = top + img_h * 0.5;
             widgets.text(
                 world,
@@ -1216,6 +1277,10 @@ pub(super) fn paint(
             (_,Some(_))=>Some("In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.".into()),
             _=>local,
         };
+        let local = context
+            .as_ref()
+            .and_then(|(_, _, _, note)| (!note.is_empty()).then(|| (*note).to_owned()))
+            .or(local);
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
@@ -1336,7 +1401,8 @@ pub(super) fn paint(
                 camera,
                 "task-safety",
                 rect(x, foot + 40., left_width, 28.),
-                if faces.is_some() || location.is_some() {
+                if context.is_some() || faces.is_some() || location.is_some() || measured.is_some()
+                {
                     "Live reading · No edits"
                 } else if practice.is_some() {
                     "Illustration · No edits"

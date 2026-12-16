@@ -959,7 +959,7 @@ pub(super) fn paint(
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
     } else if hole.is_some() {
         if focus.kind == FeatureKind::Hole {
-            "Is this the right opening? Edit the diameter and choose Try rebuild. Check the gap before Apply."
+            "Is this the right opening? Edit the diameter and choose Try rebuild. Check the gap before OK."
         } else {
             "Follow Needs to find the cut. Which step sets the opening on the finished part?"
         }

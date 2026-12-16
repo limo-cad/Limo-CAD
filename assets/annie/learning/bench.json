@@ -381,12 +381,12 @@
     "edit_fit_tight": {
       "title": "The tight pair misses",
       "observation": "At the rebuilt width of {diameter} mm, the tight pair leaves {tight} mm across.",
-      "action": "Try Hide trial. Predict what a wider hole would do to the loose end before another rebuild."
+      "action": "Close my answer, then Hide trial. What would a wider hole do to the loose end?"
     },
     "edit_fit_loose": {
       "title": "More play than you asked for",
       "observation": "At the rebuilt width of {diameter} mm, the loose pair leaves {loose} mm across.",
-      "action": "Choose Hide trial and try a smaller opening. Which pair might that hurt?"
+      "action": "Close my answer. Choose Hide trial and try a smaller opening. Which pair might that hurt?"
     },
     "edit_fit_met": {
       "title": "Both ends meet your rule",
