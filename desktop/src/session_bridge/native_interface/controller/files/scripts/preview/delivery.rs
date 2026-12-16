@@ -135,6 +135,35 @@ fn gap(delta: f64) -> String {
     };
     line.replace("{d}", &measure::gate_number(delta.abs()))
 }
+pub(super) fn offer(world: &World, sheet: usize, step: usize, trial: Trial) -> Option<Choice> {
+    if !trial.picked || trial.pass.is_none() || !using_measure(world) {
+        return None;
+    }
+    Some(Choice::TryGate(
+        sheet,
+        step,
+        world.resource::<Library>().pad,
+        measure::fresh_gate(world)?,
+    ))
+}
+pub(super) fn open_gate(
+    world: &mut World,
+    step: usize,
+    pad: usize,
+    generation: u64,
+) -> Result<(), String> {
+    let library = world.resource::<Library>();
+    if library.step != Some(step)
+        || !matches!(step, 0 | 4)
+        || library.pad != pad
+        || !(LIVE..2 * LIVE).contains(&pad)
+        || pad.is_multiple_of(3)
+    {
+        return Err("Return to My part and choose a pose first.".into());
+    }
+    let opening = NOTES.jobs[usize::from(step == 4)].gates[(pad - LIVE) / 3];
+    measure::try_delivery(world, generation, opening, pad % 3 == 2)
+}
 pub(super) fn next(step: usize) -> &'static str {
     &NOTES.resume[usize::from(step == 4)]
 }

@@ -1691,6 +1691,28 @@ pub(super) fn workshop_end(world: &World) -> Option<[f64; 2]> {
     Some([y, z])
 }
 
+// A paper trial can start a fresh Gate, never overwrite one in progress.
+// Pair the action with the current Measure controls, including the pick.
+pub(super) fn fresh_gate(world: &World) -> Option<u64> {
+    let state = world.get_resource::<State>()?;
+    (state.visible && state.gate.is_none() && gate::size(state).is_some())
+        .then_some(state.generation)
+}
+pub(super) fn try_delivery(
+    world: &mut World,
+    generation: u64,
+    opening: [f64; 2],
+    rolled: bool,
+) -> Result<(), String> {
+    if fresh_gate(world) != Some(generation) || workshop_end(world).is_none() {
+        return Err("Measure one body again before opening this gate.".into());
+    }
+    let mut state = world.resource_mut::<State>();
+    state.gate = Some(gate::Gate::delivery(opening, rolled));
+    state.generation = state.generation.saturating_add(1);
+    Ok(())
+}
+
 pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTurn>)> {
     let state = world.get_resource::<State>()?;
     let pass = gate::result(state)?;

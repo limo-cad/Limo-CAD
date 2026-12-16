@@ -1,5 +1,9 @@
 # The cart shop
 
+**A2 · Which size would you change?** Open [OtherEnd](OtherEnd.limo) on a copy. Keep the 25 mm length. A parcel goes straight along X through an empty 8 × 8 mm square. It needs space in both directions. Can a shorter extrusion alone do the job? Cover the next paragraph until you have a prediction. Pick Body1, choose Measure and leave it open. In **Help → Annie’s workshop → A2 → Read steps → New problem**, choose **My part → Square gate → Flat → Try in Gate**. Change the pose before changing the design.
+
+[HeightOnly](HeightOnly.limo) keeps the original sketch. [TwoChanges](TwoChanges.limo) also changes the side of Box stock. On each tab compare the end, the extrusion distance and the space remaining. If your design works a different way, keep it separate and explain what it preserves. Now require an 8 mm wide label on the end. Which promise would you revisit? These are editable CAD studies. Check a real fit separately.
+
 **C3m · Did the stripe come down too?** [HighOnly](HighOnly.limo) and [BothPads](BothPads.limo) are separate editable copies of [StepStand](../StepStand.limo). Each asks for four walls on one height interval. Compare 6–8 with 3–5 mm. Use the [sliding strips](../../../assets/annie/learning/output/pdf/did-the-stripe-come-down-too.pdf) before trying Extrude3 at 5 mm in Design History. Inspect both pads before accepting a new layout. Save your own version separately.
 
 **C3l · Where do the last two start?** Use the [stripe cards](../../../assets/annie/learning/output/pdf/where-do-the-last-two-start.pdf) on FitCoupon and CartWheel. Both rest on their flat base. Predict each starting height before choosing **Part print settings → Print-Z settings ranges → Setup → Create print height range → Band**. A top band can cover a different fraction of each part even when the depth stays the same. Keep each experiment on its own tab.
