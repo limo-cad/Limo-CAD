@@ -713,7 +713,19 @@ pub(super) fn synchronize(
                             None
                         }
                     });
-                let role = pending.as_deref().unwrap_or(&editor.interaction.links.role);
+                let rule = editor.interaction.trial.as_ref().and_then(|t| {
+                    let SizeReading::Spans {
+                        link: Some(link), ..
+                    } = t.reading
+                    else {
+                        return None;
+                    };
+                    matches_trial(world, editor, panel.field?, t).then(|| link.label())
+                });
+                let role = rule
+                    .as_deref()
+                    .or(pending.as_deref())
+                    .unwrap_or(&editor.interaction.links.role);
                 panel.widgets.text(
                     world,
                     camera,

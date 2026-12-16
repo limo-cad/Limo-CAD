@@ -2493,20 +2493,39 @@ pub(super) fn answering_edit(world: &World) -> bool {
 }
 
 fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
-    use crate::native_editor::SizeReading;
+    use crate::native_editor::{SizeLink, SizeReading};
     let n = measure::gate_number;
+    let mut vars = Vec::new();
     let (result, why, next) = match reading {
         SizeReading::Spans {
             before: [a, b],
             after: [x, y],
+            link,
         } => {
             let dx = x - a;
             let dy = y - b;
-            let hint = match (dx.abs() > 1e-7, dy.abs() > 1e-7) {
-                (true, true) if dx.signum() != dy.signum() => "size_trade",
-                (true, true) => "size_pair",
-                (false, false) => "size_same",
-                _ => "size_one",
+            let hint = match link {
+                Some(SizeLink::Dropped) => "size_drop",
+                Some(SizeLink::Equal) => "size_equal",
+                Some(SizeLink::Copy) => "size_copy",
+                Some(SizeLink::Sum {
+                    total,
+                    input,
+                    result,
+                }) => {
+                    vars.extend([
+                        ("{total}", n(total)),
+                        ("{input}", n(input)),
+                        ("{result}", n(result)),
+                    ]);
+                    "size_sum"
+                }
+                None => match (dx.abs() > 1e-7, dy.abs() > 1e-7) {
+                    (true, true) if dx.signum() != dy.signum() => "size_trade",
+                    (true, true) => "size_pair",
+                    (false, false) => "size_same",
+                    _ => "size_one",
+                },
             };
             (
                 card(
@@ -2524,7 +2543,7 @@ fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
     };
     FitAdvice {
         labels: ["My sketch", "Why?", "What next?"],
-        cards: [result, simple(why), simple(next)],
+        cards: [result, card(why, None, &vars), simple(next)],
     }
 }
 

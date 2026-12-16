@@ -71,7 +71,7 @@ With Equal, changing 25 to 27 gives a 27 × 27 lid. Separate drivers give a 27 �
 <details>
 <summary>Partner evidence for Sample 3</summary>
 
-The two driving lengths start at 25. The second uses the first parameter, **d1**, as its formula. A 31 mm front gives 31 × 31 × 10, without an Equal relation. A child who predicted both could still have guessed. Ask what to change if the customer wants the depth to stay 25. Click the width and look for **d1 · used by d2**. Click the side to see the formula. On another copy replace the second expression with the literal 25 before editing the front. Try 28 this time. The side should stay 25. Pick the finished body and ask Annie “What if I change the width to 31 mm?” She can compare the formula with the rebuilt solid. Try your own answer first.
+The two driving lengths start at 25. The second uses the first parameter, **d1**, as its formula. A 31 mm front gives 31 × 31 × 10, without an Equal relation. A child who predicted both could still have guessed. Ask what to change if the customer wants the depth to stay 25. Click the width and look for **d1 · used by d2**. Click the side to see the formula. On another copy type the literal 25 over the second expression. Choose **Try size**. “Nothing moved. Would you sign off that nothing changed?” A younger partner can hold the end of a paper chain, then put it down without moving it. Let the learner try Esc and find the old rule again. Repeat and keep the number with Enter. Now change the front to 28. The side should stay 25. Pick the finished body and ask Annie “What if I change the width to 31 mm?” She can compare the formula with the rebuilt solid. Try your own answer first.
 
 </details>
 

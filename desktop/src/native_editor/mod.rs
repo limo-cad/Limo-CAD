@@ -130,11 +130,23 @@ fn stamp(
     })
 }
 
-/// Only numeric observations from a deliberate sketch trial leave its
-/// editor. Keep all names, draft text and solver errors local to the field.
+/// Only checked relationships and numeric observations leave the editor.
+/// Do not include model names, typed text or solver diagnostics.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum SizeLink {
+    Equal,
+    Copy,
+    Sum { total: f64, input: f64, result: f64 },
+    Dropped,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum SizeReading {
-    Spans { before: [f64; 2], after: [f64; 2] },
+    Spans {
+        before: [f64; 2],
+        after: [f64; 2],
+        link: Option<SizeLink>,
+    },
     Other,
     Cycle,
     Unsolved,
