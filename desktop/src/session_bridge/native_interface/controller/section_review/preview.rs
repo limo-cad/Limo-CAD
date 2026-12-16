@@ -15,6 +15,7 @@ pub(super) fn prepare(
     source: &[PreparedSectionReview],
     requests: &[SectionReviewRequest],
     diagram: bool,
+    axis: Option<rim::Axis>,
 ) -> Result<PreparedPreview, String> {
     if source.len() != requests.len() || source.is_empty() {
         return Err("Section source was released".into());
@@ -55,7 +56,8 @@ pub(super) fn prepare(
     let reports: Vec<_> = finished.iter().map(|r| r.report().clone()).collect();
     let report = limo_cad_occt::section_review::combine(&reports)?;
     let image = if diagram && !report.svg.is_empty() {
-        Some(rasterize(&report.svg)?)
+        let display = axis.and_then(|line| line.display(&report));
+        Some(rasterize(display.as_deref().unwrap_or(&report.svg))?)
     } else {
         None
     };
@@ -83,6 +85,7 @@ struct Job {
     source: Option<Vec<PreparedSectionReview>>,
     requests: Vec<SectionReviewRequest>,
     diagram: bool,
+    axis: Option<rim::Axis>,
 }
 struct Completed {
     key: SourceKey,
@@ -119,6 +122,7 @@ impl Worker {
                             source.as_deref().ok_or("Section source was released")?,
                             &job.requests,
                             job.diagram,
+                            job.axis,
                         )
                     }))
                     .unwrap_or_else(|_| {
@@ -218,6 +222,10 @@ fn adopt(
                 [a, b] => reading::PairProbe::read(a.report(), b.report()),
                 _ => None,
             };
+            state.trace = state
+                .rim
+                .filter(|_| state.generation == completed.generation)
+                .and_then(|(_, axis)| axis.read(&report));
             state.message = match report.outcome {
                 SectionOutcome::NoIntersection => {
                     "The plane misses the part. Drag the slider inside.".into()
@@ -229,6 +237,11 @@ fn adopt(
                     .pair
                     .map(|pair| pair.message(report.request.plane.labels()[0]))
                     .unwrap_or_else(|| probe_message(&report)),
+                SectionOutcome::MaterialSection if completed.diagram => {
+                    state.trace.map(Trace::label).unwrap_or_else(|| {
+                        "Hatching shows material. Turn off the diagram to move the cut.".into()
+                    })
+                }
                 SectionOutcome::MaterialSection if report.request.include_cutaway => {
                     "Drag the bar to move the cut. Orange faces show the section.".into()
                 }
@@ -329,6 +342,7 @@ pub(super) fn synchronize(
             source,
             requests,
             diagram: state.show_diagram,
+            axis: state.rim.map(|(_, axis)| axis),
         })
         .map_err(|error| format!("Cannot update section preview: {error}"))?;
     preview.key = Some(key);

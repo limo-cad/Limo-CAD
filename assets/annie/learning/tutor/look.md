@@ -270,6 +270,24 @@ At five, let a partner be the picker. Trace two different answers with a finger.
 
 Record a demonstration as shown. If you supplied the axis or the copy, record supported practice. For independent transfer keep the new request, first choice, evidence, repair and any hints separate. An adult walkthrough and an automatic match earn no learner credit.
 
+### A2l
+
+#### Can a pin get through?
+
+[Fold and cut out](../output/pdf/can-a-pin-get-through.pdf) · [Editable sheet](../sheets/A2l.svg) · [Dune](../../../../examples/annie/rounding/Dune.limo) · [Cove](../../../../examples/annie/rounding/Cove.limo)
+
+**Before you show the slice.** Start when the learner can follow a circle from one view to another. Fold the lower half of the page behind the top. Both circles are 6.3 mm across. A maker wants a straight 6 mm pin to pass all the way through. “I'd love to say yes. What could we have missed?” Wait. Accept a point, a drawing, a refusal or a different way to check. A yes about the width might be right even if a yes about the journey is wrong. Ask which question they answered.
+
+**Try it together.** Point two fingers towards each other. Stop them a little apart. “What’s between us?” If the learner assumes matching circles prove a tunnel, sketch two cups with their bottoms touching. If they expect the pin to stick because it looks tight, trace just the path of its centre. Unfold. An adult can cut out the pin. Use it only on the enlarged slices. Slide it in from either end. The paper margin is tiny. Listen for a reason rather than judging how neatly someone cut.
+
+**Show me.** Open a practice copy of Dune. Under Check choose Section Analysis. Use XZ, Offset Y 10 mm and the diagram. Ask the learner to point to the first thing a pin coming down would touch. Hole1 starts at Z 8 and cuts down 3. Hole2 starts at Z 0 and cuts up 3. Slice 1 has material from 3 to 5 mm. Check in Design History. Cove is slice 2. Change the slice to Y 2. Both now look solid. “What did we move?” Bring it back to Y 10. Closing the section leaves both holes alone.
+
+**Try the exchange.** With a partner, export one plate as STEP to a fresh name. Import it in a new design. Choose Next sample, Measure rim, Close, then Section. At X 15 both read Ø6.3 mm. Only Dune has a bar across the centre line. Close and use Ask here → In the cut if Annie is on. A second piece on that line also counts. The sampled line cannot certify the entire opening. For a tilted rim check the cut direction before inferring a depth.
+
+**New order.** Hide the answers. “Let the pin go at least 2 mm in. Stop it before 4 mm. Which plate do you want?” Name the entry face. Dune now works in ideal geometry, Cove gives no stop. If the learner reused the earlier choice, ask where the end rests. For a fresh check with no hints, draw an 11 mm thick block with 2 mm and 5 mm pockets on the same axis. A partner needs a stop between 4 and 6 mm. Which end goes first? Only the 5 mm end works. A 4 mm web remains. Reverse the block to disprove the rule that either end will do.
+
+**Record it.** Separate watching, trying with a hint and independently choosing an entry on the new block. Record the first prediction, reason, help needed and the check that changed a mind. Neither a revealed answer nor a correct guess establishes transfer. A printed fit needs a separate supervised trial with material, printer, setup, orientation and result.
+
 ### A2h
 
 [Stop the flag](../sheets/A2h.svg) · [Printable page](../output/pdf/stop-the-flag.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [WideFlag](../../../../examples/annie/frames/WideFlag.limo) · [ShortFlag](../../../../examples/annie/frames/ShortFlag.limo)

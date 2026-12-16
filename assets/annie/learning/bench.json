@@ -673,6 +673,26 @@
       "observation": "I can see your joint, but I haven't measured this pose.",
       "action": "Point to the closest spots. Will they touch? Close this and choose Check gap."
     },
+    "cut_clear": {
+      "title": "How wide is the path?",
+      "observation": "I found no material on the centre line in that slice. A pin needs room on both sides too.",
+      "action": "Look for a narrower step inside. What is the widest part of your pin?"
+    },
+    "cut_block": {
+      "title": "Where would the pin stop?",
+      "observation": "I found about {thick} mm of material along the centre line, from {axis} {low} to {high} mm.",
+      "action": "Trace in from the other end. Where would you first meet that material?"
+    },
+    "cut_many": {
+      "title": "More than one stop",
+      "observation": "I counted {pieces} stretches of material on the centre line. Some may belong to other parts.",
+      "action": "Trace from your rim. Which stretch would you reach first?"
+    },
+    "cut_limit": {
+      "title": "One line in one slice",
+      "observation": "That line samples the whole section, even a second part in its way. It cannot tell us how a print will fit.",
+      "action": "Point to the entry side. Check the walls and how far the pin needs to go."
+    },
     "sent_edge": {
       "title": "Trace the edge between the dots",
       "observation": "Sample {index} of {count}. The ends are {span} mm apart. The gaps along X, Y and Z are {dx}, {dy} and {dz} mm.",
@@ -2938,6 +2958,10 @@
     "paper_aligned": "explain",
     "paper_huge": "curious",
     "pose_predict": "question",
+    "cut_clear": "curious",
+    "cut_block": "question",
+    "cut_many": "curious",
+    "cut_limit": "encourage",
     "sent_edge": "curious",
     "sent_rim": "question",
     "sent_unknown": "encourage",

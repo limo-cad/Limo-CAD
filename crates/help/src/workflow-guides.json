@@ -984,7 +984,7 @@
     "id": "files_step",
     "group": "Everyday",
     "title": "Import STEP",
-    "practice": "A2k",
+    "practice": "A2l",
     "questions": ["check imported STEP", "where is my other part", "one Browser row", "measure imported edge", "read a stp file", "hole goes through", "section through a rim", "blind pocket"],
     "goal": "Check the size of an exchanged solid.",
     "steps": [
