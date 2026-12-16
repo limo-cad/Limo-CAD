@@ -662,7 +662,15 @@ pub(crate) fn synchronize(
         let beside = switcher && room >= 152.;
         let inset = if beside { 44. } else { 0. };
         let room = room - inset;
-        let min_width = if room < 272. { 104. } else { 136. };
+        // Keep both working and trial tabs when the switcher is the
+        // only reason their full captions no longer fit side by side.
+        let min_width = if (164.0..208.0).contains(&room) {
+            82.
+        } else if room < 272. {
+            104.
+        } else {
+            136.
+        };
         let available = ((room / min_width).floor() as usize).min(tabs.len()).max(1);
         let tab_width = (room / available as f32).floor().min(192.);
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);

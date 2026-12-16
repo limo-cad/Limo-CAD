@@ -3204,6 +3204,32 @@ pub(super) fn edit_target(world: &World, receipt: &DocumentReceipt) -> Result<u6
         .ok_or_else(|| "Choose a width to test first".into())
 }
 
+/// Moving a trial pin changes no document revision. Refresh only an
+/// already open explanation for this measurement, never start narration.
+pub(in super::super) fn pin_moved(world: &mut World) {
+    let Some(session) = world.get_resource::<Session>() else {
+        return;
+    };
+    if !matches!(
+        session.page,
+        Local::FitResult | Local::FitLimits | Local::FitNext
+    ) {
+        return;
+    }
+    let receipt = &session.receipt;
+    let Some(pin @ measure::FitQuestion::Pin(_)) =
+        measure::fit_question(world, &receipt.owner, receipt.revision)
+    else {
+        return;
+    };
+    let mut session = world.resource_mut::<Session>();
+    Arc::make_mut(&mut session.answers).fit = Some(fit_advice(pin));
+    session.page = Local::FitResult;
+    if let Some(mut interaction) = world.get_resource_mut::<Interaction>() {
+        interaction.reset();
+    }
+}
+
 pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)> {
     let s = world.get_resource::<Session>()?;
     if let Some(text) = s.answers.study.page(s.page) {
