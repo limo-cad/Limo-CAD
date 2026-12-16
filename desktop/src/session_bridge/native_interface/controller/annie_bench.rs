@@ -1954,7 +1954,9 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
 
 fn target_advice(c: measure::TravelCheck) -> FitAdvice {
     if let Some(p) = c.partner {
+        let other_inside = p.outcome == std::cmp::Ordering::Equal;
         let vars = [
+            ("{fine}", p.finer.clone().unwrap_or_default()),
             ("{mark}", c.mark.to_string()),
             ("{arc}", c.arc),
             ("{other}", p.mark.to_string()),
@@ -1963,16 +1965,18 @@ fn target_advice(c: measure::TravelCheck) -> FitAdvice {
             ("{stop}", c.stop.map(|v| v.to_string()).unwrap_or_default()),
         ];
         let inside = c.outcome == std::cmp::Ordering::Equal;
-        let now = match (inside, p.inside) {
+        let now = match (inside, other_inside) {
             (true, true) => "jobs_both",
             (true, false) => "jobs_one",
             (false, true) => "jobs_other",
             (false, false) => "jobs_neither",
         };
-        let next = if inside && p.inside {
+        let next = if inside && other_inside {
             "jobs_margin"
         } else if c.stop.is_some() {
             "jobs_stop"
+        } else if p.finer.is_some() {
+            "jobs_fine"
         } else if p.common {
             "jobs_fraction"
         } else {

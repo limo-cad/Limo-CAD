@@ -2269,6 +2269,11 @@
       "observation": "I found {stop}° inside both sets of limits.",
       "action": "Predict which trip changes more. Try that angle and check both arcs."
     },
+    "jobs_fine": {
+      "title": "Between the marks",
+      "observation": "Both trips fit at {fine}°. No whole degree works for both.",
+      "action": "Measure tries whole degrees. Could the real stop hold a finer angle? Check how much error you can allow."
+    },
     "jobs_fraction": {
       "title": "Between the marks",
       "observation": "The ranges share an angle, but no whole degree fits both.",
@@ -3704,6 +3709,7 @@
     "jobs_neither": "curious",
     "jobs_margin": "question",
     "jobs_stop": "encourage",
+    "jobs_fine": "curious",
     "jobs_fraction": "curious",
     "jobs_none": "question",
     "jobs_reason": "question",

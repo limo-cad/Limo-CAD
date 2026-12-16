@@ -24,7 +24,7 @@ If saving stops during exit, cancel the close. Leave every edited tab open while
 
 With two or more designs open, click the number beside **+** for **Open documents**. Look for the project name, filename and save state. Choose the entry to see its Browser and Design History. If you are editing a sketch or feature, finish or cancel the edit first. On a focused tab, Left and Right move one document at a time.
 
-Try a working part with an unsaved edit, a Trial from **Duplicate current** and a Copy from **Open saved copy**. Starting from Copy, **Previous document** can take you to Trial even when the working part is hidden. Check which part changed before saving. Two identical project names can lead to different files. Use a fresh name for a copy with no file.
+Try a working part with an unsaved edit, a Trial from **Duplicate current** and a Copy from **Open saved copy**. Starting from Copy, **Previous document** can take you to Trial even when the working part is hidden. Check which part changed before saving. Two identical project names can lead to different files. If both are called **Pin guide.limo**, look for the folder beside the filename. For example, **Green → Parts** and **Amber → Parts** can each have a guide. Use Home and Down in the list, then Enter. Measure the opening before saving. The tab number tells you the order in this window. It can change after closing a document. Use a fresh name for a copy with no file.
 
 ## Find an editable example
 
