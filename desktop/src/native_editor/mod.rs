@@ -14,6 +14,9 @@ mod modify_preview;
 mod palette;
 mod projection;
 pub(crate) use palette::PaletteCommand;
+pub(crate) use projection::{
+    question as projection_question, reading as projection_number, LinkQuestion, LinkReading,
+};
 mod constraints;
 pub(crate) use constraints::Relation;
 mod forms;

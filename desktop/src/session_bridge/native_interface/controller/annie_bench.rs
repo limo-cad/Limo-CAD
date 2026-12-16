@@ -279,6 +279,7 @@ pub(super) struct Answers {
     cam: Option<workbench::cam::CamQuestion>,
     edit: Option<feature::EditReading>,
     sketch_size: Option<(u64, crate::native_editor::SizeReading)>,
+    projection: Option<crate::native_editor::LinkQuestion>,
     joint: Option<assembly::joint::PoseQuestion>,
     placement: Option<assembly::PlacementReading>,
     returned: Option<body_appearance::received::Reading>,
@@ -2277,6 +2278,11 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         ),
         edit: feature::edit_question(world, &receipt.owner, receipt.revision),
         sketch_size: crate::native_editor::size_question(world, &receipt.owner, receipt.revision),
+        projection: crate::native_editor::projection_question(
+            world,
+            &receipt.owner,
+            receipt.revision,
+        ),
         joint: assembly::joint::question(world, &receipt.owner, receipt.revision),
         placement: assembly::placement_reading(world),
         returned: body_appearance::received::question(world, &receipt.owner, receipt.revision),
@@ -2374,6 +2380,12 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     }
     if let Some(reading) = print_intent::zone_question(world, &receipt.owner, receipt.revision) {
         result.fit = Some(zone_advice(world, reading));
+        return result;
+    }
+    if let Some(link) = result.projection {
+        result.fit = Some(link_advice(link));
+        result.sweep = None;
+        result.plan = None;
         return result;
     }
     if let Some((_, size)) = result.sketch_size {
@@ -2783,9 +2795,11 @@ pub(super) fn reviewing_measurement(world: &World) -> bool {
 }
 
 pub(super) fn answering_edit(world: &World) -> bool {
-    world
-        .get_resource::<Session>()
-        .is_some_and(|s| s.answers.edit.is_some() || s.answers.sketch_size.is_some())
+    world.get_resource::<Session>().is_some_and(|s| {
+        s.answers.edit.is_some()
+            || s.answers.sketch_size.is_some()
+            || s.answers.projection.is_some()
+    })
 }
 
 fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
@@ -2880,6 +2894,50 @@ fn size_advice(reading: crate::native_editor::SizeReading) -> FitAdvice {
     FitAdvice {
         labels: ["My sketch", "Why?", "What next?"],
         cards: [result, card(why, None, &vars), simple(next)],
+    }
+}
+
+fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
+    use crate::native_editor::LinkReading as R;
+    let mut vars = vec![
+        ("{link}", link.id.to_string()),
+        ("{count}", link.count.to_string()),
+    ];
+    let keys = match link.reading {
+        R::Unavailable => ["link_missing", "link_identity", "link_earlier"],
+        R::Profile => ["link_profile", "link_loop", "link_compare"],
+        R::Dimension => ["link_dimension", "link_dimension_why", "link_earlier"],
+        R::Contact {
+            point,
+            midpoint,
+            ends,
+        } => {
+            vars.push(("{point}", point.to_string()));
+            let observation = if let Some([a, b]) = ends {
+                vars.extend([
+                    ("{a}", crate::native_editor::projection_number(a)),
+                    ("{b}", crate::native_editor::projection_number(b)),
+                ]);
+                if midpoint {
+                    "link_middle"
+                } else {
+                    "link_slide"
+                }
+            } else if midpoint {
+                "link_mid_curve"
+            } else {
+                "link_contact"
+            };
+            if midpoint {
+                [observation, "link_mid_rule", "link_pull"]
+            } else {
+                [observation, "link_slide_rule", "link_pull"]
+            }
+        }
+    };
+    FitAdvice {
+        labels: ["This link", "Why?", "What next?"],
+        cards: keys.map(|key| card(key, None, &vars)),
     }
 }
 
@@ -3352,6 +3410,7 @@ pub(super) fn offered(world: &World, owner: &DocumentContext) -> bool {
                 let joint = assembly::joint::question(world, owner, d.revision).is_some();
                 if feature::edit_question(world, owner, d.revision).is_some()
                     || crate::native_editor::size_question(world, owner, d.revision).is_some()
+                    || crate::native_editor::projection_question(world, owner, d.revision).is_some()
                 {
                     return d.owner == *owner
                         && !has_rejection(world, owner, d.revision)
@@ -3396,6 +3455,12 @@ pub(super) fn valid(world: &World, receipt: &DocumentReceipt) -> bool {
                     Some(measure::FitQuestion::Range(now)) if now == saved)
             })
             && s.answers.edit == feature::edit_question(world, &receipt.owner, receipt.revision)
+            && s.answers.projection
+                == crate::native_editor::projection_question(
+                    world,
+                    &receipt.owner,
+                    receipt.revision,
+                )
             && s.answers.sketch_size
                 == crate::native_editor::size_question(world, &receipt.owner, receipt.revision)
             && s.answers.placement == assembly::placement_reading(world)

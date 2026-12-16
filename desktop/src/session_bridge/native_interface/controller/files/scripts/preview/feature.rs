@@ -559,7 +559,11 @@ fn paint_scoped_hint(
         let ch = 44. + id.items().count() as f32 * 36.;
         // Keep the next field and the Apply/Reset row reachable. The
         // short Work zero button shares its row with New setup.
-        let side = if matches!(id, Offer::Illustrated("cam_work_zero")) {
+        let side = if in_browser {
+            // Expanding a folder puts its children immediately below the
+            // focused arrow. Leave the whole tree available for the next pick.
+            Some([0., y, 240., h])
+        } else if matches!(id, Offer::Illustrated("cam_work_zero")) {
             Some([x, y, w.max(228.), h])
         } else {
             in_scripts.then_some(anchor)
@@ -576,15 +580,7 @@ fn paint_scoped_hint(
             } else {
                 y + h + 6.
             };
-            [
-                if in_browser {
-                    4.
-                } else {
-                    x.min((width - cw - 8.).max(4.))
-                },
-                cy,
-                cw,
-            ]
+            [x.min((width - cw - 8.).max(4.)), cy, cw]
         };
         let keyboard = focused.is_some_and(|key| {
             key.0 == entity.to_bits()

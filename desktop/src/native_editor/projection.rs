@@ -64,6 +64,59 @@ struct Usage {
     relation: String,
     entity: u64,
     position: Option<[f64; 2]>,
+    end_distances_mm: Option<[f64; 2]>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct LinkQuestion {
+    generation: u64,
+    pub id: u32,
+    pub count: usize,
+    pub reading: LinkReading,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum LinkReading {
+    Unavailable,
+    Profile,
+    Dimension,
+    Contact {
+        point: u64,
+        midpoint: bool,
+        ends: Option<[f64; 2]>,
+    },
+}
+
+pub(crate) fn question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<LinkQuestion> {
+    let editor = world.get_resource::<Editor>()?;
+    let stamp = editor.stamp.as_ref()?;
+    if &stamp.owner != owner || stamp.revision != revision || stamp.sketch.is_none() {
+        return None;
+    }
+    let picker = editor.projection.as_ref()?;
+    let item = picker.reviewed()?;
+    let reading = match &item.first_use {
+        _ if item.error.is_some() => LinkReading::Unavailable,
+        Some(usage) if matches!(usage.relation.as_str(), "on_edge" | "midpoint") => {
+            LinkReading::Contact {
+                point: usage.entity,
+                midpoint: usage.relation == "midpoint",
+                ends: usage.end_distances_mm,
+            }
+        }
+        Some(_) => LinkReading::Dimension,
+        None => LinkReading::Profile,
+    };
+    Some(LinkQuestion {
+        generation: picker.generation,
+        id: item.id,
+        count: item.constraint_count,
+        reading,
+    })
 }
 
 pub(super) struct Picker {
@@ -322,6 +375,22 @@ pub(super) fn execute(
     Ok(json!({"projection_picker":true}))
 }
 
+pub(crate) fn reading(value: f64) -> String {
+    let text = if value != 0. && !(0.001..1e5).contains(&value.abs()) {
+        format!("{value:.3e}")
+    } else {
+        crate::session_bridge::native_interface::feature::trial_number(value)
+    };
+    if text
+        .parse::<f64>()
+        .is_ok_and(|visible| (visible - value).abs() > 8. * f64::EPSILON * value.abs().max(1.))
+    {
+        format!("≈{text}")
+    } else {
+        text
+    }
+}
+
 fn preview_layer(
     basis: PlaneBasis,
     edge: &limo_cad_sketch::ProjectedEdgeDto,
@@ -370,16 +439,7 @@ pub(super) fn synchronize(
         let tr = |key| localization::translate(world, key).to_owned();
         let title = tr("projection.title");
         let reviewed = picker.reviewed();
-        let n = |value: f64| {
-            let text = crate::session_bridge::native_interface::feature::trial_number(value);
-            if text.parse::<f64>().is_ok_and(|visible| {
-                (visible - value).abs() > 8. * f64::EPSILON * value.abs().max(1.)
-            }) {
-                format!("≈{text}")
-            } else {
-                text
-            }
-        };
+        let n = reading;
         let instruction = if let Some(item) = reviewed {
             let note = tr(if item.constrained {
                 "projection.constrained"
@@ -429,7 +489,13 @@ pub(super) fn synchronize(
                     "projection.inUse"
                 });
                 let reason = reason.replace("{count}", &item.constraint_count.to_string());
-                format!("{origin}\n{kind} #{}{xy}\n{reason}", usage.entity)
+                let ends = usage
+                    .end_distances_mm
+                    .map(|[a, b]| {
+                        format!("\n{} · {} mm / {} mm", tr("projection.ends"), n(a), n(b))
+                    })
+                    .unwrap_or_default();
+                format!("{origin}\n{kind} #{}{xy}{ends}\n{reason}", usage.entity)
             } else {
                 format!("{origin}\n{note}")
             }
@@ -473,6 +539,7 @@ pub(super) fn synchronize(
         } else {
             (canvas.height as f32 - 8.).clamp(236., 372.)
         };
+        let help = tr("projection.help");
         let fold = tr(if picker.folded {
             "projection.back"
         } else {
@@ -500,7 +567,7 @@ pub(super) fn synchronize(
                 generation,
                 folded: !picker.folded,
             })),
-            rect(left + width * 0.42, top + 5., width * 0.58 - 8., 26.),
+            rect(left + width * 0.48, top + 5., width * 0.52 - 8., 26.),
             None,
             41,
         )?;
@@ -512,17 +579,33 @@ pub(super) fn synchronize(
                 InterfaceControl::button("sketch/projection", &close),
                 None,
                 NativeCommand::Sketch(EditorCommand::Projection(Command::Close)),
-                rect(left + 8., top + 5., width * 0.42 - 12., 26.),
+                rect(left + 8., top + 5., width * 0.48 - 12., 26.),
                 None,
                 41,
             )?;
             return Ok(());
         }
+        let guide = if reviewed.is_some_and(|r| r.constrained && r.error.is_none()) {
+            "projection_use"
+        } else {
+            "history_projection"
+        };
+        panel.widgets.button(
+            world,
+            camera,
+            "projection-help",
+            InterfaceControl::button("sketch/projection", &help),
+            Some("?"),
+            crate::session_bridge::native_interface::controller::files::edit_help(guide),
+            rect(left + width * 0.48 - 32., top + 5., 28., 26.),
+            None,
+            41,
+        )?;
         panel.widgets.text(
             world,
             camera,
             "title",
-            rect(left + 10., top + 6., width * 0.42 - 14., 24.),
+            rect(left + 8., top + 6., width * 0.48 - 40., 24.),
             &title,
             13.,
             41,

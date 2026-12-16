@@ -133,24 +133,44 @@ impl SketchManager {
     pub fn sketch_projections(&self) -> Result<serde_json::Value, SessionError> {
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
-        let projections = session.projection_bindings().iter().map(|binding| {
-            let mut uses = session.projection_uses(binding);
-            let first = uses.next().map(|(id, relation, entity)| {
-                let position = match session.sketch().entity(entity) {
-                    Some(crate::Entity::Point { position }) => Some([position.x, position.y]),
-                    _ => None,
-                };
-                serde_json::json!({"constraint": id, "relation": relation, "entity": entity, "position": position})
-            });
-            let count = usize::from(first.is_some()) + uses.count();
-            let sketch = self.finished.iter().find(|s| s.feature_id == binding.source.feature)
-                .map(|s| s.session.name().chars().take(80).collect::<String>());
-            serde_json::json!({
-                "id":binding.id, "source":binding.source, "sketch":sketch,
-                "constrained":count != 0, "constraint_count":count, "first_use":first,
-                "error":self.resolve_projection(target,session.basis(),binding).err()
+        let projections = session
+            .projection_bindings()
+            .iter()
+            .map(|binding| {
+                let resolved = self.resolve_projection(target, session.basis(), binding);
+                let origin = self
+                    .finished
+                    .iter()
+                    .find(|s| s.feature_id == binding.source.feature);
+                let line = origin
+                    .filter(|s| {
+                        matches!(
+                            s.session.sketch().entity(binding.source.entity),
+                            Some(crate::Entity::Line { .. })
+                        )
+                    })
+                    .and_then(|_| resolved.as_ref().ok()?.straight_line());
+                let mut uses = session.projection_uses(binding);
+                let first = uses.next().map(|(id, relation, entity)| {
+                    let point = session.sketch().point_position(entity);
+                    let position = point.map(|p| [p.x, p.y]);
+                    let ends = point
+                        .zip(line)
+                        .filter(|_| matches!(relation, "on_edge" | "midpoint"))
+                        .map(|(p, (a, b))| [p.distance(a), p.distance(b)])
+                        .filter(|distances| distances.iter().all(|d| d.is_finite()));
+                    serde_json::json!({"constraint": id, "relation": relation, "entity": entity,
+                    "position": position, "end_distances_mm": ends})
+                });
+                let count = usize::from(first.is_some()) + uses.count();
+                let sketch = origin.map(|s| s.session.name().chars().take(80).collect::<String>());
+                serde_json::json!({
+                    "id":binding.id, "source":binding.source, "sketch":sketch,
+                    "constrained":count != 0, "constraint_count":count, "first_use":first,
+                    "error":resolved.err()
+                })
             })
-        }).collect::<Vec<_>>();
+            .collect::<Vec<_>>();
         Ok(serde_json::json!({"projections": projections}))
     }
 
