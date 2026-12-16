@@ -670,6 +670,12 @@ For a separate placement check, select **Body1** under **CAD occurrence or body*
 
 With Annie enabled on a normal design tab, select one closed circular edge and choose **Ask here → Turn this rim**. Compare **Tilt 60°** and **Look straight**. Use **Back to pick** to restore the camera or **Measure pick** to check the same edge. A round edge by itself does not establish a passage. Try the [partner activity](../../assets/annie/learning/tutor/look.md#a2b--the-rim-looks-squeezed) with the end of a pin.
 
+## Predict a sketch change before rebuilding
+
+Edit **Box stock** from the history menu. Select a driving length. Type a value and choose **Try size** before Enter. The orange dots outline the solved copy for lines and circles. X and Y refer to the sketch axes. Points by themselves, projected boundaries and later solid features are outside that comparison. A length preview cannot tell you that the shelf clears the door in its assembly. **?** at the field opens the illustrated guide.
+
+At 1360 × 860, widening 25 to 31 gave three different answers. Dark 175%, the Equal lid became 31 × 31 in the trial. Esc and Finish Sketch kept 25 × 25 × 10. Light 100%, the independent side remained 25 through the guide and back. Enter and Finish Sketch gave 31 × 25 × 10. Light 150%, [Sample 4](../../examples/annie/cupboard/Sample4.limo) proposed 31 × 19. Trying d1 + 2 as the value of d1 retired the outline and showed a loop. Replacing it with 29 and finishing produced 29 × 21 × 10. Measure both ways after rebuilding. A later hole or offset still needs its own check.
+
 ## Keep a print request on the intended surfaces
 
 Use disposable copies. **Part print settings** is in the selected body’s Browser actions. In Settings scope choose **Print-Z settings ranges**. The Band tab uses the printable group bottom or plate zero. At 1360 × 860, dark 175%, FitCoupon gave 6–8 mm from a depth of 2. A depth of 9 was refused. Changing to 3–5 kept the width and moved the stripe. Light 150%, CartWheel refused 6–8 and accepted 2–4. The Help book opens the illustrated height guide. Practice opens C3l.
