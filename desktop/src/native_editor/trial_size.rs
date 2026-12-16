@@ -448,8 +448,17 @@ pub(in super::super) fn try_size(
                                 pair_lines(diameters, spacing)
                             }
                             SizeReading::Slot(slot) => {
-                                let width = value_label(slot.width);
-                                let travel = value_label(slot.travel());
+                                // Fit the display copy without changing the dimensions used for the check.
+                                let label = |v: f64| {
+                                    if (1e-5..1e5).contains(&v) {
+                                        let n = (v * 1e6).round() / 1e6;
+                                        value_label(n)
+                                    } else {
+                                        value_label(v)
+                                    }
+                                };
+                                let width = label(slot.width);
+                                let travel = label(slot.travel());
                                 let direction = slot.direction();
                                 let line = format!("Slot {width} · {direction}");
                                 [
@@ -461,7 +470,7 @@ pub(in super::super) fn try_size(
                                     if slot.web() <= 1e-6 {
                                         "Check overlap".into()
                                     } else if travel.len() <= 9 {
-                                        format!("End centres · {travel}")
+                                        format!("Centres · {travel}")
                                     } else {
                                         "Check slot ends".into()
                                     },

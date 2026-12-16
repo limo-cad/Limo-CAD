@@ -41,15 +41,15 @@
   "joined": "No clear strip between the two. Try a smaller size.",
   "sample_result": [
     "Both meet the {gap} mm minimum",
-    "Round only meets {gap} mm",
-    "Slot only meets {gap} mm",
-    "Both miss {gap} mm"
+    "Only the circle meets the minimum",
+    "Only the slot meets the minimum",
+    "Both are below {gap} mm"
   ],
   "live_result": [
     "Both keep at least {gap} mm",
-    "Pin 2 misses {gap} mm",
-    "Pin 1 misses {gap} mm",
-    "Both miss {gap} mm"
+    "Pin 2 is below the {gap} mm limit",
+    "Pin 1 is below the {gap} mm limit",
+    "Both are below {gap} mm"
   ],
   "keys": "Right is along the pin line. Up is across it.",
   "model": "{round} round · {width} slot · {direction}",

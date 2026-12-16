@@ -66,6 +66,69 @@ fn compact(n: f64) -> String {
     }
 }
 
+// The movable mark is a centre, so the boundary already allows for
+// pin radius. Show the same scale on both of the paper samples.
+pub(super) fn maps(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, w]: [f32; 3],
+    step: usize,
+) -> bool {
+    if current(world).is_some() {
+        return false;
+    }
+    let order = &*ORDER;
+    let chosen = world.resource::<Library>().pad;
+    let trial = chosen
+        .checked_sub(1)
+        .and_then(|i| order.moves[usize::from(step >= 4)].get(i));
+    let theme = native_viewport::ui::theme(world);
+    let scale = 120.;
+    let r = ((order.sheet_width - order.pin) * 0.5) as f32 * scale;
+    let unit = order.step as f32 * scale;
+    for (i, run) in [0., order.sheet_travel as f32 * scale]
+        .into_iter()
+        .enumerate()
+    {
+        let cx = x + (i as f32 + 0.5) * w * 0.5 - 0.5 * run;
+        let cy = y + 29.;
+        let mut shape = |name: &str, mut node: Node, ink, layer| {
+            node.border_radius = BorderRadius::all(px(100.));
+            widgets.panel(world, camera, &format!("map-{name}-{i}"), node, ink, layer);
+        };
+        shape(
+            "outside",
+            rect(cx - r, cy - r, 2. * r + run, 2. * r),
+            theme.ink,
+            61,
+        );
+        shape(
+            "inside",
+            rect(cx - r + 1.5, cy - r + 1.5, 2. * r + run - 3., 2. * r - 3.),
+            theme.panel,
+            62,
+        );
+        shape("along", rect(cx - 5., cy - 0.75, 10., 1.5), theme.ink, 63);
+        shape("across", rect(cx - 0.75, cy - 5., 1.5, 10.), theme.ink, 63);
+        if let Some((dx, dy, _)) = trial {
+            let tx = cx + *dx as f32 * unit;
+            let ty = cy - *dy as f32 * unit;
+            shape("dot", rect(tx - 4., ty - 4., 8., 8.), theme.accent, 64);
+        }
+        widgets.text(
+            world,
+            camera,
+            &format!("map-name-{i}"),
+            rect(cx + 0.5 * run - 15., y + 47., 78., 17.),
+            &order.sample_labels[i],
+            12.,
+            62,
+        );
+    }
+    true
+}
+
 pub(super) fn paint(
     world: &mut World,
     widgets: &mut chrome::Widgets,

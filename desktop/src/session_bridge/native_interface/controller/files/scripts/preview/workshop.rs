@@ -1096,12 +1096,12 @@ fn read_step(
         && sheet(i)?.key == "A2f"
         && world.resource::<Library>().link.available(step, 0);
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
-    let lid = if matches!(step, 1..=3) && h >= 262. && width >= 290. && sheet(i)?.key == "F1" {
+    let lid = if matches!(step, 1..=3) && h >= 262. && width >= 266. && sheet(i)?.key == "F1" {
         lid_trial::current(world)
     } else {
         None
     };
-    let pin_map = matches!(step, 1..=5) && h >= 262. && width >= 290. && sheet(i)?.key == "F1d";
+    let pin_map = matches!(step, 1..=5) && h >= 262. && width >= 266. && sheet(i)?.key == "F1d";
     let order = if pin_map {
         Some(pin_map::prompt(step))
     } else {
@@ -1175,7 +1175,14 @@ fn read_step(
     let text_end = if pin_map {
         let top = bottom - 120.;
         pin_map::paint(world, widgets, camera, [left, top, width], i, step)?;
-        top
+        if h >= 308.
+            && width >= 290.
+            && pin_map::maps(world, widgets, camera, [left, top - 65., width], step)
+        {
+            top - 66.
+        } else {
+            top
+        }
     } else if let Some(trial) = lid {
         let top = bottom - 122.;
         trial.paint(world, widgets, camera, [left, top, width], i, step)?;
@@ -1621,7 +1628,13 @@ pub(super) fn paint(
                 .min((width - 58.) * 22. / 17.)
                 .clamp(42., 1080.);
             let image_w = h * 17. / 22.;
-            card.width = card.width.max(image_w + 24.);
+            // The reading does not paint the printed sheet. Leave the
+            // slot and both rims visible beside the controls at high scale.
+            card.width = if step.is_some() && matches!(entry.key, "F1" | "F1d") {
+                (width * 0.36).clamp(302., 386.).min(card.width)
+            } else {
+                card.width.max(image_w + 24.)
+            };
             card.x = if measure::help_on_left(world, width, card.width) {
                 16.
             } else {
