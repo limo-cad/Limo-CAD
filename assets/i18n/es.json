@@ -1,5 +1,6 @@
 {
   "projection": {
+    "held": "{count} directa(s) · Misma {axis} que el punto fijo #{point}",
     "ends": "A los extremos",
     "help": "Ayuda sobre enlaces de proyección",
     "peek": "Ver croquis",

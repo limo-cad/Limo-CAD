@@ -1,5 +1,6 @@
 {
   "projection": {
+    "held": "{count} 个直接约束 · 与固定点 #{point} 的 {axis} 相同",
     "ends": "到两端的距离",
     "help": "草图投影链接帮助",
     "peek": "查看草图",

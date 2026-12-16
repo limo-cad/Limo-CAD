@@ -2911,6 +2911,7 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
             point,
             midpoint,
             ends,
+            fixed,
         } => {
             vars.push(("{point}", point.to_string()));
             let observation = if let Some([a, b]) = ends {
@@ -2930,6 +2931,13 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
             };
             if midpoint {
                 [observation, "link_mid_rule", "link_pull"]
+            } else if let Some((other, same_y)) = fixed {
+                vars.push(("{other}", other.to_string()));
+                [
+                    observation,
+                    if same_y { "link_held_y" } else { "link_held_x" },
+                    "link_keep",
+                ]
             } else {
                 [observation, "link_slide_rule", "link_pull"]
             }

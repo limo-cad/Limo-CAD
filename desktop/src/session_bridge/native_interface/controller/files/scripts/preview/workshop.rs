@@ -233,6 +233,8 @@ impl Sheet {
             "B5j" if matches!(step, Some(3 | 4)) => &["NewEdge", "LostEdge"],
             "B5j" if step == Some(5) => &["FixedTab", "NewEdge"],
             "B5j" => &["LostEdge", "LinkedTab"],
+            "B5k" if step == Some(4) => &["Kite"],
+            "B5k" if step == Some(5) => &["Kite", "Flag"],
             "B5k" => &["Lime", "Plum"],
             "B5" if matches!(step, Some(4 | 5)) => &["LooseCover", "FixedCover"],
             "B5" => &["OpeningB"],

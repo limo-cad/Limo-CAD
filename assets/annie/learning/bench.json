@@ -504,6 +504,21 @@
       "observation": "The limits look the same. Volume goes from about {from} to {to} mm³.",
       "action": "What changed inside the part?"
     },
+    "link_held_y": {
+      "title": "What keeps it level?",
+      "observation": "Point {point} shares its height with fixed point {other}. Moving it up or down would break that rule.",
+      "action": "Would the other end need to move too?"
+    },
+    "link_held_x": {
+      "title": "What holds it sideways?",
+      "observation": "Point {point} shares its X coordinate with fixed point {other}. Both must stay on that vertical line.",
+      "action": "Could it move left while the other end stays put?"
+    },
+    "link_keep": {
+      "title": "Which rule can change?",
+      "observation": "I found one fixed point. Other rules can limit motion too.",
+      "action": "Should the far point stay put? If it may move, try Fix/Unfix on it in a copy. Check both ends."
+    },
     "link_missing": {
       "title": "Which line was it?",
       "observation": "I can’t resolve link {link}. A line drawn in the same place can have a new identity.",
@@ -3396,6 +3411,9 @@
     "edit_shape": "curious",
     "edit_verify": "encourage",
     "edit_material": "question",
+    "link_held_y": "curious",
+    "link_held_x": "curious",
+    "link_keep": "encourage",
     "link_missing": "question",
     "link_identity": "curious",
     "link_earlier": "encourage",

@@ -133,6 +133,38 @@ impl SketchManager {
     pub fn sketch_projections(&self) -> Result<serde_json::Value, SessionError> {
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
+        // One direct reference can be held indirectly by another point.
+        // Report the witnessed coordinate only. This is not a mobility test.
+        let sketch = session.sketch();
+        let fixed: BTreeSet<_> = sketch
+            .constraints()
+            .filter_map(|(_, relation)| {
+                if let Constraint::Fix { entity } = relation {
+                    Some(*entity)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        let mut held = BTreeMap::new();
+        if !fixed.is_empty() {
+            for (_, relation) in sketch.constraints() {
+                let (pair, axis) = match relation {
+                    Constraint::Horizontal { entity } => (sketch.line_endpoint_ids(*entity), "y"),
+                    Constraint::Vertical { entity } => (sketch.line_endpoint_ids(*entity), "x"),
+                    Constraint::HorizontalPoints { a, b } => (Some((*a, *b)), "y"),
+                    Constraint::VerticalPoints { a, b } => (Some((*a, *b)), "x"),
+                    _ => continue,
+                };
+                if let Some((a, b)) = pair {
+                    for (point, other) in [(a, b), (b, a)] {
+                        if point != other && fixed.contains(&other) {
+                            held.entry(point).or_insert((other, axis));
+                        }
+                    }
+                }
+            }
+        }
         let projections = session
             .projection_bindings()
             .iter()
@@ -159,8 +191,10 @@ impl SketchManager {
                         .filter(|_| matches!(relation, "on_edge" | "midpoint"))
                         .map(|(p, (a, b))| [p.distance(a), p.distance(b)])
                         .filter(|distances| distances.iter().all(|d| d.is_finite()));
+                    let alignment = held.get(&entity).filter(|_| relation == "on_edge")
+                        .map(|(other,axis)| serde_json::json!({"point":other,"coordinate":axis}));
                     serde_json::json!({"constraint": id, "relation": relation, "entity": entity,
-                    "position": position, "end_distances_mm": ends})
+                        "position": position, "end_distances_mm": ends, "aligned_with_fixed":alignment})
                 });
                 let count = usize::from(first.is_some()) + uses.count();
                 let sketch = origin.map(|s| s.session.name().chars().take(80).collect::<String>());
