@@ -1,7 +1,11 @@
 use super::*;
 
 fn guide(state: &State) -> &'static str {
-    if gate::size(state).is_some() {
+    if state.turn.is_some()
+        || state.filter == "rim" && state.fit.is_none() && state.selections.len() != 1
+    {
+        "measure_turn"
+    } else if gate::size(state).is_some() {
         "measure_gate"
     } else if state.cam.is_some() && cam::eligible(state) {
         "measure_lift"
@@ -83,7 +87,9 @@ pub(super) fn paint(
         theme.panel.with_alpha(1.),
         MEASURE_CONTENT - 2,
     );
-    let title = if state.gate.is_some() {
+    let title = if state.turn.is_some() {
+        "Turn"
+    } else if state.gate.is_some() {
         "Gate"
     } else {
         state.fit.as_ref().map_or("Measure", fit::Study::title)
@@ -178,6 +184,9 @@ pub(super) fn paint(
         if narrow {
             interface_shell::caption_size(world, button, 12.);
         }
+    }
+    if state.turn.is_some() {
+        return turn::paint(world, camera, state, [x, y, w, h]);
     }
     if state.gate.is_some() {
         return gate::paint(world, camera, state, [x, y, w, h]);
@@ -321,9 +330,22 @@ pub(super) fn paint(
             )?;
             interface_shell::caption_size(world, b, 12.);
         }
+    } else if two && state.filter == "rim" {
+        let button = state.widgets.button(
+            world,
+            camera,
+            "measure-turn",
+            InterfaceControl::button("solid/measure", "Turn about first hole"),
+            Some("Turn"),
+            NativeCommand::Measure(state.generation, Command::Turn(turn::Action::Open)),
+            outlined(chrome::rect(x + 10., y + snap_y, w - 105., 26.)),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, button, 12.);
     } else {
         let mut snap = InterfaceControl::button("solid/measure", "Show snap points");
-        snap.disabled = matches!(state.filter.as_str(), "body" | "edge" | "face");
+        snap.disabled = matches!(state.filter.as_str(), "body" | "edge" | "face" | "rim");
         let snaps = state.snaps && !snap.disabled;
         snap.field = ControlField::Toggle(snaps);
         let snap_button = state.widgets.button(
@@ -560,6 +582,7 @@ pub(super) fn paint(
             match state.filter.as_str(){
                 "face"=>"Pick inside a flat face. For a step, pick the other top. For thickness, turn the part and pick the back.",
                 "body"=>"Pick a solid to see its properties. Add another solid to check the gap.",
+                "rim"=>"Pick the outline of a round hole. Add another rim to compare the gap and the center distance.",
                 "edge"=>"Pick the rim first. Add a straight edge on the same face to read the narrowest strip.",
                 "vertex"=>"Pick two corners. Try Plan for the span from above and Link for the straight distance.",
                 _=>"Pick a circular edge for its diameter. For wall thickness, pick the two opposite faces.",
@@ -785,6 +808,7 @@ pub(super) fn paint(
             match state.filter.as_str() {
                 "face" => "Faces only. Edges and snaps are off.",
                 "edge" => "Edges only. Point snaps are off.",
+                "rim" => "Straight edges and arcs are off.",
                 "vertex" => "Pick a highlighted corner.",
                 "body" => "Only solids can be picked.",
                 _ => "Hold Ctrl to snap. Hold Shift to hide snap points.",
@@ -800,6 +824,8 @@ pub(super) fn paint(
                 (0, _) => "Pick 1 is a point on the rim.",
                 _ => "Pick 2 is a point on the rim.",
             }
+        } else if state.filter == "rim" && state.selections.len() == 1 {
+            "Pick another rim on this side."
         } else if state.planes.is_some() {
             "History shows plane spacing."
         } else if let Some(problem) = state.face_problem() {

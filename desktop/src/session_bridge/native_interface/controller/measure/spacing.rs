@@ -88,6 +88,13 @@ pub(super) struct Fit {
 }
 
 impl Holes {
+    pub(super) fn frame(&self) -> [DVec3; 3] {
+        [
+            self.first,
+            self.first + self.spacing * self.along,
+            self.along.cross(self.across),
+        ]
+    }
     pub(super) fn check(self, inputs: [Option<f64>; 3], fixed: bool) -> Result<Fit, &'static str> {
         let [pin, spacing, gap] = inputs;
         let d = pin

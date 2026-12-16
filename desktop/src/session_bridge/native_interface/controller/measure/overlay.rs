@@ -159,7 +159,14 @@ pub(super) fn present(world: &mut World, owner: &DocumentContext) -> Result<(), 
                 }
             }
         }
-        if let (Some(study), [pick, _]) = (&state.fit, state.selections.as_slice()) {
+        if let (Some(turn), [pick, _]) = (&state.turn, state.selections.as_slice()) {
+            let transform = native_viewport::interface_body_transform(
+                world,
+                pick.body_id.0,
+                pick.occurrence_id,
+            );
+            turn.draw(|p| transform.transform_point(p.as_vec3()), &mut line);
+        } else if let (Some(study), [pick, _]) = (&state.fit, state.selections.as_slice()) {
             let transform = native_viewport::interface_body_transform(
                 world,
                 pick.body_id.0,

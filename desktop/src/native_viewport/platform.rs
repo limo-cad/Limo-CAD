@@ -5663,6 +5663,7 @@ fn pick_occt_scene(
         purpose,
         NativePickPurpose::RefinableEdge
             | NativePickPurpose::Edge
+            | NativePickPurpose::CircularRim
             | NativePickPurpose::StraightEdge
             | NativePickPurpose::Vertex
             | NativePickPurpose::CurveCenter

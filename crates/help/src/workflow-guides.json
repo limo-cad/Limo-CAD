@@ -275,13 +275,29 @@
     "art": "measure_trials"
   },
   {
+    "id": "measure_turn",
+    "practice": "A2g",
+    "group": "Solid",
+    "title": "Measure travel around a pivot",
+    "goal": "Where should a flag go for the longest trip? Trace the centers of holes in a rigid arm turning on a fixed axle. The part stays put.",
+    "steps": [
+      "In Measure set Pick to Circular rims. Pick the pivot rim first, then a second through hole on the same flat side. Choose Turn.",
+      "Pick a third rim if you like. The numbers follow your pick order. Predict the longest trip. Try +30° and then 90°. Reverse changes the direction.",
+      "Radius runs from the pivot. Arc follows the turn. Chord runs straight from start to finish. Choose Pivot to fix the next hole and start again."
+    ],
+    "fix": "Back keeps the original pair. Click a wrong rim again to drop it. Use Top and move the panel with its heading. A blind hole or another part needs a different check.",
+    "change": "After one complete turn, a center is back where it started. Did it travel zero? Advance by 30° until the angle reads 360°.",
+    "answer": "The chord is zero. The arc is a full circumference. A center 10 mm from the pivot travels about 62.83 mm. Check collisions and real joint limits separately.",
+    "art": "measure_turn"
+  },
+  {
     "id": "measure_two_pins",
     "practice": "F1",
     "group": "Solid",
     "title": "Measure for two pins",
     "goal": "Why does my lid jam? Check whether two equal rigid pins can share a spacing error. Assume parallel axes and a straight approach.",
     "steps": [
-      "On a copy, choose Top. In Measure pick the two inside rims on the same flat side. If the panel covers a rim, click the arrow in its heading.",
+      "On a copy, choose Top. In Measure choose Circular rims. Pick both openings on one flat side. If the panel covers a rim, click the arrow in its heading.",
       "Choose Two pins. Enter the pin diameter, pin centre spacing and minimum side gap in mm. Could you keep the first pin centred?",
       "Choose Check pair. Pink rings show trial pins. Compare Fix first with Share. Use Assembly → Inspect to check the actual position."
     ],

@@ -686,6 +686,7 @@ pub enum NativePickPurpose {
     JointConnector,
     RefinableEdge,
     Edge,
+    CircularRim,
     StraightEdge,
     Vertex,
     CurveCenter,
