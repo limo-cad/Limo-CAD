@@ -71,25 +71,17 @@ pub(super) fn paint(
             51,
         )?;
         let visible = native_viewport::interface_visible_occurrences(world, state.body).len();
-        let title = if local {
-            let name = if state.dirty() {
-                "Zone draft"
-            } else {
-                "Print zone"
-            };
-            format!("{name} · All copies · {visible} visible")
+        let mut title = if state.project {
+            "Project defaults".to_owned()
         } else {
-            let name = if state.project {
-                "Project defaults"
-            } else {
-                "Part · All copies"
-            };
-            if state.dirty() {
-                format!("{name} · Draft")
-            } else {
-                name.into()
-            }
+            format!("Body {} · All copies", state.body)
         };
+        if local || (!state.project && visible != 1) {
+            title.push_str(&format!(" · {visible} visible"));
+        }
+        if state.dirty() {
+            title.push_str(" · Draft");
+        }
         state.widgets.text(
             world,
             camera,
