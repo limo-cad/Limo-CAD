@@ -300,6 +300,9 @@ fn synchronize_owned(
             super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
         );
     let views = edit.and_then(super::Editor::trial_views);
+    let plan = edit
+        .filter(|e| !e.comparing())
+        .and_then(super::Editor::planned_diameter);
     let (help_text, guide) = if edit.is_some_and(|e| e.hole_goal.is_some()) {
         (
             "Help checking the rebuilt hole against a gap rule",
@@ -341,7 +344,8 @@ fn synchronize_owned(
             + 6.
     };
     let extra = trial.iter().flatten().map(|s| line_height(s)).sum::<f32>()
-        + if views.is_some() { 60. } else { 0. };
+        + if views.is_some() { 60. } else { 0. }
+        + if plan.is_some() { 36. } else { 0. };
     let scrolling = extra + content_height(&panel, width - 24.) > area.height as f32 - 84.;
     let inner = width - 24. - if scrolling { 24. } else { 0. };
     let height = (area.height as f32).min(content_height(&panel, inner) + extra + 84.);
@@ -572,6 +576,34 @@ fn synchronize_owned(
         )?;
     }
     let mut y = 12.;
+    if let Some((diameter, set)) = plan {
+        let mut use_plan = InterfaceControl::button(
+            panel.kind.group(),
+            if set {
+                format!("Ø{diameter} mm set · Try rebuild")
+            } else {
+                format!("Use Ø{diameter} mm from Measure")
+            },
+        );
+        use_plan.disabled = panel.busy || set;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "use-hole-plan",
+            body,
+            camera,
+            use_plan,
+            node(0., y - state.scroll, inner, 30.),
+            FeatureCommand::Control {
+                form_id: panel.form_id,
+                action: FeatureControl::UseHolePlan,
+            },
+            theme,
+            &assets,
+        )?;
+        y += 36.;
+    }
     if let Some(which) = views {
         use super::trial::View;
         let col = (inner - 12.) * 0.5;
@@ -1569,7 +1601,13 @@ fn widget(
     }
     if matches!(
         key,
-        "apply" | "cancel" | "panel-side" | "try-rebuild" | "edit-help" | "position-help"
+        "apply"
+            | "cancel"
+            | "panel-side"
+            | "try-rebuild"
+            | "edit-help"
+            | "position-help"
+            | "use-hole-plan"
     ) {
         interface_shell::caption_size(world, entity, 12.);
         interface_shell::center_caption(world, entity);

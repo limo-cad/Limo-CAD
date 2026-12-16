@@ -213,7 +213,7 @@
   {
     "id": "measure_gap_rule",
     "practice": "C3c",
-    "questions": ["what if the pin is too big", "how loose could it get", "size hole", "keep the pin", "how big should the hole be"],
+    "questions": ["what if the pin is too big", "how loose could it get", "size hole", "keep the pin", "use the size from measure", "how big should the hole be"],
     "group": "Solid",
     "title": "Check a gap rule",
     "goal": "Can I mix the parts? Check minimum and maximum clearance across a hole. Try a different pin without changing the drawing.",
@@ -222,7 +222,7 @@
       "Choose Check gaps → Gap rule. Enter 0.20 for Least and 0.40 for Most. Both ends count. Compare. The gaps run from 0.10 to 0.50 mm.",
       "Try a 6.10 mm pin. Compare. The high end fits now. Choose Size hole. Predict both gaps at Ø6.40, then Try hole."
     ],
-    "fix": "Check the limits are in order and the pin exceeds its ± value. From Try hole use History → Edit → Try rebuild. Hide trial to revise. OK applies the edit.",
+    "fix": "Check the limits and both ± values. From Try hole choose History → Edit. Use the size from Measure or enter your own. Try rebuild checks it. OK keeps it.",
     "change": "At Ø6.40 the gaps are 0.10 and 0.50 again. Choose Back, then Pin gap. Set both ± values to 0.05. At Ø6.30 which pin works for every pair, 6 or 6.10 mm?",
     "answer": "Only 6 mm. It leaves 0.20 to 0.40 mm. The larger pin leaves 0.10 to 0.30 mm. Check shape and depth separately. Real prints still need a supervised trial.",
     "art": "measure_gap_rule"

@@ -340,6 +340,26 @@ pub(in super::super) fn matching_hole(
     candidates.next().is_none().then_some(first)
 }
 
+pub(in super::super) fn traced_hole(
+    world: &World,
+    receipt: &DocumentReceipt,
+    pick: &limo_cad_occt::measurement::MeasurementSelection,
+    id: u64,
+) -> bool {
+    let Some(history) = world.get_resource::<History>() else {
+        return false;
+    };
+    let Some((owner, tree)) = &history.snapshot else {
+        return false;
+    };
+    let Some(trace) = &history.trace else {
+        return false;
+    };
+    owner == receipt
+        && trace.cursor.0 == id
+        && matching_hole(world, tree, &trace.links, pick) == Some(trace.cursor)
+}
+
 fn open(
     world: &mut World,
     receipt: DocumentReceipt,
@@ -959,7 +979,7 @@ pub(super) fn paint(
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
     } else if hole.is_some() {
         if focus.kind == FeatureKind::Hole {
-            "Is this the right opening? Edit the diameter and choose Try rebuild. Check the gap before OK."
+            "Check the opening. In Edit, use the size from Measure or try your own. Choose Try rebuild before OK."
         } else {
             "Follow Needs to find the cut. Which step sets the opening on the finished part?"
         }

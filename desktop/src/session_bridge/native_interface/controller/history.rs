@@ -9,7 +9,7 @@ mod drag;
 mod panel;
 pub(super) mod saved;
 mod trace;
-pub(super) use trace::{body_history, level_pulls, matching_hole};
+pub(super) use trace::{body_history, level_pulls, matching_hole, traced_hole};
 
 pub(super) fn trace_step(
     world: &mut World,

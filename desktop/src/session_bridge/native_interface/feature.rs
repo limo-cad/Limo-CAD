@@ -62,6 +62,7 @@ pub(crate) enum FeatureControl {
     Pick(SolidField),
     Clear(SolidField),
     Scroll(i32),
+    UseHolePlan,
     Trial,
     TrialView(bool),
     SwitchSide,
@@ -276,6 +277,18 @@ struct Editor {
     move_hover: Option<move_copy::Handle>,
     move_drag: Option<move_copy::Drag>,
     offset_drag: Option<manipulator::Drag>,
+}
+
+impl Editor {
+    fn planned_diameter(&self) -> Option<(f64, bool)> {
+        let goal = self.hole_goal?;
+        if self.form.hole_support()?.body_id != goal.body {
+            return None;
+        }
+        let diameter = goal.requested;
+        let current = self.form.plain_hole_diameter()?;
+        Some((diameter, current == format!("{diameter} mm")))
+    }
 }
 
 #[derive(Resource, Default)]
@@ -1491,6 +1504,21 @@ fn reduce_owned(
         }
         let model = editor.snapshot.model(editor.form.parameter_sketch());
         match action {
+            FeatureControl::UseHolePlan => {
+                if !super::is_activation(input) {
+                    return Err("Choose the diameter from Measure".into());
+                }
+                let (diameter, _) = editor
+                    .planned_diameter()
+                    .ok_or("Check one plain hole in Measure first")?;
+                // A Measure proposal is in millimetres even in an inch document.
+                editor.form.set_value(
+                    SolidField::HoleDiameter,
+                    &format!("{diameter} mm"),
+                    &model,
+                )?;
+                editor.choice_field = None;
+            }
             FeatureControl::Trial => return trial::begin(world, editor),
             FeatureControl::TrialView(changed) => return trial::view(world, editor, *changed),
             FeatureControl::SwitchSide => {

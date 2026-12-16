@@ -781,7 +781,7 @@
     "fit_hole": {
       "title": "What will you change?",
       "observation": "These are trial sizes. Your CAD hole is still the same.",
-      "action": "Use History to find the original cut. Change a copy if needed and measure it again. How will you check real parts?"
+      "action": "On a copy, try History → Edit. Use your size from Measure or disagree. Which gap will you check after Try rebuild?"
     },
     "pin_center": {
       "title": "Where is the spare room?",
