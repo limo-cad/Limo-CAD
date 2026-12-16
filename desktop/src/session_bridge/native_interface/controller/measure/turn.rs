@@ -1,6 +1,11 @@
 //! Turn selected hole centers around a stationary axle in the picked face.
 //! Independent of the camera, assembly animation and document history.
 use super::*;
+#[path = "turn_target.rs"]
+pub(super) mod target;
+pub(in super::super) use target::Comparison;
+pub(super) use target::Target;
+pub(crate) use target::TargetAction;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -66,6 +71,7 @@ pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
     }
     let mut state = world.resource_mut::<State>();
     state.turn = turn;
+    state.target = None;
     state.message.clear();
     state.generation = state.generation.saturating_add(1);
     Ok(())
@@ -87,6 +93,9 @@ pub(super) fn restore(world: &mut World, owner: &DocumentContext) -> Result<(), 
 pub(super) fn add(world: &mut World, pick: Option<MeasurementSelection>) {
     let state = world.resource::<State>();
     let Some(mut t) = state.turn else { return };
+    if state.target.is_some() {
+        return;
+    }
     if t.pivot == 2 {
         world.resource_mut::<State>().message =
             "Hole 3 is fixed. Choose Pivot before replacing it.".into();
@@ -312,6 +321,9 @@ pub(super) fn paint(
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
     let t = state.turn.ok_or("Pick a pivot first.")?;
+    if state.target.is_some() {
+        return target::paint(world, camera, state, t, [x, y, w, h]);
+    }
     let compact = w < 294.;
     let foot = y + h - 74.;
     let gap = ((foot - y - 124.) / 4.).clamp(15., 32.);
@@ -330,12 +342,7 @@ pub(super) fn paint(
     };
     label(
         "turn-title",
-        &format!(
-            "Pivot {}    ·    {}°    ·    {}",
-            t.pivot + 1,
-            t.degrees,
-            unit
-        ),
+        &format!("Pivot {}  ·  {}°  ·  {}", t.pivot + 1, t.degrees, unit),
         0.,
         0.,
         w - 20.,
@@ -430,6 +437,26 @@ pub(super) fn paint(
         if compact { 11. } else { 13. },
         MEASURE_CONTENT,
     );
+    if t.degrees != 0 {
+        let b = state.widgets.button(
+            world,
+            camera,
+            "turn-target",
+            InterfaceControl::button("solid/measure", "Check arc travel against a target"),
+            Some("Target"),
+            NativeCommand::Measure(state.generation, Command::Target(TargetAction::Open)),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(x + w - 74., y + 36., 64., 25.)
+            },
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, b, if compact { 11. } else { 13. });
+    }
     let width = (w - 78.) / t.count as f32 - 4.;
     for i in 0..t.count {
         let b = state.widgets.button(

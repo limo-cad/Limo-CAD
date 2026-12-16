@@ -257,6 +257,17 @@
       ]
     },
     {
+      "id": "measure_target",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
       "id": "measure_turn",
       "state": "illustrated",
       "entry_points": [

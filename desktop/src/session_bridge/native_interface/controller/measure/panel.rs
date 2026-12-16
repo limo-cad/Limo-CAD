@@ -1,7 +1,9 @@
 use super::*;
 
 fn guide(state: &State) -> &'static str {
-    if state.turn.is_some()
+    if state.target.is_some() {
+        "measure_target"
+    } else if state.turn.is_some()
         || state.filter == "rim" && state.fit.is_none() && state.selections.len() != 1
     {
         "measure_turn"
@@ -47,6 +49,9 @@ pub(super) fn paint(
     width: f32,
     height: f32,
 ) -> Result<(), String> {
+    if state.units != units && state.target.take().is_some() {
+        state.generation = state.generation.saturating_add(1);
+    }
     state.units = units;
     let w = panel_width(width);
     let narrow = w < 294.;
