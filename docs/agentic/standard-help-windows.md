@@ -146,6 +146,8 @@ Try a fresh copy of [LargerBore](../../examples/annie/mass/LargerBore.limo) with
 
 If you enable Annie, leave Swaps on the right. **Ask here → My rule** checks the current prediction. **What can we tell?** uses only the results already visible. **Size limits** compares the tightest and loosest ideal sizes. Change one report or reveal another square. Ask again. The next suggestion can change without an edit to the solid.
 
+**Try a turn by hand.** Open **Help → Annie’s workshop → C3n** or use [the two pin cutouts](../../assets/annie/learning/output/pdf/will-a-quarter-turn-help.pdf). The paper model uses 1 mm of flattening to make the difference easier to see. Both pins start with arrows up. The worked example below uses a smaller change.
+
 **Could shape explain the catches?** In Swaps choose Try a rule → Try ovals. Start with [FitCoupon](../../examples/annie/print/FitCoupon.limo) and a 6 mm pin. A blank or zero keeps both pins and guides round. Try 0.40 mm. This shortens one diameter of every section and leaves the other as drawn. The long direction runs across for A and guide 2, up for B and guide 1. You are proposing a shape independently of the diameter tolerances. Read width × height. Choose **Check four** and select each pair for its two total gaps.
 
 A in 1 needs another 0.10 mm across. B in 2 needs another 0.10 mm vertically. Both other pairs clear by 0.30 mm in each direction. Choose **A in 1 → Turn A 90°**. Predict both results in that row, then check. A now clears guide 1 and catches in 2. Pin B stays put. Clear the loss field to compare with circles. **Rules** keeps the separate practice reports intact. Open the book for an illustration. With Annie enabled, **This pair** reads the two gaps after a check.

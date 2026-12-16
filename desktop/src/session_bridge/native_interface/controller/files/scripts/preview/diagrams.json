@@ -229,7 +229,7 @@
       "pick": "M33.2 64a44.8 48 0 1 0 89.6 0a44.8 48 0 1 0 -89.6 0ZM33.2 64H122.8M78 16V112",
       "result": "M197.2 64a44.8 48 0 1 0 89.6 0a44.8 48 0 1 0 -89.6 0ZM197.2 64H286.8M242 16V112",
       "predict": "Turn just A · Will it clear both guides?",
-      "caption": "A clears 1 · In 2 it is 0.10 mm too tall"
+      "caption": "0.40 loss · A clears 1 and is 0.10 mm too tall in 2"
     }
   },
   "measure_sizes": {

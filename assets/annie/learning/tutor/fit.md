@@ -434,6 +434,16 @@ Uncover B. “Try the same trick near the top of the circle.” This time the tu
 
 **Check the comparison itself.** Open the [two 3MF files](../../../../examples/annie/orientation/README.md) separately with a parent. If both previews are 8 mm high, what did the slicer do? Restore one to 20 mm high before comparing. Check support and the first layer independently. A smaller base, a change of placement or automatic supports can change the outcome along with the roof. If the sideways hole binds, ask for the location before explaining the cause. A mark at the mouth and a catch at the upper curve suggest different next checks. Do not infer sag from a failed fit alone.
 
+## C3n
+
+[Will a quarter turn help?](../output/pdf/will-a-quarter-turn-help.pdf) follows the swap puzzle in [C3d](#c3d). Use both guides on the same sheet. A grown-up cuts out just the pins. The drawings are enlarged. Their printed widths describe the model in millimeters. The paper version takes a full millimeter from each short axis to make the change easier to see.
+
+**What would you keep?** Before making the hole bigger, try the same pin a different way. “I think both pins will have to change guides. Can you catch me out?” A younger builder can point to a bulge, turn one card or move your hands. An older builder can predict all four gaps for a pin before moving it. If someone argues that the two guides look alike, compare their widths first. If a pin seems to fit off center, check the opposite edge.
+
+**Show me.** Start with both arrows up. A is 6 across and guide 1 is 5.3, so A sticks out by 0.7 mm in total. In guide 2 there is 0.3 mm spare both ways. B is already upright and fits guide 1. Point A’s arrow to the right. Now the two pins have identical spans and clear only guide 1. B did not move. On FitCoupon try **Pin gap → Check gaps → Swaps → Try a rule → Try ovals** with a 6 mm pin, zero tolerances and 1 mm loss. Let a partner change your mind by showing a counterexample. Record a demonstration separately from a turn made with a clue.
+
+**Change one assumption.** At 0.40 mm loss the same two catches occur with less interference. At 0.30 they become contact. For an independent problem keep the loss at 0.40 and the pin at 6, then offer LargerBore. With 6.60 mm to start, the narrow opening is 6.20. All four pairs clear even before a turn. Ask for a prediction and reason before revealing the results. If the learner has already seen that case, offer 0.70 mm on the larger opening. A in 1 now needs 0.10 mm more width with both arrows up. The model covers two straight poses. It cannot establish how a cooled print will behave.
+
 ## C3d
 
 [Which piece would you check?](../output/pdf/which-piece-would-you-check.pdf) follows C1. The builder should already be able to point to the pin and the inner rim. Bring two tokens to stand for pins and two loops drawn on paper. No printer is needed.
