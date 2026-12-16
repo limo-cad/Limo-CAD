@@ -151,6 +151,9 @@ impl Paint<'_> {
                     | Command::Rename(..)
                     | Command::Scroll(_)
                     | Command::Remove(_)
+                    | Command::TryTransform(..)
+                    | Command::ResetTransform(..)
+                    | Command::NextCopy(..)
                     | Command::ApplyTransform(..)
                     | Command::Study(_)
                     | Command::ViewSample { .. }
@@ -763,7 +766,7 @@ pub(super) fn paint(
                     };
                     p.text(
                         &format!("{tag}-pose-label"),
-                        &title.to_uppercase(),
+                        &format!("{}   ·   X     Y     Z", title.to_uppercase()),
                         (8., y, width - 16., 18.),
                         9.,
                     );
@@ -811,43 +814,121 @@ pub(super) fn paint(
                         y += 32.;
                     }
                     let error = transform.value(state.units).err();
-                    p.text(&format!("{tag}-xyz"), "X · Y · Z", (28., y, 76., 28.), 8.);
+                    let kind = if definition {
+                        "component origin"
+                    } else {
+                        "placement"
+                    };
+                    let slot = (width - 28.) / 3.;
+                    p.button(
+                        (
+                            &format!("{tag}-try"),
+                            &format!("Who moves? Try {kind}"),
+                            Some("Who moves?"),
+                        ),
+                        Command::TryTransform(id, definition),
+                        (8., y, slot, 28.),
+                        None,
+                        (blocked || error.is_some(), None),
+                        Field::None,
+                    )?;
+                    p.button(
+                        (
+                            &format!("{tag}-restore"),
+                            &format!("Reset {kind}"),
+                            Some("Reset"),
+                        ),
+                        Command::ResetTransform(id, definition),
+                        (14. + slot, y, slot, 28.),
+                        None,
+                        (blocked, None),
+                        Field::None,
+                    )?;
                     p.button(
                         (
                             &format!("{tag}-apply"),
-                            if definition {
-                                "Apply component origin"
-                            } else {
-                                "Apply placement"
-                            },
-                            None,
+                            &format!("Apply {kind}"),
+                            Some("Apply"),
                         ),
                         Command::ApplyTransform(id, definition),
-                        (108., y, width - 116., 28.),
+                        (20. + 2. * slot, y, slot, 28.),
                         None,
                         (blocked || error.is_some(), None),
                         Field::None,
                     )?;
                     y += 34.;
-                    if let Some(error) = error {
+                    let trial = draft
+                        .trial
+                        .as_ref()
+                        .filter(|t| t.definition == definition)
+                        .map(|t| &t.result);
+                    if let Some(failure) = error
+                        .as_ref()
+                        .or_else(|| trial.and_then(|t| t.as_ref().err()))
+                    {
+                        let key = format!("{tag}-error");
+                        p.text(&key, failure, (8., y, width - 16., 48.), 10.);
+                        p.warning(&key);
+                        y += 52.;
+                    } else if let Some(Ok(change)) = trial {
+                        let row = &change.rows[change.current];
+                        let item = find(a, row.id)?;
+                        let who = if row.same_part { "copy" } else { "other part" };
+                        let visibility = if row.visible { "" } else { " · hidden" };
+                        let summary = format!(
+                            "Trial · {} moved · {} using this part",
+                            change.moved, change.copies
+                        );
+                        let detail = row.reading();
+                        let key = format!("{tag}-move");
+                        p.card(&format!("{key}-card"), y, width, 124.);
                         p.text(
-                            &format!("{tag}-error"),
-                            &error,
-                            (8., y, width - 16., 44.),
+                            &format!("{key}-count"),
+                            &summary,
+                            (16., y + 3., width - 32., 20.),
                             10.,
                         );
-                        y += 46.;
-                    }
-                    p.text(
-                        &format!("{tag}-hint"),
-                        if definition {
-                            "Source parts stay in their authored coordinates."
+                        let name = if item.name.chars().count() > 18 {
+                            format!("{}…", item.name.chars().take(17).collect::<String>())
                         } else {
-                            "Placement is relative to the parent coordinate system."
-                        },
-                        (8., y, width - 16., 40.),
-                        9.,
-                    );
+                            item.name.clone()
+                        };
+                        p.text(
+                            &format!("{key}-name"),
+                            &format!("O{} · {name}{visibility}", row.id),
+                            (16., y + 23., width - 32., 20.),
+                            11.,
+                        );
+                        p.text(
+                            &format!("{key}-delta"),
+                            &detail,
+                            (16., y + 44., width - 32., 36.),
+                            11.,
+                        );
+                        let next =
+                            format!("Next · · {} / {}", change.current + 1, change.rows.len());
+                        p.button(
+                            (
+                                &format!("{key}-next"),
+                                &format!(
+                                    "Next copy · {summary} · O{} {who} {}{visibility} · {detail}",
+                                    row.id, item.name
+                                ),
+                                Some(&next),
+                            ),
+                            Command::NextCopy(id, definition),
+                            (16., y + 84., width - 32., 28.),
+                            None,
+                            (blocked || change.rows.len() == 1, None),
+                            Field::None,
+                        )?;
+                        y += 128.;
+                    }
+                    p.text(&format!("{tag}-hint"),
+                        if matches!(trial,Some(Ok(_))){"World axes · saved assembly to trial. Use Inspect after Apply to check for overlap."}
+                        else if definition {"Set the shared origin in the source part. Which copies might move the other way?"}
+                        else {"Place this copy in its parent’s axes. Which parts might follow?"},
+                        (8.,y,width-16.,40.),10.);
                     y += 48.;
                 }
             }

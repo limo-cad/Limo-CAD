@@ -58,7 +58,13 @@ pub(super) fn guide(world: &World, command: &NativeCommand) -> Option<&'static s
         N::Assembly(A::Joint(assembly::joint::Command::Open(_))) => "assembly_joint",
         N::Assembly(A::Tab(assembly::Tab::Motion)) => "assembly_motion",
         N::Assembly(A::Tab(assembly::Tab::Inspect)) => "assembly_inspect",
-        N::Assembly(A::Move(_) | A::ApplyTransform(_, _)) => "assembly_move",
+        N::Assembly(
+            A::Move(_)
+            | A::ApplyTransform(..)
+            | A::TryTransform(..)
+            | A::ResetTransform(..)
+            | A::NextCopy(..),
+        ) => "assembly_move",
         N::Assembly(A::Study(
             assembly::studies::Action::Create
             | assembly::studies::Action::Play

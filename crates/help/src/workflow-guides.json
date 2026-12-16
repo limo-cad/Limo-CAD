@@ -829,16 +829,18 @@
     "id": "assembly_workspace",
     "group": "Assembly",
     "title": "Assembly structure",
-    "goal": "Tell two placements of the same design apart.",
+    "goal": "Which copies will move? Compare one placement with a shared origin before Apply.",
+    "practice": "A2d",
+    "questions": ["who moves", "shift just one copy", "change origin", "why did both parts move"],
     "steps": [
-      "Open Assembly and look at Structure. Find a part definition and the occurrences that use it.",
-      "Select one occurrence and toggle its visibility. Compare its name, placement and parent to a second instance.",
-      "Restore the copy. Right-click its body in Browser. Check the copy numbers before editing the shared source."
+      "In Assembly → Structure choose an instance. Under Selected instance find Instance placement. Predict where a change in X will take it.",
+      "Change X and choose Who moves? Read the shift along the world axes. Use Next to compare copies, including hidden ones. Reset this placement.",
+      "Try X in Component coordinate system. Compare the shifts. Reset leaves the design alone. Apply saves just that group and clears the other drafts."
     ],
-    "fix": "If more than one part vanishes, check whether you hid the parent group. Expand the tree one level.",
-    "change": "How many occurrences would you expect to change after a shared definition edit?",
+    "fix": "No shift? Check the parent and joints. A hidden parent hides its children. Scroll below Apply for results. Reset clears just those six fields.",
+    "change": "Open QuarterTurn from Practice A2d. Set the shared origin X to 2 mm. Does the upper copy shift left like the lower one?",
     "art": "instances",
-    "answer": "Every occurrence using the changed definition should show the edit. Check each placement separately."
+    "answer": "The lower copy slides left 2 mm. The upper one slides down 2 mm. Each copy holds the new origin in place. The upper copy’s X arrow points up."
   },
   {
     "id": "assembly_joint",
@@ -862,8 +864,8 @@
     "goal": "Place a component without changing its shape.",
     "steps": [
       "In Structure find two instances of one part. Note the parent of the one you want to move.",
-      "Choose Move on that occurrence. Review translation and rotation relative to its parent, then apply the placement.",
-      "Compare positions and lengths. Its sibling should stay where it was and both should keep the same size."
+      "Select its name. Under Instance placement change a coordinate. Choose Who moves? to solve a copy. The trial uses the assembly with its joints.",
+      "Check which parts follow. A turn can give each corner a different shift. Reset to discard the draft, or Apply and use Measure on a corner."
     ],
     "fix": "If several parts move, check the selected parent and joint relationships. Reset any uncommitted fields.",
     "change": "How would the same local move look under a rotated parent?",
