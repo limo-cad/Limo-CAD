@@ -194,6 +194,29 @@ pub(crate) fn synchronize(
         }
         state.scroll = state.scroll.min(count.saturating_sub(1));
         let mut strip = transport_x + 130.;
+        let inspect = first_error(&document)
+            .map(|(_, f)| ("First error", "Inspect first failed step", f))
+            .or_else(|| {
+                document
+                    .features
+                    .get(rollback)
+                    .map(|f| ("Look ahead", "Inspect next step", f))
+            });
+        if let Some((caption, action, f)) = inspect.filter(|_| width - strip >= 252.) {
+            let e = state.widgets.button(
+                world,
+                camera,
+                "history-inspect",
+                control(&format!("{action} · {}", f.name), None, locked),
+                Some(caption),
+                NativeCommand::History(HistoryCommand::Trace(trace::Action::Open(f.id.0))),
+                rect(strip, y + 9., 86., 30.),
+                None,
+                24,
+            )?;
+            interface_shell::caption_size(world, e, 11.);
+            strip += 92.;
+        }
         let compare = if saved::can_compare(world, owner, revision) {
             Some((
                 "Compare with the start of this trial",
@@ -319,15 +342,16 @@ pub(crate) fn synchronize(
                     .remove::<interface_shell::InterfaceFlat>();
             }
             let muted = index >= rollback || feature.suppressed;
-            let ink = if matches!(feature.status, limo_cad_core::FeatureStatus::Error { .. }) {
-                Color::srgb_u8(224, 85, 85)
-            } else if state.selected == Some(feature.id.0) {
-                theme.accent
-            } else if muted {
-                interface_shell::ribbon::css_mix(theme.mute, theme.panel, 0.45)
-            } else {
-                theme.ink
-            };
+            let ink =
+                if !muted && matches!(feature.status, limo_cad_core::FeatureStatus::Error { .. }) {
+                    Color::srgb_u8(224, 85, 85)
+                } else if state.selected == Some(feature.id.0) {
+                    theme.accent
+                } else if muted {
+                    interface_shell::ribbon::css_mix(theme.mute, theme.panel, 0.45)
+                } else {
+                    theme.ink
+                };
             interface_shell::control_colors(world, entity, ink, theme.panel);
             interface_shell::caption_size(world, entity, 10.);
             x += w + 6.;

@@ -1100,16 +1100,16 @@
   {
     "id": "history",
     "practice": "B5",
-    "questions": ["where did my hole go", "bring back a missing hole", "roll forward to the end", "why is part of my design grey", "next feature", "previous feature", "missing cut"],
+    "questions": ["where did my hole go", "bring back a missing hole", "roll forward to the end", "why is part of my design grey", "next feature", "previous feature", "missing cut", "look ahead", "first error", "failed step", "what happens next"],
     "group": "Everyday",
     "title": "Design History and rollback",
     "goal": "Find a missing hole before you cut a second one.",
     "steps": [
       "Find the cut and the marker in Design History. A step after the marker is still in the file. Can you see the block without the cut?",
-      "Close Measure. On a copy, use Next feature to pass the cut. If already at the end, right-click the cut, Roll back before it, then step forward.",
+      "Close Measure. On a copy, right-click the cut → Roll back before. Look ahead shows the next setting. Predict an exit or a floor. Choose Advance.",
       "Compare with Roll forward to end. The number of steps should stay the same. For a through-hole inspect both ends and measure the rim."
     ],
-    "fix": "Read the first error after a refused move. A suppressed cut stays skipped. If the entire block is missing, check the eye under Bodies.",
+    "fix": "First error opens a failed step. Follow Needs. If the marker refuses to move, read the message. A skipped cut stays out. For a missing block check its eye.",
     "change": "If a fillet follows the hole, which details are visible one step before the fillet?",
     "art": "history",
     "answer": "The block and bore remain. The rounded edge has not yet been applied at that position."

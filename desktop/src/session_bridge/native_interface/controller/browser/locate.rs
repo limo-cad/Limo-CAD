@@ -1,7 +1,6 @@
 //! Evidence shared by Find a tool and local questions about a missing part.
 //! Read the Browser rows, eye states and the actual history marker together.
 use super::*;
-use limo_cad_core::FeatureStatus;
 
 pub(crate) struct Location {
     pub aim: &'static str,
@@ -49,9 +48,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     let at = tree.rollback_index;
     let total = steps.len();
     let active = steps.get(..at)?;
-    let failure = active
-        .iter()
-        .find(|f| !f.suppressed && matches!(f.status, FeatureStatus::Error { .. }));
+    let failure = history::first_error(tree).map(|(_, f)| f);
     let next = steps.get(at);
     let skipped = active.iter().find(|f| f.suppressed);
     let marker = if let Some(f) = failure {
@@ -114,7 +111,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     } else if failure.is_some() {
         ("part_failed", [
             "A step before the marker failed. A later step may need its result. Which input would you inspect first?",
-            "On a copy, right-click the first failed step. Choose Trace dependencies. Follow Needs to check the earlier shapes.",
+            "Close Help. Choose First error in Design History. Read the message. Follow Needs. Has an earlier face changed?",
             "After a repair, check that later steps rebuild too. Measure the restored shape against the original requirement.",
         ])
     } else if next.is_some_and(|f| f.suppressed) || (next.is_none() && skipped.is_some()) {
@@ -126,7 +123,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     } else if next.is_some() {
         ("part_ahead", [
             "You’re seeing the part just before the next step. Point to the face you expect to change when the marker passes it.",
-            "Close Help and Measure. Choose Next feature once in Design History. Watch the count. If the move is refused, read the first error.",
+            "Close Help and Measure. In Design History choose Look ahead. Follow Needs, then Back. Predict the change before Advance.",
             "Check the changed face and the count. For a hole, inspect both ends. Keep going one step at a time if the cut is still ahead.",
         ])
     } else if count == 0 {

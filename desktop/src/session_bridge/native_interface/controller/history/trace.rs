@@ -747,6 +747,48 @@ fn setting_text(setting: HistorySetting) -> String {
     format!("Setting · {value}")
 }
 
+fn prediction(setting: Option<&HistorySetting>) -> &'static str {
+    use limo_cad_solid::{ExtrudeOperation as Op, HoleExtent};
+    match setting{
+        Some(HistorySetting::Extrude{operation:Op::NewBody,..})=> {
+            "How many solids will you see under Bodies? Predict the count, then check for a new eye."
+        },
+        Some(HistorySetting::Extrude{operation:Op::Join,..})=> {
+            "Will the added material have its own eye? Count the bodies after the join. Which face grew?"
+        },
+        Some(HistorySetting::Extrude{operation:Op::Cut,..})=> {
+            "Where will material disappear? Point to the far face. Will the cut reach it?"
+        },
+        Some(HistorySetting::Extrude{operation:Op::Intersect,..})=> {
+            "Which part belongs to both shapes? Point to the overlap you expect to keep."
+        },
+        Some(HistorySetting::Hole{extent:HoleExtent::ThroughAll,..})=> {
+            "Point to the exit you expect. Through all cuts in one direction from the start. Check both faces."
+        },
+        Some(HistorySetting::Hole{..})=> {
+            "Floor or exit? Compare the depth with the material ahead of the start. Check both ends."
+        },
+        Some(HistorySetting::Sketch{..})=> {
+            "Will the outline alone add material? Look for a step under Used by."
+        },
+        Some(HistorySetting::OffsetPlane{..})=> {
+            "Where will this plane land? Follow Used by to see which sketch will move with it."
+        },
+        Some(HistorySetting::MoveCopy{copy:true,..})=> {
+            "Which shape will stay where it is? Check the new position and the body count."
+        },
+        Some(HistorySetting::MoveCopy{..})=> {
+            "Which point will move? Try to predict its new position before checking the part."
+        },
+        Some(HistorySetting::Fillet{..}|HistorySetting::Chamfer{..})=> {
+            "Which edges will change? Predict whether the outside size will change too. Then measure it."
+        },
+        _=> {
+            "Point to what you expect to change. Which earlier steps could affect that result?"
+        },
+    }
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -830,17 +872,34 @@ pub(super) fn paint(
         });
     let measured = trace.comparison.as_ref();
     let hole = trace.body.then(|| measure::hole_in_view(world)).flatten();
-    let comparison = insertion
-        .as_ref()
-        .map(|r| {
-            let end = if r.floor { "Floor" } else { "Exit" };
-            format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
-        })
-        .or_else(|| hole.clone())
-        .or_else(|| measured.map(|c| c.line.clone()))
-        .or_else(|| trace.section.as_ref().map(|s| s.line.clone()))
-        .or_else(|| saved.clone())
-        .or_else(|| copies.map(CopyUse::label));
+    let next = i == tree.rollback_index;
+    let advance = next && trace.trail.is_empty() && !trace.body && trace.section.is_none();
+    let failure = match &focus.status {
+        FeatureStatus::Error { message } if i < tree.rollback_index && !focus.suppressed => {
+            Some(message)
+        }
+        _ => None,
+    };
+    let problem = if advance {
+        state.error.as_ref()
+    } else {
+        failure
+    };
+    let comparison = problem
+        .map(|s| short(s, if w < 350. { 65 } else { 79 }))
+        .or_else(|| {
+            insertion
+                .as_ref()
+                .map(|r| {
+                    let end = if r.floor { "Floor" } else { "Exit" };
+                    format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
+                })
+                .or_else(|| hole.clone())
+                .or_else(|| measured.map(|c| c.line.clone()))
+                .or_else(|| trace.section.as_ref().map(|s| s.line.clone()))
+                .or_else(|| saved.clone())
+                .or_else(|| copies.map(CopyUse::label))
+        });
     let settings_h = setting.as_ref().map_or(0., |line| {
         if line.contains('\n') || line.chars().count() > 38 {
             36.
@@ -889,7 +948,11 @@ pub(super) fn paint(
         60,
     );
     let matching = measured.is_some_and(|c| c.candidate == Some(focus.id));
-    let source = if matching {
+    let source = if next {
+        "Next · step"
+    } else if failure.is_some() {
+        "Failed · step"
+    } else if matching {
         "Rim match · step"
     } else if trace.body && trace.trail.is_empty() {
         "Last on body · step"
@@ -901,7 +964,7 @@ pub(super) fn paint(
         i + 1,
         short(
             &focus.name,
-            if trace.body && trace.trail.is_empty() {
+            if (trace.body && trace.trail.is_empty()) || next || failure.is_some() {
                 13
             } else {
                 22
@@ -971,12 +1034,22 @@ pub(super) fn paint(
     let direction;
     let note = if let Some(note) = result_note.as_deref() {
         note
+    } else if next && problem.is_some() {
+        "The marker did not advance. Check the inputs under Needs. Close to inspect the last good shape."
+    } else if next && focus.suppressed {
+        "This step is skipped. Moving the marker past it will leave its work out. What will the next step need?"
+    } else if next {
+        prediction(trace.links.settings.get(&focus.id))
     } else if i >= tree.rollback_index {
         "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
-        "Follow Needs. Check the earliest failed or missing input before changing the later steps."
+        if inputs == 0 {
+            "Check the saved setting and its support on a copy. After a repair, inspect the later steps too."
+        } else {
+            "Follow Needs. Which input changed or disappeared? Check it before editing this step. Then recheck Used by."
+        }
     } else if hole.is_some() {
         if focus.kind == FeatureKind::Hole {
             "Check the opening. In Edit, use the size from Measure or try your own. Choose Try rebuild before OK."
@@ -1116,6 +1189,7 @@ pub(super) fn paint(
     );
     let mut top = y + 115. + extra;
     let locked = idle(world).is_err();
+    let advance_locked = locked || worker::busy(world) || measure::active(world);
     let mut button = |key: &str,
                       label: &str,
                       caption: &str,
@@ -1212,7 +1286,20 @@ pub(super) fn paint(
     let count = if editable { 4. } else { 3. };
     let slot = (w - 18.) / count;
     let footer = |col: f32| rect(x + 12. + slot * col, top, slot - 6., 30.);
-    if direct {
+    if advance {
+        button(
+            "trace-advance",
+            &format!("Move marker past {}", focus.name),
+            if focus.suppressed {
+                "Skip step"
+            } else {
+                "Advance"
+            },
+            HistoryCommand::Rollback(i + 1),
+            advance_locked,
+            footer(0.),
+        )?;
+    } else if direct {
         if matches!(trace.rim_check, Some(RimCheck::Found { .. })) {
             button(
                 "trace-rim-measure",
