@@ -1,0 +1,10 @@
+{
+  "title": "Your disk at {angle}° · {width} mm foot",
+  "foot_top": "The top is {gap} mm inside the nearer end. Which way will it go next?",
+  "foot_end": "Right on the edge. Could you leave a little room on both sides?",
+  "foot_corner": "The top is {gap} mm past the end. What still holds the bird up?",
+  "foot_unsupported": "Nothing holds it up here. Try Center and Check. Can the same foot work?",
+  "foot_covers": "At least {margin} mm to spare. How far could the guide move before the first edge touch?",
+  "foot_limit": "The top just reaches an end. A wider foot might help. What else could you move?",
+  "foot_short": "The top can go {margin} mm past an end. Try Farthest. Will anything still touch?"
+}

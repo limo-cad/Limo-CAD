@@ -207,6 +207,14 @@
     "NightCam has a 7.5 mm hole. Will it give at least 2 mm of rise and stay below 7.6 mm? Decide before turning it. What if the stop drops to 7.5 mm?",
     "NightCam moves from 5.5 to 7.5 mm. Exactly 2 mm counts. Its edge stays below 7.6 mm. At a 7.5 mm stop it touches. How could a real bird move differently?"
   ],
+  "C2g": [
+    "The bird rides on a 3 mm foot. Point to where each disk will push. Can we keep this foot and move its guide so the push always stays on the flat?",
+    "Open OffsetCam. In Top view use Measure on the flat ring. Try Cam lift → Foot. Set width 3 mm, shift 2 mm. Check. From Low, try +45° twice, then Farthest.",
+    "Keep the foot level. Put a dot on the top of the disk. If the dot slips past the end, can the corner still touch lower down?",
+    "At 90° the flat touches at 6 mm. At 270° a corner touches at about 5.74 mm. Try Center and Check. The same foot now has 0.25 mm to spare.",
+    "Try NightCam with a 2.5 mm foot. Will the push stay on the flat for a full turn? Predict with the guide centered, then with a 0.5 mm shift to the right.",
+    "Centered, the top travels 1 mm each way under a foot that reaches 1.25 mm each way. Shift right and it goes 0.25 mm past the left end. What if you shift left?"
+  ],
   "C2f": [
     "A 6.15 mm pin needs 0.2 to 0.4 mm total gap and at least 8 mm of guide. Both solid ABS estimates must be 4.80 g or less. Reed, Pebble or neither?",
     "Measure center bore. Subtract 6.15 mm. Measure between the flat ends. In Compare mass, try both Generic ABS records (1060 and 1040 kg/m³) at 4.80 g max.",

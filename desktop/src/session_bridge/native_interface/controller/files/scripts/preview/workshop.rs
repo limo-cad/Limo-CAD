@@ -137,6 +137,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("C2d", None, None),
     sheet!("C2e", None, None),
     sheet!("C2f", None, None),
+    sheet!("C2g", None, None),
     sheet!("C3", 11, Some("annie-ladder")),
     sheet!("C3b", None, Some("annie-print-pose")),
     sheet!("C3c", None, None),
@@ -234,6 +235,8 @@ impl Sheet {
             "C2e" if matches!(step, Some(4 | 5)) => &["NightCam"],
             "C2e" => &["KeepLift", "KeepSize"],
             "C2f" => &["Reed", "Pebble"],
+            "C2g" if matches!(step, Some(4 | 5)) => &["NightCam", "OffsetCam"],
+            "C2g" => &["OffsetCam"],
             "C3" | "C3b" => &["pin-fit-ladder", "FitPin"],
             "C3c" => &["SlimPlate", "LargerBore"],
             "C3d" if matches!(step, Some(4 | 5)) => &["LargerBore", "FitCoupon"],
@@ -993,6 +996,34 @@ fn button(
     Ok(hit)
 }
 
+// Compare the current model, including a changed or home-made disk.
+// Opening the answer or following a hint never writes a learner result.
+fn foot_question(world: &World, step: usize) -> Option<String> {
+    let c = measure::workshop_foot(world)?;
+    static NOTES: LazyLock<BTreeMap<String, String>> = LazyLock::new(|| {
+        serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/foot.json"
+        )))
+        .expect("C2g contact prompts")
+    });
+    let situation = if step == 4 && c.height.is_some() {
+        c.full()
+    } else {
+        c.position()
+    };
+    let number = measure::gate_number;
+    let title = NOTES
+        .get("title")?
+        .replace("{angle}", &c.angle.to_string())
+        .replace("{width}", &number(c.width));
+    let question = NOTES
+        .get(situation)?
+        .replace("{gap}", &number(c.allowance.abs()))
+        .replace("{margin}", &number(c.limit.abs()));
+    Some(format!("{title}\n{question}"))
+}
+
 fn read_step(
     world: &mut World,
     widgets: &mut chrome::Widgets,
@@ -1024,7 +1055,14 @@ fn read_step(
         && sheet(i)?.key == "A2f"
         && world.resource::<Library>().link.available(step, 0);
     let corners = matches!(step, 0..=2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "A2i";
-    let pad = corners
+    let contact =
+        if matches!(step, 1 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C2g" {
+            foot_question(world, step)
+        } else {
+            None
+        };
+    let pad = contact.is_some()
+        || corners
         || rim
         || links
         || swaps
@@ -1069,7 +1107,19 @@ fn read_step(
     } else {
         prompt
     };
-    let text_end = if corners {
+    let text_end = if let Some(observation) = contact {
+        let top = bottom - 81.;
+        widgets.text(
+            world,
+            camera,
+            "foot-question",
+            rect(left, top, width, 79.),
+            &observation.replace(" mm", "\u{a0}mm"),
+            13.,
+            62,
+        );
+        top
+    } else if corners {
         let top = bottom - if step == 4 { 125. } else { 93. };
         corner::paint(world, widgets, camera, [left, top, width, bottom], i, step)?;
         top
