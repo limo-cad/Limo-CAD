@@ -1176,7 +1176,7 @@ fn read_step(
         let top = bottom - 120.;
         pin_map::paint(world, widgets, camera, [left, top, width], i, step)?;
         if h >= 308.
-            && width >= 290.
+            && width >= 266.
             && pin_map::maps(world, widgets, camera, [left, top - 65., width], step)
         {
             top - 66.

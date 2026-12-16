@@ -103,6 +103,8 @@ tile     |-------------------------------|
 
 [Did the hole shrink?](../output/pdf/did-the-hole-shrink.pdf) · [Editable card](../sheets/A2e.svg) · [Latch](../../../../examples/annie/print/Latch.limo) · [Corner](../../../../examples/annie/print/Corner.limo)
 
+**Let the view fool you first.** In Measure, pick a round rim on Latch. Open the book by the orientation dial. Ask “Can you make the Narrow bar disappear while the diameter stays put?” Point to a view before choosing **Try Top** or **Try Front**. Ask what a pin would feel. Close the guide. Choose a different angle in Measure, then go back to **My view**. For a fresh challenge, find two separated faces. If the ends of the shortest line line up on paper, is there room between the faces? Let the learner choose another view to settle it. Check Minimum. A pair of holes needs a separate centre reading.
+
 **Decision.** Should we change a hole because it looks narrow? Try this after A1 or with a partner who can pick the rim. “I saw it get skinny too. What would convince us the part changed?” Leave room for “it depends what goes in there.”
 
 **At five.** Hold the card still. Let a partner move until the dots nearly meet in the picture. Swap jobs. A learner can answer by moving their head, pointing to both dots or stopping the partner from folding the card. Try a ring made with fingers if you have no paper. What if the fingers really do squeeze together?

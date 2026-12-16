@@ -18,10 +18,10 @@
     ]
   ],
   "prompts": [
-    "Fix pin 1. Pin 2 starts {pitch} mm toward the slot midpoint. Keep {gap} mm clear. Each step is {step} mm. Predict first.",
+    "Fix pin 1. Pin 2 starts {pitch} mm toward mid-slot. Keep {gap} mm clear. Each step is {step} mm.",
     "Right follows the line to the slot midpoint. Up crosses it. Which move brings a pin nearer a wall?",
     "Try four right, then four up. Which wall decides? Would more length help?",
-    "Keep {gap} mm clear. Two each means two right and two up from {pitch} mm. One step is {step} mm. Predict first.",
+    "Keep {gap} mm clear. Two each means two right and two up. Each step is {step} mm.",
     "Compare two up with two each. Could the pin enter and still miss the order?"
   ],
   "sample": "F1d plates · Ø{pin} pins · gaps in mm",

@@ -1140,12 +1140,12 @@
   {
     "id": "navigate",
     "practice": "A2e",
-    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height"],
+    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height", "projected gap", "why does a circle look oval", "hidden distance"],
     "group": "Everyday",
     "title": "Orbit, pan, zoom and fit",
     "goal": "Can a 10 mm stick disappear? Imagine looking straight along it. Which view hides height?",
     "steps": [
-      "Predict which bar will shrink to zero. Try Top and Front here. My view uses your camera. Close Help to use +Z or F on the dial.",
+      "Try Top and Front. My view uses your camera direction. With a circular rim or a gap in Measure, the dial book can project your picks. Close Help to use +Z or F.",
       "Drag the dial to orbit. On the model, middle-drag to pan and roll the wheel to zoom. Try Shift with the wheel to orbit.",
       "Top turns the Z stick into a dot. Front does that to Y. What does your angle hide? Measure a real edge before and after a turn."
     ],
