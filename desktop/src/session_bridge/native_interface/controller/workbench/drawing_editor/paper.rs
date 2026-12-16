@@ -142,7 +142,7 @@ fn slide(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Review {
     pub slides: [Option<f64>; 2],
-    pub moved: Option<(usize, f64)>,
+    pub moved: Option<(usize, f64, f64)>,
     caption: Option<Size>,
     pub sheet: usize,
     pub total: usize,
@@ -251,7 +251,7 @@ impl Review {
         check.moved = editing.and_then(|d| {
             let (field, _) = d.previous_position.as_ref()?;
             let axis = usize::from(d.fields[*field].path == "/position/1");
-            Some((axis, displayed.position[axis]))
+            Some((axis, view.position[axis], displayed.position[axis]))
         });
         let _ = drawing_paper::with_projections(world, state, |projections, _| {
             // Keep one width scale while paging between views. Another view
@@ -612,7 +612,7 @@ pub(super) fn paint(
         }
     }
     if let Some(applied) = check.applied {
-        let scales = if let Some((axis, position)) = check.moved {
+        let scales = if let Some((axis, _, position)) = check.moved {
             format!(
                 "Paper {} ≈ {} mm · ×{}",
                 ["X", "Y"][axis],

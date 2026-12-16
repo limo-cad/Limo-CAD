@@ -3485,6 +3485,13 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
                 "paper_aligned"
             } else if sheet.overlap.is_some() {
                 "paper_overlap"
+            } else if let Some((axis, old, new)) = sheet.moved {
+                vars.extend([
+                    ("{axis}", ["X", "Y"][axis].into()),
+                    ("{position}", paper_number(new)),
+                    ("{old}", paper_number(old)),
+                ]);
+                "paper_position"
             } else if applied.outside {
                 "paper_recovered"
             } else if sheet.linked {
@@ -3507,9 +3514,7 @@ fn paper_advice(sheet: workbench::drawing_editor::PaperCheck) -> FitAdvice {
     } else {
         ("paper_unknown", "paper_scope")
     };
-    let next = if let Some((axis, value)) = sheet.moved {
-        vars.push(("{axis}", ["X", "Y"][axis].into()));
-        vars.push(("{position}", paper_number(value)));
+    let next = if sheet.moved.is_some() && entry == "paper_position" {
         "paper_slide_back"
     } else if sheet.slides.iter().any(Option::is_some) {
         let moves = match sheet.slides {

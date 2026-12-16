@@ -596,12 +596,12 @@
     "goal": "Separate two drawing views. Keep Top twice full size and centered above Front. Which way can you slide it?",
     "steps": [
       "On a copy of TwoScales choose Drawing → On paper → Next view → Edit this view. Use More fields to reach Paper Y. Enter 120 mm.",
-      "Return to On paper. Top covers Front. Slide X moves Top sideways. Point to the middle of the large orange box. Is Front still below it?",
-      "Choose Undo slide, then Slide Y. The width stays 60 mm. The small box marks the view name. Back to edits → Apply changes the sheet. Reset discards the draft."
+      "Return to On paper. Top covers Front. Try Slide X. Find the centers. Would a line straight down from Top still pass through Front?",
+      "Choose Undo slide, then Slide Y. The width stays 60 mm. Leave room below Top for its name. Back to edits → Apply changes the sheet. Reset discards the draft."
     ],
     "fix": "No slide offered? Check the edited view, its parent, the page edges and other views. Try moving both coordinates by hand. Check a larger sheet if the outline is too big.",
     "change": "A different job needs the two centers at the same height on the sheet. Both start at Y 120. Which slide would you try?",
-    "answer": "Slide X leaves Y at 120. The two views still have different scales. Check the exported PDF for readable dimensions.",
+    "answer": "Slide X leaves Y at 120. The scale of each view stays the same. Check the exported PDF for readable dimensions.",
     "art": "drawing_slide"
   },
   {

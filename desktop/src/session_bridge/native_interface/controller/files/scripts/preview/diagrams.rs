@@ -13,6 +13,9 @@ use std::sync::OnceLock;
 struct Diagram {
     base: String,
     pick: String,
+    // A moved object leaves its previous spot empty in the final frame.
+    #[serde(default)]
+    hide_pick_after_move: bool,
     result: String,
     start: Option<String>,
     compare: Option<String>,
@@ -38,14 +41,18 @@ fn render(scene: &Diagram, step: usize) -> Result<Image, String> {
         <rect width="320" height="128" fill="#f5fafd"/>
         <rect width="320" height="128" fill="url(#paper)"/>"##,
     );
-    for (d, color, fill, weight) in [
+    for (layer, (d, color, fill, weight)) in [
         (&scene.base, "#203f59", "#73a1c0", 2.1),
         (&scene.pick, "#c9530b", "#ffae50", 2.8),
         (&scene.result, "#007a70", "#2bc8aa", 3.0),
     ]
     .into_iter()
     .take(1 + step.min(2))
+    .enumerate()
     {
+        if step >= 2 && scene.hide_pick_after_move && layer == 1 {
+            continue;
+        }
         if !d
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b" .,-".contains(&b))
