@@ -60,6 +60,8 @@ pub(crate) enum Command {
     TryFullSize,
     SlideView(usize),
     RestoreSlide,
+    SwapPreview,
+    ApplySwap,
 }
 #[derive(Resource, Default)]
 struct Editor {
@@ -70,6 +72,7 @@ struct Editor {
     pending_selection: Option<Selection>,
     page: usize,
     paper_view: Option<usize>,
+    swapping: bool,
     start_at_scale: bool,
     reading: Option<PaperCheck>,
     message: String,
@@ -208,6 +211,7 @@ pub(crate) fn reduce(
                 | Command::TryFullSize
                 | Command::SlideView(_)
                 | Command::RestoreSlide
+                | Command::SwapPreview
         ) {
             if !super::super::super::is_activation(&action.control.input) {
                 return Err("Activate an On paper control".into());
@@ -218,6 +222,17 @@ pub(crate) fn reduce(
                 .iter()
                 .find(|s| Some(s.id) == editor.document.active_sheet_id)
                 .ok_or("Select a sheet to review")?;
+            if matches!(command, Command::SwapPreview) {
+                if !editor.reading.is_some_and(|r| {
+                    Some(r.index) == editor.paper_view && r.order.is_some_and(|p| p.offer)
+                }) {
+                    return Err("Review the pair on this sheet again".into());
+                }
+                editor.swapping = !editor.swapping;
+                editor.message.clear();
+                return Ok(json!({"updated":true}));
+            }
+            editor.swapping = false;
             editor.paper_view = match (editor.paper_view, command) {
                 (None, Command::Paper) => Some(
                     sheet
@@ -310,6 +325,7 @@ pub(crate) fn reduce(
                     | Command::ViewChoice
                     | Command::Sheet
                     | Command::AutoLayout
+                    | Command::ApplySwap
                     | Command::Table(_)
                     | Command::TableRow(_)
                     | Command::NewRow(_)
@@ -483,6 +499,29 @@ pub(crate) fn reduce(
                             })
                             .transpose()?;
                     }
+                    Command::ApplySwap => {
+                        let review = editor
+                            .reading
+                            .filter(|r| {
+                                Some(r.index) == editor.paper_view
+                                    && r.order.is_some_and(|p| p.preview)
+                                    && editor.swapping
+                            })
+                            .ok_or("Preview the two positions first")?;
+                        let mut next = (*editor.document).clone();
+                        let sheet = next
+                            .sheets
+                            .get_mut(review.sheet - 1)
+                            .filter(|s| Some(s.id) == next.active_sheet_id)
+                            .ok_or("Review the current sheet again")?;
+                        paper::swap(sheet, review.index)?;
+                        model::return_released_sheets_to_draft(&editor.document, &mut next);
+                        next.validate()?;
+                        request = Some((
+                            "drawing_set_document",
+                            serde_json::to_value(next).map_err(|e| e.to_string())?,
+                        ));
+                    }
                     Command::AutoLayout => {
                         let next = model::auto_layout(
                             &editor.document,
@@ -647,6 +686,12 @@ pub(super) fn synchronize(
             panel::paint(world, camera, &mut editor, height, side, state)
         }
     })();
+    if !editor
+        .reading
+        .is_some_and(|r| r.order.is_some_and(|p| p.preview))
+    {
+        editor.swapping = false;
+    }
     editor.widgets.finish(world);
     world.insert_resource(editor);
     result

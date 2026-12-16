@@ -668,6 +668,23 @@
       "caption": "Wheel widths · only the draft always has space"
     }
   },
+  "drawing_order": {
+    "start": "A first-angle sheet · look down at the hole",
+    "compare": "Which view would go below Front?",
+    "hide_pick_after_move": true,
+    "base": "M64 4H256V124H64ZM176 107H256M176 107V124M225 107V124",
+    "pick": "M120 13H200V59H120ZM152 36a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M140 80H180V92H140Z",
+    "result": "M140 22H180V34H140ZM120 52H200V98H120ZM152 75a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+    "caption": "First angle · Top below Front",
+    "change": {
+      "base": "M64 4H256V124H64ZM176 107H256M176 107V124M225 107V124",
+      "pick": "M140 22H180V34H140ZM120 52H200V98H120ZM152 75a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+      "result": "M120 13H200V59H120ZM152 36a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M140 80H180V92H140Z",
+      "hide_pick_after_move": true,
+      "predict": "The shop now wants third angle.",
+      "caption": "Third angle · Top above Front"
+    }
+  },
   "drawing_slide": {
     "start": "Front · find the middle of the narrow view",
     "compare": "Orange is Top · where could you move it?",
@@ -675,7 +692,7 @@
     "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
     "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
     "result": "M158.5 14.5H233.5V64.5H158.5ZM188.125 39.5a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M146 92V39.5l-7 8M146 39.5l7 8M187 78H205",
-    "caption": "Same column · room for the caption",
+    "caption": "Same column · check the projection too",
     "change": {
       "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
       "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",

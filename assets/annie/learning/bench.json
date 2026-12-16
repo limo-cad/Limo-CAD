@@ -1264,6 +1264,41 @@
       "observation": "This is sheet {sheet} of {total}. Export Drawing PDF uses only this sheet.",
       "action": "Is the view you want here? Check the smallest label in the saved PDF."
     },
+    "paper_exchange": {
+      "title": "What would trade places?",
+      "observation": "Front would move to Y {top_y} mm and Top to Y {front_y} mm. Both keep their scales.",
+      "action": "The PDF still has Top {side} Front. Cancel swap takes us back without changing the sheet."
+    },
+    "paper_convention": {
+      "title": "Where did the picture land?",
+      "observation": "The sheet says {method}. That puts Top {need} Front in a standard pair.",
+      "action": "Imagine looking down. In first angle the paper is under the part. In third angle the paper is between you and the part."
+    },
+    "paper_trade": {
+      "title": "Would you send it?",
+      "observation": "We checked space for the shapes and names. A dimension or note could still cover a line.",
+      "action": "Apply swap, save a new PDF and follow each arrow. Undo if a label gets in the way."
+    },
+    "paper_reversed": {
+      "title": "Which way did you look?",
+      "observation": "Top sits {side} Front. The sheet says {method}. For the usual pair I would look {need} Front.",
+      "action": "Is the sheet marked as the shop asked? If so, predict where the hole will go, then choose Try swap."
+    },
+    "paper_offset": {
+      "title": "Do the centers line up?",
+      "observation": "The two centers have different Paper X values. The usual {method} pair puts Top directly {need} Front.",
+      "action": "A separate detail may sit elsewhere. For a pair, line up both centers and check the view names."
+    },
+    "paper_reposition": {
+      "title": "What should stay put?",
+      "observation": "Top is {side} Front. A standard {method} pair puts Top {need} Front.",
+      "action": "Check the sheet order first. Move the free view by hand or check its parent. Leave room for each name."
+    },
+    "paper_order": {
+      "title": "Why put it there?",
+      "observation": "Top is {side} Front. That is the usual side for {method}.",
+      "action": "Would you change the view order if you changed the size of the picture? Check each scale separately."
+    },
     "paper_size": {
       "title": "Screen, page or part?",
       "observation": "This view uses scale ×{scale}. Zoom only changes the screen.",
@@ -3721,6 +3756,13 @@
     "paper_current_out": "curious",
     "paper_invalid": "rest",
     "paper_scope": "explain",
+    "paper_exchange": "explain",
+    "paper_convention": "explain",
+    "paper_trade": "question",
+    "paper_reversed": "question",
+    "paper_offset": "question",
+    "paper_reposition": "question",
+    "paper_order": "question",
     "paper_size": "explain",
     "paper_retry": "encourage",
     "paper_slide": "question",

@@ -1,6 +1,8 @@
 //! Read the applied sheet, using exactly the projection drawn on this revision.
 //! The ruler never changes the drawing, zoom, selection or pending form.
 use super::*;
+mod order;
+pub(super) use order::swap;
 
 pub(super) fn scope(document: &DrawingDocumentDto) -> &'static str {
     if document.active_sheet_id.is_some() {
@@ -78,6 +80,11 @@ impl Size {
     }
 }
 
+fn title_block(paper: [f64; 2]) -> ([f64; 2], [f64; 2]) {
+    let width = 180_f64.min(paper[0] - 10.);
+    ([paper[0] - 5. - width * 0.5, paper[1] - 27.], [width, 44.])
+}
+
 // Slide the projected box along just one axis. A 5 mm gap to the
 // 5 mm frame, the lower-right title block and other view boxes is a
 // layout suggestion. Leaders, text and tables still need human review.
@@ -96,11 +103,7 @@ fn slide(
     }
     // Moving the centre is equivalent to avoiding intervals expanded by
     // half this box's size. Walk outwards from the requested position in both directions.
-    let title_width = 180_f64.min(paper[0] - 10.);
-    let title = (
-        [paper[0] - 5. - title_width * 0.5, paper[1] - 27.],
-        [title_width, 44.],
-    );
+    let title = title_block(paper);
     let mut blocked: Vec<_> = others
         .iter()
         .map(|v| (v.centre, v.span))
@@ -141,6 +144,7 @@ fn slide(
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Review {
+    pub order: Option<order::Order>,
     pub slides: [Option<f64>; 2],
     pub moved: Option<(usize, f64, f64)>,
     caption: Option<Size>,
@@ -209,6 +213,7 @@ impl Review {
         let paper = [f64::from(w), f64::from(h)];
         let mut check = Self {
             sheet: i + 1,
+            order: None,
             slides: [None; 2],
             moved: None,
             caption: None,
@@ -241,6 +246,10 @@ impl Review {
             return Some(check);
         }
         let change = check.preview(editor, sheet, view);
+        if !check.pending || change.is_some() {
+            check.order =
+                order::Order::read(change.as_ref().map_or(sheet, |(_, preview)| preview), index);
+        }
         let editing = editor
             .draft
             .as_ref()
@@ -287,6 +296,20 @@ impl Review {
                 let Some(applied) = size(source) else {
                     continue;
                 };
+                if let Some(pair) = check
+                    .order
+                    .as_mut()
+                    .filter(|p| !check.pending && p.free_pair && p.reversed())
+                {
+                    if let Some(idx) = sheet.views.iter().position(|v| v.id == source.id) {
+                        let mut moved = source.clone();
+                        moved.position[1] = sheet.views[1 - idx].position[1];
+                        pair.boxes[idx] = size(&moved).map(|s| {
+                            s.with_caption(&moved, geometry, sheet.style.small_text_height_mm)
+                                .0
+                        });
+                    }
+                }
                 let revised = change.as_ref().and_then(|(edited, preview)| {
                     preview
                         .views
@@ -324,6 +347,10 @@ impl Review {
                 } else {
                     others.push((source.id, draft.unwrap_or(applied)));
                 }
+            }
+            if let Some(order) = check.order.as_mut() {
+                order.offer = order.fits(paper);
+                order.preview = order.offer && editor.swapping;
             }
             if let Some(current) = check.draft.or(check.applied) {
                 // A box overlap is a prompt to inspect the linework. Empty
@@ -391,7 +418,14 @@ impl Review {
             return;
         };
         let accent = crate::native_viewport::ui::theme(world).accent;
+        let proposed = self
+            .order
+            .filter(|p| p.preview)
+            .map(|p| p.boxes)
+            .unwrap_or_default();
         for (key, size, color, z) in [
+            ("paper-swap-first", proposed[0], DRAFT, 18),
+            ("paper-swap-second", proposed[1], DRAFT, 18),
             ("paper-current", self.applied, accent, 17),
             ("paper-proposed", self.draft, DRAFT, 18),
             ("paper-caption", self.caption, DRAFT, 18),
@@ -427,6 +461,8 @@ impl Review {
             "No simple outline to compare. Inspect this view and its labels in the saved PDF."
         } else if self.invalid {
             "Cannot read this draft. Go back and check the scale and position."
+        } else if let Some(pair) = self.order.filter(|_| self.moved.is_some()) {
+            pair.hint()
         } else if self.moved.is_some() {
             "The small box marks the caption. Check dimensions before you apply."
         } else if self.slides.iter().any(Option::is_some) {
@@ -447,6 +483,8 @@ impl Review {
             "Check the lines and labels. Move one view to keep its scale."
         } else if self.linked && self.draft.is_some() {
             "Linked views change together. Check each view before Apply."
+        } else if let Some(pair) = self.order {
+            pair.hint()
         } else if self.oblique {
             "An angled edge can look short even at 1:1. Check a dimension on the part."
         } else if self.pending {
@@ -515,15 +553,27 @@ pub(super) fn paint(
         );
     };
     line(world, widgets, "paper-review", 120., 22., "On paper", 14.);
-    if check.slides.iter().any(Option::is_some) || check.moved.is_some() {
+    let order = check.order.filter(|_| !check.pending);
+    if order.is_some() || check.slides.iter().any(Option::is_some) || check.moved.is_some() {
         widgets.button(
             world,
             camera,
             "slide-guide",
-            InterfaceControl::button("drawing/editor", "Help moving a view"),
+            InterfaceControl::button(
+                "drawing/editor",
+                if order.is_some() {
+                    "Help with view order"
+                } else {
+                    "Help moving a view"
+                },
+            ),
             Some(""),
             NativeCommand::File(files::FileCommand::ScriptPreview(
-                files::TutorPreviewAction::panel_help("drawing_slide"),
+                files::TutorPreviewAction::panel_help(if order.is_some() {
+                    "drawing_order"
+                } else {
+                    "drawing_slide"
+                }),
             )),
             rect(w - 153., 115., 28., 28.),
             Some(Icon::Book),
@@ -538,20 +588,104 @@ pub(super) fn paint(
         rect(w - 119., 115., 109., 28.),
         false,
     )?;
-    line(
-        world,
-        widgets,
-        "paper-page",
-        149.,
-        22.,
-        &format!(
-            "Sheet {} of {} · {} mm",
-            check.sheet,
-            check.total,
-            pair(check.paper)
-        ),
-        11.,
-    );
+    if let Some(pair) = order.filter(|p| p.preview) {
+        let title = if pair.third {
+            "Third angle · Top above Front"
+        } else {
+            "First angle · Top below Front"
+        };
+        line(world, widgets, "order-title", 153., 23., title, 13.);
+        line(
+            world,
+            widgets,
+            "order-scope",
+            181.,
+            32.,
+            "Orange includes room for captions. The PDF still uses the old positions.",
+            11.,
+        );
+        for (i, (name, before, after)) in [
+            ("Front", pair.front[1], pair.top[1]),
+            ("Top", pair.top[1], pair.front[1]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            line(
+                world,
+                widgets,
+                &format!("order-row-{i}"),
+                221. + 23. * i as f32,
+                21.,
+                &format!("{name} · Y {} → {} mm", number(before), number(after)),
+                12.,
+            );
+        }
+        line(
+            world,
+            widgets,
+            "order-note",
+            272.,
+            48.,
+            if editor.message.is_empty() {
+                "Both scales stay put. Check labels and dimensions in the PDF after Apply."
+            } else {
+                &editor.message
+            },
+            11.,
+        );
+        for (i, (label, cmd)) in [
+            ("Cancel swap", Command::SwapPreview),
+            ("Apply swap", Command::ApplySwap),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            panel::button(
+                (world, camera, widgets),
+                ["order-cancel", "order-apply"][i],
+                label,
+                cmd,
+                rect(10. + i as f32 * (w - 14.) * 0.5, 329., (w - 26.) / 2., 30.),
+                false,
+            )?;
+        }
+        return Ok(());
+    }
+    if order.is_some_and(|p| p.offer) {
+        line(
+            world,
+            widgets,
+            "paper-page",
+            149.,
+            22.,
+            &format!("Sheet {} of {}", check.sheet, check.total),
+            11.,
+        );
+        panel::button(
+            (world, camera, widgets),
+            "order-try",
+            "Try swap",
+            Command::SwapPreview,
+            rect(w - 119., 147., 109., 26.),
+            false,
+        )?;
+    } else {
+        line(
+            world,
+            widgets,
+            "paper-page",
+            149.,
+            22.,
+            &format!(
+                "Sheet {} of {} · {} mm",
+                check.sheet,
+                check.total,
+                pair(check.paper)
+            ),
+            11.,
+        );
+    }
     let title = if let Some(view) = view {
         let mut chars = view.name.chars();
         let mut label: String = chars.by_ref().take(17).collect();
