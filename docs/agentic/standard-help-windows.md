@@ -773,6 +773,15 @@ Open **Help → Find a tool → send one copy → Export STEP → Practice A2k**
 * With both shown, write a fresh STEP file. Open a blank tab before **File → Import STEP**. Fit the result. Import adds a history step and selects its body. A Browser row can include both pieces. Look for both. The local check remembers the latest successful STEP export in this window by file content. It compares paired edge endpoints in file coordinates within 0.001 mm, in either order. A split edge may fail this comparison. Coincident edges can be ambiguous. It checks neither solid count nor full equivalence.
 * **Next sample** visits another reference when available. **Measure edge** opens the real imported edge. A curved edge can be longer than its endpoint distance. Close Measure to return, or choose **Body appearance** to leave the check. A different file offers a measurement against your own reference. Keep the original .limo for the sketches. Undo reverses import in the target tab.
 
+## Can the same board do a different job?
+
+1. Edit **Box stock** on a copy of [Sample 4](../../examples/annie/cupboard/Sample4.limo). Try 31 on the horizontal dimension. Choose **Try size → ? → Test a shelf**. Point to one length you could use from back to front. You can turn the board before inserting it. The left mark shows the minimum depth for the book. The board must stop before the right mark so the door can close.
+2. Choose **Compare**. Using 31 as depth puts the board 5 mm past the door. Using 19 leaves 3 mm of overhang. Close the guide. Try 25 and then 26. The formula changes the other edge each time. What does a quarter turn solve now?
+3. Try 20 on [Sample 1](../../examples/annie/independent-square.limo). After **Compare** choose **Narrow case**. Now the opposite edge has to fit across 19 mm. **My trial** goes back to the original comparison. Close Help, try 19, then press Enter and finish on a copy. Check the 19 × 25 × 10 mm solid. An exact width has no allowance for paint or variation.
+4. For a second opinion, enable Annie outside a lesson, select the whole plain block in the Browser and choose **Ask here → Type a question**. Try “Book 22 mm, door 26 mm, width 19 mm”. Then try “Book 18 mm, door 21 mm, width 26 mm”. Compare which edge serves as depth. Omit the width only if you want to leave it unchecked.
+
+The trial compares the two sketch spans as a hypothetical board. The local question needs a supported rectangular sketch, a single finished extrusion and matching planar faces. This checks the board lined up at the back. Verify the actual support surface, installation path and moving door separately.
+
 ## Predict a sketch change before rebuilding
 
 Edit **Box stock** from the history menu. Select a driving length. Type a value and choose **Try size** before Enter. The orange dots outline the solved copy, including arcs. A spline shows its sampled path without claiming exact spans. X and Y refer to the sketch axes. Points by themselves, projected boundaries and later solid features are outside that comparison. A length preview cannot tell you that the shelf clears the door in its assembly. **?** at the field opens the illustrated guide.
