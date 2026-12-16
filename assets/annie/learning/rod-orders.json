@@ -20,16 +20,19 @@
   "nominal": "Nominal",
   "tight": "Tightest",
   "pick": "Choose a plate",
+  "compare": "Try {name}",
+  "center": "{half} mm each side",
+  "side": "{total} mm on right",
   "prompt": "Point to a choice first. Try the same rod in the other plate.",
   "limits": "Hole 0.15 mm smaller. Rod 0.1 mm bigger. Which would you test first?",
   "labels": [
     "total gap",
-    "too wide",
+    "rod too wide",
     "just meets"
   ],
   "result": "{name} · {mode}\nHole {hole} mm · Rod {pin} mm",
   "free": "Centered gap {half} mm per side.",
-  "stuck": "Could a smaller rod help?",
+  "stuck": "The rod stops at the rim.",
   "touch": "No room to slide.",
   "check": "Check the full path in CAD."
 }

@@ -217,7 +217,7 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
             .unwrap();
         assert_eq!(
             world.get::<Text>(footer).unwrap().0,
-            dictionary::translate(locale, "file.zipHint")
+            dictionary::translate(locale, "file.copyHint")
         );
     }
     assert_eq!(
