@@ -492,6 +492,17 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             NativeCommand::File(files::FileCommand::Activate(source.clone())),
         )]);
     }
+    if matches!(v.draft_kind, Some(annie_creative::Kind::Clearance { .. })) {
+        let mut tools = vec![(
+            "Same line",
+            NativeCommand::SectionReview(0, section_review::Command::OpenDraft),
+        )];
+        if v.inspectable {
+            tools.push(("Inspect", Annie(Inspect)));
+        }
+        rows.push(tools);
+        return rows;
+    }
     if v.draft_kind == Some(annie_creative::Kind::Cam) {
         rows.push(vec![("Test cam lift", Annie(ViewCam))]);
         return rows;

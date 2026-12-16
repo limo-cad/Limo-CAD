@@ -58,6 +58,7 @@ pub(super) fn act(
     }
     let mut state = world.resource_mut::<State>();
     let units = state.units;
+    let line = Recheck::read(&state).ok_or("Choose the original line again.")?;
     let axis = usize::from(state.plane == "yz");
     let ids = state.pair.ok_or("Measure both parts first.")?.ids;
     let Some(whole::Check::Ready {
@@ -102,6 +103,7 @@ pub(super) fn act(
             let draft = order.as_ref().ok_or("Choose Gap ideas first.")?;
             let plan = Plan {
                 ids: draft.ids,
+                line,
                 axis,
                 gap: draft.requested(units, *now)?,
             };

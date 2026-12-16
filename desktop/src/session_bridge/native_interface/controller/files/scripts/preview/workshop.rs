@@ -113,6 +113,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B2b", None, Some("annie-shelf")),
     sheet!("B2c", None, None),
+    sheet!("B2d", None, None),
     sheet!("B3", 6, Some("annie-hole-size")),
     sheet!("B4", 7, Some("annie-rim")),
     sheet!("B5", 8, Some("annie-history")),
@@ -187,6 +188,10 @@ impl Sheet {
             "B2b" if step == Some(5) => &["Sample 1", "Sample 3", "Sample 4"],
             "B2b" if step == Some(4) => &["Sample 1", "Sample 2", "Sample 3"],
             "B2b" => &["Sample 1", "Sample 2", "Shelf"],
+            "B2d" if step == Some(3) => &["MovedDoor", "SmallRecess"],
+            "B2d" if step == Some(4) => &["PlateStop"],
+            "B2d" if step == Some(5) => &["ShiftedPlate", "NotchedPlate"],
+            "B2d" => &["EndTab"],
             "B2c" if step == Some(5) => &["CupboardD", "EndTab"],
             "B2c" => &["CupboardA", "CupboardB", "CupboardC", "CupboardD"],
             "B5h" if matches!(step, Some(0..=2)) => &["EdgeStart"],
@@ -598,7 +603,7 @@ pub(super) fn choose(
             }
             let entry = sheet(i)?;
             let export = match entry.key {
-                "B2b" | "B2c" => Export::Shelves,
+                "B2b" | "B2c" | "B2d" => Export::Shelves,
                 "F1" | "F1b" | "F1c" => Export::Lids,
                 _ if entry.offers_kit() => Export::Cart,
                 _ => return Err("Choose a worksheet with companion models".into()),
@@ -888,6 +893,11 @@ fn button(
             Choice::Sample(_, "CupboardC") => "Door C",
             Choice::Sample(_, "CupboardD") => "Door D",
             Choice::Sample(_, "EndTab") => "End tab",
+            Choice::Sample(_, "MovedDoor") => "A · moved",
+            Choice::Sample(_, "SmallRecess") => "B · cut",
+            Choice::Sample(_, "PlateStop") => "Plate stop",
+            Choice::Sample(_, "ShiftedPlate") => "Shifted",
+            Choice::Sample(_, "NotchedPlate") => "Notched",
             Choice::Sample(_, "ScanA") => "Scan A",
             Choice::Sample(_, "ScanB") => "Scan B",
             Choice::Sample(_, "ScanC") => "Scan C",
@@ -1543,7 +1553,7 @@ pub(super) fn paint(
                 let (caption, choice) = match entry.key {
                     "F1b" | "F1c" => ("Save lids", Choice::Companions(i)),
                     "F1" if next.is_some() => ("Save lids", Choice::Companions(i)),
-                    "B2b" | "B2c" => ("Save shelves", Choice::Companions(i)),
+                    "B2b" | "B2c" | "B2d" => ("Save shelves", Choice::Companions(i)),
                     _ if entry.offers_kit() => ("Save 3D kit", Choice::Companions(i)),
                     "R1" | "C3b" | "B5h" | "B5i" => ("Save sheet PDF", Choice::SaveSheet(i)),
                     _ => ("Save book", Choice::Save),

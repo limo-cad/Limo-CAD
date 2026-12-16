@@ -7,6 +7,7 @@ use limo_cad_core::BodyId;
 #[derive(Clone, Copy, PartialEq)]
 pub(in super::super) struct Plan {
     pub ids: [BodyId; 2],
+    pub line: section_review::Recheck,
     pub axis: usize,
     pub gap: f64,
 }
@@ -256,7 +257,7 @@ impl Plan {
             (
                 "Make room",
                 format!("Body {} moved {} mm along {axis}.", change.0, mm(along)),
-                "Measure the outside size. Do the mounts and neighboring parts still fit?",
+                "Try Same line. Do the mounts still line up?",
             )
         } else {
             // The cutter starts on XY, so a part below it would need another setup.
@@ -288,8 +289,11 @@ impl Plan {
                 json!({"sketch_name":name,"profile_indices":[0],"operation":"cut",
                 "extent":{"type":"distance","distance":depth},"taper_angle_deg":0,"flip":false,"target_body_ids":[change.0]}),
             )?;
-            ("Cut a recess",format!("Body {} cut to Z {} mm.",change.0,mm(depth)),
-            "The rectangular cut may remove extra stock. Check the remaining walls and fasteners.")
+            (
+                "Cut a recess",
+                format!("Body {} cut to Z {} mm.", change.0, mm(depth)),
+                "Try Same line. How much wall is left? Check the mounts.",
+            )
         };
         let gap = self.checked_gap(&engine)?;
         let after = limits(&engine, change)?;
@@ -304,6 +308,7 @@ impl Plan {
             body: change.0,
             cut: relief,
             span: span(after),
+            line: self.line,
         };
         Ok(idea)
     }

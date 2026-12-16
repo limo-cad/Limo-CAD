@@ -79,6 +79,14 @@
     "A neighbor wants a shelf 25 mm across, 27 deep and 10 thick. Compare B and D. Could the very same shelf work in one cupboard and fail in the other?",
     "D leaves 1 mm. Open End tab. At X 10 and Z 5 the gap looks the same. Would you send it? Point to a second place to check. Try Ends → Whole pair. Can you find the trouble?"
   ],
+  "B2d": [
+    "A card needs the whole lip. Leave at least 1 mm of air. Nothing can stick past 32 mm. Point to the door you would try. Where will its far edge be?",
+    "Stand A on the floor. Start its top left corner over 28. Slide it until there is a full square of air. Try B. Check above the lip too. Did the outside move?",
+    "Open End tab. In Section Analysis select both bodies. Try YZ, X 21, Probe Z 5 mm. Compare → Ends → Whole pair. With Annie on, try Gap ideas. Keep body 1. Ask for 1 mm.",
+    "Open both copies. At X 21 and Z 5 each door starts at 30. A ends at 34. B ends at 32 but leaves only 2 mm of wall. Now 35 is allowed and no cuts. Would you switch?",
+    "Open Plate stop. The stop stays put. Leave 0.75 mm and keep the hole at X 15. Move the plate or cut it? Pick a check before opening the other copies.",
+    "Try XZ, Y 6, Probe Z 5 on both pairs. Each clears by 0.75 mm. Measure the round rim. Moving puts its center at X 12.25. The notch keeps X 15. What if the notch covered a screw?"
+  ],
   "B5": [
     "A block has one hole. I can make the whole block vanish or leave just the hole missing. Point to two controls you might try. What stays in the list?",
     "Open OpeningB. Hide Body1 with its eye. Fold Bodies and open it. Bring the block back. Now choose Previous feature once. Which trick moved the count?",
