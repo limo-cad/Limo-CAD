@@ -26,6 +26,7 @@ pub(crate) enum Choice {
     Practice(&'static str, usize),
     Stand(usize),
     Project(Projection),
+    Shelf(Shelf),
     EditTime(Entity, u64),
     Results,
 }
@@ -38,8 +39,15 @@ pub(crate) enum Projection {
     Front,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Shelf {
+    Depth,
+    Narrow,
+}
+
 #[derive(Default)]
 pub(super) struct Directory {
+    shelf: Option<Shelf>,
     projection: Projection,
     pub(super) open: bool,
     query: String,
@@ -93,6 +101,7 @@ impl Directory {
             offset: self.offset,
             hint_from: self.hint_from,
             projection: self.projection,
+            shelf: self.shelf,
             ..Default::default()
         }
     }
@@ -438,7 +447,15 @@ pub(super) fn choose(
             }
             d.projection = projection;
         }
+        Choice::Shelf(job) => {
+            if !matches!(d.guide, Some(("sketch_try_size", 0 | 5))) {
+                return Err("Open the sketch trial first".into());
+            }
+            d.shelf = Some(job);
+            d.guide = Some(("sketch_try_size", 4));
+        }
         Choice::Guide(id) => {
+            d.shelf = None;
             d.projection = Projection::Here;
             if !d.open {
                 d.group = guides::find(id).map(|g| g.group.as_str());
@@ -452,6 +469,9 @@ pub(super) fn choose(
             }
             if step == 3 {
                 d.hint_from = d.guide.map_or(0, |(_, n)| n);
+            }
+            if step < 4 {
+                d.shelf = None;
             }
             d.guide = Some((id, step));
         }
@@ -547,11 +567,12 @@ fn button(
                 == p,
         );
     }
-    let primary = matches!(choice, Choice::Step(..))
-        && matches!(
-            label,
-            "Show me" | "Check result" | "Try a change" | "Compare" | "Replay" | "Resume"
-        );
+    let primary = matches!(choice, Choice::Shelf(_)) && label != "Test a shelf"
+        || matches!(choice, Choice::Step(..))
+            && matches!(
+                label,
+                "Show me" | "Check result" | "Try a change" | "Compare" | "Replay" | "Resume"
+            );
     let bounds = if matches!(choice, Choice::Exit) {
         bounds
     } else {
@@ -729,6 +750,9 @@ pub(super) fn paint(
         let g = guides::find(id).ok_or("Unknown Help guide")?;
         let conflict = conflict(world);
         let sketch = size_guide::read(world, id, step);
+        let shelf = d
+            .shelf
+            .and_then(|job| size_guide::check(world, id, step, job));
         let save = world
             .resource::<Files>()
             .save_status
@@ -777,6 +801,7 @@ pub(super) fn paint(
         } else {
             None
         };
+        let job_kind = d.shelf;
         let projection = d.projection;
         let projected = if id == "navigate" && matches!(step, 0 | 2) {
             rulers(world, projection)
@@ -810,7 +835,9 @@ pub(super) fn paint(
         let prompt = entry.as_ref().and_then(|r| r.as_ref().err());
         let compact = space < 380.;
         let compare = step == 5 || (step == 3 && matches!(back, 4 | 5));
-        let question_h = if compare {
+        let question_h = if shelf.is_some() && compact {
+            0.
+        } else if compare {
             if w < 340. {
                 68.
             } else {
@@ -825,18 +852,22 @@ pub(super) fn paint(
             54.
         };
         let available = space - question_h - if compact { 224. } else { 242. };
-        let img_h =
-            if location.is_some() || projected.is_some() || context.is_some() || sketch.is_some() {
-                available.clamp(60., 72.)
-            } else if section.is_some() {
-                available.clamp(53., 90.)
-            } else if retry.is_some() {
-                available.clamp(70., 86.)
-            } else if conflict.is_some() || rim.is_some() || planes.is_some() {
-                available.clamp(52., 90.)
-            } else {
-                available.clamp(36., w * 0.4)
-            };
+        let img_h = if location.is_some()
+            || projected.is_some()
+            || context.is_some()
+            || sketch.is_some()
+            || shelf.is_some()
+        {
+            available.clamp(60., 72.)
+        } else if section.is_some() {
+            available.clamp(53., 90.)
+        } else if retry.is_some() {
+            available.clamp(70., 86.)
+        } else if conflict.is_some() || rim.is_some() || planes.is_some() {
+            available.clamp(52., 90.)
+        } else {
+            available.clamp(36., w * 0.4)
+        };
         let img_w = img_h * 2.5;
         let top = y + question_h;
         let below = top + img_h;
@@ -856,7 +887,9 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if let Some(trial) = &sketch {
+                if let Some(job) = &shelf {
+                    &job.question
+                } else if let Some(trial) = &sketch {
                     trial.question
                 } else if let Some(found) = &location {
                     found.aim
@@ -885,7 +918,10 @@ pub(super) fn paint(
             );
         }
         let current;
-        let caption = if let Some(trial) = &sketch {
+        let caption = if let Some(job) = &shelf {
+            job.draw(world, widgets, camera, [x, top, w, img_h]);
+            job.caption.as_str()
+        } else if let Some(trial) = &sketch {
             trial.draw(world, widgets, camera, [x, top, w, img_h]);
             trial.caption.as_str()
         } else if let Some((heading, file, others, _)) = &context {
@@ -1185,7 +1221,13 @@ pub(super) fn paint(
                 );
             }
         }
-        let label = if sketch.is_some() {
+        let label = if shelf.is_some() {
+            if step == 4 {
+                "Choose a depth"
+            } else {
+                "Check both directions"
+            }
+        } else if sketch.is_some() {
             [
                 "1 / 3    Your trial",
                 "2 / 3    Test the rule",
@@ -1293,6 +1335,7 @@ pub(super) fn paint(
         let local = sketch
             .as_ref()
             .map(|trial| trial.instruction.clone())
+            .or_else(|| shelf.as_ref().map(|job| job.instruction.clone()))
             .or(local);
         let local = context
             .as_ref()
@@ -1334,7 +1377,13 @@ pub(super) fn paint(
             "Compare",
             "Replay",
         ][step];
-        let third = if step == 3 { "Start again" } else { "Stuck?" };
+        let third = if step == 3 {
+            "Start again"
+        } else if shelf.is_some() {
+            "My trial"
+        } else {
+            "Stuck?"
+        };
         let gap = 6.;
         let col = (w - 2. * gap) / 3.;
         let mut focus = None;
@@ -1347,8 +1396,15 @@ pub(super) fn paint(
                 },
                 if step == 3 { Choice::Results } else { left },
             ),
-            (third, Choice::Step(id, if step == 3 { 0 } else { 3 })),
-            (next_label, Choice::Step(id, next)),
+            (
+                third,
+                Choice::Step(id, if step == 3 || shelf.is_some() { 0 } else { 3 }),
+            ),
+            match (shelf.as_ref(), job_kind, step) {
+                (Some(_), Some(Shelf::Depth), 5) => ("Narrow case", Choice::Shelf(Shelf::Narrow)),
+                (Some(_), Some(Shelf::Narrow), 5) => ("Depth only", Choice::Shelf(Shelf::Depth)),
+                _ => (next_label, Choice::Step(id, next)),
+            },
         ]
         .into_iter()
         .enumerate()
@@ -1387,7 +1443,19 @@ pub(super) fn paint(
         } else {
             w
         };
-        if step > 0 && step != 3 {
+        if id == "sketch_try_size"
+            && step == 0
+            && sketch.as_ref().is_some_and(size_guide::Guide::can_check)
+        {
+            button(
+                world,
+                widgets,
+                camera,
+                "Test a shelf",
+                Choice::Shelf(Shelf::Depth),
+                rect(x, foot + 41., left_width, 28.),
+            )?;
+        } else if step > 0 && step != 3 {
             button(
                 world,
                 widgets,

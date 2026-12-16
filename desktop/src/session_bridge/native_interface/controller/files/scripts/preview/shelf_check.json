@@ -1,0 +1,22 @@
+{
+  "question": "The book must sit flat. Can the door close? Which way would you set the board?",
+  "predict": "Point from back to front on a plain board. Try a turn. Give the book {book} mm or more. Stop short of the door at {door} mm.",
+  "missing": "{d} mm overhang",
+  "touch": "Touches door",
+  "hit": "{d} mm past door",
+  "clear": "{d} mm free",
+  "both": "Either depth works. Could anything stop you turning the board?",
+  "neither": "Neither depth works. Change one size. What else will move?",
+  "one": "Only {axis} works as depth. Which edge goes across now?",
+  "scale": "Depth in mm · Book {book} · Door {door}",
+  "check": "Check the finished surface too.",
+  "width": 19,
+  "narrow": "Now the case is only {width} mm wide. Does either direction still work?",
+  "turn": "Take turns using X and Y for depth. The other edge has to fit across {width} mm. The book and door stay put.",
+  "wide": "{other} {d} mm too wide",
+  "valid": "Meets all three",
+  "new_size": "Neither way works. Can you change the width and keep the depth? Look for a rule linking them.",
+  "one_way": "Use {axis} as depth. The other edge fits across the case. Check for cutouts before relying on the surface.",
+  "either": "Both ways meet these limits. Check the finished surface too.",
+  "case_scale": "Depth {book} to under {door} mm · Width up to {width} mm"
+}

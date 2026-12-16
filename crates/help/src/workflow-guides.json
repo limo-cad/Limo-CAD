@@ -35,13 +35,13 @@
   {
     "id": "sketch_try_size",
     "practice": "B2b",
-    "questions": ["Try size", "preview sketch dimension", "what moves if I resize", "sketch width and depth", "preview without changing my sketch", "same shape different rule", "cuts the link", "formula loops back", "test a constraint", "lost my formula", "why did the other side shrink", "which size changed"],
+    "questions": ["Try size", "preview sketch dimension", "what moves if I resize", "sketch width and depth", "preview without changing my sketch", "same shape different rule", "cuts the link", "formula loops back", "test a constraint", "lost my formula", "why did the other side shrink", "which size changed", "test a shelf", "turn a board", "will the door shut", "fit a narrow case"],
     "group": "Sketch",
     "title": "Try a size before changing a sketch",
     "goal": "Will widening the front also move the back? Compare a solved copy of the sketch with the shape you have now.",
     "steps": [
       "Edit a sketch in Design History. Turn on Dimensions in Sketch Palette. Click a driving number. Before typing, point to an edge you expect to stay put.",
-      "Type a length and choose Try size. Open ? beside it. Compare the X and Y spans of the sketch. Would Enter replace a formula even if both sizes stayed the same?",
+      "Type a length and choose Try size. Open ? beside it. For two spans, choose Test a shelf. Try both directions, then Narrow case. Would Enter replace a formula even if the sizes stayed the same?",
       "Press Esc to keep the original. To keep the edit, press Enter, Finish Sketch and measure the rebuilt part. A successful sketch can still break a later feature."
     ],
     "fix": "Reference values follow the shape. Pick a driving number. If a formula loops back or you meant to keep a link, press Esc. Edit the driving input first. A dotted spline shows the path. Check its widest point after the edit.",
