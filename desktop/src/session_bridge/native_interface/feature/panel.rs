@@ -302,6 +302,11 @@ fn synchronize_owned(
     let views = edit.and_then(super::Editor::trial_views);
     let (help_text, guide) = if edit.is_some_and(|e| e.post_goal.is_some()) {
         ("Help comparing a hole with a fixed post", "measure_post")
+    } else if edit.is_some_and(super::Editor::compares_band) {
+        (
+            "Help repairing a print height after an edit",
+            "print_height",
+        )
     } else if edit.is_some_and(super::Editor::compares_end) {
         ("Help with the end of a hole", "through_cut")
     } else if edit.is_some_and(super::Editor::compares_levels) {

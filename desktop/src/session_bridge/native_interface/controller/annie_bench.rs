@@ -2165,6 +2165,40 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     }
     if let Some(edit) = result.edit {
         let mut advice = edit_advice(edit.rebuild);
+        if let Some(band) = edit.band {
+            use print_intent::BandChange;
+            let n = measure::gate_number;
+            advice.labels[1] = "Print band";
+            advice.cards[1] = match band {
+                BandChange::Review => simple("edit_band_review"),
+                BandChange::Top {
+                    start,
+                    end,
+                    top,
+                    depth,
+                    fits,
+                } => {
+                    let key = if top < depth {
+                        "edit_band_short"
+                    } else if fits {
+                        "edit_band_inside"
+                    } else {
+                        "edit_band_out"
+                    };
+                    card(
+                        key,
+                        None,
+                        &[
+                            ("{start}", n(start)),
+                            ("{end}", n(end)),
+                            ("{top}", n(top)),
+                            ("{depth}", n(depth)),
+                            ("{new}", n(top - depth)),
+                        ],
+                    )
+                }
+            };
+        }
         if let Some(mass) = edit.mass {
             let [a, b] = mass.margins();
             let mut values = vec![("{a}", a), ("{b}", b), ("{limit}", mass.limit.to_string())];

@@ -1878,6 +1878,26 @@
       "observation": "Some of this zone crosses the bore. The farthest point goes {distance} mm past the rim.",
       "action": "Trace the rim. Did you want a patch or a ring?"
     },
+    "edit_band_review": {
+      "title": "Check the print layout",
+      "observation": "This trial no longer matches a saved band’s layout.",
+      "action": "Check the heights in Part print settings. Review before you apply a new layout."
+    },
+    "edit_band_short": {
+      "title": "Too short for the stripe",
+      "observation": "The band was {depth} mm deep. The trial is only {top} mm high.",
+      "action": "Would a narrower band do the job? You can also cancel the edit."
+    },
+    "edit_band_inside": {
+      "title": "Still at the top?",
+      "observation": "The old {start} to {end} mm band fits. The trial reaches {top} mm.",
+      "action": "Keep that level or follow the top? For the top {depth} mm, try {new} to {top}."
+    },
+    "edit_band_out": {
+      "title": "Past the top",
+      "observation": "The trial ends at {top} mm. The old band runs from {start} to {end} mm.",
+      "action": "Keep the top {depth} mm? Try {new} to {top} and review the layout."
+    },
     "band_top": {
       "title": "Right at the top",
       "observation": "From the {origin}, {start} to {end} mm covers the top {depth} mm.",
@@ -1885,7 +1905,7 @@
     },
     "band_inside": {
       "title": "Room above",
-      "observation": "The band ends at {end} mm from the {origin}. There’s {gap} mm above it.",
+      "observation": "The band ends {end} mm from the {origin}. The group top is {gap} mm higher.",
       "action": "Want the same depth at the top? Try {depth} mm in Depth from top."
     },
     "band_shared": {
@@ -2575,6 +2595,10 @@
     "zone_air": "curious",
     "zone_touch": "question",
     "zone_patch": "encourage",
+    "edit_band_out": "question",
+    "edit_band_inside": "curious",
+    "edit_band_short": "question",
+    "edit_band_review": "curious",
     "band_top": "encourage",
     "band_inside": "curious",
     "band_shared": "curious",
