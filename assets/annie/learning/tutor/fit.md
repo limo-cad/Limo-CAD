@@ -426,6 +426,8 @@ Record a demonstration, an attempt after a hint and an unaided prediction with a
 
 **A second customer.** Put away the first sheet. On a fresh [CirclePage](../../../../examples/annie/CirclePage.limo) the order calls for **third** angle. Let the learner propose an edit without the cards or hints. This time Top already sits above Front. Leave the positions alone. In **Sheet setup** find **Projection** using **More fields**, choose **Third angle** and Apply. Check the title and the 30 mm widths in the exported sheet. Would shrinking Top change the required side? If the customer changes back to first angle, what else has to change?
 
+**Save the comparison for later.** [FirstAngle](../../../../examples/annie/drawing-orders/FirstAngle.limo) changes the two Y positions in TwoScales. [ThirdAngle](../../../../examples/annie/drawing-orders/ThirdAngle.limo) changes only the projection in CirclePage. Both are ordinary editable drawings, available from **Show me** and **See answer** respectively. Keep the learner’s proposal in its own file.
+
 Record what the learner saw, the first explanation and any clue on [R1](../output/pdf/partner-record.pdf). Watching a swap, trying it with a hint and independently choosing a different repair are three separate observations. If the second solution was shown, use a fresh drawing for transfer.
 
 ## C3f · Can I trace this?
