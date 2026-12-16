@@ -1219,7 +1219,7 @@
       "Cancel Project. In Select pull the joint to the right. On edge allows sliding here. Midpoint keeps equal distances to both ends. Undo any move."
     ],
     "fix": "Remove disabled? A constraint uses the link. Cancel and inspect the point. A fixed point or another dimension can block sliding too. Check the active sketch.",
-    "change": "A stop must touch the rail at 50 mm today and 42 mm tomorrow. Which rule lets you do both? Try it on a copy.",
+    "change": "A stop must touch the rail at 50 mm today and 42 mm tomorrow. Which rule lets you do both, and how could you check it on a copy?",
     "art": "projection_use",
     "answer": "Use On edge. On this rail the distances to the ends swap from 10 and 2 mm to 2 and 10. Midpoint keeps both at 6. Neither rule lets you lift the joint off the rail."
   },
