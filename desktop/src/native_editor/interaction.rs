@@ -35,6 +35,10 @@ pub(crate) enum InteractionCommand {
     Modify(ModifyTool),
     Dimension,
     EditDimension(ConstraintId),
+    FollowDimension {
+        serial: u64,
+        id: ConstraintId,
+    },
     DeleteDimension,
     DimensionReference,
     RepositionDimension,
@@ -315,6 +319,23 @@ pub(super) fn execute(
     {
         return Err("Finish or cancel the active tool before editing an annotation".into());
     }
+    if let InteractionCommand::FollowDimension { serial, id } = command {
+        let state = &editor.interaction;
+        if serial != editor.form_serial
+            || !state.dimension_actions
+            || state.links.follow.as_ref().map(|pair| pair.0) != Some(id)
+        {
+            return Err("Open the current dimension menu again".into());
+        }
+        if state.dimension_edited
+            || panel::dimension_value_edited(world, serial)
+            || panel::dimension_field(world, serial)
+                .and_then(|e| world.get::<bevy::text::EditableText>(e))
+                .is_none_or(|b| b.is_composing())
+        {
+            return Err("Finish or cancel this value before following its rule".into());
+        }
+    }
     if let InteractionCommand::AnnotationContext { target, .. } = &command {
         let current_dimension = matches!(target, AnnotationTarget::Dimension(id) if annotations::editing_dimension(editor, *id));
         if annotations::geometry_tool_active(editor) && !current_dimension {
@@ -409,7 +430,7 @@ pub(super) fn execute(
             editor.interaction.dimension_id = None;
             dimension::refresh(engine, editor)?;
         }
-        InteractionCommand::EditDimension(id) => {
+        InteractionCommand::EditDimension(id) | InteractionCommand::FollowDimension { id, .. } => {
             editor.form_serial = editor
                 .form_serial
                 .checked_add(1)

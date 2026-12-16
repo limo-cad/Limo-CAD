@@ -241,6 +241,7 @@ pub(super) fn group(command: &EditorCommand) -> &'static str {
         EditorCommand::Interaction(
             InteractionCommand::Dimension
             | InteractionCommand::EditDimension(_)
+            | InteractionCommand::FollowDimension { .. }
             | InteractionCommand::DeleteDimension
             | InteractionCommand::DimensionReference
             | InteractionCommand::RepositionDimension
@@ -644,9 +645,14 @@ pub(super) fn synchronize(
                 let min = y + 31.;
                 let max = (bottom - 36.).max(min);
                 let mut top = (anchor - 14.).clamp(min, max);
+                let extra = if editor.interaction.links.follow.is_some() {
+                    30.
+                } else {
+                    0.
+                };
                 if editor.interaction.dimension_id.is_some()
-                    && bottom - top < 138.
-                    && top - y < 136.
+                    && bottom - top < 138. + extra
+                    && top - y < 136. + extra
                 {
                     top = if anchor < (bottom + y) * 0.5 {
                         min
@@ -901,19 +907,61 @@ pub(super) fn synchronize(
                 if editor.interaction.dimension_actions {
                     let bottom = (canvas.y + canvas.height) as f32
                         - navigation_reserve(canvas.height as f32);
-                    let menu_top = if top + 138. <= bottom {
+                    let follow = editor.interaction.links.follow.as_ref().filter(|_| {
+                        !editor.interaction.dimension_edited
+                            && !world.get::<fields::ValueEdited>(field).is_some_and(|v| v.0)
+                            && world
+                                .get::<bevy::text::EditableText>(field)
+                                .is_some_and(|b| !b.is_composing())
+                    });
+                    let menu_h = if follow.is_some() { 128. } else { 98. };
+                    let menu_top = if top + menu_h + 40. <= bottom {
                         top + 36.
                     } else {
-                        (top - 130.).max(canvas.y as f32 + 2.)
+                        (top - menu_h - 32.).max(canvas.y as f32 + 2.)
                     };
                     panel.widgets.panel(
                         world,
                         camera,
                         "dim-menu",
-                        rect(left - 4., menu_top, 204., 98.),
+                        rect(left - 4., menu_top, 204., menu_h),
                         theme.header.with_alpha(1.),
                         42,
                     );
+                    panel.widgets.button(
+                        world,
+                        camera,
+                        "dimension-mode-help",
+                        InterfaceControl::button(
+                            "sketch/dimension",
+                            "What controls this dimension?",
+                        ),
+                        Some("?"),
+                        crate::session_bridge::native_interface::controller::files::edit_help(
+                            "sketch_dimension_role",
+                        ),
+                        rect(left + 164., menu_top + 4., 32., 28.),
+                        None,
+                        43,
+                    )?;
+                    if let Some((target, name)) = follow {
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            &format!("follow-dimension-{}-{}", editor.form_serial, target.0),
+                            InterfaceControl::button("sketch/dimension", format!("Follow {name}")),
+                            None,
+                            NativeCommand::Sketch(EditorCommand::Interaction(
+                                InteractionCommand::FollowDimension {
+                                    serial: editor.form_serial,
+                                    id: *target,
+                                },
+                            )),
+                            rect(left, menu_top + 94., 196., 28.),
+                            None,
+                            43,
+                        )?;
+                    }
                     for (index, (label, command)) in [
                         (
                             if editor.interaction.dimension_reference {
@@ -939,7 +987,12 @@ pub(super) fn synchronize(
                             InterfaceControl::button("sketch/dimension", label),
                             None,
                             NativeCommand::Sketch(EditorCommand::Interaction(command)),
-                            rect(left, menu_top + 4. + index as f32 * 30., 196., 28.),
+                            rect(
+                                left,
+                                menu_top + 4. + index as f32 * 30.,
+                                if index == 0 { 158. } else { 196. },
+                                28.,
+                            ),
                             None,
                             43,
                         )?;
