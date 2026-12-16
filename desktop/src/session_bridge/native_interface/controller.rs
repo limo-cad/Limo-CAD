@@ -2172,7 +2172,10 @@ fn synchronize(
     // The joint editor replaces the tree. Reserve that width in the camera
     // and hit-test canvas too, so the moving pair stays in sight.
     let joint_open = assembly::joint::active(world);
-    let side = (if joint_open {
+    let zone_open = print_intent::local_zone_active(world);
+    let side = (if zone_open {
+        print_intent::zone_width(width) + 8.
+    } else if joint_open {
         380_f32
     } else if assembly::active(world) {
         286_f32
@@ -2828,7 +2831,7 @@ fn synchronize(
         .then(|| Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)));
     section_review::synchronize(world, camera, services, &owner, (width, height), sidebar)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    let editing_on_left = joint_open || feature::panel::covers_browser(world);
+    let editing_on_left = zone_open || joint_open || feature::panel::covers_browser(world);
     let browser_visible = !editing_on_left
         && !assembly::active(world)
         && workbench::workspace(world) == workbench::Workspace::Solid;
@@ -2839,8 +2842,11 @@ fn synchronize(
     let edit_answer =
         annie::answering_edit(world) && feature::edit_question(world, &owner, revision).is_some();
     let joint_answer = joint_open && annie::answering_joint(world);
+    let zone_answer = zone_open
+        && annie::answering_pick(world)
+        && print_intent::zone_question(world, &owner, revision).is_some();
     let show_companion = annie_enabled
-        && (!editing_on_left || joint_answer || edit_answer)
+        && (!editing_on_left || joint_answer || edit_answer || zone_answer)
         && !body_appearance::editing(world)
         && (!named_views::active(world)
             || !named_views::uses_sidebar(world, width, height)
@@ -2885,6 +2891,7 @@ fn synchronize(
         if annie_enabled
             && !comparing_mass
             && (browser_visible
+                || zone_answer
                 || edit_answer
                 || joint_answer
                 || paper_answer
@@ -2893,7 +2900,7 @@ fn synchronize(
                 || (annie::answering_pick(world)
                     && assembly::sweep(world, &owner, revision).is_some()))
             && !presentation::lesson_running(world, &owner)
-            && (body_appearance_visible || edit_answer || joint_answer || paper_answer || cam_answer || annie::has_rejection(world, &owner, revision)
+            && (body_appearance_visible || zone_answer || edit_answer || joint_answer || paper_answer || cam_answer || annie::has_rejection(world, &owner, revision)
                 // Measure keeps the right panel. Only an explicit local
                 // question about the current comparison may use the Browser.
                 || (annie::answering_pick(world)
@@ -2911,7 +2918,17 @@ fn synchronize(
                 &owner,
                 revision,
                 camera,
-                Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)),
+                if zone_answer {
+                    // Let the user edit the draft while comparing the
+                    // current answer. Its controls stay in the left dock.
+                    let room = (width * 0.26).clamp(220., 276.).min(width - side);
+                    Rect::from_corners(
+                        Vec2::new(width - room, top),
+                        Vec2::new(width, height - bottom),
+                    )
+                } else {
+                    Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom))
+                },
             )
         } else {
             if annie_enabled

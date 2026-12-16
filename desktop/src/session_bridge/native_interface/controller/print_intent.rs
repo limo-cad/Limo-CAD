@@ -960,6 +960,24 @@ pub(super) fn zone_focus(world: &World) -> Option<String> {
     serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
 }
 
+pub(super) fn zone_width(width: f32) -> f32 {
+    (width * 0.36).clamp(300., 366.)
+}
+
+pub(super) fn workshop_zone(world: &World) -> Option<String> {
+    use limo_cad_core::PrintModifierPrimitiveDto as Shape;
+    let d = world.get_resource::<NativeRenderedDocument>()?;
+    let reading = zone_question(world, &d.owner, d.revision)?;
+    let zone = modifiers::zone_geometry::value(world.get_resource::<State>()?)?;
+    let n = measure::gate_number;
+    let shape = match zone.primitive {
+        Shape::Box { size_mm: [a, b, c] } if a == b && b == c => format!("Cube · {} mm", n(a)),
+        Shape::Box { .. } => "Box".into(),
+        Shape::Cylinder { radius_mm, .. } => format!("Cylinder · R {} mm", n(radius_mm)),
+    };
+    Some(format!("Open tab · {shape}\n{}", reading.caption()))
+}
+
 pub(crate) fn local_zone_active(world: &World) -> bool {
     world
         .get_resource::<State>()

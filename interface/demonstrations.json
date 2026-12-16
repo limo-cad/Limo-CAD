@@ -1622,7 +1622,7 @@
     },
     {
       "id": "print-intent-handoff",
-      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Parts compares a pin-only draft with a lid-only draft, an empty plate and two placed copies of one body. It reports resolved membership, separately from bed and bounding-box warnings. Also checked Pick copies, reversible preview, Ask here before and after checking, a saved Star order after adding a third lid, STL scope choices and matching STL and 3MF output. Modifiers, other export dialogs, slicer handoffs and physical checks remain open.",
+      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Parts compares a pin-only draft with a lid-only draft, an empty plate and two placed copies of one body. It reports resolved membership, separately from bed and bounding-box warnings. Also checked Pick copies, reversible preview, Ask here before and after checking, a saved Star order after adding a third lid, STL scope choices and matching STL and 3MF output. Local modifiers checked on two fitting coupons through Body1, Part print settings, Size, Move, Walls and the Help book. Tried a missed bore, a rejected size, a patch and a ring, Discard and saved requests. The illustrated guide opens C3j practice. More complex parts, other export dialogs, slicer handoffs and physical checks remain open.",
       "state": "partial_entry_audit"
     },
     {

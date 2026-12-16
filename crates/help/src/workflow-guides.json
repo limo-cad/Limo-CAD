@@ -1358,6 +1358,13 @@
     "id": "print_modifier",
     "group": "Everyday",
     "title": "Print modifiers",
+    "questions": [
+      "Add extra walls near a hole",
+      "Change infill in one spot",
+      "Why does my modifier do nothing?",
+      "Local print settings",
+      "Where does my zone overlap the part?"
+    ],
     "practice": "C3j",
     "goal": "Add extra walls near a hole. A zone in empty air changes nothing. Every copy of the part shares the zone.",
     "steps": [
