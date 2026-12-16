@@ -177,6 +177,7 @@
     "unsaved": "Unsaved changes",
     "saved": "Saved",
     "openDocuments": "Open documents",
+    "noFileYet": "No file yet",
     "errorTitle": "File operation failed",
     "noOpenProject": "Create or open a design before saving.",
     "finishBeforeSave": "Finish the active sketch before saving the project.",

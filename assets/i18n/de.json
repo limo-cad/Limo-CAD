@@ -177,6 +177,7 @@
     "unsaved": "Ungespeicherte Änderungen",
     "saved": "Gespeichert",
     "openDocuments": "Offene Dokumente",
+    "noFileYet": "Noch keine Datei",
     "errorTitle": "Dateibetrieb fehlgeschlagen",
     "noOpenProject": "Erstellen oder öffnen Sie eine Konstruktion, bevor Sie speichern.",
     "finishBeforeSave": "Beenden Sie die aktive Skizze, bevor Sie das Projekt speichern.",

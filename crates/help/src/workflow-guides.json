@@ -949,7 +949,7 @@
       "Choose File → Duplicate current. A Trial tab gets the finished design, including unsaved changes. Check the size in Measure.",
       "Change one size in Trial. Before switching tabs, choose Compare in Design History. Check the result. Keep the trial with Save As under a new name."
     ],
-    "fix": "Wrong starting point? Switch back to the first tab. Open saved copy reads its file. Duplicate current uses the work on screen. Neither is an automatic backup.",
+    "fix": "Wrong starting point? Use the number beside + to find the original by filename. Open saved copy reads the file. Duplicate current uses the work on screen.",
     "change": "You saved a 6.3 mm hole, changed it to 7.5 mm and want to try 7.2 mm. Which version should each tab contain?",
     "art": "trial_tabs",
     "answer": "After editing only Trial, expect 7.2 mm there, 7.5 in the first tab and 6.3 on disk. Measure all three. The duplicate starts its own Undo history."
@@ -958,16 +958,17 @@
     "id": "files_new",
     "group": "Everyday",
     "title": "New, open and switch tabs",
-    "goal": "Keep a practice design separate.",
+    "goal": "Find your working design among similar tabs before you save.",
+    "questions": ["open documents", "switch document", "where is my original", "which tab is unsaved", "hidden tab", "find my file", "lost my tab"],
     "steps": [
       "Find the active tab and note any unsaved indicator. Locate one recognizable feature on the current model.",
       "Choose + for a blank design or File → Open for a saved .limo project. To try a change on this design, choose File → Duplicate current.",
-      "Switch back and find the original feature. Each tab should show its own Browser and history."
+      "Open the numbered list beside +. Match the filename and save state. Pick the original and check its Browser and Design History."
     ],
-    "fix": "If a dialog blocks switching, finish or cancel the pending edit first. Check the active name again.",
+    "fix": "Previous moves one tab. If you land on a trial, use Open documents to choose the original. If switching is blocked, finish or cancel the edit first.",
     "change": "Which model will Save update after you switch tabs?",
     "art": "tabs",
-    "answer": "Save acts on the active tab. Confirm its destination if you just switched between similar names."
+    "answer": "Save updates the file for the active tab. A fresh Trial has no file yet. Two tabs can show the same part name and point to different files."
   },
   {
     "id": "files_save",

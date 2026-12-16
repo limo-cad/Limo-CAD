@@ -45,6 +45,8 @@ pub(crate) fn edit_help(guide: &'static str) -> NativeCommand {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum FileCommand {
     Menu,
+    /// None toggles the document list. Some moves to a different page.
+    Documents(Option<usize>),
     DismissMenu,
     New,
     Open,
@@ -147,6 +149,7 @@ enum PickerKind {
 pub(super) struct Files {
     pub workspace: Arc<Mutex<DocumentWorkspace>>,
     menu: bool,
+    document_page: Option<usize>,
     scripts: bool,
     settings: bool,
     lesson: Option<lessons::Running>,
@@ -1015,13 +1018,26 @@ fn execute(
             _ => unreachable!(),
         };
     }
-    if matches!(command, FileCommand::Menu | FileCommand::DismissMenu) {
+    if matches!(
+        command,
+        FileCommand::Menu | FileCommand::Documents(_) | FileCommand::DismissMenu
+    ) {
         let menu_open = {
             let mut f = world.resource_mut::<Files>();
             if f.dialog.is_some() || f.picker.is_some() {
                 return Err("Finish the current File dialog first".into());
             }
-            f.menu = matches!(command, FileCommand::Menu) && !f.menu;
+            let browsing = f.menu && f.document_page.is_some();
+            f.menu = match command {
+                FileCommand::Menu => !f.menu || browsing,
+                FileCommand::Documents(None) => !browsing,
+                FileCommand::Documents(Some(_)) => browsing,
+                _ => false,
+            };
+            f.document_page = match command {
+                FileCommand::Documents(page) if f.menu => Some(page.unwrap_or_default()),
+                _ => None,
+            };
             f.menu
         };
         if menu_open {

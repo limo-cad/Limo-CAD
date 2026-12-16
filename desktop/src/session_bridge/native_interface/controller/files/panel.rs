@@ -1,5 +1,6 @@
 //! Retained File menu, project tabs and owned confirmation/name dialogs.
 use super::*;
+mod documents;
 use crate::native_viewport::interface_shell::{fields, InterfaceCaption, InterfaceOccluder};
 use crate::{app_preferences::locale as dictionary, native_viewport::localization};
 use bevy::text::{LetterSpacing, LineHeight};
@@ -184,7 +185,8 @@ fn button(
     if key.starts_with("tab-") || key.starts_with("file-item-") {
         bounds.justify_content = JustifyContent::Start;
     }
-    if key.starts_with("tab-") {
+    let shorten = key.starts_with("tab-") || key.starts_with("file-item-doc-");
+    if shorten {
         bounds.overflow = Overflow::clip();
     }
     let surface = scope.unwrap_or("document/session");
@@ -211,7 +213,7 @@ fn button(
         state.controls.get_mut(&key).unwrap().1 = command;
     }
     if world.get::<Node>(entity) != Some(&bounds) {
-        if key.starts_with("tab-")
+        if shorten
             && world
                 .get::<Node>(entity)
                 .is_some_and(|n| n.width != bounds.width)
@@ -224,7 +226,7 @@ fn button(
         world.entity_mut(entity).insert(ZIndex(z));
     }
     let mut control = world.get::<InterfaceControl>(entity).unwrap().clone();
-    if key.starts_with("tab-") && control.label != label {
+    if shorten && control.label != label {
         world.entity_mut(entity).remove::<InterfaceCaption>();
     }
     control.label = label;
@@ -232,7 +234,13 @@ fn button(
     control.modal_scope = scope.map(str::to_owned);
     control.selected = selected;
     control.disabled = disabled;
-    control.expanded = (key == "file").then(|| world.resource::<Files>().menu);
+    control.expanded = match key.as_str() {
+        "file" | "open-documents" => {
+            let f = world.resource::<Files>();
+            Some(f.menu && (key == "open-documents") == f.document_page.is_some())
+        }
+        _ => None,
+    };
     control.role = if key.starts_with("tab-") {
         "tab"
     } else if key.starts_with("file-item-") {
@@ -280,6 +288,9 @@ fn button(
                 theme.header
             },
         );
+    } else if shorten {
+        interface_shell::compact_label(world, entity, 14.);
+        interface_shell::tab_style(world, entity);
     } else if key.starts_with("file-item-") {
         interface_shell::compact_label(world, entity, 34.);
         interface_shell::caption_size(world, entity, 11.);
@@ -363,7 +374,9 @@ pub(crate) fn synchronize(
     let theme = crate::native_viewport::ui::theme(world);
     let locale = localization::locale(world);
     let t = |key| dictionary::translate(locale, key);
-    let menu = world.resource::<Files>().menu;
+    let files = world.resource::<Files>();
+    let documents = files.document_page.filter(|_| files.menu);
+    let menu = files.menu && documents.is_none();
     let layout = FileMenuLayout::new(width, height);
     if world
         .resource::<Files>()
@@ -644,13 +657,18 @@ pub(crate) fn synchronize(
         // Preserve a neighbour when comparing a workshop copy to the
         // original. Longer lists still need recognizable names.
         let room = (width - reserved - 72.).floor().max(108.);
+        let switcher = tabs.len() > 1;
+        // In the narrowest strip, use the arrow slots for the complete list.
+        let beside = switcher && room >= 152.;
+        let inset = if beside { 44. } else { 0. };
+        let room = room - inset;
         let min_width = if room < 272. { 104. } else { 136. };
         let available = ((room / min_width).floor() as usize).min(tabs.len()).max(1);
         let tab_width = (room / available as f32).floor().min(192.);
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
-            let x = 68. + offset as f32 * tab_width;
+            let x = 68. + inset + offset as f32 * tab_width;
             let label = tab.display_name().to_owned();
             state.chrome.panel(
                 world,
@@ -760,7 +778,27 @@ pub(crate) fn synchronize(
                 )?;
             }
         }
-        if tabs.len() > available {
+        if switcher {
+            let x = if beside { 68. } else { width - 141. };
+            button(
+                world,
+                &mut state,
+                &mut live,
+                camera,
+                theme,
+                &assets,
+                "open-documents".into(),
+                t("file.openDocuments").into(),
+                Some(&format!("{}  ▾", tabs.len())),
+                FileCommand::Documents(None),
+                node(x, 0., 42., 28.),
+                menu_scope,
+                65,
+                None,
+                picker,
+            )?;
+        }
+        if tabs.len() > available && beside {
             if active > 0 {
                 button(
                     world,
@@ -1070,6 +1108,19 @@ pub(crate) fn synchronize(
             world
                 .entity_mut(state.chrome.entity("file-footer").unwrap())
                 .insert(TextColor(theme.mute));
+        }
+        if let Some(page) = documents {
+            documents::show(
+                world,
+                &mut state,
+                &mut live,
+                camera,
+                &tabs,
+                [width, height],
+                page,
+            )?;
+        }
+        if menu || documents.is_some() {
             let key = "file-backdrop".to_owned();
             live.insert(key.clone());
             let entity = if let Some((entity, _)) = state.controls.get(&key) {

@@ -177,6 +177,7 @@
     "unsaved": "未保存的更改",
     "saved": "已保存",
     "openDocuments": "打开的文档",
+    "noFileYet": "尚无文件",
     "errorTitle": "文件操作失败",
     "noOpenProject": "保存前请创建或打开一个设计。",
     "finishBeforeSave": "保存项目前请完成当前草图。",
