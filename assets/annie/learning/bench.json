@@ -2263,6 +2263,41 @@
       "observation": "A driving number can give a formula its starting value.",
       "action": "Check the names and signs. Follow each name back to the number that sets it."
     },
+    "size_name": {
+      "title": "Which name did you mean?",
+      "observation": "I don’t recognise one of the names in that formula.",
+      "action": "Which length should this one follow? Check its name above the field."
+    },
+    "size_names": {
+      "title": "Two ways to get 25",
+      "observation": "Typing 25 fixes a value. A formula can keep following a named size after it changes.",
+      "action": "Try another input on a copy. What would the linked length do?"
+    },
+    "size_divide": {
+      "title": "How many shares?",
+      "observation": "The formula divides by zero. I can’t split a length into zero equal pieces.",
+      "action": "Look after the slash. Does a calculation there give zero?"
+    },
+    "size_shares": {
+      "title": "Split one length",
+      "observation": "Share 30 mm equally between two pieces and each gets 15 mm. Three pieces would get 10 mm each.",
+      "action": "Try a positive count. What will you check if the pieces get narrower?"
+    },
+    "size_expression": {
+      "title": "Let’s check the formula",
+      "observation": "I couldn’t use that expression. Check for a missing number, an open bracket or a unit.",
+      "action": "Start with a length you know. Add one operation and try again."
+    },
+    "size_brackets": {
+      "title": "What happens first?",
+      "observation": "20 + 6 / 2 gives 23. With brackets, (20 + 6) / 2 gives 13.",
+      "action": "If you want to share the whole strip, which lengths must you add first?"
+    },
+    "size_rule_stop": {
+      "title": "Keep the useful rule",
+      "observation": "A fixed point or another length could stop this edit. I can’t tell which rule is in the way.",
+      "action": "Point to the thing that must stay put. What should be allowed to move?"
+    },
     "size_stop": {
       "title": "No result yet",
       "observation": "I couldn’t verify a new shape. Your sketch is still here.",
@@ -3006,7 +3041,10 @@
     "size_same": "curious",
     "size_one": "curious",
     "size_solid": "curious",
-    "size_loop": "curious",
+    "size_loop": "question",
+    "size_name": "question",
+    "size_divide": "question",
+    "size_expression": "question",
     "size_rule": "curious",
     "size_stop": "curious",
     "size_retry": "curious",

@@ -486,17 +486,17 @@ pub(in super::super) fn try_size(
                         "Try a fixed size or Esc",
                     ),
                     Outcome::UnknownParameter => rejected(
-                        SizeReading::Unsolved,
+                        SizeReading::UnknownParameter,
                         "Unknown name",
                         "Check the driving label",
                     ),
                     Outcome::ZeroDivisor => rejected(
-                        SizeReading::Unsolved,
+                        SizeReading::ZeroDivisor,
                         "Division by zero",
                         "Change the divisor",
                     ),
                     Outcome::Expression => rejected(
-                        SizeReading::Unsolved,
+                        SizeReading::Expression,
                         "Incomplete formula",
                         "Check signs and brackets",
                     ),
@@ -523,7 +523,14 @@ pub(in super::super) fn try_size(
                         return Ok(json!({"retired":true}));
                     }
                     let (_, (reading, lines, path)) = result?;
-                    let solved = !matches!(reading, SizeReading::Cycle | SizeReading::Unsolved);
+                    let solved = !matches!(
+                        reading,
+                        SizeReading::Cycle
+                            | SizeReading::UnknownParameter
+                            | SizeReading::ZeroDivisor
+                            | SizeReading::Expression
+                            | SizeReading::Unsolved
+                    );
                     let reply = json!({"sketch_only":true,"solved":solved,"lines":lines});
                     editor.interaction.trial = Some(Trial {
                         draft,

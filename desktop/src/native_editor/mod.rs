@@ -201,6 +201,9 @@ pub(crate) enum SizeReading {
     },
     Other,
     Cycle,
+    UnknownParameter,
+    ZeroDivisor,
+    Expression,
     Unsolved,
 }
 
