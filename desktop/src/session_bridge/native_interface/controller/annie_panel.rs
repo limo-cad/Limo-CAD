@@ -470,6 +470,22 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             return rows;
         }
     }
+    if let Some(annie_creative::Kind::Compare {
+        pass,
+        movement,
+        recess,
+    }) = v.draft_kind
+    {
+        let mut options = Vec::new();
+        if movement {
+            options.push(("Open move", Annie(OpenClearance { pass, cut: false })));
+        }
+        if recess {
+            options.push(("Open cut", Annie(OpenClearance { pass, cut: true })));
+        }
+        rows.push(options);
+        return rows;
+    }
     if let Some(source) = &v.draft_source {
         rows.push(vec![(
             "Back to source",

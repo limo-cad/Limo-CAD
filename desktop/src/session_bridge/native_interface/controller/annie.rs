@@ -211,6 +211,7 @@ pub(crate) enum Command {
     CloudReconnect,
     ToggleCreative,
     OpenIdea,
+    OpenClearance { pass: u64, cut: bool },
     Inspect,
     ShowRim,
     ShowPins,
@@ -432,6 +433,12 @@ pub(crate) fn reduce(
             _ => annie_cloud::Action::Explain,
         };
         let result = annie_cloud::act(world, handle, receipt, next);
+        handle.request_redraw();
+        return result;
+    }
+    if let Command::OpenClearance { pass, cut } = command {
+        let receipt = bridge.native_document_receipt(engine, &action.context)?;
+        let result = annie_creative::clearance::open(world, receipt, pass, cut);
         handle.request_redraw();
         return result;
     }
@@ -1016,14 +1023,21 @@ impl State {
         let coaching = annie_cloud::finding(world, owner, generation);
         let progress = annie_tutor::active(world, owner);
         let in_lesson = progress.is_some();
-        let draft_kind = (local.is_none() && !has_rejection && !in_lesson && coaching.is_none())
-            .then(|| annie_creative::draft_kind(world, owner, generation))
+        let show_design = local.is_none() && !has_rejection && !in_lesson && coaching.is_none();
+        let comparison = show_design
+            .then(|| annie_creative::clearance::choices(world, owner, generation))
             .flatten();
+        let draft_kind = comparison.as_ref().map(|(kind, _)| *kind).or_else(|| {
+            show_design
+                .then(|| annie_creative::draft_kind(world, owner, generation))
+                .flatten()
+        });
         let local_note = local
             .as_ref()
             .map(|(_, f, _)| f.text.clone())
             .or_else(|| (!in_lesson).then(|| coaching.clone()).flatten())
             .or_else(|| rejection.map(|note| note.finding.clone()))
+            .or_else(|| comparison.map(|(_, finding)| finding))
             .or_else(|| annie_creative::draft_note(world, owner, generation));
         let mut note = if let Some(finding) = local_note {
             services
