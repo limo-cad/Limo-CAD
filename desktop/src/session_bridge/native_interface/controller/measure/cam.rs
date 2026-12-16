@@ -2,11 +2,15 @@
 //! The diagram turns the measured disk in its own frame. No document edits.
 use super::*;
 
-#[derive(Clone, Copy, Default)]
+#[path = "cam_foot.rs"]
+pub(super) mod foot;
+
+#[derive(Default)]
 pub(super) struct Cam {
     step: u8,
     checked: bool,
     visited: u16,
+    pub(super) foot: Option<foot::Draft>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -14,6 +18,7 @@ pub(crate) enum Action {
     Start,
     Turn,
     High,
+    Foot,
     Check,
     Back,
 }
@@ -39,6 +44,7 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<(), String> {
         (Action::Start, Some(cam)) => cam.step = 0,
         (Action::Turn, Some(cam)) => cam.step = cam.step % 8 + 1,
         (Action::High, Some(cam)) => cam.step = 4,
+        (Action::Foot, Some(cam)) => cam.foot = Some(foot::Draft::default()),
         (Action::Check, Some(cam)) => cam.checked = !cam.checked,
         (Action::Back, Some(_)) => state.cam = None,
         _ => return Err("Return to the current cam reading".into()),
@@ -56,7 +62,10 @@ pub(super) fn paint(
     state: &mut State,
     [x, y, w, h]: [f32; 4],
 ) -> Result<(), String> {
-    let cam = state.cam.ok_or("Open Cam lift")?;
+    if foot::active(state) {
+        return foot::paint(world, camera, state, [x, y, w, h]);
+    }
+    let cam = state.cam.as_ref().ok_or("Open Cam lift")?;
     let r = state.rim.ok_or("Measure a disk first")?;
     let theme = native_viewport::ui::theme(world);
     let z = MEASURE_CONTENT;
@@ -226,7 +235,6 @@ pub(super) fn paint(
         );
     }
     let col = (w - 28.) / 3.;
-    let half = (w - 24.) * 0.5;
     let check = if cam.checked {
         "Hide lift"
     } else {
@@ -243,8 +251,16 @@ pub(super) fn paint(
             col,
         ),
         (Action::High, "High point", "High", 2. * (col + 4.), 0., col),
-        (Action::Back, "Back to rim readings", "Back", 0., 34., half),
-        (Action::Check, check, check, half + 4., 34., half),
+        (Action::Back, "Back to rim readings", "Back", 0., 34., col),
+        (
+            Action::Foot,
+            "Check the width of the cam follower",
+            "Foot",
+            col + 4.,
+            34.,
+            col,
+        ),
+        (Action::Check, check, check, 2. * (col + 4.), 34., col),
     ] {
         let e = state.widgets.button(
             world,

@@ -239,6 +239,23 @@
     "art": "measure_gate"
   },
   {
+    "id": "measure_foot",
+    "practice": "C2d",
+    "group": "Solid",
+    "title": "Will the cam push on a corner?",
+    "questions": ["cam follower", "foot width", "misses the top", "narrow card", "corner contact", "slides off", "follower shift"],
+    "goal": "Cam lift assumes a wide, level card. Try a narrow foot that can only move up and down. Will the top stay under it?",
+    "steps": [
+      "Open OffsetCam in C2d. In Top view pick the flat ring. Choose Measure → Cam lift → Foot. Set width to 3 mm and shift to 2 mm right. Choose Check.",
+      "Start at Low. Move twice by +45°. The top is under the foot. Choose Farthest. Is the foot still touching the disk? At which point?",
+      "At 270° the top is 1.75 mm past the foot. Its corner meets the disk at about 5.74 mm above the axle. Use Back to compare the wide card at 6 mm."
+    ],
+    "fix": "Use a plain disk with a through hole. Pick one flat end. Use a positive width. Left shifts take a minus sign. If there is no support, try Center and Check.",
+    "change": "Keep the same disk and the 3 mm foot. Try Center and Check. Is there room at both ends? What if the foot is only 2.5 mm wide?",
+    "answer": "The top travels 1.25 mm each way. A centered 3 mm foot leaves 0.25 mm at each extreme. At 2.5 mm it reaches the edges. Check guide play and friction separately.",
+    "art": "measure_foot"
+  },
+  {
     "id": "measure_lift",
     "practice": "C2d",
     "group": "Solid",

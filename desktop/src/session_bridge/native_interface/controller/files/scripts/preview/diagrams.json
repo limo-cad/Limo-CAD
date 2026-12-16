@@ -123,6 +123,19 @@
     "result": "M213.5 12.5h40v100h-40ZM269 61l8 8 16-18",
     "caption": "20 × 8 through 9 × 21 · Roll first"
   },
+  "measure_foot": {
+    "base": "M42 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M76 68h8m-4-4v8M182 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M236 68h8m-4-4v8",
+    "pick": "M84 20v-9h24v9zM244 22.09v-9h24v9zM90 20v11M230 20v11",
+    "result": "M86 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0M240 22.09a4 4 0 1 0 8 0a4 4 0 1 0-8 0M230 32v6h14v-6",
+    "caption": "Same foot · Top at 90° · Corner at 270°",
+    "change": {
+      "base": "M22 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M76 68h8m-4-4v8M182 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M236 68h8m-4-4v8",
+      "pick": "M68 20V11h24v9ZM230 20V11h20v9Z",
+      "result": "M70 20v13M230 20v13M63 26l5-6 5 6M225 26l5-6 5 6",
+      "predict": "Both centered · Where will the top meet each foot?",
+      "caption": "3 mm leaves room · 2.5 mm just reaches"
+    }
+  },
   "measure_lift": {
     "base": "M40 78a40 40 0 1 0 80 0a40 40 0 1 0-80 0M195 54a40 40 0 1 0 80 0a40 40 0 1 0-80 0",
     "pick": "M62 66a18 18 0 1 0 36 0a18 18 0 1 0-36 0M217 66a18 18 0 1 0 36 0a18 18 0 1 0-36 0M76 66h8M80 62v8M231 66h8M235 62v8",

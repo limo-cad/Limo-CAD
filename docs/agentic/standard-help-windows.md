@@ -54,6 +54,16 @@ Predict the rise, then use **+45°** until the card starts to fall. Compare **Hi
 
 If the button is missing, clear the picks and select the flat face away from the edges. A stepped bore, blind pocket or extra face can rule out this simple disk model. For the illustrated example, open the book inside Cam lift or search **Find a tool** for **flat card**. The local article is `guides.measure_lift`. The picture uses its own dimensions. Close it to resume your measured turn. Try [KeepLift](../../examples/annie/print/KeepLift.limo) and [KeepSize](../../examples/annie/print/KeepSize.limo) side by side. Check actual contact, guide friction, loads and clearances separately.
 
+### Can the foot still touch if the top escapes?
+
+In **Help → Find a tool** search for *narrow card*. Try [OffsetCam](../../examples/annie/print/OffsetCam.limo) on a copy. Pick the flat ring in Top view. Choose **Measure → Cam lift → Foot**. Use 3 mm across with the foot centered 2 mm to the right of the axle. Choose **Check**. The shift locates the middle of the foot. A negative number moves it left.
+
+1. At Low, the top is outside the foot. Step by 45° twice. At 90° the high point sits on the flat. Predict the contact at the opposite side.
+2. Choose **Farthest**. This puts the high point as far from the foot center as possible. The foot runs from +0.5 to +3.5 mm. At 270° the top is at −1.25 mm. Follow the ring at the left corner. The disk can still reach it, about 5.739 mm above the axle. **Back** keeps the angle and restores the wide card at 6 mm.
+3. Try **Center → Check** with the same 3 mm width. The top now stays inside by at least 0.25 mm through the full turn. Reduce the width to 2.5 mm. At two positions the top just reaches the edge. A blank shift centers the foot.
+
+Height is for the current angle. The turn line reports how far the top stays inside the nearer end at worst, or how far it goes outside. At an edge the foot can rest lower than the wide card. If neither the face nor a corner can rest on the upper arc, there is no supported height. The analysis assumes a level, vertically guided foot, a rigid round disk, one axle and ideal contact. Check the actual guide, side loads, friction and continued contact separately.
+
 ## Does the strip go around the holes?
 
 Open [Corner](../../examples/annie/print/Corner.limo) in **Top**. Choose **Measure → Pick → Geometry** and pick the flat top away from the hole. If you get a diameter, clear the edge and try again. Hover over **Outside** and **Inner rims** to trace each route. The edge of this plate needs 200 mm of trim. Lining the opening adds about 18.85 mm. **Loop length** counts both. Allow separately for joints and waste.
@@ -67,6 +77,8 @@ Pick one whole body in the Browser, then open **Measure → Gate**. Starting wit
 On [FitCoupon](../../examples/annie/print/FitCoupon.limo) keep X, set 9 wide and 21 high. Y = 20 mm is too wide by 11 mm. **Roll 90°** tries putting Z = 8 mm across and Y = 20 mm up before entering. Both directions now have 1 mm spare overall. Set width to 7.9 and check again. A picture that looks nearly flush can still be 0.1 mm short. Try Y travel. Neither roll takes a 30 mm span through that gate.
 
 **Turn inside** is available after Check. The case turns around its center inside a rectangular opening, with the travel axis held still. Set both sides to 21 on FitCoupon along X. Look at 0°, 45° and 90°. Now choose **Widest** and **Tallest**. Each reaches the same 21.541 mm diagonal at a different angle. The full quarter turn uses the maximum span over all angles. A rounded part may clear where its box cannot. Use **Back** or Escape to return to the same sizes. Test 22 wide and 21 high, then 22 both ways. Practice [A2i](../../assets/annie/learning/output/pdf/the-corner-that-got-away.pdf) has a second case with a different answer.
+
+In A2i choose **Read steps → New problem**. Make a separate prediction for each door. Open Strip7 and choose **Measure → Gate**. After checking, use **Help → Annie’s workshop** to see the problem next to the measured turn. Closing the reading preserves your place for another trip. Try travel along Y or a rectangular opening to see how those change the question. A different body with the same end spans tests the same rectangular case. The workbook remembers choices within the activity. It gives no credit for looking at a solution.
 
 The book opens **Will a body fit through a gate?** with a separate illustrated example. **Practice A2 → Read steps → New problem** compares two different gates using [Strip7](../../examples/annie/print/Strip7.limo). **Back** in Gate restores the body readings. **Clear** removes the trial. Annie is optional. With the panel on the right, **Ask here** after Check compares the limiting dimension and the other roll. Changing the trial retires the old explanation.
 
