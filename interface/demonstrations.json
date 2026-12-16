@@ -1608,7 +1608,7 @@
     },
     {
       "id": "sketch-dimension-editor",
-      "scope": "Edit sketch on Sample 4, driving value, Try size, ? and return with the draft intact. At 150% a changed sum, a circular formula and a corrected 29 by 21 solid. At 175% replacing a formula with a literal preserved both spans and Esc kept the original rule. Check reference conversions, constraints on projections and keyboard-only entry separately.",
+      "scope": "Edit sketch on Sample 4, driving value, Try size, ? and return with the draft intact. At 150% a changed sum, a circular formula and a corrected 29 by 21 solid. At 175% replacing a formula with a literal preserved both spans and Esc kept the original rule. Test a shelf compares both directions. At 31 by 19 neither works, at 25 by 25 both work, at 26 by 24 one works. Narrow case rejects 20 by 25 and flags exact width on 19 by 25. Two different local orders on the finished block reverse the depth choice. Make reference on d1 was rejected while d2 used it. Check reference conversions, constraints on projections and keyboard-only entry separately.",
       "state": "partial_entry_audit"
     },
     {
