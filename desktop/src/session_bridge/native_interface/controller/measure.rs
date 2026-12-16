@@ -19,7 +19,9 @@ mod fit;
 pub(crate) use fit::number as fit_number;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
 mod gate;
-pub(super) use fit::{caption as fit_caption, hole_spacing, number as gate_number, pair_position};
+pub(super) use fit::{
+    caption as fit_caption, hole_spacing, number as gate_number, pair_position, paper_gap,
+};
 mod overlay;
 mod panel;
 mod readout;

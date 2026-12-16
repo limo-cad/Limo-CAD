@@ -2271,15 +2271,27 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     {
         let vars = [
             ("{field}", d.field.clone()),
-            ("{disk}", d.disk.clone()),
-            ("{work}", d.work.clone()),
+            ("{disk}", d.before.clone()),
+            ("{work}", d.after.clone()),
         ];
         result.fit = Some(FitAdvice {
-            labels: ["Which tab?", "Same steps?", "Keep both"],
+            labels: [
+                if d.trial { "My edit?" } else { "Which tab?" },
+                "Same steps?",
+                "Keep both",
+            ],
             cards: [
-                card("disk_pair", None, &vars),
+                card(
+                    if d.trial { "trial_pair" } else { "disk_pair" },
+                    None,
+                    &vars,
+                ),
                 card("disk_count", None, &vars),
-                card("disk_keep", None, &vars),
+                card(
+                    if d.trial { "trial_keep" } else { "disk_keep" },
+                    None,
+                    &vars,
+                ),
             ],
         });
         result.sweep = None;

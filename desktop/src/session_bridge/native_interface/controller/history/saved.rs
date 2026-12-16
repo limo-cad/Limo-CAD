@@ -1,5 +1,5 @@
-//! One input worth checking when an on-disk copy opens. Compare the two
-//! engines before adoption, without exporting the project or its attachments.
+//! Compare one editable input against the disk copy or the start of a trial.
+//! Only an explicit comparison reads the changed settings in a trial.
 use super::*;
 use limo_cad_sketch::HistorySetting as Input;
 use limo_cad_solid::{ExtrudeExtent, HoleExtent};
@@ -8,8 +8,12 @@ use limo_cad_solid::{ExtrudeExtent, HoleExtent};
 pub(crate) struct Difference {
     pub feature: u64,
     pub field: String,
-    pub disk: String,
-    pub work: String,
+    #[serde(rename = "disk")]
+    pub before: String,
+    #[serde(rename = "work")]
+    pub after: String,
+    #[serde(skip)]
+    pub trial: bool,
 }
 
 #[derive(Resource)]
@@ -38,6 +42,12 @@ pub(in super::super) fn reading<'a>(
 
 pub(super) fn refresh(world: &mut World, receipt: &DocumentReceipt) {
     if world
+        .get_resource::<Trial>()
+        .is_some_and(|t| t.0.owner != receipt.owner)
+    {
+        world.remove_resource::<Trial>();
+    }
+    if world
         .get_resource::<Review>()
         .is_some_and(|r| r.0 != *receipt)
     {
@@ -45,43 +55,97 @@ pub(super) fn refresh(world: &mut World, receipt: &DocumentReceipt) {
     }
 }
 
-pub(in super::super) fn compare(disk: &AppState, work: &AppState) -> Option<Difference> {
-    use limo_cad_core::FeatureStatus;
-    let active = |engine: &AppState| {
-        engine.with_document(|doc| {
-            let history = doc.features();
-            history
-                .features
-                .iter()
-                .take(history.rollback_index)
-                .filter(|f| !f.suppressed && f.status == FeatureStatus::Ok)
-                .map(|f| (f.id, f.kind))
-                .collect::<Vec<_>>()
-        })
-    };
-    let before = disk.history_links();
-    let after = work.history_links();
-    let original = active(disk);
-    let current = active(work);
-    // Even a matching id can belong to another design on disk. Only
-    // compare matching steps and call these settings, never measured sizes.
-    for ((id, kind), (other, other_kind)) in original.into_iter().zip(current) {
-        if id != other || kind != other_kind {
-            break;
-        }
-        let (Some(&a), Some(&b)) = (before.settings.get(&id), after.settings.get(&id)) else {
-            continue;
-        };
-        if let Some((field, disk, work)) = different(a, b) {
-            return Some(Difference {
-                feature: id.0,
-                field: field.into(),
-                disk,
-                work,
-            });
-        }
+// Keep just the active inputs while the learner is working in Trial. No
+// second CAD document, undo stack, file path or view is retained here.
+struct Inputs(Vec<(limo_cad_core::FeatureId, FeatureKind, Option<Input>)>);
+impl Inputs {
+    fn read(engine: &AppState) -> Self {
+        let links = engine.history_links();
+        engine.with_document(|doc| Self::from_tree(doc.features(), &links))
     }
-    None
+
+    fn from_tree(tree: &FeatureTree, links: &limo_cad_sketch::HistoryLinks) -> Self {
+        Self(
+            tree.features
+                .iter()
+                .take(tree.rollback_index)
+                .filter(|f| !f.suppressed && f.status == limo_cad_core::FeatureStatus::Ok)
+                .map(|f| (f.id, f.kind, links.settings.get(&f.id).copied()))
+                .collect(),
+        )
+    }
+
+    fn compare(&self, now: Self, trial: bool) -> Option<Difference> {
+        // Feature ids by themselves cannot establish that two histories agree.
+        for (&(id, kind, a), (other, other_kind, b)) in self.0.iter().zip(now.0) {
+            if id != other || kind != other_kind {
+                break;
+            }
+            let (Some(a), Some(b)) = (a, b) else { continue };
+            if let Some((field, before, after)) = different(a, b) {
+                return Some(Difference {
+                    feature: id.0,
+                    field: field.into(),
+                    before,
+                    after,
+                    trial,
+                });
+            }
+        }
+        None
+    }
+}
+
+pub(in super::super) fn compare(disk: &AppState, work: &AppState) -> Option<Difference> {
+    Inputs::read(disk).compare(Inputs::read(work), false)
+}
+
+#[derive(Resource)]
+struct Trial(DocumentReceipt, Inputs);
+
+pub(in super::super) fn start_trial(
+    world: &mut World,
+    services: &NativeServices,
+    opened: &NativeMutationResult,
+) {
+    let receipt = DocumentReceipt {
+        owner: opened.context.clone(),
+        revision: opened.engine_revision,
+    };
+    // A successful tab change is independent of this optional comparison.
+    // Refuse a late reading if another change won the race.
+    if let Ok(Some(inputs)) =
+        services
+            .bridge
+            .with_native_document_receipt(&services.engine, &receipt.owner, |revision| {
+                Ok((revision == receipt.revision).then(|| Inputs::read(&services.engine)))
+            })
+    {
+        world.insert_resource(Trial(receipt, inputs));
+    }
+}
+
+pub(super) fn can_compare(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    world
+        .get_resource::<Trial>()
+        .is_some_and(|t| t.0.owner == *owner && t.0.revision != revision)
+}
+
+pub(super) fn trial_change(
+    world: &World,
+    receipt: &DocumentReceipt,
+    tree: &FeatureTree,
+    links: &limo_cad_sketch::HistoryLinks,
+) -> Result<Difference, String> {
+    let start = world
+        .get_resource::<Trial>()
+        .filter(|t| t.0.owner == receipt.owner)
+        .ok_or("Make a new trial from the tab you want to compare.")?;
+    start.1.compare(Inputs::from_tree(tree,links),true).ok_or_else(||"No changed setting found in matching steps. Check the completed steps and measure the part.".into())
+}
+
+pub(super) fn show_trial(world: &mut World, receipt: DocumentReceipt, difference: Difference) {
+    world.insert_resource(Review(receipt, difference));
 }
 
 fn different(a: Input, b: Input) -> Option<(&'static str, String, String)> {

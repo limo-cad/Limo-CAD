@@ -7,6 +7,7 @@ use limo_cad_sketch::{HistoryLinks, HistorySetting};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Action {
     Open(u64),
+    CompareTrial,
     Follow(u64),
     CheckPull(u64),
     CheckRim(u64),
@@ -437,6 +438,26 @@ pub(super) fn act(
     receipt: DocumentReceipt,
     action: Action,
 ) -> Result<Value, String> {
+    if action == Action::CompareTrial {
+        let (links, _) = snapshot(engine, bridge, &receipt, None, None)?;
+        let (_, tree) = world
+            .resource::<History>()
+            .snapshot
+            .as_ref()
+            .filter(|(r, _)| *r == receipt)
+            .ok_or("Wait for Design History.")?;
+        let difference = saved::trial_change(world, &receipt, tree, &links)?;
+        let opened = open(
+            world,
+            receipt.clone(),
+            links,
+            FeatureId(difference.feature),
+            None,
+            None,
+        )?;
+        saved::show_trial(world, receipt, difference);
+        return Ok(opened);
+    }
     if let Action::Open(id) = action {
         let (links, copies) = snapshot(engine, bridge, &receipt, None, Some(FeatureId(id)))?;
         return open(world, receipt, links, FeatureId(id), None, copies);
@@ -489,7 +510,9 @@ pub(super) fn act(
         .filter(|(source, _)| *source == receipt)
         .ok_or("Design History is refreshing")?;
     match action {
-        Action::Open(_) | Action::CheckRim(_) | Action::MeasureRim(_) => unreachable!(),
+        Action::CompareTrial | Action::Open(_) | Action::CheckRim(_) | Action::MeasureRim(_) => {
+            unreachable!()
+        }
         Action::Follow(id) | Action::CheckPull(id) => {
             let next = FeatureId(id);
             if matches!(action, Action::CheckPull(_)) {
@@ -773,10 +796,17 @@ pub(super) fn paint(
         .and_then(|(receipt, _)| saved::reading(world, &receipt.owner, receipt.revision))
         .filter(|d| !trace.body && trace.section.is_none() && d.feature == focus.id.0)
         .map(|d| {
-            format!(
-                "{} on disk   {}\nWorking tab at open   {}",
-                d.field, d.disk, d.work
-            )
+            if d.trial {
+                format!(
+                    "{} at start   {}\nTrial now   {}",
+                    d.field, d.before, d.after
+                )
+            } else {
+                format!(
+                    "{} on disk   {}\nWorking tab at open   {}",
+                    d.field, d.before, d.after
+                )
+            }
         });
     let measured = trace.comparison.as_ref();
     let comparison = insertion

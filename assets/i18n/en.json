@@ -155,6 +155,7 @@
     "savedCopyName": "Copy",
     "duplicateCurrent": "Duplicate current",
     "currentCopyName": "Trial",
+    "copyHint": "Duplicate current includes unsaved edits. Open saved copy reads the file on disk. Use Save As to keep either copy.",
     "rename": "Rename Project…",
     "renamePrompt": "Project name",
     "renameHint": "Double-click to rename project",

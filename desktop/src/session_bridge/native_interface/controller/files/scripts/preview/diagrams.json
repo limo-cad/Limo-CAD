@@ -709,6 +709,18 @@
       "caption": "The same rim can hide a floor"
     }
   },
+  "trial_tabs": {
+    "base": "M11 14H73L91 32V112H11ZM73 14V32H91M30 73a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M30 73h42",
+    "pick": "M117 36h86v78h-86ZM123 27v-15h44l9 15ZM135 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M135 75h50M94 75H111M104 68L111 75L104 82",
+    "result": "M224 36h86v78h-86ZM230 27v-15h44l9 15ZM242 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M242 75h50M206 75H219M212 68L219 75L212 82",
+    "caption": "Disk · working tab · new trial",
+    "change": {
+      "base": "M11 14H73L91 32V112H11ZM73 14V32H91M30 73a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M30 73h42M117 36h86v78h-86ZM123 27v-15h44l9 15ZM135 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M135 75h50M224 36h86v78h-86ZM230 27v-15h44l9 15Z",
+      "pick": "M245 22H277M267 41V51M267 99V109",
+      "result": "M243 75a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M243 75h48",
+      "caption": "Only Trial changes · check each rim"
+    }
+  },
   "tabs": {
     "base": "M50 22H270V106H50ZM50 49H270M154 22V49",
     "pick": "M63 35H130",

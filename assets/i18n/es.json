@@ -155,6 +155,7 @@
     "savedCopyName": "Copia",
     "duplicateCurrent": "Duplicar diseño actual",
     "currentCopyName": "Prueba",
+    "copyHint": "Duplicar incluye cambios sin guardar. La copia guardada se abre desde el disco. Usa Guardar como para conservar cada copia.",
     "rename": "Renombrar proyecto…",
     "renamePrompt": "Nombre del proyecto",
     "renameHint": "Haga doble clic para renombrar el proyecto",

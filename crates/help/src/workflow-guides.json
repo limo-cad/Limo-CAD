@@ -947,11 +947,11 @@
     "steps": [
       "Finish the sketch or apply the edit. Note one size you changed since saving. Which size would you expect from the file on disk?",
       "Choose File → Duplicate current. A Trial tab gets the finished design, including unsaved changes. Check the size in Measure.",
-      "Change just that size in Trial. Switch back. Check the original. Use Save As with a new filename for any version you want to keep."
+      "Change one size in Trial. Before switching tabs, choose Compare in Design History. Check the result. Keep the trial with Save As under a new name."
     ],
     "fix": "Wrong starting point? Switch back to the first tab. Open saved copy reads its file. Duplicate current uses the work on screen. Neither is an automatic backup.",
     "change": "You saved a 6.3 mm hole, changed it to 7.5 mm and want to try 7.2 mm. Which version should each tab contain?",
-    "art": "tabs",
+    "art": "trial_tabs",
     "answer": "After editing only Trial, expect 7.2 mm there, 7.5 in the first tab and 6.3 on disk. Measure all three. The duplicate starts its own Undo history."
   },
   {
