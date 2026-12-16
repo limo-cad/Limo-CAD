@@ -56,6 +56,7 @@ pub(crate) enum Command {
     Rule,
     Reach,
     BodyHistory,
+    TurnHistory(usize),
     Swap(fit::swaps::Action),
     AnchorFirst,
     BackToMeasure,
@@ -384,11 +385,16 @@ pub(super) fn history_pick(
     if !state.visible
         || state.owner.as_ref() != Some(&receipt.owner)
         || receipt.revision != state.revision
-        || !ordinary_pick(state)
     {
         return None;
     }
     let selection = state.selections.first().filter(|p| p.body_id == body)?;
+    if let Some(turn) = state.turn {
+        return turn.history(state);
+    }
+    if !ordinary_pick(state) {
+        return None;
+    }
     let line = if let Some(pair) = state.planes {
         pair.label()
     } else if let Some(pin) = state.shoulder {
@@ -823,6 +829,23 @@ pub(crate) fn reduce(
                 || state.generation != generation
             {
                 return Err("The measurement controls or document changed".into());
+            }
+            if let Command::TurnHistory(i) = command {
+                if !super::super::is_activation(&action.control.input) {
+                    return Err("Choose a numbered hole.".into());
+                }
+                let mut turn = state.turn.ok_or("Open Turn first.")?;
+                turn.trace(*i)?;
+                let body = state.selections[0].body_id.0;
+                world.resource_mut::<State>().turn = Some(turn);
+                trace = Some((
+                    workspace::DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                    body,
+                ));
+                return Ok(json!({"handled":true}));
             }
             if *command == Command::BodyHistory {
                 let rim = state
@@ -1505,7 +1528,7 @@ pub(super) fn fit_question(
         return None;
     }
     if let Some(turn) = state.turn {
-        return Some(FitQuestion::Turn(turn.travel()));
+        return Some(FitQuestion::Turn(turn.travel(state.units)));
     }
     if let Some(pass) = gate::result(state) {
         return Some(FitQuestion::Gate(pass));

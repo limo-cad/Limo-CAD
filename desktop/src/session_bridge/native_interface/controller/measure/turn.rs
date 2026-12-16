@@ -17,6 +17,8 @@ pub(crate) enum Action {
 pub(super) struct Turn {
     centers: [DVec3; 3],
     count: usize,
+    third: Option<limo_cad_core::EdgeId>,
+    tracing: Option<usize>,
     axis: DVec3,
     pivot: usize,
     degrees: u16,
@@ -37,6 +39,8 @@ pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
             turn = Some(Turn {
                 centers: [a, b, b],
                 count: 2,
+                third: None,
+                tracing: None,
                 axis,
                 pivot: 0,
                 degrees: 0,
@@ -93,11 +97,15 @@ pub(super) fn add(world: &mut World, pick: Option<MeasurementSelection>) {
             return None;
         };
         let [_, p, _] = fit::arm(world, &[a.clone(), other.clone()]).ok()?;
+        let MeasurementTarget::Edge { edge_id } = other.target else {
+            return None;
+        };
         fit::arm(world, &[b.clone(), other]).ok()?;
-        Some(p)
+        Some((p, edge_id))
     });
     let mut state = world.resource_mut::<State>();
-    if let Some(p) = point {
+    if let Some((p, id)) = point {
+        t.third = Some(id);
         t.centers[2] = p;
         t.count = 3;
         t.degrees = 0;
@@ -109,7 +117,17 @@ pub(super) fn add(world: &mut World, pick: Option<MeasurementSelection>) {
     state.generation = state.generation.saturating_add(1);
 }
 
+fn display(mm: f64, units: UnitSystem) -> String {
+    let n = mm / readout::scale(units).0;
+    if n > 0. && !(0.001..10000.).contains(&n) {
+        format!("{n:.2e}")
+    } else {
+        format!("{n:.3}")
+    }
+}
+
 pub(in super::super) struct Travel {
+    units: UnitSystem,
     pub pivot: usize,
     pub degrees: u16,
     pub moving: usize,
@@ -117,6 +135,16 @@ pub(in super::super) struct Travel {
     pub arc: f64,
     pub chord: f64,
     pub second: Option<(usize, f64, f64)>,
+}
+
+impl Travel {
+    pub fn length(&self, mm: f64) -> String {
+        format!(
+            "{} {}",
+            display(mm, self.units),
+            readout::scale(self.units).1
+        )
+    }
 }
 
 impl Turn {
@@ -131,10 +159,11 @@ impl Turn {
         [radius, radius * angle, chord]
     }
 
-    pub(super) fn travel(self) -> Travel {
+    pub(super) fn travel(self, units: UnitSystem) -> Travel {
         let i = usize::from(self.pivot == 0);
         let [radius, arc, chord] = self.lengths(i);
         Travel {
+            units,
             pivot: self.pivot + 1,
             degrees: self.degrees,
             moving: i + 1,
@@ -176,6 +205,44 @@ impl Turn {
             position: (target + normal * distance).to_array(),
             target: target.to_array(),
             ..square
+        })
+    }
+
+    pub(super) fn trace(&mut self, i: usize) -> Result<(), String> {
+        if i >= self.count {
+            return Err("Pick that rim again.".into());
+        }
+        self.tracing = Some(i);
+        Ok(())
+    }
+
+    pub(super) fn history(self, state: &State) -> Option<HistoryPick> {
+        let i = self.tracing?;
+        let selection = if i == 2 {
+            MeasurementSelection {
+                target: MeasurementTarget::Edge {
+                    edge_id: self.third?,
+                },
+                ..state.selections.first()?.clone()
+            }
+        } else {
+            state.selections.get(i)?.clone()
+        };
+        let line = if i == self.pivot {
+            format!("Fixed at hole {}", i + 1)
+        } else {
+            format!(
+                "Hole {} · {} from pivot {}",
+                i + 1,
+                readout::trial_length(self.lengths(i)[0], state.units),
+                self.pivot + 1
+            )
+        };
+        Some(HistoryPick {
+            selection,
+            line,
+            planes: None,
+            shoulder: None,
         })
     }
 
@@ -247,20 +314,9 @@ pub(super) fn paint(
     let t = state.turn.ok_or("Pick a pivot first.")?;
     let compact = w < 294.;
     let foot = y + h - 74.;
-    let gap = ((foot - y - 80.) / 5.).clamp(20., 32.);
-    let (factor, unit) = match state.units {
-        UnitSystem::Mm => (1., "mm"),
-        UnitSystem::Cm => (10., "cm"),
-        UnitSystem::In => (25.4, "in"),
-    };
-    let value = |mm: f64| {
-        let n = mm / factor;
-        if n > 0. && !(0.001..10000.).contains(&n) {
-            format!("{n:.2e}")
-        } else {
-            format!("{n:.3}")
-        }
-    };
+    let gap = ((foot - y - 124.) / 4.).clamp(15., 32.);
+    let unit = readout::scale(state.units).1;
+    let value = |mm| display(mm, state.units);
     let mut label = |key: &str, text: &str, row: f32, dx: f32, width: f32, height: f32| {
         state.widgets.text(
             world,
@@ -320,7 +376,7 @@ pub(super) fn paint(
     let hint = if !state.message.is_empty() {
         &state.message
     } else if t.count == 2 {
-        "Pick a third rim to compare paths. No collision check."
+        "Try swapping the pivot or pick a third rim. No collision check."
     } else if t.degrees == 0 {
         "Which hole will travel farther? Try 90°."
     } else if t.degrees == 360 {
@@ -334,7 +390,7 @@ pub(super) fn paint(
         4.,
         0.,
         w - 20.,
-        foot - y - 42. - 4. * gap,
+        foot - y - 77. - 4. * gap,
     );
     // Tie the numbered readings to the trails, even when the two markers
     // coincide. Preserve the numbered labels for non-color identification.
@@ -354,16 +410,49 @@ pub(super) fn paint(
             MEASURE_CONTENT,
         );
     }
-    if h >= 324. && state.panel_left() && annie_cloud::enabled(world) {
+    if h >= 357. && state.panel_left() && annie_cloud::enabled(world) {
         state.widgets.text(
             world,
             camera,
             "turn-here",
-            chrome::rect(x + 10., foot - 39., w - 20., 36.),
+            chrome::rect(x + 10., foot - 71., w - 20., 35.),
             "Move Turn right to ask Annie.",
             if compact { 11. } else { 13. },
             MEASURE_CONTENT,
         );
+    }
+    state.widgets.text(
+        world,
+        camera,
+        "turn-history",
+        chrome::rect(x + 10., foot - 29., 59., 22.),
+        "History",
+        if compact { 11. } else { 13. },
+        MEASURE_CONTENT,
+    );
+    let width = (w - 78.) / t.count as f32 - 4.;
+    for i in 0..t.count {
+        let b = state.widgets.button(
+            world,
+            camera,
+            &format!("turn-history-{i}"),
+            InterfaceControl::button(
+                "solid/measure",
+                format!("Find hole {} in Design History", i + 1),
+            ),
+            Some(&(i + 1).to_string()),
+            NativeCommand::Measure(state.generation, Command::TurnHistory(i)),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(x + 71. + (width + 4.) * i as f32, foot - 34., width, 28.)
+            },
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, b, if compact { 11. } else { 13. });
     }
     let col = (w - 28.) / 3.;
     for (act, label, caption, dx, dy, bw) in [

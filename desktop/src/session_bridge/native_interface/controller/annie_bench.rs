@@ -1554,15 +1554,15 @@ fn turn_advice(t: measure::Travel) -> [Response; 3] {
         ("{pivot}", t.pivot.to_string()),
         ("{mark}", t.moving.to_string()),
         ("{angle}", t.degrees.to_string()),
-        ("{arm}", measure::gate_number(t.radius)),
-        ("{arc}", measure::gate_number(t.arc)),
-        ("{chord}", measure::gate_number(t.chord)),
+        ("{arm}", t.length(t.radius)),
+        ("{arc}", t.length(t.arc)),
+        ("{chord}", t.length(t.chord)),
     ];
     let first = if let Some((other, radius, arc)) = t.second {
         vars.extend([
             ("{other}", other.to_string()),
-            ("{arm2}", measure::gate_number(radius)),
-            ("{arc2}", measure::gate_number(arc)),
+            ("{arm2}", t.length(radius)),
+            ("{arc2}", t.length(arc)),
         ]);
         if t.degrees == 0 {
             "pivot_guess"

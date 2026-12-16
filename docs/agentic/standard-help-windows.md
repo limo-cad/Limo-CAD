@@ -254,7 +254,8 @@ Use **Find a tool → Measure travel around a pivot** for an illustration. With 
 2. Click B again to release it. Move Measure left by its heading and pick A. Expect a 25 mm center distance. Choose **Turn** and pick B as the third mark. The pivot is 1, A is 2 and B is 3. A repeated rim cannot replace the third mark.
 3. Choose a flag position before pressing **90°**. Both marks turn through the same angle. The arcs measure 39.270 and 19.635 mm. The straight chords are shorter. **Reverse** changes the stops but preserves these lengths. This preview leaves the part in place and assumes nothing blocks the arm.
 4. Choose **Pivot** to hold A. Now B is farther away than P. Keep advancing by **+30°** to 360°. The chords return to zero. The paths remain 157.080 and 175.620 mm. **Back** returns to the original pair. A manual camera change takes precedence.
-5. Optionally enable Annie and move Turn right. Open **Ask here** to compare the paths or ask what might collide. Changing the pivot retires the answer. No result here proves joint clearance or earns independent practice credit.
+5. In **History**, choose a pick number. **Rim match** looks for one active hole at that axis and diameter. **Last on body** can be a different operation. Choose **Measure** to return. Swapping the pivot changes the radius used in the comparison. Picking the holes in another order changes their numbers.
+6. Optionally enable Annie and move Turn right. Open **Ask here** to compare the paths or ask what might collide. Changing the pivot retires the answer. No result here proves joint clearance or earns independent practice credit.
 
 On [Link25](../../examples/annie/frames/Link25.limo), swap the fixed hole and repeat the same angle. There is only one moving center. Its radius stays 25 mm whichever hole is fixed. Where would a third hole go to double that travel?
 
