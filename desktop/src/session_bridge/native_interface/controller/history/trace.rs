@@ -21,7 +21,7 @@ pub(super) struct Trace {
     trail: Vec<(FeatureId, usize)>,
     body: bool,
     comparison: Option<Comparison>,
-    pub(super) section: Option<String>,
+    pub(super) section: Option<section_review::EndTrace>,
     copies: Option<CopyUse>,
 }
 
@@ -574,7 +574,7 @@ pub(super) fn paint(
             format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
         })
         .or_else(|| measured.map(|c| c.line.clone()))
-        .or_else(|| trace.section.clone())
+        .or_else(|| trace.section.as_ref().map(|s| s.line.clone()))
         .or_else(|| copies.map(CopyUse::label));
     let settings_h = setting.as_ref().map_or(0., |line| {
         if line.contains('\n') || line.chars().count() > 38 {
@@ -693,17 +693,34 @@ pub(super) fn paint(
     let floor = insertion.as_ref().is_some_and(|r| r.floor);
     let shoulder = measured.and_then(|c| c.shoulder);
     let hint = shoulder.and_then(|pin| shoulder_note(pin, *trace.links.settings.get(&focus.id)?));
+    let direction;
     let note = if i >= tree.rollback_index {
         "This step is past the marker. Find it, then roll forward before deciding whether to replace it."
     } else if focus.suppressed {
         "This step is skipped. Its saved links can still constrain the order."
     } else if matches!(focus.status, FeatureStatus::Error { .. }) {
         "Follow Needs. Check the earliest failed or missing input before changing the later steps."
-    } else if trace.section.is_some() {
-        if trace.trail.is_empty() {
-            "Latest step on this body. The section ends may come from its sketch. Follow Needs before editing."
+    } else if let Some(section) = &trace.section {
+        if !section.hit {
+            "This line missed the body. Return to Section and find a line through both parts before editing."
+        } else if let Some(pull) = trace
+            .links
+            .settings
+            .get(&focus.id)
+            .and_then(|s| s.origin_travel())
+            .and_then(|v| v.iter().position(|d| *d != 0.))
+        {
+            let axis = ["X", "Y", "Z"][pull];
+            if axis == section.axis {
+                "The pull and the probe run along the same axis. Which end would move? Edit a copy and recheck."
+            } else {
+                direction = format!("The pull runs along {axis}. You measured along {}. Follow Needs. Which sketch edge sets that end?",section.axis);
+                &direction
+            }
+        } else if trace.trail.is_empty() {
+            "Latest step on this body. Follow Needs to find what sets the end before editing."
         } else {
-            "Does this input set a section end? Check the axis and the sketch dimensions before changing it."
+            "Which dimension sets this end? Edit a copy. Open Section Analysis and choose Recheck."
         }
     } else if floor
         && matches!(
