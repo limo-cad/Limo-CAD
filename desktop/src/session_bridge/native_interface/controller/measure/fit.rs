@@ -540,6 +540,14 @@ impl Gaps {
     }
 }
 
+/// Use the Pin gap calculation for a paper order. Only a proposed diameter
+/// is known here. Neither an open passage nor a physical fit is established.
+pub(in super::super) fn paper_gap(hole: f64, sizes: [f64; 3], tight: bool) -> Option<[f64; 3]> {
+    let gaps = Gaps::for_hole(hole, sizes.map(Some)).ok()?;
+    let pair = if tight { gaps.small } else { gaps.nominal };
+    Some([pair.hole, pair.pin, pair.gap()])
+}
+
 pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {
     let state = world.resource::<State>();
     if pin.is_none() && pair_candidate(state) {

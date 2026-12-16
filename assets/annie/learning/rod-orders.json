@@ -1,0 +1,35 @@
+{
+  "orders": [
+    {
+      "plates": [
+        "Cove",
+        "Lagoon"
+      ],
+      "pin": 6
+    },
+    {
+      "plates": [
+        "Reef",
+        "Lagoon"
+      ],
+      "pin": 7
+    }
+  ],
+  "hole_tolerance": 0.15,
+  "pin_tolerance": 0.1,
+  "nominal": "Nominal",
+  "tight": "Tightest",
+  "pick": "Choose a plate",
+  "prompt": "Point to a choice first. Try the same rod in the other plate.",
+  "limits": "Hole 0.15 mm smaller. Rod 0.1 mm bigger. Which would you test first?",
+  "labels": [
+    "total gap",
+    "too wide",
+    "just meets"
+  ],
+  "result": "{name} · {mode}\nHole {hole} mm · Rod {pin} mm",
+  "free": "Centered gap {half} mm per side.",
+  "stuck": "Could a smaller rod help?",
+  "touch": "No room to slide.",
+  "check": "Check the full path in CAD."
+}

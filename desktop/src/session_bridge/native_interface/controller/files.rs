@@ -1639,6 +1639,8 @@ fn open_copy(
             }
             if source == CopySource::Disk {
                 history::saved::remember(world, &opened);
+            } else {
+                history::saved::start_trial(world, services, &opened);
             }
             Ok(finish_document_transition(world, services, command, opened))
         },

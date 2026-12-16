@@ -155,6 +155,7 @@
     "savedCopyName": "副本",
     "duplicateCurrent": "复制当前设计",
     "currentCopyName": "试验",
+    "copyHint": "复制当前设计会保留尚未保存的更改。打开已保存的副本会读取磁盘上的文件。要保留副本，请使用“另存为”。",
     "rename": "重命名项目…",
     "renamePrompt": "项目名称",
     "renameHint": "双击重命名项目",

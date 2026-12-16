@@ -17,14 +17,19 @@ struct FileMenuLayout {
 }
 
 impl FileMenuLayout {
-    const BREAK: usize = 11;
+    const BREAK: usize = 10;
     const COUNT: usize = 21;
     const GUTTER: f32 = 12.;
 
     fn new(width: f32, height: f32) -> Self {
         let split = height < 126. + Self::COUNT as f32 * 24. && width >= 492.;
         let (rows, gaps, columns, gutter) = if split {
-            (Self::BREAK, 2., 2., Self::GUTTER)
+            (
+                Self::BREAK.max(Self::COUNT - Self::BREAK),
+                2.,
+                2.,
+                Self::GUTTER,
+            )
         } else {
             (Self::COUNT, 4., 1., 0.)
         };
@@ -1058,7 +1063,7 @@ pub(crate) fn synchronize(
                 camera,
                 "file-footer",
                 node(19., layout.footer_y + 13., layout.width - 24., 32.),
-                t("file.zipHint"),
+                t("file.copyHint"),
                 9.,
                 63,
             );

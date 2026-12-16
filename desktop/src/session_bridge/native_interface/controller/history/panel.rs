@@ -194,17 +194,27 @@ pub(crate) fn synchronize(
         }
         state.scroll = state.scroll.min(count.saturating_sub(1));
         let mut strip = transport_x + 130.;
-        if let Some(feature) = saved::reading(world, owner, revision)
-            .map(|d| d.feature)
-            .filter(|_| width - strip >= 240.)
-        {
+        let compare = if saved::can_compare(world, owner, revision) {
+            Some((
+                "Compare with the start of this trial",
+                trace::Action::CompareTrial,
+            ))
+        } else {
+            saved::reading(world, owner, revision).map(|d| {
+                (
+                    "Compare with the working tab at open",
+                    trace::Action::Open(d.feature),
+                )
+            })
+        };
+        if let Some((label, action)) = compare.filter(|_| width - strip >= 240.) {
             state.widgets.button(
                 world,
                 camera,
                 "compare-saved",
-                control("Compare with the working tab at open", None, locked),
+                control(label, None, locked),
                 Some("Compare"),
-                NativeCommand::History(HistoryCommand::Trace(trace::Action::Open(feature))),
+                NativeCommand::History(HistoryCommand::Trace(action)),
                 rect(strip, y + 9., 76., 30.),
                 None,
                 24,

@@ -698,6 +698,16 @@
       "observation": "The app picked this rim. I’d like a second opinion.",
       "action": "Close my answer. Clear the picks, turn the part over and look for the other end. A circle could be the edge of a floor."
     },
+    "trial_pair": {
+      "title": "What moved in this trial?",
+      "observation": "{field} was {disk} when you made the trial. It’s {work} here now. I checked one setting.",
+      "action": "Point to something that should stay the same. Measure it too. Would either result change your choice?"
+    },
+    "trial_keep": {
+      "title": "Which version goes out?",
+      "observation": "The trial started with your changes, even the ones you hadn’t saved. The file on disk could be a third design.",
+      "action": "Use Save As with a fresh name to keep the trial. Return to the first tab. Would you send that one instead?"
+    },
     "disk_pair": {
       "title": "Which one would you keep?",
       "observation": "This is a copy from disk. {field} was {disk} here and {work} in the other tab when you opened it.",
@@ -3013,6 +3023,8 @@
     "check_wider": "question",
     "check_smaller": "question",
     "check_try": "encourage",
+    "trial_pair": "curious",
+    "trial_keep": "question",
     "disk_pair": "question",
     "disk_count": "question",
     "disk_keep": "question",

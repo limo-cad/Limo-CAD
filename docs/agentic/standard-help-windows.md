@@ -708,6 +708,12 @@ Choose **Help → Find a tool → Who moves → Assembly structure → Practice 
 
 The trial compares rigid poses before and after one edit using the assembly solver. It counts changed instances with solids, including hidden ones. A joint can hold a copy still or bring a different part along. A turn changes the shift from point to point. Pick a corner to check. Optional pink edges show one proposed copy over the current body. Hidden, displaced, incomplete or very dense displays can omit them. No trial checks the intervening path. Use **Inspect** after Apply for the resulting pose. A rejected value disables the two actions for that group. Scroll below the fields for details, correct the value or choose **Reset**. Collapsing Selected instance makes the usual appearance tools available.
 
+## Make a trial without saving over a design
+
+Finish a sketch or apply a pending edit. **File → Duplicate current** opens a Trial tab from the finished design, including unsaved edits. It has a separate camera, Undo history and no file destination. Before switching tabs, change one size and choose **Compare** by the history arrows. The first differing supported setting in matching steps is a clue. Measure the result. Use **Save As** with a new name to keep each version. This is a local experiment. Closing an unsaved tab can lose it. The comparison ends on switching documents.
+
+For example, start with a disposable [Cove](../../examples/annie/rounding/Cove.limo). Change Hole1 from 6.3 to 7.5 mm and leave that edit unsaved. Duplicate current, then try 7.2 mm only on Trial. Compare against the 7.5 mm starting point. Undo the trial edit. Switch back to the original and open its saved copy. Which three-step plate still has the 6.3 mm hole? With Annie off, search **copy unsaved changes** to see the three designs. Local MCP can use `duplicate_current` with the `file` action of `cad_interface`. Omit the path and reattach to the new tab.
+
 ## Compare a saved design with work in progress
 
 Use **File → Open saved copy** on a tab associated with a project file. The command reads the file currently on disk and gives the new tab no destination. The original stays open with its edits. Save As under a new name to retain a separate version. An overwritten file or a lost unsaved edit needs other evidence. To try this without touching a project, find **compare last save** and open **Practice A2m** for [two plates and a changed order](../../assets/annie/learning/output/pdf/which-one-do-we-send.pdf).

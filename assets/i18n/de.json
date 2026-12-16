@@ -155,6 +155,7 @@
     "savedCopyName": "Kopie",
     "duplicateCurrent": "Aktuellen Entwurf duplizieren",
     "currentCopyName": "Versuch",
+    "copyHint": "Duplizieren übernimmt ungespeicherte Änderungen. Die gespeicherte Kopie stammt aus der Datei. Kopien mit „Speichern unter“ sichern.",
     "rename": "Projekt umbenennen…",
     "renamePrompt": "Projektname",
     "renameHint": "Doppelklicken, um das Projekt umzubenennen",
