@@ -2807,12 +2807,30 @@ fn exchange_advice(r: body_appearance::received::Reading) -> FitAdvice {
     } else {
         why
     };
+    use section_review::Trace;
+    let (middle_key, middle, scope) = match r.trace {
+        Some(Trace::Block { axis, start, end }) => {
+            vars.extend([
+                ("{axis}", axis.to_string()),
+                ("{low}", coord(start)),
+                ("{high}", coord(end)),
+                ("{thick}", coord(end - start)),
+            ]);
+            ("In the cut", "cut_block", "cut_limit")
+        }
+        Some(Trace::Clear) => ("In the cut", "cut_clear", "cut_limit"),
+        Some(Trace::Several(n)) => {
+            vars.push(("{pieces}", n.to_string()));
+            ("In the cut", "cut_many", "cut_limit")
+        }
+        None => ("One row?", "sent_row", check),
+    };
     FitAdvice {
-        labels: [description, "One row?", "Enough?"],
+        labels: [description, middle_key, "Enough?"],
         cards: [
             card(if r.unique { what } else { "sent_unknown" }, None, &vars),
-            card("sent_row", None, &vars),
-            card(check, None, &vars),
+            card(middle, None, &vars),
+            card(scope, None, &vars),
         ],
     }
 }

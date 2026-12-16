@@ -66,6 +66,7 @@ pub(in super::super) struct Reading {
     pub sample: Sample,
     pub sent: bool,
     pub unique: bool,
+    pub trace: Option<section_review::Trace>,
 }
 
 #[derive(Resource)]
@@ -87,6 +88,7 @@ pub(super) struct Report {
     pub(super) index: usize,
     pub(super) text: String,
     pub(super) edge: Option<EdgeId>,
+    trace: Option<section_review::Trace>,
 }
 
 pub(in super::super) fn start(
@@ -142,6 +144,7 @@ pub(in super::super) fn start(
         index: 0,
         text: String::new(),
         edge: None,
+        trace: None,
     };
     report.read(world, 0);
     world.init_resource::<State>();
@@ -190,12 +193,14 @@ pub(in super::super) fn question(
         sample: *r.samples.get(r.index)?,
         sent: r.sent,
         unique: r.edge.is_some(),
+        trace: r.trace,
     })
 }
 
 impl Report {
     pub(super) fn read(&mut self, world: &World, i: usize) {
         self.edge = None;
+        self.trace = None;
         self.text =
             "One Browser row can hold several pieces. Check a known span against the drawing."
                 .to_owned();
@@ -293,6 +298,27 @@ pub(in super::super) fn rim(
         .then_some((centre, normal))
 }
 
+pub(in super::super) fn remember(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+    body: u64,
+    index: usize,
+    trace: section_review::Trace,
+) {
+    let Some(mut s) = world.get_resource_mut::<State>() else {
+        return;
+    };
+    if let Some(r) = s.incoming.as_mut().filter(|r| {
+        r.key.owner == *owner
+            && r.key.revision == revision
+            && r.key.body == body
+            && r.index == index
+    }) {
+        r.trace = Some(trace);
+    }
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -324,12 +350,19 @@ pub(super) fn paint(
         15.,
         47,
     );
+    let detail = r.trace.map(|trace| {
+        format!(
+            "{}\n{}",
+            r.text.lines().take(6).collect::<Vec<_>>().join("\n"),
+            trace.label()
+        )
+    });
     state.widgets.text(
         world,
         camera,
         "step-return-facts",
         rect(12., y + 41., w - 24., h - 146.),
-        &r.text,
+        detail.as_deref().unwrap_or(&r.text),
         12.,
         47,
     );

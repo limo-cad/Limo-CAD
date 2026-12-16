@@ -698,6 +698,12 @@ Choose **Help → Find a tool → Who moves → Assembly structure → Practice 
 
 The trial compares rigid poses before and after one edit using the assembly solver. It counts changed instances with solids, including hidden ones. A joint can hold a copy still or bring a different part along. A turn changes the shift from point to point. Pick a corner to check. Optional pink edges show one proposed copy over the current body. Hidden, displaced, incomplete or very dense displays can omit them. No trial checks the intervening path. Use **Inspect** after Apply for the resulting pose. A rejected value disables the two actions for that group. Scroll below the fields for details, correct the value or choose **Reset**. Collapsing Selected instance makes the usual appearance tools available.
 
+## Check what lies behind a rim
+
+Find **Import STEP** with **hole goes through**. **Practice A2l** opens [Can a pin get through?](../../assets/annie/learning/output/pdf/can-a-pin-get-through.pdf) with editable [Dune](../../examples/annie/rounding/Dune.limo) and [Cove](../../examples/annie/rounding/Cove.limo). Open either in a separate tab. In the original design use Check → Section Analysis, XZ, Offset Y 10 mm. In a fresh STEP import use Next sample → Measure rim → Close → Section. The comparison needs the last export’s exact bytes, while measuring and sectioning can use the imported geometry alone. A non-unique sample leaves those shortcuts unavailable. Close to return to the same sample. Undo the import in the practice tab.
+
+A section through a centre can miss an inclined axis. The centre-line reading is available for axis-aligned rims and uses the sampled section contours across the imported body, including other pieces. It is neither a volume check nor a printer test. A single Browser row or a matching edge cannot establish how many solids arrived.
+
 ## Send a placed copy and check the returned edge
 
 Open **Help → Find a tool → send one copy → Export STEP → Practice A2k**. [Send the right stop](../../assets/annie/learning/output/pdf/send-the-right-stop.pdf) includes [TwoStops](../../examples/annie/frames/TwoStops.limo) and a second order on [QuarterTurn](../../examples/annie/frames/QuarterTurn.limo). These are illustrated articles with editable practice documents. No example automatically writes a STEP file.

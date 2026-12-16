@@ -13,6 +13,8 @@ use limo_cad_occt::section_review::{
 };
 mod preview;
 mod reading;
+mod rim;
+pub(super) use rim::Trace;
 mod room;
 mod whole;
 pub(super) use reading::{last_cut, try_line, LastCut, Trial};
@@ -106,6 +108,8 @@ impl Recheck {
 #[derive(Resource, Default)]
 struct State {
     recheck: Option<Recheck>,
+    rim: Option<(usize, rim::Axis)>,
+    trace: Option<Trace>,
     owner: Option<DocumentContext>,
     revision: u64,
     // Draft edits invalidate analysis without replacing a retained editor's
@@ -141,6 +145,8 @@ struct State {
 impl State {
     fn invalidate(&mut self, message: &str) {
         self.generation = self.generation.saturating_add(1);
+        self.rim = None;
+        self.trace = None;
         self.report = None;
         self.pair = None;
         self.whole = None;
@@ -175,6 +181,8 @@ impl State {
         }
         self.ends = false;
         self.whole = None;
+        self.rim = None;
+        self.trace = None;
         match field {
             Field::Body => self.body = value,
             Field::Plane => self.plane = value,
@@ -497,7 +505,7 @@ pub(crate) fn reduce(
         if let Some(line) = draft {
             state.recheck = None;
             line.apply(&mut state, &scene);
-        } else if let Some((centre, normal)) = rim {
+        } else if let (Some((centre, normal)), Command::OpenRim(index)) = (rim, *command) {
             // A plane through the centre, as close to axial as the three
             // world planes allow. Prefer a vertical view when there's a tie.
             let n = normal.abs();
@@ -512,6 +520,7 @@ pub(crate) fn reduce(
             state.body = body.id.0.to_string();
             state.plane = plane.into();
             state.offset = format!("{at} mm");
+            state.rim = rim::Axis::new(centre, normal, plane).map(|axis| (index, axis));
             state.probe.clear();
             state.source(&scene, false);
             state.show_diagram = true;
@@ -848,6 +857,16 @@ pub(super) fn leave_for_edit(world: &mut World) {
 pub(crate) fn escape(world: &mut World) -> bool {
     if active(world) {
         reading::remember(world);
+        let s = world.resource::<State>();
+        if let (Some((index, _)), Some(owner), Some(trace), Some(report)) = (
+            s.rim,
+            s.owner.clone(),
+            s.trace,
+            s.report.as_ref().filter(|_| s.report_current()),
+        ) {
+            let (revision, id) = (s.revision, report.request.body_id.0);
+            body_appearance::received::remember(world, &owner, revision, id, index, trace);
+        }
         let mut state = world.resource_mut::<State>();
         state.recheck = None;
         state.visible = false;
@@ -1482,7 +1501,7 @@ pub(crate) fn paint_capture(
     }
     let requests = state.requests(state.units)?;
     let source = engine.prepare_section_reviews(&requests)?;
-    let prepared = preview::prepare(&source, &requests, state.show_diagram)?;
+    let prepared = preview::prepare(&source, &requests, state.show_diagram, None)?;
     engine.validate_section_reviews(&prepared.finished)?;
     let report = prepared.report;
     state.cutaway = prepared.cutaway;

@@ -47,6 +47,14 @@
     "Open QuarterTurn. Send just the plate with the hole centred at X 15, Y 10. Would the right diameter prove you chose well? Pick first. Check the review and Cancel.",
     "The lower plate has that centre. The upper one has X 10, Y 50. Either hole is 6.3 mm across. What would you check if someone moved the hole but kept its size?"
   ],
+  "A2l": [
+    "A 6 mm pin needs to go right through. The top and bottom circles line up. Both are 6.3 mm across. Would you say yes, no, or ask to see more?",
+    "Try Dune. Look from above and below. Under Check open Section Analysis. Find XZ. Where should the slice go to catch the middle of the circle?",
+    "Think of two fingers digging from opposite ends. Could they stop before they meet? If the opening vanishes at Y 2, try a slice halfway across the 20 mm side.",
+    "Set Offset Y to 10 mm. Look at the diagram. Dune has two 3 mm pockets in an 8 mm plate. The strip between them is 2 mm thick. Close the section. Try Cove at the same place.",
+    "New order. Let the pin in at least 2 mm, then stop it before 4 mm. Pick a part or tell me why you need a different one. Show where the pin would stop.",
+    "In the model, Cove lets it through. Dune stops it 3 mm in. If each pocket grew 1.5 mm deeper, would there still be a stop? A real printed fit needs its own trial."
+  ],
   "A2h": [
     "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",
     "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Try Turn and 90°. Which reading counts? Use Target to check 15 to 16 mm.",
