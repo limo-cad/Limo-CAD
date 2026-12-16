@@ -473,7 +473,7 @@ fn place(origin_x: f32, origin_y: f32, scale: f32, x: f32, y: f32) -> (f32, f32)
     (origin_x + x * scale, origin_y + y * scale)
 }
 
-fn view_name_label(
+pub(super) fn view_name_label(
     view: &DrawingViewDto,
     projection: &DrawingProjectionDto,
     size: f64,

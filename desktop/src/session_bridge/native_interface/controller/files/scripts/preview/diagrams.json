@@ -655,17 +655,17 @@
   },
   "drawing_slide": {
     "start": "Top covers Front · keep the scale",
-    "compare": "Slide X · do the centers still line up?",
-    "base": "M13 4H307V124H13ZM170.5 79H215.5V91H170.5Z",
-    "pick": "M148 55H238V115H148ZM183.55 85a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0",
-    "result": "M73 55H163V115H73ZM108.55 85a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0M193 45H118l8 -7M118 45l8 7",
-    "caption": "Side by side · centers at the same height",
+    "compare": "Slide Y · do the centers still line up?",
+    "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
+    "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
+    "result": "M158.5 14.5H233.5V64.5H158.5ZM188.125 39.5a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M146 92V39.5l-7 8M146 39.5l7 8M187 78H205",
+    "caption": "Same column · room for the caption",
     "change": {
-      "base": "M13 4H307V124H13ZM170.5 79H215.5V91H170.5Z",
-      "pick": "M148 55H238V115H148ZM183.55 85a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0",
-      "result": "M148 11.5H238V71.5H148ZM183.55 41.5a9.45 9.45 0 1 0 18.9 0a9.45 9.45 0 1 0 -18.9 0M135 85V41.5l-7 8M135 41.5l7 8",
-      "predict": "Slide Y instead · will Top still be 60 mm wide?",
-      "caption": "Centers aligned vertically · a 5 mm gap"
+      "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
+      "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
+      "result": "M96 67H171V117H96ZM125.625 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M196 54H133.5l8 -7M133.5 54l8 7",
+      "predict": "Slide X instead · do both centers stay level?",
+      "caption": "Side by side · centers at the same height"
     }
   },
   "pdf": {
