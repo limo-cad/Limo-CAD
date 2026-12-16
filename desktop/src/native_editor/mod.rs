@@ -207,6 +207,29 @@ pub(crate) enum SizeReading {
     Unsolved,
 }
 
+pub(crate) struct DimensionInfo {
+    pub kind: &'static str,
+    pub lines: [String; 2],
+}
+
+pub(crate) fn dimension_info<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a DimensionInfo> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if &stamp.owner != owner
+        || stamp.revision != revision
+        || stamp.sketch.is_none()
+        || !e.interaction.dimension_actions
+        || e.interaction.dimension_id.is_none()
+    {
+        return None;
+    }
+    e.interaction.links.info.as_ref()
+}
+
 pub(crate) fn size_question(
     world: &World,
     owner: &DocumentContext,

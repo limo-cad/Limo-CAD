@@ -1229,7 +1229,11 @@ pub(super) fn paint(
             }
         } else if sketch.is_some() {
             [
-                "1 / 3    Your trial",
+                if id == "sketch_dimension_role" {
+                    "1 / 3    Current rule"
+                } else {
+                    "1 / 3    Your trial"
+                },
                 "2 / 3    Test the rule",
                 "3 / 3    Check your design",
             ][step]
@@ -1487,7 +1491,11 @@ pub(super) fn paint(
                 "task-safety",
                 rect(x, foot + 40., left_width, 28.),
                 if sketch.is_some() {
-                    "Sketch trial · No edits"
+                    if id == "sketch_dimension_role" {
+                        "Current rule · No edits"
+                    } else {
+                        "Sketch trial · No edits"
+                    }
                 } else if context.is_some()
                     || faces.is_some()
                     || location.is_some()

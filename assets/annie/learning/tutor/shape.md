@@ -91,6 +91,12 @@ If needed, point to the side’s formula, then cover the second half of the loop
 
 **Ask the finished board.** On a separate copy, finish the sketch. Select the whole plain block in the Browser. With Annie on, use **Ask here → Type a question** and try “Book 22 mm, door 26 mm, width 19 mm”. With a 19 × 25 board, Y works as depth. A flush width leaves no margin. Would you send it to a real cabinetmaker without measuring the case? Try a door at 22 instead. Can any board fully support the same book and avoid touching that door? Changing the constraints can be a better proposal than trimming the board.
 
+**Can a ruler replace a rule?** On a fresh copy of Sample 4, one partner holds a pretend tape and the other decides where the edge goes. Switch roles. Ask “If I just read the tape aloud, who gets to choose the size?” Let the learner point or act it out. Predict what happens to the side before choosing **Make reference** on the front.
+
+- The refusal names the formula that still needs the front. Open **… → ?** for a clue. Close Help. Use **Follow d2** to see the side rule and **Follow d1** from its menu to get back. If you typed first, finish or cancel the change before following a link.
+- To demonstrate on a separate copy, make the side a reference. Make it driving again. Does it still know how to share 50 mm? Try 29 at the front and check the side before finishing. Keep a copy of the rule if you want to restore it. Demonstration and repeating the repair are supported work.
+- Independently, ask which way the side of Sample 3 would move. Does changing the front from 25 to 27 settle whether it uses Equal or a copy formula? Find a way to tell from the sketch.
+
 **A rule that cannot run.** On a copy of Sample 4, point to the front and the side. The side gets what remains of 50 mm. Ask “Could I choose the front by asking the side first?” Let two people each wait for the other to name a length. Break the wait by offering a length, or let the learner suggest another rule.
 
 In **Edit sketch**, click the front dimension. Enter `50 - d2` as a trial only if the side is named d2. **Try size** should show the loop. Open **?** for a clue or, if enabled, use **Ask here**. Close the explanation and try `60 / 0`. The same outline stays on screen. Is this still the same problem? Have the learner split a strip between two people and predict a replacement for zero. Use **Try size** with `60 / 2` on a millimetre copy. Expect a 30 mm front and a 20 mm side. The 22 mm book hangs over by 2 mm. A calculation that works can still give a poor shelf.

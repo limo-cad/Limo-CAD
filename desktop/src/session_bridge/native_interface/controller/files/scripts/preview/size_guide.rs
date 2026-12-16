@@ -241,6 +241,18 @@ pub(super) fn read(world: &World, id: &str, step: usize) -> Option<Guide> {
     }
     let doc =
         world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    if id == "sketch_dimension_role" {
+        if let Some(info) = crate::native_editor::dimension_info(world, &doc.owner, doc.revision) {
+            let note = NOTES.get(info.kind)?;
+            return Some(Guide {
+                question: &note.question,
+                caption: note.caption.clone(),
+                instruction: note.steps[step].clone(),
+                spans: None,
+                lines: Some(info.lines.clone()),
+            });
+        }
+    }
     let (_, result, lines) = size_report(world, &doc.owner, doc.revision)?;
     let mut spans = None;
     let mut formula = None;

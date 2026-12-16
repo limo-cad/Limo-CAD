@@ -1,4 +1,49 @@
 {
+  "ref": {
+    "question": "If the piece gets wider, should this number stay put?",
+    "caption": "Reading from the sketch",
+    "steps": [
+      "A reference reports a measurement. It follows the edges. To change the part, look for the dimension or constraint that sets their position.",
+      "Close Help. Use Make driving only if this length should set the shape. The new driver starts at the measured size. It can conflict with an existing rule.",
+      "If the change is refused, keep the reference. Find the other driver. Make a small trial there, then measure the rebuilt part."
+    ]
+  },
+  "used": {
+    "question": "What would the other formula use if this number became a reference?",
+    "caption": "Selected size and dependent formulas",
+    "steps": [
+      "A formula needs this driver. Make reference would take its input away. If you want the link, keep the driver. Which other edge should move?",
+      "Close Help. Follow the named dimension to read its rule. If Follow is missing, finish or cancel your typing first. Check every formula that uses this input.",
+      "On a copy, try a new driving value here. If you want the sizes independent, replace the other formula deliberately. Check a second size before deciding."
+    ]
+  },
+  "formula": {
+    "question": "If the answer still reads the same, did the rule survive?",
+    "caption": "Selected rule and its inputs",
+    "steps": [
+      "This formula sets the size. Make reference removes that rule. Making it driving again starts with a measurement. The old expression won’t come back.",
+      "If you want to keep the formula, close Help. Follow its input when offered. Use Try size there. Check which other edge moves before you accept.",
+      "To recover a lost link, restore the expression on a copy. Change the input and try again. Two matching sizes alone can’t prove the rule is back."
+    ]
+  },
+  "tied": {
+    "question": "Does Equal say how long these edges should be?",
+    "caption": "Selected dimension and its link",
+    "steps": [
+      "Equal keeps the linked lengths together. It still needs a size from somewhere. What might move if you turn this driver into a reading?",
+      "Keep the driver for now. Close Help and the menu, try a different length, then choose Try size. Point to the linked edge before you look.",
+      "Finish on a copy and check both edges. Equal relates lengths, so check the angles too. Does the part have to be square?"
+    ]
+  },
+  "driver": {
+    "question": "Is this a size you want to choose or a result you want to watch?",
+    "caption": "Selected dimension in the sketch",
+    "steps": [
+      "A driver gives the solver a target. Make reference turns it into a measurement. Other constraints can still hold this edge in place.",
+      "Close Help and the menu. Type a new value and choose Try size. A rejected edit can mean two rules disagree. Look for a second instruction.",
+      "Esc leaves the old size. Enter keeps a valid change in the sketch. Finish on a copy and measure the rebuilt part before relying on it."
+    ]
+  },
   "sum": {
     "question": "If one length grows, which one shrinks?",
     "caption": "{t} − {i} = {r} mm",
