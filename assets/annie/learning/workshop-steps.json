@@ -239,6 +239,14 @@
     "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
     "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
   ],
+  "C3l": [
+    "Point to the very top of stack A. Our stripe covers the last two spaces. Where will you put its lower edge? Let’s hear a different idea too.",
+    "Open FitCoupon. Choose Body1 → Part print settings → Settings scope → Print-Z settings ranges. Pick Setup → Create print height range, then Band.",
+    "Count down two spaces from 8. Enter 2 mm in Depth from top. Which end moved? To put the stripe in the middle instead, try a minimum of 3 and a maximum of 5.",
+    "The top stripe runs from 6 to 8 mm. The middle one runs from 3 to 5 mm. Both span 2 mm. Only one touches the top. Discard and Close.",
+    "CartWheel stands 4 mm high in its saved layout. Can we reuse 6 to 8? Predict both ends of a 2 mm top stripe before you try. What if we flip the camera?",
+    "Try Depth from top at 2 mm. The band starts at 2 and ends at 4. Orbit only changes our view. A new print layout means measuring up from its own base again."
+  ],
   "C3k": [
     "Show four fingers. One person copies the leader. Another keeps four up. If the leader changes to five, what will each hand show?",
     "Open SameFour. Pick Body1 → Part print settings. Change Requested walls from 4 to 5 and Apply. Now choose Settings scope → Local modifiers → Walls.",

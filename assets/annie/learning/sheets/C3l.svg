@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3l · Where do the last two start?</title>
+<desc>Count up from the base of an eight millimeter coupon and a four millimeter wheel. A two-space cap fits the top of either stack.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="44" y="48" font-size="15" font-weight="700" fill="white">C3l</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   BUILD DIRECTION</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="87" font-size="29" font-weight="700">Where do the last two start?</text>
+<text font-family="Calibri" x="36" y="114" font-size="14">The top 2 mm gets a stripe. Point to its lower edge first.</text>
+<g font-size="13" font-weight="700" fill="#047464">
+<text font-family="Calibri" x="67" y="150">A    COUPON</text><text font-family="Calibri" x="270" y="150">B    WHEEL</text><text font-family="Calibri" x="442" y="150">C    YOUR TURN</text></g>
+<g stroke="#496476" fill="#edf5f7" stroke-width="1.25">
+<rect x="71" y="179" width="112" height="184"/>
+<path d="M71 340h112M71 317h112M71 294h112M71 271h112M71 248h112M71 225h112M71 202h112"/>
+</g>
+<g font-size="11.5" text-anchor="end"><text font-family="Calibri" x="61" y="367">0</text>
+<text font-family="Calibri" x="61" y="344">1</text>
+<text font-family="Calibri" x="61" y="321">2</text>
+<text font-family="Calibri" x="61" y="298">3</text>
+<text font-family="Calibri" x="61" y="275">4</text>
+<text font-family="Calibri" x="61" y="252">5</text>
+<text font-family="Calibri" x="61" y="229">6</text>
+<text font-family="Calibri" x="61" y="206">7</text>
+<text font-family="Calibri" x="61" y="183">8</text></g>
+<g stroke="#496476" fill="#edf5f7" stroke-width="1.25">
+<rect x="269" y="271" width="112" height="92"/>
+<path d="M269 340h112M269 317h112M269 294h112"/>
+</g>
+<g font-size="11.5" text-anchor="end"><text font-family="Calibri" x="259" y="367">0</text>
+<text font-family="Calibri" x="259" y="344">1</text>
+<text font-family="Calibri" x="259" y="321">2</text>
+<text font-family="Calibri" x="259" y="298">3</text>
+<text font-family="Calibri" x="259" y="275">4</text></g>
+<rect x="446" y="179" width="112" height="184" fill="none" stroke="#7994a1" stroke-dasharray="3 3"/>
+<text font-family="Calibri" x="452" y="202" font-size="12">Draw a stack</text>
+<text font-family="Calibri" x="452" y="219" font-size="12">6 spaces high.</text>
+<path d="M71 363H220M269 363H389M446 363H571" stroke="#193849" stroke-width="2.2"/>
+<text font-family="Calibri" x="36" y="386" font-size="12">One space is 1 mm high. It can hold several printed layers.</text>
+<text font-family="Calibri" x="36" y="424" font-size="13" font-weight="700" fill="#047464">1    PLACE THE STRIPE</text>
+<text font-family="Calibri" x="36" y="448" font-size="13">Cover the top two spaces. Count up from zero to the card’s lower edge.</text>
+<text font-family="Calibri" x="36" y="473" font-size="14">A starts</text><text font-family="Calibri" x="176" y="473" font-size="14">mm</text>
+<text font-family="Calibri" x="230" y="473" font-size="14">B starts</text><text font-family="Calibri" x="365" y="473" font-size="14">mm</text>
+<text font-family="Calibri" x="414" y="473" font-size="14">C starts</text><text font-family="Calibri" x="550" y="473" font-size="14">mm</text>
+<path d="M130 475H168M325 475H358M510 475H543" stroke="#557180"/>
+<text font-family="Calibri" x="36" y="513" font-size="13" font-weight="700" fill="#047464">2    CHECK A COPY IN LIMO CAD</text>
+<text font-family="Calibri" x="36" y="537" font-size="13">FitCoupon → Body1 → Part print settings. Choose Print-Z settings ranges.</text>
+<text font-family="Calibri" x="36" y="557" font-size="13">Setup → Create print height range. In Band set Depth from top to 2 mm.</text>
+<text font-family="Calibri" x="36" y="578" font-size="13">Compare both ends with A. Would those same numbers work on B?</text>
+<path d="M36 610H576" stroke="#557180"/>
+<text font-family="Calibri" x="36" y="648" font-size="12" font-weight="700" fill="#047464">STRIPE CARDS    /    POINT OR ASK A PARTNER TO CUT</text>
+<rect x="71" y="666" width="112" height="46" fill="#ffecd4" stroke="#7c401c" stroke-dasharray="4 3"/><text font-family="Calibri" x="127" y="694" text-anchor="middle" font-size="14" font-weight="700">2 mm</text>
+<rect x="269" y="666" width="112" height="46" fill="#ffecd4" stroke="#7c401c" stroke-dasharray="4 3"/><text font-family="Calibri" x="325" y="694" text-anchor="middle" font-size="14" font-weight="700">2 mm</text>
+<rect x="446" y="666" width="112" height="46" fill="#ffecd4" stroke="#7c401c" stroke-dasharray="4 3"/><text font-family="Calibri" x="502" y="694" text-anchor="middle" font-size="14" font-weight="700">2 mm</text>
+<text font-family="Calibri" x="36" y="750" font-size="11">Try CartWheel in a new tab. Check actual paths in a slicer with an adult.</text>
+</g></svg>

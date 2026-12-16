@@ -150,7 +150,7 @@ pub(crate) fn preview_target(world: &World) -> Option<PreviewTarget> {
     let state = world.get_resource::<State>()?;
     let rendered = world.get_resource::<NativeRenderedDocument>()?;
     if !state.visible
-        || state.height_scope
+        || (state.height_scope && state.height_editor.profile)
         || state.owner.as_ref() != Some(&rendered.owner)
         || state.loaded_revision != Some(rendered.revision)
     {
@@ -304,7 +304,7 @@ fn baseline(state: &State) -> Option<Value> {
     };
     state.loaded_revision?;
     let document = state.document.as_ref()?;
-    if state.modifier_scope {
+    if state.modifier_scope || (state.height_scope && !state.height_editor.profile) {
         return modifiers::base(state).cloned();
     }
     if state.height_scope {
@@ -688,7 +688,10 @@ pub(crate) fn reduce(
     if state.loaded_revision != Some(receipt.revision) || state.document.is_none() {
         return Err("Wait for current print settings to load".into());
     }
-    if !state.height_scope && matches!(command, Command::Inherit) {
+    if matches!(command, Command::Inherit) {
+        if state.height_scope {
+            heights::inherit_speeds(&mut state)?;
+        }
         inherit(&mut state);
         return Ok(json!({"handled":true,"draft":true}));
     }
@@ -713,12 +716,7 @@ pub(crate) fn reduce(
 
         return modifiers::create(world, engine);
     }
-    if let Some(error) = state
-        .errors
-        .values()
-        .next()
-        .filter(|_| !matches!(command, Command::Inherit))
-    {
+    if let Some(error) = state.errors.values().next() {
         return Err(error.1.clone());
     }
     let (operation, mut args) = match command {
@@ -1122,6 +1120,24 @@ pub(super) fn zone_width(width: f32) -> f32 {
     (width * 0.36).clamp(300., 366.)
 }
 
+pub(super) fn workshop_band(world: &World) -> Option<String> {
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || !state.height_scope
+        || state.height_editor.profile
+        || state.owner.as_ref() != Some(&rendered.owner)
+        || state.loaded_revision != Some(rendered.revision)
+    {
+        return None;
+    }
+    Some(format!(
+        "Open tab · Body {}\n{}",
+        state.body,
+        heights::guide(state)
+    ))
+}
+
 pub(super) fn workshop_walls(world: &World) -> Option<String> {
     let d = world.get_resource::<NativeRenderedDocument>()?;
     let reading = zone_question(world, &d.owner, d.revision)?;
@@ -1154,7 +1170,7 @@ pub(super) fn workshop_zone(world: &World) -> Option<String> {
 pub(crate) fn docked(world: &World) -> bool {
     world
         .get_resource::<State>()
-        .is_some_and(|s| s.visible && !s.height_scope)
+        .is_some_and(|s| s.visible && !(s.height_scope && s.height_editor.profile))
 }
 
 pub(crate) fn local_zone_active(world: &World) -> bool {
@@ -1176,7 +1192,11 @@ pub(crate) fn caption(world: &World) -> Option<String> {
             modifiers::handoff(state),
         )
     } else if state.height_scope {
-        "Print height follows the bound layout.".to_owned()
+        if state.loaded_revision.is_none() {
+            "Loading print layout.".into()
+        } else {
+            format!("Body {}. {}", state.body, heights::guide(state))
+        }
     } else {
         format!("Part settings apply to every copy of body {}.", state.body)
     };

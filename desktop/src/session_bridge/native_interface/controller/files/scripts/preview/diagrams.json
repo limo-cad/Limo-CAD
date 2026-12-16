@@ -883,10 +883,17 @@
     "caption": "In the hole → Across the wall"
   },
   "band": {
-    "base": "M39 28H281V104H39Z",
-    "pick": "M28 46H293M28 81H293",
-    "result": "M39 53H281M39 60H281M39 67H281M39 74H281",
-    "caption": "Inspect the layers inside the band"
+    "base": "M20 111H300M68 111V15H156V111M68 99H156M68 87H156M68 75H156M68 63H156M68 51H156M68 39H156M68 27H156",
+    "pick": "M57 39H167M57 15H167",
+    "result": "M68 15H156V39H68ZM68 27H156",
+    "caption": "The top two spaces start six up.",
+    "change": {
+      "base": "M20 111H300M68 111V15H156V111M68 99H156M68 87H156M68 75H156M68 63H156M68 51H156M68 39H156M68 27H156M190 111V63H260V111M190 99H260M190 87H260M190 75H260",
+      "pick": "M57 39H272M57 15H272",
+      "result": "M190 63H260V87H190ZM190 75H260",
+      "predict": "Where would you put the same stripe on the shorter stack?",
+      "caption": "Two spaces down, now two up."
+    }
   },
   "preset": {
     "base": "M111 6H209V37H111ZM35 84H133V116H35ZM187 84H285V116H187ZM140 13v18M153 13v18M166 13v18M179 13v18",

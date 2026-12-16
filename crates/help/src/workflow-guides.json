@@ -1386,16 +1386,18 @@
     "id": "print_height",
     "group": "Everyday",
     "title": "Height ranges and layer profile",
-    "goal": "Change a print setting over part of the build height.",
+    "goal": "Choose which heights receive a print request. Use a band for a change such as extra walls. A variable layer profile sets layer thickness at sample heights.",
+    "practice": "C3l",
+    "questions": ["Depth from top", "Last two millimeters", "Print-Z settings ranges", "Change infill near the top", "Height range coordinate", "Variable layer profiles"],
     "steps": [
-      "Confirm the print layout and which way is up on the plate. Locate the band in print Z.",
-      "In the height controls, inspect the bound layout, lower and upper values and requested override or profile points.",
-      "Review the affected layers in a supported slicer. Compare layers below, inside and above the band."
+      "On FitCoupon choose Body1 → Part print settings. Set Settings scope to Print-Z settings ranges. Use Setup → Create print height range.",
+      "In Band leave Object bottom selected. Enter 2 mm in Depth from top. See the endpoints change to 6 and 8 mm. Choose Walls to change a request. Discard leaves the part as it was.",
+      "Object bottom counts up from the whole printable group. Build plate starts at plate zero. If the layout changes, review the binding. Check layers below and inside the band in a supported slicer."
     ],
-    "fix": "After a rotation, recheck the height binding. Model coordinates and build direction can differ.",
-    "change": "If you turn the object on its side, will this band still reach the same feature?",
+    "fix": "If the ends cross, lower the minimum. If copies have different tops, use a shared interval or change the layout. Orbit only changes the view.",
+    "change": "Could the same 6 to 8 mm band cover the top 2 mm of a wheel standing 4 mm tall?",
     "art": "band",
-    "answer": "Possibly not. Inspect the feature in the new build direction and adjust the band in that layout."
+    "answer": "That band misses the wheel. Count down two from four to get 2 to 4 mm. Check the toolpaths before drawing conclusions about the print."
   },
   {
     "id": "print_presets",

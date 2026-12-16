@@ -17,6 +17,7 @@ pub(crate) enum Field {
     Coordinate,
     Min,
     Max,
+    TopDepth,
     Speed(usize),
     Point,
     PointZ,
@@ -172,6 +173,7 @@ pub(super) fn field_key(field: Field) -> &'static str {
         Field::Coordinate => "height_coordinate",
         Field::Min => "height_min",
         Field::Max => "height_max",
+        Field::TopDepth => "height_top_depth",
         Field::Speed(0) => "height_outer_speed",
         Field::Speed(1) => "height_inner_speed",
         Field::Speed(_) => "height_infill_speed",
@@ -206,7 +208,7 @@ pub(super) fn choices(state: &State, field: Field) -> Option<Vec<ChoiceOption>> 
             .collect(),
         Field::Enabled => vec![option("true", "Enabled"), option("false", "Disabled")],
         Field::Coordinate => vec![
-            option("object_bottom", "Object bottom - whole printable group"),
+            option("object_bottom", "Object bottom · whole group"),
             option("build_plate", "Build plate Z"),
         ],
         Field::Layout => std::iter::once(option("", "Assembled source layout"))
@@ -263,6 +265,141 @@ pub(super) fn choices(state: &State, field: Field) -> Option<Vec<ChoiceOption>> 
 fn speed_key(i: usize) -> &'static str {
     ["outer_wall_mm_s", "inner_wall_mm_s", "infill_mm_s"][i.min(2)]
 }
+// Endpoints must work for every occurrence. A common upper limit is
+// only the top of every copy when their tops coincide in this frame.
+#[derive(Clone, Copy)]
+struct Limits {
+    floor: f64,
+    ceiling: f64,
+    shared_top: bool,
+}
+
+fn limits(state: &State) -> Option<Limits> {
+    state.loaded_revision?;
+    let draft = state.height_editor.draft.as_ref()?;
+    let binding = &draft["binding"];
+    if state.height_editor.profile || binding != &state.height_editor.context["binding"] {
+        return None;
+    }
+    let plate = draft["coordinate"] == "build_plate";
+    let mut floor = 0.0_f64;
+    let mut ceiling = f64::INFINITY;
+    let mut highest = f64::NEG_INFINITY;
+    for group in binding["groups"].as_array()? {
+        let bottom = group["min_z_mm"].as_f64()?;
+        let top = group["max_z_mm"].as_f64()? - if plate { 0. } else { bottom };
+        if plate {
+            floor = floor.max(bottom);
+        }
+        ceiling = ceiling.min(top);
+        highest = highest.max(top);
+    }
+    ceiling.is_finite().then_some(Limits {
+        floor,
+        ceiling,
+        shared_top: highest - ceiling < 1e-7,
+    })
+}
+
+pub(super) fn guide(state: &State) -> String {
+    use super::measure::gate_number as n;
+    let editor = &state.height_editor;
+    if editor.context["binding_error"].is_string() {
+        return "Check the layout and visible copies.".into();
+    }
+    let Some(draft) = &editor.draft else {
+        return "Use Setup to create or select a request.".into();
+    };
+    if draft["binding"] != editor.context["binding"] {
+        return "Layout changed. Review the binding.".into();
+    }
+    if editor.profile {
+        return if state.errors.is_empty() {
+            "Sample Z starts at the group bottom."
+        } else {
+            "Check the sample position and height."
+        }
+        .into();
+    }
+    let Some(bounds) = limits(state) else {
+        return "Wait for the print layout.".into();
+    };
+    let Limits {
+        floor,
+        ceiling,
+        shared_top,
+    } = bounds;
+    if ceiling <= floor {
+        return "No shared height. Try Object bottom.".into();
+    }
+    if state.errors.contains_key(field_key(Field::TopDepth)) {
+        return format!(
+            "Depth must be over 0 and at most {} mm.",
+            n(ceiling - floor)
+        );
+    }
+    if !state.errors.is_empty() {
+        return "Correct the marked value or Discard.".into();
+    }
+    if state.error.is_some() {
+        return "Saved request changed. Discard to reload.".into();
+    }
+    let (Some(start), Some(end)) = (draft["min_z_mm"].as_f64(), draft["max_z_mm"].as_f64()) else {
+        return "Check both ends of the band.".into();
+    };
+    if start >= end {
+        return "Start below the end of the band.".into();
+    }
+    if start < floor || end > ceiling {
+        return format!("Keep both ends in {}–{} mm.", n(floor), n(ceiling));
+    }
+    if draft["enabled"] != true {
+        return "Disabled. Enable to request this band.".into();
+    }
+    if !shared_top {
+        return format!("Tops differ. Shared {}–{} mm.", n(floor), n(ceiling));
+    }
+    let origin = if draft["coordinate"] == "build_plate" {
+        "plate"
+    } else {
+        "base"
+    };
+    if (end - ceiling).abs() < 1e-7 {
+        format!(
+            "Top {} mm · {}–{} from {origin}",
+            n(end - start),
+            n(start),
+            n(end)
+        )
+    } else {
+        format!(
+            "{}–{} mm · {} mm below top",
+            n(start),
+            n(end),
+            n(ceiling - end)
+        )
+    }
+}
+
+pub(super) fn inherit_speeds(state: &mut State) -> Result<(), String> {
+    let editor = &mut state.height_editor;
+    if editor.profile {
+        return Err("Layer profiles have no inherited schedule".into());
+    }
+    let draft = editor
+        .draft
+        .as_mut()
+        .ok_or("Create or select a height range first")?;
+    for i in 0..3 {
+        let speed = &mut draft["speeds"][speed_key(i)];
+        editor.changed |= !speed.is_null();
+        *speed = Value::Null;
+        state.errors.remove(field_key(Field::Speed(i)));
+    }
+    editor.review = None;
+    Ok(())
+}
+
 pub(super) fn text(state: &State, field: Field) -> String {
     if let Some((text, _)) = state.errors.get(field_key(field)) {
         return text.clone();
@@ -283,6 +420,27 @@ pub(super) fn text(state: &State, field: Field) -> String {
         Field::Coordinate => &v["coordinate"],
         Field::Min => &v["min_z_mm"],
         Field::Max => &v["max_z_mm"],
+        Field::TopDepth => {
+            if let (Some(span), Some(lo), Some(hi)) = (
+                limits(state),
+                v["min_z_mm"].as_f64(),
+                v["max_z_mm"].as_f64(),
+            ) {
+                if span.shared_top
+                    && lo >= span.floor
+                    && lo < hi
+                    && (hi - span.ceiling).abs() < 1e-7
+                    && ![Field::Min, Field::Max]
+                        .iter()
+                        .any(|f| state.errors.contains_key(field_key(*f)))
+                {
+                    return MeasurementInput::new(DimensionKind::Length, hi - lo, state.units)
+                        .text()
+                        .into();
+                }
+            }
+            return String::new();
+        }
         Field::Speed(i) => &v["speeds"][speed_key(i)],
         Field::PointZ => &v["points"][state.height_editor.point]["z_mm"],
         Field::PointHeight => &v["points"][state.height_editor.point]["height_mm"],
@@ -362,6 +520,17 @@ pub(super) fn edit(state: &mut State, field: Field, text: &str) -> Result<Value,
             Field::Coordinate => candidate["coordinate"] = json!(text),
             Field::Min => candidate["min_z_mm"] = json!(measurement(text, units)?),
             Field::Max => candidate["max_z_mm"] = json!(measurement(text, units)?),
+            Field::TopDepth => {
+                let span = limits(state)
+                    .filter(|span| span.shared_top)
+                    .ok_or("Check the layout and the top of each copy")?;
+                let depth = measurement(text, units)?;
+                if depth <= 0. || depth > span.ceiling - span.floor {
+                    return Err("The depth must be positive and fit inside every group".into());
+                }
+                candidate["min_z_mm"] = json!(span.ceiling - depth);
+                candidate["max_z_mm"] = json!(span.ceiling);
+            }
             Field::Speed(i) => {
                 let value = if text.trim().is_empty() {
                     Value::Null
@@ -394,6 +563,12 @@ pub(super) fn edit(state: &mut State, field: Field, text: &str) -> Result<Value,
             .errors
             .insert(field_key(field), (text.into(), error.clone()));
         return Ok(json!({"valid":false,"error":error}));
+    }
+    if field == Field::TopDepth {
+        state.errors.remove(field_key(Field::Min));
+        state.errors.remove(field_key(Field::Max));
+    } else if matches!(field, Field::Coordinate | Field::Min | Field::Max) {
+        state.errors.remove(field_key(Field::TopDepth));
     }
     state.height_editor.draft = Some(candidate);
     state.height_editor.changed = true;
@@ -864,6 +1039,7 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
     } else {
         rows.extend([
             field_row("Height range coordinate", Field::Coordinate),
+            field_row("Depth from top", Field::TopDepth),
             field_row("Height range minimum Z", Field::Min),
             field_row("Height range maximum Z", Field::Max),
             field_row("Requested outer wall speed (mm/s)", Field::Speed(0)),
@@ -1071,7 +1247,7 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
         if matches!(
             field,
             Some(super::Field::Height(
-                Field::Min | Field::Max | Field::PointZ | Field::PointHeight
+                Field::Min | Field::Max | Field::PointZ | Field::PointHeight | Field::TopDepth
             ))
         ) {
             let unit = match state.units {
@@ -1105,6 +1281,21 @@ pub(super) fn disabled(
                 command,
                 Some(super::Command::Height(_) | super::Command::Apply | super::Command::Inherit)
             );
+    }
+    if !state.height_editor.profile && command == Some(super::Command::Apply) {
+        let Some(span) = limits(state) else {
+            return true;
+        };
+        let Some(draft) = state.height_editor.draft.as_ref() else {
+            return true;
+        };
+        return match (draft["min_z_mm"].as_f64(), draft["max_z_mm"].as_f64()) {
+            (Some(lo), Some(hi)) => lo >= hi || lo < span.floor || hi > span.ceiling,
+            _ => true,
+        };
+    }
+    if field == Some(super::Field::Height(Field::TopDepth)) {
+        return !limits(state).is_some_and(|span| span.shared_top && span.ceiling > span.floor);
     }
     if state.height_editor.profile && matches!(command, Some(super::Command::Inherit)) {
         return true;
