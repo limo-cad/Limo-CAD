@@ -9,15 +9,115 @@ pub(super) struct Post {
     checked: bool,
 }
 
-pub(in super::super::super) struct Margin {
-    rim: DVec3,
+#[derive(Clone, Copy)]
+pub(crate) struct Margin {
+    pub(crate) rim: DVec3,
+    pub(crate) axis: DVec3,
+    pub(crate) pin: f64,
+    pub(crate) centered: f64,
+    pub(crate) offset: f64,
+    pub(crate) near: f64,
+    pub(crate) tight: f64,
+    pub(crate) loose: f64,
+}
+
+// Carry a checked proposal, not an edge id, through a private rebuild.
+// New edges can receive unrelated ids after an upstream edit.
+#[derive(Clone, Copy)]
+pub(crate) struct PostGoal {
+    body: BodyId,
+    occurrence: Option<u64>,
+    center: DVec3,
     axis: DVec3,
-    pin: f64,
-    pub(in super::super::super) centered: f64,
-    pub(in super::super::super) offset: f64,
-    pub(in super::super::super) near: f64,
-    pub(in super::super::super) tight: f64,
-    pub(in super::super::super) loose: f64,
+    sizes: [Option<f64>; 3],
+}
+pub(crate) fn post_goal(world: &World, receipt: &workspace::DocumentReceipt) -> Option<PostGoal> {
+    if !history::tracing(world) {
+        return None;
+    }
+    let state = for_annie(world, receipt)?;
+    let [pick] = state.selections.as_slice() else {
+        return None;
+    };
+    let study = state.fit.as_ref()?;
+    let m = study.post_margin()?;
+    Some(PostGoal {
+        body: pick.body_id,
+        occurrence: pick.occurrence_id,
+        center: m.rim,
+        axis: m.axis,
+        sizes: study.inputs(),
+    })
+}
+
+impl PostGoal {
+    pub(crate) fn recheck(
+        self,
+        frame: &native_viewport::ViewportModel,
+        original: bool,
+    ) -> Option<Margin> {
+        let scene = &frame.document.scene;
+        let body = scene.bodies.iter().find(|b| b.id == self.body)?;
+        // Only a unique cylindrical wall is unambiguous without stable naming.
+        if !scene.errors.is_empty()
+            || !body.display_warnings.is_empty()
+            || body.faces.iter().filter(|f| f.cylinder.is_some()).count() != 1
+        {
+            return None;
+        }
+        let (translation, rotation) = if let Some(id) = self.occurrence {
+            let pose = frame
+                .instance_body_poses
+                .iter()
+                .find(|p| p.body_id == self.body && p.occurrence_id.0 == id && p.visible)?;
+            (pose.translation, pose.rotation)
+        } else {
+            if !frame.instance_body_poses.is_empty() {
+                return None;
+            }
+            frame
+                .body_poses
+                .iter()
+                .find(|p| p.body_id == self.body)
+                .map(|p| (p.translation, p.rotation))
+                .unwrap_or(([0.; 3], [0., 0., 0., 1.]))
+        };
+        let spin = DQuat::from_array(rotation).normalize();
+        let offset = DVec3::from_array(translation);
+        let mut candidates = body.edges.iter().filter_map(|e| {
+            let c = e
+                .circle
+                .filter(|c| c.closed && c.radius.is_finite() && c.radius > 0.)?;
+            let n = spin * DVec3::new(c.normal.x, c.normal.y, c.normal.z).try_normalize()?;
+            let p = offset + spin * DVec3::new(c.center.x, c.center.y, c.center.z);
+            if !p.is_finite()
+                || !n.is_finite()
+                || n.cross(DVec3::Z).length() >= 1e-10
+                || !matches!(channel(body, e), Some(Channel::Exit(_)))
+            {
+                return None;
+            }
+            Some((p, 2. * c.radius))
+        });
+        let (a, d) = candidates.next()?;
+        let (b, r) = candidates.next()?;
+        if candidates.next().is_some()
+            || (r - d).abs() > 1e-6
+            || (a.x - b.x).hypot(a.y - b.y) > 1e-6
+        {
+            return None;
+        }
+        let rim = if (a.z - self.center.z).abs() <= (b.z - self.center.z).abs() {
+            a
+        } else {
+            b
+        };
+        if original && rim.distance(self.center) > 1e-6 {
+            return None;
+        }
+        let gaps = Gaps::for_hole(d, self.sizes).ok()?;
+        Some(Margin::at(rim, self.axis.x, self.axis.y, &gaps))
+    }
 }
 
 fn coordinate(text: &str) -> Option<f64> {
@@ -35,6 +135,18 @@ impl Study {
         let [Some(x), Some(y)] = self.post.fields.each_ref().map(|s| coordinate(s)) else {
             return Err("Give the post’s X and Y in mm from the model origin. Use a minus sign for the other side.");
         };
+        Ok(Margin::at(rim, x, y, &gaps))
+    }
+    pub(in super::super) fn post_margin(&self) -> Option<Margin> {
+        if !self.post.open || !self.post.checked {
+            return None;
+        }
+        self.trial().ok()
+    }
+}
+
+impl Margin {
+    fn at(rim: DVec3, x: f64, y: f64, gaps: &Gaps) -> Self {
         let axis = DVec3::new(x, y, rim.z);
         let offset = (x - rim.x).hypot(y - rim.y);
         // Allow for cancellation at the size of the coordinates, not the
@@ -54,7 +166,7 @@ impl Study {
                 m
             }
         };
-        Ok(Margin {
+        Self {
             rim,
             axis,
             pin: gaps.nominal.pin,
@@ -63,21 +175,9 @@ impl Study {
             near: margin(&gaps.nominal),
             tight: margin(&gaps.small),
             loose: margin(&gaps.large),
-        })
-    }
-    pub(in super::super) fn post_margin(&self) -> Option<Margin> {
-        if !self.post.open || !self.post.checked {
-            return None;
         }
-        self.trial().ok()
     }
-}
-
-impl Margin {
-    pub(in super::super) fn draw(
-        &self,
-        line: &mut impl FnMut(Vec3, Vec3, [f32; 4], Option<String>),
-    ) {
+    pub(crate) fn draw(&self, line: &mut impl FnMut(Vec3, Vec3, [f32; 4], Option<String>)) {
         // The OCCT report already includes the selected occurrence's pose.
         let ink = [1., 0.19, 0.67, 1.];
         let point = |i: usize| {

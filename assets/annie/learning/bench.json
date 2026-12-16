@@ -338,6 +338,41 @@
       "observation": "Try rebuild checks a copy up to your history marker.",
       "action": "Close this answer. Change one field and click Try rebuild before pressing Enter."
     },
+    "edit_post_short": {
+      "title": "Where does it catch?",
+      "observation": "At the nearest side, the post extends {margin} mm past the trial opening.",
+      "action": "Switch between the solids. Which way would you move just the hole?"
+    },
+    "edit_post_touch": {
+      "title": "Is touching enough?",
+      "observation": "The trial post just touches the rim. A little extra material here could stop it.",
+      "action": "What might change if the hole came out smaller?"
+    },
+    "edit_post_space": {
+      "title": "Which side has less?",
+      "observation": "The tightest place around this trial post has {margin} mm free at the sizes you entered.",
+      "action": "Would you spend that space on a thicker post or keep it for variation?"
+    },
+    "edit_post_offset": {
+      "title": "What moved?",
+      "observation": "I held your post still. Its distance from the hole center went from {from} to {to} mm after the later steps.",
+      "action": "Point to the pink center. Does the rim come closer or move away?"
+    },
+    "edit_post_limit": {
+      "title": "Try the tight pair",
+      "observation": "With the smallest hole and biggest pin the post reaches or crosses the rim.",
+      "action": "Can you change the offset enough? Check how much space there is with the centers together."
+    },
+    "edit_post_test": {
+      "title": "One more check",
+      "observation": "The post is a drawing here. The distance between real solids answers a different question.",
+      "action": "Check both on a copy. What else might block the post on its way in?"
+    },
+    "edit_post_unknown": {
+      "title": "Which hole now?",
+      "observation": "I can’t follow one straight through hole into this copy.",
+      "action": "Check both ends in Measure on a saved copy. Pick the rim you want and check the post again."
+    },
     "edit_miss": {
       "title": "Where did the cut go?",
       "observation": "I found no loss of material at this step. The hole may be off the part, in empty space or pointing away.",
@@ -2285,6 +2320,11 @@
     }
   },
   "cues": {
+    "edit_post_short": "curious",
+    "edit_post_touch": "question",
+    "edit_post_space": "encourage",
+    "edit_post_offset": "curious",
+    "edit_post_unknown": "rest",
     "need_pads": "question",
     "opposite_pads": "curious",
     "step_ask": "question",

@@ -36,15 +36,9 @@ pub(crate) fn hole_position_help() -> NativeCommand {
     )))
 }
 
-pub(crate) fn edit_help(passage: bool, levels: bool) -> NativeCommand {
+pub(crate) fn edit_help(guide: &'static str) -> NativeCommand {
     NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
-        if passage {
-            "through_cut"
-        } else if levels {
-            "face_levels"
-        } else {
-            "try_rebuild"
-        },
+        guide,
     )))
 }
 
