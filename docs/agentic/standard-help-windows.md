@@ -246,6 +246,18 @@ Open a copy of [the fitting sample](../../examples/annie/print-fit.limo). Choose
 
 Open the book on the orientation dial, or use **Find a tool → Orbit, pan, zoom and fit**. The three bars use imaginary 10 mm sticks placed along the global axes. My view projects them onto a flat drawing at your camera angle. **Try Top** and **Try Front** change only the chart. **My view** returns to the current projection. In Top, X and Y measure 10 mm and Z vanishes. In Front, Y vanishes. Isometric shortens all three equally to about 8.16 mm. These numbers do not describe a selected edge. Close the book, choose a view and measure the edge itself.
 
+## Which hole travels farther?
+
+Use **Find a tool → Measure travel around a pivot** for an illustration. With Annie off, open a copy of [BellCrank](../../examples/annie/frames/BellCrank.limo). The model has three through holes. In Top, call the elbow P, the right end A and the upper end B.
+
+1. In **Measure → Pick → Circular rims**, take P first. Click the straight bottom edge. The first rim should stay selected. Try B at its rightmost point. With **Edges**, a narrow seam seen end on can give a minimum alone. Circular rims excludes it. Read 12.500 mm between centers and 9.500 mm between the nearest edges.
+2. Click B again to release it. Move Measure left by its heading and pick A. Expect a 25 mm center distance. Choose **Turn** and pick B as the third mark. The pivot is 1, A is 2 and B is 3. A repeated rim cannot replace the third mark.
+3. Choose a flag position before pressing **90°**. Both marks turn through the same angle. The arcs measure 39.270 and 19.635 mm. The straight chords are shorter. **Reverse** changes the stops but preserves these lengths. This preview leaves the part in place and assumes nothing blocks the arm.
+4. Choose **Pivot** to hold A. Now B is farther away than P. Keep advancing by **+30°** to 360°. The chords return to zero. The paths remain 157.080 and 175.620 mm. **Back** returns to the original pair. A manual camera change takes precedence.
+5. Optionally enable Annie and move Turn right. Open **Ask here** to compare the paths or ask what might collide. Changing the pivot retires the answer. No result here proves joint clearance or earns independent practice credit.
+
+On [Link25](../../examples/annie/frames/Link25.limo), swap the fixed hole and repeat the same angle. There is only one moving center. Its radius stays 25 mm whichever hole is fixed. Where would a third hole go to double that travel?
+
 ## Will a straight link reach?
 
 On a copy of [StepStand](../../examples/annie/StepStand.limo), choose Top → Measure → Vertices. At the bottom of the image, pick the two inside corners across the gap. Plan shows their global XY span, 4 mm. Link turns to see both ends at once. It takes 5 mm between dots to span 4 mm and rise 3 mm. A 4 mm link would be short. A 5 mm link still needs a separate clearance check. A missed click keeps both picks. Click an unwanted corner again to drop it. Back restores the view. Turning the camera yourself ends the comparison.

@@ -1522,6 +1522,10 @@ pub(super) struct FitAdvice {
 
 fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
     match question {
+        measure::FitQuestion::Turn(t) => FitAdvice {
+            labels: ["My turn", "Arc or chord?", "Will it hit anything?"],
+            cards: turn_advice(t),
+        },
         measure::FitQuestion::Swaps(table) => FitAdvice {
             labels: [
                 if table.prediction.is_some() {
@@ -1543,6 +1547,41 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             cards: insertion(d),
         },
     }
+}
+
+fn turn_advice(t: measure::Travel) -> [Response; 3] {
+    let mut vars = vec![
+        ("{pivot}", t.pivot.to_string()),
+        ("{mark}", t.moving.to_string()),
+        ("{angle}", t.degrees.to_string()),
+        ("{arm}", measure::gate_number(t.radius)),
+        ("{arc}", measure::gate_number(t.arc)),
+        ("{chord}", measure::gate_number(t.chord)),
+    ];
+    let first = if let Some((other, radius, arc)) = t.second {
+        vars.extend([
+            ("{other}", other.to_string()),
+            ("{arm2}", measure::gate_number(radius)),
+            ("{arc2}", measure::gate_number(arc)),
+        ]);
+        if t.degrees == 0 {
+            "pivot_guess"
+        } else if (radius - t.radius).abs() <= 1e-7 {
+            "pivot_equal"
+        } else {
+            "pivot_compare"
+        }
+    } else if t.degrees == 0 {
+        "pivot_pair"
+    } else {
+        "pivot_one"
+    };
+    let path = match t.degrees {
+        0 => "pivot_start",
+        360 => "pivot_return",
+        _ => "pivot_chord",
+    };
+    [first, path, "pivot_scope"].map(|k| card(k, None, &vars))
 }
 
 fn gate_advice(pass: measure::Pass) -> [Response; 3] {

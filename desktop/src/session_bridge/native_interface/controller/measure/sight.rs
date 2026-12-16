@@ -12,6 +12,7 @@ pub(crate) enum View {
     Profile,
     TryLip,
     MatchRise,
+    Turn,
 }
 
 /// A triangle in the picked occurrence, independent of the XYZ readout
@@ -303,6 +304,14 @@ pub(super) fn change(
                 let (camera, step) = step_camera(world, state, before, view)
                     .ok_or("Measure two staggered, parallel pad tops on one part")?;
                 (camera, Some(step))
+            }
+            View::Turn => {
+                let turn = state.turn.ok_or("Pick two rims first.")?;
+                (
+                    turn.camera(world, state, before)
+                        .ok_or("Pick the two visible rims again.")?,
+                    None,
+                )
             }
             View::Square | View::Tilt => {
                 if !offered(world, state) {

@@ -25,6 +25,7 @@ pub(super) struct Turn {
 
 pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
     let state = world.resource::<State>();
+    let start = state.turn.is_some_and(|t| t.degrees == 0);
     let mut turn = state.turn;
     match (action, &mut turn) {
         (Action::Open, None) if state.filter == "rim" && fit::pair_candidate(state) => {
@@ -53,10 +54,27 @@ pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
         (Action::Back, Some(_)) => turn = None,
         _ => return Err("Pick two circular rims first.".into()),
     }
+    let owner = state.owner.clone().ok_or("Open Measure first.")?;
+    if start && matches!(action, Action::Step | Action::Quarter) {
+        sight::change(world, &owner, Some(sight::View::Turn))?;
+    } else if matches!(action, Action::Back | Action::Pivot | Action::Reset) {
+        restore(world, &owner)?;
+    }
     let mut state = world.resource_mut::<State>();
     state.turn = turn;
     state.message.clear();
     state.generation = state.generation.saturating_add(1);
+    Ok(())
+}
+
+pub(super) fn restore(world: &mut World, owner: &DocumentContext) -> Result<(), String> {
+    if world
+        .resource::<State>()
+        .angle
+        .is_some_and(|a| a.view == sight::View::Turn && a.current(world))
+    {
+        sight::change(world, owner, None)?;
+    }
     Ok(())
 }
 
@@ -65,6 +83,11 @@ pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
 pub(super) fn add(world: &mut World, pick: Option<MeasurementSelection>) {
     let state = world.resource::<State>();
     let Some(mut t) = state.turn else { return };
+    if t.pivot == 2 {
+        world.resource_mut::<State>().message =
+            "Hole 3 is fixed. Choose Pivot before replacing it.".into();
+        return;
+    }
     let point = pick.and_then(|other| {
         let [a, b] = state.selections.as_slice() else {
             return None;
@@ -86,7 +109,76 @@ pub(super) fn add(world: &mut World, pick: Option<MeasurementSelection>) {
     state.generation = state.generation.saturating_add(1);
 }
 
+pub(in super::super) struct Travel {
+    pub pivot: usize,
+    pub degrees: u16,
+    pub moving: usize,
+    pub radius: f64,
+    pub arc: f64,
+    pub chord: f64,
+    pub second: Option<(usize, f64, f64)>,
+}
+
 impl Turn {
+    fn lengths(self, i: usize) -> [f64; 3] {
+        let radius = self.centers[i].distance(self.centers[self.pivot]);
+        let angle = self.radians();
+        let chord = if self.degrees == 360 {
+            0.
+        } else {
+            2. * radius * (angle * 0.5).sin()
+        };
+        [radius, radius * angle, chord]
+    }
+
+    pub(super) fn travel(self) -> Travel {
+        let i = usize::from(self.pivot == 0);
+        let [radius, arc, chord] = self.lengths(i);
+        Travel {
+            pivot: self.pivot + 1,
+            degrees: self.degrees,
+            moving: i + 1,
+            radius,
+            arc,
+            chord,
+            second: self.moving().nth(1).map(|j| {
+                let [r, a, _] = self.lengths(j);
+                (j + 1, r, a)
+            }),
+        }
+    }
+    // Keep the complete orbit clear of the dial and bottom navigation.
+    // Use the picked occurrence's normal and preserve the viewer's side.
+    pub(super) fn camera(
+        self,
+        world: &World,
+        state: &State,
+        original: native_viewport::ViewportCamera,
+    ) -> Option<native_viewport::ViewportCamera> {
+        let pick = state.selections.first()?;
+        let square = sight::pick_camera(world, pick, original, false)?;
+        let pose =
+            native_viewport::interface_body_transform(world, pick.body_id.0, pick.occurrence_id);
+        let center = pose.transform_point(self.centers[self.pivot].as_vec3());
+        let normal = (Vec3::from_array(square.position) - Vec3::from_array(square.target))
+            .try_normalize()?;
+        let right = Vec3::from_array(square.up).cross(normal);
+        let radius = self
+            .moving()
+            .map(|i| self.lengths(i)[0] as f32)
+            .fold(0., f32::max);
+        let target = center + right * radius * 0.95;
+        let distance = 1.95 * radius / (original.vertical_fov_degrees.to_radians() * 0.5).tan();
+        if !target.is_finite() || !distance.is_finite() || distance <= 0. {
+            return None;
+        }
+        Some(native_viewport::ViewportCamera {
+            position: (target + normal * distance).to_array(),
+            target: target.to_array(),
+            ..square
+        })
+    }
+
     fn radians(self) -> f64 {
         f64::from(self.degrees).to_radians()
     }
@@ -106,7 +198,12 @@ impl Turn {
         };
         let start = at(pivot);
         let fixed = [1., 0.69, 0.09, 1.];
-        line(start, start, fixed, Some(format!("Fix {}", self.pivot + 1)));
+        line(
+            start,
+            start,
+            fixed,
+            Some(format!("Pivot {}", self.pivot + 1)),
+        );
         for (index, i) in self.moving().enumerate() {
             let ink = if index == 0 {
                 [0., 0.63, 1., 1.]
@@ -122,6 +219,18 @@ impl Turn {
                 let to = at(pivot + DQuat::from_axis_angle(self.axis, theta) * arm);
                 line(from, to, ink, None);
                 from = to;
+            }
+            if (1..360).contains(&self.degrees) {
+                let origin = at(self.centers[i]);
+                for k in 0..12 {
+                    let u = k as f32 / 12.;
+                    line(
+                        origin.lerp(from, u),
+                        origin.lerp(from, u + 1. / 24.),
+                        ink,
+                        None,
+                    );
+                }
             }
             line(start, from, ink, None);
             line(from, from, ink, Some((i + 1).to_string()));
@@ -189,7 +298,6 @@ pub(super) fn paint(
     }
     for (idx, i) in t.moving().enumerate() {
         let row = 2. + idx as f32;
-        let radius = t.centers[i].distance(t.centers[t.pivot]);
         label(
             &format!("turn-id-{i}"),
             &(i + 1).to_string(),
@@ -198,13 +306,7 @@ pub(super) fn paint(
             20.,
             gap,
         );
-        let angle = t.radians();
-        let chord = if t.degrees == 360 {
-            0.
-        } else {
-            2. * radius * (angle * 0.5).sin()
-        };
-        for (k, v) in [radius, radius * angle, chord].into_iter().enumerate() {
+        for (k, v) in t.lengths(i).into_iter().enumerate() {
             label(
                 &format!("turn-{i}-{k}"),
                 &value(v),
@@ -224,7 +326,7 @@ pub(super) fn paint(
     } else if t.degrees == 360 {
         "Back at the start. How far did each center go?"
     } else {
-        "Arc follows the turn. Chord goes straight across."
+        "Follow the arc. The dashed chord goes straight across."
     };
     label(
         "turn-hint",
@@ -234,6 +336,35 @@ pub(super) fn paint(
         w - 20.,
         foot - y - 42. - 4. * gap,
     );
+    // Tie the numbered readings to the trails, even when the two markers
+    // coincide. Preserve the numbered labels for non-color identification.
+    for (idx, i) in t.moving().enumerate() {
+        let row = 2. + idx as f32;
+        let color = if idx == 0 {
+            Color::srgb(0., 0.63, 1.)
+        } else {
+            Color::srgb(1., 0.19, 0.59)
+        };
+        state.widgets.panel(
+            world,
+            camera,
+            &format!("turn-ink-{i}"),
+            chrome::rect(x + 5., y + 43. + row * gap, 2.5, 11.),
+            color,
+            MEASURE_CONTENT,
+        );
+    }
+    if h >= 324. && state.panel_left() && annie_cloud::enabled(world) {
+        state.widgets.text(
+            world,
+            camera,
+            "turn-here",
+            chrome::rect(x + 10., foot - 39., w - 20., 36.),
+            "Move Turn right to ask Annie.",
+            if compact { 11. } else { 13. },
+            MEASURE_CONTENT,
+        );
+    }
     let col = (w - 28.) / 3.;
     for (act, label, caption, dx, dy, bw) in [
         (
