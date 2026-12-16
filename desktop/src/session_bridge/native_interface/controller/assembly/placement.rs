@@ -6,6 +6,7 @@ use limo_cad_sketch::InstanceBodyPoseDto;
 
 pub(super) struct Trial {
     pub(super) definition: bool,
+    pub(super) reveal: bool,
     pub(super) result: Result<Change, String>,
 }
 
@@ -22,6 +23,9 @@ pub(super) struct Row {
     pub(super) visible: bool,
     delta: DVec3,
     angle: f64,
+    start: InstanceBodyPoseDto,
+    target: InstanceBodyPoseDto,
+    lines: std::sync::OnceLock<Option<Arc<Vec<native_viewport::ViewportMeasurementLine>>>>,
 }
 
 fn number(value: f64) -> String {
@@ -53,8 +57,72 @@ impl Row {
             visible: start.visible,
             delta: DVec3::from_array(end.translation) - DVec3::from_array(start.translation),
             angle,
+            start: *start,
+            target: *end,
+            lines: default(),
         }
     }
+
+    // Keep the true part visible and pickable. Show the trial edges of
+    // the copy being read, including openings. Never draw a hidden copy
+    // or put the outline on an exploded or already displaced view.
+    pub(super) fn outline(
+        &self,
+        world: &World,
+    ) -> Option<Arc<Vec<native_viewport::ViewportMeasurementLine>>> {
+        if !self.visible || !self.moves() || feature::panel(world).is_some() || joint::active(world)
+        {
+            return None;
+        }
+        let g = native_viewport::interface_geometry(world);
+        let poses = || {
+            g.instance_body_poses
+                .iter()
+                .filter(|p| p.occurrence_id.0 == self.id)
+        };
+        if !poses().any(|p| p == &self.start)
+            || !poses().all(|p| {
+                p.visible
+                    && native_viewport::interface_visible_occurrences(world, p.body_id.0)
+                        .contains(&Some(self.id))
+            })
+        {
+            return None;
+        }
+        self.lines
+            .get_or_init(|| {
+                let shift = DVec3::from_array(self.target.translation);
+                let turn = DQuat::from_array(self.target.rotation).normalize();
+                let mut lines = Vec::new();
+                for pose in poses() {
+                    let body = g.scene.bodies.iter().find(|b| b.id == pose.body_id)?;
+                    if !body.display_warnings.is_empty() {
+                        return None;
+                    }
+                    for edge in &body.edges {
+                        for pair in edge.points.windows(2) {
+                            // Keep unusually dense imported outlines out of the interactive layer.
+                            if lines.len() == 4096 {
+                                return None;
+                            }
+                            let [a, b] = [&pair[0], &pair[1]]
+                                .map(|p| (shift + turn * DVec3::new(p.x, p.y, p.z)).as_vec3());
+                            if !a.is_finite() || !b.is_finite() {
+                                return None;
+                            }
+                            lines.push(native_viewport::ViewportMeasurementLine {
+                                points: [a.x, a.y, a.z, b.x, b.y, b.z],
+                                color: [1., 0.13, 0.60, 1.],
+                                label: None,
+                            });
+                        }
+                    }
+                }
+                (!lines.is_empty()).then(|| Arc::new(lines))
+            })
+            .clone()
+    }
+
     fn moves(&self) -> bool {
         self.angle >= 1e-8 || self.delta.abs().max_element() >= 1e-8
     }

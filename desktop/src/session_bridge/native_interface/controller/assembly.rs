@@ -94,8 +94,21 @@ impl TransformDraft {
             translation: value
                 .translation
                 .map(|v| MeasurementInput::new(DimensionKind::Length, v, units)),
-            rotation: [x, y, z]
-                .map(|v| MeasurementInput::new(DimensionKind::Angle, v.to_degrees(), units)),
+            rotation: [x, y, z].map(|v| {
+                // A nominal quarter turn can extract as 90.00000000000001.
+                // Preserve the original quaternion until an angle is edited.
+                let degrees = v.to_degrees();
+                let shown = if (degrees - degrees.round()).abs() < 1e-12 {
+                    if degrees.abs() < 1e-12 {
+                        0.
+                    } else {
+                        degrees.round()
+                    }
+                } else {
+                    degrees
+                };
+                MeasurementInput::new(DimensionKind::Angle, shown, units)
+            }),
             exact_rotation: Some(value.rotation),
         }
     }
@@ -238,7 +251,13 @@ impl PlacementReading {
     }
 }
 
-pub(super) fn placement_reading(world: &World) -> Option<PlacementReading> {
+pub(super) fn placing(world: &World) -> bool {
+    world.get_resource::<Browser>().is_some_and(|state| {
+        state.enabled && state.tab == Tab::Structure && state.inspector && state.draft.is_some()
+    })
+}
+
+fn current_trial(world: &World) -> Option<(&Draft, &placement::Trial, &placement::Change)> {
     let state = world.get_resource::<Browser>()?;
     let doc =
         world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
@@ -257,6 +276,18 @@ pub(super) fn placement_reading(world: &World) -> Option<PlacementReading> {
     }
     let trial = draft.trial.as_ref()?;
     let change = trial.result.as_ref().ok()?;
+    Some((draft, trial, change))
+}
+
+pub(super) fn placement_outline(
+    world: &World,
+) -> Option<Arc<Vec<native_viewport::ViewportMeasurementLine>>> {
+    let (_, _, change) = current_trial(world)?;
+    change.rows[change.current].outline(world)
+}
+
+pub(super) fn placement_reading(world: &World) -> Option<PlacementReading> {
+    let (draft, trial, change) = current_trial(world)?;
     let row = &change.rows[change.current];
     Some(PlacementReading {
         origin: trial.definition,
@@ -899,6 +930,7 @@ pub(crate) fn reduce(
                     change.current = (change.current + 1) % change.rows.len();
                 } else {
                     draft.trial = Some(placement::Trial {
+                        reveal: true,
                         definition,
                         result: placement::solve(world, &a, draft, state.units, definition),
                     });

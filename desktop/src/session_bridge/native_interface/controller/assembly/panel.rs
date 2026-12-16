@@ -602,7 +602,7 @@ pub(super) fn paint(
                 }
             }
         }
-        if let Some(draft) = &state.draft {
+        if let Some(draft) = &mut state.draft {
             let o = find(a, draft.occurrence)?;
             let d = a
                 .component_structure
@@ -857,6 +857,16 @@ pub(super) fn paint(
                         Field::None,
                     )?;
                     y += 34.;
+                    if let Some(t) = draft
+                        .trial
+                        .as_mut()
+                        .filter(|t| t.definition == definition && t.reveal)
+                    {
+                        // Only bring the new reading into view once. Scrolling afterwards wins.
+                        let bottom = y + if t.result.is_ok() { 128. } else { 52. };
+                        state.scroll = state.scroll.max(bottom - (p.bottom - p.top));
+                        t.reveal = false;
+                    }
                     let trial = draft
                         .trial
                         .as_ref()
@@ -876,7 +886,7 @@ pub(super) fn paint(
                         let who = if row.same_part { "copy" } else { "other part" };
                         let visibility = if row.visible { "" } else { " · hidden" };
                         let summary = format!(
-                            "Trial · {} moved · {} using this part",
+                            "World · {} moved · {} using this part",
                             change.moved, change.copies
                         );
                         let detail = row.reading();
@@ -905,8 +915,13 @@ pub(super) fn paint(
                             (16., y + 44., width - 32., 36.),
                             11.,
                         );
+                        let mark = if row.outline(p.world).is_some() {
+                            "Trial in pink"
+                        } else {
+                            "Trial"
+                        };
                         let next =
-                            format!("Next · · {} / {}", change.current + 1, change.rows.len());
+                            format!("{mark} · Next {}/{}", change.current + 1, change.rows.len());
                         p.button(
                             (
                                 &format!("{key}-next"),
@@ -925,7 +940,7 @@ pub(super) fn paint(
                         y += 128.;
                     }
                     p.text(&format!("{tag}-hint"),
-                        if matches!(trial,Some(Ok(_))){"World axes · saved assembly to trial. Use Inspect after Apply to check for overlap."}
+                        if matches!(trial,Some(Ok(_))){"Trial only. Check for overlap in Inspect after Apply."}
                         else if definition {"Set the shared origin in the source part. Which copies might move the other way?"}
                         else {"Place this copy in its parent’s axes. Which parts might follow?"},
                         (8.,y,width-16.,40.),10.);
