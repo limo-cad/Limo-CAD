@@ -350,6 +350,8 @@ Use the [loose sheet and card](../output/pdf/find-the-rim-again.pdf) or the edge
 
 **After the attempt.** Try releasing only the far point on a copy. Aim at (60, 30). Look for 30 and 10 mm to the ends, the far point at (72, 30) and the same drilled body. [Flag](../../../../examples/annie/Flag.limo) is one saved result. It shows a position that still permits sliding. To make a permanent 30 mm stop you would need a rule that keeps it there. A movable guide mark has not tested a physical mechanism.
 
+**Turn the job sideways.** Start from a fresh Lime copy. With Index mark open, fix only the lower tip of the vertical pointer. Ask the partner to place the upper end at 50 mm, keeping contact and keeping the pointer upright. Does On edge still mean it can slide? Try it. Check whether the upper tip and its fixed partner have to share X. If the lower end is a real bolt, propose a separate slider. If it is a temporary hold, release it and try again. Compare the two reasons for a refusal on Lime and Plum. Record whether the explanation came before or after reading the message.
+
 Record the first prediction and the evidence that changed it. Keep a demonstration and a coached attempt separate. Count transfer only for an unprompted choice and explanation on the new order before the reveal.
 
 ### B5j

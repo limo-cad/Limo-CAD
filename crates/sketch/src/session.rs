@@ -3284,6 +3284,71 @@ impl SketchSession {
             })
     }
 
+    /// Explain a necessary condition that this particular target violates.
+    /// Inspect the restored sketch, never the solver's unsuccessful iterate.
+    fn refused_move(&self, id: EntityId, target: Vec2) -> String {
+        let point = id.0;
+        let changed = |a: Vec2| a.distance(target) > INCONSISTENT_EPS;
+        for rule in self.sketch.relations_pointing_at(id) {
+            match *rule {
+                Constraint::Fix { entity }
+                    if entity == id && self.sketch.point_position(id).is_some_and(changed) =>
+                {
+                    return format!("Point #{point} is fixed. If it should move, try Constrain → Fix/Unfix on that point in a copy.");
+                }
+                Constraint::OriginCoincident { entity } if entity == id && changed(Vec2::ZERO) => {
+                    return format!("Point #{point} must stay at the sketch origin. Check the origin constraint before moving the rest of the shape.");
+                }
+                Constraint::ReferenceMidpoint {
+                    point: p,
+                    position,
+                    edge,
+                } if p == id && changed(position) => {
+                    let check = self
+                        .projection_bindings()
+                        .iter()
+                        .find(|b| b.edge_id() == edge)
+                        .map(|b| format!("See Edit → Project → References → Review {}.", b.id))
+                        .unwrap_or_else(|| "Check the supporting edge.".into());
+                    return format!(
+                        "Midpoint keeps point #{point} halfway along the edge. {check}"
+                    );
+                }
+                _ => {}
+            }
+        }
+        for (p, other, axis) in self.sketch.fixed_alignments() {
+            if p != id {
+                continue;
+            }
+            let Some(anchor) = self.sketch.point_position(other) else {
+                continue;
+            };
+            let (delta, direction, coordinate) = if axis == "y" {
+                (target.y - anchor.y, "Horizontal", "Y")
+            } else {
+                (target.x - anchor.x, "Vertical", "X")
+            };
+            if delta.abs() > INCONSISTENT_EPS {
+                return format!("{direction} keeps point #{point} at the same {coordinate} as fixed point #{}. Check which end may move.", other.0);
+            }
+        }
+        for rule in self.sketch.relations_pointing_at(id) {
+            if let Constraint::ReferenceOnEdge { point: p, edge } = *rule {
+                if p == id
+                    && self
+                        .sketch
+                        .reference_edge(edge)
+                        .and_then(|e| e.closest_point(target))
+                        .is_some_and(changed)
+                {
+                    return format!("That position is off the edge. Point #{point} must stay on it. Try a shorter pull along the edge.");
+                }
+            }
+        }
+        "The sketch solver could not move this point while preserving its constraints. Try a different position or review the point's constraints.".into()
+    }
+
     /// Rubber-band drag of a point via the solver: the dragged point is
     /// pinned to the cursor, everything else is re-solved each call, so
     /// coincident/shared points and all constraints keep holding (D4.4).
@@ -3345,8 +3410,7 @@ impl SketchSession {
             self.last_good_drag = None;
             self.analysis = Some(solver::analyze(&self.sketch));
             return Err(SessionError::InvalidConstraint(
-                "The sketch solver could not move this point while preserving its constraints. Try a different position or review the point's constraints."
-                    .into(),
+                self.refused_move(point_id, target),
             ));
         } else if let Some(good) = self.last_good_drag.take() {
             self.sketch.restore(good.clone());

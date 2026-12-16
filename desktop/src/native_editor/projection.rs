@@ -601,10 +601,18 @@ pub(super) fn synchronize(
             )?;
             return Ok(());
         }
-        let guide = if reviewed.is_some_and(|r| r.constrained && r.error.is_none()) {
-            "projection_use"
-        } else {
-            "history_projection"
+        let guide = match reviewed {
+            Some(r) if r.constrained && r.error.is_none() => {
+                if r.first_use
+                    .as_ref()
+                    .is_some_and(|usage| usage.aligned_with_fixed.is_some())
+                {
+                    "fixed_partner"
+                } else {
+                    "projection_use"
+                }
+            }
+            _ => "history_projection",
         };
         panel.widgets.button(
             world,

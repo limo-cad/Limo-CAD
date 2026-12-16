@@ -21,6 +21,8 @@ pub struct Guide {
     #[serde(default)]
     pub practice: Option<String>,
     #[serde(default)]
+    pub practice_challenge: bool,
+    #[serde(default)]
     pub related_recipes: Vec<String>,
 }
 
@@ -28,7 +30,12 @@ impl Guide {
     pub fn page(&self) -> Page {
         let [start, action, check] = &self.steps;
         let practice = self.practice.as_deref().map_or_else(String::new, |key| {
-            format!("\n\nPractice {key}\nOpen the matching workshop sheet from this guide. A model button opens a separate copy. Back to guide returns to this step.")
+            let start = if self.practice_challenge {
+                "Start at New problem in the workshop."
+            } else {
+                "Open the matching workshop sheet from this guide."
+            };
+            format!("\n\nPractice {key}\n{start} A model button opens a separate copy. Back to guide returns to this step.")
         });
         Page {
             id: format!("guides.{}", self.id),

@@ -1207,11 +1207,39 @@
     "answer": "The front still shows the same X and Z. The top gives away the smaller Y. Measure between the front and back faces. Check the other part too."
   },
   {
+    "id": "fixed_partner",
+    "practice": "B5k",
+    "practice_challenge": true,
+    "group": "Sketch",
+    "title": "Find the point holding a line",
+    "questions": [
+      "why is this point stuck",
+      "fixed endpoint",
+      "how do I unfix",
+      "horizontal constraint",
+      "vertical constraint",
+      "line won't move",
+      "release the lock",
+      "Fix/Unfix",
+      "keep the bar level"
+    ],
+    "goal": "A stop must go up 10 mm and stay level. Can the other end stay fixed? Decide which requirement to question before changing a rule.",
+    "steps": [
+      "Choose Practice B5k → Kite. Choose Top and Fit. In Browser edit Side stop. Pull the left tip up the edge. Which end resists?",
+      "Choose Edit → Project → References → Review 1. On edge keeps contact. Horizontal makes both heights match. Look for the lock at the far end.",
+      "If that end may move, Cancel Project. Choose Constrain → Fix/Unfix and click the right tip. Pull the left tip up. Check 30 and 10 mm. Undo both edits."
+    ],
+    "fix": "Locked the whole line by mistake? Undo once. Pick the dot, clear of the line. If the far end must stay fixed, keep the original and revisit the design.",
+    "change": "Turn the job sideways. The top of a vertical bar is fixed. Can its bottom slide right on a horizontal rail while the bar stays vertical?",
+    "art": "fixed_partner",
+    "answer": "Both ends must share X. Sliding right moves the top too. If it must stay put, ask whether the bar may tilt or the stop needs its own slider."
+  },
+  {
     "id": "projection_use",
     "practice": "B5k",
     "group": "Sketch",
     "title": "Why a point slides or stays put",
-    "questions": ["point moves along edge", "cannot remove projection", "why is remove disabled", "midpoint constraint", "point won't move", "why did it slide", "project references", "on edge", "stay centered", "fixed endpoint", "how do I unfix", "horizontal constraint", "vertical constraint"],
+    "questions": ["point moves along edge", "cannot remove projection", "why is remove disabled", "midpoint constraint", "point won't move", "why did it slide", "project references", "on edge", "stay centered"],
     "goal": "Two marks look centered. Can a mark slide and still obey its rule? Decide which to use for a center guide.",
     "steps": [
       "Open Lime or Plum in B5k. Choose Top and Fit. Expand Sketches in Browser. Edit Index mark with its pencil. Both start at 46 mm.",

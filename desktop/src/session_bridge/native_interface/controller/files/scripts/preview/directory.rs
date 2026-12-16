@@ -106,6 +106,12 @@ impl Directory {
         }
     }
 
+    pub(super) fn practice_challenge(&self) -> bool {
+        self.guide
+            .and_then(|(id, _)| guides::find(id))
+            .is_some_and(|guide| guide.practice_challenge)
+    }
+
     pub(super) fn practice(&self) -> Option<&'static str> {
         let (id, _) = self.guide?;
         guides::find(id)?.practice.as_deref()
