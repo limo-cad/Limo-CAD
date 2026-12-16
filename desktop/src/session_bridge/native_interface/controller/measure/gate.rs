@@ -3,11 +3,15 @@
 //! This never changes the placement or the camera.
 use super::*;
 use limo_cad_interface::ControlInput;
+#[path = "gate_turn.rs"]
+mod inside;
+pub(super) use inside::Turn as GateTurn;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
     Open,
     Along(usize),
+    Inside(Option<inside::Pose>),
     Roll,
     Set(usize),
     Check,
@@ -18,6 +22,7 @@ pub(crate) enum Action {
 pub(super) struct Gate {
     axis: usize,
     rolled: bool,
+    pose: Option<inside::Pose>,
     fields: [String; 2],
     checked: bool,
 }
@@ -108,6 +113,15 @@ impl Gate {
             "Enter two positive sizes in mm. Try 9 wide and 21 high.".into()
         }
     }
+    pub(super) fn inside(&self) -> bool {
+        self.pose.is_some()
+    }
+    pub(super) fn leave_turn(&mut self) -> bool {
+        self.pose.take().is_some()
+    }
+    pub(super) fn turning(&self, pass: Pass) -> Option<GateTurn> {
+        self.pose.map(|t| t.check(pass))
+    }
     pub(super) fn checked(&self) -> bool {
         self.checked
     }
@@ -132,6 +146,8 @@ pub(super) fn act(
     } else {
         let g = state.gate.as_mut().ok_or("Open Gate first")?;
         match action {
+            Action::Inside(pose) if activate && g.checked => g.pose = pose,
+            _ if g.pose.is_some() => return Err("Go back to change the gate size.".into()),
             Action::Set(i @ 0..=1) => {
                 if let ControlInput::SetValue(value) = input {
                     if g.fields[i] != *value {
@@ -162,6 +178,13 @@ pub(super) fn act(
 pub(super) fn caption(state: &State) -> Option<String> {
     let gate = state.gate.as_ref()?;
     let dims = size(state)?;
+    if let Some(turn) = gate.trial(dims).and_then(|p| gate.turning(p)) {
+        return Some(format!(
+            "Box turning inside gate · Travel {}\n{}",
+            AXES[gate.axis],
+            turn.report()
+        ));
+    }
     let sizes = gate
         .trial(dims)
         .map(|pass| {
@@ -201,11 +224,44 @@ pub(in super::super) fn draw_gate(
     opening: Option<[f64; 2]>,
     z: i32,
 ) {
+    draw_frame(
+        world,
+        widgets,
+        camera,
+        [x, y, inner, space],
+        Frame {
+            body,
+            opening,
+            turn: None,
+        },
+        z,
+    );
+}
+
+struct Frame {
+    body: [f64; 2],
+    opening: Option<[f64; 2]>,
+    turn: Option<GateTurn>,
+}
+
+fn draw_frame(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, y, inner, space]: [f32; 4],
+    Frame {
+        body,
+        opening,
+        turn,
+    }: Frame,
+    z: i32,
+) {
     let theme = native_viewport::ui::theme(world);
     let area = |dx, dy, w, h| chrome::rect(x + dx, y + dy, w, h);
     let [width, height] = opening.unwrap_or(body);
-    let scale = ((inner - 12.) as f64 / width.max(body[0]).max(body[1]))
-        .min((space - 6.) as f64 / height.max(body[1]).max(body[0]));
+    let reach = turn.map_or(body[0].max(body[1]), |t| t.diagonal);
+    let scale =
+        ((inner - 14.) as f64 / width.max(reach)).min((space - 14.) as f64 / height.max(reach));
     let draw = |d: f64| (d * scale) as f32;
     let cx = inner * 0.5;
     let cy = space * 0.5;
@@ -219,6 +275,39 @@ pub(in super::super) fn draw_gate(
         theme.accent,
         z,
     );
+    let angle = turn.map_or(0., |t| t.angle as f32);
+    let rotation = bevy::math::Rot2::radians(angle);
+    if let Some(id) = widgets.entity("gate-shadow") {
+        let transform = bevy::ui::UiTransform::from_rotation(rotation);
+        if world.get::<bevy::ui::UiTransform>(id) != Some(&transform) {
+            world.entity_mut(id).insert(transform);
+        }
+    }
+    if let Some(t) = turn {
+        let tint = if t.room.into_iter().any(|d| d <= RESOLUTION) {
+            theme.ink
+        } else {
+            theme.accent
+        };
+        for (i, signs) in [[1., -1.], [1., 1.], [-1., 1.], [-1., -1.]]
+            .into_iter()
+            .enumerate()
+        {
+            let p = rotation * Vec2::new(signs[0] * bw * 0.5, signs[1] * bh * 0.5);
+            widgets.panel(
+                world,
+                camera,
+                &format!("gate-corner-{i}"),
+                Node {
+                    border_radius: BorderRadius::all(px(3.)),
+                    ..area(cx + p.x - 3., cy + p.y - 3., 6., 6.)
+                },
+                tint,
+                z + 2,
+            );
+        }
+    }
+    let span = turn.map_or(body, |t| t.span);
     if opening.is_some() {
         let rw = draw(width).max(1.);
         let rh = draw(height).max(1.);
@@ -234,7 +323,7 @@ pub(in super::super) fn draw_gate(
         }
         // A subpixel interference can look clear. Mark the two tight
         // sides without exaggerating either of the actual spans.
-        if body[0] + RESOLUTION >= width {
+        if span[0] + RESOLUTION >= width {
             for (i, edge) in [left, left + rw].into_iter().enumerate() {
                 widgets.panel(
                     world,
@@ -246,7 +335,7 @@ pub(in super::super) fn draw_gate(
                 );
             }
         }
-        if body[1] + RESOLUTION >= height {
+        if span[1] + RESOLUTION >= height {
             for (i, edge) in [top, top + rh].into_iter().enumerate() {
                 widgets.panel(
                     world,
@@ -271,6 +360,9 @@ pub(super) fn paint(
     let gate = state.gate.as_ref().ok_or("Open Gate first")?;
     let trial = gate.trial(dims);
     let shown = trial.filter(|_| gate.checked);
+    if let (Some(pass), Some(pose)) = (shown, gate.pose) {
+        return inside::paint(world, camera, state, [x, y, w, h], pass, pose);
+    }
     let [a, b] = gate.axes();
     let widgets = &mut state.widgets;
     let z = MEASURE_CONTENT;
@@ -362,7 +454,25 @@ pub(super) fn paint(
         z,
     );
 
-    let space = (h - 244.).min(200.);
+    let mut space = (h - 244.).min(200.);
+    if shown.is_some() {
+        let caption = "Turn inside";
+        let ctrl =
+            InterfaceControl::button("solid/measure", "Turn the body box inside the opening");
+        let e = widgets.button(
+            world,
+            camera,
+            "gate-turn",
+            ctrl,
+            Some(caption),
+            command(Action::Inside(Some(inside::Pose::Start))),
+            box_at(0., (h - 116.).max(147.), inner),
+            None,
+            z,
+        )?;
+        interface_shell::caption_size(world, e, font);
+        space = space.min(h - 278.);
+    }
     if space >= 40. {
         draw_gate(
             world,

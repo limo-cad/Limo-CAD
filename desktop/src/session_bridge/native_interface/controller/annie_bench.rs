@@ -1570,6 +1570,39 @@ fn fit_advice(question: measure::FitQuestion) -> FitAdvice {
             ],
             cards: swaps(table),
         },
+        measure::FitQuestion::Inside(turn) => {
+            let [w, h] = turn.room;
+            let here = w.min(h);
+            let vars = &[
+                ("{angle}", format!("{:.2}", turn.angle.to_degrees())),
+                ("{gap}", measure::gate_number(here.abs())),
+                ("{diagonal}", measure::gate_number(turn.diagonal)),
+                ("{room}", measure::gate_number(turn.minimum.abs())),
+            ];
+            let position = if here > 1e-6 {
+                "gate_inside_clear"
+            } else if here < -1e-6 {
+                "gate_inside_hit"
+            } else {
+                "gate_inside_touch"
+            };
+            let why = if turn.peak {
+                "gate_inside_limit"
+            } else {
+                "gate_inside_try"
+            };
+            let all = if !turn.peak {
+                "gate_inside_scope"
+            } else if turn.minimum > 1e-6 {
+                "gate_inside_all"
+            } else {
+                "gate_inside_stop"
+            };
+            FitAdvice {
+                labels: ["This angle", "Between?", "Whole turn?"],
+                cards: [position, why, all].map(|key| card(key, None, vars)),
+            }
+        }
         measure::FitQuestion::Gate(pass) => FitAdvice {
             labels: ["This pass", "Roll first?", "What else?"],
             cards: gate_advice(pass),

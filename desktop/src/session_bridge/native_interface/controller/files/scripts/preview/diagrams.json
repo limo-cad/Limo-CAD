@@ -104,6 +104,12 @@
     "result": "M115 90H215M115 83V97M215 83V97M237 89l7 7 13-15",
     "caption": "Gap limits · Shift · Narrow"
   },
+  "measure_inside": {
+    "base": "M23 13h99v99H23ZM191 13h99v99h-99Z",
+    "pick": "M52.50 15.83L119.17 82.50L92.50 109.17L25.83 42.50ZM138 62h33m-9-9 9 9-9 9",
+    "result": "M203.74 27.49L291.27 62.5L277.26 97.51L189.73 62.5ZM189.73 62.5H291.27",
+    "caption": "Halfway clears · Widest crosses both sides"
+  },
   "measure_gate": {
     "base": "M55 10h45v105H55ZM211 10h45v105h-45Z",
     "pick": "M27.5 42.5h100v40h-100ZM142 44q18 0 18 18l-6-7m6 7 7-7",

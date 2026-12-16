@@ -7,6 +7,8 @@ fn guide(state: &State) -> &'static str {
         || state.filter == "rim" && state.fit.is_none() && state.selections.len() != 1
     {
         "measure_turn"
+    } else if state.gate.as_ref().is_some_and(gate::Gate::inside) {
+        "measure_inside"
     } else if gate::size(state).is_some() {
         "measure_gate"
     } else if state.cam.is_some() && cam::eligible(state) {

@@ -194,6 +194,23 @@
     "art": "measure_gap_rule"
   },
   {
+    "id": "measure_inside",
+    "practice": "A2i",
+    "group": "Solid",
+    "title": "Can I turn inside the opening?",
+    "questions": ["turn inside", "rotate in place", "corners catch", "box diagonal", "widest angle", "gate clearance", "will it jam"],
+    "goal": "A rectangular case slides straight through in two poses. Does it clear the opening at every angle between them?",
+    "steps": [
+      "Open FitCoupon in A2i. Select Body1 in the Browser. Choose Measure → Gate. Travel along X. Enter 21 mm for width and height. Choose Check.",
+      "Choose Turn inside. Compare 0°, 45° and 90°. Do all three leave room? Pick Widest. Look at the corners that reach the sides.",
+      "At about 21.8° the box needs 21.54 mm across. Tallest finds the same span at a different angle. Back returns to the sizes. Roll 90° tests turning before entry."
+    ],
+    "fix": "No Turn inside? Choose one body and Check two positive sizes. A box can fail where a rounded part clears. Inspect the actual corners before ruling out the part.",
+    "change": "Try a gate 22 mm wide and 21 high. Widest clears the sides. Will a full quarter turn work? What if the height also changes to 22?",
+    "answer": "The top and bottom still catch. Both sides must exceed the diagonal to leave room. At 22 × 22 there is about 0.46 mm spare in total. Check the approach separately.",
+    "art": "measure_inside"
+  },
+  {
     "id": "measure_gate",
     "practice": "A2",
     "group": "Solid",
@@ -214,7 +231,7 @@
     "steps": [
       "Choose Measure → Pick → Bodies. Pick one solid and choose Gate. X sends it along global X. Y gives its width and Z its height.",
       "Try a body 30 × 20 × 8 mm along X, Y and Z. Enter 9 for width and 21 for height. Predict which side will stop it. Choose Check.",
-      "The body is 11 mm too wide. Roll 90° before entering. Now 8 goes across and 20 up. Each direction has 1 mm spare in total. Back keeps the reading."
+      "Roll 90° before entering. Now 8 goes across and 20 up. Each direction has 1 mm spare in total. For a turn within the frame choose Turn inside."
     ],
     "fix": "No Gate? Clear both picks and choose one whole body. Use positive sizes in mm. The trial leaves the model still. Test the approach and other parts separately.",
     "change": "Keep the same part and opening. Send it along Y instead. Can either roll work? What if two sizes match exactly?",

@@ -109,6 +109,7 @@ static SHEETS: &[Sheet] = &[
     sheet!("A2f", None, None),
     sheet!("A2g", None, None),
     sheet!("A2h", None, None),
+    sheet!("A2i", None, None),
     sheet!("B1", 4, Some("annie-first-design")),
     sheet!("B2", 5, Some("annie-lid")),
     sheet!("B2b", None, Some("annie-shelf")),
@@ -175,8 +176,8 @@ impl Sheet {
 
     fn samples(&self, step: Option<usize>) -> &'static [&'static str] {
         match self.key {
-            "A2" if matches!(step, Some(4 | 5)) => &["Strip7", "FitCoupon"],
-            "A2" => &["FitCoupon"],
+            "A2" | "A2i" if matches!(step, Some(4 | 5)) => &["Strip7", "FitCoupon"],
+            "A2" | "A2i" => &["FitCoupon"],
             "A2c" => &["OpeningA", "OpeningB", "FitPin"],
             "A2d" => &["QuarterTurn", "TwoStops"],
             "A2e" if matches!(step, Some(4 | 5) | None) => &["Latch", "Corner"],

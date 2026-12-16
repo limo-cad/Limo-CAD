@@ -1813,6 +1813,46 @@
       "observation": "After a quarter turn the box spans {swap} mm. One size matches the opening too closely to claim a gap.",
       "action": "Would you count on that with a real part?"
     },
+    "gate_inside_clear": {
+      "title": "Here it clears",
+      "observation": "At {angle}°, this box has {gap} mm left in the tighter direction, counting both sides.",
+      "action": "Which pair of corners will spread farther if you turn a bit more?"
+    },
+    "gate_inside_hit": {
+      "title": "A corner is out",
+      "observation": "At {angle}°, the box needs another {gap} mm of opening.",
+      "action": "Would sliding it sideways help the opposite corner?"
+    },
+    "gate_inside_touch": {
+      "title": "Right on the frame",
+      "observation": "At {angle}° there’s no clear gap on at least one pair of sides.",
+      "action": "What could change if the package swells?"
+    },
+    "gate_inside_limit": {
+      "title": "Corner to corner",
+      "observation": "The diagonal is {diagonal} mm. It stretches across the gate at Widest and up the gate at Tallest.",
+      "action": "Try both. Do they happen at the same angle?"
+    },
+    "gate_inside_try": {
+      "title": "Are three looks enough?",
+      "observation": "The corners travel in circles. One can pass a wall before we get to halfway.",
+      "action": "Find Widest and Tallest. Check each against its own side of the gate."
+    },
+    "gate_inside_all": {
+      "title": "All the way round",
+      "observation": "A centered turn leaves at least {room} mm in total across each direction.",
+      "action": "If you had to leave that much on each side, would this work?"
+    },
+    "gate_inside_stop": {
+      "title": "No clear turn",
+      "observation": "This rectangular box uses up the smaller opening during the turn.",
+      "action": "Could you finish turning before you enter? A rounded part might need less room than its box."
+    },
+    "gate_inside_scope": {
+      "title": "Which shape did I check?",
+      "observation": "I used a rectangular box around your selection. A corner of the box might be empty.",
+      "action": "Point to one real corner. Where would you check for rubbing?"
+    },
     "gate_scope": {
       "title": "What did we assume?",
       "observation": "I checked one body moving straight through an empty rectangle, already turned and lined up.",
@@ -2320,6 +2360,9 @@
     }
   },
   "cues": {
+    "gate_inside_try": "curious",
+    "gate_inside_limit": "question",
+    "gate_inside_all": "encourage",
     "edit_post_short": "curious",
     "edit_post_touch": "question",
     "edit_post_space": "encourage",
