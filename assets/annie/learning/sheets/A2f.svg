@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
 <title>A2f · Will the link reach?</title>
-<desc>Two views of the same pad corners. Compare two loose links from dot to dot. Two further orders share one plan. What evidence could tell them apart?</desc>
+<desc>Two views of the same pad corners. Compare two loose links from dot to dot. For Pier raise the lower point to match the higher one. Two further orders share one plan. What evidence could tell them apart?</desc>
 <rect width="612" height="792" fill="white"/>
 <g font-family="Calibri, sans-serif" fill="#182F3D">
 <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
@@ -33,9 +33,10 @@
 <text x="36" y="399" textLength="530">Try each piece on both views. What goes wrong?</text>
 <path d="M36 422H576" stroke="#AABEC4"/>
 <text x="36" y="452" font-size="13" font-weight="700" fill="#047464">TRY IT IN CAD   /   STEPSTAND</text>
-<text x="36" y="478" textLength="530">Top → Measure → Vertices. Pick the dots shown above.</text>
-<text x="36" y="502" textLength="530">Try Plan and Link. Which number would you order?</text>
-<text x="36" y="550" font-size="13" font-weight="700" fill="#047464">TWO NEW ORDERS   /   POSTEAST AND POSTWEST</text>
+<text x="36" y="478" textLength="530">In Top view, use Measure and pick the two vertices.</text>
+<text x="36" y="502" textLength="530">Try Plan and Link. Which would you order?</text>
+<text x="36" y="526" textLength="530">For Pier, draw the low dot 3 mm higher. Try again.</text>
+<text x="36" y="550" font-size="13" font-weight="700" fill="#047464">TWO MORE ORDERS   /   POSTEAST AND POSTWEST</text>
 <text x="36" y="576" textLength="530">Both plans show 20 mm. Can we order alike?</text>
 <text x="36" y="600" textLength="530">20 mm, 25 mm or neither? Show what to check.</text>
 <path d="M36 631H576" stroke="#59757B" stroke-dasharray="6 6"/>

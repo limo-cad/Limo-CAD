@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
 <title>B5i · A cover for two pads</title>
-<desc>Front view of a stand. Left pad at 5 mm and right at 8 mm with a 4 mm gap. Lower either paper cover straight down. Which one rests on both pads at once?</desc>
+<desc>Front view of a stand. Left pad at 5 mm and right at 8 mm with a 4 mm gap. Lower either paper cover straight down. Which one rests on both pads at once? On Pier both pads are 8 mm tall. Try the covers again.</desc>
 <rect width="612" height="792" fill="white"/>
 <g font-family="Calibri, sans-serif" fill="#142F45">
 <rect x="34" y="25" width="49" height="25" rx="3" fill="#142F45"/>
@@ -33,12 +33,13 @@
 <text x="204" y="306">LEFT</text><text x="408" y="286">RIGHT</text>
 </g>
 <text x="126" y="353" font-size="13">Both heights start at this bottom line.</text>
-<rect x="34" y="373" width="544" height="94" rx="5" fill="#EDF7F4"/>
-<text x="48" y="397" font-size="17" font-weight="700" fill="#00685C">What touched first?</text>
+<rect x="34" y="368" width="544" height="108" rx="5" fill="#EDF7F4"/>
+<text x="48" y="389" font-size="17" font-weight="700" fill="#00685C">What touched first?</text>
 <g font-size="14.5">
-<text x="48" y="418" textLength="485">Test the other cover. If one side floats, point to the air underneath.</text>
-<text x="48" y="440" textLength="493">A friend measured 5 mm between the tops. Trace the line they found.</text>
-<text x="48" y="459" textLength="462">What if we widen the gap but keep both pads just as tall?</text>
+<text x="48" y="409" textLength="485">Test the other cover. If one side floats, point to the air underneath.</text>
+<text x="48" y="429" textLength="493">A friend measured 5 mm between the tops. Trace the line they found.</text>
+<text x="48" y="449" textLength="492">For Pier, draw the left pad up to 8 mm. Try both covers again.</text>
+<text x="48" y="469" textLength="489">Keep the top level. Need a different cover? Draw its underside.</text>
 </g>
 <path d="M35 483H577" stroke="#708795" stroke-dasharray="3 4"/>
 <text x="35" y="504" font-size="14" textLength="517">An adult can cut out both dark outlines. Or trace each one on thin paper.</text>

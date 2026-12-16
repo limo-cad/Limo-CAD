@@ -296,9 +296,19 @@ Open **Find a tool → Check an arc travel target**. Try a copy of [BellCrank](.
 
 **Try** only offers a whole degree from 1 to 360 whose calculated arc meets both limits. A fractional angle might work even when none is offered. Changing a limit retires the earlier advice. **Check** compares again. A passing arc needs separate checks for wall thickness, range of motion and clearance along the path.
 
+## Does a through cut leave a floor?
+
+On a copy of [GuideB](../../examples/annie/guide-ends/GuideB.limo), use Bottom view. Right-click Hole1 in Design History or focus the step and press Shift+F10. Choose **Trace dependencies**. Before choosing **Check rim**, follow the direction from the saved start. The guide is 10.5 mm thick. How much of it lies behind the start at Z 8?
+
+**Check rim** looks for a single straight opening that agrees with the active hole on the finished solid. The far end has an 8.3 mm opening with a floor about 8 mm in. **Measure** highlights the matched edge. Try **Pin gap** for width and depth. A missing or ambiguous match is inconclusive. Close the trace and inspect a rim by hand or put a section through the center. This check cannot establish which operation made a surface.
+
+To try a repair, keep the original file. Close Measure, trace Hole1 again and follow **Needs** to Extrude1. Edit the thickness to 8 mm. Check for an exit, then Undo. If the outside thickness has to stay 10.5 mm, where could you put the start instead? With Annie on, **Ask here** while the guided rim is in Measure distinguishes a width change from an exit. Clear the picks to try for yourself.
+
 ## Will a straight link reach?
 
 On a copy of [StepStand](../../examples/annie/StepStand.limo), choose Top → Measure → Vertices. At the bottom of the image, pick the two inside corners across the gap. Plan shows their global XY span, 4 mm. Link turns to see both ends at once. It takes 5 mm between dots to span 4 mm and rise 3 mm. A 4 mm link would be short. A 5 mm link still needs a separate clearance check. A missed click keeps both picks. Click an unwanted corner again to drop it. Back restores the view. Turning the camera yourself ends the comparison.
+
+Try the same picks on [Pier](../../examples/annie/Pier.limo) in Practice A2f. Both stands are 8 mm tall. Both pads on Pier reach that height, so the direct span is now 4 mm. Try both covers in B5i. Which would keep a shelf level?
 
 The book beside Measure opens the link guide during either comparison. Practice A2f includes [paper links](../../assets/annie/learning/output/pdf/will-the-link-reach.pdf). Compare [PostEast](../../examples/annie/frames/PostEast.limo) and [PostWest](../../examples/annie/frames/PostWest.limo). In Top, pick the bottom inside corner on each upper face. The global steps are 12 and 16 mm in plan. The plans agree at 20 mm. Only West rises 15 mm, so it needs a 25 mm link. Changing XYZ delta to Selection 2 uses the rotated block’s axes for the signed components. The plan stays global.
 

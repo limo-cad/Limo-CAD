@@ -164,19 +164,18 @@ impl RimCheck {
             wall,
         };
         if let Some((distance, e, d, w)) = hits.next() {
-            let next = distance <= 1e-6;
-            // Prefer the start only when both edges bound the same simple bore.
+            // A saved start may be in the air above the solid. Prefer the
+            // closer lip when both edges bound the same straight passage.
             if hits.next().is_some()
-                || near == next
                 || !matches!((wall,w),(passage::Channel::Exit(a),passage::Channel::Exit(b)) if (a-b).abs()<=1e-6 && ((offset-distance).abs()-a).abs()<=1e-6)
             {
                 return None;
             }
-            if next {
+            if distance < offset {
                 found = Self::Found {
                     body: body_id,
                     edge: e,
-                    near: true,
+                    near: distance <= 1e-6,
                     diameter: d,
                     wall: w,
                 };
@@ -198,14 +197,14 @@ impl RimCheck {
         let end = if near {
             "At the start"
         } else {
-            "From the far end"
+            "Away from the start"
         };
         let (what, depth) = match wall {
             passage::Channel::Floor(d) => ("Floor", d),
             passage::Channel::Exit(d) => ("Exit", d),
         };
         format!(
-            "{end} · Ø{} mm\n{what} at {} mm. Choose Measure to inspect this rim.",
+            "{end} · Ø{} mm\n{what} at {} mm. Try Measure → Pin gap.",
             measure::gate_number(diameter),
             measure::gate_number(depth)
         )
