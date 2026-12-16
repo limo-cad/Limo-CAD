@@ -2004,6 +2004,30 @@ fn swaps(table: measure::Comparison) -> [Response; 3] {
     [observation, card(limits, None, vars), clue]
 }
 
+fn guided_wall(world: &World, receipt: &DocumentReceipt) -> Option<FitAdvice> {
+    let pick = measure::guided_rim(world, receipt)?;
+    let circle = describe(world, pick)?.1?;
+    let width = 2. * circle.radius;
+    let n = measure::gate_number;
+    let mut vars = vec![("{width}", n(width))];
+    let (wall, change, what, depth) = match circle.channel? {
+        Channel::Floor(d) => {
+            vars.push(("{wider}", n(width + 1.)));
+            ("check_floor", "check_wider", "Wider?", d)
+        }
+        Channel::Exit(d) => {
+            let gap = if width > 1. { 0.25 } else { width * 0.25 };
+            vars.extend([("{pin}", n(width - 2. * gap)), ("{gap}", n(gap))]);
+            ("check_exit", "check_smaller", "Slim pin?", d)
+        }
+    };
+    vars.push(("{depth}", n(depth)));
+    Some(FitAdvice {
+        labels: ["Both ends?", what, "My turn"],
+        cards: [wall, change, "check_try"].map(|key| card(key, None, &vars)),
+    })
+}
+
 fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     let (_, _, view, _) = native_viewport::interface_view(world);
     let scene = native_viewport::interface_geometry(world).scene;
@@ -2238,6 +2262,12 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
             advice.cards[2] = card(key, None, &values);
         }
         result.fit = Some(advice);
+        result.sweep = None;
+        result.plan = None;
+        return result;
+    }
+    if let Some(guide) = guided_wall(world, receipt) {
+        result.fit = Some(guide);
         result.sweep = None;
         result.plan = None;
         return result;

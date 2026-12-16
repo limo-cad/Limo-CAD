@@ -1457,6 +1457,18 @@ fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Opti
         && state.revision == receipt.revision)
         .then_some(state)
 }
+/// A shortcut can support a conversation about the current rim without
+/// publishing it as the learner's last independent measurement.
+pub(super) fn guided_rim<'a>(
+    world: &'a World,
+    receipt: &workspace::DocumentReceipt,
+) -> Option<&'a MeasurementSelection> {
+    let state = for_annie(world, receipt)?;
+    let [pick] = state.selections.as_slice() else {
+        return None;
+    };
+    (state.guided_edge && ordinary_pick(state)).then_some(pick)
+}
 pub(super) fn annie_generation(
     world: &World,
     receipt: &workspace::DocumentReceipt,

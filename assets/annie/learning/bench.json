@@ -673,6 +673,31 @@
       "observation": "I can see your joint, but I haven't measured this pose.",
       "action": "Point to the closest spots. Will they touch? Close this and choose Check gap."
     },
+    "check_floor": {
+      "title": "A stop inside",
+      "observation": "Measure found an opening {width} mm across. Its straight wall ends at a floor about {depth} mm in.",
+      "action": "Would a long, thin rod come out? Point to the place that settles it."
+    },
+    "check_exit": {
+      "title": "An opening at both ends",
+      "observation": "Measure found a wall {width} mm across, with an exit about {depth} mm away.",
+      "action": "Slide a pretend rod along that line. What else could block it outside this part?"
+    },
+    "check_wider": {
+      "title": "Make it wider?",
+      "observation": "Suppose the same cut grew to {wider} mm across. Its edge would move 0.5 mm out on each side.",
+      "action": "Sketch the cut from the side. If the floor stays put, can an axle pass? Mark where you’d start the cut."
+    },
+    "check_smaller": {
+      "title": "A smaller pin?",
+      "observation": "A round pin {pin} mm across would leave {gap} mm on each side if centered in this CAD opening.",
+      "action": "In Pin gap, try that width. If the pin touches one wall, what gap opens opposite?"
+    },
+    "check_try": {
+      "title": "You pick this time",
+      "observation": "The app picked this rim. I’d like a second opinion.",
+      "action": "Close my answer. Clear the picks, turn the part over and look for the other end. A circle could be the edge of a floor."
+    },
     "disk_pair": {
       "title": "Which one would you keep?",
       "observation": "This is a copy from disk. {field} was {disk} here and {work} in the other tab when you opened it.",
@@ -2983,6 +3008,11 @@
     "paper_aligned": "explain",
     "paper_huge": "curious",
     "pose_predict": "question",
+    "check_floor": "question",
+    "check_exit": "question",
+    "check_wider": "question",
+    "check_smaller": "question",
+    "check_try": "encourage",
     "disk_pair": "question",
     "disk_count": "question",
     "disk_keep": "question",
