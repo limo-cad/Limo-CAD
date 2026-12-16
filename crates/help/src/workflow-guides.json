@@ -256,6 +256,10 @@
       "quarter turn",
       "body envelope",
       "turn a parcel",
+      "six ways",
+      "which way through",
+      "compare straight passes",
+      "rotate before entering",
       "too tall",
       "bounding box",
       "opening width",
@@ -265,9 +269,9 @@
     "steps": [
       "Choose Measure → Pick → Bodies. Pick one solid and choose Gate. X sends it along global X. Y gives its width and Z its height.",
       "Try a body 30 × 20 × 8 mm along X, Y and Z. Enter 9 for width and 21 for height. Predict which side will stop it. Choose Check.",
-      "Roll 90° before entering. Now 8 goes across and 20 up. Each direction has 1 mm spare in total. For a turn within the frame choose Turn inside."
+      "Choose Six ways. Pick X with Z across and Y up. There is 1 mm spare in each direction. That assumes a roll before entry. Try Turn inside separately."
     ],
-    "fix": "No Gate? Clear both picks and choose one whole body. Use positive sizes in mm. The trial leaves the model still. Test the approach and other parts separately.",
+    "fix": "No Gate? Clear the picks and select one body. Check positive sizes in mm. Six ways shows the tighter total gap. Pick a row for both. Check angled moves separately.",
     "change": "Keep the same part and opening. Send it along Y instead. Can either roll work? What if two sizes match exactly?",
     "answer": "No. The 30 mm span exceeds both 9 and 21. Matching a limit leaves no spare room. Allow for variation and test a physical pair separately.",
     "art": "measure_gate"

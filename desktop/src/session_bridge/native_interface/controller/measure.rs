@@ -1483,6 +1483,14 @@ fn queue(
     )
 }
 
+// The gate no longer needs a viewport pick. Keep view controls outside
+// its panel so the user can check which end corresponds to an axis.
+pub(super) fn right_gate(world: &World, width: f32) -> Option<f32> {
+    let state = world.get_resource::<State>()?;
+    (state.visible && state.gate.is_some() && !state.panel_left())
+        .then(|| panel::panel_width(width))
+}
+
 fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Option<&'a State> {
     let state = world.get_resource::<State>()?;
     (state.visible
@@ -1692,6 +1700,7 @@ pub(super) enum FitQuestion {
     Turn(Travel),
     Target(TravelCheck),
     Gate(Pass),
+    Best(gate::Choice),
     Inside(gate::GateTurn),
     Swaps(Comparison),
     Depth(Insertion),
@@ -1723,6 +1732,9 @@ pub(super) fn fit_question(
     }
     if let Some(contact) = cam::foot::contact(state) {
         return Some(FitQuestion::Foot(contact));
+    }
+    if let Some(b) = gate::best(state) {
+        return Some(FitQuestion::Best(b));
     }
     if let Some(pass) = gate::result(state) {
         if let Some(turn) = state.gate.as_ref()?.turning(pass) {

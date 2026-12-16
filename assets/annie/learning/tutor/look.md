@@ -41,6 +41,12 @@
 
 **Let the learner object.** “The square has more room, so I want that one.” Use **New problem** before revealing the result. With Strip7, compare 12 × 5 and 8 × 8 mm along X. Let someone name two sizes that matter before doing any arithmetic. A 60 mm² gate can work when a 64 mm² gate fails. If they suggest a diagonal approach, accept the question. These checks cover only two poses. A different pose needs another check.
 
+**Which end first?** Pick a [sliding guide](../../../../examples/annie/rounding/Inlet.limo) on a copy. Hold a small box end first. Point along the direction it will travel. Ask “Which two lengths do you still see?” Now turn the box so the long edge has to fit across the gate. Keep the opening the same. Let two people defend different choices.
+
+- Before **Six ways**, mark every pose you think can pass a 9 × 21 mm opening. For a hint, cover the dimension pointing through the gate. For **Show me**, pick X with Z across and Y up. The 8 and 20 mm spans each leave 1 mm total. Check which span blocks the other five. Leave the body still and change the camera. Should that alter your answer?
+- On a fresh order keep the same 30 × 20 × 8 mm part. Make the opening 21 × 31 mm. Require the part to travel along its shortest edge. Is there a way? Predict first, then compare. With Z going through and Y across, X goes up. A Z pass is possible even though most of the part faces you. Ask about space on the far side.
+- For independent transfer use a different rectangular part. Put the narrow side exactly at one limit. Ask for a recommendation and a reason. A zero gap in CAD leaves no room for variation. Count answers after opening the table as supported work. An angled approach, a turn inside and other obstructions each need a separate check.
+
 **Make the result change.** On a separate Strip7 copy, try making Extrude1 5 mm thick. Recheck the two outside spans and the holes after rebuilding. The wide gate now has zero height to spare. What would a 5.5 mm gate do? Record predictions before touching the controls. A revealed diagram is supported practice. Use a fresh object for an independent transfer attempt.
 
 ### The wrong parcel

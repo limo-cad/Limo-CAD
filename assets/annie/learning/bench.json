@@ -1929,6 +1929,36 @@
       "observation": "The floor is {end} mm in. Your tip reaches {reach} mm. That leaves {distance} mm in the model.",
       "action": "Can the drawing settle what happens on a real print?"
     },
+    "routes_clear": {
+      "title": "Try travel along {axis}",
+      "observation": "Put {width} across and {height} up. The tighter direction leaves {gap} mm in total.",
+      "action": "Can you show that pose with your hands? Pick its row and check both gaps."
+    },
+    "routes_miss": {
+      "title": "All six miss",
+      "observation": "One close try goes along {axis} with {width} across and {height} up. Even that needs {gap} mm more on the tight side.",
+      "action": "Which limit would you change? Check the other side too."
+    },
+    "routes_touch": {
+      "title": "No clear gap",
+      "observation": "Along {axis} with {width} across and {height} up, at least one side is right at its limit.",
+      "action": "No row gives a positive gap both ways. What could rub if a part is a little big?"
+    },
+    "routes_tie": {
+      "title": "A tie between {ties} rows",
+      "observation": "I compared the smaller gap in each row. More than one row has the same best result within the check’s precision.",
+      "action": "What else could decide the approach?"
+    },
+    "routes_one": {
+      "title": "The tight side decides",
+      "observation": "That end measures {w} mm across and {h} mm up. I compared the smaller gap for each of the six rows.",
+      "action": "Would a lot of room above help if the sides catch?"
+    },
+    "routes_next": {
+      "title": "Before it goes in",
+      "observation": "I used a box around the body and an empty opening. Each turn happens before the straight pass.",
+      "action": "For a turn in the opening, pick a row and choose Turn inside. Where could a corner catch?"
+    },
     "gate_free": {
       "title": "Room on both axes",
       "observation": "Along {path}, the part spans {part} mm. The gate is {gate} mm. The tighter direction has {gap} mm spare.",
@@ -3343,6 +3373,10 @@
     "gate_miss": "curious",
     "gate_roll": "question",
     "gate_free": "encourage",
+    "routes_clear": "encourage",
+    "routes_miss": "curious",
+    "routes_touch": "curious",
+    "routes_next": "question",
     "tip_change": "question",
     "swaps_predict": "question",
     "swaps_rethink": "curious",
