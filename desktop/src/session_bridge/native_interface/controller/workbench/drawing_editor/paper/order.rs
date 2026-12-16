@@ -95,7 +95,7 @@ impl Order {
     }
 }
 
-pub(super) fn swap(sheet: &mut DrawingSheetDto, index: usize) -> Result<(), String> {
+pub(in super::super) fn swap(sheet: &mut DrawingSheetDto, index: usize) -> Result<(), String> {
     let pair = Order::read(sheet, index)
         .filter(|p| p.free_pair && p.reversed())
         .ok_or("Review the two free views again")?;
