@@ -5,6 +5,19 @@
     "result": "M40 94V12M19 12H32M19 94H32M25 12V94M21 20l4 -8 4 8M21 86l4 8 4 -8M63 59h20M63 67h20M201 94V35M177 35H193M177 94H193M184 35V94M180 43l4 -8 4 8M180 86l4 8 4 -8",
     "caption": "Widen both fronts · Equal on the left"
   },
+  "size_trial": {
+    "base": "M20 18H114V112H20ZM150 18H244V112H150Z",
+    "pick": "M150 112H267M150 14H267",
+    "result": "M150 112V40H267V112Z",
+    "caption": "More width, less depth. The formula keeps their sum.",
+    "change": {
+      "base": "M20 18H114V112H20ZM152 29H236V113H152Z",
+      "pick": "M152 113H256",
+      "result": "M152 113V9H256V113Z",
+      "predict": "Try Equal on the two edges. Where will the back go?",
+      "caption": "A wider front also makes the square deeper."
+    }
+  },
   "sketch_formula": {
     "base": "M25 94V19H100V94ZM160 10V117M205 94V19H280V94ZM130 56h46m-8 -7 8 7 -8 7M205 23h7m5 0h7m5 0h7m5 0h7m5 0h7m5 0h7",
     "pick": "M25 94H100M25 100v14M100 100v14M25 107H100M32 103l-7 4 7 4M93 103l7 4 -7 4M205 94H298M205 100v14M298 100v14M205 107H298M212 103l-7 4 7 4M291 103l7 4 -7 4",

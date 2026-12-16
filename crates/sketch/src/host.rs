@@ -271,6 +271,9 @@ pub fn handle_read_only(manager: &SketchManager, method: &str, payload: &str) ->
                 manager.preview_creation_point(r)
             })
         }
+        "preview_dimension_edit" => with_payload(payload, |r: crate::dto::EditDimensionRequest| {
+            manager.preview_dimension_edit(r)
+        }),
         "preview_dimension" => with_payload(payload, |r: crate::dto::DimensionPreviewRequest| {
             manager.preview_dimension(r)
         }),

@@ -5939,6 +5939,19 @@ impl SketchManager {
             .add_dimension_with_reference(request.dimension, request.reference_edge)
     }
 
+    /// Solve with the active draft, including uncommitted geometry, named
+    /// parameters and projected boundaries. No live undo entry or solid replay.
+    pub fn preview_dimension_edit(
+        &self,
+        request: EditDimensionRequest,
+    ) -> Result<SketchDto, SessionError> {
+        let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
+        let feature = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
+        let mut copy = SketchSession::from_project_state(session.project_state(feature))?;
+        copy.edit_dimension(request)?;
+        Ok(copy.dto())
+    }
+
     pub fn preview_dimension(
         &self,
         request: crate::dto::DimensionPreviewRequest,
