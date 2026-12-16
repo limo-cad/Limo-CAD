@@ -2865,6 +2865,9 @@ fn synchronize(
     let joint_answer = joint_open && annie::answering_joint(world);
     let placement_answer =
         annie::answering_pick(world) && assembly::placement_reading(world).is_some();
+    // A compact answer shares the left dock, leaving the model, dial
+    // and navigation strip unobstructed. The inspector keeps its draft.
+    let across_from_placement = placement_answer && width >= 1080. && height >= 680.;
     let zone_answer = zone_open
         && annie::answering_pick(world)
         && (print_intent::zone_question(world, &owner, revision).is_some()
@@ -2943,7 +2946,7 @@ fn synchronize(
                 &owner,
                 revision,
                 camera,
-                if zone_answer || placement_answer {
+                if zone_answer || across_from_placement {
                     // Let the user edit the draft while comparing the
                     // current answer. Its controls stay in the left dock.
                     let room = print_intent::answer_width(width, side);
@@ -3002,9 +3005,14 @@ fn synchronize(
             x: 0.,
             y: top as f64,
             width: side as f64,
-            // A placement answer sits on the far side of the canvas.
-            height: (height - top - bottom - if placement_answer { 0. } else { annie_height })
-                as f64,
+            height: (height
+                - top
+                - bottom
+                - if across_from_placement {
+                    0.
+                } else {
+                    annie_height
+                }) as f64,
         },
     )?;
     let client = InterfaceRect {

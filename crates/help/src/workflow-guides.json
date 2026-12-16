@@ -830,15 +830,15 @@
     "group": "Assembly",
     "title": "Assembly structure",
     "goal": "Which copies will move? Compare one placement with a shared origin before Apply.",
-    "practice": "A2d",
-    "questions": ["who moves", "shift just one copy", "change origin", "why did both parts move"],
+    "practice": "A2j",
+    "questions": ["hold the mark", "who moves", "shift just one copy", "change origin", "why did both parts move"],
     "steps": [
       "In Assembly → Structure choose an instance. Under Selected instance find Instance placement. Predict where a change in X will take it.",
-      "Change X and choose Who moves? Read the shift along the world axes. Use Next to compare copies, including hidden ones. Reset this placement.",
+      "Change X and choose Who moves? Read the shift along the world axes. Next compares copies. Pink shows proposed edges when available. Reset this placement.",
       "Try X in Component coordinate system. Compare the shifts. Reset leaves the design alone. Apply saves just that group and clears the other drafts."
     ],
     "fix": "No shift? Check the parent and joints. A hidden parent hides its children. Scroll below Apply for results. Reset clears just those six fields.",
-    "change": "Open QuarterTurn from Practice A2d. Set the shared origin X to 2 mm. Does the upper copy shift left like the lower one?",
+    "change": "Open QuarterTurn from Practice A2j. Set the shared origin X to 2 mm. Does the upper copy shift left like the lower one?",
     "art": "instances",
     "answer": "The lower copy slides left 2 mm. The upper one slides down 2 mm. Each copy holds the new origin in place. The upper copy’s X arrow points up."
   },

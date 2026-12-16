@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2j · Hold the mark</title>
+<desc>Two plates in Top view share a source. Cut out two cards. Move one copy or change the registration mark on both. Compare corners on the grid.</desc>
+<rect width="612" height="792" fill="#ffffff"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="45" y="48" font-size="15" font-weight="700" fill="white">A2j</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   ASSEMBLY</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="88" font-size="29" font-weight="700">Hold the mark</text>
+<text font-family="Calibri" x="36" y="115" font-size="14">One part, two copies. A dot tells us where each copy belongs. Does moving the dot on</text>
+<text font-family="Calibri" x="36" y="134" font-size="14">the card do the same thing as moving the card? Point to a corner before you try.</text>
+<rect x="36" y="152" width="221" height="386" rx="6" fill="#f2f6f7"/>
+<g stroke="#ccdade" stroke-width=".55"><path d="M50 166v360M60 166v360M70 166v360M80 166v360M90 166v360M100 166v360M110 166v360M120 166v360M130 166v360M140 166v360M150 166v360M160 166v360M170 166v360M180 166v360M190 166v360M200 166v360M210 166v360M220 166v360M230 166v360M240 166v360M50 166h190M50 176h190M50 186h190M50 196h190M50 206h190M50 216h190M50 226h190M50 236h190M50 246h190M50 256h190M50 266h190M50 276h190M50 286h190M50 296h190M50 306h190M50 316h190M50 326h190M50 336h190M50 346h190M50 356h190M50 366h190M50 376h190M50 386h190M50 396h190M50 406h190M50 416h190M50 426h190M50 436h190M50 446h190M50 456h190M50 466h190M50 476h190M50 486h190M50 496h190M50 506h190M50 516h190M50 526h190"/></g>
+<g stroke="#13796f" fill="white" stroke-width="1.65" stroke-dasharray="5 4">
+<rect x="70" y="406" width="150" height="100"/><rect x="70" y="181" width="100" height="150"/>
+</g>
+<g fill="#07564e"><circle cx="110" cy="436" r="4"/><circle cx="100" cy="291" r="4"/></g>
+<g fill="none" stroke="#182f3d" stroke-width="1.6">
+<path d="M110 401v-10M226 436h10M100 166v-9M176 291h10"/>
+<path d="M160 481h42l-8-6m8 6-8 6M145 236v-40l-6 8m6-8 6 8"/>
+</g>
+<g font-size="12" font-weight="700"><text font-family="Calibri" x="90" y="475">LOWER</text><text font-family="Calibri" x="83" y="251">UPPER</text>
+<text font-family="Calibri" x="178" y="473">X</text><text font-family="Calibri" x="128" y="213">X</text>
+<text font-family="Calibri" x="178" y="336" fill="#07564e">B</text><text font-family="Calibri" x="55" y="523">One grid step = 2 mm</text></g>
+<g font-size="13.5">
+<text font-family="Calibri" x="278" y="173" font-size="14" font-weight="700" fill="#047464">1    PUT BOTH COPIES HOME</text>
+<text font-family="Calibri" x="278" y="195">Ask a grown-up to cut out the cards below.</text>
+<text font-family="Calibri" x="278" y="214">Cover each outline. Match the X arrows.</text>
+<text font-family="Calibri" x="278" y="233">The dots should cover the dots on the page.</text>
+<text font-family="Calibri" x="278" y="270" font-size="14" font-weight="700" fill="#047464">2    MOVE JUST ONE COPY</text>
+<text font-family="Calibri" x="278" y="292">Slide only the upper card one step right.</text>
+<text font-family="Calibri" x="278" y="311">Mark where corner B went. Put it back.</text>
+<text font-family="Calibri" x="278" y="348" font-size="14" font-weight="700" fill="#047464">3    USE THE SQUARE ON EACH CARD</text>
+<text font-family="Calibri" x="278" y="370">Keep each arrow pointing the way it was.</text>
+<text font-family="Calibri" x="278" y="389">Slide each card until the hollow square is</text>
+<text font-family="Calibri" x="278" y="408">where the dot used to be. Use the ticks at</text>
+<text font-family="Calibri" x="278" y="427">the edges to line them up. Trace both cards.</text>
+<text font-family="Calibri" x="278" y="463" font-size="14" font-weight="700" fill="#047464">4    CHECK IN QUARTERTURN</text>
+<text font-family="Calibri" x="278" y="485">Assembly → Structure → Quarter turn</text>
+<text font-family="Calibri" x="278" y="504">Try placement X of 22. Reset. Try shared</text>
+<text font-family="Calibri" x="278" y="523">origin X of 2. Does Who moves? agree?</text>
+</g>
+<path d="M36 560H576" stroke="#a4bbc0" stroke-dasharray="4 4"/>
+<text font-family="Calibri" x="36" y="584" font-size="13" font-weight="700">TWO CARDS    /    Cut the solid outside edges. Keep the dots and squares.</text>
+<g transform="translate(86 606)">
+<rect width="150" height="100" fill="#f2f6f7" stroke="#182f3d" stroke-width="1.4"/>
+<circle cx="40" cy="30" r="3.5" fill="#07564e"/>
+<rect x="47" y="27" width="6" height="6" fill="white" stroke="#182f3d" stroke-width="1.4"/>
+<path d="M90 75h42l-8-6m8 6-8 6" stroke="#182f3d" stroke-width="1.6" fill="none"/>
+<text font-family="Calibri" x="108" y="67" font-size="12" font-weight="700">X</text>
+</g>
+<g transform="translate(366 606)">
+<rect width="150" height="100" fill="#f2f6f7" stroke="#182f3d" stroke-width="1.4"/>
+<circle cx="40" cy="30" r="3.5" fill="#07564e"/>
+<rect x="47" y="27" width="6" height="6" fill="white" stroke="#182f3d" stroke-width="1.4"/>
+<path d="M90 75h42l-8-6m8 6-8 6" stroke="#182f3d" stroke-width="1.6" fill="none"/>
+<text font-family="Calibri" x="108" y="67" font-size="12" font-weight="700">X</text>
+</g>
+<text font-family="Calibri" x="36" y="739" font-size="12">Marks are inset so both fit on the card. Their separation stands for 2 mm in the model.</text>
+<text font-family="Calibri" x="36" y="757" font-size="12">For a new problem turn a card the other way. Can you make it slide up instead?</text>
+</g>
+</svg>

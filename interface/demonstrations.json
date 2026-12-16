@@ -1597,7 +1597,7 @@
     },
     {
       "id": "navigation-picking",
-      "scope": "Top and Fit, middle pan, Shift with middle orbit, Front, hover and a repeated rim pick at 150% in standard-help-windows.md. The dial book compares Top, Front and the current projection without changing the camera. Wheel, dial drag, shortcuts and annotation picking remain open.",
+      "scope": "Top and Fit, middle pan, Shift with middle orbit, Front, hover and a repeated rim pick at 150% in standard-help-windows.md. The dial book compares Top, Front and the current projection without changing the camera. A measured 5 mm link and a tilted 6.3 mm rim kept their picks. Clearing restored the three rulers. Wheel, dial drag, shortcuts and annotation picking remain open.",
       "state": "partial_entry_audit"
     },
     {
@@ -1632,7 +1632,7 @@
     },
     {
       "id": "assembly-dynamic-panels",
-      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Separate sampled runs, keyframe editing, a duplicate-time rejection, restoring parked geometry and Help from the panel are covered on the two-body slide. Checked Gate joint offsets, halfway pose, aligned gap endpoints and return to the saved assembly on two hinge layouts. Structure editing, other joint definitions, named positions, multi-driver studies and contact sets remain open.",
+      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Separate sampled runs, keyframe editing, a duplicate-time rejection, restoring parked geometry and Help from the panel are covered on the two-body slide. Checked Gate joint offsets, halfway pose, aligned gap endpoints and return to the saved assembly on two hinge layouts. Structure on QuarterTurn and TwoStops compared a single placement with a shared origin, including bad input, Reset, Help, Apply, a corner check and Undo. Parent edits, duplicate, removal, other joint definitions, named positions, multi-driver studies and contact sets remain open.",
       "state": "partial_entry_audit"
     },
     {
