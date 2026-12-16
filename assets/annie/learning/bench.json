@@ -1630,27 +1630,27 @@
     },
     "pivot_guess": {
       "title": "Which trail wins?",
-      "observation": "Hold {pivot} still. Hole {mark} is {arm} mm away and {other} is {arm2} mm away.",
+      "observation": "Hold {pivot} still. Hole {mark} is {arm} away and {other} is {arm2} away.",
       "action": "Point to one, or say tie. What will each draw in a quarter turn?"
     },
     "pivot_equal": {
       "title": "A real tie",
-      "observation": "From pivot {pivot}, both centers are about {arm} mm away. At {angle}° each travels about {arc} mm.",
+      "observation": "From pivot {pivot}, both centers are about {arm} away. At {angle}° each travels about {arc}.",
       "action": "What if you fix a different hole?"
     },
     "pivot_compare": {
       "title": "Same angle, two paths",
-      "observation": "Pivot {pivot}, {angle}°. Hole {mark} travels {arc} mm and hole {other} travels {arc2} mm.",
+      "observation": "Pivot {pivot}, {angle}°. Hole {mark} travels {arc} and hole {other} travels {arc2}.",
       "action": "Could you pick a different pivot to change which goes farther?"
     },
     "pivot_pair": {
       "title": "A turning arm",
-      "observation": "Hold {pivot} still. Hole {mark} sits {arm} mm away.",
+      "observation": "Hold {pivot} still. Hole {mark} sits {arm} away.",
       "action": "Trace a quarter circle with a finger. Where will {mark} stop? Try 90°."
     },
     "pivot_one": {
       "title": "Follow the center",
-      "observation": "Hole {mark} stays {arm} mm from {pivot}. Over {angle}° its center travels {arc} mm.",
+      "observation": "Hole {mark} stays {arm} from {pivot}. Over {angle}° its center travels {arc}.",
       "action": "What would change if you went the other way? Try Reverse."
     },
     "pivot_start": {
@@ -1660,18 +1660,18 @@
     },
     "pivot_return": {
       "title": "Back home",
-      "observation": "Hole {mark} came all the way around. Its chord is zero. Its center traveled {arc} mm.",
+      "observation": "Hole {mark} came all the way around. Its chord is zero. Its center traveled {arc}.",
       "action": "Would a slower trip give you a shorter trail?"
     },
     "pivot_chord": {
       "title": "String or shortcut?",
-      "observation": "At {angle}°, hole {mark} travels {arc} mm along the curve. Pull a string straight between its stops and you get {chord} mm.",
+      "observation": "At {angle}°, hole {mark} travels {arc} along the curve. Pull a string straight between its stops and you get {chord}.",
       "action": "What will the string measure after a full turn?"
     },
     "pivot_scope": {
       "title": "I can’t tell yet",
       "observation": "I traced centers. The arm has edges, and a stop could block it before the end.",
-      "action": "Try the joint in Assembly. Inspect along its path. A clear end alone can miss a hit."
+      "action": "Try the joint in Assembly. Inspect along its path. The ends can clear while the middle hits."
     },
     "gate_miss": {
       "title": "What stops it?",

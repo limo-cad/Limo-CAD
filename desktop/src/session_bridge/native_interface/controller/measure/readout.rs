@@ -21,7 +21,7 @@ pub(super) struct Row {
     pub(super) value: String,
     pub(super) guide: Guide,
 }
-fn scale(units: UnitSystem) -> (f64, &'static str) {
+pub(super) fn scale(units: UnitSystem) -> (f64, &'static str) {
     match units {
         UnitSystem::Mm => (1., "mm"),
         UnitSystem::Cm => (10., "cm"),

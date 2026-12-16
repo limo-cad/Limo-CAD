@@ -283,9 +283,9 @@
     "steps": [
       "In Measure set Pick to Circular rims. Pick the pivot rim first, then a second through hole on the same flat side. Choose Turn.",
       "Pick a third rim if you like. The numbers follow your pick order. Predict the longest trip. Try +30° and then 90°. Reverse changes the direction.",
-      "Radius runs from the pivot. Follow the curved arc, then the dashed chord between its ends. Choose Pivot to fix the next hole and start again."
+      "Compare the curved arc and dashed chord. Pivot fixes the next hole. Under History, choose a number to look for its saved hole setting."
     ],
-    "fix": "Back keeps the original pair. Click a wrong rim again to drop it. Use Top and move the panel with its heading. A blind hole or another part needs a different check.",
+    "fix": "In History, Last on body may be a different cut. Choose Measure to return. Back keeps the pair. Click a wrong rim again to drop it. Use through holes on one part.",
     "change": "Suppose a hole is 10 mm from the pivot. Predict its arc and chord at 360°. If it ends where it started, did it travel zero?",
     "answer": "The chord is zero. The arc is a full circumference. A center 10 mm from the pivot travels about 62.83 mm. Check collisions and real joint limits separately.",
     "art": "measure_turn"
