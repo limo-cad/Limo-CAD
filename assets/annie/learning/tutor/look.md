@@ -216,6 +216,33 @@ Record the prediction, the marks and arrows actually used, any help, the check a
 
 </details>
 
+### A2h
+
+[Stop the flag](../sheets/A2h.svg) · [Printable page](../output/pdf/stop-the-flag.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [WideFlag](../../../../examples/annie/frames/WideFlag.limo) · [ShortFlag](../../../../examples/annie/frames/ShortFlag.limo)
+
+**Decision.** Start after a learner can keep a pivot still and distinguish a curved path from a shortcut. A flag at the upper hole’s center travels too far. Its trip must be 15 to 16 mm for a quarter turn. Keep the elbow and the right hole fixed. The pin stays centered. This is a question about the point’s path. A loose pin or an arm that strikes a stop is a different problem.
+
+**Point or act.** “I could make the hole bigger. Would that bring the flag closer to my finger?” Let the learner disagree or propose another way. Hold the elbow on the page. Trace each curve with a finger and have a partner lay thread on it. Mark its ends before straightening it against the printed band. Both drawings and the gauge use eight points per millimeter. Paper gives an estimate. A tight call deserves a CAD check.
+
+**Predict before opening the copies.** Draw a dot for the center after widening. If the rim moves, must the dot move? If the learner wants a shorter arm, ask which end they would trim. Removing material beyond the hole can leave its center in the same place. Slowing the turn changes the time. Changing the stopping angle works only if the job permits it.
+
+**Show me.** Take a copy of BellCrank. Look from Top. In Measure choose Circular rims. Pick the elbow and then the upper hole. Try Turn and 90°. Compare Arc with Chord. Under History choose 2. Look for **Rim match · step 7 · Hole3**. The number you picked follows your clicks. The feature name follows the build. Choose Measure to return without editing.
+
+**If the trial stops.** In that trace choose Edit. Scroll to Position V. On this support zero is at Y 4.5 mm and positive V points toward negative Y. Leave U at −12.5 mm. Try V of +10 mm and choose Try rebuild. The proposed center at Y −5.5 misses the solid. Hide trial, try −10 mm and verify Y 14.5 before applying. If the surface or axis differs, stop and read its own zero and directions. If the wrong hole changed, undo and locate the intended rim again.
+
+<details>
+<summary>Check both ends and change the job</summary>
+
+In WideFlag only the upper diameter grew from 3 to 4 mm. The nearest gap shrank from 9.5 to 9 mm. Its center still travels 19.635 mm. In ShortFlag both ends of the 3 mm opening moved from Y 17 to Y 14.5 at X 4.5. Recheck both other holes. The radius from the elbow fell from 12.5 to 10 mm. A quarter turn now gives an arc of 5π mm, about 15.708 mm. The chord of about 14.142 mm would reject a working choice.
+
+**Change the rule.** For 19 to 20 mm of travel, both BellCrank and WideFlag work because the centers match. If the flag also needs a 3 mm opening, only BellCrank of these three meets both CAD dimensions. A fit claim needs physical evidence.
+
+**Fresh challenge.** Cover the copies. Specify 17 to 18 mm of travel at 90°. Ask for a new center and a reason. A radius of 11 mm gives 17.279 mm. Try V of −11 on this same face, then check both ends and measure the turn. Accept any checked alternative that meets the job.
+
+**R1 record.** Keep a partner trace, an edit after hints, and an independent new design separate. Note the first prediction and what evidence changed it. Watching a trial or opening a finished example earns no independent credit.
+
+</details>
+
 ### A2g
 
 [Which dot goes farther?](../sheets/A2g.svg) · [Printable crank](../output/pdf/which-dot-goes-farther.pdf) · [BellCrank](../../../../examples/annie/frames/BellCrank.limo) · [Link25](../../../../examples/annie/frames/Link25.limo)
