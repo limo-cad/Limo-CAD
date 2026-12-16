@@ -43,11 +43,31 @@ pub(super) struct ExportIntent {
     pub print_bed: Option<limo_cad_core::PrintBedDto>,
     pub layout_report: Option<Value>,
     pub stl_contents: String,
+    // Definition count, independent of the copies visible in a layout.
+    pub local_zones: usize,
     pub allow_layout_issues: bool,
     pub(super) bambu: super::bambu::Settings,
     pub(super) body_ids: Vec<BodyId>,
     pub(super) occurrence_id: Option<u64>,
     pub(super) selected: bool,
+}
+
+impl ExportIntent {
+    pub(super) fn zone_note(&self) -> Option<String> {
+        if self.local_zones == 0 || self.bambu.enabled {
+            return None;
+        }
+        let zones = if self.local_zones == 1 {
+            "1 local print zone".to_owned()
+        } else {
+            format!("{} local print zones", self.local_zones)
+        };
+        Some(match self.format{
+            Format::ThreeMf=>format!("Portable 3MF skips {zones}. Keep the .limo file.\nFor zones, review a Bambu project with a saved template or add them in the slicer."),
+            Format::Stl=>format!("STL · Millimetres · Geometry only · Skips {zones}"),
+            Format::Step=>return None,
+        })
+    }
 }
 
 pub(super) fn capture(
@@ -85,7 +105,25 @@ pub(super) fn capture(
                 }
                 .into());
             }
+            let local_zones = if matches!(format, Format::ThreeMf | Format::Stl) {
+                let document: limo_cad_core::PrintIntentDocumentDto = serde_json::from_value(
+                    parse_engine_envelope(services.engine.engine_call("print_intent_get", ""))?,
+                )
+                .map_err(|e| e.to_string())?;
+                document
+                    .modifiers
+                    .iter()
+                    .filter(|zone| {
+                        zone.enabled
+                            && body_ids.contains(&zone.body_id)
+                            && !limo_cad_core::configured_print_fields(&zone.settings).is_empty()
+                    })
+                    .count()
+            } else {
+                0
+            };
             let intent = Arc::new(ExportIntent {
+                local_zones,
                 format,
                 scope: MeshExportScope::Assembly,
                 slicer_target: if format == Format::ThreeMf {

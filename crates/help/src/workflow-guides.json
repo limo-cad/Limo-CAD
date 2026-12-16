@@ -1343,16 +1343,18 @@
     "id": "files_3mf",
     "group": "Everyday",
     "title": "3MF and slicer handoff",
-    "goal": "Carry a plate to a slicer with fewer surprises.",
+    "goal": "Which settings travel with a 3MF? Portable model skips local print zones, even when the layout check finds no issues.",
+    "practice": "C3j",
+    "questions": ["Missing modifier", "Export four walls", "Portable model", "Bambu project", "Where did my print settings go?"],
     "steps": [
-      "Check Parts in a saved print layout. Note the copy numbers and positions. Which slicer will read the file?",
-      "Choose the 3MF export under File. Review the target, plate, printer and selection. Check any Bambu project options when offered.",
-      "Open the copy in the target slicer. Compare scale, plate count, colors, placements and effective overrides."
+      "In C3j open WallRing from Show me. It requests four walls in one zone. Choose File → Export All Bodies as 3MF.",
+      "Read the Portable model notice. Switch the file mode to Bambu project to see the saved template requirement. Cancel to return.",
+      "For a real export, keep the .limo file. Review the template and bindings, save separately, then compare scale, copies and paths in the slicer."
     ],
-    "fix": "If a setting is missing, check the selected export target and receiving profile. Portable geometry alone cannot establish a process setting.",
-    "change": "What would you compare again after switching printer profiles?",
+    "fix": "No compatible template? Use portable geometry and rebuild the zone in your slicer. Check above and inside it before printing.",
+    "change": "Can a layout check prove the four walls will appear?",
     "art": "three",
-    "answer": "Recheck bed size, placement, tool or material mapping and the effective settings in the slicer."
+    "answer": "No. It checks placement. Compare the same sliced layer with the zone on and off. A profile can already request four walls."
   },
   {
     "id": "print_modifier",
@@ -1370,7 +1372,7 @@
     "steps": [
       "On a copy, pick Body1 in Browser → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
       "In C3j use FitCoupon. Under Size set all sides to 2 mm. Move center X from 15 to 18 in part axes. Which side of the hole does it reach?",
-      "Choose Walls and request 4. Apply saves the request. Compare paths inside and outside the zone in a supported slicer. Use Discard before Apply to leave the part alone."
+      "Under Walls request 4. Discard leaves the part alone. Apply saves the request in CAD. Portable 3MF and STL skip zones. Check the paths in a supported slicer."
     ],
     "fix": "If a zone stays in air, move or widen it. Check enabled, part and scope. Use Discard to leave an unfinished draft before changing scope.",
     "change": "Does the shifted cube reach around the whole hole?",

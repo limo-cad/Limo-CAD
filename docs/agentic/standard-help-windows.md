@@ -634,6 +634,12 @@ Find **Print modifiers** or search for **extra walls** with Annie off. The book 
 
 This check uses the part’s straight through bore on simple plates and disks. It compares a box or an aligned cylinder between the end faces. It can identify a miss even when the screen outlines appear to touch. Other shapes, tilted cylinders and uncertain overlaps need direct inspection. Compare the resulting paths with and without the request at the same layer in a compatible slicer. No strength conclusion follows from this comparison.
 
+## Where did the print zone go?
+
+On [WallRing](../../examples/annie/print/WallRing.limo), choose **File → Export All Bodies as 3MF**. A layout with one copy can pass the placement check. **Portable model** still leaves out the local wall request. The native dialog counts enabled zones with requested settings on the source parts in scope. The count describes those definitions, even if a saved view hides a copy. One zone on a repeated part can affect several copies.
+
+Switch the file mode to **Bambu project**. This route needs a compatible saved template. Inspect it before making any decision about the printer, bindings or process. Use **Cancel** to go back without writing a file. Keep the editable .limo source. For a portable file or STL, plan to recreate the zone in the slicer. Check layers inside and above the band. A slicer preview is still separate from a supervised print trial.
+
 ## Which printed test piece fits?
 
 Search for **test holes** or **FDM fit check**. With Annie off, open **C3i · Which tray?** in the workshop. Select **Strip7**. The kit contains the editable plans, including the square **Triangle7** with the same three holes. Use Measure on the middle rim and check a 7 mm pin. **Length** alone can be the outside edge. Clear it. **Position** can be a point on the rim. Choose **Use whole rim** for the diameter. With both tolerances zero, compare the centered and one-wall gaps. Try 0.30 in Hole ± to see the tightest and loosest pairs. If the diameter changes with your choice of edge, check the center and pick again. **Read steps → New problem** changes the offered designs to **Strip54** and **Triangle54**. The user’s document stays in its own tab. In Read steps and New problem the placement buttons compare one part at a time, flat with edges aligned. Change the tray to keep the part and check a different limit. This checks a paper outline. It cannot check print adhesion or fit.

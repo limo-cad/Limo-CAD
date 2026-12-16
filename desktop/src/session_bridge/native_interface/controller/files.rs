@@ -463,6 +463,18 @@ pub(crate) fn script_preview_input(
 pub(super) fn cancel_preview_pointer(world: &mut World) {
     scripts::cancel_preview_pointer(world);
 }
+pub(super) fn export_caption(world: &World) -> Option<String> {
+    let files = world.get_resource::<Files>()?;
+    if files.picker.is_some() {
+        return None;
+    }
+    let dialog = files.dialog.as_ref()?;
+    let DialogKind::Export(intent) = &dialog.kind else {
+        return None;
+    };
+    dialog.error.clone().or_else(|| intent.zone_note())
+}
+
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let f = world.get_resource::<Files>()?;
     if f.picker.is_some() {

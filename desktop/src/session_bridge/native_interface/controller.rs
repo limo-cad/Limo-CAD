@@ -2921,7 +2921,7 @@ fn synchronize(
                 if zone_answer {
                     // Let the user edit the draft while comparing the
                     // current answer. Its controls stay in the left dock.
-                    let room = (width * 0.26).clamp(220., 276.).min(width - side);
+                    let room = print_intent::answer_width(width, side);
                     Rect::from_corners(
                         Vec2::new(width - room, top),
                         Vec2::new(width, height - bottom),
@@ -3059,7 +3059,7 @@ fn synchronize(
         .chain(annie_surface)
         .chain(files::modal(world).map(|name| Surface {
             name: name.into(),
-            text: None,
+            text: files::export_caption(world),
         }))
         .chain(state.close_pending.then(|| Surface {
             name: "close-document".into(),

@@ -1370,11 +1370,11 @@ pub(crate) fn synchronize(
                         } else if let Some(report) = &intent.layout_report {
                             let issues = report["issues"].as_array().map_or(0, Vec::len);
                             let mut summary = format!(
-                                "{} instances · {} multipart groups · {issues} layout issues. {}",
+                                "Copies {} · Groups {} · Layout issues {issues}. {}",
                                 report["printable_instances"],
                                 report["printable_groups"],
                                 if issues == 0 {
-                                    "No layout issues found."
+                                    ""
                                 } else {
                                     "Inspect or correct them in Named Views; deliberate export is available below."
                                 }
@@ -1397,6 +1397,13 @@ pub(crate) fn synchronize(
                                 .into()
                         } else {
                             "Definition scope exports each source body once; saved layout placement is unused.".into()
+                        };
+                        let summary = if let Some(note) =
+                            intent.zone_note().filter(|_| dialog.error.is_none())
+                        {
+                            format!("{note}\n\n{summary}")
+                        } else {
+                            summary
                         };
                         state.chrome.text(
                             world,
@@ -1450,7 +1457,9 @@ pub(crate) fn synchronize(
                             camera,
                             "export-units",
                             node(x + 16., y + 205., w - 32., 24.),
-                            "STL · Millimetres · Geometry only · No bed or colour data",
+                            intent.zone_note().as_deref().unwrap_or(
+                                "STL · Millimetres · Geometry only · No bed or colour data",
+                            ),
                             11.,
                             73,
                         );
@@ -2057,6 +2066,7 @@ mod tests {
                 print_bed: None,
                 layout_report: None,
                 stl_contents: String::new(),
+                local_zones: 0,
                 allow_layout_issues: false,
                 bambu,
                 body_ids: vec![],
