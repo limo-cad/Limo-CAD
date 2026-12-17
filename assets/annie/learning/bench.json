@@ -26,6 +26,7 @@
     "depth": "Width unchecked."
   },
   "routes": {
+    "taller": ["make this taller", "make my block taller", "make this block taller", "make it taller", "make the block taller", "what controls the height", "what sets the height", "change the height of this block", "which step sets height", "why didnt it get taller", "why isnt it taller"],
     "shelf_order": ["turn the shelf", "turn this shelf", "turn the board", "turn this board", "test a shelf", "shelf order", "check a shelf", "book and door"],
     "whereabouts": [
       "where did my part go", "where is my part", "where did the block go", "where is my block",
@@ -3339,6 +3340,36 @@
       "observation": "I can’t tell from the outline. Pick one plain block in the Browser and ask again.",
       "action": "I need a finished rectangular sketch and one straight pull. Check formulas too."
     },
+    "taller": {
+      "title": "Which step sets the height?",
+      "observation": "Your {plane} block spans about {x} × {y} × {z} mm in part X, Y, Z.",
+      "action": "Keep the same patch of floor. Point up along Z. Would you change the sketch or the pull first?"
+    },
+    "rise_xy": {
+      "title": "Yes, follow the pull",
+      "observation": "The XY sketch lies flat. The pull sets Z. The bottom is near {low} and the top near {high} mm.",
+      "action": "Try a taller pull. Check both levels and the {x} × {y} mm footprint. Which face moved?"
+    },
+    "rise_side": {
+      "title": "Yes, follow the sketch",
+      "observation": "Your {plane} sketch stands up. Its vertical span sets Z. Extrude runs along {axis}.",
+      "action": "Look for the {z} mm span. Try changing it. Check the base still starts near Z {low} and covers the same {x} × {y} mm patch."
+    },
+    "rise_foot": {
+      "title": "Trace the foot first",
+      "observation": "The sketch lies on XY. One edge runs along X, the other along Y. Which one points up?",
+      "action": "Trace the pull with a finger. Does it go across the floor or away from it? Try another prediction."
+    },
+    "rise_across": {
+      "title": "Watch the far edge",
+      "observation": "Your pull runs along {axis}. A longer pull could cross the edge of your {x} × {y} mm patch and leave the height at {z} mm.",
+      "action": "Look at the {plane} sketch from the front or side. Where can you trace an edge parallel to Z?"
+    },
+    "need_rise": {
+      "title": "Let’s find the upright edge",
+      "observation": "I can’t identify a single sketch and pull for this block here.",
+      "action": "On a visible rectangular block, finish any edit and check History. For a more complex part, measure the height and trace the steps that made the two faces."
+    },
     "free_block": {
       "title": "A corner has a home",
       "observation": "The corner stays at the origin. Those straight edges can still stretch.",
@@ -3985,6 +4016,11 @@
     "strip_rim": "explain",
     "report_pair": "rest",
     "test_waiting": "rest",
+    "taller": "question",
+    "rise_foot": "curious",
+    "rise_across": "curious",
+    "rise_side": "encourage",
+    "rise_xy": "encourage",
     "same_block": "rest",
     "touch_fence": "curious",
     "cross_fence": "curious"

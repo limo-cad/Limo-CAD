@@ -14,6 +14,84 @@ pub(crate) struct Location {
     pub case: &'static str,
 }
 
+/// Part coordinates, not camera axes or a placed occurrence. Keep the two
+/// source steps with the measured planes so Help and Ask here agree.
+#[derive(Clone, Copy)]
+pub(crate) struct BlockShape {
+    pub bounds: [[f64; 2]; 3],
+    pub body: u64,
+    pub sketch: u64,
+    pub pull: u64,
+}
+
+impl BlockShape {
+    pub(crate) fn size(self) -> [f64; 3] {
+        self.bounds.map(|[a, b]| b - a)
+    }
+}
+
+impl Location {
+    pub(crate) fn block(
+        &self,
+        world: &World,
+    ) -> Option<(limo_cad_core::OriginPlane, Option<BlockShape>)> {
+        use crate::session_bridge::native_interface::{
+            feature::plane_pair, workspace::DocumentReceipt,
+        };
+        use limo_cad_core::{FeatureKind, PlaneRef};
+        if self.at != self.total || self.hidden > 0 || self.case == "part_failed" {
+            return None;
+        }
+        let doc = world.get_resource::<NativeRenderedDocument>()?;
+        let receipt = DocumentReceipt {
+            owner: doc.owner.clone(),
+            revision: doc.revision,
+        };
+        let (tree, _) = history::for_annie(world, &receipt)?;
+        let model = native_viewport::interface_geometry(world);
+        if !model.scene.errors.is_empty()
+            || model.active_sketch.is_some()
+            || tree.features.iter().any(|f| f.suppressed)
+            || tree.features.first()?.kind != FeatureKind::Sketch
+        {
+            return None;
+        }
+        let [sketch] = model.finished_sketches else {
+            return None;
+        };
+        let PlaneRef::OriginPlane { plane } = sketch.plane else {
+            return None;
+        };
+
+        if self.total == 1 && model.scene.bodies.is_empty() {
+            return Some((plane, None));
+        }
+        let [body] = model.scene.bodies.as_slice() else {
+            return None;
+        };
+        if self.total != 2
+            || tree.features[1].kind != FeatureKind::Extrude
+            || !body.display_warnings.is_empty()
+            || body.faces.len() != 6
+            || body.edges.len() != 12
+        {
+            return None;
+        }
+        let pair = |i| plane_pair(&body.faces, i);
+        let shape = BlockShape {
+            bounds: [pair(0)?, pair(1)?, pair(2)?],
+            body: body.id.0,
+            sketch: tree.features[0].id.0,
+            pull: tree.features[1].id.0,
+        };
+        shape
+            .size()
+            .into_iter()
+            .all(|d| (0.01..1000.).contains(&d))
+            .then_some((plane, Some(shape)))
+    }
+}
+
 fn short(name: &str) -> String {
     let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut chars = name.chars();
