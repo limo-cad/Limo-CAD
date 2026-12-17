@@ -309,7 +309,15 @@ fn synchronize_owned(
         );
     let views = edit.and_then(super::Editor::trial_views);
 
-    let (help_text, guide) = if edit.is_some_and(|e| e.hole_goal.is_some()) {
+    let invalid_number = panel.fields.iter().any(|row| {
+        row.visible
+            && matches!(row.value, Field::Text { .. })
+            && row.field.dimension_kind().is_some()
+            && row.error.is_some()
+    });
+    let (help_text, guide) = if invalid_number {
+        ("Help fixing a number or calculation", "field_math")
+    } else if edit.is_some_and(|e| e.hole_goal.is_some()) {
         (
             "Help checking the rebuilt hole against a gap rule",
             "measure_gap_rule",
