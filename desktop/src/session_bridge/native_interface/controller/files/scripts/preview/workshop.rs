@@ -408,6 +408,7 @@ struct Prepared {
 #[derive(Resource, Default)]
 struct Library {
     plans: plans::Plans,
+    shelf: Option<crate::session_bridge::native_interface::controller::annie::WidthPlan>,
     resume: Option<(usize, directory::Directory)>,
     step: Option<usize>,
     before_challenge: Option<usize>,
@@ -527,6 +528,9 @@ pub(super) fn choose(
                 }
             {
                 return Err("Return to the matching paper activity first".into());
+            }
+            if sheet(i)?.key == "B2b" && shelves::orders(Some(step), n) {
+                shelves::read(world, n);
             }
             if sheet(i)?.key == "A2i" {
                 world.resource_mut::<Library>().corners[n / 3] = Some(n % 3);
@@ -670,6 +674,11 @@ pub(super) fn choose(
             let resume = world.resource_mut::<Library>().resume.take();
             if let Some((index, place)) = resume {
                 world.resource_mut::<Files>().script.preview.directory = place;
+                let library = world.resource::<Library>();
+                if sheet(index)?.key == "B2b" && shelves::orders(library.step, library.pad) {
+                    let pick = library.pad;
+                    shelves::read(world, pick);
+                }
                 Some(View::Sheet(index))
             } else {
                 Some(View::Contents(0))
@@ -758,6 +767,7 @@ pub(super) fn choose(
         library.before_challenge = challenge.then_some(0);
         library.order = None;
         library.pad = 0;
+        library.shelf = None;
         library.corners = Default::default();
         library.link = Default::default();
         library.growth = 0;
@@ -1241,7 +1251,7 @@ fn read_step(
     card::emphasize(world, widgets, "workshop-step-heading");
     let prompt = &STEPS[sheet(i)?.key][step];
     let message = if two_orders {
-        shelves::prompt()
+        shelves::prompt(world.resource::<Library>().pad)
     } else if let Some(text) = &order {
         text
     } else if let Some(trial) = parcel {
@@ -1326,7 +1336,7 @@ fn read_step(
         trays::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
     } else if shelves && two_orders {
-        let top = bottom - 102.;
+        let top = bottom - 118.;
         shelves::compare(world, widgets, camera, [left, top, width], i)?;
         top
     } else if shelves {

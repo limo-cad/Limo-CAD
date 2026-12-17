@@ -36,7 +36,11 @@ static NOTES: LazyLock<Notes> = LazyLock::new(|| {
 
 #[derive(serde::Deserialize)]
 struct Orders {
-    prompt: String,
+    prompts: [String; 3],
+    predict: String,
+    measure: String,
+    wrong: String,
+    tab: String,
     heading: String,
     widths: [f64; 3],
     labels: [String; 3],
@@ -65,8 +69,50 @@ pub(super) fn parts() -> &'static [&'static str] {
     &PAIR
 }
 
-pub(super) fn prompt() -> &'static str {
-    &NOTES.orders.prompt
+pub(super) fn prompt(pick: usize) -> &'static str {
+    &NOTES.orders.prompts[pick - FIRST]
+}
+
+// Read the tab only when choosing a plan or returning to the page. A stale
+// receipt can never turn the forecasts into evidence about another document.
+pub(super) fn read(world: &mut World, pick: usize) {
+    let part = if pick > FIRST {
+        annie::WidthPlan::read(world)
+    } else {
+        None
+    };
+    world.resource_mut::<Library>().shelf = part;
+}
+
+fn tab(world: &World, pick: usize) -> String {
+    let words = &NOTES.orders;
+    if pick == 0 {
+        return words.predict.clone();
+    }
+    let Some([x, y]) = world
+        .resource::<Library>()
+        .shelf
+        .as_ref()
+        .and_then(|p| p.spans(world))
+    else {
+        return words.measure.clone();
+    };
+    // These orders have whole millimetre marks. Never round an almost
+    // touching part into a pass, or a fractional width into the order.
+    if [x, y]
+        .iter()
+        .any(|v| *v > 999. || (v.round() - v).abs() > 1e-7)
+    {
+        return words.measure.clone();
+    }
+    let width = words.widths[pick];
+    let line = if (x - width).abs() > 1e-7 {
+        words.wrong.replace("{width}", &measure::gate_number(width))
+    } else {
+        words.tab.clone()
+    };
+    line.replace("{x}", &measure::gate_number(x))
+        .replace("{y}", &measure::gate_number(y))
 }
 
 fn sample<const N: usize>(name: &str, widths: [f64; N]) -> Option<[f64; N]> {
@@ -149,6 +195,19 @@ pub(super) fn compare(
             61,
         );
     }
+    let actual = tab(world, pick);
+    let ink = native_viewport::ui::theme(world).ink;
+    widgets.colored_text(
+        world,
+        camera,
+        "shelf-tab",
+        rect(x, top + 62., w, 20.),
+        &actual,
+        12.,
+        62,
+        ink,
+    );
+    card::emphasize(world, widgets, "shelf-tab");
     for (index, label) in words.labels.iter().enumerate() {
         let hit = button(
             world,
@@ -156,7 +215,7 @@ pub(super) fn compare(
             camera,
             label,
             Choice::Pad(sheet, 5, FIRST + index),
-            rect(x + index as f32 * pitch, top + 68., pitch - 4., 28.),
+            rect(x + index as f32 * pitch, top + 84., pitch - 4., 28.),
         )?;
         interface_shell::caption_size(world, hit, 12.);
     }

@@ -210,6 +210,11 @@ impl WidthPlan {
                 .is_some_and(|shape| shape.body == self.block.id)
     }
 
+    pub(in super::super::super) fn spans(&self, world: &World) -> Option<[f64; 2]> {
+        self.current(world)
+            .then_some([self.block.width, self.block.depth])
+    }
+
     pub(in super::super::super) fn forecast(
         &self,
         world: &World,
