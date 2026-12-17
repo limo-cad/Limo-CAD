@@ -321,6 +321,14 @@ With Annie enabled before measuring, close Measure and choose **Ask here → Las
 
 **Best side gap** is the largest possible minimum gap at the two holes. A negative value means unavoidable overlap with these dimensions. Zero means contact at best. A positive result can still miss your requirement. The calculation allows the two pins to shift together and ignores other bodies, tilt, tolerances and deformation. A fixed first pin removes that freedom. Check slots and blind holes separately.
 
+## Fix a number or calculation
+
+Search for **invalid expression** or **Try rebuild disabled** in **Find a tool**. In a history editor with a marked numeric input, try **?** while the field is still incomplete. The guide’s number line shows the shift from the old value. **Stuck? → Resume** returns to the step. Close the guide to continue typing.
+
+On a disposable copy of [Seated](../../examples/annie/cupboard/Seated.limo), open **MoveCopy1**. In **Translation Y** leave `-10 +` unfinished. Both **Try rebuild** and **OK** should stay dim. Point to where a positive step will go. Complete the field with `(-10 + 1) mm`. This length field takes one unit at the end of the calculation. Choose **Try rebuild** before Enter. With the strip starting at 30, the result is 21. It just touches the edge. **Hide trial** and try `(-10 + 0.5) mm`. The result is 20.5. Half a millimetre rests on the ledge across 25 mm, giving 12.5 mm².
+
+**Cancel** keeps the previous move. If you instead accept a Move/Copy value, reopening gives a distance. A calculation in this field won’t keep two sketch dimensions linked. For a lasting relationship use **Follow a dimension formula**. A valid expression can still produce an unwanted clash.
+
 ## Check contact after a move
 
 Leave Annie off. In **Help → Find a tool**, search for **zero gap** or **contact area**. Choose **Solid · Check contact after a move**. The guide is illustrated. For a live check get [Seated](../../examples/annie/cupboard/Seated.limo) and [ShortRail](../../examples/annie/cupboard/ShortRail.limo) from **Help → Annie’s workshop → B2b → Save shelves**. Open a copy. Both designs have a 3 mm deep strip and a last step called **MoveCopy1**.

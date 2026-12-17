@@ -964,6 +964,20 @@
     "predict": "Both tops reach the same line. Check below.",
     "caption": "Original · Longer pull · Raised start"
   },
+  "field_math": {
+    "base": "M24 86H296M24 79V94M92 75V99M160 79V94M228 75V99M296 79V94M92 65V41M85 41H99",
+    "pick": "M92 57H228M218 48L228 57L218 66M160 17V36M150 26H170",
+    "result": "M228 32V80M221 71L228 80L235 71M92 104H228M92 99V110M228 99V110",
+    "start": "Start at −10 mm. Which way is positive?",
+    "compare": "Add 1 mm · move right",
+    "caption": "−10 + 1 gives −9 mm",
+    "change": {
+      "base": "M24 86H296M24 79V94M92 75V99M160 79V94M228 75V99M296 79V94M92 65V41M85 41H99",
+      "pick": "M92 57H24M34 48L24 57L34 66M92 57H160M150 48L160 57L150 66",
+      "result": "M160 32V80M153 71L160 80L167 71M92 104H160M92 99V110M160 99V110",
+      "caption": "Halfway to −9 mm · add 0.5 mm"
+    }
+  },
   "move_contact": {
     "base": "M18 22H110V63H154V104H18M24 22L14 43L24 63L14 84L24 104M110 108V117M154 108V117M198 108V117M242 108V117M286 108V117",
     "pick": "M154 22H286V63H154ZM154 54a9 9 0 1 1 -0.1 0M194 83H160M169 75L160 83L169 91",

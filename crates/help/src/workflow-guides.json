@@ -1198,6 +1198,22 @@
     "art": "face_levels"
   },
   {
+    "id": "field_math",
+    "group": "Solid",
+    "title": "Fix a number or calculation",
+    "questions": ["invalid expression", "unfinished number", "calculation", "type a formula", "add a value", "try rebuild disabled", "OK is gray", "missing bracket", "closing parenthesis", "division by zero", "units in a field", "type a negative distance", "can't apply move", "cannot type minus"],
+    "goal": "Keep your edit. If a calculation is incomplete, finish the field before applying it. A valid number can still move the part the wrong way.",
+    "steps": [
+      "Find the marked field. For -10 +, enter the missing value or erase the plus. Use the minus key for a negative number. Type * to multiply and / to divide.",
+      "In a length field, use one unit at the end. Try (-10 + 1) mm. Before accepting, predict which way the part will shift from -10 mm.",
+      "On a copy of Seated.limo, edit MoveCopy1. Try that calculation in Translation Y. Choose Try rebuild before Enter. The strip moves 1 mm toward positive Y. Cancel to keep the old move."
+    ],
+    "fix": "Match the parentheses. Check for division by zero. Try one plain number in the right units. If OK stays dim, check the other fields and required picks. Close this guide to resume.",
+    "change": "The strip first starts at Y 30. With -10 mm it starts at 20. Which calculation puts it at 20.5 instead, -10 + 0.5 or -10 - 0.5?",
+    "answer": "Add 0.5. The result is -9.5 mm, so 30 becomes 20.5. Subtracting sends it to 19.5, into the shelf. Move/Copy keeps the evaluated distance. For a lasting link, use a driving sketch formula.",
+    "art": "field_math"
+  },
+  {
     "id": "move_contact",
     "group": "Solid",
     "title": "Check contact after a move",
