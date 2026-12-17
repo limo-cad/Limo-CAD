@@ -39,12 +39,7 @@
     "wrong": "Tab · {x} × {y} mm · Need {width} across",
     "tab": "Tab · {x} × {y} mm · Which plan agrees?",
     "heading": "Plan · depth",
-    "widths": [27, 29, 28],
     "labels": ["Start 27", "Plan 29", "Plan 28"],
-    "cupboards": [
-      { "name": "Atlas", "book": 22, "door": 24 },
-      { "name": "Pocket", "book": 20, "door": 22 }
-    ],
     "short": "{n} mm short",
     "gap": "{n} mm free",
     "overlap": "{n} mm past",

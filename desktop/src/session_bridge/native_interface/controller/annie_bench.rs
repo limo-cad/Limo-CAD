@@ -178,6 +178,24 @@ pub(super) fn parse(input: &str) -> Query {
         return Query::read(input);
     }
     let words = input.to_lowercase().replace(['’', '\''], "");
+    // Match a complete question. Keep a qualifier, a different unit or
+    // two competing orders out of the single-cupboard decision.
+    let order = words.trim().trim_end_matches(['?', '!', '.']).trim_end();
+    let plans = &crate::session_bridge::native_interface::controller::shelf::PLANS;
+    if plans.both.iter().any(|p| p == order) {
+        return Query::WorkshopShelf(None);
+    }
+    for cupboard in &plans.cupboards {
+        let name = cupboard.name.to_lowercase();
+        if order.contains(&name)
+            && plans
+                .ask
+                .iter()
+                .any(|p| p.replace("{name}", &name) == order)
+        {
+            return Query::WorkshopShelf(Some(cupboard));
+        }
+    }
     let phrase = format!(
         " {} ",
         words
@@ -776,6 +794,11 @@ impl Answers {
                 .block
                 .map(|b| b.answer(Some(n)))
                 .unwrap_or_else(|| simple("need_block")),
+            Query::WorkshopShelf(order) => self
+                .study
+                .block
+                .map(|b| b.workshop_shelf(order))
+                .unwrap_or_else(|| simple("need_shelf")),
             Query::Shelf(order) => self
                 .study
                 .block
