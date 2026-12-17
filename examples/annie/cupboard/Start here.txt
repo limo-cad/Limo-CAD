@@ -14,7 +14,22 @@ Now try two blocks
 Use File > Open on Sample 1.limo. Save As under a new name first.
 Use Sample 2.limo on a separate copy. Both start at 25 by 25 by 10 mm.
 The horizontal sketch edge is the front. The other direction is depth.
-The pull goes up. The back must stay on the same line.
+The pull goes up. For this cupboard, line up the backs of the shelves.
+
+Try it with Annie off
+On a finished sample open Help > Find a tool. Type "will both sides grow".
+Choose Driving and reference dimensions. This is a different job. Hold the
+front at Y = 0. Imagine a pencil mark 1 mm beyond the back. Point to where
+the back will go when the front grows 2 mm. What rule would make you sure?
+
+Choose Show me > Check result > Try on a copy. Look for the Trial tab.
+Right-click Box stock in Design History. Choose Edit sketch. Set the front
+to the proposed width. Press Enter and Finish sketch. Help > Find a tool
+compares your plan with the new solid. Measure both sizes. If you disagree,
+choose Back to part. Which size would you change? Try it and check again.
+Keep the original tab. Start the next job from a fresh sample.
+
+Try it with Annie
 
 Turn Annie on. Pick Body1 in the Browser. Choose Ask here, Predict edit.
 Make a guess. Choose Edit sketch in the answer. Change the horizontal
