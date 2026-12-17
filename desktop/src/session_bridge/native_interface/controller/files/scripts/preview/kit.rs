@@ -208,6 +208,8 @@ const SHELVES: &[(&str, &[u8])] = &[
             "/../assets/annie/learning/output/pdf/would-you-send-it.pdf"
         )),
     ),
+    companion!("cupboard", "Alder.limo"),
+    companion!("cupboard", "Willow.limo"),
     companion!("cupboard", "CupboardA.limo"),
     companion!("cupboard", "CupboardB.limo"),
     companion!("cupboard", "CupboardC.limo"),

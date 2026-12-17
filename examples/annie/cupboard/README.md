@@ -2,6 +2,25 @@
 
 **In Limo CAD** choose **Help → Annie’s workshop → B2b**. **Print sheet** opens the [cutout](../../../assets/annie/learning/output/pdf/turn-the-shelf.pdf) for printing. **Save shelves** creates a new **Annie Shelves** folder containing the models, print files, paper sheet and a short guide called **Start here.txt**. Start on copies of Sample 1 and Sample 2 outside a lesson. With Annie on, pick Body1 and try **Ask here → Predict edit**. Ask “Cupboard depth 26 mm” after changing the front. The answer compares the measured side to your stated limit. Use the two-body studies below to check the actual closed position.
 
+## Two shelves that look the same
+
+In B2b choose **Read steps → New problem → See answer → Two orders**. Open **Alder** and **Willow** on separate tabs. Return through **Help → Annie’s workshop** after opening each. You can also use [Alder](Alder.limo) and [Willow](Willow.limo) from **Save shelves**. Save each under a fresh name. Both shelves measure 27 × 23 × 10 mm. The edge at Y = 0 stays put. The shelf reaches toward a closed door in the +Y direction.
+
+A customer wants the front **29 mm wide**. Change only that dimension. Keep the board flat and facing the same way. For each cupboard, choose Alder, Willow, both or neither. You can also ask for more evidence.
+
+| Cupboard | Depth needed under the book | Door starts at |
+| --- | --- | --- |
+| Atlas | At least 22 mm | Y = 24 mm |
+| Pocket | At least 20 mm | Y = 22 mm |
+
+Touching the door counts as a miss. Before editing, point to where you expect each shelf to end. Could someone who measured both finished parts today promise how they will change?
+
+In **Design History**, edit the **Box stock** sketch. Check what sets the side length. Change the 27 mm dimension to 29 and finish the sketch. In **Top**, use **Measure** on each solid. Give the customer two numbers for each choice. How much of the book can rest on the shelf? How much room is left before the door? In **Two orders**, choose **Plan 29** to see what each original sketch predicts. The forecast cannot see changes you made in your tabs. If the result surprised you, undo the edit and show a partner the clue you missed.
+
+**Another order.** The front can shrink to 28 mm. Does that rescue a shelf for one cupboard and rule it out for the other?
+
+## More orders
+
 **A different case with no hooks.** Open a copy of [Sample 1](../independent-square.limo). In Box stock try a 20 mm front. Choose **Try size → ? → Test a shelf**, predict, then **Compare → Narrow case**. Which way would you put the board in? Try changing just one number. Repeat on [Sample 4](Sample4.limo). Is the same edit enough? To check a finished plain board, pick Body1 in the Browser. With Annie enabled choose **Ask here → Type a question**. Try “Book 22 mm, door 26 mm, width 19 mm”. Give a different order, “Book 18 mm, door 21 mm, width 26 mm”, before trimming the original 20 × 25 board. Check both directions in Measure. These limits describe a board already in place with its back lined up. They leave the insertion path, load, tolerances and door swing to check.
 
 **The customer wants a shelf 27 mm wide, 25 mm deep and 10 mm thick.** The closed door starts 26 mm from the back. A second builder says “I made mine with just as much wood.” Do you have enough evidence to send theirs too?

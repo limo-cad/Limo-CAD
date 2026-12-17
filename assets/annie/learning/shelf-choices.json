@@ -11,6 +11,20 @@
     "Front 29",
     "Front 31"
   ],
+  "orders": {
+    "prompt": "Both start 27 × 23 mm. Widen to 29. Atlas needs 22 mm under the book, door at 24. Pocket needs 20, door at 22. Leave a gap. Pick a shelf for each before you check the plans.",
+    "heading": "Plan · depth",
+    "widths": [27, 29, 28],
+    "labels": ["Start 27", "Plan 29", "Plan 28"],
+    "cupboards": [
+      { "name": "Atlas", "book": 22, "door": 24 },
+      { "name": "Pocket", "book": 20, "door": 22 }
+    ],
+    "short": "{n} mm short",
+    "gap": "{n} mm free",
+    "overlap": "{n} mm past",
+    "touch": "Touches door"
+  },
   "book": 22,
   "door": 26,
   "back": "Back",
