@@ -1118,7 +1118,7 @@ fn course(t: &mut Trial) {
     t.click(&["Back to task"]);
     t.depth(16.);
     t.await_step("B1", "transfer");
-    t.click(&["Extrude"]);
+    t.click(&["Sketch"]);
     t.await_step("B1", "complete");
     t.save("Tower");
     t.next_lesson("B2");

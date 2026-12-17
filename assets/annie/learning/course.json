@@ -244,25 +244,25 @@
       },
       "transfer": {
         "prompt": {
-          "title": "Now turn the drawing",
-          "observation": "Your tile is 16 high on a 30 by 20 mm base. For a rail I draw its end and pull along its length.",
-          "action": "To lengthen that rail without changing its end, which step changes?"
+          "title": "Another stop, another way",
+          "observation": "I drew the front of a new stop, 30 mm across and 8 high. I pulled it 20 mm toward the back.",
+          "action": "We need it 12 mm high. Keep the same foot. Which step would you edit?"
         },
         "retry": {
-          "title": "Follow the pull",
-          "observation": "Picture a tunnel. Its entrance is the sketch. The trip from one end to the other is the pull.",
-          "action": "Which step sets that trip?"
+          "title": "Where did the back go?",
+          "observation": "If I change the pull to 12, the stop gets shorter from front to back. Its top is still 8 mm high.",
+          "action": "Hold one hand up like the front. Trace the edge that needs to grow. Where is it?"
         },
         "options": [
           "Sketch",
           "Extrude"
         ],
-        "answer": 1
+        "answer": 0
       },
       "complete": {
         "title": "The direction mattered",
-        "observation": "A pull from the floor set our height. A pull from the rail end sets its length.",
-        "action": "Back on our tile, which edge would you move in the sketch to make a wider foot?"
+        "observation": "Our first stop grew up with the pull. On the new stop, the front sketch sets the height.",
+        "action": "Try 12 on a FrontFoot copy in workshop B1. Check 30 × 20 × 12 mm. What stayed put?"
       }
     },
     {

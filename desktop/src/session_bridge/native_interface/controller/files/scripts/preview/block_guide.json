@@ -4,13 +4,18 @@
   "part": {
     "questions": [
       "The two views use the same scale. Find X in both. Which view would catch a change in height?",
-      "Keep the same footprint and raise the top. Where would you edit this part?",
+      "Raise the top. Which edit keeps the same footprint?",
       "Now reach farther along X. Keep the same end. Which edges should stay put?"
     ],
     "start": "Your sketch is on {plane}. Extrude runs along {axis}. Trace the two sizes in the sketch and the one added by the pull.",
-    "edit": "For height Z, edit {height}. Start on a copy. {how} Keep X and Y. Check the bottom stays near Z {low} mm.",
-    "sketch": "Edit the vertical size. Finish sketch.",
-    "pull": "Check the direction before OK.",
+    "edit": "On a copy, open {height}. {how} Check X and Y. The bottom should stay near Z {low} mm.",
+    "sketch": "Change the vertical size. Choose Finish sketch.",
+    "pull": "Change Distance. Check the direction before OK.",
+    "hints": [
+      "Close Help. In Design History, look for the sketch before Extrude. Open the sketch without changing it. Which two sizes can you see?",
+      "Top hides height. Look from the front. Did the bottom move too? Undo and check whether the pull points up, down or across.",
+      "A longer part can grow the wrong way. Find the first end in Top view. Undo and check the pull direction or which sketch corner stayed fixed."
+    ],
     "span": "For span X, edit {length}. Check both views. X runs from about {start} to {end} mm now. Keep the first end fixed and recheck Y and Z."
   },
   "steps": [
