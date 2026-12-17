@@ -213,6 +213,7 @@
     {
       "id": "B1",
       "recipe": "annie-first-design",
+      "transfer_copy": "FrontFoot",
       "goal": "Preserve a footprint with a straight pull. Reconsider which feature to edit when the sketch plane changes.",
       "concept": "extrusion",
       "show": "extrude",
@@ -245,8 +246,8 @@
       "transfer": {
         "prompt": {
           "title": "Another stop, another way",
-          "observation": "I drew the front of a new stop, 30 mm across and 8 high. I pulled it 20 mm toward the back.",
-          "action": "We need it 12 mm high. Keep the same foot. Which step would you edit?"
+          "observation": "FrontFoot is a different stop. I drew its front 30 mm across and 8 high, then pulled 20 mm back.",
+          "action": "We need 12 mm high on the same foot. Which step would you edit? Try a copy."
         },
         "retry": {
           "title": "Where did the back go?",
@@ -262,12 +263,13 @@
       "complete": {
         "title": "The direction mattered",
         "observation": "Our first stop grew up with the pull. On the new stop, the front sketch sets the height.",
-        "action": "Try 12 on a FrontFoot copy in workshop B1. Check 30 × 20 × 12 mm. What stayed put?"
+        "action": "Open a copy. Try 12 on FrontFoot. Check 30 × 20 × 12 mm. What stayed put?"
       }
     },
     {
       "id": "B2",
       "recipe": "annie-lid",
+      "transfer_copy": "Sample 1",
       "goal": "Test whether a relation can carry a width edit to an adjacent side. Distinguish an edit rule from an outline.",
       "concept": "linked_lid",
       "show": "sketch_equal",
@@ -312,7 +314,7 @@
       "transfer": {
         "prompt": {
           "title": "The second lid",
-          "observation": "Your lid grew to 27 by 27 mm. On another lid I can see two equal lengths today, but no rules.",
+          "observation": "Your lid grew to 27 by 27 mm. I have a second lid, Sample 1. All I know is that it looks square.",
           "action": "Can I promise its sides will grow together?"
         },
         "retry": {
@@ -321,15 +323,15 @@
           "action": "Does the picture tell me which rule I have?"
         },
         "options": [
-          "Need a test",
-          "Yes"
+          "Yes",
+          "Need a test"
         ],
-        "answer": 0
+        "answer": 1
       },
       "complete": {
         "title": "One edit did two jobs",
         "observation": "Your width drove the side too. A still picture can hide the promise between them.",
-        "action": "Try the cabinet shelf next. This time the door needs the side to stay put."
+        "action": "Open a copy of Sample 1. Change only the front from 25 to 27. Did the side come along?"
       }
     },
     {

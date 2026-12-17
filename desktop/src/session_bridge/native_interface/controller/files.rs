@@ -12,6 +12,8 @@ mod bambu;
 mod drawing_output;
 mod export_operation;
 mod io;
+#[path = "files/scripts/preview/kit.rs"]
+mod kit;
 mod lessons;
 mod panel;
 mod printing;
@@ -342,13 +344,13 @@ fn workshop_model_ready(prepared: &AppState, name: &str) -> bool {
 
 /// Rebuild a bundled model before changing the active document. Just like
 /// Creative drafts, these copies start unsaved and have no project path.
-fn open_workshop_copy(
+pub(super) fn open_workshop_copy(
     world: &mut World,
     owner: &DocumentContext,
     name: &'static str,
-    bytes: &'static [u8],
     opened: impl FnOnce(&mut World) + Send + 'static,
 ) -> Result<Value, String> {
+    let bytes = kit::model(name)?;
     require_idle_model(world)?;
     workbench::drawing_editor::guard_document_switch(world, owner)?;
     let files = world.resource::<Files>();

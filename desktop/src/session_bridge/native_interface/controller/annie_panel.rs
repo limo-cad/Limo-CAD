@@ -634,6 +634,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
             help.push((label, Annie(ExplainLesson)));
         }
         if !v.interrupted {
+            if let Some(name) = v.transfer_copy {
+                if help.len() > 1 {
+                    rows.push(std::mem::take(&mut help));
+                }
+                help.push(("Open a copy", Annie(OpenTransfer(name))));
+            }
             rows.push(help);
         }
         rows.push(vec![
