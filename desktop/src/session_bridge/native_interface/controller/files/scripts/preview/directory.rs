@@ -433,18 +433,12 @@ struct WidthCopy {
 
 fn copy_for<'a>(world: &'a World, owner: &DocumentContext) -> Option<&'a WidthCopy> {
     let copy = world.get_resource::<WidthCopy>()?;
-    // Undo replaces control ownership. Only the same tab's file lineage
-    // retains its order. Replacing a design in place starts a new lineage.
-    let matches = copy.owner == *owner
-        || (copy.owner.window_id == owner.window_id
-            && copy.owner.document_id == owner.document_id
-            && world
-                .resource::<Files>()
-                .workspace
-                .lock()
-                .ok()?
-                .same_file(owner, copy.owner.epoch));
-    matches.then_some(copy)
+    crate::session_bridge::native_interface::controller::files::same_trial(
+        world,
+        &copy.owner,
+        owner,
+    )
+    .then_some(copy)
 }
 
 fn try_copy(

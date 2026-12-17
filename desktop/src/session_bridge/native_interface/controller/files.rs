@@ -516,6 +516,20 @@ fn finish_document_transition(
     output
 }
 
+// Undo replaces the control owner. A trial can keep its starting inputs
+// only if the tab still holds the same file, never after replacing a part.
+pub(super) fn same_trial(world: &World, start: &DocumentContext, owner: &DocumentContext) -> bool {
+    start == owner
+        || (start.window_id == owner.window_id
+            && start.document_id == owner.document_id
+            && world.get_resource::<Files>().is_some_and(|files| {
+                files
+                    .workspace
+                    .lock()
+                    .is_ok_and(|tabs| tabs.same_file(owner, start.epoch))
+            }))
+}
+
 pub(super) fn initialize(world: &mut World, workspace: Arc<Mutex<DocumentWorkspace>>) {
     if !world.contains_resource::<Files>() {
         world.init_resource::<Files>();

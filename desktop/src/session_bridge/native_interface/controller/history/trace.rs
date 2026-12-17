@@ -858,7 +858,21 @@ pub(super) fn paint(
         .and_then(|(receipt, _)| saved::reading(world, &receipt.owner, receipt.revision))
         .filter(|d| !trace.body && trace.section.is_none() && d.feature == focus.id.0)
         .map(|d| {
-            if d.trial {
+            if focus.kind == FeatureKind::Sketch {
+                let (first, second) = if d.trial {
+                    ("Start", "Trial")
+                } else {
+                    ("Disk", "At open")
+                };
+                let limit = if w < 350. { 16 } else { 24 };
+                format!(
+                    "{first} · {}   {}\n{second} · {}   {}",
+                    d.field,
+                    short(&d.before, limit),
+                    d.field,
+                    short(&d.after, limit)
+                )
+            } else if d.trial {
                 format!(
                     "{} at start   {}\nTrial now   {}",
                     d.field, d.before, d.after
@@ -1067,6 +1081,7 @@ pub(super) fn paint(
         }
     } else if saved.is_some() {
         match focus.kind {
+            FeatureKind::Sketch => "Find this size in Edit sketch. Does a rule set it? Before changing a second size, predict which edge will move. Finish and measure.",
             FeatureKind::Hole if direct => "Predict the depth. Choose Check rim, then Measure. Could a later step have changed the opening?",
             FeatureKind::Extrude => "Choose Find step. Check the start and end faces in each tab. Would the overall thickness change by the same amount?",
             _ => "Choose Find step. Pick an edge or face that would let you check this change on each finished part."

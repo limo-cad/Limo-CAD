@@ -171,6 +171,8 @@ impl HistorySetting {
 #[derive(Debug, Default)]
 pub struct HistoryLinks {
     pub settings: BTreeMap<FeatureId, HistorySetting>,
+    /// Only driving dimensions, keyed by their original sketch and constraint.
+    pub drivers: BTreeMap<FeatureId, BTreeMap<ConstraintId, crate::Parameter>>,
     pub inputs: BTreeMap<FeatureId, BTreeSet<FeatureId>>,
     pub last_active_writer: BTreeMap<BodyId, FeatureId>,
 }
@@ -4854,6 +4856,7 @@ impl SketchManager {
                 );
             }
         }
+        let mut drivers = BTreeMap::<_, BTreeMap<_, _>>::new();
         let mut planes = BTreeMap::new();
         for s in &self.finished {
             let sketch = s.session.sketch();
@@ -4864,12 +4867,13 @@ impl SketchManager {
                     references += 1;
                 } else if matches!(constraint, Constraint::Equal { .. }) {
                     equal += 1;
-                } else if sketch
-                    .dim_param(&id)
-                    .and_then(|id| sketch.params().get(id))
-                    .is_some_and(|p| p.expression.is_some())
+                } else if let Some(p) = sketch.dim_param(&id).and_then(|id| sketch.params().get(id))
                 {
-                    formulas += 1;
+                    formulas += usize::from(p.expression.is_some());
+                    drivers
+                        .entry(s.feature_id)
+                        .or_default()
+                        .insert(id, p.clone());
                 }
             }
             settings.insert(
@@ -4980,6 +4984,7 @@ impl SketchManager {
         }
         HistoryLinks {
             settings,
+            drivers,
             inputs,
             last_active_writer,
         }

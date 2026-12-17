@@ -1024,13 +1024,13 @@
     "title": "Duplicate current",
     "practice": "A2m",
     "goal": "Try an alternative with your latest changes. Keep the first tab and its file intact.",
-    "questions": ["make a copy", "duplicate a tab", "try an edit", "experiment without saving", "copy unsaved changes", "keep the original", "fork a design"],
+    "questions": ["make a copy", "duplicate a tab", "try an edit", "experiment without saving", "copy unsaved changes", "keep the original", "fork a design", "compare sketch dimensions", "did I lose a formula", "what changed in trial"],
     "steps": [
       "Finish the sketch or apply the edit. Note one size you changed since saving. Which size would you expect from the file on disk?",
       "Choose File → Duplicate current. A Trial tab gets the finished design, including unsaved changes. Check the size in Measure.",
-      "Change one size in Trial. Before switching tabs, choose Compare in Design History. Check the result. Keep the trial with Save As under a new name."
+      "Edit one driving size or formula in Trial. Finish the sketch. Before switching tabs, choose Compare in Design History. Check that input, then measure a finished edge. Use Save As to keep the trial separately."
     ],
-    "fix": "Wrong starting point? Use the number beside + to find the original by filename. Open saved copy reads the file. Duplicate current uses the work on screen.",
+    "fix": "No difference shown? Undo may have restored the original. Check the finished steps. Compare reports one supported change. Two matching sizes can hide a lost formula. Try a different width in Trial.",
     "change": "You saved a 6.3 mm hole, changed it to 7.5 mm and want to try 7.2 mm. Which version should each tab contain?",
     "art": "trial_tabs",
     "answer": "After editing only Trial, expect 7.2 mm there, 7.5 in the first tab and 6.3 on disk. Measure all three. The duplicate starts its own Undo history."
