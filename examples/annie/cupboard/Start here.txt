@@ -109,6 +109,26 @@ holds up the strip. Step back over the last move in Design History.
 Which way will the strip go when you step forward? Follow its bottom.
 Could it tip even if it fits? No latch or glue is in the drawing.
 
+A push in the middle
+Use Where does the push land.pdf or try it with your hands.
+In Right view, use a finger to press straight down in the air above the
+middle of the loose strip. Have a partner point to the ledge below it.
+Do the fingers line up? Trace the patch where the flat faces meet.
+On your copy double-click MoveCopy1. Before Enter, choose Try rebuild.
+Choose Trial solid. Look from above, then from the right. Try Y = -9 mm
+too. Use Hide trial before changing the number. Cancel to go back.
+Both gaps ______  Areas ______  Which one would you change? __________
+With Annie on, try Ask here > Contact. Ask for Middle? when it appears.
+
+A new shop makes a narrower strip. Open a fresh copy of ShortRail.limo.
+The strip is 18 mm across and 3 mm from back to front. This ledge ends
+at 22 mm. The strip starts at 20. Put a pencil mark where you would
+push down halfway along its 3 mm depth. Is the ledge under that mark?
+My prediction and why _________________________  Help used __________
+Check with Try rebuild. What if the strip starts at 21 instead?
+Trial area __________  What changed? __________  What is still unknown?
+Try a push near the outer edge. What would you add to hold the strip?
+
 With your own finished block, ask about Pocket. Choose Both cupboards?
 and Build in Creative. Open Ideas. Save each separately. Back to source
 returns to the block for the other idea. After an edit use Source or Back

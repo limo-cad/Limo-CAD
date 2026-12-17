@@ -2708,6 +2708,9 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
     }
     if let Some(edit) = result.edit {
         let mut advice = edit_advice(edit.rebuild);
+        if let Some(check) = edit.contact {
+            advice = move_advice(check, advice);
+        }
         if let Some(band) = edit.band {
             use print_intent::BandChange;
             let n = measure::gate_number;
@@ -3338,6 +3341,57 @@ fn link_advice(link: crate::native_editor::LinkQuestion) -> FitAdvice {
     FitAdvice {
         labels: ["This link", "Why?", "What next?"],
         cards: keys.map(|key| card(key, None, &vars)),
+    }
+}
+
+fn move_advice(check: feature::Contact, edit: FitAdvice) -> FitAdvice {
+    use feature::Contact;
+    let n = measure::fit_number;
+    // Retain the original motion reading when there isn't a single seat to trace.
+    let [movement, ..] = edit.cards;
+    let (first, last) = match check {
+        Contact::Overlap => (simple("move_overlap"), "move_back"),
+        Contact::Apart(gap) => (
+            card("move_apart", None, &[("{gap}", n(gap))]),
+            "move_closer",
+        ),
+        Contact::Touch(None) => (simple("move_touch"), "move_look"),
+        Contact::Touch(Some(0.)) => (simple("move_edge"), "move_slide"),
+        Contact::Touch(Some(area)) => {
+            (card("move_area", None, &[("{area}", n(area))]), "move_load")
+        }
+        Contact::Patch(seat) => {
+            let (axis, [lo, hi], mid) = seat.section();
+            let margin = (mid - lo).min(hi - mid);
+            let key = if margin.abs() <= 1e-9 {
+                "move_rim"
+            } else if margin < 0. {
+                "move_beyond"
+            } else {
+                "move_inside"
+            };
+            return FitAdvice {
+                labels: ["Contact", "Middle?", "What next?"],
+                cards: [
+                    card("move_patch", None, &[("{area}", n(seat.area()))]),
+                    card(
+                        "move_middle",
+                        None,
+                        &[
+                            ("{lo}", n(lo)),
+                            ("{hi}", n(hi)),
+                            ("{axis}", axis.to_string()),
+                            ("{mid}", n(mid)),
+                        ],
+                    ),
+                    simple(key),
+                ],
+            };
+        }
+    };
+    FitAdvice {
+        labels: ["Contact", "This edit", "What next?"],
+        cards: [first, movement, simple(last)],
     }
 }
 

@@ -212,6 +212,14 @@ const SHELVES: &[(&str, &[u8])] = &[
     companion!("cupboard", "Willow.limo"),
     companion!("cupboard", "Boards.limo"),
     companion!("cupboard", "Seated.limo"),
+    companion!("cupboard", "ShortRail.limo"),
+    (
+        "Where does the push land.pdf",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/output/pdf/where-does-the-push-land.pdf"
+        )),
+    ),
     companion!("cupboard", "CupboardA.limo"),
     companion!("cupboard", "CupboardB.limo"),
     companion!("cupboard", "CupboardC.limo"),

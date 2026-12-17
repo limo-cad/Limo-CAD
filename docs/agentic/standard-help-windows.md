@@ -321,6 +321,23 @@ With Annie enabled before measuring, close Measure and choose **Ask here → Las
 
 **Best side gap** is the largest possible minimum gap at the two holes. A negative value means unavoidable overlap with these dimensions. Zero means contact at best. A positive result can still miss your requirement. The calculation allows the two pins to shift together and ignores other bodies, tilt, tolerances and deformation. A fixed first pin removes that freedom. Check slots and blind holes separately.
 
+## Check contact after a move
+
+Leave Annie off. In **Help → Find a tool**, search for **zero gap** or **contact area**. Choose **Solid · Check contact after a move**. The guide is illustrated. For a live check get [Seated](../../examples/annie/cupboard/Seated.limo) and [ShortRail](../../examples/annie/cupboard/ShortRail.limo) from **Help → Annie’s workshop → B2b → Save shelves**. Open a copy. Both designs have a 3 mm deep strip and a last step called **MoveCopy1**.
+
+1. Use **Right view**. In **Design History** use **Later features** until you see **MoveCopy1**. Double-click the step. The rolled-back input shows the strip starting at Y 30. Its translation is relative to that start.
+2. Type a **Translation Y** value. Choose **Try rebuild** before pressing Enter. Read **Between solids** first. An overlap is a clash even if the edit rebuilds. Zero gap says the parts meet. The horizontal area tells you how much of the flat faces meets.
+3. For a single patch choose **Trial solid**, then **Top**. Follow the orange rectangle through the part. **Original solid** returns to the previous shape without the trial outline. **Hide trial** restores editing. **Cancel** leaves the move unchanged. The editor’s **?** opens the same guide. **Stuck? → Resume** returns to your place.
+
+| Y translation | Seated | ShortRail |
+| --- | --- | --- |
+| −9 mm | Edge touch, 0 mm² horizontal | 18 mm², Y 21–22 |
+| −9.5 mm | Half a millimetre of depth across 25 mm | 27 mm², Y 20.5–22 |
+| −10 mm | 25 mm², Y 20–21 | 36 mm², Y 20–22 |
+| −11 mm | Overlap. Hide trial and move back. | Overlap with the upper step. |
+
+A missing reading means the area is unknown. This comparison requires two bodies at their source placements, a verified gap and opposing horizontal rectangles bounded by axis-aligned planes. Several regions can contribute to the total. Only a single positive rectangle gets a trial outline. For other geometry, inspect a section through the joint. Contact area alone cannot establish strength or stability. A push near an unsupported end can change the decision even when the area stays fixed.
+
 ## Follow an edit without accepting it
 
 With Annie off, open a copy of **Sample 4** in workshop B2b. Edit **Box stock** and try 31 mm on the front. Choose **Try size** and then **?**. The two bars for each axis show the starting span above and the trial below on one scale. The side follows 50 − 31. A 19 mm depth clears a 26 mm door but leaves a 22 mm book overhanging by 3 mm. Close Help to keep editing. Check the solid separately after finishing the sketch.

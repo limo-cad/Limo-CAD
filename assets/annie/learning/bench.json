@@ -342,6 +342,81 @@
       "observation": "Two holes can use the same amount of space in different places.",
       "action": "Imagine sliding the same hole sideways. Which side would have less room?"
     },
+    "move_overlap": {
+      "title": "They overlap",
+      "observation": "In this trial, the two solids take up some of the same space.",
+      "action": "Which way would you move one back?"
+    },
+    "move_back": {
+      "title": "Find the first touch",
+      "observation": "A move can rebuild even when two solids cross.",
+      "action": "Hide trial. Try a smaller change, then Try rebuild. Cancel keeps the old move."
+    },
+    "move_apart": {
+      "title": "Still apart",
+      "observation": "The closest gap in the trial is {gap} mm.",
+      "action": "Point to the two places you think are nearest."
+    },
+    "move_closer": {
+      "title": "Try one direction",
+      "observation": "The shortest gap might run at a slant.",
+      "action": "Hide trial. Change just one translation. Will the gap shrink by that much?"
+    },
+    "move_touch": {
+      "title": "They meet",
+      "observation": "I found zero gap in the trial. I can’t tell how much surface meets.",
+      "action": "Which faces did you expect to touch?"
+    },
+    "move_look": {
+      "title": "Look through the join",
+      "observation": "A single point can give zero gap.",
+      "action": "On a copy, use Section Analysis through the spot where you expect a seat."
+    },
+    "move_edge": {
+      "title": "Touching, but where?",
+      "observation": "The trial has zero gap and no flat area meeting horizontally.",
+      "action": "Trace the underside with your finger. Where would you put a ledge?"
+    },
+    "move_slide": {
+      "title": "Make a place to rest",
+      "observation": "Touch two cards at the edges. Now slide one onto the other.",
+      "action": "Hide trial. Try a small move. Can you get a contact area without overlap?"
+    },
+    "move_area": {
+      "title": "How much meets?",
+      "observation": "In this trial, {area} mm² touches horizontally.",
+      "action": "Could that area be split across several places?"
+    },
+    "move_patch": {
+      "title": "Where do they meet?",
+      "observation": "Zero gap. The trial shows one horizontal contact patch of {area} mm².",
+      "action": "Close this answer. Choose Trial solid. Can you trace the patch from above?"
+    },
+    "move_middle": {
+      "title": "Point to the middle",
+      "observation": "Along {axis}, they meet from {lo} to {hi} mm. The middle of the bottom face is at {mid} mm.",
+      "action": "Imagine a finger pressing there. Is it over the patch?"
+    },
+    "move_beyond": {
+      "title": "Past the rim",
+      "observation": "The middle projects beyond the patch. A push there could tip a loose part.",
+      "action": "Could you extend the ledge? What would get in the way?"
+    },
+    "move_rim": {
+      "title": "Right on the rim",
+      "observation": "The middle projects onto the rim, with no room to spare there.",
+      "action": "What if the push moves a little farther out?"
+    },
+    "move_inside": {
+      "title": "Over the patch",
+      "observation": "The middle falls inside. A push near the end could still tip a loose part.",
+      "action": "Slide your finger toward the end. Where does support run out?"
+    },
+    "move_load": {
+      "title": "Where is the push?",
+      "observation": "Area alone can’t tell me what the joint will hold.",
+      "action": "Point to the load. What might stop the part tipping or sliding?"
+    },
     "edit_predict": {
       "title": "What will follow?",
       "observation": "The editor shows one step. Later parts can disappear for now.",
@@ -3745,6 +3820,21 @@
     "edit_margin": "curious",
     "edit_pin": "question",
     "edit_location": "encourage",
+    "move_overlap": "question",
+    "move_back": "encourage",
+    "move_apart": "curious",
+    "move_closer": "question",
+    "move_touch": "rest",
+    "move_look": "encourage",
+    "move_edge": "curious",
+    "move_slide": "encourage",
+    "move_area": "question",
+    "move_patch": "curious",
+    "move_middle": "question",
+    "move_beyond": "encourage",
+    "move_rim": "question",
+    "move_inside": "encourage",
+    "move_load": "question",
     "edit_predict": "question",
     "edit_stage": "curious",
     "edit_try": "encourage",

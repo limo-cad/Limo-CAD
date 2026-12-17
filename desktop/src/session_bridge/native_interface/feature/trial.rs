@@ -81,6 +81,7 @@ pub(crate) enum Rebuild {
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) struct EditReading {
     pub rebuild: Rebuild,
+    pub contact: Option<Contact>,
     pub mass: Option<MassReading>,
     pub band: Option<print_intent::BandChange>,
     editor: u64,
@@ -105,6 +106,7 @@ pub(crate) fn edit_question(
     let answer = |rebuild, result: Option<&Comparison>| {
         Some(EditReading {
             rebuild,
+            contact: result.and_then(|r| r.contact),
             mass: result.and_then(|r| r.mass),
             band: result.and_then(|r| r.band),
             editor: e.id,
@@ -356,8 +358,85 @@ pub(super) fn body_volume(
     (v.is_finite() && v > 0.).then_some(v)
 }
 
+// The same result drives the trial readout, the viewport and Ask here.
+// Never infer contact from an outline, a saved exercise or a rounded gap.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Contact {
+    Overlap,
+    Apart(f64),
+    Touch(Option<f64>),
+    Patch(Seat),
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct Seat {
+    x: [f64; 2],
+    y: [f64; 2],
+    z: f64,
+    // Center of the upper part's contacting face, not its center of mass.
+    middle: [f64; 2],
+}
+
+impl Seat {
+    pub(crate) fn area(self) -> f64 {
+        (self.x[1] - self.x[0]) * (self.y[1] - self.y[0])
+    }
+
+    // Pick the direction in which the middle is closest to (or past) a rim.
+    pub(crate) fn section(self) -> (char, [f64; 2], f64) {
+        let [x, y] = self.middle;
+        let margin = |[lo, hi]: [f64; 2], m: f64| (m - lo).min(hi - m);
+        if margin(self.x, x) < margin(self.y, y) {
+            ('X', self.x, x)
+        } else {
+            ('Y', self.y, y)
+        }
+    }
+
+    fn outline(self) -> impl Iterator<Item = native_viewport::ViewportMeasurementLine> {
+        let [a, b] = self.x;
+        let [c, d] = self.y;
+        let corners = [[a, c], [b, c], [b, d], [a, d], [a, c]];
+        corners
+            .into_iter()
+            .zip(corners.into_iter().skip(1))
+            .filter_map(move |([x, y], [u, v])| {
+                let points = [x, y, self.z, u, v, self.z].map(|s| s as f32);
+                points.iter().all(|v| v.is_finite()).then_some(
+                    native_viewport::ViewportMeasurementLine {
+                        points,
+                        color: [1., 0.50, 0.04, 1.],
+                        label: None,
+                    },
+                )
+            })
+    }
+}
+
+impl Contact {
+    fn readout(self) -> Vec<String> {
+        let mut lines = vec![match self {
+            Self::Overlap => "Between solids · overlap".into(),
+            Self::Apart(gap) => format!("Between solids · {} mm", size(gap)),
+            _ => "Between solids · zero gap".into(),
+        }];
+        let area = match self {
+            Self::Touch(Some(area)) => area,
+            Self::Patch(seat) => seat.area(),
+            _ => return lines,
+        };
+        lines.push(format!("Horizontal contact · {} mm²", size(area)));
+        if let Self::Patch(seat) = self {
+            let (axis, [lo, hi], _) = seat.section();
+            lines.push(format!("Contact · {axis} {} to {} mm", size(lo), size(hi)));
+        }
+        lines
+    }
+}
+
 struct Comparison {
     after: ViewportModel,
+    contact: Option<Contact>,
     mass: Option<MassReading>,
     band: Option<print_intent::BandChange>,
     original_strip: Option<Strip>,
@@ -368,7 +447,7 @@ struct Comparison {
 // Only after the kernel has found zero clearance without interference at
 // the two source placements. A line of contact has zero area. Keep the
 // choice of horizontal explicit: this says nothing about load or friction.
-fn horizontal_contact(a: &limo_cad_solid::BodyDto, b: &limo_cad_solid::BodyDto) -> Option<f64> {
+fn horizontal_contact(a: &limo_cad_solid::BodyDto, b: &limo_cad_solid::BodyDto) -> Option<Contact> {
     struct Patch {
         z: f64,
         up: bool,
@@ -382,6 +461,14 @@ fn horizontal_contact(a: &limo_cad_solid::BodyDto, b: &limo_cad_solid::BodyDto) 
         let mut patches = Vec::new();
         for face in &body.faces {
             let plane = face.plane?;
+            if !plane
+                .origin
+                .iter()
+                .chain(&plane.normal)
+                .all(|v| v.is_finite())
+            {
+                return None;
+            }
             if plane.normal[2].abs() < 1e-10 {
                 continue;
             }
@@ -436,23 +523,37 @@ fn horizontal_contact(a: &limo_cad_solid::BodyDto, b: &limo_cad_solid::BodyDto) 
         }
         (!patches.is_empty()).then_some(patches)
     }
-    let length = |a: [f64; 2], b: [f64; 2]| (a[1].min(b[1]) - a[0].max(b[0])).max(0.);
+    let intersect = |a: [f64; 2], b: [f64; 2]| [a[0].max(b[0]), a[1].min(b[1])];
     let left = patches(a)?;
     let right = patches(b)?;
-    let mut area = 0.;
+    let mut seats = Vec::new();
     for l in left {
         for r in &right {
-            if l.up != r.up && (l.z - r.z).abs() < 1e-9 {
-                area += length(l.x, r.x) * length(l.y, r.y);
+            if l.up == r.up || (l.z - r.z).abs() >= 1e-9 {
+                continue;
+            }
+            let x = intersect(l.x, r.x);
+            let y = intersect(l.y, r.y);
+            if x[1] > x[0] && y[1] > y[0] {
+                let bottom = if l.up { r } else { &l };
+                seats.push(Seat {
+                    x,
+                    y,
+                    z: l.z,
+                    middle: [bottom.x, bottom.y].map(|[a, b]| a.midpoint(b)),
+                });
             }
         }
     }
-    Some(area)
+    Some(match seats.as_slice() {
+        [seat] => Contact::Patch(*seat),
+        _ => Contact::Touch(Some(seats.into_iter().map(Seat::area).sum())),
+    })
 }
 
 // A pair check belongs to the fully rebuilt document, including downstream
 // moves. Hidden, repeated or unsolved instances need an explicit pick instead.
-fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<(String, Option<f64>)> {
+fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<Contact> {
     let [a, b] = view.document.scene.bodies.as_slice() else {
         return None;
     };
@@ -470,11 +571,11 @@ fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<(String, Option
         return None;
     }
     Some(if p.interfering {
-        ("overlap".into(), None)
+        Contact::Overlap
     } else if p.minimum_clearance_mm <= 0. {
-        ("zero gap".into(), horizontal_contact(a, b))
+        horizontal_contact(a, b).unwrap_or(Contact::Touch(None))
     } else {
-        (format!("{} mm", size(p.minimum_clearance_mm)), None)
+        Contact::Apart(p.minimum_clearance_mm)
     })
 }
 
@@ -928,7 +1029,10 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         comparison.original_strip
     };
     let mut marks = Vec::new();
-    if let Some(pair) = comparison.posts {
+    let seat = comparison.contact.filter(|_| changed);
+    if let Some(Contact::Patch(patch)) = seat {
+        marks.extend(patch.outline());
+    } else if let Some(pair) = comparison.posts {
         pair[usize::from(changed)].draw(&mut |a, b, color, label| {
             if a.is_finite() && b.is_finite() {
                 marks.push(native_viewport::ViewportMeasurementLine {
@@ -942,11 +1046,13 @@ pub(super) fn view(world: &mut World, editor: &mut Editor, changed: bool) -> Res
         marks.extend(strip.into_iter().flat_map(Strip::marks));
     }
     let guides = ViewportPreview {
-        trial_measurements: Some(if comparison.posts.is_some() {
-            native_viewport::TrialMarks::Outline(Arc::new(marks))
-        } else {
-            native_viewport::TrialMarks::Nearest(Arc::new(marks))
-        }),
+        trial_measurements: Some(
+            if comparison.posts.is_some() || matches!(seat, Some(Contact::Patch(_))) {
+                native_viewport::TrialMarks::Outline(Arc::new(marks))
+            } else {
+                native_viewport::TrialMarks::Nearest(Arc::new(marks))
+            },
+        ),
         ..Default::default()
     };
     native_viewport::apply_interface_preview(world, &image.session_id, guides)?;
@@ -1056,6 +1162,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                         Rebuild::Unsolved
                     };
                     if solved {
+                        let mut contact = None;
                         let mut mass = None;
                         let limits = compare(&before, &after, &names, &mut reading);
                         // Keep both clearances together above the fold for a post trial.
@@ -1165,13 +1272,10 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
-                            if let Some((gap, area)) = placed_gap(&copy, &after) {
-                                lines.insert(1, format!("Between solids · {gap}"));
-                                if let Some(area) = area {
-                                    lines.insert(
-                                        2,
-                                        format!("Horizontal contact · {} mm²", size(area)),
-                                    );
+                            if let Some(check) = placed_gap(&copy, &after) {
+                                lines.splice(1..1, check.readout());
+                                if op == "solid_edit_move_copy" {
+                                    contact = Some(check);
                                 }
                             } else {
                                 lines.push("Pair gap unverified · Measure on a copy.".into());
@@ -1203,6 +1307,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             let band = print_intent::trial_check(&copy, &mut lines);
                             let _ = retained.set(Arc::new(Comparison {
                                 after,
+                                contact,
                                 band,
                                 mass,
                                 posts,
