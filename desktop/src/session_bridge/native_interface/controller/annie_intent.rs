@@ -150,6 +150,7 @@ fn side_formula(snapshot: &Value, width: f64, depth: f64) -> Option<Rule> {
 
 /// A Help question is read once on entry. It cannot record a guess, run
 /// an edit or consume the learner's pending comparison.
+#[derive(Clone)]
 pub(in super::super::super) struct WidthPlan {
     receipt: DocumentReceipt,
     block: Block,
@@ -174,18 +175,49 @@ impl WidthPlan {
         Some(Self { receipt, block })
     }
 
+    pub(in super::super::super) fn source(&self) -> &DocumentReceipt {
+        &self.receipt
+    }
+
+    // Compare with the original order, including after a failed edit or Undo.
+    // Only the new plan supplies observations. This never enters Pending.
+    pub(in super::super::super) fn check_copy(
+        &self,
+        order: &Self,
+    ) -> (&'static str, [[f64; 3]; 2]) {
+        let before = order.block;
+        let now = self.block;
+        let width = before.goal();
+        let test = Test {
+            before,
+            width,
+            guessed_both: None,
+        };
+        let (reason, _) = test.compare(now);
+        (
+            reason,
+            [
+                [width, before.projected(width), before.height],
+                [now.width, now.depth, now.height],
+            ],
+        )
+    }
+
+    pub(in super::super::super) fn current(&self, world: &World) -> bool {
+        annie_live::installed(world, &self.receipt)
+            && browser::locate(world, false, 1)
+                .and_then(|part| part.block(world)?.1)
+                .is_some_and(|shape| shape.body == self.block.id)
+    }
+
     pub(in super::super::super) fn forecast(
         &self,
         world: &World,
     ) -> Option<(&'static str, [[f64; 2]; 2])> {
-        if !annie_live::installed(world, &self.receipt) {
+        if !self.current(world) {
             return None;
         }
-        let (_, shape) = browser::locate(world, false, 1)?.block(world)?;
         let b = self.block;
-        if shape?.body != b.id {
-            return None;
-        }
         let rule = match b.rule {
             Rule::Equal => "wider_equal",
             Rule::CopyWidth => "wider_copy",

@@ -238,6 +238,7 @@ struct WidthNotes {
     predict: String,
     hint: String,
     rules: HashMap<String, WidthRule>,
+    trial: HashMap<String, String>,
 }
 
 #[derive(serde::Deserialize)]
@@ -250,6 +251,30 @@ struct WidthRule {
 static WIDTH: LazyLock<WidthNotes> = LazyLock::new(|| {
     serde_json::from_str(include_str!("width_plan.json")).expect("width guidance")
 });
+
+pub(super) fn checked_copy(reason: &str, [plan, now]: [[f64; 3]; 2], stop: f64) -> Option<Guide> {
+    let trial = &WIDTH.trial;
+    let n = measure::gate_number;
+    let spans = [[plan[0], plan[1]], [now[0], now[1]]];
+    if !spans.into_iter().all(usable) || !usable([plan[2], now[2]]) {
+        return None;
+    }
+    Some(Guide {
+        question: trial.get("question")?,
+        caption: trial
+            .get("caption")?
+            .replace("{h}", &n(plan[2]))
+            .replace("{z}", &n(now[2]))
+            .replace("{stop}", &n(stop)),
+        instruction: trial
+            .get(reason)?
+            .replace("{x}", &n(plan[0]))
+            .replace("{stop}", &n(stop)),
+        spans: Some(spans),
+        stop_y: Some(stop),
+        lines: None,
+    })
+}
 
 // Reuse the trial chart, but show the two present measurements first.
 // The second set of bars is a forecast from a rule, never a solver result.
