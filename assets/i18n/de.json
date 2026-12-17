@@ -984,6 +984,10 @@
   },
   "sketch": {
     "pickPlanePrompt": "Ebene oder planare Fläche auswählen (Esc zum Abbrechen)",
+    "chooseSupport": "Ebene oder ebene Fläche wählen",
+    "planeXyView": "XY · Oben",
+    "planeXzView": "XZ · Vorne",
+    "planeYzView": "YZ · Seite",
     "planeXy": "XY-Ebene",
     "planeXz": "XZ-Ebene",
     "planeYz": "YZ-Ebene",

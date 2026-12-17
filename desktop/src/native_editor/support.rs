@@ -252,25 +252,65 @@ pub(super) fn synchronize(
         let theme = crate::native_viewport::ui::theme(world);
         let picker = &editor.support;
         if picker.active && picker.face.is_none() {
-            let x = (canvas.x + canvas.width / 2. - 170.) as f32;
-            let y = canvas.y as f32 + 12.;
+            use crate::native_viewport::localization::translate;
+            // Keep the origin and the orientation dial clear. These buttons use
+            // the same plane references as Browser → Origin, even after orbit.
+            let w = (canvas.width as f32 - 12.).clamp(1., 372.);
+            let x = canvas.x as f32 + (canvas.width as f32 - w) / 2.;
+            let y = canvas.y as f32 + (canvas.height as f32 - 122.).max(0.);
+            let compact = w < 332.;
+            let slot = ((w - 48.) / 3.).max(1.);
             widgets.panel(
                 world,
                 camera,
                 "instruction",
-                rect(x, y, 340., 28.),
-                theme.panel,
+                rect(x, y, w, 68.),
+                theme.panel.with_alpha(1.),
                 40,
             );
             widgets.text(
                 world,
                 camera,
                 "instruction-text",
-                rect(x + 10., y + 4., 320., 20.),
-                crate::native_viewport::localization::translate(world, "sketch.pickPlanePrompt"),
+                rect(x + 10., y + 5., (w - 20.).max(1.), 20.),
+                translate(world, "sketch.chooseSupport"),
                 12.,
                 41,
             );
+            for (i, (key, short)) in [("planeXy", "XY"), ("planeXz", "XZ"), ("planeYz", "YZ")]
+                .into_iter()
+                .enumerate()
+            {
+                let caption = translate(world, &format!("sketch.{key}View")).to_owned();
+                let mut bounds = rect(x + 6. + i as f32 * slot, y + 28., (slot - 4.).max(1.), 34.);
+                bounds.border = UiRect::all(px(1.));
+                let button = widgets.button(
+                    world,
+                    camera,
+                    key,
+                    InterfaceControl::button("sketch/draw", caption.as_str()),
+                    Some(if compact { short } else { &caption }),
+                    NativeCommand::Sketch(EditorCommand::Begin(PlaneRef::ORIGIN_PLANES[i])),
+                    bounds,
+                    None,
+                    41,
+                )?;
+                interface_shell::center_caption(world, button);
+            }
+            widgets.button(
+                world,
+                camera,
+                "cancel-plane",
+                InterfaceControl::button(
+                    "sketch/draw",
+                    translate(world, "sketchOrigin.cancelPlacement"),
+                ),
+                Some(""),
+                NativeCommand::Sketch(EditorCommand::Cancel),
+                rect(x + w - 40., y + 28., 34., 34.),
+                Some(Icon::Cancel),
+                41,
+            )?;
         }
         if let Some(face) = picker.face {
             let size = crate::native_viewport::interface_shell::window_ui_size(world)

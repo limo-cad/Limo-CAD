@@ -984,6 +984,10 @@
   },
   "sketch": {
     "pickPlanePrompt": "Select a plane or planar face (Esc to cancel)",
+    "chooseSupport": "Pick a plane or a flat face",
+    "planeXyView": "XY · Top",
+    "planeXzView": "XZ · Front",
+    "planeYzView": "YZ · Side",
     "planeXy": "XY Plane",
     "planeXz": "XZ Plane",
     "planeYz": "YZ Plane",

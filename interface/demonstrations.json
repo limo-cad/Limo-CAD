@@ -630,6 +630,17 @@
       ]
     },
     {
+      "id": "first_block",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "createSketch",
+          "label_key": "ribbon.solid.createSketch"
+        }
+      ]
+    },
+    {
       "id": "sketch_dimension_role",
       "state": "illustrated",
       "entry_points": [
