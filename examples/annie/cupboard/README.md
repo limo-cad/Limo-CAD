@@ -4,7 +4,7 @@
 
 ## Two shelves that look the same
 
-In B2b choose **Read steps → New problem → See answer → Two orders**. Open **Alder** and **Willow** on separate tabs. Return through **Help → Annie’s workshop** after opening each. You can also use [Alder](Alder.limo) and [Willow](Willow.limo) from **Save shelves**. Save each under a fresh name. Both shelves measure 27 × 23 × 10 mm. The edge at Y = 0 stays put. The shelf reaches toward a closed door in the +Y direction.
+In B2b choose **Read steps → New problem → Two orders**. Open **Alder** and **Willow** on separate tabs. Return through **Help → Annie’s workshop** after opening each. You can also use [Alder](Alder.limo) and [Willow](Willow.limo) from **Save shelves**. Save each under a fresh name. Both shelves measure 27 × 23 × 10 mm. The edge at Y = 0 stays put. The shelf reaches toward a closed door in the +Y direction.
 
 A customer wants the front **29 mm wide**. Change only that dimension. Keep the board flat and facing the same way. For each cupboard, choose Alder, Willow, both or neither. You can also ask for more evidence.
 
@@ -21,7 +21,7 @@ In **Design History**, edit the **Box stock** sketch. Check what sets the side l
 
 ### A third design for Pocket
 
-Set **Plan 28**. Neither supplied plan leaves room at the Pocket door. Keep the width and try a depth of your own. Before measuring, mark how far the book reaches and where the door closes. Which edge could you move? Keep the side rule in Alder for comparison. Open a fresh copy of Willow and change the two driving sizes in **Box stock**. Finish and return to **Two orders → My fix**.
+Use [the paper shelf](../../../assets/annie/learning/output/pdf/where-will-you-stop.pdf) to try the same fold in both cupboards. Set **Plan 28**. Neither supplied plan leaves room at the Pocket door. Keep the width and try a depth of your own. Before measuring, mark how far the book reaches and where the door closes. Which edge could you move? Keep the side rule in Alder for comparison. Open a fresh copy of Willow and change the two driving sizes in **Box stock**. Finish and return to **Two orders → My fix**.
 
 Read the **Book** and **Door** columns separately. “Spare” measures how much shelf extends beyond the book. “Free” measures the gap to the closed door. A book can sit flush. A door needs a gap. Test a different depth, then argue for or against one fixed design for both orders. Does an adjustable shelf change your answer?
 
