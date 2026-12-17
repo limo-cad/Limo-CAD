@@ -621,6 +621,8 @@ pub(super) fn set(world: &mut World, action: Local) -> Result<Local, String> {
         .unwrap_or_default();
     let turn = s.answers.turn(s.page, topic, q);
     let next = match (action, turn) {
+        (Local::Height, Some(Turn::HeightOffer { .. } | Turn::HeightCheck(_)))
+        | (Local::HeightSketch | Local::HeightPull, Some(Turn::HeightChoice)) => return Ok(action),
         (Local::Predict, Some(Turn::Offer)) => Local::Predict,
         (Local::Both | Local::Only, Some(Turn::Choose)) | (Local::Track, Some(Turn::Track)) => {
             let before = study.block.ok_or("Choose a block first")?;

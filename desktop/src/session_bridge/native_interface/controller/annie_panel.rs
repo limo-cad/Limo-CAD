@@ -345,6 +345,24 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     }
                     row
                 }
+                bench::Turn::HeightOffer { trace } => {
+                    let mut row = vec![("Make taller?", Annie(Here(Local::Height)))];
+                    if trace {
+                        row.push(("Trace dependencies", Annie(Here(Local::Trace))));
+                    }
+                    row
+                }
+                bench::Turn::HeightChoice => vec![
+                    ("The sketch", Annie(Here(Local::HeightSketch))),
+                    ("The pull", Annie(Here(Local::HeightPull))),
+                ],
+                bench::Turn::HeightCheck(edit) => {
+                    let mut row = vec![("Try again", Annie(Here(Local::Height)))];
+                    if let Some(label) = edit {
+                        row.push((label, Annie(Here(Local::Edit))));
+                    }
+                    row
+                }
                 bench::Turn::Trace => vec![("Trace dependencies", Annie(Here(Local::Trace)))],
                 bench::Turn::ExplainReading => {
                     vec![("Explain the digits", Annie(Here(Local::ExplainReading)))]
