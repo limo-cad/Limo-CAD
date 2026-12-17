@@ -18,15 +18,15 @@
   },
   {
     "id": "sketch_dimension_role",
-    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions"],
+    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "check my copy", "try a width on a copy"],
     "practice": "B2b",
     "group": "Sketch",
     "title": "Driving and reference dimensions",
     "goal": "Why can’t I change a number? A driving dimension sets a size. A reference dimension reads the result. Equal can link two edges.",
     "steps": [
-      "On a finished rectangular part, look for a width prediction. On a copy, right-click the sketch in Design History → Edit sketch. Show Dimensions in Sketch Palette.",
+      "If a finished block shows a prediction, use Check result → Try on a copy. In the copy right-click the sketch in Design History → Edit sketch. Show Dimensions in Sketch Palette.",
       "Click a number. Choose … then ? to read its rule. If a formula uses this size, Follow takes you to that formula. Which other edge lights up?",
-      "Type a driving length. Choose Try size and compare both spans. Esc cancels. To keep it, press Enter and Finish sketch. Measure the solid in both directions. Use Undo to restore it."
+      "Enter a driving length. Try size previews it. Esc cancels. Press Enter and Finish sketch to keep it. Measure both spans. In the new trial use Help → Find a tool to check the copy. Undo to restore it."
     ],
     "fix": "A reference reads the result. If d2 uses d1, keep d1 driving. Finish or cancel typing to follow a direct link. Make reference removes a formula. Make driving starts from the measured size.",
     "change": "Two squares have 25 mm sides. One uses Equal. The other has two separate driving lengths. Set each front to 27. Which fits a shelf space 26 mm deep?",

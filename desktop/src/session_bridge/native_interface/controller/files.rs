@@ -1619,6 +1619,16 @@ fn open_copy(
     receipt: DocumentReceipt,
     source: CopySource,
 ) -> Result<Value, String> {
+    open_copy_then(world, services, receipt, source, |_, _| {})
+}
+
+fn open_copy_then(
+    world: &mut World,
+    services: &NativeServices,
+    receipt: DocumentReceipt,
+    source: CopySource,
+    on_open: impl FnOnce(&mut World, &DocumentContext) + Send + 'static,
+) -> Result<Value, String> {
     workbench::drawing_editor::guard_document_switch(world, &receipt.owner)?;
     let path = tabs(world, services, &receipt.owner)?
         .into_iter()
@@ -1743,6 +1753,7 @@ fn open_copy(
             } else {
                 history::saved::start_trial(world, services, &opened);
             }
+            on_open(world, &opened.context);
             Ok(finish_document_transition(world, services, command, opened))
         },
     )

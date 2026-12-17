@@ -26,7 +26,7 @@ If you see the starting example instead of two views of your part, check the act
 
 Open a copy of [the square lid](../../examples/annie/square-lid.limo). With the sketch finished, search **will both sides grow** in **Find a tool**. Choose **Driving and reference dimensions**. Read the X and Y sizes and imagine a stop 1 mm behind the back edge. Widen the front by 2 mm on paper. Which way would the back edge move? Choose **Show me** to see what the sketch rule predicts.
 
-Try a second part before checking the table. Each starts with a 25 × 25 mm top. The first example stop sits at Y 26 and the front stays at Y 0. The mark across the Y bars shows the proposed limit. Each time you reopen the guide it sets a new example stop 1 mm behind the current edge. Keep the original Y 26 limit for this job. A book needs support for 24 mm.
+Try a second part before checking the table. Each starts with a 25 × 25 mm top. The first example stop sits at Y 26 and the front stays at Y 0. The mark across the Y bars shows the proposed limit. A new forecast puts a new stop 1 mm behind the current edge. Checking a trial keeps the original limit. A book needs support for 24 mm.
 
 | Design | Expected depth after widening to 27 mm | What would you check? |
 | --- | --- | --- |
@@ -35,7 +35,11 @@ Try a second part before checking the table. Each starts with a 25 × 25 mm top.
 | [Copied width](../../examples/annie/cupboard/Sample3.limo) | 27 mm | Even without Equal, the side formula uses the front. |
 | [Shared total](../../examples/annie/cupboard/Sample4.limo) | 23 mm | The stop clears, but 1 mm of the book hangs over. |
 
-**Check result** describes how to test the prediction. Close the guide. On a copy, open the sketch, edit the front dimension, press Enter and finish. Measure both spans on the solid. If the back moved differently, undo and check the actual constraint or formula. Replacing a formula with its current value can leave the picture unchanged while changing the next edit. If Help shows general instructions, use the sketch’s dimension controls to inspect the rule yourself.
+**Check result → Try on a copy** opens the current design in a separate trial tab, including unsaved finished edits. In that tab right-click the sketch in Design History, choose **Edit sketch**, change the front dimension, press Enter and **Finish sketch**. Use **Help → Find a tool**. The first number on each row is the plan. The second comes from the finished solid. Measure both spans to cross-check.
+
+**Recover a missed order.** On Shared total, start at 26 × 24 and aim for 28 × 22. Try 29 across instead. The solid rebuilds. Help shows why the 29 × 21 result misses both sizes. Choose **Back to part**. Use **Undo** to return to 26 × 24, or edit the width directly to 28. Finish the sketch and return to **Find a tool**. The original trial stop is still at Y 25.
+
+**New forecast** starts another question for the current size. **Check my copy** returns to the last trial order on that tab. Starting another trial replaces that order. Keep a note of any earlier target. If the geometry no longer supports a comparison, return to the finished part and inspect the sketch rule directly. Replacing a formula with its current value can leave the picture unchanged while changing the next edit.
 
 ## Put a pin against the measured wall
 
