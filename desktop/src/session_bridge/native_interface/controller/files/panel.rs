@@ -1784,7 +1784,13 @@ pub(crate) fn synchronize(
                     && super::super::annie_creative::resume_motion(world, owner);
                 let explain = matches!(status,Err(reason) if super::super::annie_creative::setback(world,owner).is_some_and(|(_,why)| why==reason))
                     && super::super::annie::can_ask_here(world, owner);
+                // A draft's old measurements expire on edit. Its source tab is
+                // still safe to visit while that exact document remains open.
+                let source = super::super::annie_creative::draft_source(world, services, owner);
                 let (label, caption, disabled) = match status {
+                    _ if source.is_some() => {
+                        ("Return to source design".into(), "Source".into(), false)
+                    }
                     Ok((label, caption)) => (label, caption, false),
                     Err(_) if resume => (
                         "Back to the model to resume Annie ideas".into(),
@@ -1817,14 +1823,16 @@ pub(crate) fn synchronize(
                     control,
                     Some(if idea_width >= 82. || explain {
                         &caption
-                    } else if resume {
+                    } else if resume || source.is_some() {
                         "Back"
                     } else if disabled {
                         "Ideas…"
                     } else {
                         "Ideas"
                     }),
-                    if explain {
+                    if let Some(tab) = source {
+                        NativeCommand::File(FileCommand::Activate(tab))
+                    } else if explain {
                         NativeCommand::Annie(super::super::annie::Command::Here(
                             super::super::annie::Local::ExplainIdeas,
                         ))

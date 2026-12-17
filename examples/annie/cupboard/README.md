@@ -27,6 +27,16 @@ Read the **Book** and **Door** columns separately. “Spare” measures how much
 
 The table reads the finished tab, including unsaved edits, for a single supported rectangular extrusion at the origin in 0.01 mm steps. **Measure** the edges directly for a different part or finer sizes. These two checks leave strength, manufacturing variation, insertion and door travel open.
 
+### A shelf you can change
+
+Draw your own idea before looking. These two examples keep the book and door limits and change the opening to **25 mm across**. They work with Annie off and ship in **Save shelves**.
+
+- Open [Boards](Boards.limo). Put a finger on the board for each job. Both are 10 mm thick. Compare the lengths **along Y**. One starts at 30 mm, so a far edge at 53 does not mean the board is 53 mm deep. Which door hits if you swap them?
+- Open [Seated](Seated.limo). Choose **Right view**. Step back once in Design History to see the strip apart. Predict where the underside will land, then step forward. The step reaches Y 21. The strip covers Y 20 to 23. Trace the 1 mm that rests on the ledge. What keeps it from tipping if the book loads its front? There is no attachment in this model.
+- In a copy, edit **MoveCopy1**. Change the Y translation from −10 to −9 mm. Does the strip still rest on a face? At −11 mm the other end overlaps the shelf. Both edits can rebuild. Return to −10 and check the side again.
+
+To make different proposals, pick your own finished rectangular block. Ask Annie **Will this fit Pocket? → Both cupboards? → Build in Creative**. The two designs take the width and thickness from your selection. Save each separately. **Back to source** returns to the original for the next idea. After editing a draft, use **Source** (or **Back** in a narrow window). Keep the original open. These drawings check geometry at rest. They say nothing about load capacity or the path of a swinging door.
+
 ## More orders
 
 **A different case with no hooks.** Open a copy of [Sample 1](../independent-square.limo). In Box stock try a 20 mm front. Choose **Try size → ? → Test a shelf**, predict, then **Compare → Narrow case**. Which way would you put the board in? Try changing just one number. Repeat on [Sample 4](Sample4.limo). Is the same edit enough? To check a finished plain board, pick Body1 in the Browser. With Annie enabled choose **Ask here → Type a question**. Try “Book 22 mm, door 26 mm, width 19 mm”. Give a different order, “Book 18 mm, door 21 mm, width 26 mm”, before trimming the original 20 × 25 board. Check both directions in Measure. These limits describe a board already in place with its back lined up. They leave the insertion path, load, tolerances and door swing to check.
