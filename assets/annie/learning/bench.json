@@ -1011,6 +1011,21 @@
       "observation": "The app picked this rim. I’d like a second opinion.",
       "action": "Close my answer. Clear the picks, turn the part over and look for the other end. A circle could be the edge of a floor."
     },
+    "trial_rule": {
+      "title": "What should stay linked?",
+      "observation": "I found a different rule for {field} in the trial. The first line in Compare is how it started. The second is your edit.",
+      "action": "Open the sketch. Which size would you change to find out what that rule does?"
+    },
+    "disk_rule": {
+      "title": "Which rule would you keep?",
+      "observation": "The file and your working tab gave {field} different instructions when you opened the copy.",
+      "action": "Read the two lines in Compare. Would you want this size to follow another one? Show me why."
+    },
+    "rule_check": {
+      "title": "Could both measure the same?",
+      "observation": "Two rules can agree at one size. A matching edge today leaves the next edit open.",
+      "action": "Predict a second size. Try it in a copy and measure again. Can you find a case where the rules disagree?"
+    },
     "trial_pair": {
       "title": "What changed in this trial?",
       "observation": "{field} was {disk} when you made the trial. It’s {work} here now. I checked one setting.",
@@ -3778,6 +3793,9 @@
     "check_wider": "question",
     "check_smaller": "question",
     "check_try": "encourage",
+    "trial_rule": "curious",
+    "disk_rule": "question",
+    "rule_check": "question",
     "trial_pair": "curious",
     "trial_keep": "question",
     "disk_pair": "question",

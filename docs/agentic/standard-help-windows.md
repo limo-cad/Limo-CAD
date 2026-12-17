@@ -871,6 +871,10 @@ Finish a sketch or apply a pending edit. **File → Duplicate current** opens a 
 
 For example, start with a disposable [Cove](../../examples/annie/rounding/Cove.limo). Change Hole1 from 6.3 to 7.5 mm and leave that edit unsaved. Duplicate current, then try 7.2 mm only on Trial. Compare against the 7.5 mm starting point. Undo the trial edit. Switch back to the original and open its saved copy. Which three-step plate still has the 6.3 mm hole? With Annie off, search **copy unsaved changes** to see the three designs. Local MCP can use `duplicate_current` with the `file` action of `cad_interface`. Omit the path and reattach to the new tab.
 
+**When the edges still match.** Duplicate [Alder](../../examples/annie/cupboard/Alder.limo). In Trial change the side of Box stock from `50 - d1` to `23` and finish the sketch. Measure still gives 27 × 23 mm. In **Design History → Compare**, read the two instructions for d2. What change would make them disagree? Try 29 across. Check the side against the [two cupboard orders](../../examples/annie/cupboard/README.md#two-shelves-that-look-the-same).
+
+Undo the width and the rule change. Edit only the width to 29. This time the side should reach 21. **Compare** should point to the width you edited. A new value calculated by the same formula is a consequence of that edit. Compare follows driving inputs in matching completed steps. New, deleted, renamed and reference dimensions need a separate check. If a long expression ends in an ellipsis, read it in the sketch.
+
 ## Compare a saved design with work in progress
 
 Use **File → Open saved copy** on a tab associated with a project file. The command reads the file currently on disk and gives the new tab no destination. The original stays open with its edits. Save As under a new name to retain a separate version. An overwritten file or a lost unsaved edit needs other evidence. To try this without touching a project, find **compare last save** and open **Practice A2m** for [two plates and a changed order](../../assets/annie/learning/output/pdf/which-one-do-we-send.pdf).

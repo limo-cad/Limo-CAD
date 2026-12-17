@@ -1,7 +1,7 @@
 //! Compare one editable input against the disk copy or the start of a trial.
 //! Only an explicit comparison reads the changed settings in a trial.
 use super::*;
-use limo_cad_sketch::HistorySetting as Input;
+use limo_cad_sketch::{HistorySetting as Input, ParamKind, Parameter};
 use limo_cad_solid::{ExtrudeExtent, HoleExtent};
 
 #[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -41,10 +41,10 @@ pub(in super::super) fn reading<'a>(
 }
 
 pub(super) fn refresh(world: &mut World, receipt: &DocumentReceipt) {
-    if world
-        .get_resource::<Trial>()
-        .is_some_and(|t| t.0.owner != receipt.owner)
-    {
+    if world.get_resource::<Trial>().is_some_and(|t| {
+        t.0.owner.document_id != receipt.owner.document_id
+            || t.0.owner.window_id != receipt.owner.window_id
+    }) {
         world.remove_resource::<Trial>();
     }
     if world
@@ -57,7 +57,13 @@ pub(super) fn refresh(world: &mut World, receipt: &DocumentReceipt) {
 
 // Keep just the active inputs while the learner is working in Trial. No
 // second CAD document, undo stack, file path or view is retained here.
-struct Inputs(Vec<(limo_cad_core::FeatureId, FeatureKind, Option<Input>)>);
+struct Step {
+    id: limo_cad_core::FeatureId,
+    kind: FeatureKind,
+    setting: Option<Input>,
+    dimensions: std::collections::BTreeMap<limo_cad_sketch::ConstraintId, Parameter>,
+}
+struct Inputs(Vec<Step>);
 impl Inputs {
     fn read(engine: &AppState) -> Self {
         let links = engine.history_links();
@@ -70,22 +76,51 @@ impl Inputs {
                 .iter()
                 .take(tree.rollback_index)
                 .filter(|f| !f.suppressed && f.status == limo_cad_core::FeatureStatus::Ok)
-                .map(|f| (f.id, f.kind, links.settings.get(&f.id).copied()))
+                .map(|f| Step {
+                    id: f.id,
+                    kind: f.kind,
+                    setting: links.settings.get(&f.id).copied(),
+                    dimensions: links.drivers.get(&f.id).cloned().unwrap_or_default(),
+                })
                 .collect(),
         )
     }
 
     fn compare(&self, now: Self, trial: bool) -> Option<Difference> {
-        // Feature ids by themselves cannot establish that two histories agree.
-        for (&(id, kind, a), (other, other_kind, b)) in self.0.iter().zip(now.0) {
-            if id != other || kind != other_kind {
+        for (start, step) in self.0.iter().zip(now.0) {
+            if start.id != step.id || start.kind != step.kind {
                 break;
             }
-            let (Some(a), Some(b)) = (a, b) else { continue };
-            if let Some((field, before, after)) = different(a, b) {
+            let (Some(a), Some(b)) = (start.setting, step.setting) else {
+                continue;
+            };
+            let input = if step.kind == FeatureKind::Sketch {
+                start.dimensions.iter().find_map(|(id, p)| {
+                    let q = step.dimensions.get(id)?;
+                    // A dependent value can change without anyone editing its
+                    // rule. Follow the actual driver, even if it sorts later.
+                    if p.id != q.id
+                        || p.name != q.name
+                        || p.kind != q.kind
+                        || (p.expression == q.expression
+                            && (p.expression.is_some() || p.value == q.value))
+                    {
+                        return None;
+                    }
+                    let label = if p.name.chars().count() <= 12 {
+                        p.name.clone()
+                    } else {
+                        format!("Size #{}", id.0)
+                    };
+                    Some((label, setting(p), setting(q)))
+                })
+            } else {
+                different(a, b).map(|(field, before, after)| (field.into(), before, after))
+            };
+            if let Some((field, before, after)) = input {
                 return Some(Difference {
-                    feature: id.0,
-                    field: field.into(),
+                    feature: step.id.0,
+                    field,
                     before,
                     after,
                     trial,
@@ -93,6 +128,16 @@ impl Inputs {
             }
         }
         None
+    }
+}
+
+fn setting(p: &Parameter) -> String {
+    if let Some(expr) = &p.expression {
+        return format!("= {expr}");
+    }
+    match p.kind {
+        ParamKind::Angle => format!("{}°", p.value),
+        ParamKind::Length => format!("{} mm", p.value),
     }
 }
 
@@ -126,9 +171,10 @@ pub(in super::super) fn start_trial(
 }
 
 pub(super) fn can_compare(world: &World, owner: &DocumentContext, revision: u64) -> bool {
-    world
-        .get_resource::<Trial>()
-        .is_some_and(|t| t.0.owner == *owner && t.0.revision != revision)
+    world.get_resource::<Trial>().is_some_and(|t| {
+        (t.0.revision != revision || t.0.owner != *owner)
+            && files::same_trial(world, &t.0.owner, owner)
+    })
 }
 
 pub(super) fn trial_change(
@@ -139,9 +185,11 @@ pub(super) fn trial_change(
 ) -> Result<Difference, String> {
     let start = world
         .get_resource::<Trial>()
-        .filter(|t| t.0.owner == receipt.owner)
+        .filter(|t| files::same_trial(world, &t.0.owner, &receipt.owner))
         .ok_or("Make a new trial from the tab you want to compare.")?;
-    start.1.compare(Inputs::from_tree(tree,links),true).ok_or_else(||"No changed setting found in matching steps. Check the completed steps and measure the part.".into())
+    start.1.compare(Inputs::from_tree(tree, links), true).ok_or_else(|| {
+        "No changed input found in matching steps. Check the sketch rules and measure the finished part.".into()
+    })
 }
 
 pub(super) fn show_trial(world: &mut World, receipt: DocumentReceipt, difference: Difference) {

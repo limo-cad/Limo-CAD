@@ -2733,6 +2733,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         .as_ref()
         .filter(|_| result.fit.is_none() && result.selection.is_none() && result.edit.is_none())
     {
+        let rule = d.before.starts_with("= ") || d.after.starts_with("= ");
         let vars = [
             ("{field}", d.field.clone()),
             ("{disk}", d.before.clone()),
@@ -2741,16 +2742,21 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         result.fit = Some(FitAdvice {
             labels: [
                 if d.trial { "My edit?" } else { "Which tab?" },
-                "Same steps?",
+                if rule { "Same size?" } else { "Same steps?" },
                 "Keep both",
             ],
             cards: [
                 card(
-                    if d.trial { "trial_pair" } else { "disk_pair" },
+                    match (rule, d.trial) {
+                        (true, true) => "trial_rule",
+                        (true, false) => "disk_rule",
+                        (false, true) => "trial_pair",
+                        (false, false) => "disk_pair",
+                    },
                     None,
                     &vars,
                 ),
-                card("disk_count", None, &vars),
+                card(if rule { "rule_check" } else { "disk_count" }, None, &vars),
                 card(
                     if d.trial { "trial_keep" } else { "disk_keep" },
                     None,
