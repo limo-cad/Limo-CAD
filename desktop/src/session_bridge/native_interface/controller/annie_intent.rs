@@ -232,10 +232,10 @@ impl WidthPlan {
 
 // The paper reader uses the very same sketch rules as Ask here.
 // It has no document receipt and cannot enter a tracked prediction.
-pub(in super::super::super) fn shelf_depths(
+pub(in super::super::super) fn shelf_depths<const N: usize>(
     model: &serde_json::Map<String, Value>,
-    widths: [f64; 4],
-) -> Option<[f64; 4]> {
+    widths: [f64; N],
+) -> Option<[f64; N]> {
     let block = Block::from_model(model)?;
     let depths = widths.map(|w| block.projected(w));
     (block.rule != Rule::Free && depths.iter().all(|&d| d.is_finite() && d > EPS)).then_some(depths)

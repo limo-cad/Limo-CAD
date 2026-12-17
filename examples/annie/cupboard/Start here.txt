@@ -63,6 +63,22 @@ Ask again after the second edit. If a number replaced the side rule,
 undo and check that it reads 50 - d1. Which shelf could you use if
 a little book overhang were allowed? Would the book touch the door?
 
+Two shelves that look the same
+Try Alder.limo and Willow.limo on fresh copies. Each is 27 mm wide,
+23 deep and 10 thick. Hold the edge at Y = 0. No turning this time.
+Can you tell from Measure alone what will happen at 29 mm wide?
+
+Atlas needs 22 mm under the book. Its closed door starts at Y = 24.
+Pocket needs 20 mm. Its door starts at Y = 22. Leave a gap in each.
+Pick a shelf for each cupboard. Both and neither are fair guesses.
+Trace the side size in Box stock. Change only the 27 to 29 and finish.
+Measure each solid. What did the old sizes leave out of the story?
+
+Try 28 across instead. Who changes their mind? To see a forecast open
+B2b in the workshop. Choose Read steps > New problem > See answer >
+Two orders. This compares the original plans. Check your own copies.
+My first choice __________ My evidence __________ Help I used __________
+
 The narrow case
 Try a new order. This case has no hooks. You can turn the shelf before
 putting it in. Allow the book 22 mm from the back and stop short of the

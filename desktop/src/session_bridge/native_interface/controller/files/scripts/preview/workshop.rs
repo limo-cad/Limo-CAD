@@ -181,7 +181,9 @@ static SHEETS: &[Sheet] = &[
 ];
 impl Sheet {
     fn visible_samples(&self, library: &Library) -> &'static [&'static str] {
-        if self.key == "B5h" && library.step == Some(5) && rim_search::neither(library.pad) {
+        if self.key == "B2b" && shelves::orders(library.step, library.pad) {
+            shelves::parts()
+        } else if self.key == "B5h" && library.step == Some(5) && rim_search::neither(library.pad) {
             &["FootA", "FootB", "FootC"]
         } else {
             self.samples(library.step)
@@ -507,7 +509,7 @@ pub(super) fn choose(
                     "B5h" => rim_search::available(step, n),
                     "B5i" => covers::available(step, n),
                     "C3d" => matches!(step, 0 | 4) && n <= 3,
-                    "B2b" => step <= 5 && n < 4,
+                    "B2b" => (step <= 5 && n < 4) || shelves::orders(Some(step), n),
                     "F1" => {
                         matches!(step, 1..=3)
                             && (1..=3).contains(&n)
@@ -1025,6 +1027,8 @@ fn button(
             Some(world.resource::<Library>().link.selected(n))
         } else if sheet(i)?.key == "B5g" {
             pin_sections::selected(picked, n)
+        } else if sheet(i)?.key == "B2b" && matches!(label, "Two orders" | "Samples") {
+            None
         } else if sheet(i)?.key == "A2m" {
             if matches!(choice, Choice::Pad(_, 5, _)) {
                 None
@@ -1150,6 +1154,8 @@ fn read_step(
     let zero = h >= 266. && width >= 290. && sheet(i)?.key == "C3h";
     let pins = h >= 266. && width >= 290. && sheet(i)?.key == "B5g";
     let shelves = h >= 266. && width >= 290. && sheet(i)?.key == "B2b";
+    let two_orders =
+        sheet(i)?.key == "B2b" && shelves::orders(Some(step), world.resource::<Library>().pad);
     let rods = matches!(step, 0 | 4 | 5) && h >= 262. && width >= 290. && sheet(i)?.key == "A2m";
     let trays = matches!(step, 0 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "C3i";
     let scanner = matches!(step, 0 | 2 | 4) && h >= 262. && width >= 290. && sheet(i)?.key == "D1b";
@@ -1234,7 +1240,9 @@ fn read_step(
     );
     card::emphasize(world, widgets, "workshop-step-heading");
     let prompt = &STEPS[sheet(i)?.key][step];
-    let message = if let Some(text) = &order {
+    let message = if two_orders {
+        shelves::prompt()
+    } else if let Some(text) = &order {
         text
     } else if let Some(trial) = parcel {
         delivery::prompt(world, step, prompt, trial)
@@ -1317,6 +1325,10 @@ fn read_step(
         let top = bottom - 114.;
         trays::paint(world, widgets, camera, [left, top, width], i, step)?;
         top
+    } else if shelves && two_orders {
+        let top = bottom - 102.;
+        shelves::compare(world, widgets, camera, [left, top, width], i)?;
+        top
     } else if shelves {
         // Keep the first prediction open. On the solution card label
         // the outcomes only after the learner has tried a wider front.
@@ -1388,6 +1400,16 @@ fn read_step(
             camera,
             "New problem",
             Choice::Read(i, Some(4)),
+            rect(x + col + 4., bottom, col, 28.),
+        )?;
+    }
+    if sheet(i)?.key == "B2b" && step == 5 {
+        button(
+            world,
+            widgets,
+            camera,
+            if two_orders { "Samples" } else { "Two orders" },
+            Choice::Pad(i, step, if two_orders { 0 } else { 4 }),
             rect(x + col + 4., bottom, col, 28.),
         )?;
     }

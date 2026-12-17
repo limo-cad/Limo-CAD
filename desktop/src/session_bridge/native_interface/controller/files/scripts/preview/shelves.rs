@@ -5,6 +5,7 @@ use crate::session_bridge::native_interface::controller::annie;
 
 #[derive(serde::Deserialize)]
 struct Notes {
+    orders: Orders,
     widths: [f64; 4],
     labels: [String; 4],
     book: f32,
@@ -33,13 +34,137 @@ static NOTES: LazyLock<Notes> = LazyLock::new(|| {
     .expect("workshop shelf choices")
 });
 
+#[derive(serde::Deserialize)]
+struct Orders {
+    prompt: String,
+    heading: String,
+    widths: [f64; 3],
+    labels: [String; 3],
+    cupboards: [Cupboard; 2],
+    short: String,
+    gap: String,
+    overlap: String,
+    touch: String,
+}
+
+#[derive(serde::Deserialize)]
+struct Cupboard {
+    name: String,
+    book: f64,
+    door: f64,
+}
+
+const PAIR: [&str; 2] = ["Alder", "Willow"];
+const FIRST: usize = 4;
+
+pub(super) fn orders(step: Option<usize>, pick: usize) -> bool {
+    step == Some(5) && (FIRST..FIRST + NOTES.orders.widths.len()).contains(&pick)
+}
+
+pub(super) fn parts() -> &'static [&'static str] {
+    &PAIR
+}
+
+pub(super) fn prompt() -> &'static str {
+    &NOTES.orders.prompt
+}
+
+fn sample<const N: usize>(name: &str, widths: [f64; N]) -> Option<[f64; N]> {
+    let archive =
+        limo_cad_project_file::ProjectArchive::decode(kit::model(name).ok()?.to_vec()).ok()?;
+    let model = serde_json::from_str(archive.model_json()).ok()?;
+    annie::shelf_depths(&model, widths)
+}
+
+static FORECAST: LazyLock<Option<[[f64; 3]; 2]>> = LazyLock::new(|| {
+    let widths = NOTES.orders.widths;
+    Some([sample(PAIR[0], widths)?, sample(PAIR[1], widths)?])
+});
+
+impl Cupboard {
+    fn outcome(&self, depth: f64) -> String {
+        let gap = self.door - depth;
+        let words = &NOTES.orders;
+        let (text, amount) = if gap.abs() < 1e-7 {
+            return words.touch.clone();
+        } else if gap < 0. {
+            (&words.overlap, -gap)
+        } else if depth < self.book {
+            (&words.short, self.book - depth)
+        } else {
+            (&words.gap, gap)
+        };
+        text.replace("{n}", &measure::gate_number(amount))
+    }
+}
+
+pub(super) fn compare(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    [x, top, w]: [f32; 3],
+    sheet: usize,
+) -> Result<(), String> {
+    let pick = world.resource::<Library>().pad - FIRST;
+    let words = &NOTES.orders;
+    let pitch = w / 3.;
+    if let Some(depths) = FORECAST.as_ref() {
+        for col in 0..3 {
+            let heading = if col == 0 {
+                &words.heading
+            } else {
+                &words.cupboards[col - 1].name
+            };
+            let mut lines = vec![heading.clone()];
+            for (row, name) in PAIR.iter().enumerate() {
+                let depth = depths[row][pick];
+                lines.push(if col == 0 {
+                    format!("{name} · {} mm", measure::gate_number(depth))
+                } else if pick == 0 {
+                    "…".to_owned()
+                } else {
+                    words.cupboards[col - 1].outcome(depth)
+                });
+            }
+            for (row, label) in lines.iter().enumerate() {
+                widgets.text(
+                    world,
+                    camera,
+                    &format!("shelf-order-{row}-{col}"),
+                    rect(x + col as f32 * pitch, top + row as f32 * 21., pitch, 20.),
+                    label,
+                    12.,
+                    62,
+                );
+            }
+        }
+    } else {
+        widgets.text(
+            world,
+            camera,
+            "shelf-none",
+            rect(x, top, w, 60.),
+            &NOTES.unavailable,
+            13.,
+            61,
+        );
+    }
+    for (index, label) in words.labels.iter().enumerate() {
+        let hit = button(
+            world,
+            widgets,
+            camera,
+            label,
+            Choice::Pad(sheet, 5, FIRST + index),
+            rect(x + index as f32 * pitch, top + 68., pitch - 4., 28.),
+        )?;
+        interface_shell::caption_size(world, hit, 12.);
+    }
+    Ok(())
+}
+
 static DEPTHS: LazyLock<Option<[[f64; 4]; 4]>> = LazyLock::new(|| {
-    let sample = |name: &str| {
-        let archive =
-            limo_cad_project_file::ProjectArchive::decode(kit::model(name).ok()?.to_vec()).ok()?;
-        let model = serde_json::from_str(archive.model_json()).ok()?;
-        annie::shelf_depths(&model, NOTES.widths)
-    };
+    let sample = |name| sample(name, NOTES.widths);
     Some([
         sample("Sample 1")?,
         sample("Sample 2")?,
