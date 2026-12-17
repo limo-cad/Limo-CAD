@@ -20,6 +20,8 @@ pub(super) mod lids;
 pub(super) mod links;
 #[path = "annie_pins.rs"]
 pub(super) mod pins;
+#[path = "annie_shelves.rs"]
+pub(super) mod shelves;
 
 #[path = "annie_clearance.rs"]
 pub(super) mod clearance;
@@ -32,6 +34,7 @@ pub(super) enum Brief {
     Pins(pins::Plan),
     Coupons(coupons::Plan),
     Covers(covers::Plan),
+    Shelves(shelves::Plan),
     Links(links::Plan),
     Lids(lids::Plan),
     Clearance(clearance::Plan),
@@ -289,6 +292,7 @@ fn prepare(directory: &Path, request: &Request) -> Result<Vec<Arc<Idea>>, &'stat
             Brief::Pins(plan) => return plan.studies(),
             Brief::Coupons(plan) => return plan.studies(),
             Brief::Covers(plan) => return plan.studies(),
+            Brief::Shelves(plan) => return plan.studies(),
             Brief::Links(plan) => return plan.studies(),
             Brief::Lids(plan) => return plan.studies(),
             Brief::Clearance(plan) => return plan.studies(snapshot),
@@ -569,6 +573,10 @@ pub(super) fn plan_lids(world: &mut World, receipt: DocumentReceipt, plan: lids:
 
 pub(super) fn plan_links(world: &mut World, receipt: DocumentReceipt, plan: links::Plan) {
     start(world, receipt, Brief::Links(plan));
+}
+
+pub(super) fn plan_shelves(world: &mut World, receipt: DocumentReceipt, plan: shelves::Plan) {
+    start(world, receipt, Brief::Shelves(plan));
 }
 
 pub(super) fn plan_covers(world: &mut World, receipt: DocumentReceipt, plan: covers::Plan) {

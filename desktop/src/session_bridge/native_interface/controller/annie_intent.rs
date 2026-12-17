@@ -419,6 +419,11 @@ impl Block {
             ],
         )
     }
+    pub(super) fn shelf_plan(self) -> Option<annie_creative::shelves::Plan> {
+        let [width, _] = shelf::marked([self.width, self.depth])?;
+        annie_creative::shelves::Plan::new(width, self.height)
+    }
+
     pub(super) fn workshop_shelf(self, order: Option<&shelf::Cupboard>) -> Response {
         let n = measure::gate_number;
         let Some([x, depth]) = shelf::marked([self.width, self.depth]) else {

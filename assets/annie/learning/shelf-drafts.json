@@ -1,0 +1,12 @@
+{
+  "pair": {
+    "name": "Swap the shelves",
+    "evidence": "Both boards are {width} mm wide and {h} mm thick. I checked their depths, {small} and {large} mm.",
+    "check": "Which board belongs where? How will you store the spare?"
+  },
+  "edge": {
+    "name": "Lift-off edge",
+    "evidence": "The top ends at {base} mm. The ledge reaches {small}. Resting the {loose} mm strip on that {ledge} mm lip would reach {large} mm.",
+    "check": "Imagine pressing on the loose end. What could keep it from tipping?"
+  }
+}

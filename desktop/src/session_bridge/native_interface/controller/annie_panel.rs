@@ -269,6 +269,12 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                 bench::Turn::BuildLinks => {
                     vec![("Build in Creative", Annie(Here(Local::BuildLinks)))]
                 }
+                bench::Turn::CompareShelves => {
+                    vec![("Both cupboards?", Annie(Here(Local::CompareShelves)))]
+                }
+                bench::Turn::BuildShelves => {
+                    vec![("Build in Creative", Annie(Here(Local::BuildShelves)))]
+                }
                 bench::Turn::BuildCovers => vec![
                     ("Try a cover", Annie(Here(Local::Cover))),
                     ("Build in Creative", Annie(Here(Local::BuildCovers))),
