@@ -230,6 +230,63 @@ pub(super) struct Guide {
     lines: Option<[String; 2]>,
 }
 
+#[derive(serde::Deserialize)]
+struct WidthNotes {
+    question: String,
+    caption: String,
+    predict: String,
+    hint: String,
+    rules: HashMap<String, WidthRule>,
+}
+
+#[derive(serde::Deserialize)]
+struct WidthRule {
+    caption: String,
+    why: String,
+    check: String,
+}
+
+static WIDTH: LazyLock<WidthNotes> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("width_plan.json")).expect("width guidance")
+});
+
+// Reuse the trial chart, but show the two present measurements first.
+// The second set of bars is a forecast from a rule, never a solver result.
+pub(super) fn forecast(rule: &str, spans: [[f64; 2]; 2], step: usize) -> Option<Guide> {
+    let [before, after] = spans;
+    if !usable(before) || !usable(after) {
+        return None;
+    }
+    let n = measure::gate_number;
+    let note = &*WIDTH;
+    let answer = note.rules.get(rule)?;
+    let reveal = matches!(step, 1 | 2);
+    let text = match step {
+        0 => &note.predict,
+        1 => &answer.why,
+        2 => &answer.check,
+        3 => &note.hint,
+        _ => return None,
+    };
+    let fill = |s: &str| s.replace("{x}", &n(after[0])).replace("{y}", &n(after[1]));
+    Some(Guide {
+        question: &note.question,
+        caption: if reveal {
+            fill(&answer.caption)
+        } else {
+            note.caption.clone()
+        },
+        instruction: fill(text),
+        spans: reveal.then_some(spans),
+        lines: (!reveal).then(|| {
+            [
+                format!("X   {} mm    →    {} mm", n(before[0]), n(after[0])),
+                format!("Y   {} mm    →    ?", n(before[1])),
+            ]
+        }),
+    })
+}
+
 pub(super) fn read(world: &World, id: &str, step: usize) -> Option<Guide> {
     if step >= 3
         || !matches!(

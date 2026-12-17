@@ -15,7 +15,7 @@ mod bench;
 #[path = "annie_panel.rs"]
 mod panel;
 pub(crate) use bench::Local;
-pub(super) use bench::{hinge_copy, pin_moved, shelf_depths};
+pub(super) use bench::{hinge_copy, pin_moved, shelf_depths, WidthPlan};
 pub(super) fn reviewing_measurement(world: &World) -> bool {
     bench::reviewing_measurement(world)
 }

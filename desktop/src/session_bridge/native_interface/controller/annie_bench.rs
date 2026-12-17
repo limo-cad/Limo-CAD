@@ -18,8 +18,8 @@ mod rim;
 mod rounds;
 #[path = "annie_slider.rs"]
 mod slider;
-pub(in super::super) use intent::shelf_depths;
 pub(super) use intent::{observe, Pending};
+pub(in super::super) use intent::{shelf_depths, WidthPlan};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {

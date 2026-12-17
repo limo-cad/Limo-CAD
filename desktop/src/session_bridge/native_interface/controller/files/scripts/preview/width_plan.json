@@ -1,0 +1,28 @@
+{
+  "question": "Add 2 mm to the front. Will the side grow, stay put or get shorter?",
+  "caption": "Your part now · front X and side Y",
+  "predict": "Make a prediction first. Imagine a stop 1 mm behind the back edge. If the front grows to {x} mm, will the back reach the stop?",
+  "hint": "On a copy, open the sketch in History. Click the front size. Look for Equal or a formula using that size. Two matching numbers alone cannot settle it.",
+  "rules": {
+    "wider_equal": {
+      "caption": "Prediction · Equal links the edges",
+      "why": "Equal makes the side grow by 2 mm too. At {y} mm the back would pass the stop by 1 mm. Is a square lid still the right choice?",
+      "check": "Try {x} mm on the front in a copy. Check for {y} mm on the side after Finish sketch. Undo. Would an independent depth keep the stop clear?"
+    },
+    "wider_copy": {
+      "caption": "Prediction · The side copies the front",
+      "why": "A formula copies the front length. Both grow by 2 mm, so the back passes the stop by 1 mm. This can happen without Equal.",
+      "check": "In a copy, follow the front size to its formula. Try {x} mm on the front, then check for {y} mm on the side. Undo. Did the formula survive?"
+    },
+    "wider_sum": {
+      "caption": "Prediction · The two lengths share a total",
+      "why": "The side loses the 2 mm the front gains. That leaves 3 mm to the stop. Could a book now stick out over the edge?",
+      "check": "On a copy try {x} mm across. Finish the sketch and measure {y} mm deep. If the side stayed put, undo and check whether a number replaced its formula."
+    },
+    "wider_separate": {
+      "caption": "Prediction · Separate driving sizes",
+      "why": "The side has its own driving length. Widening the front leaves the same 1 mm behind it. What would you change for a square lid?",
+      "check": "In a copy try {x} mm on the front. Finish the sketch. Check that the side still measures {y} mm. Undo. Try a different width to challenge that rule."
+    }
+  }
+}
