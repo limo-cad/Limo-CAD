@@ -16,7 +16,13 @@
   ],
   "slider": ["where is the slider", "where is my slider", "slider position", "slider offset", "slider"],
   "shelf": {
-    "board_flush": "exact width, no margin",
+    "board_flush": "width exact, {gap} mm free at door",
+    "book_level": "sits flush",
+    "book_spare": "has {gap} mm to spare",
+    "book_over": "hangs over by {gap} mm",
+    "door_past": "overlaps by {gap} mm",
+    "door_touch": "just touches",
+    "door_clear": "has {gap} mm free",
     "board_room": "{gap} mm free at door",
     "board_touch": "door touches",
     "board_short": "{gap} mm overhang",
@@ -3331,9 +3337,44 @@
       "observation": "Give the depth of the book and the distance from the back to the door.",
       "action": "Try “Book 22 mm, door 26 mm, width 19 mm”. Leave off width to check depth alone."
     },
+    "shelf_short": {
+      "title": "B2b · {name}",
+      "observation": "X {x}, Y {y} mm. The book {support}. The door {clearance}.",
+      "action": "How far can you extend the shelf? The book needs {book} mm. Leave a gap before {door} mm."
+    },
+    "shelf_blocked": {
+      "title": "B2b · {name}",
+      "observation": "X {x}, Y {y} mm. The book {support}. The door {clearance}.",
+      "action": "The door starts at {door} mm. Can you pull the edge back and still support {book} mm? Keep X fixed."
+    },
+    "shelf_supported": {
+      "title": "B2b · {name}",
+      "observation": "X {x}, Y {y} mm. The book {support}. The door {clearance}.",
+      "action": "Depth works with the door shut. Check X against your order. What could touch as the door swings?"
+    },
+    "shelf_conflict": {
+      "title": "B2b · One shelf for both?",
+      "observation": "Y is {y} mm. The longer book needs at least {book} mm. The nearer door needs less than {door} mm.",
+      "action": "One fixed depth can’t do both. Point to the conflict. Which requirement could you change?"
+    },
+    "shelf_range": {
+      "title": "B2b · One shelf for both?",
+      "observation": "Y is {y} mm. The longer book needs {book} mm of shelf.",
+      "action": "Find a depth below {door} mm that still supports both. Check the width separately."
+    },
+    "shelf_fine": {
+      "title": "Between the marks",
+      "observation": "I check these two orders in steps of 0.01 mm. This part is outside my gauge.",
+      "action": "Measure the depth. A book may sit flush, but the closed door needs a gap."
+    },
+    "need_shelf": {
+      "title": "Which shelf?",
+      "observation": "I need the whole shelf for the B2b check.",
+      "action": "Finish the sketch. Pick one plain rectangular block in the Browser. For these orders, X is across and Y is depth."
+    },
     "board_impossible": {
       "title": "Even a new board?",
-      "observation": "The book needs {book} mm. The door has to close before {door} mm.",
+      "observation": "The book needs at least {book} mm. The shelf must stop short of the door at {door} mm.",
       "action": "There’s no depth that meets both. Could the book stand another way?"
     },
     "board_either": {
@@ -3975,6 +4016,11 @@
     "need_circle": "question",
     "need_block": "question",
     "board_retry": "curious",
+    "need_shelf": "question",
+    "shelf_short": "curious",
+    "shelf_blocked": "curious",
+    "shelf_supported": "encourage",
+    "shelf_conflict": "question",
     "board_impossible": "question",
     "board_one": "encourage",
     "board_either": "encourage",

@@ -4,7 +4,7 @@ use super::*;
 use limo_cad_session_publication::annie::finding::{unmeasured_rectangle, workshop_width_profile};
 use limo_cad_solid::BodyDto;
 
-use crate::session_bridge::native_interface::controller::shelf::{Fit, Order};
+use crate::session_bridge::native_interface::controller::shelf::{self, Fit, Order};
 const EPS: f64 = 1e-6;
 
 // Keep each limit attached to its own label and unit. Never promote a
@@ -419,6 +419,68 @@ impl Block {
             ],
         )
     }
+    pub(super) fn workshop_shelf(self, order: Option<&shelf::Cupboard>) -> Response {
+        let n = measure::gate_number;
+        let Some([x, depth]) = shelf::marked([self.width, self.depth]) else {
+            return simple("shelf_fine");
+        };
+        let Some(order) = order else {
+            let [a, b] = &shelf::PLANS.cupboards;
+            let minimum = a.book.max(b.book);
+            let stop = a.door.min(b.door);
+            return card(
+                if minimum >= stop {
+                    "shelf_conflict"
+                } else {
+                    "shelf_range"
+                },
+                Some(self.id),
+                &[
+                    ("{y}", n(depth)),
+                    ("{book}", n(minimum)),
+                    ("{door}", n(stop)),
+                ],
+            );
+        };
+        let [extra, gap] = order.allowances(depth);
+        let book = match extra.total_cmp(&0.) {
+            std::cmp::Ordering::Less => "book_over",
+            std::cmp::Ordering::Equal => "book_level",
+            std::cmp::Ordering::Greater => "book_spare",
+        };
+        let door = match gap.total_cmp(&0.) {
+            std::cmp::Ordering::Less => "door_past",
+            std::cmp::Ordering::Equal => "door_touch",
+            std::cmp::Ordering::Greater => "door_clear",
+        };
+        let key = if gap <= 0. {
+            "shelf_blocked"
+        } else if extra < 0. {
+            "shelf_short"
+        } else {
+            "shelf_supported"
+        };
+        card(
+            key,
+            Some(self.id),
+            &[
+                ("{name}", order.name.clone()),
+                ("{x}", n(x)),
+                ("{y}", n(depth)),
+                ("{book}", n(order.book)),
+                ("{door}", n(order.door)),
+                (
+                    "{support}",
+                    BOOK.shelf[book].replace("{gap}", &n(extra.abs())),
+                ),
+                (
+                    "{clearance}",
+                    BOOK.shelf[door].replace("{gap}", &n(gap.abs())),
+                ),
+            ],
+        )
+    }
+
     pub(super) fn shelf(self, order: Order) -> Response {
         let n = measure::gate_number;
         let describe = |depth: f64, across: f64| {
@@ -428,7 +490,7 @@ impl Block {
                 Fit::Touch => ("board_touch", 0.),
                 Fit::Past(v) => ("board_hits", v),
                 Fit::Wide(v) => ("board_wide", v),
-                Fit::Flush => ("board_flush", 0.),
+                Fit::Flush => ("board_flush", order.door - depth),
                 Fit::Clear(v) => ("board_room", v),
             };
             (

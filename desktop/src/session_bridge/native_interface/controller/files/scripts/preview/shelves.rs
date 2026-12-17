@@ -1,7 +1,10 @@
 //! Forecasts use the supplied sketches. My fix reads a finished block in
 //! the active tab, so the builder can try a design outside the pair.
 use super::*;
-use crate::session_bridge::native_interface::controller::annie;
+use crate::session_bridge::native_interface::controller::{
+    annie,
+    shelf::{self, Cupboard, PLANS},
+};
 
 #[derive(serde::Deserialize)]
 struct Notes {
@@ -43,9 +46,7 @@ struct Orders {
     wrong: String,
     tab: String,
     heading: String,
-    widths: [f64; 3],
     labels: [String; 3],
-    cupboards: [Cupboard; 2],
     short: String,
     gap: String,
     overlap: String,
@@ -71,13 +72,6 @@ struct Repair {
     contact: String,
 }
 
-#[derive(serde::Deserialize)]
-struct Cupboard {
-    name: String,
-    book: f64,
-    door: f64,
-}
-
 const PAIR: [&str; 2] = ["Alder", "Willow"];
 const FIRST: usize = 4;
 const REPAIR: usize = 3;
@@ -97,10 +91,10 @@ pub(super) fn prompt(world: &World, pick: usize) -> &'static str {
         return &words.prompts[pick - FIRST];
     }
     let repair = &words.repair;
-    let pocket = &words.cupboards[1];
+    let pocket = &PLANS.cupboards[1];
     match dimensions(world) {
         None => &repair.need_part,
-        Some([x, _]) if x != words.widths[LAST_PLAN] => &repair.setup,
+        Some([x, _]) if x != PLANS.widths[LAST_PLAN] => &repair.setup,
         Some([_, y]) if y < pocket.book => &repair.short,
         Some([_, y]) if y >= pocket.door => &repair.blocked,
         Some(_) => &repair.clear,
@@ -126,12 +120,7 @@ fn dimensions(world: &World) -> Option<[f64; 2]> {
         .shelf
         .as_ref()
         .and_then(|p| p.spans(world))?;
-    let marks = spans.map(|n| (n * 100.).round() / 100.);
-    spans
-        .iter()
-        .zip(marks)
-        .all(|(n, mark)| (0.01..=999.).contains(&mark) && (mark - n).abs() < 1e-9)
-        .then_some(marks)
+    shelf::marked(spans)
 }
 
 fn tab(part: Option<[f64; 2]>, pick: usize) -> String {
@@ -146,7 +135,7 @@ fn tab(part: Option<[f64; 2]>, pick: usize) -> String {
             words.measure.clone()
         };
     };
-    let width = words.widths[pick.min(LAST_PLAN)];
+    let width = PLANS.widths[pick.min(LAST_PLAN)];
     let line = if x != width {
         words.wrong.replace("{width}", &measure::gate_number(width))
     } else if pick == REPAIR {
@@ -166,13 +155,14 @@ fn sample<const N: usize>(name: &str, widths: [f64; N]) -> Option<[f64; N]> {
 }
 
 static FORECAST: LazyLock<Option<[[f64; 3]; 2]>> = LazyLock::new(|| {
-    let widths = NOTES.orders.widths;
+    let widths = PLANS.widths;
     Some([sample(PAIR[0], widths)?, sample(PAIR[1], widths)?])
 });
 
 impl Cupboard {
     fn margins(&self, depth: f64) -> [String; 3] {
         let words = &NOTES.orders.repair;
+        let [support, gap] = self.allowances(depth);
         let label = |amount: f64, less: &str, equal: &str, more: &str| {
             if amount == 0. {
                 equal.to_owned()
@@ -183,18 +173,8 @@ impl Cupboard {
         };
         [
             self.name.clone(),
-            label(
-                depth - self.book,
-                &words.overhang,
-                &words.flush,
-                &words.extra,
-            ),
-            label(
-                self.door - depth,
-                &words.blocked_by,
-                &words.contact,
-                &words.room,
-            ),
+            label(support, &words.overhang, &words.flush, &words.extra),
+            label(gap, &words.blocked_by, &words.contact, &words.room),
         ]
     }
 
@@ -229,8 +209,8 @@ pub(super) fn compare(
         part.map(|[_, depth]| {
             [
                 words.repair.columns.clone(),
-                words.cupboards[0].margins(depth),
-                words.cupboards[1].margins(depth),
+                PLANS.cupboards[0].margins(depth),
+                PLANS.cupboards[1].margins(depth),
             ]
         })
     } else {
@@ -246,15 +226,15 @@ pub(super) fn compare(
                 };
                 [
                     format!("{} · {} mm", PAIR[index], measure::gate_number(depth)),
-                    outcome(&words.cupboards[0]),
-                    outcome(&words.cupboards[1]),
+                    outcome(&PLANS.cupboards[0]),
+                    outcome(&PLANS.cupboards[1]),
                 ]
             };
             [
                 [
                     words.heading.clone(),
-                    words.cupboards[0].name.clone(),
-                    words.cupboards[1].name.clone(),
+                    PLANS.cupboards[0].name.clone(),
+                    PLANS.cupboards[1].name.clone(),
                 ],
                 plan(0),
                 plan(1),

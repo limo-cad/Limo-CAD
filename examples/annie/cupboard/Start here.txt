@@ -90,6 +90,13 @@ Return to Two orders and choose My fix. Read across the Pocket row.
 Can you point to the space at the door and the end of the book?
 Try a different depth. Can one fixed shelf work in both cupboards?
 
+For a second opinion, turn Annie on and pick Body1. In Ask here use
+Type a question and Ask locally. Try one question at a time.
+    Will this fit Pocket?
+    What about Atlas?
+    Can one shelf fit both cupboards?
+Check the width yourself. Annie compares the book and door at rest.
+
 First depth ______  Why ______  Book ______  Door ______
 My change ______  What I measured ______  Help I used ______
 
