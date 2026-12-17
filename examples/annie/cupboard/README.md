@@ -19,6 +19,14 @@ In **Design History**, edit the **Box stock** sketch. Check what sets the side l
 
 **Another order.** The front can shrink to 28 mm. Does that rescue a shelf for one cupboard and rule it out for the other?
 
+### A third design for Pocket
+
+Set **Plan 28**. Neither supplied plan leaves room at the Pocket door. Keep the width and try a depth of your own. Before measuring, mark how far the book reaches and where the door closes. Which edge could you move? Keep the side rule in Alder for comparison. Open a fresh copy of Willow and change the two driving sizes in **Box stock**. Finish and return to **Two orders → My fix**.
+
+Read the **Book** and **Door** columns separately. “Spare” measures how much shelf extends beyond the book. “Free” measures the gap to the closed door. A book can sit flush. A door needs a gap. Test a different depth, then argue for or against one fixed design for both orders. Does an adjustable shelf change your answer?
+
+The table reads the finished tab, including unsaved edits, for a single supported rectangular extrusion at the origin in 0.01 mm steps. **Measure** the edges directly for a different part or finer sizes. These two checks leave strength, manufacturing variation, insertion and door travel open.
+
 ## More orders
 
 **A different case with no hooks.** Open a copy of [Sample 1](../independent-square.limo). In Box stock try a 20 mm front. Choose **Try size → ? → Test a shelf**, predict, then **Compare → Narrow case**. Which way would you put the board in? Try changing just one number. Repeat on [Sample 4](Sample4.limo). Is the same edit enough? To check a finished plain board, pick Body1 in the Browser. With Annie enabled choose **Ask here → Type a question**. Try “Book 22 mm, door 26 mm, width 19 mm”. Give a different order, “Book 18 mm, door 21 mm, width 26 mm”, before trimming the original 20 × 25 board. Check both directions in Measure. These limits describe a board already in place with its back lined up. They leave the insertion path, load, tolerances and door swing to check.

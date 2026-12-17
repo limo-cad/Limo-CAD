@@ -1251,7 +1251,7 @@ fn read_step(
     card::emphasize(world, widgets, "workshop-step-heading");
     let prompt = &STEPS[sheet(i)?.key][step];
     let message = if two_orders {
-        shelves::prompt(world.resource::<Library>().pad)
+        shelves::prompt(world, world.resource::<Library>().pad)
     } else if let Some(text) = &order {
         text
     } else if let Some(trial) = parcel {

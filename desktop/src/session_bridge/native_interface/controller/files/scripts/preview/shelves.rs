@@ -1,5 +1,5 @@
-//! Top views of the supplied shelves. These are predictions from their
-//! stored sketch constraints. Only an edit and a measurement check a part.
+//! Forecasts use the supplied sketches. My fix reads a finished block in
+//! the active tab, so the builder can try a design outside the pair.
 use super::*;
 use crate::session_bridge::native_interface::controller::annie;
 
@@ -36,6 +36,7 @@ static NOTES: LazyLock<Notes> = LazyLock::new(|| {
 
 #[derive(serde::Deserialize)]
 struct Orders {
+    repair: Repair,
     prompts: [String; 3],
     predict: String,
     measure: String,
@@ -52,6 +53,25 @@ struct Orders {
 }
 
 #[derive(serde::Deserialize)]
+struct Repair {
+    label: String,
+    columns: [String; 3],
+    need_part: String,
+    setup: String,
+    short: String,
+    blocked: String,
+    clear: String,
+    measure: String,
+    actual: String,
+    flush: String,
+    extra: String,
+    overhang: String,
+    room: String,
+    blocked_by: String,
+    contact: String,
+}
+
+#[derive(serde::Deserialize)]
 struct Cupboard {
     name: String,
     book: f64,
@@ -60,17 +80,31 @@ struct Cupboard {
 
 const PAIR: [&str; 2] = ["Alder", "Willow"];
 const FIRST: usize = 4;
+const REPAIR: usize = 3;
+const LAST_PLAN: usize = REPAIR - 1;
 
 pub(super) fn orders(step: Option<usize>, pick: usize) -> bool {
-    step == Some(5) && (FIRST..FIRST + NOTES.orders.widths.len()).contains(&pick)
+    step == Some(5) && (FIRST..=FIRST + REPAIR).contains(&pick)
 }
 
 pub(super) fn parts() -> &'static [&'static str] {
     &PAIR
 }
 
-pub(super) fn prompt(pick: usize) -> &'static str {
-    &NOTES.orders.prompts[pick - FIRST]
+pub(super) fn prompt(world: &World, pick: usize) -> &'static str {
+    let words = &NOTES.orders;
+    if pick != FIRST + REPAIR {
+        return &words.prompts[pick - FIRST];
+    }
+    let repair = &words.repair;
+    let pocket = &words.cupboards[1];
+    match dimensions(world) {
+        None => &repair.need_part,
+        Some([x, _]) if x != words.widths[LAST_PLAN] => &repair.setup,
+        Some([_, y]) if y < pocket.book => &repair.short,
+        Some([_, y]) if y >= pocket.door => &repair.blocked,
+        Some(_) => &repair.clear,
+    }
 }
 
 // Read the tab only when choosing a plan or returning to the page. A stale
@@ -84,30 +118,39 @@ pub(super) fn read(world: &mut World, pick: usize) {
     world.resource_mut::<Library>().shelf = part;
 }
 
-fn tab(world: &World, pick: usize) -> String {
+// Use the same hundredth marks in the prompt, the table and the check.
+// A closer call needs Measure. Never display a rounded gap as contact.
+fn dimensions(world: &World) -> Option<[f64; 2]> {
+    let spans = world
+        .resource::<Library>()
+        .shelf
+        .as_ref()
+        .and_then(|p| p.spans(world))?;
+    let marks = spans.map(|n| (n * 100.).round() / 100.);
+    spans
+        .iter()
+        .zip(marks)
+        .all(|(n, mark)| (0.01..=999.).contains(&mark) && (mark - n).abs() < 1e-9)
+        .then_some(marks)
+}
+
+fn tab(part: Option<[f64; 2]>, pick: usize) -> String {
     let words = &NOTES.orders;
     if pick == 0 {
         return words.predict.clone();
     }
-    let Some([x, y]) = world
-        .resource::<Library>()
-        .shelf
-        .as_ref()
-        .and_then(|p| p.spans(world))
-    else {
-        return words.measure.clone();
+    let Some([x, y]) = part else {
+        return if pick == REPAIR {
+            words.repair.measure.clone()
+        } else {
+            words.measure.clone()
+        };
     };
-    // These orders have whole millimetre marks. Never round an almost
-    // touching part into a pass, or a fractional width into the order.
-    if [x, y]
-        .iter()
-        .any(|v| *v > 999. || (v.round() - v).abs() > 1e-7)
-    {
-        return words.measure.clone();
-    }
-    let width = words.widths[pick];
-    let line = if (x - width).abs() > 1e-7 {
+    let width = words.widths[pick.min(LAST_PLAN)];
+    let line = if x != width {
         words.wrong.replace("{width}", &measure::gate_number(width))
+    } else if pick == REPAIR {
+        words.repair.actual.clone()
     } else {
         words.tab.clone()
     };
@@ -128,6 +171,33 @@ static FORECAST: LazyLock<Option<[[f64; 3]; 2]>> = LazyLock::new(|| {
 });
 
 impl Cupboard {
+    fn margins(&self, depth: f64) -> [String; 3] {
+        let words = &NOTES.orders.repair;
+        let label = |amount: f64, less: &str, equal: &str, more: &str| {
+            if amount == 0. {
+                equal.to_owned()
+            } else {
+                let template = if amount < 0. { less } else { more };
+                template.replace("{n}", &measure::gate_number(amount.abs()))
+            }
+        };
+        [
+            self.name.clone(),
+            label(
+                depth - self.book,
+                &words.overhang,
+                &words.flush,
+                &words.extra,
+            ),
+            label(
+                self.door - depth,
+                &words.blocked_by,
+                &words.contact,
+                &words.room,
+            ),
+        ]
+    }
+
     fn outcome(&self, depth: f64) -> String {
         let gap = self.door - depth;
         let words = &NOTES.orders;
@@ -154,25 +224,46 @@ pub(super) fn compare(
     let pick = world.resource::<Library>().pad - FIRST;
     let words = &NOTES.orders;
     let pitch = w / 3.;
-    if let Some(depths) = FORECAST.as_ref() {
-        for col in 0..3 {
-            let heading = if col == 0 {
-                &words.heading
-            } else {
-                &words.cupboards[col - 1].name
+    let part = dimensions(world);
+    let rows = if pick == REPAIR {
+        part.map(|[_, depth]| {
+            [
+                words.repair.columns.clone(),
+                words.cupboards[0].margins(depth),
+                words.cupboards[1].margins(depth),
+            ]
+        })
+    } else {
+        FORECAST.as_ref().map(|depths| {
+            let plan = |index: usize| {
+                let depth = depths[index][pick];
+                let outcome = |order: &Cupboard| {
+                    if pick == 0 {
+                        "…".to_owned()
+                    } else {
+                        order.outcome(depth)
+                    }
+                };
+                [
+                    format!("{} · {} mm", PAIR[index], measure::gate_number(depth)),
+                    outcome(&words.cupboards[0]),
+                    outcome(&words.cupboards[1]),
+                ]
             };
-            let mut lines = vec![heading.clone()];
-            for (row, name) in PAIR.iter().enumerate() {
-                let depth = depths[row][pick];
-                lines.push(if col == 0 {
-                    format!("{name} · {} mm", measure::gate_number(depth))
-                } else if pick == 0 {
-                    "…".to_owned()
-                } else {
-                    words.cupboards[col - 1].outcome(depth)
-                });
-            }
-            for (row, label) in lines.iter().enumerate() {
+            [
+                [
+                    words.heading.clone(),
+                    words.cupboards[0].name.clone(),
+                    words.cupboards[1].name.clone(),
+                ],
+                plan(0),
+                plan(1),
+            ]
+        })
+    };
+    if let Some(rows) = rows {
+        for (row, labels) in rows.iter().enumerate() {
+            for (col, label) in labels.iter().enumerate() {
                 widgets.text(
                     world,
                     camera,
@@ -184,7 +275,7 @@ pub(super) fn compare(
                 );
             }
         }
-    } else {
+    } else if pick != REPAIR {
         widgets.text(
             world,
             camera,
@@ -195,7 +286,7 @@ pub(super) fn compare(
             61,
         );
     }
-    let actual = tab(world, pick);
+    let actual = tab(part, pick);
     let ink = native_viewport::ui::theme(world).ink;
     widgets.colored_text(
         world,
@@ -208,7 +299,8 @@ pub(super) fn compare(
         ink,
     );
     card::emphasize(world, widgets, "shelf-tab");
-    for (index, label) in words.labels.iter().enumerate() {
+    let pitch = w / (words.labels.len() + 1) as f32;
+    for (index, label) in words.labels.iter().chain([&words.repair.label]).enumerate() {
         let hit = button(
             world,
             widgets,
