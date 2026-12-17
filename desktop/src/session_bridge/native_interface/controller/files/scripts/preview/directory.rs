@@ -248,79 +248,69 @@ pub(super) fn scroll(
     true
 }
 
-/// Compare the illustration with the current plain part. Browser checks
-/// ownership, revision, history and visibility. Never grade a mesh span.
+/// Read definition coordinates from the current part. A standard part may
+/// already have a placement. Never interpret that placement as a sketch axis.
 fn first_block(world: &World) -> Option<(String, &'static str)> {
+    use crate::session_bridge::native_interface::{
+        controller::history,
+        feature::{plane_pair, trial_number},
+        workspace::DocumentReceipt,
+        NativeRenderedDocument,
+    };
+    use limo_cad_core::{FeatureKind, OriginPlane, PlaneRef};
     let location = browser::locate(world, false, 1)?;
     if location.at < location.total || location.case == "part_failed" {
         return Some((location.history, location.step));
     }
-    if location.case == "part_hidden" {
+    if location.hidden > 0 {
         return Some((location.bodies, location.step));
     }
-    if !matches!(location.case, "part_empty" | "part_end") {
-        return None;
-    }
+    let doc = world.get_resource::<NativeRenderedDocument>()?;
+    let receipt = DocumentReceipt {
+        owner: doc.owner.clone(),
+        revision: doc.revision,
+    };
+    let (tree, _) = history::for_annie(world, &receipt)?;
     let model = native_viewport::interface_geometry(world);
-    if !model.instance_body_poses.is_empty()
-        || !model.scene.errors.is_empty()
+    if !model.scene.errors.is_empty()
         || model.active_sketch.is_some()
+        || tree.features.iter().any(|f| f.suppressed)
+        || tree.features.first()?.kind != FeatureKind::Sketch
     {
         return None;
     }
     let [sketch] = model.finished_sketches else {
         return None;
     };
-    use limo_cad_core::{OriginPlane, PlaneRef};
     let PlaneRef::OriginPlane { plane } = sketch.plane else {
         return None;
     };
-    let plane = match plane {
-        OriginPlane::Xy => "XY",
-        OriginPlane::Xz => "XZ",
-        OriginPlane::Yz => "YZ",
+    let (name, sketch_note, solid_note) = match plane {
+        OriginPlane::Xy => ("XY", "The outline lies flat. Try Extrude and click inside. Can you see one profile? If so, pull 8 mm for the lift.", "The XY sketch sets the foot. Compare it with 30 × 20 mm. The pull sets Z. Does the top sit 8 mm above the floor?"),
+        OriginPlane::Xz => ("XZ", "This sketch stands up. The pull sets depth. For the same lift, draw 30 × 8 here and pull 20 mm. Check which side of the start the preview fills.", "This block starts on XZ. Check the 8 mm rise in the sketch. The pull sets Y. In Top view, does the foot cover the right side of the start line?"),
+        OriginPlane::Yz => ("YZ", "This is the side. The pull adds length along X. Sketch 20 × 8 mm here and pull 30. Where would you change the lift?", "The side sketch sets depth and height. Compare it with 20 × 8 mm. Check the 30 mm pull along X separately."),
     };
     if location.total == 1 && model.scene.bodies.is_empty() {
-        return Some((
-            format!("This tab · {plane} sketch · no solid"),
-            match plane {
-                "XY" => "The outline lies flat. Try Extrude and click inside. Can you see one profile? If so, pull 8 mm for the lift.",
-                "XZ" => "This sketch stands up. A straight pull adds depth. For the same lift, draw 30 × 8 here and pull 20 mm.",
-                _ => "This is the side. A straight pull adds length along X. To build from the foot instead, use a new tab and choose XY.",
-            },
-        ));
+        return Some((format!("This tab · {name} sketch · no solid"), sketch_note));
     }
     let [body] = model.scene.bodies.as_slice() else {
         return None;
     };
     if location.total != 2
+        || tree.features[1].kind != FeatureKind::Extrude
         || !body.display_warnings.is_empty()
         || body.faces.len() != 6
         || body.edges.len() != 12
-        || body.mesh.positions.len() > 512
     {
         return None;
     }
-    let mut lo = Vec3::splat(f32::INFINITY);
-    let mut hi = Vec3::splat(f32::NEG_INFINITY);
-    for &p in body.mesh.positions.as_chunks::<3>().0 {
-        let v = Vec3::from_array(p);
-        if !v.is_finite() {
-            return None;
-        }
-        lo = lo.min(v);
-        hi = hi.max(v);
-    }
-    let [x, y, z] = (hi - lo).to_array();
-    if ![x, y, z].iter().all(|n| (0.01..1000.).contains(n)) {
-        return None;
-    }
-    let note = match plane {
-        "XY" => "Compare your spans with 30 × 20 × 8 mm. On XY the pull sets Z. Check three meeting edges in Measure. Matching spans alone cannot prove the shape.",
-        "XZ" => "Compare with X 30, Y 20, Z 8 mm. On XZ the pull sets Y. Check Z on the upright sketch. Verify all three edges in Measure.",
-        _ => "Compare with X 30, Y 20, Z 8 mm. On YZ the pull sets X. Check Z on the sketch. Verify three edges in Measure.",
+    let span = |axis| {
+        let [a, b] = plane_pair(&body.faces, axis)?;
+        let d = b - a;
+        (0.01..1000.).contains(&d).then(|| trial_number(d))
     };
-    Some((format!("Your XYZ ≈ {x:.2} × {y:.2} × {z:.2} mm"), note))
+    let [x, y, z] = [span(0)?, span(1)?, span(2)?];
+    Some((format!("Part XYZ ≈ {x} × {y} × {z} mm"), solid_note))
 }
 
 struct Entry {
@@ -429,8 +419,8 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
             Action::Lesson(lesson::Id::Measure) => 2,
             Action::Directory(Choice::Guide("browser")) => 3,
             Action::Lesson(lesson::Id::Sketch) => 4,
-            Action::Lesson(lesson::Id::Extrude) => 4,
-            Action::Lesson(lesson::Id::Hole) => 5,
+            Action::Lesson(lesson::Id::Extrude) => 5,
+            Action::Lesson(lesson::Id::Hole) => 6,
             Action::Directory(Choice::Guide("history_edit")) => 6,
             Action::Directory(Choice::Guide("print_fit")) => 7,
             Action::Lesson(lesson::Id::Fillet) => 8,

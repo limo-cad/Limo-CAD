@@ -284,6 +284,8 @@ pub(super) fn synchronize(
                 let caption = translate(world, &format!("sketch.{key}View")).to_owned();
                 let mut bounds = rect(x + 6. + i as f32 * slot, y + 28., (slot - 4.).max(1.), 34.);
                 bounds.border = UiRect::all(px(1.));
+                bounds.justify_content = JustifyContent::Center;
+                bounds.padding = UiRect::horizontal(px(6.));
                 let button = widgets.button(
                     world,
                     camera,
