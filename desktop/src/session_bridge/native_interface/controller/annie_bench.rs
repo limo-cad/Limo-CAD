@@ -23,6 +23,8 @@ pub(in super::super) use intent::{shelf_depths, WidthPlan};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Turn {
+    CompareShelves,
+    BuildShelves,
     Cover,
     BuildCovers,
     BuildLinks,
@@ -215,6 +217,8 @@ pub(super) fn parse(input: &str) -> Query {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Local {
+    CompareShelves,
+    BuildShelves,
     Open,
     ExplainIdeas,
     Pick,
@@ -544,6 +548,20 @@ impl Answers {
         annie_creative::order::Cam::plan(r, bore)
     }
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
+        if let (Some(Topic::Reply), Query::WorkshopShelf(order)) = (topic, query) {
+            if self
+                .study
+                .block
+                .and_then(intent::Block::shelf_plan)
+                .is_some()
+            {
+                return Some(if order.is_some() {
+                    Turn::CompareShelves
+                } else {
+                    Turn::BuildShelves
+                });
+            }
+        }
         let turn = self.study.turn(page, topic, query);
         if let Some(block) = &self.block {
             match (page, topic) {
@@ -4343,6 +4361,44 @@ pub(super) fn act(
             world.remove_resource::<Session>();
             world.resource_mut::<Interaction>().reset();
             annie_creative::plan_links(world, receipt, plan);
+            return Ok(json!({"local":true,"creative":true}));
+        }
+        if action == Local::CompareShelves {
+            let session = world.resource::<Session>();
+            let current = world.resource::<Interaction>();
+            if session
+                .answers
+                .turn(session.page, current.topic, current.query)
+                != Some(Turn::CompareShelves)
+            {
+                return Err("Ask about Pocket or Atlas with the shelf selected.".into());
+            }
+            let mut current = world.resource_mut::<Interaction>();
+            current.reset();
+            current.topic = Some(Topic::Reply);
+            current.query = Query::WorkshopShelf(None);
+            current.auto_read = true;
+            return Ok(json!({"local":true,"open":true}));
+        }
+        if action == Local::BuildShelves {
+            let plan = world
+                .resource::<Session>()
+                .answers
+                .study
+                .block
+                .and_then(intent::Block::shelf_plan)
+                .filter(|_| {
+                    world.get_resource::<Interaction>().is_some_and(|i| {
+                        matches!(
+                            (i.topic, i.query),
+                            (Some(Topic::Reply), Query::WorkshopShelf(None))
+                        )
+                    })
+                })
+                .ok_or("Pick the shelf and ask about both cupboards again.")?;
+            world.remove_resource::<Session>();
+            world.resource_mut::<Interaction>().reset();
+            annie_creative::plan_shelves(world, receipt, plan);
             return Ok(json!({"local":true,"creative":true}));
         }
         if action == Local::BuildCovers {

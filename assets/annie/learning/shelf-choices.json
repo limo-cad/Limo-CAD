@@ -24,7 +24,7 @@
       "setup": "Make a Pocket shelf 28 mm wide. Its book needs 20 mm. The door starts at 22. Edit the sketch on a copy, finish and check again.",
       "short": "The Pocket book sticks out. How far can the shelf grow before it meets the door at 22 mm? Change only the depth.",
       "blocked": "Pocket needs a gap. Point to the edge you’d move. Leave at least 20 mm under the book. Try your change in the sketch.",
-      "clear": "Pocket has room and the book is supported. Atlas needs 22 mm under its book. Could one fixed depth do both jobs? Show where it ends.",
+      "clear": "Pocket works. Atlas needs 22 mm. Could one depth do both? Point to the limit. Or pick the block and ask Annie “Will this fit Pocket?”",
       "measure": "Use a plain block. Measure finer sizes separately.",
       "actual": "Tab · {x} × {y} mm · X across, Y deep",
       "flush": "Flush",

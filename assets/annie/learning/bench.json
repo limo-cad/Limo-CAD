@@ -3354,8 +3354,8 @@
     },
     "shelf_conflict": {
       "title": "B2b · One shelf for both?",
-      "observation": "Y is {y} mm. The longer book needs at least {book} mm. The nearer door needs less than {door} mm.",
-      "action": "One fixed depth can’t do both. Point to the conflict. Which requirement could you change?"
+      "observation": "Y is {y} mm. The longer book needs at least {book} mm. The shelf must stop before the door at {door} mm.",
+      "action": "One fixed depth can’t do both. What would you change? Sketch your idea before opening mine."
     },
     "shelf_range": {
       "title": "B2b · One shelf for both?",
