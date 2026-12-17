@@ -31,7 +31,8 @@ pub(super) struct Visibility {
 #[derive(Resource, Default)]
 struct Palette {
     widgets: Widgets,
-    collapsed: bool,
+    // Follow available space until the designer explicitly toggles the palette.
+    collapsed: Option<bool>,
     visibility: Visibility,
     stamp: Option<Stamp>,
     sketch: Option<SketchDto>,
@@ -97,7 +98,10 @@ pub(super) fn execute(
         command => {
             let mut state = world.resource_mut::<Palette>();
             let value = match command {
-                PaletteCommand::Collapse => &mut state.collapsed,
+                PaletteCommand::Collapse => {
+                    state.collapsed = Some(state.area.is_some());
+                    return Ok(json!({"palette_updated":true}));
+                }
                 PaletteCommand::Points => &mut state.visibility.hide_points,
                 PaletteCommand::Dimensions => &mut state.visibility.hide_dimensions,
                 PaletteCommand::Constraints => &mut state.visibility.hide_constraints,
@@ -147,11 +151,10 @@ pub(super) fn synchronize(
             let theme = crate::native_viewport::ui::theme(world);
             let available = canvas.height as f32;
             let expanded_height = 427_f32.min(available - navigation_reserve(available));
-            let height = if state.collapsed {
-                32.
-            } else {
-                expanded_height
-            };
+            let collapsed = state.collapsed.unwrap_or_else(|| {
+                editor.draft.tool.is_some() && (canvas.width as f32) < WIDTH + 328.
+            });
+            let height = if collapsed { 32. } else { expanded_height };
             let mut bounds = rect(x, y, WIDTH, height);
             bounds.border_radius = BorderRadius::ZERO;
             bounds.border = UiRect::left(px(1.));
@@ -164,7 +167,7 @@ pub(super) fn synchronize(
                 24,
             );
             let mut title = InterfaceControl::button("sketch/selection", "Sketch Palette");
-            title.expanded = Some(!state.collapsed);
+            title.expanded = Some(!collapsed);
             let e = state.widgets.button(
                 world,
                 camera,
@@ -173,7 +176,7 @@ pub(super) fn synchronize(
                 Some("SKETCH PALETTE"),
                 NativeCommand::Sketch(EditorCommand::Palette(PaletteCommand::Collapse)),
                 rect(x, y, WIDTH, 32.),
-                Some(if state.collapsed {
+                Some(if collapsed {
                     Icon::ChevronRight
                 } else {
                     Icon::ChevronDown
@@ -191,7 +194,7 @@ pub(super) fn synchronize(
                 theme.edge,
                 26,
             );
-            if !state.collapsed {
+            if !collapsed {
                 state.widgets.text(
                     world,
                     camera,

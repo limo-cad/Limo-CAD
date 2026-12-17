@@ -248,6 +248,81 @@ pub(super) fn scroll(
     true
 }
 
+/// Compare the illustration with the current plain part. Browser checks
+/// ownership, revision, history and visibility. Never grade a mesh span.
+fn first_block(world: &World) -> Option<(String, &'static str)> {
+    let location = browser::locate(world, false, 1)?;
+    if location.at < location.total || location.case == "part_failed" {
+        return Some((location.history, location.step));
+    }
+    if location.case == "part_hidden" {
+        return Some((location.bodies, location.step));
+    }
+    if !matches!(location.case, "part_empty" | "part_end") {
+        return None;
+    }
+    let model = native_viewport::interface_geometry(world);
+    if !model.instance_body_poses.is_empty()
+        || !model.scene.errors.is_empty()
+        || model.active_sketch.is_some()
+    {
+        return None;
+    }
+    let [sketch] = model.finished_sketches else {
+        return None;
+    };
+    use limo_cad_core::{OriginPlane, PlaneRef};
+    let PlaneRef::OriginPlane { plane } = sketch.plane else {
+        return None;
+    };
+    let plane = match plane {
+        OriginPlane::Xy => "XY",
+        OriginPlane::Xz => "XZ",
+        OriginPlane::Yz => "YZ",
+    };
+    if location.total == 1 && model.scene.bodies.is_empty() {
+        return Some((
+            format!("This tab · {plane} sketch · no solid"),
+            match plane {
+                "XY" => "The outline lies flat. Try Extrude and click inside. Can you see one profile? If so, pull 8 mm for the lift.",
+                "XZ" => "This sketch stands up. A straight pull adds depth. For the same lift, draw 30 × 8 here and pull 20 mm.",
+                _ => "This is the side. A straight pull adds length along X. To build from the foot instead, use a new tab and choose XY.",
+            },
+        ));
+    }
+    let [body] = model.scene.bodies.as_slice() else {
+        return None;
+    };
+    if location.total != 2
+        || !body.display_warnings.is_empty()
+        || body.faces.len() != 6
+        || body.edges.len() != 12
+        || body.mesh.positions.len() > 512
+    {
+        return None;
+    }
+    let mut lo = Vec3::splat(f32::INFINITY);
+    let mut hi = Vec3::splat(f32::NEG_INFINITY);
+    for &p in body.mesh.positions.as_chunks::<3>().0 {
+        let v = Vec3::from_array(p);
+        if !v.is_finite() {
+            return None;
+        }
+        lo = lo.min(v);
+        hi = hi.max(v);
+    }
+    let [x, y, z] = (hi - lo).to_array();
+    if ![x, y, z].iter().all(|n| (0.01..1000.).contains(n)) {
+        return None;
+    }
+    let note = match plane {
+        "XY" => "Compare your spans with 30 × 20 × 8 mm. On XY the pull sets Z. Check three meeting edges in Measure. Matching spans alone cannot prove the shape.",
+        "XZ" => "Compare with X 30, Y 20, Z 8 mm. On XZ the pull sets Y. Check Z on the upright sketch. Verify all three edges in Measure.",
+        _ => "Compare with X 30, Y 20, Z 8 mm. On YZ the pull sets X. Check Z on the sketch. Verify three edges in Measure.",
+    };
+    Some((format!("Your XYZ ≈ {x:.2} × {y:.2} × {z:.2} mm"), note))
+}
+
 struct Entry {
     group: &'static str,
     title: &'static str,
@@ -349,10 +424,11 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
     } else if directory.group.is_none() {
         // Put common design decisions first. Each entry still appears exactly once.
         hits.sort_by_key(|row| match row.action {
-            Action::Directory(Choice::Guide("navigate")) => 0,
-            Action::Lesson(lesson::Id::Measure) => 1,
-            Action::Directory(Choice::Guide("browser")) => 2,
-            Action::Lesson(lesson::Id::Sketch) => 3,
+            Action::Directory(Choice::Guide("first_block")) => 0,
+            Action::Directory(Choice::Guide("navigate")) => 1,
+            Action::Lesson(lesson::Id::Measure) => 2,
+            Action::Directory(Choice::Guide("browser")) => 3,
+            Action::Lesson(lesson::Id::Sketch) => 4,
             Action::Lesson(lesson::Id::Extrude) => 4,
             Action::Lesson(lesson::Id::Hole) => 5,
             Action::Directory(Choice::Guide("history_edit")) => 6,
@@ -754,6 +830,11 @@ pub(super) fn paint(
     let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
+        let first = if id == "first_block" && step == 0 {
+            first_block(world)
+        } else {
+            None
+        };
         let conflict = conflict(world);
         let sketch = size_guide::read(world, id, step);
         let shelf = d
@@ -1233,7 +1314,7 @@ pub(super) fn paint(
             camera,
             "task-caption",
             rect(x, below + 6., w, 28.),
-            caption,
+            first.as_ref().map_or(caption, |(line, _)| line.as_str()),
             12.,
             61,
             theme.mute,
@@ -1376,6 +1457,7 @@ pub(super) fn paint(
             .as_ref()
             .and_then(|(_, _, _, note)| (!note.is_empty()).then(|| (*note).to_owned()))
             .or(local);
+        let local = first.as_ref().map(|(_, note)| (*note).to_owned()).or(local);
         let local = block
             .as_ref()
             .map(|view| view.instruction.clone())
@@ -1541,6 +1623,8 @@ pub(super) fn paint(
                     }
                 } else if block.is_some() {
                     "Trial · Close to return to the edit"
+                } else if first.is_some() {
+                    "Your tab · Example art"
                 } else if coupon.is_some()
                     || context.is_some()
                     || faces.is_some()

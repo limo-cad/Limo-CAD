@@ -983,6 +983,10 @@
   },
   "sketch": {
     "pickPlanePrompt": "Seleccione un plano o una cara plana (Esc para cancelar)",
+    "chooseSupport": "Elige un plano o una cara plana",
+    "planeXyView": "XY · Planta",
+    "planeXzView": "XZ · Alzado",
+    "planeYzView": "YZ · Lado",
     "planeXy": "Plano XY",
     "planeXz": "Plano XZ",
     "planeYz": "Plano YZ",

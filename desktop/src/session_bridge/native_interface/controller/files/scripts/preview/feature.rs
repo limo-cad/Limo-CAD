@@ -22,6 +22,9 @@ impl Offer {
     }
     fn items(&self) -> impl Iterator<Item = Self> + '_ {
         let (models, guide) = match self {
+            Self::Model(id @ lesson::Id::Sketch) => {
+                (entries(id), Some(Self::Illustrated("first_block")))
+            }
             Self::Model(id) => (entries(id), None),
             Self::Illustrated(_) => (&[][..], Some(*self)),
         };
@@ -466,7 +469,11 @@ fn paint_scoped_hint(
     // A lingering keyboard anchor can put a second lesson over the local answer.
     // A Browser hover card can hide both the Project controls and the
     // reason for a rejected drag. Project has its own contextual Help.
-    let allowed = !crate::native_editor::showing_projection_or_error(world)
+    // The plane picker and live drawing fields need the next canvas click.
+    // A book attached to the previous tool or Browser row can intercept it.
+    let allowed = !crate::native_editor::support::picking(world)
+        && crate::native_editor::creation_context(world).is_none()
+        && !crate::native_editor::showing_projection_or_error(world)
         && !super::super::super::super::annie::answering_pick(world)
         && !super::super::super::super::measure::active(world)
         && !world.resource::<Files>().script.preview.open

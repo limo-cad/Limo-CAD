@@ -983,6 +983,10 @@
   },
   "sketch": {
     "pickPlanePrompt": "选择平面或平面面（按 Esc 取消）",
+    "chooseSupport": "选择基准平面或平坦的表面",
+    "planeXyView": "XY · 俯视",
+    "planeXzView": "XZ · 前视",
+    "planeYzView": "YZ · 侧视",
     "planeXy": "XY 平面",
     "planeXz": "XZ 平面",
     "planeYz": "YZ 平面",

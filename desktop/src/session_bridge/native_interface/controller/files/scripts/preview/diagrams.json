@@ -1,4 +1,19 @@
 {
+  "first_block": {
+    "base": "M40 80l112 28 80-44-112-28zM27 91l112 28M27 91l10-2m-10 2 8 7M139 119l-10 2m10-2-8-7M165 116l80-44M165 116l6-8m-6 8 10-1M245 72l-6 8m6-8-10 1",
+    "pick": "M40 80V52M152 108V80M232 64V36M120 36V8M152 80l-6 8m6-8 6 8M265 64V36M259 42l6-6 6 6M259 58l6 6 6-6",
+    "result": "M40 52l112 28 80-44L120 8 40 52V80l112 28 80-44V36M152 80v28",
+    "start": "XY · Trace the foot from above",
+    "compare": "The two sizes on paper set the foot",
+    "caption": "XY · The pull sets the height",
+    "change": {
+      "base": "M50 78H200V110H50ZM35 78v32M29 78h12M29 110h12M50 120H200",
+      "pick": "M200 78l68-36v32l-68 36M50 78l68-36h150M220 84l32-17m-9 0h9l-4 8",
+      "result": "M50 78V46H200V78M35 78V46M29 54l6-8 6 8M50 46l68-36h150l-68 36H50M268 10v32",
+      "caption": "XZ · Raise the front. Keep the depth.",
+      "predict": "XZ · Push back or lift the top?"
+    }
+  },
   "sketch_dimension_role": {
     "base": "M40 94V12H122V94ZM201 94V35H283V94ZM160 14V113M44 35h6m5 0h6m5 0h6m5 0h6m5 0h6m5 0h6M99 40v6m0 5v6m0 5v6m0 5v6m0 5v6M260 40v6m0 5v6m0 5v6m0 5v6m0 5v6",
     "pick": "M40 94H122M40 101v14M122 101v14M40 108H122M47 104l-7 4 7 4M115 104l7 4 -7 4M201 94H283M201 101v14M283 101v14M201 108H283M208 104l-7 4 7 4M276 104l7 4 -7 4",

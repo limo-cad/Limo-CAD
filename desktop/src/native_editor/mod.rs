@@ -304,9 +304,8 @@ pub(crate) fn status(world: &World) -> Option<String> {
     if !editor.error.is_empty() {
         Some(editor.error.clone())
     } else if editor.support.active {
-        Some(
-            crate::native_viewport::localization::translate(world, "sketch.pickPlanePrompt").into(),
-        )
+        // The plane picker owns the prompt and the cancel action.
+        None
     } else if editor.draft.tool.is_some() {
         Some(editor.draft.instruction().into())
     } else {
@@ -1318,9 +1317,9 @@ pub(crate) fn synchronize_controls(
             if editor.stamp.as_ref().is_some_and(|s| s.sketch.is_some()) {
                 let mut rows = [
                     CreateTool::Line,
-                    CreateTool::Arc3Point,
                     CreateTool::Rectangle(RectangleMode::TwoPoint),
                     CreateTool::Circle(CircleMode::CenterDiameter),
+                    CreateTool::Arc3Point,
                     CreateTool::Spline,
                     CreateTool::Slot(SlotMode::CenterToCenter),
                 ]
