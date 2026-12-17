@@ -18,12 +18,13 @@
   },
   {
     "id": "sketch_dimension_role",
+    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions"],
     "practice": "B2b",
     "group": "Sketch",
     "title": "Driving and reference dimensions",
     "goal": "Why can’t I change a number? A driving dimension sets a size. A reference dimension reads the result. Equal can link two edges.",
     "steps": [
-      "Use a copy. Right-click the sketch in Design History and choose Edit sketch. If the sizes are hidden, turn on Dimensions in Sketch Palette.",
+      "On a finished rectangular part, look for a width prediction. On a copy, right-click the sketch in Design History → Edit sketch. Show Dimensions in Sketch Palette.",
       "Click a number. Choose … then ? to read its rule. If a formula uses this size, Follow takes you to that formula. Which other edge lights up?",
       "Type a driving length. Choose Try size and compare both spans. Esc cancels. To keep it, press Enter and Finish sketch. Measure the solid in both directions. Use Undo to restore it."
     ],

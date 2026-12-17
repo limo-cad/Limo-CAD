@@ -1,5 +1,5 @@
 //! A prediction is a local comparison of two finished solids. Only the
-//! explicit "Ask here" action inspects the model. No solves run during redraw.
+//! explicit Ask here and Help requests inspect the model. No solves run during redraw.
 use super::*;
 use limo_cad_session_publication::annie::finding::{unmeasured_rectangle, workshop_width_profile};
 use limo_cad_solid::BodyDto;
@@ -148,6 +148,56 @@ fn side_formula(snapshot: &Value, width: f64, depth: f64) -> Option<Rule> {
     Some(rule)
 }
 
+/// A Help question is read once on entry. It cannot record a guess, run
+/// an edit or consume the learner's pending comparison.
+pub(in super::super::super) struct WidthPlan {
+    receipt: DocumentReceipt,
+    block: Block,
+}
+
+impl WidthPlan {
+    pub(in super::super::super) fn read(world: &World) -> Option<Self> {
+        let doc = world.get_resource::<NativeRenderedDocument>()?;
+        let receipt = DocumentReceipt {
+            owner: doc.owner.clone(),
+            revision: doc.revision,
+        };
+        let (_, shape) = browser::locate(world, false, 1)?.block(world)?;
+        let services = world.get_resource::<NativeServices>()?;
+        let block = Block::finished(
+            world,
+            &services.engine,
+            &services.bridge,
+            &receipt,
+            limo_cad_core::BodyId(shape?.body),
+        )?;
+        Some(Self { receipt, block })
+    }
+
+    pub(in super::super::super) fn forecast(
+        &self,
+        world: &World,
+    ) -> Option<(&'static str, [[f64; 2]; 2])> {
+        if !annie_live::installed(world, &self.receipt) {
+            return None;
+        }
+        let (_, shape) = browser::locate(world, false, 1)?.block(world)?;
+        let b = self.block;
+        if shape?.body != b.id {
+            return None;
+        }
+        let rule = match b.rule {
+            Rule::Equal => "wider_equal",
+            Rule::CopyWidth => "wider_copy",
+            Rule::FixedSum(_) => "wider_sum",
+            Rule::Separate => "wider_separate",
+            Rule::Free => return None,
+        };
+        let after = [b.goal(), b.projected(b.goal())];
+        (after[1] > EPS).then_some((rule, [[b.width, b.depth], after]))
+    }
+}
+
 // The paper reader uses the very same sketch rules as Ask here.
 // It has no document receipt and cannot enter a tracked prediction.
 pub(in super::super::super) fn shelf_depths(
@@ -232,8 +282,19 @@ impl Block {
         receipt: &DocumentReceipt,
         pick: &MeasurementSelection,
     ) -> Option<Self> {
-        if !matches!(pick.target, MeasurementTarget::Body) || !annie_live::installed(world, receipt)
-        {
+        if !matches!(pick.target, MeasurementTarget::Body) {
+            return None;
+        }
+        Self::finished(world, engine, bridge, receipt, pick.body_id)
+    }
+    fn finished(
+        world: &World,
+        engine: &AppState,
+        bridge: &SessionBridgeState,
+        receipt: &DocumentReceipt,
+        body_id: limo_cad_core::BodyId,
+    ) -> Option<Self> {
+        if !annie_live::installed(world, receipt) {
             return None;
         }
         let scene = native_viewport::interface_geometry(world).scene;
@@ -241,7 +302,7 @@ impl Block {
             return None;
         };
         let (tree, _) = history::for_annie(world, receipt)?;
-        if body.id != pick.body_id
+        if body.id != body_id
             || body.faces.len() != 6
             || body.edges.len() != 12
             || tree.features.len() != 2

@@ -6,6 +6,37 @@ Open **Help → Find a tool**. Type part of a tool name or a clue about the prob
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
 
+## Make a block taller without losing its footprint
+
+Start on a copy. Suppose a stop must reach 12 mm above the table and still cover the same 30 × 20 mm mark. Look from the top. Can you tell whether it is tall enough? Turn to the front and find the edge you would lengthen.
+
+Open **Help → Find a tool**, type **make this taller** and choose **Sketch · Make a first block**. Leave Annie off. With a finished rectangular block made from one origin sketch and one straight pull, compare **Top · XY** and **Front · XZ**. They share a scale. **Show me** identifies the step to edit. **Stuck? → Resume** returns to the same step. Close the guide before editing.
+
+| Start with one 30 × 20 × 8 mm solid | Which input controls the change? | Check after rebuilding |
+| --- | --- | --- |
+| [FlatFoot](../../examples/annie/first-block/FlatFoot.limo) has a horizontal sketch | Double-click **Extrude1** in Design History. Set the distance to 12 mm and apply. | Z goes from 0 to 12. The top view should cover the same rectangle. |
+| [FrontFoot](../../examples/annie/first-block/FrontFoot.limo) has a vertical sketch | Open **Sketch1**. Change the vertical 8 to 12, press Enter and choose **Finish sketch**. Keep the 20 mm pull. | One solid reaches X 30, Y 20, Z 12 from the origin. |
+| [BridgeEnd](../../examples/annie/first-block/BridgeEnd.limo) starts from the end | This time extend the span to 34 mm. Change **Extrude1**, keeping the 20 × 8 mm end. | The ends should sit at X 0 and X 34. Check the end sizes again. |
+
+**The solid rebuilt but the back moved.** On FrontFoot a 12 mm pull makes a valid 30 × 12 × 8 mm part. The pull runs along Y. Use **Undo**, check for 30 × 20 × 8, then try the sketch edit. In a new part also check which way the pull points. The right lengths can sit on the wrong side of your mark.
+
+If you see the starting example instead of two views of your part, check the active tab, finish or cancel the current operation and inspect the end of Design History. A demonstration alone cannot tell you which step controls a more complicated model. In a blank design use **first sketch** to start at the plane choice.
+
+## Will the other side move?
+
+Open a copy of [the square lid](../../examples/annie/square-lid.limo). With the sketch finished, search **will both sides grow** in **Find a tool**. Choose **Driving and reference dimensions**. Read the X and Y sizes and imagine a stop 1 mm behind the back edge. Widen the front by 2 mm on paper. Which way would the back edge move? Choose **Show me** to see what the sketch rule predicts.
+
+Try a second part before checking the table. Each starts with a 25 × 25 mm top. The stop sits at Y 26 and the front stays at Y 0. A book needs support for 24 mm.
+
+| Design | Expected depth after widening to 27 mm | What would you check? |
+| --- | --- | --- |
+| [Equal](../../examples/annie/square-lid.limo) | 27 mm | The side matches the front. The back passes the stop by 1 mm. |
+| [Separate sizes](../../examples/annie/independent-square.limo) | 25 mm | The back stays still and the book fits with 1 mm to spare. |
+| [Copied width](../../examples/annie/cupboard/Sample3.limo) | 27 mm | Even without Equal, the side formula uses the front. |
+| [Shared total](../../examples/annie/cupboard/Sample4.limo) | 23 mm | The stop clears, but 1 mm of the book hangs over. |
+
+**Check result** describes how to test the prediction. Close the guide. On a copy, open the sketch, edit the front dimension, press Enter and finish. Measure both spans on the solid. If the back moved differently, undo and check the actual constraint or formula. Replacing a formula with its current value can leave the picture unchanged while changing the next edit. If Help shows general instructions, use the sketch’s dimension controls to inspect the rule yourself.
+
 ## Put a pin against the measured wall
 
 In **Measure**, pick a complete inside rim. Open **Pin gap**. Enter the diameter of a round pin in mm or use **Try** to fill a smaller example. Leave both tolerances at zero and choose **Check gaps**. With positive clearance a pink circle marks the pin at the measured rim. The cross marks its center. Choose **Touch wall**, then **Centre pin**. Watch the gold opening. This is a section at the rim. Check the depth and surrounding parts separately.
@@ -287,20 +318,20 @@ After checking a proposed diameter in **Size hole**, choose **History** and edit
 | Examples | What to look for |
 | --- | --- |
 | 58 Sketch and Solid model previews | Turn the prepared geometry and inspect the operation steps. The executable recipes and the 236 existing frames are separate from the user's active design. |
-| 2 Sketch illustrations | Distinguish a driver from a reading. Follow a formula from one edge to another. |
-| 17 Solid illustrations | Follow a through cut. Compare point, center and rim. Check thickness, cam lift, display precision, axes, paired holes, pin limits, depth, swaps and print trials. |
-| 41 Drawings illustrations | Pick a reference, place the annotation, check its meaning, or review a sheet and its output. |
+| 8 Sketch illustrations | Start a block, distinguish a driver from a reading and follow a formula from one edge to another. |
+| 35 Solid illustrations | Follow a through cut. Compare point, center and rim. Check thickness, cam lift, display precision, axes, paired holes, pin limits, depth, swaps and print trials. |
+| 44 Drawings illustrations | Pick a reference, place the annotation, check its meaning, or review a sheet and its output. |
 | 17 CAM illustrations | Distinguish a boundary from a cleared pocket, a setup from a tool, and stock simulation from NC review. No machine instructions are generated by a guide. |
 | 6 Assembly illustrations | Compare a joint with a move, a motion study with a pose, and interference with surface contact. |
-| 32 Everyday illustrations | Work with files, navigation, settings, Browser and History, exports, print preparation, scripts and the workshop. |
+| 36 Everyday illustrations | Work with files, navigation, settings, Browser and History, exports, print preparation, scripts and the workshop. |
 
-The illustrated examples build a diagram in three stages. Blue identifies the starting shape, orange highlights the action and the final layer shows the result to inspect. **Check result** explains what to verify yourself. It does not inspect or change your open model. Use the [Annie course](annie-learning.md) for assessed practice with model checks.
+Illustrated guides show a starting state, an action and a result to inspect. Some use a prepared example. Others can read the current part, selection or trial and show its measurements. Check the caption before applying the advice. **Check result** explains what to verify. Reading the guide leaves the model unchanged. Use the [Annie course](annie-learning.md) for guided practice with model checks.
 
 The new guidance is in English. Existing localized model instructions remain available. There is no cloud dependency for the finder, instructions, diagrams or model playback.
 
 ## Coverage and reproducibility
 
-- [The control inventory](../../interface/demonstrations.json) maps 137 distinct enabled controls to 123 records. The ribbon inventory assigns Measure one model and seven illustrated records. The workflow directory also includes contextual articles within the tool. For example, selecting a disk opens routes to Cam lift, Foot and Bore that share the original Measure command. Two drawing shortcuts share their menu lessons, leaving 63 distinct illustrations among the 65 illustrated records. Another 79 illustrated guides cover workflows and context. Finder contains 142 illustrated guides and 58 model instruction views. Entering a guide does not establish that the associated control works in every state.
+- [The control inventory](../../interface/demonstrations.json) maps 137 distinct workspace and control combinations to 124 records. The ribbon inventory assigns Measure one model and seven illustrated records. The workflow directory also includes contextual articles within the tool. For example, selecting a disk opens routes to Cam lift, Foot and Bore that share the original Measure command. Two drawing shortcuts share their menu lessons, leaving 64 distinct illustrations among the 66 illustrated records. Another 82 illustrated guides cover workflows and context. The shared catalog supplies 146 illustrated guides and 58 model instruction views. Entering a guide does not establish that the associated control works in every state.
 - Disabled catalog commands (18) are excluded. The inventory tracks 13 areas where dynamic controls still need independent reconciliation. Coverage of an entry in the finder does not establish that every menu, dialog or dynamically created widget offers a book shortcut. Guides describing a feature do not enable that feature.
 - [Shared content](../../crates/help/src/guides.rs) serves the local Help index and MCP. [Drawing](../../crates/help/src/drawing-guides.json) and [workflow](../../crates/help/src/workflow-guides.json) pages keep goals, steps, recovery and comparison answers separate from [native rendering](../../desktop/src/session_bridge/native_interface/controller/files/scripts/preview/diagrams.rs). The 58 model examples use the corresponding [knowledge pages](../../knowledge/concepts) for the additional English material.
 - The Help tests check the enabled and unavailable sets against the catalog. Desktop tests render each illustration at three stages and check that successive layers change visible pixels. The search test looks up every title in its own group.

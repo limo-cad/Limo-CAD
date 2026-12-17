@@ -2,6 +2,7 @@
 //! the preview. It never activates the tool that owns a book button.
 use super::super::super::super::chrome::{self, rect};
 use super::super::super::super::{
+    annie::WidthPlan,
     assembly::{self, studies},
     browser, measure, workbench,
 };
@@ -47,6 +48,7 @@ pub(crate) enum Shelf {
 
 #[derive(Default)]
 pub(super) struct Directory {
+    width_plan: Option<WidthPlan>,
     shelf: Option<Shelf>,
     projection: Projection,
     pub(super) open: bool,
@@ -432,6 +434,11 @@ pub(super) fn choose(
     if matches!(choice, Choice::Guide(_)) && !world.resource::<Files>().script.preview.index_open {
         open_lesson(world, handle, None, true)?;
     }
+    let width_plan = if choice == Choice::Guide("sketch_dimension_role") {
+        WidthPlan::read(world)
+    } else {
+        None
+    };
     let preview = &mut world.resource_mut::<Files>().script.preview;
     if !preview.open || !preview.index_open || preview.workbook.is_some() {
         return Err("Open Help first".into());
@@ -485,6 +492,7 @@ pub(super) fn choose(
             d.guide = Some(("sketch_try_size", 4));
         }
         Choice::Guide(id) => {
+            d.width_plan = width_plan;
             d.shelf = None;
             d.projection = Projection::Here;
             if !d.open {
@@ -554,6 +562,7 @@ pub(super) fn choose(
             return Ok(json!({"help_open":false,"changed":false}));
         }
         Choice::Results => {
+            d.width_plan = None;
             d.guide = None;
             d.frame = None;
         }
@@ -785,7 +794,15 @@ pub(super) fn paint(
             None
         };
         let conflict = conflict(world);
-        let sketch = size_guide::read(world, id, step);
+        let forecast = d
+            .width_plan
+            .as_ref()
+            .filter(|_| {
+                id == "sketch_dimension_role" && (step < 3 || (step == 3 && d.hint_from < 3))
+            })
+            .and_then(|plan| plan.forecast(world))
+            .and_then(|(rule, spans)| size_guide::forecast(rule, spans, step));
+        let sketch = forecast.or_else(|| size_guide::read(world, id, step));
         let shelf = d
             .shelf
             .and_then(|job| size_guide::check(world, id, step, job));
@@ -1297,6 +1314,7 @@ pub(super) fn paint(
                 },
                 "2 / 3    Test the rule",
                 "3 / 3    Check your design",
+                "Find the driving size",
             ][step]
         } else if projected.is_some() {
             let col = (w - 58.) / 3.;
