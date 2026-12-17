@@ -65,6 +65,20 @@ Try a working part with an unsaved edit, a Trial from **Duplicate current** and 
 
 Choose **Scripts → Browse examples** and search by a part, an operation or a task. Try `raise a part`, `round corners` or `construction_plane_offset`. The matches include tools the example uses along the way. Open a result to inspect its source. Run in new design is a separate decision. Return to Browse examples to pick a different match or Clear the filter. From B5h choose **Read steps → New problem → Foot script** to jump straight to the raised foot. On **See answer**, try each shelf. A third editable copy appears when neither original reaches the shelf without crossing it.
 
+## Does zero gap mean the strip is supported?
+
+With Annie off, open [Seated](../../examples/annie/cupboard/Seated.limo), also available through B2b → Save shelves. Choose **Right view**. At enlarged scale use **›** in Design History until **MoveCopy1** comes into view. Double-click it. **?** opens **Check contact after a move**, also in Find a tool under **zero gap**.
+
+The shelf has a ledge from Y 20 to 21 mm. The loose strip starts at Y 30 before the move. Change **Translation Y**, choose **Try rebuild** before pressing Enter, then **Hide trial** to try another value. A successful rebuild alone accepts all three positions.
+
+| Y move | Strip after the move | Check |
+| --- | --- | --- |
+| −9 mm | 21 to 24 | An edge touches. The horizontal contact area is zero. |
+| −11 mm | 19 to 22 | The strip overlaps the top of the shelf. |
+| −10 mm | 20 to 23 | One millimetre sits on the ledge across 25 mm. That gives 25 mm². |
+
+Choose **Cancel** to leave the document unchanged. **Horizontal contact** measures opposing horizontal faces on two solids at their source placements when the kernel reports zero gap without interference. It requires simple rectangular horizontal faces bounded by X and Y planes. If that line is missing, do not assume zero. This check says nothing about tipping, fastening, strength or motion.
+
 ## Move a part without making it thicker
 
 For an edit that changes both ends, open [Runner](../../examples/annie/Runner.limo) on a copy. Double-click Shelf height in Design History. Change Offset distance from 6 to 9, then click Try rebuild before Enter. Compare the two part Z planes in Original solid and Trial solid. Open **? → Move a part or change its thickness?** and return. Cancel. Repeat with Extrude1 set to 13. Both tops reach 19. The undersides are 9 and 6 respectively. Try the order that must keep the old underside. The readout compares one changing pair of axis-aligned planes on the single part. It cannot establish rigid motion, clearance or a fit.
@@ -335,7 +349,7 @@ The new guidance is in English. Existing localized model instructions remain ava
 
 ## Coverage and reproducibility
 
-- [The control inventory](../../interface/demonstrations.json) maps 137 distinct workspace and control combinations to 124 records. The ribbon inventory assigns Measure one model and seven illustrated records. The workflow directory also includes contextual articles within the tool. For example, selecting a disk opens routes to Cam lift, Foot and Bore that share the original Measure command. Two drawing shortcuts share their menu lessons, leaving 64 distinct illustrations among the 66 illustrated records. Another 82 illustrated guides cover workflows and context. The shared catalog supplies 146 illustrated guides and 58 model instruction views. Entering a guide does not establish that the associated control works in every state.
+- [The control inventory](../../interface/demonstrations.json) maps 137 distinct workspace and control combinations to 124 records. The ribbon inventory assigns Measure one model and seven illustrated records. The workflow directory also includes contextual articles within the tool. For example, selecting a disk opens routes to Cam lift, Foot and Bore that share the original Measure command. Two drawing shortcuts share their menu lessons, leaving 64 distinct illustrations among the 66 illustrated records. Another 83 illustrated guides cover workflows and context. The shared catalog supplies 147 illustrated guides and 58 model instruction views. Entering a guide does not establish that the associated control works in every state.
 - Disabled catalog commands (18) are excluded. The inventory tracks 13 areas where dynamic controls still need independent reconciliation. Coverage of an entry in the finder does not establish that every menu, dialog or dynamically created widget offers a book shortcut. Guides describing a feature do not enable that feature.
 - [Shared content](../../crates/help/src/guides.rs) serves the local Help index and MCP. [Drawing](../../crates/help/src/drawing-guides.json) and [workflow](../../crates/help/src/workflow-guides.json) pages keep goals, steps, recovery and comparison answers separate from [native rendering](../../desktop/src/session_bridge/native_interface/controller/files/scripts/preview/diagrams.rs). The 58 model examples use the corresponding [knowledge pages](../../knowledge/concepts) for the additional English material.
 - The Help tests check the enabled and unavailable sets against the catalog. Desktop tests render each illustration at three stages and check that successive layers change visible pixels. The search test looks up every title in its own group.

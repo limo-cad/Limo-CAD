@@ -249,6 +249,7 @@ fn synchronize_owned(
                         super::SolidFormKind::Extrude
                             | super::SolidFormKind::Hole
                             | super::SolidFormKind::OffsetPlane
+                            | super::SolidFormKind::MoveCopy
                     )
                 })
                 && world
@@ -326,6 +327,8 @@ fn synchronize_owned(
         ("Help checking the new block in this trial", "trial_block")
     } else if edit.is_some_and(super::Editor::compares_levels) {
         ("Help comparing plane positions", "face_levels")
+    } else if can_try && panel.kind == super::SolidFormKind::MoveCopy {
+        ("Help checking contact after a move", "move_contact")
     } else {
         ("Help with a trial rebuild", "try_rebuild")
     };
@@ -371,6 +374,32 @@ fn synchronize_owned(
     };
     let body_height = height - 84. - plan_height;
     state.max_scroll = (content_height(&panel, inner) + extra - body_height).max(0.);
+    // When editing a saved translation, start at a whole group. Leave
+    // the locked object type above the scroll, not half a field below it.
+    if state.root.is_none() && can_try && panel.kind == super::SolidFormKind::MoveCopy {
+        use super::SolidField as F;
+        if panel
+            .presentation
+            .references
+            .get(&F::Bodies)
+            .is_some_and(|r| r.has_selection)
+            && compact_row(F::TranslationX, &panel).is_some()
+            && panel
+                .fields
+                .iter()
+                .any(|r| r.field == F::TranslationX && r.visible)
+        {
+            let y = height_before(&panel, inner, Some(F::TranslationX)) - 12.;
+            if y + 74. > body_height {
+                let bodies = height_before(&panel, inner, Some(F::Bodies)) - 12.;
+                state.scroll = if y + 74. - bodies <= body_height {
+                    bodies
+                } else {
+                    y - 4.
+                };
+            }
+        }
+    }
     state.scroll = state.scroll.min(state.max_scroll);
     let focus = world
         .get_resource::<NativeInterfaceHandle>()
@@ -2001,8 +2030,15 @@ fn location_height(line: &str, inner: f32) -> f32 {
 }
 
 fn content_height(panel: &super::FeaturePanel, inner: f32) -> f32 {
+    height_before(panel, inner, None)
+}
+
+fn height_before(panel: &super::FeaturePanel, inner: f32, stop: Option<super::SolidField>) -> f32 {
     let mut height = 24. + panel.notes.iter().map(|s| note_height(s)).sum::<f32>();
     for row in panel.fields.iter().filter(|row| row.visible) {
+        if Some(row.field) == stop {
+            return height;
+        }
         if row.field.is_hole_position_action() {
             height += 40.;
             continue;

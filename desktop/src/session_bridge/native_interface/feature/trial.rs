@@ -365,9 +365,94 @@ struct Comparison {
     posts: Option<[measure::PostMargin; 2]>,
 }
 
+// Only after the kernel has found zero clearance without interference at
+// the two source placements. A line of contact has zero area. Keep the
+// choice of horizontal explicit: this says nothing about load or friction.
+fn horizontal_contact(a: &limo_cad_solid::BodyDto, b: &limo_cad_solid::BodyDto) -> Option<f64> {
+    struct Patch {
+        z: f64,
+        up: bool,
+        x: [f64; 2],
+        y: [f64; 2],
+    }
+    fn patches(body: &limo_cad_solid::BodyDto) -> Option<Vec<Patch>> {
+        if !body.display_warnings.is_empty() || body.faces.len() > 128 {
+            return None;
+        }
+        let mut patches = Vec::new();
+        for face in &body.faces {
+            let plane = face.plane?;
+            if plane.normal[2].abs() < 1e-10 {
+                continue;
+            }
+            let sig = face.signature.as_ref()?;
+            if face.outer_shell != Some(true)
+                || sig.wire_count != 1
+                || sig.edge_count != 4
+                || face.edge_keys.len() != 4
+                || plane.normal[0].abs() > 1e-10
+                || plane.normal[1].abs() > 1e-10
+            {
+                return None;
+            }
+            // Each boundary is the intersection of two known planes. Do
+            // not infer a straight edge or its position from display samples.
+            let mut bounds = [Vec::new(), Vec::new()];
+            for key in &face.edge_keys {
+                let mut sides = body
+                    .faces
+                    .iter()
+                    .filter(|f| f.id != face.id && f.edge_keys.contains(key));
+                let wall = sides.next()?.plane?;
+                if sides.next().is_some() {
+                    return None;
+                }
+                let i = usize::from(wall.normal[1].abs() > 0.5);
+                if wall.normal[1 - i].abs() > 1e-10 || wall.normal[2].abs() > 1e-10 {
+                    return None;
+                }
+                bounds[i].push(wall.origin[i]);
+            }
+            let [mut xs, mut ys] = bounds;
+            xs.sort_by(f64::total_cmp);
+            ys.sort_by(f64::total_cmp);
+            let ([x0, x1], [y0, y1]) = (xs.as_slice(), ys.as_slice()) else {
+                return None;
+            };
+            let area = (x1 - x0) * (y1 - y0);
+            if !area.is_finite()
+                || area <= 0.
+                || (sig.area - area).abs() > 1e-7 * area
+                || !sig.area.is_finite()
+            {
+                return None;
+            }
+            patches.push(Patch {
+                z: plane.origin[2],
+                up: plane.normal[2] > 0.,
+                x: [*x0, *x1],
+                y: [*y0, *y1],
+            });
+        }
+        (!patches.is_empty()).then_some(patches)
+    }
+    let length = |a: [f64; 2], b: [f64; 2]| (a[1].min(b[1]) - a[0].max(b[0])).max(0.);
+    let left = patches(a)?;
+    let right = patches(b)?;
+    let mut area = 0.;
+    for l in left {
+        for r in &right {
+            if l.up != r.up && (l.z - r.z).abs() < 1e-9 {
+                area += length(l.x, r.x) * length(l.y, r.y);
+            }
+        }
+    }
+    Some(area)
+}
+
 // A pair check belongs to the fully rebuilt document, including downstream
 // moves. Hidden, repeated or unsolved instances need an explicit pick instead.
-fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<String> {
+fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<(String, Option<f64>)> {
     let [a, b] = view.document.scene.bodies.as_slice() else {
         return None;
     };
@@ -385,11 +470,11 @@ fn placed_gap(engine: &AppState, view: &ViewportModel) -> Option<String> {
         return None;
     }
     Some(if p.interfering {
-        "overlap".into()
+        ("overlap".into(), None)
     } else if p.minimum_clearance_mm <= 0. {
-        "zero gap".into()
+        ("zero gap".into(), horizontal_contact(a, b))
     } else {
-        format!("{} mm", size(p.minimum_clearance_mm))
+        (format!("{} mm", size(p.minimum_clearance_mm)), None)
     })
 }
 
@@ -1080,8 +1165,14 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
                         } else if after.document.scene.bodies.len() > 1 {
-                            if let Some(gap) = placed_gap(&copy, &after) {
+                            if let Some((gap, area)) = placed_gap(&copy, &after) {
                                 lines.insert(1, format!("Between solids · {gap}"));
+                                if let Some(area) = area {
+                                    lines.insert(
+                                        2,
+                                        format!("Horizontal contact · {} mm²", size(area)),
+                                    );
+                                }
                             } else {
                                 lines.push("Pair gap unverified · Measure on a copy.".into());
                             }
