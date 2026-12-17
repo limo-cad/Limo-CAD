@@ -348,7 +348,42 @@ pub(super) fn pose(world: &mut World, observed: [u32; 3], size: UVec2) -> Option
         if logical.x < 240. || logical.y < 160. {
             return None;
         }
-        let (center, width) = frame(&camera, layout, logical, teaching);
+        // During a Move/Copy answer the editor steps aside, but the rotation
+        // rings remain at the pivot. Allow for the handles as well as the part.
+        let preview = &world.resource::<PreviewResource>().value;
+        let moving = edit
+            && matches!(preview.arrows.as_slice(), [x, y, z]
+                if x.start == y.start && y.start == z.start);
+        let (center, width) = if moving {
+            // A large UI scale can put the ring just inside the first
+            // position. Try the space below it before giving up the gesture.
+            let spot = [(0.19, 0.76), (0.17, 0.79), (0.15, 0.81)]
+                .into_iter()
+                .find_map(|(height, down)| {
+                    let px = (logical.y * height).min(74.);
+                    let x = 8. + px * 0.5;
+                    let y = logical.y * down;
+                    let occupied = preview.lines.iter().any(|line| {
+                        line.segments.as_chunks::<3>().0.iter().any(|&p| {
+                            project(&camera, Vec3::from_array(p)).is_some_and(|(q, _)| {
+                                let at = (Vec2::ONE + q * Vec2::new(1., -1.)) * 0.5 * logical;
+                                (at - Vec2::new(x, y)).abs().max_element() < px * 0.58 + 6.
+                            })
+                        })
+                    });
+                    (!occupied).then_some((
+                        Vec2::new(2. * x / logical.x - 1., 1. - 2. * y / logical.y),
+                        px / logical.y,
+                    ))
+                });
+            let Some(spot) = spot else {
+                state.last = None;
+                return None;
+            };
+            spot
+        } else {
+            frame(&camera, layout, logical, teaching)
+        };
         // A changed flag or question can redirect the eyes without
         // changing the selection or invalidating the cached body bounds.
         let reading = cue

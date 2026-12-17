@@ -1206,11 +1206,11 @@
     "steps": [
       "Use Seated.limo from B2b → Save shelves. Choose Right view. In Design History use › until MoveCopy1 appears. Double-click it. The strip starts at Y 30 before the move.",
       "Set Translation Y to −9 mm. Choose Try rebuild before pressing Enter. The strip starts at 21, right at the end of the ledge. What will stop it tipping?",
-      "Hide trial. Try −10. The strip now starts at 20. A 1 mm band runs across 25 mm. Compare Horizontal contact. Cancel to leave your model as it was."
+      "Hide trial. Try −10. Check Horizontal contact. Choose Trial solid and look from above for the 1 × 25 mm outline. Switch to Original solid to compare. Cancel to leave your model as it was."
     ],
     "fix": "Overlap? The strip went too far. Hide trial and move it back. No area shown? Check two bodies at their source positions with flat, rectangular XY faces. Use Section Analysis for other shapes.",
-    "change": "A different strip is 18 mm wide. It rests 2 mm onto a flat ledge across its full width. What area meets the ledge? Does that tell you what load it can carry?",
-    "answer": "18 × 2 gives 36 mm². Contact alone cannot show strength or prevent tipping. Check where the load acts and how the strip is held.",
+    "change": "Try ShortRail.limo. The strip spans Y 20–23 and is 18 mm wide. The ledge ends at 22. What area meets the ledge? Is the middle over it? What changes at Y translation −9?",
+    "answer": "At −10 the middle is at 21.5, over a 2 × 18 mm patch. At −9 the middle is at 22.5, past a 1 × 18 mm patch. Neither area tells you how much load the strip can carry.",
     "art": "move_contact"
   },
   {

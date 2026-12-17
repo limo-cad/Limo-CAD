@@ -187,6 +187,25 @@ Have a learner lay a paper rectangle between a back line and a folded door. Leav
 
 **“There’s nothing there.”** On the changed copy of D let the learner decide what an empty inspection list means. Ask for a prediction before changing the clearance threshold from 2 to 4 mm. If they expect the shelf to move, let them put a finger beside its front edge. Ask which size changed. Then ask where to set the threshold to look for a 5 mm gap. A value greater than 5 includes it. Ask for a measurement before accepting a particular gap as fact.
 
+### Which way could it tip?
+
+**Decide whether to change the ledge.** Use this after a learner can find Right view and follow a step in Design History. Start with [the paper strip](../output/pdf/where-does-the-push-land.pdf). Keep the second ledge covered. A strip just touches a shelf. Someone wants to set a book on it. “I can see them touching. Can you show me what’s under my finger?” Let your partner move your finger or disagree with the proposed push.
+
+**Point or act.** A grown-up can cut the dashed rectangle. Place its left edge at 20 on A. Put one finger at the arrow and the other at the end of the dark ledge. Follow the arrow straight down. A younger learner can show where a hand would have to go to catch the strip. Try moving the finger without moving the strip. Did the touching part change? The drawing shows positions. Leave any real loading experiment for a supervised setup.
+
+**Predict and check.** Before uncovering B, tell the builder the new ledge ends at 22 and the strip is still 3 deep. Ask for a drawing, a gesture or a number. Keep their prediction visible. With the strip at 20, how far is its middle from the back? How much of its underside touches in each design? Is a wider strip always better? Use a fresh copy of [Seated](../../../../examples/annie/cupboard/Seated.limo) or [ShortRail](../../../../examples/annie/cupboard/ShortRail.limo) from **B2b → Save shelves**. The strip starts at 30 before the last move. The Y field is a change from there. A value of −10 brings it to 20.
+
+- If they point to the outside edge, ask them to walk two fingertips in from the ends until they meet.
+- If they say “zero gap means the whole thing sits flat”, keep the short ledge. Slide the strip to 21. Is there any flat area left under it? Compare the two **Horizontal contact** readings.
+- If they multiply by three, cover the part that hangs out. How many rows touch across the width?
+- **Show me** only on request. Double-click **MoveCopy1**. Choose **Try rebuild → Trial solid → Top**. Trace the orange rectangle. **Original solid** removes the trial mark. **Hide trial** lets you try another number. **Cancel** leaves the original move in place. With Annie on, **Ask here → Contact → Middle?** gives the coordinate before **What next?** offers a judgment.
+
+**Partner key.** At −10, both bottom faces run from Y 20 to 23. Their middles are at 21.5. A stops at 21 so the arrow misses its 25 × 1 mm patch. B stops at 22 so the arrow lands inside its 18 × 2 mm patch. The narrower strip has more contact because its ledge reaches farther. Challenge that explanation. At −9 on B the depth in contact is just 1 mm again. Compare 18 mm² with A’s 25 mm² at −10. Now the wider strip has more. On B at −9.5 the arrow sits on the rim. A small shift matters there. A valid rebuild at −11 puts material inside the shelf. Back out of that trial.
+
+**A new decision, away from the shelf.** Draw a 4 mm deep sign foot on a 3 mm wide step. Line up the backs. A person presses straight down 1 mm from the front of the foot. Is the push inside, on the rim or past it? Decide before drawing a line through the push. Move it 1 mm closer to the back. The first is on the rim at 3. The second is inside at 2. No dimensions changed. Ask what a screw, a side stop or a sideways push would change. The vertical line checks only where a proposed force acts. It does not locate the center of mass or prove the assembly will stay put.
+
+**Record the help.** On the [partner record](../output/pdf/partner-record.pdf), keep the first prediction, the reason given after checking and the unfamiliar sign answer separate. An adult trace or revealed verdict is a demonstration. A second try with a prompt is supported practice. Save independent transfer for an unprompted decision and explanation on the new example. A gesture can show the line and the rim. Leave the space blank if the learner didn’t try.
+
 ## B2c
 
 **Would you send it?** After A2, use a top view and two checks on a copy. Show [the order slip](../output/pdf/would-you-send-it.pdf). Ask “The door shuts. Can I wrap it up?” Let a partner disagree. A younger learner can be the door and walk two fingers toward the back. Another hand holds the shelf in place. An older learner can predict two verdicts before seeing a measurement. First, can the door sit there? Second, is it the shelf we asked for?
