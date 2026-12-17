@@ -9,9 +9,9 @@
     "steps": [
       "Use + for a blank mm tab. Choose Create Sketch → XY · Top. Imagine laying paper on the floor. Point up. Which size can wait?",
       "Choose Rectangle under Draw. Click the origin, move up and right. Type 30 for Width, Tab, 20 for Height. Click the opposite corner. Finish sketch.",
-      "Extrude → pick inside → Create Body. Set Distance to 8 mm and Apply. In Measure check three meeting edges. Look for one body and two steps."
+      "Extrude → pick inside → Create Body. Set Distance to 8 mm and choose OK. In Measure check three meeting edges. Look for one body and two steps."
     ],
-    "fix": "No fill? Check for four joined sides in Edit sketch. If the panel covers the middle, move it left. Scroll down for Distance. Cancel keeps the outline.",
+    "fix": "Panel covers the middle? Move left. Scroll down for Distance. If no profile lights up, Cancel. Edit the sketch and check that all four sides meet.",
     "change": "Another builder drew the front on XZ and pulled it back. Same block. It must reach 16 mm up with the same foot. Which step would you edit?",
     "answer": "Edit the XZ sketch. Raise its 8 mm side to 16. Keep the pull at 20. On XY, change the pull instead. Measure X, Y and Z to check both designs.",
     "art": "first_block"

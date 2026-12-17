@@ -653,7 +653,7 @@ fn passage_change(before: &ViewportModel, after: &ViewportModel) -> Option<Rebui
     })
 }
 
-fn plane_pair(faces: &[limo_cad_solid::FaceDto], i: usize) -> Option<[f64; 2]> {
+pub(crate) fn plane_pair(faces: &[limo_cad_solid::FaceDto], i: usize) -> Option<[f64; 2]> {
     let mut positions = faces.iter().filter_map(|f| {
         let p = f.plane?;
         let n = DVec3::from_array(p.normal);
