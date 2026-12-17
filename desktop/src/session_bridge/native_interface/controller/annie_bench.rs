@@ -4374,7 +4374,11 @@ pub(super) fn act(
                 return Err("Ask about Pocket or Atlas with the shelf selected.".into());
             }
             let mut current = world.resource_mut::<Interaction>();
-            current.reset();
+            // Keep the selection review. Dropping it here makes the next
+            // redraw treat this as a new pick and discard the question.
+            current.job = None;
+            current.status = "";
+            current.page = 0;
             current.topic = Some(Topic::Reply);
             current.query = Query::WorkshopShelf(None);
             current.auto_read = true;
