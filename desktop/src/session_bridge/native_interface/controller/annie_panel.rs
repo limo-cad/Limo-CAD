@@ -345,19 +345,35 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
                     }
                     row
                 }
-                bench::Turn::HeightOffer { trace } => {
-                    let mut row = vec![("Make taller?", Annie(Here(Local::Height)))];
-                    if trace {
-                        row.push(("Trace dependencies", Annie(Here(Local::Trace))));
-                    }
-                    row
+                bench::Turn::BlockOffer { trace } => {
+                    use bench::{BlockAim::*, Guess::Ask};
+                    let second = if trace {
+                        ("Trace dependencies", Annie(Here(Local::Trace)))
+                    } else {
+                        ("Reach across?", Annie(Here(Local::Block(Reach, Ask))))
+                    };
+                    vec![
+                        ("Make taller?", Annie(Here(Local::Block(Height, Ask)))),
+                        second,
+                    ]
                 }
-                bench::Turn::HeightChoice => vec![
-                    ("The sketch", Annie(Here(Local::HeightSketch))),
-                    ("The pull", Annie(Here(Local::HeightPull))),
+                bench::Turn::BlockChoice(aim) => vec![
+                    (
+                        "The sketch",
+                        Annie(Here(Local::Block(aim, bench::Guess::Sketch))),
+                    ),
+                    (
+                        "The pull",
+                        Annie(Here(Local::Block(aim, bench::Guess::Pull))),
+                    ),
                 ],
-                bench::Turn::HeightCheck(edit) => {
-                    let mut row = vec![("Try again", Annie(Here(Local::Height)))];
+                bench::Turn::BlockCheck { next, edit } => {
+                    let label = match (next, edit) {
+                        (_, None) => "Try again",
+                        (bench::BlockAim::Height, _) => "Make taller?",
+                        (bench::BlockAim::Reach, _) => "Reach across?",
+                    };
+                    let mut row = vec![(label, Annie(Here(Local::Block(next, bench::Guess::Ask))))];
                     if let Some(label) = edit {
                         row.push((label, Annie(Here(Local::Edit))));
                     }
