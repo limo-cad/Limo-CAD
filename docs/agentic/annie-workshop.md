@@ -172,9 +172,9 @@ The guided answers are **Alike**, then **Front**. Top looks down the Z axis on t
 
 ### B1 · Make a stack without changing its footprint
 
-**Goal** Change the depth of a straight extrusion while preserving the original outline.
+**Goal** Keep the footprint fixed while changing height. Start when the learner can point out the top and the foot. Use two blocks and a pencil, or use **Help → Find a tool → first sketch** in a blank tab. [Partner notes and three editable starts](../../assets/annie/learning/tutor/shape.md#b1) let you change the order.
 
-**Ask** “The foot must cover the same tracing and the top must just touch a roof two tiles high. How would you make that?” Double-click Extrude1 in Design History and double its 8 mm distance. Predict what happens to each dimension before applying. If an edit misses, compare the measured depth with the goal before trying again.
+**Ask** “The foot must cover the same tracing and the top must just touch a roof two tiles high. How would you make that?” Let the learner point or try a plan of their own. Agree that the bottom stays on the table. Before opening any editor, record which two sizes should stay put. In guided B1 the first drawing lies on the floor. Ask the learner to point along the pull.
 
 **Hint** “Trace the bottom tile. Show me where the next one sits.” Scaling everything would change the footprint. **Show** Replay Extrude and point to the profile that stays put.
 
@@ -183,7 +183,7 @@ The guided answers are **Alike**, then **Front**. Top looks down the Z axis on t
 <details>
 <summary>Parent key · B1</summary>
 
-**Pull higher**, then **Extrude** for a rail drawn from its end. A valid Sketch → Extrude gives 30 × 20 × 16 mm and 9,600 mm³. The spacer uses the same profile and an Extrude distance of 4 mm, giving 2,400 mm³. With the original XY sketch and upward extrusion, the deck needs a changed outline, 34 × 20 with an 8 mm pull for an exact span. If the learner starts from an end sketch, a horizontal pull can set the span instead.
+**Pull higher** works for the first tile. Double-click Extrude1 in Design History and change 8 to 16 mm. Check 30 × 20 × 16 mm and 9,600 mm³. For the guided follow-up, hide the solution and ask for 12 mm height on [FrontFoot](../../examples/annie/first-block/FrontFoot.limo). **Sketch** sets that height. A pull of 12 would give 30 × 12 × 8. Try it, Undo, change the vertical sketch size and check 30 × 20 × 12 with the same bottom corner. The workbook asks for a different target of 16 on the same front drawing. If this method is already familiar, use [BridgeEnd](../../examples/annie/first-block/BridgeEnd.limo) and the 34 mm span for an independent question. Keep a retry separate from the first prediction. The spacer uses the same profile and an Extrude distance of 4 mm, giving 2,400 mm³. With the original XY sketch and upward extrusion, the deck needs a changed outline, 34 × 20 with an 8 mm pull for an exact span. If the learner starts from an end sketch, a horizontal pull can set the span instead.
 
 </details>
 

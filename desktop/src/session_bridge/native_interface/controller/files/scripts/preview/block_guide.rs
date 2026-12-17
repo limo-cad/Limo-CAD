@@ -22,6 +22,7 @@ struct Notes {
 #[derive(serde::Deserialize)]
 struct PartNotes {
     questions: [String; 3],
+    hints: [String; 3],
     start: String,
     edit: String,
     sketch: String,
@@ -44,8 +45,16 @@ pub(super) struct Guide {
 
 impl Guide {
     pub(super) fn read(world: &World, id: &str, step: usize, back: usize) -> Option<Self> {
-        if id == "first_block" && step < 3 {
-            return Self::part(world, step);
+        if id == "first_block" {
+            let page = if step == 3 { back } else { step };
+            if page >= 3 {
+                return None;
+            }
+            let mut view = Self::part(world, page)?;
+            if step == 3 {
+                view.instruction = NOTES.part.hints[page].clone();
+            }
+            return Some(view);
         }
         if id != "trial_block" {
             return None;
@@ -108,7 +117,11 @@ impl Guide {
                 .edit
                 .replace(
                     "{height}",
-                    if axis == "Z" { "Extrude" } else { "the sketch" },
+                    if axis == "Z" {
+                        "Extrude in History"
+                    } else {
+                        "the sketch in History"
+                    },
                 )
                 .replace(
                     "{how}",
@@ -162,7 +175,7 @@ impl Guide {
                     world,
                     camera,
                     &format!("block-view-name-{i}"),
-                    rect(left + 12., y, cell - 16., 20.),
+                    rect(left + (cell - 62.) * 0.5, y, 82., 20.),
                     title,
                     12.,
                     61,
