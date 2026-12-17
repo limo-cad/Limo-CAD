@@ -778,7 +778,8 @@ pub(super) fn paint(
     let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
-        let first = if id == "first_block" && step == 0 {
+        let block = block_guide::Guide::read(world, id, step, d.hint_from);
+        let first = if id == "first_block" && step == 0 && block.is_none() {
             first_block(world)
         } else {
             None
@@ -861,7 +862,7 @@ pub(super) fn paint(
             None
         };
         let back = d.hint_from;
-        let block = block_guide::Guide::read(world, id, step, back);
+
         let coupon = if id == "print_limit_coupon" {
             world
                 .resource::<Files>()
@@ -1495,7 +1496,7 @@ pub(super) fn paint(
             }
         }
         let practice = g.practice.as_deref().filter(|_| {
-            block.is_none()
+            (block.is_none() || id == "first_block")
                 && conflict.is_none()
                 && section.is_none()
                 && rim.is_none()
@@ -1569,6 +1570,8 @@ pub(super) fn paint(
                     } else {
                         "Sketch trial · No edits"
                     }
+                } else if block.is_some() && id == "first_block" {
+                    "Your part · No edits"
                 } else if block.is_some() {
                     "Trial · Close to return to the edit"
                 } else if first.is_some() {

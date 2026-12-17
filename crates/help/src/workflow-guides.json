@@ -4,7 +4,7 @@
     "group": "Sketch",
     "title": "Make a first block",
     "goal": "A book needs a lift of 8 mm. Its foot must cover a 30 × 20 mm mark. Which two sizes belong on the floor?",
-    "questions": ["where do I start", "how do I start", "first sketch", "make a block", "how do I make my first part", "draw a rectangle", "create sketch", "new to CAD", "blank design", "start from scratch", "how to make a box", "choose a plane", "XY XZ YZ", "first solid"],
+    "questions": ["where do I start", "how do I start", "first sketch", "make a block", "how do I make my first part", "draw a rectangle", "create sketch", "new to CAD", "blank design", "start from scratch", "how to make a box", "choose a plane", "XY XZ YZ", "first solid", "make my block taller", "make this taller", "make it taller", "make this longer", "lengthen a block", "sketch or pull", "reach across"],
     "practice": "B1",
     "steps": [
       "Use + for a blank mm tab. Choose Create Sketch → XY · Top. Imagine laying paper on the floor. Point up. Which size can wait?",
@@ -13,7 +13,7 @@
     ],
     "fix": "Panel covers the middle? Move left. Scroll down for Distance. If no profile lights up, Cancel. Edit the sketch and check that all four sides meet.",
     "change": "Another builder drew the front on XZ and pulled it back. Same block. It must reach 16 mm up with the same foot. Which step would you edit?",
-    "answer": "Edit the XZ sketch. Raise its 8 mm side to 16. Keep the pull at 20. On XY, change the pull instead. Measure X, Y and Z to check both designs.",
+    "answer": "On XZ change the sketch height from 8 to 16. Keep the 20 mm pull. On XY the pull sets height. On YZ it sets length. Check all three sizes.",
     "art": "first_block"
   },
   {
