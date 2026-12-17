@@ -8,6 +8,8 @@
 
 **Start from a blank tab.** Try **Help → Find a tool → first sketch** with Annie off. A child can trace the foot in the air, then lift a palm to show the missing size. An independent designer can build the block. In a blank millimetre tab choose **Create Sketch → XY · Top → Rectangle**. Click the origin and move up and right. Set Width to 30 and Height to 20. Finish the rectangle, then Finish sketch. Point to Bodies. Why is it empty? Choose Extrude and pick inside. If the panel covers the outline, use Move left. Choose Create Body, scroll to Distance, enter 8 mm and choose OK. Check that the top is above the start. A closed boundary marks out an area. The pull makes a solid.
 
+**Try the second stop in the lesson.** When Annie asks about FrontFoot, the tall tile is still on screen. Let the learner point to a dimension or make a prediction. Choose **Open a copy** to put the second stop in a new tab. Compare the front edges, then try the change. Return to the tile’s tab for the question. If you showed them which step to edit, record that help.
+
 **Try to catch my mistake.** “I can make any block taller by making its pull longer.” Compare [FlatFoot](../../../../examples/annie/first-block/FlatFoot.limo) with [FrontFoot](../../../../examples/annie/first-block/FrontFoot.limo). Both have a corner at the origin and reach X 30, Y 20, Z 8 mm. Hide the names. Pick a face to put on a table, then agree that Z points up. Offer one file at a time. Count a move you supplied as a demonstration. After a hint, record supported practice. Keep the second file for an independent prediction if you have not given away its rule.
 
 **Ask on a block you made.** In a finished, visible block with one origin sketch and one pull, turn on Annie and choose **Ask here → History → Make taller?** Let the learner point before picking **The sketch** or **The pull**. If they pick the other step, trace where it would move a face before trying again. **Open sketch** or **Open Extrude** brings up the real editor. To look without changing anything, use **Cancel** in Extrude or **Finish sketch** without editing. To try an edit on a copy, first mark the bottom and top levels. A taller solid can grow down through the table. Recheck both levels and the entire footprint after the edit. Count a retry after Annie’s hint as supported practice.
@@ -40,6 +42,8 @@
 ## B2
 
 [B2 · page 5](../sheets/B2.svg) · Cover the rules until the child asks how the twins were made. A change to the rule is a design decision worth explaining.
+
+**Test the second lid.** At the follow-up choose **Open a copy** for Sample 1. Predict before opening the sketch. Change the front from 25 to 27 mm and finish the sketch. Compare the 27 × 25 top with the 27 × 27 top on the lesson tab. Ask which one you would put in a cupboard with only 26 mm of room from front to back. Check where the front sits before promising the door will shut.
 
 **Who told the second side to move?** Offer two identical paper squares. “I need one square lid and one shelf. Next month both get wider. My cupboard door still has to close.” Fold a sheet upright behind the shelf. Mark the front line and hinge a paper door there. Give the shelf 26 units of room between the two. If they pull the shelf forward, try shutting the door. Accept “I can't tell them apart.” The shapes tell us about today. The job tells us what rule to choose.
 

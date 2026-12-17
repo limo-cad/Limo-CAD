@@ -192,6 +192,7 @@ struct Visual {
     explanation: Option<&'static str>,
     has_reading: bool,
     next_lesson: Option<&'static str>,
+    transfer_copy: Option<&'static str>,
     demonstration: Option<annie_tutor::Demonstration>,
     muted: bool,
     topic: Option<Topic>,
@@ -219,6 +220,7 @@ pub(crate) enum Command {
     CopyFeedback,
     EndPractice,
     TutorAnswer(Step, usize),
+    OpenTransfer(&'static str),
     ResumeLesson,
     ShowTop,
     ExplainLesson,
@@ -645,6 +647,17 @@ pub(crate) fn reduce(
         current.page = page;
         handle.request_redraw();
         return Ok(json!({"page":page+1}));
+    }
+    if let Command::OpenTransfer(name) = command {
+        let offered = annie_tutor::active(world, &action.context).and_then(|progress| {
+            progress
+                .0
+                .transfer_copy(visible_step(world, &receipt, progress)?)
+        });
+        if offered != Some(name) {
+            return Err("Return to the current lesson question first".into());
+        }
+        return files::open_workshop_copy(world, &action.context, name, |_| {});
     }
     if command == Command::ExplainLesson {
         current.job = None;
@@ -1482,6 +1495,8 @@ impl State {
             practice: practice_document(world) == Some(owner.document_id.as_str()),
             tutor: tutor.is_some(),
             choices,
+            transfer_copy: assessment
+                .and_then(|((activity, _), step)| activity.transfer_copy(step)),
             next_lesson: passed
                 .and_then(annie_tutor::Activity::next)
                 .map(annie_tutor::Activity::recipe),

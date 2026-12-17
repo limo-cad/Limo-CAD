@@ -20,8 +20,6 @@ mod delivery;
 mod disks;
 #[path = "growth.rs"]
 mod growth;
-#[path = "kit.rs"]
-mod kit;
 #[path = "link_orders.rs"]
 mod link_orders;
 #[path = "pad.rs"]
@@ -53,7 +51,7 @@ pub(super) fn open_stand(
     owner: &DocumentContext,
     opened: impl FnOnce(&mut World) + Send + 'static,
 ) -> Result<Value, String> {
-    open_workshop_copy(world, owner, "StepStand", kit::model("StepStand")?, opened)
+    open_workshop_copy(world, owner, "StepStand", opened)
 }
 use std::{collections::BTreeMap, sync::LazyLock};
 
@@ -652,7 +650,7 @@ pub(super) fn choose(
             let owner = handle
                 .presented_context()
                 .ok_or("Return to the current tab")?;
-            return open_workshop_copy(world, &owner, name, kit::model(name)?, move |world| {
+            return open_workshop_copy(world, &owner, name, move |world| {
                 if open(world) == Some(View::Sheet(i)) {
                     let place = world
                         .resource::<Files>()

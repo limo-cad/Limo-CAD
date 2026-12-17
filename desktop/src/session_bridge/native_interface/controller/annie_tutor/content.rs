@@ -161,6 +161,7 @@ pub(super) struct Plan {
     pub prediction: Question,
     pub practice: Card,
     pub transfer: Question,
+    pub transfer_copy: Option<String>,
     pub complete: Card,
 }
 
@@ -266,6 +267,12 @@ impl Activity {
     }
     pub(in super::super) fn recipe(self) -> &'static str {
         &self.plan().recipe
+    }
+    pub(in super::super) fn transfer_copy(self, step: Step) -> Option<&'static str> {
+        match step {
+            Step::Transfer | Step::Complete => self.plan().transfer_copy.as_deref(),
+            _ => None,
+        }
     }
     pub(in super::super) fn next(self) -> Option<Self> {
         COURSE.lessons.get(self.0 + 1).map(|_| Self(self.0 + 1))
