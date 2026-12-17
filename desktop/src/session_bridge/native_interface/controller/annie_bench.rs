@@ -61,11 +61,14 @@ pub(super) enum Turn {
     Offer,
     Choose,
     Track,
-    HeightOffer {
+    BlockOffer {
         trace: bool,
     },
-    HeightChoice,
-    HeightCheck(Option<&'static str>),
+    BlockChoice(BlockAim),
+    BlockCheck {
+        next: BlockAim,
+        edit: Option<&'static str>,
+    },
     Edit(&'static str),
     Check,
 }
@@ -231,9 +234,7 @@ pub(crate) enum Local {
     Profile,
     Gap,
     History,
-    Height,
-    HeightSketch,
-    HeightPull,
+    Block(BlockAim, Guess),
     Trace,
     Measure,
     Pair,
@@ -263,59 +264,109 @@ pub(super) struct Session {
         native_viewport::ViewportCamera,
     )>,
 }
-/// The two answers are alternatives, never a score. Opening the real editor
+/// A prediction is a conversation, never a score. Opening the real editor
 /// is a separate choice, guarded by the original workbench receipt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BlockAim {
+    Height,
+    Reach,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Guess {
+    Ask,
+    Sketch,
+    Pull,
+}
+
 #[derive(Clone)]
-struct HeightDecision {
+struct Decision {
     question: Response,
     sketch: Response,
     pull: Response,
-    upright: bool,
+    source: Guess,
     step: u64,
 }
-impl HeightDecision {
+impl Decision {
+    fn answer(&self, guess: Guess) -> &Response {
+        match guess {
+            Guess::Ask => &self.question,
+            Guess::Sketch => &self.sketch,
+            Guess::Pull => &self.pull,
+        }
+    }
+}
+
+#[derive(Clone)]
+struct BlockStudy {
+    height: Decision,
+    reach: Decision,
+}
+impl BlockStudy {
     fn read(world: &World) -> Option<Self> {
         use limo_cad_core::OriginPlane;
         let (plane, shape) = browser::locate(world, false, 1)?.block(world)?;
         let shape = shape?;
-        let (name, axis) = match plane {
-            OriginPlane::Xy => ("XY", "Z"),
-            OriginPlane::Xz => ("XZ", "Y"),
-            OriginPlane::Yz => ("YZ", "X"),
+        let (name, axis, view) = match plane {
+            OriginPlane::Xy => ("XY", "Z", "Top"),
+            OriginPlane::Xz => ("XZ", "Y", "Front"),
+            OriginPlane::Yz => ("YZ", "X", "Right"),
         };
         let [x, y, z] = shape.size().map(feature::trial_number);
         let [low, high] = shape.bounds[2].map(feature::trial_number);
+        let [start, end] = shape.bounds[0].map(feature::trial_number);
         let vars = [
             ("{x}", x),
             ("{y}", y),
             ("{z}", z),
             ("{low}", low),
             ("{high}", high),
+            ("{start}", start),
+            ("{end}", end),
             ("{plane}", name.into()),
             ("{axis}", axis.into()),
+            ("{view}", view.into()),
         ];
         let say = |key| card(key, Some(shape.body), &vars);
-        let upright = plane != OriginPlane::Xy;
+        // A size perpendicular to the sketch is set by the extrusion.
+        // Either in-plane span belongs to the profile.
+        let decision =
+            |normal: bool, question, in_plane, outside, wrong_sketch, wrong_pull| Decision {
+                question: say(question),
+                sketch: say(if normal { wrong_sketch } else { in_plane }),
+                pull: say(if normal { outside } else { wrong_pull }),
+                source: if normal { Guess::Pull } else { Guess::Sketch },
+                step: if normal { shape.pull } else { shape.sketch },
+            };
         Some(Self {
-            question: say("taller"),
-            sketch: say(if upright { "rise_side" } else { "rise_foot" }),
-            pull: say(if upright { "rise_across" } else { "rise_xy" }),
-            upright,
-            step: if upright { shape.sketch } else { shape.pull },
+            height: decision(
+                plane == OriginPlane::Xy,
+                "taller",
+                "rise_side",
+                "rise_xy",
+                "rise_foot",
+                "rise_across",
+            ),
+            reach: decision(
+                plane == OriginPlane::Yz,
+                "reach",
+                "reach_side",
+                "reach_end",
+                "reach_face",
+                "reach_away",
+            ),
         })
     }
-    fn correct(&self, page: Local) -> bool {
-        page == if self.upright {
-            Local::HeightSketch
-        } else {
-            Local::HeightPull
+    fn goal(&self, aim: BlockAim) -> &Decision {
+        match aim {
+            BlockAim::Height => &self.height,
+            BlockAim::Reach => &self.reach,
         }
     }
 }
 
 #[derive(Clone)]
 pub(super) struct Answers {
-    height: Option<HeightDecision>,
+    block: Option<BlockStudy>,
     study: intent::Study,
     slider: Option<(f64, Response)>,
     pick: Response,
@@ -476,27 +527,36 @@ impl Answers {
     }
     pub(super) fn turn(&self, page: Local, topic: Option<Topic>, query: Query) -> Option<Turn> {
         let turn = self.study.turn(page, topic, query);
-        if let Some(h) = &self.height {
+        if let Some(block) = &self.block {
             match (page, topic) {
                 (_, Some(Topic::Reply)) if query == Query::Lesson("taller") => {
-                    return Some(Turn::HeightChoice)
+                    return Some(Turn::BlockChoice(BlockAim::Height))
                 }
-                (Local::Height, None) => return Some(Turn::HeightChoice),
-                (Local::HeightSketch | Local::HeightPull, None) => {
-                    let edit = h.correct(page).then_some(if h.upright {
-                        "Open sketch"
-                    } else {
-                        "Open Extrude"
-                    });
-                    return Some(Turn::HeightCheck(edit));
+                (_, Some(Topic::Reply)) if query == Query::Lesson("reach") => {
+                    return Some(Turn::BlockChoice(BlockAim::Reach))
+                }
+                (Local::Block(aim, Guess::Ask), None) => return Some(Turn::BlockChoice(aim)),
+                (Local::Block(aim, guess), None) => {
+                    let edit =
+                        (block.goal(aim).source == guess).then_some(if guess == Guess::Sketch {
+                            "Open sketch"
+                        } else {
+                            "Open Extrude"
+                        });
+                    let next = match (aim, edit) {
+                        (BlockAim::Height, Some(_)) => BlockAim::Reach,
+                        (BlockAim::Reach, Some(_)) => BlockAim::Height,
+                        _ => aim,
+                    };
+                    return Some(Turn::BlockCheck { next, edit });
                 }
                 (Local::History, None) => {
-                    return Some(Turn::HeightOffer {
+                    return Some(Turn::BlockOffer {
                         trace: self.trace.is_some(),
                     })
                 }
                 (Local::Pick, None) if self.selection.is_none() && turn.is_none() => {
-                    return Some(Turn::HeightOffer { trace: false })
+                    return Some(Turn::BlockOffer { trace: false })
                 }
                 _ => {}
             }
@@ -737,10 +797,16 @@ impl Answers {
                 .block
                 .map(|b| b.answer(None))
                 .unwrap_or_else(|| self.pick.clone()),
-            Query::Lesson("taller") => self
-                .height
+            Query::Lesson(key @ ("taller" | "reach")) => self
+                .block
                 .as_ref()
-                .map(|h| h.question.clone())
+                .map(|b| {
+                    if key == "taller" {
+                        b.height.question.clone()
+                    } else {
+                        b.reach.question.clone()
+                    }
+                })
                 .unwrap_or_else(|| simple("need_rise")),
             Query::Lesson("intent") => self
                 .study
@@ -2435,7 +2501,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         _ => None,
     };
     let mut result = Answers {
-        height: None,
+        block: None,
         checked_holes: None,
         study: default(),
         slider: None,
@@ -2962,7 +3028,7 @@ fn read(world: &World, receipt: &DocumentReceipt) -> Answers {
         return result;
     }
     if annie_live::installed(world, receipt) {
-        result.height = HeightDecision::read(world);
+        result.block = BlockStudy::read(world);
     }
     if view.selected_body_ids.is_empty()
         && view.selected_face_ids.is_empty()
@@ -3857,17 +3923,14 @@ pub(super) fn edit_target(world: &World, receipt: &DocumentReceipt) -> Result<u6
         return Err("The design changed. Select the body and ask again.".into());
     }
     let session = world.resource::<Session>();
-    if let Some(h) = session
-        .answers
-        .height
-        .as_ref()
-        .filter(|h| h.correct(session.page))
-    {
-        if world
-            .get_resource::<Interaction>()
-            .is_none_or(|i| i.topic.is_none())
+    if let (Some(block), Local::Block(aim, guess)) = (&session.answers.block, session.page) {
+        let decision = block.goal(aim);
+        if guess == decision.source
+            && world
+                .get_resource::<Interaction>()
+                .is_none_or(|i| i.topic.is_none())
         {
-            return Ok(h.step);
+            return Ok(decision.step);
         }
     }
     let study = session.answers.study;
@@ -3994,9 +4057,7 @@ pub(super) fn displayed(world: &World) -> Option<(Arc<Answers>, Response, Local)
         Local::ExplainReading => s.answers.display.as_ref()?,
         Local::PlanCoupon => &s.answers.coupon.as_ref()?.0,
         Local::History => &s.answers.history,
-        Local::Height => &s.answers.height.as_ref()?.question,
-        Local::HeightSketch => &s.answers.height.as_ref()?.sketch,
-        Local::HeightPull => &s.answers.height.as_ref()?.pull,
+        Local::Block(aim, guess) => s.answers.block.as_ref()?.goal(aim).answer(guess),
         Local::Profile => &s.answers.rounds.as_ref()?.answer,
         Local::LastCut => s.answers.cut.as_ref()?,
         Local::Sweep => &s.answers.sweep.as_ref()?[0],

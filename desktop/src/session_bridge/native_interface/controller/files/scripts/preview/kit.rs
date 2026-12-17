@@ -91,6 +91,7 @@ const KIT: &[(&str, &[u8])] = &[
     companion!(".", "TwoScales.limo"),
     companion!("first-block", "FlatFoot.limo"),
     companion!("first-block", "FrontFoot.limo"),
+    companion!("first-block", "BridgeEnd.limo"),
     companion!("drawing-orders", "FirstAngle.limo"),
     companion!("drawing-orders", "ThirdAngle.limo"),
     companion!(".", "WheelPage.limo"),

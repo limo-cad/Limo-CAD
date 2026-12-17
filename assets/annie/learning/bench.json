@@ -26,6 +26,7 @@
     "depth": "Width unchecked."
   },
   "routes": {
+    "reach": ["reach across", "make this longer", "make it longer", "make my block longer", "make the block longer", "which step sets the span", "what controls the length", "how do i lengthen this", "lengthen the bridge"],
     "taller": ["make this taller", "make my block taller", "make this block taller", "make it taller", "make the block taller", "what controls the height", "what sets the height", "change the height of this block", "which step sets height", "why didnt it get taller", "why isnt it taller"],
     "shelf_order": ["turn the shelf", "turn this shelf", "turn the board", "turn this board", "test a shelf", "shelf order", "check a shelf", "book and door"],
     "whereabouts": [
@@ -3340,6 +3341,31 @@
       "observation": "I can’t tell from the outline. Pick one plain block in the Browser and ask again.",
       "action": "I need a finished rectangular sketch and one straight pull. Check formulas too."
     },
+    "reach": {
+      "title": "Which step sets the span?",
+      "observation": "Along X your block runs from about {start} to {end} mm.",
+      "action": "Keep the first end fixed. Reach farther along X with the same {y} × {z} mm end. Would you edit the sketch or the pull?"
+    },
+    "reach_side": {
+      "title": "Follow the line across",
+      "observation": "Your {plane} sketch includes X. The pull runs along {axis}.",
+      "action": "In {view} view, find the {x} mm span. Try changing it. Does the first end stay at X {start}? Check both sizes of the end."
+    },
+    "reach_end": {
+      "title": "Yes, pull the end along X",
+      "observation": "Your YZ sketch draws the {y} × {z} mm end. The pull sets the span.",
+      "action": "Try a longer pull. Which end moved? Check the first end still sits at X {start} and the other reaches your mark."
+    },
+    "reach_face": {
+      "title": "Trace the end",
+      "observation": "The YZ sketch gives the end its shape. It could grow wider or taller while the gap stays open.",
+      "action": "Point along X from one end to the other. Which step goes that way?"
+    },
+    "reach_away": {
+      "title": "Watch the direction",
+      "observation": "A longer pull reaches along {axis}. Our mark is farther along X.",
+      "action": "In {view} view, trace the span on the {plane} sketch. Which edge already runs along X?"
+    },
     "taller": {
       "title": "Which step sets the height?",
       "observation": "Your {plane} block spans about {x} × {y} × {z} mm in part X, Y, Z.",
@@ -3362,13 +3388,13 @@
     },
     "rise_across": {
       "title": "Watch the far edge",
-      "observation": "Your pull runs along {axis}. A longer pull could cross the edge of your {x} × {y} mm patch and leave the height at {z} mm.",
-      "action": "Look at the {plane} sketch from the front or side. Where can you trace an edge parallel to Z?"
+      "observation": "The pull runs along {axis}. The foot could cross your mark while the height stays at {z} mm.",
+      "action": "In {view} view, find the {plane} sketch. Can you trace an edge parallel to Z?"
     },
     "need_rise": {
-      "title": "Let’s find the upright edge",
+      "title": "Let’s find the two faces",
       "observation": "I can’t identify a single sketch and pull for this block here.",
-      "action": "On a visible rectangular block, finish any edit and check History. For a more complex part, measure the height and trace the steps that made the two faces."
+      "action": "Finish the edit and show the body. For a more complex part, measure between the faces you want to move apart. Trace their steps in History."
     },
     "free_block": {
       "title": "A corner has a home",
@@ -4016,6 +4042,11 @@
     "strip_rim": "explain",
     "report_pair": "rest",
     "test_waiting": "rest",
+    "reach": "question",
+    "reach_face": "curious",
+    "reach_away": "curious",
+    "reach_end": "encourage",
+    "reach_side": "encourage",
     "taller": "question",
     "rise_foot": "curious",
     "rise_across": "curious",
