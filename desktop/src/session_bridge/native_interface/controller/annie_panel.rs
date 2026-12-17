@@ -609,6 +609,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
     }
     let open = |id: &'static str| NativeCommand::File(files::FileCommand::OpenExample(id.into()));
     if v.explanation.is_some() && !v.interrupted {
+        // Share the Inspect row so the speech controls stay in reach on short displays.
+        if let Some(name) = v.transfer_copy {
+            actions.push(("Open a copy", Annie(OpenTransfer(name))));
+        }
         if !actions.is_empty() {
             rows.push(std::mem::take(&mut actions));
         }
@@ -632,14 +636,10 @@ pub(super) fn controls(v: &Visual) -> Vec<Row> {
         let mut help = vec![("Questions", Annie(Discuss(Some(Topic::Menu))))];
         if let Some(label) = v.explanation {
             help.push((label, Annie(ExplainLesson)));
+        } else if let Some(name) = v.transfer_copy {
+            help.push(("Open a copy", Annie(OpenTransfer(name))));
         }
         if !v.interrupted {
-            if let Some(name) = v.transfer_copy {
-                if help.len() > 1 {
-                    rows.push(std::mem::take(&mut help));
-                }
-                help.push(("Open a copy", Annie(OpenTransfer(name))));
-            }
             rows.push(help);
         }
         rows.push(vec![

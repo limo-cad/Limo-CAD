@@ -251,8 +251,8 @@
         },
         "retry": {
           "title": "Where did the back go?",
-          "observation": "If I change the pull to 12, the stop gets shorter from front to back. Its top is still 8 mm high.",
-          "action": "Hold one hand up like the front. Trace the edge that needs to grow. Where is it?"
+          "observation": "On FrontFoot a 12 mm pull moves the back closer. The top is still 8 mm high.",
+          "action": "Hold a hand up like the front. Trace the edge we need to grow."
         },
         "options": [
           "Sketch",
@@ -262,8 +262,8 @@
       },
       "complete": {
         "title": "The direction mattered",
-        "observation": "Our first stop grew up with the pull. On the new stop, the front sketch sets the height.",
-        "action": "Open a copy. Try 12 on FrontFoot. Check 30 × 20 × 12 mm. What stayed put?"
+        "observation": "Pulling raised our tile. The front sketch sets the new stop’s height.",
+        "action": "Try 12 on a FrontFoot copy. Check 30 × 20 × 12 mm. What stayed put?"
       }
     },
     {
@@ -330,8 +330,8 @@
       },
       "complete": {
         "title": "One edit did two jobs",
-        "observation": "Your width drove the side too. A still picture can hide the promise between them.",
-        "action": "Open a copy of Sample 1. Change only the front from 25 to 27. Did the side come along?"
+        "observation": "Equal made the side grow too. Would you bet on the next lid?",
+        "action": "Open a copy of Sample 1. Try 27 mm across. Did the side follow?"
       }
     },
     {
