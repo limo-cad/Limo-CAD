@@ -26,7 +26,7 @@ If you see the starting example instead of two views of your part, check the act
 
 Open a copy of [the square lid](../../examples/annie/square-lid.limo). With the sketch finished, search **will both sides grow** in **Find a tool**. Choose **Driving and reference dimensions**. Read the X and Y sizes and imagine a stop 1 mm behind the back edge. Widen the front by 2 mm on paper. Which way would the back edge move? Choose **Show me** to see what the sketch rule predicts.
 
-Try a second part before checking the table. Each starts with a 25 × 25 mm top. The stop sits at Y 26 and the front stays at Y 0. A book needs support for 24 mm.
+Try a second part before checking the table. Each starts with a 25 × 25 mm top. The first example stop sits at Y 26 and the front stays at Y 0. The mark across the Y bars shows the proposed limit. Each time you reopen the guide it sets a new example stop 1 mm behind the current edge. Keep the original Y 26 limit for this job. A book needs support for 24 mm.
 
 | Design | Expected depth after widening to 27 mm | What would you check? |
 | --- | --- | --- |

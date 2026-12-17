@@ -227,6 +227,7 @@ pub(super) struct Guide {
     pub caption: String,
     pub instruction: String,
     spans: Option<[[f64; 2]; 2]>,
+    stop_y: Option<f64>,
     lines: Option<[String; 2]>,
 }
 
@@ -268,14 +269,22 @@ pub(super) fn forecast(rule: &str, spans: [[f64; 2]; 2], step: usize) -> Option<
         3 => &note.hint,
         _ => return None,
     };
-    let fill = |s: &str| s.replace("{x}", &n(after[0])).replace("{y}", &n(after[1]));
+    // This obstacle belongs to this question, not to the document.
+    let stop = before[1] + 1.;
+    let fill = |s: &str| {
+        s.replace("{x}", &n(after[0]))
+            .replace("{y}", &n(after[1]))
+            .replace("{total}", &n(before[0] + before[1]))
+            .replace("{stop}", &n(stop))
+    };
     Some(Guide {
         question: &note.question,
         caption: if reveal {
             fill(&answer.caption)
         } else {
-            note.caption.clone()
+            fill(&note.caption)
         },
+        stop_y: Some(stop),
         instruction: fill(text),
         spans: reveal.then_some(spans),
         lines: (!reveal).then(|| {
@@ -306,6 +315,7 @@ pub(super) fn read(world: &World, id: &str, step: usize) -> Option<Guide> {
                 caption: note.caption.clone(),
                 instruction: note.steps[step].clone(),
                 spans: None,
+                stop_y: None,
                 lines: Some(info.lines.clone()),
             });
         }
@@ -359,6 +369,7 @@ pub(super) fn read(world: &World, id: &str, step: usize) -> Option<Guide> {
         caption: fill(&note.caption),
         instruction: fill(&note.steps[step]),
         spans,
+        stop_y: None,
         lines: if spans.is_none() {
             Some(lines.clone())
         } else {
@@ -396,20 +407,35 @@ impl Guide {
             return;
         };
         let n = measure::gate_number;
-        let max = before.into_iter().chain(after).fold(0., f64::max);
+        let max = before
+            .into_iter()
+            .chain(after)
+            .chain(self.stop_y)
+            .fold(0., f64::max);
+        // Both axes must have the same scale, even with a long decimal label.
+        let lines: [String; 2] = std::array::from_fn(|i| {
+            format!(
+                "{}    {}  →  {} mm",
+                ["X", "Y"][i],
+                n(before[i]),
+                n(after[i])
+            )
+        });
+        let start = lines
+            .iter()
+            .map(|line| line.chars().count() as f32 * 8. + 15.)
+            .fold(144., f32::max);
         for (i, axis) in ["X", "Y"].iter().enumerate() {
             let mid = y + h * (0.25 + 0.5 * i as f32);
-            let line = format!("{axis}    {}  →  {} mm", n(before[i]), n(after[i]));
             widgets.text(
                 world,
                 camera,
                 &format!("size-value-{i}"),
                 rect(x, mid - 10., w, 21.),
-                &line,
+                &lines[i],
                 13.,
                 61,
             );
-            let start = (line.chars().count() as f32 * 8. + 15.).max(144.);
             if max > 0. && w - start > 64. {
                 for (kind, size, offset, ink) in [
                     ("before", before[i], -8., theme.mute),
@@ -430,6 +456,17 @@ impl Guide {
                             61,
                         );
                     }
+                }
+                if let Some(stop) = self.stop_y.filter(|_| i == 1) {
+                    let at = x + start + (w - start) * (stop / max) as f32;
+                    widgets.panel(
+                        world,
+                        camera,
+                        "size-stop-y",
+                        rect(at - 1., mid - 12., 2., 24.),
+                        theme.ink,
+                        62,
+                    );
                 }
             }
         }
