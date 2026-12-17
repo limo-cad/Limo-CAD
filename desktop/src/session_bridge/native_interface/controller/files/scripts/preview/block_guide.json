@@ -1,6 +1,18 @@
 {
   "question": "Keep the width and depth of this trial block. Imagine half the height. Would you catch it from above?",
   "change": "Now halve depth Y instead. Would you use the same view to check it?",
+  "part": {
+    "questions": [
+      "The two views use the same scale. Find X in both. Which view would catch a change in height?",
+      "Keep the same footprint and raise the top. Where would you edit this part?",
+      "Now reach farther along X. Keep the same end. Which edges should stay put?"
+    ],
+    "start": "Your sketch is on {plane}. Extrude runs along {axis}. Trace the two sizes in the sketch and the one added by the pull.",
+    "edit": "For height Z, edit {height}. Start on a copy. {how} Keep X and Y. Check the bottom stays near Z {low} mm.",
+    "sketch": "Edit the vertical size. Finish sketch.",
+    "pull": "Check the direction before OK.",
+    "span": "For span X, edit {length}. Check both views. X runs from about {start} to {end} mm now. Keep the first end fixed and recheck Y and Z."
+  },
   "steps": [
     "Left is your trial. Imagine the change on the right. Point to the width, depth and height. Choose a view to check the height before you compare.",
     "Compare the two tops. X and Y stayed put. What would change in the front view?",

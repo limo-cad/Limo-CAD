@@ -1,7 +1,11 @@
-//! Read only a current trial. The second column is a question, never an edit.
+//! Help for an existing block or a transient extrusion trial. A trial's
+//! second column is a question, never an edit.
 use super::*;
 use crate::session_bridge::native_interface::{
-    controller::chrome::{self, rect},
+    controller::{
+        browser,
+        chrome::{self, rect},
+    },
     feature::{edit_question, trial_number, Rebuild},
     NativeRenderedDocument,
 };
@@ -12,6 +16,17 @@ struct Notes {
     question: String,
     change: String,
     steps: [String; 6],
+    part: PartNotes,
+}
+
+#[derive(serde::Deserialize)]
+struct PartNotes {
+    questions: [String; 3],
+    start: String,
+    edit: String,
+    sketch: String,
+    pull: String,
+    span: String,
 }
 
 static NOTES: LazyLock<Notes> = LazyLock::new(|| {
@@ -24,10 +39,14 @@ pub(super) struct Guide {
     pub caption: String,
     spans: [f32; 3],
     page: usize,
+    part: bool,
 }
 
 impl Guide {
     pub(super) fn read(world: &World, id: &str, step: usize, back: usize) -> Option<Self> {
+        if id == "first_block" && step < 3 {
+            return Self::part(world, step);
+        }
         if id != "trial_block" {
             return None;
         }
@@ -62,6 +81,61 @@ impl Guide {
             caption: format!("Left · Trial B{body}      Right · What if?"),
             spans: spans.map(|n| n as f32),
             page,
+            part: false,
+        })
+    }
+
+    // Show the same part from two directions, including when the outline
+    // was drawn upright. There is no simulated or suggested geometry here.
+    fn part(world: &World, page: usize) -> Option<Self> {
+        use limo_cad_core::OriginPlane;
+        let (plane, shape) = browser::locate(world, false, 1)?.block(world)?;
+        let shape = shape?;
+        let spans = shape.size();
+        let max = spans.into_iter().fold(0., f64::max);
+        if spans.iter().any(|s| *s * 12. < max) {
+            return None;
+        }
+        let notes = &NOTES.part;
+        let (name, axis) = match plane {
+            OriginPlane::Xy => ("XY", "Z"),
+            OriginPlane::Xz => ("XZ", "Y"),
+            OriginPlane::Yz => ("YZ", "X"),
+        };
+        let instruction = match page {
+            0 => notes.start.replace("{plane}", name).replace("{axis}", axis),
+            1 => notes
+                .edit
+                .replace(
+                    "{height}",
+                    if axis == "Z" { "Extrude" } else { "the sketch" },
+                )
+                .replace(
+                    "{how}",
+                    if axis == "Z" {
+                        &notes.pull
+                    } else {
+                        &notes.sketch
+                    },
+                )
+                .replace("{low}", &trial_number(shape.bounds[2][0])),
+            _ => notes
+                .span
+                .replace(
+                    "{length}",
+                    if axis == "X" { "Extrude" } else { "the sketch" },
+                )
+                .replace("{start}", &trial_number(shape.bounds[0][0]))
+                .replace("{end}", &trial_number(shape.bounds[0][1])),
+        };
+        let [x, y, z] = spans.map(trial_number);
+        Some(Self {
+            question: &notes.questions[page],
+            instruction,
+            caption: format!("Part XYZ ≈ {x} × {y} × {z} mm"),
+            spans: spans.map(|n| n as f32),
+            page,
+            part: true,
         })
     }
 
@@ -73,6 +147,57 @@ impl Guide {
         [x, y, w, h]: [f32; 4],
     ) {
         let theme = native_viewport::ui::theme(world);
+        if self.part {
+            let [width, depth, height] = self.spans;
+            let cell = w * 0.5;
+            let scale = ((cell - 24.) / width).min((h - 28.) / depth.max(height));
+            for (i, (title, span)) in [("Top · XY", depth), ("Front · XZ", height)]
+                .into_iter()
+                .enumerate()
+            {
+                let left = x + cell * i as f32;
+                let edge = left + (cell - width * scale) * 0.5;
+                let bottom = y + h - 4.;
+                widgets.text(
+                    world,
+                    camera,
+                    &format!("block-view-name-{i}"),
+                    rect(left + 12., y, cell - 16., 20.),
+                    title,
+                    12.,
+                    61,
+                );
+                widgets.panel(
+                    world,
+                    camera,
+                    &format!("block-view-size-{i}"),
+                    rect(edge, bottom - span * scale, width * scale, span * scale),
+                    theme.ink,
+                    61,
+                );
+                let mark = match (self.page, i) {
+                    (1, 1) => Some(rect(
+                        edge + width * scale,
+                        bottom - span * scale,
+                        4.,
+                        span * scale,
+                    )),
+                    (2, _) => Some(rect(edge, bottom, width * scale, 4.)),
+                    _ => None,
+                };
+                if let Some(line) = mark {
+                    widgets.panel(
+                        world,
+                        camera,
+                        &format!("block-view-check-{i}"),
+                        line,
+                        theme.accent,
+                        62,
+                    );
+                }
+            }
+            return;
+        }
         let row = h * 0.5;
         let col = (w - 84.) * 0.5;
         let [width, depth, height] = self.spans;
