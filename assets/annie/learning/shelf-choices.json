@@ -12,7 +12,15 @@
     "Front 31"
   ],
   "orders": {
-    "prompt": "Both start 27 × 23 mm. Widen to 29. Atlas needs 22 mm under the book, door at 24. Pocket needs 20, door at 22. Leave a gap. Pick a shelf for each before you check the plans.",
+    "prompts": [
+      "Both start 27 × 23 mm. Widen to 29. Atlas needs 22 mm under the book, door at 24. Pocket needs 20, door at 22. Leave a gap. Which shelf for each?",
+      "At 29 mm wide, which book sticks out? Atlas needs 22 mm, door at 24. Pocket needs 20, door at 22. Open a copy and edit only the width. Does it agree?",
+      "Now try 28 mm across. Atlas needs 22 mm, door at 24. Pocket needs 20, door at 22. Touching leaves no gap. Which cupboard has two choices? Which has none?"
+    ],
+    "predict": "Pick first. Then check a plan or open a copy.",
+    "measure": "Measure X and Y on your finished shelf.",
+    "wrong": "Tab · {x} × {y} mm · Need {width} across",
+    "tab": "Tab · {x} × {y} mm · Which plan agrees?",
     "heading": "Plan · depth",
     "widths": [27, 29, 28],
     "labels": ["Start 27", "Plan 29", "Plan 28"],

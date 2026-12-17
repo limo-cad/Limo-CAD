@@ -15,7 +15,7 @@ A customer wants the front **29 mm wide**. Change only that dimension. Keep the 
 
 Touching the door counts as a miss. Before editing, point to where you expect each shelf to end. Could someone who measured both finished parts today promise how they will change?
 
-In **Design History**, edit the **Box stock** sketch. Check what sets the side length. Change the 27 mm dimension to 29 and finish the sketch. In **Top**, use **Measure** on each solid. Give the customer two numbers for each choice. How much of the book can rest on the shelf? How much room is left before the door? In **Two orders**, choose **Plan 29** to see what each original sketch predicts. The forecast cannot see changes you made in your tabs. If the result surprised you, undo the edit and show a partner the clue you missed.
+In **Design History**, edit the **Box stock** sketch. Check what sets the side length. Change the 27 mm dimension to 29 and finish the sketch. In **Top**, use **Measure** on each solid. Give the customer two numbers for each choice. How much of the book can rest on the shelf? How much room is left before the door? In **Two orders**, choose **Plan 29** to see what each original sketch predicts. The **Tab** line checks the current solid separately. It can read a plain block with whole millimetre sizes. For a different part, use Measure. If the result surprised you, undo the edit and show a partner the clue you missed.
 
 **Another order.** The front can shrink to 28 mm. Does that rescue a shelf for one cupboard and rule it out for the other?
 
