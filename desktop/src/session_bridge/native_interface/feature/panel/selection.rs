@@ -7,7 +7,7 @@ pub(super) fn text_height(text: &str, width: f32) -> f32 {
     (text.chars().count().div_ceil(columns).max(1) as f32) * 16.
 }
 
-fn component_selection(panel: &FeaturePanel, field: F) -> bool {
+pub(super) fn component_selection(panel: &FeaturePanel, field: F) -> bool {
     field == F::Bodies
         && panel.kind == K::MoveCopy
         && panel.fields.iter().any(|row| {
@@ -29,6 +29,7 @@ fn hint(panel: &FeaturePanel, field: F) -> &str {
         F::TargetBody => "Click the body that will receive the result.",
         F::Bodies if panel.kind == K::SplitBody => "Click the body to divide at the reference plane.",
         F::Bodies if component_selection(panel, field) => "The clicked occurrence is selected by its visible geometry.",
+        F::Bodies if panel.kind == K::MoveCopy => "Click bodies to add or remove them.",
         F::Bodies => "Selected bodies are highlighted in the model. Continue clicking to select more than one.",
         F::ToolBodies => "The target stays separate from the tool bodies.",
         F::FirstPlane | F::SecondPlane => "Choose in the browser or click a planar face.",

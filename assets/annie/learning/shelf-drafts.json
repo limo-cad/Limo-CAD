@@ -6,7 +6,7 @@
   },
   "edge": {
     "name": "Lift-off edge",
-    "evidence": "Top to {base} mm. Ledge to {small}. A {loose} mm strip could reach {large} with only {ledge} mm supported.",
-    "check": "What could keep the loose edge from tipping?"
+    "evidence": "The strip is {loose} mm deep. The ledge is only {ledge} mm deep.",
+    "check": "Set the strip on the ledge. What keeps it from tipping?"
   }
 }

@@ -122,7 +122,9 @@ fn prompt(world: &World, panel: &FeaturePanel) -> Option<String> {
         }
         F::Path | F::Guide => "Select finished sketch curves in the viewport".into(),
         F::Bodies if panel.kind == K::SplitBody => "Select the body to split".into(),
-        F::Bodies => "Select bodies or a component occurrence in the viewport".into(),
+        F::Bodies if panel.presentation.references.get(&F::Bodies).is_some_and(|r|r.has_selection) => return None,
+        F::Bodies if selection::component_selection(panel,F::Bodies) => "Pick a component".into(),
+        F::Bodies => "Pick a body".into(),
         F::TargetBody if panel.kind == K::Combine => {
             crate::native_viewport::localization::translate(world, "bodyFeature.clickTargetBody").into()
         }

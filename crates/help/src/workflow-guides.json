@@ -1198,6 +1198,22 @@
     "art": "face_levels"
   },
   {
+    "id": "move_contact",
+    "group": "Solid",
+    "title": "Check contact after a move",
+    "questions": ["zero gap", "just touching", "contact area", "is it supported", "ledge", "move copy translation", "touching at an edge", "check a moved body", "move a strip"],
+    "goal": "Is the strip resting on a ledge or barely touching its edge? Both can give zero gap. Check how much of the bottom meets a horizontal face.",
+    "steps": [
+      "Use Seated.limo from B2b → Save shelves. Choose Right view. In Design History use › until MoveCopy1 appears. Double-click it. The strip starts at Y 30 before the move.",
+      "Set Translation Y to −9 mm. Choose Try rebuild before pressing Enter. The strip starts at 21, right at the end of the ledge. What will stop it tipping?",
+      "Hide trial. Try −10. The strip now starts at 20. A 1 mm band runs across 25 mm. Compare Horizontal contact. Cancel to leave your model as it was."
+    ],
+    "fix": "Overlap? The strip went too far. Hide trial and move it back. No area shown? Check two bodies at their source positions with flat, rectangular XY faces. Use Section Analysis for other shapes.",
+    "change": "A different strip is 18 mm wide. It rests 2 mm onto a flat ledge across its full width. What area meets the ledge? Does that tell you what load it can carry?",
+    "answer": "18 × 2 gives 36 mm². Contact alone cannot show strength or prevent tipping. Check where the load acts and how the strip is held.",
+    "art": "move_contact"
+  },
+  {
     "id": "try_rebuild",
     "group": "Everyday",
     "title": "Try rebuild before you apply",
