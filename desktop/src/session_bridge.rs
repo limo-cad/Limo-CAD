@@ -1782,9 +1782,7 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
                 parse_engine_envelope(engine.solid_recompute()),
             );
         }
-        if let Some(history) = edit_history {
-            project.native_history = history;
-        }
+        native_interface::commit_edit_history(project, engine, &name, edit_history);
         Ok::<_, String>(result)
     })();
     match outcome {
