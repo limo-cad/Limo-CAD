@@ -253,6 +253,13 @@ const SHELVES: &[(&str, &[u8])] = &[
             "/../assets/annie/learning/output/pdf/turn-the-shelf.pdf"
         )),
     ),
+    (
+        "Where will you stop.pdf",
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../assets/annie/learning/output/pdf/where-will-you-stop.pdf"
+        )),
+    ),
     companion!("cupboard", "Start here.txt"),
 ];
 

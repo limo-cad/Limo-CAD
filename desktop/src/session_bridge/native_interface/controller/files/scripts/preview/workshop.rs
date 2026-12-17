@@ -510,7 +510,11 @@ pub(super) fn choose(
                     "B5h" => rim_search::available(step, n),
                     "B5i" => covers::available(step, n),
                     "C3d" => matches!(step, 0 | 4) && n <= 3,
-                    "B2b" => (step <= 5 && n < 4) || shelves::orders(Some(step), n),
+                    "B2b" => {
+                        (step <= 5 && n < 4)
+                            || (step == 4 && n == 4)
+                            || shelves::orders(Some(step), n)
+                    }
                     "F1" => {
                         matches!(step, 1..=3)
                             && (1..=3).contains(&n)
@@ -529,7 +533,10 @@ pub(super) fn choose(
             {
                 return Err("Return to the matching paper activity first".into());
             }
-            if sheet(i)?.key == "B2b" && shelves::orders(Some(step), n) {
+            if sheet(i)?.key == "B2b" && shelves::orders(Some(5), n) {
+                // From New problem, open the unanswered pair directly. Go back
+                // returns to the challenge, just as it does from See answer.
+                world.resource_mut::<Library>().step = Some(5);
                 shelves::read(world, n);
             }
             if sheet(i)?.key == "A2i" {
@@ -1243,7 +1250,16 @@ fn read_step(
         camera,
         "workshop-step-heading",
         rect(left, start, width, 26.),
-        &format!("{} / {}    {}", step + 1, STAGES.len(), STAGES[step]),
+        &format!(
+            "{} / {}    {}",
+            step + 1,
+            STAGES.len(),
+            if two_orders {
+                "Two orders"
+            } else {
+                STAGES[step]
+            }
+        ),
         14.,
         61,
         theme.ink,
@@ -1413,7 +1429,7 @@ fn read_step(
             rect(x + col + 4., bottom, col, 28.),
         )?;
     }
-    if sheet(i)?.key == "B2b" && step == 5 {
+    if sheet(i)?.key == "B2b" && matches!(step, 4 | 5) {
         button(
             world,
             widgets,
