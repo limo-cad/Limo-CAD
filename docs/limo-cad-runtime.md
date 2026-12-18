@@ -33,9 +33,14 @@ stops workers, launches the app or rewrites client settings. New launches use
 the new image. Already running workers keep the old image until their clients
 save and close them. The two file renames are separate operations. Avoid
 launching during promotion. A failed verification restores the old image and
-manifest. After an interruption, preserve the printed `.native-previous-*`
-directory with `previous.bin` and `runtime-manifest.json` for recovery.
-Keep it until the update is verified and the previous workers have exited.
+manifest without removing prior rollback copies. After a verified promotion,
+the updater rotates older settled `.native-previous-*` directories so one
+routine recovery copy (`previous.bin` and `runtime-manifest.json`) remains,
+preserving any older copy still mapped by a running worker, containing
+`unverified.bin` from an interrupted update, or holding unexpected files. After
+an interruption, preserve the printed `.native-previous-*` directory with
+`previous.bin` and `runtime-manifest.json` for recovery until verified and the
+previous workers have exited.
 `--jobs N` controls build concurrency and `CARGO_TARGET_DIR` retains the shared cache.
 
 The managed installation's `runtime-manifest.json` binds the executable to its
