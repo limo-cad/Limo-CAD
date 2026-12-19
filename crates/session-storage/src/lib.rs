@@ -282,6 +282,11 @@ fn read_to_string_with_limit(path: &Path, limit: Option<usize>) -> io::Result<St
 }
 
 fn read_with_limit(path: &Path, limit: Option<usize>) -> io::Result<Vec<u8>> {
+    read_content_with_limit(open_private_payload(path)?, limit)
+}
+
+/// Open a protected session payload so the caller can hold a presence lock.
+pub fn open_private_payload(path: &Path) -> io::Result<fs::File> {
     #[cfg(unix)]
     readable_directory(
         &root(),
@@ -294,8 +299,24 @@ fn read_with_limit(path: &Path, limit: Option<usize>) -> io::Result<Vec<u8>> {
         use std::os::unix::fs::OpenOptionsExt;
         options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
     }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Open a reparse point itself so we can reject it below.
+        options.custom_flags(0x0020_0000);
+    }
     let file = options.read(true).open(path)?;
     let metadata = file.metadata()?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if metadata.file_attributes() & 0x400 != 0 {
+            return Err(io::Error::new(
+                ErrorKind::InvalidInput,
+                "session payload is a reparse point",
+            ));
+        }
+    }
     if !metadata.is_file() {
         return Err(io::Error::new(
             ErrorKind::InvalidInput,
@@ -312,7 +333,7 @@ fn read_with_limit(path: &Path, limit: Option<usize>) -> io::Result<Vec<u8>> {
             ));
         }
     }
-    read_content_with_limit(file, limit)
+    Ok(file)
 }
 
 fn read_content_with_limit(mut reader: impl Read, limit: Option<usize>) -> io::Result<Vec<u8>> {

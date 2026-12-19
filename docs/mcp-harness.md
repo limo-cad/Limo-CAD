@@ -73,7 +73,8 @@ references in a CAD batch. Return to the agent to inspect results and plan the
 next group. UI controls require fresh rendered targets and remain individual
 `cad_interface` interactions.
 Take the process instance, window, document and session identities from
-`cad_list_sessions`. Submit an operation with `action: "submit"`, an explicit
+`cad_list_sessions` with `scope: "live"`. Submit an operation with
+`action: "submit"`, an explicit
 `route`, the tool `name` and its `arguments`. Submission returns a `ticket`
 immediately; poll `action: "status"` with that complete ticket. It leaves the
 server's attached or headless document untouched and never loads another model
@@ -93,6 +94,45 @@ activate an inactive tab; its owner must activate it before queued writes apply.
 Control submission requires a recent heartbeat, so activate the document before
 submitting UI actions or live read queries.
 Use the existing explicit attachment workflow for scripts and offline tools.
+
+### Find tools and capture the rendered window
+
+Search across all focus areas with `cad_list_all_tools` and
+`{"query":"rendered screenshot"}`. Results list matching tool names, groups,
+descriptions and advertised actions when present. Pass
+`{"name":"cad_interface"}` to the same tool for its exact input schema. Search
+checks every registered tool and leaves the current focus unchanged. The
+existing no-argument call returns the full catalog.
+
+After attaching to a live desktop, call `cad_interface` with the capture action and destination.
+
+```json
+{"action":"capture","path":"C:/temp/cad-view.png"}
+```
+
+Use an absolute PNG path in an existing directory on the CAD host. The applied
+receipt includes `value.path`, `value.width`, `value.height`, and
+`value.source: "bevy_window"`. It confirms a saved PNG. Restore the CAD window
+if capture reports that it cannot render. Use `overwrite: true` to replace an
+existing PNG intentionally. Capture uses the CAD renderer and requires no
+computer-control input.
+
+### Desktop MCP activity
+
+The desktop MCP indicator reports the current document. **MCP linked** means
+an MCP client holds an attachment to that document, whether it uses the
+desktop's own stdio or a separate local worker. **MCP ready** means the local
+stdio handshake completed and no attachment is tracked for this document.
+**MCP waiting** means local stdio is waiting for initialization, and **MCP idle**
+means neither is active. **MCP unknown** means attachment status could not yet
+be read. A client can use explicit routing without holding an attachment.
+The indicator does not grant edit permission or replace normal
+ownership and generation checks.
+
+Successful MCP modeling edits show a short caption in the viewport status
+area for the affected document revision. Read-only queries leave it in place.
+A change to another document or a newer model revision clears the caption.
+When presentation is visible, its teaching caption takes precedence.
 
 The application always exposes local stdio MCP. A normal launch opens a CAD
 window. Use `limo-cad --headless` for an independent worker without a window; the
@@ -156,11 +196,18 @@ Publications carry session/window/document identities and engine/published
 generations. The active sketch and completed model have separate generation
 fences. A heartbeat alone does not prove a new completed model is available.
 
-`cad_list_sessions` projects one entry per live process/window pair, with retained
-documents and an authoritative active document. Expiring process leases under
-`_ui/processes` keep concurrent desktops independently discoverable. Inactive tabs
-remain listed while their owner is alive. Closed and previous-run tabs do not.
-Selectors passed to `cad_attach` are intersected before ambiguity is reported.
+Use `cad_list_sessions` with `{"scope":"live"}` to discover current attach targets.
+Each `windows[]` entry includes `process_instance_id`, `window_id`,
+`active_document_id`, `active_session_id`, and `base_generation`. Attach with
+that `active_session_id`, or use the identities and generation for explicit
+routing. An empty list means no current window has published a valid target.
+The lookup reads process leases and their active session snapshots, so retained
+session history does not grow the live response.
+
+With no arguments or `{"scope":"all"}`, the tool returns the full session
+inventory and legacy `windows` projection, including inactive open tabs.
+Inspect this response for recovery or diagnostics. Selectors passed to
+`cad_attach` are intersected before ambiguity is reported.
 
 Diagnostic primitives remain available for transport tests and recovery:
 

@@ -132,6 +132,7 @@ pub(super) struct Files {
     views: HashMap<String, (u64, native_viewport::ViewportCamera)>,
     verification: bambu::verification::Jobs,
     portable_operation: export_operation::Authority,
+    pub(super) displayed_mcp_attachment: Option<bool>,
 }
 
 impl Files {
@@ -723,7 +724,8 @@ fn execute(
             limo_cad_mcp::DesktopMcpPresence::Waiting => "waiting",
             limo_cad_mcp::DesktopMcpPresence::Off => "off",
         };
-        return Ok(json!({"mcp": presence}));
+        let document_attached = world.resource::<Files>().displayed_mcp_attachment;
+        return Ok(json!({"mcp": presence, "document_attached": document_attached}));
     }
     if matches!(
         command,

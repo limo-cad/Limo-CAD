@@ -1133,6 +1133,47 @@ fn windows_projection(detailed: &[Value], registry: &ProcessRegistry) -> Vec<Val
         .collect()
 }
 
+/// Discover attachable active windows from current leases without walking retained sessions.
+pub(super) fn live_sessions_json() -> Result<Value, String> {
+    limo_cad_session_storage::validate_root().map_err(|error| error.to_string())?;
+    let mut windows = Vec::new();
+    for lease in process_registry().leases.values() {
+        for (window_id, active) in &lease.windows {
+            let session_id = &active.active_session_id;
+            if active.active_document_id == "__bootstrap__"
+                || !is_valid_session_id(session_id)
+                || is_session_closed(session_id)
+                || !session_path(session_id, "model.json").is_ok_and(|path| path.is_file())
+            {
+                continue;
+            }
+            let Some(snapshot) = read_heartbeat_snapshot(session_id) else {
+                continue;
+            };
+            let heartbeat = heartbeat_meta_from_snapshot(Some(&snapshot));
+            if heartbeat["stale"] != false
+                || snapshot["process_instance_id"].as_str()
+                    != Some(lease.process_instance_id.as_str())
+                || heartbeat["window_id"].as_str() != Some(window_id.as_str())
+                || heartbeat["document_id"].as_str() != Some(active.active_document_id.as_str())
+            {
+                continue;
+            }
+            let Some(base_generation) = heartbeat["generation"].as_u64() else {
+                continue;
+            };
+            windows.push(json!({
+                "process_instance_id": lease.process_instance_id,
+                "window_id": window_id,
+                "active_document_id": active.active_document_id,
+                "active_session_id": session_id,
+                "base_generation": base_generation,
+            }));
+        }
+    }
+    Ok(json!({"scope":"live","windows":windows}))
+}
+
 pub fn sessions_list_json() -> Value {
     match list_sessions() {
         Ok(sessions) => {
@@ -1231,6 +1272,10 @@ fn session_path(session_id: &str, filename: &str) -> Result<PathBuf, String> {
     }
     Ok(path)
 }
+
+mod attachment_presence;
+pub use attachment_presence::document_has_mcp_attachment;
+pub(crate) use attachment_presence::hold_live_attachment;
 
 /// One MCP-submitted modeling op. UI/engine is the only live-document writer.
 #[derive(Debug, Clone)]
@@ -3060,7 +3105,20 @@ mod tests {
             .unwrap();
         }
 
+        let before = live_sessions_json().unwrap();
+        let windows = before["windows"].as_array().unwrap();
+        assert_eq!(windows.len(), 2);
+        assert_eq!(windows[0]["active_session_id"], first);
+        assert_eq!(windows[1]["active_session_id"], second);
+        assert_eq!(windows[0]["base_generation"], 1);
+
+        for _ in 0..500 {
+            let stale = test_session_uuid();
+            write_session(&stale, "heartbeat.json", r#"{"updated_ms":1}"#).unwrap();
+        }
+        assert_eq!(live_sessions_json().unwrap(), before);
         let list = sessions_list_json();
+        assert_eq!(list["sessions"].as_array().unwrap().len(), 502);
         assert_eq!(list["process_instance_id"], Value::Null);
         assert_eq!(list["process_instance_ids"].as_array().unwrap().len(), 2);
         assert_eq!(list["process_instances"].as_array().unwrap().len(), 2);
@@ -3086,6 +3144,9 @@ mod tests {
             .unwrap_err()
             .contains("ambiguous"));
 
+        write_process_lease(&dir, "proc-a", 1, json!([]));
+        write_process_lease(&dir, "proc-b", 1, json!([]));
+        assert_eq!(live_sessions_json().unwrap()["windows"], json!([]));
         std::env::remove_var("LIMO_CAD_SESSION_DIR");
         let _ = fs::remove_dir_all(&dir);
     }
