@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Exercise the actual overlay source, with and without its gzwrite repair."""
+"""Verify the selected zlib port and exercise its non-blocking write behavior."""
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import resource
 import shlex
 import subprocess
 import tempfile
@@ -21,17 +20,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="use an already downloaded source archive")
     args = parser.parse_args()
-    # Expected negative-control crashes should not leave core dumps behind.
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     port = Path(__file__).resolve().parent
     manifest = json.loads((port / "vcpkg.json").read_text())
+    project = json.loads((port.parents[2] / "vcpkg.json").read_text())
+    overrides = [entry for entry in project["overrides"] if entry["name"] == "zlib"]
+    version = manifest["version"]
+    revision = manifest.get("port-version", 0)
+    if (len(overrides) != 1 or overrides[0]["version"] != version
+            or overrides[0].get("port-version", 0) != revision):
+        raise RuntimeError("root zlib override must match the selected overlay version and revision")
     recipe = (port / "portfile.cmake").read_text()
     checksum = re.search(r"SHA512 ([0-9a-f]{128})", recipe).group(1)
     patches = re.search(r"PATCHES\s+(.*?)\n\)", recipe, re.S).group(1).split()
-    repair = "CVE-2026-76844.patch"  # Upstream vcpkg filename; fixes CVE-2026-85091.
-    if repair not in patches:
-        raise RuntimeError("the selected zlib port does not apply the gzwrite repair")
-    version = manifest["version"]
     with tempfile.TemporaryDirectory(prefix="zlib-regression-") as temporary:
         work = Path(temporary)
         archive = args.archive
@@ -57,23 +57,13 @@ def main():
             run(compiler + flags + [str(test)] + sources + ["-o", str(executable)])
             return executable
 
-        fixed = compile_probe("fixed", port / "nonblocking-write.c")
+        probe = compile_probe("nonblocking-write", port / "nonblocking-write.c")
         for mode in ("wb", "wbT"):
-            run([str(fixed), mode], cwd=work, env=environment)
+            run([str(probe), mode, version], cwd=work, env=environment)
         example = compile_probe("example", source / "test" / "example.c")
         run([str(example)], cwd=work, env=environment)
 
-        # A passing positive case alone could silently stop exercising the bug.
-        # Remove only the repair, rebuild, and require an ASan failure per mode.
-        run(["patch", "--batch", "-R", "-p1", "-i", str(port / repair)], cwd=source)
-        vulnerable = compile_probe("vulnerable", port / "nonblocking-write.c")
-        for mode in ("wb", "wbT"):
-            result = subprocess.run([str(vulnerable), mode], cwd=work, env=environment,
-                                    capture_output=True, text=True, timeout=30)
-            if result.returncode == 0 or "ERROR: AddressSanitizer:" not in result.stderr:
-                raise RuntimeError(f"negative control did not expose the bug ({mode}):\n{result.stderr}")
-            print(f"Unpatched {mode}: AddressSanitizer detected the invalid write")
-        print(f"zlib {version}#{manifest['port-version']}: regression and upstream example passed")
+        print(f"zlib {version}#{revision}: regression and upstream example passed")
 
 
 if __name__ == "__main__":

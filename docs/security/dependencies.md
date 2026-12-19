@@ -1,5 +1,24 @@
 # Dependency review record
 
+## Current release inputs
+
+All four Rust lockfiles select `serde_json` 1.0.157, the patched version for
+[RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) and
+[RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html).
+[PR #568](https://github.com/limo-cad/Limo-CAD/pull/568) updated the engine,
+desktop, MCP server and simulation workspaces.
+
+The [Windows overlay](../../native/occt-overlay/zlib/README.md) selects
+[zlib 1.4](https://github.com/madler/zlib/releases/tag/v1.4), which fixes
+CVE-2026-85091 upstream. The two 1.3.2 backport exceptions expired on
+2026-12-17 and have been removed. Both Grype lists are empty. The source
+regression, Windows DLL checks, inventory verification and advisory scans
+remain required. Rebuild both Windows architectures to pick up `libz.dll`
+and its recompiled consumers. The historical hashes below identify only the
+earlier 1.3.2 packages.
+
+## November 2026 package review (historical)
+
 The 0.3.0 package review was refreshed on **2026-11-17 (UTC)** against PR #535
 head `f501220f1451adb86717c905ac058228a69e5cb8`. GitHub built merge commit
 `98eef195f656c95386c9810f9da6be983ef72a48`, whose tree is identical to that head.
@@ -11,23 +30,22 @@ rebuild and scan their own packages; this record does not approve publication.
 
 | Dependency | Evidence and status | Follow-up / owner |
 | --- | --- | --- |
-| zlib 1.3.2#3 (`z.dll`, final 0.3.0 Windows x64 and ARM64 only) | Fresh Grype 0.120.1 scans still match **CVE-2026-85091** at High because the binary version remains 1.3.2. Both reviewed archives contain the checksum-matched vcpkg 1.3.2#3 DLL, and their build logs select the checked overlay. Its six port files match upstream exactly; its source regression passes with the repair and detects the invalid write without it. Independent inspection of all 58 PE images per architecture found only `freetype.dll` and `libpng16.dll` importing zlib, by name and without `gz*` imports. **Reviewed backport match:** the two literal final-release paths below replace the expired rc-only rules. | Owner: @jackControls. Review by **2026-12-17**. Reassess on any zlib source, recipe, consumer or package-layout change. Every new build retains the source regression, DLL consumer guard, inventory verification and advisory scan. |
+| zlib 1.3.2#3 (`z.dll`, 0.3.0 Windows x64 and ARM64) | Grype matched **CVE-2026-85091** because the binary still identified itself as 1.3.2. Both archives contained the checksum-matched backport. Inspection of all 58 PE images per architecture found only `freetype.dll` and `libpng16.dll` importing it, by name and without `gz*` imports. | The exceptions expired on 2026-12-17. The 1.4 overlay supersedes this decision. |
 | AppImage `libudev1` 249.11-0ubuntu3.23, identified as systemd | The only AppImage match is **CVE-2026-40228**, Low. [Ubuntu's advisory](https://ubuntu.com/security/CVE-2026-40228) concerns `systemd-journald` forwarding terminal escapes with `ForwardToWall=yes`. The verified archive inventory contains `libudev.so.1`, not journald. This component match does not establish the affected daemon is shipped. No ignore rule is added; the finding remains visible. | Owner: @jackControls. Review by **2026-12-17** and if the AppImage library set changes. Host operating-system services remain outside the archive inventory. |
 | `rustix` 1.1.5 | [RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486.html) reports unsound extended-attribute buffer handling, fixed in 1.1.6. The five reviewed packages contain 1.1.5; source inspection of their 16 direct consumers found no calls to the affected functions. The release follow-up nevertheless updates **all three affected lockfiles to 1.1.6**; the MCP lock has no rustix entry. Rebuilt-package CI must qualify that change. | Maintainers: retain the patched lock entries and current RustSec checks. No advisory exception is introduced. |
 | `ttf-parser` 0.25.1 | RUSTSEC-2026-0192 remains an unmaintained dependency warning in the compiled text stack, not a demonstrated vulnerability. | Maintainers: evaluate a compatible text-stack replacement and qualify font behavior. |
 | Other Rust maintenance warnings | The fresh four-workspace audit also reports `unsafe-libyaml` (engine tooling); `zbus_names`, `zvariant`, `zvariant_derive` (desktop lock); and `atomic-polyfill`, `fxhash`, `paste` (simulation lock). These warnings are retained in audit reports; no ignore list is used. The old `rustybuzz` warning is absent from this scan. | Maintainers: track compatible upstream replacements. Locked/source-only components are not automatically shipped runtime components. |
 
-## Windows zlib backport evidence
+### Windows zlib backport evidence
 
-The overlay selects **zlib 1.3.2#3** from
+The reviewed overlay selected **zlib 1.3.2#3** from
 [vcpkg commit `520c3b78`](https://github.com/microsoft/vcpkg/commit/520c3b781ac2abf391887d286d569f74ae6bf752).
 Its upstream-named `CVE-2026-76844.patch` backports
 [zlib commit `df84af25`](https://github.com/madler/zlib/commit/df84af25dc1942490e1d1c899a07619152a46148),
 which repairs CVE-2026-85091. The name of the patch is not an advisory identity.
-The [source regression](../../native/occt-overlay/zlib/README.md) verifies the
-source archive SHA512, exercises stalled compressed and direct writes, runs
-zlib's upstream example and requires AddressSanitizer failures in both modes
-when only the repair is removed. This was repeated successfully during review.
+The [source regression at the reviewed revision](https://github.com/limo-cad/Limo-CAD/blob/f501220f1451adb86717c905ac058228a69e5cb8/native/occt-overlay/zlib/README.md)
+passed with the backport. Removing it caused AddressSanitizer to flag both
+write modes.
 
 The reviewed final-package DLL SHA256 values are:
 
@@ -38,18 +56,18 @@ The reviewed final-package DLL SHA256 values are:
 
 The native metadata binds these hashes to `pkg:vcpkg/zlib@1.3.2` with
 `port_version=3`. Grype's binary identity omits that revision, which explains
-its retained version match. The only approved exception locations are:
+its retained version match. The retired rules covered only these paths:
 
 - `**/Limo-CAD-0.3.0-windows-x64/z.dll`
 - `**/Limo-CAD-0.3.0-windows-arm64/z.dll`
 
-Both require advisory CVE-2026-85091, package `zlib`, version `1.3.2`, type
-`binary`. These rules do not wildcard the product version. The four rc.2/rc.3 rules
+Both required advisory CVE-2026-85091, package `zlib`, version `1.3.2`, type
+`binary`. The rules matched the literal product version. The four rc.2/rc.3 rules
 expired on 2026-11-06 and are removed, not renewed; the historical scan remains
 [run 39917475155](https://github.com/limo-cad/Limo-CAD/actions/runs/39917475155).
 No claim is made about unrelated zlib installations or future product versions.
 
-## Scan coverage and remaining investigation
+### Scan coverage and remaining investigation
 
 The unfiltered scan used Grype **0.120.1**, with no ignore rules, and a validated
 v6.1.10 database built **2026-11-16T06:30:54Z**. macOS and the DEB had no matches;
