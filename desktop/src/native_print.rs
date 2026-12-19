@@ -14,7 +14,9 @@ mod macos;
 mod pdf;
 #[cfg(target_os = "windows")]
 mod windows;
+mod workbook;
 
+#[derive(Clone)]
 pub(crate) struct Page {
     pub title: String,
     pub size_mm: [f64; 2],
@@ -24,17 +26,29 @@ pub(crate) struct Page {
 }
 
 impl Page {
-    /// SVG came from drawing_export after its topology/annotation validation.
-    /// Its root millimetre size owns page dimensions, exactly as in SVG export.
+    /// Accept validated drawing exports or bundled workbook art. The SVG root
+    /// owns the physical page size. The preview uses this same resolved tree.
     pub(crate) fn prepare(title: String, svg: &str) -> Result<Self, String> {
+        Self::prepare_with_preview(title, svg, false, |_| Ok(())).map(|(page, _)| page)
+    }
+
+    pub(crate) fn prepare_workbook<T>(
+        title: String,
+        svg: &str,
+        preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
+    ) -> Result<(Self, T), String> {
+        Self::prepare_with_preview(title, svg, true, preview)
+    }
+
+    pub(crate) fn workshop_plan<'a>(
+        sheets: impl Iterator<Item = &'a str>,
+    ) -> Result<Vec<u8>, String> {
+        pdf::packet(sheets)
+    }
+    fn resolve(svg: &str, is_workbook: bool) -> Result<(resvg::usvg::Tree, [f64; 2], f32), String> {
         if svg.len() > 32 * 1024 * 1024 || !svg.starts_with("<svg ") {
             return Err("Drawing exceeds the native print preparation limit".into());
         }
-        let title: String = title
-            .chars()
-            .filter(|c| !c.is_control())
-            .take(512)
-            .collect();
         static FONTS: OnceLock<Arc<resvg::usvg::fontdb::Database>> = OnceLock::new();
         let fonts = FONTS.get_or_init(|| {
             Arc::new(limo_cad_occt::drawing_export::load_outline_fonts(Some(
@@ -53,7 +67,11 @@ impl Page {
             },
             ..Default::default()
         };
-        let tree = resvg::usvg::Tree::from_str(&svg, &options).map_err(|e| e.to_string())?;
+        let tree = if is_workbook {
+            workbook::parse(&svg, &options)?
+        } else {
+            resvg::usvg::Tree::from_str(&svg, &options).map_err(|e| e.to_string())?
+        };
         let size_mm = [
             f64::from(tree.size().width()) * 25.4 / f64::from(options.dpi),
             f64::from(tree.size().height()) * 25.4 / f64::from(options.dpi),
@@ -64,17 +82,35 @@ impl Page {
         {
             return Err("Drawing paper size is outside the supported print range".into());
         }
-        let pdf = pdf::to_pdf(&tree, options.dpi)?;
+        Ok((tree, size_mm, options.dpi))
+    }
+    fn prepare_with_preview<T>(
+        title: String,
+        svg: &str,
+        is_workbook: bool,
+        preview: impl FnOnce(&resvg::usvg::Tree) -> Result<T, String>,
+    ) -> Result<(Self, T), String> {
+        let title: String = title
+            .chars()
+            .filter(|c| !c.is_control())
+            .take(512)
+            .collect();
+        let (tree, size_mm, dpi) = Self::resolve(svg, is_workbook)?;
+        let pdf = pdf::to_pdf(&tree, dpi)?;
         if pdf.len() > 64 * 1024 * 1024 {
             return Err("Prepared drawing exceeds the print spool limit".into());
         }
-        Ok(Self {
-            title,
-            size_mm,
-            #[cfg(target_os = "windows")]
-            tree,
-            pdf,
-        })
+        let preview = preview(&tree)?;
+        Ok((
+            Self {
+                title,
+                size_mm,
+                #[cfg(target_os = "windows")]
+                tree,
+                pdf,
+            },
+            preview,
+        ))
     }
 }
 

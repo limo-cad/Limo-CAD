@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3m · Did the stripe come down too?</title>
+<desc>A stand with two pads changes height. Use a sliding strip to ask where the saved print request will land.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="44" y="48" font-size="15" font-weight="700" fill="white">C3m</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   DESIGN HISTORY</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="88" font-size="29" font-weight="700">Did the stripe come down too?</text>
+<text font-family="Calibri" x="36" y="115" font-size="14">Our cord rubs the right pad. We want extra walls only near the top of that pad.</text>
+<text font-family="Calibri" x="36" y="136" font-size="14">The request goes from 6 to 8 mm. Shorten the tall pad to 5 mm. Where is the stripe?</text>
+<g font-size="13" font-weight="700" fill="#047464">
+<text font-family="Calibri" x="62" y="174">1    ORIGINAL STAND</text><text font-family="Calibri" x="355" y="174">2    AFTER THE EDIT</text></g>
+<g transform="translate(62 354)">
+<path d="M0 0V-100H87V-40H129V-160H216V0Z" fill="#edf5f7" stroke="#274d5e" stroke-width="1.8"/>
+<path d="M-5 -20h228M-5 -40h228M-5 -60h228M-5 -80h228M-5 -100h228M-5 -120h228M-5 -140h228M-5 -160h228" fill="none" stroke="#84a5b1" stroke-width=".75" stroke-dasharray="2 3"/>
+<path d="M-5 0H223" stroke="#274d5e" stroke-width="2"/>
+<g font-size="12" text-anchor="end"><text font-family="Calibri" x="-10" y="4">0</text><text font-family="Calibri" x="-10" y="-36">2</text><text font-family="Calibri" x="-10" y="-56">3</text><text font-family="Calibri" x="-10" y="-96">5</text><text font-family="Calibri" x="-10" y="-116">6</text><text font-family="Calibri" x="-10" y="-156">8</text></g></g>
+<g transform="translate(353 354)">
+<path d="M0 0V-100H87V-40H129V-100H216V0Z" fill="#edf5f7" stroke="#274d5e" stroke-width="1.8"/>
+<path d="M-5 -20h228M-5 -40h228M-5 -60h228M-5 -80h228M-5 -100h228M-5 -120h228M-5 -140h228M-5 -160h228" fill="none" stroke="#84a5b1" stroke-width=".75" stroke-dasharray="2 3"/>
+<path d="M-5 0H223" stroke="#274d5e" stroke-width="2"/>
+<g font-size="12" text-anchor="end"><text font-family="Calibri" x="-10" y="4">0</text><text font-family="Calibri" x="-10" y="-36">2</text><text font-family="Calibri" x="-10" y="-56">3</text><text font-family="Calibri" x="-10" y="-96">5</text><text font-family="Calibri" x="-10" y="-116">6</text><text font-family="Calibri" x="-10" y="-156">8</text></g></g>
+<rect x="191" y="194" width="87" height="40" fill="#fea950" fill-opacity=".68" stroke="#983b0b" stroke-width="1.2"/>
+<rect x="353" y="194" width="216" height="40" fill="none" stroke="#983b0b" stroke-dasharray="5 3"/>
+<text font-family="Calibri" x="36" y="386" font-size="12">Each space is 1 mm high. Point, or ask a partner to cut out the two strips below.</text>
+<text font-family="Calibri" x="36" y="425" font-size="13" font-weight="700" fill="#047464">3    KEEP THE HEIGHTS OR FOLLOW THE TOP?</text>
+<text font-family="Calibri" x="36" y="449" font-size="14">Put one strip at 6 to 8 on each stand. Slide the second strip down to the new top.</text>
+<text font-family="Calibri" x="36" y="473" font-size="14">Which pads does it reach now?</text><path d="M235 476H574" stroke="#557180"/>
+<text font-family="Calibri" x="36" y="514" font-size="13" font-weight="700" fill="#047464">4    CHECK IN DESIGN HISTORY</text>
+<text font-family="Calibri" x="36" y="538" font-size="14">Open HighOnly. Double-click Extrude3, change 8 to 5 and choose Try rebuild.</text>
+<text font-family="Calibri" x="36" y="561" font-size="14">Would you still use a band for just the right pad? Mark a smaller region on the drawing.</text>
+<text font-family="Calibri" x="36" y="589" font-size="14">My plan</text><path d="M96 592H574" stroke="#557180"/>
+<text font-family="Calibri" x="36" y="639" font-size="12" font-weight="700" fill="#047464">TWO STRIPS    /    THE REQUEST CROSSES THE FULL WIDTH</text>
+<g fill="#ffecd4" stroke="#7c401c" stroke-dasharray="4 3"><rect x="62" y="661" width="216" height="40"/><rect x="353" y="661" width="216" height="40"/></g>
+<g font-size="14" font-weight="700" text-anchor="middle"><text font-family="Calibri" x="170" y="686">2 mm</text><text font-family="Calibri" x="461" y="686">2 mm</text></g>
+<text font-family="Calibri" x="36" y="731" font-size="13">Now try BothPads. Its stripe starts at 3 and ends at 5. Will it fit after the same edit?</text>
+<text font-family="Calibri" x="36" y="752" font-size="11.5">A request can fit the new height and still need a layout review. Check paths in a slicer with an adult.</text>
+</g></svg>

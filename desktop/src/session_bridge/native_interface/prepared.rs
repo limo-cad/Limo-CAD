@@ -97,6 +97,22 @@ pub(crate) fn apply_prepared_scene(
     let (_, _, mut presentation, _) = native_viewport::interface_view_snapshot(world);
     if reset_selection {
         view::clear_selection(&mut presentation);
+    } else if !presentation.selected_body_ids.is_empty() {
+        presentation.selected_body_ids.retain(|id| {
+            model
+                .document
+                .scene
+                .bodies
+                .iter()
+                .any(|body| body.id.0 == *id)
+        });
+        if presentation.selected_body_ids.is_empty()
+            && presentation.selected_face_ids.is_empty()
+            && presentation.selected_edge_ids.is_empty()
+        {
+            presentation.selected_occurrence_id = None;
+            presentation.selected_surface_point = None;
+        }
     }
     use crate::native_viewport::ViewportMode;
     if model.document.active_sketch.is_some() {

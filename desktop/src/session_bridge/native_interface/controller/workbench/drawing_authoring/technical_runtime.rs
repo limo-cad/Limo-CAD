@@ -35,14 +35,30 @@ pub(super) fn synchronize(world: &World, state: &Workbench, e: &mut Editor) -> R
                 .ok_or("Drawing projection basis is missing")?
                 .direction;
             if tool.anchors() && repair::allows(e, repair::Kind::Anchor) {
-                for a in anchors::endpoints(view, projection, direction)? {
-                    targets.push(Target {
-                        view_id: view.id,
-                        reference: anchors::endpoint_ref(a, projection),
-                        paper: drawing_paper::paper_point(view, a.point, projection),
-                    });
-                    if targets.len() > 4096 {
-                        return Err("Too many annotation anchor targets on this sheet".to_owned());
+                if repair::wants_center(e) {
+                    let closed_only = repair::repairing_ordinate(e);
+                    for a in anchors::circles(view, projection, direction, closed_only)? {
+                        targets.push(Target {
+                            view_id: view.id,
+                            reference: anchors::circle_ref(a, projection),
+                            paper: drawing_paper::paper_point(view, a.center, projection),
+                        });
+                        if targets.len() > 4096 {
+                            return Err("Too many annotation center targets on this sheet".into());
+                        }
+                    }
+                } else {
+                    for a in anchors::endpoints(view, projection, direction)? {
+                        targets.push(Target {
+                            view_id: view.id,
+                            reference: anchors::endpoint_ref(a, projection),
+                            paper: drawing_paper::paper_point(view, a.point, projection),
+                        });
+                        if targets.len() > 4096 {
+                            return Err(
+                                "Too many annotation anchor targets on this sheet".to_owned()
+                            );
+                        }
                     }
                 }
             }

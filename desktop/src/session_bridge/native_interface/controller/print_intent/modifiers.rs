@@ -1,5 +1,6 @@
 //! Local manufacturing zones share the Print Settings draft and document fence.
 use super::*;
+pub(super) mod zone_geometry;
 use crate::native_forms::{DimensionKind, MeasurementInput};
 use crate::native_viewport::{ViewportLineLayer, ViewportPreview, ViewportTriangleLayer};
 #[cfg(test)]
@@ -350,12 +351,6 @@ pub(super) fn write(
                 json!({"modifier":modifier}),
             ))
         }
-        super::Command::Inherit => {
-            if state.modifier_original.is_none() {
-                return Err("Save the new modifier before resetting its requests".into());
-            }
-            Ok(("print_modifier_reset", json!({"id":draft.modifier.id})))
-        }
         super::Command::Modifier(Command::Delete) => {
             if state.dirty() {
                 return Err(
@@ -410,33 +405,61 @@ pub(super) fn synchronize_overlay(
     state: &mut State,
     owner: &DocumentContext,
 ) -> Result<(), String> {
-    if state.modifier_overlays.hidden {
-        return restore_overlay(world, state);
-    }
-    let mut zones: Vec<_> = state
-        .document
-        .as_ref()
-        .map(|d| {
-            d.modifiers
-                .iter()
-                .filter(|m| m.body_id.0 == state.body)
-                .cloned()
-                .collect()
-        })
-        .unwrap_or_default();
-    if state.modifier_scope {
-        if let Some(draft) = &state.modifier_draft {
-            if let Ok(value) = draft.value(&state.draft, state.units) {
-                zones.retain(|m| m.id != value.id);
-                zones.push(value);
+    let band = state.height_scope && !state.height_editor.profile;
+    let (zones, key) = if band {
+        let Some(heights::Band::Range {
+            start, end, plate, ..
+        }) = heights::question(state)
+        else {
+            return restore_overlay(world, state);
+        };
+        let model = native_viewport::interface_navigation_source(world).0[0];
+        let key = serde_json::to_string(&(
+            "band",
+            model,
+            state.body,
+            state.generation,
+            state.loaded_revision,
+            heights::layout(state),
+            start,
+            end,
+            plate,
+        ))
+        .map_err(|error| error.to_string())?;
+        (Vec::new(), key)
+    } else {
+        if state.modifier_overlays.hidden {
+            return restore_overlay(world, state);
+        }
+        let mut zones: Vec<_> = state
+            .document
+            .as_ref()
+            .map(|d| {
+                d.modifiers
+                    .iter()
+                    .filter(|m| m.body_id.0 == state.body)
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+        if state.modifier_scope {
+            if let Some(draft) = &state.modifier_draft {
+                // A broken draft must not silently show its saved pose.
+                zones.retain(|m| m.id != draft.modifier.id);
+                if state.errors.is_empty() && state.error.is_none() {
+                    if let Ok(value) = draft.value(&state.draft, state.units) {
+                        zones.push(value);
+                    }
+                }
             }
         }
-    }
-    if zones.is_empty() {
-        return restore_overlay(world, state);
-    }
-    let (_, camera) = native_viewport::interface_camera_snapshot(world);
-    let key=serde_json::to_string(&json!({"zones":zones,"stamp":native_viewport::interface_navigation_source(world).0,"camera":camera,"selected":state.modifier_selection,"draft":state.dirty()})).map_err(|e|e.to_string())?;
+        if zones.is_empty() {
+            return restore_overlay(world, state);
+        }
+        let (_, camera) = native_viewport::interface_camera_snapshot(world);
+        let key=serde_json::to_string(&json!({"zones":zones,"stamp":native_viewport::interface_navigation_source(world).0,"camera":camera,"selected":state.modifier_selection,"draft":state.dirty()})).map_err(|e|e.to_string())?;
+        (zones, key)
+    };
     if state.modifier_overlays.revision != Some(native_viewport::interface_preview_revision(world))
     {
         state.modifier_overlays.original = None;
@@ -452,6 +475,11 @@ pub(super) fn synchronize_overlay(
         .clone();
     let mut preview = original.as_ref().clone();
     let mut labels = vec![];
+    if band {
+        if let Some(surface) = heights::surface::overlay(world, state) {
+            preview.triangles.push(surface);
+        }
+    }
     for modifier in zones {
         let (vertices, edges) = primitive(&modifier.primitive);
         let local = Transform::from_translation(Vec3::from_array(
@@ -557,7 +585,12 @@ pub(super) fn paint_labels(world: &mut World, camera: Entity, state: &mut State)
             bounds.x as f32,
             ((bounds.x + bounds.width) as f32 - width).max(bounds.x as f32),
         );
-        let top = (y - 28.).max(bounds.y as f32);
+        // Keep the rim and the zone corners clear at enlarged UI scales.
+        let top = if y + 74. < (bounds.y + bounds.height) as f32 {
+            y + 48.
+        } else {
+            (y - 68.).max(bounds.y as f32)
+        };
         {
             let fill = native_viewport::ui::theme(world).panel.with_alpha(0.9);
             workbench::card(
@@ -685,6 +718,8 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
                 &format!("Modifier local offset {axis}"),
                 Field::Translation(i),
             ));
+        }
+        for (i, axis) in ["X", "Y", "Z"].into_iter().enumerate() {
             rows.push(field(
                 &format!("Modifier local rotation {axis}"),
                 Field::Rotation(i),
@@ -700,19 +735,13 @@ pub(super) fn rows(state: &State) -> Vec<Row> {
         "Local modifier coordinates".into(),
         None,
         None,
-        Some(
-            "Centered shapes in source-body coordinates; every occurrence inherits the zone."
-                .into(),
-        ),
+        Some("Center in part axes. All copies share it.".into()),
     ));
     rows.push((
         "Local modifier preview meaning".into(),
         None,
         None,
-        Some(
-            "Requested translucent zones. Bambu preview checks actual material intersections."
-                .into(),
-        ),
+        Some("Check the affected layers in the slicer.".into()),
     ));
     rows
 }
@@ -730,6 +759,53 @@ pub(super) fn disabled(
     ) && (state.modifier_original.is_none() || state.dirty())
         || matches!(field, Some(super::Field::Modifier(Field::Saved))) && state.dirty()
 }
+
+pub(super) fn enabled(state: &State) -> Option<bool> {
+    Some(state.modifier_draft.as_ref()?.modifier.enabled)
+}
+pub(super) fn base(state: &State) -> Option<&Value> {
+    state.loaded_revision?;
+    state.effective["parts"]
+        .as_array()?
+        .iter()
+        .find(|part| part["body_id"] == state.body && part["binding"] == "live")
+}
+
+pub(super) fn handoff(state: &State) -> &'static str {
+    use limo_cad_core::{
+        configured_print_fields, print_setting_capabilities, PrintIntentScopeDto,
+        PrintIntentTargetDto,
+    };
+    let Some(zone) = &state.modifier_draft else {
+        return "Choose a zone to compare.";
+    };
+    if !zone.modifier.enabled {
+        return "Zone off · no local request sent.";
+    }
+    if !state.errors.is_empty() || state.error.is_some() {
+        return "Fix the draft before comparing.";
+    }
+    let fields = configured_print_fields(&state.draft);
+    if fields.is_empty() {
+        return "All fields inherit · no local request.";
+    }
+    let target =
+        serde_json::from_value(json!(state.target)).unwrap_or(PrintIntentTargetDto::Portable);
+    let caps = print_setting_capabilities(target, PrintIntentScopeDto::Modifier);
+    if caps
+        .iter()
+        .any(|c| !c.supported && fields.contains(&c.field))
+    {
+        if target == PrintIntentTargetDto::Portable {
+            "Portable 3MF skips zones."
+        } else {
+            "Zone transfer unverified here."
+        }
+    } else {
+        "Use a saved template. Check paths."
+    }
+}
+
 pub(super) fn report_rows(state: &State, rows: &mut Vec<Row>) {
     let Some(report) = state.effective["modifiers"].as_array().and_then(|ms| {
         ms.iter()

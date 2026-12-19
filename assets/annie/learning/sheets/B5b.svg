@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5b · Where did the axle stop?</title>
+<desc>Three guides have the same round entrance. Can an axle get out? Point to the first place you would check. Repair one guide without widening it.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B5b</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE’S WORKSHOP   /   DESIGN HISTORY</text>
+<text x="511" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="92" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Where did the axle stop?</text>
+<text x="37" y="119" font-size="16" textLength="535">Each guide has a bottom opening 8.3 mm across. Is that enough?</text>
+<rect x="36" y="136" width="540" height="58" rx="6" fill="#E4F2EF"/>
+<text x="48" y="159" font-size="15" font-weight="700" textLength="513">The order calls for an 8 mm thick guide. An 8 mm axle must get through.</text>
+<text x="48" y="180" font-size="14" textLength="501">Leave 0.15 mm each side when centred. Trace the path with your finger.</text>
+<text x="36" y="222" font-size="17" font-weight="700">1   Same start, different block</text>
+<text x="36" y="244" font-size="14" textLength="532">Look from the side. The cut starts at the dashed line and travels down.</text>
+<g stroke="#183F51" stroke-width="1.6">
+<path d="M52 300h86.8v64H52z M205.2 300H292v64h-86.8z" fill="#BDD9DC"/>
+<path d="M326 300h86.8v64H326z M479.2 300H566v64h-86.8z" fill="#BDD9DC"/>
+<path d="M326 300v-20h240v20" fill="none"/>
+<path d="M43 300H301 M317 300H575" stroke="#046457" stroke-dasharray="4 3" stroke-width="2.4"/>
+<path d="M172 302v45 M446 302v45" stroke-width="3" stroke="#046457"/>
+<path d="M165 342l7 12 7-12z M439 342l7 12 7-12z" fill="#046457" stroke="none"/>
+</g>
+<text x="52" y="272" font-size="14" font-weight="700">Before   ·   8 mm thick</text>
+<text x="326" y="272" font-size="14" font-weight="700">After   ·   10.5 mm thick</text>
+<text x="388" y="294" font-size="12" font-weight="700">New material</text>
+<text x="36" y="389" font-size="14" textLength="538">Shade the material that stays above the start. Would a wider cut reach it?</text>
+<text x="36" y="428" font-size="17" font-weight="700">2   Which guide would you send?</text>
+<text x="36" y="450" font-size="14" textLength="527">Try each copy from Bottom. Check the far side and measure the thickness.</text>
+<rect x="36" y="466" width="540" height="29" fill="#E4F2EF"/>
+<g font-size="13" font-weight="700">
+<text x="46" y="485">GUIDE</text><text x="120" y="485">WAY OUT?</text><text x="254" y="485">THICKNESS</text><text x="390" y="485">SEND OR REPAIR?</text>
+<text x="58" y="521">A</text><text x="58" y="558">B</text><text x="58" y="595">C</text>
+</g>
+<path d="M36 532H576 M36 569H576 M36 606H576 M105 466V606 M238 466V606 M373 466V606" fill="none" stroke="#739397"/>
+<text x="36" y="639" font-size="17" font-weight="700">3   Change one thing</text>
+<text x="36" y="662" font-size="14" textLength="533">On a copy, trace Hole1 back to its inputs. Sketch a fix or name one step.</text>
+<path d="M36 697H576" stroke="#739397"/>
+<text x="36" y="718" font-size="14" textLength="529">What stayed the same? Show me how you know the axle has a way out.</text>
+<path d="M36 751H576" stroke="#739397"/>
+</g></svg>

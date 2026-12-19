@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B2e · Keep the post still</title>
+<desc>A fixed bench scale from X 10 to 20 has a post at 15. The separate face ruler from U minus three to plus five slides along it. Four small intervals make one model millimeter.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+  <text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B2e</text>
+  <text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   DESIGN CHOICES</text>
+  <text x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+  <text x="36" y="92" font-family="Corbel, sans-serif" font-size="31" font-weight="700">Keep the post still</text>
+  <text x="36" y="119" font-size="15" textLength="536">The plate moved left to clear a block. Now its hole misses the post.</text>
+  <rect x="36" y="137" width="540" height="53" rx="7" fill="#E4F2EF"/>
+  <text x="50" y="158" font-size="15" font-weight="700">Keep the plate here. Where should its hole go?</text>
+  <text x="50" y="178" font-size="13" textLength="500">Use the paper strip. Imagine a fresh plate with no hole yet. No tools needed.</text>
+  <g font-size="11" font-weight="700" fill="#047464">
+    <text x="38" y="216">FIXED BENCH   /   X</text>
+    <text x="316" y="216" fill="#984016">POST</text>
+    <text x="393" y="216">4 SMALL STEPS = 1 mm</text>
+  </g>
+  <path d="M298 212V237M298 259V275" stroke="#984016" stroke-width="1.6"/>
+  <circle cx="298" cy="229" r="5.5" fill="#984016"/>
+  <path d="M98 276H498M98 276v-17M108 276v-7M118 276v-11M128 276v-7M138 276v-17M148 276v-7M158 276v-11M168 276v-7M178 276v-17M188 276v-7M198 276v-11M208 276v-7M218 276v-17M228 276v-7M238 276v-11M248 276v-7M258 276v-17M268 276v-7M278 276v-11M288 276v-7M298 276v-17M308 276v-7M318 276v-11M328 276v-7M338 276v-17M348 276v-7M358 276v-11M368 276v-7M378 276v-17M388 276v-7M398 276v-11M408 276v-7M418 276v-17M428 276v-7M438 276v-11M448 276v-7M458 276v-17M468 276v-7M478 276v-11M488 276v-7M498 276v-17" stroke="#182F3D" stroke-width="1.15" fill="none"/>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="98" y="253">10</text>
+    <text x="138" y="253">11</text>
+    <text x="178" y="253">12</text>
+    <text x="218" y="253">13</text>
+    <text x="258" y="253">14</text>
+    <text x="298" y="253">15</text>
+    <text x="338" y="253">16</text>
+    <text x="378" y="253">17</text>
+    <text x="418" y="253">18</text>
+    <text x="458" y="253">19</text>
+    <text x="498" y="253">20</text>
+  </g>
+  <rect x="52" y="278" width="466" height="75" rx="3" fill="#F5F8F8" stroke="#7D9299" stroke-dasharray="4 4"/>
+  <text x="276" y="315" font-size="12" text-anchor="middle" fill="#415D67">Place the strip here, ticks facing up.</text>
+  <path d="M298 356v10H188m6-5-6 5 6 5M188 356v7" stroke="#047464" stroke-width="1.5" fill="none"/>
+  <text x="312" y="370" font-size="12" font-weight="700" fill="#047464">The slide   /   11 small steps left</text>
+  <g font-size="14">
+    <text x="36" y="407" font-weight="700">1</text>
+    <text x="59" y="407" textLength="508">Line up 0 on the strip with 15. Keep a finger on the post.</text>
+    <text x="36" y="434" font-weight="700">2</text>
+    <text x="59" y="434" textLength="508">Slide the strip left 11 small steps. Where is 0 now? Keep it there.</text>
+    <text x="36" y="461" font-weight="700">3</text>
+    <text x="59" y="461" textLength="508">Mark the strip under the post. What number is it on the moving ruler?</text>
+  </g>
+  <text x="36" y="493" font-size="13">My U</text><text x="209" y="493" font-size="13">Hole X after the slide</text>
+  <path d="M88 495H180M405 495H576" stroke="#657D86"/>
+  <rect x="36" y="516" width="540" height="71" rx="7" fill="#EDF2F5"/>
+  <text x="50" y="538" font-size="12" font-weight="700">ANOTHER BENCH   /   THE PLATE STAYS PUT</text>
+  <text x="50" y="559" font-size="13" textLength="508">Post at 14. Mark a new hole. Try it on a fresh ShiftedPlate.</text>
+  <text x="50" y="578" font-size="12">My prediction</text><path d="M148 579H287M415 579H552" stroke="#657D86"/>
+  <text x="313" y="578" font-size="12">My check</text>
+  <text x="36" y="613" fill="#047464" font-size="12" font-weight="700">SLIDING FACE   /   U</text>
+  <text x="216" y="613" font-size="12">Trace it or ask an adult to cut it out.</text>
+  <rect x="133" y="632" width="346" height="74" fill="#E4F2EF" stroke="#182F3D" stroke-width="1.2"/>
+  <path d="M146 632v17M156 632v7M166 632v11M176 632v7M186 632v17M196 632v7M206 632v11M216 632v7M226 632v17M236 632v7M246 632v11M256 632v7M266 632v17M276 632v7M286 632v11M296 632v7M306 632v17M316 632v7M326 632v11M336 632v7M346 632v17M356 632v7M366 632v11M376 632v7M386 632v17M396 632v7M406 632v11M416 632v7M426 632v17M436 632v7M446 632v11M456 632v7M466 632v17" stroke="#182F3D" stroke-width="1.15" fill="none"/>
+  <g text-anchor="middle" font-size="13" font-weight="700">
+    <text x="146" y="667">−3</text>
+    <text x="186" y="667">−2</text>
+    <text x="226" y="667">−1</text>
+    <text x="266" y="667">0</text>
+    <text x="306" y="667">1</text>
+    <text x="346" y="667">2</text>
+    <text x="386" y="667">3</text>
+    <text x="426" y="667">4</text>
+    <text x="466" y="667">5</text>
+    <text x="306" y="691" font-size="11" fill="#047464">U    /    ON THE PLATE</text>
+  </g>
+  <text x="36" y="754" font-size="11" fill="#425563">Enlarged model   /   In this part U runs in the same direction as X.</text>
+  <path d="M504 750H576" stroke="#182F3D" stroke-width="3"/>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3c · Can we mix the boxes?</title>
+<desc>Two holes. Two pins. Find a way to pack two working sets. Will a spare pin from either set always work in the other one?</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="white">C3c</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700" textLength="222" lengthAdjust="spacingAndGlyphs">ANNIE’S WORKSHOP   /   SPARE PARTS</text>
+<text x="513" y="47" font-size="12" font-weight="700" textLength="60" lengthAdjust="spacingAndGlyphs">LIMO CAD</text>
+<text x="36" y="92" font-family="Corbel, sans-serif" font-size="33" font-weight="700" textLength="371" lengthAdjust="spacingAndGlyphs">Can we mix the boxes?</text>
+<text x="37" y="121" font-size="16" textLength="507" lengthAdjust="spacingAndGlyphs">A friend needs two guides. Can you match each hole to one pin?</text>
+<rect x="36" y="138" width="540" height="70" rx="6" fill="#E4F2EF"/>
+<text x="49" y="160" font-size="15" font-weight="700" textLength="313" lengthAdjust="spacingAndGlyphs">Leave 2, 3 or 4 little boxes of room across.</text>
+<text x="49" y="181" font-size="14" textLength="462" lengthAdjust="spacingAndGlyphs">Point, or have an adult cut on the dashes. Put a pin strip below a hole.</text>
+<text x="49" y="199" font-size="14" textLength="418" lengthAdjust="spacingAndGlyphs">Line up the dots on the left. Count extra hole boxes on the right.</text>
+<text x="36" y="231" font-size="12" font-weight="700" fill="#465F6B" textLength="288" lengthAdjust="spacingAndGlyphs">PRETEND MEASUREMENTS   /   ENLARGED</text>
+<text x="419" y="231" font-size="13" font-weight="700" textLength="140" lengthAdjust="spacingAndGlyphs">One box is 0.10 mm</text>
+<rect x="36" y="242" width="540" height="292" fill="none" stroke="#527384" stroke-dasharray="4 4"/>
+<path d="M36 315H576M36 388H576M36 461H576" fill="none" stroke="#527384" stroke-dasharray="4 4"/>
+<g font-size="16" font-weight="700">
+<rect x="66" y="261" width="465" height="35" fill="#E0F1EE" stroke="#047464" stroke-width="1.5"/>
+<circle cx="66" cy="278.5" r="5"/><text x="86" y="284">HOLE   A</text><text x="275" y="284">6.20 mm</text>
+<path d="M471 261v35M478.5 261v35M486 261v35M493.5 261v35M501 261v35M508.5 261v35M516 261v35M523.5 261v35" stroke="#047464"/>
+<rect x="66" y="334" width="480" height="35" fill="#E0F1EE" stroke="#047464" stroke-width="1.5"/>
+<circle cx="66" cy="351.5" r="5"/><text x="86" y="357">HOLE   B</text><text x="275" y="357">6.40 mm</text>
+<path d="M471 334v35M478.5 334v35M486 334v35M493.5 334v35M501 334v35M508.5 334v35M516 334v35M523.5 334v35M531 334v35M538.5 334v35" stroke="#047464"/>
+<rect x="66" y="407" width="457.5" height="35" fill="#FBEBDC" stroke="#A94419" stroke-width="1.5"/>
+<circle cx="66" cy="424.5" r="5"/><text x="86" y="430">PIN   X</text><text x="275" y="430">6.10 mm</text>
+<path d="M471 407v35M478.5 407v35M486 407v35M493.5 407v35M501 407v35M508.5 407v35M516 407v35" stroke="#A94419"/>
+<rect x="66" y="480" width="442.5" height="35" fill="#FBEBDC" stroke="#A94419" stroke-width="1.5"/>
+<circle cx="66" cy="497.5" r="5"/><text x="86" y="503">PIN   Y</text><text x="275" y="503">5.90 mm</text>
+<path d="M471 480v35M478.5 480v35M486 480v35M493.5 480v35M501 480v35" stroke="#A94419"/>
+</g>
+<text x="37" y="569" font-size="18" font-weight="700" textLength="318" lengthAdjust="spacingAndGlyphs">1   Pack two sets. Use each pin once.</text>
+<text x="37" y="601" font-size="16">Hole A gets</text><text x="305" y="601" font-size="16">Hole B gets</text>
+<path d="M157 604H269M425 604H554" stroke="#527384"/>
+<text x="37" y="641" font-size="18" font-weight="700" textLength="474" lengthAdjust="spacingAndGlyphs">2   Swap the pins. Can we send either pin as a spare?</text>
+<text x="37" y="667" font-size="15" textLength="464" lengthAdjust="spacingAndGlyphs">Point to a pair that convinced you. What could you promise instead?</text>
+<path d="M37 697H575" stroke="#527384"/>
+<text x="37" y="728" font-size="14" font-weight="700" fill="#075E56" textLength="461" lengthAdjust="spacingAndGlyphs">In CAD   /   SlimPlate → Measure → Pin gap. Try 6, 0.10 and 0.10 mm.</text>
+<text x="37" y="749" font-size="14" textLength="414" lengthAdjust="spacingAndGlyphs">Which two pairings did the tightest and loosest numbers describe?</text>
+</g>
+</svg>

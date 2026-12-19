@@ -6,6 +6,11 @@ use std::sync::{
     Arc, Mutex,
 };
 
+pub(super) const MISSED_HOLE: &str =
+    "No material removed. Check U and V from the plane zero, or reverse the cut.";
+pub(super) const EMPTY_HOLE: &str =
+    "This hole leaves no faces on its body. Reduce the diameter or change the depth.";
+
 pub(crate) struct Stage {
     pub(super) engine: AppState,
     source: limo_cad_project_file::ProjectSnapshot,
@@ -27,7 +32,21 @@ impl Stage {
                 .map(|index| (index, features.rollback_index))
                 .ok_or("The feature no longer exists")
         })?;
-        let source = engine.project_snapshot()?;
+        Self::for_edit(
+            engine.project_snapshot()?,
+            receipt,
+            id,
+            input_index,
+            restore_index,
+        )
+    }
+    fn for_edit(
+        source: limo_cad_project_file::ProjectSnapshot,
+        receipt: &DocumentReceipt,
+        id: u64,
+        input_index: usize,
+        restore_index: usize,
+    ) -> Result<Self, String> {
         let stage = Self {
             engine: AppState::new(),
             source,
@@ -46,6 +65,35 @@ impl Stage {
         stage.reset()?;
         Ok(stage)
     }
+    pub(super) fn rehearse(
+        &self,
+        operation: &str,
+        args: &Value,
+    ) -> Result<(AppState, bool, usize), String> {
+        if args["feature_id"].as_u64() != Some(self.feature_id)
+            || self.input_index >= self.restore_index
+        {
+            return Err("Pick a completed feature in Design History.".into());
+        }
+        let copy = Self::for_edit(
+            self.source.clone(),
+            &self.receipt,
+            self.feature_id,
+            self.input_index,
+            self.restore_index,
+        )?;
+        copy.prepare_commit(operation, args)?;
+        let solution: limo_cad_sketch::AssemblySolutionDto = serde_json::from_value(
+            parse_engine_envelope(copy.engine.engine_call("assembly_solution", ""))?,
+        )
+        .map_err(|e| e.to_string())?;
+        Ok((
+            copy.engine,
+            solution.solved,
+            self.restore_index - self.input_index - 1,
+        ))
+    }
+
     fn new_split(engine: &AppState, receipt: DocumentReceipt) -> Result<Self, String> {
         let live_errors = engine.solid_scene_snapshot().errors.clone();
         let source = engine.project_snapshot()?;
@@ -95,6 +143,39 @@ impl Stage {
         self.usable.store(true, Ordering::Release);
         Ok(())
     }
+    // Inspect the selected target at the input cursor. Comparing with the
+    // old finished part would reject intentional moves of the same cutter.
+    fn cut_input(&self, args: &Value) -> Option<(BodyId, usize, f64)> {
+        let id = BodyId(args["hole"]["body_id"].as_u64()?);
+        let enabled = self.engine.with_document(|doc| {
+            doc.features()
+                .features
+                .get(self.input_index)
+                .is_some_and(|f| f.id.0 == self.feature_id && !f.suppressed)
+        });
+        if !enabled || self.input_index >= self.restore_index {
+            return None;
+        }
+        let (faces, volume) = self.cut_measure(id)?;
+        Some((id, faces, volume))
+    }
+
+    fn cut_measure(&self, id: BodyId) -> Option<(usize, f64)> {
+        let frame = model_snapshot(&self.engine);
+        let target = frame.document.scene.bodies.iter().find(|b| b.id == id)?;
+        // Even a single placed part requires its occurrence in Measure.
+        // A rigid placement leaves volume invariant.
+        let occurrence = frame
+            .instance_body_poses
+            .iter()
+            .find(|p| p.visible && p.body_id == id)
+            .map(|p| p.occurrence_id.0);
+        Some((
+            target.faces.len(),
+            trial::body_volume(&self.engine, id, occurrence)?,
+        ))
+    }
+
     pub(super) fn prepare_commit(
         &self,
         operation: &str,
@@ -104,17 +185,41 @@ impl Stage {
             return Err("Reopen the feature: its prepared model is no longer available".into());
         }
         let result = (|| {
+            let input = if operation == "solid_edit_hole" {
+                self.cut_input(arguments)
+            } else {
+                None
+            };
             let prior_errors = self.engine.solid_scene_snapshot().errors.clone();
             let result =
                 super::super::super::dispatch_inbox_on_engine(&self.engine, operation, arguments)?;
-            let result =
-                if self.create_split {
-                    result
+            let at = |index| {
+                parse_engine_envelope(
+                    self.engine
+                        .solid_set_rollback(&json!({"rollback_index":index}).to_string()),
+                )
+            };
+            let result = if let Some((id, faces, volume)) = input {
+                // Check this step alone, before a later feature can mask it.
+                let cut = at(self.input_index + 1)?;
+                let scene = self.engine.solid_scene_snapshot();
+                if scene.errors.is_empty()
+                    && self.cut_measure(id).is_some_and(|(n, after)| {
+                        n == faces && (volume - after).abs() <= 64. * f64::EPSILON * volume
+                    })
+                {
+                    return Err(MISSED_HOLE.into());
+                }
+                if self.restore_index == self.input_index + 1 {
+                    cut
                 } else {
-                    parse_engine_envelope(self.engine.solid_set_rollback(
-                        &json!({"rollback_index":self.restore_index}).to_string(),
-                    ))?
-                };
+                    at(self.restore_index)?
+                }
+            } else if self.create_split {
+                result
+            } else {
+                at(self.restore_index)?
+            };
             let scene = self.engine.solid_scene_snapshot();
             let errors: Vec<_> = scene
                 .errors
@@ -132,6 +237,17 @@ impl Stage {
                 } else {
                     format!("The edited feature could not rebuild: {messages}")
                 });
+            }
+            // The Boolean can succeed with an empty compound. A hole in an
+            // existing solid must leave some part of its target to work on.
+            if operation == "solid_edit_hole"
+                && scene.bodies.iter().any(|body| {
+                    Some(body.id.0) == arguments["hole"]["body_id"].as_u64()
+                        && body.faces.is_empty()
+                        && body.mesh.positions.is_empty()
+                })
+            {
+                return Err(EMPTY_HOLE.into());
             }
             Ok(result)
         })();
@@ -358,6 +474,8 @@ fn install(
     world: &mut World,
     state: &mut NativeFeature,
     prepared: Prepared,
+    post_goal: Option<super::super::controller::measure::PostGoal>,
+    hole_goal: Option<super::super::controller::measure::HoleGoal>,
 ) -> Result<Value, String> {
     if state.editor.is_some() {
         return Err("Finish or cancel the open feature first".into());
@@ -395,6 +513,12 @@ fn install(
     );
     let mut editor = Editor {
         id,
+        post_goal,
+        hole_goal,
+        mass_limit: super::super::controller::body_appearance::trial_limit(
+            world,
+            &prepared.snapshot.receipt,
+        ),
         form: prepared.form,
         snapshot: prepared.snapshot,
         previous_preview: native_viewport::interface_preview_snapshot(world),
@@ -406,6 +530,7 @@ fn install(
         choice_field: None,
         stage: Some(prepared.stage),
         original_view: Some(prepared.original),
+        trial: None,
         hovered_edge: None,
         hovered_face: None,
         hovered_body: None,
@@ -454,6 +579,9 @@ pub(super) fn begin(
         validate()?;
         Ok(receipt)
     })?;
+    // History closes its trace as soon as the async edit is accepted.
+    let post_goal = super::super::controller::measure::post_goal(world, &receipt);
+    let hole_goal = super::super::controller::measure::hole_goal(world, &receipt, id);
     {
         use super::super::controller::worker;
         if worker::available(world) {
@@ -501,7 +629,7 @@ pub(super) fn begin(
                                 return Err("The design changed before the editor opened".into());
                             }
                             crate::native_editor::support::cancel(world, &receipt.owner)?;
-                            install(world, &mut state, prepared)
+                            install(world, &mut state, prepared, post_goal, hole_goal)
                         },
                     );
                     world.insert_resource(state);
@@ -514,7 +642,13 @@ pub(super) fn begin(
         if current != receipt {
             return Err("The design changed before the editor opened".into());
         }
-        install(world, state, prepare(engine, current, kind, id)?)
+        install(
+            world,
+            state,
+            prepare(engine, current, kind, id)?,
+            post_goal,
+            hole_goal,
+        )
     })
 }
 

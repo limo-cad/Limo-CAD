@@ -167,6 +167,8 @@ pub(crate) fn enqueue_operation(
         + 'static,
 ) -> Result<Value, String> {
     let label = operation.clone();
+    let note_operation = operation.clone();
+    let note_owner = owner.clone();
     enqueue_transaction(
         world,
         label,
@@ -180,7 +182,23 @@ pub(crate) fn enqueue_operation(
                 || guard.validate(),
             )
         },
-        complete,
+        move |world, services, result| {
+            if result.is_err()
+                && services
+                    .bridge
+                    .native_document_receipt(&services.engine, &note_owner)
+                    .is_ok_and(|receipt| receipt.revision == revision)
+            {
+                super::annie::record_rejection(
+                    world,
+                    &note_owner,
+                    revision,
+                    &note_operation,
+                    result.as_ref().err().map(String::as_str),
+                );
+            }
+            complete(world, services, result)
+        },
     )
 }
 
@@ -394,13 +412,24 @@ pub(crate) fn enqueue_prepared_query<P: Send + 'static>(
     )
 }
 
+pub(crate) enum InterferenceInput {
+    Applied(Value),
+    JointDraft(Value),
+    PlacedPair([limo_cad_core::BodyId; 2]),
+}
+impl From<Value> for InterferenceInput {
+    fn from(value: Value) -> Self {
+        Self::Applied(value)
+    }
+}
+
 /// Static interference and report preparation own detached shapes after the single
 /// original admission. The opaque native proof survives until UI adoption.
 pub(crate) fn enqueue_interference_review<P: Send + 'static>(
     world: &mut World,
     owner: DocumentContext,
     revision: u64,
-    arguments: Value,
+    arguments: impl Into<InterferenceInput>,
     prepare: impl FnOnce(
             limo_cad_native_engine::FinishedInterferenceReview,
         ) -> Result<(limo_cad_native_engine::FinishedInterferenceReview, P), String>
@@ -414,6 +443,7 @@ pub(crate) fn enqueue_interference_review<P: Send + 'static>(
         + Send
         + 'static,
 ) -> Result<Value, String> {
+    let arguments = arguments.into();
     let (output, prepared) = mpsc::sync_channel(1);
     enqueue(
         world,
@@ -427,9 +457,17 @@ pub(crate) fn enqueue_interference_review<P: Send + 'static>(
                         return Err("The model changed before the preview could run".into());
                     }
                     guard.validate()?;
-                    services
-                        .engine
-                        .prepare_interference_review(&arguments.to_string())
+                    match arguments {
+                        InterferenceInput::Applied(args) => services
+                            .engine
+                            .prepare_interference_review(&args.to_string()),
+                        InterferenceInput::PlacedPair(bodies) => {
+                            services.engine.prepare_placed_pair_review(bodies)
+                        }
+                        InterferenceInput::JointDraft(args) => {
+                            services.engine.prepare_joint_gap_review(args)
+                        }
+                    }
                 },
             )?;
             let data = prepare(snapshot.inspect()?)?;

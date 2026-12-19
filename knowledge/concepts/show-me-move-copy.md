@@ -16,3 +16,12 @@ related_recipes: show-me-move-copy
 3. Set X translation to 56 mm and rotate 90° about Z around pivot X16/Y20/Z0.
 
 4. Apply Move/Copy. The original stays in place and the turned copy remains a separate body.
+
+Try this if you get stuck
+If the original disappeared, check Copy. If it swung wide, find the pivot before changing the angle.
+
+Try a change
+Would rotating around the opposite corner place the copy in the same spot?
+
+Compare your reasoning
+A different pivot changes the path of the same corner. With the same 90° turn and translation the copy lands elsewhere.

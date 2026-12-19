@@ -30,6 +30,27 @@ pub fn midpoint(a: P, b: P) -> P {
 pub fn normal(a: P) -> P {
     [-a[1], a[0]]
 }
+/// The saved angle is in sheet coordinates, with positive Y down.
+/// Offset is extra paper distance beyond the projected circular edge.
+pub struct RadialLeader {
+    pub edge: P,
+    pub shoulder: P,
+    pub baseline: P,
+    pub align: f64,
+}
+pub fn radial_leader(center: P, paper_radius: f64, degrees: f64, offset: f64) -> RadialLeader {
+    let (s, c) = degrees.to_radians().sin_cos();
+    let dir = [c, s];
+    let shoulder = add(center, scale(dir, paper_radius + offset));
+    let align = if c >= 0. { 1. } else { -1. };
+    RadialLeader {
+        edge: add(center, scale(dir, paper_radius)),
+        shoulder,
+        baseline: add(shoulder, [2. * align, -1.]),
+        align,
+    }
+}
+
 pub fn arc(center: P, radius: f64, start: f64, sweep: f64) -> Vec<P> {
     let count = ((sweep.abs() * radius.max(1.) / 0.4).ceil() as usize).clamp(8, 512);
     (0..=count)

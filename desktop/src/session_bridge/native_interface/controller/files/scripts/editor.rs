@@ -4,6 +4,11 @@ use crate::native_viewport::interface_shell::fields;
 use limo_cad_interface::Field;
 
 pub(super) enum Change {
+    Syntax {
+        generation: u64,
+        offset: usize,
+        tip: String,
+    },
     Validated {
         generation: u64,
         loaded: Loaded,
@@ -109,7 +114,9 @@ pub(crate) fn edit_source(world: &mut World, input: &ControlInput) -> Result<Val
             state.advance()?;
             state.source = source.clone();
             state.validated = false;
-            state.status = Some("Source changed; Validate before Run. Edits are not saved.".into());
+            state.status = Some(
+                "Validate source to check the draft and includes. Nothing saved or run.".into(),
+            );
         }
     }
     clear_limit(world);
@@ -179,10 +186,16 @@ pub(crate) fn validate(world: &mut World, handle: &NativeInterfaceHandle) -> Res
         world,
         handle,
         "Validating source and includes; no commands have run",
-        move || {
-            artifact
-                .inspect(path, &source)
-                .map(|loaded| Change::Validated { generation, loaded })
+        move || match artifact.inspect(path, &source) {
+            Ok(loaded) => Ok(Change::Validated { generation, loaded }),
+            Err(error) => match limo_cad_mcp::authored_syntax_error(&source) {
+                Some((offset, tip)) => Ok(Change::Syntax {
+                    generation,
+                    offset,
+                    tip,
+                }),
+                None => Err(error),
+            },
         },
     )
 }
@@ -308,6 +321,17 @@ pub(crate) fn save(
 
 fn apply(state: &mut State, change: Change) -> Result<(), String> {
     match change {
+        Change::Syntax {
+            generation,
+            offset,
+            tip,
+        } => {
+            if generation != state.generation {
+                return Err("The source changed. Validate again.".into());
+            }
+            state.status = Some(tip);
+            state.problem_offset = Some(offset);
+        }
         Change::Validated { generation, loaded } => {
             if generation != state.generation
                 || loaded.authored() != state.source
@@ -324,8 +348,8 @@ fn apply(state: &mut State, change: Change) -> Result<(), String> {
             state.status = Some(if state.loaded.as_ref().unwrap().artifact.is_project() {
                 "Replay source is valid. Run uses this source and the retained project baseline; validation does not save edits."
             } else if state.dirty() {
-                "Valid script; edits are unsaved. Run uses this validated source and include snapshot."
-            } else { "Valid script; Run uses this validated source and include snapshot." }.into());
+                "Valid script. Unsaved edits. Run uses these steps and includes. Geometry is still untested."
+            } else { "Valid script. Run uses these steps and includes. Geometry is still untested." }.into());
         }
         Change::Saved {
             generation,

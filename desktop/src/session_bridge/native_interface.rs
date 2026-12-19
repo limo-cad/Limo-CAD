@@ -154,7 +154,12 @@ pub(super) fn prepare_edit_history(
             | "recall_named_view"
             | "clear_named_view"
     );
-    if !snapshot_edit && !presentation {
+    let sketch_entry = operation == "sketch_edit";
+    let continue_edit = operation.starts_with("sketch_")
+        && operation != "sketch_begin"
+        && project.native_history.editing_sketch();
+    let replay = operation == "solid_recompute";
+    if !snapshot_edit && !presentation && !sketch_entry && !continue_edit && !replay {
         return Ok(None);
     }
     let before = super::native_history::HistoryState {
@@ -166,12 +171,33 @@ pub(super) fn prepare_edit_history(
         context: owner.clone(),
         engine_revision: next_revision,
     };
-    if presentation {
+    if sketch_entry || continue_edit || replay {
+        history.advance(&before, after)?;
+        if sketch_entry {
+            history.begin_sketch_edit(engine.project_snapshot()?);
+        }
+    } else if presentation {
         history.advance_visibility(&before, after)?;
     } else {
         history.record_edit(&before, engine.project_snapshot()?, after)?;
     }
     Ok(Some(history))
+}
+
+// Called only after the editor or attached command succeeded. Saving a
+// pre-edit snapshot must never turn a failed command into an Undo step.
+pub(super) fn commit_edit_history(
+    project: &mut ProjectPublisher,
+    engine: &AppState,
+    operation: &str,
+    prepared: Option<super::native_history::SolidHistory>,
+) {
+    if let Some(mut history) = prepared {
+        if operation == "sketch_finish" && history.editing_sketch() {
+            history.finish_sketch_edit(engine.project_snapshot().ok().as_ref());
+        }
+        project.native_history = history;
+    }
 }
 
 pub(super) fn is_print_intent_edit(operation: &str) -> bool {
@@ -433,9 +459,7 @@ impl SessionBridgeState {
                     "Native interface could not publish engine revision; publication will retry"
                 );
             }
-            if let Some(history) = edit_history {
-                publisher.active_mut().native_history = history;
-            }
+            commit_edit_history(publisher.active_mut(), engine, operation, edit_history);
             value
         };
         let project = publisher.active_mut();
@@ -455,6 +479,7 @@ impl SessionBridgeState {
 pub(crate) enum NativeCommand {
     Sketch(crate::native_editor::EditorCommand),
     File(controller::files::FileCommand),
+    Annie(controller::annie::Command),
     Browser(controller::browser::BrowserCommand),
     Assembly(controller::assembly::Command),
     History(controller::history::HistoryCommand),
@@ -741,6 +766,9 @@ pub(crate) fn reduce_action(
             );
         }
     }
+    if let NativeCommand::Annie(command) = &binding.command {
+        return controller::annie::reduce(world, handle, engine, bridge, action, *command);
+    }
     if let NativeCommand::File(command) = &binding.command {
         return controller::files::reduce(world, handle, engine, bridge, action, command);
     }
@@ -984,6 +1012,16 @@ pub(crate) fn finish_mutation(
     operation: &str,
     result: NativeMutationResult,
 ) -> Value {
+    controller::annie_cloud::record_operation(
+        world,
+        &result.context,
+        result.engine_revision,
+        if operation == "inbox" {
+            result.value["name"].as_str().unwrap_or(operation)
+        } else {
+            operation
+        },
+    );
     let prepared = world
         .remove_resource::<PreparedNativePresentation>()
         .filter(|prepared| {

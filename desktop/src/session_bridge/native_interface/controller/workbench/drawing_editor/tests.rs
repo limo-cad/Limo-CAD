@@ -149,7 +149,7 @@ fn auto_layout_matches_first_and_third_angle_and_refuses_existing_views() {
         assert_eq!(actual.next_view_id, 5);
         let group = &actual.sheets[0].views;
         assert_eq!(group.len(), 4);
-        assert_eq!(group[0].position, [297. * 0.39, 210. * 0.47]);
+        assert_eq!(group[0].position[0], group[1].position[0]);
         assert_eq!(group[0].parent_view_id, None);
         assert!(group[1..]
             .iter()
@@ -157,7 +157,8 @@ fn auto_layout_matches_first_and_third_angle_and_refuses_existing_views() {
         let third = projection_method == DrawingProjectionMethod::ThirdAngle;
         assert_eq!(group[1].position[1] < group[0].position[1], third);
         assert_eq!(group[2].position[0] > group[0].position[0], third);
-        assert_eq!(group[3].position, [297. * 0.74, 210. * 0.31]);
+        assert!(group[3].position[0] > group[0].position[0].max(group[2].position[0]));
+        assert!(group.iter().all(|v| v.position[1] + 25. < 210. - 49.));
         assert!(group.iter().all(|v| v.scale == 1.));
         assert!(auto_layout(&actual, &Default::default()).is_err());
     }

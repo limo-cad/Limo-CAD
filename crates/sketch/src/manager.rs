@@ -24,9 +24,9 @@ use limo_cad_assembly::{
     MechanismPreviewDto, MotionPathRequestDto, MotionStudyDto, MotionStudyEvaluationDto,
     MotionStudyId, MotionStudySampleDto, RemoveOccurrenceRequestDto, SampleMotionStudyRequestDto,
     SetJointCoordinatesRequestDto, SetJointEnabledRequestDto, SetJointMotionRequestDto,
-    SetOccurrenceGroundedRequestDto, SetOccurrencePoseRequestDto, SweptCollisionEventDto,
-    SweptCollisionReportDto, SweptCollisionRequestDto, UpdateComponentRequestDto,
-    UpdateJointRequestDto, UpdateOccurrenceRequestDto,
+    SetOccurrenceGroundedRequestDto, SetOccurrencePoseRequestDto, SweptCollisionReportDto,
+    SweptCollisionRequestDto, SweptEvent, UpdateComponentRequestDto, UpdateJointRequestDto,
+    UpdateOccurrenceRequestDto,
 };
 use limo_cad_cam::{
     analyze_nbpost, plan_setup, post_event_stream, post_setup, simulate_gcode, simulate_setup,
@@ -97,6 +97,96 @@ pub use retention::RetainedSketchSessions;
 pub struct FinishedSketch {
     session: SketchSession,
     feature_id: FeatureId,
+}
+
+/// Authoring settings on the same revision as the links. These are inputs
+/// to a rebuild, even for a step beyond the cursor. They are not measurements.
+#[derive(Debug, Clone, Copy)]
+pub enum HistorySetting {
+    OffsetPlane {
+        reference: PlaneRef,
+        distance: f64,
+    },
+    Sketch {
+        entities: usize,
+        constraints: usize,
+        equal: usize,
+        formulas: usize,
+        references: usize,
+        plane: PlaneRef,
+    },
+    Extrude {
+        operation: ExtrudeOperation,
+        extent: ExtrudeExtent,
+        /// Only an explicit single output or single target is unambiguous.
+        single_body: Option<BodyId>,
+        plane: Option<PlaneRef>,
+        flip: bool,
+    },
+    Hole {
+        body: BodyId,
+        diameter: f64,
+        extent: limo_cad_solid::HoleExtent,
+        saved_start: Option<([f64; 3], [f64; 3])>,
+        explicit_center: Option<[f64; 3]>,
+        face_position: Option<[f64; 2]>,
+    },
+    MoveCopy {
+        copy: bool,
+        translation: [f64; 3],
+        rotated: bool,
+    },
+    Revolve {
+        degrees: f64,
+    },
+    Fillet {
+        radius: f64,
+    },
+    Chamfer {
+        distance: f64,
+    },
+}
+
+impl HistorySetting {
+    /// Signed displacement in part coordinates. Do not infer the travel
+    /// of a face or a datum from a creation-time placement cache.
+    pub fn origin_travel(self) -> Option<[f64; 3]> {
+        let Self::Extrude {
+            extent: ExtrudeExtent::Distance { distance },
+            plane: Some(plane),
+            flip,
+            ..
+        } = self
+        else {
+            return None;
+        };
+        let normal = plane.origin_basis().ok()?.normal;
+        let signed = if flip { -distance } else { distance };
+        (signed.is_finite() && signed != 0.).then(|| normal.map(|v| v * signed))
+    }
+}
+
+/// Direct ordering constraints, including steps beyond the build cursor.
+/// Body lookup is narrower and covers only successful active steps.
+#[derive(Debug, Default)]
+pub struct HistoryLinks {
+    pub settings: BTreeMap<FeatureId, HistorySetting>,
+    /// Only driving dimensions, keyed by their original sketch and constraint.
+    pub drivers: BTreeMap<FeatureId, BTreeMap<ConstraintId, crate::Parameter>>,
+    pub inputs: BTreeMap<FeatureId, BTreeSet<FeatureId>>,
+    pub last_active_writer: BTreeMap<BodyId, FeatureId>,
+}
+
+/// A refused value is still a completed read, with a valid revision.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DimensionEditPreview {
+    Solved(Box<SketchDto>),
+    Cycle,
+    UnknownParameter,
+    ZeroDivisor,
+    Expression,
+    Unsolved,
 }
 
 /// Document + sketch-session state shared by both hosts (D8).
@@ -1501,7 +1591,7 @@ impl SketchManager {
                 ))
             })?;
         let count = (study.duration_seconds * request.sample_rate_hz).ceil() as u32 + 1;
-        let mut events = HashMap::<(u64, u64, u64, u64), SweptCollisionEventDto>::new();
+        let mut events = HashMap::<(u64, u64, u64, u64), SweptEvent>::new();
         for index in 0..count {
             let time = (index as f64 / request.sample_rate_hz).min(study.duration_seconds);
             let sample = self.sample_motion_study(SampleMotionStudyRequestDto {
@@ -1530,38 +1620,32 @@ impl SketchManager {
                 );
                 events
                     .entry(key)
-                    .and_modify(|event| {
-                        event.last_time_seconds = time;
-                        event.minimum_clearance_mm =
-                            event.minimum_clearance_mm.min(pair.minimum_clearance_mm);
-                        event.maximum_overlap_volume_mm3 = event
-                            .maximum_overlap_volume_mm3
-                            .max(pair.overlap_volume_mm3);
-                    })
-                    .or_insert(SweptCollisionEventDto {
-                        occurrence_a: pair.occurrence_a,
-                        body_a: pair.body_a,
-                        occurrence_b: pair.occurrence_b,
-                        body_b: pair.body_b,
-                        first_time_seconds: time,
-                        last_time_seconds: time,
-                        minimum_clearance_mm: pair.minimum_clearance_mm,
-                        maximum_overlap_volume_mm3: pair.overlap_volume_mm3,
-                    });
+                    .and_modify(|event| event.record(&pair, index, time))
+                    .or_insert_with(|| SweptEvent::first(&pair, index, time));
             }
             if request.stop_at_first && !events.is_empty() {
-                let mut result = events.into_values().collect::<Vec<_>>();
+                let mut result = events
+                    .into_values()
+                    .map(|event| event.result)
+                    .collect::<Vec<_>>();
                 result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
                 return Ok(SweptCollisionReportDto {
+                    first_flag: None,
+                    previous_sample: None,
                     exact: false,
                     sample_count: index + 1,
                     events: result,
                 });
             }
         }
-        let mut result = events.into_values().collect::<Vec<_>>();
+        let mut result = events
+            .into_values()
+            .map(|event| event.result)
+            .collect::<Vec<_>>();
         result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
         Ok(SweptCollisionReportDto {
+            first_flag: None,
+            previous_sample: None,
             exact: false,
             sample_count: count,
             events: result,
@@ -1709,6 +1793,35 @@ impl SketchManager {
         self.set_named_views(views)
     }
 
+    fn has_view_copy(&self, body: u64, occurrence: u64) -> bool {
+        let structure = &self.assembly.component_structure;
+        structure
+            .occurrences
+            .iter()
+            .find(|o| o.id.0 == occurrence)
+            .and_then(|o| {
+                structure
+                    .definitions
+                    .iter()
+                    .find(|d| d.id == o.component_id)
+            })
+            .is_some_and(|d| d.body_ids.contains(&limo_cad_core::BodyId(body)))
+    }
+
+    fn check_view_copies(&self, view: &NamedViewConfigurationDto) -> Result<(), SessionError> {
+        for order in &view.copy_selections {
+            for &id in &order.occurrence_ids {
+                if !self.has_view_copy(order.body_id, id) {
+                    return Err(SessionError::Solid(format!(
+                        "Occurrence {id} has no body {}. Choose the copies again in Parts.",
+                        order.body_id
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Replace the saved review views. Unknown bodies reject the whole list.
     /// Solid definitions are not modified.
     pub fn set_named_views(
@@ -1726,6 +1839,11 @@ impl SketchManager {
         for view in &mut views {
             view.visible_body_ids.sort_unstable();
             view.visible_body_ids.dedup();
+            self.check_view_copies(view)?;
+            view.copy_selections.sort_by_key(|order| order.body_id);
+            for order in &mut view.copy_selections {
+                order.occurrence_ids.sort_unstable();
+            }
             view.part_offsets.sort_by_key(|offset| offset.body_id);
             view.occurrence_offsets
                 .sort_by_key(|offset| offset.occurrence_id.0);
@@ -1920,6 +2038,7 @@ impl SketchManager {
     ) -> Result<AssemblySolutionDto, SessionError> {
         crate::dto::validate_named_views(std::slice::from_ref(view))
             .map_err(SessionError::Solid)?;
+        self.check_view_copies(view)?;
         let mut solution = limo_cad_assembly::resolve_view_layout(
             &self.assembly.component_structure,
             &self.assembly_solution(),
@@ -1928,7 +2047,8 @@ impl SketchManager {
         .map_err(SessionError::Solid)?;
         let visible: BTreeSet<_> = view.visible_body_ids.iter().copied().collect();
         for pose in &mut solution.instance_body_poses {
-            pose.visible &= visible.contains(&pose.body_id.0);
+            pose.visible &= visible.contains(&pose.body_id.0)
+                && view.includes_copy(pose.body_id.0, pose.occurrence_id.0);
             if let Some(offset) = view
                 .part_offsets
                 .iter()
@@ -3432,6 +3552,18 @@ impl SketchManager {
                     .collect::<Vec<_>>();
                 visible_body_ids.sort_unstable();
                 visible_body_ids.dedup();
+                let mut copy_selections = Vec::new();
+                for mut order in view.copy_selections.iter().cloned() {
+                    order
+                        .occurrence_ids
+                        .retain(|&id| self.has_view_copy(order.body_id, id));
+                    if order.occurrence_ids.is_empty() {
+                        // Never substitute a different copy for a missing one.
+                        visible_body_ids.retain(|&body| body != order.body_id);
+                    } else if retained.contains(&limo_cad_core::BodyId(order.body_id)) {
+                        copy_selections.push(order);
+                    }
+                }
                 let mut part_offsets = view
                     .part_offsets
                     .iter()
@@ -3444,6 +3576,7 @@ impl SketchManager {
                     name: view.name.clone(),
                     camera: view.camera.clone(),
                     visible_body_ids,
+                    copy_selections,
                     part_offsets,
                     occurrence_offsets: view
                         .occurrence_offsets
@@ -4093,12 +4226,7 @@ impl SketchManager {
         self.validate_active_sketch_references()?;
         let active = self.active_feature_ids();
         self.solids
-            .prepare_edit_hole(
-                request.feature_id,
-                request.hole,
-                &self.profile_catalog(),
-                &active,
-            )
+            .prepare_edit_hole(request, &self.profile_catalog(), &active)
             .map_err(|error| SessionError::Solid(error.to_string()))
     }
 
@@ -4693,6 +4821,175 @@ impl SketchManager {
     /// timeline. Reordering may move independent branches, or move a
     /// producer earlier / consumer later, but it may not invert one of these
     /// edges. Stable ids remain unchanged.
+    /// Inspect precisely the ordering rules used by prepare_reorder_feature.
+    /// A cursor or a suppression hides writers without removing order constraints.
+    pub fn history_links(&self) -> HistoryLinks {
+        let tree = self.document.features();
+        let (inputs, mut last_active_writer) =
+            self.timeline_dependencies_and_body_writers(&tree.features);
+        let active = |f: &Feature| !f.suppressed && f.status == FeatureStatus::Ok;
+        if tree.rollback_index != tree.features.len() || !tree.features.iter().all(active) {
+            let prefix = tree
+                .features
+                .iter()
+                .take(tree.rollback_index)
+                .filter(|f| active(f))
+                .cloned()
+                .collect::<Vec<_>>();
+            last_active_writer = self.timeline_dependencies_and_body_writers(&prefix).1;
+        }
+        // Keep just the few values the inspector can explain. No profile,
+        // position or edge arrays are needed to inspect a long timeline.
+        let mut settings = BTreeMap::new();
+        for plane in &self.datum_planes {
+            if let DatumPlaneSourceDto::Offset {
+                reference,
+                distance,
+            } = &plane.source
+            {
+                settings.insert(
+                    plane.feature_id,
+                    HistorySetting::OffsetPlane {
+                        reference: *reference,
+                        distance: *distance,
+                    },
+                );
+            }
+        }
+        let mut drivers = BTreeMap::<_, BTreeMap<_, _>>::new();
+        let mut planes = BTreeMap::new();
+        for s in &self.finished {
+            let sketch = s.session.sketch();
+            planes.insert(s.session.name(), s.session.plane());
+            let (mut equal, mut formulas, mut references) = (0, 0, 0);
+            for (id, constraint) in sketch.constraints() {
+                if sketch.is_reference_dimension(&id) {
+                    references += 1;
+                } else if matches!(constraint, Constraint::Equal { .. }) {
+                    equal += 1;
+                } else if let Some(p) = sketch.dim_param(&id).and_then(|id| sketch.params().get(id))
+                {
+                    formulas += usize::from(p.expression.is_some());
+                    drivers
+                        .entry(s.feature_id)
+                        .or_default()
+                        .insert(id, p.clone());
+                }
+            }
+            settings.insert(
+                s.feature_id,
+                HistorySetting::Sketch {
+                    entities: sketch.entity_count(),
+                    constraints: sketch.constraint_count(),
+                    equal,
+                    formulas,
+                    references,
+                    plane: s.session.plane(),
+                },
+            );
+        }
+        for e in self.solids.definitions() {
+            let plane = match &e.source_face {
+                Some(_) => None,
+                None => planes.get(e.sketch_name.as_str()).copied(),
+            };
+            settings.insert(
+                e.feature_id,
+                HistorySetting::Extrude {
+                    operation: e.operation,
+                    extent: e.extent,
+                    single_body: match if e.operation == ExtrudeOperation::NewBody {
+                        &e.new_body_ids[..]
+                    } else {
+                        &e.target_body_ids[..]
+                    } {
+                        [id] => Some(*id),
+                        _ => None,
+                    },
+                    plane,
+                    flip: e.flip,
+                },
+            );
+        }
+        for h in self.solids.hole_definitions() {
+            // A reference follows its sketch. Only show the user's independent
+            // face coordinates when there is exactly one such position.
+            let face_position = match h.positions.as_slice() {
+                [] if h.position_reference.is_none() => Some(h.position),
+                [p] if p.position_reference.is_none() => Some(p.position),
+                _ => None,
+            }
+            .map(|p| [p.x, p.y]);
+            settings.insert(
+                h.feature_id,
+                HistorySetting::Hole {
+                    body: h.body_id,
+                    diameter: h.diameter,
+                    extent: h.extent,
+                    face_position,
+                    explicit_center: h
+                        .face_basis
+                        .zip(face_position)
+                        .map(|(basis, uv)| basis.to_3d(uv)),
+                    saved_start: h.face_basis.map(|b| {
+                        (
+                            b.origin,
+                            if h.flip {
+                                b.normal
+                            } else {
+                                b.normal.map(|n| -n)
+                            },
+                        )
+                    }),
+                },
+            );
+        }
+        for r in self.solids.revolve_definitions() {
+            settings.insert(
+                r.feature_id,
+                HistorySetting::Revolve {
+                    degrees: r.angle_deg,
+                },
+            );
+        }
+        for f in self.solids.fillet_definitions() {
+            settings.insert(f.feature_id, HistorySetting::Fillet { radius: f.radius });
+        }
+        for c in self.solids.chamfer_definitions() {
+            settings.insert(
+                c.feature_id,
+                HistorySetting::Chamfer {
+                    distance: c.distance,
+                },
+            );
+        }
+        for step in self.solids.body_feature_definitions() {
+            if let BodyFeatureDefinitionDto::MoveCopy {
+                feature_id,
+                translation,
+                rotation,
+                copy,
+                ..
+            } = step
+            {
+                settings.insert(
+                    *feature_id,
+                    HistorySetting::MoveCopy {
+                        copy: *copy,
+                        translation: [translation.x, translation.y, translation.z],
+                        rotated: rotation[..3].iter().any(|v| *v != 0.),
+                    },
+                );
+            }
+        }
+        HistoryLinks {
+            settings,
+            drivers,
+            inputs,
+            last_active_writer,
+        }
+    }
+
     fn timeline_dependencies_and_body_writers(
         &self,
         features: &[Feature],
@@ -5628,6 +5925,37 @@ impl SketchManager {
     ) -> Result<ToolResult, SessionError> {
         self.active_mut()?
             .add_dimension_with_reference(request.dimension, request.reference_edge)
+    }
+
+    /// Solve with the active draft, including uncommitted geometry, named
+    /// parameters and projected boundaries. No live undo entry or solid replay.
+    pub fn preview_dimension_edit(
+        &self,
+        request: EditDimensionRequest,
+    ) -> Result<DimensionEditPreview, SessionError> {
+        use DimensionEditPreview as Trial;
+        let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
+        let feature = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
+        let mut copy = SketchSession::from_project_state(session.project_state(feature))?;
+        Ok(match copy.edit_dimension(request) {
+            Ok(_) => Trial::Solved(Box::new(copy.dto())),
+            Err(SessionError::Expression(why)) if why.starts_with("circular reference") => {
+                Trial::Cycle
+            }
+            Err(SessionError::Expression(why)) if why.starts_with("unknown parameter") => {
+                Trial::UnknownParameter
+            }
+            Err(SessionError::Expression(why)) if why.starts_with("division by zero") => {
+                Trial::ZeroDivisor
+            }
+            Err(SessionError::Expression(_)) => Trial::Expression,
+            Err(
+                SessionError::ConstraintSolveFailed { .. }
+                | SessionError::OverConstrained { .. }
+                | SessionError::InvalidConstraint(_),
+            ) => Trial::Unsolved,
+            Err(e) => return Err(e),
+        })
     }
 
     pub fn preview_dimension(
@@ -7578,6 +7906,7 @@ mod project_tests {
             },
             visible_body_ids: Vec::new(),
             part_offsets: Vec::new(),
+            copy_selections: Vec::new(),
             occurrence_offsets: Vec::new(),
             print_layout: true,
             print_bed: Default::default(),
@@ -7694,6 +8023,7 @@ mod project_tests {
                 body_id: clip.0,
                 translation: [0.0, 14.0, 0.0],
             }],
+            copy_selections: Vec::new(),
             occurrence_offsets: vec![limo_cad_assembly::ViewOccurrenceOffsetDto {
                 occurrence_id: manager.assembly_document().component_structure.occurrences[0].id,
                 translation: [3., 0., 2.],

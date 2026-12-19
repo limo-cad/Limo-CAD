@@ -444,6 +444,41 @@ impl Sketch {
         }
     }
 
+    /// Each directly aligned pair with a fixed partner. A point can have
+    /// different partners for X and Y. No inference about other coordinates.
+    pub(crate) fn fixed_alignments(&self) -> Vec<(EntityId, EntityId, &'static str)> {
+        let fixed: BTreeSet<_> = self
+            .constraints()
+            .filter_map(|(_, relation)| {
+                if let Constraint::Fix { entity } = relation {
+                    Some(*entity)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        let mut held = Vec::new();
+        if !fixed.is_empty() {
+            for (_, relation) in self.constraints() {
+                let (pair, axis) = match relation {
+                    Constraint::Horizontal { entity } => (self.line_endpoint_ids(*entity), "y"),
+                    Constraint::Vertical { entity } => (self.line_endpoint_ids(*entity), "x"),
+                    Constraint::HorizontalPoints { a, b } => (Some((*a, *b)), "y"),
+                    Constraint::VerticalPoints { a, b } => (Some((*a, *b)), "x"),
+                    _ => continue,
+                };
+                if let Some((a, b)) = pair {
+                    for (point, other) in [(a, b), (b, a)] {
+                        if point != other && fixed.contains(&other) {
+                            held.push((point, other, axis));
+                        }
+                    }
+                }
+            }
+        }
+        held
+    }
+
     /// Endpoint point ids of a `Line` entity.
     pub fn line_endpoint_ids(&self, id: EntityId) -> Option<(EntityId, EntityId)> {
         match self.entity(id) {

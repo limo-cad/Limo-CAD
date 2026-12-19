@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Parallel; the rails may rotate to satisfy the relation without being joined.
 
 4. Both rails now have the same direction. Parallel alone does not set their spacing.
+
+Try this if you get stuck
+If the rails drift apart, the direction is controlled but the gap is still free.
+
+Try a change
+Which measurement would hold the rails at a fixed separation?
+
+Compare your reasoning
+Give the rails a perpendicular distance dimension. Parallel alone lets one rail slide toward the other.

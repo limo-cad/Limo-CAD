@@ -205,12 +205,20 @@ fn mutate(
     operation: &str,
     arguments: &Value,
 ) -> Result<Value, String> {
-    publisher
+    let next = publisher
         .active_mut()
         .engine_revision
         .checked_add(1)
         .ok_or("Session engine revision exhausted")?;
+    let sketch_history = if matches!(operation, "sketch_undo" | "sketch_redo") {
+        super::prepare_edit_history(engine, publisher.active_mut(), owner, next, operation)?
+    } else {
+        None
+    };
     let value = dispatch_inbox_on_engine(engine, operation, arguments)?;
+    if let Some(history) = sketch_history {
+        publisher.active_mut().native_history = history;
+    }
     if bump_engine_revision(
         publisher.active_mut(),
         &owner.window_id,

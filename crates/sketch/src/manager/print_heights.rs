@@ -779,6 +779,7 @@ mod tests {
                 },
                 visible_body_ids: vec![body.0],
                 part_offsets: Vec::new(),
+                copy_selections: Vec::new(),
                 occurrence_offsets: Vec::new(),
                 print_layout: true,
                 print_bed: Default::default(),

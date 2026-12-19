@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-repeat
 3. Type 16 mm. This changes the line length rather than adding a reference measurement.
 
 4. Confirm the value. The right endpoint moves to (28,16), and the dimension reads 16 mm.
+
+Try this if you get stuck
+If the wrong end moves, inspect which endpoint is anchored and which relations already set the length.
+
+Try a change
+Which relation would keep the middle fixed through another length edit?
+
+Compare your reasoning
+Release the fixed end and relate the line’s midpoint to a fixed point. A 4 mm length increase can now add 2 mm at each end.

@@ -891,6 +891,22 @@ impl NativeInterfaceHandle {
             .map(|frame| frame.context.clone())
     }
 
+    /// The control beneath a menu is its stable return target. The focused
+    /// menu item and its book both disappear when a guided example opens.
+    /// Outside a menu the book itself is stable. Capture it only when entering
+    /// Help, before a guide control can take focus.
+    pub(crate) fn guide_opener(&self, entering: bool) -> Option<(DocumentContext, ControlKey)> {
+        let shared = self.shared.lock().ok()?;
+        let owner = current_context(&shared).ok()?;
+        match shared.modal_focus.last() {
+            Some((menu, key)) if matches!(menu.as_str(), "workbench-menu" | "sketch-menu") => {
+                Some((owner, (*key)?))
+            }
+            None if entering => Some((owner, shared.focused?)),
+            _ => None,
+        }
+    }
+
     /// Requested editor focus belongs to the original presented owner and top
     /// modal scope. Compare both under one lock without copying surface text.
     pub(crate) fn presented_focus_matches(
@@ -1197,7 +1213,7 @@ impl NativeInterfaceHandle {
         let Some(scope) = shared.registry.frame().modal_stack.last() else {
             return Ok(false);
         };
-        let keys: Vec<_> = shared
+        let mut items: Vec<_> = shared
             .registry
             .frame()
             .controls
@@ -1209,22 +1225,32 @@ impl NativeInterfaceHandle {
                     .resolve_key(c.key, ControlInput::Click, &context)
                     .is_ok()
             })
-            .map(|c| c.key)
             .collect();
-        if keys.is_empty() {
+        // The registry is in screen row order. In the compact File menu,
+        // Down should finish the first column before moving to the next.
+        if scope == "file-menu" {
+            items.sort_by(|a, b| {
+                a.bounds
+                    .x
+                    .total_cmp(&b.bounds.x)
+                    .then(a.bounds.y.total_cmp(&b.bounds.y))
+            });
+        }
+        if items.is_empty() {
             return Ok(false);
         }
         let current = shared
             .focused
-            .and_then(|key| keys.iter().position(|candidate| *candidate == key));
+            .and_then(|key| items.iter().position(|item| item.key == key));
         let next = match (key.key.as_str(), current) {
             ("Home", _) | ("ArrowDown", None) => 0,
-            ("End", _) | ("ArrowUp", None) => keys.len() - 1,
-            ("ArrowDown", Some(index)) => (index + 1) % keys.len(),
-            ("ArrowUp", Some(index)) => (index + keys.len() - 1) % keys.len(),
+            ("End", _) | ("ArrowUp", None) => items.len() - 1,
+            ("ArrowDown", Some(index)) => (index + 1) % items.len(),
+            ("ArrowUp", Some(index)) => (index + items.len() - 1) % items.len(),
             _ => unreachable!(),
         };
-        set_focus(&mut shared, Some(keys[next]))?;
+        let target = items[next].key;
+        set_focus(&mut shared, Some(target))?;
         shared.revision = shared.revision.wrapping_add(1);
         drop(shared);
         (self.wake)();
@@ -1630,6 +1656,102 @@ pub(crate) fn tab_style(world: &mut World, entity: Entity) {
         style.0.accent_soft = style.0.panel;
     }
     world.entity_mut(entity).remove::<InterfaceFlat>();
+    if let Some(caption) = shortened_tab(world, entity) {
+        world.entity_mut(entity).insert(InterfaceCaption(caption));
+    }
+}
+
+// Preserve both ends so two revisions with a common prefix remain distinct.
+// The full title stays in InterfaceControl, including after a rename.
+fn shortened_tab(world: &World, entity: Entity) -> Option<String> {
+    if world.get::<InterfaceCaption>(entity).is_some() {
+        return None;
+    }
+    let label = world.get::<InterfaceLabel>(entity)?.0;
+    let title = &world.get::<InterfaceControl>(entity)?.label;
+    let Val::Px(width) = world.get::<Node>(entity)?.width else {
+        return None;
+    };
+    let Val::Px(inset) = world.get::<Node>(label)?.margin.left else {
+        return None;
+    };
+    shortened_document_title(world, label, title, width - inset)
+}
+
+pub(crate) fn shortened_document_title(
+    world: &World,
+    label: Entity,
+    title: &str,
+    width: f32,
+) -> Option<String> {
+    let layout = world.get::<bevy::text::TextLayoutInfo>(label)?;
+    let available = (width - 1.) * layout.scale_factor;
+    if layout.size.x <= available || world.get::<Text>(label)?.0 != title {
+        return None;
+    }
+    let block = world.get::<bevy::text::ComputedTextBlock>(label)?;
+    let mut clusters = Vec::new();
+    for line in block.buffer().lines() {
+        for run in line.runs() {
+            for cluster in run.clusters() {
+                clusters.push((cluster.text_range(), cluster.advance()));
+            }
+        }
+    }
+    // Runs can be in visual order. Slice the source in logical order.
+    clusters.sort_unstable_by_key(|(range, _)| range.start);
+    if clusters.last()?.0.end != title.len() {
+        return None;
+    }
+    // If a Creative title must shrink, spend the space on the design.
+    // Keeping the repeated author prefix can turn both choices into "An…k".
+    let first = title
+        .strip_prefix("Annie · ")
+        .filter(|rest| !rest.is_empty())
+        .map_or(0, |rest| title.len() - rest.len());
+    if first > 0 && clusters.iter().any(|(range, _)| range.start == first) {
+        clusters.retain(|(range, _)| range.start >= first);
+        if clusters.iter().map(|(_, width)| *width).sum::<f32>() <= available {
+            return Some(title.get(first..)?.to_owned());
+        }
+    }
+    // With just a few letters left, preserve a complete last word
+    // from a workshop title when it fits (e.g. “turn” or “spacing”).
+    if let Some((_, word)) = title.rsplit_once(' ').filter(|_| first > 0) {
+        let at = title.len() - word.len();
+        let advance: f32 = clusters
+            .iter()
+            .filter(|(range, _)| range.start >= at)
+            .map(|(_, width)| width)
+            .sum();
+        if word.chars().count() >= 3
+            && advance <= available
+            && available < 52. * layout.scale_factor
+        {
+            return Some(word.to_owned());
+        }
+    }
+    let first = clusters.first()?.0.start;
+    let mut remaining = available - 14. * layout.scale_factor;
+    let mut end = title.len();
+    for (range, advance) in clusters.iter().rev() {
+        if remaining - advance < available * 0.40 {
+            break;
+        }
+        remaining -= advance;
+        end = range.start;
+    }
+    let mut start = first;
+    for (range, advance) in clusters {
+        if advance > remaining || range.end >= end {
+            break;
+        }
+        remaining -= advance;
+        start = range.end;
+    }
+    let prefix = title.get(first..start)?.trim_end_matches([' ', '—', '–']);
+    let suffix = title.get(end..)?.trim_start_matches([' ', '—', '–']);
+    Some(format!("{prefix}…{suffix}"))
 }
 
 /// Shared state styling for tabs and history chips without altering their

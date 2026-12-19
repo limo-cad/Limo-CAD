@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3j · What reaches the wall?</title>
+<desc>Two tiles with centered holes. The small square can slide to the right. Center a larger square on each tile and check its corners. Twenty-eight points per model millimeter.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text x="44" y="48" font-size="15" font-weight="700" fill="white">C3j</text>
+<text x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   PRINT SETTINGS</text>
+<text x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="88" font-size="29" font-weight="700">What reaches the wall?</text>
+<text x="36" y="116" font-size="14">Which parts of the hole need extra walls?</text>
+<g font-size="13" font-weight="700" fill="#047464">
+<text x="36" y="150">A    FitCoupon    /    6.3 mm across</text>
+<text x="324" y="150">B    LargerBore    /    6.6 mm across</text>
+</g>
+<g stroke="#163c51" stroke-width="1.2" fill="#c9e8e4">
+<rect x="36" y="163" width="252" height="226"/><rect x="324" y="163" width="252" height="226"/>
+<g fill="white"><circle cx="162" cy="276" r="88.2"/><circle cx="450" cy="276" r="92.4"/></g></g>
+<path d="M36 276H288M162 163V389M324 276H576M450 163V389" stroke="#42657a" stroke-width="0.85" stroke-dasharray="4 4"/>
+<path d="M155 276h14m-7 -7v14M443 276h14m-7 -7v14" fill="none" stroke="#182f3d" stroke-width="2"/>
+<circle cx="246" cy="276" r="3.5" fill="#bb4112"/>
+<g font-size="13">
+<text x="36" y="411">White is air. Green is solid. The squares mark a request.</text>
+<text x="36" y="435">Trace or ask an adult to cut the squares. Line up the crosses.</text>
+<text x="36" y="459">1   In A, slide the small square from + to the dot. What changed?</text>
+<text x="36" y="483">2   Center the big square in A. Look at the corners and sides.</text>
+<text x="36" y="507">3   What about B? Draw your guess, then check both in CAD.</text>
+</g>
+<path d="M36 530H576" stroke="#8ca6b4" stroke-dasharray="5 4"/>
+<text x="36" y="559" fill="#047464" font-weight="700" font-size="12">IN LIMO CAD   /   TOP VIEW</text>
+<g font-size="13">
+<text x="36" y="584">Pick Body1 → Part print settings.</text>
+<text x="36" y="604">Local modifiers → Create.</text>
+<text x="36" y="624">Set X, Y and Z to the same size.</text>
+<text x="36" y="644">For the dot, set center X to 18.</text>
+<text x="36" y="674" font-weight="700">Can you reach all the way around?</text>
+<text x="36" y="695">Center a cylinder, height 2 mm.</text>
+<text x="36" y="715">Try radius 3.2 mm on both tiles.</text>
+</g>
+<g fill="#ffecd7" stroke="#a1390e" stroke-width="1.15">
+<rect x="315" y="607" width="56" height="56"/><rect x="430" y="570.6" width="128.8" height="128.8"/></g>
+<path d="M315 635h56M343 607v56M430 635h128.8M494.4 570.6v128.8" stroke="#ad461c" stroke-dasharray="4 3"/>
+<g font-size="13" fill="#863811" font-weight="700"><text x="326" y="687">2 mm</text><text x="473" y="722">4.6 mm</text></g>
+<text x="36" y="757" font-size="11">Enlarged model. Check close calls in CAD. Review slice paths with an adult.</text>
+</g></svg>

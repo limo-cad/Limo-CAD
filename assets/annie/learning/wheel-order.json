@@ -1,0 +1,89 @@
+{
+  "fields": [
+    "Outside limit (mm)",
+    "Minimum rim (mm)",
+    "Between stops (mm)"
+  ],
+  "start": {
+    "title": "Your wheel order",
+    "observation": "Use your {bore} mm hole. I’ll leave 0.4 mm along the axle for sliding.",
+    "action": "Try 18, 3 and 5.4, or give me three new sizes."
+  },
+  "invalid": [
+    {
+      "title": "Check the outside limit",
+      "observation": "I need the largest wheel diameter the cart can take. Use 10 to 80 mm.",
+      "action": "Enter a number such as 17.25. Use at most two decimal places."
+    },
+    {
+      "title": "Check the rim",
+      "observation": "Measure from the hole to the road on one side. Try 0.5 to 12 mm.",
+      "action": "Enter a number such as 2.75. Use at most two decimal places."
+    },
+    {
+      "title": "Check the stops",
+      "observation": "I need the distance along the rod between the two stops. Use 2.4 to 20.4 mm.",
+      "action": "Enter a number such as 4.8. Use at most two decimal places."
+    }
+  ],
+  "impossible": {
+    "title": "No room for our shaft",
+    "observation": "Your {bore} mm hole plus two rims needs {need} mm. The limit is {limit}.",
+    "action": "Even my smallest trial shaft needs a 2.3 mm bore. Change the limit or the rim."
+  },
+  "conflict": {
+    "title": "Two promises collide",
+    "observation": "Your {bore} mm hole needs {need} mm outside. We only have {limit}.",
+    "action": "Compare a bigger wheel and a new {shaft} mm axle. Which promise can we change?"
+  },
+  "boundary": {
+    "title": "Just enough room",
+    "observation": "Two {rim} mm rims and your {bore} mm hole fill {limit} mm. The wheel can be {width} mm wide.",
+    "action": "No room for a shoulder. Check this flat wheel. What if the limit grew?"
+  },
+  "compare": {
+    "title": "Make a prediction",
+    "observation": "I can keep your hole. At Ø{limit} we get {width} mm of width and 0.4 mm to slide.",
+    "action": "I’ll halve the tread width. Will I save half the solid? Open each idea from this tab."
+  },
+  "flat": {
+    "title": "Full tread",
+    "observation": "Ø{limit} outside, Ø{bore} hole, {width} mm wide. CAD volume {volume} mm³.",
+    "action": "Save this tab. Return to your coupon. Can a narrow tread guide the same axle?"
+  },
+  "stepped": {
+    "title": "Narrow tread with hub",
+    "observation": "CAD volume {volume} mm³. Saved {saving}%. The Ø{need} hub still guides the axle for {width} mm.",
+    "action": "Measure the step. Which section stayed thick? Check the hub against the stops."
+  },
+  "faceted": {
+    "title": "Narrow tread with hub",
+    "observation": "{volume} mm³. Saved {saving}%. Hub wall {rim} mm in CAD, {wall} mm in 3MF.",
+    "action": "Flat edges cut inside the circle. Try more wall. Check the cooled print."
+  },
+  "taller": {
+    "title": "Raise the wheel limit",
+    "observation": "Ø{need} keeps your Ø{bore} hole but exceeds {limit} mm. Width {width} mm.",
+    "action": "Check overhead space. How much would the center rise on a level floor?"
+  },
+  "choice": {
+    "title": "Which promise can change?",
+    "observation": "Let’s try a {bore} mm hole and keep at least {rim} mm all around. I can make two new disks. One grows. One moves the hole inward.",
+    "action": "A flat card follows the rim. Which disk keeps the same lift? Which keeps the outside diameter?"
+  },
+  "keep_lift": {
+    "title": "Keep the lift",
+    "observation": "Outside {size} mm. Hole {bore} mm. Offset {offset} mm. Minimum rim {rim} mm.",
+    "action": "Can the bird rise 2 mm? Check the frame before choosing a bigger disk."
+  },
+  "keep_size": {
+    "title": "Keep the diameter",
+    "observation": "Outside {size} mm. Hole {bore} mm. Offset {offset} mm. Minimum rim {rim} mm.",
+    "action": "Will the bird still rise 2 mm? Turn the disk to check your prediction."
+  },
+  "smaller": {
+    "title": "Change the axle",
+    "observation": "Ø{limit} keeps the limit. Our new Ø{reduced} hole needs a {shaft} mm axle for 0.3 mm across.",
+    "action": "Will that axle fit the frame? Check what else must change before agreeing."
+  }
+}

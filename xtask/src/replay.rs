@@ -1052,7 +1052,8 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<()> {
 fn print_usage(script: bool) {
     if script {
         println!(
-            "Usage: cargo xtask run-script [FILE.limo.jsonc | --recipe ID] --server PATH [OPTIONS]\n\
+            "Usage: cargo xtask run-script [FILE.limo.jsonc | --recipe ID] [--server PATH | --installed] [OPTIONS]\n\
+  --installed                   Replay against the verified installed Windows runtime without building.\n\
   --session UUID --new --present  Replay visibly in a new design of an existing window.\n\
   --desktop PATH                 Launch a desktop instead of attaching to --session.\n\
   --speed N                      Presentation speed, 0.1–16 (default: 1).\n\

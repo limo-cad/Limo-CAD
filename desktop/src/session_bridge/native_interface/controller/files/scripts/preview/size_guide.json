@@ -1,0 +1,155 @@
+{
+  "ref": {
+    "question": "If the piece gets wider, should this number stay put?",
+    "caption": "Reading from the sketch",
+    "steps": [
+      "A reference reports a measurement. It follows the edges. To change the part, look for the dimension or constraint that sets their position.",
+      "Close Help. Use Make driving only if this length should set the shape. The new driver starts at the measured size. It can conflict with an existing rule.",
+      "If the change is refused, keep the reference. Find the other driver. Make a small trial there, then measure the rebuilt part."
+    ]
+  },
+  "used": {
+    "question": "What would the other formula use if this number became a reference?",
+    "caption": "Selected size and dependent formulas",
+    "steps": [
+      "A formula needs this driver. Make reference would take its input away. If you want the link, keep the driver. Which other edge should move?",
+      "Close Help. Follow the named dimension to read its rule. If Follow is missing, finish or cancel your typing first. Check every formula that uses this input.",
+      "On a copy, try a new driving value here. If you want the sizes independent, replace the other formula deliberately. Check a second size before deciding."
+    ]
+  },
+  "formula": {
+    "question": "If the answer still reads the same, did the rule survive?",
+    "caption": "Selected rule and its inputs",
+    "steps": [
+      "This formula sets the size. Make reference removes that rule. Making it driving again starts with a measurement. The old expression won’t come back.",
+      "If you want to keep the formula, close Help. Follow its input when offered. Use Try size there. Check which other edge moves before you accept.",
+      "To recover a lost link, restore the expression on a copy. Change the input and try again. Two matching sizes alone can’t prove the rule is back."
+    ]
+  },
+  "tied": {
+    "question": "Does Equal say how long these edges should be?",
+    "caption": "Selected dimension and its link",
+    "steps": [
+      "Equal keeps the linked lengths together. It still needs a size from somewhere. What might move if you turn this driver into a reading?",
+      "Keep the driver for now. Close Help and the menu, try a different length, then choose Try size. Point to the linked edge before you look.",
+      "Finish on a copy and check both edges. Equal relates lengths, so check the angles too. Does the part have to be square?"
+    ]
+  },
+  "driver": {
+    "question": "Is this a size you want to choose or a result you want to watch?",
+    "caption": "Selected dimension in the sketch",
+    "steps": [
+      "A driver gives the solver a target. Make reference turns it into a measurement. Other constraints can still hold this edge in place.",
+      "Close Help and the menu. Type a new value and choose Try size. A rejected edit can mean two rules disagree. Look for a second instruction.",
+      "Esc leaves the old size. Enter keeps a valid change in the sketch. Finish on a copy and measure the rebuilt part before relying on it."
+    ]
+  },
+  "sum": {
+    "question": "If one length grows, which one shrinks?",
+    "caption": "{t} − {i} = {r} mm",
+    "steps": [
+      "The two lengths share a fixed total. Try giving this edge one more millimetre. Which other edge would have to give it up?",
+      "Try making the input 1 mm smaller. The linked length should grow 1 mm. Check whether the outside span changes by that much.",
+      "Look for the formula on the other dimension. Close Help and press Esc to keep both sizes. Check the solid after any edit you keep."
+    ]
+  },
+  "drop": {
+    "question": "What could change even if the outline stays put?",
+    "caption": "Enter would remove a formula",
+    "steps": [
+      "Enter would replace a formula with a number. This length would stop following that input, even if the shape looks the same today.",
+      "Want to keep the link? Close Help and press Esc. Edit the input instead. Predict what the linked edge will do.",
+      "On a copy, try a different input. If the other size follows, the rule survived. Check a second size even if the first outline matched."
+    ]
+  },
+  "equal": {
+    "question": "If one edge gets longer, which other length must follow?",
+    "caption": "Equal links the lengths",
+    "steps": [
+      "Equal asks the solver for matching lengths. That does not make a square by itself. Check the angles, too.",
+      "Choose one linked edge. Predict its partner’s length after a 1 mm change. Watch the dotted outline before pressing Enter.",
+      "Compare both lengths. A tilted edge can grow without adding the same amount to X or Y. Measure the finished part separately."
+    ]
+  },
+  "copy": {
+    "question": "Why are these two lengths the same?",
+    "caption": "One dimension copies another",
+    "steps": [
+      "A formula reads this length into another dimension. The direction matters. Change the input to keep the link.",
+      "Try a different input. Check whether the second length follows. What would happen if you replaced its formula with a number?",
+      "Check the second dimension’s formula. Two matching numbers alone cannot tell you whether the link is still there."
+    ]
+  },
+  "same": {
+    "question": "Does a matching span mean nothing changed?",
+    "caption": "Both spans stayed the same",
+    "steps": [
+      "Compare the dotted lines with the original. A hole can move inside the same outline. A rule can change without moving a point.",
+      "Look for a circle centre, a corner or a formula that could change inside the same X and Y limits. Try another size on a copy.",
+      "Check the location you care about. These two numbers only describe the outside spans of the sketch."
+    ]
+  },
+  "span": {
+    "question": "Which direction did you expect to change?",
+    "caption": "Sketch spans in millimetres",
+    "steps": [
+      "Compare X and Y. A span runs between the two outermost points on that axis. A size inside the outline might move neither end.",
+      "Trace the dotted edges. Find the point furthest along each axis. Are the same points still setting the outside size?",
+      "A solved sketch is one check. To test the part, press Enter on a copy, finish the sketch and measure the rebuilt solid."
+    ]
+  },
+  "cycle": {
+    "question": "Which length could you choose first?",
+    "caption": "No trial shape · Original kept",
+    "steps": [
+      "This rule needs its own answer before it can start. There is no new shape to compare.",
+      "Close Help. Try a fixed length in the open field. A formula needs an input that can be found without this result.",
+      "Choose Try size again. If the preview returns, check the other lengths. Press Esc to keep the original rule."
+    ]
+  },
+  "unsolved": {
+    "question": "Which two rules might disagree?",
+    "caption": "No solved trial",
+    "steps": [
+      "The solver couldn’t use that size with the current rules. Check for a fixed point or a length that another rule already sets.",
+      "Try the original size on a copy. Then change one input. Which rule would have to give way?",
+      "Keep the working version with Esc. Check the formula or constraints before removing a rule."
+    ]
+  },
+  "curve": {
+    "question": "What would you need to measure on the solid?",
+    "caption": "Outline only",
+    "steps": [
+      "I can’t read both spans from this trial. A dotted path can help, but the points along a curve can miss the widest spot.",
+      "Look between the marked points. Which part could cross the boundary first?",
+      "Keep a separate copy. Check the rebuilt curve before you rely on a dimension taken from the screen."
+    ]
+  },
+  "name": {
+    "question": "Which dimension did you mean to use?",
+    "caption": "Find the driving name",
+    "steps": [
+      "The sketch can’t find a name in the expression. A label on the drawing may differ from the name a formula can read.",
+      "Close Help and press Esc. Find the driving dimension and check its parameter name. Enter that name in the other field.",
+      "Try a change to the input. Check that the linked size follows before keeping the edit."
+    ]
+  },
+  "divide": {
+    "question": "How many equal pieces did you ask for?",
+    "caption": "The divisor must be nonzero",
+    "steps": [
+      "To split a length into two parts, divide by 2. Dividing by zero gives no usable length. Check the value after the slash.",
+      "A name or a bracketed calculation can also give zero. Try a known positive count on a copy. Which input reached zero?",
+      "Test another count. If it doubles, does each share halve? Check whether the smaller size still works on the part."
+    ]
+  },
+  "expression": {
+    "question": "Which part of the expression can you check first?",
+    "caption": "Check the expression",
+    "steps": [
+      "The editor couldn’t use this expression. Check for a missing number, an unfinished bracket or a unit that doesn’t fit.",
+      "Try a plain length first. Add one operation at a time. Choose Try size after each change to find where it stops.",
+      "Predict the result for a second input. Do the spans and the formula agree? Close Help and press Esc to keep your old rule."
+    ]
+  }
+}

@@ -211,7 +211,12 @@ impl MeasurementInput {
             }
             Ok(parameter.value / scale)
         })
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| match error {
+            // The field already indicates the error. Keep the recovery visible
+            // in the shared message row under the translation or angle inputs.
+            ExprError::UnexpectedToken(hint) => hint,
+            other => other.to_string(),
+        })?;
         let canonical = evaluated * scale;
         if !canonical.is_finite() {
             return Err("The measurement result must be finite".into());

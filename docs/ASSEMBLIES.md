@@ -248,14 +248,22 @@ The browser development path exposes the same contract with a clearly marked
 transformed-bounds fallback; it is suitable for UI development but is not
 presented as exact geometry.
 
-Swept collision evaluates the same exact native pair query at deterministic
-timeline samples. The requested sample rate is persisted in the report so a
-reviewer can judge temporal resolution; it is not represented as a continuous
-closed-form swept solid. Reports include first and last collision times, minimum
-clearance, and maximum overlap for every colliding pair. Interactive playback
-evaluates only enabled contact pairs, rejects distant pairs with transformed
-bounds, and probes each frame interval before refining the first physical stop;
-the all-body exact report remains an explicit Inspect operation.
+**Inspect → Swept study** checks pairs at individual times. Record the study,
+revision, clearance, samples per second and stop option beside the result.
+The report returns the sample count. The requested rate is a separate input.
+A sample is flagged when the pair reaches the clearance limit (within the
+geometric tolerance) or overlaps. A gap of 0.40 mm can trigger a 0.50 mm
+check while the solids are still apart.
+
+Each pair has one record with the first and last flagged sample times,
+minimum clearance and peak overlap across those samples. The pair can leave
+and return between them. An event can also fall entirely between samples.
+Stopping at the first flagged sample ends the check for the whole assembly.
+Repeat with finer time steps near a suspected crossing.
+
+Interactive playback uses enabled contact pairs. It rejects distant pairs by
+their transformed bounds and probes each frame interval before refining the
+stop time. Use Inspect for the all-body check.
 
 A contact set binds two placed source bodies by stable occurrence and body ids,
 plus a nonnegative clearance. When **stop motion** is enabled, playback detects
