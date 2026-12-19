@@ -2,6 +2,7 @@
 //! presentation strings; every commit sends the complete shared document to
 //! the same validated command used by MCP.
 use super::*;
+use crate::native_viewport::localization;
 use limo_cad_cam::{CamDocumentDto, CamOperationDto};
 use limo_cad_interface::{ChoiceOption, ControlInput, Field, KeyChord};
 
@@ -1423,16 +1424,17 @@ pub(super) fn synchronize(
             .take(page_size)
         {
             let y = 278. + (position % page_size) as f32 * 46.;
+            let label = form::label(world, draft, field, editor.cam.units);
             editor.widgets.text(
                 world,
                 camera,
                 &format!("cam-label-{index}"),
                 rect(12., y, w - 24., 16.),
-                &field.label,
+                &label,
                 10.,
                 45,
             );
-            let mut control = InterfaceControl::button("cam/document", &field.label);
+            let mut control = InterfaceControl::button("cam/document", label);
             if geometry_pick::is_button(&field.path) {
                 control.selected = Some(
                     geometry_pick::active(world)
@@ -1475,7 +1477,13 @@ pub(super) fn synchronize(
                         .and_then(|creation| creation.choices(&editor.cam, &field.path))
                 })
                 .or_else(|| choices(&editor.cam, &field.path));
-            let caption = if let Some(options) = options {
+            let caption = if let Some(mut options) = options {
+                if field.path == "/native/create/kind" {
+                    if let Some(plunge) = options.iter_mut().find(|o| o.value == "plunge2d") {
+                        plunge.label =
+                            localization::translate(world, "ribbon.cam.plunge").to_owned();
+                    }
+                }
                 let caption = options
                     .iter()
                     .find(|o| o.value == field.text)

@@ -17,6 +17,7 @@ fn labels() -> Vec<ChoiceOption> {
         ("face", "Face"),
         ("contour2d", "2D contour"),
         ("pocket2d", "2D pocket"),
+        ("plunge2d", "Plunge milling"),
         ("chamfer2d", "Chamfer"),
         ("drill", "Holemaking"),
         ("thread", "Thread milling"),
@@ -264,7 +265,7 @@ fn blueprint(
             "stock_top",
             "stock_bottom",
         ),
-        "pocket2d" | "flat3d" => (top, bottom, "model_top", "model_bottom"),
+        "pocket2d" | "plunge2d" | "flat3d" => (top, bottom, "model_top", "model_bottom"),
         "drill" | "thread" => (top, setup.stock.min.z, "model_top", "stock_bottom"),
         "chamfer2d" => (top, bottom, "model_top", "model_bottom"),
         _ => return Err("Choose a toolpath type".into()),
@@ -300,6 +301,17 @@ fn blueprint(
         }
         "pocket2d" => {
             json!({"outline":[],"chain_ref":null,"step_down":step,"step_over":tool.default_step_over.unwrap_or(tool.diameter*0.5),"direction":"climb"})
+        }
+        "plunge2d" => {
+            // Keep tool selection editable if the current tool is incompatible.
+            // Creation and generation both run the strict cutter checks.
+            let land = tool.plunge_flat_radius().unwrap_or(tool.diameter * 0.5);
+            json!({
+                "outline":[], "chain_ref":null, "islands":[],
+                "step_down":step.min(tool.maximum_axial_depth.unwrap_or(step)),
+                "step_over":tool.default_step_over.unwrap_or(land).min(land * std::f64::consts::SQRT_2),
+                "radial_stock_to_leave":0.2, "axial_stock_to_leave":0.2
+            })
         }
         "chamfer2d" => {
             json!({"path":[],"closed":true,"chain_ref":null,"modeled_chamfer":null,"additional_chains":[],"chamfer_width":0.5,"tip_offset":0.5,"wall_side":"inside","direction":"climb"})

@@ -89,8 +89,8 @@ pub use dto::{
 };
 pub use dto::{DimensionPreviewRequest, DimensionTargetRequest};
 pub use edge_selection::{
-    candidates as edge_chain_candidates, resolve as resolve_edge_chain, ChainMode, ChainSource,
-    EdgeChainRequest,
+    candidates as edge_chain_candidates, enclose_circular_island, resolve as resolve_edge_chain,
+    ChainMode, ChainSource, EdgeChainRequest,
 };
 pub use entity::{Entity, EntityId};
 pub use expr::{

@@ -222,6 +222,24 @@ pub(super) fn extend(draft: &mut Draft, cam: &CamDocumentDto) -> Result<(), Stri
                 &[("right", "Right"), ("left", "Left")],
             );
         }
+        "plunge2d" => {
+            add(
+                draft,
+                cam,
+                "/radial_stock_to_leave",
+                "Radial stock to leave",
+                Length,
+                None,
+            );
+            add(
+                draft,
+                cam,
+                "/axial_stock_to_leave",
+                "Axial stock to leave",
+                Length,
+                None,
+            );
+        }
         "flat3d" => {
             for (path, label) in [
                 ("step_over", "Step over"),
@@ -295,6 +313,9 @@ pub(super) fn extend(draft: &mut Draft, cam: &CamDocumentDto) -> Result<(), Stri
 }
 
 pub(super) fn visible(draft: &Draft, path: &str) -> bool {
+    if draft.record["kind"] == "plunge2d" && path == "/cutting/feed_xy" {
+        return false;
+    }
     if path == "/wall_side" && !draft.record["modeled_chamfer"].is_null() {
         return false;
     }

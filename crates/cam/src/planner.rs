@@ -6,6 +6,8 @@ mod adaptive;
 mod flat;
 #[path = "linking_planner.rs"]
 mod linking_planner;
+#[path = "plunge.rs"]
+mod plunge;
 use crate::linking::{CamHighFeedMode, CamLinkingDto};
 
 use crate::model::{
@@ -460,6 +462,7 @@ fn plan_setup_uncached(
                 operation,
                 CamOperationDto::Drill { .. }
                     | CamOperationDto::Pocket2d { .. }
+                    | CamOperationDto::Plunge2d { .. }
                     | CamOperationDto::Thread { .. }
             ) && operation.feed_height_z()
                 < builder
@@ -532,6 +535,7 @@ fn plan_setup_uncached(
                 CamOperationDto::Contour2d { .. } => plan_contour(&mut builder, operation, tool)?,
                 CamOperationDto::Drill { .. } => plan_drill(&mut builder, operation, tool)?,
                 CamOperationDto::Pocket2d { .. } => plan_pocket(&mut builder, operation, tool)?,
+                CamOperationDto::Plunge2d { .. } => plunge::plan(&mut builder, operation, tool)?,
                 CamOperationDto::Chamfer2d { .. } => plan_chamfer(&mut builder, operation, tool)?,
                 CamOperationDto::Thread { .. } => plan_thread(&mut builder, operation, tool)?,
             }
@@ -2982,6 +2986,10 @@ mod lead_geometry_tests;
 #[cfg(test)]
 #[path = "flat_tests.rs"]
 mod flat_tests;
+
+#[cfg(test)]
+#[path = "plunge_tests.rs"]
+mod plunge_tests;
 
 #[cfg(test)]
 mod tests {

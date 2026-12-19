@@ -292,6 +292,9 @@ rewrites stored geometry.
   conventional runs one way, repositioning at the feed plane above the
   stock between rows. Pocket and chamfer travel climb or conventional
   likewise.
+- [Plunge milling](CAM_PLUNGE.md) roughs a pocket with overlapping vertical
+  strokes. Select an outer loop and each protected island. Radial and axial
+  stock allowances apply independently. All XY transfers run at clearance.
 - Every operation carries five resolved heights: clearance, retract, feed,
   top, and (for depth-cutting kinds) bottom — each a reference plane plus a
   signed offset, resolved in the fixed order bottom → top → feed → retract →

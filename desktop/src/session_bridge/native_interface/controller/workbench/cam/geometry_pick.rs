@@ -81,7 +81,7 @@ pub(super) fn label(world: &World, kind: &str, path: &str) -> &'static str {
         "Pick origin"
     } else if matches!(kind, "drill" | "thread") {
         "Pick holes"
-    } else if kind == "pocket2d" {
+    } else if matches!(kind, "pocket2d" | "plunge2d") {
         "Pick boundary"
     } else {
         "Pick edges"
