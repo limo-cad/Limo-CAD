@@ -540,6 +540,29 @@ pub(super) fn inventory(
 mod tests {
     use super::*;
     #[test]
+    fn windows_zlib_inventory_requires_the_packaged_dll_to_match_the_sdk() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let sdk = root.join("sdk");
+        let payload = root.join("libz.dll");
+        fs::create_dir_all(sdk.join("bin")).unwrap();
+        fs::create_dir_all(sdk.join("share/zlib")).unwrap();
+        fs::write(sdk.join("bin/libz.dll"), b"runtime").unwrap();
+        fs::write(&payload, b"runtime").unwrap();
+        fs::write(
+            sdk.join("share/zlib/vcpkg.spdx.json"),
+            r#"{"packages":[{"name":"zlib","versionInfo":"1.4","licenseDeclared":"Zlib"}]}"#,
+        )
+        .unwrap();
+        let package = vcpkg_package(&sdk, &payload).unwrap();
+        assert_eq!(package["name"], "zlib");
+        assert_eq!(package["version"], "1.4");
+        assert_eq!(package["license"], "Zlib");
+        fs::write(&payload, b"different runtime").unwrap();
+        assert!(vcpkg_package(&sdk, &payload).is_none());
+    }
+
+    #[test]
     fn inventory_includes_versioned_sos_and_aliases_and_refuses_external_native_links() {
         for name in [
             "TKernel.dll",

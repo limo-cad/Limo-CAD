@@ -442,6 +442,7 @@
       "flat": "Ebene",
       "contour": "2D-Kontur",
       "pocket": "2D-Tasche",
+      "plunge": "Tauchfräsen",
       "chamfer": "2D-Fase",
       "drill": "Bohren",
       "thread": "Gewindefräsen",
@@ -1051,6 +1052,12 @@
     }
   },
   "cam": {
+    "plunge": {
+      "loopCount": "Konturanzahl einschließlich Inseln",
+      "loopNumber": "Kontur 1 außen, weitere Konturen sind Inseln",
+      "radialStock": "Radiales Aufmaß",
+      "axialStock": "Axiales Aufmaß"
+    },
     "workspace": {
       "operationFallback": "Operation {id}",
       "preparingCamMoves": "CAM-Bewegungen werden vorbereitet…",

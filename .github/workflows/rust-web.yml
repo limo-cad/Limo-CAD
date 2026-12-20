@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-rust
-      - name: Verify the zlib non-blocking write backport
+      - name: Verify the pinned zlib source and non-blocking writes
         env:
           CC: clang
         run: python3 native/occt-overlay/zlib/verify.py

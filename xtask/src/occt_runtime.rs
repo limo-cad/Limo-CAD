@@ -319,11 +319,11 @@ mod tests {
         for (name, imports) in [
             (
                 "freetype.dll",
-                vec!["z.dll", "bz2.dll", "libpng16.dll", "brotlidec.dll"],
+                vec!["libz.dll", "bz2.dll", "libpng16.dll", "brotlidec.dll"],
             ),
-            ("z.dll", vec!["KERNEL32.dll"]),
+            ("libz.dll", vec!["KERNEL32.dll"]),
             ("bz2.dll", vec!["KERNEL32.dll"]),
-            ("libpng16.dll", vec!["z.dll"]),
+            ("libpng16.dll", vec!["libz.dll"]),
             ("brotlidec.dll", vec!["brotlicommon.dll"]),
             ("brotlicommon.dll", vec!["KERNEL32.dll"]),
         ] {
@@ -418,7 +418,7 @@ mod tests {
         assert!(Plan::from_compiler_identity(&identity).is_err());
         assert!(!prefix.join("bin/freetype.dll").exists());
         fs::write(&notice, original).unwrap();
-        let changed = root.join("bin/z.dll");
+        let changed = root.join("bin/libz.dll");
         let original = fs::read(&changed).unwrap();
         fs::write(
             &changed,

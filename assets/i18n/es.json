@@ -442,6 +442,7 @@
       "flat": "Plano",
       "contour": "Contorno 2D",
       "pocket": "Cajera 2D",
+      "plunge": "Fresado por penetración",
       "chamfer": "Chaflán 2D",
       "drill": "Taladrado",
       "thread": "Roscado",
@@ -1051,6 +1052,12 @@
     }
   },
   "cam": {
+    "plunge": {
+      "loopCount": "Número de contornos con islas",
+      "loopNumber": "Contorno 1 exterior, los demás son islas",
+      "radialStock": "Sobrematerial radial",
+      "axialStock": "Sobrematerial axial"
+    },
     "workspace": {
       "operationFallback": "Operación {id}",
       "preparingCamMoves": "Preparando movimientos CAM…",

@@ -955,6 +955,15 @@ pub struct CamModeledChamferDto {
     pub additional_width: f64,
 }
 
+/// A protected closed loop within a plunge pocket, in setup XY. Its edge
+/// association is independent of the outer boundary's association.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CamPocketIslandDto {
+    pub outline: Vec<Point2Dto>,
+    #[serde(default)]
+    pub chain_ref: Option<CamChainRefDto>,
+}
+
 /// One independent chamfer boundary. Cutting data, tip offset, direction and
 /// transfer heights belong to the operation; bevel dimensions and association
 /// belong to each chain. The legacy operation fields remain the first chain.
@@ -1289,6 +1298,29 @@ pub enum CamOperationDto {
         feed_height_z: f64,
         cutting: CuttingParametersDto,
     },
+    /// Fixed-axis pocket roughing by overlapping vertical strokes. A distinct
+    /// kind keeps older readers from treating this as lateral pocket clearing.
+    Plunge2d {
+        id: u64,
+        name: String,
+        #[serde(default = "default_true")]
+        enabled: bool,
+        tool_id: u64,
+        outline: Vec<Point2Dto>,
+        #[serde(default)]
+        chain_ref: Option<CamChainRefDto>,
+        islands: Vec<CamPocketIslandDto>,
+        top_z: f64,
+        bottom_z: f64,
+        step_down: f64,
+        step_over: f64,
+        radial_stock_to_leave: f64,
+        axial_stock_to_leave: f64,
+        clearance_z: f64,
+        retract_z: f64,
+        feed_height_z: f64,
+        cutting: CuttingParametersDto,
+    },
     Chamfer2d {
         id: u64,
         name: String,
@@ -1470,6 +1502,7 @@ impl CamOperationDto {
             | Self::Contour2d { id, .. }
             | Self::Drill { id, .. }
             | Self::Pocket2d { id, .. }
+            | Self::Plunge2d { id, .. }
             | Self::Chamfer2d { id, .. }
             | Self::Thread { id, .. } => *id,
         }
@@ -1483,6 +1516,7 @@ impl CamOperationDto {
             | Self::Contour2d { name, .. }
             | Self::Drill { name, .. }
             | Self::Pocket2d { name, .. }
+            | Self::Plunge2d { name, .. }
             | Self::Chamfer2d { name, .. }
             | Self::Thread { name, .. } => name,
         }
@@ -1496,6 +1530,7 @@ impl CamOperationDto {
             | Self::Contour2d { enabled, .. }
             | Self::Drill { enabled, .. }
             | Self::Pocket2d { enabled, .. }
+            | Self::Plunge2d { enabled, .. }
             | Self::Chamfer2d { enabled, .. }
             | Self::Thread { enabled, .. } => *enabled,
         }
@@ -1512,6 +1547,7 @@ impl CamOperationDto {
             | Self::Contour2d { enabled, .. }
             | Self::Drill { enabled, .. }
             | Self::Pocket2d { enabled, .. }
+            | Self::Plunge2d { enabled, .. }
             | Self::Chamfer2d { enabled, .. }
             | Self::Thread { enabled, .. } => *enabled = value,
         }
@@ -1556,6 +1592,12 @@ impl CamOperationDto {
                 feed_height_z,
                 ..
             }
+            | Self::Plunge2d {
+                top_z,
+                retract_z,
+                feed_height_z,
+                ..
+            }
             | Self::Chamfer2d {
                 top_z,
                 retract_z,
@@ -1579,6 +1621,7 @@ impl CamOperationDto {
             | Self::Contour2d { tool_id, .. }
             | Self::Drill { tool_id, .. }
             | Self::Pocket2d { tool_id, .. }
+            | Self::Plunge2d { tool_id, .. }
             | Self::Chamfer2d { tool_id, .. }
             | Self::Thread { tool_id, .. } => *tool_id,
         }
@@ -1592,6 +1635,7 @@ impl CamOperationDto {
             | Self::Contour2d { cutting, .. }
             | Self::Drill { cutting, .. }
             | Self::Pocket2d { cutting, .. }
+            | Self::Plunge2d { cutting, .. }
             | Self::Chamfer2d { cutting, .. }
             | Self::Thread { cutting, .. } => *cutting,
         }
@@ -1606,6 +1650,7 @@ impl CamOperationDto {
             | Self::Contour2d { clearance_z, .. }
             | Self::Drill { clearance_z, .. }
             | Self::Pocket2d { clearance_z, .. }
+            | Self::Plunge2d { clearance_z, .. }
             | Self::Chamfer2d { clearance_z, .. }
             | Self::Thread { clearance_z, .. } => *clearance_z,
         }
@@ -1620,6 +1665,7 @@ impl CamOperationDto {
             | Self::Contour2d { retract_z, .. }
             | Self::Drill { retract_z, .. }
             | Self::Pocket2d { retract_z, .. }
+            | Self::Plunge2d { retract_z, .. }
             | Self::Chamfer2d { retract_z, .. }
             | Self::Thread { retract_z, .. } => *retract_z,
         }
@@ -1635,6 +1681,7 @@ impl CamOperationDto {
             | Self::Contour2d { feed_height_z, .. }
             | Self::Drill { feed_height_z, .. }
             | Self::Pocket2d { feed_height_z, .. }
+            | Self::Plunge2d { feed_height_z, .. }
             | Self::Chamfer2d { feed_height_z, .. }
             | Self::Thread { feed_height_z, .. } => *feed_height_z,
         }
@@ -1713,6 +1760,7 @@ impl CamOperationDto {
             | Self::Face { top_z, .. }
             | Self::Contour2d { top_z, .. }
             | Self::Pocket2d { top_z, .. }
+            | Self::Plunge2d { top_z, .. }
             | Self::Chamfer2d { top_z, .. } => *top_z,
             Self::Drill { top_z, holes, .. } | Self::Thread { top_z, holes, .. } => holes
                 .iter()
@@ -1753,7 +1801,8 @@ impl CamOperationDto {
                 Self::Adaptive3d { .. } => None,
                 Self::Face { step_down, .. }
                 | Self::Contour2d { step_down, .. }
-                | Self::Pocket2d { step_down, .. } => Some(*step_down),
+                | Self::Pocket2d { step_down, .. }
+                | Self::Plunge2d { step_down, .. } => Some(*step_down),
                 _ => None,
             };
             if let (Some(ap), Some(step)) = (tool.maximum_axial_depth, step) {
@@ -2225,6 +2274,72 @@ impl CamOperationDto {
                     return Err(format!(
                         "drill operation '{label}' dwell must be between 0 and 60 seconds"
                     ));
+                }
+            }
+            Self::Plunge2d {
+                outline,
+                chain_ref,
+                islands,
+                top_z,
+                bottom_z,
+                step_down,
+                step_over,
+                radial_stock_to_leave,
+                axial_stock_to_leave,
+                ..
+            } => {
+                validate_depth_range(label, *top_z, *bottom_z, *step_down, within_z)?;
+                if !radial_stock_to_leave.is_finite()
+                    || *radial_stock_to_leave < 0.
+                    || !axial_stock_to_leave.is_finite()
+                    || *axial_stock_to_leave < 0.
+                    || bottom_z + axial_stock_to_leave >= top_z - EPSILON
+                {
+                    return Err(format!("plunge milling '{label}' needs nonnegative stock allowances and a floor below the top"));
+                }
+                if !step_over.is_finite() || *step_over <= EPSILON {
+                    return Err(format!(
+                        "plunge milling '{label}' needs a positive stepover"
+                    ));
+                }
+                if check_tool {
+                    let land = tool.plunge_flat_radius()?;
+                    if *step_over > land * std::f64::consts::SQRT_2 {
+                        return Err(format!("plunge milling '{label}' stepover exceeds {:.3} mm for the tool's flat cutting width", land * std::f64::consts::SQRT_2));
+                    }
+                }
+                if islands.len() >= 64 {
+                    return Err(format!(
+                        "plunge milling '{label}' supports up to 63 islands"
+                    ));
+                }
+                let mut keys = HashSet::new();
+                let mut total = 0;
+                for (points, reference) in std::iter::once((outline, chain_ref)).chain(
+                    islands
+                        .iter()
+                        .map(|island| (&island.outline, &island.chain_ref)),
+                ) {
+                    total += points.len();
+                    let area = signed_area(points);
+                    if points.len() < 3
+                        || total > MAX_PATH_POINTS
+                        || !points.iter().copied().all(within_xy)
+                        || !area.is_finite()
+                        || area.abs() <= EPSILON
+                    {
+                        return Err(format!("plunge milling '{label}' needs closed, nonzero-area loops within stock and at most {MAX_PATH_POINTS} total points"));
+                    }
+                    if let Some(reference) = reference {
+                        if reference.keys.is_empty()
+                            || reference
+                                .keys
+                                .iter()
+                                .any(|key| key.trim().is_empty() || !keys.insert(key))
+                        {
+                            return Err(format!("plunge milling '{label}' needs distinct, nonempty boundary edge keys"));
+                        }
+                    }
                 }
             }
             Self::Pocket2d {
@@ -3148,6 +3263,7 @@ impl CamOperationHeightExpressionsDto {
                     let reference = match operation {
                         CamOperationDto::Contour2d { chain_ref, .. }
                         | CamOperationDto::Pocket2d { chain_ref, .. }
+                        | CamOperationDto::Plunge2d { chain_ref, .. }
                         | CamOperationDto::Chamfer2d { chain_ref, .. } => chain_ref.as_ref(),
                         _ => None,
                     };
@@ -3276,6 +3392,11 @@ impl CamDocumentDto {
                             ..
                         }
                         | CamOperationDto::Pocket2d {
+                            clearance_z,
+                            retract_z,
+                            ..
+                        }
+                        | CamOperationDto::Plunge2d {
                             clearance_z,
                             retract_z,
                             ..

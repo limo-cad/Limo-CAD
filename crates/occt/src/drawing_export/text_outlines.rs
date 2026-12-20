@@ -619,7 +619,12 @@ mod tests {
                     .unwrap());
             }
         }
-        assert!(resolved.contains("&amp; &lt;Ø&gt;"));
+        // Font fallback may split the label across tspans at any cluster, so
+        // check escaping per character rather than as one contiguous run.
+        for escaped in ["&amp;", "&lt;", "&gt;"] {
+            assert!(resolved.contains(escaped), "{escaped} stays escaped");
+        }
+        assert!(!resolved.contains("& ") && !resolved.contains("<Ø") && !resolved.contains("Ø>"));
     }
 
     #[test]

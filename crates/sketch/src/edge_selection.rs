@@ -1,5 +1,6 @@
 //! Scene adapters for the shared geometry chain solver. Queries are read-only.
 use crate::SketchDto;
+use limo_cad_cam::{CamChainRefDto, CamChainSource, Point2Dto, Point3Dto, WorkCoordinateSystemDto};
 use limo_cad_core::{
     edge_chain::{self, Chain, Edge, JOIN_TOLERANCE},
     BodyId,
@@ -88,6 +89,56 @@ pub fn candidates(
                 })
             })
             .collect(),
+    }
+}
+
+/// A closed circular boss needs an enclosing polygon. The ordinary display
+/// chords run through the boss and would spend part of its radial allowance.
+/// Use the analytic circle from the kernel or sketch, retaining the sampled
+/// point count. Each side of the new polygon is tangent to the circle.
+pub fn enclose_circular_island(
+    scene: &SolidSceneDto,
+    sketches: &[SketchDto],
+    wcs: WorkCoordinateSystemDto,
+    reference: &CamChainRefDto,
+    outline: &mut [Point2Dto],
+) {
+    let [key] = reference.keys.as_slice() else {
+        return;
+    };
+    let circle = match reference.source {
+        CamChainSource::Model => scene.bodies.iter().find_map(|body| {
+            let local = key.strip_prefix(&format!("edge:{}:", body.id.0))?;
+            let c = body.edges.iter().find(|e| e.key == local)?.circle?;
+            c.closed
+                .then_some((Point3Dto::new(c.center.x, c.center.y, c.center.z), c.radius))
+        }),
+        CamChainSource::Sketch => sketches.iter().find_map(|sketch| {
+            let id = key
+                .strip_prefix(&format!("sketch:{}:", sketch.name))?
+                .parse::<u64>()
+                .ok()?;
+            let crate::dto::EntityDto::Circle { center, radius, .. } =
+                sketch.entities.iter().find(|e| e.id().0 == id)?
+            else {
+                return None;
+            };
+            let [x, y, z] = sketch.basis.to_3d([center.x, center.y]);
+            Some((Point3Dto::new(x, y, z), *radius))
+        }),
+    };
+    let Some((center, radius)) = circle else {
+        return;
+    };
+    if outline.len() < 3 {
+        return;
+    }
+    let c = wcs.from_model(center);
+    let pitch = TAU / outline.len() as f64;
+    let outer = radius / (pitch * 0.5).cos();
+    for (i, p) in outline.iter_mut().enumerate() {
+        let (sin, cos) = (pitch * (i as f64 + 0.5)).sin_cos();
+        *p = Point2Dto::new(c.x + outer * cos, c.y + outer * sin);
     }
 }
 

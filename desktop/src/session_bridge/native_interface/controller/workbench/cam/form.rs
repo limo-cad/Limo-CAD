@@ -1,6 +1,32 @@
 //! Transient values for native CAM forms; persisted values remain CAM DTOs.
 use super::*;
 use limo_cad_cam::CamUnits;
+use std::borrow::Cow;
+
+/// Resolve presentation at draw time so switching locale keeps the same draft.
+pub(super) fn label<'a>(
+    world: &World,
+    draft: &Draft,
+    field: &'a DraftField,
+    units: CamUnits,
+) -> Cow<'a, str> {
+    if draft.record["kind"] != "plunge2d" {
+        return Cow::Borrowed(&field.label);
+    }
+    let key = match field.path.as_str() {
+        "/native/geometry/chain_count" => "cam.plunge.loopCount",
+        "/native/ui/geometry_chain" => "cam.plunge.loopNumber",
+        "/radial_stock_to_leave" => "cam.plunge.radialStock",
+        "/axial_stock_to_leave" => "cam.plunge.axialStock",
+        _ => return Cow::Borrowed(&field.label),
+    };
+    let label = localization::translate(world, key);
+    if matches!(field.kind, InputKind::Length) {
+        Cow::Owned(format!("{label} ({})", units.length_label()))
+    } else {
+        Cow::Borrowed(label)
+    }
+}
 
 pub(super) fn options(values: &[(&str, &str)]) -> Vec<ChoiceOption> {
     values

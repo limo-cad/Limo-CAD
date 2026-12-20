@@ -442,6 +442,7 @@
       "flat": "平面",
       "contour": "2D 轮廓",
       "pocket": "2D 型腔",
+      "plunge": "插铣",
       "chamfer": "2D 倒角",
       "drill": "钻孔",
       "thread": "铣螺纹",
@@ -1051,6 +1052,12 @@
     }
   },
   "cam": {
+    "plunge": {
+      "loopCount": "轮廓总数（含岛屿）",
+      "loopNumber": "轮廓 1 为外壁，其余为岛屿",
+      "radialStock": "径向余量",
+      "axialStock": "轴向余量"
+    },
     "workspace": {
       "operationFallback": "工序 {id}",
       "preparingCamMoves": "正在准备 CAM 移动…",

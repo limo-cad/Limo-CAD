@@ -3,30 +3,4 @@
 # equals one unexpired entry in reviews.yaml (advisory, package name, version,
 # type and location) and has a row in docs/security/dependencies.md. No other
 # grype option or rule field is accepted here.
-ignore:
-  - vulnerability: CVE-2026-85091
-    reason: >-
-      The 0.3.1 Windows packages retain the reviewed zlib 1.3.2#3 overlay
-      with upstream fix df84af25dc1942490e1d1c899a07619152a46148. The
-      application version changes the package directory, not the backport.
-      Each new build must pass the DLL consumer guard, inventory verification
-      and advisory scan. The original review deadline is unchanged.
-      See docs/security/dependencies.md for the retained evidence and scope.
-    package:
-      name: zlib
-      version: 1.3.2
-      type: binary
-      location: "**/Limo-CAD-0.3.1-windows-x64/z.dll"
-  - vulnerability: CVE-2026-85091
-    reason: >-
-      The 0.3.1 Windows packages retain the reviewed zlib 1.3.2#3 overlay
-      with upstream fix df84af25dc1942490e1d1c899a07619152a46148. The
-      application version changes the package directory, not the backport.
-      Each new build must pass the DLL consumer guard, inventory verification
-      and advisory scan. The original review deadline is unchanged.
-      See docs/security/dependencies.md for the retained evidence and scope.
-    package:
-      name: zlib
-      version: 1.3.2
-      type: binary
-      location: "**/Limo-CAD-0.3.1-windows-arm64/z.dll"
+ignore: []

@@ -58,6 +58,7 @@ pub(crate) fn planning_dependency_policy(
         | CamOperationDto::Flat3d { .. }
         | CamOperationDto::Drill { .. }
         | CamOperationDto::Pocket2d { .. }
+        | CamOperationDto::Plunge2d { .. }
         | CamOperationDto::Chamfer2d { .. }
         | CamOperationDto::Thread { .. } => false,
     };

@@ -681,8 +681,9 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
     );
     let (_, rust) = named_step(scanner, "Check all locked Rust dependencies")?;
     ensure!(
-        rust["uses"].as_str() == Some("./.github/actions/audit-rust") && rust["if"].is_null(),
-        "Rust advisories must block releases"
+        rust["uses"].as_str() == Some("./.github/actions/audit-rust")
+            && rust["if"].as_str() == Some("github.event_name == 'push'"),
+        "Rust advisories must block tagged releases without duplicating the PR source audit"
     );
     let (verify_index, verify) = named_step(
         scanner,
@@ -693,6 +694,7 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
         "cargo xtask sbom verify --directory dist --require-release-evidence",
     )?;
     let (scan_index, scan) = named_step(scanner, "Check native and compiled release advisories")?;
+    requires_command(scan, "mkdir -p security-reports")?;
     check_exception_scan(scan, RELEASE_GRYPE_SCAN)?;
     requires_command(scan, "test \"$checked\" -eq 5")?;
     requires_command(scan, "exit \"$failed\"")?;
@@ -725,6 +727,16 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
         "authenticate evidence before publication"
     );
     Ok(())
+}
+
+#[test]
+fn source_rustsec_audit_covers_every_pull_request() {
+    let source = workflow(".github/workflows/dependency-security.yml");
+    assert_eq!(source["on"].get("pull_request"), Some(&Value::Null));
+    let job = executable_job(&source, "rust-dependencies").unwrap();
+    let (_, audit) = named_step(job, "Check all locked Rust dependencies").unwrap();
+    assert!(job["if"].is_null() && job["needs"].is_null() && audit["if"].is_null());
+    assert_eq!(audit["uses"].as_str(), Some("./.github/actions/audit-rust"));
 }
 
 #[test]
@@ -769,6 +781,10 @@ fn release_sbom_gates_reject_omitted_inventories_bypassed_scans_and_unsigned_pub
     let run = source["jobs"]["release_security"]["steps"][scan_index]["run"]
         .as_str()
         .unwrap();
+    let mut missing_reports = source.clone();
+    missing_reports["jobs"]["release_security"]["steps"][scan_index]["run"] =
+        Value::String(run.replace("mkdir -p security-reports\n", ""));
+    assert!(check_release_sbom_gates(&missing_reports).is_err());
     for flag in ["--only-fixed", "-c other.yaml"] {
         for command in [
             RELEASE_GRYPE_SCAN.replace("grype ", &format!("grype {flag} ")),
