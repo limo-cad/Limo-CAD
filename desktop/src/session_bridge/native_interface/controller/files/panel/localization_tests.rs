@@ -18,6 +18,69 @@ fn entity(world: &World, key: &str) -> Entity {
 }
 
 #[test]
+fn overflowing_tabs_keep_navigation_clear_of_mcp_and_neighboring_controls() {
+    fn bounds(world: &World, id: Entity) -> (f32, f32) {
+        let node = world.get::<Node>(id).unwrap();
+        let (Val::Px(x), Val::Px(w)) = (node.left, node.width) else {
+            panic!("Expected pixel bounds");
+        };
+        assert!(w > 0.);
+        (x, x + w)
+    }
+
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let (mut app, services, handle) = panel(&fixture);
+    let world = app.world_mut();
+    for _ in 1..6 {
+        execute(
+            world,
+            &handle,
+            &services,
+            &fixture.owner(),
+            FileCommand::New,
+        )
+        .unwrap();
+        super::super::tests::drain(world, &services).unwrap();
+    }
+    for last in [true, false] {
+        if !last {
+            let previous = world.resource::<Widgets>().controls["previous-tab"]
+                .1
+                .clone();
+            execute(world, &handle, &services, &fixture.owner(), previous).unwrap();
+            super::super::tests::drain(world, &services).unwrap();
+        }
+        for width in [1360., 1318., 1200., 600.] {
+            synchronize(world, &services, &fixture.owner(), width, 860.).unwrap();
+            let widgets = world.resource::<Widgets>();
+            assert!(widgets.controls.contains_key("previous-tab"));
+            assert_eq!(widgets.controls.contains_key("next-tab"), !last);
+            let mut right = widgets
+                .controls
+                .iter()
+                .filter(|(key, _)| key.starts_with("close-tab-"))
+                .map(|(_, (id, _))| bounds(world, *id).1)
+                .reduce(f32::max)
+                .unwrap();
+            for key in ["help", "mcp", "previous-tab", "next-tab", "scripts"] {
+                if last && key == "next-tab" {
+                    continue;
+                }
+                let id = widgets
+                    .chrome
+                    .entity(key)
+                    .unwrap_or_else(|| entity(world, key));
+                let (left, end) = bounds(world, id);
+                assert!(left >= right, "{key} overlaps at {width}");
+                right = end;
+            }
+            assert_eq!(right, width);
+        }
+    }
+}
+
+#[test]
 fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_document_names() {
     let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();

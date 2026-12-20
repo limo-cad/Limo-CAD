@@ -357,13 +357,10 @@ impl crate::CadServer {
         if let Err(error) =
             self.load_snapshot_model_checked(&successor.session_id, false, Some(successor))
         {
-            self.failed_attachment = Some(crate::AttachmentFailure {
-                session_id: successor.session_id.clone(),
-                error: error.clone(),
-            });
+            self.fail_attachment(successor.session_id.clone(), error.clone());
             return Err(error);
         }
-        self.attached_document_id = Some(successor.session_id.clone());
+        self.adopt_attachment(&successor.session_id);
         self.apply_snapshot_focus(&successor.session_id);
         Ok(())
     }
@@ -538,8 +535,10 @@ where
         let successor = match commit(archive, self.previous.clone(), self.identity.clone()) {
             Ok(receipt) => receipt,
             Err(error) => {
-                self.server.failed_attachment = Some(crate::AttachmentFailure {
-                    session_id:self.previous.session_id.clone(),error:format!("Replay baseline was not acknowledged; inspect retained work before restarting: {error}") });
+                self.server.fail_attachment(
+                    self.previous.session_id.clone(),
+                    format!("Replay baseline was not acknowledged; inspect retained work before restarting: {error}"),
+                );
                 return Err(error);
             }
         };

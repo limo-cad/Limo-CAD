@@ -803,9 +803,10 @@ fn assert_admitted_control_wakes(initialize_cached_session: bool) {
                     "main",
                     handle,
                     stop,
-                    Arc::new(Mutex::new(
-                        initialize_cached_session.then(|| session.clone()),
-                    )),
+                    Arc::new(Mutex::new(WatchedSession {
+                        id: initialize_cached_session.then(|| session.clone()),
+                        ..WatchedSession::default()
+                    })),
                     app_settings::Wake::default(),
                     retention::Wake::default(),
                 )
