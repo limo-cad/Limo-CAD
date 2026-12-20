@@ -474,6 +474,7 @@ fn paint_scoped_hint(
     let allowed = !crate::native_editor::support::picking(world)
         && crate::native_editor::creation_context(world).is_none()
         && !crate::native_editor::showing_projection_or_error(world)
+        && !super::super::super::super::annie::answering_pick(world)
         && !super::super::super::super::measure::active(world)
         && !world.resource::<Files>().script.preview.open
         && scope::allows(scope, scope)
@@ -605,6 +606,17 @@ fn paint_scoped_hint(
                             .is_some_and(|e| e.to_bits() == key.0)
                     }))
         });
+        // When Measure closes over a Creative comparison, the pointer
+        // can land on the Browser and obscure the pivot. Keep deliberate
+        // keyboard help available while the two designs are on offer.
+        if in_browser
+            && !keyboard
+            && world
+                .get_resource::<super::super::super::super::annie_creative::Mode>()
+                .is_some_and(|mode| mode.enabled)
+        {
+            continue;
+        }
         let hovered = point.is_some_and(|p| {
             keep_hint(
                 p,
@@ -1070,6 +1082,9 @@ pub(super) fn paint_index(
     let navigation_height = card::navigation_height(world);
     let (x, y, w) = (card.x, card.y + navigation_height, card.width);
     let available = (height - y - 12.).max(186.);
+    if let Some(view) = world.resource::<Files>().script.preview.workbook {
+        return workshop::paint(world, camera, widgets, width, height, theme, view);
+    }
     if world.resource::<Files>().script.preview.directory.open {
         return directory::paint(world, camera, widgets, width, height, theme);
     }
@@ -1109,13 +1124,20 @@ pub(super) fn paint_index(
     )?;
     let roomy = intro > 16.;
     let line = y + if roomy { 70. } else { 44. };
+    let resume = workshop::return_sheet(world);
+    let resume_caption = resume
+        .filter(|_| !roomy)
+        .map(|id| format!("Workshop · {id}"));
     if roomy {
         widgets.colored_text(
             world,
             camera,
             "help-intro",
             rect(x + 16., y + 40., w - 32., 24.),
-            "Look up a tool or try a hands-on CAD project.",
+            &resume.map_or_else(
+                || "Look up a tool or try a hands-on CAD project.".to_string(),
+                |id| format!("Return to {id} in the workshop."),
+            ),
             14.,
             61,
             theme.mute,
@@ -1130,13 +1152,32 @@ pub(super) fn paint_index(
         NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(
             directory::Choice::Open,
         ))),
-        card::action(rect(x + 16., line, w - 32., 36.)),
+        card::action(rect(x + 16., line, (w - 40.) * 0.45, 36.)),
         None,
         61,
     )?;
     interface_shell::primary_button(world, find);
+    let workshop = widgets.button(
+        world,
+        camera,
+        "help-workshop",
+        InterfaceControl::button("document/scripts", "Annie’s workshop"),
+        Some(resume_caption.as_deref().unwrap_or("Annie’s workshop")),
+        NativeCommand::File(FileCommand::ScriptPreview(Action::Workshop(
+            workshop::Choice::Contents(0),
+        ))),
+        card::action(rect(
+            x + 24. + (w - 40.) * 0.45,
+            line,
+            (w - 40.) * 0.55,
+            36.,
+        )),
+        None,
+        61,
+    )?;
     if w >= 380. {
         interface_shell::caption_size(world, find, 14.);
+        interface_shell::caption_size(world, workshop, 14.);
     }
     if roomy {
         widgets.colored_text(

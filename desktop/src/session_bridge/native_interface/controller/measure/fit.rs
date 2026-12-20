@@ -434,7 +434,7 @@ pub(crate) fn hole_goal(
     receipt: &workspace::DocumentReceipt,
     id: u64,
 ) -> Option<HoleGoal> {
-    let state = current_measurement(world, receipt)?;
+    let state = for_annie(world, receipt)?;
     let [pick] = state.selections.as_slice() else {
         return None;
     };
@@ -757,6 +757,19 @@ impl Study {
     }
     fn inputs(&self) -> [Option<f64>; 3] {
         self.fields.each_ref().map(|s| dimension(s))
+    }
+
+    pub(super) fn lid_plan(&self) -> Option<annie_creative::lids::Plan> {
+        let Target::Two(holes) = self.target else {
+            return None;
+        };
+        if !self.revealed {
+            return None;
+        }
+        let inputs = self.inputs();
+        holes.check(inputs, self.fixed).ok()?;
+        let [pin, pitch, gap] = inputs;
+        annie_creative::lids::Plan::from_pair(holes.spacing, holes.radii, pin?, pitch?, gap?)
     }
 
     fn ready(&self) -> bool {
@@ -1112,6 +1125,24 @@ pub(super) fn paint(
         }
         Ok(values) => values,
     };
+    let ideas = compare
+        && annie_cloud::enabled(world)
+        && study.lid_plan().is_some()
+        && title.chars().count() <= 22;
+    if ideas {
+        let e = widgets.button(
+            world,
+            camera,
+            "pin-ideas",
+            InterfaceControl::button("solid/measure", "Compare two editable lid layouts locally"),
+            Some("Lid ideas"),
+            NativeCommand::Measure(state.generation, Command::LidIdeas),
+            box_at(w - 84., 37., 74., 24.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    }
     let starter = study.starter().filter(|_| !rule);
     if let Some(value) = &starter {
         let e = widgets.button(
@@ -1207,7 +1238,7 @@ pub(super) fn paint(
         world,
         camera,
         "pin-rim",
-        if offer_rule || size_button || starter.is_some() {
+        if offer_rule || size_button || ideas || starter.is_some() {
             chrome::rect(x + 10., y + 41., w - 98., 19.)
         } else {
             row(41., 19.)

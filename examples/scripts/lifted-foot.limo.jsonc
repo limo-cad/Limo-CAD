@@ -1,0 +1,354 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Move a foot without stretching it",
+  "starting_state": "empty",
+  "steps": [
+    {
+      "chapter": "A raised foot",
+      "note": "A foot sits on a shelf at Z = 6 mm. It is 10 mm thick. It has to slide over the shelf edge. Which corners will touch first?",
+      "duration_ms": 3500
+    },
+    {
+      "id": "shelf",
+      "call": {
+        "group": "solid/reference",
+        "operation": "construction_plane_offset",
+        "arguments": {
+          "name": "Shelf height",
+          "reference": {
+            "type": "origin_plane",
+            "plane": "xy"
+          },
+          "distance": 6
+        }
+      }
+    },
+    {
+      "id": "stock_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Foot outline",
+          "plane": {
+            "type": "datum_plane",
+            "datum_id": {
+              "$ref": "shelf",
+              "pointer": "/planes/0/datum_id"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stock_profile",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle_locked",
+        "arguments": {
+          "mode": "two_point",
+          "anchor": {
+            "x": 0,
+            "y": 0
+          },
+          "corner_hint": {
+            "x": 42,
+            "y": 22
+          },
+          "width_mm": 42,
+          "height_mm": 22,
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "id": "locate_profile",
+      "call": {
+        "group": "sketch/constrain",
+        "operation": "sketch_add_constraint",
+        "arguments": {
+          "type": "fix",
+          "entity": {
+            "$select": {
+              "from": {
+                "$ref": "stock_profile",
+                "pointer": "/sketch"
+              },
+              "path": "/entities",
+              "where": {
+                "/kind": "point",
+                "/position/x": 0,
+                "/position/y": 0
+              },
+              "take": "one",
+              "pointer": "/id"
+            }
+          }
+        }
+      }
+    },
+    {
+      "view": "current",
+      "fit": true,
+      "target": "active_sketch",
+      "duration_ms": 300
+    },
+    {
+      "chapter": "Keep the thickness",
+      "note": "If the shelf rises by 3 mm, point to what has to move. Would changing the thickness move the underside?",
+      "duration_ms": 3000
+    },
+    {
+      "id": "finish_stock_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "id": "stock_extrude",
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Foot outline",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 10
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "let": {
+        "stock_feature": {
+          "$select": {
+            "from": {
+              "$ref": "stock_extrude"
+            },
+            "path": "/document/features",
+            "take": "last",
+            "pointer": "/id"
+          }
+        }
+      }
+    },
+    {
+      "let": {
+        "stock_body": {
+          "$select": {
+            "from": {
+              "$ref": "stock_extrude"
+            },
+            "path": "/scene/bodies",
+            "where": {
+              "/feature_id": {
+                "$ref": "stock_feature"
+              }
+            },
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "view": "isometric",
+      "fit": true,
+      "body_id": {
+        "$ref": "stock_body",
+        "pointer": "/id"
+      },
+      "duration_ms": 350
+    },
+    {
+      "chapter": "Make a lead-in",
+      "note": "Round the lower rim only. Keep the upper corners square. Where would you search for all four lower edges?",
+      "duration_ms": 3400
+    },
+    {
+      "let": {
+        "lower_edges": {
+          "$select": {
+            "from": {
+              "$ref": "stock_body"
+            },
+            "path": "/edges",
+            "where": {
+              "/refinable": true,
+              "$every": {
+                "path": "/points",
+                "where": {
+                  "/z": 6
+                }
+              }
+            },
+            "take": "all",
+            "pointer": "/id"
+          }
+        }
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "lower_edges"
+        }
+      },
+      "equals": 4
+    },
+    {
+      "id": "ease_lower_edges",
+      "call": {
+        "group": "solid/refine",
+        "operation": "solid_fillet",
+        "arguments": {
+          "body_id": {
+            "$ref": "stock_body",
+            "pointer": "/id"
+          },
+          "edge_ids": {
+            "$ref": "lower_edges"
+          },
+          "radius": 1.5,
+          "tangent_chain": false
+        }
+      }
+    },
+    {
+      "view": "front",
+      "fit": true,
+      "body_id": {
+        "$ref": "stock_body",
+        "pointer": "/id"
+      },
+      "duration_ms": 350
+    }
+  ],
+  "checks": [
+    {
+      "id": "final_scene",
+      "call": {
+        "group": "solid/check",
+        "operation": "solid_scene",
+        "arguments": {}
+      },
+      "expect": {
+        "/errors": []
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "final_scene",
+          "pointer": "/bodies"
+        }
+      },
+      "equals": 1
+    },
+    {
+      "id": "final_sketches",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finished",
+        "arguments": {}
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "final_sketches"
+        }
+      },
+      "equals": 1
+    },
+    {
+      "assert": {
+        "$ref": "final_sketches",
+        "pointer": "/0/dof/value"
+      },
+      "equals": 0
+    },
+    {
+      "id": "final_solution",
+      "call": {
+        "group": "assembly/joints",
+        "operation": "assembly_solution",
+        "arguments": {}
+      },
+      "expect": {
+        "/solved": true,
+        "/diagnostics": []
+      }
+    },
+    {
+      "id": "final_model",
+      "call": {
+        "group": "document/files",
+        "operation": "cad_project_model",
+        "arguments": {}
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "final_model",
+          "pointer": "/document/history/features"
+        }
+      },
+      "equals": 4
+    },
+    {
+      "assert": {
+        "$ref": "final_model",
+        "pointer": "/extrudes/0/extent/distance"
+      },
+      "equals": 10
+    },
+    {
+      "assert": {
+        "$ref": "final_model",
+        "pointer": "/fillets/0/radius"
+      },
+      "equals": 1.5
+    }
+  ],
+  "exports": {
+    "final_model": {
+      "$ref": "final_model"
+    },
+    "final_scene": {
+      "$ref": "final_scene"
+    },
+    "final_sketches": {
+      "$ref": "final_sketches"
+    },
+    "final_solution": {
+      "$ref": "final_solution"
+    },
+    "preview_frames": [
+      {
+        "caption": "The bottom sits on the shelf. The pull adds 10 mm above it.",
+        "scene": {
+          "$ref": "stock_extrude",
+          "pointer": "/scene"
+        }
+      },
+      {
+        "caption": "Four 1.5 mm rounds meet the underside. Look for square corners above.",
+        "scene": {
+          "$ref": "ease_lower_edges",
+          "pointer": "/scene"
+        }
+      }
+    ]
+  }
+}

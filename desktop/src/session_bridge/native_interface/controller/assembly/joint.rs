@@ -821,7 +821,8 @@ pub(crate) fn synchronize(
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     let result = (|| {
         state.widgets.begin();
-        state.bounds = state.editor.as_ref().and(Some(bounds));
+        let answering = annie::answering_joint(world);
+        state.bounds = state.editor.as_ref().filter(|_| !answering).map(|_| bounds);
         if state
             .editor
             .as_ref()
@@ -838,7 +839,7 @@ pub(crate) fn synchronize(
                 )?;
             }
         }
-        if let Some(e) = state.editor.as_mut() {
+        if let Some(e) = state.editor.as_mut().filter(|_| !answering) {
             let a = e.assembly.clone();
             panel::paint(world, &mut state.widgets, e, &a, bounds)?;
         }

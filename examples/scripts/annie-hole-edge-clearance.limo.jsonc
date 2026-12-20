@@ -1,0 +1,324 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Annie: material around a mounting hole",
+  "starting_state": "empty",
+  "steps": [
+    {
+      "call": {
+        "group": "document/files",
+        "operation": "cad_set_document_name",
+        "arguments": {"name": "Mounting hole practice"}
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {"name": "Plate stock", "plane": {"type": "origin_plane", "plane": "xy"}}
+      }
+    },
+    {
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle",
+        "arguments": {"mode": "two_point", "p1": {"x": 0, "y": 0}, "p2": {"x": 60, "y": 40}, "ctrl_held": false}
+      }
+    },
+    {"call": {"group": "sketch/draw", "operation": "sketch_finish", "arguments": {}}},
+    {
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Plate stock",
+          "profile_indices": [0],
+          "operation": "new_body",
+          "extent": {"type": "distance", "distance": 6},
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "id": "stock",
+      "call": {"group": "solid/check", "operation": "solid_scene", "arguments": {}},
+      "expect": {"/errors": []}
+    },
+    {
+      "let": {
+        "stock_top": {
+          "$select": {
+            "from": {"$ref": "stock"},
+            "path": "/bodies/0/faces",
+            "where": {"/plane/normal/2": 1, "/plane/origin/2": 6},
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "id": "drill",
+      "call": {
+        "group": "solid/refine",
+        "operation": "solid_hole",
+        "arguments": {
+          "body_id": {"$ref": "stock", "pointer": "/bodies/0/id"},
+          "face_id": {"$ref": "stock_top", "pointer": "/id"},
+          "position": {"$project": {"point": [6,20,6], "basis": {"$ref": "stock_top", "pointer": "/plane"}}},
+          "diameter": 8,
+          "extent": {"type": "through_all"},
+          "style": "simple",
+          "counterbore_diameter": 0,
+          "counterbore_depth": 0,
+          "countersink_diameter": 0,
+          "countersink_angle_deg": 90,
+          "bottom_style": "flat",
+          "drill_point_angle_deg": 118,
+          "thread": null,
+          "flip": false
+        }
+      }
+    },
+    {
+      "let": {
+        "hole_feature": {
+          "$select": {
+            "from": {"$ref": "drill"},
+            "path": "/document/features",
+            "where": {},
+            "take": "last",
+            "pointer": "/id"
+          }
+        }
+      }
+    },
+    {
+      "id": "baseline",
+      "call": {"group": "solid/check", "operation": "solid_scene", "arguments": {}},
+      "expect": {"/errors": []}
+    },
+    {
+      "let": {
+        "baseline_bore": {
+          "$select": {
+            "from": {"$ref": "baseline"},
+            "path": "/bodies/0/faces",
+            "where": {"/cylinder/radius": 4, "/cylinder/origin/x": 6, "/cylinder/origin/y": 20},
+            "take": "one",
+            "pointer": "/cylinder"
+          }
+        }
+      }
+    },
+    {"view": "top", "fit": true, "duration_ms": 400},
+    {
+      "chapter": "Predict the remaining material",
+      "note": "The center is 6 mm from the left edge. The hole is 8 mm across. Keep the dot still and open the hole to 10 mm. How much of the left strip will stay?",
+      "duration_ms": 9000
+    },
+    {
+      "let": {
+        "baseline_top": {
+          "$select": {
+            "from": {"$ref": "baseline"},
+            "path": "/bodies/0/faces",
+            "where": {"/plane/normal/2": 1, "/plane/origin/2": 6},
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/refine",
+        "operation": "solid_edit_hole",
+        "arguments": {
+          "feature_id": {"$ref": "hole_feature"},
+          "hole": {
+            "body_id": {"$ref": "stock", "pointer": "/bodies/0/id"},
+            "face_id": {"$ref": "baseline_top", "pointer": "/id"},
+            "position": {"$project": {"point": [6,20,6], "basis": {"$ref": "baseline_top", "pointer": "/plane"}}},
+            "diameter": 10,
+            "extent": {"type": "through_all"},
+            "style": "simple",
+            "counterbore_diameter": 0,
+            "counterbore_depth": 0,
+            "countersink_diameter": 0,
+            "countersink_angle_deg": 90,
+            "bottom_style": "flat",
+            "drill_point_angle_deg": 118,
+            "thread": null,
+            "flip": false
+          }
+        }
+      }
+    },
+    {
+      "id": "enlarged",
+      "call": {"group": "solid/check", "operation": "solid_scene", "arguments": {}},
+      "expect": {"/errors": []}
+    },
+    {
+      "let": {
+        "enlarged_bore": {
+          "$select": {
+            "from": {"$ref": "enlarged"},
+            "path": "/bodies/0/faces",
+            "where": {"/cylinder/radius": 5, "/cylinder/origin/x": 6, "/cylinder/origin/y": 20},
+            "take": "one",
+            "pointer": "/cylinder"
+          }
+        }
+      }
+    },
+    {
+      "id": "enlarged_stock",
+      "call": {"group": "solid/check", "operation": "cad_compare_solids", "arguments": {}},
+      "expect": {
+        "/body_count": 1,
+        "/error_count": 0,
+        "/bodies/0/bbox_min": [0,0,0],
+        "/bodies/0/bbox_max": [60,40,6]
+      }
+    },
+    {
+      "chapter": "Compare your prediction",
+      "note": "The strip from the hole to the edge is called a ligament. The radius grew from 4 to 5 mm. The strip shrank from 2 to 1. Only half the change went left.",
+      "duration_ms": 9000
+    },
+    {
+      "chapter": "Transfer the idea",
+      "note": "Keep the hole 10 mm across. We need 3 mm of material on the left. This time the pin can move too. Where should the center go?",
+      "duration_ms": 9000
+    },
+    {
+      "let": {
+        "enlarged_top": {
+          "$select": {
+            "from": {"$ref": "enlarged"},
+            "path": "/bodies/0/faces",
+            "where": {"/plane/normal/2": 1, "/plane/origin/2": 6},
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/refine",
+        "operation": "solid_edit_hole",
+        "arguments": {
+          "feature_id": {"$ref": "hole_feature"},
+          "hole": {
+            "body_id": {"$ref": "stock", "pointer": "/bodies/0/id"},
+            "face_id": {"$ref": "enlarged_top", "pointer": "/id"},
+            "position": {"$project": {"point": [8,20,6], "basis": {"$ref": "enlarged_top", "pointer": "/plane"}}},
+            "diameter": 10,
+            "extent": {"type": "through_all"},
+            "style": "simple",
+            "counterbore_diameter": 0,
+            "counterbore_depth": 0,
+            "countersink_diameter": 0,
+            "countersink_angle_deg": 90,
+            "bottom_style": "flat",
+            "drill_point_angle_deg": 118,
+            "thread": null,
+            "flip": false
+          }
+        }
+      }
+    },
+    {
+      "id": "relocated",
+      "call": {"group": "solid/check", "operation": "solid_scene", "arguments": {}},
+      "expect": {"/errors": []}
+    },
+    {
+      "let": {
+        "relocated_bore": {
+          "$select": {
+            "from": {"$ref": "relocated"},
+            "path": "/bodies/0/faces",
+            "where": {"/cylinder/radius": 5, "/cylinder/origin/x": 8, "/cylinder/origin/y": 20},
+            "take": "one",
+            "pointer": "/cylinder"
+          }
+        }
+      }
+    },
+    {
+      "id": "relocated_stock",
+      "call": {"group": "solid/check", "operation": "cad_compare_solids", "arguments": {}},
+      "expect": {
+        "/body_count": 1,
+        "/error_count": 0,
+        "/bodies/0/bbox_min": [0,0,0],
+        "/bodies/0/bbox_max": [60,40,6]
+      }
+    },
+    {
+      "chapter": "Explain what moved",
+      "note": "At 8 mm from the edge, 5 reaches from the center to the hole wall and 3 remains. If a fixed pin had to line up, what else could we move?",
+      "duration_ms": 8000
+    },
+    {
+      "let": {
+        "relocated_top": {
+          "$select": {
+            "from": {"$ref": "relocated"},
+            "path": "/bodies/0/faces",
+            "where": {"/plane/normal/2": 1, "/plane/origin/2": 6},
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "call": {
+        "group": "solid/refine",
+        "operation": "solid_edit_hole",
+        "arguments": {
+          "feature_id": {"$ref": "hole_feature"},
+          "hole": {
+            "body_id": {"$ref": "stock", "pointer": "/bodies/0/id"},
+            "face_id": {"$ref": "relocated_top", "pointer": "/id"},
+            "position": {"$project": {"point": [6,20,6], "basis": {"$ref": "relocated_top", "pointer": "/plane"}}},
+            "diameter": 10,
+            "extent": {"type": "through_all"},
+            "style": "simple",
+            "counterbore_diameter": 0,
+            "counterbore_depth": 0,
+            "countersink_diameter": 0,
+            "countersink_angle_deg": 90,
+            "bottom_style": "flat",
+            "drill_point_angle_deg": 118,
+            "thread": null,
+            "flip": false
+          }
+        }
+      }
+    },
+    {
+      "chapter": "Try it yourself",
+      "note": "Back to the 1 mm strip. Restore the 3 mm strip by moving the center along X in Hole1. Keep the opening 10 mm across.",
+      "duration_ms": 8500
+    }
+  ],
+  "checks": [
+    {
+      "assert": {"$ref": "enlarged_stock", "pointer": "/bodies/0/id"},
+      "equals": {"$ref": "stock", "pointer": "/bodies/0/id"}
+    },
+    {
+      "assert": {"$ref": "relocated_stock", "pointer": "/bodies/0/id"},
+      "equals": {"$ref": "stock", "pointer": "/bodies/0/id"}
+    }
+  ],
+  "exports": {
+    "baseline_bore": {"$ref": "baseline_bore"},
+    "enlarged_bore": {"$ref": "enlarged_bore"},
+    "relocated_bore": {"$ref": "relocated_bore"}
+  }
+}

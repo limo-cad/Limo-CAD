@@ -190,16 +190,17 @@ pub(in super::super) fn question(
     (state.visible
         && selected(world) == Some(r.key.body)
         && r.key.owner == *owner
-        && r.key.revision == revision)
-        .then_some(Reading {
-            index: r.index,
-            count: r.samples.len(),
-            sample: *r.samples.get(r.index)?,
-            sent: r.sent,
-            unique: r.edge.is_some(),
-            trace: r.trace,
-            wall: r.wall.filter(|_| r.show_wall),
-        })
+        && r.key.revision == revision
+        && native_viewport::annie_review_visible(world, &owner.document_id, Some(r.key.body)))
+    .then_some(Reading {
+        index: r.index,
+        count: r.samples.len(),
+        sample: *r.samples.get(r.index)?,
+        sent: r.sent,
+        unique: r.edge.is_some(),
+        trace: r.trace,
+        wall: r.wall.filter(|_| r.show_wall),
+    })
 }
 
 impl Report {

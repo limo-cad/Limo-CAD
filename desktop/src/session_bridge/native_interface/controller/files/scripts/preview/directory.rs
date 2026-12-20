@@ -2,6 +2,7 @@
 //! the preview. It never activates the tool that owns a book button.
 use super::super::super::super::chrome::{self, rect};
 use super::super::super::super::{
+    annie::WidthPlan,
     assembly::{self, studies},
     browser, measure, workbench,
 };
@@ -23,7 +24,13 @@ pub(crate) enum Choice {
     Page(usize),
     Guide(&'static str),
     Step(&'static str, usize),
+    Practice(&'static str, usize),
+    Stand(usize),
+    TryCopy,
+    ReviewCopy,
+    BackToCopy,
     Project(Projection),
+    Shelf(Shelf),
     EditTime(Entity, u64),
     Results,
 }
@@ -36,8 +43,17 @@ pub(crate) enum Projection {
     Front,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Shelf {
+    Depth,
+    Narrow,
+}
+
 #[derive(Default)]
 pub(super) struct Directory {
+    width_plan: Option<WidthPlan>,
+    review_copy: bool,
+    shelf: Option<Shelf>,
     projection: Projection,
     pub(super) open: bool,
     query: String,
@@ -54,6 +70,8 @@ pub(super) struct Directory {
 pub(super) enum Library {
     Examples,
     Finder,
+    Workshop,
+    Detail(usize),
 }
 
 #[derive(Clone, Copy)]
@@ -78,6 +96,33 @@ impl List {
 }
 
 impl Directory {
+    // Keep only navigation across the tab change. Live diagrams and focus
+    // targets belong to the context where the guide was opened.
+    pub(super) fn bookmark(&self) -> Self {
+        Self {
+            open: self.open,
+            guide: self.guide,
+            group: self.group,
+            query: self.query.clone(),
+            offset: self.offset,
+            hint_from: self.hint_from,
+            projection: self.projection,
+            shelf: self.shelf,
+            ..Default::default()
+        }
+    }
+
+    pub(super) fn practice_challenge(&self) -> bool {
+        self.guide
+            .and_then(|(id, _)| guides::find(id))
+            .is_some_and(|guide| guide.practice_challenge)
+    }
+
+    pub(super) fn practice(&self) -> Option<&'static str> {
+        let (id, _) = self.guide?;
+        guides::find(id)?.practice.as_deref()
+    }
+
     pub(super) fn escape(&self) -> Choice {
         if self.guide.is_some() {
             Choice::Results
@@ -120,12 +165,13 @@ fn active_list(world: &World) -> Option<List> {
     if !p.index_open {
         return None;
     }
-    let library = if p.directory.guide.is_some() {
-        return None;
-    } else if p.directory.open {
-        Library::Finder
-    } else {
-        Library::Examples
+    let library = match p.workbook {
+        Some(workshop::View::Contents(_)) => Library::Workshop,
+        Some(workshop::View::Sheet(_)) => return None,
+        Some(workshop::View::Detail(i, _)) => Library::Detail(i),
+        None if p.directory.guide.is_some() => return None,
+        None if p.directory.open => Library::Finder,
+        None => Library::Examples,
     };
     p.directory.list.filter(|l| l.library == library)
 }
@@ -147,6 +193,8 @@ fn page(
             p.index_page = next / list.rows;
             p.index_focus = None;
         }
+        Library::Workshop => p.workbook = Some(workshop::View::Contents(next)),
+        Library::Detail(i) => p.workbook = Some(workshop::View::Detail(i, next)),
         Library::Finder => p.directory.offset = next,
     }
     if keyboard {
@@ -369,6 +417,72 @@ fn conflict(world: &World) -> Option<studies::TimeConflict> {
     studies::time_conflict(world, owner, *book)
 }
 
+// Save just the read-only Finder page, never a control or document handle.
+#[derive(Resource)]
+struct ReturnPage(Directory);
+
+// The starting dimensions remain a proposal. Only a fresh read of the
+// destination tab can supply the other side of this comparison.
+#[derive(Resource)]
+struct WidthCopy {
+    owner: DocumentContext,
+    start: WidthPlan,
+    stop: f64,
+    resume: Option<Directory>,
+}
+
+fn copy_for<'a>(world: &'a World, owner: &DocumentContext) -> Option<&'a WidthCopy> {
+    let copy = world.get_resource::<WidthCopy>()?;
+    crate::session_bridge::native_interface::controller::files::same_trial(
+        world,
+        &copy.owner,
+        owner,
+    )
+    .then_some(copy)
+}
+
+fn try_copy(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    start: WidthPlan,
+    mut page: Directory,
+) -> Result<Value, String> {
+    let receipt = start.source().clone();
+    let services = world.resource::<NativeServices>().clone();
+    require_idle_model(world)?;
+    let files = world.resource::<Files>();
+    if files.dialog.is_some() || files.picker.is_some() {
+        return Err("Finish the current File dialog first".into());
+    }
+    let (_, [before, _]) = start
+        .forecast(world)
+        .ok_or("Reopen the prediction on the finished part.")?;
+    if handle.presented_context().as_ref() != Some(&receipt.owner)
+        || current(world, &services, &receipt.owner)? != receipt
+    {
+        return Err("The part changed. Reopen the prediction.".into());
+    }
+    files.portable_operation.revoke();
+    invalidate_clean_sketch(world, &receipt.owner);
+    page.guide = Some(("sketch_dimension_role", 0));
+    page.review_copy = true;
+    open_copy_then(
+        world,
+        &services,
+        receipt,
+        CopySource::Current,
+        move |world, owner| {
+            close_to_origin(world);
+            world.insert_resource(WidthCopy {
+                owner: owner.clone(),
+                start,
+                stop: before[1] + 1.,
+                resume: Some(page),
+            });
+        },
+    )
+}
+
 pub(super) fn choose(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -386,8 +500,23 @@ pub(super) fn choose(
     if matches!(choice, Choice::Guide(_)) && !world.resource::<Files>().script.preview.index_open {
         open_lesson(world, handle, None, true)?;
     }
+    let resume = matches!(choice, Choice::Open)
+        && handle
+            .presented_context()
+            .as_ref()
+            .and_then(|owner| copy_for(world, owner))
+            .is_some_and(|trial| trial.resume.is_some());
+    let width_plan = if resume
+        || matches!(
+            choice,
+            Choice::Guide("sketch_dimension_role") | Choice::ReviewCopy
+        ) {
+        WidthPlan::read(world)
+    } else {
+        None
+    };
     let preview = &mut world.resource_mut::<Files>().script.preview;
-    if !preview.open || !preview.index_open {
+    if !preview.open || !preview.index_open || preview.workbook.is_some() {
         return Err("Open Help first".into());
     }
     let d = &mut preview.directory;
@@ -399,6 +528,16 @@ pub(super) fn choose(
         Choice::Open => {
             d.open = true;
             preview.focus_owner = handle.presented_context();
+            if resume && width_plan.is_some() {
+                let mut trial = world.resource_mut::<WidthCopy>();
+                if let Some(mut page) = trial.resume.take() {
+                    page.width_plan = width_plan;
+                    world.resource_mut::<Files>().script.preview.directory = page;
+                }
+            } else if let Some(page) = world.remove_resource::<ReturnPage>() {
+                let preview = &mut world.resource_mut::<Files>().script.preview;
+                preview.directory = page.0;
+            }
             handle.request_redraw();
             return Ok(json!({"help_open":true}));
         }
@@ -427,7 +566,17 @@ pub(super) fn choose(
             }
             d.projection = projection;
         }
+        Choice::Shelf(job) => {
+            if !matches!(d.guide, Some(("sketch_try_size", 0 | 5))) {
+                return Err("Open the sketch trial first".into());
+            }
+            d.shelf = Some(job);
+            d.guide = Some(("sketch_try_size", 4));
+        }
         Choice::Guide(id) => {
+            d.width_plan = width_plan;
+            d.review_copy = false;
+            d.shelf = None;
             d.projection = Projection::Here;
             if !d.open {
                 d.group = guides::find(id).map(|g| g.group.as_str());
@@ -442,7 +591,60 @@ pub(super) fn choose(
             if step == 3 {
                 d.hint_from = d.guide.map_or(0, |(_, n)| n);
             }
+            if step < 4 {
+                d.shelf = None;
+            }
             d.guide = Some((id, step));
+        }
+        Choice::TryCopy => {
+            if d.guide != Some(("sketch_dimension_role", 2)) {
+                return Err("Return to the width prediction first.".into());
+            }
+            let plan = d.width_plan.clone().ok_or("Reopen the width prediction.")?;
+            let page = d.bookmark();
+            return try_copy(world, handle, plan, page);
+        }
+        Choice::BackToCopy => {
+            if !d.review_copy || d.guide != Some(("sketch_dimension_role", 0)) {
+                return Err("Reopen the trial comparison first.".into());
+            }
+            let mut page = d.bookmark();
+            page.review_copy = true;
+            let owner = handle
+                .presented_context()
+                .ok_or("Return to the trial tab.")?;
+            copy_for(world, &owner).ok_or("Return to the trial tab.")?;
+            world.resource_mut::<WidthCopy>().resume = Some(page);
+            return super::command(world, handle, Action::Close, input);
+        }
+        Choice::ReviewCopy => {
+            if d.guide != Some(("sketch_dimension_role", 0)) {
+                return Err("Return to the width question first.".into());
+            }
+            d.width_plan = Some(width_plan.ok_or("Finish the sketch and reopen the guide.")?);
+            d.review_copy = true;
+        }
+        Choice::Stand(step) => {
+            if !matches!(step, 4 | 5) || d.guide != Some(("measure_planes", step)) {
+                return Err("Return to the two-face challenge first".into());
+            }
+            let page = ReturnPage(d.bookmark());
+            let owner = handle
+                .presented_context()
+                .ok_or("Return to the current tab")?;
+            return workshop::open_stand(world, &owner, move |world| {
+                close_to_origin(world);
+                world.insert_resource(page);
+            });
+        }
+        Choice::Practice(id, step) => {
+            if d.guide != Some((id, step)) {
+                return Err("Return to the same guide step first".into());
+            }
+            let key = d.practice().ok_or("No practice sheet on this guide")?;
+            let result = workshop::choose(world, handle, workshop::Choice::Practice(key));
+            handle.request_redraw();
+            return result;
         }
         Choice::EditTime(field, revision) => {
             if d.guide != Some(("assembly_study", 3)) {
@@ -471,6 +673,8 @@ pub(super) fn choose(
             return Ok(json!({"help_open":false,"changed":false}));
         }
         Choice::Results => {
+            d.width_plan = None;
+            d.review_copy = false;
             d.guide = None;
             d.frame = None;
         }
@@ -514,11 +718,13 @@ fn button(
                 == p,
         );
     }
-    let primary = matches!(choice, Choice::Step(..))
-        && matches!(
-            label,
-            "Show me" | "Check result" | "Try a change" | "Compare" | "Replay" | "Resume"
-        );
+    let primary = matches!(choice, Choice::TryCopy | Choice::BackToCopy)
+        || matches!(choice, Choice::Shelf(_)) && label != "Test a shelf"
+        || matches!(choice, Choice::Step(..))
+            && matches!(
+                label,
+                "Show me" | "Check result" | "Try a change" | "Compare" | "Replay" | "Resume"
+            );
     let bounds = if matches!(choice, Choice::Exit) {
         bounds
     } else {
@@ -701,7 +907,33 @@ pub(super) fn paint(
             None
         };
         let conflict = conflict(world);
-        let sketch = size_guide::read(world, id, step);
+        let forecast = d
+            .width_plan
+            .as_ref()
+            .filter(|_| {
+                id == "sketch_dimension_role" && (step < 3 || (step == 3 && d.hint_from < 3))
+            })
+            .and_then(|plan| plan.forecast(world))
+            .and_then(|(rule, spans)| size_guide::forecast(rule, spans, step));
+        let trial = d.width_plan.as_ref().and_then(|plan| {
+            let copy = copy_for(world, &plan.source().owner)?;
+            if id != "sketch_dimension_role" || step != 0 || !plan.current(world) {
+                return None;
+            }
+            let (reason, sizes) = plan.check_copy(&copy.start);
+            size_guide::checked_copy(reason, sizes, copy.stop)
+        });
+        let can_review = trial.is_some();
+        let reviewing = d.review_copy && can_review;
+        let can_try = step == 2 && forecast.is_some();
+        let sketch = if reviewing {
+            trial
+        } else {
+            forecast.or_else(|| size_guide::read(world, id, step))
+        };
+        let shelf = d
+            .shelf
+            .and_then(|job| size_guide::check(world, id, step, job));
         let save = world
             .resource::<Files>()
             .save_status
@@ -750,6 +982,7 @@ pub(super) fn paint(
         } else {
             None
         };
+        let job_kind = d.shelf;
         let projection = d.projection;
         let projected = if id == "navigate" && matches!(step, 0 | 2) {
             rulers(world, projection)
@@ -796,7 +1029,9 @@ pub(super) fn paint(
         let prompt = entry.as_ref().and_then(|r| r.as_ref().err());
         let compact = space < 380.;
         let compare = step == 5 || (step == 3 && matches!(back, 4 | 5));
-        let question_h = if compare {
+        let question_h = if shelf.is_some() && compact {
+            0.
+        } else if compare {
             if w < 340. {
                 68.
             } else {
@@ -813,7 +1048,11 @@ pub(super) fn paint(
         let available = space - question_h - if compact { 224. } else { 242. };
         let img_h = if coupon.is_some() || block.is_some() {
             available.clamp(69., 86.)
-        } else if location.is_some() || projected.is_some() || context.is_some() || sketch.is_some()
+        } else if location.is_some()
+            || projected.is_some()
+            || context.is_some()
+            || sketch.is_some()
+            || shelf.is_some()
         {
             available.clamp(60., 72.)
         } else if section.is_some() {
@@ -848,6 +1087,8 @@ pub(super) fn paint(
                     view.question
                 } else if let Some(study) = &coupon {
                     study.question
+                } else if let Some(job) = &shelf {
+                    &job.question
                 } else if let Some(trial) = &sketch {
                     trial.question
                 } else if let Some(found) = &location {
@@ -883,6 +1124,9 @@ pub(super) fn paint(
         } else if let Some(study) = &coupon {
             study.draw(world, widgets, camera, [x, top, w, img_h]);
             study.caption.as_str()
+        } else if let Some(job) = &shelf {
+            job.draw(world, widgets, camera, [x, top, w, img_h]);
+            job.caption.as_str()
         } else if let Some(trial) = &sketch {
             trial.draw(world, widgets, camera, [x, top, w, img_h]);
             trial.caption.as_str()
@@ -1039,7 +1283,10 @@ pub(super) fn paint(
                         62,
                     );
                 }
-                let text = format!("{label}   {} mm", measure::gate_number(value));
+                let text = format!(
+                    "{label}   {} mm",
+                    super::super::super::super::annie_tutor::mm(value)
+                );
                 widgets.text(
                     world,
                     camera,
@@ -1180,7 +1427,15 @@ pub(super) fn paint(
                 );
             }
         }
-        let label = if sketch.is_some() {
+        let label = if reviewing {
+            "Check the copy"
+        } else if shelf.is_some() {
+            if step == 4 {
+                "Choose a depth"
+            } else {
+                "Check both directions"
+            }
+        } else if sketch.is_some() {
             [
                 if id == "sketch_dimension_role" {
                     "1 / 3    Current rule"
@@ -1293,6 +1548,7 @@ pub(super) fn paint(
         let local = sketch
             .as_ref()
             .map(|trial| trial.instruction.clone())
+            .or_else(|| shelf.as_ref().map(|job| job.instruction.clone()))
             .or(local);
         let local = context
             .as_ref()
@@ -1343,7 +1599,13 @@ pub(super) fn paint(
             "Compare",
             "Replay",
         ][step];
-        let third = if step == 3 { "Start again" } else { "Stuck?" };
+        let third = if step == 3 {
+            "Start again"
+        } else if shelf.is_some() {
+            "My trial"
+        } else {
+            "Stuck?"
+        };
         let gap = 6.;
         let col = (w - 2. * gap) / 3.;
         let mut focus = None;
@@ -1356,8 +1618,21 @@ pub(super) fn paint(
                 },
                 if step == 3 { Choice::Results } else { left },
             ),
-            (third, Choice::Step(id, if step == 3 { 0 } else { 3 })),
-            (next_label, Choice::Step(id, next)),
+            (
+                if reviewing { "New forecast" } else { third },
+                if reviewing {
+                    Choice::Guide(id)
+                } else {
+                    Choice::Step(id, if step == 3 || shelf.is_some() { 0 } else { 3 })
+                },
+            ),
+            match (shelf.as_ref(), job_kind, step) {
+                (Some(_), Some(Shelf::Depth), 5) => ("Narrow case", Choice::Shelf(Shelf::Narrow)),
+                (Some(_), Some(Shelf::Narrow), 5) => ("Depth only", Choice::Shelf(Shelf::Depth)),
+                _ if reviewing => ("Back to part", Choice::BackToCopy),
+                _ if can_try => ("Try on a copy", Choice::TryCopy),
+                _ => (next_label, Choice::Step(id, next)),
+            },
         ]
         .into_iter()
         .enumerate()
@@ -1374,8 +1649,59 @@ pub(super) fn paint(
                 focus = Some(e);
             }
         }
-        let left_width = w;
-        if step > 0 && step != 3 {
+        let practice = g.practice.as_deref().filter(|_| {
+            (block.is_none() || id == "first_block")
+                && conflict.is_none()
+                && section.is_none()
+                && rim.is_none()
+                && prompt.is_none()
+        });
+        let left_width = if let Some(key) = practice {
+            let (label, action) = if id == "measure_planes" && matches!(step, 4 | 5) {
+                ("Open StepStand".to_owned(), Choice::Stand(step))
+            } else {
+                (format!("Practice {key}"), Choice::Practice(id, step))
+            };
+            let half = (w - gap) * 0.5;
+            button(
+                world,
+                widgets,
+                camera,
+                &label,
+                action,
+                rect(x + half + gap, foot + 41., half, 28.),
+            )?;
+            half
+        } else {
+            w
+        };
+        if can_try || (can_review && !reviewing) {
+            let (text, action) = if can_try {
+                ("Compare two lids", Choice::Step(id, next))
+            } else {
+                ("Check my copy", Choice::ReviewCopy)
+            };
+            button(
+                world,
+                widgets,
+                camera,
+                text,
+                action,
+                rect(x, foot + 41., left_width, 28.),
+            )?;
+        } else if id == "sketch_try_size"
+            && step == 0
+            && sketch.as_ref().is_some_and(size_guide::Guide::can_check)
+        {
+            button(
+                world,
+                widgets,
+                camera,
+                "Test a shelf",
+                Choice::Shelf(Shelf::Depth),
+                rect(x, foot + 41., left_width, 28.),
+            )?;
+        } else if step > 0 && step != 3 {
             button(
                 world,
                 widgets,
@@ -1408,7 +1734,11 @@ pub(super) fn paint(
                 rect(x, foot + 40., left_width, 28.),
                 if sketch.is_some() {
                     if id == "sketch_dimension_role" {
-                        "Current rule · No edits"
+                        if reviewing {
+                            "Help made no edits"
+                        } else {
+                            "Current rule · No edits"
+                        }
                     } else {
                         "Sketch trial · No edits"
                     }
@@ -1425,6 +1755,8 @@ pub(super) fn paint(
                     || measured.is_some()
                 {
                     "Live reading · No edits"
+                } else if practice.is_some() {
+                    "Illustration · No edits"
                 } else if rim.is_some() && step == 2 {
                     "Proposed section   ·   Your part stays unchanged"
                 } else if rim.is_some() {
@@ -1740,8 +2072,22 @@ mod tests {
         assert!(scroll(world, &handle, &event));
         assert_eq!(world.resource::<Files>().script.preview.directory.offset, 4);
 
+        world.resource_mut::<Files>().script.preview.workbook = Some(workshop::View::Contents(0));
+        assert!(
+            !scroll(world, &handle, &event),
+            "The old finder bounds have retired"
+        );
+        remember_list(world, Library::Workshop, bounds, 3, 0, 12);
+        assert!(page_key(world, &handle, true));
+        assert_eq!(
+            world.resource::<Files>().script.preview.workbook,
+            Some(workshop::View::Contents(3))
+        );
+        world.resource_mut::<Files>().script.preview.workbook = Some(workshop::View::Sheet(3));
+        assert!(!scroll(world, &handle, &event));
         {
             let p = &mut world.resource_mut::<Files>().script.preview;
+            p.workbook = None;
             p.directory.open = false;
         }
         remember_list(world, Library::Examples, bounds, 4, 0, 12);

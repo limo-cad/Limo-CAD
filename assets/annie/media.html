@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annie the Anvil media library</title>
+<style>
+:root{color-scheme:light dark}body{max-width:860px;margin:32px auto;padding:0 18px;font:16px/1.55 system-ui,sans-serif}h1,h2,h3,p{margin:0}h1{letter-spacing:-.035em;line-height:1.1}h2{margin-bottom:10px}header p{margin-top:6px}section{margin-top:24px}video{width:100%;display:block;background:#202a33;border-radius:10px}ul{padding-left:20px}.sounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.cue{padding:12px;border:1px solid GrayText;border-radius:10px}.cue p{font-size:14px}.cue a{font-size:13px}audio{display:block;width:100%;margin:8px 0 4px}.links a{margin-right:14px}a{text-underline-offset:3px}
+</style>
+<header><h1>Annie the Anvil</h1><p>Studio media and audio review</p></header>
+<section aria-labelledby="example"><h2 id="example">A width you can change</h2>
+<video controls playsinline preload="metadata" poster="studio/examples/box-width/box-width-before.png">
+ <source src="studio/examples/box-width/box-width.mp4" type="video/mp4">
+ <source src="studio/examples/box-width/box-width.webm" type="video/webm">
+ <track kind="captions" label="English" srclang="en" src="studio/examples/box-width/box-width.vtt">
+</video>
+<p class="links"><a href="studio/examples/box-width/box-width-before.png">Before</a><a href="studio/examples/box-width/box-width-after.png">After</a><a href="studio/examples/box-width/box-width.gif">GIF</a><a href="studio/examples/box-width/box-width-cues.wav">Soundtrack WAV</a><a href="studio/examples/box-width/box-width.mp4" download>Download MP4</a></p>
+<p>Review candidate. Illustrated box lesson.</p>
+</section>
+<section aria-labelledby="audio"><h2 id="audio">Original sound cues</h2>
+<div class="sounds">
+ <article class="cue"><h3>Weighted step</h3><p>One felt-damped steel footfall.</p><audio controls preload="metadata" src="studio/audio/weighted-step.wav" aria-label="Weighted step"></audio><a href="studio/audio/weighted-step.wav" download>Download WAV</a></article>
+ <article class="cue"><h3>Check ready</h3><p>A quiet tap for a useful observation.</p><audio controls preload="metadata" src="studio/audio/check-ready.wav" aria-label="Check ready"></audio><a href="studio/audio/check-ready.wav" download>Download WAV</a></article>
+ <article class="cue"><h3>Lesson opened</h3><p>Two rising taps when the user opens a lesson.</p><audio controls preload="metadata" src="studio/audio/lesson-opened.wav" aria-label="Lesson opened"></audio><a href="studio/audio/lesson-opened.wav" download>Download WAV</a></article>
+ <article class="cue"><h3>Check passed</h3><p>A settling pair when the result is verified.</p><audio controls preload="metadata" src="studio/audio/check-passed.wav" aria-label="Check passed"></audio><a href="studio/audio/check-passed.wav" download>Download WAV</a></article>
+</div>
+</section>
+</html>

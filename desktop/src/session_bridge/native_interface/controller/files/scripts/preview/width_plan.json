@@ -1,0 +1,44 @@
+{
+  "question": "Add 2 mm to the width X. Will depth Y grow, stay put or shrink?",
+  "caption": "Your part · example stop at Y {stop} mm",
+  "predict": "Imagine a stop 1 mm behind today’s back edge. If X grows to {x} mm, will the back reach it?",
+  "hint": "On a copy, open the sketch in History. Click the front size. Look for Equal or a formula using that size. Two matching numbers alone cannot settle it.",
+  "trial": {
+    "question": "Did the new solid match the plan?",
+    "caption": "Plan → solid · Z {h} → {z} · stop Y {stop} mm",
+    "verified_equal": "Both sizes match. Equal kept the lid square. How far past the stop at Y {stop} mm does the lid reach? Measure the side.",
+    "verified_copy": "The side still copies the front. The back passes the stop at Y {stop} mm by 1 mm. Could you keep the width and clear it?",
+    "verified_sum": "The sum stayed fixed. There’s 3 mm of room before the stop at Y {stop} mm. How deep a book fits without hanging over?",
+    "verified_separate": "The depth held and the front grew. That leaves 1 mm behind. Would it still work if you needed a square lid?",
+    "check_pull": "The height changed too. Undo the pull if it was the last edit. Open the sketch and change the front size instead.",
+    "check_side": "The depth did not follow the plan. Check the side dimension before changing the front again. Did you edit both?",
+    "check_front": "The front should be {x} mm. Back to part → edit the sketch. Change the horizontal size. Finish sketch, then Help → Find a tool.",
+    "test_waiting": "Still at the starting width. In History edit the sketch. Set the front to {x} mm. Finish sketch, then return to this guide.",
+    "different_block": "The steps or rule changed. This is a different test. Revisit your edit with Undo or make a new prediction.",
+    "lost_copy": "The side has its own size now. Undo the change to its formula and edit just the front. Does the back move too?",
+    "lost_sum_match": "The sizes match, but the sum rule is gone. Try another width. Will the side still get shorter?",
+    "lost_sum": "The side stopped sharing the total. Undo the change to the formula. Edit only the front and check again."
+  },
+  "rules": {
+    "wider_equal": {
+      "caption": "Prediction · Equal · stop Y {stop} mm",
+      "why": "Equal makes the side grow by 2 mm too. At {y} mm the back would pass the stop by 1 mm. Is a square lid still the right choice?",
+      "check": "Try on a copy. Edit the sketch in History. Set the front to {x} mm and Finish sketch. Open Help → Find a tool to check for {y} mm on the side."
+    },
+    "wider_copy": {
+      "caption": "Prediction · Copy formula · stop Y {stop} mm",
+      "why": "The side copies the front through a formula. Both grow 2 mm. The back passes the stop by 1 mm, even without Equal.",
+      "check": "Try on a copy. Set the front to {x} mm in the sketch. Finish sketch. Open Help → Find a tool. Did the formula survive or just the number?"
+    },
+    "wider_sum": {
+      "caption": "Prediction · Shared total · stop Y {stop} mm",
+      "why": "The front and side add up to {total} mm. The side loses what the front gains. That clears the stop by 3 mm. Would a book hang over?",
+      "check": "Try on a copy. In History edit the sketch. Set the front to {x} mm. Finish sketch. Open Help → Find a tool. Did depth drop by 2 mm?"
+    },
+    "wider_separate": {
+      "caption": "Prediction · Separate sizes · stop Y {stop} mm",
+      "why": "The side has its own driving length. Widening the front leaves the same 1 mm behind it. What would you change for a square lid?",
+      "check": "Try on a copy. In History edit the sketch. Set the front to {x} mm. Finish sketch. Open Help → Find a tool. Is the side still {y} mm?"
+    }
+  }
+}

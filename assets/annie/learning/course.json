@@ -1,0 +1,1101 @@
+{
+  "rejection": {
+    "extrude": {
+      "title": "Extrude was rejected",
+      "observation": "The solid didn’t change. Trace the loop you wanted to pull.",
+      "action": "Is it closed? Check the direction arrow and which body it reaches."
+    },
+    "hole": {
+      "title": "Hole was rejected",
+      "observation": "I can’t place that hole yet. Which face should it start on?",
+      "action": "Check that the center lands on the face and the diameter makes sense."
+    },
+    "lost_face": {
+      "title": "Hole was rejected",
+      "observation": "CAD could not find face {face}. Your part is unchanged.",
+      "action": "Point to the flat face you meant. Pick it again, then check the center."
+    },
+    "edge": {
+      "title": "Edge change was rejected",
+      "observation": "The edge kept its old shape. Let’s see what’s nearby.",
+      "action": "Follow it to both ends. Where is the least room for the new shape?"
+    },
+    "combine": {
+      "title": "Combine was rejected",
+      "observation": "I still see the previous result. Which part should we keep?",
+      "action": "Check the target, the tool and where they need to meet."
+    },
+    "solid": {
+      "title": "The solid stayed put",
+      "observation": "The last operation was rejected. Let’s find the first clue.",
+      "action": "Check the inputs and the faces on the last good step in History."
+    },
+    "assembly": {
+      "title": "Assembly change was rejected",
+      "observation": "Picture the two parts moving. What should stay still?",
+      "action": "Check each joint’s references. Is another joint holding them still?"
+    },
+    "sketch": {
+      "title": "Sketch change was rejected",
+      "observation": "The last change didn’t take. Point to what you meant to move.",
+      "action": "Check the selection. Which dimensions or constraints already hold it?"
+    }
+  },
+  "recover": {
+    "title": "Find the starting part",
+    "observation": "I can’t confirm the practice shape and its history.",
+    "action": "Show the body and check History. Undo only an edit you meant to reverse."
+  },
+  "baseline": {
+    "title": "A different starting size",
+    "observation": "The part already has a different size. Keep it if that was your plan.",
+    "action": "Use a fresh practice copy for the prediction, or undo just the change you recognize."
+  },
+  "less": {
+    "title": "Check the opening",
+    "observation": "I see a diameter of {actual} mm. The outside edges stayed put.",
+    "action": "You’re {difference} mm short of the target. Show which way to go before you edit Hole1."
+  },
+  "more": {
+    "title": "Check the opening",
+    "observation": "I see a diameter of {actual} mm. The outside edges stayed put.",
+    "action": "You’re {difference} mm past the target. Show which way to go before you edit Hole1."
+  },
+  "less_height": {
+    "title": "The base still fits",
+    "observation": "Height is {actual} mm. The foot stayed 30 by 20 mm.",
+    "action": "You’re {difference} mm short of the target. Show which way to go before you edit Extrude1."
+  },
+  "more_height": {
+    "title": "The base still fits",
+    "observation": "Height is {actual} mm. The foot stayed 30 by 20 mm.",
+    "action": "You’re {difference} mm past the target. Show which way to go before you edit Extrude1."
+  },
+  "lessons": [
+    {
+      "id": "A1",
+      "recipe": "annie-look-around",
+      "goal": "Predict which differences a view hides. Choose a second view that can test the prediction.",
+      "concept": "views",
+      "show": "top_view",
+      "task": {
+        "kind": "top",
+        "reset": {
+          "title": "Start where you can see a side",
+          "observation": "You’re already looking down on the tile.",
+          "action": "Choose ISO for Isometric, then +Z for Top."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Two steps, one picture",
+          "observation": "Imagine two box-shaped steps. Their bases match. One is twice as tall. Compare them at the same scale.",
+          "action": "Looking straight down, how will the outlines look?"
+        },
+        "retry": {
+          "title": "Stack two books",
+          "observation": "Lay two matching books exactly on top of each other. Look straight down. Lift one away.",
+          "action": "Compare the outlines before and after. How do they look?"
+        },
+        "options": [
+          "Alike",
+          "Different"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Look around a part",
+        "observation": "Pick a side of the tile. I wonder where its bottom edge will go in the picture.",
+        "action": "On the dial at the top right, choose +Z for Top."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Which step did we get?",
+          "observation": "Your top view hides the side. The builder needs to know how high to lift a foot.",
+          "action": "Which picture would show that distance?"
+        },
+        "retry": {
+          "title": "Find both ends of the height",
+          "observation": "Hold one hand above the other. Look from overhead, then from the front.",
+          "action": "Where can you see the space between your hands?"
+        },
+        "options": [
+          "Front",
+          "Top"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "One drawing left a mystery",
+        "observation": "Front shows the height. Our tile is still 8 mm tall, even when the sides hide.",
+        "action": "Try F for Front. Point to the height. Show which size you could see in both pictures."
+      }
+    },
+    {
+      "id": "A2",
+      "recipe": "annie-select",
+      "goal": "Choose a whole solid for inspection. Match the two sizes that face a doorway and explain what the third size does.",
+      "concept": "extent",
+      "show": "selection_solid",
+      "task": {
+        "kind": "measure",
+        "reset": {
+          "title": "Start with a clear view",
+          "observation": "A body is already selected.",
+          "action": "Click empty space first. Then pick the whole tile."
+        },
+        "inspect": {
+          "title": "Measure the whole parcel",
+          "observation": "Which number do you expect to be the height? A millimeter is a small unit of length.",
+          "action": "Choose Inspect. Read the three outside sizes, then close Measure."
+        },
+        "face": {
+          "title": "You picked a face",
+          "observation": "Body1 lights up because it owns this face. Could you put a sticker on the other side too?",
+          "action": "Click empty space, then pick Body1 in the Browser."
+        },
+        "edge": {
+          "title": "You found an edge",
+          "observation": "Body1 owns this line. Trace it with one finger. Which way does it run?",
+          "action": "For all three sizes, click empty space. Then pick Body1 in the Browser."
+        },
+        "partial": {
+          "title": "Several pieces of the surface",
+          "observation": "I see more than one pick. We need the solid they belong to.",
+          "action": "Click empty space, then pick Body1 in the Browser."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Find the solid",
+          "observation": "The Browser lists what we made. Design History lists the steps. My parcel has to pass through a door.",
+          "action": "Which one has thickness between your fingers?"
+        },
+        "retry": {
+          "title": "Try the book and its tracing",
+          "observation": "Trace around a book. Lift the book away. Show the thickness of the book with your fingers.",
+          "action": "Which item has thickness like that?"
+        },
+        "options": [
+          "Sketch",
+          "Body"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Pick the parcel",
+        "observation": "Our tile is the parcel. We need its outside sizes in three directions.",
+        "action": "Select Body1 in the Browser."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Which door clears both ways?",
+          "observation": "The parcel is 30 long, 20 wide and 8 high in mm. Push it straight through, flat, 20 wide first.",
+          "action": "I’ll say width first, then height. Which door works?"
+        },
+        "retry": {
+          "title": "Try both sizes",
+          "observation": "The 30 points through the opening. Match 20 to the width and 8 to the height.",
+          "action": "Which door has room across and above?"
+        },
+        "options": [
+          "21 by 9 mm",
+          "32 by 7 mm"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "A little daylight",
+        "observation": "The 21 by 9 door leaves 1 mm across and 1 above. The wider door is too low.",
+        "action": "Try the winning door again, flat with the 30 mm edge first. Where would the parcel catch?"
+      }
+    },
+    {
+      "id": "B1",
+      "recipe": "annie-first-design",
+      "transfer_copy": "FrontFoot",
+      "goal": "Preserve a footprint with a straight pull. Reconsider which feature to edit when the sketch plane changes.",
+      "concept": "extrusion",
+      "show": "extrude",
+      "task": {
+        "kind": "depth",
+        "target_mm": 16
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Make a taller tile",
+          "observation": "My book stop must double in height and keep the same foot. The drawing lies flat.",
+          "action": "Which plan keeps the foot on its tracing?"
+        },
+        "retry": {
+          "title": "Stack it before you build it",
+          "observation": "Stack two matching books. Compare that with making every dimension twice as big, including the bottom.",
+          "action": "Which plan gives us a stack on the old footprint?"
+        },
+        "options": [
+          "Double all",
+          "Pull higher"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Try a straight pull",
+        "observation": "Extrude pulls this outline up. Our tile is 8 mm high. We need the height of two stacked together.",
+        "action": "Double-click Extrude1 in Design History. Set the distance for your stack and apply."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Another stop, another way",
+          "observation": "FrontFoot is a different stop. I drew its front 30 mm across and 8 high, then pulled 20 mm back.",
+          "action": "We need 12 mm high on the same foot. Which step would you edit? Try a copy."
+        },
+        "retry": {
+          "title": "Where did the back go?",
+          "observation": "On FrontFoot a 12 mm pull moves the back closer. The top is still 8 mm high.",
+          "action": "Hold a hand up like the front. Trace the edge we need to grow."
+        },
+        "options": [
+          "Sketch",
+          "Extrude"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "The direction mattered",
+        "observation": "Pulling raised our tile. The front sketch sets the new stop’s height.",
+        "action": "Try 12 on a FrontFoot copy. Check 30 × 20 × 12 mm. What stayed put?"
+      }
+    },
+    {
+      "id": "B2",
+      "recipe": "annie-lid",
+      "transfer_copy": "Sample 1",
+      "goal": "Test whether a relation can carry a width edit to an adjacent side. Distinguish an edit rule from an outline.",
+      "concept": "linked_lid",
+      "show": "sketch_equal",
+      "task": {
+        "kind": "width",
+        "linked": true,
+        "start_mm": 25,
+        "target_mm": 27,
+        "adjust": {
+          "title": "Is that the width we need?",
+          "observation": "Width and depth both reached {actual} mm. The thickness stayed 10 mm.",
+          "action": "The frame calls for 27 mm across. Check the number under the front edge of Box stock."
+        },
+        "repair": {
+          "title": "Keep the promise",
+          "observation": "I need a finished 10 mm thick lid with a width driver and Equal on two neighboring sides.",
+          "action": "If you removed the link, restore it or undo that edit. A square picture alone can fool me."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "A lid with a promise",
+          "observation": "Our 25 mm lid has a rule called Equal between the front and a side. I need more width.",
+          "action": "If I widen the front, what happens to the side?"
+        },
+        "retry": {
+          "title": "Trade me a stick",
+          "observation": "Lay two equal sticks in an L. Replace the front stick with a longer one. Keep the lengths matching.",
+          "action": "What must happen to the other stick?"
+        },
+        "options": [
+          "Stays put",
+          "Grows"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Grow the lid",
+        "observation": "Open Box stock from Sketches. Find the 25 under the front edge.",
+        "action": "Double-click that dimension, enter 27 mm, then Finish Sketch. Watch the side you leave alone."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "The second lid",
+          "observation": "Your lid grew to 27 by 27 mm. I have a second lid, Sample 1. All I know is that it looks square.",
+          "action": "Can I promise its sides will grow together?"
+        },
+        "retry": {
+          "title": "A photograph of twins",
+          "observation": "I can get the same picture with two separate lengths or with one length and a link.",
+          "action": "Does the picture tell me which rule I have?"
+        },
+        "options": [
+          "Yes",
+          "Need a test"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "One edit did two jobs",
+        "observation": "Equal made the side grow too. Would you bet on the next lid?",
+        "action": "Open a copy of Sample 1. Try 27 mm across. Did the side follow?"
+      }
+    },
+    {
+      "id": "B2b",
+      "recipe": "annie-shelf",
+      "goal": "Choose an independent width edit that preserves depth. Check the limiting dimension against a door.",
+      "concept": "separate_shelf",
+      "show": "sketch_dimension",
+      "task": {
+        "kind": "width",
+        "linked": false,
+        "start_mm": 25,
+        "target_mm": 27,
+        "adjust": {
+          "title": "Is that the width we need?",
+          "observation": "Width is {actual} mm. The other rule held the shelf at 25 mm deep.",
+          "action": "The frame calls for 27 mm across. Check the number under the front edge of Box stock."
+        },
+        "repair": {
+          "title": "Save room for the door",
+          "observation": "I need a finished 10 mm thick shelf with two separate drivers. Depth must stay at 25 mm.",
+          "action": "Check the side dimension first. Restore 25 there, then try the width under the front edge."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "The door needs a turn",
+          "observation": "This shelf is 25 by 25 mm too. Each side has its own driving size. The door swings past a 26 mm limit.",
+          "action": "If I widen the front to 27, how deep should the shelf be?"
+        },
+        "retry": {
+          "title": "Give each builder a ruler",
+          "observation": "You set the front width. I hold a second ruler on the side, still set at 25.",
+          "action": "You change your ruler to 27. What does mine say?"
+        },
+        "options": [
+          "25 mm",
+          "27 mm"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Wider without a bump",
+        "observation": "Find Box stock in Sketches. The bottom number is width. The one at the side is depth.",
+        "action": "Double-click the width, set 27 mm and Finish Sketch. Check which size the door has to clear."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Turn the shelf",
+          "observation": "The finished shelf is 27 wide and 25 deep. Turn it a quarter turn on the table. The slot is wide enough.",
+          "action": "The door still allows 26 mm of depth. Will it close?"
+        },
+        "retry": {
+          "title": "Point into the cupboard",
+          "observation": "After the turn the long edge runs from the door toward the back. Trace those 27 mm.",
+          "action": "Can that edge stay inside 26 mm?"
+        },
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "Two sizes, two jobs",
+        "observation": "The 25 mm depth leaves 1 mm for the door. Turn the shelf and it sticks out 1 mm.",
+        "action": "Both sketches can be fully constrained. Predicting an edit takes knowing which rule holds what."
+      }
+    },
+    {
+      "id": "B3",
+      "recipe": "annie-hole-size",
+      "goal": "Choose diameter over depth on a through-hole. Predict how a fixed center shares a change between opposite rims.",
+      "concept": "rim",
+      "show": "hole",
+      "task": {
+        "kind": "diameter",
+        "start_mm": 4,
+        "target_mm": 6
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Match the hole drawing",
+          "observation": "Our hole is 4 mm across and already goes all the way through. I need a 6 mm opening on the drawing.",
+          "action": "Which size should change?"
+        },
+        "retry": {
+          "title": "Take two trips",
+          "observation": "Depth measures how far in. Diameter is the trip across the round opening through its center.",
+          "action": "Which size makes room for a wider pin?"
+        },
+        "options": [
+          "Diameter",
+          "Depth"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Keep the dot still",
+        "observation": "Diameter goes through the center from wall to wall. Keep the plate edges and the center where they are.",
+        "action": "Double-click Hole1 in Design History. Match the drawing’s 6 mm diameter and apply."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Who lost the material?",
+          "observation": "The opening grew from 4 to 6 mm around the same dot. The strips of material on opposite sides got thinner.",
+          "action": "How much did each strip lose?"
+        },
+        "retry": {
+          "title": "Share the change",
+          "observation": "Draw one more millimeter on each side of a circle. Walk from the new left wall to the new right wall.",
+          "action": "The whole trip grew by 2 mm. How far did each wall move?"
+        },
+        "options": [
+          "2 mm",
+          "1 mm"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "Two little changes",
+        "observation": "One millimeter from each strip gave us two across the opening. The whole plate stayed the same size.",
+        "action": "Trace the shortest strip left now. Would it shrink the same way if the center moved too?"
+      }
+    },
+    {
+      "id": "B4",
+      "recipe": "annie-rim",
+      "goal": "Meet a minimum strip width while keeping the pin size. Compare distances from the face center and the plate edge.",
+      "concept": "mount",
+      "show": "rim_practice",
+      "task": {
+        "kind": "rim",
+        "start_mm": 6,
+        "minimum_rim_mm": 3,
+        "adjust": {
+          "title": "Check the thin strip",
+          "observation": "The center is {actual} mm from the left. Take away the 5 mm radius. Your strip is {strip} mm.",
+          "action": "We need at least 3 mm. Which way would you move the center to add {difference} mm or more?"
+        },
+        "repair": {
+          "title": "Which promise changed?",
+          "observation": "I need the 60 by 40 by 6 mm plate, one 10 mm through hole and a center 20 mm from the front.",
+          "action": "Check Hole1. Keep Diameter at 10 and Position V at 0 on the original top face. Only Position U should move."
+        },
+        "bore_changed": {
+          "title": "The pin still has to fit",
+          "observation": "You left {strip} mm at the left by using a {diameter} mm opening. The drawing still calls for 10 mm across.",
+          "action": "Restore Diameter to 10 mm first. Then find the control that moves the center without changing the opening."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Save the mount",
+          "observation": "My pin needs a 10 mm opening. Right now only 1 mm of plate lies between the hole and the left edge.",
+          "action": "How could we leave a wider strip and still take the same pin?"
+        },
+        "retry": {
+          "title": "Keep the pin in mind",
+          "observation": "A smaller circle leaves more plate. But would our pin still go through?",
+          "action": "Which change preserves the opening?"
+        },
+        "options": [
+          "Shrink hole",
+          "Move hole"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Mark a new center",
+        "observation": "Keep a strip of at least 3 mm on the left. Keep the 10 mm hole. Its center starts 6 mm from the left.",
+        "action": "Open Hole1. Position U starts at −24 mm from the middle. Move right toward zero. Leave V alone."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Now the pin is fixed",
+          "observation": "You left {strip} mm. New job! Start with the old 1 mm strip. The pin is fixed. The outline can change.",
+          "action": "Which way can we gain 2 mm on the left and keep the pin lined up?"
+        },
+        "retry": {
+          "title": "Line up the two parts",
+          "observation": "Lay your finger on the center. Your finger is the pin and has to stay there.",
+          "action": "Which change leaves your finger inside the opening?"
+        },
+        "options": [
+          "Extend left",
+          "Move hole"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "Three promises kept",
+        "observation": "Your hole is 10 mm across. Its center is {actual} mm from the left, leaving a {strip} mm strip.",
+        "action": "That meets the minimum. Where is the thinnest strip now? What else would you check before adding a load?"
+      }
+    },
+    {
+      "id": "B5",
+      "recipe": "annie-history",
+      "goal": "Tell a paused feature from a lost step or a rejected edit. Recover a through-hole without cutting another one.",
+      "concept": "restore",
+      "show": "history_practice",
+      "task": {
+        "kind": "restore",
+        "early": {
+          "title": "Now the whole plate is missing",
+          "observation": "You moved back to {position} of 3. Even Extrude1 is ahead of us. The steps are still on the list.",
+          "action": "Try Next feature until you reach 2 of 3. What comes back first?"
+        },
+        "repair": {
+          "title": "Read the list before we cut",
+          "observation": "I need the original sketch, Extrude1 and one centered 6 mm hole. I can’t confirm that set right now.",
+          "action": "Check the marker and the first error. If a step changed, restore the practice copy before adding a hole."
+        },
+        "inspect": {
+          "title": "Three steps, one opening",
+          "observation": "You brought the hole back without adding a step. Our order says 6 mm across. Let’s see what we got.",
+          "action": "Choose Measure rim. Find Diameter, read it all the way across, then close Measure."
+        },
+        "restored": {
+          "title": "All three steps are playing",
+          "observation": "The marker is past Hole1. I can trace the opening from the top of your plate to the bottom.",
+          "action": "If you step back once, which end of the opening will you still see? Test your guess on a copy."
+        },
+        "reset": {
+          "title": "I saw the last step play",
+          "observation": "The marker already reached 3 of 3. Keep all three steps. Let’s try predicting from just before the cut.",
+          "action": "Use Previous feature once in Design History. Look at the plate when the count says 2 of 3."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Would you cut another hole?",
+          "observation": "I expected an opening. The plate is solid. Look at Design History. The marker says 2 of 3. Hole1 is next.",
+          "action": "What will happen if you advance one step?"
+        },
+        "retry": {
+          "title": "Three cards on a table",
+          "observation": "A drawing, a thick plate, a hole. Cover the last card. Then uncover it. Did we need a fourth card?",
+          "action": "What do you expect when all three play?"
+        },
+        "options": [
+          "Hole returns",
+          "Still solid"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Can we get it back?",
+        "observation": "I’d try the marker before making another hole. The last step is waiting past the marker.",
+        "action": "In Design History use the single arrow pointing right, Next feature. Watch the count and the plate."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "A different disappearance",
+          "observation": "You measured 6 mm. Now imagine I type a bad size and CAD refuses it. The hole and history stay the same.",
+          "action": "To keep our good hole, what should I do with the bad edit?"
+        },
+        "retry": {
+          "title": "What would Undo take away?",
+          "observation": "The bad size never made it into history. Undo could take away a good step.",
+          "action": "Which choice drops just the unaccepted change?"
+        },
+        "options": [
+          "Undo Hole",
+          "Cancel edit"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "A hole worth keeping",
+        "observation": "A paused step needed the marker. A refused edit never became a step. You measured the opening after recovery.",
+        "action": "Now suppose Hole1 really is missing from the list. How would you investigate before making another cut?"
+      }
+    },
+    {
+      "id": "C1",
+      "recipe": "annie-print-fit",
+      "goal": "Distinguish designed clearance from evidence of free travel. Use a controlled swap to choose what to inspect first.",
+      "concept": "print_test",
+      "show": "measure_rim",
+      "task": {
+        "kind": "bore",
+        "start_mm": 6,
+        "pin_mm": 6,
+        "gap_mm": 0.15,
+        "half_gap": {
+          "title": "Where does the extra go?",
+          "observation": "At {actual} mm you’ve added 0.15 mm in all. The plan asks for 0.3 mm in all.",
+          "action": "Two steps of 0.15 make 0.3. Take one more step from here."
+        },
+        "inspect": {
+          "title": "Read the rim like an engineer",
+          "observation": "I see both ends of your opening. The inspector needs a number to compare with the whole pin.",
+          "action": "Choose Measure rim. Look for Radius and Diameter. Close Measure when you’re ready."
+        },
+        "reading": {
+          "prompt": {
+            "title": "One trip across",
+            "observation": "The report gives two numbers in mm. I want the opening from one wall to the other through the center.",
+            "action": "Which distance should I compare with our 6 mm pin?"
+          },
+          "retry": {
+            "title": "Where did your finger stop?",
+            "observation": "That trip starts at the center. The pin fills space on both sides of that dot.",
+            "action": "Trace to the dot and keep going straight. How far in all?"
+          },
+          "options": [
+            "3.15 mm",
+            "6.3 mm"
+          ],
+          "answer": 1
+        },
+        "repair": {
+          "title": "I need to see the whole passage",
+          "observation": "I can’t verify a round path through this plate. An opening on top can hide a floor underneath.",
+          "action": "Check both faces. Keep one centered, plain Through All hole in the 30 by 20 by 8 mm plate."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "A puzzle at the printer",
+          "observation": "We drew two matching guides. Our pin slides through the first print. The second print is ready.",
+          "action": "Can I promise it will slide through the second?"
+        },
+        "retry": {
+          "title": "A hidden bump",
+          "observation": "Imagine a little ridge of plastic halfway down just one opening. Both drawings still match.",
+          "action": "Is the drawing alone enough to promise a slide?"
+        },
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Give a printed pin room",
+        "observation": "Our 6 mm pin fills this 6 mm hole on paper. Try leaving 0.3 mm extra across the whole opening.",
+        "action": "Add that extra once. Edit Hole1. We’ll need a separate test of the real pair."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Can we blame the pin?",
+          "observation": "You left 0.3 mm across in CAD. Imagine pin A sticks in one guide. Pin B slides in a different guide.",
+          "action": "What can we conclude about the cause?"
+        },
+        "retry": {
+          "title": "What changed between tests?",
+          "observation": "We swapped the pin and the guide at once. Imagine the first guide has a bump.",
+          "action": "What can we conclude about the cause?"
+        },
+        "options": [
+          "Can’t tell",
+          "Pin A did it"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "One change at a time",
+        "observation": "Either piece could matter. I’d keep the first guide and try pin B in it.",
+        "action": "Try Creative for a test pin and two wheel ideas. With an adult, stop at a catch."
+      }
+    },
+    {
+      "id": "C2",
+      "recipe": "annie-wheel",
+      "goal": "Conserve total spare width when a rod shifts. Distinguish a total allowance from a per-side requirement.",
+      "concept": "radial_gap",
+      "show": "measure_rim",
+      "task": {
+        "kind": "bore",
+        "start_mm": 8,
+        "pin_mm": 8,
+        "gap_mm": 0.15,
+        "half_gap": {
+          "title": "Room for the other side",
+          "observation": "At {actual} mm there’s just one strip of extra width to share. That’s 0.15 mm in all.",
+          "action": "We need a whole strip on each side. Add the missing strip to your drawing first."
+        },
+        "inspect": {
+          "title": "A different job for our ruler",
+          "observation": "Our new axle guide has two openings on the same path. I want to draw its circle starting at the center.",
+          "action": "Measure rim. Find the distance from the center to the wall. Remember it and close Measure."
+        },
+        "reading": {
+          "prompt": {
+            "title": "Start at the dot",
+            "observation": "I’m drawing this circle with a compass. One leg stays in the center and the other touches the wall.",
+            "action": "How far apart should the tips be?"
+          },
+          "retry": {
+            "title": "One leg stays put",
+            "observation": "That number reaches all the way across. I’m putting one tip on the dot in the middle.",
+            "action": "Which length will get my other tip to the wall?"
+          },
+          "options": [
+            "4.15 mm",
+            "8.3 mm"
+          ],
+          "answer": 0
+        },
+        "repair": {
+          "title": "I need to see the whole passage",
+          "observation": "I can’t verify a round path through this plate. An opening on top can hide a floor underneath.",
+          "action": "Check both faces. Keep one centered, plain Through All hole in the 30 by 20 by 8 mm plate."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Fit an axle",
+          "observation": "An axle is a rod a wheel can spin on. Picture it centered in a wider hole. Slide it left to the wall.",
+          "action": "Along that line, what happens to the total spare width?"
+        },
+        "retry": {
+          "title": "Follow the empty space",
+          "observation": "Slide a book between two other books. Push it against the left book without moving the outside books.",
+          "action": "One gap closed. What happened to the two gaps added together?"
+        },
+        "options": [
+          "No change",
+          "Less space"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Give both sides room",
+        "observation": "The hole starts at 8 mm. Give a centered 8 mm axle 0.15 mm of room on each side.",
+        "action": "Draw one space on the left and one on the right. Edit the diameter in Hole1 to include both."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Read the new order",
+          "observation": "Your 8.3 mm opening leaves 0.15 mm on each side. A new axle is 10 mm across.",
+          "action": "This order needs 0.2 mm extra in all. Which opening?"
+        },
+        "retry": {
+          "title": "A single strip to share",
+          "observation": "Imagine cutting one 0.2 mm strip in half and putting a half on each side.",
+          "action": "Which size includes just one strip in all?"
+        },
+        "options": [
+          "10.4 mm",
+          "10.2 mm"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "One strip shared",
+        "observation": "The 10.2 mm opening leaves 0.2 mm in all. Centered, that’s 0.1 mm on each side.",
+        "action": "Try the same 10 mm axle with 0.2 mm on each side instead. Show the two strips."
+      }
+    },
+    {
+      "id": "C3",
+      "recipe": "annie-ladder",
+      "goal": "Separate print direction, engagement length and clearance. Test both sliding and play before choosing a fit.",
+      "concept": "ladder",
+      "show": "extrude",
+      "task": {
+        "kind": "ladder",
+        "start_mm": 4,
+        "target_mm": 8,
+        "repair": {
+          "title": "I can’t trace all three paths",
+          "observation": "I need three clear trips through the guide. Even a cut called Through All can start inside a thicker plate.",
+          "action": "Undo the extra change. Check both ends for 6, 6.3 and 6.6 mm openings. Change only Extrude1."
+        },
+        "adjust": {
+          "title": "How far does the pin travel?",
+          "observation": "Your guide is {actual} mm deep. The pin used to travel 4 mm. We want twice that distance.",
+          "action": "Try two stacks of four. Change the distance in Extrude1 and leave the round openings alone."
+        },
+        "inspect": {
+          "title": "Which opening would you measure?",
+          "observation": "All three go through 8 mm. From the left in Top view they’re 6, 6.3 and 6.6 mm across.",
+          "action": "For a 6 mm pin, find 0.3 mm extra in all. Pick a rim. Read Diameter, then close Measure."
+        },
+        "retry": {
+          "title": "Let’s read your rim",
+          "observation": "You measured {bore} mm across. Take away our 6 mm pin and you have {gap} mm extra in all.",
+          "action": "We want 0.3 mm in all. Left to right in Top view, try 6, 6.3 or 6.6 mm. Measure again."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Which way will it print?",
+          "observation": "Lay this guide flat. My printer can draw rings around each opening. On its side, a roof might sag.",
+          "action": "Which changes the layers the printer makes?"
+        },
+        "retry": {
+          "title": "Put a cup on the table",
+          "observation": "Walk round it. Now lay it on its side. Only one of those moves changes where the top points.",
+          "action": "Where would you turn the guide to change its print direction?"
+        },
+        "options": [
+          "CAD view",
+          "Slicer"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "A longer trip for our pin",
+        "observation": "In the slicer we can turn the guide. In CAD, let’s test a deeper guide with the same three openings.",
+        "action": "Double the 4 mm trip. Edit Extrude1 in Design History. Leave all three holes alone."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "A call from the shop",
+          "observation": "You found 6.3 mm. A new print slides three times. We allow up to 0.3 mm of wiggle. Nobody checked it.",
+          "action": "What would you do before taking this part?"
+        },
+        "retry": {
+          "title": "Does sliding settle it?",
+          "observation": "Picture a pencil sliding through a paper towel tube. It slides easily. Can it also move sideways?",
+          "action": "The shop checked the trip along the tube. What about across it?"
+        },
+        "options": [
+          "Check play",
+          "Accept it"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "Two different tests",
+        "observation": "Your measured opening leaves 0.3 mm on paper. That tells me what we drew. The shop still owes us a test.",
+        "action": "Try the pretend reports on C3. If every hole catches or wobbles too much, you can turn them all down."
+      }
+    },
+    {
+      "id": "C3b",
+      "recipe": "annie-print-pose",
+      "goal": "Turn the same bore across the layers, find its roof and predict what changes in a second passage.",
+      "concept": "pose",
+      "show": "pose_practice",
+      "task": {
+        "kind": "pose",
+        "repair": {
+          "title": "Let’s get our test piece back",
+          "observation": "I need one 30 by 20 by 8 mm block with a 6.3 mm tunnel. Moving a copy gives us two blocks.",
+          "action": "Undo the extra change. In MoveCopy1 keep Move, pivot at zero and Y travel 8 mm. Change only Rotation X."
+        },
+        "spin": {
+          "title": "A spin! What stayed put?",
+          "observation": "Your block did turn. Both openings still face up and down. Each new ring has a ring underneath.",
+          "action": "Trace a line through the holes. Edit MoveCopy1. Set Rotation Z and Y to 0. Try Rotation X instead."
+        },
+        "tilt": {
+          "title": "Follow the middle of the tunnel",
+          "observation": "I get {actual}° from upright. One opening is still higher than the other.",
+          "action": "Can you bring them level? Try a quarter turn about X in MoveCopy1. Set the other turns to 0."
+        },
+        "edge": {
+          "title": "Which edge touches the bed?",
+          "observation": "I can see a sideways passage. For our test I want the long edge down with the block above the bed.",
+          "action": "Start with zero rotations in MoveCopy1. Try positive 90° for Rotation X. Keep Y travel at 8 mm."
+        },
+        "side": {
+          "title": "Look over the empty space",
+          "observation": "Both openings are level, 10 mm off the bed at their centers. The top of the tunnel is a roof.",
+          "action": "In Front view trace the top arc. What could happen if a soft strand drooped into the path?"
+        },
+        "changed": {
+          "title": "Two changes at once",
+          "observation": "I measured {diameter} mm across your tunnel. If the pin catches, how could we tell which change did it?",
+          "action": "Keep the turn. Set Diameter in Hole1 back to 6.3 mm so we can test direction on its own."
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "Where might a strand droop?",
+          "observation": "Build up from the table, one thin layer at a time. A soft strand needs something underneath.",
+          "action": "Which way would you point this hole to give it a roof over empty space?"
+        },
+        "retry": {
+          "title": "Make a tube with your hand",
+          "observation": "Look straight down through it. Now tip it to look across the room. Trace the top with a finger.",
+          "action": "Which way makes a little ceiling inside?"
+        },
+        "options": [
+          "Sideways",
+          "Straight up"
+        ],
+        "answer": 0
+      },
+      "practice": {
+        "title": "Let’s make that roof",
+        "observation": "I see a hole pointing up. Tip the block onto its long edge. We’ll keep our 6.3 mm opening.",
+        "action": "Double-click MoveCopy1 in Design History. Try 90 in Rotation X. Choose Apply Move/Copy."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Now imagine a second tunnel",
+          "observation": "Your 6.3 mm tunnel lies sideways. Imagine a second hole straight down near one end. Tip the block back flat.",
+          "action": "Which hole gets a roof when you tip it back?"
+        },
+        "retry": {
+          "title": "Hold two fingers like an L",
+          "observation": "Aim one finger across the room for our first hole. Point the other up. Turn the first one upright.",
+          "action": "Which finger points across the room now?"
+        },
+        "options": [
+          "First hole",
+          "Second hole"
+        ],
+        "answer": 1
+      },
+      "complete": {
+        "title": "One turn, two different jobs",
+        "observation": "You moved the roof to the other hole in your mind. I’d put the fussiest fit upright for my first try.",
+        "action": "Ask a parent to check both layer previews. Compare cooled prints with the same pin. Stop at a catch."
+      }
+    },
+    {
+      "id": "F1",
+      "recipe": "annie-two-pins",
+      "goal": "Read an exact assembly check. Test whether a thinner lid fixes a sideways clash.",
+      "concept": "pin_pair",
+      "show": "pin_inspector",
+      "task": {
+        "kind": "pins",
+        "repair": {
+          "title": "Can we keep our test fair?",
+          "observation": "I need the original lid and both upright pins. Check all six steps and make all three bodies visible.",
+          "action": "Undo the extra change. Keep both pins 4 mm tall. Only Extrude1 changes the lid."
+        },
+        "restore": {
+          "title": "I need the first reading",
+          "observation": "The lid is {actual} mm thick. We need a check at 4 mm before we can compare it with a thinner lid.",
+          "action": "Restore Extrude1 to 4 mm. Use Show me to find Inspect, then choose Check current."
+        },
+        "adjust": {
+          "title": "Keep one thing changing",
+          "observation": "Your lid is {actual} mm thick. Our first test used 4 mm. Leave the pins alone.",
+          "action": "Double-click Extrude1 in Design History. Set its distance to half of 4 mm and apply."
+        },
+        "thin": {
+          "title": "I see a 2 mm lid",
+          "observation": "You halved the thickness and kept both pins. Do you think the second pin will clear the slot?",
+          "action": "Use Show me to find Inspect. Choose Check current and look for cubic millimeters."
+        },
+        "edit": {
+          "title": "Let’s test a thinner lid",
+          "observation": "I’d like to try half the thickness. Will the second pin stop bumping into the lid?",
+          "action": "Double-click Extrude1 in Design History. Change 4 to 2 mm. Apply the edit."
+        },
+        "reading": {
+          "prompt": {
+            "title": "Two pins, two kinds of numbers",
+            "observation": "The first pin has {gap} mm of room. The second shares {volume} cubic mm with the lid.",
+            "action": "Which word says two solids want the same space?"
+          },
+          "retry": {
+            "title": "Think of two books",
+            "observation": "Put your hands on two books. Leave a little gap. Now try to put one book inside the other.",
+            "action": "Which word describes the impossible part?"
+          },
+          "options": [
+            "Clearance",
+            "Overlap"
+          ],
+          "answer": 1
+        }
+      },
+      "prediction": {
+        "prompt": {
+          "title": "I can fit each pin alone",
+          "observation": "Both pins are 6 mm across. Each opening is 6.3 mm wide. The pins must stay 24 mm apart.",
+          "action": "Does checking each width prove they can both go in together?"
+        },
+        "retry": {
+          "title": "Keep your fingers still",
+          "observation": "Make a V with two fingers. Have someone draw two dots farther apart than your fingertips.",
+          "action": "Can you reach both at once without changing the V?"
+        },
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 1
+      },
+      "practice": {
+        "title": "Catch the second pin",
+        "observation": "I left a little extra space at each end of the slot. Let’s see if it’s in the right direction.",
+        "action": "Choose Show me. In Inspect choose Check current. Read the words beside the numbers."
+      },
+      "transfer": {
+        "prompt": {
+          "title": "Less overlap. Still a clash!",
+          "observation": "This pin still overlaps by {volume} cubic mm. On a new box the pin misses toward the top of the page.",
+          "action": "Which way would you stretch a round opening on the new box?"
+        },
+        "retry": {
+          "title": "Trace the way it missed",
+          "observation": "Slide your finger up from the center of a drawn circle. Add a bit of space on the left.",
+          "action": "Would your finger use that space? Which way should the slot run?"
+        },
+        "options": [
+          "Up–down",
+          "Left–right"
+        ],
+        "answer": 0
+      },
+      "complete": {
+        "title": "You caught my shortcut",
+        "observation": "The new box needs room above the hole. Our lid needs room to the left. Thinner didn’t fix that.",
+        "action": "In F1, use Save lids. Compare B and C in Inspect. Same slot size. Which way would you turn it?"
+      }
+    }
+  ],
+  "open_practice": {
+    "title": "Explore this copy",
+    "observation": "I don’t have a rim measurement for this version.",
+    "action": "Check the hole and its nearest edge, or end practice to try your own design."
+  },
+  "conversation": {
+    "menu": {
+      "title": "What are you wondering?",
+      "observation": "We can look at your part, use our hands or try a tougher job.",
+      "action": "Pick a question or go back to your design. I’ll keep your place."
+    },
+    "interference": {
+      "title": "There’s an overlap",
+      "observation": "The {actual} mm hole is smaller than the {pin} mm rod by {overlap} mm across.",
+      "action": "Draw them on top of each other. Where would the two parts try to share the same space?"
+    },
+    "measured": {
+      "title": "What did we measure?",
+      "observation": "Your whole-body report found 30 by 20 by 8 mm. A face by itself can miss how far the parcel goes.",
+      "action": "Push the parcel straight ahead, 20 wide. Show me which size points along the trip."
+    },
+    "face": {
+      "title": "One face of Body1",
+      "observation": "Your pick is a face. Look for Area. That tells us how much paper would cover it.",
+      "action": "Can you cover just the top of a book and still make the book thicker? Try adding a book underneath."
+    },
+    "edge": {
+      "title": "One edge of Body1",
+      "observation": "Your pick is an edge. Look for Length. I could lay a string along it.",
+      "action": "Keep the string still. Could a box with the same edge be too tall for our door?"
+    },
+    "whole": {
+      "title": "The whole parcel",
+      "observation": "You picked the entire body. Trace three different directions from one corner.",
+      "action": "Choose Back to task, then Inspect. Which two sizes must clear the door?"
+    },
+    "partial": {
+      "title": "A handful of picks",
+      "observation": "I see several edges or faces. Which one could tell you how high the parcel stands?",
+      "action": "For all three sizes together, clear the picks. In the Browser, open Bodies and pick Body1."
+    }
+  },
+  "rim_trace": {
+    "radius": "Radius goes from the dot to one wall.",
+    "diameter": "Diameter crosses the dot to the far wall."
+  },
+  "capped_stock": {
+    "title": "I found a lid over the hole",
+    "observation": "This plate is {depth} mm thick. Hole1 cuts down from 8 mm. The bottom is open and the top is solid.",
+    "action": "Try Show me twice. Which end would stop the pin? Set Extrude1 back to 8 mm and check both ends."
+  },
+  "open_stock": {
+    "title": "The passage is open",
+    "observation": "I see an opening at each end. Your plate is {depth} mm thick. The order asks for 8 mm.",
+    "action": "Try Show me twice. Keep Hole1. Which number in Extrude1 sets the thickness?"
+  }
+}

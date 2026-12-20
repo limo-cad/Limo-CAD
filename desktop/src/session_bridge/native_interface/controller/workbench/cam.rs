@@ -1583,6 +1583,9 @@ pub(super) fn synchronize(
             .draft
             .as_ref()
             .is_some_and(|draft| draft.selection == Selection::Setup(0));
+        // Ask here uses the lower part of this panel. Remove the fields
+        // from both paint and navigation, leaving the comparison in view.
+        let explaining = annie::answering_cam(world);
         let new_tool = editor
             .draft
             .as_ref()
@@ -1592,7 +1595,7 @@ pub(super) fn synchronize(
             world,
             camera,
             "cam-panel",
-            rect(0., 112., w, bottom - 112.),
+            rect(0., 112., w, if explaining { 70. } else { bottom - 112. }),
             theme.panel,
             44,
         );
@@ -1616,6 +1619,24 @@ pub(super) fn synchronize(
                 11.,
                 46,
             );
+        }
+        if !compact && explaining {
+            if let Some(summary) = editor
+                .draft
+                .as_ref()
+                .and_then(|d| setup::preview(d, &editor.cam))
+            {
+                editor.widgets.text(
+                    world,
+                    camera,
+                    "cam-zero-summary",
+                    rect(12., 120., w - 24., 60.),
+                    &summary,
+                    11.,
+                    46,
+                );
+            }
+            return Ok(());
         }
         if !compact {
             project_rows(&mut editor, world, camera, w)?;
@@ -1690,6 +1711,9 @@ pub(super) fn synchronize(
         } else {
             None
         };
+        if explaining {
+            return Ok(());
+        }
         // Keep the two sides of an allowance together. A new group for
         // WCS also makes the jump reversible at every display scale.
         let mut starts = vec![0];

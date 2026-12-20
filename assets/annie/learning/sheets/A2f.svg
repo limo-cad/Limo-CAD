@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2f · Will the link reach?</title>
+<desc>Two views of the same pad corners. Compare two loose links from dot to dot. For Pier raise the lower point to match the higher one. Two further orders share one plan. What evidence could tell them apart?</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">A2f</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   VIEW AND MEASURE</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Will the link reach?</text>
+<g font-size="16">
+<text x="36" y="124" textLength="530">Which stiff link will join the two dots?</text>
+<path d="M36 145H576" stroke="#AABEC4"/>
+<g font-size="13" font-weight="700" fill="#047464">
+<text x="36" y="173">FROM ABOVE</text>
+<text x="324" y="173">FROM THE FRONT</text>
+</g>
+<g fill="#E6F2F0" stroke="#254C55" stroke-width="1.6">
+<path d="M38 198H94V300H38ZM230 198H286V300H230Z"/>
+<path d="M326 300H382V334H326ZM518 198H574V334H518Z"/>
+</g>
+<g fill="none" stroke="#59757B" stroke-width="1.5">
+<path d="M94 276H230M94 270v12M230 270v12M128 273v6M162 273v6M196 273v6"/>
+<path d="M382 300H518V198" stroke-dasharray="4 5"/>
+<path d="M511 232h14M511 266h14"/>
+</g>
+<g fill="#183645" stroke="white" stroke-width="1.5">
+<circle cx="94" cy="300" r="5"/><circle cx="230" cy="300" r="5"/>
+<circle cx="382" cy="300" r="5"/><circle cx="518" cy="198" r="5"/>
+</g>
+<text x="162" y="258" text-anchor="middle" textLength="122">4 mm across</text><text x="462" y="251" text-anchor="middle" textLength="77">3 mm up</text>
+<text x="36" y="372" textLength="530">Point to a link. What does the first view leave out?</text>
+<text x="36" y="399" textLength="530">Try each piece on both views. What goes wrong?</text>
+<path d="M36 422H576" stroke="#AABEC4"/>
+<text x="36" y="452" font-size="13" font-weight="700" fill="#047464">TRY IT IN CAD   /   STEPSTAND</text>
+<text x="36" y="478" textLength="530">In Top view, use Measure and pick the two vertices.</text>
+<text x="36" y="502" textLength="530">Try Plan and Link. Which would you order?</text>
+<text x="36" y="526" textLength="530">For Pier, draw the low dot 3 mm higher. Try again.</text>
+<text x="36" y="550" font-size="13" font-weight="700" fill="#047464">TWO MORE ORDERS   /   POSTEAST AND POSTWEST</text>
+<text x="36" y="576" textLength="530">Both plans show 20 mm. Can we order alike?</text>
+<text x="36" y="600" textLength="530">20 mm, 25 mm or neither? Show what to check.</text>
+<path d="M36 631H576" stroke="#59757B" stroke-dasharray="6 6"/>
+<text x="36" y="657" font-size="13" font-weight="700">ADULT CUTOUTS   /   Cut out both links. Make a peephole at each dot.</text>
+<g stroke="#254C55" stroke-width="1.6" fill="#F4F8F9">
+<rect x="51" y="686" width="170" height="34" rx="17"/>
+<rect x="340" y="686" width="204" height="34" rx="17"/>
+</g>
+<circle cx="68" cy="703" r="4"/><circle cx="204" cy="703" r="4"/>
+<circle cx="357" cy="703" r="4"/><circle cx="527" cy="703" r="4"/>
+<text x="136" y="709" text-anchor="middle">4 mm</text><text x="442" y="709" text-anchor="middle">5 mm</text>
+<text x="36" y="755" font-size="13">Measure between dots. Leave the rounded ends beyond the dots.</text>
+</g></g></svg>

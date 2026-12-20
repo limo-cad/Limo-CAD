@@ -62,7 +62,11 @@ pub(super) fn synchronize(
         let free = width - side - body_panel.map_or(0., |w| w + 12.);
         let wide = height < 620. && free >= 280.;
         let (dial_width, dial_height) = if wide { (252., 84.) } else { (132., 174.) };
-        let x = if let Some(w) = body_panel {
+        // The local print editor and its answer use opposite sides.
+        // Keep the entire dial, including its drag target, off the text.
+        let x = if print_intent::local_zone_active(world) && annie::answering_pick(world) {
+            (width - dial_width - print_intent::answer_width(width, side) - 6.).max(side)
+        } else if let Some(w) = body_panel {
             (width - w - dial_width - 20.).max(side)
         } else {
             width - dial_width - 12.

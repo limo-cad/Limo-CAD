@@ -1544,6 +1544,11 @@ pub(super) fn synchronize(
             state.preview_origin = None;
             state.report = None;
         }
+        // The panel covers the answer on narrow windows and Annie herself
+        // on wide ones. Restore the page and preview when the answer closes.
+        if state.parts.is_some() && annie::answering_order(world) {
+            return Ok(());
+        }
         panel::paint(world, camera, &mut state, &services.engine, width, height)
     })();
     state.widgets.finish(world);

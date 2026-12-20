@@ -47,7 +47,7 @@ impl Location {
             owner: doc.owner.clone(),
             revision: doc.revision,
         };
-        let (tree, _) = history::snapshot(world, &receipt)?;
+        let (tree, _) = history::for_annie(world, &receipt)?;
         let model = native_viewport::interface_geometry(world);
         if !model.scene.errors.is_empty()
             || model.active_sketch.is_some()
@@ -121,7 +121,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
         owner: doc.owner.clone(),
         revision: doc.revision,
     };
-    let (tree, _) = history::snapshot(world, &receipt)?;
+    let (tree, _) = history::for_annie(world, &receipt)?;
     let steps = &tree.features;
     let at = tree.rollback_index;
     let total = steps.len();

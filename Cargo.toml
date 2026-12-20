@@ -8,6 +8,7 @@ members = [
     "crates/core",
     "crates/fem",
     "crates/assembly",
+    "crates/annie-ai",
     "crates/cam",
     "crates/sketch",
     "crates/session-storage",

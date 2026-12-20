@@ -703,7 +703,11 @@ pub(super) fn synchronize(
                 PaperCheck::read(world, &editor, state, index).ok_or("Select a sheet to review")?;
             editor.reading = Some(reading);
             reading.mark(world, camera, state, &mut editor.widgets);
-            paper::paint(world, camera, &mut editor, reading, height, side)
+            if annie::answering_paper(world) {
+                Ok(())
+            } else {
+                paper::paint(world, camera, &mut editor, reading, height, side)
+            }
         } else {
             panel::paint(world, camera, &mut editor, height, side, state)
         }

@@ -347,6 +347,13 @@ pub(super) fn sweep<'a>(
     b.inspect.sweep(b.units, b.assembly.as_deref()?)
 }
 
+pub(super) fn pin_inspector(world: &World, owner: &DocumentContext) -> bool {
+    world
+        .get_resource::<Browser>()
+        .is_some_and(|s| s.enabled && s.tab == Tab::Inspect)
+        && annie_tutor::active(world, owner).is_some_and(|(a, _)| a.pins())
+}
+
 pub(super) fn select_motion(world: &mut World) {
     let mut state = world.resource_mut::<Browser>();
     state.tab = Tab::Motion;
@@ -1037,7 +1044,11 @@ pub(crate) fn synchronize(
             state.scroll = 0.;
             state.parents_open = false;
             state.definitions_open = false;
-            state.inspect = default();
+            state.inspect = if annie_tutor::active(world, owner).is_some_and(|(a, _)| a.pins()) {
+                inspect::State::for_pins()
+            } else {
+                default()
+            };
             state.motion = default();
             state.studies = default();
         }

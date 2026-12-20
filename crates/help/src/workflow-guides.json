@@ -18,15 +18,15 @@
   },
   {
     "id": "sketch_dimension_role",
-    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "try a width on a copy"],
+    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "check my copy", "try a width on a copy"],
     "practice": "B2b",
     "group": "Sketch",
     "title": "Driving and reference dimensions",
     "goal": "Why can’t I change a number? A driving dimension sets a size. A reference dimension reads the result. Equal can link two edges.",
     "steps": [
-      "Choose File → Duplicate current. In the new tab right-click the sketch in Design History → Edit sketch. Show Dimensions in Sketch Palette.",
+      "If a finished block shows a prediction, use Check result → Try on a copy. In the copy right-click the sketch in Design History → Edit sketch. Show Dimensions in Sketch Palette.",
       "Click a number. Choose … then ? to read its rule. If a formula uses this size, Follow takes you to that formula. Which other edge lights up?",
-      "Enter a driving length. Try size previews it. Esc cancels. Press Enter and Finish sketch to keep it. Measure both spans. Compare with the original tab. Undo to restore it."
+      "Enter a driving length. Try size previews it. Esc cancels. Press Enter and Finish sketch to keep it. Measure both spans. In the new trial use Help → Find a tool to check the copy. Undo to restore it."
     ],
     "fix": "A reference reads the result. If d2 uses d1, keep d1 driving. Finish or cancel typing to follow a direct link. Make reference removes a formula. Make driving starts from the measured size.",
     "change": "Two squares have 25 mm sides. One uses Equal. The other has two separate driving lengths. Set each front to 27. Which fits a shelf space 26 mm deep?",
@@ -42,7 +42,7 @@
     "goal": "A lid can stay the same size while its holes change. Will the pins enter together? Compare circle sizes and centre spacing before you rebuild.",
     "steps": [
       "In Design History edit a sketch with two circles. On a copy of LidA choose Lid layout. Pick one diameter and type 6.5 in place of 6.3.",
-      "Choose Try size. Read both diameters, edited one first. The centres stay 24.4 mm apart on this lid. Check what happens to the gap on each side of a 6 mm pin.",
+      "Choose Try size. Read both diameters, edited one first. The centres stay 24.4 mm apart on this lid. In Practice F1 → Read steps → Try in CAD, compare Hold first, Split evenly and Best shift.",
       "Esc keeps the old circle. To check a solid, press Enter and Finish Sketch. Measure two through rims on one face → Two pins → Check pair. Use Inspect to check the actual position."
     ],
     "fix": "Only two full circles with a driving diameter or radius give this reading. A slot has ends and straight sides. Test its direction in Inspect. A sketch alone cannot confirm an opening.",
@@ -53,13 +53,13 @@
   {
     "id": "sketch_try_size",
     "practice": "B2b",
-    "questions": ["Try size", "preview sketch dimension", "what moves if I resize", "sketch width and depth", "preview without changing my sketch", "same shape different rule", "cuts the link", "formula loops back", "test a constraint", "lost my formula", "why did the other side shrink", "which size changed", "will the door shut"],
+    "questions": ["Try size", "preview sketch dimension", "what moves if I resize", "sketch width and depth", "preview without changing my sketch", "same shape different rule", "cuts the link", "formula loops back", "test a constraint", "lost my formula", "why did the other side shrink", "which size changed", "test a shelf", "turn a board", "will the door shut", "fit a narrow case"],
     "group": "Sketch",
     "title": "Try a size before changing a sketch",
     "goal": "Will widening the front also move the back? Compare a solved copy of the sketch with the shape you have now.",
     "steps": [
       "Edit a sketch in Design History. Turn on Dimensions in Sketch Palette. Click a driving number. Before typing, point to an edge you expect to stay put.",
-      "Type a length and choose Try size. Open ? beside it. Compare both spans with the sizes you expected. Would Enter replace a formula even if the sizes stayed the same?",
+      "Type a length and choose Try size. Open ? beside it. For two spans, choose Test a shelf. Try both directions, then Narrow case. Would Enter replace a formula even if the sizes stayed the same?",
       "Press Esc to keep the original. To keep the edit, press Enter, Finish Sketch and measure the rebuilt part. A successful sketch can still break a later feature."
     ],
     "fix": "Reference values follow the shape. Pick a driving number. If a formula loops back or you meant to keep a link, press Esc. Edit the driving input first. A dotted spline shows the path. Check its widest point after the edit.",
@@ -75,7 +75,7 @@
     "title": "Follow a dimension formula",
     "goal": "Find out why a wider shelf can get shallower. Two dimensions can share a rule without an Equal constraint.",
     "steps": [
-      "Open Sample4.limo. Both sides start at 25 mm. Right-click Box stock in History. Choose Edit sketch.",
+      "Try Sample 4 on the last card of workshop B2b. Both sides start at 25 mm. Right-click Box stock in History. Choose Edit sketch.",
       "Click the side. It reads 50 − d1. Type 25 and pause. Enter would drop the formula even though the size matches. Press Esc to keep it.",
       "Type 31 on the front, d1. Check the d2 formula result. Press Enter and finish. Measure the solid. Is it 31 × 19 × 10 mm?"
     ],
@@ -92,12 +92,12 @@
     "title": "Check a gap in section",
     "goal": "Do two parts share space? A single strip of material can hide an overlap. Read the two bars on the same scale.",
     "steps": [
-      "Open CupboardB.limo. Open Check → Section Analysis. In Bodies choose Select all, then Done. Set YZ and Offset X to 10 mm.",
+      "Try Door B from workshop B2c. Open Check → Section Analysis. In Bodies choose Select all, then Done. Set YZ and Offset X to 10 mm.",
       "Enter 5 mm for Probe Z. Choose Compare → Ends. The shelf ends at Y 27 and the door starts at 26. Try Whole pair. Why mm³?",
       "Back to ends → History on the long bar → Needs → Box stock. Edit depth to 25 mm on a copy. Finish sketch. Open Section Analysis → Recheck."
     ],
     "fix": "One bar? Try Mid Z. For a missed collision, try the suggested line near contact. Still clear? Change height. No Recheck? Edit through Ends → History.",
-    "change": "Try EndTab.limo. At X 10 and Z 5 you see a gap. Before using Whole pair, where would you cut next to check whether the door closes?",
+    "change": "Try End tab on the last step of B2c. At X 10 and Z 5 you see a gap. Before using Whole pair, where would you cut next to check whether the door closes?",
     "answer": "At X 21 the lip reaches 1 mm into the door. Whole pair finds 48 mm³ shared. It checks the placed solids. Sections use their original positions. Check the swing separately.",
     "art": "section_pair"
   },
@@ -121,7 +121,7 @@
     "title": "Move a part or cut a recess?",
     "goal": "Keep a lip, leave 1 mm of space and fit a 32 mm case. Which fix would you try? Both drawings look across the lip at X 21.",
     "steps": [
-      "Open EndTab.limo. Check both bodies in Section Analysis. Set YZ, X 21 and Probe Z 5 mm. Compare → Ends. The lip reaches Y 29.",
+      "In B2d open End tab. Check both bodies in Section Analysis. Set YZ, X 21 and Probe Z 5 mm. Compare → Ends. The lip reaches Y 29.",
       "On a copy follow the door’s History → Needs → Closed door. Edit 28 to 30 mm. Finish. Use Section Analysis → Recheck → Whole pair.",
       "The 4 mm door now ends at 34. Start again from the untouched End tab. How could you keep the face at 32 and clear the lip?"
     ],
@@ -137,7 +137,7 @@
     "title": "Which hole should I edit?",
     "goal": "Did the wrong hole change? Trace a measured rim to Design History. Two holes are the same size. Widen only the left one.",
     "steps": [
-      "Open Robin.limo. Choose Top, then Measure. Set Pick to Edges. On the left rim check Diameter 6.8 mm and Center X 16 mm.",
+      "From workshop B5f open Robin. Choose Top, then Measure. Set Pick to Edges. On the left rim check Diameter 6.8 mm and Center X 16 mm.",
       "Choose History. Rim match compares size and axis. Follow Used by, then Back. Hole2 uses the solid after Hole1. Do their sizes have to change together?",
       "Measure returns to your pick. Or choose Edit on Hole1, set 8 mm and apply. Check both ends of both holes. The right should stay 6.8 mm."
     ],
@@ -202,12 +202,12 @@
     "title": "Will the post line up?",
     "goal": "The plate clears its stop. Can it still drop over a fixed 6 mm post? Compare the hole and the post at the same model coordinates.",
     "steps": [
-      "Open ShiftedPlate.limo. Choose Top → Measure. Pick the inside rim and choose Pin gap.",
+      "Open Shifted in B2e. Choose Top → Measure. Pick the inside rim and choose Pin gap.",
       "Enter 6 for pin diameter. Keep both ± fields at zero. Check gaps. Is 0.30 mm enough? Choose Post XY. Enter X 15 and Y 10.",
       "Check XY. Short by 2.60 mm. Choose History → Needs → Hole1 → Edit. Try Position U 2.75, V 0. Click Try rebuild. Compare Original solid with Trial solid."
     ],
     "fix": "No Post XY? Check gaps on one inside rim parallel to model Z. Trial stopped? Hide trial. Read the face zero. Try a smaller U or cancel the edit.",
-    "change": "Find the pink post. Check the rim and the stop gap. Cancel. Open NotchedPlate.limo. At X 15.10, Y 10.12 will the post clear the rim?",
+    "change": "Find the pink post. Check the rim and the stop gap. Cancel. Open Notched from B2d. At X 15.10, Y 10.12 will the post clear the rim?",
     "answer": "Shifted gives 0.15 mm at the rim and 0.75 at the stop. In Notched the diagonal shift of 0.1562 mm is about 0.0062 mm too far. Check depth separately.",
     "art": "measure_post"
   },
@@ -280,7 +280,7 @@
     "questions": ["turn inside", "rotate in place", "corners catch", "box diagonal", "widest angle", "gate clearance", "will it jam"],
     "goal": "A rectangular case slides straight through in two poses. Does it clear the opening at every angle between them?",
     "steps": [
-      "Open FitCoupon.limo. Select Body1 in the Browser. Choose Measure → Gate. Travel along X. Enter 21 mm for width and height. Choose Check.",
+      "Open FitCoupon in A2i. Select Body1 in the Browser. Choose Measure → Gate. Travel along X. Enter 21 mm for width and height. Choose Check.",
       "Choose Turn inside. Compare 0°, 45° and 90°. Do all three leave room? Pick Widest. Rings mark corners that touch or cross the frame.",
       "At about 21.8° the box needs 21.54 mm across. Tallest finds the same span at a different angle. Back returns to the sizes. Roll 90° tests turning before entry."
     ],
@@ -338,7 +338,7 @@
     ],
     "goal": "Can you keep a centered 2.5 mm foot on the flat and still lift the bird at least 2.4 mm? Try moving the axle.",
     "steps": [
-      "Open OffsetCam.limo. In Top view use Measure on the flat ring. Choose Cam lift → Foot. Enter width 2.5 mm, leave Shift blank and choose Check.",
+      "From C2g open OffsetCam. In Top view use Measure on the flat ring. Choose Cam lift → Foot. Enter width 2.5 mm, leave Shift blank and choose Check.",
       "Choose Bore. Try an offset of 1 mm and Compare. The wall grows to 2 mm. The top stays on the flat, but the wide card rises only 2 mm.",
       "Try 1.2 mm. The rise reaches 2.4 mm with 0.05 mm spare on the flat. History looks for the original hole. Compare leaves the part alone."
     ],
@@ -355,7 +355,7 @@
     "questions": ["cam follower", "foot width", "misses the top", "narrow card", "corner contact", "slides off", "follower shift"],
     "goal": "Cam lift assumes a wide, level card. Try a narrow foot that can only move up and down. Will the top stay under it?",
     "steps": [
-      "Open OffsetCam.limo. In Top view choose Measure and pick the flat ring. Try Cam lift → Foot. Set width to 3 mm and shift to 2 mm right. Choose Check.",
+      "Open OffsetCam in C2g. In Top view choose Measure and pick the flat ring. Try Cam lift → Foot. Set width to 3 mm and shift to 2 mm right. Choose Check.",
       "Start at Low. Move twice by +45°. The top is under the foot. Choose Farthest. Is the foot still touching the disk? At which point?",
       "At 270° the top is 1.75 mm past the foot. Its corner meets the disk at about 5.74 mm above the axle. Use Back to compare the wide card at 6 mm."
     ],
@@ -535,11 +535,11 @@
     "questions": ["slot direction", "which way to slot", "locating hole", "pin centre map", "pin center map", "elongated opening", "slotted lid", "allow for misalignment"],
     "goal": "A lid needs to drop over two pins. Keep the first pin centred and prevent rotation. Which errors can a slot absorb? Compare two sample plates without changing your part.",
     "steps": [
-      "Open Matched.limo. In Top, measure the two inside rims. The centres are 24.2 mm apart. A 6 mm pin has 0.15 mm per side.",
-      "Open Sliding.limo. Zoom in on the second opening. The two short straight edges extend it along the pin line. Width stays at 6.3 mm.",
-      "Measure across the slot. Compare that width with its length. Which way can the second pin move before it touches a wall?"
+      "Open Practice F1d and Read steps. Open Matched. In Top, measure the two inside rims. The centres are 24.2 mm apart. A 6 mm pin has 0.15 mm per side.",
+      "Open Sliding from F1d. Zoom in on the second opening. The two short straight edges extend it along the pin line. Width stays at 6.3 mm.",
+      "In Try in CAD choose 4 right, then 4 up. For your own sketch, try a slot diameter with Try size → ? → Practice F1d. Check the finished solid separately."
     ],
-    "fix": "Two pins needs two round openings. For a slot, measure between the straight sides. Then check the round ends separately.",
+    "fix": "Two pins needs two round openings. For a slot, open F1d. Look for Your sketch. F1d plates means you’re trying the sample sizes. Use one circle and a straight slot with round ends.",
     "change": "What if the same 0.2 mm error runs across the slot? Would adding more length along it help?",
     "answer": "Both plates overlap the pin by 0.05 mm. Length cannot add width. Check the side location before widening the slot. A wider slot also allows more side play.",
     "art": "pin_layouts"
@@ -554,7 +554,7 @@
     "steps": [
       "On a copy, choose Top. In Measure choose Circular rims. Pick both openings on one flat side. If the panel covers a rim, click the arrow in its heading.",
       "Choose Two pins. Enter the pin diameter, pin centre spacing and minimum side gap in mm. Could you keep the first pin centred?",
-      "Choose Check pair. Compare Fix first with Share. Inspect checks the real position. Save each alternative separately."
+      "Choose Check pair. Compare Fix first with Share. Inspect checks the real position. With Annie on and a spacing mismatch, Lid ideas can make two local sample plates. Save each separately."
     ],
     "fix": "Choose Back to keep the picks. Click a wrong edge again to release it. For a slot, pin end or blind hole, try a section or Inspect. Lid ideas needs separate openings with room for a strip between them.",
     "change": "Two 6 mm pins are 24 mm apart. Two 6.3 mm holes are 24.2 mm apart. Will both fit if the first pin must stay centred? What if they can move together?",
@@ -569,12 +569,12 @@
     "title": "Measure a shoulder pin",
     "goal": "Find how far the narrow end reaches when the wide head seats flat.",
     "steps": [
-      "Open a straight pin with a wide head, such as ShoulderPin.limo. A guide is 7.25 mm deep. Will the tip stick out?",
+      "Open a straight pin with a wide head, such as ShoulderPin in workshop B5g. A guide is 7.25 mm deep. Will the tip stick out?",
       "Choose Measure. Pick one face or circular edge. Read Stem length, Head depth and Overall. Hover a value in a side view to see its span.",
       "ShoulderPin measures 9.5 mm overall. Its 2 mm head stays outside. Its 7.5 mm stem reaches 0.25 mm past the guide. Around follows the rim."
     ],
     "fix": "Zero distance? Clear both picks. In Top on FitPin the outside rim is the 24 mm head. Clear, then pick the smaller rim for the 6 mm shaft. Position? Use whole rim.",
-    "change": "Choose History. Follow Needs to Extrude1. Compare the arrows with FixedShoulder.limo. Try 3 mm heads on copies. Which stem stays put?",
+    "change": "Choose History. Follow Needs to Extrude1. Compare the arrows with FixedShoulder on the last B5g card. Try 3 mm heads on copies. Which stem stays put?",
     "art": "measure_stem",
     "answer": "ShoulderPin builds both steps from the back. Its stem drops to 6.5 mm. FixedShoulder grows the head away from the stem. It keeps 7.5 mm. Measure and undo."
   },
@@ -604,7 +604,7 @@
     "title": "Trace two faces to Design History",
     "goal": "Find what sets the height of a foot. Does changing its pull also move the underside? Start with the two flat ends of one part.",
     "steps": [
-      "Keep both picks if you have them. On a foot, choose Top, then Measure → Pick → Faces. Pick the top. Switch to Bottom and pick the underside. Try StepStand.limo for a pair you can see from above.",
+      "Keep both picks if you have them. On a foot, choose Top, then Measure → Pick → Faces. Pick the top. Switch to Bottom and pick the underside. Try B5i for a pair you can see from above.",
       "Choose History. Read the two part coordinates in pick order. Compare Spacing with Min. On Runner the first step you see rounds the corners. Does its radius explain the height?",
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],
@@ -939,7 +939,7 @@
       "Try X in Component coordinate system. Compare the shifts. Reset leaves the design alone. Apply saves just that group and clears the other drafts."
     ],
     "fix": "No shift? Check the parent and joints. A hidden parent hides its children. Scroll below Apply for results. Reset clears just those six fields.",
-    "change": "Open QuarterTurn.limo. Set the shared origin X to 2 mm. Does the upper copy shift left like the lower one?",
+    "change": "Open QuarterTurn from Practice A2j. Set the shared origin X to 2 mm. Does the upper copy shift left like the lower one?",
     "art": "instances",
     "answer": "The lower copy slides left 2 mm. The upper one slides down 2 mm. Each copy holds the new origin in place. The upper copy’s X arrow points up."
   },
@@ -956,7 +956,7 @@
     "fix": "Save dimmed? Read the note above the picks. Try min brings a bad offset back in range. For a wrong axis, pick A or B again.",
     "change": "The arm misses a post at both ends of its swing. Can it hit the post on the way?",
     "art": "pivot",
-    "answer": "Yes. A gate can swing into a stop halfway even when both ends clear it. Inspect → Swept study checks more poses but can miss a brief hit."
+    "answer": "Yes. In Annie’s workshop → D1e, open Gate. Halfway hits. Inspect → Swept study checks more poses but can miss a brief hit."
   },
   {
     "id": "assembly_move",
@@ -1208,7 +1208,7 @@
     "title": "Move a part or change its thickness?",
     "goal": "Reach the same top two ways. Use the underside to decide. Start with a sketch on an offset plane and a one-way extrusion.",
     "steps": [
-      "Already in a trial? Read Low and High before closing it. For practice, open Runner.limo. Which end would a longer pull move?",
+      "Already in a trial? Read Low and High before closing it. For practice, open Runner from B5h → Read steps → New problem. Which end would a longer pull move?",
       "Double-click the extrusion. Add 3 mm to Distance. Click Try rebuild before Enter. Compare Low and High along the part axis. Switch between Original solid and Trial solid.",
       "Cancel. Edit Shelf height instead. Keep XY. Change 6 to 9 and try again. Which edit keeps the two planes just as far apart?"
     ],
@@ -1240,7 +1240,7 @@
     "questions": ["zero gap", "just touching", "contact area", "is it supported", "ledge", "move copy translation", "touching at an edge", "check a moved body", "move a strip"],
     "goal": "Is the strip resting on a ledge or barely touching its edge? Both can give zero gap. Check how much of the bottom meets a horizontal face.",
     "steps": [
-      "Use Seated.limo. Choose Right view. In Design History use › until MoveCopy1 appears. Double-click it. The strip starts at Y 30 before the move.",
+      "Use Seated.limo from B2b → Save shelves. Choose Right view. In Design History use › until MoveCopy1 appears. Double-click it. The strip starts at Y 30 before the move.",
       "Set Translation Y to −9 mm. Choose Try rebuild before pressing Enter. The strip starts at 21, right at the end of the ledge. What will stop it tipping?",
       "Hide trial. Try −10. Check Horizontal contact. Choose Trial solid and look from above for the 1 × 25 mm outline. Switch to Original solid to compare. Cancel to leave your model as it was."
     ],
@@ -1272,7 +1272,7 @@
     "questions": ["two bodies but wrong size", "is the tab back", "which view shows height", "block dimensions", "how tall is my extrusion", "what changed in trial"],
     "goal": "Is the block tall enough? Keep X and Y and halve Z. Which view here would give it away? How can you tell?",
     "steps": [
-      "Open NewEdge.limo. Edit the failed extrusion. Clear the profile and pick inside the tab. Try rebuild at 4 mm. Check X, Y and Z on the part.",
+      "In B5j open NewEdge. Edit the failed extrusion. Clear the profile and pick inside the tab. Try rebuild at 4 mm. Check X, Y and Z on the part.",
       "Look straight down the part’s Z axis. The top shows X and Y. Cover the lower drawings. Could two different blocks have the same top?",
       "Look along Y. The front shows the height drop from 4 to 2 mm. Now try 3 mm. The tab still appears. Does it match the plan?"
     ],
@@ -1300,7 +1300,7 @@
     ],
     "goal": "A stop must go up 10 mm and stay level. Can the other end stay fixed? Decide which requirement to question before changing a rule.",
     "steps": [
-      "Open Kite.limo. Choose Top and Fit. In Browser edit Side stop. Pull the left tip up the edge. Which end resists?",
+      "Choose Practice B5k → Kite. Choose Top and Fit. In Browser edit Side stop. Pull the left tip up the edge. Which end resists?",
       "Choose Edit → Project → References → Review 1. On edge keeps contact. Horizontal makes both heights match. Look for the lock at the far end.",
       "Try a slide → 75%. If the far tip may move, Cancel. Use Fix/Unfix on that tip. Pull the left tip up. Check 30 and 10 mm. Undo both edits."
     ],
@@ -1317,11 +1317,11 @@
     "questions": ["try a slide", "preview a drag", "point moves along edge", "cannot remove projection", "why is remove disabled", "midpoint constraint", "point won't move", "why did it slide", "project references", "on edge", "stay centered"],
     "goal": "Two marks look centered. Can a mark slide and still obey its rule? Decide which to use for a center guide.",
     "steps": [
-      "Open Lime.limo or Plum.limo. Choose Top and Fit. Expand Sketches in Browser. Edit Index mark with its pencil. Both start at 46 mm.",
+      "Open Lime or Plum in B5k. Choose Top and Fit. Expand Sketches in Browser. Edit Index mark with its pencil. Both start at 46 mm.",
       "Use Edit → Project → References → Review 1. Choose Try a slide. Predict what 75% will do. The dot shows the target. The ring stays put.",
       "At 75% only Lime reaches 49 mm. Try 50%. Both marks start there. Could you have told them apart with that check alone? Cancel keeps your sketch."
     ],
-    "fix": "A constraint can prevent removal. Try a slide needs a point on a straight link. If it sticks, check the other end of the line. Try Kite.limo.",
+    "fix": "A constraint can prevent removal. Try a slide needs a point on a straight link. If it sticks, check the other end of the line. Try Kite in B5k.",
     "change": "A stop must touch the rail at 50 mm today and 42 mm tomorrow. Which rule lets you do both, and how could you check it on a copy?",
     "art": "projection_use",
     "answer": "Use On edge. On this rail the distances to the ends swap from 10 and 2 mm to 2 and 10. Midpoint keeps both at 6. Neither rule lets you lift the joint off the rail."
@@ -1334,7 +1334,7 @@
     "questions": ["my extrusion disappeared", "first error", "lost sketch reference", "project geometry", "broken projection", "missing source", "profile unavailable", "my sketch is closed but won't extrude"],
     "goal": "A line is back in the same place. Can an earlier projection still use it? Follow the first failed step before changing the solid.",
     "steps": [
-      "Open LostEdge.limo. First error points to Tab outline. Follow Needs to Bottom rail. The new line has the same ends but a new identity.",
+      "Open LostEdge in B5j. First error points to Tab outline. Follow Needs to Bottom rail. The new line has the same ends but a new identity.",
       "Edit Tab outline. In Edit → Project → References, Review 1 then Remove 1. Reopen Project. Preview Bottom rail. Check both ends, confirm and finish.",
       "Compare NewEdge. If only Extrude2 fails, edit it. Clear the profile. Pick inside the small rectangle. Check Create Body and 4 mm. Try rebuild before OK."
     ],
@@ -1414,7 +1414,7 @@
     "title": "Move a hole from an edge",
     "goal": "Where will the hole land? Read Position U and Position V from the start plane. Check the part’s X, Y and Z before you cut.",
     "steps": [
-      "On a copy of Pebble.limo, choose Top. Double-click Hole2 in Design History. Scroll to Position U and V. Find Zero and Start below them.",
+      "On a copy of Pebble from workshop C2f, choose Top. Double-click Hole2 in Design History. Scroll to Position U and V. Find Zero and Start below them.",
       "The plate is 30 mm wide. Zero is X 15. Positive U points toward +X. To put the center at X 25, enter 10 mm for U. Keep V at −5 mm. What stays put?",
       "Choose Try rebuild. Compare Original solid and Trial solid. The 3 mm hole moves from X 5 to X 25. Check the bottom too. Cancel leaves both holes as they were."
     ],
@@ -1430,7 +1430,7 @@
     "title": "Make it lighter and keep the fit",
     "goal": "Too heavy? Try a weight limit of 4.80 grams. A 6 mm pin needs 0.2 to 0.4 mm total gap. Keep at least 7.8 mm of plate.",
     "steps": [
-      "Open a copy of FitCoupon.limo. Select Body1. Set Material brand to Generic. Pick black Generic ABS. Leave it as a draft.",
+      "Open a copy of FitCoupon in workshop C2c. Select Body1. Set Material brand to Generic. Pick black Generic ABS. Leave it as a draft.",
       "Choose Compare mass. Check 1060 and 1040 kg/m³. Set the limit to 4.80. Predict, then Show masses. Widen the hole or thin the plate?",
       "Choose History. Edit Hole1 to 6.6 mm. Click Try rebuild before Enter. Both masses pass. The pin has 0.6 mm of play. Cancel."
     ],
@@ -1573,9 +1573,9 @@
     "title": "Test holes at your limits",
     "goal": "Choose three hole sizes that answer a question about your part. Will the largest allowed pin clear the smallest allowed hole?",
     "steps": [
-      "Open LimitStrip.limo. Measure the middle rim, 6.3 mm. Use whole rim if needed. In Pin gap try pin 6, hole ±0.2 and pin ±0.1 mm. Check gaps.",
+      "In C3p open LimitStrip. Measure the middle rim, 6.3 mm. Use whole rim if needed. In Pin gap try pin 6, hole ±0.2 and pin ±0.1 mm. Check gaps.",
       "Keep the largest pin, 6.1 mm, for all three holes. At 6.1 it touches. At 6.3 and 6.5 there is 0.2 and 0.4 mm total space.",
-      "Compare a square layout with the strip. Keep the same hole sizes. What changes when you put two rows side by side?"
+      "Compare LimitSquare with the strip. Same holes, different layout. With Annie on, try Ask here → Plan coupons → Build both from your own reading."
     ],
     "fix": "Seeing one size? Hole ± sets the range. Keep zero if that is the design. To try a range on a copy, enter a hole tolerance and check again.",
     "change": "The middle hole stays at 6.3. Try hole ±0.1 and the same pin limits. Are we sure a printed pin will slide now?",
@@ -1590,7 +1590,7 @@
     "title": "FDM fit check",
     "goal": "Choose a hole to try with a 7 mm pin. Does a gap in CAD tell you which printed part slides?",
     "steps": [
-      "Open Strip7.limo. Choose Top. In Measure pick the middle rim. Seeing Position? Choose Use whole rim. Check Diameter 7.3 mm and choose Pin gap.",
+      "In workshop C3i open Strip7. Choose Top. In Measure pick the middle rim. Seeing Position? Choose Use whole rim. Check Diameter 7.3 mm and choose Pin gap.",
       "Enter 7 mm for the pin. Leave both ± fields at zero. Point to both sides of a centered pin. Where does 0.30 mm go? Then choose Check gaps.",
       "That leaves 0.15 mm per side. Shift the pin against one wall. Now the whole 0.30 mm is on the other side. The diameters have stayed the same."
     ],
@@ -1598,6 +1598,21 @@
     "change": "Suppose the middle hole prints 0.30 mm smaller across. The pin is still 7 mm. Is any space left? Which rim would you try next?",
     "art": "fit",
     "answer": "The gap is zero. Try the 7.6 mm design next. Measure both parts. Stop at resistance. Record printer, material, setup, orientation and supervised result."
+  },
+  {
+    "id": "annie",
+    "group": "Everyday",
+    "title": "Annie and the workshop",
+    "goal": "Ask about a pick or practice on a separate part.",
+    "steps": [
+      "Annie starts off. In a saved solid, pick an edge, face or body. Decide what you need to know about it.",
+      "Turn on Annie and choose Ask here for local questions. For a lesson use Help, Annie’s workshop, then a sheet or Open CAD job.",
+      "Change the pick and ask again. Compare the response with Measure. For practice check the new tab before making edits."
+    ],
+    "fix": "If the button is missing, finish any active operation and widen the window. The workshop is available with Annie off.",
+    "change": "Would a previous measurement describe your new pick?",
+    "art": "annie",
+    "answer": "Only if it describes that exact geometry at the same revision. Check again after changing the pick."
   },
   {
     "id": "files_step_out",
@@ -1641,7 +1656,7 @@
     "practice": "C3j",
     "questions": ["Missing modifier", "Export four walls", "Portable model", "Bambu project", "Where did my print settings go?"],
     "steps": [
-      "Open WallRing.limo. It requests four walls in one zone. Choose File → Export All Bodies as 3MF.",
+      "In C3j open WallRing from Show me. It requests four walls in one zone. Choose File → Export All Bodies as 3MF.",
       "Read the Portable model notice. Switch the file mode to Bambu project to see the saved template requirement. Cancel to return.",
       "For a real export, keep the .limo file. Review the template and bindings, save separately, then compare scale, copies and paths in the slicer."
     ],
@@ -1668,7 +1683,7 @@
     "goal": "Add extra walls near a hole. A zone in empty air changes nothing. Every copy of the part shares the zone.",
     "steps": [
       "On a copy, pick Body1 in Browser → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
-      "Open FitCoupon.limo. Under Size set all sides to 2 mm. Move center X from 15 to 18 in part axes. Which side of the hole does it reach?",
+      "In C3j use FitCoupon. Under Size set all sides to 2 mm. Move center X from 15 to 18 in part axes. Which side of the hole does it reach?",
       "Under Walls request 4. Read the source beside the field. File checks the format. Apply saves to CAD. Portable 3MF and STL skip zones. Check sliced paths."
     ],
     "fix": "Move or widen a zone in air. If walls match, try a different count. Inherit clears local requests in the draft. Discard restores the saved zone.",
@@ -1725,7 +1740,7 @@
     "practice": "C3k",
     "questions": ["Part print settings", "Project defaults", "Copy a print preset", "Blank or zero?", "Will four stay four?", "Inherit wall count"],
     "steps": [
-      "Open SameFour.limo. Pick Body1 in Browser → Part print settings. The part asks for four walls. Presets can copy values into a draft.",
+      "In C3k open SameFour. Pick Body1 in Browser → Part print settings. The part asks for four walls. Presets can copy values into a draft.",
       "Set Settings scope to Local modifiers → Walls. The ring also asks for 4. Clear just that field. Which number does the ring follow?",
       "Blank follows the part. Zero asks for zero. Inherit clears all requests in this draft. Discard restores the saved values. Apply keeps an edit."
     ],

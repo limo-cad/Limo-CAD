@@ -13,7 +13,9 @@ pub(super) fn paint(
     let band = state.height_scope && !state.height_editor.profile;
     let docked = !state.height_scope || band;
     let parent = baseline(state);
-    modifiers::paint_labels(world, camera, state);
+    if !(local && annie::answering_pick(world)) {
+        modifiers::paint_labels(world, camera, state);
+    }
     // Dock beside the model. A 470-unit card over the center can hide
     // the entire zone and leave just two fields at high display scales.
     let w = if docked { zone_width(width) } else { 470. }.min(width);

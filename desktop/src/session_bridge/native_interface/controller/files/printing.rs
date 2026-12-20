@@ -138,6 +138,36 @@ pub(super) fn request(world: &mut World, receipt: DocumentReceipt) -> Result<Val
     Ok(result)
 }
 
+/// Bundled pages already own their immutable artwork. They neither need
+/// nor borrow a drawing, but share its one-job gate and confirmation dialog.
+pub(super) fn workshop_page(
+    world: &mut World,
+    handle: &NativeInterfaceHandle,
+    id: &str,
+    page: &native_print::Page,
+) -> Result<Value, String> {
+    world.init_resource::<State>();
+    let state = world.resource::<State>();
+    if state.pending || state.running.is_some() {
+        return Err("Finish the current print operation first".into());
+    }
+    let owner = handle
+        .presented_context()
+        .ok_or("Return to the workbench before printing")?;
+    let parent = world
+        .query_filtered::<&RawHandleWrapper, With<PrimaryWindow>>()
+        .single(world)
+        .map_err(|_| "Native printing requires the active desktop window")?
+        .clone();
+    let running = native_print::start(parent, page.clone(), handle.clone())?;
+    let mut state = world.resource_mut::<State>();
+    state.running = Some(running);
+    state.owner = Some(owner);
+    state.status = json!({"state":"awaiting_print_dialog","workshop_sheet":id});
+    state.message = "Choose a printer or Save as PDF in the system print dialog".into();
+    Ok(state.status.clone())
+}
+
 pub(super) fn poll(world: &mut World) {
     let Some(mut state) = world.get_resource_mut::<State>() else {
         return;
@@ -147,13 +177,18 @@ pub(super) fn poll(world: &mut World) {
     };
     state.running = None;
     native_print::retire();
+    let item = if state.status["workshop_sheet"].is_string() {
+        "Worksheet"
+    } else {
+        "Drawing"
+    };
     let (status, message, pdf_path) = match outcome {
         native_print::Outcome::Submitted { pdf_path } => (
             "submitted",
             if pdf_path.is_some() {
-                "Drawing saved as a PDF".to_owned()
+                format!("{item} saved as a PDF")
             } else {
-                "Drawing submitted to the print system".to_owned()
+                format!("{item} submitted to the print system")
             },
             pdf_path,
         ),

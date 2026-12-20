@@ -467,6 +467,101 @@ pub(crate) fn try_line(
     Ok(json!({"opened":true,"comparing":true}))
 }
 
+pub(super) fn remember(world: &mut World) {
+    world.remove_resource::<LastCut>();
+    if !annie_cloud::enabled(world) {
+        return;
+    }
+    let state = world.resource::<State>();
+    let Some(owner) = &state.owner else { return };
+    if presentation::lesson_running(world, owner) {
+        return;
+    }
+    let Some(line) = Line::read(state) else {
+        return;
+    };
+    let note = advice(state);
+    let describe = |line: &Line| {
+        let [u, v, n] = line.request.plane.labels();
+        let at = number(line.request.probe_mm.unwrap());
+        let cut = number(line.request.offset_mm);
+        if let Some(pair) = line.pair {
+            let spans = [0, 1].map(|i| {
+                let id = pair.ids[i].0;
+                match pair.rows[i] {
+                    Some([a, b]) => {
+                        format!("Body {id} runs from {} to {} mm", number(a), number(b))
+                    }
+                    None => format!("I missed body {id}"),
+                }
+            });
+            return format!(
+                "At {n} {cut} mm and {v} {at} mm along {u}. {}. {}. {}.",
+                spans[0],
+                spans[1],
+                pair.result()
+            );
+        }
+        let sizes = match line.spans.as_slice() {
+            [] => "I found no material on that line".into(),
+            [one] => format!(
+                "I found one stretch of about {} mm along {u}",
+                number(one.length_mm)
+            ),
+            [a, b] => format!(
+                "along {u} I found about {} mm of material, {} mm of space, then {} mm of material",
+                number(a.length_mm),
+                number(b.start_mm - a.end_mm),
+                number(b.length_mm)
+            ),
+            spans => format!("I found {} stretches of material along {u}", spans.len()),
+        };
+        format!("At {n} {cut} mm and {v} {at} mm, {sizes}.")
+    };
+    let mut observation = describe(&line);
+    if let Some(kept) = &state.kept {
+        if kept.line.request.offset_mm != line.request.offset_mm
+            || kept.line.request.probe_mm != line.request.probe_mm
+        {
+            observation = format!(
+                "Kept line. {} New line. {observation}",
+                if let Some(pair) = kept.line.pair {
+                    format!("{}. {}.", kept.line.position(), pair.result())
+                } else {
+                    describe(&kept.line)
+                }
+            );
+        }
+    }
+    if state.body.contains(',') && line.pair.is_none() {
+        observation.push_str(" Overlapping bodies count once.");
+    }
+    let note = if let (Some(whole::Check::Ready { result, lesson, .. }), Some(pair)) =
+        (&state.whole, line.pair)
+    {
+        observation = format!(
+            "Source line at {}. {}. Placed pair. {result}.",
+            line.position(),
+            pair.result()
+        );
+        &GUIDE[*lesson]
+    } else {
+        note
+    };
+    world.insert_resource(LastCut {
+        receipt: DocumentReceipt {
+            owner: owner.clone(),
+            revision: state.revision,
+        },
+        generation: state.generation,
+        line,
+        bodies: state.body.clone(),
+        title: note.title.clone(),
+        observation,
+        action: note.ask.clone(),
+    });
+}
+
 fn endpoints(pair: PairProbe, row: usize, axis: &str) -> String {
     match pair.rows[row] {
         Some([a, b]) => format!("{axis} ≈ {} to {} mm", number(a), number(b)),

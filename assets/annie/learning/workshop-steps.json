@@ -1,0 +1,514 @@
+{
+  "A2": [
+    "Send FitCoupon straight along X. Which pose fits a gate 9 mm wide and 21 high? Show it with your hands. Try both poses, then change the gate.",
+    "Open FitCoupon. Pick Body1 in the Browser. Measure → Gate. Keep X. Check 9 wide, 21 high in mm. Try Roll 90°, then Six ways.",
+    "Look straight at the end. With one hand trace the opening. With the other trace the colored box. Which two sizes have to clear at the same time?",
+    "Flat, it needs 20 mm of width and has only 9. Rolled, 8 goes across and 20 up. Each leaves 1 mm in all. Is that a whole millimeter at each side?",
+    "Try Strip7 along X. A 12 × 5 gate has less area than an 8 × 8 square. Would you take the larger area? Predict both poses before you try.",
+    "The flat end needs 11.6 × 4 mm. The wide gate leaves 0.4 across and 1 above and below in total. The square misses by 3.6 either way. Try a new height on a copy."
+  ],
+  "A2i": [
+    "A 20 × 8 mm case fits through a square door both ways. Can it turn a quarter turn inside? Point to the corner you would watch. You can disagree.",
+    "Open FitCoupon. Pick Body1 in Browser. Measure → Gate. Leave travel at X. Set both sides to 21 mm. Check → Turn inside. Try 0°, 45° and 90°. Ready to promise?",
+    "Try the paper case. Hold the center still and turn slowly. Can you stop when two opposite corners point straight across? Try Widest. Try Tallest.",
+    "The 20 × 8 mm case clears at all three stops. Its corners need about 21.54 mm. Can you make the delivery by turning before you enter?",
+    "Strip7 has an 11.6 × 4 mm end. Can its case turn inside each square door? Choose for both before checking.",
+    "Along X, the end is 11.6 × 4 mm. It needs about 12.27 mm for the turn. That clears 12.5 and misses 12. Would rounded corners change what you can prove?"
+  ],
+  "A2c": [
+    "One straight pin is exactly 6 mm wide in CAD. Both openings read 6 mm to the nearest whole millimeter. Which would you try first? Point, or tell me what’s missing.",
+    "Open OpeningA. In Top view choose Measure, then pick the round rim. Read its diameter with at least one decimal place. Return through Help and try OpeningB.",
+    "Mark the pin at 6.0 on the sheet. Put each rim on the line. Which mark is on the side with room? A flat face or a radius answers a different question.",
+    "In a fresh copy, A is 5.9 mm. The pin is 0.1 mm too wide. B starts at 6.1 mm. A centered pin leaves 0.05 mm on each side. What changed in your copy?",
+    "Try to reverse A’s answer while keeping its whole number at six. Before you edit Hole1 on your copy, choose a new size. Show how you’ll check it.",
+    "One solution is 6.2 mm. Check both ends. A 6.0 mm hole also rounds to six but leaves no extra room. A printed fit needs its own supervised test."
+  ],
+  "A2d": [
+    "Imagine a straight link between two dots. Turn the paper arrows a quarter turn while a partner holds the dots still. Would you order a different length?",
+    "Open QuarterTurn. Choose Top, Fit and Measure → Vertices. On the top faces, pick the upper left of the lower plate, then the lower right of the upper plate.",
+    "In XYZ delta, switch Global to Selection 2. Trace each positive arrow before reading its sign. If the wrong dot lights up, Clear and start again.",
+    "The steps are +20 and +15 mm globally, +15 and −20 on the second plate. A string pulled straight measures 25 mm either way. Adding the steps would give a bent path.",
+    "Open TwoStops. In Top view link the bottom right of the left block to the bottom left of the right block, on top. Will a 20 mm straight link match?",
+    "Global steps are +9 and +12 mm. The other arrows give −12 and +9. Both span 15 mm. This link is 5 mm too long. Which change moved an endpoint?"
+  ],
+  "A2j": [
+    "Two copies use the same plate. Which would you change to slide only the upper one right? Point to where its corner will go. Try the two paper cards.",
+    "In QuarterTurn choose Top, Fit, Assembly → Structure → Quarter turn. Under Instance placement change X from 20 to 22. Choose Who moves? Then Next.",
+    "Reset. In Component coordinate system change X from 0 to 2. Keep the new mark in the old spot. Point along each plate’s X arrow. Which way must each plate go?",
+    "Choose Who moves? Only one plate moved for the first order. Now the lower plate goes left and the upper one down. Apply on your copy. Corner B is at 20, 33, 8 mm. Undo.",
+    "Open TwoStops. Pick Clockwise in Structure. If the shared origin moves 3 mm along X, will this copy go down? Predict before Who moves? Use Measure to settle it.",
+    "This copy’s X arrow points down. Its block goes up. After Apply, the lower left corner on top of the right block is at 36, 15, 10 mm. How could you move just that block?"
+  ],
+  "A2k": [
+    "I need one stop with a 27 mm edge. Is that enough to send the right one? Point to two possible answers. What should I tell you?",
+    "In TwoStops, choose Top and Fit. I need the edge with both ends at X 61. Pick one copy in Assembly. Under File try Export Selected Body as STEP.",
+    "Read the first number of each point. If it changes, Cancel. Choose the other copy by name. Next copy lets you look through an order. It does not remove a copy.",
+    "Pick Clockwise. The ends are (61, 12, 10) and (61, 39, 10) mm. Cancel. For both pieces try Export All Bodies. Check the count and each edge.",
+    "Open QuarterTurn. Send just the plate with the hole centred at X 15, Y 10. Would the right diameter prove you chose well? Pick first. Check the review and Cancel.",
+    "The lower plate has that centre. The upper one has X 10, Y 50. Either hole is 6.3 mm across. What would you check if someone moved the hole but kept its size?"
+  ],
+  "A2l": [
+    "A 6 mm pin needs to go right through. The top and bottom circles line up. Both are 6.3 mm across. Would you say yes, no, or ask to see more?",
+    "Try Dune. Look from above and below. Under Check open Section Analysis. Find XZ. Where should the slice go to catch the middle of the circle?",
+    "Think of two fingers digging from opposite ends. Could they stop before they meet? If the opening vanishes at Y 2, try a slice halfway across the 20 mm side.",
+    "Set Offset Y to 10 mm. Look at the diagram. Dune has two 3 mm pockets in an 8 mm plate. The strip between them is 2 mm thick. Close the section. Try Cove at the same place.",
+    "Choose Dune or Cove to stop the pin after at least 2 mm but before 4 mm. Now try Shoal alone. Stop it between 4 and 6 mm. Which face goes first? Show me why.",
+    "Dune stops the pin 3 mm in. Cove lets it through. For Shoal start underneath at Z 0. The pocket there is 5 mm deep. Coming from the top it is only 2 mm. A print still needs a trial."
+  ],
+  "A2m": [
+    "Choose a plate for a 6 mm rod with little wiggle. Would you always send the latest version? Point, then test.",
+    "Open Cove and Lagoon. Each plate has a hole all the way through. Point to the plate you want. How could you test your guess without printing?",
+    "If both say 3/3, look for what the count leaves out. In Measure pick a circular rim. How much wider than the rod is each hole?",
+    "Cove is 6.3 mm across. Lagoon is 7.5. Centre the short strip on each line. Cove leaves just 0.15 mm on each side. Is that the same as the whole wiggle?",
+    "New 7 mm rod. Try Reef or Lagoon. What if the hole comes out 0.15 mm small and the rod 0.1 mm big?",
+    "Reef can jam. Lagoon can wobble. Keep every total gap from 0.10 to 0.60 mm, including both ends. Change only the hole."
+  ],
+  "A2n": [
+    "Two arms must give a flag a 15 to 16 mm trip. Point to a card. Which rule does the shop need to keep? Cover the other cards.",
+    "Use the sheet or open BellCrank in Top. In Measure pick Circular rims, the elbow and the upper hole. Try Turn at 90°. Check Target from 15 to 16 mm.",
+    "Trace each curved path with thread. The flag rides on the dot. Can two paths look the same length while the arms need different pins?",
+    "Try KeepTurn at 90° and KeepSpacing at 71°. Measure from the left hole to the right one. Both arcs fit. Neither keeps both rules. Would the pins fit?",
+    "The pins stay 12.5 mm apart and the arm must turn 90°. Now the shop wants 19 to 20 mm of travel. Do we need a new arm? Predict first.",
+    "Try the original upper hole with the new limits. It travels about 19.635 mm. What else would you check before promising it can swing safely?"
+  ],
+  "A2h": [
+    "A flag rides at the upper hole’s center. It goes too far. Would you widen that hole or move it closer to the elbow? Can you think of another way?",
+    "Open BellCrank in Top. Use Measure and Circular rims. Pick the elbow, then the upper rim. Try Turn and 90°. Which reading counts? Use Target to check 15 to 16 mm.",
+    "Try radius. Can you see a gap between the rims? Switch to Original holes. Pick History 2, check the match and edit Hole3. V points down. Try V of 10 before applying.",
+    "Hide trial. Leave U alone. Try V of −10 mm. Look for Y of 14.5 mm. Choose OK. Repeat the turn. Or compare WideFlag with ShortFlag.",
+    "The new job needs 19 to 20 mm of travel for the same turn. Predict a position before you measure. Could a wider hole alone do the job?",
+    "Use the original center 12.5 mm from the elbow. It travels 19.635 mm. At 10 mm the arc is 15.708 mm. Hole width can change fit while the center stays put."
+  ],
+  "A2g": [
+    "Hold the elbow P. The L turns a quarter turn. Where should I put a flag for the longest trip? Point to A, B or a tie.",
+    "BellCrank in Top. P is the elbow, A right, B above. In Measure choose Circular rims. Pick P then A. Move the panel left if it covers A.",
+    "Choose Turn. Pick B. Which dot will draw the longer trail? Try 90°. Use Reverse if A points up. Or hold P and turn the paper L.",
+    "Both turn through the same angle. A is 25 mm from P. B is 12.5 mm away. A draws twice as much arc. Would turning slowly change that?",
+    "Choose Pivot to hold A still. P or B for the longer trip? Mark a guess before you try 90°. What would change on Link25?",
+    "B wins this time. From A the straight distance to B is about 27.951 mm. P is 25 mm away. Link25 has just two holes. Where could a third go?"
+  ],
+  "A2f": [
+    "I’d order a stiff 4 mm link. Would you? Ask for a view or try a link. Its far hole has to land on the dot.",
+    "Open StepStand. Choose Top → Measure → Vertices. At the bottom of the picture, pick the two corners on either side of the gap. Try Plan, then Link.",
+    "Pin one end. Swing the link from Flat to Up. Where is the far hole closest to the dot? Trace its path with your finger.",
+    "The hole traces a circle. Aiming at the dot gets it closest. StepStand needs 5 mm between holes. Would the same link reach on Pier? Check both corners before ordering.",
+    "Would you order the same link twice? Predict for each post pair. Try East and West. In CAD, pick the bottom inside corners of the two top faces in Top.",
+    "East is level. Its 20 mm link reaches. West rises 15 mm and needs 25 mm. Would either paper piece work on HighPad? Check the two corners across its gap."
+  ],
+  "A2e": [
+    "Hold a ring still. Move your head until it looks narrow. Would you make the hole bigger? Point to what you would check first.",
+    "Open Latch. Choose Top, then Measure. Use its arrow to uncover the hole. Set Pick to Edges. Pick the rim. Choose Face on. Predict the diameter, then try Tilt 60°.",
+    "Look at the two dots on the card. Can you bring them closer in the picture without bending the paper? What would a ruler resting on the card say?",
+    "I see 8 mm both ways. The picture got narrow. I’d keep this hole until I knew the job. Back returns to the first view. Can you make the hole look huge?",
+    "A pin is 7 mm across. Compare Corner and Latch. Zoom until both holes look about the same size. Which entrance is wider than the pin? Show your evidence.",
+    "Corner is 6 mm across and Latch is 8. Only Latch has room at the entrance. What if the pin is exactly 8 mm and you still need extra room?"
+  ],
+  "B5f": [
+    "Robin has two equal holes. The shop needs 8 mm on the left. Keep 6.8 mm on the right. Which step would you edit? You can ask for a clue.",
+    "Open Robin. Choose Top, then Measure. Set Pick to Edges. Pick the left rim and choose History. Compare the step with your prediction.",
+    "Both rims say 6.8 mm. Could someone have made the right one first? Check the center of the left rim. It should be 16 mm from the left.",
+    "I found Hole1 on Robin. On the copy choose Edit. Set Diameter to 8 mm and apply. Check both rims. If the right grew, undo and check the pick.",
+    "Now open Wren. Same order. Make the left hole 8 mm and leave the right one at 6.8 mm. Decide how to check your plan. What could fool you?",
+    "Wren needs Hole2. Its first hole is on the right. Check both ends of each opening. Could two holes ever change in one step?"
+  ],
+  "B1": [
+    "Mark a 30 × 20 mm spot for a book stop. It stands 8 mm high. Lift a hand to 16. Which way can the block grow without crossing your mark?",
+    "Open FlatFoot. Find Sketch1 and Extrude1. Double-click Extrude1. Try 16 mm. Check the preview before OK. From above, what might you miss?",
+    "Put one hand flat on the table. Let the other rise like a lid. Turn both hands upright. Is a pull away from the sketch always up?",
+    "On FlatFoot, 16 mm lifts the roof. Measure three edges meeting at one corner. Expect 30, 20 and 16 mm. Undo and check the 8 mm edge again.",
+    "FrontFoot looks identical. Without opening the answer, decide how to reach 16 mm with the same foot. Point to the size you would keep. Test it.",
+    "FrontFoot needs Sketch1 at 16 high. Keep the 20 mm pull. Check all three edges. Next try BridgeEnd. Reach 34 along X. Keep the 20 × 8 end."
+  ],
+  "B2b": [
+    "The door is 26 mm from the back. Widen each shelf to 27 mm. Point to where the front will end. Then try Front 27.",
+    "Open Sample 1. In History right-click Box stock → Edit sketch. Type 27 on the bottom size. Click Try size before Enter. Check both spans. Press Enter, finish and measure. Try Sample 2.",
+    "Click the bottom number. Is there an Equal link? Point where the other edge will end. Could two sizes both say 25 without promising to stay equal?",
+    "At Front 27, Sample 1 stays 25 mm deep. Sample 2 links the sides, so it goes 1 mm past the door line. Try another front.",
+    "Sample 3 has two sizes and no Equal. Predict its depth at 31 mm wide. Check the sketch for a clue. Then try Front 31.",
+    "Sample 3 copies d1. Sample 4 uses 50 − d1. Try Front 29. Which shelf holds a 22 mm book and clears the door at 26? Check with Try size. Would a 20 mm book change your choice?"
+  ],
+  "B2c": [
+    "A customer needs a shelf 27 mm across, 25 deep and 10 thick. The door must close with room to spare. Point to one you would send. What would change your mind?",
+    "Open Door A. Choose Top. Measure Body1. In Assembly → Inspect, set Clearance to 2 mm. Check current. Do the same on B and C. What does each check tell you?",
+    "On B, open Section Analysis. Select both bodies. Use YZ and Offset X 10 mm. At Probe Z 5 try Compare → Ends. Try Z 11. Back at Z 5, which end would you move?",
+    "A leaves 1 mm and matches the order. B overlaps the door by 1 mm. C leaves 1 mm too, but it is 29 mm across. On a copy of B, try History → Needs → Box stock → Edit. Change one length. Finish. Open Section Analysis → Recheck.",
+    "A neighbor wants a shelf 25 mm across, 27 deep and 10 thick. Compare B and D. Could the very same shelf work in one cupboard and fail in the other?",
+    "D leaves 1 mm. Open End tab. At X 10 and Z 5 the gap looks the same. Would you send it? Point to a second place to check. Try Ends → Whole pair. Can you find the trouble?"
+  ],
+  "B2d": [
+    "A card needs the whole lip. Leave at least 1 mm of air. Nothing can stick past 32 mm. Point to the door you would try. Where will its far edge be?",
+    "Stand A on the floor. Start its top left corner over 28. Slide it until there is a full square of air. Try B. Check above the lip too. Did the outside move?",
+    "Open End tab. In Section Analysis select both bodies. Try YZ, X 21, Probe Z 5 mm. Compare → Ends → Whole pair. With Annie on, try Gap ideas. Keep body 1. Ask for 1 mm.",
+    "Open both copies. At X 21 and Z 5 each door starts at 30. A ends at 34. B ends at 32 but leaves only 2 mm of wall. Now 35 is allowed and no cuts. Would you switch?",
+    "Open Plate stop. The stop stays put. Leave 0.75 mm and keep the hole at X 15. Move the plate or cut it? Pick a check before opening the other copies.",
+    "Both clear by 0.75 mm at Y 6, Z 5. Measure the rim → Pin gap. Enter 6 → Check gaps → Post XY. Try X 15, Y 10. Moving the plate puts the hole at X 12.25. What does the notch keep?"
+  ],
+  "B2e": [
+    "You may change the hole on the next plate. Leave the plate and block where they are. The post stays at X 15, Y 10. Point where the hole should go on the plate.",
+    "Keep a finger on 15. Slide the strip left 11 little steps. Where is its zero? Open Shifted. Top → Measure the rim → Pin gap. Enter 6 → Check gaps → Post XY. Try 15 and 10.",
+    "Check XY → History. The move comes after the hole. Follow Needs to Hole1. Which way from zero is the post? Edit Position U on a copy. Click Try rebuild before OK.",
+    "U 2.75, V 0 starts at X 17.75. The move takes it to 15. Compare Original solid and Trial solid. Where is the pink post? Check the 0.75 mm gap. Compare New mount.",
+    "Another bench has a post at X 14, Y 10. The plate still moves left 2.75. Which way would you shift the hole from face zero? Try a fresh Shifted before you look.",
+    "Try U 1.75, V 0. It starts at X 16.75. The move takes it to 14. Check XY with a 6 mm post at 14, 10. Is there room at the rim? What if the post were at X 12 instead?"
+  ],
+  "B5": [
+    "A block has one hole. I can make the whole block vanish or leave just the hole missing. Point to two controls you might try. What stays in the list?",
+    "Open OpeningB. Hide Body1 with its eye. Fold Bodies and open it. Bring the block back. Now choose Previous feature once. Which trick moved the count?",
+    "Hold one hand over the block. With the other, point to Hole1. Can a closed eye move the marker? Can a folded list hide a solid?",
+    "The eye hides the whole block at 3/3. At 2/3 the block is there but the cut waits. Choose Next feature. Look at both ends. Measure the rim. Is it 6.1 mm across?",
+    "A helper wants the little step gone but the flat plate still showing. No edits to the shape. Try Spacer and Fixed lip. Will the same eye trick work on both?",
+    "Hide the small body in Spacer. Fixed lip has just one body. Try Previous feature, then Next. Will Export All Bodies as STL include a hidden spacer? Compare both options."
+  ],
+  "B5c": [
+    "The cut starts at the dot and follows the arrow. Add 1 mm on top. Which axle paths stay open? Point to one, both or neither before you try.",
+    "On copies, trace Hole1. Follow Needs to Extrude1. Set 11.5 mm. Choose Try rebuild. Switch between Original solid and Trial solid. Does the far end change?",
+    "Make an arrow with your hand. Start at the dot on the sheet. Can you reach the new material without moving your finger backwards?",
+    "Cedar cuts up. Maple cuts down from the old top. Apply on copies. In Bottom, measure each rim and try Pin gap. Can you keep the height and open Maple?",
+    "New order. Add the extra 1 mm underneath instead. Try fresh copies. In Extrude1 use Two sides, 10.5 mm and 1 mm. Which guide works now? How could you prove it?",
+    "With 1 mm underneath, Maple cuts through the new layer. Cedar leaves a floor. Check from the top. What if you add 1 mm to each end?"
+  ],
+  "B5k": [
+    "Both marks sit halfway along a rail. Which one will stay there if you pull sideways? Point or say what you need to see.",
+    "Open Lime. Choose Top and Fit. Expand Sketches in Browser. Use the pencil by Index mark. Point to the joint where the mark meets the rail.",
+    "Use Edit → Project → References → Review 1. Choose Try a slide. Would 50% tell the marks apart? Predict first. Now try 75%.",
+    "Compare Plum. Both start at 46 mm. Only Lime reaches 49 mm in the preview. Cancel Project. Try a real pull in each copy. What stayed true?",
+    "Open Kite. In Side stop, move the mark 10 mm up the right side of the mount. Keep the bar level. If it refuses, what would you change?",
+    "Kite’s far point is fixed. A horizontal bar keeps both ends level. Compare Flag. The contact has moved from 20 to 30 mm. Can it slide again?"
+  ],
+  "B5j": [
+    "Follow the line from Bottom rail to the tab. If I redraw it in the same place, will the tab still stand? Show me with a pencil.",
+    "Open LostEdge. The plate is still there. Is its neighbor hidden or broken? Check Bodies and First error in Design History.",
+    "Tab outline needs a line from Bottom rail. The new line looks right. Does the outline know which one to borrow? Follow Needs.",
+    "Compare NewEdge. The outline now uses the new line. Has the tab returned? Check First error again. Which step needs a new pick?",
+    "In NewEdge edit Extrude2. Clear. Pick inside the small rectangle. Keep Create Body. Try rebuild at 3 mm, then 4. Which view tells?",
+    "Compare FixedTab. Check two bodies and a 12 × 8 × 4 mm tab. Try 3 mm on a copy. Does the 6.3 mm hole on the other body change?"
+  ],
+  "B5i": [
+    "Lower a level cover onto both pads. The left top is at 5 mm, the right at 8. Which cover touches both at once? Point first. Then try A and B.",
+    "Open StepStand. Choose Top, then Measure → Faces. Pick the two pad tops. Use the arrow to move Measure if it covers one. Try History.",
+    "Try tracing the shortest line with one finger. Now move the other finger straight up. Which motion matches the step under a cover?",
+    "A leaves 2 mm of air on the right. B touches both pads. Try Pier. Both stands are 8 mm tall. Could you need a third cover?",
+    "Now the right pad rises to 10 mm. The left stays at 5. Pick a cover before lowering it. What floats if you choose the other one?",
+    "A touches both. B floats 2 mm on the left. Open Fixed lip or Spacer. Change Extrude2 from 3 to 5 mm. What could you keep if the stand changes?"
+  ],
+  "B5h": [
+    "Round the four top edges only. The block grows from 12 to 14 mm. Can a search at 12 still find them? Pick a height after you decide.",
+    "Open CAD job from the sheet. Choose Dimensions → Extrude → Show in source. Change the first 12 to 14. Validate, then Run in new design. What stopped?",
+    "The line crosses an upright edge. Does the whole edge sit on the line? Open EdgeStart. Look from Front. Where is the top now?",
+    "Review script → Dimensions → Edge search Z. Move 12 to 14. Validate and run again. It later returns to 12. Compare EdgeA and EdgeB from Front. Which meets the order?",
+    "Runner sits at Z = 6 to 16. Lift it 3 mm. Keep it 10 mm thick. Find its lower rim this time. Point first. Which step would you edit? Try rebuild.",
+    "Keep both tops at 19 mm. Which foot sits on a shelf at 9? What if it drops to 6? Try 8. Could both miss? Design your fix before opening C."
+  ],
+  "B5g": [
+    "Leave a handle at the top. No tip may poke out below. Ignore friction. Choose a pin. Point to the first touch in B and C. Then slide.",
+    "Choose Straight → Slide. Try Shoulder. Open B and C in Bottom view. Measure each rim. Pin gap → 8 mm → Check gaps → Gap rule → Depth.",
+    "Run a finger down each edge. The stem is 8 mm across. The hole is 8.3. Can the 10.3 mm head enter? Find a flat seat for it.",
+    "The plain pin meets B’s floor. In C it can keep moving. The shoulder lands on both rims. Only 7.5 mm of stem enters. Try the two editable pins.",
+    "Keep that same shoulder pin. Guide A is open and only 7.25 mm deep. Will it do the job? Decide before you slide it. You can reject both pins.",
+    "Aim for 7 mm. Try 7.5 total, then Trim 0.5. Edit Extrude2 in ShoulderPin. Undo. Set Extrude1 to 3 mm on both pins. Which stem stays the same?"
+  ],
+  "B5b": [
+    "Push an axle 9 mm in. Its tip must stick out exactly 1 mm. The axle is 8 mm across. All three guides have an 8.3 mm opening underneath. Can we send all three?",
+    "Open GuideB. In Bottom view measure the inner rim. In Pin gap try 8. Check gaps → Gap rule → Depth. Enter 9. Will it reach the line? Choose Try.",
+    "Try a tube with a card over one end. From the open end you still see a circle. Find the start of the cut on the sheet. Does it travel toward the new material?",
+    "A floor stops it at 8.0001 mm. Choose History. From Hole1 follow Needs to Extrude1. Edit 10.5 to 8 mm. Choose OK. Check Depth again. Where is the tip?",
+    "Try GuideA and GuideC. What if both have a way out? Can you send both? Show a partner what to measure before you choose. You can reject both if you explain why.",
+    "GuideC leaves 9 − 8 = 1 mm outside. GuideA leaves 9 − 7.25 = 1.75 mm. Too far! Try GuideA at 8 mm, then at 9 mm. Check both ends after each change."
+  ],
+  "C1": [
+    "A 6 mm pin should slide into a 6.3 mm hole. Show the space with your hands. If the pin sits in the middle, where is the 0.3 mm?",
+    "Choose FitCoupon. In Measure pick the round rim. Open FitPin from this sheet and measure the narrow shaft. Check which edge lit up before you compare.",
+    "If you found 24 mm, trace the handle. Would that end enter first? Draw a line down the middle of the hole and put the pin on it.",
+    "The extra width is 6.3 − 6 = 0.3 mm. With aligned centers that gives 0.15 mm on each side. Slide the pin to touch one side and the space moves.",
+    "An order asks for 0.2 mm on each side of the same centered shaft. Pick a new diameter before editing Hole1. Check both ends of the opening.",
+    "6.4 mm gives 0.4 mm total. CAD checks the drawing. A printed hole might change shape. With an adult, record material, printer, setup, orientation and actual result."
+  ],
+  "C1b": [
+    "“This hole is 6.3 mm across. I found less than 5 mm of space.” Could both be true? Point to two places you’d slide a strip before widening the hole.",
+    "Open FitCoupon. Choose Top, then Check → Section Analysis. Set XY and Offset Z to 4 mm. In Compare choose Mid Y, then Keep line. Predict each of two Y − steps.",
+    "Trace the dashed path you kept and the solid path now. The little end marks show where plastic ends. Try Restore. Close the cut and measure the round rim.",
+    "At Y = 10 the path goes through the center. At 8 the chord is about 4.87 mm. At 6 the line misses. The preview uses short straight segments, so readings differ slightly.",
+    "Try OpeningA and OpeningB. Keep XY at Z = 4. Before you set Probe Y to 7 mm, predict which path meets the opening. Show how you decided.",
+    "In fresh copies the line is 3 mm from each center. A’s radius is 2.95 mm, so it misses. B’s is 3.05 mm, so it crosses. A tiny change near the rim can move the ends a long way."
+  ],
+  "C2": [
+    "The axle is 6 mm wide. Keep 3 mm of rim all around the wheel and allow 0.15 mm of space on each side of the centered axle. Can the wheel stay 12 mm across?",
+    "Measure the outside and the bore of LowWheel. Do the same on CartWheel. On the sheet trace a line from one outer edge through the center to the other edge.",
+    "Count rim, space, axle, space, rim. If you counted just one space, point to the other side. What would have to shrink to stay under a low shelf?",
+    "LowWheel has a 6 mm bore and no extra room. CartWheel has a 6.3 mm bore plus two 3 mm rims. That makes it 12.3 mm across.",
+    "The shelf allows at most 12 mm. The axle and gaps stay the same. How much rim would remain? You can turn down the order if an important rule fails.",
+    "Each rim would be (12 − 6.3) ÷ 2 = 2.85 mm. Neither wheel meets every rule. Ask which requirement can change before you choose a new layout."
+  ],
+  "C2b": [
+    "Imagine one CartWheel in each hand. Same shape and color. One is solid PLA plastic and one is solid aluminum. Lower the heavier hand, or ask for a clue.",
+    "Open CartWheel. Pick its body in Browser. Choose Compare mass. Try Generic PLA and Aluminum 6061-T6 from FreeCAD. Predict first, then Show masses.",
+    "Picture two tiny cubes of equal size. Which packs more mass into that space? Look for the higher density. What if the metal wheel shrinks a little?",
+    "CartWheel is about 0.43 g in PLA. Try 0.43 as the limit. Why does it go over? Open Data. Even the smaller aluminum LowWheel is heavier at about 0.92 g.",
+    "Keep the aluminum LowWheel. Trade the PLA wheel for a solid PLA FitCoupon. Which hand dips now? Check both bodies. Can you promise that result for a print?",
+    "The PLA coupon is about 5.64 g. It contains enough material to outweigh the metal wheel. For a real print check the walls and infill, then weigh the finished piece."
+  ],
+  "C2c": [
+    "Lighten FitCoupon for a 6 mm pin. Keep 0.2 to 0.4 mm total gap and at least 7.8 mm thickness. Both ABS estimates must be at most 4.80 g. Which strip would you remove?",
+    "FitCoupon → Body1. Pick Generic, then black Generic ABS. Compare mass. Set 4.80 g. Show masses → History. Edit one size. Click Try rebuild before Enter.",
+    "Wiggle a finger in a loop. Wider or shorter? Edit Hole1 to 6.6 mm, or follow Needs to Extrude1 and try 7.8 mm. Check the gap and both masses.",
+    "Measure SlimPlate. At 7.8 mm thick it keeps 0.3 mm of gap. Both masses fit. LargerBore also passes on mass. Its 6.6 mm hole leaves 0.6 mm of gap. Too loose.",
+    "Another customer brings a pin 6.3 mm across. Keep every other rule. Which plate, if any, would you send now? Check your choice without changing the pin.",
+    "In the original designs, LargerBore leaves 0.3 mm. SlimPlate leaves no gap. The same plates still meet the mass limit. Try a 6.15 mm pin. Can you defend turning both plates down?"
+  ],
+  "C2d": [
+    "A cart needs a smooth ride. A toy bird needs to bob. Both disks are round. Point to a disk for each job. What will happen if you turn each one around its hole?",
+    "Open both copies. Pick a flat ring. In Measure, find Min rim. Can a 7 mm hole leave at least 1.5 mm all around? Try the book beside Measure. Change Hole1 on a copy. Pick again.",
+    "Keep your finger on the dot. Turn the paper disk under a straight card. Which edge pushes the card up? Look for the shortest strip from the hole to the outside.",
+    "LowWheel rides level. OffsetCam lifts the card. Its hole sits 1.25 mm off center. Widen both holes from 6 to 7 mm. Each strip loses 0.5 mm. The smallest widths become 2.5 and 1.25 mm.",
+    "Keep the 7 mm hole. Now we need 2.6 mm all around. Do you have to turn down this order? Open CartWheel. Decide before you edit. Explain why a round outline could fool us.",
+    "CartWheel has a 12.3 mm outside and a centered hole. After the edit each side has 2.65 mm. LowWheel misses by 0.1 mm. Neither calculation tells us whether a printed wheel will run freely."
+  ],
+  "C2e": [
+    "Our bird rides on a level card. Can you make the card rise at least 2 mm and keep its lower edge below 7.6 mm above the axle? Choose KeepLift, KeepSize or neither.",
+    "Pick a flat end. In Measure choose Cam lift. Start at Low. Try +45° until the card drops again. Write down the highest reading and the rise. Try the other disk.",
+    "Show the highest spot with one hand. With the other show where you started. Which gap tells you how far the bird moved? Which reading tells you if it hit the stop?",
+    "Both start at 5.25 mm. KeepLift reaches 7.75 mm. It goes too high. KeepSize reaches 6.75 mm. It rises only 1.5 mm. Would raising the stop rescue both?",
+    "NightCam has a 7.5 mm hole. Will it give at least 2 mm of rise and stay below 7.6 mm? Decide before turning it. What if the stop drops to 7.5 mm?",
+    "NightCam moves from 5.5 to 7.5 mm. Exactly 2 mm counts. Its edge stays below 7.6 mm. At a 7.5 mm stop it touches. How could a real bird move differently?"
+  ],
+  "C2g": [
+    "The bird rides on a 3 mm foot. Point to where each disk will push. Can we keep this foot and move its guide so the push always stays on the flat?",
+    "Open OffsetCam. In Top view use Measure on the flat ring. Try Cam lift → Foot. Set width 3 mm, shift 2 mm. Check. From Low, try +45° twice, then Farthest.",
+    "Keep the foot level. Put a dot on the top of the disk. If the dot slips past the end, can the corner still touch lower down?",
+    "At 90° the flat touches at 6 mm. At 270° a corner touches at about 5.74 mm. Try Center and Check. The same foot now has 0.25 mm to spare.",
+    "Try NightCam with a 2.5 mm foot. Will the push stay on the flat for a full turn? Predict with the guide centered, then with a 0.5 mm shift to the right.",
+    "NightCam leaves 0.25 mm centered. Shift right and the top goes 0.25 mm past an end. Can Bird24 lift 2.4 mm on a centered 2.5 mm foot? Try a 0.1 mm shift."
+  ],
+  "C2f": [
+    "A 6.15 mm pin needs 0.2 to 0.4 mm total gap and at least 8 mm of guide. Both solid ABS estimates must be 4.80 g or less. Reed, Pebble or neither?",
+    "Measure center bore. Subtract 6.15 mm. Measure between the flat ends. In Compare mass, try both Generic ABS records (1060 and 1040 kg/m³) at 4.80 g max.",
+    "Slide one finger through a paper loop. Does a shorter loop guide as much of your finger? Follow the center hole. The small opening has a different job.",
+    "Both leave 0.30 mm and pass on mass. Reed guides for 7.8 mm. Pebble keeps all 8 mm. Its extra hole takes away mass. I’d try Pebble. What would you test next?",
+    "Keep the gap and mass rules. Now 7.8 mm is enough. Center an 8 mm square pad 5 mm from the left and bottom edges. Which plate supports the whole pad?",
+    "Reed. The pad hides a hole on Pebble. Keep the pad and ask for 8 mm again. Sketch a fix. Try it on paper, then edit Hole2 and recheck the part."
+  ],
+  "C3": [
+    "Which hole would you try with a 6 mm pin if it must slide but wobble very little? Pick a first test. What result would change your mind?",
+    "Open pin-fit-ladder. From Top, measure each inner rim. Choose Pin gap. Enter 6 for Pin Ø. What changes if both sizes can vary by 0.1 mm? Try Check gaps.",
+    "The widest opening might let the pin rock. Agree on how to check movement first. Can the model tell us how much a real print will move?",
+    "The 6, 6.3 and 6.6 mm holes leave 0, 0.3 and 0.6 mm across. With ±0.1 mm on both parts the middle gap could be 0.1 to 0.5 mm. That still leaves a real print to check.",
+    "Pretend the smallest sticks and the largest moves too far. The middle slides three times. Its sideways movement was never recorded. Can we place the order?",
+    "Wait for the missing check. With an adult, keep the pin and setup fixed. Record the printer, material, settings, orientation, passes and sideways travel. Keep a failed attempt too."
+  ],
+  "C3b": [
+    "A hole appears as a gap in a slice. Will the printer have to lay a strand across empty space? Point to where support might be hiding.",
+    "Open pin-fit-ladder. Try Top and Front. Look at both ends of one opening. Did switching the view change which way the part would be built?",
+    "Make a ring with your fingers. Stack a second ring above it. A cut through both centers shows space, yet one ring can rest on the other.",
+    "A standing bore can be built from rings. A sideways tunnel can need a roof. A strand near the top might bridge, sag or rest on support. Check the layer below it.",
+    "Turn the view until the tunnel seems sideways. Then compare a sideways build in a layer preview with an adult. Which change moved the roof relative to the bed?",
+    "Changing the build orientation moves the roof relative to the bed. A preview can show an unsupported path. It cannot tell you how far a strand will sag."
+  ],
+  "C3m": [
+    "The cord rubs the right pad. We asked for four walls from 6 to 8 mm. Make the two pads level. Does the stripe come down too? Hold the paper strip where you think it lands.",
+    "Open HighOnly. Double-click Extrude3 in Design History. Type 5 in Distance over the model. Click Try rebuild before pressing Enter. Look for the saved band and the trial top.",
+    "Keep a finger at 6. Does either pad reach your finger? Now count down two from the new top. Point to every place the lower stripe touches. Is that what you wanted?",
+    "6 to 8 misses both. On this copy choose Hide trial → OK. In Body1 → Part print settings choose Print-Z settings ranges. Set Band → Depth from top to 2. Review → Review height rebind shows both pads. Discard if you want just one.",
+    "On BothPads the saved stripe is 3 to 5. Shorten the right pad to 5 again. Must the stripe move? Say why before you try it. Would you accept that stripe for the cord?",
+    "The stripe fits. The layout still needs review. Both pads cross 4 mm. If you want only the right one, try a local modifier there instead. Cancel the trial. Check actual paths in a slicer."
+  ],
+  "C3l": [
+    "Point to the very top of stack A. Our stripe covers the last two spaces. Where will you put its lower edge? Let’s hear a different idea too.",
+    "Open FitCoupon. Choose Body1 → Part print settings → Settings scope → Print-Z settings ranges. Pick Setup → Create print height range, then Band.",
+    "Count down two spaces from 8. Enter 2 mm in Depth from top. Which end moved? To put the stripe in the middle instead, try a minimum of 3 and a maximum of 5.",
+    "The top stripe runs from 6 to 8 mm. The middle one runs from 3 to 5 mm. Both span 2 mm. Only one touches the top. Discard and Close.",
+    "CartWheel stands 4 mm high in its saved layout. Can we reuse 6 to 8? Predict both ends of a 2 mm top stripe before you try. What if we flip the camera?",
+    "Try Depth from top at 2 mm. The band starts at 2 and ends at 4. Orbit only changes our view. A new print layout means measuring up from its own base again."
+  ],
+  "C3k": [
+    "Show four fingers. One person copies the leader. Another keeps four up. If the leader changes to five, what will each hand show?",
+    "Open SameFour. Pick Body1 → Part print settings. Change Requested walls from 4 to 5 and Apply. Now choose Settings scope → Local modifiers → Walls.",
+    "Look for the count in the zone field. What will it follow if you erase that number? Try it. Leave the field blank and come back here.",
+    "With 5 on the part, the ring still asks for 4. A blank wall field follows 5. Discard restores the ring’s 4. The hole is still 6.3 mm across.",
+    "In MoreHere the part follows a project count of 2. The patch asks for 4. Before trying it, predict what a blank field and a zero will each do.",
+    "Blank follows 2. Zero asks for zero walls. The saved 4 asks for two more than the part. Discard. Would you see extra paths? Compare slices with an adult."
+  ],
+  "C3j": [
+    "We want extra walls near a hole. Slide the small paper square from the cross to the dot. Point to where you expect the paths to change. What if the square stays in the hole?",
+    "Open FitCoupon. In Top view pick Body1 → Part print settings. Set Settings scope to Local modifiers. Choose Zones → Create local print modifier.",
+    "Try Size. Set X, Y and Z to 2 mm. Under Move, change center X from 15 to 18. Can you reach the other side? Use Discard to leave a draft.",
+    "Compare WallPatch and WallRing. Both request 4 walls. Only the ring reaches all around. Check the paths in a slicer with an adult.",
+    "Center a 4.6 mm cube in FitCoupon. Predict before trying LargerBore. Could the corners reach the wall in just one of them?",
+    "A corner is about 3.253 mm from center. That beats 3.15 mm and misses 3.3 mm. Try a cylinder of radius 3.2 mm. What changes? Would a slice add any paths?"
+  ],
+  "C3i": [
+    "One flat piece per tray. Line up the edges. Which fits 36 × 16 mm? What about 24 × 24? Point before you try.",
+    "Open Strip7 and Triangle7 one at a time. Choose Top. Select Body1 in the Browser. Check both outside lengths. Which piece takes less solid material?",
+    "The strip covers three equal squares. The other covers four. Both are 4 mm thick. Are the same three holes missing from each? Check the rims in Measure.",
+    "The strip saves one square and fits the long tray. On its middle rim, seeing Position? Use whole rim. Is 0.3 mm on each side? Try Pin gap with a 7 mm pin.",
+    "A 5.4 mm pin. One 31 × 21 mm tray. Which could you send alone? Predict for 29 × 21 too, then try both designs.",
+    "30 × 10 and 20 × 20 mm both fit. The strip saves material. The square leaves room at one end. Check a 5.7 mm hole. A centered pin has 0.15 mm per side. Will it slide in a print?"
+  ],
+  "C3h": [
+    "Hold the tile still. Touch the top corner nearest you on the left. Your partner picked the bigger block around it. Could you both have followed the directions?",
+    "In StockTrial choose Manufacture → Work zero. Read the stock point. Try Model box point for WCS origin. Before Apply, compare In design and Draft zero.",
+    "Trace the two outlines in A. Start on the outer dot. How far inside is the tile? Look from the side. Are their tops level?",
+    "Stock starts at (−1, −2, 10) mm. ModelOrigin starts at (0, 0, 8). Same part. Same stock. The arrow in the view waits for Apply. Reset discards the edit.",
+    "CenterTrial has a thinner plate and 2 mm extra on every side. All anchors use the middle. Will switching to Model box point still move zero? Try it.",
+    "Both give (15, 10, 3.9) mm. Reset. Make the left allowance 1 and the right 3. Does the part center move? Check the stock center too."
+  ],
+  "C3g": [
+    "Two people measured the same 3 mm hole from the left. One got 3.50 mm. One got 5 mm. Which number locates the center? Show where each person stopped.",
+    "In PebblePlan, choose Drawing → More dimensions → Ordinate. Pick the lower left dot. Try Ends and the dot on the little hole. Undo. Repeat with Centers and its square.",
+    "Walk a fingertip in from the left. Where do you reach air? Where would you balance a round button? The center is half a hole farther.",
+    "In Read points the center is X 5, Y 5 mm. The left rim is 1.50 mm nearer. Swap zero to walk back. A 4 mm strip would cross the hole on the left.",
+    "Open MovedLayout. A 4 mm strip must lie flat the full height along the left edge. No part may cross a hole. Will it fit now? What about a 12 mm strip?",
+    "Now 4 mm fits. The large hole stops us at 15 − 6.45 ÷ 2 = 11.775 mm. A 12 mm strip crosses it. Try the 4 mm strip on the right. Which hole matters there?"
+  ],
+  "C3q": [
+    "Point to the picture with the hole. Put it above or below Front. A shop asks for first angle. If both pictures fit, could the page still mislead someone?",
+    "Open TwoScales. In Drawing choose On paper. Find the projection in the title box. Predict before Try swap. Which picture would move down? Cancel swap once.",
+    "Look down at your hand. Imagine the paper catching its outline underneath. Would the picture land near your eyes or under your hand?",
+    "In first angle, Top goes below Front. Try swap moves Top to Y 120 and Front to Y 50. Apply swap on a copy. Compare FirstAngle, then Undo.",
+    "A shop asks for third angle on CirclePage. Place the cards before opening the part. Would you move the views, change the sheet or do both? Why?",
+    "Top is already above Front. In Sheet setup choose Third angle under Projection. Apply. Compare ThirdAngle. Would a smaller Top change its side?"
+  ],
+  "C3f": [
+    "We need a strip as wide as the real tile. Point to the edge you would copy. Would you trust either picture? What could you check first?",
+    "Open TwoScales. In Drawing choose On paper. Compare Front and Top. Try Zoom. Does the PDF change? Look for the same ends of the tile in each view.",
+    "Cover the hole. Start the loose strip at the left end of each orange line. Where does it stop? What if the printer shrank the strip too?",
+    "Front spans 30 mm. Top spans 60. Check the 50 mm mark with a ruler. Try 1:1 on Top, then Reset. Now keep Top large. Edit its Paper Y to 120. In On paper, which slide keeps the centers lined up? Check the sheet order in C3q.",
+    "A 12 mm wheel is drawn at half size. How wide is the picture? What size wheel should the shop make? In WheelPage use Drawing, On paper, Edit this view. Try Scale 0.5.",
+    "The picture spans 6 mm. The wheel is still 12 mm across. Its radius is also 6 mm. Show both sixes. If the view shrank to quarter size, which six would stay?"
+  ],
+  "C3e": [
+    "A hole is 6.48 mm across. One order says Ø6.30 ±0.10. Another says R3.15 ±0.10. Which order lets it through? Point to one, both or neither.",
+    "Open CirclePage. In Drawing select the label on the round view. Change Dimension type to Radius. Predict first. In Try size enter 6.48 and press Enter.",
+    "Touch the two centre dots on the strips. Trace the trip from edge to edge. How many shaded tips did you pass? What if both tips got shorter?",
+    "Only the draft takes 6.48. Try pin with 6.15. Which hole might catch it? Back to label → Keep limits restores 6.20 to 6.40. Try the pin again.",
+    "WheelPage has an outside radius of 6.00 ±0.03 mm. A new offer says Ø12.00 ±0.03. Which takes a wheel 12.05 mm across? Predict, then check the outside rim.",
+    "The first takes 11.94 to 12.06 mm. The offer takes 11.97 to 12.03. Only the first takes 12.05. Try cover with 12.045. Which order could rub?"
+  ],
+  "C3p": [
+    "A 6.1 mm pin clears the middle hole. Does it clear all three? Point to the one most likely to stick. Or use your hands as the two walls.",
+    "In FitCoupon measure the inside rim. Choose Pin gap. Try a 6 mm pin. Hole ±0.2, pin ±0.1 mm. Check gaps. Open the book beside Pin gap.",
+    "Keep the biggest pin for every hole. In LimitStrip look down from Top. Compare each hole with 6.1 mm. What can a gap of zero tell us?",
+    "The small hole just touches. The others have 0.2 and 0.4 mm total space. Now try LimitSquare. Which fits a 22 mm square tray?",
+    "Try LargerBore with the same pin and both tolerances. Does the biggest pin still touch? What would you change to make it touch again?",
+    "6.4 minus 6.1 leaves 0.3 mm. Try hole ±0.5 mm for contact at the small end. Do you want that much room at the other end? Check both."
+  ],
+  "C3n": [
+    "Point to a guide that will take A with its arrow up. How could you show me if you disagree? Try the paper pins or make an oval with your hands.",
+    "On FitCoupon, measure the inside rim. In Pin gap try 6 mm and zero tolerances. Check gaps → Swaps → Try a rule → Try ovals. Shorten each by 1 mm.",
+    "A is 6 wide and 5 tall. Guide 1 is 5.3 wide and 6.3 tall. Which way will A stick out? Predict all four pairs. Check four. Tap a pair to see its gaps.",
+    "Turn A 90°. A now clears 1 and catches in 2. Turn A 90° again. Try 0.50 mm loss and Turn A 45°. Is checking across and up enough?",
+    "Try LargerBore. Keep the pin at 6 mm. Shorten one axis of each part by 0.40 mm this time. Will turning A still change which guide it clears?",
+    "The narrow span is 6.2 mm. Even the wide side of the pin clears. Can you find a loss that just touches? Try 0.60 mm. Real prints need their own check."
+  ],
+  "C3d": [
+    "Pin A sticks in guide 1. Would you widen the hole yet? Point to a swap that makes these two ideas disagree.",
+    "Open FitCoupon. In Top view, use Measure to pick the inside rim. Choose Pin gap. Try a 6 mm pin with both ± fields at zero. Check gaps, then Swaps. The reports are invented.",
+    "Try a rule. Suppose only guide 1 catches. Will A pass in 2? Tap to see. If that surprises you, change your rule. Keep the squares you’ve seen.",
+    "A caught in 2. That rules out guide 1 alone. Try Pin A in both guides. B passes twice. I’d check A at several heights. Could a ridge use up our 0.30 mm gap?",
+    "Pin A sticks in guide 1 again. Which swap can tell these new ideas apart? Try practice 3 on LargerBore with a 6.30 mm pin.",
+    "Only B in 2 separates these ideas. This time change both parts! It passes in practice 3 but catches in 4. The 6.60 mm hole still leaves 0.30 mm on paper. What could vary?"
+  ],
+  "C3c": [
+    "Pack two sets. Holes A and B are 6.2 and 6.4 mm. Pins X and Y are 6.1 and 5.9 mm. Leave 2 to 4 empty boxes per row. Can you swap the pins?",
+    "Point to two pairs on the sheet. Then open SlimPlate. Measure the inner rim. Try Pin gap with a 6 mm pin and 0.1 in each ± box. Predict both ends before Check gaps.",
+    "Line up the dots on a hole strip and a pin strip. Count the extra boxes on the hole. We want two, three or four. Would the other pin leave more room or less?",
+    "A with Y and B with X leave three boxes each. Swap to get one and five. In Gap rule enter 0.2 and 0.4. Compare. Try a 6.1 pin. The big gap fits now. Did we fix both ends?",
+    "Now send spare pins for LargerBore. The hole is 6.6 mm and the pin is 6.3 mm. Both can vary by 0.05 mm either way. Do all pairs meet the same gap rule? The ends count.",
+    "The tightest pair leaves 6.55 − 6.35 = 0.20 mm. The loosest leaves 6.65 − 6.25 = 0.40 mm. Every pair meets this size rule. What could still stop a real pin?"
+  ],
+  "F1d": [
+    "Keep pin 1 centred. No turning. Pin 2 is 0.2 mm too far right. Point to the lid you would try. What if it were too far up? Open a copy below or choose Try in CAD for the map.",
+    "Open Matched and Sliding. Look from Top. In Measure pick both round rims on Matched. How far apart are their centres? In Sliding zoom in on the second opening. Which way is it longer?",
+    "Use the cross on each map. The point is the centre of pin 2. Move four dots right. Go back to the cross and try four up. On the line the pin touches. What happens beyond it?",
+    "The 6 mm pin has 0.15 mm each way in a 6.3 mm circle. At 24.4 mm instead of 24.2 it hits. Sliding adds 0.2 mm to the right. Neither lid gains any room going up.",
+    "A new jig needs 0.04 mm clear at every wall. Start at the cross each time. Try two dots up, then three. Tell me where you would stop and why. Could a round hole do that job?",
+    "Two up uses 0.10 mm and leaves 0.05. Both pass. Three up uses 0.15 and touches. Both miss the order. What if the pin is two dots right AND two up?"
+  ],
+  "F1c": [
+    "We want just the middle lid to grow from 4 to 6 mm. The order picks Copy 4. Point to every lid you think will change if we edit Body1.",
+    "Open StarOrder. Right-click Body1 in Browser. Choose Edit. Set Distance to 6 mm and choose OK. Is the top view enough to settle this?",
+    "Used by counts steps. Which numbers are copies of B1? Open Named Views, Star, Parts and Pick copies. Include all, Check layout, then Preview.",
+    "All three reach 6 mm. Back to view, Layout, Discard edits. Close, then Undo. Open MixedSet and trace Body4. Which step sets its height? Which moves it?",
+    "Try a fresh StarOrder. Both pins start at 4 mm. Can the first grow to 7 mm without changing the second? How can you check both before sending one?",
+    "Body2 leads to Extrude2. Set it to 7 mm. Include all, check and preview. Use Next if needed. B2 ends at Z = 7, B3 at 4. They use different steps."
+  ],
+  "F1b": [
+    "A lid cracked. The pins are fine. The shop says one part is on the plate. Do we have what we need? What could you check before saying yes?",
+    "Open LidD. In Named Views set View purpose to Print layout. Pick a bed. Open Parts. Choose Only beside one body. Check layout. Which body is in?",
+    "A pin can count as one too. Try Preview in Parts. Look for the two holes. Back to view lets you keep trying. Can you leave the good pins out?",
+    "Only on B1 keeps one lid. Only on B3 keeps one pin. Both give one copy in and two out. To try again, open Parts, change the choice and check the rows.",
+    "Open TwoLids. The shop needs two lids and no pins. How many bodies will you choose? Predict before you check. Then try an order for both pins and no lids.",
+    "Only on B1 keeps both lids. For pins use Only on B2 and Include on B3. Try Pick copies for the star lid. In StarOrder, a third lid arrived. Did it change the saved order?"
+  ],
+  "F1": [
+    "Hold two fingers still like pins. Each fits on its own. Can they both go in together? Try the paper strip. For the CAD job, use the three lids below.",
+    "Open LidA. In Top, hide Body2 and Body3. Measure both inside rims. Choose Two pins. Enter 6 mm, spacing 24 mm and gap 0. Show the pins again before Inspect.",
+    "Each pin has 0.15 mm per side when centred. Choose Check pair. Compare Fix first with Share. Can two fingers moving together take up a 0.4 mm error?",
+    "LidA needs 0.40 mm. The pins can share only 0.30 mm. They still overlap the walls. On LidD try Fix first. Before you choose Share, could that change the answer?",
+    "The maker needs at least 0.04 mm at every wall. Compare LidD with LidE. Would you bet on the bigger holes? Choose before checking both copies.",
+    "D shares 0.20 mm and keeps 0.05 mm at each tight spot. E has bigger holes but uses all its room. Try a 0.06 mm order. Which parts would you change?"
+  ],
+  "B5d": [
+    "Keep the 10 mm hole. Move it sideways until the 4 mm strip is whole. Where would you stop first? Would the plate weigh any more there?",
+    "Open mount. Double-click Hole1 in Design History. Change Position U. Leave V alone. Click Try rebuild before pressing Enter. How wide is the strip?",
+    "Try the big disk. Which part crosses the line? Slide it one tick right. Watch the rim and the center together. Hide trial to try a different number.",
+    "In Shifted the center moved from 8 to 9 mm. Position U went from −22 to −21. Half the hole spans 5 mm, leaving 4. Why didn’t the volume change?",
+    "New order! Keep the center at 8 mm. You may use either disk. Which leaves at least 4 mm? Open a fresh mount. Try your choice in Diameter. What stayed put?",
+    "In Smaller the hole is 6.8 mm across. From the center to the rim is 3.4 mm. That leaves 4.6 mm. What if the hole must be 10 mm AND stay at 8 mm?"
+  ],
+  "B5e": [
+    "On Corner, the clamp needs 4 mm from the hole rim. Point to where it can sit. Will the left edge work? How about the top edge in the drawing?",
+    "Open Corner. Double-click Hole1. Keep the size and left gap. Change Position V. Click Try rebuild. Switch between Original solid and Trial solid. Where is the mark?",
+    "Lay your finger from the cross to the rim. Does your finger span the full width of the hole? How much of each distance does the hole take up?",
+    "The radius is 3 mm. Left has 7 − 3 = 4 mm. Top has only 5 − 3 = 2 mm. Lower keeps U and changes V from 15 to 13. Both gaps are 4 mm. Which one got marked?",
+    "Latch needs 4 mm at the bottom. Someone found 2 mm. Move the hole? Try Top → Measure → Pick → Edges. Pick the rim and bottom. Clear. Try the rim and right.",
+    "The hole reaches 4 mm from its center. At the right it leaves 2 mm. At the bottom it leaves 4. Keep it for this rail. What if the rail goes on the right?"
+  ],
+  "D1f": [
+    "Slide a card down to the 12 mm line. The pin may move. Keep the quarter turn and at least 0.5 mm of air by the post and under the lid. Which arm fits?",
+    "Open SideShift and AlongPin as copies. In Assembly, use the pencil by Gate. Choose Offsets, Halfway and Check gap. Where is the lid in this check?",
+    "The lid is only on paper. Hold the card at 12 mm. Trace the top of each arm. Which one would push through the card?",
+    "SideShift moves the pin 13 mm. Its arm is 8 mm high, leaving 4 mm above. AlongPin clears the post too, but its top is at 17 mm. Cancel the preview.",
+    "The lid is now at 18 mm. The pin must use the old hole. Do you keep your pick? Point to the space that decides it and show where the pin goes.",
+    "AlongPin stays over the hole. At Halfway it has 1 mm below the arm and 1 mm above it. What if the old hole and the 12 mm lid both have to stay?"
+  ],
+  "D1e": [
+    "Hold the circles together. Which gate could swing all the way without bumping its post? Trace the turn with your finger before trying the loose arm.",
+    "Open Gate. In Assembly → ASSEMBLY, use the pencil by Gate. Choose Offsets. Try min, then Check gap. Try max and check again. Which angle next?",
+    "Keep the pivot still. Sweep your finger from the start to the dotted stop. Where would the corner of the post come closest?",
+    "I got 5 mm at both ends. Halfway turns the arm 45 degrees. Check gap finds an overlap. One hit rules out this turn. Cancel to put the arm back.",
+    "Try Reach. This post is farther out. Could any corner of the arm touch it? Show how you know. Would you promise at least 3.40 mm all the way?",
+    "The arm cannot touch this post. At 45 degrees it leaves about 3.46 mm. Try 40 degrees. A corner comes closer than 3.40 mm. What did the middle check miss?"
+  ],
+  "D1d": [
+    "Park as close as possible. Leave at least 0.50 mm for the banner. On track A, point to where the left edge of the shoe should stop. What will the ruler say?",
+    "Open Travel390. Choose Assembly → ASSEMBLY. In Structure, use the pencil by Slide. Find Slide offset with Offsets or ↓. Enter your number. Choose Check gap.",
+    "Touch zero with a finger. Does the strip start there? Count one tick at a time. Read the number at the far edge of the strip.",
+    "On A, zero leaves no room. At 0.50 mm I can cover the rest of the track and keep the whole strip. Check both poses and Cancel. The motor stays off.",
+    "On Carriage the ruler moved. Would your old number leave enough room? Could you park closer? Choose before you check. Try −1.25 too. It’s inside the limits.",
+    "At zero I get 1 mm. At −0.50 the gap is 0.50 mm. At −1.25 the solids overlap. A limit can allow a bad pose. What if we need more than 0.50 mm?"
+  ],
+  "D1c": [
+    "Keep a label 0.50 to 0.80 mm away for 0.10 s in one visit. Never go closer. Get home by 1 s. Show me how a slide might do both jobs.",
+    "Predict first. Try Hold short and Slide back. In Assembly → Inspect, set 0.80 mm and 200 samples per second. Leave Stop at first off. Run Swept study.",
+    "On the sheet, move one step between dots. Does a group of three dots span two steps or three? In Motion, use View on the last key. Did the slide get home?",
+    "Hold stays close but misses home. Slide back is in range on every sample from 0.450 to 0.595 s and gets home. Check the straight moves between keys too.",
+    "Try Two passes. The reader now needs 0.20 s without a break. Can you count from the first warning to the last? Check your idea before asking for the answer.",
+    "Two visits. The longer run spans 0.12 s. Time away can’t count. Try a pause on Slide back until 0.675 s. What must move faster to finish by 1 s?"
+  ],
+  "D1b": [
+    "Get within 0.80 mm once. Never go below 0.50 mm. A bar shows the slide setting in one picture. Can a turn hide between pictures?",
+    "Open A, B or C. In Assembly → Inspect, set 0.80 mm. Leave Stop at first off. Try Swept study at 10, then 20 samples per second. Which trip would you choose?",
+    "Point at the shortest bar at 30 Hz. Could the slide go lower? Try 60. To check the gap between the parts, use Inspect.",
+    "At 0.55 s, A leaves just 0.25 mm. B reaches 0.65 mm and turns. C stays 0.90 mm away. B works for this rule. Check all the turns in Motion. Did you choose it for that reason?",
+    "Compare D with C at 20 Hz and 0.80 mm. Both quiet. Same trip? Predict a better check before trying a rate on D. Verify in Inspect.",
+    "At 40 samples per second, D leaves 0.50 mm at 0.525 s. That just counts. C never gets close enough. If the order said more than 0.50 mm, would D still work?"
+  ],
+  "D1": [
+    "A banner needs at least 0.50 mm between two moving blocks. When would you stop? A partner can move two hands together while you call out the stop.",
+    "Open slider-stop. In Assembly choose Motion and Travel. Go to time zero. Read the motor start and speed. Try 0.70 s and 0.75 s. Stop and return to Model.",
+    "The parked picture can fool us. Use the driven start. At 5 mm each second the gap closes by 0.25 mm every 0.05 s. Count back from contact.",
+    "From a 4 mm gap, 0.70 s leaves 0.50 mm. At 0.75 s only 0.25 mm remains. The blocks still look separate but the banner no longer fits.",
+    "Try Travel390. Will the old stop work? In Inspect set 0.50 mm and 20 samples per second. Run Swept study. Compare View before and View flag.",
+    "At 0.65 s we have 0.65 mm. At 0.70 s just 0.40 mm. Try 50 samples per second. The flag moves to 0.68 s. Does a gap of exactly 0.50 mm count?"
+  ]
+}

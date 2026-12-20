@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3p · Keep the same pin</title>
+<desc>Predict where the largest pin touches. Mark three gaps, choose a tray for a strip or square, then try a smaller hole tolerance. The strip shows enlarged gaps at the rim.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="45" y="48" font-size="15" font-weight="700" fill="white">C3p</text>
+<g font-size="12" font-weight="700">
+<text font-family="Calibri" x="94" y="47" fill="#047464">ANNIE   /   FIT SHOP</text>
+<text font-family="Calibri" x="510" y="47">LIMO CAD</text>
+</g>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="29" font-weight="700">Keep the same pin</text>
+<text font-family="Calibri" x="37" y="119" font-size="15">A pin can be 5.9 to 6.1 mm wide. Try the biggest one first.</text>
+<rect x="36" y="135" width="540" height="59" rx="6" fill="#e4f2ef"/>
+<g font-size="14">
+<text font-family="Calibri" x="50" y="156" font-weight="700" fill="#05675a">01   WOULD YOU BET ON ALL THREE?</text>
+<text font-family="Calibri" x="50" y="178">“The middle has a gap, so all three slide.” Do you agree?</text>
+<g stroke="#244658" stroke-width="1.8" fill="#e9f0f6">
+<rect x="37" y="215" width="345" height="112" rx="5"/>
+<rect x="450" y="208" width="126" height="126" rx="5"/>
+<g fill="white">
+<circle cx="94" cy="271" r="28"/><circle cx="209" cy="271" r="36"/><circle cx="324" cy="271" r="44"/>
+<circle cx="481" cy="303" r="15"/><circle cx="545" cy="303" r="19"/><circle cx="513" cy="241" r="23"/>
+</g></g>
+<g fill="#fff0d4" stroke="#b05212" stroke-width="2">
+<circle cx="94" cy="271" r="28"/><circle cx="209" cy="271" r="28"/><circle cx="324" cy="271" r="28"/>
+</g>
+<g text-anchor="middle" font-weight="700">
+<text font-family="Calibri" x="94" y="345">6.1</text><text font-family="Calibri" x="209" y="345">6.3</text><text font-family="Calibri" x="324" y="345">6.5</text>
+</g>
+<text font-family="Calibri" x="36" y="365" font-size="12">Hole sizes in mm. Gaps enlarged. All orange pins are 6.1 mm.</text>
+<text font-family="Calibri" x="37" y="387" font-weight="700" fill="#05675a">02   POINT, DRAW OR WRITE</text>
+<path d="M36 396H576V528H36ZM36 426H576M36 460H576M36 494H576M145 396V528M355 396V528" fill="none" stroke="#7a969e"/>
+<g font-weight="700" font-size="13">
+<text font-family="Calibri" x="53" y="416">HOLE</text><text font-family="Calibri" x="163" y="416">TOUCH OR GAP?</text><text font-family="Calibri" x="371" y="416">TOTAL SPACE IN MM</text>
+</g>
+<text font-family="Calibri" x="54" y="448" font-weight="700">6.1 mm</text>
+<text font-family="Calibri" x="54" y="482" font-weight="700">6.3 mm</text>
+<text font-family="Calibri" x="54" y="516" font-weight="700">6.5 mm</text>
+<text font-family="Calibri" x="37" y="551">Hole width minus pin width. Show both gaps with your hands.</text>
+<text font-family="Calibri" x="37" y="588" font-weight="700" fill="#05675a">03   THE SAME HOLES IN A DIFFERENT TRAY</text>
+<text font-family="Calibri" x="37" y="612">Strip 31.5 × 10.5 mm. Square 21 × 21 mm. Line up the edges.</text>
+<text font-family="Calibri" x="37" y="636">Which fits 32 × 12 mm?  __________   And 22 × 22?  __________</text>
+<rect x="36" y="659" width="540" height="65" rx="6" fill="#e4f2ef"/>
+<text font-family="Calibri" x="49" y="681" font-weight="700" fill="#05675a">TRY AGAIN   /   THE PIN STAYS 6.1 MM</text>
+<text font-family="Calibri" x="49" y="705">The holes are now 6.2, 6.3 and 6.4 mm. What changed at each end?</text>
+</g>
+<text font-family="Calibri" x="37" y="755" font-size="12">CAD predictions only. Test prints with an adult. Stop if the pin resists.</text>
+</g></svg>

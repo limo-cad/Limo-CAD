@@ -1,0 +1,17 @@
+{
+  "first": {
+    "left": "Only A catches",
+    "right": "Only guide 1 catches",
+    "ask": "Pick a trial. Will the ideas disagree?"
+  },
+  "later": {
+    "left": "Only A in 1 catches",
+    "right": "A in 1 and B in 2 catch",
+    "ask": "Can one trial separate these ideas?"
+  },
+  "equal": "Same prediction. Try another pair.",
+  "different": "They disagree. Try that pair in Swaps.",
+  "pass": "Pass",
+  "catch": "Catch",
+  "again": "Clear"
+}

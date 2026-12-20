@@ -551,6 +551,17 @@ pub(super) fn paint(
             MEASURE_CONTENT,
         );
     }
+    if h >= 357. && state.panel_left() && annie_cloud::enabled(world) {
+        state.widgets.text(
+            world,
+            camera,
+            "turn-here",
+            chrome::rect(x + 10., foot - 71., w - 20., 35.),
+            "Move Turn right to ask Annie.",
+            if compact { 11. } else { 13. },
+            MEASURE_CONTENT,
+        );
+    }
     state.widgets.text(
         world,
         camera,

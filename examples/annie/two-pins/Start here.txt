@@ -1,0 +1,78 @@
+F1    Can the lid drop straight down over BOTH pins?
+
+Keep your fingers a fixed distance apart. Have someone move the paper lid
+under them. Which way would you lengthen the opening for your second finger?
+Try the sheet in Help > Annie’s workshop > F1. Open CAD job starts a guided
+copy of C when Annie is on. The six lid studies are for your own experiments.
+
+Open each pair in Limo CAD. Save your changes under new names.
+Choose +Z for Top, ASSEMBLY (blocks beside Joint), Inspect. Keep all three
+bodies visible. Set Clearance to 0.4 mm. Choose Check current. Body1 is the
+lid. Body2 and Body3 are the pins. The models already show them together.
+Do not print all three as a single part.
+
+F1d    Which way can it miss?
+
+Matched and Sliding are single plates without pins. Use the map on F1d.
+Open both in Top. Keep pin 1 centred and the lid straight. Pin 2 can be
+0.2 mm farther right or 0.2 mm farther up. Which change can the slot take?
+Choose before checking the short straight sides in the One slot sketch.
+
+F1b    Did we pack the right part?
+
+Only the lid needs replacing. With LidD open, choose Named Views, then
+Print layout and a printer bed. Choose Parts. Compare Only on B3 with
+Only on B1. Check layout after each choice. Which order includes the lid?
+Try TwoLids for a new order of two lids and no pins. Does the same choice
+give the same number of copies? Try Pick copies, then Only beside B1,
+Copy 4. Check layout. Use Preview, Back to view and Discard edits.
+
+StarOrder    One new lid arrived. Did it change our saved order?
+
+Use Top. Three lids and two pins are in the design. The star on the
+paper card means Copy 4, the middle lid. It is not a mark on the part.
+In File choose Export All Bodies as STL. Stay in the options dialog.
+Guess how many parts each choice will send. Compare Assembled placement
+in the current view with the saved Star view, then Part coordinates.
+Choose Cancel. Which would you send for a replacement in its exact place?
+
+Current view has five placed copies. Star keeps B1, Copy 4 only.
+Part coordinates gives one of each source body, including both pins.
+It ignores placement, so it loses the middle lid's offset of 28 mm.
+No printer or slicer is needed.
+
+F1c    Which lids get thicker?
+
+The shop wants just the middle lid to grow from 4 to 6 mm. Make a
+prediction. Try a fresh copy of StarOrder. Right-click Body1 in Browser.
+Compare the copy numbers with the number of steps using Extrude1.
+Edit Distance to 6 mm. In the Star layout choose Parts, Pick copies,
+Include all, Check layout and Preview. Read Z on each lid. Will this
+change do the job? Return to Layout and discard the layout edits.
+Close Named Views. Undo the feature change. Check the lid again.
+
+Try it on the pins. Can you make just one taller? What proves it?
+
+MixedSet    Same two holes, different heights
+
+This is one solution to the middle lid order. Trace Body4 from Browser.
+Follow Needs past MoveCopy1 to Extrude4. Which step puts the lid in the
+middle? Try changing its thickness to 5 mm. Which lids still measure 4?
+Follow both extrusions back to the sketch. What change could affect both?
+Check each copy by position. Copy numbers can differ between designs.
+
+A and F    Measure the distance between centers. Are the widths enough?
+B and C    Same slot, turned. Which pin needs room, and in which direction?
+D and E    Can bigger openings still leave less room on the tight side?
+
+For each copy write down your guess, the smallest gap in mm and any overlap
+in cubic mm. Read both lines, even when they are the same color. Which
+number tells you two solids would have to share space?
+
+Check B and C again at 0.1 mm. Did you change the lid or the warning?
+Try C at half thickness. Edit only Extrude1 from 4 to 2 mm. Check again.
+How much overlap remains? Sketch a change that would remove it completely.
+
+Your test describes this alignment in CAD. Before promising a fit on a real
+print, decide how much play you can accept and test both pins together with
+an adult. Record material, printer, settings, orientation and what happened.

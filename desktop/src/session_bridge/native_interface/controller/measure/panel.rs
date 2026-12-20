@@ -518,11 +518,7 @@ pub(super) fn paint(
             camera,
             "measure-trace-help",
             chrome::rect(x + 10., y + rows_y + 30., w - 20., 32.),
-            if diameter {
-                "Edge to edge through the center."
-            } else {
-                "From the center to the edge."
-            },
+            annie_tutor::rim_trace(diameter),
             if narrow { 11. } else { 13. },
             MEASURE_CONTENT,
         );

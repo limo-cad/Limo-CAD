@@ -10,12 +10,7 @@ use limo_cad_occt::measurement::{
 use native_viewport::{
     NativePick, NativePickPurpose, ViewportMeasurementLine, ViewportPresentation,
 };
-fn mm(value: f64) -> String {
-    format!("{value:.6}")
-        .trim_end_matches('0')
-        .trim_end_matches('.')
-        .into()
-}
+
 // Keep the book live under the Help card (60) so Close can restore focus.
 const MEASURE_CONTENT: i32 = 56;
 const KEPT_PAIR: &str = "Missed. Both picks kept.";
@@ -76,6 +71,7 @@ pub(crate) enum Command {
     TurnHistory(usize),
     Swap(fit::swaps::Action),
     AnchorFirst,
+    LidIdeas,
     BackToMeasure,
     Trace(bool),
     Field(Field),
@@ -456,6 +452,7 @@ pub(super) fn history_pick(
     } else if let Some(pair) = state.planes {
         pair.label()
     } else if let Some(pin) = state.shoulder {
+        use annie_tutor::mm;
         let lengths = format!(
             "Stem {} · Head {} · Overall {} mm",
             mm(pin.stem),
@@ -476,15 +473,18 @@ pub(super) fn history_pick(
     } else if let Some(border) = state.border {
         format!(
             "Outside {} · Inner {} mm",
-            mm(border.outside),
-            mm(border.inside)
+            annie_tutor::mm(border.outside),
+            annie_tutor::mm(border.inside)
         )
     } else {
         let r = readout::reading(state)?;
         let details = state.report.as_ref()?.selections.first()?;
         if let (Some(center), Some(radius)) = (details.center, details.radius) {
-            let [x, y, z] = center.map(mm);
-            let coords = format!("Ø{} · Center ({x}, {y}, {z}) mm", mm(2. * radius));
+            let [x, y, z] = center.map(annie_tutor::mm);
+            let coords = format!(
+                "Ø{} · Center ({x}, {y}, {z}) mm",
+                annie_tutor::mm(2. * radius)
+            );
             if coords.chars().count() <= 61 {
                 coords
             } else {
@@ -766,6 +766,125 @@ pub(super) fn inspect_body_pair(
     queue(world, engine, bridge, owner)
 }
 
+/// A local question can suggest a pin size. Only show the gap study once
+/// the ordinary measurement worker has verified the picked rim.
+pub(super) fn inspect_pin(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    pick: MeasurementSelection,
+    pin: f64,
+) -> Result<Value, String> {
+    let pending = inspect(world, engine, bridge, owner, pick.body_id.0, pick.target)?;
+    world.resource_mut::<State>().requested = Some(Requested::Fit(Some(pin)));
+    Ok(pending)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Revisit {
+    Rim,
+    Plane,
+    Snap,
+    Strip,
+    Planes,
+    Pins,
+    Points,
+}
+
+pub(super) fn link_spans(
+    picks: &[MeasurementSelection],
+    report: &MeasurementReport,
+) -> Option<(f64, f64)> {
+    let span = sight::point_pair(picks, report)?;
+    Some((span.across, span.rise))
+}
+
+pub(super) fn revisit(
+    world: &World,
+    picks: &[MeasurementSelection],
+    report: &MeasurementReport,
+) -> Option<Revisit> {
+    if !available(world)
+        || active(world)
+        || picks.is_empty()
+        || picks.iter().any(|pick| {
+            !native_viewport::interface_visible_occurrences(world, pick.body_id.0)
+                .contains(&pick.occurrence_id)
+        })
+    {
+        return None;
+    }
+    let scene = native_viewport::interface_geometry(world).scene;
+    match picks {
+        [pick] if circle_snap(scene, pick).is_some() => Some(Revisit::Snap),
+        [pick] if sight::comparable(scene, pick) => match pick.target {
+            MeasurementTarget::Edge { .. } => Some(Revisit::Rim),
+            MeasurementTarget::Face { .. } => Some(Revisit::Plane),
+            _ => None,
+        },
+        [_, _] if report.distance.is_some_and(f64::is_finite) => {
+            if link_spans(picks, report).is_some() {
+                Some(Revisit::Points)
+            } else if PlanePair::read(world, picks, report).is_some() {
+                Some(Revisit::Planes)
+            } else if passage::strip(scene, picks).is_some() {
+                Some(Revisit::Strip)
+            } else {
+                hole_spacing(world, picks).map(|_| Revisit::Pins)
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Recheck the saved pick or ordered pair against the current document.
+/// Leave a different viewport selection intact when Measure closes.
+pub(super) fn inspect_reading(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: &workspace::DocumentReceipt,
+    expected: Revisit,
+    proposed_lip: Option<f64>,
+) -> Result<Value, String> {
+    bridge.with_native_document_receipt(engine, &receipt.owner, |revision| {
+        let stale = "Measure the visible geometry again";
+        let (picks, report) = annie_live::last_report(world, receipt).ok_or(stale)?;
+        if revision != receipt.revision || revisit(world, picks, report) != Some(expected) {
+            return Err(stale.into());
+        }
+        let picks = picks.to_vec();
+        open(
+            world,
+            engine,
+            &receipt.owner,
+            revision,
+            Some(picks[0].clone()),
+        )?;
+        let mut state = world.resource_mut::<State>();
+        state.selections = picks;
+        if expected == Revisit::Planes {
+            state.proposed_lip = proposed_lip;
+            state.filter = "face".into();
+        }
+        if expected == Revisit::Points
+            && state
+                .selections
+                .iter()
+                .all(|s| matches!(s.target, MeasurementTarget::Vertex { .. }))
+        {
+            state.filter = "vertex".into();
+        }
+        if expected == Revisit::Pins {
+            state.requested = Some(Requested::Fit(None));
+        }
+        state.on_left = expected != Revisit::Planes;
+        Ok(())
+    })?;
+    queue(world, engine, bridge, &receipt.owner)
+}
+
 fn copy_result(
     state: &State,
     units: UnitSystem,
@@ -808,6 +927,30 @@ pub(crate) fn reduce(
                 || state.generation != generation
             {
                 return Err("The measurement controls or document changed".into());
+            }
+            if *command == Command::LidIdeas {
+                if !super::super::is_activation(&action.control.input)
+                    || !annie_cloud::enabled(world)
+                {
+                    return Err("Enable Annie to compare local plate layouts".into());
+                }
+                let plan = state
+                    .fit
+                    .as_ref()
+                    .and_then(fit::Study::lid_plan)
+                    .ok_or("Check two round through holes and the pin order again")?;
+                let mut state = world.resource_mut::<State>();
+                state.visible = false;
+                state.clear();
+                annie_creative::plan_lids(
+                    world,
+                    workspace::DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                    plan,
+                );
+                return Ok(json!({"local_plate_ideas":true}));
             }
             if let Command::TurnHistory(i) = command {
                 if !super::super::is_activation(&action.control.input) {
@@ -864,6 +1007,9 @@ pub(crate) fn reduce(
                     | Command::BackToMeasure
             ) {
                 let result = fit::act(world, *command, &action.control.input)?;
+                if *command == Command::SlidePin {
+                    annie::pin_moved(world);
+                }
                 return Ok(result);
             }
             if let Command::Turn(op) = command {
@@ -899,6 +1045,15 @@ pub(crate) fn reduce(
                 let value =
                     workbench::cam::choose(&options, state.value(*field), &action.control.input)?;
                 world.resource_mut::<State>().choose(*field, value);
+                if matches!(field, Field::Precision | Field::Secondary) {
+                    annie_live::refresh_reading(
+                        world,
+                        &workspace::DocumentReceipt {
+                            owner: action.context.clone(),
+                            revision,
+                        },
+                    );
+                }
                 return Ok(json!({"changed":true}));
             }
             if !super::super::is_activation(&action.control.input) {
@@ -985,13 +1140,14 @@ pub(crate) fn reduce(
                 if matches!(
                     command,
                     Command::Close
+                        | Command::LidIdeas
                         | Command::Clear
                         | Command::Trace(_)
                         | Command::Turn(_)
                         | Command::Target(_)
                         | Command::Field(Field::Filter)
                 ) {
-                    if matches!(command, Command::Close) {
+                    if matches!(command, Command::Close | Command::LidIdeas) {
                         restore_selection(world, &action.context)?;
                     }
                     present(world, &action.context)?;
@@ -1135,6 +1291,7 @@ impl PlanePair {
     }
 
     fn label(self) -> String {
+        use annie_tutor::mm;
         let first = if let Some((axis, [a, b])) = self.levels {
             format!("Part {axis} · {} → {} mm", mm(a), mm(b))
         } else {
@@ -1313,6 +1470,21 @@ fn queue(
                     }
                 }
             }
+            if annie_cloud::enabled(world) {
+                let state = world.resource::<State>();
+                if let Some(report) = state.report.clone() {
+                    let targets = state.selections.clone();
+                    annie_live::measured(
+                        world,
+                        workspace::DocumentReceipt {
+                            owner: expected.clone(),
+                            revision,
+                        },
+                        targets,
+                        report,
+                    );
+                }
+            }
             present(world, &expected)?;
             Ok(json!({"measured":world.resource::<State>().report.is_some()}))
         },
@@ -1326,15 +1498,27 @@ pub(super) fn right_body_panel(world: &World, width: f32) -> Option<f32> {
         .then(|| panel::panel_width(width))
 }
 
-fn current_measurement<'a>(
-    world: &'a World,
-    receipt: &workspace::DocumentReceipt,
-) -> Option<&'a State> {
+fn for_annie<'a>(world: &'a World, receipt: &workspace::DocumentReceipt) -> Option<&'a State> {
     let state = world.get_resource::<State>()?;
     (state.visible
         && state.owner.as_ref() == Some(&receipt.owner)
         && state.revision == receipt.revision)
         .then_some(state)
+}
+pub(super) fn annie_generation(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+) -> Option<(u64, bool)> {
+    let state = for_annie(world, receipt)?;
+    // A field edit retires the checked proposal while keeping the textbox focused.
+    Some((
+        state.generation,
+        state.fit.as_ref().is_some_and(fit::Study::trace_ready)
+            || cam::foot::checked(state)
+            || cam::foot::bore::checked(state)
+            || state.gate.as_ref().is_some_and(gate::Gate::checked)
+            || state.target.as_ref().is_some_and(turn::Target::checked),
+    ))
 }
 pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
 
@@ -1366,7 +1550,7 @@ impl FaceProblem {
     pub(super) fn finding(self) -> String {
         match self {
             Self::Different => "You picked different solids or copies. Minimum can check the gap between them. History needs both flats on one copy.".into(),
-            Self::Angle(n) => format!("Angle reads {}°. These faces point in different directions. If the faces meet, Minimum is zero even on a thick part.",mm(n)),
+            Self::Angle(n) => format!("Angle reads {}°. These faces point in different directions. If the faces meet, Minimum is zero even on a thick part.",annie_tutor::mm(n)),
             Self::Unknown => "These picks don’t establish two parallel planes. A rounded wall can look straight from the side. Turn the part to see its shape.".into()
         }
     }
@@ -1427,6 +1611,7 @@ pub(super) fn plane_guide(
 
 impl PlanePair {
     pub(super) fn guidance(self, step: usize) -> String {
+        use annie_tutor::mm;
         match step {
             0=>if let Some((axis,[a,b]))=self.levels {
                 format!("Part {axis} goes from {} to {} mm in pick order. Reverse the picks. Would the signed change or the distance switch sign?",mm(a),mm(b))
@@ -1474,6 +1659,7 @@ pub(super) fn rim_guide(
 
 impl passage::Rim {
     pub(super) fn guidance(self, step: usize) -> String {
+        use annie_tutor::mm;
         let remaining = self.minimum() - 0.5;
         match step {
             0 => format!("The two ends of this strip are material. The gap is your {} mm bore. Its center is {} mm from the disk center.",mm(2.*self.inner),mm(self.offset)),
@@ -1503,7 +1689,7 @@ pub(super) fn depth_guide(
 pub(super) use gate::{draw_gate, Pass};
 
 /// Read only checked proposals from the visible, current placement.
-fn visible_measurement(world: &World, state: &State) -> Option<()> {
+fn workshop_current(world: &World, state: &State) -> Option<()> {
     if !state.visible || history::tracing(world) || worker::busy(world) {
         return None;
     }
@@ -1522,7 +1708,169 @@ fn visible_measurement(world: &World, state: &State) -> Option<()> {
     Some(())
 }
 
+pub(super) fn workshop_foot(world: &World) -> Option<cam::foot::Contact> {
+    let state = world.get_resource::<State>()?;
+    let contact = cam::foot::contact(state)?;
+    workshop_current(world, state)?;
+    Some(contact)
+}
+
+/// A2 holds travel along global X fixed so each trial tests the same two
+/// measured spans. A single face or a previous revision cannot supply them.
+pub(super) fn workshop_end(world: &World) -> Option<[f64; 2]> {
+    let state = world.get_resource::<State>()?;
+    let [_, y, z] = gate::size(state)?;
+    workshop_current(world, state)?;
+    Some([y, z])
+}
+
+// A paper trial can start a fresh Gate, never overwrite one in progress.
+// Pair the action with the current Measure controls, including the pick.
+pub(super) fn fresh_gate(world: &World) -> Option<u64> {
+    let state = world.get_resource::<State>()?;
+    (state.visible && state.gate.is_none() && gate::size(state).is_some())
+        .then_some(state.generation)
+}
+pub(super) fn try_delivery(
+    world: &mut World,
+    generation: u64,
+    opening: [f64; 2],
+    rolled: bool,
+) -> Result<(), String> {
+    if fresh_gate(world) != Some(generation) || workshop_end(world).is_none() {
+        return Err("Measure one body again before opening this gate.".into());
+    }
+    let mut state = world.resource_mut::<State>();
+    state.gate = Some(gate::Gate::delivery(opening, rolled));
+    state.generation = state.generation.saturating_add(1);
+    Ok(())
+}
+
+pub(super) fn workshop_gate(world: &World) -> Option<(Pass, Option<gate::GateTurn>)> {
+    let state = world.get_resource::<State>()?;
+    let pass = gate::result(state)?;
+    workshop_current(world, state)?;
+    let turn = state.gate.as_ref()?.turning(pass);
+    if turn.is_some_and(|t| t.held.is_some()) {
+        return None;
+    }
+    Some((pass, turn))
+}
+pub(super) use turn::{Comparison as TravelCheck, Travel};
+pub(super) enum FitQuestion {
+    Guided(f64, passage::Channel),
+    Pin(fit::PinSection),
+    Range(fit::FitRange),
+    Foot(cam::foot::Contact),
+    Bore([cam::foot::bore::Offer; 2]),
+    Post(fit::post::Margin),
+    Turn(Travel),
+    Target(TravelCheck),
+    Gate(Pass),
+    Best(gate::Choice),
+    Inside(gate::GateTurn),
+    Swaps(Comparison),
+    Oval(fit::swaps::Oval),
+    Depth(Insertion),
+}
+pub(super) use fit::swaps::{swap_predictions, Comparison};
 pub(super) use readout::Reading;
+
+pub(super) fn turn_focus(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+    endpoint: bool,
+) -> Option<Vec3> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.panel_left()
+        || state.owner.as_ref() != Some(owner)
+        || state.revision != revision
+    {
+        return None;
+    }
+    let target = state.target.as_ref().filter(|target| target.checked())?;
+    let pick = state.selections.first()?;
+    let pose = native_viewport::interface_body_transform(world, pick.body_id.0, pick.occurrence_id);
+    let point = pose.transform_point(state.turn?.focus(target, endpoint).as_vec3());
+    point.is_finite().then_some(point)
+}
+
+pub(super) fn fit_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<FitQuestion> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.panel_left()
+        || state.owner.as_ref() != Some(owner)
+        || state.revision != revision
+    {
+        return None;
+    }
+    if let Some(turn) = state.turn {
+        if let Some(target) = &state.target {
+            return target.compare(turn, state.units).map(FitQuestion::Target);
+        }
+        return Some(FitQuestion::Turn(turn.travel(state.units)));
+    }
+    if let Some(pair) = cam::foot::bore::comparison(state) {
+        return Some(FitQuestion::Bore(pair));
+    }
+    if let Some(contact) = cam::foot::contact(state) {
+        return Some(FitQuestion::Foot(contact));
+    }
+    if let Some(b) = gate::best(state) {
+        return Some(FitQuestion::Best(b));
+    }
+    if let Some(pass) = gate::result(state) {
+        if let Some(turn) = state.gate.as_ref()?.turning(pass) {
+            return Some(FitQuestion::Inside(turn));
+        }
+        return Some(FitQuestion::Gate(pass));
+    }
+    if let Some(GuidedEdge::Opening(wall)) = state.guided_edge {
+        if ordinary_pick(state) && state.selections.len() == 1 {
+            let radius = state.report.as_ref()?.selections.first()?.radius?;
+            return Some(FitQuestion::Guided(2. * radius, wall));
+        }
+    }
+    let study = state.fit.as_ref()?;
+    if let Some(section) = study.pin_section() {
+        return Some(FitQuestion::Pin(section));
+    }
+    if let Some(range) = study.fit_range() {
+        return Some(FitQuestion::Range(range));
+    }
+    if let Some(m) = study.post_margin() {
+        return Some(FitQuestion::Post(m));
+    }
+    if let Some(r) = fit::reach::reading(study) {
+        return Some(FitQuestion::Depth(r));
+    }
+    if let Some(oval) = fit::swaps::oval_reading(study) {
+        return Some(FitQuestion::Oval(oval));
+    }
+    fit::swaps::comparison(study).map(FitQuestion::Swaps)
+}
+
+pub(super) fn reading(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Reading> {
+    readout::reading(for_annie(world, receipt)?)
+}
+
+pub(super) fn annie_state(world: &World, receipt: &workspace::DocumentReceipt) -> Option<Value> {
+    let state = for_annie(world, receipt)?;
+    let mut payload = json!({"targets":state.selections,"report":state.report,
+        "display":{"filter":state.filter,"precision":state.precision,"secondary":state.secondary,
+            "delta":state.delta,"snap_points":state.snaps && !matches!(state.filter.as_str(),"edge"|"face"|"body"|"rim"),"reading":readout::reading(state)}});
+    if let Some(diameter) = state.rim_trace {
+        payload["rim_trace"] = json!(if diameter { "diameter" } else { "radius" });
+    }
+    Some(payload)
+}
+
 fn pick(
     world: &World,
     owner: &DocumentContext,
@@ -1794,6 +2142,9 @@ pub(crate) fn synchronize(
     let mut state = world.remove_resource::<State>().unwrap_or_default();
     state.widgets.begin();
     let result = (|| {
+        if state.rim_trace.is_some() && !annie_cloud::enabled(world) {
+            state.clear();
+        }
         if state.owner.as_ref() != Some(owner) || state.visible && !allowed {
             state.visible = false;
             state.clear();

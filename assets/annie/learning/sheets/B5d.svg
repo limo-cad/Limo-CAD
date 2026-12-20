@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5d · Move it or shrink it?</title>
+<desc>Top of a 60 by 40 millimeter plate. Keep the first four millimeters at the left. Slide a paper circle on the middle line, first keeping a ten millimeter diameter, then keeping the original center.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B5d</text>
+<text font-family="Calibri, sans-serif" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   DESIGN HISTORY</text>
+<text font-family="Calibri, sans-serif" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Move it or shrink it?</text>
+<g font-size="16">
+<text font-family="Calibri, sans-serif" x="36" y="124">Slide the 10 mm hole. Keep it inside the plate.</text>
+<text font-family="Calibri, sans-serif" x="36" y="146">Leave at least 4 mm on the left. How far must it move?</text>
+</g>
+<path d="M36 165H576" stroke="#AABEC4"/>
+<text font-family="Calibri, sans-serif" x="36" y="189" font-size="12" font-weight="700" fill="#047464">TOP VIEW   /   ONE TICK IS 1 mm</text>
+<text font-family="Calibri, sans-serif" x="376" y="189" font-size="12">60 × 40 mm plate, enlarged</text>
+<rect x="96" y="217" width="420" height="280" rx="1" fill="#EAF4F6" stroke="#173B4E" stroke-width="1.6"/>
+<rect x="96" y="217" width="28" height="280" fill="#FBDBB6"/>
+<path d="M96 217H124V497H96Z" stroke="#A34012" stroke-width="1.3" fill="none"/>
+<path d="M96 357H516" stroke="#4C7484" stroke-width="1.2" stroke-dasharray="8 5"/>
+<g fill="none" stroke="#1F4F63" stroke-width="0.9"><path d="M96 217v12"/><path d="M103 217v6"/><path d="M110 217v6"/><path d="M117 217v6"/><path d="M124 217v6"/><path d="M131 217v12"/><path d="M138 217v6"/><path d="M145 217v6"/><path d="M152 217v6"/><path d="M159 217v6"/><path d="M166 217v12"/><path d="M173 217v6"/><path d="M180 217v6"/><path d="M187 217v6"/><path d="M194 217v6"/><path d="M201 217v12"/><path d="M208 217v6"/><path d="M215 217v6"/><path d="M222 217v6"/><path d="M229 217v6"/><path d="M236 217v12"/><path d="M243 217v6"/><path d="M250 217v6"/><path d="M257 217v6"/><path d="M264 217v6"/><path d="M271 217v12"/><path d="M278 217v6"/><path d="M285 217v6"/><path d="M292 217v6"/><path d="M299 217v6"/><path d="M306 217v12"/><path d="M313 217v6"/><path d="M320 217v6"/><path d="M327 217v6"/><path d="M334 217v6"/><path d="M341 217v12"/><path d="M348 217v6"/><path d="M355 217v6"/><path d="M362 217v6"/><path d="M369 217v6"/><path d="M376 217v12"/><path d="M383 217v6"/><path d="M390 217v6"/><path d="M397 217v6"/><path d="M404 217v6"/><path d="M411 217v12"/><path d="M418 217v6"/><path d="M425 217v6"/><path d="M432 217v6"/><path d="M439 217v6"/><path d="M446 217v12"/><path d="M453 217v6"/><path d="M460 217v6"/><path d="M467 217v6"/><path d="M474 217v6"/><path d="M481 217v12"/><path d="M488 217v6"/><path d="M495 217v6"/><path d="M502 217v6"/><path d="M509 217v6"/><path d="M516 217v12"/></g><g font-size="11" text-anchor="middle"><text font-family="Calibri, sans-serif" x="96" y="241">0</text><text font-family="Calibri, sans-serif" x="131" y="241">5</text><text font-family="Calibri, sans-serif" x="166" y="241">10</text><text font-family="Calibri, sans-serif" x="201" y="241">15</text><text font-family="Calibri, sans-serif" x="236" y="241">20</text><text font-family="Calibri, sans-serif" x="271" y="241">25</text><text font-family="Calibri, sans-serif" x="306" y="241">30</text><text font-family="Calibri, sans-serif" x="341" y="241">35</text><text font-family="Calibri, sans-serif" x="376" y="241">40</text><text font-family="Calibri, sans-serif" x="411" y="241">45</text><text font-family="Calibri, sans-serif" x="446" y="241">50</text><text font-family="Calibri, sans-serif" x="481" y="241">55</text><text font-family="Calibri, sans-serif" x="516" y="241">60</text></g>
+<path d="M152 269H110V296" fill="none" stroke="#A34012" stroke-width="1.4"/>
+<text font-family="Calibri, sans-serif" x="160" y="274" font-size="14" font-weight="700" fill="#91390E">Keep this strip whole</text>
+<circle cx="152" cy="357" r="35" fill="none" stroke="#27495F" stroke-width="1.6" stroke-dasharray="5 3"/>
+<path d="M146 357h12M152 351v12 M124 357H131M131 353v8M138 353v8M145 353v8M159 353v8M166 353v8M173 353v8M180 353v8M187 353v8M194 353v8M201 353v8M208 353v8" stroke="#173B4E" stroke-width="1.2"/>
+<path d="M152 368V411H208" fill="none" stroke="#173B4E"/>
+<text font-family="Calibri, sans-serif" x="217" y="416" font-size="14">Start 8 mm from the left</text>
+<text font-family="Calibri, sans-serif" x="263" y="345" font-size="15" font-weight="700" fill="#047464">Move along this line</text>
+<path d="M221 357H249M241 350L249 357L241 364" fill="none" stroke="#047464" stroke-width="2"/>
+<text font-family="Calibri, sans-serif" x="149" y="466" font-size="14">First center that works</text>
+<path d="M321 468H376" stroke="#254952"/>
+<text font-family="Calibri, sans-serif" x="383" y="466" font-size="14">mm from left</text>
+<text font-family="Calibri, sans-serif" x="36" y="529" font-size="15">Lay a disk over the place the hole would be.</text>
+<text font-family="Calibri, sans-serif" x="36" y="551" font-size="15">Does the same disk take away more at a new spot?</text>
+<path d="M36 574H576" stroke="#95ADB8" stroke-dasharray="5 3"/>
+<text font-family="Calibri, sans-serif" x="36" y="600" font-size="12" font-weight="700" fill="#047464">ASK A GROWN-UP TO CUT</text>
+<circle cx="82" cy="664" r="35" fill="#E3F3F1" stroke="#153A4B" stroke-width="1.4"/>
+<circle cx="186" cy="664" r="23.8" fill="#E3F3F1" stroke="#153A4B" stroke-width="1.4"/>
+<path d="M75 664h14M82 657v14M179 664h14M186 657v14" fill="none" stroke="#047464" stroke-width="1.8"/>
+<g font-size="14" text-anchor="middle"><text font-family="Calibri, sans-serif" x="82" y="720">10 mm</text><text font-family="Calibri, sans-serif" x="186" y="720">6.8 mm</text></g>
+<path d="M244 593V752" stroke="#95ADB8" stroke-dasharray="5 3"/>
+<text font-family="Calibri, sans-serif" x="267" y="600" font-size="12" font-weight="700" fill="#047464">NEW ORDER   /   COVER UNTIL READY</text>
+<g font-size="15"><text font-family="Calibri, sans-serif" x="267" y="633">Keep the center at 8 mm this time.</text>
+<text font-family="Calibri, sans-serif" x="267" y="656">Either disk is allowed. Which one</text>
+<text font-family="Calibri, sans-serif" x="267" y="679">leaves the 4 mm strip whole?</text>
+<text font-family="Calibri, sans-serif" x="267" y="717">My reason</text></g>
+<path d="M354 720H574" stroke="#586D7B"/>
+<text font-family="Calibri, sans-serif" x="36" y="754" font-size="12">Use these enlarged disks with this sheet only.</text>
+</g>
+</svg>

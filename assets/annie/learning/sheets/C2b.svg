@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C2b · Which hand dips?</title>
+<desc>Pick up two imaginary wheels. Keep their shape the same, then change it. What would make you switch hands?</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="white">C2b</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700" textLength="198" lengthAdjust="spacingAndGlyphs">ANNIE’S WORKSHOP   /   MASS</text>
+<text x="513" y="47" font-size="12" font-weight="700" textLength="60" lengthAdjust="spacingAndGlyphs">LIMO CAD</text>
+<text x="36" y="98" font-family="Corbel, sans-serif" font-size="34" font-weight="700" textLength="288" lengthAdjust="spacingAndGlyphs">Which hand dips?</text>
+<text x="37" y="127" font-size="16" textLength="491" lengthAdjust="spacingAndGlyphs">Imagine these are solid wheels. Hold one in each hand.</text>
+<text x="37" y="150" font-size="16" textLength="515" lengthAdjust="spacingAndGlyphs">Lower the heavier hand, keep them level or ask for a clue.</text>
+<path d="M36 169H576" stroke="#98ACB1"/>
+<g stroke="#182F3D" stroke-width="2">
+<circle cx="163" cy="256" r="65" fill="#D6EEE7"/><circle cx="163" cy="256" r="33.29" fill="white"/>
+<circle cx="449" cy="256" r="65" fill="#D6EEE7"/><circle cx="449" cy="256" r="33.29" fill="white"/>
+<path d="M53 332H273M339 332H559M306 190V351" stroke="#98ACB1"/>
+</g>
+<g font-size="16" font-weight="700">
+<text x="64" y="355" textLength="198" lengthAdjust="spacingAndGlyphs">CartWheel   /   Generic PLA</text>
+<text x="344" y="355" textLength="210" lengthAdjust="spacingAndGlyphs">CartWheel   /   6061-T6 aluminum</text>
+</g>
+<text x="37" y="391" font-size="13" fill="#047464" font-weight="700" textLength="144" lengthAdjust="spacingAndGlyphs">1   MAKE A GUESS</text>
+<text x="193" y="391" font-size="15" textLength="360" lengthAdjust="spacingAndGlyphs">Point first. Circle your guess or draw it.</text>
+<text x="37" y="431" font-size="14" textLength="509" lengthAdjust="spacingAndGlyphs">In CartWheel, pick the body in Browser. Choose Compare mass.</text>
+<text x="37" y="453" font-size="14" textLength="473" lengthAdjust="spacingAndGlyphs">Use the two FreeCAD densities. Try Show masses. Record both.</text>
+<g fill="none" stroke="#182F3D" stroke-width="1.1">
+<path d="M53 495H226M338 495H511M37 615H574"/>
+</g>
+<text x="236" y="495" font-size="15">g</text>
+<text x="520" y="495" font-size="15">g</text>
+<text x="37" y="536" font-size="13" fill="#047464" font-weight="700" textLength="170" lengthAdjust="spacingAndGlyphs">2   SWITCH ONE WHEEL</text>
+<text x="37" y="561" font-size="15" textLength="526" lengthAdjust="spacingAndGlyphs">Trade the metal wheel for a smaller LowWheel in the same metal.</text>
+<text x="37" y="583" font-size="15" textLength="512" lengthAdjust="spacingAndGlyphs">Would your hands switch? Try the trade in CAD. What surprised you?</text>
+<text x="37" y="650" font-size="13" fill="#047464" font-weight="700" textLength="124" lengthAdjust="spacingAndGlyphs">3   NEW ORDER</text>
+<text x="37" y="677" font-size="15" textLength="518" lengthAdjust="spacingAndGlyphs">Swap the PLA wheel for a solid PLA FitCoupon. Keep LowWheel.</text>
+<text x="37" y="699" font-size="15" textLength="487" lengthAdjust="spacingAndGlyphs">Which hand dips now? Show what you used to decide.</text>
+<path d="M37 731H574" stroke="#182F3D"/>
+<text x="37" y="757" font-size="12" font-weight="700" textLength="507" lengthAdjust="spacingAndGlyphs">These are solid estimates. What would you check for a printed part?</text>
+</g>
+</svg>

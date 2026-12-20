@@ -129,13 +129,16 @@ struct History {
     drag: Option<drag::Drag>,
     widgets: Widgets,
 }
-pub(super) fn snapshot<'a>(
+pub(super) fn for_annie<'a>(
     world: &'a World,
     receipt: &DocumentReceipt,
 ) -> Option<(&'a FeatureTree, Option<u64>)> {
     let state = world.get_resource::<History>()?;
     let (current, tree) = state.snapshot.as_ref()?;
     (current == receipt).then_some((tree, state.selected))
+}
+pub(super) fn annie_selection(world: &World, receipt: &DocumentReceipt) -> Option<u64> {
+    for_annie(world, receipt)?.1
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum MissingInput {
@@ -175,6 +178,31 @@ pub(super) fn first_error(tree: &FeatureTree) -> Option<(usize, &Feature)> {
             !f.suppressed && matches!(f.status, limo_cad_core::FeatureStatus::Error { .. })
         })
 }
+pub(super) fn annie_has_failure(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    let Some((receipt, tree)) = world
+        .get_resource::<History>()
+        .and_then(|state| state.snapshot.as_ref())
+    else {
+        return false;
+    };
+    receipt.owner == *owner && receipt.revision == revision && first_error(tree).is_some()
+}
+pub(super) fn annie_history(world: &World, receipt: &DocumentReceipt) -> Option<Value> {
+    let (tree, selected) = for_annie(world, receipt)?;
+    let active = tree
+        .features
+        .iter()
+        .take(tree.rollback_index)
+        .filter(|f| !f.suppressed);
+    let failed = |f: &Feature| matches!(f.status, limo_cad_core::FeatureStatus::Error { .. });
+    let describe = |f: &Feature| json!({"id":f.id,"kind":f.kind,"failed":failed(f)});
+    Some(
+        json!({"rollback_index":tree.rollback_index,"total":tree.features.len(),"active":active.clone().count(),
+"selected":selected,"first_failure":first_error(tree).map(|(_,f)|describe(f)),
+"recent_first":active.rev().take(8).map(describe).collect::<Vec<_>>() }),
+    )
+}
+
 pub(super) fn reveal_failure(
     world: &mut World,
     owner: &DocumentContext,

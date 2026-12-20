@@ -479,6 +479,7 @@ impl SessionBridgeState {
 pub(crate) enum NativeCommand {
     Sketch(crate::native_editor::EditorCommand),
     File(controller::files::FileCommand),
+    Annie(controller::annie::Command),
     Browser(controller::browser::BrowserCommand),
     Assembly(controller::assembly::Command),
     History(controller::history::HistoryCommand),
@@ -765,6 +766,9 @@ pub(crate) fn reduce_action(
             );
         }
     }
+    if let NativeCommand::Annie(command) = &binding.command {
+        return controller::annie::reduce(world, handle, engine, bridge, action, *command);
+    }
     if let NativeCommand::File(command) = &binding.command {
         return controller::files::reduce(world, handle, engine, bridge, action, command);
     }
@@ -1008,6 +1012,16 @@ pub(crate) fn finish_mutation(
     operation: &str,
     result: NativeMutationResult,
 ) -> Value {
+    controller::annie_cloud::record_operation(
+        world,
+        &result.context,
+        result.engine_revision,
+        if operation == "inbox" {
+            result.value["name"].as_str().unwrap_or(operation)
+        } else {
+            operation
+        },
+    );
     let prepared = world
         .remove_resource::<PreparedNativePresentation>()
         .filter(|prepared| {

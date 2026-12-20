@@ -183,7 +183,11 @@ pub(super) fn reading(state: &State) -> Option<Reading> {
         finer,
         label,
         shown: format_value(value, power, state.units, state),
-        metric: format!("{} {}", mm(value), if power == 2 { "mm²" } else { "mm" }),
+        metric: format!(
+            "{} {}",
+            annie_tutor::mm(value),
+            if power == 2 { "mm²" } else { "mm" }
+        ),
         rounded,
     })
 }
