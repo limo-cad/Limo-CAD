@@ -681,8 +681,9 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
     );
     let (_, rust) = named_step(scanner, "Check all locked Rust dependencies")?;
     ensure!(
-        rust["uses"].as_str() == Some("./.github/actions/audit-rust") && rust["if"].is_null(),
-        "Rust advisories must block releases"
+        rust["uses"].as_str() == Some("./.github/actions/audit-rust")
+            && rust["if"].as_str() == Some("github.event_name == 'push'"),
+        "Rust advisories must block tagged releases without duplicating the PR source audit"
     );
     let (verify_index, verify) = named_step(
         scanner,
@@ -693,6 +694,7 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
         "cargo xtask sbom verify --directory dist --require-release-evidence",
     )?;
     let (scan_index, scan) = named_step(scanner, "Check native and compiled release advisories")?;
+    requires_command(scan, "mkdir -p security-reports")?;
     check_exception_scan(scan, RELEASE_GRYPE_SCAN)?;
     requires_command(scan, "test \"$checked\" -eq 5")?;
     requires_command(scan, "exit \"$failed\"")?;
@@ -725,6 +727,16 @@ fn check_release_sbom_gates(source: &Value) -> Result<()> {
         "authenticate evidence before publication"
     );
     Ok(())
+}
+
+#[test]
+fn source_rustsec_audit_covers_every_pull_request() {
+    let source = workflow(".github/workflows/dependency-security.yml");
+    assert_eq!(source["on"].get("pull_request"), Some(&Value::Null));
+    let job = executable_job(&source, "rust-dependencies").unwrap();
+    let (_, audit) = named_step(job, "Check all locked Rust dependencies").unwrap();
+    assert!(job["if"].is_null() && job["needs"].is_null() && audit["if"].is_null());
+    assert_eq!(audit["uses"].as_str(), Some("./.github/actions/audit-rust"));
 }
 
 #[test]
@@ -769,6 +781,10 @@ fn release_sbom_gates_reject_omitted_inventories_bypassed_scans_and_unsigned_pub
     let run = source["jobs"]["release_security"]["steps"][scan_index]["run"]
         .as_str()
         .unwrap();
+    let mut missing_reports = source.clone();
+    missing_reports["jobs"]["release_security"]["steps"][scan_index]["run"] =
+        Value::String(run.replace("mkdir -p security-reports\n", ""));
+    assert!(check_release_sbom_gates(&missing_reports).is_err());
     for flag in ["--only-fixed", "-c other.yaml"] {
         for command in [
             RELEASE_GRYPE_SCAN.replace("grype ", &format!("grype {flag} ")),
@@ -926,12 +942,21 @@ fn check_mcp_provenance(source: &Value) -> Result<()> {
             "native geometry must survive MCP failure after successful native lint, but stop on cancellation"
         );
         requires_command(geometry, "cargo test --locked -p limo-cad-occt --features native-occt --tests -- --test-threads=1")?;
-        requires_command(geometry, "cargo test --locked -p limo-cad-native-engine --features native-occt --lib --test issue536_delete --test issue537 -- --test-threads=1")?;
+        requires_command(geometry, "cargo test --locked -p limo-cad-native-engine --features native-occt --lib --test cross_kernel --test issue536_delete --test issue537 -- --test-threads=1")?;
         ensure!(
             geometry["env"]["CARGO_TARGET_DIR"].as_str()
                 == Some("${{ github.workspace }}/mcp-server/target"),
             "reuse the native ABI build target"
         );
+        let (limo_index, limo) = named_step(job, "Limo kernel topology regressions")?;
+        ensure!(
+            limo["if"].as_str() == Some("${{ !cancelled() && inputs.platform == 'linux' && matrix.shard == 'core' && steps.native-lint.outcome == 'success' }}")
+                && limo["env"]["LIMO_CAD_KERNEL"].as_str() == Some("limo")
+                && limo["env"]["CARGO_TARGET_DIR"] == geometry["env"]["CARGO_TARGET_DIR"]
+                && limo["continue-on-error"].is_null(),
+            "Limo topology must run in Linux core using the existing native build target"
+        );
+        requires_command(limo, "cargo test --locked -p limo-cad-native-engine --features native-occt --test issue536_delete --test issue537 -- --test-threads=1")?;
         let (_, workshop) = named_step(job, "MCP bench and complete feature workshop")?;
         ensure!(
             workshop["if"].as_str() == Some("matrix.shard == 'core'"),
@@ -957,7 +982,10 @@ fn check_mcp_provenance(source: &Value) -> Result<()> {
             "missing demo input must fail"
         );
         ensure!(
-            lint_index < test_index && test_index < geometry_index && geometry_index < upload_index,
+            lint_index < test_index
+                && test_index < geometry_index
+                && geometry_index < limo_index
+                && limo_index < upload_index,
             "native lint and acceptance must finish before uploading a demo"
         );
     }
@@ -1604,7 +1632,7 @@ fn mcp_provenance_rejects_missing_shards_bypassed_geometry_and_stale_inputs() {
     let run = missing_native_host_unit_tests["jobs"]["mcp-windows"]["steps"][geometry_index]["run"]
         .as_str()
         .unwrap()
-        .replace("--lib --test issue536_delete", "--test issue536_delete");
+        .replace("--lib --test cross_kernel", "--test cross_kernel");
     missing_native_host_unit_tests["jobs"]["mcp-windows"]["steps"][geometry_index]["run"] =
         Value::String(run);
     assert!(check_mcp_provenance(&missing_native_host_unit_tests).is_err());

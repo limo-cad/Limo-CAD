@@ -72,6 +72,14 @@ fn rename_cam_references(cam: &mut CamDocumentDto, old: &str, new: &str) {
                 | CamOperationDto::Pocket2d { chain_ref, .. } => {
                     rename_chain(chain_ref, old, new);
                 }
+                CamOperationDto::Plunge2d {
+                    chain_ref, islands, ..
+                } => {
+                    rename_chain(chain_ref, old, new);
+                    for island in islands {
+                        rename_chain(&mut island.chain_ref, old, new);
+                    }
+                }
                 CamOperationDto::Chamfer2d {
                     chain_ref,
                     additional_chains,

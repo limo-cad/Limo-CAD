@@ -6,15 +6,33 @@ const CURRENT: &str = "/native/ui/geometry_chain";
 pub(super) fn prefix(index: usize) -> String {
     format!("{PREFIX}chains/{index}")
 }
+fn additional(record: &Value) -> &Value {
+    if record["kind"] == "plunge2d" {
+        &record["islands"]
+    } else {
+        &record["additional_chains"]
+    }
+}
 pub(super) fn chain(record: &Value, index: usize) -> Option<Value> {
     if index == 0 {
         Some(record.clone())
     } else {
-        record["additional_chains"].get(index - 1).cloned()
+        additional(record).get(index - 1).cloned()
+    }
+}
+fn new_loop(record: &Value) -> Value {
+    if record["kind"] == "plunge2d" {
+        json!({"outline": [], "chain_ref": null})
+    } else {
+        json!({
+            "path": [], "closed": true, "chain_ref": null, "modeled_chamfer": null,
+            "top_z": record["top_z"], "chamfer_width": record["chamfer_width"],
+            "wall_side": record["wall_side"]
+        })
     }
 }
 fn chain_count(record: &Value) -> usize {
-    1 + record["additional_chains"].as_array().map_or(0, Vec::len)
+    1 + additional(record).as_array().map_or(0, Vec::len)
 }
 pub(super) fn active(draft: &Draft) -> Option<usize> {
     let index = form::text(draft, CURRENT)
@@ -58,10 +76,15 @@ pub(super) fn extend(
     cam: &CamDocumentDto,
     context: &Context,
 ) -> Result<(), String> {
+    let plunge = draft.record["kind"] == "plunge2d";
     form::push(
         draft,
         COUNT,
-        "Chamfer chain count",
+        if plunge {
+            "Loop count including islands"
+        } else {
+            "Chamfer chain count"
+        },
         InputKind::Integer,
         json!(chain_count(&draft.record)),
         cam.units,
@@ -70,7 +93,11 @@ pub(super) fn extend(
     form::push(
         draft,
         CURRENT,
-        "Chamfer chain number",
+        if plunge {
+            "Loop 1 is the outer wall. Others are islands."
+        } else {
+            "Chamfer chain number"
+        },
         InputKind::Integer,
         json!(1),
         cam.units,
@@ -85,10 +112,7 @@ pub(super) fn extend_active(
 ) -> Result<(), String> {
     let index = active(draft).ok_or("Choose an available chain number")?;
     let prefix = prefix(index);
-    let stored = chain(&draft.record, index).unwrap_or_else(|| json!({
-        "path":[],"closed":true,"chain_ref":null,"modeled_chamfer":null,
-        "top_z":draft.record["top_z"],"chamfer_width":draft.record["chamfer_width"],"wall_side":draft.record["wall_side"]
-    }));
+    let stored = chain(&draft.record, index).unwrap_or_else(|| new_loop(&draft.record));
     if !draft
         .fields
         .iter()
@@ -323,7 +347,10 @@ pub(super) fn changed(
 
 pub(super) fn visible(draft: &Draft, path: &str) -> bool {
     if path == COUNT || path == CURRENT {
-        return draft.record["kind"] == "chamfer2d";
+        return matches!(
+            draft.record["kind"].as_str(),
+            Some("chamfer2d" | "plunge2d")
+        );
     }
     let Some(index) = active(draft) else {
         return false;
@@ -347,7 +374,7 @@ pub(super) fn visible(draft: &Draft, path: &str) -> bool {
     let modeled = form::text(draft, &format!("{prefix}/modeled")).is_ok_and(|s| s == "true");
     match suffix {
         "source" => true,
-        "closed" => source == "manual" && draft.record["kind"] != "pocket2d",
+        "closed" => source == "manual" && !is_pocket(&draft.record),
         "mode" | "key_count" | "reversed" => source != "manual",
         "modeled" => source == "model",
         "additional_width" => modeled,
@@ -377,9 +404,13 @@ pub(super) fn apply(
     context: &Context,
 ) -> Result<(), String> {
     let count = count(draft, COUNT, 64)?;
-    if count == 0 || (record["kind"] != "chamfer2d" && count != 1) {
+    if count == 0
+        || (!matches!(record["kind"].as_str(), Some("chamfer2d" | "plunge2d")) && count != 1)
+    {
         return Err("Choose a valid chain count".into());
     }
+    let pocket = is_pocket(record);
+    let path_key = if pocket { "outline" } else { "path" };
     let mut result = Vec::with_capacity(count);
     for index in 0..count {
         let prefix = prefix(index);
@@ -390,8 +421,7 @@ pub(super) fn apply(
                 continue;
             }
         }
-        let mut next=original.clone().unwrap_or_else(||json!({"path":[],"closed":true,"chain_ref":null,"modeled_chamfer":null,
-            "top_z":record["top_z"],"chamfer_width":record["chamfer_width"],"wall_side":record["wall_side"]}));
+        let mut next = original.unwrap_or_else(|| new_loop(record));
         let source = source(draft, &prefix);
         let modeled = record["kind"] == "chamfer2d"
             && form::text(draft, &format!("{prefix}/modeled"))? == "true";
@@ -402,16 +432,9 @@ pub(super) fn apply(
                 path_points(&next),
                 units,
             )?;
-            let key = if record["kind"] == "pocket2d" {
-                "outline"
-            } else {
-                "path"
-            };
-            next[key] = serde_json::to_value(points).map_err(|e| e.to_string())?;
-            next["closed"] = json!(
-                record["kind"] == "pocket2d"
-                    || form::text(draft, &format!("{prefix}/closed"))? == "true"
-            );
+            next[path_key] = serde_json::to_value(points).map_err(|e| e.to_string())?;
+            next["closed"] =
+                json!(pocket || form::text(draft, &format!("{prefix}/closed"))? == "true");
             next["chain_ref"] = Value::Null;
         } else {
             let chain_source = match source.as_str() {
@@ -458,10 +481,10 @@ pub(super) fn apply(
                 .iter()
                 .map(|point| project(*point, &context.setup))
                 .collect::<Vec<_>>();
-            if record["kind"] == "pocket2d" && !resolved.closed {
+            if pocket && !resolved.closed {
                 return Err("A pocket needs a closed boundary".into());
             }
-            if (record["kind"] == "pocket2d" || (record["kind"] == "chamfer2d" && !modeled))
+            if (pocket || (record["kind"] == "chamfer2d" && !modeled))
                 && projected.iter().any(|point| {
                     (point[2] - projected[0][2]).abs() > limo_cad_core::edge_chain::JOIN_TOLERANCE
                 })
@@ -496,15 +519,20 @@ pub(super) fn apply(
                     serde_json::to_value(geometry.wall_side).map_err(|e| e.to_string())?;
                 next["modeled_chamfer"] = json!({"additional_width":allowance});
             } else {
-                let key = if record["kind"] == "pocket2d" {
-                    "outline"
-                } else {
-                    "path"
-                };
-                next[key] = json!(projected
+                let mut points = projected
                     .into_iter()
                     .map(|p| Point2Dto::new(p[0], p[1]))
-                    .collect::<Vec<_>>());
+                    .collect::<Vec<_>>();
+                if record["kind"] == "plunge2d" && index > 0 {
+                    limo_cad_sketch::enclose_circular_island(
+                        &context.scene,
+                        &context.sketches,
+                        context.setup.wcs,
+                        &reference,
+                        &mut points,
+                    );
+                }
+                next[path_key] = json!(points);
                 next["closed"] = json!(resolved.closed);
             }
             next["chain_ref"] = serde_json::to_value(reference).map_err(|e| e.to_string())?;
@@ -547,6 +575,13 @@ pub(super) fn apply(
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?;
         record["additional_chains"] = serde_json::to_value(chains).map_err(|e| e.to_string())?;
+    } else if record["kind"] == "plunge2d" {
+        let islands = result
+            .into_iter()
+            .map(serde_json::from_value::<limo_cad_cam::CamPocketIslandDto>)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?;
+        record["islands"] = serde_json::to_value(islands).map_err(|e| e.to_string())?;
     }
     Ok(())
 }

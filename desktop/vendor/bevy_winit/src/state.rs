@@ -781,8 +781,7 @@ impl WinitAppRunnerState {
 
         if let Some(app_exit) = self.app.should_exit() {
             self.app_exit = Some(app_exit);
-
-            event_loop.exit();
+            request_event_loop_exit(event_loop);
         }
     }
 
@@ -1072,6 +1071,14 @@ impl WinitAppRunnerState {
     }
 }
 
+fn request_event_loop_exit(event_loop: &ActiveEventLoop) {
+    // Winit on Windows can enter its OS wait after about_to_wait requests
+    // exit. Skip that final wait so it can observe the exit immediately.
+    #[cfg(target_os = "windows")]
+    event_loop.set_control_flow(ControlFlow::Poll);
+    event_loop.exit();
+}
+
 /// The default [`App::runner`] for the [`WinitPlugin`](crate::WinitPlugin) plugin.
 ///
 /// Overriding the app's [runner](bevy_app::App::runner) while using `WinitPlugin` will bypass the
@@ -1162,6 +1169,58 @@ mod tests {
     use bevy_app::Update;
 
     use super::*;
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn exit_during_about_to_wait_needs_no_further_message() {
+        use std::{sync::mpsc, thread, time::Duration};
+        use winit::platform::windows::EventLoopBuilderExtWindows;
+
+        struct ExitAfterIdle(u8);
+
+        impl ApplicationHandler<()> for ExitAfterIdle {
+            fn resumed(&mut self, _: &ActiveEventLoop) {}
+
+            fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, _: WindowEvent) {}
+
+            fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+                if self.0 < 5 {
+                    // Let startup messages drain before testing an idle wait.
+                    self.0 += 1;
+                    event_loop.set_control_flow(ControlFlow::WaitUntil(
+                        Instant::now() + Duration::from_millis(20),
+                    ));
+                    return;
+                }
+
+                event_loop.set_control_flow(ControlFlow::Wait);
+                request_event_loop_exit(event_loop);
+            }
+        }
+
+        let event_loop = EventLoop::<()>::with_user_event()
+            .with_any_thread(true)
+            .build()
+            .unwrap();
+        let proxy = event_loop.create_proxy();
+        let (finished, completion) = mpsc::channel();
+        let watchdog = thread::spawn(move || {
+            if completion.recv_timeout(Duration::from_secs(5)).is_ok() {
+                return false;
+            }
+            // Rescue a regression so this test does not hang the suite.
+            let _ = proxy.send_event(());
+            true
+        });
+
+        let result = event_loop.run_app(&mut ExitAfterIdle(0));
+        let _ = finished.send(());
+        assert!(
+            !watchdog.join().unwrap(),
+            "Exit waited for the watchdog message"
+        );
+        result.unwrap();
+    }
 
     #[test]
     fn exit_keeps_retired_windows_on_main_thread_until_render_resources_finish() {

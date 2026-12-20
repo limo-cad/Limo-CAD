@@ -2102,6 +2102,14 @@
               "payload": "pocket2d"
             },
             {
+              "id": "camPlunge",
+              "labelKey": "ribbon.cam.plunge",
+              "icon": "camPocket",
+              "enabled": true,
+              "action": "camAddOperation",
+              "payload": "plunge2d"
+            },
+            {
               "id": "camChamfer",
               "labelKey": "ribbon.cam.chamfer",
               "icon": "camChamfer",

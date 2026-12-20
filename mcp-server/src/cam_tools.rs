@@ -74,7 +74,7 @@ pub fn specs() -> Vec<ToolSpec> {
             "Return the complete machining document, including tools, setups, machine/post settings, generation stamps and associative height/linking intent. Preserve these fields when editing with cam_set_document.",
             "cam_document", Payload::Empty, empty_schema()),
         ToolSpec::direct("cam_set_document", "Write CAM document",
-            "Replace the whole machining document after validation, not a partial patch. Start from cam_get_document and preserve unedited fields. Supports face, adaptive3d (High Speed Roughing), flat3d (Flat finishing), contour2d, pocket2d, chamfer2d, drill and thread operations; tools and setups are never auto-created. Geometry/tool compatibility and generation freshness remain engine-owned.",
+            "Replace the whole machining document after validation, not a partial patch. Start from cam_get_document and preserve unedited fields. Supports face, adaptive3d (High Speed Roughing), flat3d (Flat finishing), contour2d, pocket2d, plunge2d (Plunge milling with an outline, islands, step_down, step_over, radial_stock_to_leave and axial_stock_to_leave), chamfer2d, drill and thread operations. Tools and setups are never auto-created. Geometry/tool compatibility and generation freshness remain engine-owned.",
             "cam_set_document", Payload::Object, document_schema()),
         ToolSpec::direct("cam_toolpath_statuses", "Inspect CAM toolpath safety",
             "Compare saved generation signatures against current CAD, setup, tool and operation dependencies. Returns current, never_generated, stale or invalid with actionable reasons.",

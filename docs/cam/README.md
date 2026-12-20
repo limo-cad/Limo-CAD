@@ -11,6 +11,7 @@ generation or simulation does not establish machine safety.
 | [Posts and private profiles](../CAM_POSTS.md) | Library tool calls, controller formats and private user storage |
 | [Central tool-library storage](../CAM_TOOL_LIBRARY.md) | Settings, location changes, project isolation and save safeguards |
 | [High Speed Roughing](../CAM_ADAPTIVE.md) | Controls, heights, engagement equations and limits |
+| [Plunge milling](../CAM_PLUNGE.md) | Vertical pocket roughing, island selection, spacing and stock allowances |
 | [Linking and browser order](../CAM_LINKING.md) | Leads, ramps, drag ordering and clearance proofs |
 | [Generation dependencies](../CAM_GENERATION_DEPENDENCIES.md) | Reordering, consumed stock evidence and freshness checks |
 | [Shared chains and chamfer](../CAM_EDGE_CHAINS.md) | Automatic/manual chains, multiple boundaries and chamfer geometry |

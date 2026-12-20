@@ -75,6 +75,27 @@ pub(crate) enum CutterSurface {
     Top,
 }
 
+impl CamToolDto {
+    /// The land cuts the pocket floor. The full shank-side radius still
+    /// controls clearance to a wall, including on radiused or beveled tools.
+    pub fn plunge_flat_radius(&self) -> Result<f64, String> {
+        if !self.center_cutting
+            || !matches!(
+                self.kind,
+                CamToolKind::FlatEndMill | CamToolKind::BullNoseEndMill
+            )
+        {
+            return Err(
+                "Plunge milling requires a center-cutting flat or bull-nose end mill".into(),
+            );
+        }
+        CutterProfile::new(self.into())?
+            .radius_at_height(0.)
+            .filter(|r| *r > 1e-9)
+            .ok_or_else(|| "Plunge milling requires a nonzero flat cutting width".into())
+    }
+}
+
 impl CutterProfile {
     pub fn new(g: CamCutterGeometryDto) -> Result<Self, String> {
         if [g.diameter, g.flute_length, g.overall_length]

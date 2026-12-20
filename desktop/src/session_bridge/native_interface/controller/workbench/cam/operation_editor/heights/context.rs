@@ -171,6 +171,7 @@ impl Context {
         let has_selection = match operation {
             CamOperationDto::Contour2d { chain_ref, .. }
             | CamOperationDto::Pocket2d { chain_ref, .. }
+            | CamOperationDto::Plunge2d { chain_ref, .. }
             | CamOperationDto::Chamfer2d { chain_ref, .. } => {
                 chain_ref.as_ref().is_some_and(|r| !r.keys.is_empty())
             }
@@ -342,6 +343,7 @@ fn selection_level(
     let reference = match operation {
         CamOperationDto::Contour2d { chain_ref, .. }
         | CamOperationDto::Pocket2d { chain_ref, .. }
+        | CamOperationDto::Plunge2d { chain_ref, .. }
         | CamOperationDto::Chamfer2d { chain_ref, .. } => chain_ref.as_ref(),
         _ => None,
     }

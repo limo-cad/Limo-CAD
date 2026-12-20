@@ -248,6 +248,12 @@
     "scrollDown": "更多设置",
     "gpuStockRemovalDescription": "CAM 仿真回放时，在 GPU 上紧随刀具去除余料。CPU 仿真仍负责测量和校验剩余余料。",
     "gpuStockRemoval": "GPU 去除余料",
+    "kernel": "建模内核",
+    "kernelOcct": "Open CASCADE",
+    "kernelLimo": "Limo（实验性）",
+    "kernelDescription": "Limo 是 Limo CAD 自研的内核，仍处于实验阶段：部分操作暂不支持，使用时会给出提示。更改将在下次启动 Limo CAD 时生效。",
+    "kernelRunning": "当前运行：{kernel}。",
+    "kernelRunningEnvironment": "当前运行：{kernel}，本次由环境变量 LIMO_CAD_KERNEL 指定。",
     "title": "设置",
     "theme": "外观",
     "system": "系统",
@@ -436,6 +442,7 @@
       "flat": "平面",
       "contour": "2D 轮廓",
       "pocket": "2D 型腔",
+      "plunge": "插铣",
       "chamfer": "2D 倒角",
       "drill": "钻孔",
       "thread": "铣螺纹",
@@ -1045,6 +1052,12 @@
     }
   },
   "cam": {
+    "plunge": {
+      "loopCount": "轮廓总数（含岛屿）",
+      "loopNumber": "轮廓 1 为外壁，其余为岛屿",
+      "radialStock": "径向余量",
+      "axialStock": "轴向余量"
+    },
     "workspace": {
       "operationFallback": "工序 {id}",
       "preparingCamMoves": "正在准备 CAM 移动…",

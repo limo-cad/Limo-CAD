@@ -2830,6 +2830,28 @@ impl SketchManager {
         let scene = self.solids.scene();
         let sketches = self.finished_sketches();
         let setup_snapshot = setup.clone();
+        let resolve_boundary = |name: &str, reference: &limo_cad_cam::CamChainRefDto| {
+            let (points, closed) = resolve_cam_chain(
+                reference.source,
+                &reference.keys,
+                reference.reversed,
+                &setup_snapshot,
+                scene,
+                &sketches,
+                true,
+            )
+            .map_err(|message| {
+                SessionError::Solid(format!(
+                    "Cannot regenerate operation '{name}': {message} Reselect its geometry."
+                ))
+            })?;
+            if !closed {
+                return Err(SessionError::Solid(format!(
+                    "Cannot regenerate operation '{name}': its referenced entities no longer form a closed loop. Reselect its geometry."
+                )));
+            }
+            Ok(points)
+        };
         for operation in &mut setup.operations {
             if !operation.enabled() || only_operation.is_some_and(|id| operation.id() != id) {
                 continue;
@@ -2865,26 +2887,33 @@ impl SketchManager {
                     chain_ref: Some(reference),
                     ..
                 } => {
-                    let (resolved, closed) = resolve_cam_chain(
-                        reference.source,
-                        &reference.keys,
-                        reference.reversed,
-                        &setup_snapshot,
-                        scene,
-                        &sketches,
-                        true,
-                    )
-                    .map_err(|message| {
-                        SessionError::Solid(format!(
-                            "Cannot regenerate operation '{name}': {message} Reselect its geometry."
-                        ))
-                    })?;
-                    if !closed {
-                        return Err(SessionError::Solid(format!(
-                            "Cannot regenerate operation '{name}': its referenced entities no longer form a closed loop. Reselect its geometry."
-                        )));
+                    *outline = resolve_boundary(name, reference)?;
+                }
+                CamOperationDto::Plunge2d {
+                    name,
+                    outline,
+                    chain_ref,
+                    islands,
+                    ..
+                } => {
+                    if let Some(reference) = chain_ref {
+                        *outline = resolve_boundary(name, reference)?;
                     }
-                    *outline = resolved;
+                    for (index, island) in islands.iter_mut().enumerate() {
+                        if let Some(reference) = &island.chain_ref {
+                            island.outline = resolve_boundary(
+                                &format!("{name}, island {}", index + 1),
+                                reference,
+                            )?;
+                            crate::enclose_circular_island(
+                                scene,
+                                &sketches,
+                                setup_snapshot.wcs,
+                                reference,
+                                &mut island.outline,
+                            );
+                        }
+                    }
                 }
                 CamOperationDto::Chamfer2d { .. } => {
                     let name = operation.name().to_owned();
@@ -4139,6 +4168,24 @@ impl SketchManager {
         &mut self,
         request: DeleteFeatureRequest,
     ) -> Result<RecomputePlanDto, SessionError> {
+        self.prepare_delete(request, false)
+    }
+
+    /// As [`SketchManager::prepare_delete_feature`], on a kernel whose face
+    /// and edge names stay with what they name through edits of the history
+    /// before them.
+    pub fn prepare_delete_feature_with_stable_names(
+        &mut self,
+        request: DeleteFeatureRequest,
+    ) -> Result<RecomputePlanDto, SessionError> {
+        self.prepare_delete(request, true)
+    }
+
+    fn prepare_delete(
+        &mut self,
+        request: DeleteFeatureRequest,
+        names_survive: bool,
+    ) -> Result<RecomputePlanDto, SessionError> {
         self.ensure_no_active_sketch("deleting a history feature")?;
         if self.finished.iter().any(|finished| {
             finished
@@ -4184,10 +4231,17 @@ impl SketchManager {
             .into_iter()
             .filter(|item| item.feature_id != request.feature_id)
             .collect::<Vec<_>>();
-        let plan = self
-            .solids
-            .prepare_delete_feature(request.feature_id, &catalog, &active)
-            .map_err(|error| SessionError::Solid(error.to_string()))?;
+        let plan = if names_survive {
+            self.solids.prepare_delete_feature_with_stable_names(
+                request.feature_id,
+                &catalog,
+                &active,
+            )
+        } else {
+            self.solids
+                .prepare_delete_feature(request.feature_id, &catalog, &active)
+        }
+        .map_err(|error| SessionError::Solid(error.to_string()))?;
         self.pending_joint_body_deletion = Some((
             plan.transaction_id,
             self.solids
@@ -4388,6 +4442,13 @@ impl SketchManager {
             }
         }
         queries
+    }
+
+    /// Take down what the kernel made of the edges and faces the features
+    /// it has just replayed were given: see
+    /// [`limo_cad_solid::SolidDocument::note_feature_keys`].
+    pub fn note_feature_keys(&mut self, found: &[limo_cad_solid::FeatureKeysDto]) {
+        self.solids.note_feature_keys(found);
     }
 
     /// Internal native-host commit: the set must come from the same kernel
@@ -6415,6 +6476,7 @@ fn cam_selection_reference_z(
     let reference = match operation {
         CamOperationDto::Contour2d { chain_ref, .. }
         | CamOperationDto::Pocket2d { chain_ref, .. }
+        | CamOperationDto::Plunge2d { chain_ref, .. }
         | CamOperationDto::Chamfer2d { chain_ref, .. } => chain_ref.as_ref(),
         _ => None,
     }
@@ -6526,6 +6588,14 @@ fn cam_apply_resolved_heights(
             ..
         }
         | CamOperationDto::Pocket2d {
+            top_z,
+            bottom_z,
+            feed_height_z,
+            retract_z,
+            clearance_z,
+            ..
+        }
+        | CamOperationDto::Plunge2d {
             top_z,
             bottom_z,
             feed_height_z,

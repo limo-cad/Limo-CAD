@@ -1256,6 +1256,17 @@
       ]
     },
     {
+      "id": "cam_plunge2d",
+      "state": "pending",
+      "entry_points": [
+        {
+          "workspace": "cam",
+          "control": "camPlunge",
+          "label_key": "ribbon.cam.plunge"
+        }
+      ]
+    },
+    {
       "id": "cam_chamfer2d",
       "state": "pending",
       "entry_points": [

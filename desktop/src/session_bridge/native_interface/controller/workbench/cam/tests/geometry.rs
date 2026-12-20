@@ -31,6 +31,11 @@ pub(super) fn cam(kind: &str) -> CamDocumentDto {
         cam.tools[0].point_angle_degrees = Some(90.);
         record["additional_chains"] = json!([]);
     }
+    if kind == "plunge2d" {
+        record["islands"] = json!([]);
+        record["radial_stock_to_leave"] = json!(0.2);
+        record["axial_stock_to_leave"] = json!(0.2);
+    }
     cam.setups[0].operations[0] = serde_json::from_value(record).unwrap();
     cam.validate_for_editing().unwrap();
     cam
@@ -43,6 +48,38 @@ pub(super) fn draft(cam: &CamDocumentDto) -> Draft {
 pub(super) fn edit(draft: &mut Draft, cam: &CamDocumentDto, path: &str, value: &str) {
     set(draft, path, value);
     operation_editor::changed(draft, cam, path).unwrap();
+}
+
+#[test]
+fn native_cam_plunge_labels_follow_locale_and_units_without_changing_geometry() {
+    use crate::app_preferences::locale::SUPPORTED;
+    let mut cam = cam("plunge2d");
+    cam.units = CamUnits::Inches;
+    let draft = draft(&cam);
+    let mut world = World::new();
+    let mut labels = std::collections::HashSet::new();
+    for locale in SUPPORTED {
+        localization::set_locale(&mut world, locale);
+        let title = localization::translate(&world, "ribbon.cam.plunge");
+        assert!(!title.trim().is_empty() && title != "ribbon.cam.plunge");
+        assert!(labels.insert(title.to_owned()));
+        for path in [
+            "/native/geometry/chain_count",
+            "/native/ui/geometry_chain",
+            "/radial_stock_to_leave",
+            "/axial_stock_to_leave",
+        ] {
+            let field = draft.fields.iter().find(|f| f.path == path).unwrap();
+            let label = form::label(&world, &draft, field, cam.units);
+            assert!(!label.trim().is_empty() && !label.starts_with("cam.plunge."));
+            assert_eq!(label.ends_with(" (in)"), path.ends_with("stock_to_leave"));
+            assert!(
+                labels.insert(label.into_owned()),
+                "{path} missing translation"
+            );
+        }
+    }
+    assert_eq!(draft.edited(&cam).unwrap(), cam);
 }
 
 #[test]
@@ -232,6 +269,7 @@ fn native_cam_each_toolpath_type_can_be_created_only_with_explicit_geometry() {
         "face",
         "contour2d",
         "pocket2d",
+        "plunge2d",
         "chamfer2d",
         "drill",
         "thread",
@@ -266,7 +304,7 @@ fn native_cam_each_toolpath_type_can_be_created_only_with_explicit_geometry() {
                 "{kind} must not guess geometry"
             );
         }
-        if matches!(kind, "contour2d" | "pocket2d" | "chamfer2d") {
+        if matches!(kind, "contour2d" | "pocket2d" | "plunge2d" | "chamfer2d") {
             edit(
                 &mut draft,
                 &cam,
