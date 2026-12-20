@@ -6,7 +6,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 
 mod draft;
 mod mass;
-pub(crate) use mass::{trial_limit, MassReading, TrialLimit};
+pub(crate) use mass::{trial_limit, TrialLimit};
 mod panel;
 pub(crate) mod preferences;
 pub(super) mod received;
@@ -81,30 +81,6 @@ pub(super) fn comparing(world: &World) -> bool {
     world
         .get_resource::<State>()
         .is_some_and(|state| state.visible && state.comparison.is_some())
-}
-
-pub(super) fn compare_pick(
-    world: &mut World,
-    receipt: &workspace::DocumentReceipt,
-    body: u64,
-) -> Result<Value, String> {
-    let state = world
-        .get_resource::<State>()
-        .ok_or("Select a body in Browser")?;
-    let key = Key {
-        owner: receipt.owner.clone(),
-        revision: receipt.revision,
-        body,
-    };
-    if !state.visible
-        || state.key.as_ref() != Some(&key)
-        || selected(world) != Some(body)
-        || comparing(world)
-        || state.reading.is_some()
-    {
-        return Err("Pick one solid body in Browser and ask again".into());
-    }
-    mass::start(world, key, state.generation)
 }
 
 pub(super) fn comparison_sidebar(world: &World, width: f32) -> bool {

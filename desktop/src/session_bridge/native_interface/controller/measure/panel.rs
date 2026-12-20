@@ -1,46 +1,5 @@
 use super::*;
 
-fn guide(state: &State) -> &'static str {
-    if state.target.is_some() {
-        "measure_target"
-    } else if state.turn.is_some()
-        || state.filter == "rim" && state.fit.is_none() && state.selections.len() != 1
-    {
-        "measure_turn"
-    } else if state.gate.as_ref().is_some_and(gate::Gate::tilted) {
-        "measure_tilt"
-    } else if state.gate.as_ref().is_some_and(gate::Gate::inside) {
-        "measure_inside"
-    } else if gate::size(state).is_some() {
-        "measure_gate"
-    } else if cam::foot::bore::active(state) {
-        "measure_bore_move"
-    } else if cam::foot::active(state) {
-        "measure_foot"
-    } else if state.cam.is_some() && cam::eligible(state) {
-        "measure_lift"
-    } else if let Some(study) = &state.fit {
-        study.guide()
-    } else if fit::pair_candidate(state) {
-        "measure_two_pins"
-    } else if state.rim.is_some()
-        && state
-            .selections
-            .first()
-            .is_some_and(|s| matches!(s.target, MeasurementTarget::Face { .. }))
-    {
-        "measure_wall"
-    } else if fit::diameter(state).is_some() {
-        "measure_rim"
-    } else if state.planes.is_some() || state.filter == "face" {
-        "measure_planes"
-    } else if state.selections.len() == 2 {
-        "measure_delta"
-    } else {
-        "measure_precision"
-    }
-}
-
 pub(super) fn panel_width(width: f32) -> f32 {
     // In a scaled window the Browser already takes up 240 logical pixels.
     // Leave the centre and both sides of a centred hole available for picking.

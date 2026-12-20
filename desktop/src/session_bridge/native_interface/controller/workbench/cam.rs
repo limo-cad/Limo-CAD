@@ -288,23 +288,6 @@ impl Draft {
     }
 }
 
-/// Look up the kind in the same displayed snapshot as the CAM row.
-/// No engine snapshot or simulation is requested by Help.
-pub(crate) fn guide(world: &World, id: u64) -> Option<&'static str> {
-    use CamOperationDto::*;
-    Some(match operation(&world.get_resource::<Editor>()?.cam, id)? {
-        Face { .. } => "cam_face",
-        Adaptive3d { .. } => "cam_adaptive3d",
-        Flat3d { .. } => "cam_flat3d",
-        Contour2d { .. } => "cam_contour2d",
-        Pocket2d { .. } => "cam_pocket2d",
-        Plunge2d { .. } => "cam_toolpaths",
-        Chamfer2d { .. } => "cam_chamfer2d",
-        Thread { .. } => "cam_thread",
-        Drill { .. } => "cam_drill",
-    })
-}
-
 fn operation(cam: &CamDocumentDto, id: u64) -> Option<&CamOperationDto> {
     cam.setups
         .iter()
@@ -1229,20 +1212,6 @@ pub(super) fn ribbon(
 
 use creation::Blank;
 
-#[derive(Clone, Copy, PartialEq)]
-pub(crate) enum CamQuestion {
-    New(Blank),
-    Tool(tool::ToolTrial),
-    Setup {
-        id: u64,
-        stock: bool,
-        dirty: bool,
-        saved: [f64; 3],
-        part_point: [f64; 3],
-        stock_point: [f64; 3],
-    },
-}
-
 pub(super) fn creating_tool(world: &World) -> bool {
     world
         .get_resource::<Editor>()
@@ -1255,27 +1224,6 @@ pub(super) fn creating_setup(world: &World) -> bool {
         .get_resource::<Editor>()
         .and_then(|e| e.draft.as_ref())
         .is_some_and(|d| d.selection == Selection::Setup(0))
-}
-
-pub(crate) fn cam_question(
-    world: &World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<CamQuestion> {
-    if super::workspace(world) != Workspace::Cam {
-        return None;
-    }
-    let editor = world.get_resource::<Editor>()?;
-    ensure_current(editor, owner, revision).ok()?;
-    let draft = editor.draft.as_ref()?;
-    match draft.selection {
-        Selection::Setup(0) => creation::blank(draft, draft.creation.as_ref()?, &editor.cam)
-            .ok()
-            .map(CamQuestion::New),
-        Selection::Setup(_) => setup::compare(draft, &editor.cam),
-        Selection::Tool(0) => tool::trial(world, editor).map(CamQuestion::Tool),
-        _ => None,
-    }
 }
 
 fn stock_summary(

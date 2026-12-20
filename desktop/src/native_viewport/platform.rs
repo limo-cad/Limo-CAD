@@ -413,7 +413,6 @@ struct BodyMeshCache {
 }
 
 struct BodyEdgeMetadata {
-    local_aabb: Option<(Vec3, Vec3)>,
     local_bounds: Option<(Vec3, f32)>,
     sides: Vec<[Option<EdgeSideFace>; 2]>,
     face_boundaries: HashMap<u64, Arc<Vec<(Vec3, Vec3)>>>,
@@ -452,7 +451,6 @@ impl ModelEdgeCache {
                 (
                     body.id.0,
                     Arc::new(BodyEdgeMetadata {
-                        local_aabb,
                         local_bounds: local_aabb.map(|(min, max)| {
                             let half = (max - min) * 0.5;
                             (min + half, half.length().max(1.0e-5))
@@ -5156,10 +5154,6 @@ pub(crate) fn interface_camera_snapshot(world: &World) -> (String, ViewportCamer
         world.resource::<ModelResource>().session_id.clone(),
         world.resource::<CameraResource>().camera,
     )
-}
-
-pub(crate) fn interface_transient(world: &World) -> bool {
-    world.resource::<ModelResource>().transient_model
 }
 
 pub(crate) fn interface_model_revision(world: &World) -> u64 {

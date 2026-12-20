@@ -10,7 +10,6 @@ pub(super) mod post;
 pub(super) mod reach;
 #[path = "spacing.rs"]
 mod spacing;
-pub(crate) use spacing::pair_position;
 #[path = "swaps.rs"]
 pub(crate) mod swaps;
 
@@ -46,10 +45,6 @@ pub(super) fn diameter(state: &State) -> Option<f64> {
     }
     let d = state.report.as_ref()?.selections.first()?.radius? * 2.;
     (d > 0. && d.is_finite()).then_some(d)
-}
-
-pub(in super::super) fn hole_spacing(world: &World, picks: &[MeasurementSelection]) -> Option<f64> {
-    Some(spacing::inspect(world, picks).ok()?.spacing)
 }
 
 pub(super) fn arm(
@@ -386,35 +381,6 @@ pub(in super::super) fn example_pin(width: f64) -> f64 {
     }
 }
 
-/// Extreme pairs behind the current readout. A rule is only known
-/// after the designer supplies both limits and checks the trial.
-#[derive(Clone, Copy, PartialEq)]
-pub(crate) struct FitRange {
-    pub nominal_hole: f64,
-    pub tight: [f64; 3],
-    pub loose: [f64; 3],
-    pub limits: Option<[f64; 2]>,
-    pub misses: (bool, bool),
-    pub too_wide: bool,
-    pub hole_trial: bool,
-}
-
-impl FitRange {
-    /// The loose pair in Measure uses the smallest pin. For a coupon,
-    /// hold the largest pin fixed while changing only the opening.
-    pub(crate) fn coupon_rows(self, half_tolerance: bool) -> [[f64; 2]; 3] {
-        let center = self.nominal_hole;
-        [self.tight[0], center, self.loose[0]].map(|limit| {
-            let hole = if half_tolerance {
-                center + 0.5 * (limit - center)
-            } else {
-                limit
-            };
-            [hole, difference(hole, self.tight[1])]
-        })
-    }
-}
-
 /// Carry a checked size rule into a private rebuild. Each read uses the
 /// rebuilt wall, never a typed feature diameter or a reused edge ID.
 #[derive(Clone, Copy)]
@@ -484,7 +450,6 @@ pub(crate) struct PinSection {
     pub pin: f64,
     pub gap: f64,
     pub at_wall: bool,
-    pub blind: bool,
 }
 
 impl Study {
@@ -507,7 +472,7 @@ impl Study {
         if !self.revealed || self.rule.open || self.bench.open() || self.post.open {
             return None;
         }
-        let Target::One { path, .. } = self.target else {
+        let Target::One { .. } = self.target else {
             return None;
         };
         let gaps = self.gaps().ok()?;
@@ -516,7 +481,6 @@ impl Study {
             pin: gaps.nominal.pin,
             gap,
             at_wall: self.at_wall,
-            blind: matches!(path, Channel::Floor(_)),
         })
     }
 
@@ -530,38 +494,6 @@ impl Study {
             number(proposed.low),
             number(proposed.high)
         ))
-    }
-
-    pub(super) fn fit_range(&self) -> Option<FitRange> {
-        if !self.revealed || self.rule.depth || self.bench.open() || self.post.open {
-            return None;
-        }
-        let checked = if self.rule.hole.as_ref().is_some_and(|h| h.checked) {
-            Some(self.hole_check().ok()?.1)
-        } else if self.rule.hole.is_some() {
-            return None;
-        } else if self.rule.open {
-            if !self.rule.checked {
-                return None;
-            }
-            Some(Comparison::check(self).ok()?)
-        } else {
-            None
-        };
-        let baseline = self.gaps().ok()?;
-        let gaps = checked.as_ref().map_or(&baseline, |c| &c.proposed);
-        let values = |p: &Pair| [p.hole, p.pin, p.gap()];
-        Some(FitRange {
-            nominal_hole: gaps.nominal.hole,
-            tight: values(&gaps.small),
-            loose: values(&gaps.large),
-            limits: checked.as_ref().map(|c| [c.low, c.high]),
-            misses: checked.as_ref().map_or((false, false), Comparison::misses),
-            too_wide: checked
-                .as_ref()
-                .is_some_and(|c| c.spread > (c.high - c.low) * 0.5 + c.eps),
-            hole_trial: self.rule.hole.is_some(),
-        })
     }
 
     pub(super) fn trace_ready(&self) -> bool {
@@ -624,24 +556,6 @@ impl Study {
             || self.rule.hole.take().is_some()
             || std::mem::take(&mut self.rule.open)
             || self.bench.back()
-    }
-
-    pub(super) fn guide(&self) -> &'static str {
-        if self.post.open {
-            "measure_post"
-        } else if self.rule.depth {
-            "measure_depth"
-        } else if self.rule.open {
-            "measure_gap_rule"
-        } else if let Some(id) = self.bench.guide() {
-            id
-        } else if self.two() {
-            "measure_two_pins"
-        } else if self.fit_range().is_some_and(|r| r.tight[0] < r.loose[0]) {
-            "print_limit_coupon"
-        } else {
-            "measure_rim"
-        }
     }
 
     pub(super) fn title(&self) -> &'static str {
@@ -805,14 +719,6 @@ impl Gaps {
             },
         })
     }
-}
-
-/// Use the Pin gap calculation for a paper order. Only a proposed diameter
-/// is known here. Neither an open passage nor a physical fit is established.
-pub(in super::super) fn paper_gap(hole: f64, sizes: [f64; 3], tight: bool) -> Option<[f64; 3]> {
-    let gaps = Gaps::for_hole(hole, sizes.map(Some)).ok()?;
-    let pair = if tight { gaps.small } else { gaps.nominal };
-    Some([pair.hole, pair.pin, pair.gap()])
 }
 
 /// Use the same extreme-size pairs as Measure for a proposed hole.

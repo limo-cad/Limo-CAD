@@ -200,14 +200,6 @@ impl Trial {
     }
 }
 
-pub(in super::super::super) fn reading(study: &Study) -> Option<Reading> {
-    let b = &study.bench;
-    if b.page != Page::Ovals {
-        return None;
-    }
-    Some(b.oval.check(&study.gaps().ok()?).ok()?[b.oval.pair])
-}
-
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,

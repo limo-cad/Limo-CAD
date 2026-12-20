@@ -16,7 +16,6 @@ mod reading;
 mod rim;
 pub(super) use rim::Trace;
 mod whole;
-use reading::LastCut;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Field {

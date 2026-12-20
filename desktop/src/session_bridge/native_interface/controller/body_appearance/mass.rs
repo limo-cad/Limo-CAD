@@ -76,11 +76,7 @@ pub(crate) struct MassReading {
     estimates: [f64; 2],
 }
 
-impl MassReading {
-    pub(crate) fn margins(self) -> [String; 2] {
-        self.estimates.map(|value| difference(value, self.limit))
-    }
-}
+impl MassReading {}
 
 impl TrialLimit {
     pub(crate) fn compare(

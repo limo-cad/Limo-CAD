@@ -156,12 +156,6 @@ pub(in super::super) fn start(
     world.resource_mut::<State>().incoming = Some(report);
 }
 
-pub(in super::super) fn showing(world: &World) -> bool {
-    world
-        .get_resource::<State>()
-        .is_some_and(|s| s.visible && s.incoming.is_some())
-}
-
 pub(in super::super) fn checking(world: &World, owner: &DocumentContext, revision: u64) -> bool {
     world
         .get_resource::<State>()

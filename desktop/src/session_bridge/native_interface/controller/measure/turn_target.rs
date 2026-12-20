@@ -67,19 +67,6 @@ impl Comparison {
 }
 
 impl Target {
-    pub(super) fn for_arm(goal: ArmTarget, units: UnitSystem) -> Self {
-        Self {
-            moving: 1,
-            limits: goal
-                .limits_mm
-                .map(|v| (v / readout::scale(units).0).to_string()),
-            checked: true,
-            other_limits: None,
-            trial_mm: None,
-            prior_stop: None,
-        }
-    }
-
     fn bounds(limits: &[String; 2], units: UnitSystem) -> Option<[f64; 2]> {
         let length = |s: &str| {
             let value = s.trim().parse::<f64>().ok()? * readout::scale(units).0;
@@ -103,10 +90,6 @@ impl Target {
 
     pub(in super::super) fn trial_index(&self) -> Option<usize> {
         self.trial_mm.map(|_| self.moving)
-    }
-
-    pub(in super::super) fn checked(&self) -> bool {
-        self.checked
     }
 
     pub(in super::super) fn compare(&self, t: Turn, units: UnitSystem) -> Option<Comparison> {
