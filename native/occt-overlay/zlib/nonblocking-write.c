@@ -14,7 +14,9 @@ int main(int argc, char **argv) {
     unsigned char fill[4096] = {0};
     unsigned char *input = malloc(1024 * 1024);
     uint32_t random = 1;
-    assert(argc == 2 && input != NULL);
+    assert(argc == 3 && input != NULL);
+    assert(strcmp(ZLIB_VERSION, argv[2]) == 0);
+    assert(strcmp(zlibVersion(), argv[2]) == 0);
     for (size_t i = 0; i < 1024 * 1024; ++i) {
         random ^= random << 13;
         random ^= random >> 17;
@@ -33,14 +35,14 @@ int main(int argc, char **argv) {
     gzerror(stream, &error);
     assert(error == Z_ERRNO);
 
-    /* A retry with a small buffer must not write through the previous caller's
-       buffer. The unpatched source overflows here in both wb and wbT modes. */
+    /* The caller can release its input after gzwrite returns. AddressSanitizer
+       checks that a retry never uses this buffer again. */
+    free(input);
     gzclearerr(stream);
     assert(gzwrite(stream, "tail", 4) == 4);
     /* This is still a full non-blocking pipe, so final flushing must fail. */
     assert(gzclose(stream) == Z_ERRNO);
     close(fds[0]);
-    free(input);
     puts("non-blocking write retry passed");
     return 0;
 }

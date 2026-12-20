@@ -346,10 +346,15 @@ pub(crate) fn is_system_import(name: &str) -> bool {
         )
 }
 
+// MSVC builds of zlib 1.4 use libz.dll. Match the same DLL for import checks,
+// runtime assembly, licensing and vcpkg inventory lookup.
+const ZLIB: &str = "libz.dll";
+const ZLIB_CONSUMERS: &[&str] = &["freetype.dll", "libpng16.dll"];
+
 pub(crate) fn dependency_port(name: &str) -> Option<&'static str> {
     match name.to_ascii_lowercase().as_str() {
         "freetype.dll" => Some("freetype"),
-        "z.dll" => Some("zlib"),
+        ZLIB => Some("zlib"),
         "bz2.dll" => Some("bzip2"),
         "libpng16.dll" => Some("libpng"),
         "brotlidec.dll" | "brotlicommon.dll" => Some("brotli"),
@@ -382,6 +387,10 @@ pub(crate) fn verify_directory(directory: &Path) -> Result<()> {
         !images.is_empty(),
         "runtime directory contains no PE images"
     );
+    ensure!(
+        !images.contains_key("z.dll"),
+        "obsolete z.dll in Windows runtime. Rebuild the SDK and its consumers with {ZLIB}"
+    );
     let machine = images.values().next().unwrap().machine;
     for (name, image) in &images {
         ensure!(
@@ -398,14 +407,8 @@ pub(crate) fn verify_directory(directory: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Packaged images allowed to import zlib. The CVE-2026-85091 exception in
-/// .github/grype/exceptions.yaml records the 1.3.2#3 backport. Retain this
-/// additional restriction to consumers outside the affected gzip-write APIs.
-/// A new consumer, a gz* import, a runtime lookup of either name or a second
-/// static zlib copy fails the package until the review record is updated.
-const ZLIB: &str = "z.dll";
-const ZLIB_CONSUMERS: &[&str] = &["freetype.dll", "libpng16.dll"];
-
+/// Keep the reviewed FreeType/libpng import boundary even without a scanner
+/// exception. Check both normal and delay imports and flag embedded zlib copies.
 pub(crate) fn verify_zlib_consumers(directory: &Path) -> Result<()> {
     crate::package::ordinary_directory(directory)?;
     // GetProcAddress needs the name as a string; a static copy keeps zlib's banner.
@@ -429,8 +432,7 @@ pub(crate) fn verify_zlib_consumers(directory: &Path) -> Result<()> {
         if image.imports.iter().any(|import| import == ZLIB) {
             ensure!(
                 ZLIB_CONSUMERS.contains(&name.as_str()),
-                "{file} imports {ZLIB} but is not a reviewed zlib consumer; \
-                 reassess CVE-2026-85091 in docs/security/dependencies.md"
+                "{file} imports {ZLIB} but is not a reviewed zlib consumer"
             );
             for function in &functions {
                 ensure!(
@@ -439,15 +441,13 @@ pub(crate) fn verify_zlib_consumers(directory: &Path) -> Result<()> {
                 );
                 ensure!(
                     !function.starts_with("gz"),
-                    "{file} imports {function} from {ZLIB}; the CVE-2026-85091 \
-                     exception covers only inflate/deflate consumers"
+                    "{file} imports {function} from {ZLIB}. Packaged consumers must avoid gzip APIs"
                 );
             }
         }
         if let Some(found) = embedded.find(&bytes) {
             bail!(
-                "{file} embeds {:?}; zlib's gzip printf API or a second zlib copy \
-                 is outside the CVE-2026-85091 exception",
+                "{file} embeds {:?}. Check for gzip API lookups or a second zlib copy",
                 String::from_utf8_lossy(found.as_bytes())
             );
         }
@@ -590,11 +590,10 @@ mod tests {
         fs::write(temp.path().join("A.dll"), fixture_image(0x8664, &["b.DLL"])).unwrap();
         fs::write(temp.path().join("b.dll"), fixture_image(0x8664, &["a.DLL"])).unwrap();
         verify_directory(temp.path()).unwrap();
-        // On case-insensitive Windows the alias is the same file; Unix can
-        // actually represent the conflicting directory that must be rejected.
-        #[cfg(not(windows))]
-        {
-            fs::write(temp.path().join("a.DLL"), fixture_image(0x8664, &[])).unwrap();
+        // Only a case-sensitive volume can store this second, conflicting DLL.
+        let alias = temp.path().join("a.DLL");
+        if !alias.try_exists().unwrap() {
+            fs::write(alias, fixture_image(0x8664, &[])).unwrap();
             assert!(verify_directory(temp.path())
                 .unwrap_err()
                 .to_string()
@@ -649,7 +648,20 @@ mod tests {
         assert!(inspect_bytes(&delay).is_err());
     }
     #[test]
-    fn zlib_consumers_stay_within_the_reviewed_exception() {
+    fn runtime_rejects_a_stale_zlib_even_alongside_the_current_dll() {
+        let temp = tempfile::tempdir().unwrap();
+        let directory = temp.path().canonicalize().unwrap();
+        let dll = fixture_image(0xaa64, &["kernel32.dll"]);
+        fs::write(directory.join("libz.dll"), &dll).unwrap();
+        fs::write(directory.join("Z.DLL"), &dll).unwrap();
+        assert!(verify_directory(&directory)
+            .unwrap_err()
+            .to_string()
+            .contains("obsolete z.dll"));
+    }
+
+    #[test]
+    fn zlib_consumers_use_the_reviewed_dll_and_imports() {
         use std::io::Write;
         let temp = tempfile::tempdir().unwrap();
         // macOS temp paths pass through the /var symlink, which the
@@ -660,21 +672,21 @@ mod tests {
             let error = format!("{:#}", verify_zlib_consumers(&directory).unwrap_err());
             assert!(error.contains(reason), "expected {reason:?}, got {error:?}");
         };
-        write("z.dll", fixture_image(0x8664, &["kernel32.dll"]));
-        // z.dll itself is excluded from the scan, so its own API names are fine.
+        write("libz.dll", fixture_image(0x8664, &["kernel32.dll"]));
+        // libz.dll itself is excluded from the scan, so its own API names are fine.
         fs::OpenOptions::new()
             .append(true)
-            .open(directory.join("z.dll"))
+            .open(directory.join("libz.dll"))
             .unwrap()
-            .write_all(b"gzprintf\0 inflate 1.3.2 Copyright")
+            .write_all(b"gzprintf\0 inflate 1.4 Copyright")
             .unwrap();
         write(
             "freetype.dll",
-            fixture_image_importing(0x8664, &[("z.dll", &["inflate", "inflateEnd"])]),
+            fixture_image_importing(0x8664, &[("libz.dll", &["inflate", "inflateEnd"])]),
         );
         write(
             "libpng16.dll",
-            fixture_image_importing(0x14c, &[("Z.DLL", &["deflate", "crc32"])]),
+            fixture_image_importing(0x14c, &[("LIBZ.DLL", &["deflate", "crc32"])]),
         );
         write("TKernel.dll", fixture_image(0x8664, &["kernel32.dll"]));
         verify_zlib_consumers(&directory).unwrap();
@@ -687,18 +699,18 @@ mod tests {
 
         write(
             "TKernel.dll",
-            fixture_image_importing(0x8664, &[("z.dll", &["inflate"])]),
+            fixture_image_importing(0x8664, &[("libz.dll", &["inflate"])]),
         );
-        rejects("TKernel.dll imports z.dll but is not a reviewed zlib consumer");
+        rejects("TKernel.dll imports libz.dll but is not a reviewed zlib consumer");
         write("TKernel.dll", fixture_image(0x8664, &["kernel32.dll"]));
 
         write(
             "freetype.dll",
-            fixture_image_importing(0x8664, &[("z.dll", &["inflate", "gzdopen"])]),
+            fixture_image_importing(0x8664, &[("libz.dll", &["inflate", "gzdopen"])]),
         );
-        rejects("freetype.dll imports gzdopen from z.dll");
-        write("freetype.dll", fixture_image(0x8664, &["z.dll"]));
-        rejects("freetype.dll imports z.dll by ordinal #1");
+        rejects("freetype.dll imports gzdopen from libz.dll");
+        write("freetype.dll", fixture_image(0x8664, &["libz.dll"]));
+        rejects("freetype.dll imports libz.dll by ordinal #1");
 
         let mut delay = fixture_image_importing(0x8664, &[("kernel32.dll", &["Sleep"])]);
         let directory_entry = 0x98 + 112 + 13 * 8;
@@ -708,22 +720,22 @@ mod tests {
         delay[0x304..0x308].copy_from_slice(&0x1700u32.to_le_bytes());
         delay[0x30c..0x310].copy_from_slice(&0x1340u32.to_le_bytes());
         delay[0x310..0x314].copy_from_slice(&0x1a80u32.to_le_bytes());
-        delay[0x900..0x906].copy_from_slice(b"z.dll\0");
+        delay[0x900..0x909].copy_from_slice(b"libz.dll\0");
         delay[0xc80..0xc84].copy_from_slice(&0x1b00u32.to_le_bytes());
         delay[0xd02..0xd0b].copy_from_slice(b"gzprintf\0");
         write("freetype.dll", delay.clone());
-        rejects("freetype.dll imports gzprintf from z.dll");
+        rejects("freetype.dll imports gzprintf from libz.dll");
         delay[0x310..0x314].fill(0);
         write("freetype.dll", delay);
         rejects("PE delay import lacks name table");
         write(
             "freetype.dll",
-            fixture_image_importing(0x8664, &[("z.dll", &["inflate"])]),
+            fixture_image_importing(0x8664, &[("libz.dll", &["inflate"])]),
         );
 
         for (text, found) in [
             (&b"\0gzvprintf\0"[..], "gzvprintf"),
-            (b" deflate 1.3.2 Copyright 1995-2026", " deflate 1.3"),
+            (b" deflate 1.4 Copyright 1995-2026", " deflate 1.4"),
         ] {
             let mut image = fixture_image(0x8664, &["kernel32.dll"]);
             image.extend_from_slice(text);
