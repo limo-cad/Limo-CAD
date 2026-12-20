@@ -618,56 +618,67 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        // Give the tabs the space left by the actions we actually draw.
+        // Keep the MCP status and both navigation slots clear of Annie.
+        // The document list can use the arrow slots in the narrowest strip.
+        let switcher = tabs.len() > 1;
+        let scripts_width = 86.;
+        let scripts_x = width - scripts_width;
+        let arrow_slot = 28.;
+        let arrows_x = scripts_x - if switcher { 2. * arrow_slot } else { 0. };
+        let mcp_width = 102.;
+        let mcp_x = arrows_x - mcp_width;
+        let help_width = 72.;
+        let help_x = mcp_x - help_width;
+        let annie_x = help_x - 72.;
+        let ask_x = annie_x - 91.;
+        let creative_x = ask_x - 86.;
+        let learn_x = creative_x - 72.;
+
         // Reserve room for one full tab even when Creative is compact.
+        let tabs_x = 68.;
+        let tab_end = tabs_x + 192.;
         let enabled = super::super::annie_cloud::enabled(world);
-        let cloud = if width >= 1030. || (!enabled && width >= 765.) {
+        let cloud_x = if enabled { learn_x } else { annie_x } - 128.;
+        let cloud = if cloud_x >= tab_end {
             super::super::annie_cloud::status(world)
         } else {
             None
         };
-        let learn = enabled && width >= 870.;
-        let tab_end = 68. + 192.;
-        let actions = enabled && width - 453. >= tab_end;
+        let learn = enabled && learn_x >= tab_end;
+        let actions = enabled && ask_x >= tab_end;
         let status = if actions {
             super::super::annie_creative::status(world, owner)
         } else {
             None
         };
-        let compact = width - 539. < tab_end;
+        let compact = creative_x < tab_end;
         let ask = actions && status.is_none() && super::super::annie::can_ask_here(world, owner);
-        let idea_width = (width - tab_end - 406.).clamp(47., 87.);
-        let reserved = if cloud.is_some() {
-            if enabled {
-                739.
-            } else {
-                490.
-            }
+        let idea_width = (annie_x - tab_end - 44.).clamp(47., 87.);
+        let idea_x = annie_x - 4. - idea_width;
+        let exit_x = idea_x - 40.;
+        let actions_x = if cloud.is_some() {
+            cloud_x
         } else if learn {
-            611.
+            learn_x
         } else if actions && !compact {
-            539.
+            creative_x
         } else if status.is_some() {
-            406. + idea_width
+            exit_x
         } else if ask {
-            453.
+            ask_x
         } else {
-            362.
+            annie_x
         };
         // Preserve a neighbour when comparing a workshop copy to the
         // original. Longer lists still need recognizable names.
-        let room = (width - reserved - 72.).floor().max(108.);
-        let switcher = tabs.len() > 1;
-        // In the narrowest strip, use the arrow slots for the complete list.
-        let beside = switcher && room >= 152.;
-        let compact_switcher = beside && room < 244. && tabs.len() < 10;
-        let inset = if compact_switcher {
-            34.
-        } else if beside {
-            44.
+        let room = (actions_x - tabs_x - 4.).floor().max(108.);
+        let switcher_width = if room < 244. && tabs.len() < 10 {
+            32.
         } else {
-            0.
+            42.
         };
+        let beside = switcher && room >= switcher_width + 2. + 104.;
+        let inset = if beside { switcher_width + 2. } else { 0. };
         let room = room - inset;
         // Keep both working and trial tabs when the switcher is the
         // only reason their full captions no longer fit side by side.
@@ -683,7 +694,7 @@ pub(crate) fn synchronize(
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
-            let x = 68. + inset + offset as f32 * tab_width;
+            let x = tabs_x + inset + offset as f32 * tab_width;
             let mut label = tab.display_name().to_owned();
             if let Some(hint) =
                 documents::file_hint(&tabs, tab).filter(|h| h.components().count() > 1)
@@ -799,7 +810,7 @@ pub(crate) fn synchronize(
             }
         }
         if switcher {
-            let x = if beside { 68. } else { width - 141. };
+            let x = if beside { tabs_x } else { arrows_x + 1. };
             button(
                 world,
                 &mut state,
@@ -811,7 +822,7 @@ pub(crate) fn synchronize(
                 t("file.openDocuments").into(),
                 Some(&format!("{} ▾", tabs.len())),
                 FileCommand::Documents(None),
-                node(x, 0., if compact_switcher { 32. } else { 42. }, 28.),
+                node(x, 0., switcher_width, 28.),
                 menu_scope,
                 65,
                 None,
@@ -831,7 +842,7 @@ pub(crate) fn synchronize(
                     t("file.previousDocument").into(),
                     Some("‹"),
                     FileCommand::Activate(tabs[active - 1].owner.clone()),
-                    node(width - 142., 0., 26., 28.),
+                    node(arrows_x, 0., 26., 28.),
                     None,
                     42,
                     None,
@@ -850,7 +861,7 @@ pub(crate) fn synchronize(
                     t("file.nextDocument").into(),
                     Some("›"),
                     FileCommand::Activate(tabs[active + 1].owner.clone()),
-                    node(width - 114., 0., 26., 28.),
+                    node(arrows_x + arrow_slot, 0., 26., 28.),
                     None,
                     42,
                     None,
@@ -1750,7 +1761,7 @@ pub(crate) fn synchronize(
             annie,
             Some("Annie"),
             NativeCommand::Annie(super::super::annie::Command::Toggle),
-            node(width - 362., 0., 72., 28.),
+            node(annie_x, 0., 72., 28.),
             None,
             42,
         )?;
@@ -1771,9 +1782,9 @@ pub(crate) fn synchronize(
                     Some(if compact { "Exit" } else { "Creative" }),
                     NativeCommand::Annie(super::super::annie::Command::ToggleCreative),
                     if compact {
-                        node(width - 406. - idea_width, 0., 36., 28.)
+                        node(exit_x, 0., 36., 28.)
                     } else {
-                        node(width - 539., 0., 82., 28.)
+                        node(creative_x, 0., 82., 28.)
                     },
                     None,
                     42,
@@ -1841,7 +1852,7 @@ pub(crate) fn synchronize(
                     } else {
                         NativeCommand::Annie(super::super::annie::Command::OpenIdea)
                     },
-                    node(width - 366. - idea_width, 0., idea_width, 28.),
+                    node(idea_x, 0., idea_width, 28.),
                     None,
                     42,
                 )?;
@@ -1855,7 +1866,7 @@ pub(crate) fn synchronize(
                     NativeCommand::Annie(super::super::annie::Command::Here(
                         super::super::annie::Local::Open,
                     )),
-                    node(width - 453., 0., 87., 28.),
+                    node(ask_x, 0., 87., 28.),
                     None,
                     42,
                 )?;
@@ -1880,7 +1891,7 @@ pub(crate) fn synchronize(
                 control,
                 Some(caption),
                 NativeCommand::Annie(command),
-                node(width - if enabled { 739. } else { 490. }, 0., 124., 28.),
+                node(cloud_x, 0., 124., 28.),
                 None,
                 42,
             )?;
@@ -1898,14 +1909,12 @@ pub(crate) fn synchronize(
                         .expect("course is nonempty")
                         .into(),
                 )),
-                node(width - 611., 0., 68., 28.),
+                node(learn_x, 0., 68., 28.),
                 None,
                 42,
             )?;
         }
         let presence = limo_cad_mcp::desktop_mcp_presence();
-        let mcp_width = 102.;
-        let mcp_x = width - 142. - mcp_width;
         let help =
             limo_cad_mcp::lessons::text(dictionary::code(localization::locale(world)), "ui.help");
         state.chrome.button(
@@ -1915,7 +1924,7 @@ pub(crate) fn synchronize(
             InterfaceControl::button("document/session", help),
             Some(help),
             NativeCommand::File(FileCommand::ScriptPreview(scripts::PreviewAction::Index)),
-            node(width - 290., 0., 46., 28.),
+            node(help_x, 0., help_width, 28.),
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;
@@ -1954,7 +1963,7 @@ pub(crate) fn synchronize(
             scripts,
             Some(t("topbar.scripts")),
             NativeCommand::File(FileCommand::ShowScripts),
-            node(width - 86., 0., 86., 28.),
+            node(scripts_x, 0., scripts_width, 28.),
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;

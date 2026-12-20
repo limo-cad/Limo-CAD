@@ -818,7 +818,7 @@ dependencies = [
  "sha2",
  "tungstenite",
  "ureq",
- "windows",
+ "windows 0.101.0",
 ]
 
 [[package]]
