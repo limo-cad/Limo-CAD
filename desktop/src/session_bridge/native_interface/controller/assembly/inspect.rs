@@ -137,23 +137,6 @@ impl State {
         })
     }
 
-    pub(super) fn sweep<'a>(
-        &'a self,
-        units: UnitSystem,
-        document: &'a AssemblyDocumentDto,
-    ) -> Option<Sweep<'a>> {
-        let report = self.swept.as_ref().filter(|report| report.exact)?;
-        Some(Sweep {
-            missed: self.missed_key(document),
-            document,
-            generation: self.swept_generation,
-            report,
-            limit: self.clearance(units).ok()?,
-            rate: self.sample_rate().ok()?,
-            stop_first: self.stop_first,
-        })
-    }
-
     pub(super) fn invalidate_report(&mut self) {
         self.report_generation = self.report_generation.wrapping_add(1);
         self.report = None;

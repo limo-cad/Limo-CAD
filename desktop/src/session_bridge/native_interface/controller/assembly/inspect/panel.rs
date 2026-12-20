@@ -427,7 +427,6 @@ pub(in super::super) fn paint(
             Field::None,
             None,
         )?;
-    } else {
     }
     y += 38.;
     if let Some(error) = clearance

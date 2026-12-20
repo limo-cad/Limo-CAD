@@ -397,7 +397,6 @@ pub(crate) fn enqueue_prepared_query<P: Send + 'static>(
 pub(crate) enum InterferenceInput {
     Applied(Value),
     JointDraft(Value),
-    PlacedPair([limo_cad_core::BodyId; 2]),
 }
 impl From<Value> for InterferenceInput {
     fn from(value: Value) -> Self {
@@ -443,9 +442,6 @@ pub(crate) fn enqueue_interference_review<P: Send + 'static>(
                         InterferenceInput::Applied(args) => services
                             .engine
                             .prepare_interference_review(&args.to_string()),
-                        InterferenceInput::PlacedPair(bodies) => {
-                            services.engine.prepare_placed_pair_review(bodies)
-                        }
                         InterferenceInput::JointDraft(args) => {
                             services.engine.prepare_joint_gap_review(args)
                         }
