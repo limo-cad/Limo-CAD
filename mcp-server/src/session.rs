@@ -1151,7 +1151,8 @@ pub(super) fn live_sessions_json() -> Result<Value, String> {
                 continue;
             };
             let heartbeat = heartbeat_meta_from_snapshot(Some(&snapshot));
-            if heartbeat["stale"] != false
+            if heartbeat["interface_version"] != 1
+                || heartbeat["stale"] != false
                 || snapshot["process_instance_id"].as_str()
                     != Some(lease.process_instance_id.as_str())
                 || heartbeat["window_id"].as_str() != Some(window_id.as_str())
@@ -1275,7 +1276,7 @@ fn session_path(session_id: &str, filename: &str) -> Result<PathBuf, String> {
 
 mod attachment_presence;
 pub use attachment_presence::document_has_mcp_attachment;
-pub(crate) use attachment_presence::hold_live_attachment;
+pub(crate) use attachment_presence::{hold_live_attachment, AttachmentPresence};
 
 /// One MCP-submitted modeling op. UI/engine is the only live-document writer.
 #[derive(Debug, Clone)]
@@ -3098,7 +3099,7 @@ mod tests {
                 session_id,
                 "heartbeat.json",
                 &format!(
-                    r#"{{"updated_ms":{},"generation":1,"session_id":"{session_id}","window_id":"main","document_id":"{document_id}","project_session_id":"{document_id}","process_instance_id":"{process_id}"}}"#,
+                    r#"{{"updated_ms":{},"interface_version":1,"generation":1,"session_id":"{session_id}","window_id":"main","document_id":"{document_id}","project_session_id":"{document_id}","process_instance_id":"{process_id}"}}"#,
                     now_ms()
                 ),
             )

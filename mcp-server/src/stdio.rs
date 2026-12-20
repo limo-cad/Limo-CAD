@@ -275,9 +275,17 @@ fn serve_events(
                 continue;
             }
         }
-        let wake = server
-            .as_mut()
-            .and_then(|server| server.disclosure.ms_until_wake());
+        let wake = server.as_mut().and_then(|server| {
+            let disclosure = server.disclosure.ms_until_wake();
+            // A client may go idle immediately after attaching. Only wake
+            // for presence while the desktop's exclusive probe is in the way.
+            if server.retry_pending_presence() {
+                const RETRY_MS: u64 = 50;
+                Some(disclosure.unwrap_or(RETRY_MS).min(RETRY_MS))
+            } else {
+                disclosure
+            }
+        });
         let event = match wake {
             Some(ms) => match rx.recv_timeout(Duration::from_millis(ms.max(1))) {
                 Ok(event) => event,

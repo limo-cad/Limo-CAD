@@ -197,6 +197,8 @@ generations. The active sketch and completed model have separate generation
 fences. A heartbeat alone does not prove a new completed model is available.
 
 Use `cad_list_sessions` with `{"scope":"live"}` to discover current attach targets.
+Live discovery requires a fresh heartbeat with `interface_version: 1`, the
+version supported by `cad_route`.
 Each `windows[]` entry includes `process_instance_id`, `window_id`,
 `active_document_id`, `active_session_id`, and `base_generation`. Attach with
 that `active_session_id`, or use the identities and generation for explicit
@@ -205,7 +207,8 @@ The lookup reads process leases and their active session snapshots, so retained
 session history does not grow the live response.
 
 With no arguments or `{"scope":"all"}`, the tool returns the full session
-inventory and legacy `windows` projection, including inactive open tabs.
+inventory and legacy `windows` projection, including inactive open tabs and
+sessions with a missing or unsupported interface version.
 Inspect this response for recovery or diagnostics. Selectors passed to
 `cad_attach` are intersected before ambiguity is reported.
 

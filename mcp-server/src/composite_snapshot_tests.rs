@@ -33,13 +33,23 @@ fn publish(
     snapshot: ProjectSnapshot,
     revision: u64,
 ) -> ProjectPublication {
+    publish_at_epoch(id, previous, snapshot, revision, 1)
+}
+
+fn publish_at_epoch(
+    id: &str,
+    previous: Option<&PublicationReceipt>,
+    snapshot: ProjectSnapshot,
+    revision: u64,
+    epoch: u64,
+) -> ProjectPublication {
     let publication = ProjectPublication::new(
         PublicationReceipt {
             process_instance_id: "test-process".into(),
             session_id: id.into(),
             window_id: "main".into(),
             document_id: "test-document".into(),
-            epoch: 1,
+            epoch,
             engine_revision: revision,
             export_sequence: revision,
         },
@@ -52,6 +62,7 @@ fn publish(
         id,
         "heartbeat.json",
         &json!({
+            "interface_version":1,"updated_ms":session::now_ms(),"generation":revision,
             "publication_version":1,"publication_receipt":publication.receipt(),
             "session_id":id,"process_instance_id":"test-process","window_id":"main",
             "document_id":"test-document","model_generation":revision
@@ -60,6 +71,81 @@ fn publish(
     )
     .unwrap();
     publication
+}
+
+#[test]
+fn project_replay_transfers_presence_to_the_acknowledged_successor() {
+    let _lock = session::env_lock();
+    let old = session::test_session_uuid();
+    let next = session::test_session_uuid();
+    let env = Environment::new(std::env::temp_dir().join(format!("limo-replay-presence-{old}")));
+    let mut server = CadServer::new().unwrap();
+    let snapshot = server.manager.export_project_snapshot().unwrap();
+    let previous = publish(&old, None, snapshot.clone(), 1);
+    server
+        .call_tool("cad_attach", json!({"session_id":old}))
+        .unwrap();
+    assert!(document_has_mcp_attachment(&old).unwrap());
+
+    server.script_running = true;
+    let successor = publish_at_epoch(&next, None, snapshot, 1, 2);
+    limo_cad_session_storage::atomic_write(
+        &env.root.join("_ui/processes/test-process.json"),
+        json!({"process_instance_id":"test-process","updated_ms":session::now_ms(),
+            "windows":[{"window_id":"main","active_document_id":"test-document",
+                        "active_session_id":next}]})
+        .to_string()
+        .as_bytes(),
+    )
+    .unwrap();
+    server
+        .adopt_replay_successor(previous.receipt(), successor.receipt())
+        .unwrap();
+    assert!(!document_has_mcp_attachment(&old).unwrap());
+    assert!(document_has_mcp_attachment(&next).unwrap());
+    drop(server);
+    assert!(!document_has_mcp_attachment(&next).unwrap());
+}
+
+#[test]
+fn presence_recovers_from_an_exclusive_probe_without_reattaching() {
+    let _lock = session::env_lock();
+    let id = session::test_session_uuid();
+    let env = Environment::new(std::env::temp_dir().join(format!("limo-probe-presence-{id}")));
+    let mut server = CadServer::new().unwrap();
+    publish(
+        &id,
+        None,
+        server.manager.export_project_snapshot().unwrap(),
+        1,
+    );
+    let path = env.root.join(&id).join("mcp-attachments.lock");
+    limo_cad_session_storage::atomic_write_new(&path, b"").unwrap();
+    let observer = limo_cad_session_storage::open_private_payload(&path).unwrap();
+    observer.try_lock().unwrap();
+    let attached = server
+        .call_tool("cad_attach", json!({"session_id":id}))
+        .unwrap();
+    assert_eq!(attached["attached"], true);
+    assert!(server.call_tool("cad_document", json!({})).is_ok());
+    observer.unlock().unwrap();
+    assert!(!document_has_mcp_attachment(&id).unwrap());
+    server.call_tool("cad_document", json!({})).unwrap();
+    assert!(document_has_mcp_attachment(&id).unwrap());
+    server.call_tool("cad_refresh", json!({})).unwrap();
+    assert!(document_has_mcp_attachment(&id).unwrap());
+    server.call_tool("cad_detach", json!({})).unwrap();
+    assert!(!document_has_mcp_attachment(&id).unwrap());
+
+    // Detaching while registration is pending must cancel the retry too.
+    observer.try_lock().unwrap();
+    server
+        .call_tool("cad_attach", json!({"session_id":id}))
+        .unwrap();
+    server.call_tool("cad_detach", json!({})).unwrap();
+    drop(observer);
+    server.call_tool("cad_document", json!({})).unwrap();
+    assert!(!document_has_mcp_attachment(&id).unwrap());
 }
 
 #[test]

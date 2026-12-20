@@ -548,17 +548,31 @@ pub(crate) fn synchronize(
             None,
             picker,
         )?;
-        let available = ((width - 358.) / 192.).floor().max(1.) as usize;
+        // Reserve both arrow slots throughout overflow so the controls stay
+        // put when the first or last document hides one of the arrows.
+        let tabs_x = 68.;
+        let tab_width = 192.;
+        let scripts_width = 86.;
+        let scripts_x = width - scripts_width;
+        let mcp_width = 102.;
+        let help_width = 72.;
+        let arrow_slot = 28.;
+        let tab_space = scripts_x - mcp_width - help_width - tabs_x;
+        let overflow = tabs.len() as f32 * tab_width > tab_space;
+        let arrows_x = scripts_x - if overflow { 2. * arrow_slot } else { 0. };
+        let mcp_x = arrows_x - mcp_width;
+        let help_x = mcp_x - help_width;
+        let available = ((help_x - tabs_x) / tab_width).floor().max(1.) as usize;
         let active = tabs.iter().position(|t| t.active).unwrap_or(0);
         let start = active.saturating_sub(available - 1);
         for (offset, tab) in tabs.iter().skip(start).take(available).enumerate() {
-            let x = 68. + offset as f32 * 192.;
+            let x = tabs_x + offset as f32 * tab_width;
             let label = tab.display_name().to_owned();
             state.chrome.panel(
                 world,
                 camera,
                 &format!("tab-bg-{}", tab.owner.document_id),
-                node(x, 0., 192., 28.),
+                node(x, 0., tab_width, 28.),
                 if tab.active {
                     theme.panel.with_alpha(1.)
                 } else {
@@ -578,7 +592,7 @@ pub(crate) fn synchronize(
                 world,
                 camera,
                 &format!("tab-edge-{}", tab.owner.document_id),
-                node(x + 191., 0., 1., 28.),
+                node(x + tab_width - 1., 0., 1., 28.),
                 theme.edge,
                 42,
             );
@@ -587,7 +601,7 @@ pub(crate) fn synchronize(
                     world,
                     camera,
                     "active-tab-line",
-                    node(x, 0., 192., 2.),
+                    node(x, 0., tab_width, 2.),
                     theme.accent,
                     44,
                 );
@@ -657,7 +671,7 @@ pub(crate) fn synchronize(
                 )?;
             }
         }
-        if tabs.len() > available {
+        if overflow {
             if active > 0 {
                 button(
                     world,
@@ -670,7 +684,7 @@ pub(crate) fn synchronize(
                     t("file.previousDocument").into(),
                     Some("‹"),
                     FileCommand::Activate(tabs[active - 1].owner.clone()),
-                    node(width - 142., 0., 26., 28.),
+                    node(arrows_x, 0., 26., 28.),
                     None,
                     42,
                     None,
@@ -689,7 +703,7 @@ pub(crate) fn synchronize(
                     t("file.nextDocument").into(),
                     Some("›"),
                     FileCommand::Activate(tabs[active + 1].owner.clone()),
-                    node(width - 114., 0., 26., 28.),
+                    node(arrows_x + arrow_slot, 0., 26., 28.),
                     None,
                     42,
                     None,
@@ -1437,7 +1451,7 @@ pub(crate) fn synchronize(
             InterfaceControl::button("document/session", help),
             Some(help),
             NativeCommand::File(FileCommand::ScriptPreview(scripts::PreviewAction::Index)),
-            node(width - 290., 0., 72., 28.),
+            node(help_x, 0., help_width, 28.),
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;
@@ -1460,11 +1474,11 @@ pub(crate) fn synchronize(
             mcp,
             Some(mcp_label),
             NativeCommand::File(FileCommand::ReportMcp),
-            node(width - 218., 0., 102., 28.),
+            node(mcp_x, 0., mcp_width, 28.),
             None,
             42,
         )?;
-        let mut dot = node(width - 212., 11., 6., 6.);
+        let mut dot = node(mcp_x + 6., 11., 6., 6.);
         dot.border_radius = BorderRadius::all(px(3.));
         state.chrome.panel(world, camera, "mcp-dot", dot, color, 43);
         let mut scripts = InterfaceControl::button("document/session", t("topbar.scripts"));
@@ -1476,7 +1490,7 @@ pub(crate) fn synchronize(
             scripts,
             Some(t("topbar.scripts")),
             NativeCommand::File(FileCommand::ShowScripts),
-            node(width - 86., 0., 86., 28.),
+            node(scripts_x, 0., scripts_width, 28.),
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;

@@ -259,7 +259,7 @@ struct CadServer {
     /// Session id last successfully loaded via read-only `cad_attach` / `cad_refresh`.
     /// MCP never writes this session's files back (no last-writer-wins vs a UI).
     attached_document_id: Option<String>,
-    attachment_presence: Option<std::fs::File>,
+    attachment_presence: Option<session::AttachmentPresence>,
     /// Model publication generation captured at the last successful attach/refresh
     /// (`model_generation` / `published_generation` fence, not live engine
     /// `generation`). Compared by `cad_session_status` against live generation.
@@ -343,6 +343,8 @@ impl CadServer {
 
     fn call_tool(&mut self, name: &str, arguments: Value) -> Result<Value, String> {
         self.ensure_desktop_target(name, &arguments)?;
+        // Embedded scripts also dispatch tools without going through stdio.
+        self.retry_pending_presence();
         let live_mutation = self.attached_document_id.is_some() && is_modeling_mutate(name);
         let trace_args = (records_in_script(name) && !live_mutation && self.composite_depth == 0)
             .then(|| arguments.clone());
@@ -423,6 +425,25 @@ impl CadServer {
             .or(self.attached_document_id.as_deref())
     }
 
+    fn retry_pending_presence(&mut self) -> bool {
+        session::AttachmentPresence::retry_pending(&mut self.attachment_presence)
+    }
+
+    fn adopt_attachment(&mut self, session_id: &str) {
+        if self.attached_document_id.as_deref() != Some(session_id)
+            || self.attachment_presence.is_none()
+        {
+            self.attachment_presence = session::hold_live_attachment(session_id);
+            self.attached_document_id = Some(session_id.to_owned());
+        }
+        self.failed_attachment = None;
+    }
+
+    fn fail_attachment(&mut self, session_id: String, error: String) {
+        self.attachment_presence = None;
+        self.failed_attachment = Some(AttachmentFailure { session_id, error });
+    }
+
     fn report_attachment_failure(&self, result: &mut Value) {
         let failure = self.failed_attachment.as_ref().unwrap();
         result["attached"] = json!(false);
@@ -443,11 +464,7 @@ impl CadServer {
         if self.script_running && self.attached_document_id.as_deref() != Some(active.as_str()) {
             let error =
                 "Active document changed during script playback; no later commands were submitted";
-            self.attachment_presence = None;
-            self.failed_attachment = Some(AttachmentFailure {
-                session_id: active,
-                error: error.into(),
-            });
+            self.fail_attachment(active, error.into());
             self.report_attachment_failure(result);
             return Err(format!("{error}: {result}"));
         }
@@ -474,17 +491,17 @@ impl CadServer {
         };
         match attached {
             Ok(()) => {
-                self.failed_attachment = None;
+                // A failed switch retained the old snapshot ID but released
+                // its presence, even if the recovered snapshot was unchanged.
+                if self.failed_attachment.is_some() {
+                    self.adopt_attachment(&active);
+                }
                 result["attached"] = json!(true);
                 result["attached_session_id"] = json!(active);
                 result["model_commands_blocked"] = json!(false);
             }
             Err(error) => {
-                self.attachment_presence = None;
-                self.failed_attachment = Some(AttachmentFailure {
-                    session_id: active,
-                    error,
-                });
+                self.fail_attachment(active, error);
                 self.report_attachment_failure(result);
             }
         }
@@ -1540,13 +1557,7 @@ impl CadServer {
         let session_id = identity.session_id.as_str();
         self.load_snapshot_model(session_id, false)?;
         self.apply_snapshot_focus(session_id);
-        if self.attached_document_id.as_deref() != Some(session_id)
-            || self.attachment_presence.is_none()
-        {
-            self.attachment_presence = session::hold_live_attachment(session_id);
-        }
-        self.attached_document_id = Some(session_id.to_string());
-        self.failed_attachment = None;
+        self.adopt_attachment(session_id);
         if let Some(binding) = &mut self.desktop_binding {
             binding.initial_selection_pending = false;
         }
@@ -1579,14 +1590,11 @@ impl CadServer {
             return Err("no session attached; call cad_attach first".to_string());
         };
         if let Err(error) = self.load_snapshot_model(&session_id, false) {
-            self.attachment_presence = None;
-            self.failed_attachment = Some(AttachmentFailure {
-                session_id,
-                error: error.clone(),
-            });
+            self.fail_attachment(session_id, error.clone());
             return Err(error);
         }
         self.apply_snapshot_focus(&session_id);
+        self.adopt_attachment(&session_id);
         Ok(json!({
             "refreshed": true,
             "session_id": session_id,
@@ -13336,43 +13344,90 @@ mod tests {
         );
     }
 
+    fn acknowledge(source: String, result: Value) -> std::thread::JoinHandle<()> {
+        std::thread::spawn(move || {
+            let controls = session::session_dir().join(&source).join("controls");
+            let deadline = std::time::Instant::now() + Duration::from_secs(5);
+            loop {
+                if let Ok(entries) = std::fs::read_dir(&controls) {
+                    for entry in entries.flatten() {
+                        if !entry
+                            .file_name()
+                            .to_string_lossy()
+                            .ends_with(".request.json")
+                        {
+                            continue;
+                        }
+                        let request: Value =
+                            serde_json::from_str(&std::fs::read_to_string(entry.path()).unwrap())
+                                .unwrap();
+                        session::write_session(
+                            &source,
+                            &format!("controls/{}.result.json", request["id"].as_str().unwrap()),
+                            &result.to_string(),
+                        )
+                        .unwrap();
+                        return;
+                    }
+                }
+                assert!(std::time::Instant::now() < deadline);
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        })
+    }
+
+    #[test]
+    fn inspecting_retained_session_restores_presence_after_failed_switch() {
+        let _guard = session::env_lock();
+        let original = session::test_session_uuid();
+        let broken = session::test_session_uuid();
+        let dir = std::env::temp_dir().join(format!("limo-cad-presence-recovery-{original}"));
+        std::env::set_var("LIMO_CAD_SESSION_DIR", &dir);
+        let mut server = CadServer::new().unwrap();
+        session::write_session(
+            &original,
+            "model.json",
+            &server.manager.export_project_model().unwrap(),
+        )
+        .unwrap();
+        session::write_session(&broken, "model.json", "invalid model").unwrap();
+        for id in [&original, &broken] {
+            session::write_session(
+                id,
+                "heartbeat.json",
+                &json!({"updated_ms":session::now_ms(),"interface_version":1,"generation":1})
+                    .to_string(),
+            )
+            .unwrap();
+        }
+        server
+            .call_tool("cad_attach", json!({"session_id":original}))
+            .unwrap();
+        assert!(document_has_mcp_attachment(&original).unwrap());
+        for (id, attached) in [(&broken, false), (&original, true)] {
+            let worker = acknowledge(
+                id.clone(),
+                json!({"status":"applied","active_session_id":id}),
+            );
+            let receipt = server
+                .call_tool("cad_interface", json!({"action":"inspect","session_id":id}))
+                .unwrap();
+            worker.join().unwrap();
+            assert_eq!(receipt["status"], "applied");
+            assert_eq!(receipt["attached"], attached);
+            assert_eq!(receipt["model_commands_blocked"], !attached);
+            let status = server.call_tool("cad_session_status", json!({})).unwrap();
+            assert_eq!(status["attached"], attached);
+            assert_eq!(document_has_mcp_attachment(&original).unwrap(), attached);
+            assert!(!document_has_mcp_attachment(&broken).unwrap());
+        }
+        drop(server);
+        std::env::remove_var("LIMO_CAD_SESSION_DIR");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
     #[test]
     fn applied_ui_receipt_survives_failed_attachment_and_blocks_stale_model_commands() {
-        fn acknowledge(source: String, result: Value) -> std::thread::JoinHandle<()> {
-            std::thread::spawn(move || {
-                let controls = session::session_dir().join(&source).join("controls");
-                let deadline = std::time::Instant::now() + Duration::from_secs(5);
-                loop {
-                    if let Ok(entries) = std::fs::read_dir(&controls) {
-                        for entry in entries.flatten() {
-                            if !entry
-                                .file_name()
-                                .to_string_lossy()
-                                .ends_with(".request.json")
-                            {
-                                continue;
-                            }
-                            let request: Value = serde_json::from_str(
-                                &std::fs::read_to_string(entry.path()).unwrap(),
-                            )
-                            .unwrap();
-                            session::write_session(
-                                &source,
-                                &format!(
-                                    "controls/{}.result.json",
-                                    request["id"].as_str().unwrap()
-                                ),
-                                &result.to_string(),
-                            )
-                            .unwrap();
-                            return;
-                        }
-                    }
-                    assert!(std::time::Instant::now() < deadline);
-                    std::thread::sleep(Duration::from_millis(10));
-                }
-            })
-        }
         let _guard = session::env_lock();
         let original = session::test_session_uuid();
         let replacement = session::test_session_uuid();

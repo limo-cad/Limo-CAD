@@ -6,9 +6,35 @@ use std::path::Path;
 
 const LOCK_NAME: &str = "mcp-attachments.lock";
 
+pub(crate) struct AttachmentPresence {
+    file: File,
+    pending: bool,
+}
+
+impl AttachmentPresence {
+    fn register(file: File) -> io::Result<Self> {
+        let pending = match file.try_lock_shared() {
+            Ok(()) => false,
+            Err(TryLockError::WouldBlock) => true,
+            Err(TryLockError::Error(error)) => return Err(error),
+        };
+        Ok(Self { file, pending })
+    }
+
+    /// Retry only the original file, never an already held lock or a new route.
+    /// Return whether the stdio loop should wake again while the client is idle.
+    pub(crate) fn retry_pending(slot: &mut Option<Self>) -> bool {
+        let Some(presence) = slot.take_if(|presence| presence.pending) else {
+            return false;
+        };
+        *slot = Self::register(presence.file).ok();
+        slot.as_ref().is_some_and(|presence| presence.pending)
+    }
+}
+
 /// Hold one shared lock while a client owns this attachment. Closing the MCP
 /// stream, detaching, or terminating the process releases it at the OS level.
-pub(crate) fn hold_live_attachment(session_id: &str) -> Option<File> {
+pub(crate) fn hold_live_attachment(session_id: &str) -> Option<AttachmentPresence> {
     if heartbeat_meta(session_id)["interface_version"] != 1
         || !is_live_for_windows(session_id, &process_registry())
     {
@@ -18,7 +44,7 @@ pub(crate) fn hold_live_attachment(session_id: &str) -> Option<File> {
     hold(&path).ok()
 }
 
-fn hold(path: &Path) -> io::Result<File> {
+fn hold(path: &Path) -> io::Result<AttachmentPresence> {
     let file = match limo_cad_session_storage::open_private_payload(path) {
         Ok(file) => file,
         Err(error) if error.kind() == ErrorKind::NotFound => {
@@ -31,18 +57,7 @@ fn hold(path: &Path) -> io::Result<File> {
         }
         Err(error) => return Err(error),
     };
-    // The observer's exclusive probe can momentarily overlap an attachment.
-    // Wait only briefly; presence must never block model commands.
-    for _ in 0..3 {
-        match file.try_lock_shared() {
-            Ok(()) => return Ok(file),
-            Err(TryLockError::WouldBlock) => {
-                std::thread::sleep(std::time::Duration::from_millis(1))
-            }
-            Err(TryLockError::Error(error)) => return Err(error),
-        }
-    }
-    Err(io::Error::from(ErrorKind::WouldBlock))
+    AttachmentPresence::register(file)
 }
 
 /// Report whether the current document has a tracked MCP attachment.
