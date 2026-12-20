@@ -162,7 +162,7 @@ pub(super) fn instructions(desktop: bool) -> String {
     };
     format!(
         "{mode} Finish sketches before creating solid features; reuse returned entity/body/face/edge ids. \
-         Out-of-focus tools remain callable; discover them with cad_list_all_tools or soft focus. \
+         Discover tools with cad_list_all_tools query, use name for exact input schemas, and find attach targets with cad_list_sessions scope live. Out-of-focus tools remain callable. \
          Prefer cad_help and limo-cad://knowledge resources before web search for design guidance. \
          Build and iterate start to finish through MCP using cad_interface execute or individual tools; inspect solid_scene/cad_document between changes. \
          Use cad_route action batch for small ordered groups of literal typed operations on an explicit live route. Inspect its individual receipts; completed calls remain applied and pending calls must be polled with cad_route action status before any retry. \
@@ -275,9 +275,17 @@ fn serve_events(
                 continue;
             }
         }
-        let wake = server
-            .as_mut()
-            .and_then(|server| server.disclosure.ms_until_wake());
+        let wake = server.as_mut().and_then(|server| {
+            let disclosure = server.disclosure.ms_until_wake();
+            // A client may go idle immediately after attaching. Only wake
+            // for presence while the desktop's exclusive probe is in the way.
+            if server.retry_pending_presence() {
+                const RETRY_MS: u64 = 50;
+                Some(disclosure.unwrap_or(RETRY_MS).min(RETRY_MS))
+            } else {
+                disclosure
+            }
+        });
         let event = match wake {
             Some(ms) => match rx.recv_timeout(Duration::from_millis(ms.max(1))) {
                 Ok(event) => event,
