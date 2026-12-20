@@ -388,6 +388,44 @@ fn fit_bounds(
     })
 }
 
+/// Frame the checked placements before applying a Parts preview. Reading
+/// bounds from the live viewport here would still include the previous view.
+pub(super) fn fit_placements(
+    extents: impl Iterator<Item = [[f64; 3]; 2]>,
+    camera: ViewportCamera,
+    size: [f32; 2],
+    room: f32,
+) -> Result<ViewportCamera, String> {
+    let mut bounds = None;
+    for corner in extents.flatten() {
+        Bounds::add(&mut bounds, Vec3::from_array(corner.map(|n| n as f32)));
+    }
+    let Some(mut bounds) = bounds else {
+        return Ok(camera);
+    };
+    // Leave the lower edge clear of the floating navigation strip.
+    let pad = (bounds.max - bounds.min) * 0.06;
+    bounds.min -= pad;
+    bounds.max += pad;
+    // The list can replace the Browser or sit inside the canvas. Use the
+    // painted edge, rather than assuming a particular scale or panel width.
+    let left = (size[0] - room).max(0.);
+    let right = left.min(144.);
+    let usable = [(size[0] - left - right).max(size[0] * 0.25), size[1]];
+    let mut fitted = fit_bounds(Some(bounds), camera, usable, None)?;
+    let eye = Vec3::from_array(fitted.position);
+    let target = Vec3::from_array(fitted.target);
+    let horizontal = (target - eye)
+        .cross(Vec3::from_array(camera.up))
+        .normalize_or_zero();
+    let half_pixel =
+        eye.distance(target) * (camera.vertical_fov_degrees.to_radians() * 0.5).tan() / size[1];
+    let shift = horizontal * ((right - left) * half_pixel);
+    fitted.position = (eye + shift).to_array();
+    fitted.target = (target + shift).to_array();
+    Ok(fitted)
+}
+
 pub(super) fn fit_camera(
     world: &World,
     model: native_viewport::ViewportGeometry<'_>,

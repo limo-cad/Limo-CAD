@@ -35,6 +35,7 @@ pub(crate) enum Action {
     Law(u64, bool),
     AddKey(u64),
     DeleteKey(u64, usize),
+    KeyPose(u64, usize),
     Choice(Choice),
     Select(Choice, String),
     Play,
@@ -50,6 +51,8 @@ struct Picker {
 }
 #[derive(Default)]
 pub(super) struct State {
+    // Inspect borrows playback without replacing the open study or its draft.
+    pub(super) review: Option<(u64, f32)>,
     selected: Option<u64>,
     form: Option<Form>,
     validation: Option<Result<limo_cad_sketch::MotionStudyDto, String>>,
@@ -65,6 +68,70 @@ pub(super) struct State {
     picker: Option<Picker>,
     csv_operation: csv_operation::Authority,
 }
+pub(in super::super) struct TimeConflict {
+    pub driver: u64,
+    pub seconds: f64,
+    pub positions: [String; 2],
+    pub revision: u64,
+    pub rows: [(usize, Option<Entity>); 2],
+}
+
+/// Only the Motion book can offer a return to the visible fields of this
+/// draft. Finder diagrams and other documents stay independent of it.
+pub(in super::super) fn time_conflict(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<TimeConflict> {
+    let b = world.get_resource::<Browser>()?;
+    if !b.enabled
+        || b.tab != Tab::Motion
+        || b.owner.as_ref()? != owner
+        || b.widgets.entity("assembly-help")?.to_bits() != book.0
+        || b.studies.validation.as_ref()?.is_ok()
+        || worker::busy(world)
+    {
+        return None;
+    }
+    for d in &b.studies.form.as_ref()?.drivers {
+        if d.is_motor {
+            continue;
+        }
+        let driver = d.record.id.0;
+        let mut times = d
+            .keys
+            .iter()
+            .enumerate()
+            .map(|(i, k)| Some((i, form::number(&k.time).ok()?)))
+            .collect::<Option<Vec<_>>>()?;
+        times.sort_by(|a, b| a.1.total_cmp(&b.1));
+        if let Some(pair) = times.windows(2).find(|p| p[0].1 == p[1].1) {
+            let rows = [pair[0].0, pair[1].0].map(|i| {
+                let name = format!("driver-{driver}-key-{i}-time");
+                (i + 1, b.widgets.entity(&name))
+            });
+            use limo_cad_sketch::MotionCoordinateDto::*;
+            let unit = match d.record.coordinate {
+                PrimaryLinear | SecondaryLinear => "mm",
+                PrimaryAngle | SecondaryAngle | TertiaryAngle => "°",
+            };
+            let positions = rows.map(|(row, _)| match form::number(&d.keys[row - 1].value) {
+                Ok(value) if value.to_string().len() <= 12 => format!("{value} {unit}"),
+                Ok(_) => "See value".into(),
+                Err(_) => "Check value".into(),
+            });
+            return Some(TimeConflict {
+                driver,
+                positions,
+                seconds: pair[0].1,
+                revision: b.revision,
+                rows,
+            });
+        }
+    }
+    None
+}
+
 impl State {
     pub(super) fn changed(&mut self, a: &AssemblyDocumentDto) {
         self.cancel_export();
@@ -72,6 +139,7 @@ impl State {
         self.started = None;
         self.next_frame = None;
         self.original = None;
+        self.review = None;
         self.evaluation = None;
         self.time = 0.;
         self.choice = None;
@@ -102,6 +170,7 @@ pub(super) fn restore(
     owner: &DocumentContext,
 ) -> Result<(), String> {
     s.cancel_export();
+    s.review = None;
     if let Some(original) = s.original.take() {
         let (id, _, mut view, _) = native_viewport::interface_view_snapshot(world);
         if id == owner.document_id {
@@ -117,6 +186,29 @@ pub(super) fn restore(
     s.serial = s.serial.wrapping_add(1);
     Ok(())
 }
+/// The Motion tab can follow a document switch. Only offer a shortcut
+/// out when it is showing the unchanged driver of the original brief.
+pub(in super::super) fn at_saved_study(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> bool {
+    world.get_resource::<Browser>().is_some_and(|b| {
+        let s = &b.studies;
+        b.enabled
+            && b.tab == Tab::Motion
+            && b.owner.as_ref() == Some(owner)
+            && b.revision == revision
+            && !active(world)
+            && !motion::active(world)
+            && !joint::active(world)
+            && !worker::busy(world)
+            && s.form.as_ref().is_some_and(|f| {
+                s.validation.as_ref().and_then(|v| v.as_ref().ok()) == Some(&f.original)
+            })
+    })
+}
+
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|b| {
         b.studies.started.is_some() || b.studies.original.is_some() || b.studies.picker.is_some()
@@ -138,6 +230,37 @@ pub(crate) fn cancel(
     world.insert_resource(b);
     result
 }
+pub(super) fn view_sample(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+    s: &mut State,
+    study: u64,
+    time: f64,
+    scroll: f32,
+) -> Result<Value, String> {
+    s.review.get_or_insert((study, scroll));
+    s.evaluation = None;
+    let result = evaluate(world, owner, revision, s, time);
+    if result.is_err() {
+        restore(world, s, owner)?;
+    }
+    result
+}
+
+impl State {
+    pub(super) fn sample_time(&self) -> Option<f64> {
+        self.evaluation.as_ref().map(|e| e.sample.time_seconds)
+    }
+
+    fn owns_preview(&self, tab: Tab, study: u64) -> bool {
+        match self.review {
+            Some((id, _)) => tab == Tab::Inspect && id == study,
+            None => tab == Tab::Motion && self.selected == Some(study),
+        }
+    }
+}
+
 fn evaluate(
     world: &mut World,
     owner: &DocumentContext,
@@ -145,11 +268,15 @@ fn evaluate(
     s: &mut State,
     time: f64,
 ) -> Result<Value, String> {
-    let study = s.selected.ok_or("Create a motion study")?;
+    let study = s
+        .review
+        .map(|(id, _)| id)
+        .or(s.selected)
+        .ok_or("Create a motion study")?;
     if s.original.is_none() {
         s.original = Some(native_viewport::interface_view_snapshot(world).2);
     }
-    let previous = s.evaluation.as_ref().map(|e| e.sample.time_seconds);
+    let previous = s.sample_time();
     s.serial = s.serial.wrapping_add(1);
     let serial = s.serial;
     let query_owner = owner.clone();
@@ -158,7 +285,7 @@ fn evaluate(
         world,
         owner.clone(),
         revision,
-        json!({"study_id":study,"time_seconds":time,"previous_time_seconds":previous,"enforce_contacts":true}),
+        json!({"study_id":study,"time_seconds":time,"previous_time_seconds":previous,"enforce_contacts":s.review.is_none()}),
         |finished| Ok((finished, ())),
         move |world, services, result| {
             adopt_evaluation(
@@ -186,7 +313,7 @@ fn adopt_evaluation(
         if current!=revision { return Err("Motion study changed during playback".into()); }
         let mut b=world.remove_resource::<Browser>().ok_or("Assembly browser closed")?;
         let result=(|| {
-            if b.owner.as_ref()!=Some(owner)||b.revision!=revision||!b.enabled||b.tab!=Tab::Motion||b.studies.serial!=serial||b.studies.selected!=Some(study) { return Err("Motion preview was superseded".into()); }
+            if b.owner.as_ref()!=Some(owner)||b.revision!=revision||!b.enabled||b.studies.serial!=serial||!b.studies.owns_preview(b.tab,study) { return Err("Motion preview was superseded".into()); }
             let s=&mut b.studies;
             match result {
                 Ok(finished)=> {
@@ -497,6 +624,20 @@ pub(super) fn reduce(
             restore(world, s, owner)?;
             s.changed(a);
             return Ok(json!({"reverted":true}));
+        }
+        Action::KeyPose(id, index) => {
+            let f = s.form.as_ref().ok_or("Choose a study")?;
+            if f.value(a)? != f.original {
+                return Err("Apply or revert changes before viewing a keyframe".into());
+            }
+            let d = f.driver(id)?;
+            if d.is_motor || !d.record.enabled {
+                return Err("Choose an enabled keyframe driver".into());
+            }
+            let time = form::number(&d.keys.get(index).ok_or("Keyframe missing")?.time)?;
+            s.started = None;
+            s.next_frame = None;
+            return evaluate(world, owner, revision, s, time);
         }
         Action::Play => {
             let f = s.form.as_ref().ok_or("Create a study")?;

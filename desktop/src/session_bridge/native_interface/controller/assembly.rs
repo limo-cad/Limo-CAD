@@ -14,6 +14,7 @@ mod inspect;
 pub(crate) mod joint;
 pub(crate) mod motion;
 mod panel;
+mod placement;
 pub(crate) mod studies;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -31,12 +32,21 @@ pub(crate) enum EditField {
     Translation(bool, usize),
     Rotation(bool, usize),
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Sample {
+    Before,
+    First,
+    Extreme(usize),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     Motion(motion::Action),
     Study(studies::Action),
     Tab(Tab),
     Inspect(inspect::Action),
+    ViewSample { generation: u64, target: Sample },
+    EndSample,
     Joint(joint::Command),
     Show(bool),
     Select(u64),
@@ -54,10 +64,19 @@ pub(crate) enum Command {
     Add(bool),
     Edit(u64, EditField),
     Rename(u64, bool),
+    TryTransform(u64, bool),
+    ResetTransform(u64, bool),
+    NextCopy(u64, bool),
     ApplyTransform(u64, bool),
     Parents,
     Parent(u64, Option<u64>),
     Scroll(i32),
+}
+
+impl Command {
+    pub(super) fn refine_sweep(generation: u64) -> Self {
+        Self::Inspect(inspect::Action::Refine(generation))
+    }
 }
 
 #[derive(Clone)]
@@ -75,8 +94,21 @@ impl TransformDraft {
             translation: value
                 .translation
                 .map(|v| MeasurementInput::new(DimensionKind::Length, v, units)),
-            rotation: [x, y, z]
-                .map(|v| MeasurementInput::new(DimensionKind::Angle, v.to_degrees(), units)),
+            rotation: [x, y, z].map(|v| {
+                // A nominal quarter turn can extract as 90.00000000000001.
+                // Preserve the original quaternion until an angle is edited.
+                let degrees = v.to_degrees();
+                let shown = if (degrees - degrees.round()).abs() < 1e-12 {
+                    if degrees.abs() < 1e-12 {
+                        0.
+                    } else {
+                        degrees.round()
+                    }
+                } else {
+                    degrees
+                };
+                MeasurementInput::new(DimensionKind::Angle, shown, units)
+            }),
             exact_rotation: Some(value.rotation),
         }
     }
@@ -106,6 +138,7 @@ struct Draft {
     definition_name: String,
     placement: TransformDraft,
     origin: TransformDraft,
+    trial: Option<placement::Trial>,
 }
 impl Draft {
     fn new(o: &ComponentOccurrenceDto, d: &ComponentDefinitionDto, units: UnitSystem) -> Self {
@@ -115,9 +148,11 @@ impl Draft {
             definition_name: d.name.clone(),
             placement: TransformDraft::new(o.local_pose, units),
             origin: TransformDraft::new(d.local_coordinate_system, units),
+            trial: None,
         }
     }
     fn set(&mut self, field: EditField, text: &str) -> Result<(), String> {
+        self.trial = None;
         match field {
             EditField::Name => self.name = text.into(),
             EditField::DefinitionName => self.definition_name = text.into(),
@@ -197,10 +232,135 @@ impl Browser {
         self.enabled = enabled;
     }
 }
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct PlacementReading {
+    pub(super) origin: bool,
+    pub(super) selected: u64,
+    pub(super) moved: usize,
+    pub(super) item: u64,
+    pub(super) shift: String,
+}
+impl PlacementReading {
+    pub(super) fn guidance(&self) -> String {
+        let kind = if self.origin {
+            "Shared origin"
+        } else {
+            "Instance placement"
+        };
+        format!("{kind} trial · {} moved. O{} · {}. Compare in world axes. Reset to leave the assembly alone.",self.moved,self.item,self.shift)
+    }
+}
+
+pub(super) fn placing(world: &World) -> bool {
+    world.get_resource::<Browser>().is_some_and(|state| {
+        state.enabled && state.tab == Tab::Structure && state.inspector && state.draft.is_some()
+    })
+}
+
+fn current_trial(world: &World) -> Option<(&Draft, &placement::Trial, &placement::Change)> {
+    let state = world.get_resource::<Browser>()?;
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    let draft = state.draft.as_ref()?;
+    if !state.enabled
+        || state.tab != Tab::Structure
+        || !state.inspector
+        || state.owner.as_ref() != Some(&doc.owner)
+        || state.revision != doc.revision
+        || native_viewport::interface_view(world)
+            .2
+            .selected_occurrence_id
+            != Some(draft.occurrence)
+    {
+        return None;
+    }
+    let trial = draft.trial.as_ref()?;
+    let change = trial.result.as_ref().ok()?;
+    Some((draft, trial, change))
+}
+
+pub(super) fn placement_outline(
+    world: &World,
+) -> Option<Arc<Vec<native_viewport::ViewportMeasurementLine>>> {
+    let (_, _, change) = current_trial(world)?;
+    change.rows[change.current].outline(world)
+}
+
+pub(super) fn placement_reading(world: &World) -> Option<PlacementReading> {
+    let (draft, trial, change) = current_trial(world)?;
+    let row = &change.rows[change.current];
+    Some(PlacementReading {
+        origin: trial.definition,
+        selected: draft.occurrence,
+        moved: change.moved,
+        item: row.id,
+        shift: row.reading(),
+    })
+}
+
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }
-fn document(engine: &AppState) -> Result<AssemblyDocumentDto, String> {
+pub(super) struct MissedKey {
+    pub time: f64,
+    pub before: f64,
+    pub after: f64,
+    pub finer: Option<f64>,
+}
+
+pub(super) struct Sweep<'a> {
+    pub missed: Option<MissedKey>,
+    pub document: &'a AssemblyDocumentDto,
+    pub generation: u64,
+    pub limit: f64,
+    pub rate: f64,
+    pub stop_first: bool,
+    pub report: &'a limo_cad_sketch::SweptCollisionReportDto,
+}
+
+impl Sweep<'_> {
+    // Multiple pairs can first flag at the same time. Follow the actual
+    // pair in the preview, not the first row in ID order.
+    pub(super) fn first_event(&self) -> Option<(usize, &limo_cad_sketch::SweptCollisionEventDto)> {
+        let pair = self.report.first_flag?.pair;
+        self.report.events.iter().enumerate().find(|(_, e)| {
+            e.occurrence_a == pair.occurrence_a
+                && e.body_a == pair.body_a
+                && e.occurrence_b == pair.occurrence_b
+                && e.body_b == pair.body_b
+        })
+    }
+}
+
+pub(super) fn sweep<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Sweep<'a>> {
+    let b = world.get_resource::<Browser>()?;
+    (b.enabled
+        && b.tab == Tab::Inspect
+        && b.owner.as_ref() == Some(owner)
+        && b.revision == revision
+        && b.studies.review.is_none())
+    .then_some(())?;
+    b.inspect.sweep(b.units, b.assembly.as_deref()?)
+}
+
+pub(super) fn select_motion(world: &mut World) {
+    let mut state = world.resource_mut::<Browser>();
+    state.tab = Tab::Motion;
+    state.scroll = 0.;
+}
+
+pub(super) fn show_pins(world: &mut World) {
+    let mut state = world.get_resource_or_init::<Browser>();
+    state.set_enabled(true);
+    state.tab = Tab::Inspect;
+    state.scroll = 0.;
+}
+
+pub(super) fn document(engine: &AppState) -> Result<AssemblyDocumentDto, String> {
     serde_json::from_value(parse_engine_envelope(
         engine.engine_call("assembly_document", ""),
     )?)
@@ -394,7 +554,56 @@ pub(crate) fn reduce(
                 input,
             );
         }
+        if let Command::ViewSample { generation, target } = *command {
+            if state.tab != Tab::Inspect
+                || !super::super::is_activation(input)
+                || feature::panel(world).is_some()
+                || joint::active(world)
+                || super::measure::active(world)
+                || native_viewport::interface_geometry(world)
+                    .active_sketch
+                    .is_some()
+            {
+                return Err("Finish the current tool before viewing the sample".into());
+            }
+            let (study, time) = state.inspect.sample(generation, target)?;
+            if state.studies.review.is_none() {
+                state.inspect.review_pair = None;
+            }
+            let result = studies::view_sample(
+                world,
+                &receipt.owner,
+                receipt.revision,
+                &mut state.studies,
+                study,
+                time,
+                state.scroll,
+            );
+            if result.is_ok() {
+                if let Sample::Extreme(i) = target {
+                    state.inspect.review_pair = Some(i);
+                }
+                state.scroll = 0.;
+            }
+            return result;
+        }
+        if let Command::EndSample = command {
+            if state.tab != Tab::Inspect || !super::super::is_activation(input) {
+                return Err("Return to the inspection first".into());
+            }
+            let (_, scroll) = state
+                .studies
+                .review
+                .ok_or("Sample preview already closed")?;
+            studies::restore(world, &mut state.studies, &receipt.owner)?;
+            state.scroll = scroll;
+            state.inspect.review_pair = None;
+            return Ok(json!({"preview":false}));
+        }
         if let Command::Inspect(command) = command {
+            if state.studies.review.is_some() {
+                return Err("Return to the sweep before editing the inspection".into());
+            }
             if feature::panel(world).is_some()
                 || joint::active(world)
                 || native_viewport::interface_geometry(world)
@@ -680,6 +889,46 @@ pub(crate) fn reduce(
                     json!({"occurrence":{"id":id,"parent_occurrence_id":parent}}),
                 ));
             }
+            Command::TryTransform(id, definition)
+            | Command::ResetTransform(id, definition)
+            | Command::NextCopy(id, definition) => {
+                let draft = state
+                    .draft
+                    .as_mut()
+                    .filter(|d| {
+                        d.occurrence == id && selected == Some(id) && state.tab == Tab::Structure
+                    })
+                    .ok_or("Select the instance again.")?;
+                if matches!(command, Command::ResetTransform(..)) {
+                    let o = find(&a, id)?;
+                    if definition {
+                        let d = a
+                            .component_structure
+                            .definitions
+                            .iter()
+                            .find(|d| d.id == o.component_id)
+                            .ok_or("Select the component again.")?;
+                        draft.origin = TransformDraft::new(d.local_coordinate_system, state.units);
+                    } else {
+                        draft.placement = TransformDraft::new(o.local_pose, state.units);
+                    }
+                    draft.trial = None;
+                } else if matches!(command, Command::NextCopy(..)) {
+                    let change = draft
+                        .trial
+                        .as_mut()
+                        .filter(|t| t.definition == definition)
+                        .and_then(|t| t.result.as_mut().ok())
+                        .ok_or("Try the edit again.")?;
+                    change.current = (change.current + 1) % change.rows.len();
+                } else {
+                    draft.trial = Some(placement::Trial {
+                        reveal: true,
+                        definition,
+                        result: placement::solve(world, &a, draft, state.units, definition),
+                    });
+                }
+            }
             Command::Rename(id, definition) | Command::ApplyTransform(id, definition) => {
                 let o = find(&a, id)?;
                 let draft = state
@@ -720,6 +969,8 @@ pub(crate) fn reduce(
             | Command::Edit(..)
             | Command::Joint(_)
             | Command::Inspect(_)
+            | Command::ViewSample { .. }
+            | Command::EndSample
             | Command::Motion(_)
             | Command::Study(_) => {
                 unreachable!()
@@ -768,7 +1019,7 @@ pub(crate) fn synchronize(
     let mut state = world.remove_resource::<Browser>().unwrap_or_default();
     let result = (|| {
         state.widgets.begin();
-        if !state.enabled {
+        if !state.enabled || joint::active(world) {
             // Hidden browsers still observe document replacement/closure. Keep
             // editable fields until the normal owner refresh, but do not pin
             // the previous document's immutable assembly snapshot indefinitely.

@@ -71,6 +71,8 @@ fn joint_canvas_receipts_identify_shared_occurrences_without_committing() {
             choice: false,
             scroll: 0.,
             max_scroll: 0.,
+            gap: None,
+            offsets: 0.,
             error: None,
             original_view,
             original_preview: native_viewport::interface_preview_snapshot(app.world()),

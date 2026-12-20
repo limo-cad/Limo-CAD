@@ -26,6 +26,7 @@ pub(crate) enum Action {
     StopFirst,
     Check,
     Swept,
+    Refine(u64),
     CreateContact,
     ApplyContact(u64),
     Enabled(u64),
@@ -49,6 +50,7 @@ pub(super) struct State {
     contacts: HashMap<u64, ContactDraft>,
     report: Option<InterferenceReportDto>,
     swept: Option<SweptCollisionReportDto>,
+    pub(super) review_pair: Option<usize>,
     error: Option<String>,
 }
 impl Default for State {
@@ -66,11 +68,92 @@ impl Default for State {
             contacts: default(),
             report: None,
             swept: None,
+            review_pair: None,
             error: None,
         }
     }
 }
 impl State {
+    pub(super) fn sample(&self, generation: u64, target: Sample) -> Result<(u64, f64), String> {
+        let report = self
+            .swept
+            .as_ref()
+            .filter(|_| self.swept_generation == generation)
+            .ok_or("Run the sweep again to view a sample")?;
+        let time = match target {
+            Sample::Before => report.previous_sample.map(|sample| sample.time_seconds),
+            Sample::First => report.first_flag.map(|sample| sample.time_seconds),
+            Sample::Extreme(i) if !self.stop_first => report
+                .events
+                .get(i)
+                .and_then(|event| event.extreme_time_seconds),
+            Sample::Extreme(_) => None,
+        }
+        .ok_or("No sample available at that time")?;
+        Ok((self.study.ok_or("Select a motion study")?, time))
+    }
+
+    // Same time grid as OCCT, including the clamped final sample. An
+    // enabled key is a reason to look again, never evidence of a collision.
+    fn missed_key(&self, document: &AssemblyDocumentDto) -> Option<MissedKey> {
+        let report = self.swept.as_ref()?;
+        if !report.exact || (self.stop_first && !report.events.is_empty()) {
+            return None;
+        }
+        let study = document
+            .motion_studies
+            .iter()
+            .find(|s| Some(s.id.0) == self.study)?;
+        let rate = self.sample_rate().ok()?;
+        let end = study.duration_seconds;
+        if (end * rate).ceil() + 1. != f64::from(report.sample_count) {
+            return None;
+        }
+        let on_grid = |time: f64, hz: f64| ((time * hz).round() - time * hz).abs() < 1e-9;
+        let time = study
+            .drivers
+            .iter()
+            .filter(|driver| driver.enabled)
+            .filter_map(|driver| match &driver.law {
+                limo_cad_sketch::MotionDriverLawDto::Keyframes { keyframes } => Some(keyframes),
+                _ => None,
+            })
+            .flatten()
+            .map(|key| key.time_seconds)
+            .filter(|&t| t > 0. && t < end && !on_grid(t, rate))
+            .min_by(f64::total_cmp)?;
+        let index = (time * rate).floor();
+        // A multiple keeps the old samples too. Never propose a grid
+        // outside the limits of the native swept collision check.
+        let finer = (2..=240)
+            .map(|n| f64::from(n) * rate)
+            .take_while(|hz| *hz <= 240. && (end * hz).ceil() <= 100_000.)
+            .find(|&hz| on_grid(time, hz));
+        Some(MissedKey {
+            time,
+            before: index / rate,
+            after: ((index + 1.) / rate).min(end),
+            finer,
+        })
+    }
+
+    pub(super) fn sweep<'a>(
+        &'a self,
+        units: UnitSystem,
+        document: &'a AssemblyDocumentDto,
+    ) -> Option<Sweep<'a>> {
+        let report = self.swept.as_ref().filter(|report| report.exact)?;
+        Some(Sweep {
+            missed: self.missed_key(document),
+            document,
+            generation: self.swept_generation,
+            report,
+            limit: self.clearance(units).ok()?,
+            rate: self.sample_rate().ok()?,
+            stop_first: self.stop_first,
+        })
+    }
+
     pub(super) fn invalidate_report(&mut self) {
         self.report_generation = self.report_generation.wrapping_add(1);
         self.report = None;
@@ -79,6 +162,7 @@ impl State {
     pub(super) fn invalidate_swept(&mut self) {
         self.swept_generation = self.swept_generation.wrapping_add(1);
         self.swept = None;
+        self.review_pair = None;
         self.error = None;
     }
     pub(super) fn invalidate_reviews(&mut self) {
@@ -279,7 +363,7 @@ pub(super) fn reduce(
             state.stop_first = !state.stop_first;
             state.invalidate_swept();
         }
-        Action::Check | Action::Swept => {
+        Action::Check | Action::Swept | Action::Refine(_) => {
             let clearance = state.clearance(units)?;
             let query_owner = owner.clone();
             if matches!(action, Action::Check) {
@@ -303,6 +387,14 @@ pub(super) fn reduce(
                         )
                     },
                 );
+            }
+            if let Action::Refine(generation) = action {
+                let hz = state
+                    .missed_key(a)
+                    .filter(|_| *generation == state.swept_generation)
+                    .and_then(|key| key.finer)
+                    .ok_or("Sweep again before checking a skipped key")?;
+                state.sample_rate = hz.to_string();
             }
             let args = json!({"study_id":state.study.ok_or("Create a motion study first")?,"sample_rate_hz":state.sample_rate()?,"clearance_threshold_mm":clearance,"stop_at_first":state.stop_first});
             state.invalidate_swept();
@@ -407,7 +499,8 @@ fn adopt_interference_report(
                 }
             };
             services.engine.validate_interference_review(&finished)?;
-            world.resource_mut::<Browser>().inspect.report = Some(finished.into_report());
+            let report = finished.into_report();
+            world.resource_mut::<Browser>().inspect.report = Some(report);
             Ok(value)
         })
 }
