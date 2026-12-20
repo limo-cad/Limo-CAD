@@ -1736,10 +1736,16 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
         } else {
             None
         };
-        let result = dispatch_inbox_on_engine(engine, &name, &arguments)?;
-        if let Some(history) = edit_history {
-            project.native_history = history;
+        let mut result = dispatch_inbox_on_engine(engine, &name, &arguments)?;
+        // The editor queues its own replay. Attached operations instead finish
+        // here under the same owner, history entry and publication revision.
+        if name == "sketch_finish" && engine.with_document(limo_cad_mcp::sketch_rebuild_needed) {
+            limo_cad_mcp::attach_sketch_rebuild(
+                &mut result,
+                parse_engine_envelope(engine.solid_recompute()),
+            );
         }
+        native_interface::commit_edit_history(project, engine, &name, edit_history);
         Ok::<_, String>(result)
     })();
     match outcome {
@@ -1790,6 +1796,8 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
             Ok(json!({
                 "applied": false,
                 "dead_lettered": true,
+                "reason": "operation_rejected",
+                "modeling_operation": model_changed,
                 "seq": seq,
                 "name": name,
                 "error": error,

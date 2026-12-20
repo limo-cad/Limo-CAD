@@ -1,0 +1,12 @@
+{
+  "kind":"Windows walkthrough from combined development builds",
+  "source_snapshot":"fcecabf1c868d3357310792f5125f50eb7678a7e",
+  "scope":"The original PNGs document the interaction. Replay on this layer to verify integration. Later controls can be visible.",
+  "gif":"walkthrough.gif",
+  "video":"walkthrough.mp4",
+  "frames":[
+    {"still":"01.png","caption":"Inspect the midpoint constraint","source":"stage-1797455024-18328-Plum/drag.png","seconds":4,"git_blob":"24b205bbe3eaa53cccf368f85dc21db79baa8e39"},
+    {"still":"02.png","caption":"Try sliding a constrained point","source":"stage-1797455024-18328-Plum/blocked.png","seconds":4,"git_blob":"54c92c49bc4c0e30ca71f8e6d7d3f407d313132d"},
+    {"still":"03.png","caption":"Compare a movable point on another sketch","source":"stage-1797454987-2548-Lime/left.png","seconds":4,"git_blob":"9b8236cdd0fa7885a6d485628b377cb1a580b84b"}
+  ]
+}

@@ -1,7 +1,226 @@
 //! Read-only selection previews. Enter or a placement click commits one mutation.
 use super::*;
+#[path = "trial_size.rs"]
+mod trial_size;
 use limo_cad_core::EdgeId;
 use limo_cad_sketch::{DimensionDto, DimensionPreviewRequest, ProjectedEdgeDto};
+pub(super) use trial_size::{try_size, Trial};
+
+#[derive(Default)]
+pub(super) struct Links {
+    pub related: Vec<u64>,
+    pub role: String,
+    pub follow: Option<(limo_cad_sketch::ConstraintId, String)>,
+    original: Option<String>,
+    input: Option<String>,
+    sources: Vec<String>,
+    dependent: Option<Readout>,
+    sizes: Vec<(String, f64)>,
+}
+
+struct Readout {
+    name: String,
+    expression: String,
+}
+
+impl Links {
+    // The committed DTO supplies names and signed parameter values. This
+    // is arithmetic on the proposed input, never a claim that a solve or
+    // the next feature will succeed.
+    pub(super) fn pending(&self, draft: &str) -> Option<String> {
+        let text = draft.trim().trim_start_matches('=').trim();
+        if text.is_empty() || text.len() > 1024 || self.original.as_deref() == Some(text) {
+            return None;
+        }
+        let number = text.parse::<f64>().ok().filter(|n| n.is_finite());
+        if number.is_some() && self.original.is_some() {
+            return Some("Enter drops formula · Esc keeps it".into());
+        }
+        let input = self.input.as_deref()?;
+        let (label, result) = if let Some(value) = number {
+            let other = self.dependent.as_ref()?;
+            let result = limo_cad_sketch::eval_expression(&other.expression, &mut |name| {
+                if name == input {
+                    Ok(value)
+                } else {
+                    Err(limo_cad_sketch::ExprError::UnknownParameter(
+                        name.to_owned(),
+                    ))
+                }
+            })
+            .ok()?;
+            (other.name.as_str(), result)
+        } else {
+            // A new expression may be incomplete. Omit the readout on
+            // unknown names or self references and leave validation to Enter.
+            let result = limo_cad_sketch::eval_expression(text, &mut |name| {
+                self.sizes
+                    .iter()
+                    .find(|(key, _)| key == name)
+                    .map(|(_, n)| *n)
+                    .ok_or_else(|| limo_cad_sketch::ExprError::UnknownParameter(name.to_owned()))
+            })
+            .ok()?;
+            if !self.sources.is_empty() {
+                let names = limo_cad_sketch::referenced_idents(
+                    &limo_cad_sketch::parse_expression(text).ok()?,
+                );
+                if self.sources.iter().any(|n| !names.contains(n)) {
+                    return Some("Drops a link · Esc cancels".into());
+                }
+            }
+            (input, result)
+        };
+        let n = value_label(result);
+        (n.len() <= 10).then(|| format!("{label} formula ≈ {n} mm"))
+    }
+}
+
+fn inputs(dim: &DimensionDto) -> Vec<String> {
+    dim.param_expression
+        .as_deref()
+        .and_then(|expr| limo_cad_sketch::parse_expression(expr).ok())
+        .map(|ast| limo_cad_sketch::referenced_idents(&ast))
+        .unwrap_or_default()
+}
+
+// Only direct links from the committed sketch. An input can occur in a
+// formula without changing its result. Highlight the dependency, never
+// predict the solver's answer from it.
+pub(super) fn links(sketch: &SketchDto, dim: &DimensionDto) -> Links {
+    let mut related = Vec::new();
+    if let [entity] = dim.entities.as_slice() {
+        if dim.reference_edge.is_none() {
+            for row in &sketch.constraints {
+                if let limo_cad_sketch::Constraint::Equal { a, b } = row.constraint {
+                    if a == *entity {
+                        related.push(b.0);
+                    } else if b == *entity {
+                        related.push(a.0);
+                    }
+                }
+            }
+        }
+    }
+    let equal = !related.is_empty();
+    let sources = inputs(dim);
+    let mut users = Vec::new();
+    for other in &sketch.dimensions {
+        if other.constraint_id == dim.constraint_id {
+            continue;
+        }
+        let uses = dim
+            .param_name
+            .as_ref()
+            .is_some_and(|name| inputs(other).contains(name));
+        if uses {
+            users.push(other);
+        }
+        if uses
+            || other
+                .param_name
+                .as_ref()
+                .is_some_and(|name| sources.contains(name))
+        {
+            related.extend(other.entities.iter().map(|e| e.0));
+        }
+    }
+    related.sort_unstable();
+    related.dedup();
+    let short = |s: &str| s.is_ascii() && s.len() <= 5;
+    let mut role = if dim.mode == limo_cad_sketch::DimensionMode::Reference {
+        "Reference".to_owned()
+    } else if let Some(name) = dim.param_name.as_deref().filter(|n| short(n)) {
+        format!("Driving {name}")
+    } else {
+        "Driving".to_owned()
+    };
+    let detail = if equal {
+        "linked by Equal".into()
+    } else if dim.mode == limo_cad_sketch::DimensionMode::Reference {
+        "follows the shape".into()
+    } else if dim.param_expression.is_some() {
+        "formula".into()
+    } else {
+        match users.as_slice() {
+            [other] => other
+                .param_name
+                .as_deref()
+                .filter(|name| short(name))
+                .map_or_else(
+                    || "used in formulas".into(),
+                    |name| format!("used by {name}"),
+                ),
+            [] => "sets the size".into(),
+            _ => "used in formulas".into(),
+        }
+    };
+    role.push_str(" · ");
+    role.push_str(&detail);
+    let driving_length = |d: &DimensionDto| {
+        d.kind == "distance" && d.mode == limo_cad_sketch::DimensionMode::Driving
+    };
+    let input = dim
+        .param_name
+        .clone()
+        .filter(|name| short(name) && driving_length(dim));
+    let dependent = match users.as_slice() {
+        [d] if driving_length(d) => d
+            .param_name
+            .as_ref()
+            .filter(|n| short(n))
+            .zip(d.param_expression.as_ref())
+            .map(|(name, expression)| Readout {
+                name: name.clone(),
+                expression: expression.clone(),
+            }),
+        _ => None,
+    };
+    // Only resolve other literal driving lengths. In particular, do not
+    // use a dependent's old value to preview a cycle back to this input.
+    let sizes = sketch
+        .dimensions
+        .iter()
+        .filter(|d| {
+            input.is_some()
+                && d.constraint_id != dim.constraint_id
+                && driving_length(d)
+                && d.param_expression.is_none()
+        })
+        .filter_map(|d| Some((d.param_name.clone()?, d.value)))
+        .collect();
+    let from: Vec<_> = sketch
+        .dimensions
+        .iter()
+        .filter(|other| {
+            other.constraint_id != dim.constraint_id
+                && other
+                    .param_name
+                    .as_ref()
+                    .is_some_and(|n| sources.contains(n))
+        })
+        .collect();
+    let related_dimension = match (users.as_slice(), from.as_slice()) {
+        ([only], _) | ([], [only]) => Some(*only),
+        _ => None,
+    };
+    let follow = related_dimension.and_then(|d| {
+        Some((
+            d.constraint_id,
+            d.param_name.as_ref().filter(|name| short(name))?.clone(),
+        ))
+    });
+    Links {
+        follow,
+        related,
+        role,
+        original: dim.param_expression.clone(),
+        input,
+        sources,
+        dependent,
+        sizes,
+    }
+}
 
 /// Keep generated values readable in the selected inline field. Preserve the
 /// exact value separately so accepting a rounded suggestion never resizes it.
