@@ -1,0 +1,13 @@
+{
+  "kind":"Windows walkthrough from combined development builds",
+  "source_snapshot":"fcecabf1c868d3357310792f5125f50eb7678a7e",
+  "scope":"The original PNGs document the interaction. Replay on this layer to verify integration. Later controls can be visible.",
+  "gif":"walkthrough.gif",
+  "video":"walkthrough.mp4",
+  "frames":[
+    {"still":"01.png","caption":"Locate the copy commands","source":"stage-1797428981-30928-Cove/menu.png","seconds":4,"git_blob":"589c1a616672a07bdaff8d8b82a34aac288781f3"},
+    {"still":"02.png","caption":"Identify the working and saved tabs","source":"stage-1797428981-30928-Cove/documents.png","seconds":4,"git_blob":"07c53bccd8e7e88dcefeb573c51c400a5b050f5b"},
+    {"still":"03.png","caption":"Inspect the saved geometry","source":"stage-1797428981-30928-Cove/disk.png","seconds":4,"git_blob":"d8cdefc3dc4c60c108c4e3ad9b091133f3a28559"},
+    {"still":"04.png","caption":"Trace the changed dimension","source":"stage-1797428981-30928-Cove/comparison.png","seconds":4,"git_blob":"3e2bddf920706928eb6b48e52a5066f5a9825fd4"}
+  ]
+}
