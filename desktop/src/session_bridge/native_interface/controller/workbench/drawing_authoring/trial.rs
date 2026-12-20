@@ -152,6 +152,19 @@ pub(super) fn paint(
     let places = |s: &str| s.split_once('.').map_or(0, |(_, tail)| tail.len());
     let input_digits = if value.is_some() { places(sample) } else { 0 };
     let empty = current.trim().is_empty();
+    e.widgets.button(
+        world,
+        camera,
+        "trial-guide",
+        InterfaceControl::button("drawing/annotation", "Help with the tightest pair"),
+        Some(""),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::panel_help("drawing_mates"),
+        )),
+        rect(width - 38., 116., 28., 28.),
+        Some(Icon::Book),
+        46,
+    )?;
     let half = (width - 26.) / 2.;
     button(
         (world, camera, e),

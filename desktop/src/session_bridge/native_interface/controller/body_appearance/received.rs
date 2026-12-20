@@ -383,6 +383,21 @@ pub(super) fn paint(
         12.,
         47,
     );
+    let mut help = InterfaceControl::button("body/appearance", "Import STEP help");
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "received-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::step_help(),
+        )),
+        rect(w - 56., y + 5., 48., 27.),
+        None,
+        47,
+    )?;
     let many = r.samples.len() > 1;
     let rim = matches!(r.samples.get(r.index), Some(Sample::Rim { .. }));
     let busy = worker::busy(world);

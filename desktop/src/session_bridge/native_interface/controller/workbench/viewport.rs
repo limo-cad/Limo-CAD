@@ -117,6 +117,29 @@ pub(super) fn synchronize(
                 .entity_mut(state.widgets.entity(key).unwrap())
                 .insert((TextLayout::justify(Justify::Center), TextColor(theme.mute)));
         }
+        // Keep the guide on the dial, outside the drag target. At high UI
+        // scale a floating book after Bottom can intercept the very next pick.
+        if let Some(guide) = limo_cad_help::guides::find("navigate") {
+            let mut help = InterfaceControl::button("document/session", &guide.title);
+            help.disabled = worker::busy(world);
+            state.widgets.button(
+                world,
+                camera,
+                "dial-help",
+                help,
+                Some(""),
+                NativeCommand::File(files::FileCommand::ScriptPreview(
+                    files::TutorPreviewAction::navigation_help(),
+                )),
+                if wide {
+                    rect(x + 207., y + 43., 36., 22.)
+                } else {
+                    rect(x + 3., y + 19., 24., 24.)
+                },
+                Some(Icon::Book),
+                28,
+            )?;
+        }
         let (ox, oy) = if wide {
             (x + 4., y + 4.)
         } else {

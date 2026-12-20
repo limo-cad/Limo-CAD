@@ -142,6 +142,8 @@ fn native_script_catalog_bounded_queue_and_received_catalog_validation() {
             id: format!("test-{index}"),
             name: "Test".into(),
             summary: String::new(),
+            terms: String::new(),
+            operations: String::new(),
             kind: "lesson".into(),
             source: String::new(),
             preview: false,

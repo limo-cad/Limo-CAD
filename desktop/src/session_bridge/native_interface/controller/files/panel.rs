@@ -1757,6 +1757,9 @@ pub(crate) fn synchronize(
             Some(interface_shell::ribbon::Icon::Book),
             42,
         )?;
+        if world.resource::<Files>().script.preview.open {
+            world.resource_mut::<Files>().save_status = SaveStatus::read(&tabs);
+        }
         let preview = &world.resource::<Files>().script.preview;
         if preview.open && preview.contextual() {
             scripts::paint_preview(world, camera, &mut state.chrome, width, height, theme)?;
@@ -1774,6 +1777,9 @@ pub(crate) fn synchronize(
         });
         Ok(())
     })();
+    if world.resource::<Files>().save_status.is_some() {
+        world.resource_mut::<Files>().save_status = None;
+    }
     world.insert_resource(state);
     result
 }

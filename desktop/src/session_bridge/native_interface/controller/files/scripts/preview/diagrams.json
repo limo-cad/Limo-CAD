@@ -1,0 +1,1210 @@
+{
+  "first_block": {
+    "base": "M40 80l112 28 80-44-112-28zM27 91l112 28M27 91l10-2m-10 2 8 7M139 119l-10 2m10-2-8-7M165 116l80-44M165 116l6-8m-6 8 10-1M245 72l-6 8m6-8-10 1",
+    "pick": "M40 80V52M152 108V80M232 64V36M120 36V8M152 80l-6 8m6-8 6 8M265 64V36M259 42l6-6 6 6M259 58l6 6 6-6",
+    "result": "M40 52l112 28 80-44L120 8 40 52V80l112 28 80-44V36M152 80v28",
+    "start": "XY · Trace the foot from above",
+    "compare": "The two sizes on paper set the foot",
+    "caption": "XY · The pull sets the height",
+    "change": {
+      "base": "M50 78H200V110H50ZM35 78v32M29 78h12M29 110h12M50 120H200",
+      "pick": "M200 78l68-36v32l-68 36M50 78l68-36h150M220 84l32-17m-9 0h9l-4 8",
+      "result": "M50 78V46H200V78M35 78V46M29 54l6-8 6 8M50 46l68-36h150l-68 36H50M268 10v32",
+      "caption": "XZ · Raise the front. Keep the depth.",
+      "predict": "XZ · Push back or lift the top?"
+    }
+  },
+  "sketch_dimension_role": {
+    "base": "M40 94V12H122V94ZM201 94V35H283V94ZM160 14V113M44 35h6m5 0h6m5 0h6m5 0h6m5 0h6m5 0h6M99 40v6m0 5v6m0 5v6m0 5v6m0 5v6M260 40v6m0 5v6m0 5v6m0 5v6m0 5v6",
+    "pick": "M40 94H122M40 101v14M122 101v14M40 108H122M47 104l-7 4 7 4M115 104l7 4 -7 4M201 94H283M201 101v14M283 101v14M201 108H283M208 104l-7 4 7 4M276 104l7 4 -7 4",
+    "result": "M40 94V12M19 12H32M19 94H32M25 12V94M21 20l4 -8 4 8M21 86l4 8 4 -8M63 59h20M63 67h20M201 94V35M177 35H193M177 94H193M184 35V94M180 43l4 -8 4 8M180 86l4 8 4 -8",
+    "caption": "Widen both fronts · Equal on the left"
+  },
+  "trial_circles": {
+    "base": "M8 10H312V118H8ZM24 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M220 64a36 36 0 1 0 72 0a36 36 0 1 0 -72 0M64 50v28M50 64h28M256 50v28M242 64h28",
+    "pick": "M64 18V8M256 18V8M64 14H256M72 9l-8 5 8 5M248 9l8 5 -8 5",
+    "result": "M36 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M220 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M70 64H254",
+    "caption": "At the limit · each pin touches a wall",
+    "change": {
+      "base": "M8 10H312V118H8ZM20 64a44 44 0 1 0 88 0a44 44 0 1 0 -88 0M220 64a36 36 0 1 0 72 0a36 36 0 1 0 -72 0",
+      "pick": "M64 16V112M256 16V112",
+      "result": "M38 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M222 64a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M72 64H256",
+      "predict": "Enlarge just the left opening. Which way can both pins slide?",
+      "caption": "Both pins move right · the holes stay put"
+    }
+  },
+  "size_trial": {
+    "base": "M20 18H114V112H20ZM150 18H244V112H150Z",
+    "pick": "M150 112H267M150 14H267",
+    "result": "M150 112V40H267V112Z",
+    "caption": "More width, less depth. The formula keeps their sum.",
+    "change": {
+      "base": "M20 18H114V112H20ZM152 29H236V113H152Z",
+      "pick": "M152 113H256",
+      "result": "M152 113V9H256V113Z",
+      "predict": "Try Equal on the two edges. Where will the back go?",
+      "caption": "A wider front also makes the square deeper."
+    }
+  },
+  "sketch_formula": {
+    "base": "M25 94V19H100V94ZM160 10V117M205 94V19H280V94ZM130 56h46m-8 -7 8 7 -8 7M205 23h7m5 0h7m5 0h7m5 0h7m5 0h7m5 0h7",
+    "pick": "M25 94H100M25 100v14M100 100v14M25 107H100M32 103l-7 4 7 4M93 103l7 4 -7 4M205 94H298M205 100v14M298 100v14M205 107H298M212 103l-7 4 7 4M291 103l7 4 -7 4",
+    "result": "M25 94V19H100V94M205 94V37H298V94M190 37V94M185 45l5 -8 5 8M185 86l5 8 5 -8M235 12V30M230 24l5 6 5 -6",
+    "caption": "25 + 25 = 50    ·    31 + 19 = 50",
+    "change": {
+      "base": "M160 8V119M14 22H142M177 22H305M14 34H142M177 34H305",
+      "pick": "M35 100H122M198 100H285M35 109H122M198 109H285M42 105l-7 4 7 4M115 105l7 4 -7 4M205 105l-7 4 7 4M278 105l7 4 -7 4",
+      "result": "M35 100V13H122V100M198 100V37H285V100M130 13v9m-4 -9h8m-8 9h8M294 34v3m-4 -3h8m-8 3h8",
+      "caption": "Sample 3 and 4 · limits at 22 and 26"
+    }
+  },
+  "section_pair": {
+    "base": "M20 63H300M20 58v10M55 58v10M90 58v10M125 58v10M160 58v10M195 58v10M230 58v10M265 58v10M300 58v10M160 31v6m0 6v6m0 6v6m0 6v6m0 6v6M195 36v6m0 6v6m0 6v6m0 6v6m0 6v6",
+    "pick": "M20 12H195V36H20M28 12l-8 8 8 8 -8 8M160 90H300V114H160Z",
+    "result": "M160 36H195M160 90H195M160 24l12 -12M160 12v24l24 -24M172 36l23 -23M184 36l11 -11M160 90v24l24 -24M160 102l12 -12M172 114l23 -23M184 114l11 -11",
+    "caption": "Shelf to 27 · door from 26 · 1 mm shared",
+    "change": {
+      "base": "M20 63H300M20 58v10M55 58v10M90 58v10M125 58v10M160 58v10M195 58v10M230 58v10M265 58v10M300 58v10M195 36v6m0 6v6m0 6v6m0 6v6m0 6v6M230 31v6m0 6v6m0 6v6m0 6v6m0 6v6",
+      "pick": "M20 12H195V36H20M28 12l-8 8 8 8 -8 8M230 90H292l8 8 -8 8 8 8H230Z",
+      "result": "M195 12V36M230 90V114M195 45H230M203 40l-8 5 8 5M222 40l8 5 -8 5",
+      "predict": "Same shelf · the door starts at 28 mm",
+      "caption": "Same shelf · door from 28 · 1 mm clear"
+    }
+  },
+  "section_relief": {
+    "base": "M20 110H293M26 30H110V46H150V110H26M32 30l-7 10 7 10 -7 10 7 10 -7 10 7 10 -7 10 7 10M210 5v6m0 107v5",
+    "pick": "M170 14H250V110H170ZM210 14v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v5m0 6v3",
+    "result": "M150 75H170M156 70l-6 5 6 5M164 70l6 5 -6 5M210 8H250M243 3l7 5 -7 5M250 14V110",
+    "caption": "Move · 1 mm gap · outside at 34 mm",
+    "change": {
+      "base": "M20 110H293M26 30H110V46H150V110H26M32 30l-7 10 7 10 -7 10 7 10 -7 10 7 10 -7 10 7 10M210 5v6m0 107v5",
+      "pick": "M130 14H210V110H170V38H130Z",
+      "result": "M150 75H170M156 70l-6 5 6 5M164 70l6 5 -6 5M170 95H210M177 90l-7 5 7 5M203 90l7 5 -7 5M170 38V110M170 38H130",
+      "predict": "Recess · how much door remains?",
+      "caption": "Cut · 1 mm gap · 2 mm of door left"
+    }
+  },
+  "measure_step": {
+    "base": "M12 14H162V114H12ZM43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M113.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M216 18H300V54H216ZM216 74H300V110H216ZM251 31L257 26V46M251 46H263M251 87Q252 80 258 82Q265 84 260 91L251 102H264",
+    "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
+    "result": "M52 55V36M52 36H216M216 18H300V54H216Z",
+    "caption": "Robin    ·    Which step fits the left rim?",
+    "change": {
+      "base": "M12 14H162V114H12ZM43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M113.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M216 18H300V54H216ZM216 74H300V110H216ZM251 31L257 26V46M251 46H263M251 87Q252 80 258 82Q265 84 260 91L251 102H264",
+      "pick": "M43.5 64a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0",
+      "result": "M52 73V92M52 92H216M216 74H300V110H216Z",
+      "caption": "Wren    ·    Which step fits the left rim?"
+    }
+  },
+  "measure_border": {
+    "base": "M14 12H170V116H14ZM58.2 57a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0 -15.6 0M200 78H299",
+    "pick": "M14 12H170V116H14Z",
+    "result": "M58.2 57a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0 -15.6 0M200 78H249M200 72V84M249 72V84",
+    "caption": "Outside in orange    ·    Inner rim unrolled",
+    "change": {
+      "base": "M14 12H170V116H14ZM55.6 57a10.4 10.4 0 1 0 20.8 0a10.4 10.4 0 1 0 -20.8 0M200 78H299",
+      "pick": "M14 12H170V116H14Z",
+      "result": "M55.6 57a10.4 10.4 0 1 0 20.8 0a10.4 10.4 0 1 0 -20.8 0M200 78H265.35M200 72V84M265.35 72V84",
+      "caption": "Wider hole    ·    Which length changes?"
+    }
+  },
+  "measure_view": {
+    "base": "M25 64a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M219 64a25 49 0 1 0 50 0a25 49 0 1 0 -50 0",
+    "pick": "M25 64H123M32 58L25 64L32 70M116 58L123 64L116 70M219 64H269M226 58L219 64L226 70M262 58L269 64L262 70",
+    "result": "M74 15V113M68 22L74 15L80 22M68 106L74 113L80 106M244 15V113M238 22L244 15L250 22M144 56Q160 40 176 56M176 44V56H164",
+    "caption": "One rim    ·    Two views    ·    What changed?"
+  },
+  "measure_strip": {
+    "base": "M11 14H134V114H11M177 14H300V114H177M54 50a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M220 50a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M81 50h10M86 45v10M247 50h10M252 45v10",
+    "pick": "M50 50a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M54 54V114M49 62l5 -8 5 8M49 106l5 8 5 -8",
+    "result": "M220 50a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M252 82V114M247 90l5 -8 5 8M247 106l5 8 5 -8M177 114H300",
+    "caption": "Same bottom edge · Point or whole rim?"
+  },
+  "measure_post": {
+    "base": "M18 10H290V117H18ZM164 1v13m0 8v10m0 8v10m0 28v10m0 8v10m0 8v12M115 64h10M120 59v10",
+    "pick": "M69.6 64a50.4 50.4 0 1 0 100.8 0a50.4 50.4 0 1 0 -100.8 0",
+    "result": "M116 64a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M120 64h44m-6-5 6 5 -6 5M164 59v10M170.4 64H212m-6 -5 6 5 -6 5M176.4 59l-6 5 6 5",
+    "caption": "Shifted · 2.75 mm offset · 2.60 mm short",
+    "change": {
+      "base": "M62 10H310V36H277V92H310V117H62ZM164 1v13m0 8v10m0 8v10m0 28v10m0 8v10m0 8v12",
+      "pick": "M113.6 64a50.4 50.4 0 1 0 100.8 0a50.4 50.4 0 1 0 -100.8 0",
+      "result": "M116 64a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M159 64h10M164 59v10M215 64h28l-8-5m8 5-8 5",
+      "predict": "Notched · did the hole move?",
+      "caption": "Notched · centered · 0.15 mm per side"
+    }
+  },
+  "measure_rim": {
+    "base": "M10 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M118 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M226 64a42 42 0 1 0 84 0a42 42 0 1 0 -84 0M47 64h10M52 59v10M155 64h10M160 59v10",
+    "pick": "M52 64H94M86 59l8 5 -8 5M268 22a42 42 0 1 1 -7 .6M254 19l7 4 -4 7",
+    "result": "M118 64H202M126 59l-8 5 8 5M194 59l8 5 -8 5",
+    "caption": "Radius · Diameter · Edge length"
+  },
+  "measure_gap_rule": {
+    "base": "M115 8V117M215 8V117M115 19H215M124 13l-9 6 9 6M206 13l9 6 -9 6M15 105H265M15 101v8M65 101v8M165 101v8M265 101v8",
+    "pick": "M65 40H265M65 32V48M265 32V48M15 68H215M15 60V76M215 60V76M283 44l-19 24h22M264 68l2-9",
+    "result": "M115 90H215M115 83V97M215 83V97M237 89l7 7 13-15",
+    "caption": "Gap limits · Shift · Narrow"
+  },
+  "measure_tilt": {
+    "base": "M18 16h112v96H18ZM190 16h112v96H190Z",
+    "pick": "M34.40 13.09L124.91 103.60L113.60 114.91L23.09 24.40ZM140 64h40m-9-9 9 9-9 9",
+    "result": "M201.30 17.51L300.77 98.06L290.70 110.49L191.23 29.94Z",
+    "caption": "45° catches above and below · 39° clears both ways",
+    "change": {
+      "base": "M17.6 19.36h112.8v89.28H17.6ZM189.6 19.36h112.8v89.28H189.6Z",
+      "pick": "M26.93 19.91L130.48 95.15L121.07 108.09L17.52 32.85Z",
+      "result": "M199.31 19.50L302.21 95.64L292.69 108.50L189.79 32.36Z",
+      "predict": "36° and 36.5° · Can you trust the line thickness?",
+      "caption": "Read the gaps · Only 36.5° clears in this pair"
+    }
+  },
+  "measure_inside": {
+    "base": "M23 13h99v99H23ZM191 13h99v99h-99Z",
+    "pick": "M52.50 15.83L119.17 82.50L92.50 109.17L25.83 42.50ZM138 62h33m-9-9 9 9-9 9",
+    "result": "M203.74 27.49L291.27 62.5L277.26 97.51L189.73 62.5ZM189.73 62.5H291.27",
+    "caption": "Halfway clears · Widest crosses both sides",
+    "change": {
+      "base": "M23 16.75h99v94.5H23ZM191 14.5h99v99h-99Z",
+      "pick": "M72.5 15.53L105.92 99.1L72.5 112.47L39.08 28.9ZM72.5 15.53v96.94",
+      "result": "M240.5 15.53L273.92 99.1L240.5 112.47L207.08 28.9ZM240.5 15.53v96.94",
+      "predict": "Tallest in 22 × 21 mm · What if both sides were 22?",
+      "caption": "Same 21.54 mm reach · Only the taller gate clears"
+    }
+  },
+  "measure_gate": {
+    "base": "M55 10h45v105H55ZM211 10h45v105h-45Z",
+    "pick": "M27.5 42.5h100v40h-100ZM142 44q18 0 18 18l-6-7m6 7 7-7",
+    "result": "M213.5 12.5h40v100h-40ZM269 61l8 8 16-18",
+    "caption": "20 × 8 through 9 × 21 · Roll first"
+  },
+  "measure_bore_move": {
+    "base": "M20 64a48 48 0 1 0 96 0a48 48 0 1 0-96 0M184 64a48 48 0 1 0 96 0a48 48 0 1 0-96 0",
+    "pick": "M54 64a24 24 0 1 0 48 0a24 24 0 1 0-48 0M216 64a24 24 0 1 0 48 0a24 24 0 1 0-48 0",
+    "result": "M102 64H116M102 59v10M116 59v10M264 64H280M264 59v10M280 59v10M68 60v8M78 60v8M68 64h10M232 60v8M240 60v8M232 64h8",
+    "caption": "Offset 1.25 → 1 mm · More wall, less rise",
+    "change": {
+      "base": "M20 54H129M175 54H284",
+      "pick": "M24 34h100v14H24zM183 34h100v14H183z",
+      "result": "M26 72H122M26 63v18M122 63v18M181 72h96M181 63v18M277 63v18M181 64V42",
+      "predict": "Top travels along the lower line. Which foot covers it?",
+      "caption": "Same travel · The top slips past the left end"
+    }
+  },
+  "measure_foot": {
+    "base": "M42 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M76 68h8m-4-4v8M182 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M236 68h8m-4-4v8",
+    "pick": "M84 20v-9h24v9zM244 22.09v-9h24v9zM90 20v11M230 20v11",
+    "result": "M86 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0M240 22.09a4 4 0 1 0 8 0a4 4 0 1 0-8 0M230 32v6h14v-6",
+    "caption": "Same foot · Top at 90° · Corner at 270°",
+    "change": {
+      "base": "M22 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M76 68h8m-4-4v8M182 68a48 48 0 1 0 96 0a48 48 0 1 0-96 0M236 68h8m-4-4v8",
+      "pick": "M68 20V11h24v9ZM230 20V11h20v9Z",
+      "result": "M70 20v13M230 20v13M63 26l5-6 5 6M225 26l5-6 5 6",
+      "predict": "Both centered · Where will the top meet each foot?",
+      "caption": "3 mm leaves room · 2.5 mm just reaches"
+    }
+  },
+  "measure_lift": {
+    "base": "M40 78a40 40 0 1 0 80 0a40 40 0 1 0-80 0M195 54a40 40 0 1 0 80 0a40 40 0 1 0-80 0",
+    "pick": "M62 66a18 18 0 1 0 36 0a18 18 0 1 0-36 0M217 66a18 18 0 1 0 36 0a18 18 0 1 0-36 0M76 66h8M80 62v8M231 66h8M235 62v8",
+    "result": "M21 38H139M176 14H294M151 38V14M145 20l6-6 6 6M145 32l6 6 6-6",
+    "caption": "Low and high · Same axle height"
+  },
+  "measure_wall": {
+    "base": "M24 64a54 54 0 1 0 108 0a54 54 0 1 0-108 0M184 64a54 54 0 1 0 108 0a54 54 0 1 0-108 0M74 64h8M78 60v8M234 64h8M238 60v8",
+    "pick": "M51 64a27 27 0 1 0 54 0a27 27 0 1 0-54 0M222.25 64a27 27 0 1 0 54 0a27 27 0 1 0-54 0M246 64h7M249.25 60v8",
+    "result": "M24 64H51M105 64H132M184 64H222.25M276.25 64H292",
+    "caption": "Same diameter   ·   Different centers"
+  },
+  "measure_depth": {
+    "base": "M50 15H210V54H50M50 76H210M50 114H210M230 6V60M230 68V121",
+    "pick": "M14 27H210V42H14M14 88H50M212 63H228M218 58L212 63L218 68M222 58L228 63L222 68",
+    "result": "M14 88H230V103H14M240 93l7 7 17-19",
+    "caption": "Goal at right · Floor above · Exit below"
+  },
+  "measure_swaps": {
+    "base": "M80 41H300V119H80ZM190 41V119M80 80H300M101 6H169V33H101ZM124 19a11 11 0 1 0 22 0a11 11 0 1 0-22 0M211 6H279V33H211ZM234 19a11 11 0 1 0 22 0a11 11 0 1 0-22 0M12 46h11v28H12ZM23 54h45v12H23M12 85h11v28H12ZM23 93h45v12H23M124 50l22 20M146 50l-22 20",
+    "pick": "M159 60H221M211 52l10 8 -10 8M234 50l22 20M256 50l-22 20",
+    "result": "M119 99l11 10 21-21M229 99l11 10 21-21",
+    "caption": "Catches follow the top row · check pin A",
+    "change": {
+      "base": "M58 24H286V120H58ZM172 24V120M58 72H286M25 58L34 35L43 58M29 50H39M27 85V108H36Q48 108 42 98L36 96Q47 94 41 87L36 85ZM27 96H36M109 9L115 4V18M109 18H121M223 7Q227 0 233 6Q236 10 223 18H235",
+      "pick": "M102 36L128 60M128 36L102 60M102 84L128 108M128 84L102 108",
+      "result": "M215 47l10 11 18-21M215 95l10 11 18-21",
+      "predict": "A and B both catch in 1 · what about 2?",
+      "caption": "Both catches follow guide 1"
+    }
+  },
+  "trial_block": {
+    "start": "Top above · Front below · Same part axes",
+    "compare": "Compare the two tops. Can you tell their heights?",
+    "base": "M32 9H116V65H32ZM32 90H116V118H32ZM153 37H173M166 30L173 37L166 44",
+    "pick": "M203 9H287V65H203Z",
+    "result": "M203 104H287V118H203ZM152 104H173M166 97L173 104L166 111M293 104H299V118H293",
+    "caption": "Front shows the smaller Z · Top stays the same",
+    "change": {
+      "base": "M32 9H116V65H32ZM32 90H116V118H32ZM153 37H173M166 30L173 37L166 44",
+      "pick": "M203 90H287V118H203Z",
+      "result": "M203 37H287V65H203ZM293 37H299V65H293",
+      "predict": "The depth changes. Which view shows it?",
+      "caption": "Top shows the smaller Y · Front stays the same"
+    }
+  },
+  "fixed_partner": {
+    "start": "Can the left tip rise on its own?",
+    "compare": "Trace the bar to the locked end",
+    "base": "M88 12V116M80 12H96M80 116H96M88 64H200M200 64h24v24h-24ZM205 64v-7a7 7 0 0 1 14 0v7",
+    "pick": "M82 64a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M94 64H200M65 68V38M57 46L65 38L73 46",
+    "result": "M82 38a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M94 38H206M206 38a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M240 68V38M232 46L240 38L248 46",
+    "caption": "Release the lock · Both tips rise",
+    "change": {
+      "base": "M60 99H260M60 91V107M260 91V107M148 43V99M136 20H160V43H136ZM141 20V16a7 7 0 0 1 14 0V20",
+      "pick": "M148 43V93M142 99a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M154 80H192M184 72L192 80L184 88",
+      "result": "M192 32V93M186 99a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M186 32a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M166 32H181M175 26L181 32L175 38",
+      "predict": "Can the lower tip move right?",
+      "caption": "Both tips would have to move right"
+    }
+  },
+  "projection_use": {
+    "start": "Two marks at 46 · Can either slide?",
+    "compare": "Pull the joint toward the right end",
+    "base": "M20 52H140M20 43V61M140 43V61M180 52H300M180 43V61M300 43V61",
+    "pick": "M74 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M80 58V110M234 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M240 58V110",
+    "result": "M114 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M120 58V110M89 36H120M112 29L120 36L112 43M211 33H269M211 28V38M269 28V38M240 25V41",
+    "caption": "Lime moves to 50 · Plum holds at 46",
+    "change": {
+      "base": "M20 52H140M20 43V61M140 43V61M180 52H300M180 43V61M300 43V61",
+      "pick": "M114 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M120 58V110M234 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M240 58V110",
+      "result": "M34 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M40 58V110M117 31H41M49 24L41 31L49 38M210 35L228 17M228 35L210 17",
+      "predict": "New job · From 50 to 42",
+      "caption": "On edge can reach both positions"
+    }
+  },
+  "history_projection": {
+    "start": "Which line would close the outline?",
+    "compare": "The bottom line comes from an earlier sketch",
+    "base": "M15 89H75M111 89V35H171V89M83 62H99M94 57L99 62L94 67",
+    "pick": "M111 89H171M15 89H75M184 62H204M199 57L204 62L199 67",
+    "result": "M218 61L239 36H300L279 61ZM218 61V91H279V61M279 91L300 66V36",
+    "caption": "Line → Region → Solid · Check both links",
+    "change": {
+      "base": "M34 54L55 29H116L95 54ZM34 54V84H95V54M95 84L116 59V29",
+      "pick": "M139 58Q163 32 187 58Q163 84 139 58ZM156 58a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M140 82L186 34",
+      "result": "M210 54L231 29H292L271 54ZM210 54V84H271V54M271 84L292 59V29",
+      "predict": "Eye off · Check the body list first",
+      "caption": "Eye on · Same body and history"
+    }
+  },
+  "limit_coupon": {
+    "start": "Small to large · Gaps enlarged",
+    "compare": "One pin size · Which hole just touches?",
+    "base": "M10 10H310V118H10ZM36 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM128 64a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM220 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z",
+    "pick": "M36 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM136 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM236 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z",
+    "result": "M60 22V40M55 34L60 40L65 34M160 32V40M160 88V96M260 24V40M260 88V104",
+    "caption": "Total space · 0, 0.2 and 0.4 mm",
+    "change": {
+      "base": "M10 10H310V118H10ZM32 64a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM128 64a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM224 64a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z",
+      "pick": "M36 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM136 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0ZM236 64a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z",
+      "result": "M60 36V40M60 88V92M160 32V40M160 88V96M260 28V40M260 88V100",
+      "predict": "Same pin · Look at the outside holes",
+      "caption": "Total space · 0.1, 0.2 and 0.3 mm"
+    }
+  },
+  "measure_ovals": {
+    "start": "Guide 1 is taller · Guide 2 is wider",
+    "compare": "Pin A in guide 1 · Check the width",
+    "base": "M30.799999999999997 64a47.2 50.4 0 1 0 94.4 0a47.2 50.4 0 1 0 -94.4 0ZM191.6 64a50.4 47.2 0 1 0 100.8 0a50.4 47.2 0 1 0 -100.8 0Z",
+    "pick": "M30 64a48 44.8 0 1 0 96 0a48 44.8 0 1 0 -96 0ZM30 64H126M78 19.2V108.8",
+    "result": "M194 64a48 44.8 0 1 0 96 0a48 44.8 0 1 0 -96 0ZM194 64H290M242 19.2V108.8",
+    "caption": "Pin A in 1 and 2 · Compare the widths first",
+    "change": {
+      "base": "M30.799999999999997 64a47.2 50.4 0 1 0 94.4 0a47.2 50.4 0 1 0 -94.4 0ZM191.6 64a50.4 47.2 0 1 0 100.8 0a50.4 47.2 0 1 0 -100.8 0Z",
+      "pick": "M33.2 64a44.8 48 0 1 0 89.6 0a44.8 48 0 1 0 -89.6 0ZM33.2 64H122.8M78 16V112",
+      "result": "M197.2 64a44.8 48 0 1 0 89.6 0a44.8 48 0 1 0 -89.6 0ZM197.2 64H286.8M242 16V112",
+      "predict": "Turn just A · Will it clear both guides?",
+      "caption": "0.40 loss · A clears 1 and is 0.10 mm too tall in 2"
+    }
+  },
+  "measure_sizes": {
+    "base": "M38 10H140V116H38ZM182 10H284V116H182ZM38 63H140M182 63H284M89 15a21 21 0 1 0 0 42a21 21 0 1 0 0-42M233 15a21 21 0 1 0 0 42a21 21 0 1 0 0-42M89 69a21 21 0 1 0 0 42a21 21 0 1 0 0-42M233 69a21 21 0 1 0 0 42a21 21 0 1 0 0-42",
+    "pick": "M89 10a26 26 0 1 0 0 52a26 26 0 1 0 0-52M233 10a26 26 0 1 0 0 52a26 26 0 1 0 0-52M149 36H173M165 28l8 8-8 8",
+    "result": "M89 75a15 15 0 1 0 0 30a15 15 0 1 0 0-30M233 75a15 15 0 1 0 0 30a15 15 0 1 0 0-30M149 90H173M165 82l8 8-8 8",
+    "caption": "A overlaps both rims · B has room in both",
+    "change": {
+      "base": "M58 24H286V120H58ZM172 24V120M58 72H286M25 58L34 35L43 58M29 50H39M27 85V108H36Q48 108 42 98L36 96Q47 94 41 87L36 85ZM27 96H36M109 9L115 4V18M109 18H121M223 7Q227 0 233 6Q236 10 223 18H235",
+      "pick": "M102 36L128 60M128 36L102 60M216 84L242 108M242 84L216 108",
+      "result": "M215 47l10 11 18-21M101 95l10 11 18-21",
+      "predict": "Crossed catches · which pin is wider?",
+      "caption": "Each pin passes where the other catches"
+    }
+  },
+  "measure_trials": {
+    "base": "M16 11H144V117H16ZM33 29H127M33 47H127M33 65H127M33 83H127M33 101H83M166 24H304V107H166ZM235 24V107M166 65H304",
+    "pick": "M188 37l25 18M213 37l-25 18M257 46l9 9 17-21",
+    "result": "M188 87l9 9 17-21M93 94l7 7 15-18",
+    "caption": "Record only what you saw · one pair untested"
+  },
+  "measure_target": {
+    "base": "M48 105H142M48 105V11M48 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M142 100a5 5 0 1 0 0 10a5 5 0 1 0 0 -10M191 105H285M191 105V11M191 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M266 100a5 5 0 1 0 0 10a5 5 0 1 0 0 -10",
+    "pick": "M142 105A94 94 0 0 0 48 11M59 3L48 11L59 20M285 105A94 94 0 0 0 191 11",
+    "result": "M266 105A75 75 0 0 0 191 30M201 22L191 30L201 38M275 56L256 68L268 69M256 68L260 56",
+    "start": "Two flags turn around their left holes",
+    "compare": "Follow the hole centers through 90°",
+    "caption": "Same turn · closer center · shorter arc",
+    "change": {
+      "base": "M160 8V120M35 105H130M35 105V12M35 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M130 97a8 8 0 1 0 0 16a8 8 0 1 0 0 -16M195 105H290M195 105V12M195 98a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M290 97a8 8 0 1 0 0 16a8 8 0 1 0 0 -16",
+      "pick": "M130 87a18 18 0 1 0 0 36a18 18 0 1 0 0 -36M126 105h8M130 101v8M271 97a8 8 0 1 0 0 16a8 8 0 1 0 0 -16M267 105h8M271 101v8M289 76H271l6-5M271 76l6 5",
+      "result": "M130 105A95 95 0 0 0 35 10M44 3l-9 7 9 7M271 105A76 76 0 0 0 195 29M204 22l-9 7 9 7",
+      "predict": "Wider or closer? Which trip changes?",
+      "caption": "Only moving the center shortens this trip"
+    }
+  },
+  "measure_turn": {
+    "base": "M53 103H139M53 103V17M53 96a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M139 98a5 5 0 1 0 0 10a5 5 0 1 0 0 -10M53 12a5 5 0 1 0 0 10a5 5 0 1 0 0 -10M185 103H271M185 103V17M185 96a7 7 0 1 0 0 14a7 7 0 1 0 0 -14",
+    "pick": "M139 103A86 86 0 0 0 53 17M63 10L53 17L62 25M271 103A86 86 0 0 0 185 17",
+    "result": "M271 103L185 17M193 34L185 17L202 25M255 96L271 103L263 87",
+    "caption": "Arc follows the turn · chord cuts across"
+  },
+  "pin_layouts": {
+    "base": "M160 10V118M34 69a36 36 0 1 0 72 0a36 36 0 1 0 -72 0M211 33H259a36 36 0 1 1 0 72H211a36 36 0 1 1 0 -72M62 69h16M70 61v16M203 69h16M211 61v16",
+    "pick": "M70 69H118M211 69H259M109 63l9 6 -9 6M250 63l9 6 -9 6",
+    "result": "M113 64l10 10M113 74l10 -10M251 70l6 6 12 -15",
+    "caption": "Pin centre moves right · only the slot has room",
+    "change": {
+      "base": "M160 10V118M34 69a36 36 0 1 0 72 0a36 36 0 1 0 -72 0M211 33H259a36 36 0 1 1 0 72H211a36 36 0 1 1 0 -72M62 69h16M70 61v16M203 69h16M211 61v16",
+      "pick": "M70 69V21M211 69V21M64 30l6 -9 6 9M205 30l6 -9 6 9",
+      "result": "M65 16l10 10M65 26l10 -10M206 16l10 10M206 26l10 -10",
+      "predict": "Start at the cross again. Move up by the same amount. Which opening works?",
+      "caption": "Pin centre moves up · both hit a wall"
+    }
+  },
+  "measure_two_pins": {
+    "base": "M11 16H309V112H11ZM25 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M215 64a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M65 14v19M255 14v19M65 95v18M255 95v18",
+    "pick": "M44 64a29 29 0 1 0 58 0a29 29 0 1 0 -58 0M218 64a29 29 0 1 0 58 0a29 29 0 1 0 -58 0M73 58v12M247 58v12M73 64H247",
+    "result": "M115 48H148M141 42l7 6 -7 6M205 48H172M179 42l-7 6 7 6M65 89v9M73 89v9M247 89v9M255 89v9",
+    "caption": "Shorter pin spacing · share the offset"
+  },
+  "measure_stem": {
+    "base": "M65 22H113V40H287V88H113V106H65ZM113 40V88M65 12V19M287 12V36M113 91V118M287 92V118M65 13H287M72 9l-7 4 7 4M280 9l7 4 -7 4",
+    "pick": "M65 22H113V106H65ZM66 36l14 -14M66 55l33 -33M66 74l46 -46M66 93l46 -46M72 106l40 -40M91 106l21 -21",
+    "result": "M113 40H287V88H113ZM113 112H287M121 107l-8 5 8 5M279 107l8 5 -8 5",
+    "caption": "End to end above · shoulder to tip below"
+  },
+  "measure_precision": {
+    "base": "M21 24H299V50H21ZM21 78H299V104H21ZM40 24v17M80 24v9M120 24v17M160 24v9M200 24v17M240 24v9M280 24v17M40 78v17M80 78v9M120 78v17M160 78v9M200 78v17M240 78v9M280 78v17",
+    "pick": "M200 13V61M224 13V61M200 68V115M224 68V115",
+    "result": "M208 78v9M216 78v9M232 78v9M248 78v9M256 78v9M264 78v9M272 78v9M184 78v9M192 78v9M200 111H224M205 107l-5 4 5 4M219 107l5 4 -5 4",
+    "caption": "Same endpoints · finer scale below"
+  },
+  "measure_planes": {
+    "base": "M16 106H301 M23 20H163V83Q163 92 154 92H32Q23 92 23 83Z M30 98H155 M201 91H298 M204 26H295",
+    "pick": "M32 92H154 M23 20H163 M221 23V92 M214 30L221 23L228 30 M214 85L221 92L228 85",
+    "result": "M265 21V106 M258 28L265 21L272 28 M258 99L265 106L272 99 M15 92H298 M15 20H298",
+    "caption": "Between the flats · From zero to the top",
+    "change": {
+      "base": "M15 106H305 M25 106V61H142V88H178V34H295V106 M142 34H178",
+      "pick": "M25 61H142 M178 34H295 M109 34H142 M115 34V61 M110 40L115 34L120 40 M110 55L115 61L120 55",
+      "result": "M142 61L178 34 M142 73H178 M148 68L142 73L148 78 M172 68L178 73L172 78",
+      "predict": "Can the shortest line go straight up?",
+      "caption": "Rise 3 · Across 4 · Slant 5 mm"
+    }
+  },
+  "measure_link": {
+    "base": "M30 69H52V111H30ZM136 69H158V111H136ZM165 90H181V112H165ZM287 35H303V112H287Z",
+    "pick": "M41 90h106M181 90h106V35",
+    "result": "M181 90L287 35M187 81l-6 9 11 1M277 35h10l-5 10",
+    "caption": "From above   ·   From the side",
+    "change": {
+      "base": "M36 38h80M36 31v14M116 31v14M36 81h100M36 74v14M136 74v14",
+      "pick": "M184 94H264V34M204 90v8M224 90v8M244 90v8M260 74h8M260 54h8",
+      "result": "M184 94L264 34",
+      "predict": "4 or 5 mm   ·   Across 4 and up 3",
+      "caption": "Across 4 and up 3   ·   A 5 mm link"
+    }
+  },
+  "measure_delta": {
+    "base": "M40 14H280V114H40ZM113 104a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M173 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M62 91V41M56 48l6 -7 6 7M62 91h35M90 85l7 6 -7 6",
+    "pick": "M116 104H176V24M166 104V94H176M136 101v6M156 101v6M173 84h6M173 64h6M173 44h6",
+    "result": "M116 104L176 24M167 27l9 -3 -1 10",
+    "caption": "Two axis steps · one straight span"
+  },
+  "sheet": {
+    "base": "M20 20H135V106H20ZM27 27H128V98H27Z",
+    "pick": "M145 62h28m-14-7 8 7-8 7",
+    "result": "M185 20H300V106H185ZM193 27H293V98H193ZM247 98V86H293M235 48V74M222 61H248",
+    "caption": "Two sheets · two independent layouts"
+  },
+  "remove": {
+    "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111M88 30h53v24H88Z",
+    "pick": "M167 31h63v49H167Z",
+    "result": "M172 36l53 39M225 36l-53 39",
+    "caption": "Review everything on the spare sheet"
+  },
+  "layout": {
+    "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
+    "pick": "M119 37H163V49H119ZM81 37H108V49H81Z",
+    "result": "M119 68H163V97H119ZM134 82a7 7 0 1 0 14 0a7 7 0 1 0-14 0M185 37l20 -11 30 15 -20 12ZM185 37v11l30 16 20 -12V41M215 53v11M205 37a5 3 0 1 0 10 0a5 3 0 1 0-10 0",
+    "caption": "One linked group on a new sheet"
+  },
+  "projection": {
+    "base": "M49 40h76v50H49ZM77 40v50M97 40v50",
+    "pick": "M87 14v20m-6-6 6 6 6-6",
+    "result": "M193 26h76v76H193ZM216 64a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M210 64h42M231 43v42",
+    "caption": "Along the bore · both edges become one ring"
+  },
+  "section": {
+    "base": "M34 26h89v75H34ZM60 63a18 18 0 1 0 36 0a18 18 0 1 0 -36 0",
+    "pick": "M78 12V116M71 19l7-7 7 7M71 109l7 7 7-7",
+    "result": "M176 36H209V92H176ZM245 36H278V92H245ZM176 52l16-16M176 70l33-33M176 88l33-33M191 92l18-18M245 52l16-16M245 70l33-33M245 88l33-33M260 92l18-18",
+    "caption": "Cut wall · open channel · cut wall"
+  },
+  "detail": {
+    "base": "M42 99V32H106V45H119V99Z",
+    "pick": "M91 39a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M133 39L195 21",
+    "result": "M180 63a51 51 0 1 0 102 0a51 51 0 1 0 -102 0M188 37H225V76H279",
+    "caption": "Same corner · larger drawing scale"
+  },
+  "aux": {
+    "base": "M37 100L131 29V100Z",
+    "pick": "M80 19l24 32m-13-3 13 3-1-13",
+    "result": "M181 78l81-61 26 34-81 61ZM222 64a13 13 0 1 0 26 0a13 13 0 1 0 -26 0",
+    "caption": "Look straight toward the sloping face"
+  },
+  "break": {
+    "base": "M24 20H296V51H24ZM37 35a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M269 35a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
+    "pick": "M117 10l-6 51M209 10l-6 51",
+    "result": "M69 77H149L143 88L150 98L145 108H69ZM251 77H173L167 88L174 98L169 108H251ZM82 92a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M224 92a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
+    "caption": "Shorter on paper · both ends preserved"
+  },
+  "slice": {
+    "base": "M19 28H99V46H170V82H99V100H19Z",
+    "pick": "M129 24V105M124 29l5-5 5 5",
+    "result": "M213 64a26 26 0 1 0 52 0a26 26 0 1 0 -52 0M214 64l25-25M218 78l35-35M229 87l33-33M243 89l21-21",
+    "caption": "A thin slice across the narrow shaft"
+  },
+  "linear": {
+    "base": "M75 95L232 45V95Z",
+    "pick": "M75 94V22M232 45V22",
+    "result": "M75 27H232M83 21l-8 6 8 6M224 21l8 6-8 6M75 85l154-49",
+    "caption": "Horizontal span and sloped length differ"
+  },
+  "chain": {
+    "base": "M70 87H130V74H250V105H70Z",
+    "pick": "M70 83V32M130 68V32M250 68V32",
+    "result": "M70 39H250M77 33l-7 6 7 6M123 33l7 6-7 6M137 33l-7 6 7 6M243 33l7 6-7 6",
+    "caption": "Adjacent steps · 10 mm + 20 mm"
+  },
+  "baseline": {
+    "base": "M70 87H130V74H250V105H70Z",
+    "pick": "M70 83V15M130 68V42M250 68V15",
+    "result": "M70 48H130M70 20H250M77 14l-7 6 7 6M243 14l7 6-7 6M77 42l-7 6 7 6M123 42l7 6-7 6",
+    "caption": "Shared zero · 10 mm and 30 mm"
+  },
+  "continued": {
+    "base": "M70 87H130V74H250V105H70Z",
+    "pick": "M70 83V32M130 68V32M250 68V32",
+    "result": "M70 39H250M77 33l-7 6 7 6M123 33l7 6-7 6M137 33l-7 6 7 6M243 33l7 6-7 6M130 29v22M250 39h30m-7-6 7 6-7 6",
+    "caption": "Read on from the shared middle step"
+  },
+  "ordinate": {
+    "base": "M73 6H247V122H73ZM141.3 64a18.7 18.7 0 1 0 37.4 0a18.7 18.7 0 1 0 -37.4 0M93.3 93a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0 -17.4 0",
+    "pick": "M69 122a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M99 90h6v6h-6Z",
+    "result": "M73 93H98M102 97V122M102 93L132 70H155",
+    "caption": "Corner to center · 5 mm across and 5 mm up",
+    "change": {
+      "base": "M73 6H247V122H73ZM141.3 64a18.7 18.7 0 1 0 37.4 0a18.7 18.7 0 1 0 -37.4 0M93.3 93a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0 -17.4 0",
+      "pick": "M69 122a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M157 61h6v6h-6Z",
+      "result": "M73 64H156M160 68V122M160 64L197 35H220",
+      "predict": "Same zero · read each direction separately",
+      "caption": "Same zero · 15 mm across and 10 mm up"
+    }
+  },
+  "diameter": {
+    "base": "M121 66a39 39 0 1 0 78 0a39 39 0 1 0 -78 0",
+    "pick": "M153 66h14M160 59v14",
+    "result": "M121 66H199M128 60l-7 6 7 6M192 60l7 6-7 6M199 66l29-29h39",
+    "caption": "Across the entire ring · 8 mm"
+  },
+  "radius": {
+    "base": "M78 108V65A45 45 0 0 1 123 20H247",
+    "pick": "M114 65h18M123 56v18",
+    "result": "M123 65L91 33M91 44V33H102M123 65H209",
+    "caption": "From the center to the curve · R4"
+  },
+  "arc": {
+    "base": "M98 84A62 62 0 0 1 222 84",
+    "pick": "M98 84H222M98 78v12M222 78v12",
+    "result": "M88 84A72 72 0 0 1 232 84M81 84h14M225 84h14",
+    "caption": "The curved route exceeds the chord"
+  },
+  "jog": {
+    "base": "M30 96Q118 2 286 36",
+    "pick": "M84 55Q132 23 214 30",
+    "result": "M226 110L185 68H204L169 30M170 40l-1-10 10 3",
+    "caption": "A shorter leader for a distant center"
+  },
+  "angle": {
+    "base": "M95 17V100H241",
+    "pick": "M90 100a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M95 43V20M203 100h28",
+    "result": "M95 60A40 40 0 0 1 135 100M95 85h15v15",
+    "caption": "One vertex · two rays · 90 degrees"
+  },
+  "centers": {
+    "base": "M69 65a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M203 65a24 24 0 1 0 48 0a24 24 0 1 0 -48 0",
+    "pick": "M93 52v26M227 52v26",
+    "result": "M52 65H268M87 65h12M221 65h12",
+    "caption": "Follow both centers with one line"
+  },
+  "edges": {
+    "base": "M85 32H235A32 32 0 0 1 235 96H85A32 32 0 0 1 85 32",
+    "pick": "M85 32H235M85 96H235",
+    "result": "M35 64H285M85 56v16M235 56v16",
+    "caption": "Halfway between parallel sides"
+  },
+  "hole": {
+    "base": "M54 40H266V106H54ZM89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "pick": "M80 70a26 26 0 1 0 52 0a26 26 0 1 0 -52 0",
+    "result": "M118 58L165 17H254M174 10h21M210 10h34",
+    "caption": "Check the inner bore and outer recess"
+  },
+  "note": {
+    "base": "M54 40H266V106H54Z",
+    "pick": "M72 40H246",
+    "result": "M88 65H203M88 79H158M215 15h37v13h-37Z",
+    "caption": "Keep the instruction clear of dimensions"
+  },
+  "mark": {
+    "base": "M121 66a39 39 0 1 0 78 0a39 39 0 1 0 -78 0",
+    "pick": "M160 27A39 39 0 0 1 199 66",
+    "result": "M160 14V117M109 66H211",
+    "caption": "One center · two crossing axes"
+  },
+  "symmetry": {
+    "base": "M54 40H266V106H54ZM69 65a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M203 65a24 24 0 1 0 48 0a24 24 0 1 0 -48 0",
+    "pick": "M54 40H266",
+    "result": "M160 13V115M86 21H234M86 17v8M234 17v8",
+    "caption": "Compare equal distances on both sides"
+  },
+  "bolt": {
+    "base": "M156 21a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M199 64a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M156 107a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M113 64a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M146 64a19 19 0 1 0 38 0a19 19 0 1 0 -38 0",
+    "pick": "M156 21a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M199 64a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M156 107a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
+    "result": "M122 64a43 43 0 1 0 86 0a43 43 0 1 0 -86 0M155 64h20M165 54v20",
+    "caption": "Three define the ring · check the fourth"
+  },
+  "bevel": {
+    "base": "M54 106V65L79 40H244V106Z",
+    "pick": "M54 65L79 40",
+    "result": "M66 53L117 16H210M54 54V40H68",
+    "caption": "The short diagonal replaces a corner"
+  },
+  "datum": {
+    "base": "M54 40H266V106H54Z",
+    "pick": "M54 106H266",
+    "result": "M151 106L160 95L169 106ZM160 95V79M144 49H176V79H144ZM153 72l7-16 7 16M156 65h8",
+    "caption": "Datum A · trace the seating surface"
+  },
+  "gdt": {
+    "base": "M54 40H266V106H54ZM89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "pick": "M89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "result": "M119 59L156 22H172M172 8H286V36H172ZM202 8V36M254 8V36M180 22a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M177 22h20M187 12v20",
+    "caption": "Which feature does the frame control?"
+  },
+  "texture": {
+    "base": "M55 97H142V47H55ZM142 97H215V72H142",
+    "pick": "M142 72H215",
+    "result": "M171 52l10 20 26-56h41M196 35h48",
+    "caption": "Follow the symbol to the contact face"
+  },
+  "edge": {
+    "base": "M54 40H266V106H54Z",
+    "pick": "M54 40H117",
+    "result": "M54 40L91 14H170M157 7V23L169 14M57 30L54 40l11-1",
+    "caption": "One edge · one specified condition"
+  },
+  "weld": {
+    "base": "M53 89H267V112H53ZM131 89V23H163V89",
+    "pick": "M163 89H203",
+    "result": "M163 89L210 44H284M225 44V22L246 44ZM275 44l15-10M275 44l15 10",
+    "caption": "Which seam does the arrow touch?"
+  },
+  "balloon": {
+    "base": "M54 40H266V106H54ZM89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "pick": "M266 40V106",
+    "result": "M266 40L231 21H210M174 21a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M186 16l6-5v20",
+    "caption": "One body · matching item number"
+  },
+  "cloud": {
+    "base": "M54 40H266V106H54ZM89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "pick": "M89 70a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "result": "M61 63q-10-17 8-21q0-17 20-12q13-17 27-3q22-10 26 11q24 3 13 21q18 19-1 26q2 23-20 17q-8 20-25 8q-19 13-27-6q-24 5-21-17q-15-14 0-24Z",
+    "caption": "Call out the changed area only"
+  },
+  "repair": {
+    "base": "M85 10H235V110H85ZM144 60a16 16 0 1 0 32 0a16 16 0 1 0 -32 0",
+    "pick": "M157 57h6v6h-6ZM174 46l24-24h50M185 13l18 18M203 13l-18 18",
+    "result": "M102.5 85a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M98 85h24M110 73v24M103 78L75 50H37",
+    "caption": "Roll forward to restore the small hole"
+  },
+  "table": {
+    "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
+    "pick": "M81 28H221V83H81ZM122 28V83M81 45H221M81 64H221",
+    "result": "M82 65H220V82H82ZM132 73H183",
+    "caption": "Check row, sheet and revision together"
+  },
+  "dxf": {
+    "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
+    "pick": "M87 35H145V79H87ZM172 35H230V79H172Z",
+    "result": "M104 57a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M199 35V79M87 88H145M87 84v8M145 84v8",
+    "caption": "Paper border · two views · a dimension"
+  },
+  "profile": {
+    "base": "M109 64a51 51 0 1 0 102 0a51 51 0 1 0 -102 0",
+    "pick": "M138 64a22 22 0 1 0 44 0a22 22 0 1 0 -44 0",
+    "result": "M109 64a51 51 0 1 0 102 0a51 51 0 1 0 -102 0M138 64a22 22 0 1 0 44 0a22 22 0 1 0 -44 0M106 64h10M204 64h10",
+    "caption": "Two closed loops at model size"
+  },
+  "print": {
+    "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
+    "pick": "M83 27H237V86H83Z",
+    "result": "M105 66H213M105 58v16M213 58v16M116 47H202",
+    "caption": "Compare a known span on the page"
+  },
+  "drawing_mates": {
+    "start": "Hole widths · sheet above, draft below",
+    "compare": "The same pin · check both left ends",
+    "base": "M100 22H220V48H100ZM40 80H280V106H40ZM160 19V51M160 77V109",
+    "pick": "M70 11V59M64 11H76M70 69V117M64 69H76",
+    "result": "M70 55H100M70 50V60M100 50V60M40 113H70M40 108V118M70 108V118",
+    "caption": "Sheet leaves a gap · draft can overlap",
+    "change": {
+      "base": "M40 22H280V48H40ZM100 80H220V106H100ZM160 19V51M160 77V109",
+      "pick": "M250 11V59M244 11H256M250 69V117M244 69H256",
+      "result": "M250 55H280M250 50V60M280 50V60M220 113H250M220 108V118M250 108V118",
+      "predict": "Cover opening · which end matters now?",
+      "caption": "Wheel widths · only the draft always has space"
+    }
+  },
+  "drawing_order": {
+    "start": "A first-angle sheet · look down at the hole",
+    "compare": "Which view would go below Front?",
+    "hide_pick_after_move": true,
+    "base": "M64 4H256V124H64ZM176 107H256M176 107V124M225 107V124",
+    "pick": "M120 13H200V59H120ZM152 36a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M140 80H180V92H140Z",
+    "result": "M140 22H180V34H140ZM120 52H200V98H120ZM152 75a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+    "caption": "First angle · Top below Front",
+    "change": {
+      "base": "M64 4H256V124H64ZM176 107H256M176 107V124M225 107V124",
+      "pick": "M140 22H180V34H140ZM120 52H200V98H120ZM152 75a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+      "result": "M120 13H200V59H120ZM152 36a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M140 80H180V92H140Z",
+      "hide_pick_after_move": true,
+      "predict": "The shop now wants third angle.",
+      "caption": "Third angle · Top above Front"
+    }
+  },
+  "drawing_slide": {
+    "start": "Front · find the middle of the narrow view",
+    "compare": "Orange is Top · where could you move it?",
+    "hide_pick_after_move": true,
+    "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
+    "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
+    "result": "M158.5 14.5H233.5V64.5H158.5ZM188.125 39.5a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M146 92V39.5l-7 8M146 39.5l7 8M187 78H205",
+    "caption": "Same column · check the projection too",
+    "change": {
+      "base": "M26 4H294V124H26ZM177.25 87H214.75V97H177.25Z",
+      "pick": "M158.5 67H233.5V117H158.5ZM188.125 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0",
+      "result": "M96 67H171V117H96ZM125.625 92a7.875 7.875 0 1 0 15.75 0a7.875 7.875 0 1 0 -15.75 0M196 54H133.5l8 -7M133.5 54l8 7",
+      "hide_pick_after_move": true,
+      "predict": "Which way keeps the centers level?",
+      "caption": "Side by side · centers at the same height"
+    }
+  },
+  "pdf": {
+    "base": "M62 8H258V120H62ZM71 17H249V111H71ZM186 111V96H249M217 96V111",
+    "pick": "M127 82H177V94H127ZM127 97v6M177 97v6M127 100H177",
+    "result": "M102 29H202V68H102ZM143 48a9 9 0 1 0 18 0a9 9 0 1 0-18 0M102 20v6M202 20v6M102 23H202",
+    "caption": "Top spans twice the width of Front"
+  },
+  "model": {
+    "base": "M36 26H284V107H36ZM55 43H265V89H55Z",
+    "pick": "M108 66a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M138 66H182M174 58l8 8-8 8",
+    "result": "M188 66a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M200 48V85",
+    "caption": "Changed center · revisit the operation"
+  },
+  "work_zero": {
+    "base": "M13 9H166V117H13ZM183 41H302V83H183Z",
+    "pick": "M17.5 18H152.5V108H17.5ZM186.5 48H291.5V76H186.5Z",
+    "result": "M10 114h6v6h-6ZM14.5 105h6v6h-6ZM180 38h6v6h-6ZM183.5 45h6v6h-6ZM25 101L53 73M43 73h10v10M194 54L209 69M199 69h10V59",
+    "caption": "Top and side · The part starts inside and lower",
+    "change": {
+      "base": "M17 9H170V117H17ZM187 42H306V83.3H187Z",
+      "pick": "M26 18H161V108H26ZM194 49H299V76.3H194Z",
+      "result": "M75 63h37M93.5 45v36M228 62.65h37M246.5 44.65v36M89.5 59h8v8h-8ZM242.5 58.65h8v8h-8Z",
+      "caption": "Same center · Check all three directions"
+    }
+  },
+  "setup": {
+    "base": "M30 25H135V95H30ZM185 25H290V95H185ZM40 77a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M195 77a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+    "pick": "M19.5 18H138.5V102H19.5ZM181.5 18H300.5V102H181.5Z",
+    "result": "M15.5 98h8v8h-8ZM177.5 98h8v8h-8ZM19.5 114H138.5M19.5 110v8M138.5 110v8M181.5 114H300.5M181.5 110v8M300.5 110v8",
+    "caption": "Top view · Same width, different zeros",
+    "change": {
+      "base": "M27 49h120v32H27ZM177 49h120v32H177ZM12 45H160M162 45H310",
+      "pick": "M19 45H155V93H19ZM169 41H305V89H169ZM20 89h134M170 45h134",
+      "result": "M15 41h8v8h-8ZM165 37h8v8h-8ZM19 37V21M169 33V17M163 23l6-6 6 6",
+      "caption": "Side view · The top sets the height of zero"
+    }
+  },
+  "tool": {
+    "base": "M29 64a39 39 0 1 0 78 0a39 39 0 1 0 -78 0M177 24H201V105H177M291 24H267V105H291M201 105H208M267 105H260",
+    "pick": "M20 64a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M212 24H256V86H212ZM212 44L232 24M212 64L252 24M212 84L256 40M231 86L256 61",
+    "result": "M40 64a28 28 0 1 0 56 0a28 28 0 1 0 -56 0M29 64H40M96 64H107M234 86V105M229 91L234 86L239 91M229 100L234 105L239 100",
+    "caption": "Check across the opening, then down the wall"
+  },
+  "paths": {
+    "base": "M50 22H270V106H50Z",
+    "pick": "M67 39H253V89H67Z",
+    "result": "M81 52H239V76H81V64H224",
+    "caption": "Operation boundary and generated passes"
+  },
+  "face": {
+    "base": "M70 38H250V95H70Z",
+    "pick": "M60 38H260V95H60Z",
+    "result": "M48 43H272V59H48V75H272V91H48",
+    "caption": "Look for full coverage at both ends"
+  },
+  "adaptive": {
+    "base": "M50 22H270V106H50ZM138 64a22 22 0 1 0 44 0a22 22 0 1 0 -44 0",
+    "pick": "M61 35H259V93H61Z",
+    "result": "M79 43Q53 64 79 85T122 80Q105 65 126 41Q156 13 192 41Q212 58 195 82Q227 107 245 75Q256 41 221 44Q200 48 219 74",
+    "caption": "Clear around the island · leave its core"
+  },
+  "flat": {
+    "base": "M38 24H128V57H192L230 95H280V112H38Z",
+    "pick": "M128 57H192M230 95H280",
+    "result": "M127 44H193M231 83H279M145 36H178M246 74H267",
+    "caption": "Two horizontal floors · one slope"
+  },
+  "contour": {
+    "base": "M70 38H250V95H70Z",
+    "pick": "M70 38H250V95H70Z",
+    "result": "M55 24H265V109H55ZM40 55a15 15 0 1 0 30 0a15 15 0 1 0 -30 0",
+    "caption": "Outside tool center · part on the inside"
+  },
+  "pocket": {
+    "base": "M36 26H284V107H36ZM55 43H265V89H55Z",
+    "pick": "M55 43H265V89H55Z",
+    "result": "M68 52H252V80H68V64H238",
+    "caption": "Review the floor between the passes"
+  },
+  "plunge": {
+    "base": "M18 12H302V116H18ZM40 26H280V102H40Z",
+    "pick": "M134 46H186V82H134Z",
+    "result": "M62 40a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M84 40a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M62 64a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M84 64a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M62 88a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M84 88a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M208 40a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M230 40a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M208 64a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M230 64a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M208 88a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M230 88a14 14 0 1 0 28 0a14 14 0 1 0 -28 0",
+    "caption": "Overlapping cuts spare the selected island"
+  },
+  "cambevel": {
+    "base": "M70 106V42H242V106Z",
+    "pick": "M70 42L70 71L99 42Z",
+    "result": "M42 14H113V34L77 70L42 35ZM77 70V85",
+    "caption": "Compare the beveled edge and tool angle"
+  },
+  "drill": {
+    "base": "M70 38H250V95H70ZM89 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M201 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0",
+    "pick": "M104 12V38M216 12V38",
+    "result": "M104 18V86M216 18V86M96 78l8 8 8-8M208 78l8 8 8-8",
+    "caption": "Two distinct centers · inspect both depths"
+  },
+  "thread": {
+    "base": "M123 12V114M197 12V114",
+    "pick": "M160 12V114",
+    "result": "M123 23Q160 7 197 23T123 43Q160 27 197 43T123 63Q160 47 197 63T123 83Q160 67 197 83T123 103M212 23V43M207 23h10M207 43h10",
+    "caption": "Compare axial travel over one turn"
+  },
+  "sim": {
+    "base": "M48 29H268V105H48Z",
+    "pick": "M94 30V76H224V30",
+    "result": "M105 30V64H212V30M212 65l12 11M105 65L94 76",
+    "caption": "Watch what remains at the floor corners"
+  },
+  "nc": {
+    "base": "M45 23V103H277",
+    "pick": "M64 42H116V85H234V42H259",
+    "result": "M64 31H128V74H244V31H259",
+    "caption": "Compare the planned and interpreted moves"
+  },
+  "post": {
+    "base": "M33 36H118V93H33ZM175 18H260L275 33V108H175ZM260 18V33H275",
+    "pick": "M47 49H104V80H47ZM132 64h32m-7-7 7 7-7 7",
+    "result": "M192 42h52M192 57h64M192 72h31M192 87h49",
+    "caption": "Inspect the resulting text before saving"
+  },
+  "events": {
+    "base": "M36 102H284M45 94H76V110H45ZM144 94H175V110H144ZM244 94H275V110H244Z",
+    "pick": "M60 90V27H125V90",
+    "result": "M159 90V41H226V90M260 90V24M131 24h111m-8-6 8 6-8 6",
+    "caption": "Trace one operation boundary at a time"
+  },
+  "instances": {
+    "base": "M56 18V106M56 36H89M56 70H89M56 104H89M91 27h26v18H91ZM91 61h26v18H91ZM91 95h26v18H91Z",
+    "pick": "M92 62H116V78H92ZM119 70H166",
+    "result": "M166 48h46v43h-46ZM179 69a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M222 48h46v43h-46ZM235 69a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+    "caption": "One definition · two placements"
+  },
+  "pivot": {
+    "base": "M79 74a23 23 0 1 0 46 0a23 23 0 1 0 -46 0M95 74a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M69 100H235M185 50a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
+    "pick": "M102 62H228A12 12 0 0 1 228 86H102",
+    "result": "M114 72L218 21A12 12 0 0 0 207 3L94 62M234 58Q233 38 215 31M223 29l-8 2 4 8",
+    "caption": "The post sits between the two end positions"
+  },
+  "translate": {
+    "base": "M49 37H119V98H49ZM199 37H269V98H199Z",
+    "pick": "M119 65H199M190 58l9 7-9 7",
+    "result": "M219 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M204 25H264M204 20v10M264 20v10",
+    "caption": "Different location · same dimensions"
+  },
+  "motion": {
+    "base": "M79 74a23 23 0 1 0 46 0a23 23 0 1 0 -46 0M95 74a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M102 62H228A12 12 0 0 1 228 86H102",
+    "pick": "M102 74L193 21M190 30l3-9-9 1",
+    "result": "M115 80L202 30M91 63L182 11M226 59Q217 29 203 24",
+    "caption": "Keep a reference pose to compare gaps"
+  },
+  "study": {
+    "base": "M237 10H270V118H237Z M237 32L259 10M237 54L270 21M237 76L270 43M237 98L270 65M239 118L270 87M261 118L270 109 M54 20H172V51H54Z M54 39H38M54 29H27 M65 51V56M159 51V56M38 57H177 M67 70H90M82 63L90 70L82 77",
+    "pick": "M79 82H197V112H79Z M68 93H79M57 103H79 M187 10V21M187 29V40M187 48V59M187 67V78M187 86V97M187 105V118 M187 10H212L205 16L212 22H187 M197 97H237M203 92L197 97L203 102M231 92L237 97L231 102",
+    "result": "M172 35H237M179 30L172 35L179 40M230 30L237 35L230 40 M187 61H237M197 57V65M207 57V65M217 57V65M227 57V65 M140 35L147 42L159 27",
+    "caption": "Top gap 0.65 mm · Next gap 0.40 mm"
+  },
+  "overlap": {
+    "base": "M56 27H178V98H56Z",
+    "pick": "M149 45H268V111H149Z",
+    "result": "M149 45H178V98H149ZM149 66l21-21M149 86l29-29M157 98l21-21",
+    "caption": "Shared volume differs from contact"
+  },
+  "recover": {
+    "base": "M14 16H140V100H14ZM180 16H306V100H180ZM28 112H52M65 112H89M102 112H126M194 112H218M231 112H255M268 112H292",
+    "pick": "M61.25 58a15.75 15.75 0 1 0 31.5 0a15.75 15.75 0 1 0 -31.5 0M61.25 58h31.5",
+    "result": "M224.25 58a18.75 18.75 0 1 0 37.5 0a18.75 18.75 0 1 0 -37.5 0M224.25 58h37.5",
+    "caption": "Three steps each · check the hole size",
+    "change": {
+      "base": "M14 42H61.25V82H14ZM92.75 42H140V82H92.75ZM180 42H227.25V57H258.75V42H306V82H180Z",
+      "pick": "M77 24V101M69 93L77 101L85 93",
+      "result": "M243 24V57M235 49L243 57L251 49M227.25 57H258.75",
+      "caption": "The same rim can hide a floor"
+    }
+  },
+  "trial_tabs": {
+    "base": "M11 14H73L91 32V112H11ZM73 14V32H91M30 73a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M30 73h42",
+    "pick": "M117 36h86v78h-86ZM123 27v-15h44l9 15ZM135 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M135 75h50M94 75H111M104 68L111 75L104 82",
+    "result": "M224 36h86v78h-86ZM230 27v-15h44l9 15ZM242 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M242 75h50M206 75H219M212 68L219 75L212 82",
+    "caption": "Disk · working tab · new trial",
+    "change": {
+      "base": "M11 14H73L91 32V112H11ZM73 14V32H91M30 73a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M30 73h42M117 36h86v78h-86ZM123 27v-15h44l9 15ZM135 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M135 75h50M224 36h86v78h-86ZM230 27v-15h44l9 15Z",
+      "pick": "M245 22H277M267 41V51M267 99V109",
+      "result": "M243 75a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M243 75h48",
+      "caption": "Only Trial changes · check each rim"
+    }
+  },
+  "tabs": {
+    "base": "M50 22H270V106H50ZM50 49H270M154 22V49",
+    "pick": "M63 35H130",
+    "result": "M169 35H239M179 62h43v31h-43Z",
+    "caption": "Follow the active tab and its model"
+  },
+  "save": {
+    "base": "M32 22H119L131 34V104H32ZM185 22H272L284 34V104H185Z",
+    "pick": "M138 61h39m-8-7 8 7-8 7",
+    "result": "M69 64a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M211 64a23 23 0 1 0 46 0a23 23 0 1 0 -46 0",
+    "caption": "Two files · two different bore sizes"
+  },
+  "close": {
+    "base": "M50 22H270V106H50ZM50 47H270",
+    "pick": "M244 29l11 11M255 29l-11 11",
+    "result": "M88 60h144v31H88ZM100 75h48M175 75h46",
+    "caption": "Read the document name before choosing"
+  },
+  "step": {
+    "base": "M10 24H130V104H10ZM57.4 64a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0",
+    "pick": "M2 64H138M128 57l10 7-10 7M57.4 64a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0",
+    "result": "M158 44H217.25V59H248.75V44H308V84H248.75V69H217.25V84H158ZM233 28V100",
+    "caption": "Two pockets can leave a stop between them",
+    "change": {
+      "base": "M10 24H130V104H10ZM57.4 64a12.6 12.6 0 1 0 25.2 0a12.6 12.6 0 1 0 -25.2 0",
+      "pick": "M2 64H138M128 57l10 7-10 7",
+      "result": "M158 44H217.25V84H158ZM248.75 44H308V84H248.75ZM233 28V100",
+      "caption": "A through-hole has no floor in this slice"
+    }
+  },
+  "mesh": {
+    "base": "M42 63a45 45 0 1 0 90 0a45 45 0 1 0 -90 0",
+    "pick": "M143 63H177M168 55l9 8-9 8",
+    "result": "M234 18L273 41V85L234 108L195 85V41ZM195 41L273 85M195 85L234 18L234 108",
+    "caption": "A coarse mesh changes the outline"
+  },
+  "visible": {
+    "base": "M56 18V106M56 36H89M56 70H89M56 104H89M91 27h26v18H91ZM91 61h26v18H91ZM91 95h26v18H91ZM155 30H264V102H155Z",
+    "pick": "M91 62h25v16H91ZM116 70h39",
+    "result": "M183 66a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M146 113L272 16",
+    "caption": "Hide the outer body to inspect the inner one"
+  },
+  "history": {
+    "base": "M36 102H284M45 94H76V110H45ZM144 94H175V110H144ZM244 94H275V110H244ZM42 40H95V80H42Z",
+    "pick": "M134 40H187V80H134ZM150 60a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M159 23v66",
+    "result": "M231 40H284V80H231ZM247 60a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M251 25l8 8 8-8",
+    "caption": "Move the marker before and after the bore"
+  },
+  "through_cut": {
+    "base": "M14 36H62V105H14ZM94 36H142V105H94ZM178 36H226V105H178ZM258 36H306V105H258ZM160 10V118",
+    "pick": "M14 36V16H142V36ZM178 36V16H226V36M258 36V16H306V36",
+    "result": "M74 40a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M78 44V117M70 108l8 9 8 -9M238 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M242 97V6M234 15l8 -9 8 9M226 36V16M258 36V16",
+    "caption": "Top layer    ·    Maple ↓     Cedar ↑",
+    "change": {
+      "base": "M14 22H62V91H14ZM94 22H142V91H94ZM178 22H226V91H178ZM258 22H306V91H258ZM160 10V118",
+      "pick": "M14 91V111H62V91ZM94 91V111H142V91ZM178 91V111H226V91ZM258 91V111H306V91Z",
+      "result": "M74 26a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M78 30V121M70 112l8 9 8 -9M238 87a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M242 83V7M234 16l8 -9 8 9M62 91V111M94 91V111M226 91H258V111H226Z",
+      "caption": "Underneath    ·    Maple ↓     Cedar ↑"
+    }
+  },
+  "face_levels": {
+    "base": "M9 105H309 M17 75V25H87V75Z M15 80H89 M6 75H11V25H6 M100 25H309 M100 75H309",
+    "pick": "M125 75V10H195V75Z M160 46V13 M154 19L160 13L166 19 M110 10H115V75H110 M201 10H309",
+    "result": "M232 60V10H302V60Z M230 65H304 M217 10H222V60H217 M266 88V64 M260 70L266 64L272 70",
+    "predict": "Both tops reach the same line. Check below.",
+    "caption": "Original · Longer pull · Raised start"
+  },
+  "field_math": {
+    "base": "M24 86H296M24 79V94M92 75V99M160 79V94M228 75V99M296 79V94M92 65V41M85 41H99",
+    "pick": "M92 57H228M218 48L228 57L218 66M160 17V36M150 26H170",
+    "result": "M228 32V80M221 71L228 80L235 71M92 104H228M92 99V110M228 99V110",
+    "start": "Start at −10 mm. Which way is positive?",
+    "compare": "Add 1 mm · move right",
+    "caption": "−10 + 1 gives −9 mm",
+    "change": {
+      "base": "M24 86H296M24 79V94M92 75V99M160 79V94M228 75V99M296 79V94M92 65V41M85 41H99",
+      "pick": "M92 57H24M34 48L24 57L34 66M92 57H160M150 48L160 57L150 66",
+      "result": "M160 32V80M153 71L160 80L167 71M92 104H160M92 99V110M160 99V110",
+      "caption": "Halfway to −9 mm · add 0.5 mm"
+    }
+  },
+  "move_contact": {
+    "base": "M18 22H110V63H154V104H18M24 22L14 43L24 63L14 84L24 104M110 108V117M154 108V117M198 108V117M242 108V117M286 108V117",
+    "pick": "M154 22H286V63H154ZM154 54a9 9 0 1 1 -0.1 0M194 83H160M169 75L160 83L169 91",
+    "hide_pick_after_move": true,
+    "result": "M110 22H242V63H110ZM110 63H154M110 58H154V68H110ZM110 81H154M119 75L110 81L119 87M145 75L154 81L145 87",
+    "start": "Side view · the ledge runs from 20 to 21 mm",
+    "compare": "At 21 · one edge touches",
+    "caption": "At 20 · 1 mm across the full width"
+  },
+  "trial_height": {
+    "base": "M16 112H128 M48 112V64H96V112 M22 58V10H122V58Z M38 64H30V112H38 M131 10H139V58H131",
+    "pick": "M48 100H96 M151 65V99 M144 92L151 99L158 92 M181 112H303 M213 112V100H261V112",
+    "result": "M187 94V46H287V94Z M296 46H304V94H296 M198 94V100 M198 94H205 M198 100H205 M173 14V43 M166 36L173 43L180 36",
+    "caption": "Same arm thickness · Both ends drop together"
+  },
+  "depend": {
+    "base": "M56 18V106M56 36H89M56 70H89M56 104H89M91 27h26v18H91ZM91 61h26v18H91ZM91 95h26v18H91Z",
+    "pick": "M119 36H163V70H119M119 70H163V104H119",
+    "result": "M186 20h69v83h-69ZM203 55a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M206 87h28",
+    "caption": "Trace a dependent back to its parent"
+  },
+  "undo": {
+    "base": "M49 37H119V98H49ZM199 37H269V98H199Z",
+    "pick": "M70 24Q160-14 250 24M73 12L70 24l14 2",
+    "result": "M219 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M71 104Q159 138 248 104M235 103l13 1-5 12",
+    "caption": "Check the last change in both directions"
+  },
+  "orbit": {
+    "base": "M97 89V41L169 21L222 46V94L150 114ZM97 41L150 66L222 46M150 66V114",
+    "pick": "M74 82Q7 25 141 42",
+    "result": "M235 45Q307 99 169 99M180 91l-11 8 11 8",
+    "caption": "Orbit around the same solid",
+    "change": {
+      "base": "M32 16H132V112H32ZM185 81H285V106H185ZM213 81V26H257V81",
+      "pick": "M82 42a22 22 0 1 0 0 44a22 22 0 1 0 0 -44M213 26H257",
+      "result": "M60 64H104M60 58V70M104 58V70M263 26H283M263 81H283M273 26V81",
+      "caption": "One pin on a plate   ·   Two views"
+    }
+  },
+  "units": {
+    "base": "M52 49H268V81H52Z",
+    "pick": "M52 30H268M52 24v12M268 24v12",
+    "result": "M52 98H268M52 92v12M268 92v12M106 98v7M160 98v11M214 98v7",
+    "caption": "25.4 mm and 1 in describe the same span"
+  },
+  "hole_location": {
+    "base": "M73 6H247V122H73ZM141 64a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M93 93a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M152 64H168M160 56V72",
+    "pick": "M79 70H125V116H79ZM148 93H209M201 86L209 93L201 100M160 85V101",
+    "result": "M209 93a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M218 76V110M125 93H148",
+    "caption": "From center · Move right 10 mm to reach X 25.",
+    "change": {
+      "base": "M73 6H247V122H73ZM141 64a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M93 93a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M152 64H168M160 56V72",
+      "pick": "M79 70H125V116H79ZM195 70H241V116H195Z",
+      "result": "M93 35a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M102 83V46M95 54L102 46L109 54",
+      "caption": "Two pads · Which offset changes to go up?"
+    }
+  },
+  "mass_trial": {
+    "base": "M10 32H59V96H10ZM105 32H154V96H105ZM166 32H215V96H166ZM261 32H310V96H261ZM65 10H99V118H65ZM221 10H255V118H221Z",
+    "pick": "M53 32H59V96H53ZM105 32H111V96H105ZM166 32H215V40H166ZM261 32H310V40H261Z",
+    "result": "M53 108H65M53 102V114M65 102V114M99 108H111M99 102V114M111 102V114M215 108H221M215 102V114M221 102V114M255 108H261M255 102V114M261 102V114",
+    "caption": "Side views · Compare both gaps. Cuts enlarged.",
+    "change": {
+      "base": "M10 32H59V96H10ZM105 32H154V96H105ZM166 32H215V96H166ZM261 32H310V96H261ZM59 10H105V118H59ZM215 10H261V118H215Z",
+      "pick": "M53 32H59V96H53ZM105 32H111V96H105ZM166 32H215V40H166ZM261 32H310V40H261Z",
+      "result": "M53 108H59M53 102V114M59 102V114M105 108H111M105 102V114M111 102V114M215 104V114M261 104V114M204 59H181M198 53L204 59L198 65M272 59H295M278 53L272 59L278 65",
+      "caption": "Wider pin · Where is there still room?"
+    }
+  },
+  "color": {
+    "base": "M127 112H193M144 112L160 62L176 112ZM37 42L283 82M30 42H104M216 82H290M155 62a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M49 24a18 18 0 1 0 36 0a18 18 0 1 0 -36 0M59 24a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M235 64a18 18 0 1 0 36 0a18 18 0 1 0 -36 0M245 64a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M240 53l3 3M249 48l3 3M260 51l5 5M238 64l3 3M245 74l4 4M259 74l3 3M264 63l4 4",
+    "pick": "M235 64a18 18 0 1 0 36 0a18 18 0 1 0 -36 0M245 64a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+    "result": "M201 36V73M193 65L201 73L209 65M118 69V32M110 40L118 32L126 40",
+    "caption": "Same size · The denser wheel tips the balance."
+  },
+  "view": {
+    "base": "M14 106V22H72L90 40V106ZM32 65a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M22 30h13M22 30v13",
+    "pick": "M102 65h22m-7 -7 7 7 -7 7M135 106V22H164L173 40V106ZM144 65a10 20 0 1 0 20 0a10 20 0 1 0 -20 0M139 30h6M139 30v13M173 106h11V40l-9 -18h-11M173 40h11",
+    "result": "M196 65h22m-7 -7 7 7 -7 7M230 106V22H288L306 40V106ZM248 65a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M238 30h13M238 30v13",
+    "caption": "Same corner and rim, back at the saved angle"
+  },
+  "edge_ends": {
+    "base": "M18 96V45H99V96ZM18 45L45 23H126V74L99 96M99 45L126 23M162 54V96H218V54M246 54V96H302V54",
+    "pick": "M18 45L45 23H126L99 45ZM128 62H150M142 54L150 62L142 70",
+    "result": "M162 54V96H218V54Q218 39 203 39H177Q162 39 162 54M246 54V96H302V54L287 39H261Z",
+    "caption": "One rim · curved fillet or flat bevel"
+  },
+  "script_source": {
+    "base": "M24 102V38H119V102ZM201 102V21H296V102ZM15 102H128M192 102H305",
+    "pick": "M15 38H128M192 38H208M216 38H232M240 38H256M264 38H280M288 38H305M142 63H178M169 54l9 9-9 9",
+    "result": "M201 31V21H296V31M24 48V38H119V48M188 21H181V38H188",
+    "caption": "The rim rises · the search stays at 12"
+  },
+  "script": {
+    "base": "M32 22H119L131 34V104H32ZM185 22H272L284 34V104H185Z",
+    "pick": "M46 42H103M46 59H85M46 76H114M141 63H175M166 55l9 8-9 8",
+    "result": "M198 87V36H221V68H261V87Z",
+    "caption": "Read the steps · predict the end shape"
+  },
+  "mcp": {
+    "base": "M49 37H119V98H49ZM199 37H269V98H199Z",
+    "pick": "M119 66H199M190 59l9 7-9 7",
+    "result": "M214 49H254V84H214ZM234 84V94M221 94H247",
+    "caption": "Confirm the receiving window and revision"
+  },
+  "two_heights": {
+    "base": "M26 86H100V106H26ZM123 86H197V106H123ZM220 86H294V106H220ZM126 14H194V40H126ZM139 27a5 5 0 1 0 10 0a5 5 0 1 0-10 0M171 27a5 5 0 1 0 10 0a5 5 0 1 0-10 0",
+    "pick": "M126 27H63V77M57 70l6 7 6-7M194 27H257V77M251 70l6 7 6-7",
+    "result": "M160 40V65M154 58l6 7 6-7M123 76H197V106H123ZM206 76V106M202 76H210M202 106H210",
+    "caption": "One sketch · two heights · three lids"
+  },
+  "print_parts": {
+    "base": "M14 15H306V113H14ZM43 39H164V89H43ZM58 64a10 10 0 1 0 20 0a10 10 0 1 0-20 0M128 64a10 10 0 1 0 20 0a10 10 0 1 0-20 0M215 64a12 12 0 1 0 24 0a12 12 0 1 0-24 0M254 64a12 12 0 1 0 24 0a12 12 0 1 0-24 0",
+    "pick": "M34 30H173V98H34ZM193 20V108",
+    "result": "M82 63l14 15 26-29M210 47l34 34m-34 0 34-34M249 47l34 34m-34 0 34-34",
+    "caption": "Lid only · Leave both pins out"
+  },
+  "plate": {
+    "base": "M14 80L156 13L306 56L161 117Z",
+    "pick": "M71 68L132 39L168 50L107 80Z",
+    "result": "M186 71L230 50L262 60L217 82ZM107 80v11l61-30V50",
+    "caption": "Check every footprint and its orientation"
+  },
+  "fit": {
+    "base": "M49 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M180 64a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
+    "pick": "M49 64H131M180 64H274",
+    "result": "M186 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M227 17v6M227 105v6",
+    "caption": "0.30 mm across · 0.15 mm per side",
+    "change": {
+      "base": "M43 64a47 47 0 1 0 94 0a47 47 0 1 0 -94 0M186 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0",
+      "pick": "M148 64H174M166 56l8 8-8 8M227 5v15m-5 -5 5 5 5 -5M227 123v-15m-5 5 5 -5 5 5",
+      "result": "M49 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M186 64a41 41 0 1 0 82 0a41 41 0 1 0 -82 0",
+      "predict": "Design → smaller opening · same pin",
+      "caption": "7.3 → 7 mm · the gap disappears"
+    }
+  },
+  "stepout": {
+    "base": "M52 45H133V120H52ZM160 3H235V84H160ZM36 120H284M275 114l9 6-9 6M36 120V12M30 21l6-9 6 9",
+    "pick": "M52 45H133M52 40V50M133 40V50",
+    "result": "M235 3V84M229 3H241M229 84H241",
+    "caption": "Equal edges can run in different directions"
+  },
+  "stl": {
+    "base": "M111 63a48 48 0 1 0 96 0a48 48 0 1 0 -96 0",
+    "pick": "M111 63L135 21H183L207 63L183 105H135Z",
+    "result": "M111 63H207M135 21L183 105M183 21L135 105",
+    "caption": "Triangles approximate the curve"
+  },
+  "three": {
+    "base": "M44 22H150V100H44ZM172 22H278V100H172Z",
+    "pick": "M57 81L109 44L138 57L85 92ZM89 46L109 31",
+    "result": "M184 81L236 44L265 57L212 92ZM216 46L236 31",
+    "caption": "Compare both plate layouts"
+  },
+  "modifier": {
+    "base": "M18 11H141V119H18ZM48 65a31.5 31.5 0 1 0 63 0a31.5 31.5 0 1 0 -63 0M179 11H302V119H179ZM209 65a31.5 31.5 0 1 0 63 0a31.5 31.5 0 1 0 -63 0",
+    "pick": "M69.5 55H89.5V75H69.5ZM260.5 55H280.5V75H260.5ZM147 65H173M165 57L173 65L165 73",
+    "result": "M272 55H280M273 60H280M273 65H280M273 70H280M272 75H280",
+    "caption": "In the hole → Across the wall"
+  },
+  "rebind": {
+    "base": "M12 110H308M22 110V50H70V86H96V14H144V110M176 110V50H224V86H250V50H298V110",
+    "pick": "M15 14H305M15 38H305",
+    "result": "M96 14H144V38H96ZM96 26H144",
+    "caption": "The old stripe misses the shorter stand.",
+    "change": {
+      "base": "M12 110H308M22 110V50H70V86H96V14H144V110M176 110V50H224V86H250V50H298V110",
+      "pick": "M14 50H306M14 74H306",
+      "result": "M22 50H70V74H22ZM96 50H144V74H96ZM176 50H224V74H176ZM250 50H298V74H250Z",
+      "predict": "Keep the lower stripe at the same height. How many pads does it reach on each stand?",
+      "caption": "The lower stripe meets both pads on each stand."
+    }
+  },
+  "band": {
+    "base": "M20 111H300M68 111V15H156V111M68 99H156M68 87H156M68 75H156M68 63H156M68 51H156M68 39H156M68 27H156",
+    "pick": "M57 39H167M57 15H167",
+    "result": "M68 15H156V39H68ZM68 27H156",
+    "caption": "The top two spaces start six up.",
+    "change": {
+      "base": "M20 111H300M68 111V15H156V111M68 99H156M68 87H156M68 75H156M68 63H156M68 51H156M68 39H156M68 27H156M190 111V63H260V111M190 99H260M190 87H260M190 75H260",
+      "pick": "M57 39H272M57 15H272",
+      "result": "M190 63H260V87H190ZM190 75H260",
+      "predict": "Where would you put the same stripe on the shorter stack?",
+      "caption": "Two spaces down, now two up."
+    }
+  },
+  "preset": {
+    "base": "M111 6H209V37H111ZM35 84H133V116H35ZM187 84H285V116H187ZM140 13v18M153 13v18M166 13v18M179 13v18",
+    "pick": "M160 37V57H84V78M78 72L84 78L90 72M216 91v18M229 91v18M242 91v18M255 91v18",
+    "result": "M64 91v18M77 91v18M90 91v18M103 91v18",
+    "caption": "Both ask for four. Only the left follows.",
+    "change": {
+      "base": "M111 6H209V37H111ZM35 84H133V116H35ZM187 84H285V116H187ZM140 13v18M153 13v18M166 13v18M179 13v18M216 91v18M229 91v18M242 91v18M255 91v18",
+      "pick": "M160 37V57H84V78M78 72L84 78L90 72M192 13v18",
+      "result": "M58 91v18M71 91v18M84 91v18M97 91v18M110 91v18",
+      "predict": "The part now asks for five. Which side changes?",
+      "caption": "Blank follows five. The saved four stays."
+    }
+  },
+  "mouse": {
+    "base": "M46 96H142V111H46ZM58 96V56Q94 30 130 56V96",
+    "pick": "M94 61V13M86 22l8-9 8 9M54 70H23M30 63l-7 7 7 7",
+    "result": "M177 31H282V102H177ZM204 79L243 49L260 79Z",
+    "caption": "Move the camera in the focused view"
+  },
+  "kernel": {
+    "base": "M44 22H150V100H44ZM172 22H278V100H172Z",
+    "pick": "M64 46a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M93 46H137M62 75H131",
+    "result": "M191 73a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M221 73H264M192 46H263",
+    "caption": "Saved preference and running engine can differ"
+  },
+  "present": {
+    "base": "M36 98H284M36 93v10M98 93v10M160 93v10M222 93v10M284 93v10",
+    "pick": "M87 32V77M106 32V77",
+    "result": "M151 32L188 56L151 77ZM196 32V77M154 98a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+    "caption": "Pause, then inspect one step"
+  },
+  "svg": {
+    "base": "M83 10H236V119H83ZM95 23H224V105H95Z",
+    "pick": "M114 58a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M151 45L177 29H215",
+    "result": "M167 66Q218 28 211 89M112 93H162",
+    "caption": "Zoom in and compare the same curve"
+  }
+}

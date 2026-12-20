@@ -318,6 +318,27 @@ pub(super) fn paint(
         None,
         false,
     )?;
+    let mut help = InterfaceControl::button("assembly/joints", "Joint editor help");
+    help.disabled = worker::busy(p.world);
+    let full = w >= 314.;
+    p.widgets.button(
+        p.world,
+        p.camera,
+        "joint-help",
+        help,
+        Some(if full { "Help" } else { "?" }),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::panel_help("assembly_joint"),
+        )),
+        chrome::rect(
+            x + w - if full { 207. } else { 170. },
+            top + 6.,
+            if full { 64. } else { 28. },
+            28.,
+        ),
+        full.then_some(Icon::Book),
+        44,
+    )?;
     let footer = h - 37.;
     p.button(
         ("cancel", "Cancel joint", Some("Cancel")),

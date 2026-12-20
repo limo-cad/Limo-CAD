@@ -43,6 +43,38 @@ pub(super) fn paint(
         )
     };
     if docked {
+        let mut help = InterfaceControl::button(
+            "body/print-intent",
+            if band {
+                "Print height help"
+            } else if local {
+                "Local modifier help"
+            } else {
+                "Print settings help"
+            },
+        );
+        help.disabled = worker::busy(world);
+        state.widgets.button(
+            world,
+            camera,
+            "print-modifier-help",
+            help,
+            Some("Help"),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help(if band && heights::needs_review(state) {
+                    "print_rebind"
+                } else if band {
+                    "print_height"
+                } else if local {
+                    "print_modifier"
+                } else {
+                    "print_presets"
+                }),
+            )),
+            chrome::rect(x + w - 69., y + 5., 60., 25.),
+            Some(interface_shell::ribbon::Icon::Book),
+            51,
+        )?;
         let visible = native_viewport::interface_visible_occurrences(world, state.body).len();
         let mut title = if band {
             format!("Body {} · Print Z", state.body)

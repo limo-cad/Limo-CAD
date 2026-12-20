@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "inventory_complete": false,
-  "inventory_note": "Sketch and Solid Modeling are the first rollout; Drawings, Assembly and CAM follow. Catalog controls are inventoried; non-ribbon workflow entries still require reconciliation. Authored means source and bundled geometry exist; native interaction, visual evidence and performance acceptance are separate gates. The broader surface qualification campaign remains paused. Selection is split by actual native command: Solid select -> selection_solid; Sketch select -> selection_sketch. Assembly browser/joints and remaining workflow audits stay deferred.",
+  "inventory_note": "Authored means a model preview with replayable geometry. Illustrated means an interactive diagram in Help. Menu aliases share a lesson. A guide does not establish button availability, geometry support or native qualification. Dynamic workflow controls still need independent reconciliation.",
   "guides": [
     {
       "id": "sketch",
@@ -246,6 +246,83 @@
       ]
     },
     {
+      "id": "measure_post",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_rim",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_target",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_turn",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_two_pins",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_precision",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
+      "id": "measure_delta",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "measure",
+          "label_key": "ribbon.solid.measure"
+        }
+      ]
+    },
+    {
       "id": "section_analysis",
       "state": "authored",
       "entry_points": [
@@ -257,8 +334,30 @@
       ]
     },
     {
+      "id": "section_pair",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "sectionAnalysis",
+          "label_key": "ribbon.solid.sectionAnalysis"
+        }
+      ]
+    },
+    {
+      "id": "section_relief",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "sectionAnalysis",
+          "label_key": "ribbon.solid.sectionAnalysis"
+        }
+      ]
+    },
+    {
       "id": "assembly_workspace",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "solid",
@@ -269,7 +368,7 @@
     },
     {
       "id": "assembly_joint",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "solid",
@@ -531,6 +630,39 @@
       ]
     },
     {
+      "id": "first_block",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "solid",
+          "control": "createSketch",
+          "label_key": "ribbon.solid.createSketch"
+        }
+      ]
+    },
+    {
+      "id": "sketch_dimension_role",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "sketch",
+          "control": "sketchDimension",
+          "label_key": "ribbon.sketch.sketchDimension"
+        }
+      ]
+    },
+    {
+      "id": "sketch_formula",
+      "state": "illustrated",
+      "entry_points": [
+        {
+          "workspace": "sketch",
+          "control": "sketchDimension",
+          "label_key": "ribbon.sketch.sketchDimension"
+        }
+      ]
+    },
+    {
       "id": "sketch_dimension",
       "state": "authored",
       "entry_points": [
@@ -697,7 +829,7 @@
     },
     {
       "id": "drawing_sheet",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -708,7 +840,7 @@
     },
     {
       "id": "drawing_auto_layout",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -719,7 +851,7 @@
     },
     {
       "id": "drawing_projected_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -760,7 +892,7 @@
     },
     {
       "id": "drawing_section_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -776,7 +908,7 @@
     },
     {
       "id": "drawing_detail_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -787,7 +919,7 @@
     },
     {
       "id": "drawing_auxiliary_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -798,7 +930,7 @@
     },
     {
       "id": "drawing_broken_view",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -809,7 +941,7 @@
     },
     {
       "id": "drawing_removed_section",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -820,7 +952,7 @@
     },
     {
       "id": "drawing_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -836,7 +968,7 @@
     },
     {
       "id": "drawing_chain_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -847,7 +979,7 @@
     },
     {
       "id": "drawing_baseline_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -858,7 +990,7 @@
     },
     {
       "id": "drawing_continued_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -869,7 +1001,7 @@
     },
     {
       "id": "drawing_ordinate_dimension",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -880,7 +1012,7 @@
     },
     {
       "id": "drawing_diameter",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -891,7 +1023,7 @@
     },
     {
       "id": "drawing_radius",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -902,7 +1034,7 @@
     },
     {
       "id": "drawing_arc_length",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -913,7 +1045,7 @@
     },
     {
       "id": "drawing_jogged_radius",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -924,7 +1056,7 @@
     },
     {
       "id": "drawing_angle",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -935,7 +1067,7 @@
     },
     {
       "id": "drawing_center_line",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -951,7 +1083,7 @@
     },
     {
       "id": "drawing_hole_note",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -967,7 +1099,7 @@
     },
     {
       "id": "drawing_note",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -983,7 +1115,7 @@
     },
     {
       "id": "drawing_center_mark",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -994,7 +1126,7 @@
     },
     {
       "id": "drawing_symmetry_axis",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1005,7 +1137,7 @@
     },
     {
       "id": "drawing_bolt_circle",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1016,7 +1148,7 @@
     },
     {
       "id": "drawing_chamfer_note",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1027,7 +1159,7 @@
     },
     {
       "id": "drawing_datum",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1043,7 +1175,7 @@
     },
     {
       "id": "drawing_gdt",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1059,7 +1191,7 @@
     },
     {
       "id": "drawing_surface_texture",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1070,7 +1202,7 @@
     },
     {
       "id": "drawing_edge_requirement",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1081,7 +1213,7 @@
     },
     {
       "id": "drawing_weld",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1092,7 +1224,7 @@
     },
     {
       "id": "drawing_balloon",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1103,7 +1235,7 @@
     },
     {
       "id": "drawing_revision_cloud",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1114,7 +1246,7 @@
     },
     {
       "id": "drawing_export_drawing_dxf",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1125,7 +1257,7 @@
     },
     {
       "id": "drawing_print_drawing",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1136,7 +1268,7 @@
     },
     {
       "id": "drawing_export_dxf",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1147,7 +1279,7 @@
     },
     {
       "id": "drawing_export_profile_dxf",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1158,7 +1290,7 @@
     },
     {
       "id": "drawing_print",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "drawing",
@@ -1169,7 +1301,7 @@
     },
     {
       "id": "cam_return_model",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1180,7 +1312,7 @@
     },
     {
       "id": "cam_new_setup",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1191,7 +1323,7 @@
     },
     {
       "id": "cam_tool_library",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1202,7 +1334,7 @@
     },
     {
       "id": "cam_face",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1213,7 +1345,7 @@
     },
     {
       "id": "cam_adaptive3d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1224,7 +1356,7 @@
     },
     {
       "id": "cam_flat3d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1235,7 +1367,7 @@
     },
     {
       "id": "cam_contour2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1246,7 +1378,7 @@
     },
     {
       "id": "cam_pocket2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1257,7 +1389,7 @@
     },
     {
       "id": "cam_plunge2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1268,7 +1400,7 @@
     },
     {
       "id": "cam_chamfer2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1279,7 +1411,7 @@
     },
     {
       "id": "cam_drill",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1290,7 +1422,7 @@
     },
     {
       "id": "cam_thread",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",
@@ -1301,7 +1433,7 @@
     },
     {
       "id": "cam_cam_sim",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-simulate",
@@ -1312,7 +1444,7 @@
     },
     {
       "id": "cam_nc_sim",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-simulate",
@@ -1323,7 +1455,7 @@
     },
     {
       "id": "cam_post_nc",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-output",
@@ -1334,7 +1466,7 @@
     },
     {
       "id": "cam_post_events",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam-output",
@@ -1472,63 +1604,68 @@
   "workflow_areas": [
     {
       "id": "app-startup",
-      "scope": "Launch, foreground/control banner, recovery, missing runtime, crash/error messages",
-      "state": "pending_entry_audit"
+      "scope": "File launch in a private configuration, active document, disabled Annie and attached status in standard-help-windows.md. Blank start, control banner, recovery, missing runtime and crash messages remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "document-tabs-files",
-      "scope": "New, open, save, save-as, rename, dirty/close behavior, import/export menus, overwrite dialogs",
-      "state": "pending_entry_audit"
+      "scope": "Open documents on three similar titles reached the unsaved working tab from a saved trial and a disk copy using Home, End and Enter at 175% and pointer selection at 150%. Duplicate current kept finished edits, Open saved copy read the unchanged file. On two Pin guide files under different parent folders, Home, Down and Enter selected the intended opening. The 175% strip showed both turn and spacing with three open documents. Longer lists still need review. Long and short tab names, rename, occupied destination refusal, dirty Close cancellation and save to a new path in standard-help-windows.md. Export All Bodies as STL compares the current view, a saved order and part coordinates before Cancel. STEP review on TwoStops compared all, one picked and hidden. Private paths exercised export, new tab, import, two samples in one Body row, Measure and Undo. Native operating system pickers, overwrite confirmation and other export paths remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "browser-history",
-      "scope": "Selection, visibility, context menus, feature edit/rename/delete/reorder/rollback, Undo/Redo",
-      "state": "pending_entry_audit"
+      "scope": "Body selection, Measure return, visibility, rollback and the Hole1 context menu exercised in standard-help-windows.md. Rename and delete cancellation, disabled states and a refused reorder are covered. Look ahead, Needs, Back, Close and Advance restored LooseCover, FixedCover and OpeningB. First error identified the broken projection in LostEdge and the missing extrusion profile in NewEdge. FixedTab reopened with both bodies. The independent Slide sketch moves earlier and returns through Undo, Redo and Undo. Traced from the measured body to the outline, across a paused marker and into the active extrusion editor. Compared the requested hole with the actual floor, rebuilt and found an exit. The Hole editor distinguishes a saved start from a changed support face. Edit sketch to the selected driving dimension, direct Equal link, reference mode and recovery are covered on two square parts. Try size solves a copy. Checked an Equal lid, an independent shelf and a shrinking side, a formula loop and retry. The sketch preview stops before later solid features. On LidA, compare a one-hole trial with both pins, then measure both openings after rebuilding. F1d compares standalone plates from a 24.2 mm order. They omit the pins. On StarOrder the trace distinguishes three copies from zero dependent steps. Editing the lid changes all three, while one pin edit leaves the other pin alone. Undo restored both models. Try rebuild compares a pending Post edit with both bodies, a through bore with its nearest side, and rejects a hole that consumes its body. A pending offset plane and an extrusion were tested separately on Runner. Try rebuild reports two part plane positions and their spacing. Compare Original solid, Trial solid and the contextual illustrated guide, then Cancel. The same top can hide different undersides. Find a tool reads a folded list, hidden Body1 and the current marker on OpeningB. Practice B5 leads to a two-piece spacer and joined lip. At 3/4 both return to the same plate. Restore the last step and compare the eye controls. A trial of Extrude3 on HighOnly puts a saved print band outside the stand. On BothPads its interval still fits. Both need layout review. Inlet holds the pin and both limits through Size hole, History and Try rebuild. A successful Ø7.55 mm cut misses the upper limit. At Ø7.45 the check passes. Verified Cancel, OK, a fresh Measure, Undo and a separately saved copy. MoveCopy1 on Seated and ShortRail distinguishes overlap, edge contact and the size and location of a single flat horizontal contact patch. Trial solid outlines the patch and Original solid removes that guide. The Move/Copy question mark opens the illustrated contact guide. Other feature settings, failures and recovery remain open.",
+      "state": "partial_entry_audit"
+    },
+    {
+      "id": "sketch-dimension-editor",
+      "scope": "On Sample 4 the width guide copied unsaved 26 × 24 stock. A 29 mm edit missed the 28 mm order. Native Undo restored the solid and editing to 28 × 22 kept the trial stop at Y 25. Attached Redo returned 29 × 21. Original tab unchanged. Edit sketch on Sample 4, driving value, Try size, ? and return with the draft intact. At 150% a changed sum, a circular formula and a corrected 29 by 21 solid. At 175% replacing a formula with a literal preserved both spans and Esc kept the original rule. Test a shelf compares both directions. At 31 by 19 neither works, at 25 by 25 both work, at 26 by 24 one works. Narrow case rejects 20 by 25 and flags exact width on 19 by 25. Two different local orders on the finished block reverse the depth choice. Make reference on d1 was rejected while d2 used it. At 175% Review identified the first constraint on a projected line. Closing Help kept the pick. A midpoint resisted a pull that moved a sliding contact. Releasing the fixed end of a horizontal line allowed a different contact to move 10 mm. Check other reference conversions, curved projections, multiple simultaneous constraints and keyboard-only entry separately.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "navigation-picking",
-      "scope": "Fit, zoom/wheel, pan/orbit, orientation dial, hover, geometry/annotation picking, keyboard shortcuts",
-      "state": "pending_entry_audit"
+      "scope": "Top and Fit, middle pan, Shift with middle orbit, Front, hover and a repeated rim pick at 150% in standard-help-windows.md. The dial book compares Top, Front and the current projection without changing the camera. A measured 5 mm link and a tilted 6.3 mm rim kept their picks. Clearing restored the three rulers. Wheel, dial drag, shortcuts and annotation picking remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "preferences-units",
-      "scope": "Settings, units, theme, locale, defaults, persistence and readable labels",
-      "state": "pending_entry_audit"
+      "scope": "File menu geometry and keyboard order, Settings theme and interface size, private preferences file, document units and unchanged diameter in standard-help-windows.md. Locale changes, defaults, relaunch and persistence failures remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "appearance-named-views",
-      "scope": "Body appearance, materials, component/instance names, visibility, placements and named views",
-      "state": "pending_entry_audit"
+      "scope": "Browser to Named Views, capture, save, choose, preview, return, activate, body offset, discard and illustrated Help exercised in standard-help-windows.md. Body pick, draft preset, sourced solid mass and limits, illustrated return, invalid color and Reset checked on copies. Apply, Undo, Redo, save, reopen and a standard definition 3MF name and color checked. Mass trials through History and Cancel, both ABS estimates and local questions checked. Visibility combinations, occurrence names and slicer interpretation need further checks.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "drawing-sheet-dialogs",
-      "scope": "Sheet/view/dimension/annotation/table editing, paper navigation, selection, PDF/print layouts",
-      "state": "pending_entry_audit"
+      "scope": "Drawing with no sheet, two A4 sheets, disabled dimensions, Front to Top recovery, diameter and radius, Reset and Apply, tolerance, save, reopen and hole edit in standard-help-windows.md. On CirclePage, Fit and Zoom produced identical one-page exports. A blank second sheet produced only a framed page. A pending 2× scale left the PDF unchanged until Apply. Verified via cad_interface file export. TwoScales and WheelPage cover On paper, Edit this view, partial overhang, oversize and scale recovery. Ordinate on PebblePlan covered a replaced zero, rim and center picks, Read points, a model edit, reopen and identical PDF during Swap zero. On CenterLocation, rollback blocked PDF export. Review links, Target, Reset pick and roll forward restored the small hole label and export. On a separate copy, Apply repair changed the target and left a missing origin. A second repair of the corner restored the label and PDF. Two Undos walked back both changes. Try pin on CirclePage and Try cover on WheelPage compare printed limits against a proposed mating diameter. Zero was rejected, Touch on sheet gave zero clearance and Reset preserved each drawing. This checks widths alone. The same overlap on TwoScales and CirclePage admits two different moves. Slide Y kept the centers in a column on one page and Slide X kept them level on the other. Undo slide restored the typed proposal. Separately, View order compares the active Top and Front to the sheet convention. Try swap previews the two positions and Apply swap changes them together. Apply, PDF, saved copy and Undo checked on both. System file chooser, other annotations and paper interactions still need review.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "cam-dialogs-libraries",
-      "scope": "Machines/tools/setups/operations/WCS, geometry selection, simulation/playback, reports and NC export",
-      "state": "pending_entry_audit"
+      "scope": "Manufacture without a setup, disabled simulation and return to Solid Modeling in standard-help-windows.md. New setup on a solid, negative allowance rejection, draft XYZ, Cancel, Create, save and reopen. Work zero in an existing setup compared stock and model box points, Reset and Apply. Equal center anchors on a thinner part gave the same point. See standard-help-windows.md. Project tools compared diameter and flute length on StockTrial and CenterTrial. Next bore by keyboard and mouse kept the draft values on CenterLocation. Cancel left the model intact. Library writes, machine selection, other stock modes, orientation and sketch references, operations, playback, reports and output remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "print-intent-handoff",
-      "scope": "Print settings/modifiers/layouts, preflight, portable exports, supported slicer handoffs and errors",
-      "state": "pending_entry_audit"
+      "scope": "Embedded bed, outside-bed report, two draft recovery routes and recheck in standard-help-windows.md. Parts compares a pin-only draft with a lid-only draft, an empty plate and two placed copies of one body. It reports resolved membership, separately from bed and bounding-box warnings. Also checked Pick copies, reversible preview, Ask here before and after checking, a saved Star order after adding a third lid, STL scope choices and matching STL and 3MF output. Local modifiers checked on two fitting coupons through Body1, Part print settings, Size, Move, Walls and the Help book. Tried a missed bore, a rejected size, a patch and a ring, Discard and saved requests. The illustrated guide opens C3j practice. Checked wall inheritance, depth from top on two parts, a saved band after shortening a pad, changed limits that retire review and a separate repaired copy. See C3k to C3m. More complex parts, other export dialogs, slicer handoffs and physical checks remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "scripts-help-transport",
-      "scope": "Help/scripts/MCP status/presentation surfaces; restrictions remain explicit and no replay is authorized",
-      "state": "pending_entry_audit"
+      "scope": "Attached MCP book, empty path, paging, search by tool and intent, empty matches, clearing, return from Help and opening a workshop job for review. Source edits include syntax recovery, dimension locations, stale edge selection and return to a stopped draft. Runner rebuilt in a separate tab from a bundled script, preserving the open model and source bytes. See standard-help-windows.md. Other connection states, long presentations and external transports still need separate review. Opening an example does not run it.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "assembly-dynamic-panels",
-      "scope": "Explicit native Structure, joint-definition/motion, named positions, motion-study and Inspect behaviors reconciled after fresh rendered UI discovery.",
-      "state": "pending_entry_audit"
+      "scope": "Assembly menu to Motion, Travel timeline, stop and return checked on a copy in standard-help-windows.md. Inspect covers an invalid sample rate, threshold, first flagged pair, preceding sample, reversible pose comparison and overlap checks. Separate sampled runs, keyframe editing, a duplicate-time rejection, restoring parked geometry and Help from the panel are covered on the two-body slide. Checked Gate joint offsets, halfway pose, aligned gap endpoints and return to the saved assembly on two hinge layouts. Structure on QuarterTurn and TwoStops compared a single placement with a shared origin, including bad input, Reset, Help, Apply, a corner check and Undo. Parent edits, duplicate, removal, other joint definitions, named positions, multi-driver studies and contact sets remain open.",
+      "state": "partial_entry_audit"
     },
     {
       "id": "measure",
-      "scope": "Native solid Measure controls and disposable result presentation; source inventory awaiting fresh rendered control reconciliation.",
-      "state": "pending_entry_audit"
+      "scope": "Solid ribbon and Check menu, preselection, pick filters, units, precision, scrolling, miss recovery and rotated frames exercised in standard-help-windows.md. Gate compares a whole body from Browser or the Bodies filter with a rectangular opening. Roll, a changed width and returning from illustrated Help were exercised. Six ways and fixed Tilt on a thin strip distinguished a missed whole-degree setting from a clear half-degree setting. Turn inside compares sample poses with analytic extrema for a centered rectangular case. A failing case alone cannot establish that the real solid hits. Section Analysis includes menu and ribbon entry, one-body recovery, keeping and restoring probes, on-part comparisons and checking sampled gaps against a measured rim. Pin gap covers circular edge entry, a rejected post, a blind floor, limits, changed tolerances, a revised hole and return from Ask here. Two pins includes moving the panel between picks, sharing an offset, holding pin one centred, rejecting posts and checking the saved pose in Inspect. A flat through-bored disk offers rim widths and a reversible Cam lift diagram. Check fixed-axis extrema, a full turn, dual units and the edge-only recovery in standard-help-windows.md. Foot compares top, edge, corner and missing support for a finite level follower on the measured disk. Bore compares the wall, wide-card rise and foot margin of a proposed offset. History traces the measured inner rim. The separate illustrations leave the part untouched. With a rim and a straight edge, the book returns to the same picks. Use whole rim can replace either snapped point. Edges ignores point snaps and preserves a good edge after a miss. A closed rim or planar face offers Face on and Tilt 60° with reversible camera changes. A flat plate with round inner loops separates outside trim from the rims. History compares one measured edge, face or body with active settings. Explicit hole candidates check body, diameter and cutting axis. Robin and Wren use opposite build orders. Follow Needs or Used by, return to the pick, or check an Edit on a copy. A face or circular edge on a simple two-diameter pin offers shoulder-to-tip and overall lengths. Contextual Help returned to the original measurement, and Undo retired the edited reading. Profile compares a proposed cover with two pad tops. Tested shorter, matching and longer lips, moving the panel and returning to the original view. StepStand and HighPad use different rises. History on StepStand follows each height to a candidate pull and its driving sketch. After a distance edit the picks were reversed and measured again. C3d compares swap predictions before any reveal. Try ovals used the real rim on FitCoupon and LargerBore and hypothetical deformation. Turning one pin changed which pairs caught on the smaller bore. At 45 degrees, Turn fences showed that both screen axes could clear and the pin could still catch on a slant. Less flattening reversed that result. Measured limits produced separate strip and square drafts. From Help, changing one hole in LimitSquare preserved the other bores. Swaps supports changing a rule after a contradiction and testing four proposed diameters against opened practice results and limits. The book returned to the same proposals on FitCoupon and LargerBore. Plan and Link compare a pair of corners on StepStand and rotated posts. Checked miss recovery, camera return, selection axes, a changed placement, saving and reopening, Ask here recheck and A2f. Turn traced two or three circular rims, pivot changes, a full turn and numbered History. Target compared both moving centers against different arc limits, including a rounded miss. Trying 71° met one limit and missed the other. Restore returned to 90°. Sections compared a shelf and door at two heights. Ends traced both spans to History and the driving sketches. After each edit Recheck sampled the original line again. End tab compared two clear lines and a crossing with the same 48 cubic millimetres of shared space. A moved door showed a different placed gap. Post XY compares a vertical opening against a proposed pin at a fixed model position. History follows the rim into a private trial edit. Check the original and trial views separately from the minimum between two real solids. Pin gap on a single measured opening moved a trial outline to the wall and back. With Annie off, entering tolerances retired the outline on Reef. After a live question on GuideB, moving back to center refreshed the local answer. More complex sections, external clipboard and assistive technology remain open.",
+      "state": "partial_entry_audit"
     }
   ]
 }

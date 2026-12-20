@@ -133,6 +133,42 @@ pub(super) fn paint(
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     let anchor = alternate_anchor(world, state);
+    let page = if state.angle.is_some_and(|a| {
+        matches!(a.view, sight::View::Map | sight::View::Link) && a.step(state).is_some()
+    }) {
+        "measure_link"
+    } else if state.shoulder.is_some() && state.rim_trace.is_none() {
+        "measure_stem"
+    } else if state.border.is_some() && state.rim.is_none() && state.fit.is_none() {
+        "measure_border"
+    } else if state.angle.is_some()
+        && state.cam.is_none()
+        && state.fit.is_none()
+        && matches!(state.selections.as_slice(), [pick] if matches!(pick.target,MeasurementTarget::Edge{..}))
+    {
+        "measure_view"
+    } else if anchor.is_some() || state.filter == "edge" && state.selections.is_empty() {
+        "measure_strip"
+    } else {
+        guide(state)
+    };
+    if let Some(article) = limo_cad_help::guides::find(page) {
+        let mut help = InterfaceControl::button("solid/measure", format!("{} help", article.title));
+        help.disabled = worker::busy(world);
+        state.widgets.button(
+            world,
+            camera,
+            "measure-help",
+            help,
+            Some(""),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help(page),
+            )),
+            outlined(chrome::rect(book, y + 7., 26., 26.)),
+            Some(interface_shell::ribbon::Icon::Book),
+            MEASURE_CONTENT,
+        )?;
+    }
     for (key, label, caption, command, bx, bw) in [
         (
             "clear",

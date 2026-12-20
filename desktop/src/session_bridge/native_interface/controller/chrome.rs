@@ -43,6 +43,12 @@ mod tests {
             }
             world.clear_trackers();
         }
+        widgets.text(&mut world, camera, "note", bounds, "Drag to turn", 16., 60);
+        let label = widgets.entity("note").unwrap();
+        assert_eq!(
+            world.get::<TextFont>(label).unwrap().font_size,
+            bevy::text::FontSize::Px(16.)
+        );
     }
     #[test]
     fn range_controls_survive_panel_styling_and_refresh_without_button_labels() {
@@ -406,6 +412,23 @@ impl Widgets {
         }
         Ok(())
     }
+    pub(crate) fn illustration(
+        &mut self,
+        world: &mut World,
+        camera: Entity,
+        key: &str,
+        bounds: Node,
+        image: Handle<Image>,
+    ) {
+        self.panel(world, camera, key, bounds, Color::WHITE, 61);
+        let entity = self.decoration[key];
+        if world
+            .get::<ImageNode>(entity)
+            .is_none_or(|n| n.image != image)
+        {
+            world.entity_mut(entity).insert(ImageNode::new(image));
+        }
+    }
     pub(crate) fn panel(
         &mut self,
         world: &mut World,
@@ -477,6 +500,12 @@ impl Widgets {
                 ))
                 .id()
         });
+        if let Some(mut font) = world.get_mut::<TextFont>(entity) {
+            let requested = bevy::text::FontSize::Px(size);
+            if font.font_size != requested {
+                font.font_size = requested;
+            }
+        }
         if world.get::<Text>(entity).is_none_or(|text| text.0 != value) {
             world.entity_mut(entity).insert(Text::new(value));
         }

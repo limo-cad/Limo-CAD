@@ -44,6 +44,21 @@ pub(super) fn paint(
         4.,
         45,
     );
+    let mut help = InterfaceControl::button("body/appearance", "Appearance and mass help");
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "appearance-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::appearance_help(),
+        )),
+        rect(x + w - 70., y + 5., 60., 24.),
+        Some(interface_shell::ribbon::Icon::Book),
+        47,
+    )?;
     state.widgets.text(
         world,
         camera,

@@ -199,6 +199,52 @@ pub(crate) enum SizeReading {
     Unsolved,
 }
 
+pub(crate) struct DimensionInfo {
+    pub kind: &'static str,
+    pub lines: [String; 2],
+}
+
+pub(crate) fn dimension_info<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a DimensionInfo> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if &stamp.owner != owner
+        || stamp.revision != revision
+        || stamp.sketch.is_none()
+        || !e.interaction.dimension_actions
+        || e.interaction.dimension_id.is_none()
+    {
+        return None;
+    }
+    e.interaction.links.info.as_ref()
+}
+
+pub(crate) fn size_report<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<(u64, SizeReading, &'a [String; 2])> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if &stamp.owner != owner
+        || stamp.revision != revision
+        || stamp.sketch.is_none()
+        || e.interaction.dimension_actions
+    {
+        return None;
+    }
+    let result = e.interaction.trial.as_ref()?;
+    let field = panel::dimension_field(world, e.form_serial)?;
+    panel::matches_trial(world, e, field, result).then_some((
+        e.form_serial,
+        result.reading,
+        &result.lines,
+    ))
+}
+
 fn synchronize_stamp(editor: &mut Editor, next: Stamp) -> bool {
     if editor.stamp.as_ref() == Some(&next) {
         return false;
@@ -226,6 +272,12 @@ pub(crate) fn cancel_pointer(world: &mut World) {
 /// breathing room below the editable area. Keep tiny windows usable.
 pub(crate) fn navigation_reserve(height: f32) -> f32 {
     52_f32.min((height - 192.).max(0.))
+}
+
+pub(crate) fn showing_projection_or_error(world: &World) -> bool {
+    world
+        .get_resource::<Editor>()
+        .is_some_and(|editor| editor.projection.is_some() || !editor.error.is_empty())
 }
 
 pub(crate) fn status(world: &World) -> Option<String> {

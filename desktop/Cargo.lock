@@ -3531,6 +3531,7 @@ dependencies = [
  "limo-cad-cam",
  "limo-cad-core",
  "limo-cad-export",
+ "limo-cad-help",
  "limo-cad-interface",
  "limo-cad-kernel-session",
  "limo-cad-mcp",
