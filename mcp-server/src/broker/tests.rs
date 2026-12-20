@@ -368,6 +368,38 @@ fn native_control_status_retains_late_receipt_and_original_timeout_ticket() {
 }
 
 #[test]
+fn live_discovery_lists_only_routable_interface_versions() {
+    let _environment = session::env_lock();
+    let registry = Registry::new();
+    let incompatible = &registry.second.session_id;
+    let mut heartbeat: Value =
+        serde_json::from_str(&session::read_session_file(incompatible, "heartbeat.json").unwrap())
+            .unwrap();
+    heartbeat
+        .as_object_mut()
+        .unwrap()
+        .remove("interface_version");
+    for version in [None, Some(2)] {
+        if let Some(version) = version {
+            heartbeat["interface_version"] = json!(version);
+        }
+        session::write_session(incompatible, "heartbeat.json", &heartbeat.to_string()).unwrap();
+        let live = session::live_sessions_json().unwrap();
+        assert_eq!(live["windows"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            live["windows"][0]["active_session_id"],
+            registry.first.session_id
+        );
+        let full = session::sessions_list_json();
+        assert_eq!(full["windows"].as_array().unwrap().len(), 2);
+        assert!(full["sessions"]
+            .as_array()
+            .unwrap()
+            .contains(&json!(incompatible)));
+    }
+}
+
+#[test]
 fn one_broker_routes_two_documents_without_loading_or_switching_its_model() {
     let _environment = session::env_lock();
     let registry = Registry::new();

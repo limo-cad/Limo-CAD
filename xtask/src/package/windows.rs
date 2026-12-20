@@ -299,7 +299,7 @@ mod tests {
 
     #[test]
     fn windows_package_requires_runtime_and_license_closure() {
-        use crate::windows_runtime::fixture_image;
+        use crate::windows_runtime::{fixture_image, fixture_image_importing};
         let temp = tempfile::tempdir().unwrap();
         let resolved = temp.path().canonicalize().unwrap();
         let root = resolved.as_path();
@@ -349,6 +349,21 @@ mod tests {
         );
         fs::create_dir_all(sdk.join("share/freetype")).unwrap();
         fs::write(sdk.join("share/freetype/copyright"), "FreeType").unwrap();
+        let freetype = |machine| fixture_image_importing(machine, &[("libz.dll", &["inflate"])]);
+        fs::write(bin.join("freetype.dll"), freetype(0x8664)).unwrap();
+        fs::write(
+            bin.join("libz.dll"),
+            fixture_image(0x8664, &["kernel32.dll"]),
+        )
+        .unwrap();
+        assert!(
+            stage(&package, &target, &exe, &sdk, &output, &source, false)
+                .unwrap_err()
+                .to_string()
+                .contains("vcpkg-zlib")
+        );
+        fs::create_dir_all(sdk.join("share/zlib")).unwrap();
+        fs::write(sdk.join("share/zlib/copyright"), "zlib").unwrap();
         stage(&package, &target, &exe, &sdk, &output, &source, false).unwrap();
         let readme =
             fs::read_to_string(output.join("Limo-CAD-0.3.0-rc.1-windows-x64/README.txt")).unwrap();
@@ -369,12 +384,13 @@ mod tests {
             let target = super::target(arch, None).unwrap();
             let machine = if arch == "x86_64" { 0x8664 } else { 0xaa64 };
             fs::write(&exe, fixture_image(machine, &["TKHLR.dll"])).unwrap();
+            fs::write(bin.join("freetype.dll"), freetype(machine)).unwrap();
             for name in [
                 "TKernel.dll",
                 "TKDESTEP.dll",
                 "TKFillet.dll",
                 "TKHLR.dll",
-                "freetype.dll",
+                "libz.dll",
             ] {
                 let imports: &[&str] = if name == "TKHLR.dll" {
                     &["freetype.dll"]
@@ -394,6 +410,10 @@ mod tests {
                     fs::File::open(output.join(format!("{name}.zip"))).unwrap(),
                 )
                 .unwrap();
+                assert!(zip.by_name(&format!("{name}/libz.dll")).is_ok());
+                assert!(zip
+                    .by_name(&format!("{name}/licenses/vcpkg-zlib.txt"))
+                    .is_ok());
                 let manifest: serde_json::Value = serde_json::from_reader(
                     zip.by_name(&format!("{name}/package-manifest.json"))
                         .unwrap(),
