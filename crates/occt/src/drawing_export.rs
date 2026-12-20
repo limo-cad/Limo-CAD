@@ -1327,20 +1327,22 @@ fn paper_label_mask(paper: &mut Paper, corners: [P; 4]) {
     }
 }
 
-/// Paint the native angular label's paper mask before its basic frame/text.
+/// Paint the paper mask before a horizontal label and any basic frame.
 /// Two existing triangle primitives preserve order in both SVG and DXF; they
 /// have explicit white color intent rather than relying on the current theme.
-fn angular_label_mask(
+fn dimension_label_mask(
     paper: &mut Paper,
     point: P,
     value: &str,
     presentation: &DrawingDimensionPresentationDto,
     style: &DrawingSheetStyleDto,
+    centered: bool,
 ) {
+    let align = if centered { 0. } else { 1. };
     let mut bounds =
-        crate::drawing_presentation::text::label_bounds(point, value, style.text_height_mm, 0.);
+        crate::drawing_presentation::text::label_bounds(point, value, style.text_height_mm, align);
     if presentation.basic {
-        let basic = basic_label_rect(value, style.text_height_mm, true);
+        let basic = basic_label_rect(value, style.text_height_mm, centered);
         bounds[0] = bounds[0].min(point[0] + basic[0]);
         bounds[1] = bounds[1].min(point[1] + basic[1]);
         bounds[2] = bounds[2].max(point[0] + basic[2]);
@@ -1487,10 +1489,8 @@ fn draw_annotation(
             }).ok_or("Radial dimension reference is stale or not circular in this view")?;
             let center = paper_point(view, circle.center, projection);
             let radius = circle.radius * view.scale;
-            let angle = leader_angle_deg.to_radians();
-            let direction = [angle.cos(), -angle.sin()];
-            let edge = [center[0] + radius * direction[0], center[1] + radius * direction[1]];
-            let label = [center[0] + (radius + offset) * direction[0], center[1] + (radius + offset) * direction[1]];
+            let leader = crate::drawing_presentation::geometry::radial_leader(center, radius, *leader_angle_deg, *offset);
+            let edge = leader.edge;
             let diameter = matches!(mode, DrawingRadialDimensionMode::Diameter);
             let opposite = if diameter { [2. * center[0] - edge[0], 2. * center[1] - edge[1]] } else { center };
             let semantic = dxf_dimensions::Dimension::radial(
@@ -1500,17 +1500,22 @@ fn draw_annotation(
                 }, diameter, presentation, *precision, units, (prefix, suffix), style,
             );
             let start = paper.items.len();
-            paper.line(vec![edge, label], "DIMENSION", &style.dimension);
-            arrow(paper, edge, label, style);
+            paper.line(vec![center, edge, leader.shoulder], "DIMENSION", &style.dimension);
+            arrow(paper, edge, center, style);
             let (value, symbol) = match mode {
                 DrawingRadialDimensionMode::Radius => (circle.radius, "R"),
                 DrawingRadialDimensionMode::Diameter => (circle.radius * 2., "Ø"),
             };
-            dimension_label(
-                paper, [label[0] + 1., label[1] - 1.],
-                dimension_text(value, *precision, &format!("{prefix}{symbol}"), suffix, presentation, units),
-                presentation, style, None,
-            );
+            let text = dimension_text(value, *precision, &format!("{prefix}{symbol}"), suffix, presentation, units);
+            for (row, line) in text.lines().enumerate() {
+                let mut at = leader.baseline;
+                if leader.align < 0. {
+                    at[0] -= crate::drawing_presentation::text::width(line, style.text_height_mm);
+                }
+                at[1] += row as f64 * style.text_height_mm * 1.25;
+                dimension_label_mask(paper, at, line, presentation, style, false);
+                dimension_label(paper, at, line.into(), presentation, style, None);
+            }
             if let Some(mut dimension) = semantic {
                 dimension.range = start..paper.items.len();
                 paper.dimensions.push(dimension);

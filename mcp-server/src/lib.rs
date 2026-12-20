@@ -43,7 +43,7 @@ mod summary;
 
 pub use control_admission::{NativeControlAdmission, NATIVE_CONTROL_ADMISSION_MAX_BYTES};
 pub use interface::read_authored_script;
-pub use limo_cad_script::MAX_SCRIPT_BYTES;
+pub use limo_cad_script::{authored_syntax_error, MAX_SCRIPT_BYTES};
 pub use preview::{
     prepare_project_preview_source, run_prepared_project_preview, PreparedProjectPreview,
     ProjectPreviewCoverage, ProjectPreviewFrame, ProjectPreviewResult, ProjectPreviewStage,
@@ -92,10 +92,13 @@ pub fn inspect_script(arguments: Value) -> Result<Value, String> {
     let script = limo_cad_script::Script::parse(&loaded.expanded)?;
     interface::validate_script(&script)?;
     let mut result = script.metadata();
-    result["authored_chapters"] = limo_cad_script::authored_chapters(
+    let (chapters, dimensions) = limo_cad_script::authored_navigation(
         &loaded.authored,
         result["step_count"].as_u64().unwrap_or(0) as usize,
+        Some(result["check_count"].as_u64().unwrap_or(0) as usize),
     )?;
+    result["authored_chapters"] = chapters;
+    result["authored_dimensions"] = dimensions;
     result["source"] = Value::String(loaded.expanded);
     result["authored_source"] = Value::String(loaded.authored);
     if let Some(path) = arguments.get("path") {
@@ -292,6 +295,7 @@ struct CadServer {
     /// Interpreter-owned progress transported with both modes' existing inbox
     /// operations, never counted independently by the host or UI.
     script_progress: Option<limo_cad_script::RunProgress>,
+    script_stop: Option<limo_cad_script::RunStop>,
     live_snapshot_dirty: bool,
     /// Desktop stdio starts with this process's live document, never an
     /// invisible independent model. After detach, selection must be explicit.
@@ -336,6 +340,7 @@ impl CadServer {
             last_script_mutations: 0,
             script_running: false,
             script_progress: None,
+            script_stop: None,
             live_snapshot_dirty: false,
             desktop_binding: None,
         })
@@ -707,40 +712,50 @@ impl CadServer {
                 parse_engine_envelope(host::handle(&mut self.manager, engine_method, &payload))?
             }
         } else {
-            let plan_value =
-                parse_engine_envelope(host::handle(&mut self.manager, engine_method, &payload))?;
-            let plan: RecomputePlanDto = serde_json::from_value(plan_value)
-                .map_err(|error| format!("engine returned an invalid recompute plan: {error}"))?;
-            let transaction_id = plan.transaction_id;
-            self.pending_recompute_transaction = Some(transaction_id);
-            let queries = self.manager.history_support_queries();
-            let (scene, verified) = match self.kernel.recompute_with_supports(&plan, &queries) {
-                Ok(scene) => scene,
-                Err(error) => {
-                    self.manager.cancel_solid_recompute(transaction_id);
-                    self.pending_recompute_transaction = None;
-                    return Err(error.to_string());
-                }
-            };
-            let commit = CommitKernelRequest {
-                transaction_id,
-                scene,
-            };
-            let committed = serde_json::to_value(
-                self.manager
-                    .commit_solid_with_verified_supports(commit, &verified)
-                    .map_err(|error| error.to_string())?,
-            )
-            .map_err(|error| error.to_string())?;
-            self.pending_recompute_transaction = None;
-            committed
+            self.replay_solid(engine_method, &payload)?
         };
+
+        if name == "sketch_finish" && sketch_rebuild_needed(self.manager.document()) {
+            attach_sketch_rebuild(
+                &mut value,
+                self.replay_solid("solid_prepare_recompute", "{}"),
+            );
+        }
 
         if let Some(focus) = auto_focus_for_tool(name) {
             self.disclosure.auto_hint(focus);
         }
         value = annotate_disclosure(value, &self.disclosure, pack, spine);
         Ok(value)
+    }
+
+    fn replay_solid(&mut self, engine_method: &str, payload: &str) -> Result<Value, String> {
+        let plan_value =
+            parse_engine_envelope(host::handle(&mut self.manager, engine_method, payload))?;
+        let plan: RecomputePlanDto = serde_json::from_value(plan_value)
+            .map_err(|error| format!("engine returned an invalid recompute plan: {error}"))?;
+        let transaction_id = plan.transaction_id;
+        self.pending_recompute_transaction = Some(transaction_id);
+        let queries = self.manager.history_support_queries();
+        let (scene, verified) = match self.kernel.recompute_with_supports(&plan, &queries) {
+            Ok(scene) => scene,
+            Err(error) => {
+                self.manager.cancel_solid_recompute(transaction_id);
+                self.pending_recompute_transaction = None;
+                return Err(error.to_string());
+            }
+        };
+        let commit = CommitKernelRequest {
+            transaction_id,
+            scene,
+        };
+        self.pending_recompute_transaction = None;
+        serde_json::to_value(
+            self.manager
+                .commit_solid_with_verified_supports(commit, &verified)
+                .map_err(|error| error.to_string())?,
+        )
+        .map_err(|error| error.to_string())
     }
 
     fn call_control(&mut self, name: &str, arguments: Value) -> Result<Value, String> {
@@ -1000,11 +1015,14 @@ impl CadServer {
             }
         }
         self.script_running = true;
-        let result = limo_cad_script::run_with_progress(
+        let mut stopped = None;
+        let result = limo_cad_script::run_observed(
             &script,
             |name, arguments, progress| self.dispatch_script_call(name, arguments, progress),
             options,
+            &mut stopped,
         );
+        self.script_stop = stopped;
         self.finish_script_run(&script, Some(source), step_count, detail_full, result)
     }
 
@@ -1039,6 +1057,7 @@ impl CadServer {
         mut result: Result<Value, String>,
     ) -> Result<Value, String> {
         self.script_progress = None;
+        let stopped = self.script_stop.take();
         if self.live_snapshot_dirty && self.failed_attachment.is_none() {
             if let Err(error) = self.refresh_read_only_snapshot() {
                 if result.is_ok() {
@@ -1051,7 +1070,23 @@ impl CadServer {
                 Ok(report) => json!({"action":"presentation","command":"finish",
                     "step_index":report["steps_completed"],"step_count":step_count}),
                 Err(_) => {
-                    json!({"action":"presentation","command":"stop","text":"Playback stopped. The partial design is preserved; see the script error for details."})
+                    let mut stop = json!({"action":"presentation","command":"stop","chapter":"","text":"Partial design kept."});
+                    if let Some(reason) = stopped {
+                        stop["step_index"] = json!(reason.completed);
+                        let place = reason.check.map_or_else(
+                            || format!("Step {}", reason.completed + 1),
+                            |n| format!("Check {n}"),
+                        );
+                        let detail = reason
+                            .comparison
+                            .and_then(|(actual, expected)| {
+                                let numbers = format!(" · Got {actual}, expected {expected}");
+                                (numbers.len() <= 36).then_some(numbers)
+                            })
+                            .unwrap_or_default();
+                        stop["text"] = json!(format!("{place}{detail}. Partial design kept."));
+                    }
+                    stop
                 }
             };
             let acknowledged = self.call_tool("cad_interface", presentation_result);
@@ -2316,6 +2351,12 @@ fn tool_catalog_entry(tool: &ToolSpec) -> Value {
     })
 }
 
+/// Catalog index for the desktop's read-only coaching context. Tool handlers
+/// stay behind the native interface and are never dispatched by this index.
+pub fn coaching_tool_index() -> impl Iterator<Item = (&'static str, &'static str)> {
+    tool_specs().iter().map(|tool| (tool.name, tool.title))
+}
+
 fn full_tool_catalog() -> Value {
     Value::Array(tool_specs().iter().map(tool_catalog_entry).collect())
 }
@@ -2413,6 +2454,10 @@ fn named_view_schema() -> Value {
             "visible_body_ids": {"type":"array","items":{"type":"integer","minimum":1}},
             "print_layout": {"type":"boolean","default":false},
             "print_bed": print_bed_schema(),
+            "copy_selections": {"type":"array","description":"Restrict a visible body to these specific assembly occurrences. Omit a body here to request all of its visible copies.","items":object_schema(json!({
+                "body_id":{"type":"integer","minimum":1},
+                "occurrence_ids":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"integer","minimum":1}}
+            }), &["body_id", "occurrence_ids"])},
             "occurrence_offsets": {"type":"array","items":occurrence_offset_schema()},
             "part_offsets": {"type":"array","items":object_schema(json!({
                 "body_id":{"type":"integer","minimum":1},"translation":vector
@@ -2592,6 +2637,40 @@ fn is_read_safe_while_attached(name: &str) -> bool {
             | "print_symbols"
             | "solid_box"
     )
+}
+
+/// A sketch may drive an extrusion and every feature after it. A fresh
+/// sketch-only document has nothing for the solid kernel to replay.
+pub fn sketch_rebuild_needed(document: &limo_cad_core::Document) -> bool {
+    use limo_cad_core::FeatureKind;
+    let history = document.features();
+    history.iter().take(history.rollback_index).any(|feature| {
+        !feature.suppressed
+            && !matches!(
+                feature.kind,
+                FeatureKind::Sketch | FeatureKind::ConstructionPlane
+            )
+    })
+}
+
+/// Finish has already committed the sketch. Publish one receipt with the
+/// rebuilt history, including broken features, even when a replay fails.
+/// Reporting a rejection here would invite a retry of an applied edit.
+pub fn attach_sketch_rebuild(finished: &mut Value, replay: Result<Value, String>) {
+    match replay {
+        Ok(mut update) => {
+            finished["document"] = update["document"].take();
+            if update["scene"]["errors"]
+                .as_array()
+                .is_some_and(|errors| !errors.is_empty())
+            {
+                finished["rebuild_errors"] = update["scene"]["errors"].take();
+            }
+        }
+        Err(error) => {
+            finished["model_error"] = json!(format!("Sketch saved, but dependent solids could not be rebuilt: {error}. Repair the sketch and recompute before measuring."));
+        }
+    }
 }
 
 fn is_modeling_mutate(name: &str) -> bool {
@@ -3320,7 +3399,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_finish",
             "Finish sketch",
-            "Finish the active sketch and add it to feature history.",
+            "Finish the active sketch and rebuild active solids. Check rebuild_errors or model_error before measuring. A saved sketch can break a later feature.",
             "end_sketch",
             Payload::Empty,
             empty_schema(),
@@ -3664,7 +3743,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_projections",
             "Inspect sketch projections",
-            "List persistent projection identities and missing-source errors in the active sketch.",
+            "Inspect the active sketch’s projection links, source sketch names and errors. Each link reports its constraint count and first direct use, including sketch XY in mm for a dependent point. A link without constraints can still close a profile.",
             "sketch_projections",
             Payload::Empty,
             empty_schema(),
@@ -3982,7 +4061,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "named_views",
             "Read named view configurations",
-            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, and optional display offsets. Geometry is unchanged.",
+            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, optional copy selections and display offsets. Geometry is unchanged.",
             "named_views",
             Payload::Empty,
             empty_schema(),
@@ -4006,7 +4085,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "upsert_named_view",
             "Save or update one named view",
-            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. Occurrence offsets retain intentional repeats and do not edit mechanical geometry; metadata edits clear the active view.",
+            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. For a partial order, copy_selections restricts a visible body to listed occurrence_ids. Occurrence offsets change placement only. Metadata edits clear the active view.",
             "upsert_named_view",
             Payload::Object,
             named_view_schema(),
@@ -4365,7 +4444,8 @@ fn build_tool_specs() -> Vec<ToolSpec> {
             object_schema(
                 json!({
                     "feature_id": {"type": "integer", "minimum": 1},
-                    "hole": hole
+                    "hole": hole,
+                    "keep_saved_plane": {"type":"boolean","default":false,"description":"Keep the original start and local axes on the same support. Otherwise use the current planar face."}
                 }),
                 &["feature_id", "hole"],
             ),
@@ -4710,7 +4790,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "assembly_remove_occurrence",
             "Remove component instance",
-            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
+            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets or copy choices, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
             "assembly_remove_occurrence",
             Payload::Object,
             object_schema(
@@ -4880,7 +4960,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "solid_export_stl",
             "Export STL",
-            "Tessellate active bodies and return binary STL (millimetres) as base64. Appearance is not included.",
+            "Export active bodies as base64 STL in millimetres. Binary when every vertex is exact in f32, otherwise ASCII to retain precision. Appearance is omitted.",
             "solid_export_stl",
             Payload::Object,
             object_schema(
