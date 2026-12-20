@@ -11,7 +11,6 @@ pub(super) enum Check {
         result: String,
         lesson: &'static str,
         nearby: Option<[f64; 2]>,
-        source_gap: Option<f64>,
     },
 }
 
@@ -148,7 +147,6 @@ pub(super) fn toggle(world: &mut World, receipt: DocumentReceipt) -> Result<Valu
                             label,
                             result: value,
                             lesson: key,
-                            source_gap: finished.pair_at_source().then_some(gap),
                             nearby: if key == "missed_overlap" {
                                 nearby(&state, p.closest_point_a)
                             } else {

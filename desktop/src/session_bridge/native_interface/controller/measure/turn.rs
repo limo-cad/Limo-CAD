@@ -3,7 +3,6 @@
 use super::*;
 #[path = "turn_target.rs"]
 pub(super) mod target;
-pub(in super::super) use target::Comparison;
 pub(super) use target::Target;
 pub(crate) use target::TargetAction;
 
@@ -29,99 +28,6 @@ pub(super) struct Turn {
     pivot: usize,
     degrees: u16,
     reverse: bool,
-}
-
-// These two new layouts have the pivot and flag on the lower row of
-// the top face. Resolve the edges on the opened solid. A rebuild may
-// assign different edge IDs than the study that proposed the layout.
-#[derive(Clone, Copy, PartialEq)]
-pub(in super::super) struct ArmTarget {
-    pub degrees: u16,
-    pub limits_mm: [f64; 2],
-    pub corner: bool,
-}
-
-pub(in super::super) fn inspect_arm(
-    world: &mut World,
-    engine: &AppState,
-    bridge: &SessionBridgeState,
-    receipt: &workspace::DocumentReceipt,
-    body: u64,
-    target: ArmTarget,
-) -> Result<Value, String> {
-    if active(world) || !available(world) {
-        return Err("Finish the current tool before checking the arm".into());
-    }
-    let owner = &receipt.owner;
-    bridge.with_native_document_receipt(engine, owner, |revision| {
-        let retry = "Choose the pivot and flag again in Measure";
-        if revision != receipt.revision {
-            return Err(retry.into());
-        }
-        let occurrences = native_viewport::interface_visible_occurrences(world, body);
-        let [occurrence_id] = occurrences.as_slice() else {
-            return Err(retry.into());
-        };
-        let scene = native_viewport::interface_geometry(world).scene;
-        let part = scene.bodies.iter().find(|b| b.id.0 == body).ok_or(retry)?;
-        let mut rims: Vec<_> = part
-            .edges
-            .iter()
-            .filter_map(|edge| {
-                let c = edge.circle?;
-                (c.closed && c.center.z > 1e-6).then_some((c.center, edge.id))
-            })
-            .collect();
-        if rims.len() != 2 + usize::from(target.corner) {
-            return Err(retry.into());
-        }
-        rims.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
-        if (rims[0].0.y - rims[1].0.y).abs() > 1e-6 {
-            return Err(retry.into());
-        }
-        rims[..2].sort_by(|a, b| a.0.x.total_cmp(&b.0.x));
-        let [a, b] = [rims[0].1, rims[1].1].map(|edge_id| MeasurementSelection {
-            body_id: BodyId(body),
-            occurrence_id: *occurrence_id,
-            target: MeasurementTarget::Edge { edge_id },
-        });
-        let third = rims.get(2).map(|r| r.1);
-        open(world, engine, owner, revision, Some(a))?;
-        let mut state = world.resource_mut::<State>();
-        state.selections.push(b);
-        state.filter = "rim".into();
-        state.requested = Some(Requested::Arm(target, third));
-        Ok(())
-    })?;
-    queue(world, engine, bridge, owner)
-}
-
-pub(super) fn check_arm(
-    world: &mut World,
-    owner: &DocumentContext,
-    goal: ArmTarget,
-    third: Option<limo_cad_core::EdgeId>,
-) -> Result<(), String> {
-    act(world, Action::Open)?;
-    if let Some(edge_id) = third {
-        let pivot = &world.resource::<State>().selections[0];
-        let drive = MeasurementSelection {
-            target: MeasurementTarget::Edge { edge_id },
-            ..pivot.clone()
-        };
-        add(world, Some(drive));
-    }
-    let mut state = world.resource_mut::<State>();
-    let turn = state
-        .turn
-        .as_mut()
-        .filter(|t| t.third == third)
-        .ok_or("Choose the through holes on one face of the arm")?;
-    turn.degrees = goal.degrees;
-    sight::change(world, owner, Some(sight::View::Turn))?;
-    let mut state = world.resource_mut::<State>();
-    state.target = Some(Target::for_arm(goal, state.units));
-    Ok(())
 }
 
 pub(super) fn act(world: &mut World, action: Action) -> Result<(), String> {
@@ -231,27 +137,6 @@ fn display(mm: f64, units: UnitSystem) -> String {
     }
 }
 
-pub(in super::super) struct Travel {
-    units: UnitSystem,
-    pub pivot: usize,
-    pub degrees: u16,
-    pub moving: usize,
-    pub radius: f64,
-    pub arc: f64,
-    pub chord: f64,
-    pub second: Option<(usize, f64, f64)>,
-}
-
-impl Travel {
-    pub fn length(&self, mm: f64) -> String {
-        format!(
-            "{} {}",
-            display(mm, self.units),
-            readout::scale(self.units).1
-        )
-    }
-}
-
 impl Turn {
     fn lengths(self, i: usize) -> [f64; 3] {
         let radius = self.centers[i].distance(self.centers[self.pivot]);
@@ -264,23 +149,6 @@ impl Turn {
         [radius, radius * angle, chord]
     }
 
-    pub(super) fn travel(self, units: UnitSystem) -> Travel {
-        let i = usize::from(self.pivot == 0);
-        let [radius, arc, chord] = self.lengths(i);
-        Travel {
-            units,
-            pivot: self.pivot + 1,
-            degrees: self.degrees,
-            moving: i + 1,
-            radius,
-            arc,
-            chord,
-            second: self.moving().nth(1).map(|j| {
-                let [r, a, _] = self.lengths(j);
-                (j + 1, r, a)
-            }),
-        }
-    }
     // Keep the complete orbit clear of the dial and bottom navigation.
     // Use the picked occurrence's normal and preserve the viewer's side.
     pub(super) fn camera(
@@ -357,17 +225,6 @@ impl Turn {
     fn moving(self) -> impl Iterator<Item = usize> {
         (0..self.count).filter(move |i| *i != self.pivot)
     }
-    pub(super) fn focus(self, target: &Target, endpoint: bool) -> DVec3 {
-        let t = target.pictured(self);
-        let pivot = t.centers[t.pivot];
-        let start = t.centers[target.moving];
-        if endpoint {
-            pivot + DQuat::from_axis_angle(t.axis, t.angle()) * (start - pivot)
-        } else {
-            start
-        }
-    }
-
     fn angle(self) -> f64 {
         if self.reverse {
             -self.radians()

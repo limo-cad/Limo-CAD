@@ -7,7 +7,6 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 mod heights;
 mod modifiers;
 mod panel;
-pub(super) use heights::Band;
 pub(crate) use heights::{trial_check, BandChange};
 pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
@@ -1080,57 +1079,6 @@ pub(super) fn synchronize(
     Ok(())
 }
 
-pub(super) fn band_question(world: &World, owner: &DocumentContext, revision: u64) -> Option<Band> {
-    let state = current_print(world, owner, revision)?;
-    heights::question(state)
-}
-
-pub(super) fn zone_question(
-    world: &World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<Reading> {
-    let state = current_print(world, owner, revision)?;
-    modifiers::zone_geometry::read(world, state)
-}
-
-fn current_print<'a>(
-    world: &'a World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<&'a State> {
-    let state = world.get_resource::<State>()?;
-    if !state.visible
-        || state.owner.as_ref() != Some(owner)
-        || state.loaded_revision != Some(revision)
-        || !world
-            .get_resource::<NativeRenderedDocument>()
-            .is_some_and(|d| d.owner == *owner && d.revision == revision)
-    {
-        return None;
-    }
-    Some(state)
-}
-
-// A draft may move without advancing the saved document revision.
-// This comparison stays local and is never included in the prompt.
-pub(super) fn zone_focus(world: &World) -> Option<String> {
-    let state = world.get_resource::<State>().filter(|s| s.visible)?;
-    if state.height_scope && !state.height_editor.profile {
-        return heights::focus(state);
-    }
-    let zone = modifiers::zone_geometry::value(state)?;
-    serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
-}
-
-// Called alongside zone_question, after checking the document and revision.
-pub(super) fn walls(world: &World) -> Option<(u32, Option<u64>)> {
-    let state = world.get_resource::<State>()?;
-    let requested = state.draft.wall_count?;
-    let part = modifiers::base(state)?;
-    Some((requested, part["settings"]["wall_count"].as_u64()))
-}
-
 pub(super) fn zone_width(width: f32) -> f32 {
     (width * 0.36).clamp(300., 366.)
 }
@@ -1139,12 +1087,6 @@ pub(crate) fn docked(world: &World) -> bool {
     world
         .get_resource::<State>()
         .is_some_and(|s| s.visible && !(s.height_scope && s.height_editor.profile))
-}
-
-pub(crate) fn local_zone_active(world: &World) -> bool {
-    world.get_resource::<State>().is_some_and(|s| {
-        s.visible && (s.modifier_scope || (s.height_scope && !s.height_editor.profile))
-    })
 }
 
 pub(crate) fn caption(world: &World) -> Option<String> {

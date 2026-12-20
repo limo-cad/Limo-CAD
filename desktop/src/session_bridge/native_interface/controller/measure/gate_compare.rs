@@ -198,30 +198,3 @@ pub(super) fn comparison(
     interface_shell::caption_size(world, e, font);
     Ok(())
 }
-
-pub(in super::super) fn best(state: &State) -> Option<super::Choice> {
-    let gate = state.gate.as_ref().filter(|g| g.comparing)?;
-    let dims = size(state)?;
-    let trial = gate.trial(dims)?;
-    let cases = routes(dims, trial.opening);
-    let mut best = &cases[0];
-    for test in &cases[1..] {
-        if test.pass.limit() > best.pass.limit() {
-            best = test;
-        }
-    }
-    let spare = best.pass.limit();
-    let ties = cases
-        .iter()
-        .filter(|r| {
-            (r.pass.limit() - spare).abs() <= RESOLUTION
-                && r.pass.clears() == best.pass.clears()
-                && r.pass.blocked() == best.pass.blocked()
-        })
-        .count();
-    Some(super::Choice {
-        pass: best.pass,
-        axes: best.axes,
-        ties,
-    })
-}

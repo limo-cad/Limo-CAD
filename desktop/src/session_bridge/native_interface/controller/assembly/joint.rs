@@ -187,25 +187,6 @@ pub(crate) fn reading(x: f64) -> String {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) struct PoseQuestion {
-    id: u64,
-    pub slider: Option<f64>,
-    pub angle: Option<f64>,
-    pub halfway: Option<f64>,
-    pub axis: Option<GapAxis>,
-    pub result: GapState,
-}
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) enum GapState {
-    Disabled,
-    Invalid,
-    Waiting,
-    Unavailable,
-    Clear(f64),
-    Touch,
-    Overlap(f64),
-}
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct GapAxis {
     pub name: &'static str,
@@ -238,61 +219,6 @@ fn gap_axis(pair: &limo_cad_sketch::InterferencePairResultDto) -> Option<GapAxis
             let high = a[i].max(b[i]);
             (reading(low) != reading(high)).then_some(GapAxis { name, low, high })
         })
-}
-
-pub(crate) fn question(
-    world: &World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<PoseQuestion> {
-    let s = world.get_resource::<State>()?;
-    let e = s
-        .editor
-        .as_ref()
-        .filter(|e| e.owner == *owner && e.revision == revision && e.pick.is_none())?;
-    let slider = if e.form.kind == limo_cad_sketch::JointKindDto::Slider {
-        e.form.coordinates[1].values[0]
-            .evaluate(e.form.units, &[])
-            .ok()
-    } else {
-        None
-    };
-    let result = if e.form.original.as_ref().is_some_and(|j| !j.enabled) {
-        GapState::Disabled
-    } else if e.error.is_some() || e.form.request(&e.assembly).is_err() {
-        GapState::Invalid
-    } else {
-        match &e.gap {
-            None => GapState::Waiting,
-            Some(Err(_)) => GapState::Unavailable,
-            Some(Ok(p)) if p.interfering => GapState::Overlap(p.overlap_volume_mm3),
-            // The pair query uses zero as its threshold. Use OCCT's
-            // contact classification after checking volume, even if two
-            // transformed points differ by a floating-point residual.
-            Some(Ok(p)) if p.below_clearance => GapState::Touch,
-            Some(Ok(p)) => GapState::Clear(p.minimum_clearance_mm),
-        }
-    };
-    let angle = (e.form.kind == limo_cad_sketch::JointKindDto::Revolute)
-        .then(|| {
-            e.form.coordinates[0].values[0]
-                .evaluate(e.form.units, &[])
-                .ok()
-        })
-        .flatten();
-    let halfway = angle.and_then(|_| e.form.coordinates[0].stops(e.form.units).map(|s| s[1]));
-    Some(PoseQuestion {
-        id: e.id,
-        slider,
-        angle,
-        halfway,
-        axis: e
-            .gap
-            .as_ref()
-            .and_then(|r| r.as_ref().ok())
-            .and_then(gap_axis),
-        result,
-    })
 }
 
 fn check_gap(world: &mut World, e: &mut Editor) -> Result<Value, String> {

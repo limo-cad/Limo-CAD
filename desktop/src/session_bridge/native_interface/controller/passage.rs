@@ -182,10 +182,6 @@ impl Shoulder {
         })
     }
 
-    pub(super) fn stem_diameter(self) -> f64 {
-        self.narrow.length() * 2.
-    }
-
     pub(super) fn spans(self) -> [[DVec3; 2]; 3] {
         let tip = self.seat + self.axis * self.stem;
         let back = self.seat - self.axis * self.head;
@@ -200,7 +196,6 @@ impl Shoulder {
 // Material across this planar face. No mesh estimates or claim about another depth.
 #[derive(Clone, Copy)]
 pub(super) struct Rim {
-    pub(super) body: u64,
     pub(super) outer: f64,
     pub(super) inner: f64,
     pub(super) offset: f64,
@@ -280,7 +275,6 @@ impl Rim {
             outside,
             bore,
             axis,
-            body: body.id.0,
             outer: outer.radius,
             inner: inner.radius,
             offset,

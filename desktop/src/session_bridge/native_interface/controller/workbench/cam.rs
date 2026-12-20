@@ -1229,20 +1229,6 @@ pub(super) fn ribbon(
 
 use creation::Blank;
 
-#[derive(Clone, Copy, PartialEq)]
-pub(crate) enum CamQuestion {
-    New(Blank),
-    Tool(tool::ToolTrial),
-    Setup {
-        id: u64,
-        stock: bool,
-        dirty: bool,
-        saved: [f64; 3],
-        part_point: [f64; 3],
-        stock_point: [f64; 3],
-    },
-}
-
 pub(super) fn creating_tool(world: &World) -> bool {
     world
         .get_resource::<Editor>()
@@ -1255,27 +1241,6 @@ pub(super) fn creating_setup(world: &World) -> bool {
         .get_resource::<Editor>()
         .and_then(|e| e.draft.as_ref())
         .is_some_and(|d| d.selection == Selection::Setup(0))
-}
-
-pub(crate) fn cam_question(
-    world: &World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<CamQuestion> {
-    if super::workspace(world) != Workspace::Cam {
-        return None;
-    }
-    let editor = world.get_resource::<Editor>()?;
-    ensure_current(editor, owner, revision).ok()?;
-    let draft = editor.draft.as_ref()?;
-    match draft.selection {
-        Selection::Setup(0) => creation::blank(draft, draft.creation.as_ref()?, &editor.cam)
-            .ok()
-            .map(CamQuestion::New),
-        Selection::Setup(_) => setup::compare(draft, &editor.cam),
-        Selection::Tool(0) => tool::trial(world, editor).map(CamQuestion::Tool),
-        _ => None,
-    }
 }
 
 fn stock_summary(

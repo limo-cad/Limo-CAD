@@ -6,8 +6,6 @@ use super::*;
 mod ovals;
 #[path = "swap_widths.rs"]
 mod widths;
-pub(in super::super) use ovals::reading as oval_reading;
-pub(in super::super::super) use ovals::Reading as Oval;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -113,26 +111,10 @@ impl Guess {
     }
 }
 
-// The workbook compares two proposed rules. It never reads the practice
-// answer key, the current report, or a physical trial.
-pub(in super::super::super) fn swap_predictions(
-    later: bool,
-    index: usize,
-) -> (&'static str, [bool; 2]) {
-    let guesses = if later {
-        [Guess::Pair, Guess::Cross]
-    } else {
-        [Guess::Pin, Guess::Guide]
-    };
-    let i = if index < PARTS.len() { index } else { 0 };
-    (PARTS[i], guesses.map(|g| g.predicts_pass(0, i)))
-}
-
 // Keep the proposed pattern separate from the observations. An unopened
 // square can guide a prediction, but its result cannot influence the choice.
 pub(in super::super::super) struct Prediction {
     pub claim: String,
-    pub sizes: bool,
     pub evidence: String,
     pub conflict: bool,
 }
@@ -216,7 +198,6 @@ impl Bench {
         let guess = self.guess?;
         let start = REPORTS[self.example].0;
         let claim = guess.label(start);
-        let sizes = matches!(guess, Guess::Sizes(..));
         let seen = self.story();
         let passes = |i| guess.predicts_pass(start, i);
         let verb = |p| if p { "pass" } else { "catch" };
@@ -225,7 +206,6 @@ impl Bench {
             let observed = if passes(i) { "caught" } else { "passed" };
             return Some(Prediction {
                 claim,
-                sizes,
                 evidence: format!("{} should {expected}. It {observed}.", PARTS[i]),
                 conflict: true,
             });
@@ -257,7 +237,6 @@ impl Bench {
         };
         Some(Prediction {
             claim,
-            sizes,
             evidence,
             conflict: false,
         })
@@ -372,37 +351,6 @@ impl Bench {
             "Saved in the app settings folder under fit-trials\n{name}"
         ))
     }
-}
-
-// Only the four visible results and geometric limits enter a local answer.
-// Never include setup text, unopened practice cells, or a saved record.
-pub(in super::super::super) struct Comparison {
-    pub practice: bool,
-    pub fixed: bool,
-    pub prediction: Option<Prediction>,
-    pub outcomes: [Option<bool>; 4],
-    pub gaps: [f64; 3],
-}
-
-pub(in super::super) fn comparison(study: &Study) -> Option<Comparison> {
-    let b = &study.bench;
-    let outcomes = match b.page {
-        Page::Practice => b.story(),
-        Page::Trials => b.results,
-        _ => return None,
-    };
-    let gaps = study.gaps().ok()?;
-    Some(Comparison {
-        practice: b.page == Page::Practice,
-        fixed: gaps.fixed_sizes(),
-        prediction: if b.page == Page::Practice {
-            b.prediction()
-        } else {
-            None
-        },
-        outcomes,
-        gaps: [gaps.nominal.gap(), gaps.small.gap(), gaps.large.gap()],
-    })
 }
 
 pub(super) fn act(

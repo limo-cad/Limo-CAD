@@ -73,12 +73,6 @@ pub(crate) enum Command {
     Scroll(i32),
 }
 
-impl Command {
-    pub(super) fn refine_sweep(generation: u64) -> Self {
-        Self::Inspect(inspect::Action::Refine(generation))
-    }
-}
-
 #[derive(Clone)]
 pub(super) struct TransformDraft {
     pub(super) translation: [MeasurementInput; 3],
@@ -306,58 +300,6 @@ pub(super) struct MissedKey {
     pub before: f64,
     pub after: f64,
     pub finer: Option<f64>,
-}
-
-pub(super) struct Sweep<'a> {
-    pub missed: Option<MissedKey>,
-    pub document: &'a AssemblyDocumentDto,
-    pub generation: u64,
-    pub limit: f64,
-    pub rate: f64,
-    pub stop_first: bool,
-    pub report: &'a limo_cad_sketch::SweptCollisionReportDto,
-}
-
-impl Sweep<'_> {
-    // Multiple pairs can first flag at the same time. Follow the actual
-    // pair in the preview, not the first row in ID order.
-    pub(super) fn first_event(&self) -> Option<(usize, &limo_cad_sketch::SweptCollisionEventDto)> {
-        let pair = self.report.first_flag?.pair;
-        self.report.events.iter().enumerate().find(|(_, e)| {
-            e.occurrence_a == pair.occurrence_a
-                && e.body_a == pair.body_a
-                && e.occurrence_b == pair.occurrence_b
-                && e.body_b == pair.body_b
-        })
-    }
-}
-
-pub(super) fn sweep<'a>(
-    world: &'a World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<Sweep<'a>> {
-    let b = world.get_resource::<Browser>()?;
-    (b.enabled
-        && b.tab == Tab::Inspect
-        && b.owner.as_ref() == Some(owner)
-        && b.revision == revision
-        && b.studies.review.is_none())
-    .then_some(())?;
-    b.inspect.sweep(b.units, b.assembly.as_deref()?)
-}
-
-pub(super) fn select_motion(world: &mut World) {
-    let mut state = world.resource_mut::<Browser>();
-    state.tab = Tab::Motion;
-    state.scroll = 0.;
-}
-
-pub(super) fn show_pins(world: &mut World) {
-    let mut state = world.get_resource_or_init::<Browser>();
-    state.set_enabled(true);
-    state.tab = Tab::Inspect;
-    state.scroll = 0.;
 }
 
 pub(super) fn document(engine: &AppState) -> Result<AssemblyDocumentDto, String> {

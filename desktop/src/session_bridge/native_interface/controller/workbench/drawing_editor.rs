@@ -6,7 +6,7 @@ use model::{Draft, Selection};
 mod model;
 mod panel;
 mod paper;
-pub(crate) use paper::{number as paper_number, pair as paper_size, Review as PaperCheck};
+use paper::Review as PaperCheck;
 
 pub(crate) fn edits_view(world: &World, cmd: &Command) -> bool {
     match cmd {
@@ -43,22 +43,6 @@ pub(super) fn preview_order(
     Ok(())
 }
 
-pub(crate) fn on_paper(
-    world: &World,
-    owner: &DocumentContext,
-    revision: u64,
-) -> Option<PaperCheck> {
-    let editor = world.get_resource::<Editor>()?;
-    if editor.owner.as_ref() != Some(owner)
-        || editor.revision != revision
-        || workspace(world) != Workspace::Drawing
-        || drawing_authoring::owns_panel(world)
-    {
-        return None;
-    }
-    let index = editor.paper_view?;
-    editor.reading.filter(|r| r.index == index)
-}
 mod tables;
 #[cfg(test)]
 mod tests;

@@ -24,10 +24,7 @@ mod fit;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
 pub(crate) use fit::{hole_goal, number as fit_number, FitRange, HoleGoal};
 mod gate;
-pub(super) use fit::{
-    caption as fit_caption, example_pin, hole_spacing, number as gate_number, pair_position,
-    paper_gap, paper_limits,
-};
+pub(super) use fit::{caption as fit_caption, number as gate_number};
 mod overlay;
 mod panel;
 mod readout;
@@ -36,8 +33,7 @@ mod turn;
 use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
-pub(super) use sight::{drawing_span, pick_camera, DrawingSpan};
-pub(super) use turn::{inspect_arm, ArmTarget};
+pub(super) use sight::{drawing_span, DrawingSpan};
 #[cfg(test)]
 mod tests;
 
@@ -83,17 +79,6 @@ pub(crate) enum Command {
     Scroll(i32),
 }
 
-enum Requested {
-    Fit(Option<f64>),
-    Arm(ArmTarget, Option<limo_cad_core::EdgeId>),
-}
-
-#[derive(Clone, Copy)]
-enum GuidedEdge {
-    Other,
-    Opening(passage::Channel),
-}
-
 #[derive(Resource)]
 struct State {
     owner: Option<DocumentContext>,
@@ -112,10 +97,8 @@ struct State {
     panel_moved: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
-    requested: Option<Requested>,
     proposed_lip: Option<f64>,
     rim_trace: Option<bool>,
-    guided_edge: Option<GuidedEdge>,
     rim: Option<passage::Rim>,
     shoulder: Option<passage::Shoulder>,
     border: Option<Border>,
@@ -163,10 +146,8 @@ impl Default for State {
             panel_moved: false,
             selections: vec![],
             report: None,
-            requested: None,
             proposed_lip: None,
             rim_trace: None,
-            guided_edge: None,
             rim: None,
             shoulder: None,
             border: None,
@@ -227,14 +208,12 @@ impl State {
         self.target = None;
         self.gate = None;
         self.fit = None;
-        self.requested = None;
         self.proposed_lip = None;
         self.hover_points.clear();
         self.scroll = 0;
         self.message.clear();
     }
     fn clear(&mut self) {
-        self.guided_edge = None;
         self.selections.clear();
         self.invalidate();
     }
@@ -297,15 +276,9 @@ impl State {
     }
     fn select(&mut self, selection: MeasurementSelection) {
         if let Some(index) = self.selections.iter().position(|s| *s == selection) {
-            // A second pick or a centre/rim toggle doesn't make the assisted
-            // first edge independent. Retire its provenance with that pick.
-            if index == 0 {
-                self.guided_edge = None;
-            }
             self.selections.remove(index);
         } else {
             if self.selections.len() == 2 {
-                self.guided_edge = None;
                 self.selections.clear();
             }
             self.selections.push(selection);
@@ -619,23 +592,6 @@ fn open(
     Ok(())
 }
 
-// Show me uses the ordinary measurement queue. Tag this selection until a
-// learner picks something else or the presentation loses its receipt.
-pub(super) fn show_rim(
-    world: &mut World,
-    engine: &AppState,
-    bridge: &SessionBridgeState,
-    owner: &DocumentContext,
-    body: u64,
-    edge: limo_cad_core::EdgeId,
-) -> Result<Value, String> {
-    let result = inspect_edge(world, engine, bridge, owner, body, edge)?;
-    world.resource_mut::<State>().rim_trace = Some(false);
-    Ok(result)
-}
-
-// A CAD shortcut selected this edge. Keep ordinary Measure controls available
-// with Annie off and withhold independent credit until a fresh pick.
 pub(super) fn inspect_edge(
     world: &mut World,
     engine: &AppState,
@@ -652,52 +608,6 @@ pub(super) fn inspect_edge(
         body,
         MeasurementTarget::Edge { edge_id },
     )?;
-    // Read the straight wall once on entry. The title bar only consults
-    // this value when the matching Measure report is on screen.
-    let wall = native_viewport::interface_geometry(world)
-        .scene
-        .bodies
-        .iter()
-        .find(|part| part.id.0 == body)
-        .and_then(|part| passage::channel(part, part.edges.iter().find(|e| e.id == edge_id)?));
-    world.resource_mut::<State>().guided_edge =
-        Some(wall.map_or(GuidedEdge::Other, GuidedEdge::Opening));
-    Ok(result)
-}
-
-pub(super) fn tracing(world: &World) -> bool {
-    world
-        .get_resource::<State>()
-        .is_some_and(|s| s.visible && (s.rim_trace.is_some() || s.guided_edge.is_some()))
-}
-
-pub(super) fn inspect_cam(
-    world: &mut World,
-    engine: &AppState,
-    bridge: &SessionBridgeState,
-    owner: &DocumentContext,
-    body: u64,
-) -> Result<Value, String> {
-    let model = native_viewport::interface_geometry(world);
-    let part = model
-        .scene
-        .bodies
-        .iter()
-        .find(|b| b.id.0 == body)
-        .ok_or("The disk changed")?;
-    let face = part
-        .faces
-        .iter()
-        .filter(|f| f.plane.is_some())
-        .find_map(|f| {
-            let target = MeasurementTarget::Face { face_id: f.id };
-            passage::Rim::read(part, &target)?
-                .disk_depth
-                .map(|_| target)
-        })
-        .ok_or("Select a plain disk with a through hole")?;
-    let result = inspect(world, engine, bridge, owner, body, face)?;
-    world.resource_mut::<State>().cam = Some(cam::Cam::default());
     Ok(result)
 }
 
@@ -1299,21 +1209,6 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
-            if let Some(request) = state.requested.take() {
-                match request {
-                    Requested::Arm(goal, third) if state.report.is_some() => {
-                        if let Err(message) = turn::check_arm(world, &expected, goal, third) {
-                            world.resource_mut::<State>().message = message;
-                        }
-                    }
-                    Requested::Arm(..) => {}
-                    Requested::Fit(pin) => {
-                        let study = fit::study(world, pin);
-                        world.resource_mut::<State>().fit = study;
-                    }
-                }
-            }
-            present(world, &expected)?;
             Ok(json!({"measured":world.resource::<State>().report.is_some()}))
         },
     )
@@ -1500,7 +1395,6 @@ pub(super) fn depth_guide(
     }
     DepthGuide::for_guide(state.fit.as_ref()?)
 }
-pub(super) use gate::{draw_gate, Pass};
 
 /// Read only checked proposals from the visible, current placement.
 fn visible_measurement(world: &World, state: &State) -> Option<()> {
@@ -1522,7 +1416,6 @@ fn visible_measurement(world: &World, state: &State) -> Option<()> {
     Some(())
 }
 
-pub(super) use readout::Reading;
 fn pick(
     world: &World,
     owner: &DocumentContext,

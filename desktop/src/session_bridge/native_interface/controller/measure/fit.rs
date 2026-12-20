@@ -10,7 +10,6 @@ pub(super) mod post;
 pub(super) mod reach;
 #[path = "spacing.rs"]
 mod spacing;
-pub(crate) use spacing::pair_position;
 #[path = "swaps.rs"]
 pub(crate) mod swaps;
 
@@ -46,10 +45,6 @@ pub(super) fn diameter(state: &State) -> Option<f64> {
     }
     let d = state.report.as_ref()?.selections.first()?.radius? * 2.;
     (d > 0. && d.is_finite()).then_some(d)
-}
-
-pub(in super::super) fn hole_spacing(world: &World, picks: &[MeasurementSelection]) -> Option<f64> {
-    Some(spacing::inspect(world, picks).ok()?.spacing)
 }
 
 pub(super) fn arm(
@@ -484,7 +479,6 @@ pub(crate) struct PinSection {
     pub pin: f64,
     pub gap: f64,
     pub at_wall: bool,
-    pub blind: bool,
 }
 
 impl Study {
@@ -507,7 +501,7 @@ impl Study {
         if !self.revealed || self.rule.open || self.bench.open() || self.post.open {
             return None;
         }
-        let Target::One { path, .. } = self.target else {
+        let Target::One { .. } = self.target else {
             return None;
         };
         let gaps = self.gaps().ok()?;
@@ -516,7 +510,6 @@ impl Study {
             pin: gaps.nominal.pin,
             gap,
             at_wall: self.at_wall,
-            blind: matches!(path, Channel::Floor(_)),
         })
     }
 
@@ -805,14 +798,6 @@ impl Gaps {
             },
         })
     }
-}
-
-/// Use the Pin gap calculation for a paper order. Only a proposed diameter
-/// is known here. Neither an open passage nor a physical fit is established.
-pub(in super::super) fn paper_gap(hole: f64, sizes: [f64; 3], tight: bool) -> Option<[f64; 3]> {
-    let gaps = Gaps::for_hole(hole, sizes.map(Some)).ok()?;
-    let pair = if tight { gaps.small } else { gaps.nominal };
-    Some([pair.hole, pair.pin, pair.gap()])
 }
 
 /// Use the same extreme-size pairs as Measure for a proposed hole.

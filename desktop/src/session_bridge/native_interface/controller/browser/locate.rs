@@ -19,9 +19,6 @@ pub(crate) struct Location {
 #[derive(Clone, Copy)]
 pub(crate) struct BlockShape {
     pub bounds: [[f64; 2]; 3],
-    pub body: u64,
-    pub sketch: u64,
-    pub pull: u64,
 }
 
 impl BlockShape {
@@ -80,9 +77,6 @@ impl Location {
         let pair = |i| plane_pair(&body.faces, i);
         let shape = BlockShape {
             bounds: [pair(0)?, pair(1)?, pair(2)?],
-            body: body.id.0,
-            sketch: tree.features[0].id.0,
-            pull: tree.features[1].id.0,
         };
         shape
             .size()

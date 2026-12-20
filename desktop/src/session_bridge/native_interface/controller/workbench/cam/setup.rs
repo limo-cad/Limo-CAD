@@ -753,38 +753,6 @@ fn box_origin(draft: &Draft, b: StockBoxDto) -> Result<Point3Dto, String> {
     ))
 }
 
-/// Compare corresponding points in model coordinates. Don't guess a
-/// second origin for inherited stock, a sketch point or an explicit XYZ.
-pub(super) fn compare(draft: &Draft, cam: &CamDocumentDto) -> Option<CamQuestion> {
-    if !machine::visible(draft, "/native/setup/origin") || !visible(draft, "/native/setup/origin") {
-        return None;
-    }
-    let ctx = draft.setup.as_ref()?;
-    let stock = match text(draft, "origin").ok()? {
-        "stock_box_point" => true,
-        "model_box_point" => false,
-        _ => return None,
-    };
-    let bounds = resolved_stock(draft, cam).ok()?;
-    let part_point = box_origin(draft, bounds.model).ok()?;
-    let stock_point = box_origin(draft, bounds.model_box).ok()?;
-    let saved = ctx.source.wcs.origin;
-    // An unchanged imported setup can carry an older resolved point.
-    // Only explain the two boxes if the current reading agrees.
-    if !form::changed(draft, PREFIX) && saved != if stock { stock_point } else { part_point } {
-        return None;
-    }
-    let xyz = |p: Point3Dto| [p.x, p.y, p.z];
-    Some(CamQuestion::Setup {
-        id: ctx.source.id,
-        stock,
-        dirty: draft.dirty(),
-        saved: xyz(saved),
-        part_point: xyz(part_point),
-        stock_point: xyz(stock_point),
-    })
-}
-
 pub(super) fn preview(draft: &Draft, cam: &CamDocumentDto) -> Option<String> {
     let saved = draft.setup.as_ref()?.source.wcs.origin;
     let mut record = draft.record.clone();
