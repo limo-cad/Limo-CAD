@@ -129,6 +129,10 @@ be read. A client can use explicit routing without holding an attachment.
 The indicator does not grant edit permission or replace normal
 ownership and generation checks.
 
+When the tabs overflow, use **Previous document** and **Next document** beside
+the indicator to switch documents. [Watch the tab changes](media/mcp-attachment/overflow-navigation.gif)
+or [see both arrows in the native toolbar](media/mcp-attachment/overflow-toolbar.png).
+
 Successful MCP modeling edits show a short caption in the viewport status
 area for the affected document revision. Read-only queries leave it in place.
 A change to another document or a newer model revision clears the caption.
