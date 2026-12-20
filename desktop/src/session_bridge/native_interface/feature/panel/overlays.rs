@@ -102,7 +102,10 @@ pub(super) fn copy_card(
 fn prompt(world: &World, panel: &FeaturePanel) -> Option<String> {
     Some(match panel.pick_target? {
         F::Source if panel.kind == K::Extrude => {
-            "Select closed profiles or a planar model face for Extrude".into()
+            if panel.presentation.references.get(&F::Source).is_some_and(|source| source.has_selection) {
+                return None;
+            }
+            "Pick a profile or flat face".into()
         }
         F::Source if panel.kind == K::Loft => "Select closed sketch profiles in loft order".into(),
         F::Source => format!("Select closed sketch profiles for {}", panel.kind.label()),
@@ -119,7 +122,9 @@ fn prompt(world: &World, panel: &FeaturePanel) -> Option<String> {
         }
         F::Path | F::Guide => "Select finished sketch curves in the viewport".into(),
         F::Bodies if panel.kind == K::SplitBody => "Select the body to split".into(),
-        F::Bodies => "Select bodies or a component occurrence in the viewport".into(),
+        F::Bodies if panel.presentation.references.get(&F::Bodies).is_some_and(|r|r.has_selection) => return None,
+        F::Bodies if selection::component_selection(panel,F::Bodies) => "Pick a component".into(),
+        F::Bodies => "Pick a body".into(),
         F::TargetBody if panel.kind == K::Combine => {
             crate::native_viewport::localization::translate(world, "bodyFeature.clickTargetBody").into()
         }

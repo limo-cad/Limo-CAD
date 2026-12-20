@@ -37,6 +37,7 @@ pub(crate) mod history;
 pub(crate) mod measure;
 pub(crate) mod named_views;
 mod passage;
+pub(super) use passage::{moved_bore, single_bore};
 pub(crate) mod presentation;
 pub(crate) mod print_intent;
 mod retention;
@@ -905,6 +906,12 @@ fn update_inner(
                     },
                     |world, services, result| {
                         let result = result?;
+                        if result.value["reason"] == "operation_rejected" {
+                            return Err(result.value["error"]
+                                .as_str()
+                                .unwrap_or("The queued operation was rejected")
+                                .into());
+                        }
                         if result.value["applied"] == true {
                             presentation::applied(world, &result.context, &result.value);
                             if result.value["model_changed"] == false {
@@ -2039,6 +2046,10 @@ pub(crate) fn navigate_canvas_input(
     view::navigate(world, handle, event)
 }
 
+pub(crate) fn camera_motion_active(world: &World) -> bool {
+    view::pointer_active(world) || view::pending(world)
+}
+
 pub(crate) fn cancel_canvas_navigation(world: &mut World) {
     view::cancel_pointer(world);
     workbench::cancel_navigation(world);
@@ -2132,7 +2143,15 @@ fn synchronize(
     let height = state.logical_size.y / ui_scale;
     let scale = window.resolution.scale_factor() * ui_scale;
     let visible = window.visible;
-    let side = (if assembly::active(world) {
+    // The joint editor replaces the tree. Reserve that width in the camera
+    // and hit-test canvas too, so the moving pair stays in sight.
+    let joint_open = assembly::joint::active(world);
+    let docked_print = print_intent::docked(world);
+    let side = (if docked_print {
+        print_intent::zone_width(width) + 8.
+    } else if joint_open {
+        380_f32
+    } else if assembly::active(world) {
         286_f32
     } else {
         240_f32
@@ -2140,7 +2159,24 @@ fn synchronize(
     .min(width * 0.45);
     let top = 120_f32.min(height * 0.3);
     let bottom = 48_f32.min(height * 0.1);
-    let canvas = Rect::from_corners(Vec2::new(side, top), Vec2::new(width, height - bottom));
+    // Use the same central strip for rendering and picking. Leave room
+    // for the wide orientation dial above the work on short displays.
+    let canvas = if height < 620. && body_appearance::received::checking(world, &owner, revision) {
+        // Reserve the short dial and bottom navigation strip for both Fit and picking.
+        let start = top + 100.;
+        Rect::from_corners(
+            Vec2::new(side, start),
+            Vec2::new(width, (height - bottom - 52.).max(start + 1.)),
+        )
+    } else if docked_print && height < 620. {
+        let start = top + 64.;
+        Rect::from_corners(
+            Vec2::new(side, start),
+            Vec2::new(width, (height - bottom - 24.).max(start + 1.)),
+        )
+    } else {
+        Rect::from_corners(Vec2::new(side, top), Vec2::new(width, height - bottom))
+    };
     native_viewport::apply_interface_viewport(
         world,
         InterfaceRect {
@@ -2164,10 +2200,10 @@ fn synchronize(
         &owner,
         revision,
         InterfaceRect {
-            x: (width - 400.).max(side) as f64,
-            y: (top + 12.) as f64,
-            width: 380_f32.min(width - side).max(1.) as f64,
-            height: (height - top - bottom - 24.).max(1.) as f64,
+            x: 0.,
+            y: top as f64,
+            width: side as f64,
+            height: (height - top - bottom).max(1.) as f64,
         },
     )?;
     feature::synchronize(&services.engine, &services.bridge, world, &owner)?;
@@ -2784,9 +2820,9 @@ fn synchronize(
             .resource_mut::<files::Files>()
             .displayed_mcp_attachment = mcp_attached;
     }
-    files::synchronize(world, services, &owner, width, height)?;
     app_settings::synchronize(world, camera, services, width, height)?;
     let body_appearance_visible = workbench::workspace(world) == workbench::Workspace::Solid
+        && (!assembly::placing(world) || body_appearance::comparing(world))
         && !sketch_mode
         && feature::panel(world).is_none()
         && !assembly::joint::active(world)
@@ -2803,12 +2839,33 @@ fn synchronize(
         height,
         body_appearance_visible,
     )?;
-    crate::native_editor::synchronize_selection_readout(world, body_appearance_visible);
+    let comparing_mass = body_appearance::comparing(world);
+    // The selected face can be unrelated to the last Measure pair. Its
+    // approximate area bubble can cover the exact gap being explained.
+    // Leave the selection intact and restore the bubble on dismissal.
+    crate::native_editor::synchronize_selection_readout(
+        world,
+        body_appearance_visible
+            && !comparing_mass
+            && !body_appearance::received::checking(world, &owner, revision),
+    );
     named_views::synchronize(world, camera, services, &owner, width, height)?;
     print_intent::synchronize(world, camera, services, &owner, width, height)?;
-    section_review::synchronize(world, camera, services, &owner, width, height)?;
+    let section_sidebar = (width < 1060. || height < 680.) && !assembly::active(world);
+    let sidebar = section_sidebar
+        .then(|| Rect::from_corners(Vec2::new(0., top), Vec2::new(side, height - bottom)));
+    section_review::synchronize(world, camera, services, &owner, (width, height), sidebar)?;
     measure::synchronize(world, camera, services, &owner, width, height)?;
-    if assembly::active(world) || workbench::workspace(world) != workbench::Workspace::Solid {
+    let editing_on_left = docked_print || joint_open || feature::panel::covers_browser(world);
+    let browser_visible = !editing_on_left
+        && !assembly::active(world)
+        && workbench::workspace(world) == workbench::Workspace::Solid;
+    files::synchronize(world, services, &owner, width, height)?;
+    if !browser_visible
+        || (section_sidebar && section_review::active(world))
+        || body_appearance::comparison_sidebar(world, width)
+        || (named_views::active(world) && named_views::uses_sidebar(world, width, height))
+    {
         browser::hide(world);
     } else {
         browser::synchronize(
@@ -2909,6 +2966,10 @@ fn synchronize(
             },
         ]
         .into_iter()
+        .chain(measure::fit_caption(world).map(|text| Surface {
+            name: "solid/measure".into(),
+            text: Some(text),
+        }))
         .chain(files::modal(world).map(|name| Surface {
             name: name.into(),
             text: files::export_caption(world),

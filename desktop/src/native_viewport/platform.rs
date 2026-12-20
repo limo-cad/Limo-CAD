@@ -413,6 +413,7 @@ struct BodyMeshCache {
 }
 
 struct BodyEdgeMetadata {
+    local_aabb: Option<(Vec3, Vec3)>,
     local_bounds: Option<(Vec3, f32)>,
     sides: Vec<[Option<EdgeSideFace>; 2]>,
     face_boundaries: HashMap<u64, Arc<Vec<(Vec3, Vec3)>>>,
@@ -447,10 +448,15 @@ impl ModelEdgeCache {
                     }
                 }
                 let sides = edge_side_faces(body, &Transform::IDENTITY);
+                let local_aabb = body_local_aabb(body);
                 (
                     body.id.0,
                     Arc::new(BodyEdgeMetadata {
-                        local_bounds: body_local_bounding_sphere(body),
+                        local_aabb,
+                        local_bounds: local_aabb.map(|(min, max)| {
+                            let half = (max - min) * 0.5;
+                            (min + half, half.length().max(1.0e-5))
+                        }),
                         sides: body
                             .edges
                             .iter()
@@ -1315,7 +1321,7 @@ fn reference_plane_transform(origin: Vec3, half_size: f32) -> Transform {
     Transform::from_translation(origin * (1.0 - scale)).with_scale(Vec3::splat(scale))
 }
 
-fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
+fn body_local_aabb(body: &BodyDto) -> Option<(Vec3, Vec3)> {
     let mut minimum = Vec3::splat(f32::INFINITY);
     let mut maximum = Vec3::splat(f32::NEG_INFINITY);
     let mut count = 0usize;
@@ -1328,9 +1334,7 @@ fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
     if count == 0 {
         return None;
     }
-    let center = (minimum + maximum) * 0.5;
-    let radius = (maximum - center).length().max(1.0e-5);
-    Some((center, radius))
+    Some((minimum, maximum))
 }
 
 fn occurrence_edges_are_visible(
@@ -3491,7 +3495,24 @@ fn draw_cad_gizmos(
         );
     }
 
-    for line in state.measurement_lines.iter() {
+    let trial = preview.value.trial_measurements.as_ref();
+    // The two measured segments run on opposite rims. Follow the
+    // camera when the plate turns over without disturbing the live picks.
+    let eye = Vec3::from_array(camera.camera.position);
+    let lines = match trial {
+        Some(super::TrialMarks::Outline(lines)) => lines.as_slice(),
+        Some(super::TrialMarks::Nearest(spans)) => spans
+            .iter()
+            .min_by(|a, b| {
+                let distance = |p: &ViewportMeasurementLine| {
+                    eye.distance_squared(Vec3::from_slice(&p.points[..3]))
+                };
+                distance(a).total_cmp(&distance(b))
+            })
+            .map_or(&[][..], std::slice::from_ref),
+        None => state.measurement_lines.as_slice(),
+    };
+    for line in lines {
         let start = Vec3::from_slice(&line.points[..3]);
         let end = Vec3::from_slice(&line.points[3..]);
         if start.is_finite() && end.is_finite() {
@@ -3502,7 +3523,26 @@ fn draw_cad_gizmos(
             );
         }
     }
-    for point in state.measurement_points.iter() {
+    let points = if trial.is_some() {
+        &[][..]
+    } else {
+        state.measurement_points.as_slice()
+    };
+    if matches!(trial, Some(super::TrialMarks::Nearest(_))) {
+        for line in lines {
+            for p in line.points.as_chunks::<3>().0 {
+                draw_screen_dot(
+                    &mut direct_pick_feedback,
+                    Vec3::from_array(*p),
+                    camera.camera,
+                    *viewport,
+                    3.5,
+                    rgb(palette.0.edge_selected),
+                );
+            }
+        }
+    }
+    for point in points {
         let point = Vec3::from_array(*point);
         if point.is_finite() {
             draw_screen_dot(
@@ -5118,6 +5158,10 @@ pub(crate) fn interface_camera_snapshot(world: &World) -> (String, ViewportCamer
     )
 }
 
+pub(crate) fn interface_transient(world: &World) -> bool {
+    world.resource::<ModelResource>().transient_model
+}
+
 pub(crate) fn interface_model_revision(world: &World) -> u64 {
     world.resource::<ModelResource>().revision
 }
@@ -5283,6 +5327,19 @@ pub(crate) fn project_world_point(
     Ok(pixel.iter().all(|value| value.is_finite()).then_some(pixel))
 }
 
+// Snap the two boundaries to one pixel grid. Rounding the start and width
+// separately can push the camera scissor one pixel beyond the render target.
+fn physical_canvas(rect: limo_cad_interface::Rect, scale_factor: f32) -> bevy::camera::Viewport {
+    let pixel = |p: f64| (p * f64::from(scale_factor)).round() as u32;
+    let origin = UVec2::new(pixel(rect.x), pixel(rect.y));
+    let end = UVec2::new(pixel(rect.x + rect.width), pixel(rect.y + rect.height));
+    bevy::camera::Viewport {
+        physical_position: origin,
+        physical_size: (end - origin).max(UVec2::ONE),
+        ..default()
+    }
+}
+
 /// The full window renders UI while the CAD cameras/picker use its inner
 /// logical canvas. Winit supplies the OS scale factor, not a webview estimate.
 pub(crate) fn apply_interface_viewport(
@@ -5302,17 +5359,7 @@ pub(crate) fn apply_interface_viewport(
     {
         return Err("Native CAD canvas needs finite positive bounds and scale".into());
     }
-    let viewport = bevy::camera::Viewport {
-        physical_position: UVec2::new(
-            (rect.x * f64::from(scale_factor)).round() as u32,
-            (rect.y * f64::from(scale_factor)).round() as u32,
-        ),
-        physical_size: UVec2::new(
-            (rect.width * f64::from(scale_factor)).round().max(1.0) as u32,
-            (rect.height * f64::from(scale_factor)).round().max(1.0) as u32,
-        ),
-        ..default()
-    };
+    let viewport = physical_canvas(rect, scale_factor);
     for mut camera in world
         .query_filtered::<&mut Camera, With<NativeViewportCamera>>()
         .iter_mut(world)
@@ -5482,6 +5529,7 @@ fn drop_cached_model_session(world: &mut World, session_id: &str) {
         .remove(session_id);
 }
 
+#[derive(Clone, Copy)]
 struct CameraProjectionBasis {
     origin: Vec3,
     forward: Vec3,
@@ -5565,6 +5613,7 @@ fn pick_occt_scene(
         purpose,
         NativePickPurpose::RefinableEdge
             | NativePickPurpose::Edge
+            | NativePickPurpose::CircularRim
             | NativePickPurpose::StraightEdge
             | NativePickPurpose::Vertex
             | NativePickPurpose::CurveCenter
@@ -6561,6 +6610,29 @@ mod tests {
             (unsupported - Vec3::new(3.0, -2.0, 0.05)).length() < 1e-4,
             "{unsupported:?}"
         );
+    }
+
+    #[test]
+    fn fractional_sidebar_ends_at_the_window_boundary() {
+        for scale in [1.0_f32, 1.25, 1.5, 1.75, 2.0, 2.625] {
+            for width in [1279., 1360., 1361., 1920.] {
+                let view = physical_canvas(
+                    limo_cad_interface::Rect {
+                        x: 286.,
+                        y: 120.,
+                        width: f64::from(width / scale - 286.),
+                        height: f64::from(860. / scale - 120. - 48.),
+                    },
+                    scale,
+                );
+                let end = view.physical_position + view.physical_size;
+                assert_eq!(end.x, width as u32);
+                assert_eq!(end.y, (860. - 48. * scale).round() as u32);
+                if scale == 1.75 && width == 1360. {
+                    assert_eq!((view.physical_position.x, view.physical_size.x), (501, 859));
+                }
+            }
+        }
     }
 
     #[test]

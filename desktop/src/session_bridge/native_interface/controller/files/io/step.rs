@@ -12,7 +12,8 @@ struct Order {
     hidden: usize,
 }
 
-type Landmark = String;
+use body_appearance::received::Sample;
+type Landmark = (String, Vec<Sample>);
 
 #[derive(Clone, Debug)]
 pub(in super::super) struct Review {
@@ -86,6 +87,12 @@ impl Review {
         })
     }
 
+    pub(super) fn samples(&self) -> Vec<Sample> {
+        self.checks
+            .iter()
+            .flat_map(|(_, samples)| samples.iter().copied())
+            .collect()
+    }
     pub(in super::super) fn len(&self) -> usize {
         self.order.placed.len()
     }
@@ -112,7 +119,7 @@ impl Review {
     pub(in super::super) fn current(&self) -> Option<(&StepOccurrencePlacementDto, &str, usize)> {
         Some((
             self.order.placed.get(self.index)?,
-            self.checks.get(self.index)?,
+            &self.checks.get(self.index)?.0,
             self.index + 1,
         ))
     }
@@ -154,6 +161,7 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> Landmark {
     let t = DVec3::from_array(copy.translation);
     let place = |p: &Point3Dto| t + q * DVec3::new(p.x, p.y, p.z);
     let mut lines = Vec::new();
+    let mut samples = Vec::new();
     // Endpoints are useful even for a curved edge. Their separation is a chord.
     if let Some((a, b, d)) = body
         .edges
@@ -166,6 +174,7 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> Landmark {
         })
         .max_by(|a, b| a.2.total_cmp(&b.2))
     {
+        samples.push(Sample::Ends([a, b]));
         lines.push(format!(
             "Edge ends   {}   to   {}\nPoint distance   {} mm",
             xyz(a),
@@ -191,6 +200,11 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> Landmark {
         if has_entrances && !entrances.contains(key) {
             continue;
         }
+        samples.push(Sample::Rim {
+            centre: place(&rim.center),
+            diameter: 2. * rim.radius,
+            normal: q * DVec3::new(rim.normal.x, rim.normal.y, rim.normal.z).normalize_or_zero(),
+        });
         if !named {
             lines.push(format!(
                 "Rim   Ø {} mm   ·   centre {}",
@@ -204,10 +218,11 @@ fn landmarks(body: &BodyDto, copy: &StepOccurrencePlacementDto) -> Landmark {
         }
     }
     if lines.is_empty() {
+        samples.push(Sample::Other);
         lines.push(format!(
             "Source origin maps to {}.\nCheck a known span after import.",
             xyz(t)
         ));
     }
-    lines.join("\n")
+    (lines.join("\n"), samples)
 }

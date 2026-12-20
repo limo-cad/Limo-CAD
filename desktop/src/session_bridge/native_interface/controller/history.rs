@@ -8,6 +8,18 @@ use workspace::DocumentReceipt;
 mod drag;
 mod panel;
 pub(super) mod saved;
+mod trace;
+pub(super) use trace::{body_history, level_pulls, matching_hole, traced_hole};
+
+pub(super) fn trace_step(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    receipt: DocumentReceipt,
+    id: u64,
+) -> Result<Value, String> {
+    trace::act(world, engine, bridge, receipt, trace::Action::Open(id))
+}
 #[cfg(test)]
 mod tests;
 pub(super) use drag::{cancel_drag, pointer, tick};
@@ -77,6 +89,7 @@ pub(super) fn shortcut_action(
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum HistoryCommand {
     Select(u64),
+    Trace(trace::Action),
     Edit(u64),
     Rename(u64),
     RenameValue(u64),
@@ -108,6 +121,7 @@ struct History {
     snapshot: Option<(DocumentReceipt, Arc<FeatureTree>)>,
     selected: Option<u64>,
     menu: Option<Target>,
+    trace: Option<trace::Trace>,
     delete: Option<Target>,
     rename: Option<Rename>,
     error: Option<String>,
@@ -123,6 +137,79 @@ pub(super) fn snapshot<'a>(
     let (current, tree) = state.snapshot.as_ref()?;
     (current == receipt).then_some((tree, state.selected))
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum MissingInput {
+    Projection,
+    Region,
+}
+
+// Only specialize the two diagnoses that identify a lost reference.
+// Keep the original diagnostic for all other rebuild failures.
+pub(super) fn missing_input(feature: &Feature) -> Option<MissingInput> {
+    let limo_cad_core::FeatureStatus::Error { message } = &feature.status else {
+        return None;
+    };
+    match feature.kind {
+        FeatureKind::Sketch
+            if message.starts_with("Projection:") && message.ends_with("MissingSource") =>
+        {
+            Some(MissingInput::Projection)
+        }
+        FeatureKind::Extrude
+            if message.starts_with("Broken history reference: profile ")
+                && message.contains(" was not found in ") =>
+        {
+            Some(MissingInput::Region)
+        }
+        _ => None,
+    }
+}
+
+// Only operations that the current marker has actually reached can fail now.
+pub(super) fn first_error(tree: &FeatureTree) -> Option<(usize, &Feature)> {
+    tree.features
+        .iter()
+        .take(tree.rollback_index)
+        .enumerate()
+        .find(|(_, f)| {
+            !f.suppressed && matches!(f.status, limo_cad_core::FeatureStatus::Error { .. })
+        })
+}
+pub(super) fn reveal_failure(
+    world: &mut World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Result<Value, String> {
+    let mut state = world
+        .get_resource_mut::<History>()
+        .ok_or("Design History is unavailable")?;
+    let (receipt, history) = state
+        .snapshot
+        .as_ref()
+        .ok_or("Design History is refreshing")?;
+    if &receipt.owner != owner || receipt.revision != revision {
+        return Err("Design History changed".into());
+    }
+    let (index, feature) =
+        first_error(history).ok_or("The current Design History has no failed feature")?;
+    let id = feature.id;
+    state.selected = Some(id.0);
+    state.scroll = index;
+    Ok(json!({"feature_id":id,"history_step":index+1}))
+}
+
+pub(super) fn section_origin(world: &mut World, line: section_review::EndTrace) {
+    if let Some(trace) = world.resource_mut::<History>().trace.as_mut() {
+        trace.section = Some(line);
+    }
+}
+
+pub(super) fn tracing(world: &World) -> bool {
+    world
+        .get_resource::<History>()
+        .is_some_and(|history| history.trace.is_some())
+}
+
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let state = world.get_resource::<History>()?;
     if state.rename.is_some() {
@@ -139,6 +226,7 @@ pub(super) fn escape(world: &mut World) {
     cancel_drag(world);
     if let Some(mut state) = world.get_resource_mut::<History>() {
         state.menu = None;
+        state.trace = None;
         state.delete = None;
         state.rename = None;
         state.error = None;
@@ -340,6 +428,10 @@ pub(crate) fn reduce(
             world.resource_mut::<History>().selected = Some(id);
             Ok(json!({"selected_feature_id":id}))
         }
+        HistoryCommand::Trace(action_kind) => {
+            let receipt = bridge.native_document_receipt(engine, &action.context)?;
+            trace::act(world, engine, bridge, receipt, action_kind)
+        }
         HistoryCommand::Edit(id) => edit(world, handle, engine, bridge, action, id),
         HistoryCommand::Rename(id) => {
             idle(world)?;
@@ -499,6 +591,13 @@ fn edit(
         _ => Err("This feature has no editable parameters".into()),
     };
     if result.is_ok() {
+        if world
+            .get_resource::<History>()
+            .and_then(|h| h.trace.as_ref())
+            .is_some_and(|trace| trace.section.is_some())
+        {
+            section_review::leave_for_edit(world);
+        }
         escape(world);
     }
     result

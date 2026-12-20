@@ -37,8 +37,9 @@ pub(crate) use platform::{
     apply_interface_edit_model, apply_interface_model, apply_interface_preview,
     apply_interface_view, interface_body_transform, interface_camera_snapshot, interface_geometry,
     interface_model_revision, interface_pick, interface_preview_revision,
-    interface_preview_snapshot, interface_sketch_point, interface_view, interface_view_snapshot,
-    interface_visible_occurrences, interface_world_point, project_world_point,
+    interface_preview_snapshot, interface_sketch_point, interface_transient, interface_view,
+    interface_view_snapshot, interface_visible_occurrences, interface_world_point,
+    project_world_point,
 };
 #[cfg(test)]
 pub(crate) use platform::{interface_geometry_fixture_snapshot, interface_scene_fixture};
@@ -639,9 +640,28 @@ pub struct ViewportSnapMarker {
     pub kind: ViewportSnapKind,
 }
 
+/// A rim measurement has alternate witnesses on opposite faces. A proposed
+/// outline needs every segment at once, without dots at the joins.
+#[derive(Debug, Clone)]
+pub(crate) enum TrialMarks {
+    Nearest(std::sync::Arc<Vec<ViewportMeasurementLine>>),
+    Outline(std::sync::Arc<Vec<ViewportMeasurementLine>>),
+}
+impl TrialMarks {
+    fn lines(&self) -> &std::sync::Arc<Vec<ViewportMeasurementLine>> {
+        match self {
+            Self::Nearest(lines) | Self::Outline(lines) => lines,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ViewportPreview {
+    /// Temporary measurement labels and witnesses belong to the comparison
+    /// that produced them. Dropping the preview restores the normal guides.
+    #[serde(skip)]
+    pub(crate) trial_measurements: Option<TrialMarks>,
     /// Transient presentation layers share immutable geometry when retained by
     /// interaction drafts. Committed tessellations use the engine snapshot path.
     #[serde(default)]
@@ -681,6 +701,7 @@ pub enum NativePickPurpose {
     JointConnector,
     RefinableEdge,
     Edge,
+    CircularRim,
     StraightEdge,
     Vertex,
     CurveCenter,

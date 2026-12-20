@@ -58,10 +58,15 @@ pub(super) fn synchronize(
     } else {
         // On a short canvas the tall dial covers the joint being inspected.
         // Move the view buttons alongside the same full-size drag target.
-        let free = width - side;
+        let body_panel = super::super::measure::right_body_panel(world, width);
+        let free = width - side - body_panel.map_or(0., |w| w + 12.);
         let wide = height < 620. && free >= 280.;
         let (dial_width, dial_height) = if wide { (252., 84.) } else { (132., 174.) };
-        let x = width - dial_width - 12.;
+        let x = if let Some(w) = body_panel {
+            (width - w - dial_width - 20.).max(side)
+        } else {
+            width - dial_width - 12.
+        };
         let y = 132.;
         card(
             (&mut state.widgets, world, camera),

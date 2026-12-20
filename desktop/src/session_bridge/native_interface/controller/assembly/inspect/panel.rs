@@ -329,6 +329,21 @@ pub(in super::super) fn paint(
     y += 28.;
     let has_study = !a.motion_studies.is_empty();
     let pair = s.first.zip(s.second).filter(|(a, b)| a != b);
+    let measure_pair = |p: &mut Paint<'_>, x, y| {
+        let (first, second) = pair.unwrap_or_default();
+        button(
+            p,
+            ("inspect-measure", "Measure pair", "Measure pair"),
+            Action::MeasurePair([first, second]),
+            (x, y, half),
+            blocked
+                || pair.is_none()
+                || super::super::super::measure::active(p.world)
+                || !super::super::super::measure::available(p.world),
+            Field::None,
+            None,
+        )
+    };
     let clearance_label = match units {
         UnitSystem::Mm => "CLEARANCE (mm)",
         UnitSystem::In => "CLEARANCE (in)",
@@ -428,6 +443,7 @@ pub(in super::super) fn paint(
             None,
         )?;
     } else {
+        measure_pair(p, 16. + half, y)?;
     }
     y += 38.;
     if let Some(error) = clearance
@@ -761,6 +777,7 @@ pub(in super::super) fn paint(
         blocked,
     )?;
     let stop_rect = if has_study {
+        measure_pair(p, 10., y)?;
         (16. + half, y, half)
     } else {
         (10., y, width - 20.)
