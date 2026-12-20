@@ -1,7 +1,7 @@
 //! svg2pdf still uses usvg 0.45. Pass it resolved paths, so the shared current
 //! parser owns text shaping and the PDF backend cannot substitute older fonts.
 
-fn pdf_tree(tree: &resvg::usvg::Tree, dpi: f32) -> Result<svg2pdf::usvg::Tree, String> {
+pub(super) fn pdf_tree(tree: &resvg::usvg::Tree, dpi: f32) -> Result<svg2pdf::usvg::Tree, String> {
     let svg = tree.to_string(&resvg::usvg::WriteOptions {
         preserve_text: false,
         coordinates_precision: 9,
@@ -31,56 +31,6 @@ pub(super) fn to_pdf(tree: &resvg::usvg::Tree, dpi: f32) -> Result<Vec<u8>, Stri
         svg2pdf::PageOptions { dpi },
     )
     .map_err(|error| error.to_string())
-}
-
-/// Export the actual teaching order, including supplemental sheets. Each
-/// illustration has its own resource dictionary and its original paper size.
-pub(super) fn packet<'a>(sheets: impl Iterator<Item = &'a str>) -> Result<Vec<u8>, String> {
-    use pdf_writer::{Content, Finish, Name, Pdf, Rect, Ref};
-    use std::collections::HashMap;
-    let mut next = Ref::new(1);
-    let catalog = next.bump();
-    let pages = next.bump();
-    let mut pdf = Pdf::new();
-    pdf.catalog(catalog).pages(pages);
-    let mut ids = Vec::new();
-    for svg in sheets {
-        let (tree, _, dpi) = super::Page::resolve(svg, true)?;
-        let unit = 72. / dpi;
-        let w = tree.size().width() * unit;
-        let h = tree.size().height() * unit;
-        let (chunk, art) = svg2pdf::to_chunk(
-            &pdf_tree(&tree, dpi)?,
-            svg2pdf::ConversionOptions {
-                embed_text: false,
-                ..Default::default()
-            },
-        )
-        .map_err(|e| e.to_string())?;
-        let mut names = HashMap::new();
-        let chunk = chunk.renumber(|old| *names.entry(old).or_insert_with(|| next.bump()));
-        let graphic = *names.get(&art).ok_or("Missing worksheet illustration")?;
-        let id = next.bump();
-        let stream = next.bump();
-        let name = Name(b"Worksheet");
-        let mut page = pdf.page(id);
-        page.parent(pages)
-            .media_box(Rect::new(0., 0., w, h))
-            .contents(stream);
-        page.resources().x_objects().pair(name, graphic);
-        page.finish();
-        let mut content = Content::new();
-        content.transform([w, 0., 0., h, 0., 0.]).x_object(name);
-        pdf.stream(stream, &content.finish());
-        pdf.extend(&chunk);
-        ids.push(id);
-    }
-    if ids.is_empty() {
-        return Err("Choose a workshop question first.".into());
-    }
-    let count = ids.len() as i32;
-    pdf.pages(pages).kids(ids).count(count);
-    Ok(pdf.finish())
 }
 
 #[cfg(test)]

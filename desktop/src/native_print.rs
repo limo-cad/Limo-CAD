@@ -43,8 +43,9 @@ impl Page {
     pub(crate) fn workshop_plan<'a>(
         sheets: impl Iterator<Item = &'a str>,
     ) -> Result<Vec<u8>, String> {
-        pdf::packet(sheets)
+        workbook::packet(sheets)
     }
+
     fn resolve(svg: &str, is_workbook: bool) -> Result<(resvg::usvg::Tree, [f64; 2], f32), String> {
         if svg.len() > 32 * 1024 * 1024 || !svg.starts_with("<svg ") {
             return Err("Drawing exceeds the native print preparation limit".into());

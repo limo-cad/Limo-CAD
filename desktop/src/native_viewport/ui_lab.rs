@@ -319,6 +319,7 @@ fn setup_feature_lab(world: &mut World) {
             kind,
             form_id: 1,
             fields: form.fields(&model),
+            hole_location: form.hole_location(&model),
             can_apply: form.can_apply(&model),
             busy: false,
             error: None,

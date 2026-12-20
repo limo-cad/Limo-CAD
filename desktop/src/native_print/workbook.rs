@@ -68,6 +68,56 @@ pub(super) fn parse(svg: &str, options: &Options<'_>) -> Result<Tree, String> {
     render(&out)
 }
 
+/// Export the actual teaching order, including supplemental sheets. Each
+/// illustration has its own resource dictionary and its original paper size.
+pub(super) fn packet<'a>(sheets: impl Iterator<Item = &'a str>) -> Result<Vec<u8>, String> {
+    use pdf_writer::{Content, Finish, Name, Pdf, Rect, Ref};
+    use std::collections::HashMap;
+    let mut next = Ref::new(1);
+    let catalog = next.bump();
+    let pages = next.bump();
+    let mut pdf = Pdf::new();
+    pdf.catalog(catalog).pages(pages);
+    let mut ids = Vec::new();
+    for svg in sheets {
+        let (tree, _, dpi) = super::Page::resolve(svg, true)?;
+        let unit = 72. / dpi;
+        let w = tree.size().width() * unit;
+        let h = tree.size().height() * unit;
+        let (chunk, art) = svg2pdf::to_chunk(
+            &super::pdf::pdf_tree(&tree, dpi)?,
+            svg2pdf::ConversionOptions {
+                embed_text: false,
+                ..Default::default()
+            },
+        )
+        .map_err(|e| e.to_string())?;
+        let mut names = HashMap::new();
+        let chunk = chunk.renumber(|old| *names.entry(old).or_insert_with(|| next.bump()));
+        let graphic = *names.get(&art).ok_or("Missing worksheet illustration")?;
+        let id = next.bump();
+        let stream = next.bump();
+        let name = Name(b"Worksheet");
+        let mut page = pdf.page(id);
+        page.parent(pages)
+            .media_box(Rect::new(0., 0., w, h))
+            .contents(stream);
+        page.resources().x_objects().pair(name, graphic);
+        page.finish();
+        let mut content = Content::new();
+        content.transform([w, 0., 0., h, 0., 0.]).x_object(name);
+        pdf.stream(stream, &content.finish());
+        pdf.extend(&chunk);
+        ids.push(id);
+    }
+    if ids.is_empty() {
+        return Err("Choose a workshop question first.".into());
+    }
+    let count = ids.len() as i32;
+    pdf.pages(pages).kids(ids).count(count);
+    Ok(pdf.finish())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
