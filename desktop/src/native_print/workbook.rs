@@ -1,16 +1,16 @@
-//! The workshop SVGs give each line a horizontal allocation in points.
+//! Some workshop labels specify a width in points. Others rely on font metrics.
 //! Resolving missing glyphs introduces font runs (tspans). The shaper
 //! applies textLength to individual runs, so a parent's fit can disappear.
 //! Fit the entire shaped line around its original anchor. Never scale
 //! paper, grids, geometry, or user drawings.
-use resvg::usvg::{roxmltree, Group, Node, Options, Tree};
+use resvg::usvg::{roxmltree, Group, Node, Options, Text, Tree};
 use std::fmt::Write;
 
-fn widths(group: &Group, output: &mut Vec<f32>) {
+fn collect_lines<'a>(group: &'a Group, output: &mut Vec<&'a Text>) {
     for node in group.children() {
         match node {
-            Node::Group(group) => widths(group, output),
-            Node::Text(text) => output.push(text.bounding_box().width()),
+            Node::Group(group) => collect_lines(group, output),
+            Node::Text(text) => output.push(text),
             _ => (),
         }
     }
@@ -20,7 +20,7 @@ pub(super) fn parse(svg: &str, options: &Options<'_>) -> Result<Tree, String> {
     let render = |src: &str| Tree::from_str(src, options).map_err(|e| e.to_string());
     let first = render(svg)?;
     let mut shaped = vec![];
-    widths(first.root(), &mut shaped);
+    collect_lines(first.root(), &mut shaped);
     let doc = roxmltree::Document::parse(svg).map_err(|e| e.to_string())?;
     // Bundled single-line labels are drawn in document order. Fail if a
     // future sheet introduces a hidden or unrenderable label.
@@ -30,10 +30,11 @@ pub(super) fn parse(svg: &str, options: &Options<'_>) -> Result<Tree, String> {
     }
     let mut out = String::with_capacity(svg.len());
     let mut cursor = 0;
-    for (label, width) in labels.zip(shaped) {
-        let Some(limit) = label.attribute("textLength") else {
-            continue;
-        };
+    // Canvas units include the viewBox scale. Keep a quarter inch clear,
+    // including room for glyphs that overhang their measured advance.
+    let margin = options.dpi / 4.;
+    let right = first.size().width() - margin;
+    for (label, line) in labels.zip(shaped) {
         let points = |value: &str| {
             value
                 .parse::<f32>()
@@ -41,15 +42,34 @@ pub(super) fn parse(svg: &str, options: &Options<'_>) -> Result<Tree, String> {
                 .filter(|v| v.is_finite())
                 .ok_or("Invalid workbook label dimension")
         };
-        let limit = points(limit)?;
-        if limit <= 0. {
-            return Err("Workbook line width must be positive".into());
+        let x = points(label.attribute("x").unwrap_or("0"))?;
+        let mut ratio = 1_f32;
+        if let Some(limit) = label.attribute("textLength") {
+            let limit = points(limit)?;
+            if limit <= 0. {
+                return Err("Workbook line width must be positive".into());
+            }
+            ratio = ratio.min(limit / line.bounding_box().width());
         }
-        if width <= limit {
+        // Use the actual left and right extents so centered and right-aligned
+        // labels retain their anchors. Vertical dimension labels run along Y.
+        let transform = line.abs_transform();
+        if !transform.has_skew() {
+            let anchor = x * transform.sx + transform.tx;
+            let bounds = line.abs_bounding_box();
+            if bounds.left() < margin {
+                ratio = ratio.min((anchor - margin) / (anchor - bounds.left()));
+            }
+            if bounds.right() > right {
+                ratio = ratio.min((right - anchor) / (bounds.right() - anchor));
+            }
+        }
+        if ratio <= 0. {
+            return Err("Workbook label anchor is outside the print area".into());
+        }
+        if ratio >= 1. {
             continue;
         }
-        let x = points(label.attribute("x").unwrap_or("0"))?;
-        let ratio = limit / width;
         let range = label.range();
         out.push_str(&svg[cursor..range.start]);
         write!(
@@ -123,15 +143,40 @@ mod tests {
     use super::*;
     use std::sync::Arc;
 
-    #[test]
-    fn long_fallback_runs_share_a_box_and_leave_matching_pieces_untouched() {
+    fn fallback_options() -> Options<'static> {
         let mut fonts = resvg::usvg::fontdb::Database::new();
         fonts.load_font_data(bevy::text::DEFAULT_FONT_DATA.to_vec());
-        let options = Options {
+        Options {
             fontdb: Arc::new(fonts),
             font_family: "Fira Mono".into(),
             ..Default::default()
-        };
+        }
+    }
+
+    #[test]
+    fn fallback_lines_without_explicit_width_keep_their_page_anchors() {
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160" viewBox="0 0 150 80">
+          <g transform="translate(10 0)" font-size="14" font-family="Fira Mono">
+            <text id="start" x="10" y="20">Long line starting on the left</text>
+            <text id="middle" x="65" y="40" text-anchor="middle">Long line centered on the page</text>
+            <text id="end" x="120" y="60" text-anchor="end">Long line ending on the right</text>
+          </g>
+        </svg>"#;
+        let page = parse(svg, &fallback_options()).unwrap();
+        for (id, left, right) in [
+            ("start", 40., 276.),
+            ("middle", 24., 276.),
+            ("end", 24., 260.),
+        ] {
+            let bounds = page.node_by_id(id).unwrap().abs_bounding_box().unwrap();
+            assert!((bounds.left() - left).abs() < 0.05, "{id}: {bounds:?}");
+            assert!((bounds.right() - right).abs() < 0.05, "{id}: {bounds:?}");
+        }
+    }
+
+    #[test]
+    fn long_fallback_runs_share_a_box_and_leave_matching_pieces_untouched() {
+        let options = fallback_options();
         let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">
             <text id="line" font-family="Fira Mono" x="42" y="20" font-size="16" textLength="72" lengthAdjust="spacingAndGlyphs"><tspan>A pair of</tspan><tspan> long runs</tspan></text>
             <rect id="gauge" x="42" y="30" width="100" height="30"/>
