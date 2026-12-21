@@ -777,7 +777,9 @@ mod tests {
             assert_eq!(unsafe { libc::chown(c_path.as_ptr(), 1, !0) }, 0);
             path
         } else {
-            PathBuf::from("/tmp")
+            // macOS exposes /tmp as a symlink. Exercise the foreign owner
+            // check on the directory itself, leaving symlink rejection intact.
+            fs::canonicalize("/tmp").unwrap()
         };
         assert_ne!(fs::metadata(&foreign).unwrap().uid(), current_user());
         let before = fs::metadata(&foreign).unwrap().permissions().mode();
