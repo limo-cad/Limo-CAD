@@ -70,18 +70,14 @@ jobs:
           tag="$(jq -r .tagName security-reports/release/assets.json)"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[-.a-zA-Z0-9]*$ ]]
           count="$(jq '[.assets[] | select(.name | endswith(".sbom.cdx.json"))] | length' security-reports/release/assets.json)"
-          if [ "$count" -eq 0 ]; then
-            echo "::warning::Latest release $tag predates release SBOMs; native advisory coverage is unavailable."
-            echo "Latest release $tag has no release SBOMs. Native advisory coverage remains a gap until the next inventoried release." >> "$GITHUB_STEP_SUMMARY"
-            echo 'available=false' >> "$GITHUB_OUTPUT"
-            exit 0
+          if [ "$count" -ne 5 ]; then
+            echo "::error::Cannot rescan $tag. Found $count of 5 required package inventories."
+            echo "No native advisory scan ran for $tag. Found $count of 5 required CycloneDX inventories. Check the published assets and the tag's packaging run." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
-          test "$count" -eq 5
           gh release download "$tag" --pattern '*.sbom.cdx.json' --pattern '*.provenance.sigstore.json' --dir security-reports/release
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo 'available=true' >> "$GITHUB_OUTPUT"
       - name: Verify signed inventories before rescanning
-        if: steps.release.outputs.available == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,7 +92,6 @@ jobs:
               --source-ref "refs/tags/$LIMO_RELEASE_TAG" --deny-self-hosted-runners
           done
       - name: Check newly disclosed native vulnerabilities
-        if: steps.release.outputs.available == 'true'
         shell: bash
         run: |
           set -euo pipefail

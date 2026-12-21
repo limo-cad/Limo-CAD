@@ -17,6 +17,35 @@ remain required. Rebuild both Windows architectures to pick up `libz.dll`
 and its recompiled consumers. The historical hashes below identify only the
 earlier 1.3.2 packages.
 
+## 20 December 2026 candidate review
+
+The [v0.3.1 package run](https://github.com/limo-cad/Limo-CAD/actions/runs/50582040809)
+and [four source audits](https://github.com/limo-cad/Limo-CAD/actions/runs/50582040681)
+cover merge `02000e0b52f20b535dc6096ea0b6847c11c6cad1`, before the desktop
+lock update below. Rebuild and review the final tag independently.
+
+- **AppImage.** The five package reports contained one Low match, [CVE-2026-40228](https://github.com/advisories/GHSA-grjh-583f-v73h).
+  Grype identified Ubuntu `libudev1` 249.11-0ubuntu3.23 under systemd.
+  The advisory concerns journald. The candidate inventory lists no separate
+  journald component. Retain the finding without an exception or a claim that
+  all installations are unaffected. Release maintainers should check the
+  final AppImage contents again before tagging and when the base image changes.
+- **Rust.** The four reports had zero vulnerability entries. The desktop and
+  simulation reports separately flagged nine unsoundness advisories for
+  `heapless` ([RUSTSEC-2026-0574](https://rustsec.org/advisories/RUSTSEC-2026-0574.html)
+  through [0582](https://rustsec.org/advisories/RUSTSEC-2026-0582.html)).
+  None of the five compiled package inventories listed this crate. The desktop
+  lock now selects the compatible 0.9.4 for the conditional Bevy task dependency.
+  The isolated simulation workspace still resolves 0.7.17 and 0.8.0 via
+  `rstar` 0.10 and 0.13. Review those parents with the numerical comparisons
+  before adopting a different solver dependency graph.
+- **Maintenance.** All five inventories include unmaintained `ttf-parser`
+  0.25.1 and yanked `async-executor` 1.14.0 and `pin-project-lite` 0.2.17.
+  The Windows builds include yanked `clipboard-win` 5.4.1. Both Linux builds
+  include yanked `owned_ttf_parser` 0.25.1 and maintenance warnings for
+  `zbus_names`, `zvariant` and `zvariant_derive`. Recheck the locked versions
+  and the compiled inventory together on the next dependency refresh.
+
 ## November 2026 package review (historical)
 
 The 0.3.0 package review was refreshed on **2026-11-17 (UTC)** against PR #535

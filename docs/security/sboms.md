@@ -41,8 +41,12 @@ without all five inventory sets, correct hashes/input identity, successful
 advisory gates, verified signatures and the existing package acceptance gates.
 CI retains advisory reports for 90 days; SBOMs and portable attestation bundles
 are published as release assets. Weekly scans verify the latest release's signed
-inventories before checking current advisory data. Older releases without SBOMs
-remain a reported coverage gap until an inventoried release is available.
+inventories before checking current advisory data. If the latest stable release
+has fewer or more than five CycloneDX inventories, the weekly or manual rescan
+fails at discovery and retains the asset list. The job summary gives the tag
+and inventory count. Check the tag's packaging evidence before retrying.
+For a legacy release without inventories, coverage resumes when a fully
+inventoried stable release is published and its signed inventories pass the scan.
 
 Release input hashes cover the actual checkout bytes, including `.gitattributes`.
 The scoped attributes keep those inputs at LF on Windows and Unix so a Windows
