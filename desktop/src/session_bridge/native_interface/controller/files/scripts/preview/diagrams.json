@@ -795,6 +795,14 @@
     "result": "M68 52H252V80H68V64H238",
     "caption": "Review the floor between the passes"
   },
+  "plunge": {
+    "base": "M24 14H296V114H24ZM42 30H278V98H42ZM138 44H182V84H138Z",
+    "pick": "M42 30H278V98H42ZM138 44H182V84H138Z",
+    "result": "M47 64a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M71 64a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M95 64a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M191 64a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M215 64a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M239 64a17 17 0 1 0 34 0a17 17 0 1 0 -34 0",
+    "start": "Top view · keep the blue island",
+    "compare": "Select the outer loop and the island",
+    "caption": "One row of plunges skips the island"
+  },
   "cambevel": {
     "base": "M70 106V42H242V106Z",
     "pick": "M70 42L70 71L99 42Z",

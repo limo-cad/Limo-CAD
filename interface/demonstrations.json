@@ -1389,7 +1389,7 @@
     },
     {
       "id": "cam_plunge2d",
-      "state": "pending",
+      "state": "illustrated",
       "entry_points": [
         {
           "workspace": "cam",

@@ -116,6 +116,7 @@ mod tests {
             ("bolt circle", "drawing_bolt_circle"),
             ("baseline dimension", "drawing_baseline_dimension"),
             ("thread milling", "cam_thread"),
+            ("plunge milling", "cam_plunge2d"),
         ] {
             assert!(
                 store

@@ -802,6 +802,21 @@
     "answer": "A round cutter leaves a radius. Change the corner design or consider a different finishing process."
   },
   {
+    "id": "cam_plunge2d",
+    "group": "CAM",
+    "title": "Plunge milling",
+    "goal": "Rough a pocket with overlapping vertical cuts while preserving a raised island.",
+    "steps": [
+      "Find the outer boundary and the island that must remain. Predict where a vertical cut would remove part of the island.",
+      "In CAM choose Toolpaths → New toolpath → Plunge milling. Set the loop count to two. Select the outer loop first and the island second.",
+      "Check Bottom against the intended floor. Apply and Generate, then inspect the overlapping cuts and the material around the island in simulation."
+    ],
+    "fix": "If the preview cuts through an island, check that its closed loop is included inside the outer boundary. Regenerate after correcting the selection.",
+    "change": "How many loops would you select for one pocket with two separate islands?",
+    "art": "plunge",
+    "answer": "Select three loops. The first encloses the pocket and each of the other two protects one island."
+  },
+  {
     "id": "cam_chamfer2d",
     "group": "CAM",
     "title": "2D chamfer",
