@@ -8,8 +8,8 @@
 <text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   ASSEMBLY</text>
 <text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
 <text font-family="Calibri" x="36" y="88" font-size="29" font-weight="700">Hold the mark</text>
-<text font-family="Calibri" x="36" y="115" font-size="14">One part, two copies. A dot tells us where each copy belongs. Does moving the dot on</text>
-<text font-family="Calibri" x="36" y="134" font-size="14">the card do the same thing as moving the card? Point to a corner before you try.</text>
+<text font-family="Calibri" x="36" y="115" font-size="14">Two copies of one part. Each dot marks where a copy goes.</text>
+<text font-family="Calibri" x="36" y="134" font-size="14">Move one card or change both marks? Point where B will go.</text>
 <rect x="36" y="152" width="221" height="386" rx="6" fill="#f2f6f7"/>
 <g stroke="#ccdade" stroke-width=".55"><path d="M50 166v360M60 166v360M70 166v360M80 166v360M90 166v360M100 166v360M110 166v360M120 166v360M130 166v360M140 166v360M150 166v360M160 166v360M170 166v360M180 166v360M190 166v360M200 166v360M210 166v360M220 166v360M230 166v360M240 166v360M50 166h190M50 176h190M50 186h190M50 196h190M50 206h190M50 216h190M50 226h190M50 236h190M50 246h190M50 256h190M50 266h190M50 276h190M50 286h190M50 296h190M50 306h190M50 316h190M50 326h190M50 336h190M50 346h190M50 356h190M50 366h190M50 376h190M50 386h190M50 396h190M50 406h190M50 416h190M50 426h190M50 436h190M50 446h190M50 456h190M50 466h190M50 476h190M50 486h190M50 496h190M50 506h190M50 516h190M50 526h190"/></g>
 <g stroke="#13796f" fill="white" stroke-width="1.65" stroke-dasharray="5 4">

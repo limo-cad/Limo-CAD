@@ -1,4 +1,5 @@
-//! The workshop SVGs give each line a horizontal allocation in points.
+//! Workshop sheets use a Letter viewBox in points. Some lines also
+//! specify a narrower allocation with textLength.
 //! Resolving missing glyphs introduces font runs (tspans). The shaper
 //! applies textLength to individual runs, so a parent's fit can disappear.
 //! Fit the entire shaped line around its original anchor. Never scale
@@ -31,9 +32,6 @@ pub(super) fn parse(svg: &str, options: &Options<'_>) -> Result<Tree, String> {
     let mut out = String::with_capacity(svg.len());
     let mut cursor = 0;
     for (label, width) in labels.zip(shaped) {
-        let Some(limit) = label.attribute("textLength") else {
-            continue;
-        };
         let points = |value: &str| {
             value
                 .parse::<f32>()
@@ -41,14 +39,30 @@ pub(super) fn parse(svg: &str, options: &Options<'_>) -> Result<Tree, String> {
                 .filter(|v| v.is_finite())
                 .ok_or("Invalid workbook label dimension")
         };
-        let limit = points(limit)?;
+        let x = points(label.attribute("x").unwrap_or("0"))?;
+        let limit = match label.attribute("textLength") {
+            Some(length) => points(length)?,
+            // A rotated dimension or translated cutout has its own axes.
+            // Its x coordinate says nothing about the page margins.
+            None if label.ancestors().any(|n| n.has_attribute("transform")) => continue,
+            // Older sheets leave the line length to the chosen font.
+            // Keep the original anchor and a quarter inch of clear paper.
+            None => {
+                let left = x - 18.;
+                let right = 612. - 18. - x;
+                match label.ancestors().find_map(|n| n.attribute("text-anchor")) {
+                    Some("middle") => 2. * left.min(right),
+                    Some("end") => left,
+                    _ => right,
+                }
+            }
+        };
         if limit <= 0. {
             return Err("Workbook line width must be positive".into());
         }
         if width <= limit {
             continue;
         }
-        let x = points(label.attribute("x").unwrap_or("0"))?;
         let ratio = limit / width;
         let range = label.range();
         out.push_str(&svg[cursor..range.start]);

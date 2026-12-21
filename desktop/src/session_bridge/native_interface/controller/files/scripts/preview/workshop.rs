@@ -2179,15 +2179,15 @@ mod tests {
 
     #[test]
     fn annie_workbook_keeps_lines_on_paper_with_wide_fallback_fonts() {
-        // Reproduce a machine without the three faces used for layout,
+        // Exercise single-family labels and CSS fallback lists,
         // including pages that need multiple font runs for one line.
         for s in SHEETS {
             let fallback = s
                 .svg
-                .replace("Arial,", "Fira Mono,")
-                .replace("Calibri,", "Fira Mono,")
-                .replace("Corbel,", "Fira Mono,")
-                .replace("Consolas,", "Fira Mono,");
+                .replace("Arial", "Fira Mono")
+                .replace("Calibri", "Fira Mono")
+                .replace("Corbel", "Fira Mono")
+                .replace("Consolas", "Fira Mono");
             check_page(s, &fallback);
         }
     }
