@@ -6,48 +6,27 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const [, , executable] = process.argv;
-if (!executable) throw new Error("Pass the absolute path to Chrome or Edge.");
+if (!executable || !path.isAbsolute(executable)) throw new Error("Pass the absolute path to Chrome or Edge.");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const library = path.dirname(here);
 const media = path.join(library, "studio/examples/box-width");
-const atlasDirectory = path.join(library, "studio/2d");
 const asset = path.join(library, "reference/annie-sprite.png");
 const image = "data:image/png;base64," + fs.readFileSync(asset).toString("base64");
 const audio = fs.readFileSync(path.join(media, "box-width-cues.wav")).toString("base64");
 
-function receive(socket, message, limit = 45000) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      socket.removeEventListener("message", read);
-      reject(new Error("Browser timed out on " + message.method));
-    }, limit);
-    function read(event) {
-      const response = JSON.parse(event.data);
-      if (response.id !== message.id) return;
-      clearTimeout(timer);
-      socket.removeEventListener("message", read);
-      if (response.error || response.result?.exceptionDetails) {
-        const error = response.error?.message || response.result.exceptionDetails.exception?.description;
-        reject(new Error(error || "Browser evaluation failed"));
-      } else {
-        resolve(response.result);
-      }
+// Only the child we started inherits these DevTools pipes. There is no
+// listening debug port, page discovery request or network-supplied endpoint.
+async function* messages(pipe) {
+  let pending = "";
+  for await (const chunk of pipe.setEncoding("utf8")) {
+    pending += chunk;
+    if (pending.length > 64 * 1024 * 1024) throw new Error("Oversized browser reply");
+    for (let end; (end = pending.indexOf("\0")) !== -1;) {
+      const frame = pending.slice(0, end);
+      pending = pending.slice(end + 1);
+      if (frame) yield JSON.parse(frame);
     }
-    socket.addEventListener("message", read);
-    socket.send(JSON.stringify(message));
-  });
-}
-
-function writeMedia(file, data, kind) {
-  const separator = data.indexOf(";base64,");
-  if (separator < 0 || !data.startsWith("data:" + kind)) {
-    throw new Error("Unexpected output format for " + file);
   }
-  const bytes = Buffer.from(data.slice(separator + 8), "base64");
-  if (bytes.length < 256 || bytes.length > 8 * 1024 * 1024) {
-    throw new Error("Unexpected output size for " + file);
-  }
-  fs.writeFileSync(file, bytes);
 }
 
 const temporary = fs.realpathSync(os.tmpdir());
@@ -55,44 +34,48 @@ const profile = fs.mkdtempSync(path.join(temporary, "annie-repertoire-"));
 const browser = spawn(executable, [
   "--headless", "--disable-gpu", "--no-first-run", "--disable-background-networking",
   "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
-  "--autoplay-policy=no-user-gesture-required", "--remote-debugging-port=0",
+  "--autoplay-policy=no-user-gesture-required", "--remote-debugging-pipe",
   "--user-data-dir=" + profile, "about:blank",
-], {windowsHide: true, stdio: "ignore"});
+], {windowsHide: true, stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"]});
 const exited = new Promise(resolve => {
   browser.once("exit", () => resolve(true));
   browser.once("error", () => resolve(true));
 });
-let socket;
+const input = browser.stdio[3];
+const replies = messages(browser.stdio[4]);
+const timeout = setTimeout(() => browser.kill(), 60000);
+let serial = 0;
+async function call(method, params, sessionId) {
+  const id = ++serial;
+  input.write(JSON.stringify({id, method, params, sessionId}) + "\0");
+  for (;;) {
+    const {done, value} = await replies.next();
+    if (done) throw new Error("Browser stopped during " + method);
+    if (value.id !== id) continue; // Unsolicited DevTools notifications.
+    if (value.error || value.result?.exceptionDetails) {
+      throw new Error(value.error?.message ||
+        value.result.exceptionDetails.exception?.description || "Browser evaluation failed");
+    }
+    return value.result;
+  }
+}
+
 try {
-  const portFile = path.join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 120 && !fs.existsSync(portFile); i++) await delay(50);
-  const port = Number(fs.readFileSync(portFile, "utf8").split(/\r?\n/, 1)[0]);
-  const pages = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
-  socket = new WebSocket(pages.find(target => target.type === "page").webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve, {once:true});
-    socket.addEventListener("error", reject, {once:true});
-  });
-  await receive(socket, {id:1,method:"Runtime.evaluate",params:{
-    expression:fs.readFileSync(path.join(here,"box-media.js"),"utf8"),
-  }});
-  const result = await receive(socket, {id:2,method:"Runtime.evaluate",params:{
-    expression:"window.exportAnnie(" + JSON.stringify({image,audio}) + ")",
-    awaitPromise:true,returnByValue:true,
-  }});
-  const data = result.result.value;
-  writeMedia(path.join(atlasDirectory,"annie-atlas.png"),data.game.image,"image/png");
-  fs.writeFileSync(path.join(atlasDirectory,"annie-atlas.json"),JSON.stringify(data.game.metadata,null,2)+"\n");
-  writeMedia(path.join(media,"box-width-before.png"),data.before,"image/png");
-  writeMedia(path.join(media,"box-width-after.png"),data.after,"image/png");
-  writeMedia(path.join(media,"box-width.gif"),data.gif,"image/gif");
-  writeMedia(path.join(media,"box-width.webm"),data.video,"video/webm");
-  writeMedia(path.join(media,"box-width.mp4"),data.mobile,"video/mp4");
-  console.log("Exported the atlas and the curated box-width media.");
+  const {targetId} = await call("Target.createTarget", {url: "about:blank"});
+  const {sessionId} = await call("Target.attachToTarget", {targetId, flatten: true});
+  await call("Runtime.evaluate", {
+    expression: fs.readFileSync(path.join(here, "box-media.js"), "utf8"),
+  }, sessionId);
+  const result = await call("Runtime.evaluate", {
+    expression: "window.exportAnnie(" + JSON.stringify({image, audio}) + ")",
+    awaitPromise: true, returnByValue: true,
+  }, sessionId);
+  // The Rust exporter validates all seven outputs before creating a directory.
+  process.stdout.write(JSON.stringify(result.result.value));
 } finally {
-  if (socket?.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({id:3,method:"Browser.close"}));
-    socket.close();
+  clearTimeout(timeout);
+  if (input.writable) {
+    input.end(JSON.stringify({id: ++serial, method: "Browser.close"}) + "\0");
   }
   let stopped = await Promise.race([exited,delay(3000,false)]);
   if (!stopped) {
