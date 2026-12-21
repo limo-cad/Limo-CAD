@@ -1072,11 +1072,15 @@ impl CadServer {
                 Err(_) => {
                     let mut stop = json!({"action":"presentation","command":"stop","chapter":"","text":"Partial design kept."});
                     if let Some(reason) = stopped {
-                        stop["step_index"] = json!(reason.completed);
-                        let place = reason.check.map_or_else(
-                            || format!("Step {}", reason.completed + 1),
-                            |n| format!("Check {n}"),
-                        );
+                        let place = match reason.check {
+                            // Checks run after all operations. Sending their full
+                            // count here would advertise completion on failure.
+                            Some(n) => format!("Check {n}"),
+                            None => {
+                                stop["step_index"] = json!(reason.completed);
+                                format!("Step {}", reason.completed + 1)
+                            }
+                        };
                         let detail = reason
                             .comparison
                             .and_then(|(actual, expected)| {
