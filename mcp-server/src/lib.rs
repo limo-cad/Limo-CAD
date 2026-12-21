@@ -1072,11 +1072,14 @@ impl CadServer {
                 Err(_) => {
                     let mut stop = json!({"action":"presentation","command":"stop","chapter":"","text":"Partial design kept."});
                     if let Some(reason) = stopped {
-                        stop["step_index"] = json!(reason.completed);
-                        let place = reason.check.map_or_else(
-                            || format!("Step {}", reason.completed + 1),
-                            |n| format!("Check {n}"),
-                        );
+                        let place = if let Some(n) = reason.check {
+                            // All authored steps precede the checks. Only finish
+                            // may advance the presentation to the full count.
+                            format!("Check {n}")
+                        } else {
+                            stop["step_index"] = json!(reason.completed);
+                            format!("Step {}", reason.completed + 1)
+                        };
                         let detail = reason
                             .comparison
                             .and_then(|(actual, expected)| {
@@ -14051,6 +14054,10 @@ mod tests {
                 assert!(
                     final_ui["step_index"].is_null(),
                     "A failed check must not claim completion"
+                );
+                assert_eq!(
+                    final_ui["text"],
+                    "Check 1 · Got 12, expected 13. Partial design kept."
                 );
             }
             if mode == "fast" {
