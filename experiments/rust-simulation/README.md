@@ -10,6 +10,23 @@ This Cargo workspace is independent of the application. The lockfile pins the
 actual dependency graph. Successful exploratory execution and successful
 engineering qualification are separate outcomes.
 
+## Spatial index dependencies
+
+Fenris 0.0.33 requests `rstar` 0.10 and Parry 0.31.1 requests 0.13. Both
+lines pull older `heapless` versions affected by
+[RUSTSEC-2026-0574](https://rustsec.org/advisories/RUSTSEC-2026-0574.html)
+through [0582](https://rustsec.org/advisories/RUSTSEC-2026-0582.html).
+The two unpublished adapters in `compat/` route those calls to upstream
+[`rstar` 0.14.0](https://docs.rs/crate/rstar/0.14.0) with `heapless` 0.9.4.
+The Fenris adapter clones the borrowed query point for the by-value API.
+Parry uses the upstream interfaces directly. Neither adapter implements
+spatial search. Remove each patch when its caller accepts the updated index.
+
+The three Windows runs below produced identical numerical outputs before and
+after the 21 December lock update. Only elapsed times and the path to the
+world report differed. These cases do not qualify arbitrary spatial queries
+or change the limits on interpreting the FEM results.
+
 ## Reproduce
 
 From the repository root:

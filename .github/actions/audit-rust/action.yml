@@ -60,7 +60,7 @@ runs:
             mcp-server) lock=mcp-server/Cargo.lock ;;
             rust-simulation) lock=experiments/rust-simulation/Cargo.lock ;;
           esac
-          if "$HOME/.cargo/bin/cargo-audit" audit --file "$lock" --json > "$LIMO_AUDIT_REPORTS/rustsec-$workspace.json"; then
+          if "$HOME/.cargo/bin/cargo-audit" audit --file "$lock" --deny unsound --json > "$LIMO_AUDIT_REPORTS/rustsec-$workspace.json"; then
             echo "RustSec: $workspace passed"
           else
             echo "::error::RustSec failed for $workspace; inspect the retained JSON report."
