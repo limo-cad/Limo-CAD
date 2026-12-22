@@ -24,6 +24,9 @@ fenris = { git = "https://github.com/jeffglousher/fenris", rev = "7af02be918928c
 # Adapt only their used APIs to the same upstream index with fixed heapless.
 rstar-fenris = { package = "rstar", path = "compat/fenris-rstar" }
 rstar-parry = { package = "rstar", path = "compat/parry-rstar" }
+# Transitive solver manifests still request the retired crate names.
+fxhash = { path = "compat/fxhash" }
+paste = { path = "compat/paste" }
 
 # Numerical kernels need optimization even for the development experiment.
 [profile.dev]

@@ -10,7 +10,17 @@ This Cargo workspace is independent of the application. The lockfile pins the
 actual dependency graph. Successful exploratory execution and successful
 engineering qualification are separate outcomes.
 
-## Spatial index dependencies
+## Solver dependency adapters
+
+The published [fxhash](https://rustsec.org/advisories/RUSTSEC-2025-0057.html)
+and [paste](https://rustsec.org/advisories/RUSTSEC-2024-0436.html) crates are
+unmaintained. Fenris declares `fxhash` but already uses `rustc-hash` for mesh
+conversion. The [hash adapter](compat/fxhash/src/lib.rs) re-exports those
+types from the same dependency. The [macro adapter](compat/paste/src/lib.rs)
+supplies gemm, pulp and simba with `pastey`'s `paste!` and `item!` macros.
+The two names with `+limo` versions in the lockfile identify local packages.
+Neither contains code from the retired registry packages. Remove each adapter
+when its last upstream caller drops the old dependency.
 
 Fenris 0.0.33 requests `rstar` 0.10 and Parry 0.31.1 requests 0.13. Both
 lines pull older `heapless` versions affected by
