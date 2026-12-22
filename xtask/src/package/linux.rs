@@ -11,6 +11,7 @@ use std::{
 };
 
 const HOST_LIBRARIES: &[&str] = &[
+    "libudev.so",
     "libwayland-client.so",
     "libwayland-cursor.so",
     "libwayland-egl.so",
@@ -428,12 +429,15 @@ mod tests {
         entries[1].permissions = "rwx------".into();
         assert!(audit_entries(&entries, &BTreeSet::new()).is_err());
         entries[1].permissions = "rwxr-xr-x".into();
-        entries.push(Entry {
-            kind: 'l',
-            permissions: "rwxrwxrwx".into(),
-            path: "usr/lib/libwayland-client.so.0".into(),
-        });
-        assert!(audit_entries(&entries, &BTreeSet::new()).is_err());
+        for path in ["usr/lib/libwayland-client.so.0", "usr/lib/libudev.so.1"] {
+            entries.push(Entry {
+                kind: 'l',
+                permissions: "rwxrwxrwx".into(),
+                path: path.into(),
+            });
+            assert!(audit_entries(&entries, &BTreeSet::new()).is_err());
+            entries.pop();
+        }
         assert!(audit_entries(
             &listing(source).unwrap(),
             &BTreeSet::from(["MISSING-LICENSE".into()])

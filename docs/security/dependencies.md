@@ -17,6 +17,23 @@ remain required. Rebuild both Windows architectures to pick up `libz.dll`
 and its recompiled consumers. The historical hashes below identify only the
 earlier 1.3.2 packages.
 
+## 21 December 2026 follow-up
+
+The desktop and [simulation](../../experiments/rust-simulation/README.md)
+lockfiles now select `heapless` 0.9.4. The source audit fails on RustSec
+unsoundness advisories as well as vulnerabilities. Against advisory database
+[`068bac9`](https://github.com/RustSec/advisory-db/commit/068bac9e95e91bee1954a626d600301380d8cbe2),
+the old simulation lock triggered nine distinct advisories across two versions.
+After the change, all four lockfiles passed with no vulnerability, unsoundness
+or yanked-version findings. Maintenance warnings remain for `fxhash`, `paste`,
+`ttf-parser`, `unsafe-libyaml`, `zbus_names`, `zvariant` and `zvariant_derive`.
+
+The [AppImage](../LINUX_PACKAGING.md) now requires the host's `libudev.so.1`
+and the archive audit rejects bundled copies. The [Ubuntu advisory](https://ubuntu.com/security/CVE-2026-40228)
+addresses journald. A change to the packaged client library cannot correct
+a host daemon. Keep the scanner rules intact and verify the new package
+inventory and startup on Ubuntu 22.04 and 26.04 before release.
+
 ## 20 December 2026 candidate review
 
 The [v0.3.1 package run](https://github.com/limo-cad/Limo-CAD/actions/runs/50582040809)
@@ -36,9 +53,8 @@ lock update below. Rebuild and review the final tag independently.
   through [0582](https://rustsec.org/advisories/RUSTSEC-2026-0582.html)).
   None of the five compiled package inventories listed this crate. The desktop
   lock now selects the compatible 0.9.4 for the conditional Bevy task dependency.
-  The isolated simulation workspace still resolves 0.7.17 and 0.8.0 via
-  `rstar` 0.10 and 0.13. Review those parents with the numerical comparisons
-  before adopting a different solver dependency graph.
+  At the time of this review, the simulation workspace still resolved 0.7.17
+  and 0.8.0 via `rstar` 0.10 and 0.13. See the follow-up above.
 - **Maintenance.** All five inventories include unmaintained `ttf-parser`
   0.25.1 and yanked `async-executor` 1.14.0 and `pin-project-lite` 0.2.17.
   The Windows builds include yanked `clipboard-win` 5.4.1. Both Linux builds

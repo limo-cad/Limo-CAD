@@ -26,6 +26,11 @@ runtime in `/usr/lib/limo-cad`. Its executable and OCCT libraries use relative
 loader paths, so the package works without the build SDK and cannot silently
 load an older system OCCT instead. Graphics/window loaders remain host libraries.
 
+The AppImage uses the host's device manager library (`libudev.so.1`, supplied
+by Ubuntu's `libudev1` package). This keeps device discovery on the same update
+cycle as the host's udev service. Install `libudev1` on minimal systems. The
+package audit rejects a bundled copy, including versioned names and symlinks.
+
 Like glibc, the Wayland client libraries come from the host rather than the
 AppImage. The host's Mesa Vulkan and EGL drivers load into the application and
 link those libraries; Mesa 26 needs symbols that Ubuntu 22.04's Wayland 1.20
