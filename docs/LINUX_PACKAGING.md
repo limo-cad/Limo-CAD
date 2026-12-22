@@ -15,6 +15,12 @@ Winit creates the application window directly on X11 or Wayland. Rendering uses
 wgpu/Vulkan. Desktop portals supply native file and print dialogs; no WebKit runtime is needed.
 Disposable CI uses Mesa lavapipe for correctness, not performance acceptance.
 
+Wayland's client-side title bar uses crossfont. Install the FreeType and
+Fontconfig development packages before building. For the x86-64 Linux target
+the [workspace Cargo configuration](../.cargo/config.toml) links the same
+shared FreeType library used by OCCT. This prevents the bindings from silently
+compiling a second, static copy on the older AppImage build host.
+
 The AppImage is the exception to Ubuntu 26.04 as a build system. An AppImage
 bundles the CAD runtime while using the host graphics/window loaders and C
 library. It runs only where glibc is at least as new as the build system's. It is

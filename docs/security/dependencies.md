@@ -17,6 +17,37 @@ remain required. Rebuild both Windows architectures to pick up `libz.dll`
 and its recompiled consumers. The historical hashes below identify only the
 earlier 1.3.2 packages.
 
+## 22 December 2026 maintenance review
+
+Four of the seven unmaintained registry packages in the 21 December audit
+have been replaced. The following changes apply to the draft source. Existing
+archives retain their original dependencies.
+
+| Previous dependency | Replacement and scope |
+| --- | --- |
+| [`unsafe-libyaml`](https://rustsec.org/advisories/RUSTSEC-2024-0449.html) | `xtask` reads material cards, advisory exceptions and workflows with `yaml_serde` and `libyaml-rs`. |
+| [`ttf-parser`](https://rustsec.org/advisories/RUSTSEC-2026-0192.html) | Drawing export uses the same `skrifa` version as usvg for glyph coverage and unscaled outlines. [Wayland titles](../../desktop/vendor/bevy_winit/LIMO-PATCH.md) use crossfont with system FreeType and Fontconfig. |
+| [`fxhash`](https://rustsec.org/advisories/RUSTSEC-2025-0057.html) and [`paste`](https://rustsec.org/advisories/RUSTSEC-2024-0436.html) | The isolated [simulation workspace](../../experiments/rust-simulation/README.md#solver-dependency-adapters) uses `rustc-hash` and `pastey`. The old names remain only on local forwarding crates. |
+
+### Linux accessibility follow-up
+
+RustSec still reports [`zbus_names` 4.3.4](https://rustsec.org/advisories/RUSTSEC-2026-0371.html),
+[`zvariant` 5.15.0](https://rustsec.org/advisories/RUSTSEC-2026-0370.html)
+and [`zvariant_derive` 5.15.0](https://rustsec.org/advisories/RUSTSEC-2026-0372.html)
+in the desktop lockfile. These maintenance advisories track functionality
+that moved into [zbus 6](https://z-galaxy.github.io/zbus/upgrading-to-6.html).
+The print portal already uses zbus 6. The Linux screen-reader bridge still
+uses zbus 5 through AccessKit and AT-SPI. Even
+[`accesskit_unix` 0.24.2](https://docs.rs/crate/accesskit_unix/0.24.2/source/Cargo.toml)
+and [`atspi-common` 0.14.0](https://docs.rs/crate/atspi-common/0.14.0/source/Cargo.toml)
+require that generation. Keep the bridge enabled and the warnings visible.
+
+Desktop maintainers can trace the remaining callers with
+`cargo tree --locked --manifest-path desktop/Cargo.toml --target x86_64-unknown-linux-gnu -i zvariant`.
+When Bevy-compatible adapters support zbus 6, check that all three crates
+leave the lockfile and both Linux package inventories. Verify focus events,
+control names, values and actions with a screen reader on Wayland and X11.
+
 ## 21 December 2026 follow-up
 
 The desktop and [simulation](../../experiments/rust-simulation/README.md)
@@ -25,7 +56,7 @@ unsoundness advisories as well as vulnerabilities. Against advisory database
 [`068bac9`](https://github.com/RustSec/advisory-db/commit/068bac9e95e91bee1954a626d600301380d8cbe2),
 the old simulation lock triggered nine distinct advisories across two versions.
 After the change, all four lockfiles passed with no vulnerability, unsoundness
-or yanked-version findings. Maintenance warnings remain for `fxhash`, `paste`,
+or yanked-version findings. That audit reported maintenance warnings for `fxhash`, `paste`,
 `ttf-parser`, `unsafe-libyaml`, `zbus_names`, `zvariant` and `zvariant_derive`.
 
 The [AppImage](../LINUX_PACKAGING.md) now requires the host's `libudev.so.1`

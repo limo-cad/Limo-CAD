@@ -1,8 +1,8 @@
 //! Preserve release/ABI/publication guard contracts without a Node test runner.
 use anyhow::{ensure, Context, Result};
 use regex::Regex;
-use serde_yaml_ng::Value;
 use std::fs;
+use yaml_serde::Value;
 
 mod dependency_graph;
 fn read(file: &str) -> String {
@@ -36,7 +36,7 @@ fn ordered(text: &str, first: &str, second: &str) {
 }
 
 fn workflow(file: &str) -> Value {
-    serde_yaml_ng::from_str(&read(file)).unwrap_or_else(|error| panic!("invalid {file}: {error}"))
+    yaml_serde::from_str(&read(file)).unwrap_or_else(|error| panic!("invalid {file}: {error}"))
 }
 
 #[cfg(unix)]
@@ -190,7 +190,7 @@ fn external_actions_are_immutable_and_checkouts_do_not_retain_credentials() {
                 Some("yml" | "yaml")
             ) {
                 let value: Value =
-                    serde_yaml_ng::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+                    yaml_serde::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
                 check(&value, &path);
             }
         }
@@ -206,10 +206,10 @@ fn artifact_identity_rejects_mutable_revisions_and_wrong_actions() {
         "actions/download-artifact@123",
         "other/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
     ] {
-        let step: Value = serde_yaml_ng::from_str(&format!("uses: {uses}")).unwrap();
+        let step: Value = yaml_serde::from_str(&format!("uses: {uses}")).unwrap();
         assert!(!uses_action(&step, "actions/download-artifact"));
     }
-    let step: Value = serde_yaml_ng::from_str(
+    let step: Value = yaml_serde::from_str(
         "uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
     )
     .unwrap();
@@ -900,15 +900,14 @@ fn mcp_acceptance_workflow(source: &Value, acceptance: &Value) -> Result<Value> 
                 "Linux must depend only on cheap source validation, independently of Windows"
             );
         }
-        let concrete =
-            serde_yaml_ng::to_string(template)?.replace("${{ inputs.platform }}", platform);
-        expanded["jobs"][id] = serde_yaml_ng::from_str(&concrete)?;
+        let concrete = yaml_serde::to_string(template)?.replace("${{ inputs.platform }}", platform);
+        expanded["jobs"][id] = yaml_serde::from_str(&concrete)?;
     }
     Ok(expanded)
 }
 
 fn check_mcp_provenance(source: &Value) -> Result<()> {
-    let expected: Value = serde_yaml_ng::from_str(
+    let expected: Value = yaml_serde::from_str(
         "[{shard: core, project: garden-bench}, {shard: turbine, project: vertical-axis-turbine}, {shard: vise, project: d-screw-vise}]",
     )?;
     for (id, platform) in [("mcp-windows", "windows"), ("mcp-linux", "linux")] {
@@ -1215,7 +1214,7 @@ fn sdk_cache_keys_keep_all_abi_inputs_and_arm_runner_is_default_branch_only() {
         ".github/workflows/native-visual.yml",
         ".github/workflows/windows-occt-cache.yml",
     ] {
-        serde_yaml_ng::from_str::<serde_yaml_ng::Value>(&read(source))
+        yaml_serde::from_str::<yaml_serde::Value>(&read(source))
             .unwrap_or_else(|error| panic!("invalid SDK workflow {source}: {error}"));
     }
     let warmer = read(".github/workflows/windows-occt-cache.yml");

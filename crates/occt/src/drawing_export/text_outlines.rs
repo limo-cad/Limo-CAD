@@ -1,6 +1,11 @@
 //! Portable Unicode drawing text uses actual shaped font outlines in standard
 //! DXF solid hatches. A hidden TEXT retains the source without double painting.
 use super::{dxf_text, xml, P};
+use skrifa::{
+    instance::Size,
+    raw::{tables::head::Flags, TableProvider},
+    FontRef, GlyphId16, MetadataProvider, PathSink, Tag,
+};
 use std::{
     fmt::Write,
     sync::{Arc, OnceLock},
@@ -12,13 +17,11 @@ const TOLERANCE_MM: f64 = 0.005;
 const MAX_VERTICES: usize = 200_000;
 const MAX_DXF_BYTES: usize = 32 * 1024 * 1024;
 
-fn generic_fallback(face: &ttf_parser::Face<'_>) -> bool {
+fn generic_fallback(face: &FontRef<'_>) -> bool {
     // OpenType head.flags bit 14 marks symbolic placeholders for Unicode
     // ranges, not actual character coverage (e.g. macOS LastResort).
-    face.raw_face()
-        .table(ttf_parser::Tag::from_bytes(b"head"))
-        .and_then(|head| head.get(16..18))
-        .is_some_and(|flags| u16::from_be_bytes([flags[0], flags[1]]) & (1 << 14) != 0)
+    face.head()
+        .is_ok_and(|head| head.flags().contains(Flags::LAST_RESORT_FONT))
 }
 
 fn fonts() -> Arc<usvg::fontdb::Database> {
@@ -41,13 +44,11 @@ pub fn load_outline_fonts(fallback: Option<&[u8]>) -> usvg::fontdb::Database {
         .filter(|face| {
             fonts
                 .with_face_data(face.id, |bytes, index| {
-                    ttf_parser::Face::parse(bytes, index).is_ok_and(|font| {
+                    FontRef::from_index(bytes, index).is_ok_and(|font| {
                         generic_fallback(&font)
-                            || [b"COLR", b"CBDT", b"sbix", b"SVG "].iter().any(|tag| {
-                                font.raw_face()
-                                    .table(ttf_parser::Tag::from_bytes(tag))
-                                    .is_some()
-                            })
+                            || [b"COLR", b"CBDT", b"sbix", b"SVG "]
+                                .into_iter()
+                                .any(|tag| font.table_data(Tag::new(tag)).is_some())
                     })
                 })
                 .unwrap_or(false)
@@ -256,9 +257,11 @@ fn shape(
         let path = tree
             .fontdb()
             .with_face_data(glyph.font, |bytes, index| {
-                let face = ttf_parser::Face::parse(bytes, index).ok()?;
+                let face = FontRef::from_index(bytes, index).ok()?;
+                let outline = face.outline_glyphs().get(glyph_id.into())?;
                 let mut builder = Outline(PathBuilder::new());
-                face.outline_glyph(glyph_id, &mut builder)?;
+                // usvg's outline transform already maps font units to the drawing.
+                outline.draw(Size::unscaled(), &mut builder).ok()?;
                 builder.0.finish()
             })
             .flatten()
@@ -280,9 +283,9 @@ fn shape(
     Ok(result)
 }
 
-fn outline_glyph_id(id: u32) -> Result<ttf_parser::GlyphId, String> {
+fn outline_glyph_id(id: u32) -> Result<GlyphId16, String> {
     u16::try_from(id)
-        .map(ttf_parser::GlyphId)
+        .map(GlyphId16::new)
         .map_err(|_| format!("Drawing DXF glyph index {id} exceeds the supported OpenType range"))
 }
 
@@ -307,12 +310,13 @@ fn font_spans(value: &str, family: &str, fonts: &usvg::fontdb::Database) -> Resu
     let covers = |id, cluster: &str| {
         fonts
             .with_face_data(id, |bytes, index| {
-                ttf_parser::Face::parse(bytes, index).is_ok_and(|face| {
+                FontRef::from_index(bytes, index).is_ok_and(|face| {
+                    let charmap = face.charmap();
                     !generic_fallback(&face)
                         && cluster.chars().all(|ch| {
                             ch.is_whitespace()
                                 || matches!(ch, '\u{200c}' | '\u{200d}' | '\u{fe0e}' | '\u{fe0f}')
-                                || face.glyph_index(ch).is_some()
+                                || charmap.map(ch).is_some()
                         })
                 })
             })
@@ -367,7 +371,7 @@ fn font_spans(value: &str, family: &str, fonts: &usvg::fontdb::Database) -> Resu
 }
 
 struct Outline(PathBuilder);
-impl ttf_parser::OutlineBuilder for Outline {
+impl PathSink for Outline {
     fn move_to(&mut self, x: f32, y: f32) {
         self.0.move_to(x, y);
     }
@@ -485,7 +489,10 @@ mod tests {
     use super::*;
     #[test]
     fn outline_glyph_indices_reject_overflow_instead_of_truncating() {
-        assert_eq!(outline_glyph_id(u16::MAX.into()).unwrap().0, u16::MAX);
+        assert_eq!(
+            outline_glyph_id(u16::MAX.into()).unwrap().to_u16(),
+            u16::MAX
+        );
         assert!(outline_glyph_id(u32::from(u16::MAX) + 1).is_err());
         assert!(outline_glyph_id(u32::MAX).is_err());
     }
@@ -610,11 +617,12 @@ mod tests {
                     .unwrap();
                 assert!(fonts
                     .with_face_data(face, |bytes, index| {
-                        let font = ttf_parser::Face::parse(bytes, index).unwrap();
+                        let font = FontRef::from_index(bytes, index).unwrap();
+                        let charmap = font.charmap();
                         span.text()
                             .unwrap()
                             .chars()
-                            .all(|ch| ch.is_whitespace() || font.glyph_index(ch).is_some())
+                            .all(|ch| ch.is_whitespace() || charmap.map(ch).is_some())
                     })
                     .unwrap());
             }
