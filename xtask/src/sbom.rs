@@ -501,30 +501,14 @@ fn verify_one(root: &Path, directory: &Path, evidence: &Evidence) -> Result<()> 
         "SBOM checksum manifest mismatch"
     );
     let cdx = json_file(&directory.join(format!("{}.sbom.cdx.json", evidence.artifact)))?;
-    documents::validate(&cdx)?;
+    verify_identity(
+        &cdx,
+        &evidence.version,
+        &evidence.source_revision,
+        &evidence.target,
+        &evidence.artifact_sha256,
+    )?;
     documents::verify_native(&cdx, &evidence.native_libraries)?;
-    documents::auditable_root(&cdx, &evidence.version)?;
-    ensure!(
-        cdx["metadata"]["component"]["version"] == evidence.version,
-        "SBOM product version mismatch"
-    );
-    for (name, value) in [
-        ("limo:source:revision", &evidence.source_revision),
-        ("limo:build:target", &evidence.target),
-    ] {
-        ensure!(
-            cdx["metadata"]["properties"]
-                .as_array()
-                .is_some_and(|properties| properties
-                    .iter()
-                    .any(|property| property["name"] == name && property["value"] == *value)),
-            "SBOM source/target metadata mismatch"
-        );
-    }
-    ensure!(
-        cdx["metadata"]["component"]["hashes"][0]["content"] == evidence.artifact_sha256,
-        "SBOM subject differs from archive"
-    );
     let spdx = json_file(&directory.join(format!("{}.sbom.spdx.json", evidence.artifact)))?;
     documents::verify_spdx(
         &spdx,
@@ -537,6 +521,106 @@ fn verify_one(root: &Path, directory: &Path, evidence: &Evidence) -> Result<()> 
         !evidence.native_libraries.is_empty(),
         "native inventory is empty"
     );
+    Ok(())
+}
+
+fn verify_identity(
+    cdx: &Value,
+    version: &str,
+    revision: &str,
+    target: &str,
+    sha256: &str,
+) -> Result<()> {
+    documents::validate(cdx)?;
+    documents::auditable_root(cdx, version)?;
+    let component = &cdx["metadata"]["component"];
+    ensure!(
+        component["version"] == version,
+        "SBOM product version mismatch"
+    );
+    let properties = cdx["metadata"]["properties"]
+        .as_array()
+        .context("missing SBOM properties")?;
+    for (name, value) in [
+        ("limo:source:revision", revision),
+        ("limo:build:target", target),
+    ] {
+        let mut matches = properties.iter().filter(|p| p["name"] == name);
+        ensure!(
+            matches.next().is_some_and(|p| p["value"] == value) && matches.next().is_none(),
+            "SBOM source/target metadata mismatch"
+        );
+    }
+    let hash = &component["hashes"][0];
+    ensure!(
+        hash["alg"] == "SHA-256" && hash["content"] == sha256,
+        "SBOM subject differs from archive"
+    );
+    Ok(())
+}
+
+fn release_archives(version: &str) -> [(String, &'static str); 5] {
+    [
+        (
+            format!("Limo-CAD-{version}-windows-x64.zip"),
+            "x86_64-pc-windows-msvc",
+        ),
+        (
+            format!("Limo-CAD-{version}-windows-arm64.zip"),
+            "aarch64-pc-windows-msvc",
+        ),
+        (
+            format!("Limo.CAD_{version}_amd64.deb"),
+            "x86_64-unknown-linux-gnu",
+        ),
+        (
+            format!("Limo.CAD_{version}_amd64.AppImage"),
+            "x86_64-unknown-linux-gnu",
+        ),
+        (
+            format!("Limo.CAD_{version}_aarch64.dmg"),
+            "aarch64-apple-darwin",
+        ),
+    ]
+}
+
+// The workflow authenticates the inventories with gh attestation first.
+// Bind them to the actual published bytes, independently of today's checkout.
+fn verify_rescan(directory: &Path, revision: &str) -> Result<()> {
+    let release = json_file(&directory.join("assets.json"))?;
+    let version = release["tagName"]
+        .as_str()
+        .and_then(|tag| tag.strip_prefix('v'))
+        .context("missing release tag")?;
+    crate::release_tooling::version::validate(version)?;
+    let assets = release["assets"]
+        .as_array()
+        .context("missing release assets")?;
+    let expected = release_archives(version);
+    let archives = assets
+        .iter()
+        .filter_map(|a| a["name"].as_str())
+        .filter(|name| {
+            [".zip", ".deb", ".AppImage", ".dmg"]
+                .iter()
+                .any(|suffix| name.ends_with(suffix))
+        });
+    ensure!(
+        archives.count() == expected.len(),
+        "unexpected published package set"
+    );
+    for (archive, target) in expected {
+        let digest = assets
+            .iter()
+            .find(|a| a["name"] == archive)
+            .and_then(|a| a["digest"].as_str())
+            .and_then(|d| d.strip_prefix("sha256:"))
+            .filter(|d| d.len() == 64 && d.bytes().all(|b| b.is_ascii_hexdigit()))
+            .with_context(|| format!("missing SHA-256 for {archive}"))?;
+        let cdx = json_file(&directory.join(format!("{archive}.sbom.cdx.json")))?;
+        verify_identity(&cdx, version, revision, target, digest)
+            .with_context(|| format!("verify {archive}"))?;
+    }
     Ok(())
 }
 
@@ -651,7 +735,15 @@ fn source(root: &Path, options: Options) -> Result<()> {
 }
 
 pub fn run(mut args: impl Iterator<Item = String>) -> Result<()> {
-    let command = args.next().context("use sbom source, release or verify")?;
+    let usage = "use sbom source, release, verify or verify-rescan";
+    let command = args.next().context(usage)?;
+    if command == "verify-rescan" {
+        let usage = "use sbom verify-rescan DIRECTORY TAG_COMMIT";
+        let directory = args.next().context(usage)?;
+        let revision = args.next().context(usage)?;
+        ensure!(args.next().is_none(), usage);
+        return verify_rescan(Path::new(&directory), &revision);
+    }
     let options = Options::parse(args)?;
     let root = crate::release_tooling::root();
     match command.as_str() {
@@ -687,26 +779,18 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<()> {
                 "every archive needs exactly one matching SBOM set"
             );
             if options.require_release_evidence {
-                let expected = [
-                    (".zip", "x86_64-pc-windows-msvc"),
-                    (".zip", "aarch64-pc-windows-msvc"),
-                    (".deb", "x86_64-unknown-linux-gnu"),
-                    (".AppImage", "x86_64-unknown-linux-gnu"),
-                    (".dmg", "aarch64-apple-darwin"),
-                ];
+                let expected = release_archives(&crate::release_tooling::version::read(root)?);
                 ensure!(
                     sets.len() == expected.len()
-                        && expected.iter().all(|(suffix, target)| sets
+                        && expected.iter().all(|(archive, target)| sets
                             .iter()
-                            .filter(|(name, actual)| name.ends_with(suffix) && actual == target)
-                            .count()
-                            == 1),
+                            .any(|(name, actual)| name == archive && actual == target)),
                     "release requires all five platform SBOMs"
                 );
             }
             println!("Verified {} release SBOM sets", sets.len());
             Ok(())
         }
-        _ => bail!("use sbom source, release or verify"),
+        _ => bail!(usage),
     }
 }
