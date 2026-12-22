@@ -777,21 +777,22 @@ mod tests {
             assert_eq!(unsafe { libc::chown(c_path.as_ptr(), 1, !0) }, 0);
             path
         } else {
-            // macOS exposes /tmp as a symlink. Exercise the foreign owner
-            // check on the directory itself, leaving symlink rejection intact.
-            fs::canonicalize("/tmp").unwrap()
+            // /tmp is sticky and may also be a symlink. Either check would
+            // reject it before we ever checked ownership. Only read /usr.
+            fs::canonicalize("/usr").unwrap()
         };
         assert_ne!(fs::metadata(&foreign).unwrap().uid(), current_user());
         let before = fs::metadata(&foreign).unwrap().permissions().mode();
         std::env::set_var("LIMO_CAD_SESSION_DIR", &foreign);
-        assert_eq!(
-            validate_root().unwrap_err().kind(),
-            ErrorKind::PermissionDenied
-        );
-        assert_eq!(
-            create_dir_all(&foreign).unwrap_err().kind(),
-            ErrorKind::PermissionDenied
-        );
+        let assert_foreign = |err: io::Error| {
+            assert_eq!(err.kind(), ErrorKind::PermissionDenied);
+            assert!(err.to_string().contains("owned by another user"), "{err}");
+        };
+        assert_foreign(validate_root().unwrap_err());
+        // Exercise creation only on the disposable directory we chowned.
+        if current_user() == 0 {
+            assert_foreign(create_dir_all(&foreign).unwrap_err());
+        }
         assert_eq!(fs::metadata(&foreign).unwrap().permissions().mode(), before);
     }
 
