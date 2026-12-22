@@ -34,11 +34,10 @@ The atlas tests weight and timing with a rigid sprite. The GLB preserves the ear
 
 ## Reproduce the archived media studies
 
-From the repository root, run the Python 3 standard-library script followed by the Node.js exporter. The Node exporter takes the absolute path to an installed Chromium browser. It runs in an isolated temporary profile.
+From the repository root, give the exporter an installed Chromium browser and a new output directory. It uses the checked-in sprite and sound cues. Node.js connects to a temporary browser profile over private pipes. The Rust exporter checks the atlas, file types, sizes and image dimensions before writing the seven review files. Existing directories are refused.
 
 ~~~powershell
-python assets/annie/tools/make-game-assets.py
-node assets/annie/tools/export-media.mjs 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+cargo xtask annie-media 'C:/Program Files/Google/Chrome/Application/chrome.exe' target/annie-media-review
 ~~~
 
 The native screen-travel interaction remains a separate [workbench prototype](../../docs/agentic/annie-concepts/v2/workbench-preview.html). It previews the box exercise using the approved sprite.
