@@ -26,6 +26,26 @@ pub(super) fn retry_dimension_focus(world: &mut World) {
     }
 }
 
+pub(super) fn dimension_field(world: &World, generation: u64) -> Option<Entity> {
+    let p = world.get_resource::<Panel>()?;
+    if p.dimension_generation != Some(generation) {
+        return None;
+    }
+    p.field
+}
+
+pub(super) fn matches_trial(
+    world: &World,
+    editor: &Editor,
+    field: Entity,
+    trial: &dimension::Trial,
+) -> bool {
+    editor.interaction.dimension.as_ref() == Some(&trial.draft)
+        && world
+            .get::<bevy::text::EditableText>(field)
+            .is_some_and(|b| !b.is_composing() && b.value().to_string() == trial.draft)
+}
+
 pub(super) fn dimension_value_edited(world: &World, generation: u64) -> bool {
     world
         .get_resource::<Panel>()
@@ -221,10 +241,12 @@ pub(super) fn group(command: &EditorCommand) -> &'static str {
         EditorCommand::Interaction(
             InteractionCommand::Dimension
             | InteractionCommand::EditDimension(_)
+            | InteractionCommand::FollowDimension { .. }
             | InteractionCommand::DeleteDimension
             | InteractionCommand::DimensionReference
             | InteractionCommand::RepositionDimension
             | InteractionCommand::DimensionText(_)
+            | InteractionCommand::TryDimension
             | InteractionCommand::ApplyDimension
             | InteractionCommand::CancelDimension,
         ) => "sketch/dimension",
@@ -606,17 +628,119 @@ pub(super) fn synchronize(
                         .to_3d([position.x, position.y]),
                 )?
                 .unwrap_or([canvas.width as f32 * 0.5, canvas.height as f32 * 0.5]);
-                (
-                    (canvas.x as f32 + pixel[0] + 10.).clamp(
-                        canvas.x as f32 + 4.,
-                        ((canvas.x + canvas.width) as f32 - 204.).max(canvas.x as f32 + 4.),
-                    ),
-                    (canvas.y as f32 + pixel[1] - 14.).clamp(
-                        canvas.y as f32 + 4.,
-                        (canvas.y + canvas.height) as f32 - 32.,
-                    ),
-                )
+                let x = canvas.x as f32;
+                let y = canvas.y as f32;
+                let bottom = y + canvas.height as f32 - navigation_reserve(canvas.height as f32);
+                let right = x + canvas.width as f32;
+                let start = x + pixel[0];
+                let anchor = y + pixel[1];
+                // Keep the selected number in sight. Allow the menu to open
+                // in either direction without moving the focused input.
+                let left = if start + 250. < right {
+                    start + 34.
+                } else {
+                    start - 238.
+                };
+                let left = left.clamp(x + 8., (right - 212.).max(x + 8.));
+                let min = y + 31.;
+                let max = (bottom - 36.).max(min);
+                let mut top = (anchor - 14.).clamp(min, max);
+                let extra = if editor.interaction.links.follow.is_some() {
+                    30.
+                } else {
+                    0.
+                };
+                if editor.interaction.dimension_id.is_some()
+                    && bottom - top < 138. + extra
+                    && top - y < 136. + extra
+                {
+                    top = if anchor < (bottom + y) * 0.5 {
+                        min
+                    } else {
+                        max
+                    };
+                }
+                // Keep the comparison at the edge, including when an upright
+                // dimension has room below it. Pick a side before typing so
+                // the focused field never jumps on a solve.
+                let left = if editor.interaction.dimension_id.is_some()
+                    && !editor.interaction.dimension_reference
+                    && !editor.interaction.dimension_tool
+                    && right - x >= 460.
+                {
+                    if start + 250. < right {
+                        right - 212.
+                    } else {
+                        x + 12.
+                    }
+                } else {
+                    left
+                };
+                (left, top)
             };
+            if editor.interaction.dimension_id.is_some() {
+                let mut bounds = rect(left - 4., top - 26., 204., 58.);
+                bounds.border = UiRect::all(px(1.));
+                bounds.border_radius = BorderRadius::all(px(6.));
+                panel.widgets.panel(
+                    world,
+                    camera,
+                    "dimension-frame",
+                    bounds,
+                    theme.panel.with_alpha(1.),
+                    40,
+                );
+                // Read the live buffer without publishing partial expressions
+                // or moving focus. An earlier editor may still own the widget.
+                let pending = panel
+                    .field
+                    .filter(|_| {
+                        panel.dimension_generation == Some(editor.form_serial)
+                            && !editor.interaction.dimension_reference
+                    })
+                    .and_then(|field| {
+                        let buffer = world.get::<bevy::text::EditableText>(field)?;
+                        if buffer.is_composing() {
+                            return None;
+                        }
+                        let edited = world.get::<fields::ValueEdited>(field).is_some_and(|e| e.0);
+                        if edited {
+                            editor
+                                .interaction
+                                .links
+                                .pending(&buffer.value().to_string())
+                        } else if editor.interaction.dimension_edited {
+                            editor
+                                .interaction
+                                .links
+                                .pending(editor.interaction.dimension.as_deref()?)
+                        } else {
+                            None
+                        }
+                    });
+                let rule = editor.interaction.trial.as_ref().and_then(|t| {
+                    let SizeReading::Spans {
+                        link: Some(link), ..
+                    } = t.reading
+                    else {
+                        return None;
+                    };
+                    matches_trial(world, editor, panel.field?, t).then(|| link.label())
+                });
+                let role = rule
+                    .as_deref()
+                    .or(pending.as_deref())
+                    .unwrap_or(&editor.interaction.links.role);
+                panel.widgets.text(
+                    world,
+                    camera,
+                    "dimension-role",
+                    rect(left + 3., top - 22., 194., 19.),
+                    role,
+                    12.,
+                    41,
+                );
+            }
             let mut control = InterfaceControl::button("sketch/dimension", "Dimension value");
             control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
             control.field = Field::Text {
@@ -687,25 +811,171 @@ pub(super) fn synchronize(
                     None,
                     41,
                 )?;
+                if !editor.interaction.dimension_actions
+                    && !editor.interaction.dimension_reference
+                    && !editor.interaction.dimension_tool
+                {
+                    let bottom = (canvas.y + canvas.height) as f32
+                        - navigation_reserve(canvas.height as f32);
+                    let trial = editor
+                        .interaction
+                        .trial
+                        .as_ref()
+                        .filter(|trial| matches_trial(world, editor, field, trial));
+                    let h = if trial.is_some() { 81. } else { 36. };
+                    let trial_y = if top + 36. + h <= bottom {
+                        top + 34.
+                    } else {
+                        (top - 28. - h).max(canvas.y as f32 + 1.)
+                    };
+                    if trial_y >= top + 32. || trial_y + h <= top - 26. {
+                        let mut bounds = rect(left - 4., trial_y, 204., h);
+                        bounds.border_radius = BorderRadius::all(px(6.));
+                        panel.widgets.panel(
+                            world,
+                            camera,
+                            "dimension-try-frame",
+                            bounds,
+                            theme.panel.with_alpha(1.),
+                            40,
+                        );
+                        let mut control = InterfaceControl::button("sketch/dimension", "Try size");
+                        if let Some(checked) = trial {
+                            control.label = format!(
+                                "Try size · Sketch only · mm · {}",
+                                checked.lines.join(" · ")
+                            );
+                            for (i, line) in checked.lines.iter().enumerate() {
+                                panel.widgets.text(
+                                    world,
+                                    camera,
+                                    if i == 0 { "trial-width" } else { "trial-depth" },
+                                    rect(left + 6., trial_y + 35. + 20. * i as f32, 188., 20.),
+                                    line,
+                                    13.,
+                                    41,
+                                );
+                            }
+                        }
+                        let mut action = rect(left, trial_y + 4., 78., 28.);
+                        action.border = UiRect::all(px(1.));
+                        action.border_radius = BorderRadius::all(px(5.));
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            &format!("try-size-{}", editor.form_serial),
+                            control,
+                            Some("Try size"),
+                            NativeCommand::Sketch(EditorCommand::Interaction(
+                                InteractionCommand::TryDimension,
+                            )),
+                            action,
+                            None,
+                            41,
+                        )?;
+                        panel.widgets.text(
+                            world,
+                            camera,
+                            "trial-only",
+                            rect(left + 83., trial_y + 9., 82., 20.),
+                            "Sketch · mm",
+                            12.,
+                            41,
+                        );
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            "trial-size-help",
+                            InterfaceControl::button(
+                                "sketch/dimension",
+                                "Help trying a sketch size",
+                            ),
+                            Some("?"),
+                            crate::session_bridge::native_interface::controller::files::edit_help(
+                                match trial.map(|t| t.reading) {
+                                    Some(SizeReading::Slot(_)) => "pin_layouts",
+                                    Some(SizeReading::Circles { .. }) => "sketch_two_circles",
+                                    _ => "sketch_try_size",
+                                },
+                            ),
+                            rect(left + 165., trial_y + 4., 28., 28.),
+                            None,
+                            41,
+                        )?;
+                    }
+                }
                 if editor.interaction.dimension_actions {
+                    let bottom = (canvas.y + canvas.height) as f32
+                        - navigation_reserve(canvas.height as f32);
+                    let follow = editor.interaction.links.follow.as_ref().filter(|_| {
+                        !editor.interaction.dimension_edited
+                            && !world.get::<fields::ValueEdited>(field).is_some_and(|v| v.0)
+                            && world
+                                .get::<bevy::text::EditableText>(field)
+                                .is_some_and(|b| !b.is_composing())
+                    });
+                    let menu_h = if follow.is_some() { 128. } else { 98. };
+                    let menu_top = if top + menu_h + 40. <= bottom {
+                        top + 36.
+                    } else {
+                        (top - menu_h - 32.).max(canvas.y as f32 + 2.)
+                    };
                     panel.widgets.panel(
                         world,
                         camera,
                         "dim-menu",
-                        rect(left, top + 32., 220., 100.),
+                        rect(left - 4., menu_top, 204., menu_h),
                         theme.header.with_alpha(1.),
                         42,
                     );
+                    panel.widgets.button(
+                        world,
+                        camera,
+                        "dimension-mode-help",
+                        InterfaceControl::button(
+                            "sketch/dimension",
+                            "What controls this dimension?",
+                        ),
+                        Some("?"),
+                        crate::session_bridge::native_interface::controller::files::edit_help(
+                            "sketch_dimension_role",
+                        ),
+                        rect(left + 164., menu_top + 4., 32., 28.),
+                        None,
+                        43,
+                    )?;
+                    if let Some((target, name)) = follow {
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            &format!("follow-dimension-{}-{}", editor.form_serial, target.0),
+                            InterfaceControl::button("sketch/dimension", format!("Follow {name}")),
+                            None,
+                            NativeCommand::Sketch(EditorCommand::Interaction(
+                                InteractionCommand::FollowDimension {
+                                    serial: editor.form_serial,
+                                    id: *target,
+                                },
+                            )),
+                            rect(left, menu_top + 94., 196., 28.),
+                            None,
+                            43,
+                        )?;
+                    }
                     for (index, (label, command)) in [
-                        ("Delete Dimension", InteractionCommand::DeleteDimension),
                         (
-                            "Toggle Driving / Reference",
+                            if editor.interaction.dimension_reference {
+                                "Make driving"
+                            } else {
+                                "Make reference"
+                            },
                             InteractionCommand::DimensionReference,
                         ),
                         (
                             "Reposition Dimension",
                             InteractionCommand::RepositionDimension,
                         ),
+                        ("Delete Dimension", InteractionCommand::DeleteDimension),
                     ]
                     .into_iter()
                     .enumerate()
@@ -717,7 +987,12 @@ pub(super) fn synchronize(
                             InterfaceControl::button("sketch/dimension", label),
                             None,
                             NativeCommand::Sketch(EditorCommand::Interaction(command)),
-                            rect(left + 4., top + 36. + index as f32 * 30., 212., 28.),
+                            rect(
+                                left,
+                                menu_top + 4. + index as f32 * 30.,
+                                if index == 0 { 158. } else { 196. },
+                                28.,
+                            ),
                             None,
                             43,
                         )?;

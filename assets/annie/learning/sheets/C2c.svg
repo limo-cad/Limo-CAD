@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C2c · What can we shave off?</title>
+<desc>Keep a pin steady while taking material away. Which edit meets all three rules? Try a second order with a different pin.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="white">C2c</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700" textLength="216" lengthAdjust="spacingAndGlyphs">ANNIE’S WORKSHOP   /   REDESIGN</text>
+<text x="513" y="47" font-size="12" font-weight="700" textLength="60" lengthAdjust="spacingAndGlyphs">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="33" font-weight="700" textLength="391" lengthAdjust="spacingAndGlyphs">What can we shave off?</text>
+<text x="37" y="124" font-size="16" textLength="529" lengthAdjust="spacingAndGlyphs">Help a friend lighten a pin guide. Point to a strip you could take away.</text>
+<text x="37" y="148" font-size="15" textLength="507" lengthAdjust="spacingAndGlyphs">Start with FitCoupon. The pin is 6 mm across. Can you keep it steady?</text>
+<rect x="36" y="167" width="540" height="60" rx="6" fill="#E4F2EF"/>
+<g font-size="13" fill="#075E56" font-weight="700">
+<text x="49" y="188">TOTAL GAP</text><text x="239" y="188">THICKNESS</text><text x="429" y="188">BOTH SOLID MASSES</text>
+</g>
+<g font-size="16">
+<text x="49" y="211">0.2 to 0.4 mm</text><text x="239" y="211">at least 7.8 mm</text><text x="429" y="211">at most 4.80 g</text>
+</g>
+<g font-weight="700" font-size="16">
+<text x="158" y="261" text-anchor="middle">LargerBore / Wider hole</text>
+<text x="453" y="261" text-anchor="middle">SlimPlate / Thinner plate</text>
+</g>
+<g stroke="#182F3D" stroke-width="1.6" fill="#DFE8EE">
+<path d="M45 299H118V357H45ZM199 299H272V357H199ZM340 311H425V357H340ZM482 311H567V357H482Z"/>
+<path d="M118 299H130V357H118ZM187 299H199V357H187ZM340 299H425V311H340ZM482 299H567V311H482Z" fill="#F8D5AC" stroke="#A54618" stroke-dasharray="3 2"/>
+<path d="M137 280H180V375H137ZM432 280H475V375H432Z" fill="#FFF"/>
+</g>
+<g font-size="14" font-weight="700">
+<text x="149" y="333">pin</text><text x="444" y="333">pin</text>
+</g>
+<g font-size="14">
+<text x="69" y="398">6.6 mm hole, 8 mm thick</text>
+<text x="355" y="398">6.3 mm hole, 7.8 mm thick</text>
+<text x="46" y="425" fill="#8E3F1A" textLength="512" lengthAdjust="spacingAndGlyphs">Side cuts, gaps exaggerated. The dashed strips show what comes off.</text>
+</g>
+<path d="M36 443H576" stroke="#98ACB1"/>
+<text x="37" y="463" font-size="13" fill="#047464" font-weight="700">1   BEFORE YOU CHECK</text>
+<text x="37" y="484" font-size="15">Pick one cut, both or neither. Which rule might it break?</text>
+<path d="M37 510H574M37 730H574" stroke="#182F3D" fill="none"/>
+<text x="37" y="534" font-size="13" fill="#047464" font-weight="700">2   CHECK EACH GUIDE</text>
+<g font-size="14">
+<text x="37" y="554">Total gap = hole diameter minus pin diameter.</text>
+<text x="37" y="572">Compare mass. Use both ABS densities below. Circle any miss.</text>
+</g>
+<rect x="36" y="581" width="540" height="23" fill="#E4F2EF"/>
+<g font-weight="700" font-size="12">
+<text x="44" y="597">Guide</text>
+<text x="151" y="597">Gap (mm)</text>
+<text x="242" y="597">Thick (mm)</text>
+<text x="336" y="597" font-size="11">g at 1060 kg/m</text><text x="430" y="593" font-size="9">3</text>
+<text x="457" y="597" font-size="11">g at 1040 kg/m</text><text x="551" y="593" font-size="9">3</text>
+</g>
+<path d="M36 630H576M36 656H576M138 581V656M228 581V656M325 581V656M445 581V656" stroke="#738B94" stroke-width="0.8" fill="none"/>
+<g font-size="14" font-weight="700">
+<text x="44" y="622">LargerBore</text><text x="44" y="648">SlimPlate</text>
+</g>
+<text x="37" y="678" font-size="13" fill="#047464" font-weight="700">3   ANOTHER ORDER</text>
+<text x="37" y="701" font-size="15" textLength="514" lengthAdjust="spacingAndGlyphs">A new pin is 6.3 mm across. The same rules apply. Would you switch?</text>
+<text x="37" y="758" font-size="12" font-weight="700" textLength="491" lengthAdjust="spacingAndGlyphs">A drawing gives nominal sizes. How could a real pin prove you wrong?</text>
+</g>
+</svg>

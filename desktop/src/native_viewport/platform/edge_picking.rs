@@ -80,6 +80,11 @@ pub(super) fn pick_edges(
         };
         for (occurrence, transform) in placements {
             for edge in body.edges.iter().filter(|edge| {
+                // A cylindrical seam can project onto its own rim. Exclude
+                // it before ranking distances, keeping normal face occlusion.
+                if purpose == NativePickPurpose::CircularRim {
+                    return edge.circle.is_some_and(|c| c.closed);
+                }
                 vertices
                     || centers
                     || purpose == NativePickPurpose::Edge

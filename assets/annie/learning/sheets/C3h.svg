@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3h · Where does zero go?</title>
+<desc>Two top views and their side views. In A the stock starts one millimeter left and two below the plate. In B the stock extends two millimeters on every side. Move the matching paper tile over either outline.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#152e3e">
+<rect x="35" y="26" width="45" height="26" fill="#152e3e"/>
+<text x="44" y="44" font-size="15" font-weight="700" fill="white">C3h</text>
+<g font-size="12" font-weight="700" fill="#046A60">
+<text x="92" y="44">ANNIE’S WORKSHOP   /   REFERENCE POINTS</text>
+<text x="514" y="44">LIMO CAD</text>
+</g>
+<text x="34" y="88" font-family="Corbel, sans-serif" font-size="31" font-weight="700">Where does zero go?</text>
+<text x="35" y="113" font-size="15">Keep the part still. Can you move zero?</text>
+<g font-size="13" font-weight="700" fill="#046A60">
+<text x="43" y="149">A   /   MATCH THE CORNERS</text>
+<text x="329" y="149">B   /   MATCH THE CENTERS</text>
+</g>
+<g stroke="#174050" stroke-width="1.4">
+<path d="M43 170h238v168H43Z M329 170h238v168H329Z" fill="#fae4bd"/>
+<path d="M50 184h210v140H50Z M343 184h210v140H343Z" fill="#d9efed"/>
+<path d="M43 394h238v84H43Z M329 394h238v82.6H329Z" fill="#fae4bd"/>
+<path d="M50 408h210v56H50Z M343 408h210v54.6H343Z" fill="#d9efed"/>
+<path d="M448 170v32M448 227v49M448 300v38M329 254h238M448 394v82.6M329 435.3h238" stroke-dasharray="5 4" fill="none" stroke="#558583"/>
+</g>
+<g fill="#a63717"><circle cx="43" cy="338" r="4.3"/><circle cx="43" cy="394" r="4.3"/></g>
+<g font-size="13">
+<text x="155" text-anchor="middle" y="247" font-weight="700">PART   30 × 20</text>
+<text x="155" text-anchor="middle" y="267">1 left   ·   3 right</text>
+<text x="448" text-anchor="middle" y="220" font-weight="700">PART   30 × 20</text>
+<text x="448" text-anchor="middle" y="293">2 extra on every side</text>
+<text x="43" y="361">Top view   ·   Start at the dot.</text>
+<text x="329" y="361">Top view   ·   Trace both middles.</text>
+<text x="43" y="499">Side view   ·   Part height 8 mm</text>
+<text x="329" y="499">Side view   ·   Part height 7.8 mm</text>
+</g>
+<g font-size="14">
+<text x="35" y="531">Stock is the outer box. The inner box fits the part.</text>
+<text x="35" y="551">A   Touch both lower left corners. Check their heights.</text>
+<text x="35" y="571">B   Find both centers. Do you need two dots?</text>
+</g>
+<path d="M35 592H577" stroke="#99b6bb"/>
+<g transform="translate(43 617)">
+<rect width="210" height="140" fill="#e4f4f0" stroke="#164758" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="105" text-anchor="middle" y="56" font-weight="700" font-size="13">MOVABLE PART   /   TOP</text>
+<text x="105" text-anchor="middle" y="79" font-size="13">Cover the part.</text>
+<text x="105" text-anchor="middle" y="100" font-size="13">Slide it. Try again.</text>
+</g>
+<g font-size="14">
+<text x="281" y="624" font-size="13" font-weight="700" fill="#046A60">CHANGE THE ORDER</text>
+<text x="281" y="649">On B, slide the tile left.</text>
+<text x="281" y="669">Leave 1 mm left and 3 right.</text>
+<text x="281" y="689">Mark each middle again.</text>
+<text x="281" y="719">CAD   StockTrial + CenterTrial</text>
+<text x="281" y="739">Enlarged. Labels in mm.</text>
+<text x="281" y="757" font-size="12">An adult cuts the tile. Or trace it.</text>
+</g>
+</g></svg>

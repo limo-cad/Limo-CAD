@@ -225,6 +225,28 @@ impl ViewControls {
 }
 
 #[test]
+fn correction_advice_depends_on_an_actual_problem_and_a_viable_proposal() {
+    let mut report = json!({"issues":[],"proposal_fits":true,"proposed_translations":[{}]});
+    assert_eq!(panel::correction_advice(&report), None);
+    report["issues"] = json!([{"code":"excluded_instances"}]);
+    assert_eq!(panel::correction_advice(&report), None);
+    report["proposal_fits"] = json!(false);
+    report["issues"] = json!([{"code":"empty_layout"}]);
+    assert_eq!(panel::correction_advice(&report), None);
+    report["proposal_fits"] = json!(true);
+    report["issues"] = json!([{"code":"outside_bed"}]);
+    assert!(panel::correction_advice(&report)
+        .unwrap()
+        .contains("stay aligned"));
+    report["proposed_translations"] = json!([]);
+    assert_eq!(panel::correction_advice(&report), None);
+    report["proposal_fits"] = json!(false);
+    assert!(panel::correction_advice(&report)
+        .unwrap()
+        .contains("different bed"));
+}
+
+#[test]
 fn browser_names_activate_saved_views_by_pointer_and_keyboard_without_opening_the_editor() {
     crate::session_bridge::tests::with_isolated_session_test(|| {
         let fixture = Fixture::new();
@@ -1531,6 +1553,7 @@ fn view() -> NamedViewConfigurationDto {
         },
         visible_body_ids: vec![7],
         part_offsets: vec![],
+        copy_selections: Vec::new(),
         occurrence_offsets: vec![ViewOccurrenceOffsetDto {
             occurrence_id: limo_cad_sketch::OccurrenceId(42),
             translation: [10., 20., 30.],

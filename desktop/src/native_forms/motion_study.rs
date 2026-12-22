@@ -105,6 +105,15 @@ impl Driver {
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             keyframes.sort_by(|a, b| a.time_seconds.total_cmp(&b.time_seconds));
+            if let Some(pair) = keyframes
+                .windows(2)
+                .find(|pair| pair[0].time_seconds == pair[1].time_seconds)
+            {
+                return Err(format!(
+                    "Two keys at {} s. Change one time or remove a key.",
+                    pair[0].time_seconds
+                ));
+            }
             MotionDriverLawDto::Keyframes { keyframes }
         };
         Ok(result)

@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Concentric to bring their centers together without making their sizes equal.
 
 4. The circles share a center and retain radii 3 and 6 mm, forming a uniform clearance ring.
+
+Try this if you get stuck
+Matching centers leave size free. Measure both radii before judging the ring thickness.
+
+Try a change
+If only the inner radius grows by 1 mm, how much radial clearance remains?
+
+Compare your reasoning
+The inner radius becomes 4 mm. The radial gap is 6 − 4 = 2 mm. The difference in diameters is twice that.

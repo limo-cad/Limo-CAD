@@ -1,0 +1,11 @@
+{
+  "trips": [
+    { "name": "ScanA", "rates": [10,20,30,60] },
+    { "name": "ScanD", "rates": [20,30,40,60] }
+  ],
+  "choice": "{name} · Which rate will show the shortest bar?",
+  "seen": "{name} · {hz} Hz · Lowest setting ≈ {low} mm",
+  "early": "0.50 s",
+  "late": "0.60 s",
+  "missing": "Open the copy to check its drive in Motion."
+}

@@ -33,6 +33,7 @@ pub(crate) enum View {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     View(View),
+    SimulationControls,
     Paths,
     Simulate,
     Cancel,
@@ -153,6 +154,7 @@ struct State {
     dirty: bool,
     view: View,
     paths: bool,
+    show_simulation_controls: bool,
     error: String,
     applied: Option<Applied>,
     widgets: Widgets,
@@ -244,6 +246,9 @@ pub(super) fn execute(world: &mut World, command: &Command) -> Result<Value, Str
         .ok_or("Open the CAM workspace")?;
     match command {
         Command::View(view) => state.view = *view,
+        Command::SimulationControls => {
+            state.show_simulation_controls = !state.show_simulation_controls;
+        }
         Command::Paths => state.paths = !state.paths,
         Command::Simulate => {
             if state.setup.is_none() {
@@ -1030,6 +1035,7 @@ pub(super) fn synchronize(
             {
                 state.view = View::Stock;
                 state.paths = true;
+                state.show_simulation_controls = false;
                 state.settings = settings::Settings::default();
             }
             state.key = Some(key.clone());
@@ -1136,6 +1142,10 @@ pub(super) fn synchronize(
             }
         }
         let available = state.setup.is_some();
+        if !available && (cam::creating_setup(world) || cam::creating_tool(world)) {
+            // No simulation is possible yet. Leave the part visible.
+            return Ok(());
+        }
         let pending = state.pending.is_some();
         let x = (side + 12.).max(270.);
         let available_width = (width - x - 156.).max(100.);
@@ -1148,6 +1158,23 @@ pub(super) fn synchronize(
             .is_some();
         let playing = state.player.as_ref().is_some_and(|p| p.playing);
         let edit_dirty = cam::editing_dirty(world) || picking_active;
+        // Keep the origin and stock visible while setting up a blank.
+        // A running job, diagnostic or populated setup keeps its controls.
+        let simple_setup = (matches!(
+            state.key.as_ref().and_then(|k| k.selection),
+            Some(cam::Selection::Setup(_))
+        ) || cam::creating_tool(world))
+            && state
+                .setup
+                .and_then(|id| state.document.as_ref()?.setup(id))
+                .is_some_and(|s| s.operations.is_empty())
+            && !pending
+            && !simulated
+            && state.error.is_empty()
+            && state.warning.is_none()
+            && !state.simulation_requested
+            && state.nc_input.is_none();
+        let compact = simple_setup && !state.show_simulation_controls;
         let controls = [
             (
                 "Model",
@@ -1166,6 +1193,16 @@ pub(super) fn synchronize(
                 Command::View(View::Compare),
                 state.view == View::Compare,
                 !available,
+            ),
+            (
+                if compact {
+                    "Simulation…"
+                } else {
+                    "Hide controls"
+                },
+                Command::SimulationControls,
+                false,
+                false,
             ),
             ("Show toolpaths", Command::Paths, state.paths, !available),
             (
@@ -1220,7 +1257,21 @@ pub(super) fn synchronize(
                 !simulated,
             ),
         ];
-        let count = if simulated { controls.len() } else { 7 };
+        let count = if compact {
+            4
+        } else if simple_setup {
+            8
+        } else if simulated {
+            controls.len() - 1
+        } else {
+            7
+        };
+        let controls = controls
+            .into_iter()
+            .filter(|(_, command, _, _)| {
+                simple_setup || !matches!(command, Command::SimulationControls)
+            })
+            .take(count);
         {
             let fill = crate::native_viewport::ui::theme(world)
                 .panel
@@ -1232,16 +1283,21 @@ pub(super) fn synchronize(
                     x - 8.,
                     122.,
                     cell_width * columns as f32 + 12.,
-                    count.div_ceil(columns) as f32 * 32. + if simulated { 108. } else { 82. },
+                    count.div_ceil(columns) as f32 * 32.
+                        + if compact {
+                            10.
+                        } else if simulated {
+                            108.
+                        } else {
+                            82.
+                        },
                 ),
                 fill,
                 6.,
                 44,
             )
         };
-        for (i, (label, command, selected, disabled)) in
-            controls.into_iter().take(count).enumerate()
-        {
+        for (i, (label, command, selected, disabled)) in controls.enumerate() {
             let mut control = InterfaceControl::button("cam/view", label);
             control.disabled = disabled || picking_active;
             control.selected = Some(selected);
@@ -1261,6 +1317,9 @@ pub(super) fn synchronize(
                 None,
                 45,
             )?;
+        }
+        if compact {
+            return Ok(());
         }
         let mut settings_control = InterfaceControl::button("cam/view", "Simulation settings");
         settings_control.disabled = state.setup.is_none() || edit_dirty;

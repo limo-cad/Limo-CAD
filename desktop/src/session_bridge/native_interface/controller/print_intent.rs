@@ -7,6 +7,9 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 mod heights;
 mod modifiers;
 mod panel;
+pub(super) use heights::Band;
+pub(crate) use heights::{trial_check, BandChange};
+pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
 mod tests;
 
@@ -37,6 +40,7 @@ pub(crate) enum Command {
     Copy,
     Close,
     Scroll(i32),
+    Jump(usize),
     Info,
     Modifier(modifiers::Command),
     Height(heights::Command),
@@ -70,6 +74,7 @@ struct State {
     errors: std::collections::BTreeMap<&'static str, (String, String)>,
     error: Option<String>,
     scroll: usize,
+    zone_hint: Option<String>,
     widgets: chrome::Widgets,
 }
 impl State {
@@ -135,6 +140,29 @@ impl State {
             Some(revision)
         };
     }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum PreviewTarget {
+    Project,
+    Part(u64),
+}
+
+pub(crate) fn preview_target(world: &World) -> Option<PreviewTarget> {
+    let state = world.get_resource::<State>()?;
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    if !state.visible
+        || (state.height_scope && state.height_editor.profile)
+        || state.owner.as_ref() != Some(&rendered.owner)
+        || state.loaded_revision != Some(rendered.revision)
+    {
+        return None;
+    }
+    Some(if state.project {
+        PreviewTarget::Project
+    } else {
+        PreviewTarget::Part(state.body)
+    })
 }
 
 pub(crate) fn active(world: &World) -> bool {
@@ -236,6 +264,9 @@ pub(crate) fn open(
         .generation
         .checked_add(1)
         .ok_or("Print settings generation exhausted")?;
+    state.preset.clear();
+    state.preset_name.clear();
+    state.copy_from.clear();
     state.target = "portable".into();
     state.scroll = 0;
     Ok(json!({"opened":true,"body_id":body,"all_occurrences":true}))
@@ -253,6 +284,98 @@ fn field_key(field: Field) -> &'static str {
         _ => "",
     }
 }
+fn inherit(state: &mut State) {
+    // Keep placement, dimensions and their separate validation errors.
+    state.draft = PrintSettingsDto::default();
+    for field in [
+        Field::Walls,
+        Field::Density,
+        Field::Pattern,
+        Field::Top,
+        Field::Bottom,
+    ] {
+        state.errors.remove(field_key(field));
+    }
+    state.preset.clear();
+}
+
+fn baseline(state: &State) -> Option<Value> {
+    use limo_cad_core::{
+        resolve_print_setting_layers, resolve_print_settings, PrintSettingSourceDto,
+        ProcessProfileStatusDto,
+    };
+    state.loaded_revision?;
+    let document = state.document.as_ref()?;
+    if state.modifier_scope || (state.height_scope && !state.height_editor.profile) {
+        return modifiers::base(state).cloned();
+    }
+    if state.height_scope {
+        return None;
+    }
+    let (settings, sources) = if state.project {
+        let profile = document
+            .selected_process
+            .as_ref()
+            .filter(|p| p.status == ProcessProfileStatusDto::Resolved);
+        resolve_print_setting_layers(profile.map(|p| (&p.defaults, PrintSettingSourceDto::Profile)))
+    } else {
+        resolve_print_settings(document, &PrintSettingsDto::default())
+    };
+    Some(json!({"settings":settings, "sources":sources}))
+}
+// The engine resolved profile → project → part before any local overrides.
+// Leave missing settings unknown. In particular, zero is a real count.
+fn compare(state: &State, field: Field, part: &Value) -> Option<String> {
+    let name = match field {
+        Field::Walls => "Walls",
+        Field::Density => "Infill (%)",
+        Field::Pattern => "Pattern",
+        Field::Top => "Top layers",
+        Field::Bottom => "Bottom layers",
+        _ => return None,
+    };
+    let key = field_key(field);
+    if state.errors.contains_key(key) {
+        return Some(format!("{name} · Invalid"));
+    }
+    if state.modifier_scope && !modifiers::enabled(state)? {
+        return Some(format!("{name} · Zone off"));
+    }
+    let origin = match part["sources"][key].as_str() {
+        Some("part") => "part",
+        Some("project_default") => "project",
+        Some("profile") => "profile",
+        _ => {
+            return Some(if settings_text(&state.draft, field).is_empty() {
+                format!("{name} · Inherit (unknown)")
+            } else {
+                format!("{name} · Base unknown")
+            })
+        }
+    };
+    let before = &part["settings"][key];
+    let value = before
+        .as_str()
+        .map(str::to_owned)
+        .unwrap_or_else(|| before.to_string());
+    let requested = &json!(state.draft)[key];
+    let effect = if requested.is_null() {
+        "follows"
+    } else if requested == before {
+        "matches"
+    } else if field == Field::Pattern {
+        "differs from"
+    } else if requested.as_f64()? > before.as_f64()? {
+        "above"
+    } else {
+        "below"
+    };
+    if value.len() > 12 {
+        return Some(format!("{name} · {effect} {origin}"));
+    }
+    Some(format!("{name} · {effect} {origin} ({value})"))
+}
+
 fn settings_text(settings: &PrintSettingsDto, field: Field) -> String {
     serde_json::to_value(settings)
         .ok()
@@ -328,7 +451,18 @@ fn body_choices(world: &World, state: &State) -> Vec<ChoiceOption> {
 }
 fn choices(world: &World, state: &State, field: Field) -> Option<Vec<ChoiceOption>> {
     Some(match field {
-        Field::Body | Field::CopyFrom => body_choices(world, state),
+        Field::Body => body_choices(world, state),
+        Field::CopyFrom => {
+            let mut sources = body_choices(world, state);
+            sources.retain(|p| p.value != state.body.to_string());
+            let hint = if sources.is_empty() {
+                "No other part to copy"
+            } else {
+                "Choose another part"
+            };
+            sources.insert(0, option("", hint));
+            sources
+        }
         Field::Scope => vec![
             option("part", "Selected part · all occurrences"),
             option("project", "Project defaults"),
@@ -517,6 +651,10 @@ pub(crate) fn reduce(
     let mut state = world.resource_mut::<State>();
     match command {
         Command::Info => return Ok(json!({"read_only":true})),
+        Command::Jump(row) => {
+            state.scroll = *row;
+            return Ok(json!({"handled":true}));
+        }
         Command::Scroll(delta) => {
             state.scroll = state.scroll.saturating_add_signed(*delta as isize);
             return Ok(json!({"handled":true}));
@@ -531,6 +669,9 @@ pub(crate) fn reduce(
             return Ok(json!({"closed":true}));
         }
         Command::Discard => {
+            state.preset.clear();
+            state.preset_name.clear();
+            state.copy_from.clear();
             state.draft = state.current(state.document.as_ref().ok_or("Wait for print settings")?);
             state.original = state.draft.clone();
             let document = state.document.take().unwrap();
@@ -548,6 +689,13 @@ pub(crate) fn reduce(
     }
     if state.loaded_revision != Some(receipt.revision) || state.document.is_none() {
         return Err("Wait for current print settings to load".into());
+    }
+    if matches!(command, Command::Inherit) {
+        if state.height_scope {
+            heights::inherit_speeds(&mut state)?;
+        }
+        inherit(&mut state);
+        return Ok(json!({"handled":true,"draft":true}));
     }
     if let Command::Height(height_command) = command {
         match height_command {
@@ -570,21 +718,12 @@ pub(crate) fn reduce(
 
         return modifiers::create(world, engine);
     }
-    if let Some(error) = state
-        .errors
-        .values()
-        .next()
-        .filter(|_| !matches!(command, Command::Inherit))
-    {
+    if let Some(error) = state.errors.values().next() {
         return Err(error.1.clone());
     }
     let (operation, mut args) = match command {
         Command::Apply | Command::Inherit => {
-            let settings = if matches!(command, Command::Inherit) {
-                PrintSettingsDto::default()
-            } else {
-                state.draft.clone()
-            };
+            let settings = state.draft.clone();
             if state.height_scope {
                 heights::write(&state, command)?
             } else if state.modifier_scope {
@@ -593,7 +732,7 @@ pub(crate) fn reduce(
                 let mut document = state.document.clone().unwrap();
                 document.defaults = settings;
                 ("print_intent_set_document", json!({"document":document}))
-            } else if matches!(command, Command::Inherit) {
+            } else if settings == PrintSettingsDto::default() {
                 ("print_intent_reset_part", json!({"body_id":state.body}))
             } else {
                 (
@@ -631,10 +770,24 @@ pub(crate) fn reduce(
                 .copy_from
                 .parse::<u64>()
                 .map_err(|_| "Choose a source part to copy")?;
-            (
-                "print_intent_copy_part",
-                json!({"source_body_id":source,"target_body_ids":[state.body]}),
-            )
+            if state.body == source {
+                return Err("Choose another part to copy".into());
+            }
+            // Only copy explicit requests. Local zones are geometry in
+            // the source part’s frame and are transferred separately.
+            state.draft = state
+                .document
+                .as_ref()
+                .unwrap()
+                .parts
+                .iter()
+                .find(|part| part.body_id.0 == source)
+                .map(|part| part.settings.clone())
+                .unwrap_or_default();
+            state.preset.clear();
+            state.preset_name.clear();
+            state.scroll = 0;
+            return Ok(json!({"handled":true, "draft":true, "source_body_id":source}));
         }
         Command::Height(_) => heights::write(&state, command)?,
         Command::Modifier(command) => {
@@ -734,10 +887,7 @@ pub(crate) fn reduce(
             }
             if matches!(
                 operation,
-                "print_intent_set_part"
-                    | "print_intent_reset_part"
-                    | "print_intent_copy_part"
-                    | "print_intent_set_document"
+                "print_intent_set_part" | "print_intent_reset_part" | "print_intent_set_document"
             ) {
                 if let Some(mut state) = world.get_resource_mut::<State>() {
                     state.document = None;
@@ -804,17 +954,51 @@ pub(super) fn synchronize(
     let can_paint = state.visible
         && !named_views::presentation_locked(world)
         && native_viewport::interface_view(world).2.mode != native_viewport::ViewportMode::Sketch;
+    let revision = services
+        .bridge
+        .native_document_receipt(&services.engine, owner)?
+        .revision;
+    let current = state.loaded_revision == Some(revision)
+        && state.document.is_some()
+        && world
+            .get_resource::<NativeRenderedDocument>()
+            .is_some_and(|d| d.owner == *owner && d.revision == revision);
+    if state.loaded_revision != Some(revision) {
+        state.loaded_revision = None;
+    }
+    state.zone_hint =
+        (can_paint && current && state.modifier_scope && state.modifier_draft.is_some()).then(
+            || {
+                if let Some((_, error)) = state.errors.values().next() {
+                    if error.contains("Modifier dimensions") {
+                        "Use a size above 0 and up to 1,000,000 mm.".into()
+                    } else if error.contains("count") {
+                        "Use a whole count from 0 to 1000.".into()
+                    } else if error.contains("infill") {
+                        "Use 0 to 100% infill, or leave blank.".into()
+                    } else {
+                        "Fix the marked field or choose Discard.".into()
+                    }
+                } else if state.error.is_some() {
+                    "Settings changed. Discard to reload.".into()
+                } else {
+                    modifiers::zone_geometry::read(world, &state)
+                        .map(Reading::caption)
+                        .unwrap_or_else(|| "Check the model and zone dimensions.".into())
+                }
+            },
+        );
     let result = if can_paint {
-        modifiers::synchronize_overlay(world, &mut state, owner)?;
+        if current {
+            modifiers::synchronize_overlay(world, &mut state, owner)?;
+        } else {
+            modifiers::restore_overlay(world, &mut state)?;
+        }
         panel::paint(world, camera, &mut state, width, height)
     } else {
         modifiers::restore_overlay(world, &mut state)
     };
     state.widgets.finish(world);
-    let revision = services
-        .bridge
-        .native_document_receipt(&services.engine, owner)?
-        .revision;
     let reload = can_paint && state.loaded_revision != Some(revision) && !worker::busy(world);
     let generation = state.generation;
     let target = state.target.clone();
@@ -896,7 +1080,177 @@ pub(super) fn synchronize(
     Ok(())
 }
 
+pub(super) fn band_question(world: &World, owner: &DocumentContext, revision: u64) -> Option<Band> {
+    let state = current_print(world, owner, revision)?;
+    heights::question(state)
+}
+
+pub(super) fn zone_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Reading> {
+    let state = current_print(world, owner, revision)?;
+    modifiers::zone_geometry::read(world, state)
+}
+
+fn current_print<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a State> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref() != Some(owner)
+        || state.loaded_revision != Some(revision)
+        || !world
+            .get_resource::<NativeRenderedDocument>()
+            .is_some_and(|d| d.owner == *owner && d.revision == revision)
+    {
+        return None;
+    }
+    Some(state)
+}
+
+// A draft may move without advancing the saved document revision.
+// This comparison stays local and is never included in the prompt.
+pub(super) fn zone_focus(world: &World) -> Option<String> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    if state.height_scope && !state.height_editor.profile {
+        return heights::focus(state);
+    }
+    let zone = modifiers::zone_geometry::value(state)?;
+    serde_json::to_string(&(zone, state.dirty(), state.generation)).ok()
+}
+
+// Called alongside zone_question, after checking the document and revision.
+pub(super) fn walls(world: &World) -> Option<(u32, Option<u64>)> {
+    let state = world.get_resource::<State>()?;
+    let requested = state.draft.wall_count?;
+    let part = modifiers::base(state)?;
+    Some((requested, part["settings"]["wall_count"].as_u64()))
+}
+
+pub(super) fn answer_width(width: f32, side: f32) -> f32 {
+    (width * 0.26).clamp(220., 276.).min(width - side)
+}
+
+pub(super) fn zone_width(width: f32) -> f32 {
+    (width * 0.36).clamp(300., 366.)
+}
+
+pub(super) fn workshop_repair(world: &World) -> Option<String> {
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    if let Some(edit) = feature::edit_question(world, &rendered.owner, rendered.revision) {
+        let n = measure::gate_number;
+        let line = match edit.band? {
+            BandChange::Review => "Check the layout and all copies.".into(),
+            BandChange::Top {
+                start, end, top, ..
+            }
+            | BandChange::Inside { start, end, top } => {
+                format!("Saved {}–{} mm · Trial top {} mm", n(start), n(end), n(top))
+            }
+        };
+        return Some(format!("Open tab · Trial only\n{line}"));
+    }
+    workshop_band(world)
+}
+
+pub(super) fn workshop_band(world: &World) -> Option<String> {
+    let rendered = world.get_resource::<NativeRenderedDocument>()?;
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || !state.height_scope
+        || state.height_editor.profile
+        || state.owner.as_ref() != Some(&rendered.owner)
+        || state.loaded_revision != Some(rendered.revision)
+    {
+        return None;
+    }
+    Some(format!(
+        "Open tab · Body {}\n{}",
+        state.body,
+        heights::guide(state)
+    ))
+}
+
+pub(super) fn workshop_walls(world: &World) -> Option<String> {
+    let d = world.get_resource::<NativeRenderedDocument>()?;
+    let reading = zone_question(world, &d.owner, d.revision)?;
+    let state = world.get_resource::<State>()?;
+    let comparison = compare(state, Field::Walls, modifiers::base(state)?)?;
+    let count = state
+        .draft
+        .wall_count
+        .map_or_else(|| "blank".to_string(), |n| n.to_string());
+    Some(format!(
+        "Open tab · Zone field {count}\n{comparison}\n{}",
+        reading.caption()
+    ))
+}
+
+pub(super) fn workshop_zone(world: &World) -> Option<String> {
+    use limo_cad_core::PrintModifierPrimitiveDto as Shape;
+    let d = world.get_resource::<NativeRenderedDocument>()?;
+    let reading = zone_question(world, &d.owner, d.revision)?;
+    let zone = modifiers::zone_geometry::value(world.get_resource::<State>()?)?;
+    let n = measure::gate_number;
+    let shape = match zone.primitive {
+        Shape::Box { size_mm: [a, b, c] } if a == b && b == c => format!("Cube · {} mm", n(a)),
+        Shape::Box { .. } => "Box".into(),
+        Shape::Cylinder { radius_mm, .. } => format!("Cylinder · R {} mm", n(radius_mm)),
+    };
+    Some(format!("Open tab · {shape}\n{}", reading.caption()))
+}
+
+pub(crate) fn docked(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && !(s.height_scope && s.height_editor.profile))
+}
+
+pub(crate) fn local_zone_active(world: &World) -> bool {
+    world.get_resource::<State>().is_some_and(|s| {
+        s.visible && (s.modifier_scope || (s.height_scope && !s.height_editor.profile))
+    })
+}
+
 pub(crate) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>().filter(|s| s.visible)?;
-    Some(format!("Requested print settings apply to every occurrence of body {}. Blank = Inherit; 0 = explicit. {}",state.body,state.error.as_deref().unwrap_or("")))
+    let scope = if state.project {
+        "Project defaults for inherited values.".to_owned()
+    } else if state.modifier_scope {
+        let count = native_viewport::interface_visible_occurrences(world, state.body).len();
+        format!(
+            "Local zone on every copy of body {}. {count} visible. {} {}",
+            state.body,
+            state.zone_hint.as_deref().unwrap_or("Choose a zone."),
+            modifiers::handoff(state),
+        )
+    } else if state.height_scope {
+        if state.loaded_revision.is_none() {
+            "Loading print layout.".into()
+        } else {
+            format!("Body {}. {}", state.body, heights::guide(state))
+        }
+    } else {
+        format!("Part settings apply to every copy of body {}.", state.body)
+    };
+    let parent = baseline(state);
+    let comparison = [
+        Field::Walls,
+        Field::Density,
+        Field::Pattern,
+        Field::Top,
+        Field::Bottom,
+    ]
+    .into_iter()
+    .filter_map(|f| compare(state, f, parent.as_ref()?))
+    .collect::<Vec<_>>()
+    .join(". ");
+    Some(format!(
+        "{scope} {comparison} Blank inherits. Zero is explicit. {}",
+        state.error.as_deref().unwrap_or("")
+    ))
 }

@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Collinear to align both direction and lateral position.
 
 4. Both segments lie on the same straight carrier. Their gap remains; Collinear does not join endpoints.
+
+Try this if you get stuck
+A visible gap is possible on one straight carrier. Check endpoints before expecting a closed outline.
+
+Try a change
+Which relation would close the gap without changing direction?
+
+Compare your reasoning
+Make the two nearest endpoints coincident. Collinear already keeps the segments on one straight line.

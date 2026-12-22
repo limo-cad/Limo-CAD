@@ -32,7 +32,8 @@ fn overflowing_tabs_keep_navigation_clear_of_mcp_and_neighboring_controls() {
     let fixture = Fixture::new();
     let (mut app, services, handle) = panel(&fixture);
     let world = app.world_mut();
-    for _ in 1..6 {
+    // Flexible tabs can fit six documents at the widest test size.
+    for _ in 1..8 {
         execute(
             world,
             &handle,
@@ -63,7 +64,14 @@ fn overflowing_tabs_keep_navigation_clear_of_mcp_and_neighboring_controls() {
                 .map(|(_, (id, _))| bounds(world, *id).1)
                 .reduce(f32::max)
                 .unwrap();
-            for key in ["help", "mcp", "previous-tab", "next-tab", "scripts"] {
+            for key in [
+                "annie-toggle",
+                "help",
+                "mcp",
+                "previous-tab",
+                "next-tab",
+                "scripts",
+            ] {
                 if last && key == "next-tab" {
                     continue;
                 }
@@ -77,6 +85,61 @@ fn overflowing_tabs_keep_navigation_clear_of_mcp_and_neighboring_controls() {
             }
             assert_eq!(right, width);
         }
+    }
+}
+
+#[test]
+fn file_menu_targets_survive_reflow_without_rebinding_commands() {
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let (mut app, services, _) = panel(&fixture);
+    let world = app.world_mut();
+    world.resource_mut::<Files>().menu = true;
+    let mut original = Vec::new();
+    for (w, h, split) in [
+        (1360., 860., false),
+        (1360. / 1.5, 860. / 1.5, true),
+        (1360. / 1.75, 860. / 1.75, true),
+        (1024. / 1.75, 720. / 1.75, true),
+        (1360., 860., false),
+    ] {
+        synchronize(world, &services, &fixture.owner(), w, h).unwrap();
+        let mut boxes = Vec::new();
+        let mut items = Vec::new();
+        for i in 0..FileMenuLayout::COUNT {
+            let id = entity(world, &format!("file-item-{i}"));
+            let node = world.get::<Node>(id).unwrap();
+            let (Val::Px(x), Val::Px(y), Val::Px(width), Val::Px(height)) =
+                (node.left, node.top, node.width, node.height)
+            else {
+                panic!("Expected absolute file command")
+            };
+            assert!(x >= 0. && y >= 28. && x + width <= w && y + height <= h && height >= 24.);
+            assert_eq!(x > 7., split && i >= FileMenuLayout::BREAK);
+            for &(l, t, r, b) in &boxes {
+                assert!(x >= r || x + width <= l || y >= b || y + height <= t);
+            }
+            boxes.push((x, y, x + width, y + height));
+            items.push((
+                id,
+                world.get::<NativeCommandBinding>(id).unwrap().generation,
+            ));
+        }
+        if original.is_empty() {
+            original = items;
+        } else {
+            assert_eq!(original, items);
+        }
+        let footer = world
+            .resource::<Widgets>()
+            .chrome
+            .entity("file-footer")
+            .unwrap();
+        let node = world.get::<Node>(footer).unwrap();
+        let (Val::Px(y), Val::Px(height)) = (node.top, node.height) else {
+            panic!("Expected footer bounds")
+        };
+        assert!(boxes.iter().all(|&(_, _, _, b)| b <= y) && y + height <= h);
     }
 }
 
@@ -96,10 +159,10 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
         "new",
         "file-item-0",
         "file-item-4",
-        "file-item-13",
-        "file-item-14",
         "file-item-15",
+        "file-item-16",
         "file-item-17",
+        "file-item-19",
     ]
     .into_iter()
     .map(|key| {
@@ -132,10 +195,10 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
             ("new", "topbar.newDesign"),
             ("file-item-0", "file.open"),
             ("file-item-4", "file.rename"),
-            ("file-item-13", "file.exportDrawingDxf"),
-            ("file-item-14", "file.exportDrawingSvg"),
-            ("file-item-15", "file.exportDrawingPdf"),
-            ("file-item-17", "topbar.settings"),
+            ("file-item-15", "file.exportDrawingDxf"),
+            ("file-item-16", "file.exportDrawingSvg"),
+            ("file-item-17", "file.exportDrawingPdf"),
+            ("file-item-19", "topbar.settings"),
             ("file-backdrop", "file.closeMenu"),
         ] {
             assert_eq!(
@@ -162,7 +225,7 @@ fn file_chrome_translates_by_key_without_rebinding_actions_or_translating_docume
             .unwrap();
         assert_eq!(
             world.get::<Text>(footer).unwrap().0,
-            dictionary::translate(locale, "file.zipHint")
+            dictionary::translate(locale, "file.copyHint")
         );
     }
     assert_eq!(

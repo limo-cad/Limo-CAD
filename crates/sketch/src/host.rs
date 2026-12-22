@@ -149,6 +149,9 @@ pub fn handle_read_only(manager: &SketchManager, method: &str, payload: &str) ->
         _ => {}
     }
     Some(match method {
+        "sketch_projection_slide" => with_payload(payload, |[id, quarter]: [u32; 2]| {
+            manager.projection_slide(id, quarter)
+        }),
         "sketch_projection_preview" => {
             with_payload(payload, |source| manager.projection_preview(source))
         }
@@ -271,6 +274,9 @@ pub fn handle_read_only(manager: &SketchManager, method: &str, payload: &str) ->
                 manager.preview_creation_point(r)
             })
         }
+        "preview_dimension_edit" => with_payload(payload, |r: crate::dto::EditDimensionRequest| {
+            manager.preview_dimension_edit(r)
+        }),
         "preview_dimension" => with_payload(payload, |r: crate::dto::DimensionPreviewRequest| {
             manager.preview_dimension(r)
         }),

@@ -5,6 +5,60 @@ use limo_cad_sketch::DrawingDocumentDto;
 use model::{Draft, Selection};
 mod model;
 mod panel;
+mod paper;
+pub(crate) use paper::{number as paper_number, pair as paper_size, Review as PaperCheck};
+
+pub(crate) fn edits_view(world: &World, cmd: &Command) -> bool {
+    match cmd {
+        Command::Edit(Selection::View(_), _) => true,
+        Command::Fields(_) | Command::Apply | Command::Reset => world
+            .get_resource::<Editor>()
+            .and_then(|e| e.draft.as_ref())
+            .is_some_and(|d| matches!(d.selection, Selection::View(_))),
+        _ => false,
+    }
+}
+
+/// The renderer gets a temporary sheet. Export and history continue to read
+/// the applied document until the single guarded Apply swap operation.
+pub(super) fn preview_order(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+    sheet: &mut std::borrow::Cow<'_, limo_cad_sketch::DrawingSheetDto>,
+) -> Result<(), String> {
+    let Some(editor) = world.get_resource::<Editor>().filter(|e| {
+        e.swapping
+            && e.owner.as_ref() == Some(owner)
+            && e.revision == revision
+            && e.document.active_sheet_id == Some(sheet.id)
+            && !e.draft.as_ref().is_some_and(Draft::dirty)
+            && !drawing_authoring::owns_panel(world)
+    }) else {
+        return Ok(());
+    };
+    if let Some(index) = editor.paper_view {
+        paper::swap(sheet.to_mut(), index)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn on_paper(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<PaperCheck> {
+    let editor = world.get_resource::<Editor>()?;
+    if editor.owner.as_ref() != Some(owner)
+        || editor.revision != revision
+        || workspace(world) != Workspace::Drawing
+        || drawing_authoring::owns_panel(world)
+    {
+        return None;
+    }
+    let index = editor.paper_view?;
+    editor.reading.filter(|r| r.index == index)
+}
 mod tables;
 #[cfg(test)]
 mod tests;
@@ -24,6 +78,14 @@ pub(crate) enum Command {
     Reset,
     AutoLayout,
     Fields(i32),
+    Paper,
+    PaperView(i32),
+    EditPaperView,
+    TryFullSize,
+    SlideView(usize),
+    RestoreSlide,
+    SwapPreview,
+    ApplySwap,
 }
 #[derive(Resource, Default)]
 struct Editor {
@@ -33,6 +95,10 @@ struct Editor {
     draft: Option<Draft>,
     pending_selection: Option<Selection>,
     page: usize,
+    paper_view: Option<usize>,
+    swapping: bool,
+    start_at_scale: bool,
+    reading: Option<PaperCheck>,
     message: String,
     widgets: Widgets,
 }
@@ -161,6 +227,121 @@ pub(crate) fn reduce(
             editor.message.clear();
             return Ok(json!({"changed":true}));
         }
+        if matches!(
+            command,
+            Command::Paper
+                | Command::PaperView(_)
+                | Command::EditPaperView
+                | Command::TryFullSize
+                | Command::SlideView(_)
+                | Command::RestoreSlide
+                | Command::SwapPreview
+        ) {
+            if !super::super::super::is_activation(&action.control.input) {
+                return Err("Activate an On paper control".into());
+            }
+            let sheet = editor
+                .document
+                .sheets
+                .iter()
+                .find(|s| Some(s.id) == editor.document.active_sheet_id)
+                .ok_or("Select a sheet to review")?;
+            if matches!(command, Command::SwapPreview) {
+                if !editor.reading.is_some_and(|r| {
+                    Some(r.index) == editor.paper_view
+                        && r.order.is_some_and(|p| p.offer || p.preview)
+                }) {
+                    return Err("Review the pair on this sheet again".into());
+                }
+                editor.swapping = !editor.swapping;
+                editor.message.clear();
+                return Ok(json!({"updated":true}));
+            }
+            editor.swapping = false;
+            editor.paper_view = match (editor.paper_view, command) {
+                (None, Command::Paper) => Some(
+                    sheet
+                        .views
+                        .iter()
+                        .position(|v| {
+                            editor
+                                .draft
+                                .as_ref()
+                                .is_some_and(|d| d.selection == Selection::View(v.id))
+                        })
+                        .unwrap_or(0),
+                ),
+                (Some(i), Command::SlideView(_) | Command::RestoreSlide) => {
+                    let view = sheet.views.get(i).ok_or("Select a drawing view")?;
+                    let check = editor
+                        .reading
+                        .filter(|r| r.index == i)
+                        .ok_or("Review the current view first")?;
+                    let draft = editor
+                        .draft
+                        .as_mut()
+                        .filter(|d| d.selection == Selection::View(view.id))
+                        .ok_or("Return to the edited view first")?;
+                    if let Command::SlideView(axis) = command {
+                        let position = check
+                            .slides
+                            .get(*axis)
+                            .copied()
+                            .flatten()
+                            .ok_or("No clear slide in that direction")?;
+                        let path = ["/position/0", "/position/1"][*axis];
+                        let field = draft
+                            .fields
+                            .iter()
+                            .position(|f| f.path == path)
+                            .ok_or("Missing view position")?;
+                        let old = draft.fields[field].text.clone();
+                        draft.set(field, position.to_string())?;
+                        draft.previous_position = Some((field, old));
+                    } else {
+                        let (field, text) = draft
+                            .previous_position
+                            .clone()
+                            .ok_or("No slide to restore")?;
+                        draft.set(field, text)?;
+                    }
+                    editor.message.clear();
+                    Some(i)
+                }
+                (Some(i), Command::EditPaperView | Command::TryFullSize) => {
+                    if editor.draft.as_ref().is_some_and(Draft::dirty) {
+                        return Err("Apply or reset the drawing edit first".into());
+                    }
+                    let view = sheet.views.get(i).ok_or("Select a view first")?;
+                    let mut draft = Draft::new(&editor.document, Selection::View(view.id))?;
+                    let preview = matches!(command, Command::TryFullSize);
+                    if preview {
+                        if !editor
+                            .reading
+                            .is_some_and(|r| r.index == i && r.can_try_full_size())
+                        {
+                            return Err("Choose a scaled orthographic view first".into());
+                        }
+                        let field = draft
+                            .fields
+                            .iter()
+                            .position(|f| f.path == "/scale")
+                            .ok_or("Select a view first")?;
+                        draft.set(field, "1".into())?;
+                    }
+                    editor.draft = Some(draft);
+                    editor.start_at_scale = true;
+                    editor.message.clear();
+                    preview.then_some(i)
+                }
+                (Some(i), Command::PaperView(step)) => Some(
+                    i.saturating_add_signed(*step as isize)
+                        .min(sheet.views.len().saturating_sub(1)),
+                ),
+                _ => None,
+            };
+            return Ok(json!({"updated":true}));
+        }
         let dirty = editor.draft.as_ref().is_some_and(Draft::dirty);
         if dirty
             && matches!(
@@ -169,6 +350,7 @@ pub(crate) fn reduce(
                     | Command::ViewChoice
                     | Command::Sheet
                     | Command::AutoLayout
+                    | Command::ApplySwap
                     | Command::Table(_)
                     | Command::TableRow(_)
                     | Command::NewRow(_)
@@ -342,6 +524,29 @@ pub(crate) fn reduce(
                             })
                             .transpose()?;
                     }
+                    Command::ApplySwap => {
+                        let review = editor
+                            .reading
+                            .filter(|r| {
+                                Some(r.index) == editor.paper_view
+                                    && r.order.is_some_and(|p| p.preview && p.offer)
+                                    && editor.swapping
+                            })
+                            .ok_or("Preview the two positions first")?;
+                        let mut next = (*editor.document).clone();
+                        let sheet = next
+                            .sheets
+                            .get_mut(review.sheet - 1)
+                            .filter(|s| Some(s.id) == next.active_sheet_id)
+                            .ok_or("Review the current sheet again")?;
+                        paper::swap(sheet, review.index)?;
+                        model::return_released_sheets_to_draft(&editor.document, &mut next);
+                        next.validate()?;
+                        request = Some((
+                            "drawing_set_document",
+                            serde_json::to_value(next).map_err(|e| e.to_string())?,
+                        ));
+                    }
                     Command::AutoLayout => {
                         let next = model::auto_layout(
                             &editor.document,
@@ -423,8 +628,10 @@ pub(super) fn synchronize(
 ) -> Result<(), String> {
     let mut editor = world.remove_resource::<Editor>().unwrap_or_default();
     editor.widgets.begin();
+    editor.reading = None;
     let result = (|| {
         if !active {
+            editor.paper_view = None;
             if editor
                 .owner
                 .as_ref()
@@ -465,6 +672,8 @@ pub(super) fn synchronize(
                 .filter(|(previous, _)| previous == &receipt)
                 .map(|(_, document)| Arc::clone(document))
                 .unwrap_or_else(|| services.engine.shared_drawing_snapshot());
+            editor.paper_view = None;
+            editor.swapping = false;
             editor.owner = Some(owner.clone());
             editor.revision = receipt.revision;
             let selected = selected
@@ -487,11 +696,28 @@ pub(super) fn synchronize(
             editor.message.clear();
         }
         if drawing_authoring::owns_panel(world) {
+            editor.paper_view = None;
             Ok(())
+        } else if let Some(index) = editor.paper_view {
+            let reading =
+                PaperCheck::read(world, &editor, state, index).ok_or("Select a sheet to review")?;
+            editor.reading = Some(reading);
+            reading.mark(world, camera, state, &mut editor.widgets);
+            if annie::answering_paper(world) {
+                Ok(())
+            } else {
+                paper::paint(world, camera, &mut editor, reading, height, side)
+            }
         } else {
-            panel::paint(world, camera, &mut editor, height, side)
+            panel::paint(world, camera, &mut editor, height, side, state)
         }
     })();
+    if !editor
+        .reading
+        .is_some_and(|r| r.order.is_some_and(|p| p.preview))
+    {
+        editor.swapping = false;
+    }
     editor.widgets.finish(world);
     world.insert_resource(editor);
     result

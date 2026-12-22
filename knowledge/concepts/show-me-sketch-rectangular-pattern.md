@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-repeat
 3. Undo the row, select the original again, and keep count 3. Set second angle 90°, spacing 10 mm and count 2.
 
 4. Apply the two-direction pattern. Six circles occupy x=14,20,26 and y=14,24; no extra original is added.
+
+Try this if you get stuck
+Count positions in each direction before multiplying. The source occupies one position.
+
+Try a change
+If you add one column to the six-circle pattern, how many circles are there?
+
+Compare your reasoning
+Four columns of two make eight circles. Count the original once, in the first column.

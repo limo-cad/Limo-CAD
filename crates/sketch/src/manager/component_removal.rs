@@ -19,6 +19,10 @@ impl SketchManager {
                 .occurrence_offsets
                 .iter()
                 .any(|offset| offset.occurrence_id == id)
+                || view
+                    .copy_selections
+                    .iter()
+                    .any(|order| order.occurrence_ids.contains(&id.0))
             {
                 return Err(SessionError::Solid(format!(
                     "Change or remove saved view '{}' before removing occurrence {}",

@@ -5,6 +5,8 @@
 //! cargo run -p xtask -- install-mcp --clients cursor,vscode --no-build
 //! ```
 
+mod annie_media;
+mod anvil;
 mod build_tools;
 mod deploy_native;
 mod desktop_changes;
@@ -102,6 +104,8 @@ fn run() -> Result<()> {
     let args = local_subject::prepare(&command, args.collect())?.into_iter();
 
     match command.as_str() {
+        "annie" | "anvil" => anvil::run(args),
+        "annie-media" => annie_media::run(args),
         "deploy-native" => deploy_native::run(args),
         "materials" => material_catalog::run(args),
         "printer-profiles" => printer_profiles::run(args),
@@ -159,6 +163,8 @@ Usage:
   cargo run -p xtask -- install-mcp --clients LIST [--no-build] [--binary PATH]
 
 Commands:
+  annie         Annie the Anvil, a second opinion on completed CAD changes.
+  annie-media   Render the archived example into a new directory.
   deploy-native Build first and install one Windows GUI/MCP runtime; --help for options.
   materials     Fetch pinned engineering/filament data into the unified catalog; --fetch, --check.
   printer-profiles Fetch pinned printer geometry into the embedded catalog; --fetch, --check.

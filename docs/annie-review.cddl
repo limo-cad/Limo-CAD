@@ -1,0 +1,21 @@
+; Combine with project-publication.cddl and project-snapshot.cddl.
+annie-review = {
+  format: "limo-cad-annie-review",
+  version: 1,
+  receipt: publication-receipt,
+  finding: annie-finding / null
+}
+annie-finding = {
+  title: tstr .size (1..120),
+  observation: tstr .size (1..480),
+  action: tstr .size (1..480),
+  body_id: (1..18446744073709551615) / null,
+  lesson: tstr .size (1..48) / null
+}
+; annie-review.cbor <=4096 bytes, recursion <=16, no unknown fields or
+; trailing bytes. A null finding represents a quiet inspection.
+; The publishing CLI and desktop share the private live session directory.
+; The live owner and engine revision must match, including on re-export.
+; The renderer checks the in-memory active owner and completed generation.
+; Text is display data. Lesson IDs contain only lowercase letters, digits
+; and hyphens, and are resolved only through the known lesson catalog.

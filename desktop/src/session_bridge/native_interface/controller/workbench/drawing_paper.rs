@@ -106,6 +106,7 @@ pub(super) fn with_projections<T>(
 #[derive(Clone)]
 pub(super) struct AnnotationMark {
     pub id: u64,
+    pub label_index: usize,
     pub part: usize,
     pub center: [f64; 2],
     pub size: [f64; 2],
@@ -120,6 +121,7 @@ pub(super) struct AnnotationMark {
 pub(super) struct RadialDrag {
     pub center: [f64; 2],
     pub paper_radius: f64,
+    pub model_radius: f64,
     pub shoulder: [f64; 2],
 }
 #[derive(Clone, Copy)]
@@ -290,7 +292,7 @@ fn arrow_texture(world: &mut World) -> Handle<Image> {
     handle
 }
 
-fn mark_paper_input(world: &mut World, entity: Entity) {
+pub(super) fn mark_paper_input(world: &mut World, entity: Entity) {
     if world
         .get::<interface_shell::InterfaceCanvasOccluder>(entity)
         .is_none()
@@ -471,7 +473,7 @@ fn place(origin_x: f32, origin_y: f32, scale: f32, x: f32, y: f32) -> (f32, f32)
     (origin_x + x * scale, origin_y + y * scale)
 }
 
-fn view_name_label(
+pub(super) fn view_name_label(
     view: &DrawingViewDto,
     projection: &DrawingProjectionDto,
     size: f64,
@@ -541,7 +543,7 @@ pub(super) fn paper_point(
     ]
 }
 
-fn sheet_size(sheet: &DrawingSheetDto) -> (f32, f32) {
+pub(super) fn sheet_size(sheet: &DrawingSheetDto) -> (f32, f32) {
     let (short, long) = match sheet.format {
         limo_cad_sketch::DrawingSheetFormat::A0 => (841., 1189.),
         limo_cad_sketch::DrawingSheetFormat::A1 => (594., 841.),

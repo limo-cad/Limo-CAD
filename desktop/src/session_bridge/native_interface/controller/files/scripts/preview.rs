@@ -14,7 +14,11 @@ use std::time::{Duration, Instant};
 
 mod annotations;
 mod blend;
+mod block_guide;
 mod card;
+mod coupon_guide;
+mod diagrams;
+mod directory;
 mod feature;
 mod hover;
 mod images;
@@ -24,8 +28,11 @@ mod lesson;
 mod navigation;
 mod panel;
 mod prepared;
+mod routes;
 mod scope;
+mod size_guide;
 mod steps;
+mod workshop;
 #[cfg(test)]
 pub(crate) use feature::paint_hint;
 pub(crate) use feature::paint_workbench_hint;
@@ -50,6 +57,8 @@ pub(crate) enum Action {
     Read(limo_cad_mcp::lessons::Id),
     Index,
     IndexPage(bool),
+    Directory(directory::Choice),
+    Workshop(workshop::Choice),
     Back,
     FullBuild,
     Help,
@@ -70,6 +79,32 @@ pub(crate) enum Action {
     Right,
     Up,
     Down,
+}
+
+impl Action {
+    pub(crate) fn panel_help(page: &'static str) -> Self {
+        Self::Directory(directory::Choice::Guide(page))
+    }
+
+    pub(crate) fn step_help() -> Self {
+        Self::Directory(directory::Choice::Guide("files_step"))
+    }
+
+    pub(crate) fn appearance_help() -> Self {
+        Self::Directory(directory::Choice::Guide("appearance"))
+    }
+
+    pub(crate) fn navigation_help() -> Self {
+        Self::Directory(directory::Choice::Guide("navigate"))
+    }
+
+    pub(crate) fn view_help(print: bool) -> Self {
+        Self::Directory(directory::Choice::Guide(if print {
+            "print_prep"
+        } else {
+            "views"
+        }))
+    }
 }
 
 struct Retained {
@@ -204,6 +239,8 @@ pub(crate) struct State {
     lesson: Option<lesson::Id>,
     scenario: lesson::CutScenario,
     index_open: bool,
+    directory: directory::Directory,
+    workbook: Option<workshop::View>,
     index_page: usize,
     index_focus: Option<lesson::Id>,
     history: navigation::History<lesson::Id, lesson::CutScenario>,
@@ -211,6 +248,7 @@ pub(crate) struct State {
     transition: Option<Retained>,
     focus_owner: Option<DocumentContext>,
     focus_from_menu: Option<&'static str>,
+    menu_opener: Option<(DocumentContext, limo_cad_interface::ControlKey)>,
 }
 pub(in super::super) fn cancel_pointer(world: &mut World) {
     if let Some(mut files) = world.get_resource_mut::<Files>() {
@@ -261,6 +299,8 @@ impl Default for State {
             lesson: None,
             scenario: lesson::CutScenario::default(),
             index_open: false,
+            directory: directory::Directory::default(),
+            workbook: None,
             index_page: 0,
             index_focus: None,
             history: navigation::History::default(),
@@ -268,6 +308,7 @@ impl Default for State {
             transition: None,
             focus_owner: None,
             focus_from_menu: None,
+            menu_opener: None,
         }
     }
 }
@@ -585,13 +626,22 @@ fn open_location(
 ) -> Result<(), String> {
     available(world)?;
     editor::retain_source_error(world);
+    // A guide can replace its entire preview while moving between pages.
+    // Keep the original return key, never a short-lived book or menu item.
+    let preview = &world.resource::<Files>().script.preview;
+    let opener = preview
+        .menu_opener
+        .clone()
+        .or_else(|| handle.guide_opener(!preview.open));
     let navigation::Location::Lesson(location) = destination else {
         let navigation::Location::Index { page, focus } = destination else {
             unreachable!()
         };
         show_index(world, handle, page, focus, history);
         let menu = feature::dismiss_hint_menu(world);
-        world.resource_mut::<Files>().script.preview.focus_from_menu = menu;
+        let preview = &mut world.resource_mut::<Files>().script.preview;
+        preview.focus_from_menu = menu;
+        preview.menu_opener = opener;
         return Ok(());
     };
     let example = catalog::examples()
@@ -632,7 +682,9 @@ fn open_location(
     preview.restore = restoring.then_some(location);
     preview.focus_owner = handle.presented_context();
     let menu = feature::dismiss_hint_menu(world);
-    world.resource_mut::<Files>().script.preview.focus_from_menu = menu;
+    let preview = &mut world.resource_mut::<Files>().script.preview;
+    preview.focus_from_menu = menu;
+    preview.menu_opener = opener;
     Ok(())
 }
 
@@ -708,6 +760,8 @@ fn close(world: &mut World) {
     let images = {
         let preview = &mut world.resource_mut::<Files>().script.preview;
         preview.open = false;
+        preview.workbook = None;
+        preview.directory.frame = None;
         preview.preparation = None;
         preview.project = false;
         preview.render = None;
@@ -717,6 +771,7 @@ fn close(world: &mut World) {
         preview.help = false;
         preview.focus_owner = None;
         preview.focus_from_menu = None;
+        preview.menu_opener = None;
         preview.retained = None;
         preview.transition = None;
         preview.lesson = None;
@@ -739,6 +794,7 @@ fn close(world: &mut World) {
 }
 
 fn close_to_origin(world: &mut World) {
+    world.resource_mut::<Files>().script.preview.directory = directory::Directory::default();
     let previous = world.resource::<Files>().script.preview.return_to;
     close(world);
     if let Some((scripts, editor, library, chapters)) = previous {
@@ -758,6 +814,9 @@ pub(crate) fn command(
     mut action: Action,
     input: &ControlInput,
 ) -> Result<Value, String> {
+    if let Action::Directory(choice) = action {
+        return directory::choose(world, handle, choice, input);
+    }
     if let (Action::HelpBody, ControlInput::Key(key)) = (action, input) {
         feature::scroll_help_key(world, key)?;
         handle.request_redraw();
@@ -792,7 +851,12 @@ pub(crate) fn command(
         open_lesson(world, handle, id, false)?;
     } else if let Action::Lesson(id) | Action::Read(id) = action {
         open_lesson(world, handle, Some(id), matches!(action, Action::Read(_)))?;
+    } else if let Action::Workshop(choice) = action {
+        let result = workshop::choose(world, handle, choice);
+        handle.request_redraw();
+        return result;
     } else if action == Action::Index {
+        world.resource_mut::<Files>().script.preview.directory = directory::Directory::default();
         open_lesson(world, handle, None, true)?;
     } else if action == Action::Back {
         let mut history = world.resource::<Files>().script.preview.history;
@@ -812,7 +876,22 @@ pub(crate) fn command(
     } else if action == Action::Extrude {
         open_extrude(world, handle)?;
     } else if action == Action::Close {
+        workshop::remember_reading(world);
+        // Full build, reload and owner loss must not pull focus back to the ribbon.
+        let opener = world
+            .resource_mut::<Files>()
+            .script
+            .preview
+            .menu_opener
+            .take();
         close_to_origin(world);
+        if let Some((owner, key)) = opener {
+            if let Ok(target) = handle.resolve_retained(key) {
+                if target.context == owner && handle.presented_focus_matches(&owner, None) {
+                    let _ = handle.prepare_activation(&target);
+                }
+            }
+        }
     } else {
         let preview = &mut world.resource_mut::<Files>().script.preview;
         if !preview.open {
@@ -1119,6 +1198,7 @@ fn arm_replay(preview: &mut State, now: Instant) {
 }
 
 pub(super) fn poll(world: &mut World) {
+    workshop::poll(world);
     let files = world.resource::<Files>();
     let preview = &files.script.preview;
     if preview.open

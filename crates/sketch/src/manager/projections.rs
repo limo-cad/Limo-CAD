@@ -130,14 +130,132 @@ impl SketchManager {
         Ok(serde_json::json!({"sources":sources,"supported":"sketch_curves","maximum":512}))
     }
 
+    /// Run the normal point drag on an isolated sketch. A missed target only
+    /// describes this solve, never a global claim about degrees of freedom.
+    pub fn projection_slide(
+        &self,
+        id: u32,
+        quarter: u32,
+    ) -> Result<serde_json::Value, SessionError> {
+        let feature = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
+        let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
+        let unsupported = || {
+            SessionError::InvalidConstraint(
+                "Choose a point linked to a straight edge and a quarter along it".into(),
+            )
+        };
+        let link = session
+            .projection_bindings()
+            .iter()
+            .find(|link| link.id == id)
+            .ok_or_else(unsupported)?;
+        let (_, _, point) = session
+            .projection_uses(link)
+            .next()
+            .filter(|(_, relation, _)| matches!(*relation, "on_edge" | "midpoint"))
+            .ok_or_else(unsupported)?;
+        if !(1..=3).contains(&quarter)
+            || !self.finished.iter().any(|s| {
+                s.feature_id == link.source.feature
+                    && matches!(
+                        s.session.sketch().entity(link.source.entity),
+                        Some(crate::Entity::Line { .. })
+                    )
+            })
+        {
+            return Err(unsupported());
+        }
+        let (a, b) = self
+            .resolve_projection(feature, session.basis(), link)
+            .map_err(SessionError::InvalidConstraint)?
+            .straight_line()
+            .ok_or_else(unsupported)?;
+        let start = session
+            .sketch()
+            .point_position(point)
+            .ok_or(SessionError::NotAPoint(point))?;
+        let goal = a + (b - a) * (f64::from(quarter) / 4.);
+        let mut copy = SketchSession::from_project_state(session.project_state(feature))?;
+        let grid = session.grid_candidate(goal).map(|p| [p.x, p.y]);
+        copy.set_grid_snap(false);
+        let reached = match copy.move_point(MovePointRequest {
+            point_id: point,
+            to_raw: goal,
+            ctrl_held: true,
+            phase: crate::dto::DragPhase::Single,
+        }) {
+            Ok(_) => copy
+                .sketch()
+                .point_position(point)
+                .is_some_and(|p| p.distance(goal) < 1e-7),
+            Err(SessionError::InvalidConstraint(_)) => false,
+            Err(error) => return Err(error),
+        };
+        let others = session
+            .sketch()
+            .entities()
+            .filter(|(id, _)| {
+                *id != point
+                    && session
+                        .sketch()
+                        .point_position(*id)
+                        .zip(copy.sketch().point_position(*id))
+                        .is_some_and(|(before, after)| before.distance(after) > 1e-7)
+            })
+            .count();
+        Ok(
+            serde_json::json!({"quarter":quarter, "target":[goal.x,goal.y],
+            "ends":[goal.distance(a),goal.distance(b)], "reached":reached,
+            "already":start.distance(goal) < 1e-7, "others":others, "grid":grid}),
+        )
+    }
+
     pub fn sketch_projections(&self) -> Result<serde_json::Value, SessionError> {
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let session = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
-        Ok(
-            serde_json::json!({"projections":session.projection_bindings().iter().map(|binding|
-            serde_json::json!({"id":binding.id,"source":binding.source,"error":self.resolve_projection(target,session.basis(),binding).err()})
-        ).collect::<Vec<_>>() }),
-        )
+        let held = session.sketch().fixed_alignments();
+        let projections = session
+            .projection_bindings()
+            .iter()
+            .map(|binding| {
+                let resolved = self.resolve_projection(target, session.basis(), binding);
+                let origin = self
+                    .finished
+                    .iter()
+                    .find(|s| s.feature_id == binding.source.feature);
+                let line = origin
+                    .filter(|s| {
+                        matches!(
+                            s.session.sketch().entity(binding.source.entity),
+                            Some(crate::Entity::Line { .. })
+                        )
+                    })
+                    .and_then(|_| resolved.as_ref().ok()?.straight_line());
+                let mut uses = session.projection_uses(binding);
+                let first = uses.next().map(|(id, relation, entity)| {
+                    let point = session.sketch().point_position(entity);
+                    let position = point.map(|p| [p.x, p.y]);
+                    let ends = point
+                        .zip(line)
+                        .filter(|_| matches!(relation, "on_edge" | "midpoint"))
+                        .map(|(p, (a, b))| [p.distance(a), p.distance(b)])
+                        .filter(|distances| distances.iter().all(|d| d.is_finite()));
+                    let alignment = held.iter()
+                        .find(|(point, _, _)| relation == "on_edge" && *point == entity)
+                        .map(|(_, other, axis)| serde_json::json!({"point":other,"coordinate":axis}));
+                    serde_json::json!({"constraint": id, "relation": relation, "entity": entity,
+                        "position": position, "end_distances_mm": ends, "aligned_with_fixed":alignment})
+                });
+                let count = usize::from(first.is_some()) + uses.count();
+                let sketch = origin.map(|s| s.session.name().chars().take(80).collect::<String>());
+                serde_json::json!({
+                    "id":binding.id, "source":binding.source, "sketch":sketch,
+                    "constrained":count != 0, "constraint_count":count, "first_use":first,
+                    "error":resolved.err()
+                })
+            })
+            .collect::<Vec<_>>();
+        Ok(serde_json::json!({"projections": projections}))
     }
 
     pub fn project_curves(
@@ -211,14 +329,12 @@ impl SketchManager {
         }
         let target = self.active_feature_id.ok_or(SessionError::NoActiveSketch)?;
         let active = self.active.as_ref().ok_or(SessionError::NoActiveSketch)?;
-        if !active
+        let binding = active
             .projection_bindings()
             .iter()
-            .any(|binding| binding.id == id)
-        {
-            return Err(SessionError::Solid("Projection no longer exists".into()));
-        }
-        if active.projection_has_constraints(id) {
+            .find(|binding| binding.id == id)
+            .ok_or_else(|| SessionError::Solid("Projection no longer exists".into()))?;
+        if active.projection_uses(binding).next().is_some() {
             return Err(SessionError::Solid(
                 "Remove constraints using this projection before deleting it".into(),
             ));

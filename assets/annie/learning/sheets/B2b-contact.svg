@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B2b · Where does the push land?</title>
+<desc>The two ledges start at 20 mm from the back. The first ends at 21 mm, the second at 22 mm. Slide the loose strip along the matching scales. A downward arrow marks the middle of its 3 mm depth.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+  <text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B2b</text>
+  <text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   DESIGNING PARTS</text>
+  <text x="576" y="47" text-anchor="end" font-size="12" font-weight="700">LIMO CAD</text>
+  <text x="36" y="96" font-family="Corbel, sans-serif" font-size="31" font-weight="700">Where does the push land?</text>
+  <g font-size="14">
+    <text x="36" y="122">Press down in the middle. What is under the arrow?</text>
+    <text x="36" y="142">Point first. Place the strip on each ledge. Left end at 20.</text>
+  </g>
+  <g transform="translate(36 164)">
+    <text y="14" font-size="15" font-weight="700" fill="#047464">A    /    Seated</text>
+    <path d="M0 32 H112 V110 H168 V137 H0 Z" stroke="#182F3D" fill="#D6EBE6" stroke-width="1.5"/>
+    <path d="M112 110H168" stroke="#047464" stroke-width="4"/>
+    <g fill="none" stroke="#446574" stroke-width="1.2">
+      <path d="M112 137V145M168 110V145M224 137V145M280 137V145M336 137V145"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="53" y="79" font-weight="700">SHELF</text>
+      <text x="112" y="160">20</text><text x="168" y="160">21</text><text x="224" y="160">22</text><text x="280" y="160">23</text><text x="336" y="160">24</text>
+    </g>
+    <text x="0" y="160" font-size="12">DEPTH (mm)</text>
+    <g transform="translate(358 39)" font-size="14">
+      <text font-weight="700">A ledge or air?</text>
+      <text y="23">Follow the arrow.</text><text y="43">Where does the</text><text y="63">shelf end?</text>
+      <text y="95" font-size="12" font-weight="700">STRIP WIDTH   25 mm</text>
+    </g>
+  </g>
+  <path d="M36 343H576" stroke="#9CB2BA"/>
+  <g transform="translate(36 354)">
+    <text y="14" font-size="15" font-weight="700" fill="#047464">B    /    ShortRail</text>
+    <path d="M0 32 H112 V110 H224 V137 H0 Z" stroke="#182F3D" fill="#D6EBE6" stroke-width="1.5"/>
+    <path d="M112 110H224" stroke="#047464" stroke-width="4"/>
+    <g fill="none" stroke="#446574" stroke-width="1.2">
+      <path d="M112 137V145M168 137V145M224 110V145M280 137V145M336 137V145"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="53" y="79" font-weight="700">SHELF</text>
+      <text x="112" y="160">20</text><text x="168" y="160">21</text><text x="224" y="160">22</text><text x="280" y="160">23</text><text x="336" y="160">24</text>
+    </g>
+    <text x="0" y="160" font-size="12">DEPTH (mm)</text>
+    <g transform="translate(358 39)" font-size="14">
+      <text font-weight="700">Same answer?</text>
+      <text y="23">Slide the left end</text><text y="43">to 21. What is</text><text y="63">under the arrow?</text>
+      <text y="95" font-size="12" font-weight="700">STRIP WIDTH   18 mm</text>
+    </g>
+  </g>
+  <g font-size="13">
+    <text x="36" y="547" font-weight="700" fill="#047464">CHECK IT IN CAD    /    Save shelves   ·   Right view   ·   Edit MoveCopy1</text>
+    <text x="36" y="570">Y = −10 starts at 20. Y = −9 starts at 21. Try rebuild before Enter.</text>
+    <text x="36" y="592">At 20, what area touches?    A __________ mm²      B __________ mm²</text>
+    <text x="36" y="614">Draw a push near the end. What could keep the strip in place?</text>
+  </g>
+  <path d="M36 640H576" stroke="#9CB2BA"/>
+  <g transform="translate(37 669)">
+    <rect width="168" height="78" fill="#FAEACF" stroke="#182F3D" stroke-width="1.4" stroke-dasharray="6 3"/>
+    <path d="M84 6V59" stroke="#974721" stroke-width="4"/><path d="M73 53L84 72L95 53Z" fill="#974721"/>
+    <text x="10" y="38" font-size="12" font-weight="700">LEFT</text>
+    <text x="109" y="38" font-size="12" font-weight="700">3 mm</text>
+  </g>
+  <g transform="translate(230 681)" font-size="13">
+    <text font-weight="700">Cut out the dashed strip with an adult.</text>
+    <text y="21">Or span three spaces with two fingers.</text>
+    <text y="42">Only depth is to scale. View enlarged.</text>
+    <text y="63">What would tell you how strong it is?</text>
+  </g>
+</g>
+</svg>

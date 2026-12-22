@@ -16,3 +16,12 @@ related_recipes: show-me-external-thread
 3. Set 10 mm threaded depth with Modeled representation to create real helical geometry.
 
 4. Apply External thread. The remaining shaft length provides an unthreaded shoulder.
+
+Try this if you get stuck
+If the shoulder disappears, compare thread length to the available cylindrical length and check the start end.
+
+Try a change
+How much smooth pin would remain if the threaded length grew by 2 mm?
+
+Compare your reasoning
+A 12 mm threaded length on a 14 mm pin leaves 2 mm smooth in the model. Check whether the shoulder still has room.

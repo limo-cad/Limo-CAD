@@ -16,3 +16,12 @@ related_recipes: show-me-combine
 3. Choose Join and turn Keep tools off so the extension is consumed.
 
 4. Apply Combine. The completed foot reaches X44 and belongs to one solid.
+
+Try this if you get stuck
+If the join fails, inspect whether the tool and target share material or just touch at an edge.
+
+Try a change
+What operation would leave a recess the shape of the added foot instead?
+
+Compare your reasoning
+Subtract the overlapping foot from the bracket. Only their shared volume comes out. Reverse the target and you cut the foot instead.

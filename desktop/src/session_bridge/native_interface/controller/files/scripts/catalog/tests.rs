@@ -32,6 +32,13 @@ fn native_script_catalog_is_shared_and_source_only_including_flagship_recipes() 
     let shared = limo_cad_mcp::script_examples();
     assert_eq!(examples().len(), shared.as_array().unwrap().len());
     assert_eq!(examples()[0].id, "fillet-basics");
+    let guided: Vec<_> = examples()
+        .iter()
+        .skip(1)
+        .take_while(|entry| entry.group() == "Start here")
+        .map(|entry| entry.id.as_str())
+        .collect();
+    assert_eq!(guided, recipes().collect::<Vec<_>>());
     for entry in examples() {
         let loaded = inspect_example(entry).unwrap();
         assert_eq!(loaded.authored(), entry.source);
@@ -142,6 +149,8 @@ fn native_script_catalog_bounded_queue_and_received_catalog_validation() {
             id: format!("test-{index}"),
             name: "Test".into(),
             summary: String::new(),
+            terms: String::new(),
+            operations: String::new(),
             kind: "lesson".into(),
             source: String::new(),
             preview: false,

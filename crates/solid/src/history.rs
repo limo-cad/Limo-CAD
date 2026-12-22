@@ -1593,21 +1593,37 @@ impl SolidDocument {
 
     pub fn prepare_edit_hole(
         &mut self,
-        feature_id: FeatureId,
-        request: HoleRequest,
+        edit: crate::EditHoleRequest,
         catalog: &[ProfileCatalogItemDto],
         active_features: &BTreeSet<FeatureId>,
     ) -> Result<RecomputePlanDto, SolidError> {
         self.ensure_idle()?;
+        let crate::EditHoleRequest {
+            feature_id,
+            hole: request,
+            keep_saved_plane,
+        } = edit;
         validate_hole(&request)?;
-        let basis = support_face_basis(&self.scene, request.body_id, request.face_id)?;
+        let current = support_face_basis(&self.scene, request.body_id, request.face_id)?;
         let mut holes = self.holes.clone();
         let index = holes
             .iter()
             .position(|definition| definition.feature_id == feature_id)
             .ok_or(SolidError::FeatureNotFound(feature_id))?;
-        let name = holes[index].name.clone();
-        holes[index] = hole_definition(feature_id, name, request, basis);
+        let original = &holes[index];
+        let basis = if keep_saved_plane {
+            if (original.body_id, original.face_id) != (request.body_id, request.face_id) {
+                return Err(SolidError::InvalidExtent(
+                    "Choose the current face when changing the hole support".into(),
+                ));
+            }
+            original.face_basis.ok_or_else(|| {
+                SolidError::InvalidExtent("This hole has no saved start plane".into())
+            })?
+        } else {
+            current
+        };
+        holes[index] = hole_definition(feature_id, original.name.clone(), request, basis);
         self.prepare(
             crate::SolidFeatureDefinitions {
                 extrudes: self.extrudes.clone(),

@@ -11,6 +11,9 @@ use limo_cad_core::{BrowserNode, BrowserNodeKind as Kind, Document, UnitSystem};
 use limo_cad_interface::{ControlInput, KeyChord};
 use std::collections::HashSet;
 
+mod locate;
+pub(super) use locate::locate;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum BrowserCommand {
     Select(u64),
@@ -25,6 +28,7 @@ struct Browser {
     revision: u64,
     document: Option<Arc<BrowserDocument>>,
     collapsed: HashSet<u64>,
+    reveal: Option<u64>,
     selected: Option<u64>,
     active_sketch: Option<String>,
     widgets: HashMap<String, (Entity, BrowserCommand, Icon)>,
@@ -198,6 +202,16 @@ pub(crate) fn reduce(
         || matches!(input, ControlInput::Key(key) if key.key == "ContextMenu" || (key.key == "F10" && key.shift));
     let body_context =
         matches!(command, BrowserCommand::Select(_)) && node.kind == Kind::Body && context_gesture;
+    if body_context {
+        let receipt = bridge.native_document_receipt(engine, &action.context)?;
+        return history::body_history(
+            world,
+            engine,
+            bridge,
+            receipt,
+            node.reference_id.ok_or("Missing body id")?,
+        );
+    }
     if node.kind == Kind::NamedView
         && ((matches!(command, BrowserCommand::Edit(_)) && super::super::is_activation(input))
             || (matches!(command, BrowserCommand::Select(_)) && context_gesture))
@@ -239,14 +253,15 @@ pub(crate) fn reduce(
                 let mut state = world.resource_mut::<Browser>();
                 if chord.key == "ArrowLeft" {
                     state.collapsed.insert(id);
-                } else {
-                    state.collapsed.remove(&id);
+                    state.reveal = None;
+                } else if state.collapsed.remove(&id) {
+                    state.reveal = Some(id);
                 }
             }
             return Ok(json!({"node_id":id}));
         }
     }
-    if !super::super::is_activation(input) && !body_context {
+    if !super::super::is_activation(input) {
         return Err("Unsupported browser input".into());
     }
     if matches!(command, BrowserCommand::Edit(_))
@@ -338,19 +353,17 @@ pub(crate) fn reduce(
             } else {
                 NativeCommand::ClearSelection
             };
-            let mut result =
-                bridge.with_native_document_receipt(engine, &action.context, |revision| {
-                    view::apply(engine, world, &action.context, revision, command)
-                })?;
-            if body_context {
-                result["status_message"] = json!("Use Design History for feature actions.");
-            }
-            Ok(result)
+            bridge.with_native_document_receipt(engine, &action.context, |revision| {
+                view::apply(engine, world, &action.context, revision, command)
+            })
         }
         BrowserCommand::Expand(_) => {
             let mut state = world.resource_mut::<Browser>();
-            if !state.collapsed.remove(&id) {
+            if state.collapsed.remove(&id) {
+                state.reveal = Some(id);
+            } else {
                 state.collapsed.insert(id);
+                state.reveal = None;
             }
             Ok(json!({"node_id":id,"expanded":!state.collapsed.contains(&id)}))
         }
@@ -569,6 +582,33 @@ fn text(
         });
         container
     });
+    let value = if let ("document", Val::Px(width)) = (key, bounds.width) {
+        // The measured caption is shorter than the source on subsequent frames.
+        // Invalidate it on resize, scale change or rename before measuring again.
+        let scale = world
+            .get::<bevy::text::TextLayoutInfo>(entity)
+            .map_or(1., |layout| layout.scale_factor);
+        if let Some(cached) = world
+            .get::<DocumentCaption>(entity)
+            .filter(|c| c.source == value && c.width == width && c.scale == scale)
+        {
+            cached.shown.clone()
+        } else if let Some(shown) =
+            interface_shell::shortened_document_title(world, entity, &value, width)
+        {
+            world.entity_mut(entity).insert(DocumentCaption {
+                source: value,
+                width,
+                scale,
+                shown: shown.clone(),
+            });
+            shown
+        } else {
+            value
+        }
+    } else {
+        value
+    };
     if world.get::<Node>(container) != Some(&bounds) {
         world.entity_mut(container).insert(bounds);
     }
@@ -578,6 +618,14 @@ fn text(
     if world.get::<TextColor>(entity) != Some(&TextColor(theme.ink)) {
         world.entity_mut(entity).insert(TextColor(theme.ink));
     }
+}
+
+#[derive(Component)]
+struct DocumentCaption {
+    source: String,
+    width: f32,
+    scale: f32,
+    shown: String,
 }
 
 pub(crate) fn synchronize(
@@ -593,6 +641,7 @@ pub(crate) fn synchronize(
         if state.owner.as_ref() != Some(owner) {
             state.selected = None;
             state.collapsed.clear();
+            state.reveal = None;
             *scroll = 0.;
             state.owner = Some(owner.clone());
             state.document = None;
@@ -611,10 +660,15 @@ pub(crate) fn synchronize(
             }
             let active = services.engine.active_sketch_name();
             if state.active_sketch != active {
-                if active.is_some() {
+                if let Some(name) = active.as_deref() {
                     for folder in &doc.browser {
                         if folder.kind == Kind::SketchesFolder {
                             state.collapsed.remove(&folder.id.0);
+                            state.reveal = folder
+                                .children
+                                .iter()
+                                .find(|n| n.kind == Kind::Sketch && label(n) == name)
+                                .map(|n| n.id.0);
                         }
                     }
                 }
@@ -724,6 +778,25 @@ pub(crate) fn synchronize(
         world
             .entity_mut(units)
             .insert((TextColor(theme.mute), TextLayout::justify(Justify::Center)));
+        // The Help footer can leave the expanded folder in the last
+        // visible row. Reveal its children once, leaving the folder in
+        // view. Later wheel input stays where the user puts it.
+        if let Some(index) = state
+            .reveal
+            .take()
+            .and_then(|id| visible.iter().position(|(_, n)| n.id.0 == id))
+        {
+            let rows = ((height - 62.) / 24.).floor().max(1.) as usize;
+            let depth = visible[index].0;
+            let children = visible[index + 1..]
+                .iter()
+                .take(rows - 1)
+                .take_while(|(d, _)| *d > depth)
+                .count();
+            let top = index as f32 * 24.;
+            let minimum = (index + 1 + children).saturating_sub(rows) as f32 * 24.;
+            *scroll = scroll.clamp(minimum, top);
+        }
         *scroll = scroll
             .min((visible.len() as f32 * 24. - (height - 66.)).max(0.))
             .max(0.);

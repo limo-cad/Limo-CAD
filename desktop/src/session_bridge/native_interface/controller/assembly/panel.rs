@@ -49,9 +49,17 @@ impl Paint<'_> {
     }
     pub(super) fn warning(&mut self, key: &str) {
         if let Some(e) = self.widgets.entity(key) {
-            self.world
-                .entity_mut(e)
-                .insert(TextColor(Color::srgb_u8(239, 94, 103)));
+            let light = crate::native_viewport::ui::theme(self.world)
+                .panel
+                .to_srgba()
+                .green
+                > 0.5;
+            let ink = if light {
+                Color::srgb_u8(162, 29, 49)
+            } else {
+                Color::srgb_u8(255, 142, 146)
+            };
+            self.world.entity_mut(e).insert(TextColor(ink));
         }
     }
     pub(super) fn button(
@@ -70,7 +78,10 @@ impl Paint<'_> {
         let mut control = InterfaceControl::button(
             if matches!(command, Command::Study(_)) {
                 "assembly/motion"
-            } else if matches!(command, Command::Inspect(_)) {
+            } else if matches!(
+                command,
+                Command::Inspect(_) | Command::ViewSample { .. } | Command::EndSample
+            ) {
                 "assembly/inspect"
             } else {
                 "assembly/joints"
@@ -138,15 +149,23 @@ impl Paint<'_> {
                 Command::Create(_)
                     | Command::Add(_)
                     | Command::Rename(..)
+                    | Command::Scroll(_)
                     | Command::Remove(_)
+                    | Command::TryTransform(..)
+                    | Command::ResetTransform(..)
+                    | Command::NextCopy(..)
                     | Command::ApplyTransform(..)
                     | Command::Study(_)
+                    | Command::ViewSample { .. }
+                    | Command::EndSample
                     | Command::Motion(
                         motion::Action::Demo | motion::Action::Revert | motion::Action::Save
                     )
                     | Command::Inspect(
                         inspect::Action::Check
+                            | inspect::Action::MeasurePair(_)
                             | inspect::Action::Swept
+                            | inspect::Action::Refine(_)
                             | inspect::Action::CreateContact
                             | inspect::Action::ApplyContact(_)
                     )
@@ -279,7 +298,34 @@ pub(super) fn paint(
         (false, None),
         Field::None,
     )?;
-    p.text("title", "ASSEMBLY", (width - 110., 5., 100., 22.), 10.);
+    p.text("title", "ASSEMBLY", (110., 5., width - 184., 22.), 10.);
+    let (label, page) = match state.tab {
+        Tab::Structure => ("Assembly structure help", "assembly_workspace"),
+        Tab::Motion if a.motion_studies.is_empty() => ("Assembly motion help", "assembly_motion"),
+        Tab::Motion => ("Motion study help", "assembly_study"),
+        Tab::Inspect if state.studies.review.is_some() => ("Sweep preview help", "assembly_study"),
+        Tab::Inspect => ("Interference and clearance help", "assembly_inspect"),
+    };
+    let surface = match state.tab {
+        Tab::Structure => "assembly/joints",
+        Tab::Motion => "assembly/motion",
+        Tab::Inspect => "assembly/inspect",
+    };
+    let mut help = InterfaceControl::button(surface, label);
+    help.disabled = worker::busy(p.world);
+    p.widgets.button(
+        p.world,
+        p.camera,
+        "assembly-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::panel_help(page),
+        )),
+        chrome::rect(p.x + width - 68., p.top + 3., 64., 26.),
+        Some(Icon::Book),
+        35,
+    )?;
     for (i, (tab, label)) in [
         (Tab::Structure, "Structure"),
         (Tab::Motion, "Motion"),
@@ -308,6 +354,11 @@ pub(super) fn paint(
     }
     #[cfg(feature = "experimental-ui-widgets")]
     p.widgets.tab_group(p.world, &["tab-0", "tab-1", "tab-2"]);
+    // Compact Ask here leaves room for the title and tabs. Keep the
+    // current inspection page and never layer scroll buttons over the tabs.
+    if height < 90. {
+        return Ok(());
+    }
     p.top += 64.;
     p.bottom -= 24.;
     p.scroll = state.scroll;
@@ -315,7 +366,11 @@ pub(super) fn paint(
     if state.tab == Tab::Motion {
         y = studies::panel::paint(&mut p, &mut state.studies, a, width, blocked)?;
     } else if state.tab == Tab::Inspect {
-        y = inspect::panel::paint(&mut p, &mut state.inspect, a, state.units, width, blocked)?;
+        y = if state.studies.review.is_some() {
+            inspect::panel::preview(&mut p, &state.inspect, state.studies.sample_time(), width)?
+        } else {
+            inspect::panel::paint(&mut p, &mut state.inspect, a, state.units, width, blocked)?
+        };
     } else {
         p.button(
             ("components", "Components", Some("COMPONENTS")),
@@ -547,7 +602,7 @@ pub(super) fn paint(
                 }
             }
         }
-        if let Some(draft) = &state.draft {
+        if let Some(draft) = &mut state.draft {
             let o = find(a, draft.occurrence)?;
             let d = a
                 .component_structure
@@ -709,12 +764,37 @@ pub(super) fn paint(
                     } else {
                         &draft.placement
                     };
-                    p.text(
-                        &format!("{tag}-pose-label"),
-                        &title.to_uppercase(),
-                        (8., y, width - 16., 18.),
-                        9.,
-                    );
+                    let error = transform.value(state.units).err();
+                    if error.is_some() {
+                        let key = format!("{tag}-check");
+                        let first = [&transform.translation, &transform.rotation]
+                            .into_iter()
+                            .enumerate()
+                            .find_map(|(group, fields)| {
+                                fields
+                                    .iter()
+                                    .position(|field| field.evaluate(state.units, &[]).is_err())
+                                    .map(|i| (group, i))
+                            });
+                        let message = if let Some((group, i)) = first {
+                            format!(
+                                "Check {} {} · See details below",
+                                ["X", "Y", "Z"][i],
+                                if group == 0 { "distance" } else { "angle" }
+                            )
+                        } else {
+                            "Check the size · See details below".into()
+                        };
+                        p.text(&key, &message, (8., y, width - 16., 18.), 11.);
+                        p.warning(&key);
+                    } else {
+                        p.text(
+                            &format!("{tag}-pose-label"),
+                            &format!("{}   ·   X     Y     Z", title.to_uppercase()),
+                            (8., y, width - 16., 18.),
+                            9.,
+                        );
+                    }
                     y += 22.;
                     let w = (width - 42.) / 3.;
                     for rotation in [false, true] {
@@ -758,44 +838,136 @@ pub(super) fn paint(
                         }
                         y += 32.;
                     }
-                    let error = transform.value(state.units).err();
-                    p.text(&format!("{tag}-xyz"), "X · Y · Z", (28., y, 76., 28.), 8.);
+                    let kind = if definition {
+                        "component origin"
+                    } else {
+                        "placement"
+                    };
+                    let slot = (width - 28.) / 3.;
+                    p.button(
+                        (
+                            &format!("{tag}-try"),
+                            &format!("Who moves? Try {kind}"),
+                            Some("Who moves?"),
+                        ),
+                        Command::TryTransform(id, definition),
+                        (8., y, slot, 28.),
+                        None,
+                        (blocked || error.is_some(), None),
+                        Field::None,
+                    )?;
+                    p.button(
+                        (
+                            &format!("{tag}-restore"),
+                            &format!("Reset {kind}"),
+                            Some("Reset"),
+                        ),
+                        Command::ResetTransform(id, definition),
+                        (14. + slot, y, slot, 28.),
+                        None,
+                        (blocked, None),
+                        Field::None,
+                    )?;
                     p.button(
                         (
                             &format!("{tag}-apply"),
-                            if definition {
-                                "Apply component origin"
-                            } else {
-                                "Apply placement"
-                            },
-                            None,
+                            &format!("Apply {kind}"),
+                            Some("Apply"),
                         ),
                         Command::ApplyTransform(id, definition),
-                        (108., y, width - 116., 28.),
+                        (20. + 2. * slot, y, slot, 28.),
                         None,
                         (blocked || error.is_some(), None),
                         Field::None,
                     )?;
                     y += 34.;
-                    if let Some(error) = error {
+                    if let Some(t) = draft
+                        .trial
+                        .as_mut()
+                        .filter(|t| t.definition == definition && t.reveal)
+                    {
+                        // Only bring the new reading into view once. Scrolling afterwards wins.
+                        let bottom = y + if t.result.is_ok() { 128. } else { 52. };
+                        state.scroll = state.scroll.max(bottom - (p.bottom - p.top));
+                        t.reveal = false;
+                    }
+                    let trial = draft
+                        .trial
+                        .as_ref()
+                        .filter(|t| t.definition == definition)
+                        .map(|t| &t.result);
+                    if let Some(failure) = error
+                        .as_ref()
+                        .or_else(|| trial.and_then(|t| t.as_ref().err()))
+                    {
+                        let key = format!("{tag}-error");
+                        p.text(&key, failure, (8., y, width - 16., 48.), 10.);
+                        p.warning(&key);
+                        y += 52.;
+                    } else if let Some(Ok(change)) = trial {
+                        let row = &change.rows[change.current];
+                        let item = find(a, row.id)?;
+                        let who = if row.same_part { "copy" } else { "other part" };
+                        let visibility = if row.visible { "" } else { " · hidden" };
+                        let summary = format!(
+                            "World axes · {} moved · {} of this part",
+                            change.moved, change.copies
+                        );
+                        let detail = row.reading();
+                        let key = format!("{tag}-move");
+                        p.card(&format!("{key}-card"), y, width, 124.);
                         p.text(
-                            &format!("{tag}-error"),
-                            &error,
-                            (8., y, width - 16., 44.),
+                            &format!("{key}-count"),
+                            &summary,
+                            (16., y + 3., width - 32., 20.),
                             10.,
                         );
-                        y += 46.;
-                    }
-                    p.text(
-                        &format!("{tag}-hint"),
-                        if definition {
-                            "Source parts stay in their authored coordinates."
+                        let name = if item.name.chars().count() > 18 {
+                            format!("{}…", item.name.chars().take(17).collect::<String>())
                         } else {
-                            "Placement is relative to the parent coordinate system."
-                        },
-                        (8., y, width - 16., 40.),
-                        9.,
-                    );
+                            item.name.clone()
+                        };
+                        p.text(
+                            &format!("{key}-name"),
+                            &format!("O{} · {name}{visibility}", row.id),
+                            (16., y + 23., width - 32., 20.),
+                            11.,
+                        );
+                        p.text(
+                            &format!("{key}-delta"),
+                            &detail,
+                            (16., y + 44., width - 32., 36.),
+                            11.,
+                        );
+                        let mark = if row.outline(p.world).is_some() {
+                            "Trial in pink"
+                        } else {
+                            "Trial"
+                        };
+                        let next =
+                            format!("{mark} · Next {}/{}", change.current + 1, change.rows.len());
+                        p.button(
+                            (
+                                &format!("{key}-next"),
+                                &format!(
+                                    "Next copy · {summary} · O{} {who} {}{visibility} · {detail}",
+                                    row.id, item.name
+                                ),
+                                Some(&next),
+                            ),
+                            Command::NextCopy(id, definition),
+                            (16., y + 84., width - 32., 28.),
+                            None,
+                            (blocked || change.rows.len() == 1, None),
+                            Field::None,
+                        )?;
+                        y += 128.;
+                    }
+                    p.text(&format!("{tag}-hint"),
+                        if matches!(trial,Some(Ok(_))){"Trial only. Check for overlap in Inspect after Apply."}
+                        else if definition {"Set the shared origin in the source part. Which copies might move the other way?"}
+                        else {"Place this copy in its parent’s axes. Which parts might follow?"},
+                        (8.,y,width-16.,40.),10.);
                     y += 48.;
                 }
             }
@@ -889,30 +1061,30 @@ pub(super) fn paint(
     p.scroll = 0.;
     p.top = top + height - 24.;
     p.bottom = top + height;
-    for (key, label, command, x, disabled, icon) in [
-        (
-            "up",
-            "Scroll assembly up",
-            Command::Scroll(-160),
-            width - 48.,
-            state.scroll <= 0.,
-            Icon::ArrowLeft,
-        ),
-        (
-            "down",
-            "Scroll assembly down",
-            Command::Scroll(160),
-            width - 24.,
-            state.scroll >= state.max_scroll,
-            Icon::ArrowRight,
-        ),
-    ] {
-        if state.max_scroll > 0. {
+    if state.max_scroll > 0. {
+        for (key, label, caption, step, x, disabled) in [
+            (
+                "up",
+                "Scroll assembly up",
+                "↑ Scroll up",
+                -160,
+                width - 172.,
+                state.scroll <= 0.,
+            ),
+            (
+                "down",
+                "Scroll assembly down",
+                "↓ Scroll down",
+                160,
+                width - 92.,
+                state.scroll >= state.max_scroll,
+            ),
+        ] {
             p.button(
-                (key, label, Some("")),
-                command,
-                (x, 0., 22., 22.),
-                Some(icon),
+                (key, label, Some(caption)),
+                Command::Scroll(step),
+                (x, 0., 78., 22.),
+                None,
                 (disabled, None),
                 Field::None,
             )?;

@@ -1,0 +1,14 @@
+{
+  "thickness": 3.0,
+  "border": 3.0,
+  "fixed": {
+    "name": "Round pair",
+    "observation": "New {depth} mm plate for Ø {pin} pins. Two round openings, Ø {a} and {b}. I moved the spacing from {centres} to {pitch} mm.",
+    "action": "Measure both rims. If the next pins sit farther apart, which dimension will you need to change?"
+  },
+  "slot": {
+    "name": "One slot",
+    "observation": "New {depth} mm plate. One Ø {a} opening and a {b} mm wide slot. Its ends cover both {centres} and {pitch} mm spacing.",
+    "action": "Try a sideways error. What can the longer opening absorb and what still depends on its width?"
+  }
+}
