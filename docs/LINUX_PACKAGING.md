@@ -15,6 +15,12 @@ Winit creates the application window directly on X11 or Wayland. Rendering uses
 wgpu/Vulkan. Desktop portals supply native file and print dialogs; no WebKit runtime is needed.
 Disposable CI uses Mesa lavapipe for correctness, not performance acceptance.
 
+Wayland's client-side title bar uses crossfont. Install the FreeType and
+Fontconfig development packages before building. For the x86-64 Linux target
+the [workspace Cargo configuration](../.cargo/config.toml) links the same
+shared FreeType library used by OCCT. This prevents the bindings from silently
+compiling a second, static copy on the older AppImage build host.
+
 The AppImage is the exception to Ubuntu 26.04 as a build system. An AppImage
 bundles the CAD runtime while using the host graphics/window loaders and C
 library. It runs only where glibc is at least as new as the build system's. It is
@@ -25,6 +31,11 @@ Ubuntu 22.04 and 26.04. The Debian package also bundles the checked OCCT 8.0.1
 runtime in `/usr/lib/limo-cad`. Its executable and OCCT libraries use relative
 loader paths, so the package works without the build SDK and cannot silently
 load an older system OCCT instead. Graphics/window loaders remain host libraries.
+
+The AppImage uses the host's device manager library (`libudev.so.1`, supplied
+by Ubuntu's `libudev1` package). This keeps device discovery on the same update
+cycle as the host's udev service. Install `libudev1` on minimal systems. The
+package audit rejects a bundled copy, including versioned names and symlinks.
 
 Like glibc, the Wayland client libraries come from the host rather than the
 AppImage. The host's Mesa Vulkan and EGL drivers load into the application and

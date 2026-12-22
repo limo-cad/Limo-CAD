@@ -488,6 +488,52 @@ fn sealed_fixture(directory: &Path) -> Evidence {
 }
 
 #[test]
+fn rescan_binds_each_inventory_to_the_tag_platform_and_published_bytes() {
+    let dir = tempfile::tempdir().unwrap();
+    let revision = "a".repeat(40);
+    let mut assets = Vec::new();
+    for (i, (name, target)) in release_archives("0.2.2").iter().enumerate() {
+        let hash = format!("{i:064x}");
+        let mut inventory = cdx();
+        inventory["metadata"]["component"]["hashes"] = json!([{"alg":"SHA-256","content":hash}]);
+        inventory["metadata"]["properties"] = json!([
+            {"name":"limo:source:revision","value":revision},
+            {"name":"limo:build:target","value":target}
+        ]);
+        write_json(
+            &dir.path().join(format!("{name}.sbom.cdx.json")),
+            &inventory,
+        )
+        .unwrap();
+        assets.push(json!({"name":name,"digest":format!("sha256:{hash}")}));
+    }
+    let check = |assets: &[Value], commit: &str| {
+        write_json(
+            &dir.path().join("assets.json"),
+            &json!({"tagName":"v0.2.2","assets":assets}),
+        )
+        .unwrap();
+        verify_rescan(dir.path(), commit)
+    };
+    check(&assets, &revision).unwrap();
+    assert!(check(&assets, &"b".repeat(40)).is_err());
+    assert!(check(&assets[..4], &revision).is_err());
+    let mut wrong = assets.clone();
+    wrong[0]["name"] = assets[1]["name"].clone();
+    assert!(check(&wrong, &revision).is_err());
+    let mut wrong = assets.clone();
+    wrong[2]["digest"] = assets[3]["digest"].clone();
+    assert!(check(&wrong, &revision).is_err());
+    let path = dir
+        .path()
+        .join("Limo-CAD-0.2.2-windows-arm64.zip.sbom.cdx.json");
+    let mut wrong = json_file(&path).unwrap();
+    wrong["metadata"]["properties"][1]["value"] = json!("x86_64-pc-windows-msvc");
+    write_json(&path, &wrong).unwrap();
+    assert!(check(&assets, &revision).is_err());
+}
+
+#[test]
 fn verification_rejects_archive_report_and_input_tampering() {
     let directory = tempfile::tempdir().unwrap();
     let root = crate::release_tooling::root();

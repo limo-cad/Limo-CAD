@@ -41,8 +41,20 @@ without all five inventory sets, correct hashes/input identity, successful
 advisory gates, verified signatures and the existing package acceptance gates.
 CI retains advisory reports for 90 days; SBOMs and portable attestation bundles
 are published as release assets. Weekly scans verify the latest release's signed
-inventories before checking current advisory data. Older releases without SBOMs
-remain a reported coverage gap until an inventoried release is available.
+inventories before checking current advisory data. Discovery retains just the
+tag, asset names and digests. It fails with a count in the job summary unless
+there are five CycloneDX inventories. Each inventory must have valid provenance
+from the packaging workflow for that tag and the commit the tag resolves to.
+The rescan then matches the five archive names, platform targets, version,
+source commit and archive SHA-256 values against the signed inventory contents
+and GitHub's published asset digests. A repeated platform or substituted package
+fails the check even if the count is correct.
+
+After verifying provenance, `cargo xtask sbom verify-rescan DIRECTORY TAG_COMMIT`
+performs this cross-check using the downloaded CycloneDX files and `assets.json`
+from the discovery step. It does not authenticate signatures itself.
+For a legacy release without inventories, coverage resumes when a fully
+inventoried stable release is published and its signed inventories pass the scan.
 
 Release input hashes cover the actual checkout bytes, including `.gitattributes`.
 The scoped attributes keep those inputs at LF on Windows and Unix so a Windows
@@ -80,7 +92,7 @@ updated overlay's `share/opencascade/limo-occt-build.json`; the overlay changes
 its cache key. SDKs without verified evidence cannot generate release SBOMs.
 Packaging without the auditable graph also fails SBOM generation.
 
-For a clearly labeled pre-build inventory across all three Rust workspaces:
+For a clearly labeled pre-build inventory across all four Rust workspaces:
 
 ```sh
 cargo xtask sbom source

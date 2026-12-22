@@ -132,8 +132,8 @@ fn deadline(id: &str, text: &str, today: Date) -> Result<Date> {
 
 /// Returns each exception and its deadline, or the first reason to fail closed.
 fn check(config: &str, reviews: &str, record: &str, today: Date) -> Result<Vec<(String, Date)>> {
-    let config: Config = serde_yaml_ng::from_str(config).context(CONFIG)?;
-    let reviews: Reviews = serde_yaml_ng::from_str(reviews).context(REVIEWS)?;
+    let config: Config = yaml_serde::from_str(config).context(CONFIG)?;
+    let reviews: Reviews = yaml_serde::from_str(reviews).context(REVIEWS)?;
     let mut reviewed = BTreeSet::new();
     let mut result = Vec::new();
     let owner = Regex::new(r"^@[A-Za-z0-9-]+(?:/[A-Za-z0-9._-]+)?$")?;
@@ -226,7 +226,7 @@ mod tests {
         record: &str,
         now: Date,
     ) -> Result<Vec<(String, Date)>> {
-        let parsed: Reviews = serde_yaml_ng::from_str(reviews).context(REVIEWS)?;
+        let parsed: Reviews = yaml_serde::from_str(reviews).context(REVIEWS)?;
         let today = parsed.reviews.iter().try_fold(now, |earliest, review| {
             review_date(&review.vulnerability, &review.review_by).map(|date| earliest.min(date))
         })?;

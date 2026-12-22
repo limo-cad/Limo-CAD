@@ -17,6 +17,82 @@ remain required. Rebuild both Windows architectures to pick up `libz.dll`
 and its recompiled consumers. The historical hashes below identify only the
 earlier 1.3.2 packages.
 
+## 22 December 2026 maintenance review
+
+Four of the seven unmaintained registry packages in the 21 December audit
+have been replaced. The following changes apply to the draft source. Existing
+archives retain their original dependencies.
+
+| Previous dependency | Replacement and scope |
+| --- | --- |
+| [`unsafe-libyaml`](https://rustsec.org/advisories/RUSTSEC-2024-0449.html) | `xtask` reads material cards, advisory exceptions and workflows with `yaml_serde` and `libyaml-rs`. |
+| [`ttf-parser`](https://rustsec.org/advisories/RUSTSEC-2026-0192.html) | Drawing export uses the same `skrifa` version as usvg for glyph coverage and unscaled outlines. [Wayland titles](../../desktop/vendor/bevy_winit/LIMO-PATCH.md) use crossfont with system FreeType and Fontconfig. |
+| [`fxhash`](https://rustsec.org/advisories/RUSTSEC-2025-0057.html) and [`paste`](https://rustsec.org/advisories/RUSTSEC-2024-0436.html) | The isolated [simulation workspace](../../experiments/rust-simulation/README.md#solver-dependency-adapters) uses `rustc-hash` and `pastey`. The old names remain only on local forwarding crates. |
+
+### Linux accessibility follow-up
+
+RustSec still reports [`zbus_names` 4.3.4](https://rustsec.org/advisories/RUSTSEC-2026-0371.html),
+[`zvariant` 5.15.0](https://rustsec.org/advisories/RUSTSEC-2026-0370.html)
+and [`zvariant_derive` 5.15.0](https://rustsec.org/advisories/RUSTSEC-2026-0372.html)
+in the desktop lockfile. These maintenance advisories track functionality
+that moved into [zbus 6](https://z-galaxy.github.io/zbus/upgrading-to-6.html).
+The print portal already uses zbus 6. The Linux screen-reader bridge still
+uses zbus 5 through AccessKit and AT-SPI. Even
+[`accesskit_unix` 0.24.2](https://docs.rs/crate/accesskit_unix/0.24.2/source/Cargo.toml)
+and [`atspi-common` 0.14.0](https://docs.rs/crate/atspi-common/0.14.0/source/Cargo.toml)
+require that generation. Keep the bridge enabled and the warnings visible.
+
+Desktop maintainers can trace the remaining callers with
+`cargo tree --locked --manifest-path desktop/Cargo.toml --target x86_64-unknown-linux-gnu -i zvariant`.
+When Bevy-compatible adapters support zbus 6, check that all three crates
+leave the lockfile and both Linux package inventories. Verify focus events,
+control names, values and actions with a screen reader on Wayland and X11.
+
+## 21 December 2026 follow-up
+
+The desktop and [simulation](../../experiments/rust-simulation/README.md)
+lockfiles now select `heapless` 0.9.4. The source audit fails on RustSec
+unsoundness advisories as well as vulnerabilities. Against advisory database
+[`068bac9`](https://github.com/RustSec/advisory-db/commit/068bac9e95e91bee1954a626d600301380d8cbe2),
+the old simulation lock triggered nine distinct advisories across two versions.
+After the change, all four lockfiles passed with no vulnerability, unsoundness
+or yanked-version findings. That audit reported maintenance warnings for `fxhash`, `paste`,
+`ttf-parser`, `unsafe-libyaml`, `zbus_names`, `zvariant` and `zvariant_derive`.
+
+The [AppImage](../LINUX_PACKAGING.md) now requires the host's `libudev.so.1`
+and the archive audit rejects bundled copies. The [Ubuntu advisory](https://ubuntu.com/security/CVE-2026-40228)
+addresses journald. A change to the packaged client library cannot correct
+a host daemon. Keep the scanner rules intact and verify the new package
+inventory and startup on Ubuntu 22.04 and 26.04 before release.
+
+## 20 December 2026 candidate review
+
+The [v0.3.1 package run](https://github.com/limo-cad/Limo-CAD/actions/runs/50582040809)
+and [four source audits](https://github.com/limo-cad/Limo-CAD/actions/runs/50582040681)
+cover merge `02000e0b52f20b535dc6096ea0b6847c11c6cad1`, before the desktop
+lock update below. Rebuild and review the final tag independently.
+
+- **AppImage.** The five package reports contained one Low match, [CVE-2026-40228](https://github.com/advisories/GHSA-grjh-583f-v73h).
+  Grype identified Ubuntu `libudev1` 249.11-0ubuntu3.23 under systemd.
+  The advisory concerns journald. The candidate inventory lists no separate
+  journald component. Retain the finding without an exception or a claim that
+  all installations are unaffected. Release maintainers should check the
+  final AppImage contents again before tagging and when the base image changes.
+- **Rust.** The four reports had zero vulnerability entries. The desktop and
+  simulation reports separately flagged nine unsoundness advisories for
+  `heapless` ([RUSTSEC-2026-0574](https://rustsec.org/advisories/RUSTSEC-2026-0574.html)
+  through [0582](https://rustsec.org/advisories/RUSTSEC-2026-0582.html)).
+  None of the five compiled package inventories listed this crate. The desktop
+  lock now selects the compatible 0.9.4 for the conditional Bevy task dependency.
+  At the time of this review, the simulation workspace still resolved 0.7.17
+  and 0.8.0 via `rstar` 0.10 and 0.13. See the follow-up above.
+- **Maintenance.** All five inventories include unmaintained `ttf-parser`
+  0.25.1 and yanked `async-executor` 1.14.0 and `pin-project-lite` 0.2.17.
+  The Windows builds include yanked `clipboard-win` 5.4.1. Both Linux builds
+  include yanked `owned_ttf_parser` 0.25.1 and maintenance warnings for
+  `zbus_names`, `zvariant` and `zvariant_derive`. Recheck the locked versions
+  and the compiled inventory together on the next dependency refresh.
+
 ## November 2026 package review (historical)
 
 The 0.3.0 package review was refreshed on **2026-11-17 (UTC)** against PR #535
