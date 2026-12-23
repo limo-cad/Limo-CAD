@@ -23,4 +23,20 @@ Use **Save As** with a different name for each version you want to keep. If a de
 
 ## Find the editable examples
 
-Open **Scripts → Browse examples**. Search for `step stand` to find [Which distance sets the step?](../../examples/scripts/step-stand.limo.jsonc) or `lifted foot` to find [Move a foot without stretching it](../../examples/scripts/lifted-foot.limo.jsonc). Select an example to review it. **Run** creates a new design. For an already built part, open a copy of [StepStand](../../examples/annie/StepStand.limo) or [Runner](../../examples/annie/Runner.limo).
+Open **Scripts → Browse examples**. Select a search result and choose **Preview lesson**. Use **Next** to step through the build. Close the preview with **×** to return to the script. Choose **Run in new design** to make an editable part. The example in the preview stays separate from your open design.
+
+### Which distance sets the step?
+
+Search for `step stand` and select [Which distance sets the step?](../../examples/scripts/step-stand.limo.jsonc) or open a copy of [StepStand](../../examples/annie/StepStand.limo). A rigid cover must sit level on both pads. If the pads move farther apart without changing height, should the step under the cover get taller?
+
+In **Top**, choose **Measure → Pick → Faces** and pick the two pad tops. Compare **Min** with **Spacing**. The pads are 4 mm apart horizontally and their tops are at 5 and 8 mm. The shortest line between the faces runs diagonally for 5 mm. The cover needs a 3 mm step. Widening the gap changes the diagonal but leaves the rise alone.
+
+If you picked the bridge by mistake, use **Keep 1** or **Keep 2** to retain the correct face and pick the other pad. In **Help → Find a tool**, search for `step stand` and open **Trace two faces to Design History**. [Try a change](../qualification/standalone-help/find-step.png) shows which surfaces to compare.
+
+### How can the top move without stretching the part?
+
+Search for `lifted foot` and select [Move a foot without stretching it](../../examples/scripts/lifted-foot.limo.jsonc) or open a copy of [Runner](../../examples/annie/Runner.limo). The underside rests on a shelf at 6 mm. The top is at 16 mm. A new shelf is 3 mm higher. Which change keeps the foot 10 mm thick?
+
+Try adding 3 mm to the extrusion distance with **Try rebuild**. Read **Low** and **High**, then **Cancel**. Try changing **Shelf height** from 6 to 9 mm instead. Both trials reach 19 mm at the top. Only the second moves the underside to 9 mm. If you just check the top, both changes look right.
+
+If you cannot find the two readings, search **Help → Find a tool** for `move the sketch plane`. Open **Move a part or change its thickness?** and choose [Stuck?](../qualification/standalone-help/find-foot.png) for help picking the flat faces.
