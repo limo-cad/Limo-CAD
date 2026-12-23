@@ -40,13 +40,23 @@ struct Source {
     sha256: String,
 }
 
-#[derive(Serialize, Deserialize)]
+impl Source {
+    fn has_identity(&self) -> bool {
+        self.checkout.is_absolute()
+            && self.revision.len() == 40
+            && self.revision.bytes().all(|byte| byte.is_ascii_hexdigit())
+            && self.sha256.len() == 64
+            && self.sha256.bytes().all(|byte| byte.is_ascii_hexdigit())
+    }
+}
+
+#[derive(PartialEq, Eq, Serialize, Deserialize)]
 struct Payload {
     path: PathBuf,
     sha256: String,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(PartialEq, Eq, Serialize, Deserialize)]
 struct RuntimeManifest {
     schema: u32,
     source: Source,
@@ -160,20 +170,7 @@ pub(crate) fn verify_installed_for_control() -> Result<PathBuf> {
     let _deployment = lock_runtime()?;
     let manifest = read_manifest()?;
     ensure!(
-        !manifest.source.modified
-            && manifest.source.checkout.is_absolute()
-            && manifest.source.revision.len() == 40
-            && manifest
-                .source
-                .revision
-                .bytes()
-                .all(|byte| byte.is_ascii_hexdigit())
-            && manifest.source.sha256.len() == 64
-            && manifest
-                .source
-                .sha256
-                .bytes()
-                .all(|byte| byte.is_ascii_hexdigit()),
+        !manifest.source.modified && manifest.source.has_identity(),
         "Installed control requires a recorded clean source identity"
     );
     ensure!(
@@ -357,7 +354,7 @@ pub(crate) fn prepare_runtime(repo_root: &Path, options: &BuildOptions) -> Resul
         update_image::compatible(previous, &manifest)?;
         let (_, processes) = runtime_processes(&executable.canonicalize()?)?;
         update_image::allow_workers(&processes)?;
-        return update_image::promote(directory, stage.path(), verify_runtime);
+        return update_image::promote(directory, stage.path(), previous, verify_runtime);
     }
     if !unchanged {
         stop_runtime(&executable, options.restart)?;

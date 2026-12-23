@@ -33,14 +33,25 @@ stops workers, launches the app or rewrites client settings. New launches use
 the new image. Already running workers keep the old image until their clients
 save and close them. The two file renames are separate operations. Avoid
 launching during promotion. A failed verification restores the old image and
-manifest without removing prior rollback copies. After a verified promotion,
-the updater rotates older settled `.native-previous-*` directories so one
-routine recovery copy (`previous.bin` and `runtime-manifest.json`) remains,
-preserving any older copy still mapped by a running worker, containing
-`unverified.bin` from an interrupted update, or holding unexpected files. After
-an interruption, preserve the printed `.native-previous-*` directory with
-`previous.bin` and `runtime-manifest.json` for recovery until verified and the
-previous workers have exited.
+manifest without rotating any backups.
+
+**Rollback retention.** The updater leaves one routine recovery copy in a
+`.native-previous-*` directory beside the installation. It writes
+`promotion-pending` before moving the old image and clears that marker only
+after the new installation verifies. Before retiring older copies it checks
+the new recovery pair against the manifest verified before the update. If
+that check fails, all older copies stay in place.
+
+Only a strictly earlier installation from the same checkout with compatible
+build settings, SDK and dependencies qualifies. The directory must contain
+only `previous.bin` and `runtime-manifest.json`. The recorded executable
+hash, its single payload entry and the file's SHA-256 must agree. A worker
+using the image, a lock on either file, a link, extra files, or an uncertain
+identity or installation time can leave additional copies. The updater
+reports skipped copies. After an interruption, preserve the printed directory,
+including any `promotion-pending` or `unverified.bin`, until recovery has
+been verified and the previous workers have exited.
+
 `--jobs N` controls build concurrency and `CARGO_TARGET_DIR` retains the shared cache.
 
 The managed installation's `runtime-manifest.json` binds the executable to its
