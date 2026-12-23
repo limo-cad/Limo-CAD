@@ -1208,11 +1208,11 @@
     "title": "Move a part or change its thickness?",
     "goal": "Reach the same top two ways. Use the underside to decide. Start with a sketch on an offset plane and a one-way extrusion.",
     "steps": [
-      "In a trial, read Low and High. For an example, use Scripts → Browse examples and search for lifted foot. On Runner.limo, which end would a longer pull move?",
+      "Already in a trial? Read Low and High before closing it. For practice, open Runner.limo. Which end would a longer pull move?",
       "Double-click the extrusion. Add 3 mm to Distance. Click Try rebuild before Enter. Compare Low and High along the part axis. Switch between Original solid and Trial solid.",
       "Cancel. Edit Shelf height instead. Keep XY. Change 6 to 9 and try again. Which edit keeps the two planes just as far apart?"
     ],
-    "fix": "Hide trial to revise a value. Cancel returns to the original. Missing plane rows? Measure the intended flat faces. Split faces, multiple parts or a tilted axis can make the comparison ambiguous.",
+    "fix": "Hide trial to revise a value. Cancel restores the original. Missing plane rows? Pick parallel flats on the same part. For a worked example, search for lifted foot in Scripts → Browse examples.",
     "change": "Runner spans 6 to 16 mm. The shelf now sits at 9. Both trials reach 19. Which keeps the foot 10 mm thick? What if you need to fill from 6 to 19?",
     "answer": "Raising Shelf height moves the underside too. The spacing stays 10. Pulling to 13 keeps the low end at 6 and fills the deeper space. Neither proves sliding clearance.",
     "art": "face_levels"
