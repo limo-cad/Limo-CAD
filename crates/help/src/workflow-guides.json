@@ -581,19 +581,19 @@
   {
     "id": "measure_precision",
     "practice": "A2c",
-    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches"],
+    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches", "rounded hole diameter", "OpeningA", "OpeningB"],
     "group": "Solid",
     "title": "Measure precision and units",
     "goal": "Decide whether two rounded readings prove a fit.",
     "steps": [
-      "A 6 mm pin and a 6.3 mm hole both read 6 mm with zero decimal places. Did the gap disappear?",
-      "In Measure, keep the rim picked. Change Precision to three places. Set Secondary units (Also show) to Inches.",
-      "Diameter reads 6.300 mm (0.248 in). Both describe one opening. Rounding hid the 0.300 mm difference."
+      "In Top view, pick a hole rim with Measure. Set Precision to 0. On print-fit.limo it reads 6 mm. Would a 6 mm pin have room?",
+      "Keep the rim picked. Set Precision to 3 and Also show to Inches. Read Diameter. Both units describe the same opening.",
+      "6.300 mm (0.248 in) leaves 0.300 mm across the diameter. A centred pin has 0.150 mm on each side."
     ],
-    "fix": "If you see one value, choose a second unit different from the document unit. Raise Precision before comparing.",
+    "fix": "Seeing a position? Choose Use whole rim. For a second reading, pick a unit different from the document unit.",
     "change": "Two slots read 6 mm at zero places. At three places they read 5.900 and 6.100 mm. Which admits a 6 mm tab?",
     "art": "measure_precision",
-    "answer": "Only 6.100 mm leaves nominal room. Each slot was within 0.1 mm of six, on opposite sides. Test the printed fit."
+    "answer": "Only 6.100 mm leaves room in CAD. Try a 6 mm pin with OpeningA.limo and OpeningB.limo. Compare diameters before testing a print."
   },
   {
     "id": "measure_planes",
@@ -992,18 +992,19 @@
   {
     "id": "assembly_study",
     "practice": "D1b",
+    "questions": ["first warning", "when do the parts touch", "missed collision", "samples per second", "Travel390"],
     "group": "Assembly",
     "title": "Motion study",
     "goal": "When does the gap get too small? Compare the first warning with the previous sample.",
     "steps": [
       "Open Assembly → Motion. On a saved keyframe driver choose View beside a turn. Check the time, then Stop to restore the parked pose.",
-      "In Inspect, set Clearance and Samples / second. Choose Swept study, then View flag. Try View before on the same pair.",
+      "In Inspect, try Travel390.limo at 0.50 mm clearance and 20 samples per second. Choose Swept study. Compare View flag with View before.",
       "Return to sweep. With Stop at first off, try View closest gap or View peak overlap for the pair. Compare with View flag. These are sampled poses without contact stops."
     ],
-    "fix": "Even a warning can miss a closer pass. Try the rate beside a skipped key or use Motion → View. If View is disabled, enable the driver, use distinct times and Apply study.",
+    "fix": "Swept study disabled? Choose a saved study and enter a positive rate. If View is disabled, enable the driver, use distinct times and Apply study.",
     "change": "At 20 samples a second the gap drops from 0.65 to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
-    "answer": "That frame is late. For a steady slide the limit lies 0.03 s after the earlier frame. Sample more often. A flag at exactly 0.50 mm still meets “at least”."
+    "answer": "The warning is late. For this steady slide, try 50 samples per second. At 0.68 s the gap is exactly 0.50 mm. That meets the minimum and still triggers a flag."
   },
   {
     "id": "assembly_inspect",
