@@ -1,0 +1,517 @@
+{
+  "$schema": "./limo-cad-script.schema.json",
+  "version": 1,
+  "name": "Which distance sets the step?",
+  "starting_state": "empty",
+  "steps": [
+    {
+      "chapter": "Bridge",
+      "note": "Join two pads with a thin bridge. Put a finger where you think each pad should go. Will making this bridge thicker lift either pad?",
+      "duration_ms": 3400
+    },
+    {
+      "id": "stock_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Bridge",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "id": "stock_profile",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle_locked",
+        "arguments": {
+          "mode": "two_point",
+          "anchor": {
+            "x": 0,
+            "y": 0
+          },
+          "corner_hint": {
+            "x": 30,
+            "y": 18
+          },
+          "width_mm": 30,
+          "height_mm": 18,
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "id": "locate_stock",
+      "call": {
+        "group": "sketch/constrain",
+        "operation": "sketch_add_constraint",
+        "arguments": {
+          "type": "fix",
+          "entity": {
+            "$select": {
+              "from": {
+                "$ref": "stock_profile",
+                "pointer": "/sketch"
+              },
+              "path": "/entities",
+              "where": {
+                "/kind": "point",
+                "/position/x": 0,
+                "/position/y": 0
+              },
+              "take": "one",
+              "pointer": "/id"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "finish_stock_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "id": "stock_extrude",
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Bridge",
+          "profile_indices": [
+            0
+          ],
+          "operation": "new_body",
+          "extent": {
+            "type": "distance",
+            "distance": 2
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": []
+        }
+      }
+    },
+    {
+      "let": {
+        "stock_feature": {
+          "$select": {
+            "from": {
+              "$ref": "stock_extrude"
+            },
+            "path": "/document/features",
+            "take": "last",
+            "pointer": "/id"
+          }
+        }
+      }
+    },
+    {
+      "let": {
+        "stock_body": {
+          "$select": {
+            "from": {
+              "$ref": "stock_extrude"
+            },
+            "path": "/scene/bodies",
+            "where": {
+              "/feature_id": {
+                "$ref": "stock_feature"
+              }
+            },
+            "take": "one"
+          }
+        }
+      }
+    },
+    {
+      "view": "isometric",
+      "fit": true,
+      "body_id": {
+        "$ref": "stock_body",
+        "pointer": "/id"
+      },
+      "duration_ms": 350
+    },
+    {
+      "chapter": "Left pad",
+      "note": "The left support starts on XY. Pull it to 5 mm through the bridge. How much of that pull shows above the bridge?",
+      "duration_ms": 3400
+    },
+    {
+      "id": "low_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Left pad",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "id": "low_profile",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle_locked",
+        "arguments": {
+          "mode": "two_point",
+          "anchor": {
+            "x": 0,
+            "y": 0
+          },
+          "corner_hint": {
+            "x": 13,
+            "y": 18
+          },
+          "width_mm": 13,
+          "height_mm": 18,
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "id": "locate_low",
+      "call": {
+        "group": "sketch/constrain",
+        "operation": "sketch_add_constraint",
+        "arguments": {
+          "type": "fix",
+          "entity": {
+            "$select": {
+              "from": {
+                "$ref": "low_profile",
+                "pointer": "/sketch"
+              },
+              "path": "/entities",
+              "where": {
+                "/kind": "point",
+                "/position/x": 0,
+                "/position/y": 0
+              },
+              "take": "one",
+              "pointer": "/id"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "finish_low_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "id": "low_extrude",
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Left pad",
+          "profile_indices": [
+            0
+          ],
+          "operation": "join",
+          "extent": {
+            "type": "distance",
+            "distance": 5
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": [
+            {
+              "$ref": "stock_body",
+              "pointer": "/id"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "view": "isometric",
+      "fit": true,
+      "body_id": {
+        "$ref": "stock_body",
+        "pointer": "/id"
+      },
+      "duration_ms": 350
+    },
+    {
+      "chapter": "Right pad",
+      "note": "One part has to rest on both pads. In Top view pick their flat tops in Measure with Faces. Is the shortest distance the step to put on the underside?",
+      "duration_ms": 3400
+    },
+    {
+      "id": "high_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_begin",
+        "arguments": {
+          "name": "Right pad",
+          "plane": {
+            "type": "origin_plane",
+            "plane": "xy"
+          }
+        }
+      }
+    },
+    {
+      "id": "high_profile",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_add_rectangle_locked",
+        "arguments": {
+          "mode": "two_point",
+          "anchor": {
+            "x": 17,
+            "y": 0
+          },
+          "corner_hint": {
+            "x": 30,
+            "y": 18
+          },
+          "width_mm": 13,
+          "height_mm": 18,
+          "ctrl_held": true
+        }
+      }
+    },
+    {
+      "id": "locate_high",
+      "call": {
+        "group": "sketch/constrain",
+        "operation": "sketch_add_constraint",
+        "arguments": {
+          "type": "fix",
+          "entity": {
+            "$select": {
+              "from": {
+                "$ref": "high_profile",
+                "pointer": "/sketch"
+              },
+              "path": "/entities",
+              "where": {
+                "/kind": "point",
+                "/position/x": 17,
+                "/position/y": 0
+              },
+              "take": "one",
+              "pointer": "/id"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "finish_high_sketch",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finish",
+        "arguments": {}
+      }
+    },
+    {
+      "id": "high_extrude",
+      "call": {
+        "group": "solid/build",
+        "operation": "solid_extrude",
+        "arguments": {
+          "sketch_name": "Right pad",
+          "profile_indices": [
+            0
+          ],
+          "operation": "join",
+          "extent": {
+            "type": "distance",
+            "distance": 8
+          },
+          "taper_angle_deg": 0,
+          "flip": false,
+          "target_body_ids": [
+            {
+              "$ref": "stock_body",
+              "pointer": "/id"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "view": "isometric",
+      "fit": true,
+      "body_id": {
+        "$ref": "stock_body",
+        "pointer": "/id"
+      },
+      "duration_ms": 350
+    },
+    {
+      "view": "top",
+      "fit": true,
+      "body_id": {
+        "$ref": "stock_body",
+        "pointer": "/id"
+      },
+      "duration_ms": 350
+    }
+  ],
+  "checks": [
+    {
+      "id": "final_scene",
+      "call": {
+        "group": "solid/check",
+        "operation": "solid_scene",
+        "arguments": {}
+      },
+      "expect": {
+        "/errors": []
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "final_scene",
+          "pointer": "/bodies"
+        }
+      },
+      "equals": 1
+    },
+    {
+      "id": "final_sketches",
+      "call": {
+        "group": "sketch/draw",
+        "operation": "sketch_finished",
+        "arguments": {}
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "final_sketches"
+        }
+      },
+      "equals": 3
+    },
+    {
+      "assert": {
+        "$ref": "final_sketches",
+        "pointer": "/0/dof/value"
+      },
+      "equals": 0
+    },
+    {
+      "assert": {
+        "$ref": "final_sketches",
+        "pointer": "/1/dof/value"
+      },
+      "equals": 0
+    },
+    {
+      "assert": {
+        "$ref": "final_sketches",
+        "pointer": "/2/dof/value"
+      },
+      "equals": 0
+    },
+    {
+      "id": "final_solution",
+      "call": {
+        "group": "assembly/joints",
+        "operation": "assembly_solution",
+        "arguments": {}
+      },
+      "expect": {
+        "/solved": true,
+        "/diagnostics": []
+      }
+    },
+    {
+      "id": "final_model",
+      "call": {
+        "group": "document/files",
+        "operation": "cad_project_model",
+        "arguments": {}
+      }
+    },
+    {
+      "assert": {
+        "$count": {
+          "$ref": "final_model",
+          "pointer": "/document/history/features"
+        }
+      },
+      "equals": 6
+    },
+    {
+      "assert": {
+        "$ref": "final_model",
+        "pointer": "/extrudes/0/extent/distance"
+      },
+      "equals": 2
+    },
+    {
+      "assert": {
+        "$ref": "final_model",
+        "pointer": "/extrudes/1/extent/distance"
+      },
+      "equals": 5
+    },
+    {
+      "assert": {
+        "$ref": "final_model",
+        "pointer": "/extrudes/2/extent/distance"
+      },
+      "equals": 8
+    }
+  ],
+  "exports": {
+    "final_model": {
+      "$ref": "final_model"
+    },
+    "final_scene": {
+      "$ref": "final_scene"
+    },
+    "final_sketches": {
+      "$ref": "final_sketches"
+    },
+    "final_solution": {
+      "$ref": "final_solution"
+    },
+    "preview_frames": [
+      {
+        "caption": "The bridge connects both pads. Its top is 2 mm above XY.",
+        "scene": {
+          "$ref": "stock_extrude",
+          "pointer": "/scene"
+        }
+      },
+      {
+        "caption": "The left pad reaches 5 mm from XY. Only 3 mm shows above the bridge.",
+        "scene": {
+          "$ref": "low_extrude",
+          "pointer": "/scene"
+        }
+      },
+      {
+        "caption": "Measure the two flat tops. Check which dimension changes if the gap gets wider.",
+        "scene": {
+          "$ref": "high_extrude",
+          "pointer": "/scene"
+        }
+      }
+    ]
+  }
+}

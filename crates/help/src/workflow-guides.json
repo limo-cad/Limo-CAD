@@ -609,7 +609,7 @@
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],
     "fix": "Wrong side? In Faces, Keep 1 saves the first pick. Keep 2 saves the second. You can also click the wrong face again. Pick a parallel flat on the same copy.",
-    "change": "Open StepStand. In Top, measure both pad tops. Return via Help → Find a tool. What step lets a cover rest on both?",
+    "change": "In Scripts → Browse examples, search for step stand. Preview “Which distance sets the step?” On StepStand, measure both pad tops. What step lets a cover rest on both?",
     "answer": "Plan shows 4 mm across. Profile shows 3 mm up. Try lip uses the 5 mm minimum. The high end floats 2 mm. Match uses the rise. Check for other obstacles. Back restores the view.",
     "art": "measure_planes"
   },
@@ -1026,12 +1026,12 @@
     "group": "Everyday",
     "title": "Open saved copy",
     "practice": "A2m",
-    "goal": "Compare the file on disk with unfinished work without giving up either version.",
+    "goal": "Open the last saved version beside your edits. To copy unsaved changes instead, use File → Duplicate current.",
     "questions": ["compare last save", "unsaved changes", "recover a project", "start and recover work", "where is autosave", "what changed since I saved", "see both versions"],
     "steps": [
       "Start on a tab with a saved file. Before saving again, pick one size you changed. Predict what Measure will say in each version.",
       "Choose File → Open saved copy. A new Copy tab reads the file on disk. Your first tab keeps its edits. Someone else may have saved that file too.",
-      "Compare in Design History shows one changed input when available. Use Fit if the part moved. Measure both. Use Save As with a new name to keep a version separately."
+      "Compare in Design History shows one changed input when available. Check both parts in Measure. A missing comparison does not mean they match. Use Save As with a new name to keep the copy."
     ],
     "fix": "Dimmed? This tab needs a file first. If the file moved, keep the tab open and save your work elsewhere. This cannot recover edits that never reached disk.",
     "change": "Both tabs have three steps and a Hole1. Which one would you send for a 6.3 mm opening?",
@@ -1043,7 +1043,7 @@
     "group": "Everyday",
     "title": "Duplicate current",
     "practice": "A2m",
-    "goal": "Try an alternative with your latest changes. Keep the first tab and its file intact.",
+    "goal": "Try an alternative with your latest changes. To see the last version on disk instead, use File → Open saved copy.",
     "questions": ["make a copy", "duplicate a tab", "try an edit", "experiment without saving", "copy unsaved changes", "keep the original", "fork a design", "compare sketch dimensions", "did I lose a formula", "what changed in trial"],
     "steps": [
       "Finish the sketch or apply the edit. Note one size you changed since saving. Which size would you expect from the file on disk?",
@@ -1208,7 +1208,7 @@
     "title": "Move a part or change its thickness?",
     "goal": "Reach the same top two ways. Use the underside to decide. Start with a sketch on an offset plane and a one-way extrusion.",
     "steps": [
-      "Already in a trial? Read Low and High before closing it. For practice, open Runner.limo. Which end would a longer pull move?",
+      "In a trial, read Low and High. For an example, use Scripts → Browse examples and search for lifted foot. On Runner.limo, which end would a longer pull move?",
       "Double-click the extrusion. Add 3 mm to Distance. Click Try rebuild before Enter. Compare Low and High along the part axis. Switch between Original solid and Trial solid.",
       "Cancel. Edit Shelf height instead. Keep XY. Change 6 to 9 and try again. Which edit keeps the two planes just as far apart?"
     ],

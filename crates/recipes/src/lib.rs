@@ -258,6 +258,22 @@ pub const RECIPES: &[Recipe] = &[
         preview: true,
     },
     Recipe {
+        id: "step-stand",
+        source: include_str!("../../../examples/scripts/step-stand.limo.jsonc"),
+        summary: "Build two pads on one bridge. Compare the step in height with the shortest line between the tops.",
+        kind: "lesson",
+        focus_operations: &["sketch_add_rectangle_locked","solid_extrude"],
+        preview: true,
+    },
+    Recipe {
+        id: "lifted-foot",
+        source: include_str!("../../../examples/scripts/lifted-foot.limo.jsonc"),
+        summary: "Move the plane under a sliding foot. Keep the thickness and find the lower rim again.",
+        kind: "lesson",
+        focus_operations: &["construction_plane_offset","solid_extrude","solid_fillet"],
+        preview: true,
+    },
+    Recipe {
         id: "mounting-plate",
         source: include_str!("../../../examples/scripts/mounting-plate.limo.jsonc"),
         summary: "Drill four through holes from the current top-face basis of a fully located plate.",
