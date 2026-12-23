@@ -581,7 +581,7 @@
   {
     "id": "measure_precision",
     "practice": "A2c",
-    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches", "rounded hole diameter", "OpeningA", "OpeningB"],
+    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "secondary units", "millimeters and inches", "rounded hole diameter", "OpeningA", "OpeningB"],
     "group": "Solid",
     "title": "Measure precision and units",
     "goal": "Decide whether two rounded readings prove a fit.",
@@ -1002,7 +1002,7 @@
       "Return to sweep. With Stop at first off, try View closest gap or View peak overlap for the pair. Compare with View flag. These are sampled poses without contact stops."
     ],
     "fix": "Swept study disabled? Choose a saved study and enter a positive rate. If View is disabled, enable the driver, use distinct times and Apply study.",
-    "change": "At 20 samples a second the gap drops from 0.65 to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
+    "change": "At 0.65 s the gap is 0.65 mm. At 0.70 s it drops to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
     "answer": "The warning is late. For this steady slide, try 50 samples per second. At 0.68 s the gap is exactly 0.50 mm. That meets the minimum and still triggers a flag."
   },
