@@ -64,9 +64,7 @@ permissions:
 
 concurrency:
   group: mcp-server-${{ github.ref }}
-  # Let the current SDK owner finish qualification and save its checked cache.
-  # New revisions replace the pending run, then perform their own full checks.
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always

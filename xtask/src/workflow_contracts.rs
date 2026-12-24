@@ -1688,29 +1688,16 @@ fn check_security_scan_triggers(source: &Value) -> Result<()> {
     Ok(())
 }
 
-fn check_superseded_pr_policy(source: &Value) -> Result<()> {
-    ensure!(
-        source["concurrency"]["group"]
-            .as_str()
-            .is_some_and(|group| group.contains("github.ref")),
-        "isolate distinct PR/branch receipts"
-    );
-    ensure!(
-        source["concurrency"]["cancel-in-progress"].as_str()
-            == Some("${{ github.event_name == 'pull_request' }}"),
-        "cancel superseded PR receipts, preserve main/tag/manual qualification"
-    );
-    Ok(())
-}
+const CANCEL_PR_ONLY: &str = "${{ github.event_name == 'pull_request' }}";
 
-fn check_sdk_owner_policy(concurrency: &Value, expected_group: &str) -> Result<()> {
+fn check_superseded_pr_policy(concurrency: &Value, expected_group: &str) -> Result<()> {
     ensure!(
         concurrency["group"].as_str() == Some(expected_group),
-        "keep the stable SDK-owner namespace and its branch/manual-probe isolation"
+        "use a stable group per workflow and ref, including any manual probe suffix"
     );
     ensure!(
-        concurrency["cancel-in-progress"].as_bool() == Some(false),
-        "finish the running SDK qualification and cache publication before supersession"
+        concurrency["cancel-in-progress"].as_str() == Some(CANCEL_PR_ONLY),
+        "cancel superseded PR checks and preserve main, tag and manual runs"
     );
     Ok(())
 }
@@ -1718,20 +1705,20 @@ fn check_sdk_owner_policy(concurrency: &Value, expected_group: &str) -> Result<(
 fn check_codeql_supersession_policies(source: &Value) -> Result<()> {
     ensure!(
         source["concurrency"].is_null(),
-        "workflow-level cancellation must not override protected native CodeQL jobs"
+        "keep CodeQL cancellation scoped to the individual language"
     );
     for (id, group, cancel, languages, timeout) in [
         (
             "native",
             "codeql-${{ github.workflow }}-${{ github.ref }}-native-${{ matrix.language }}",
-            false,
+            Value::String(CANCEL_PR_ONLY.into()),
             &["rust", "c-cpp"][..],
             240,
         ),
         (
             "scripts",
             "codeql-${{ github.workflow }}-${{ github.ref }}-scripts-${{ matrix.language }}",
-            true,
+            Value::Bool(true),
             &["actions", "python", "javascript-typescript"][..],
             20,
         ),
@@ -1742,8 +1729,8 @@ fn check_codeql_supersession_policies(source: &Value) -> Result<()> {
             "{id} must isolate each CodeQL language and PR without a commit/run-specific group"
         );
         ensure!(
-            job["concurrency"]["cancel-in-progress"].as_bool() == Some(cancel),
-            "protect native SDK owners while cancelling superseded script checks"
+            job["concurrency"]["cancel-in-progress"] == cancel,
+            "cancel stale {id} checks without interrupting non-PR native scans"
         );
         let actual_languages = job["strategy"]["matrix"]["include"]
             .as_sequence()
@@ -1776,11 +1763,7 @@ fn check_codeql_supersession_policies(source: &Value) -> Result<()> {
 }
 
 #[test]
-fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
-    // Native SDK builds must finish qualification/cache publication. Stable ref
-    // groups still consolidate pending revisions; old-head success never waives
-    // the newest head's normal acceptance jobs. The package case below retains
-    // its separately qualified existing contract.
+fn newer_pr_runs_cancel_matching_checks_on_the_same_ref() {
     let host_group = concat!(
         "native-host-tests-${{ github.workflow }}-${{ github.ref }}",
         "${{ inputs.ime-probe-only && (inputs.ime-probe-macos && '-ime-probe-macos' || '-ime-probe') ",
@@ -1790,20 +1773,23 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
         "&& format('-linux-only-{0}', inputs.input-family || 'all') || '' }}"
     );
     for (file, group) in [
+        ("desktop-packages", "desktop-packages-${{ github.ref }}"),
+        ("linux-engine-tests", "linux-engine-tests-${{ github.ref }}"),
         ("mcp-server", "mcp-server-${{ github.ref }}"),
         ("native-host-tests", host_group),
+        ("required-interface", "required-interface-${{ github.ref }}"),
     ] {
         let policy = workflow(&format!(".github/workflows/{file}.yml"));
-        check_sdk_owner_policy(&policy["concurrency"], group).unwrap();
+        check_superseded_pr_policy(&policy["concurrency"], group).unwrap();
         for cancellation in [
             Value::Bool(true),
-            Value::String("${{ github.event_name == 'pull_request' }}".into()),
+            Value::Bool(false),
             Value::String("false".into()),
             Value::Null,
         ] {
             let mut drift = policy["concurrency"].clone();
             drift["cancel-in-progress"] = cancellation;
-            assert!(check_sdk_owner_policy(&drift, group).is_err(), "{file}");
+            assert!(check_superseded_pr_policy(&drift, group).is_err(), "{file}");
         }
         for changed_group in [
             group.replace("github.ref", "github.sha"),
@@ -1813,10 +1799,13 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
         ] {
             let mut drift = policy["concurrency"].clone();
             drift["group"] = Value::String(changed_group);
-            assert!(check_sdk_owner_policy(&drift, group).is_err(), "{file}");
+            assert!(check_superseded_pr_policy(&drift, group).is_err(), "{file}");
         }
     }
+}
 
+#[test]
+fn codeql_cancels_superseded_pr_checks_per_language() {
     let codeql = workflow(".github/workflows/codeql.yml");
     check_codeql_supersession_policies(&codeql).unwrap();
     let mut reordered = codeql.clone();
@@ -1833,8 +1822,12 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
     assert!(check_codeql_supersession_policies(&workflow_override).is_err());
     for id in ["native", "scripts"] {
         for cancellation in [
-            Value::Bool(id == "native"),
-            Value::String("${{ github.event_name == 'pull_request' }}".into()),
+            Value::Bool(false),
+            if id == "native" {
+                Value::Bool(true)
+            } else {
+                Value::String(CANCEL_PR_ONLY.into())
+            },
             Value::String("false".into()),
             Value::Null,
         ] {
@@ -1887,45 +1880,8 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
     }
 }
 
-fn check_sdk_preserving_package_policy(source: &Value) -> Result<()> {
-    ensure!(
-        source["concurrency"]["group"].as_str() == Some("desktop-packages-${{ github.ref }}"),
-        "serialize package revisions by branch/PR so pending work consolidates"
-    );
-    ensure!(
-        source["concurrency"]["cancel-in-progress"].as_bool() == Some(false),
-        "finish active SDK qualification and cache publication before the next package revision"
-    );
-    Ok(())
-}
-
 #[test]
-fn desktop_package_sdk_qualification_survives_superseding_revisions() {
-    let policy = workflow(".github/workflows/desktop-packages.yml");
-    check_sdk_preserving_package_policy(&policy).unwrap();
-    for cancellation in [
-        Value::Bool(true),
-        Value::String("${{ github.event_name == 'pull_request' }}".into()),
-        Value::String("false".into()),
-        Value::Null,
-    ] {
-        let mut drift = policy.clone();
-        drift["concurrency"]["cancel-in-progress"] = cancellation;
-        assert!(check_sdk_preserving_package_policy(&drift).is_err());
-    }
-    for group in [
-        "desktop-packages-${{ github.sha }}",
-        "desktop-packages-${{ github.ref }}-${{ github.run_id }}",
-        "desktop-packages",
-    ] {
-        let mut drift = policy.clone();
-        drift["concurrency"]["group"] = Value::String(group.into());
-        assert!(check_sdk_preserving_package_policy(&drift).is_err());
-    }
-}
-
-#[test]
-fn security_and_heavy_ci_keep_coverage_without_duplicate_or_stale_pr_work() {
+fn security_and_transport_keep_coverage_without_duplicate_runs() {
     let codeql = workflow(".github/workflows/codeql.yml");
     check_security_scan_triggers(&codeql).unwrap();
     let mut duplicate_scan = codeql.clone();
@@ -1940,17 +1896,6 @@ fn security_and_heavy_ci_keep_coverage_without_duplicate_or_stale_pr_work() {
         .unwrap()
         .remove(Value::String("pull_request".into()));
     assert!(check_security_scan_triggers(&missing_pr).is_err());
-    // Short PR checks cancel stale work. SDK-backed workflows have their own
-    // strict owner-preserving contract above rather than this cancellation rule.
-    for file in ["linux-engine-tests", "required-interface"] {
-        let policy = workflow(&format!(".github/workflows/{file}.yml"));
-        check_superseded_pr_policy(&policy).unwrap();
-        for bypass in [Value::Bool(true), Value::Bool(false)] {
-            let mut drift = policy.clone();
-            drift["concurrency"]["cancel-in-progress"] = bypass;
-            assert!(check_superseded_pr_policy(&drift).is_err(), "{file}");
-        }
-    }
     let transport = workflow(".github/workflows/session-storage.yml");
     let branches = transport["on"]["push"]["branches"].as_sequence().unwrap();
     assert_eq!(branches, &[Value::String("main".into())]);
@@ -2270,6 +2215,6 @@ fn check_visual_acceptance(visual: &Value) -> Result<()> {
             == Some("github.event_name == 'workflow_dispatch'"),
         "retain full OS qualification on manual runs without duplicating unrelated PR fixtures"
     );
-    check_superseded_pr_policy(visual)?;
+    check_superseded_pr_policy(&visual["concurrency"], "native-visual-${{ github.ref }}")?;
     Ok(())
 }
