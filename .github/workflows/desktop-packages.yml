@@ -25,9 +25,8 @@ permissions:
 
 concurrency:
   group: desktop-packages-${{ github.ref }}
-  # Let cold SDK builds qualify and save their cache before the next revision runs.
-  # Pending revisions still consolidate within this group.
-  cancel-in-progress: false
+  # A newer PR revision can interrupt preview builds, never signing or release runs.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   knowledge_preflight:
@@ -55,8 +54,7 @@ jobs:
           # Reuse repository-tooling's existing key/job prefix and automatic hashes.
           shared-key: repository-tools-repository-tooling
       - name: Inspect changed paths
-        # Classify this event's immutable base/head; newer PR heads must not
-        # fail retained SDK runs or substitute a different changed-file list.
+        # Classify the event's immutable base and head even if the PR moves.
         id: classify
         env:
           GITHUB_TOKEN: ${{ github.token }}
