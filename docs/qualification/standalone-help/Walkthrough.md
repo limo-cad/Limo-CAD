@@ -16,9 +16,9 @@ Would a 6 mm pin have room? Try to make the first prediction fail.
 
 - When a hole disappears, check the body eye and history marker independently. [Follow the live history](history-live.png) and compare with the illustrated three-step sequence. In the assembly example, [turn the local frame](local-frame.png) and predict both shifts before reading the explanation.
 - Use Page Down and Page Up in the search box and in the instructions for a 3D model. In the model, Escape dismisses instructions first. A second Escape restores the workspace filter and the search.
-- Try `Nachkommastellen`, `decimales` or `小数位数`. Six illustrated guides have German, Spanish and Simplified Chinese editions. English-only entries carry a language label. Local `cad_help` accepts the same language codes with `action=get` and `id=guides.measure_precision`.
+- Try `Nachkommastellen`, `decimales` or `小数位数`. The [language and screen reader walkthrough](Localization.md) covers German, Spanish and Simplified Chinese. Local `cad_help` accepts `language=de`, `es` or `zh-CN` with `action=get` and `id=guides.measure_precision`.
 
-## Review scope
+## Earlier Windows review at 686b3dcc3
 
 Windows desktop with the companion off. Checked the compact 1200 × 760 window and 1360 × 860 captures, including 150% and 175% UI scale. Window-directed key messages entered `measure`. Windows UI Automation exposed five different diagram descriptions. Local Help returned 207 complete English articles and 18 translated editions. The wrong face gave 573.579 mm². The correct rim gave 5.800 mm before and after returning from Help.
 

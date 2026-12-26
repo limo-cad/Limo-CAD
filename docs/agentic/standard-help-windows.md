@@ -8,7 +8,9 @@ Look at the workspace and format on each row. **Illustrated** walks through a de
 
 If a workspace hides every match, choose **Show matches in all workspaces**. It keeps the search words. **Back to results** keeps the query, workspace and page. **Escape** dismisses an enlarged diagram, the practice picker or open instructions first. From the guide it returns to the results. In the finder it clears the filters before returning to Help. Use the close button to leave the panel.
 
-In German, Spanish and Simplified Chinese, try `Nachkommastellen`, `decimales` or `小数位数`. The Finder, model steps and six illustrated guides support these languages. The guides cover keyboard navigation, measurement precision, round openings, Browser visibility, history rollback and FDM fit. The list identifies English guides. A heading marks extra model notes in English.
+In German, Spanish and Simplified Chinese, try `Nachkommastellen`, `decimales` or `小数位数`. The Finder includes translated text for all 149 illustrated guides and 58 model procedures, including recovery notes. For a drawing, try `Maß verschieben`, `mover una cota` or `移动标注`. The search matches a question as well as the tool name. File names, user content and some live CAD messages can remain in their original language.
+
+When a guide opens, the focused action carries the current instruction and diagram caption. Use **Try a change** to hear the question, then **Compare** for the answer. Escape leaves an enlarged diagram before it leaves the guide. See the [Windows language and screen reader review](../qualification/standalone-help/Localization.md).
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png) · [Try edits on a copy](standalone-help-examples.md)
 
