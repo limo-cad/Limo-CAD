@@ -1,5 +1,21 @@
 [
   {
+    "id": "keyboard_shortcuts",
+    "group": "Everyday",
+    "title": "Keyboard shortcuts",
+    "questions": ["use the keyboard", "keyboard navigation", "shortcut keys", "how do I get back", "page down"],
+    "goal": "Reach a guide and return to your search without losing your place.",
+    "steps": [
+      "Open Help → Find a tool. Type chamfer. Press Tab and look for the focus outline. Which control would Enter use?",
+      "Tab to a result and press Enter. In a 3D example, open Instructions. Press Escape once. What stayed open?",
+      "Escape hides Instructions first. Press it again to return to the same results. From an illustrated guide one Escape returns to results."
+    ],
+    "fix": "No outline in Help? Click Search Help and press Tab again. Use Shift+Tab to go back one control. Close any open dialog first.",
+    "change": "With an empty search and focus in Finder, how would you reach the next page without stepping through each row?",
+    "art": "keyboard_shortcuts",
+    "answer": "Try Page Down, then Page Up. Check the range above the list. In the Browser, Shift+F10 opens the focused item's menu instead."
+  },
+  {
     "id": "first_block",
     "group": "Sketch",
     "title": "Make a first block",
@@ -18,7 +34,7 @@
   },
   {
     "id": "sketch_dimension_role",
-    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "check my copy", "try a width on a copy"],
+    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "check my copy", "try a width on a copy", "change sketch dimension"],
     "practice": "B2b",
     "group": "Sketch",
     "title": "Driving and reference dimensions",
@@ -214,7 +230,7 @@
   {
     "id": "measure_rim",
     "practice": "C1",
-    "questions": ["how wide is the hole", "will this peg go through", "inside diameter", "touch wall", "pin gap", "slide the pin", "room on one side"],
+    "questions": ["how wide is the hole", "will this peg go through", "inside diameter", "touch wall", "pin gap", "slide the pin", "room on one side", "can I measure a hole", "measure a hole", "hole size"],
     "group": "Solid",
     "title": "Measure a round opening",
     "goal": "Will my pin fit? Compare the two diameters. Check clearance at both tolerance limits.",
@@ -508,7 +524,7 @@
     ],
     "fix": "Turn past 0°. Use increasing limits. With three holes, meet one target first. Choose Both jobs to set separate limits for the other hole. Check walls separately.",
     "change": "A center 12.5 mm out goes too far. Would widening the hole help? How about moving the center to 10 mm?",
-    "answer": "Widening leaves the 19.635 mm trip alone. At 10 mm the arc is 15.708 mm. For a missed target, Ask here → Plan arms can keep the picked diameters.",
+    "answer": "Widening leaves the 19.635 mm trip alone. At 10 mm the arc is 15.708 mm. Use Try radius at 10 mm. Check the gap, then choose Original holes to go back.",
     "art": "measure_target"
   },
   {
@@ -581,19 +597,19 @@
   {
     "id": "measure_precision",
     "practice": "A2c",
-    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "millimeters and inches"],
+    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "secondary units", "millimeters and inches", "rounded hole diameter", "OpeningA", "OpeningB", "why do both say 6", "change units to inches"],
     "group": "Solid",
     "title": "Measure precision and units",
     "goal": "Decide whether two rounded readings prove a fit.",
     "steps": [
-      "A 6 mm pin and a 6.3 mm hole both read 6 mm with zero decimal places. Did the gap disappear?",
-      "In Measure, keep the rim picked. Change Precision to three places. Set Secondary units (Also show) to Inches.",
-      "Diameter reads 6.300 mm (0.248 in). Both describe one opening. Rounding hid the 0.300 mm difference."
+      "In Top view, pick a hole rim with Measure. Set Precision to 0. On print-fit.limo it reads 6 mm. Would a 6 mm pin have room?",
+      "Keep the rim picked. Set Precision to 3 and Also show to Inches. Read Diameter. Both units describe the same opening.",
+      "Example only. At 6.300 mm (0.248 in) a 6 mm pin has 0.150 mm per side if centred. Read your own Diameter. A 5.800 mm hole is too small."
     ],
-    "fix": "If you see one value, choose a second unit different from the document unit. Raise Precision before comparing.",
-    "change": "Two slots read 6 mm at zero places. At three places they read 5.900 and 6.100 mm. Which admits a 6 mm tab?",
+    "fix": "Area? Clear the face and pick the inner rim. Position? Choose Use whole rim. For inches, choose a different unit from the document.",
+    "change": "Both slots round to 6 mm. Left measures 5.900 mm, right 6.100 mm. Which gives a 6.000 mm tab room?",
     "art": "measure_precision",
-    "answer": "Only 6.100 mm leaves nominal room. Each slot was within 0.1 mm of six, on opposite sides. Test the printed fit."
+    "answer": "Right has 0.100 mm to spare. Left is 0.100 mm too narrow. Try a 6 mm pin with OpeningA.limo and OpeningB.limo. A print still needs a fit test."
   },
   {
     "id": "measure_planes",
@@ -609,7 +625,7 @@
       "Follow Needs to the extrusion, outline and shelf. Compare the saved pull with the spacing. Choose Measure to return with both picks. A matching number is a clue. Test an edit on a copy."
     ],
     "fix": "Wrong side? In Faces, Keep 1 saves the first pick. Keep 2 saves the second. You can also click the wrong face again. Pick a parallel flat on the same copy.",
-    "change": "Open StepStand. In Top, measure both pad tops. Return via Help → Find a tool. What step lets a cover rest on both?",
+    "change": "In Scripts → Browse examples, search for step stand. Preview “Which distance sets the step?” On StepStand, measure both pad tops. What step lets a cover rest on both?",
     "answer": "Plan shows 4 mm across. Profile shows 3 mm up. Try lip uses the 5 mm minimum. The high end floats 2 mm. Match uses the rise. Check for other obstacles. Back restores the view.",
     "art": "measure_planes"
   },
@@ -992,21 +1008,23 @@
   {
     "id": "assembly_study",
     "practice": "D1b",
+    "questions": ["first warning", "when do the parts touch", "missed collision", "samples per second", "Travel390"],
     "group": "Assembly",
     "title": "Motion study",
     "goal": "When does the gap get too small? Compare the first warning with the previous sample.",
     "steps": [
       "Open Assembly → Motion. On a saved keyframe driver choose View beside a turn. Check the time, then Stop to restore the parked pose.",
-      "In Inspect, set Clearance and Samples / second. Choose Swept study, then View flag. Try View before on the same pair.",
+      "In Inspect, try Travel390.limo at 0.50 mm clearance and 20 samples per second. Choose Swept study. Compare View flag with View before.",
       "Return to sweep. With Stop at first off, try View closest gap or View peak overlap for the pair. Compare with View flag. These are sampled poses without contact stops."
     ],
-    "fix": "Even a warning can miss a closer pass. Try the rate beside a skipped key or use Motion → View. If View is disabled, enable the driver, use distinct times and Apply study.",
-    "change": "At 20 samples a second the gap drops from 0.65 to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
+    "fix": "Swept study disabled? Choose a saved study and enter a positive rate. If View is disabled, enable the driver, use distinct times and Apply study.",
+    "change": "At 0.65 s the gap is 0.65 mm. At 0.70 s it drops to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
-    "answer": "That frame is late. For a steady slide the limit lies 0.03 s after the earlier frame. Sample more often. A flag at exactly 0.50 mm still meets “at least”."
+    "answer": "The warning is late. For this steady slide, try 50 samples per second. At 0.68 s the gap is exactly 0.50 mm. That meets the minimum and still triggers a flag."
   },
   {
     "id": "assembly_inspect",
+    "questions": ["collision detection", "check for collisions"],
     "practice": "D1",
     "group": "Assembly",
     "title": "Inspect interference",
@@ -1026,12 +1044,12 @@
     "group": "Everyday",
     "title": "Open saved copy",
     "practice": "A2m",
-    "goal": "Compare the file on disk with unfinished work without giving up either version.",
+    "goal": "Open the last saved version beside your edits. To copy unsaved changes instead, use File → Duplicate current.",
     "questions": ["compare last save", "unsaved changes", "recover a project", "start and recover work", "where is autosave", "what changed since I saved", "see both versions"],
     "steps": [
       "Start on a tab with a saved file. Before saving again, pick one size you changed. Predict what Measure will say in each version.",
       "Choose File → Open saved copy. A new Copy tab reads the file on disk. Your first tab keeps its edits. Someone else may have saved that file too.",
-      "Compare in Design History shows one changed input when available. Use Fit if the part moved. Measure both. Use Save As with a new name to keep a version separately."
+      "Compare in Design History shows one changed input when available. Check both parts in Measure. A missing comparison does not mean they match. Use Save As with a new name to keep the copy."
     ],
     "fix": "Dimmed? This tab needs a file first. If the file moved, keep the tab open and save your work elsewhere. This cannot recover edits that never reached disk.",
     "change": "Both tabs have three steps and a Hole1. Which one would you send for a 6.3 mm opening?",
@@ -1043,7 +1061,7 @@
     "group": "Everyday",
     "title": "Duplicate current",
     "practice": "A2m",
-    "goal": "Try an alternative with your latest changes. Keep the first tab and its file intact.",
+    "goal": "Try an alternative with your latest changes. To see the last version on disk instead, use File → Open saved copy.",
     "questions": ["make a copy", "duplicate a tab", "try an edit", "experiment without saving", "copy unsaved changes", "keep the original", "fork a design", "compare sketch dimensions", "did I lose a formula", "what changed in trial"],
     "steps": [
       "Finish the sketch or apply the edit. Note one size you changed since saving. Which size would you expect from the file on disk?",
@@ -1053,7 +1071,7 @@
     "fix": "No difference shown? Undo may have restored the original. Check the finished steps. Compare reports one supported change. Two matching sizes can hide a lost formula. Try a different width in Trial.",
     "change": "You saved a 6.3 mm hole, changed it to 7.5 mm and want to try 7.2 mm. Which version should each tab contain?",
     "art": "trial_tabs",
-    "answer": "After editing only Trial, expect 7.2 mm there, 7.5 in the first tab and 6.3 on disk. Measure all three. The duplicate starts its own Undo history."
+    "answer": "Trial reads 7.2 mm, the working tab 7.5 and disk 6.3. Which command checks the disk version? Use Open saved copy from the working tab. Measure all three."
   },
   {
     "id": "files_new",
@@ -1153,7 +1171,7 @@
   {
     "id": "browser",
     "practice": "B5",
-    "questions": ["where did my part go", "show a hidden body", "which body did I pick", "body disappeared", "missing solid", "eye icon", "expand bodies"],
+    "questions": ["where did my part go", "show a hidden body", "which body did I pick", "body disappeared", "missing solid", "eye icon", "expand bodies", "bring back a hidden body", "where is the browser", "my part disappeared", "where is my sketch"],
     "group": "Everyday",
     "title": "Browser and visibility",
     "goal": "Find a hidden body or check which solid you picked.",
@@ -1212,7 +1230,7 @@
       "Double-click the extrusion. Add 3 mm to Distance. Click Try rebuild before Enter. Compare Low and High along the part axis. Switch between Original solid and Trial solid.",
       "Cancel. Edit Shelf height instead. Keep XY. Change 6 to 9 and try again. Which edit keeps the two planes just as far apart?"
     ],
-    "fix": "Hide trial to revise a value. Cancel returns to the original. Missing plane rows? Measure the intended flat faces. Split faces, multiple parts or a tilted axis can make the comparison ambiguous.",
+    "fix": "Hide trial to revise a value. Cancel restores the original. Missing plane rows? Pick parallel flats on the same part. For a worked example, search for lifted foot in Scripts → Browse examples.",
     "change": "Runner spans 6 to 16 mm. The shelf now sits at 9. Both trials reach 19. Which keeps the foot 10 mm thick? What if you need to fill from 6 to 19?",
     "answer": "Raising Shelf height moves the underside too. The spacing stays 10. Pulling to 13 keeps the low end at 6 and fills the deeper space. Neither proves sliding clearance.",
     "art": "face_levels"
@@ -1331,7 +1349,7 @@
     "practice": "B5j",
     "group": "Sketch",
     "title": "Repair a missing projected edge",
-    "questions": ["my extrusion disappeared", "first error", "lost sketch reference", "project geometry", "broken projection", "missing source", "profile unavailable", "my sketch is closed but won't extrude"],
+    "questions": ["my extrusion disappeared", "first error", "lost sketch reference", "project geometry", "broken projection", "missing source", "profile unavailable", "my sketch is closed but won't extrude", "fix a broken sketch"],
     "goal": "A line is back in the same place. Can an earlier projection still use it? Follow the first failed step before changing the solid.",
     "steps": [
       "Open LostEdge in B5j. First error points to Tab outline. Follow Needs to Bottom rail. The new line has the same ends but a new identity.",
@@ -1362,6 +1380,7 @@
   },
   {
     "id": "undo",
+    "questions": ["undo a mistake", "undo an edit"],
     "group": "Everyday",
     "title": "Undo and redo",
     "goal": "Reverse the right modeling change.",
@@ -1378,7 +1397,7 @@
   {
     "id": "navigate",
     "practice": "A2e",
-    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height", "projected gap", "why does a circle look oval", "hidden distance"],
+    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height", "projected gap", "why does a circle look oval", "hidden distance", "zoom to fit", "rotate view", "fit to window"],
     "group": "Everyday",
     "title": "Orbit, pan, zoom and fit",
     "goal": "Can a 10 mm stick disappear? Imagine looking straight along it. Which view hides height?",
@@ -1585,7 +1604,7 @@
   {
     "id": "print_fit",
     "practice": "C3i",
-    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide"],
+    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide", "why doesn't my pin fit", "why does my pin not fit"],
     "group": "Everyday",
     "title": "FDM fit check",
     "goal": "Choose a hole to try with a 7 mm pin. Does a gap in CAD tell you which printed part slides?",
@@ -1633,7 +1652,7 @@
   },
   {
     "id": "files_stl",
-    "questions": ["export hidden bodies", "will it print a hidden part", "no visible copies", "which copies go to the slicer", "part coordinates"],
+    "questions": ["export hidden bodies", "will it print a hidden part", "no visible copies", "which copies go to the slicer", "part coordinates", "export STL"],
     "practice": "B5",
     "group": "Everyday",
     "title": "STL mesh",

@@ -35,7 +35,9 @@ pub(crate) fn input(
                     .is_some_and(|binding| {
                         matches!(
                             binding.command,
-                            NativeCommand::File(FileCommand::ScriptPreview(_))
+                            NativeCommand::File(
+                                FileCommand::ScriptPreview(_) | FileCommand::OpenPractice(..)
+                            )
                         )
                     })
             })
@@ -65,6 +67,15 @@ pub(crate) fn input(
                 Action::Directory(preview.directory.escape())
             } else if preview.index_open {
                 Action::Close
+            } else if !preview.steps_open
+                && !preview.help
+                && preview.directory.open
+                && matches!(
+                    preview.history.peek(),
+                    Some(navigation::Location::Index { .. })
+                )
+            {
+                Action::Back
             } else {
                 escape_action(preview.steps_open, preview.help)
             };

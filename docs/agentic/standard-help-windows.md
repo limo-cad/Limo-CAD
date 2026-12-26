@@ -2,9 +2,17 @@
 
 Open **Help → Find a tool**. Type part of a tool name or a clue about the problem. Try `baseline`, `joint`, `rollback` or `smooth shoulder`. Choose a workspace to narrow the results. **Clear** removes the query and the workspace filter. The results update as you type. Use **Next** and **Previous**, scroll over the list or press **Page Down** and **Page Up** with Help focused. The finder runs locally with Annie off.
 
-**Escape** takes you back from an illustrated guide to the same results. In the finder it first clears any filters, then returns to Help. In the workshop it steps back from the sheet to its list, then to Help.
+Look at the workspace and format on each row. **Illustrated** walks through a decision. **3D model** opens an example you can turn. To try both, search for `chamfer` and compare the Solid results. Search for `keyboard shortcuts` to practice navigating Help.
 
-[Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png)
+In the workshop, **Escape** steps back from the sheet to its list, then to Help.
+
+[Compare Chamfer results at 175%](../qualification/standalone-help/finder-formats.png) · [Open a separate practice tab](../qualification/standalone-help/practice-copy.png)
+
+If a workspace hides every match, choose **Show matches in all workspaces**. It keeps the search words. **Back to results** keeps the query, workspace and page. **Escape** dismisses an enlarged diagram, the practice picker or open instructions first. From the guide it returns to the results. In the finder it clears the filters before returning to Help. Use the close button to leave the panel.
+
+In German, Spanish and Simplified Chinese, try `Nachkommastellen`, `decimales` or `小数位数`. The Finder, model steps and six illustrated guides support these languages. The guides cover keyboard navigation, measurement precision, round openings, Browser visibility, history rollback and FDM fit. The list identifies English guides. A heading marks extra model notes in English.
+
+[Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png) · [Try edits on a copy](standalone-help-examples.md)
 
 ## Make a block taller without losing its footprint
 
@@ -248,11 +256,17 @@ In the workbench, pause on a supported tool or give it keyboard focus. The book 
 
 ## When two sizes look the same
 
-In **Find a tool**, search for `secondary units` and choose **Measure precision and units**. Follow the orange marks on both scales. The shorter ticks let you tell the marks apart without moving the endpoints. Before you choose **Compare**, decide whether a 6 mm tab will fit both slots if both widths round to 6 mm.
+In **Find a tool**, search for `secondary units` and choose **Measure precision and units**. Choose **Open a practice copy** to try `print-fit.limo` in its own tab. This works even after you reach **Try a change**. The new tab keeps your place in the guide. Choose **Save As** to keep your experiment. Switch back to the original tab to resume your design.
+
+Both scales mark the same endpoints. Only the lower scale gets finer divisions. The guide gives an example result. For your part, read **Diameter** in Measure. A 6.300 mm opening leaves room for a 6 mm pin. A 5.800 mm opening does not. Both can display 6 mm at zero places. Try a change and predict which slot has clearance before choosing **Compare**.
+
+Choose **Enlarge** to inspect the slot edges before committing to a side. **Back to guide** returns to the same question. Explain where the clearance goes if the tab moves against one wall. Then choose **Compare** and enlarge the second picture. Which edges overlap? Check a round opening in `OpeningA.limo` or `OpeningB.limo` and decide again.
 
 Search for `radius diameter` to compare a path from the centre, a path across the hole and a path around its edge. For corners, search for `XYZ delta`. Try reversing the order of the picks in your design. In a fixed frame each nonzero delta changes sign while the straight distance stays positive.
 
 In **Help → Annie’s workshop → A2c · Both say six**, choose **Save 3D kit**. Try [Opening A](../../examples/annie/rounding/OpeningA.limo) and [Opening B](../../examples/annie/rounding/OpeningB.limo) with the [pin](../../examples/annie/print/FitPin.limo). Open copies, set Precision to zero and measure the circular edges. Which opening would you try first? For a hint, turn Annie on before measuring and use **Ask here → Last measure → Explain the digits** after closing Measure. To test the decision, edit Hole1 on a copy and remeasure. [Partner exercise and answers](../../assets/annie/learning/tutor/look.md#a2c)
+
+[Compare the 6.300 mm example with a 5.800 mm reading](../qualification/standalone-help/live-example.png) · [Check the two slots at 175%](../qualification/standalone-help/slot-clearance.png)
 
 ## Measure the edge of a real opening
 

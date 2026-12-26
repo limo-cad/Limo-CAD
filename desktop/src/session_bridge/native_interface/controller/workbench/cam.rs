@@ -298,7 +298,7 @@ pub(crate) fn guide(world: &World, id: u64) -> Option<&'static str> {
         Flat3d { .. } => "cam_flat3d",
         Contour2d { .. } => "cam_contour2d",
         Pocket2d { .. } => "cam_pocket2d",
-        Plunge2d { .. } => "cam_toolpaths",
+        Plunge2d { .. } => "cam_plunge2d",
         Chamfer2d { .. } => "cam_chamfer2d",
         Thread { .. } => "cam_thread",
         Drill { .. } => "cam_drill",

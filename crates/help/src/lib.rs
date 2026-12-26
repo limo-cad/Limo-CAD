@@ -354,8 +354,15 @@ impl HelpStore {
             return Err("Unsupported help language".into());
         }
         let mut result = self.get(id)?;
-        if let Some(lesson) = lessons::from_help(id) {
-            let page = lessons::page(language, lesson);
+        let translated = if let Some(lesson) = lessons::from_help(id) {
+            Some(lessons::page(language, lesson))
+        } else {
+            id.strip_prefix("guides.")
+                .filter(|name| guides::in_language(name, language))
+                .and_then(|name| guides::localized(name, language))
+                .map(|guide| guide.page_in(language))
+        };
+        if let Some(page) = translated {
             result.title = page.title;
             result.description = page.description;
             (result.body, result.truncated) = truncate_utf8(&page.body, GET_MAX_BYTES);

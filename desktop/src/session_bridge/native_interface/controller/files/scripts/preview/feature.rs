@@ -1115,11 +1115,7 @@ pub(super) fn paint_index(
         widgets,
         "index",
         panel_height,
-        if language == "en" {
-            "Help & learning"
-        } else {
-            t("ui.guidedExamples")
-        },
+        limo_cad_help::guides::label(language, "Help & learning"),
         theme,
     )?;
     let roomy = intro > 16.;
@@ -1135,7 +1131,13 @@ pub(super) fn paint_index(
             "help-intro",
             rect(x + 16., y + 40., w - 32., 24.),
             &resume.map_or_else(
-                || "Look up a tool or try a hands-on CAD project.".to_string(),
+                || {
+                    limo_cad_help::guides::label(
+                        language,
+                        "Look up a tool or try a hands-on CAD project.",
+                    )
+                    .to_string()
+                },
                 |id| format!("Return to {id} in the workshop."),
             ),
             14.,
@@ -1143,12 +1145,13 @@ pub(super) fn paint_index(
             theme.mute,
         );
     }
+    let finder = limo_cad_help::guides::label(language, "Find a tool");
     let find = widgets.button(
         world,
         camera,
         "help-tools",
-        InterfaceControl::button("document/scripts", "Find a tool"),
-        Some("Find a tool"),
+        InterfaceControl::button("document/scripts", finder),
+        Some(finder),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(
             directory::Choice::Open,
         ))),
@@ -1185,7 +1188,7 @@ pub(super) fn paint_index(
             camera,
             "help-chapter",
             rect(x + 16., line + 47., w - 32., 22.),
-            "3D examples",
+            limo_cad_help::guides::label(language, "3D examples"),
             13.,
             61,
             theme.mute,

@@ -125,12 +125,16 @@ pub(super) fn frame(
             0 => diagram
                 .start
                 .as_deref()
-                .unwrap_or("Start with the shape in blue"),
+                .unwrap_or("Find the starting shape before the change"),
             1 => diagram
                 .compare
                 .as_deref()
-                .unwrap_or("Orange shows what to pick or change"),
-            4 => diagram.predict.as_deref().unwrap_or(&diagram.caption),
+                .unwrap_or("Compare the added marks with the outline"),
+            4 | 5 if cache_step == 2 => "Original example · use the new details below",
+            4 => diagram
+                .predict
+                .as_deref()
+                .unwrap_or("What will change in this arrangement?"),
             _ => &diagram.caption,
         },
     ))

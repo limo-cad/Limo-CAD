@@ -1001,9 +1001,7 @@ pub fn page(locale: &str, id: Id) -> Page {
         .join("\n\n");
     // English field notes live with the authored knowledge page. The numbered
     // procedure stays localized and is checked against that same page in tests.
-    let body = if locale != "en" {
-        body
-    } else {
+    let body = {
         let path = format!("{}.md", id.help().replace('.', "/"));
         let notes = crate::knowledge_files()
             .iter()
@@ -1011,7 +1009,13 @@ pub fn page(locale: &str, id: Id) -> Page {
             .and_then(|file| file.text.split_once("\nTry this if"));
         match notes {
             Some((_, notes)) => {
-                format!("{body}\n\nTry this if{}", notes.trim_end()).replace("\r\n", "\n")
+                let language = match locale {
+                    "es" => "Consejos adicionales en inglés\n",
+                    "de" => "Weitere Hinweise auf Englisch\n",
+                    "zh-CN" => "以下补充说明为英文\n",
+                    _ => "",
+                };
+                format!("{body}\n\n{language}Try this if{}", notes.trim_end()).replace("\r\n", "\n")
             }
             None => body,
         }
@@ -1029,10 +1033,11 @@ pub fn page(locale: &str, id: Id) -> Page {
         } else {
             vec!["show-me".into(), id.key().into()]
         },
-        keywords: if matches!(id, Id::Sketch | Id::Extrude | Id::Cut | Id::Fillet) {
-            vec!["bracket".into(), id.key().into()]
-        } else {
-            vec![id.key().replace('_', " "), id.recipe().into()]
+        keywords: match id {
+            Id::Fillet => vec!["bracket".into(), id.key().into(), "round a corner".into()],
+            Id::Hole => vec![id.key().into(), id.recipe().into(), "make a hole".into()],
+            Id::Sketch | Id::Extrude | Id::Cut => vec!["bracket".into(), id.key().into()],
+            _ => vec![id.key().replace('_', " "), id.recipe().into()],
         },
         description: id.summary(locale).into(),
         body,
