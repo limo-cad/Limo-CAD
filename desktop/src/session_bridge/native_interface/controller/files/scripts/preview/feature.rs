@@ -786,6 +786,17 @@ pub(super) fn help(id: lesson::Id, language: &'static str) -> &'static str {
     })[&(id, language)]
 }
 
+pub(super) fn describe(world: &mut World, entity: Entity, text: &str) {
+    if world
+        .get::<interface_shell::ControlDescription>(entity)
+        .is_none_or(|old| old.0 != text)
+    {
+        world
+            .entity_mut(entity)
+            .insert(interface_shell::ControlDescription(text.to_owned()));
+    }
+}
+
 /// Resolve only after layout publishes this control, against the original owner.
 pub(super) fn focus_control(world: &mut World, entity: Entity) {
     let Some(owner) = world.resource::<Files>().script.preview.focus_owner.clone() else {
@@ -947,6 +958,7 @@ pub(super) fn paint_instructions(
         None,
         61,
     )?;
+    describe(world, clip, body);
     widgets.text(
         world,
         camera,

@@ -160,6 +160,11 @@ impl InterfaceFrame {
     }
 }
 
+/// Explanatory text for assistive technology. Keep the action name stable
+/// for voice activation, control lookup and keyboard shortcuts.
+#[derive(Component, Debug, PartialEq)]
+pub(crate) struct ControlDescription(pub String);
+
 /// Metadata on an actual retained Bevy widget. Identity and hit bounds are
 /// obtained from its entity and computed layout, never supplied by a client.
 #[derive(Component, Debug, Clone, PartialEq)]

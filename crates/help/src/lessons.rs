@@ -999,8 +999,8 @@ pub fn page(locale: &str, id: Id) -> Page {
         .map(|(index, value)| format!("{}. {}", index + 1, value.as_str().unwrap()))
         .collect::<Vec<_>>()
         .join("\n\n");
-    // English field notes live with the authored knowledge page. The numbered
-    // procedure stays localized and is checked against that same page in tests.
+    // The article supplies the order and paragraph boundaries for both the
+    // desktop and local Help. Preserve the original if a new note has no entry.
     let body = {
         let path = format!("{}.md", id.help().replace('.', "/"));
         let notes = crate::knowledge_files()
@@ -1009,13 +1009,14 @@ pub fn page(locale: &str, id: Id) -> Page {
             .and_then(|file| file.text.split_once("\nTry this if"));
         match notes {
             Some((_, notes)) => {
-                let language = match locale {
-                    "es" => "Consejos adicionales en inglés\n",
-                    "de" => "Weitere Hinweise auf Englisch\n",
-                    "zh-CN" => "以下补充说明为英文\n",
-                    _ => "",
-                };
-                format!("{body}\n\n{language}Try this if{}", notes.trim_end()).replace("\r\n", "\n")
+                let source = format!("Try this if{}", notes.trim_end());
+                let mut text = body;
+                text.push('\n');
+                for line in source.lines() {
+                    text.push('\n');
+                    text.push_str(crate::guides::label(locale, line));
+                }
+                text
             }
             None => body,
         }

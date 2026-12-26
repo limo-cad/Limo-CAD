@@ -32,14 +32,31 @@ fn languages() -> &'static BTreeMap<&'static str, Language> {
     static DATA: OnceLock<BTreeMap<&str, Language>> = OnceLock::new();
     DATA.get_or_init(|| {
         [
-            ("es", include_str!("es.json")),
-            ("de", include_str!("de.json")),
-            ("zh-CN", include_str!("zh-CN.json")),
+            (
+                "es",
+                include_str!("es.json"),
+                include_str!("es-workflows.json"),
+            ),
+            (
+                "de",
+                include_str!("de.json"),
+                include_str!("de-workflows.json"),
+            ),
+            (
+                "zh-CN",
+                include_str!("zh-CN.json"),
+                include_str!("zh-CN-workflows.json"),
+            ),
         ]
         .into_iter()
-        .map(|(code, src)| {
-            let Dictionary { labels, guides } =
-                serde_json::from_str(src).expect("bundled Finder text");
+        .map(|(code, src, workflows)| {
+            let Dictionary {
+                mut labels,
+                mut guides,
+            } = serde_json::from_str(workflows).expect("bundled workflow translations");
+            let finder: Dictionary = serde_json::from_str(src).expect("bundled Finder text");
+            labels.extend(finder.labels);
+            guides.extend(finder.guides);
             let guides = guides
                 .into_iter()
                 .map(|(id, text)| {
