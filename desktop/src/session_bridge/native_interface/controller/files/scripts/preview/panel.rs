@@ -252,7 +252,10 @@ pub(crate) fn paint(
             None,
             61,
         )?;
-        if !world.resource::<Files>().script.preview.steps_return_focus
+        // The model is already in the last frame when Instructions opens.
+        // Leave focus pending until the new reading area has been published.
+        if !instructions
+            && !world.resource::<Files>().script.preview.steps_return_focus
             && !world
                 .resource::<Files>()
                 .script

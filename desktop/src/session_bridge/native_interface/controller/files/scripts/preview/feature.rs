@@ -1003,7 +1003,8 @@ pub(super) fn paint_instructions(
             61,
         )?;
     }
-    if !world.resource::<Files>().script.preview.steps_open {
+    let preview = &world.resource::<Files>().script.preview;
+    if !preview.steps_open && !preview.steps_return_focus {
         focus_control(world, clip);
     }
     Ok(())
