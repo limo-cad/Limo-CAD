@@ -35,6 +35,10 @@ pub(crate) enum InteractionCommand {
     Modify(ModifyTool),
     Dimension,
     EditDimension(ConstraintId),
+    FollowDimension {
+        serial: u64,
+        id: ConstraintId,
+    },
     DeleteDimension,
     DimensionReference,
     RepositionDimension,
@@ -47,6 +51,7 @@ pub(crate) enum InteractionCommand {
     DeleteAnnotation(AnnotationTarget),
     CloseAnnotationMenu,
     DimensionText(String),
+    TryDimension,
     ApplyDimension,
     CancelDimension,
     DimensionActions,
@@ -91,6 +96,8 @@ pub(super) struct Interaction {
     pub dimension_position: Option<SketchPoint>,
     pub dimension_id: Option<ConstraintId>,
     pub dimension_reference: bool,
+    pub links: dimension::Links,
+    pub trial: Option<dimension::Trial>,
     pub dimension_actions: bool,
     pub reposition_dimension: Option<ConstraintId>,
     pub constraint: Option<limo_cad_sketch::ConstraintDto>,
@@ -125,7 +132,11 @@ impl Interaction {
                 } else if self.dimension_tool {
                     "Select geometry to dimension; Escape cancels"
                 } else if self.dimension_id.is_some() {
-                    "Edit the dimension, or reposition its label"
+                    if self.dimension_reference {
+                        "Reference follows the geometry. Use Dimension actions to make it driving."
+                    } else {
+                        "Driving sets the size. Enter applies the value. Escape cancels."
+                    }
                 } else {
                     "Type a value and press Enter; Escape cancels"
                 }
@@ -161,7 +172,13 @@ pub(super) fn present(
                 .map(|id| id.0)
                 .collect()
         })
-        .unwrap_or_default();
+        .unwrap_or_else(|| {
+            if state.dimension_id.is_some() {
+                state.links.related.clone()
+            } else {
+                vec![]
+            }
+        });
     if view.selected_sketch_entity_ids != selected
         || view.constraint_related_sketch_entity_ids != related
     {
@@ -302,6 +319,23 @@ pub(super) fn execute(
     {
         return Err("Finish or cancel the active tool before editing an annotation".into());
     }
+    if let InteractionCommand::FollowDimension { serial, id } = command {
+        let state = &editor.interaction;
+        if serial != editor.form_serial
+            || !state.dimension_actions
+            || state.links.follow.as_ref().map(|pair| pair.0) != Some(id)
+        {
+            return Err("Open the current dimension menu again".into());
+        }
+        if state.dimension_edited
+            || panel::dimension_value_edited(world, serial)
+            || panel::dimension_field(world, serial)
+                .and_then(|e| world.get::<bevy::text::EditableText>(e))
+                .is_none_or(|b| b.is_composing())
+        {
+            return Err("Finish or cancel this value before following its rule".into());
+        }
+    }
     if let InteractionCommand::AnnotationContext { target, .. } = &command {
         let current_dimension = matches!(target, AnnotationTarget::Dimension(id) if annotations::editing_dimension(editor, *id));
         if annotations::geometry_tool_active(editor) && !current_dimension {
@@ -396,7 +430,7 @@ pub(super) fn execute(
             editor.interaction.dimension_id = None;
             dimension::refresh(engine, editor)?;
         }
-        InteractionCommand::EditDimension(id) => {
+        InteractionCommand::EditDimension(id) | InteractionCommand::FollowDimension { id, .. } => {
             editor.form_serial = editor
                 .form_serial
                 .checked_add(1)
@@ -407,6 +441,7 @@ pub(super) fn execute(
                 .find(|d| d.constraint_id == id)
                 .ok_or("The dimension no longer exists")?;
             editor.interaction = Interaction {
+                links: dimension::links(&sketch, dim),
                 dimension_id: Some(id),
                 dimension_reference: dim.mode == limo_cad_sketch::DimensionMode::Reference,
                 dimension_position: Some(dim.text_pos),
@@ -493,7 +528,7 @@ pub(super) fn execute(
         InteractionCommand::DimensionText(text) => {
             if editor.interaction.dimension_reference {
                 return Err(
-                    "Reference dimensions measure geometry; switch to Driving to change its size"
+                    "Reference follows the geometry. Use Dimension actions to make it driving."
                         .into(),
                 );
             }
@@ -506,20 +541,26 @@ pub(super) fn execute(
                 .as_mut()
                 .ok_or("Dimension editor is closed")? = text;
             editor.interaction.dimension_edited = true;
+            editor.interaction.trial = None;
         }
         InteractionCommand::CancelDimension => {
+            editor.interaction.trial = None;
             editor.interaction.dimension = None;
             editor.interaction.dimension_initial_value = None;
             editor.interaction.dimension_edited = false;
             editor.interaction.dimension_position = None;
             editor.interaction.dimension_id = None;
             editor.interaction.dimension_actions = false;
+            editor.interaction.links = default();
             editor.interaction.dimension_tool = false;
             editor.interaction.dimension_edge = None;
             editor.interaction.dimension_preview = None;
         }
         InteractionCommand::DimensionActions => {
             editor.interaction.dimension_actions = !editor.interaction.dimension_actions;
+        }
+        InteractionCommand::TryDimension => {
+            return dimension::try_size(world, editor, sketch);
         }
         InteractionCommand::ApplyDimension => {
             editor.interaction.dimension_edited |=

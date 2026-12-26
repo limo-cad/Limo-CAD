@@ -330,7 +330,7 @@ pub(crate) fn spawn_viewport_hud(
             selection,
             theme,
             assets,
-            if hud.render_native_chrome { 48. } else { 108. },
+            hud.render_native_chrome,
         );
     }
     if !hud.render_native_chrome {
@@ -1378,14 +1378,24 @@ pub(crate) fn spawn_tool_icon(
         });
 }
 
+const SELECTION_BOTTOM: f32 = 52.;
 fn spawn_selection_hud(
     commands: &mut Commands,
     camera: Entity,
     selection: &ViewportHudSelection,
     theme: ViewportUiTheme,
     assets: &ViewportUiAssets,
-    bottom: f32,
+    standalone: bool,
 ) {
+    // The workbench canvas already excludes the 48 pt history strip.
+    // Keep six points clear of the navigation row and make the source
+    // of mesh estimates the heading so three rows fit under the dial.
+    let bottom = if standalone { 48. } else { SELECTION_BOTTOM };
+    let title = if standalone {
+        &selection.title
+    } else {
+        selection.footer.as_ref().unwrap_or(&selection.title)
+    };
     commands
         .spawn((
             Name::new("Native selection readout"),
@@ -1397,9 +1407,9 @@ fn spawn_selection_hud(
                 bottom: px(bottom),
                 min_width: px(208.0),
                 max_width: px(280.0),
-                padding: UiRect::all(px(10.0)),
+                padding: UiRect::axes(px(10.), px(if standalone { 10. } else { 5. })),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(4.0),
+                row_gap: px(if standalone { 4. } else { 2. }),
                 border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(5.0)),
                 ..default()
@@ -1412,8 +1422,8 @@ fn spawn_selection_hud(
         .with_children(|card| {
             card.spawn(Node {
                 min_width: px(218.0),
-                padding: UiRect::bottom(px(6.0)),
-                margin: UiRect::bottom(px(2.0)),
+                padding: UiRect::bottom(px(if standalone { 6. } else { 2. })),
+                margin: UiRect::bottom(px(if standalone { 2. } else { 0. })),
                 justify_content: JustifyContent::SpaceBetween,
                 align_items: AlignItems::Center,
                 column_gap: px(16.0),
@@ -1422,7 +1432,7 @@ fn spawn_selection_hud(
             })
             .with_children(|header_row| {
                 header_row.spawn((
-                    Text::new(selection.title.clone()),
+                    Text::new(title.clone()),
                     theme.text(assets, 9.0, FontWeight::SEMIBOLD),
                     TextColor(theme.mute),
                 ));
@@ -1454,7 +1464,7 @@ fn spawn_selection_hud(
                 });
             }
 
-            if let Some(footer) = &selection.footer {
+            if let Some(footer) = selection.footer.as_ref().filter(|_| standalone) {
                 card.spawn((
                     Node {
                         width: percent(100.0),

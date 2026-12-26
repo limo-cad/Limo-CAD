@@ -882,7 +882,9 @@ fn update_inner(
                         if applied.is_null() {
                             return Err("The queued operation's document was replaced".into());
                         }
-                        if applied["dead_lettered"] == true {
+                        if applied["dead_lettered"] == true
+                            && applied["reason"] != "operation_rejected"
+                        {
                             return Err(applied["error"]
                                 .as_str()
                                 .unwrap_or("The queued operation was rejected")
@@ -2475,8 +2477,20 @@ fn synchronize(
     if named_views::displays_error(world, &status) {
         status.clear();
     }
-    let status_height = 58_f32.min((workbench::navigation_top(height) - top - 8.).max(0.));
-    let status_width = (width - side - 360.).max(1.);
+    // Leave space for the sketch palette and navigation. At large UI
+    // scales a fixed three-line box hid the instructions after a refusal.
+    let (status_width, requested) = if sketch_mode {
+        let w = (width - side - 264.).clamp(1., 420.);
+        let cols = ((w - 16.) / 7.5).floor().max(1.) as usize;
+        let lines: usize = status
+            .lines()
+            .map(|s| s.chars().count().div_ceil(cols).max(1))
+            .sum();
+        (w, (12. + 17. * lines as f32).clamp(58., 148.))
+    } else {
+        ((width - side - 360.).max(1.), 58.)
+    };
+    let status_height = requested.min((workbench::navigation_top(height) - top - 8.).max(0.));
     decorate(
         world,
         state,
