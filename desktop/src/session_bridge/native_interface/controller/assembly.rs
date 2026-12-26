@@ -226,6 +226,41 @@ impl Browser {
         self.enabled = enabled;
     }
 }
+pub(super) fn placing(world: &World) -> bool {
+    world.get_resource::<Browser>().is_some_and(|state| {
+        state.enabled && state.tab == Tab::Structure && state.inspector && state.draft.is_some()
+    })
+}
+
+fn current_trial(world: &World) -> Option<(&Draft, &placement::Trial, &placement::Change)> {
+    let state = world.get_resource::<Browser>()?;
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    let draft = state.draft.as_ref()?;
+    if !state.enabled
+        || state.tab != Tab::Structure
+        || !state.inspector
+        || state.owner.as_ref() != Some(&doc.owner)
+        || state.revision != doc.revision
+        || native_viewport::interface_view(world)
+            .2
+            .selected_occurrence_id
+            != Some(draft.occurrence)
+    {
+        return None;
+    }
+    let trial = draft.trial.as_ref()?;
+    let change = trial.result.as_ref().ok()?;
+    Some((draft, trial, change))
+}
+
+pub(super) fn placement_outline(
+    world: &World,
+) -> Option<Arc<Vec<native_viewport::ViewportMeasurementLine>>> {
+    let (_, _, change) = current_trial(world)?;
+    change.rows[change.current].outline(world)
+}
+
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|s| s.enabled)
 }

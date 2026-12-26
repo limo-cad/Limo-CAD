@@ -16,6 +16,47 @@ pub(crate) struct Difference {
     pub trial: bool,
 }
 
+#[derive(Resource)]
+struct Review(DocumentReceipt, Difference);
+
+pub(in super::super) fn remember(world: &mut World, opened: &NativeMutationResult) {
+    if let Ok(diff) = serde_json::from_value::<Difference>(opened.value["difference"].clone()) {
+        world.insert_resource(Review(
+            DocumentReceipt {
+                owner: opened.context.clone(),
+                revision: opened.engine_revision,
+            },
+            diff,
+        ));
+    }
+}
+
+pub(in super::super) fn reading<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a Difference> {
+    let Review(receipt, difference) = world.get_resource::<Review>()?;
+    (receipt.owner == *owner && receipt.revision == revision).then_some(difference)
+}
+
+pub(super) fn refresh(world: &mut World, receipt: &DocumentReceipt) {
+    if world.get_resource::<Trial>().is_some_and(|t| {
+        t.0.owner.document_id != receipt.owner.document_id
+            || t.0.owner.window_id != receipt.owner.window_id
+    }) {
+        world.remove_resource::<Trial>();
+    }
+    if world
+        .get_resource::<Review>()
+        .is_some_and(|r| r.0 != *receipt)
+    {
+        world.remove_resource::<Review>();
+    }
+}
+
+// Keep just the active inputs while the learner is working in Trial. No
+// second CAD document, undo stack, file path or view is retained here.
 struct Step {
     id: limo_cad_core::FeatureId,
     kind: FeatureKind,
@@ -102,6 +143,57 @@ fn setting(p: &Parameter) -> String {
 
 pub(in super::super) fn compare(disk: &AppState, work: &AppState) -> Option<Difference> {
     Inputs::read(disk).compare(Inputs::read(work), false)
+}
+
+#[derive(Resource)]
+struct Trial(DocumentReceipt, Inputs);
+
+pub(in super::super) fn start_trial(
+    world: &mut World,
+    services: &NativeServices,
+    opened: &NativeMutationResult,
+) {
+    let receipt = DocumentReceipt {
+        owner: opened.context.clone(),
+        revision: opened.engine_revision,
+    };
+    // A successful tab change is independent of this optional comparison.
+    // Refuse a late reading if another change won the race.
+    if let Ok(Some(inputs)) =
+        services
+            .bridge
+            .with_native_document_receipt(&services.engine, &receipt.owner, |revision| {
+                Ok((revision == receipt.revision).then(|| Inputs::read(&services.engine)))
+            })
+    {
+        world.insert_resource(Trial(receipt, inputs));
+    }
+}
+
+pub(super) fn can_compare(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    world.get_resource::<Trial>().is_some_and(|t| {
+        (t.0.revision != revision || t.0.owner != *owner)
+            && files::same_trial(world, &t.0.owner, owner)
+    })
+}
+
+pub(super) fn trial_change(
+    world: &World,
+    receipt: &DocumentReceipt,
+    tree: &FeatureTree,
+    links: &limo_cad_sketch::HistoryLinks,
+) -> Result<Difference, String> {
+    let start = world
+        .get_resource::<Trial>()
+        .filter(|t| files::same_trial(world, &t.0.owner, &receipt.owner))
+        .ok_or("Make a new trial from the tab you want to compare.")?;
+    start.1.compare(Inputs::from_tree(tree, links), true).ok_or_else(|| {
+        "No changed input found in matching steps. Check the sketch rules and measure the finished part.".into()
+    })
+}
+
+pub(super) fn show_trial(world: &mut World, receipt: DocumentReceipt, difference: Difference) {
+    world.insert_resource(Review(receipt, difference));
 }
 
 fn different(a: Input, b: Input) -> Option<(&'static str, String, String)> {

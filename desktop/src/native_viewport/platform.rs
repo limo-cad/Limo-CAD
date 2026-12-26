@@ -447,10 +447,14 @@ impl ModelEdgeCache {
                     }
                 }
                 let sides = edge_side_faces(body, &Transform::IDENTITY);
+                let local_aabb = body_local_aabb(body);
                 (
                     body.id.0,
                     Arc::new(BodyEdgeMetadata {
-                        local_bounds: body_local_bounding_sphere(body),
+                        local_bounds: local_aabb.map(|(min, max)| {
+                            let half = (max - min) * 0.5;
+                            (min + half, half.length().max(1.0e-5))
+                        }),
                         sides: body
                             .edges
                             .iter()
@@ -1315,7 +1319,7 @@ fn reference_plane_transform(origin: Vec3, half_size: f32) -> Transform {
     Transform::from_translation(origin * (1.0 - scale)).with_scale(Vec3::splat(scale))
 }
 
-fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
+fn body_local_aabb(body: &BodyDto) -> Option<(Vec3, Vec3)> {
     let mut minimum = Vec3::splat(f32::INFINITY);
     let mut maximum = Vec3::splat(f32::NEG_INFINITY);
     let mut count = 0usize;
@@ -1328,9 +1332,7 @@ fn body_local_bounding_sphere(body: &BodyDto) -> Option<(Vec3, f32)> {
     if count == 0 {
         return None;
     }
-    let center = (minimum + maximum) * 0.5;
-    let radius = (maximum - center).length().max(1.0e-5);
-    Some((center, radius))
+    Some((minimum, maximum))
 }
 
 fn occurrence_edges_are_visible(
@@ -3491,7 +3493,24 @@ fn draw_cad_gizmos(
         );
     }
 
-    for line in state.measurement_lines.iter() {
+    let trial = preview.value.trial_measurements.as_ref();
+    // The two measured segments run on opposite rims. Follow the
+    // camera when the plate turns over without disturbing the live picks.
+    let eye = Vec3::from_array(camera.camera.position);
+    let lines = match trial {
+        Some(super::TrialMarks::Outline(lines)) => lines.as_slice(),
+        Some(super::TrialMarks::Nearest(spans)) => spans
+            .iter()
+            .min_by(|a, b| {
+                let distance = |p: &ViewportMeasurementLine| {
+                    eye.distance_squared(Vec3::from_slice(&p.points[..3]))
+                };
+                distance(a).total_cmp(&distance(b))
+            })
+            .map_or(&[][..], std::slice::from_ref),
+        None => state.measurement_lines.as_slice(),
+    };
+    for line in lines {
         let start = Vec3::from_slice(&line.points[..3]);
         let end = Vec3::from_slice(&line.points[3..]);
         if start.is_finite() && end.is_finite() {
@@ -3502,7 +3521,26 @@ fn draw_cad_gizmos(
             );
         }
     }
-    for point in state.measurement_points.iter() {
+    let points = if trial.is_some() {
+        &[][..]
+    } else {
+        state.measurement_points.as_slice()
+    };
+    if matches!(trial, Some(super::TrialMarks::Nearest(_))) {
+        for line in lines {
+            for p in line.points.as_chunks::<3>().0 {
+                draw_screen_dot(
+                    &mut direct_pick_feedback,
+                    Vec3::from_array(*p),
+                    camera.camera,
+                    *viewport,
+                    3.5,
+                    rgb(palette.0.edge_selected),
+                );
+            }
+        }
+    }
+    for point in points {
         let point = Vec3::from_array(*point);
         if point.is_finite() {
             draw_screen_dot(
@@ -5485,6 +5523,7 @@ fn drop_cached_model_session(world: &mut World, session_id: &str) {
         .remove(session_id);
 }
 
+#[derive(Clone, Copy)]
 struct CameraProjectionBasis {
     origin: Vec3,
     forward: Vec3,
@@ -5568,6 +5607,7 @@ fn pick_occt_scene(
         purpose,
         NativePickPurpose::RefinableEdge
             | NativePickPurpose::Edge
+            | NativePickPurpose::CircularRim
             | NativePickPurpose::StraightEdge
             | NativePickPurpose::Vertex
             | NativePickPurpose::CurveCenter

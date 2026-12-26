@@ -10,10 +10,26 @@ use limo_cad_occt::measurement::{
 use native_viewport::{
     NativePick, NativePickPurpose, ViewportMeasurementLine, ViewportPresentation,
 };
-
+fn mm(value: f64) -> String {
+    format!("{value:.6}")
+        .trim_end_matches('0')
+        .trim_end_matches('.')
+        .into()
+}
+// Keep the book live under the Help card (60) so Close can restore focus.
+const MEASURE_CONTENT: i32 = 56;
+const KEPT_PAIR: &str = "Missed. Both picks kept.";
+mod cam;
+mod fit;
+pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
+pub(crate) use fit::{hole_goal, number as fit_number, HoleGoal};
+mod gate;
+pub(super) use fit::{caption as fit_caption, number as gate_number};
 mod overlay;
 mod panel;
 mod readout;
+mod sight;
+mod turn;
 use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
@@ -33,6 +49,30 @@ pub(crate) enum Command {
     Close,
     Clear,
     SnapPoints,
+    ChangeAnchor(usize),
+    KeepFace(usize),
+    Angle(Option<sight::View>),
+    MovePanel,
+    Pin,
+    Cam(cam::Action),
+    Foot(cam::foot::Action),
+    Turn(turn::Action),
+    Target(turn::TargetAction),
+    Gate(gate::Action),
+    Allowance(usize),
+    CheckGap,
+    ExamplePin,
+    SlidePin,
+    SizeHole,
+    Post,
+    Rule,
+    Reach,
+    BodyHistory,
+    TurnHistory(usize),
+    Swap(fit::swaps::Action),
+    AnchorFirst,
+    BackToMeasure,
+    Trace(bool),
     Field(Field),
     Copy(usize),
     Scroll(i32),
@@ -43,6 +83,8 @@ struct State {
     owner: Option<DocumentContext>,
     revision: u64,
     generation: u64,
+    // Display choices rebind controls, but do not retire a pending geometry job.
+    selection_generation: u64,
     visible: bool,
     filter: String,
     precision: String,
@@ -50,8 +92,21 @@ struct State {
     secondary: String,
     delta: String,
     snaps: bool,
+    on_left: bool,
+    panel_moved: bool,
     selections: Vec<MeasurementSelection>,
     report: Option<MeasurementReport>,
+    proposed_lip: Option<f64>,
+    rim_trace: Option<bool>,
+    rim: Option<passage::Rim>,
+    shoulder: Option<passage::Shoulder>,
+    border: Option<Border>,
+    planes: Option<PlanePair>,
+    cam: Option<cam::Cam>,
+    turn: Option<turn::Turn>,
+    target: Option<turn::Target>,
+    gate: Option<gate::Gate>,
+    fit: Option<fit::Study>,
     bodies: Arc<Vec<limo_cad_sketch::BodyPoseDto>>,
     instances: Arc<Vec<limo_cad_sketch::InstanceBodyPoseDto>>,
     hover_points: Vec<[f32; 3]>,
@@ -59,6 +114,7 @@ struct State {
     scroll: usize,
     widgets: chrome::Widgets,
     original: Option<ViewportPresentation>,
+    angle: Option<sight::Comparison>,
     overlay_key: Option<OverlayKey>,
     overlay_lines: Arc<Vec<ViewportMeasurementLine>>,
     overlay_points: Arc<Vec<[f32; 3]>>,
@@ -66,6 +122,7 @@ struct State {
 #[derive(PartialEq)]
 struct OverlayKey {
     generation: u64,
+    appearance: u64,
     units: UnitSystem,
     hovered: Option<Guide>,
     hover_points: Vec<[f32; 3]>,
@@ -76,6 +133,7 @@ impl Default for State {
             owner: None,
             revision: 0,
             generation: 0,
+            selection_generation: 0,
             visible: false,
             filter: "geometry".into(),
             precision: "3".into(),
@@ -83,8 +141,21 @@ impl Default for State {
             secondary: "none".into(),
             delta: "global".into(),
             snaps: true,
+            on_left: false,
+            panel_moved: false,
             selections: vec![],
             report: None,
+            proposed_lip: None,
+            rim_trace: None,
+            rim: None,
+            shoulder: None,
+            border: None,
+            planes: None,
+            cam: None,
+            turn: None,
+            target: None,
+            gate: None,
+            fit: None,
             bodies: Arc::default(),
             instances: Arc::default(),
             hover_points: vec![],
@@ -92,6 +163,7 @@ impl Default for State {
             scroll: 0,
             widgets: default(),
             original: None,
+            angle: None,
             overlay_key: None,
             overlay_lines: Arc::default(),
             overlay_points: Arc::default(),
@@ -99,9 +171,43 @@ impl Default for State {
     }
 }
 impl State {
+    // The Browser side leaves the middle of a scaled viewport clear.
+    // Respect a manual move and return with the camera on Back.
+    fn panel_left(&self) -> bool {
+        self.on_left || self.angle.is_some() && !self.panel_moved
+    }
+    fn choose(&mut self, field: Field, value: String) {
+        match field {
+            Field::Filter => {
+                self.filter = value;
+                self.clear();
+                return;
+            }
+            Field::Precision => self.precision = value,
+            Field::Secondary => self.secondary = value,
+            Field::Delta => self.delta = value,
+        }
+        self.generation = self.generation.saturating_add(1);
+        self.scroll = 0;
+        if self.report.is_some() {
+            self.message.clear();
+        }
+    }
     fn invalidate(&mut self) {
+        self.selection_generation = self.selection_generation.wrapping_add(1);
         self.generation = self.generation.saturating_add(1);
         self.report = None;
+        self.rim_trace = None;
+        self.rim = None;
+        self.shoulder = None;
+        self.border = None;
+        self.planes = None;
+        self.cam = None;
+        self.turn = None;
+        self.target = None;
+        self.gate = None;
+        self.fit = None;
+        self.proposed_lip = None;
         self.hover_points.clear();
         self.scroll = 0;
         self.message.clear();
@@ -109,6 +215,63 @@ impl State {
     fn clear(&mut self) {
         self.selections.clear();
         self.invalidate();
+    }
+    // Faces disables snaps. With two explicit face picks the same space
+    // can restore either one, even after the camera hides it.
+    fn face_pair(&self) -> bool {
+        self.filter == "face"
+            && self.selections.len() == 2
+            && self
+                .selections
+                .iter()
+                .all(|s| matches!(s.target, MeasurementTarget::Face { .. }))
+            && self.fit.is_none()
+            && self.report.is_some()
+    }
+
+    fn face_problem(&self) -> Option<FaceProblem> {
+        if !self.face_pair() || self.planes.is_some() {
+            return None;
+        }
+        let [a, b] = self.selections.as_slice() else {
+            return None;
+        };
+        Some(
+            if a.body_id != b.body_id || a.occurrence_id != b.occurrence_id {
+                FaceProblem::Different
+            } else if self
+                .report
+                .as_ref()
+                .and_then(|r| r.angle_degrees)
+                .is_some_and(|a| a.is_finite() && a.abs() > 1e-6 && a.abs() < 180. - 1e-6)
+            {
+                FaceProblem::Angle
+            } else {
+                FaceProblem::Unknown
+            },
+        )
+    }
+
+    fn missed_pick(&mut self) {
+        // Do not hide a pending calculation or its diagnostic.
+        if self.report.is_none() && !self.message.is_empty() {
+            return;
+        }
+        self.message = match (self.filter.as_str(), self.selections.len()) {
+            ("face", 0) => "Missed. Pick inside a face.",
+            ("face", 1) => "Missed. First face kept.",
+            ("edge", 0) => "Missed. Pick a line or rim.",
+            ("edge", 1) => "Missed. First edge kept.",
+            ("rim", 0) => "Pick the outline of a full circle.",
+            ("rim", 1) => "No rim there. First rim kept.",
+            ("vertex", 0) => "No vertex there. Pick a corner.",
+            ("body", 0) => "No body there. Pick a solid.",
+            (_, 0) => "Missed. Pick a face, edge or point.",
+            ("vertex", 1) => "Missed. First corner kept.",
+            (_, 1) => "Missed. First pick kept.",
+            _ => KEPT_PAIR,
+        }
+        .into();
     }
     fn select(&mut self, selection: MeasurementSelection) {
         if let Some(index) = self.selections.iter().position(|s| *s == selection) {
@@ -133,8 +296,11 @@ impl State {
         let items: Vec<(String, String)> = match field {
             Field::Filter => [
                 ("geometry", "Faces / Edges / Vertices"),
+                ("edge", "Edges"),
+                ("face", "Faces"),
                 ("body", "Bodies"),
                 ("vertex", "Vertices"),
+                ("rim", "Circular rims"),
             ]
             .map(|(v, l)| (v.into(), l.into()))
             .into(),
@@ -200,6 +366,138 @@ impl State {
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
+fn ordinary_pick(state: &State) -> bool {
+    state.report.is_some()
+        && state.fit.is_none()
+        && state.cam.is_none()
+        && state.gate.is_none()
+        && state.rim_trace.is_none()
+        && (state.planes.is_some()
+            || matches!(state.selections.as_slice(), [p] if matches!(p.target,MeasurementTarget::Body|MeasurementTarget::Edge{..}|MeasurementTarget::Face{..})))
+}
+
+pub(super) struct HistoryPick {
+    pub(super) selection: MeasurementSelection,
+    pub(super) line: String,
+    pub(super) planes: Option<PlanePair>,
+    pub(super) shoulder: Option<passage::Shoulder>,
+}
+
+pub(super) fn history_pick(
+    world: &World,
+    receipt: &workspace::DocumentReceipt,
+    body: BodyId,
+) -> Option<HistoryPick> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref() != Some(&receipt.owner)
+        || receipt.revision != state.revision
+    {
+        return None;
+    }
+    let selection = state.selections.first().filter(|p| p.body_id == body)?;
+    if let Some(turn) = state.turn {
+        return turn.history(state);
+    }
+    if cam::foot::bore::active(state) {
+        let r = state.rim?;
+        let n = fit::number;
+        return Some(HistoryPick {
+            selection: MeasurementSelection {
+                target: MeasurementTarget::Edge {
+                    edge_id: r.bore_edge,
+                },
+                ..selection.clone()
+            },
+            line: format!(
+                "Now · Offset {} mm · Wall {} mm\nWide card rise {} mm",
+                n(r.offset),
+                n(r.minimum()),
+                n(2. * r.offset)
+            ),
+            planes: None,
+            shoulder: None,
+        });
+    }
+    let post = state.fit.as_ref().and_then(fit::Study::post_margin);
+    if !ordinary_pick(state) && post.is_none() {
+        return None;
+    }
+    let line = if let Some(m) = post {
+        m.history_line()
+    } else if let Some(pair) = state.planes {
+        pair.label()
+    } else if let Some(pin) = state.shoulder {
+        let lengths = format!(
+            "Stem {} · Head {} · Overall {} mm",
+            mm(pin.stem),
+            mm(pin.head),
+            mm(pin.stem + pin.head)
+        );
+        match state
+            .report
+            .as_ref()
+            .and_then(|r| r.selections.first())
+            .and_then(|p| p.radius)
+        {
+            Some(radius) if lengths.chars().count() <= 43 => {
+                format!("Picked Ø{} mm\n{lengths}", mm(2. * radius))
+            }
+            _ => lengths,
+        }
+    } else if let Some(border) = state.border {
+        format!(
+            "Outside {} · Inner {} mm",
+            mm(border.outside),
+            mm(border.inside)
+        )
+    } else {
+        let r = readout::reading(state)?;
+        let details = state.report.as_ref()?.selections.first()?;
+        if let (Some(center), Some(radius)) = (details.center, details.radius) {
+            let [x, y, z] = center.map(mm);
+            let coords = format!("Ø{} · Center ({x}, {y}, {z}) mm", mm(2. * radius));
+            if coords.chars().count() <= 61 {
+                coords
+            } else {
+                format!("Diameter · {}", r.metric)
+            }
+        } else {
+            format!("{} · {}", r.label, r.metric)
+        }
+    };
+    Some(HistoryPick {
+        selection: selection.clone(),
+        planes: state.planes,
+        line,
+        shoulder: state.shoulder,
+    })
+}
+
+pub(super) fn cam_bore_in_view(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && cam::foot::bore::active(s))
+}
+
+pub(super) fn hole_in_view(world: &World) -> Option<String> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    state.fit.as_ref()?.hole_note()
+}
+
+pub(super) fn post_in_view(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .filter(|s| s.visible)
+        .and_then(|s| s.fit.as_ref())
+        .and_then(fit::Study::post_margin)
+        .is_some()
+}
+
+pub(super) fn depth_in_view(world: &World) -> Option<Insertion> {
+    let state = world.get_resource::<State>().filter(|s| s.visible)?;
+    fit::reach::reading(state.fit.as_ref()?)
+}
 pub(crate) fn available(world: &World) -> bool {
     workbench::workspace(world) == workbench::Workspace::Solid
         && feature::panel(world).is_none()
@@ -211,7 +509,7 @@ pub(crate) fn available(world: &World) -> bool {
             .active_sketch
             .is_none()
 }
-fn initial(
+pub(super) fn initial(
     view: &ViewportPresentation,
     scene: &limo_cad_solid::SolidSceneDto,
 ) -> Vec<MeasurementSelection> {
@@ -261,6 +559,136 @@ fn initial(
     selections
 }
 
+fn open(
+    world: &mut World,
+    engine: &AppState,
+    owner: &DocumentContext,
+    revision: u64,
+    selected: Option<MeasurementSelection>,
+) -> Result<(), String> {
+    let mut state = world.remove_resource::<State>().unwrap_or_default();
+    state.clear();
+    state.owner = Some(owner.clone());
+    state.revision = revision;
+    state.visible = true;
+    state.angle = None;
+    state.on_left = body_appearance::received::checking(world, owner, revision);
+    state.panel_moved = false;
+    state.units = engine.document_units();
+    let (_, _, view, _) = native_viewport::interface_view(world);
+    state.selections = selected.map_or_else(
+        || initial(view, native_viewport::interface_geometry(world).scene),
+        |selection| vec![selection],
+    );
+    state.bodies = view.body_poses.clone();
+    state.instances = view.instance_body_poses.clone();
+    state.original = Some(view.clone());
+    let mut cleared = view.clone();
+    super::super::clear_selection(&mut cleared);
+    native_viewport::apply_interface_view(world, &owner.document_id, None, Some(cleared))?;
+    world.insert_resource(state);
+    workbench::execute(world, &workbench::Command::Dismiss)?;
+    Ok(())
+}
+
+pub(super) fn inspect_edge(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    body: u64,
+    edge_id: limo_cad_core::EdgeId,
+) -> Result<Value, String> {
+    let result = inspect(
+        world,
+        engine,
+        bridge,
+        owner,
+        body,
+        MeasurementTarget::Edge { edge_id },
+    )?;
+    Ok(result)
+}
+
+pub(super) fn inspect(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    body: u64,
+    target: MeasurementTarget,
+) -> Result<Value, String> {
+    if !available(world) {
+        return Err("Finish the current tool before opening Measure".into());
+    }
+    let occurrences = native_viewport::interface_visible_occurrences(world, body);
+    let [occurrence_id] = occurrences.as_slice() else {
+        return Err("Choose the occurrence you want to measure in the viewport".into());
+    };
+    bridge.with_native_document_receipt(engine, owner, |revision| {
+        open(
+            world,
+            engine,
+            owner,
+            revision,
+            Some(MeasurementSelection {
+                body_id: BodyId(body),
+                occurrence_id: *occurrence_id,
+                target,
+            }),
+        )
+    })?;
+    queue(world, engine, bridge, owner)
+}
+
+/// An interference search can skip separated parts. Carry the chosen
+/// occurrences into Measure without changing the assembly's warning limit.
+pub(super) fn inspect_body_pair(
+    world: &mut World,
+    engine: &AppState,
+    bridge: &SessionBridgeState,
+    owner: &DocumentContext,
+    expected: u64,
+    pair: [(u64, u64); 2],
+) -> Result<Value, String> {
+    if active(world) || !available(world) {
+        return Err("Finish the current tool before measuring the pair".into());
+    }
+    bridge.with_native_document_receipt(engine, owner, |revision| {
+        if revision != expected
+            || pair.iter().any(|&(occurrence, body)| {
+                !native_viewport::interface_visible_occurrences(world, body)
+                    .contains(&Some(occurrence))
+            })
+        {
+            return Err("The assembly changed. Choose both bodies again.".into());
+        }
+        let [a, b] = pair.map(|(occurrence, body)| MeasurementSelection {
+            body_id: BodyId(body),
+            occurrence_id: Some(occurrence),
+            target: MeasurementTarget::Body,
+        });
+        open(world, engine, owner, revision, Some(a))?;
+        world.resource_mut::<State>().selections.push(b);
+        Ok(())
+    })?;
+    queue(world, engine, bridge, owner)
+}
+
+fn copy_result(
+    state: &State,
+    units: UnitSystem,
+    index: usize,
+    write: impl FnOnce(String) -> Result<(), String>,
+) -> Result<(), String> {
+    let row = rows(state, units)
+        .into_iter()
+        .nth(index)
+        .filter(|row| !row.value.is_empty())
+        .ok_or("The measurement result changed")?;
+    write(row.value)
+}
+
 pub(crate) fn reduce(
     world: &mut World,
     handle: &NativeInterfaceHandle,
@@ -271,33 +699,14 @@ pub(crate) fn reduce(
     command: &Command,
 ) -> Result<Value, String> {
     handle.validate_action(action)?;
+    let mut trace = None;
     bridge
         .with_native_document_receipt(engine, &action.context, |revision| {
             if *command == Command::Open {
                 if !super::super::is_activation(&action.control.input) || !available(world) {
                     return Err("Finish the current tool before opening Measure".into());
                 }
-                let mut state = world.remove_resource::<State>().unwrap_or_default();
-                state.clear();
-                state.owner = Some(action.context.clone());
-                state.revision = revision;
-                state.visible = true;
-                state.units = engine.document_units();
-                let (_, _, view, _) = native_viewport::interface_view(world);
-                state.selections = initial(view, native_viewport::interface_geometry(world).scene);
-                state.bodies = view.body_poses.clone();
-                state.instances = view.instance_body_poses.clone();
-                state.original = Some(view.clone());
-                let mut cleared = view.clone();
-                super::super::clear_selection(&mut cleared);
-                native_viewport::apply_interface_view(
-                    world,
-                    &action.context.document_id,
-                    None,
-                    Some(cleared),
-                )?;
-                world.insert_resource(state);
-                workbench::execute(world, &workbench::Command::Dismiss)?;
+                open(world, engine, &action.context, revision, None)?;
                 // Queue after the publisher fence is released below.
                 return Ok(json!({"opened":true}));
             }
@@ -309,48 +718,128 @@ pub(crate) fn reduce(
             {
                 return Err("The measurement controls or document changed".into());
             }
+            if let Command::TurnHistory(i) = command {
+                if !super::super::is_activation(&action.control.input) {
+                    return Err("Choose a numbered hole.".into());
+                }
+                let mut turn = state.turn.ok_or("Open Turn first.")?;
+                turn.trace(*i)?;
+                let body = state.selections[0].body_id.0;
+                world.resource_mut::<State>().turn = Some(turn);
+                trace = Some((
+                    workspace::DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                    body,
+                ));
+                return Ok(json!({"handled":true}));
+            }
+            if *command == Command::BodyHistory {
+                let rim = state
+                    .selections
+                    .first()
+                    .ok_or("Pick a body, edge or face first.")?;
+                if !super::super::is_activation(&action.control.input)
+                    || !(ordinary_pick(state)
+                        || cam::foot::bore::active(state)
+                        || state.selections.len() == 1
+                            && state.fit.as_ref().is_some_and(fit::Study::trace_ready))
+                {
+                    return Err("Finish the measurement or check the proposed pin first.".into());
+                }
+                trace = Some((
+                    workspace::DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                    rim.body_id.0,
+                ));
+                return Ok(json!({"handled":true}));
+            }
+            if matches!(
+                command,
+                Command::Pin
+                    | Command::Allowance(_)
+                    | Command::CheckGap
+                    | Command::ExamplePin
+                    | Command::SlidePin
+                    | Command::SizeHole
+                    | Command::Post
+                    | Command::Rule
+                    | Command::Reach
+                    | Command::Swap(_)
+                    | Command::AnchorFirst
+                    | Command::BackToMeasure
+            ) {
+                let result = fit::act(world, *command, &action.control.input)?;
+                return Ok(result);
+            }
+            if let Command::Turn(op) = command {
+                if !super::super::is_activation(&action.control.input) {
+                    return Err("Activate a Turn control".into());
+                }
+                turn::act(world, *op)?;
+                return Ok(json!({"handled":true}));
+            }
+            if let Command::Target(op) = command {
+                return turn::target::act(
+                    &mut world.resource_mut::<State>(),
+                    *op,
+                    &action.control.input,
+                );
+            }
+            if let Command::Foot(op) = command {
+                return cam::foot::act(
+                    &mut world.resource_mut::<State>(),
+                    *op,
+                    &action.control.input,
+                );
+            }
+            if let Command::Gate(op) = command {
+                return gate::act(
+                    &mut world.resource_mut::<State>(),
+                    *op,
+                    &action.control.input,
+                );
+            }
             if let Command::Field(field) = command {
                 let options = State::options(*field);
                 let value =
                     workbench::cam::choose(&options, state.value(*field), &action.control.input)?;
-                let mut state = world.resource_mut::<State>();
-                match field {
-                    Field::Filter => {
-                        state.filter = value;
-                        state.clear();
-                    }
-                    Field::Precision => {
-                        state.precision = value;
-                        state.generation += 1;
-                    }
-                    Field::Secondary => {
-                        state.secondary = value;
-                        state.generation += 1;
-                    }
-                    Field::Delta => {
-                        state.delta = value;
-                        state.generation += 1;
-                    }
-                }
+                world.resource_mut::<State>().choose(*field, value);
                 return Ok(json!({"changed":true}));
             }
             if !super::super::is_activation(&action.control.input) {
                 return Err("Activate a Measure control".into());
             }
+            if let Command::Angle(view) = command {
+                return sight::change(world, &action.context, *view);
+            }
+            if let Command::ChangeAnchor(index) = command {
+                let (slot, target) = alternate_anchor(world, state)
+                    .filter(|(slot, _)| slot == index)
+                    .ok_or("This selection no longer identifies the same circle")?;
+                let mut state = world.resource_mut::<State>();
+                state.selections[slot].target = target;
+                state.invalidate();
+                return Ok(json!({"changed": true}));
+            }
             if let Command::Copy(index) = command {
-                let rows = rows(state, engine.document_units());
-                let row = rows
-                    .get(*index)
-                    .filter(|r| !r.value.is_empty())
-                    .ok_or("The measurement result changed")?;
-                let value = row.value.clone();
-                world
-                    .get_resource_mut::<bevy::clipboard::Clipboard>()
-                    .ok_or("Native clipboard unavailable")?
-                    .set_text(value)
-                    .map_err(|e| format!("Cannot copy measurement: {e:?}"))?;
+                world.resource_scope(|world, state: Mut<State>| {
+                    copy_result(&state, engine.document_units(), *index, |value| {
+                        world
+                            .get_resource_mut::<bevy::clipboard::Clipboard>()
+                            .ok_or("Native clipboard unavailable")?
+                            .set_text(value)
+                            .map_err(|e| format!("Cannot copy measurement: {e:?}"))
+                    })
+                })?;
                 world.resource_mut::<State>().message = "Measurement copied".into();
                 return Ok(json!({"copied":true}));
+            }
+            if *command == Command::Clear && state.turn.is_some() {
+                turn::restore(world, &action.context)?;
             }
             let mut state = world.resource_mut::<State>();
             match command {
@@ -359,6 +848,20 @@ pub(crate) fn reduce(
                     state.clear();
                 }
                 Command::Clear => state.clear(),
+                Command::KeepFace(slot) if *slot < 2 && state.face_pair() => {
+                    state.selections.remove(1 - *slot);
+                    state.invalidate();
+                }
+                Command::Cam(action) => cam::act(&mut state, *action)?,
+                Command::MovePanel => {
+                    state.on_left = !state.panel_left();
+                    state.panel_moved = true;
+                    state.generation = state.generation.saturating_add(1);
+                }
+                Command::Trace(diameter) if state.rim_trace.is_some() && state.report.is_some() => {
+                    state.rim_trace = Some(*diameter);
+                    state.generation = state.generation.saturating_add(1);
+                }
                 Command::SnapPoints => {
                     state.snaps = !state.snaps;
                     state.hover_points.clear();
@@ -371,14 +874,33 @@ pub(crate) fn reduce(
             Ok(json!({"handled":true}))
         })
         .and_then(|value| {
+            // History takes its own revision-checked snapshot. Release the
+            // measurement receipt before following the body's last writer.
+            if let Some((receipt, body)) = trace {
+                let result = history::body_history(world, engine, bridge, receipt, body)?;
+                if history::tracing(world) {
+                    let mut state = world.resource_mut::<State>();
+                    state.generation = state.generation.saturating_add(1);
+                }
+                return Ok(result);
+            }
+            if matches!(command, Command::ChangeAnchor(_) | Command::KeepFace(_)) {
+                present(world, &action.context)?;
+                return queue(world, engine, bridge, &action.context);
+            }
             if *command == Command::Open && !world.resource::<State>().selections.is_empty() {
                 queue(world, engine, bridge, &action.context)
             } else {
                 if matches!(
                     command,
-                    Command::Close | Command::Clear | Command::Field(Field::Filter)
+                    Command::Close
+                        | Command::Clear
+                        | Command::Trace(_)
+                        | Command::Turn(_)
+                        | Command::Target(_)
+                        | Command::Field(Field::Filter)
                 ) {
-                    if *command == Command::Close {
+                    if matches!(command, Command::Close) {
                         restore_selection(world, &action.context)?;
                     }
                     present(world, &action.context)?;
@@ -386,6 +908,221 @@ pub(crate) fn reduce(
                 Ok(value)
             }
         })
+}
+
+// A circle has a seam vertex. Its distance can legitimately differ from
+// the rim's. Keep the exact edge and occurrence supplied by the pick and
+// offer the change explicitly, even if the other end is already selected.
+pub(super) fn circle_snap(
+    scene: &limo_cad_solid::SolidSceneDto,
+    pick: &MeasurementSelection,
+) -> Option<MeasurementTarget> {
+    let edge_id = match pick.target {
+        MeasurementTarget::Vertex { edge_id, .. } | MeasurementTarget::Center { edge_id } => {
+            edge_id
+        }
+        _ => return None,
+    };
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+        return None;
+    }
+    body.edges
+        .iter()
+        .find(|e| e.id == edge_id)?
+        .circle
+        .filter(|c| c.closed)?;
+    Some(MeasurementTarget::Edge { edge_id })
+}
+
+fn alternate_anchor(world: &World, state: &State) -> Option<(usize, MeasurementTarget)> {
+    // A detached readout has no live topology to revisit.
+    state.owner.as_ref()?;
+    if !matches!(state.filter.as_str(), "geometry" | "edge") || state.selections.is_empty() {
+        return None;
+    }
+    let scene = native_viewport::interface_geometry(world).scene;
+    if let Some((slot, _)) = passage::strip(scene, &state.selections) {
+        let target = match state.selections[slot].target {
+            MeasurementTarget::Edge { edge_id } => MeasurementTarget::Center { edge_id },
+            MeasurementTarget::Center { edge_id } | MeasurementTarget::Vertex { edge_id, .. } => {
+                MeasurementTarget::Edge { edge_id }
+            }
+            _ => return None,
+        };
+        return Some((slot, target));
+    }
+    if state.filter != "geometry" || !scene.errors.is_empty() {
+        return None;
+    }
+    state
+        .selections
+        .iter()
+        .enumerate()
+        .find_map(|(index, pick)| {
+            let rim = MeasurementSelection {
+                target: circle_snap(scene, pick)?,
+                ..pick.clone()
+            };
+            (!state.selections.contains(&rim)).then_some((index, rim.target))
+        })
+}
+
+/// Positions are in the part's own frame. Measuring the trimmed faces may
+/// give a longer diagonal than the separation of their supporting planes.
+#[derive(Clone, Copy)]
+pub(super) struct PlanePair {
+    pub(super) same_facing: bool,
+    pub(super) positive: bool,
+    pub(super) levels: Option<(&'static str, [f64; 2])>,
+    pub(super) spacing: f64,
+    pub(super) minimum: f64,
+}
+
+impl PlanePair {
+    pub(super) fn read(
+        world: &World,
+        picks: &[MeasurementSelection],
+        report: &MeasurementReport,
+    ) -> Option<Self> {
+        let [a, b] = picks else { return None };
+        if a.body_id != b.body_id
+            || a.occurrence_id != b.occurrence_id
+            || a.target == b.target
+            || report.selections.len() != 2
+        {
+            return None;
+        }
+        let minimum = report.distance.filter(|v| v.is_finite() && *v >= 0.)?;
+        let scene = native_viewport::interface_geometry(world).scene;
+        let body = scene.bodies.iter().find(|body| body.id == a.body_id)?;
+        if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+            return None;
+        }
+        let plane = |pick: &MeasurementSelection| {
+            let MeasurementTarget::Face { face_id } = pick.target else {
+                return None;
+            };
+            let f = body
+                .faces
+                .iter()
+                .find(|f| f.id == face_id)?
+                .plane
+                .as_ref()?;
+            let p = DVec3::from_array(f.origin);
+            let n = DVec3::from_array(f.normal).try_normalize()?;
+            p.is_finite().then_some((p, n))
+        };
+        let (pa, na) = plane(a)?;
+        let (pb, nb) = plane(b)?;
+        if na.cross(nb).length() > 1e-9 {
+            return None;
+        }
+        let spacing = (pb - pa).dot(na).abs();
+        if !spacing.is_finite() || spacing > minimum + 1e-6 {
+            return None;
+        }
+        let levels = [DVec3::X, DVec3::Y, DVec3::Z]
+            .iter()
+            .position(|axis| na.cross(*axis).length() < 1e-9 && nb.cross(*axis).length() < 1e-9)
+            .map(|i| (["X", "Y", "Z"][i], [pa[i], pb[i]]));
+        Some(Self {
+            same_facing: na.dot(nb) > 0.,
+            positive: na.max_element() > 0.5,
+            levels,
+            spacing,
+            minimum,
+        })
+    }
+
+    pub(super) fn across(self) -> f64 {
+        ((self.minimum - self.spacing).max(0.) * (self.minimum + self.spacing)).sqrt()
+    }
+
+    pub(super) fn diagonal(self) -> bool {
+        self.minimum > self.spacing + 1e-6
+    }
+
+    fn label(self) -> String {
+        let first = if let Some((axis, [a, b])) = self.levels {
+            format!("Part {axis} · {} → {} mm", mm(a), mm(b))
+        } else {
+            "Parallel planes · part frame".into()
+        };
+        let second = format!("Spacing {} · Min {} mm", mm(self.spacing), mm(self.minimum));
+        if first.chars().count() > 38 || second.chars().count() > 38 {
+            return "Parallel faces · see Measure for minimum".into();
+        }
+        format!("{first}\n{second}")
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Border {
+    pub(super) outside: f64,
+    pub(super) inside: f64,
+}
+
+// OCCT counts every boundary of a face, including inner wires. Subtract
+// complete circular wires only if they account for *all* the inner loops.
+// No assumption about drilling depth, rectangular stock or mesh accuracy.
+pub(super) fn face_border(
+    world: &World,
+    pick: &MeasurementSelection,
+    total: f64,
+) -> Option<Border> {
+    let MeasurementTarget::Face { face_id } = pick.target else {
+        return None;
+    };
+    let scene = native_viewport::interface_geometry(world).scene;
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    let face = body.faces.iter().find(|f| f.id == face_id)?;
+    let rings = &face.planar_inner_ring_edge_keys;
+    let signature = face.signature.as_ref()?;
+    if !scene.errors.is_empty()
+        || !body.display_warnings.is_empty()
+        || face.plane.is_none()
+        || face.outer_shell != Some(true)
+        || rings.is_empty()
+        || signature.wire_count as usize != rings.len() + 1
+        || !total.is_finite()
+        || !signature.perimeter.is_finite()
+        || (signature.perimeter - total).abs() > 1e-6 * total.max(1.)
+    {
+        return None;
+    }
+    let mut inside = 0.;
+    let mut seen = std::collections::HashSet::new();
+    for key in rings {
+        if !seen.insert(key) || !face.edge_keys.contains(key) {
+            return None;
+        }
+        let c = body.edges.iter().find(|e| e.key == *key)?.circle?;
+        if !c.closed || !c.radius.is_finite() || c.radius <= 0. {
+            return None;
+        }
+        inside += std::f64::consts::TAU * c.radius;
+    }
+    let outside = total - inside;
+    (outside > 0.).then_some(Border { outside, inside })
+}
+
+fn single_rim(world: &World, state: &State) -> Option<passage::Rim> {
+    let [pick] = state.selections.as_slice() else {
+        return None;
+    };
+    if !matches!(
+        pick.target,
+        MeasurementTarget::Edge { .. } | MeasurementTarget::Face { .. }
+    ) {
+        return None;
+    }
+    let scene = native_viewport::interface_geometry(world).scene;
+    if !scene.errors.is_empty() {
+        return None;
+    }
+    let body = scene.bodies.iter().find(|b| b.id == pick.body_id)?;
+    passage::Rim::read(body, &pick.target)
 }
 
 fn queue(
@@ -399,7 +1136,7 @@ fn queue(
     let request = MeasurementRequest {
         selections: state.selections.clone(),
     };
-    let generation = state.generation;
+    let selection_generation = state.selection_generation;
     let expected = owner.clone();
     if request.selections.is_empty() {
         return Ok(json!({"cleared":true}));
@@ -414,7 +1151,7 @@ fn queue(
             let state = world.get_resource::<State>().ok_or("Measure was closed")?;
             if !state.visible
                 || state.owner.as_ref() != Some(&expected)
-                || state.generation != generation
+                || state.selection_generation != selection_generation
                 || state.revision != revision
             {
                 return Ok(json!({"retired":true}));
@@ -432,7 +1169,34 @@ fn queue(
                 )?;
                 Ok(finished.into_report())
             });
+            let rim = if result.is_ok() {
+                single_rim(world, world.resource::<State>())
+            } else {
+                None
+            };
+            let shoulder = result.as_ref().ok().and_then(|_| {
+                let [pick] = world.resource::<State>().selections.as_slice() else {
+                    return None;
+                };
+                passage::Shoulder::read(native_viewport::interface_geometry(world).scene, pick)
+            });
+            let border = result.as_ref().ok().and_then(|report| {
+                let [pick] = world.resource::<State>().selections.as_slice() else {
+                    return None;
+                };
+                face_border(world, pick, report.selections.first()?.loop_length?)
+            });
+            let planes = result.as_ref().ok().and_then(|report| {
+                PlanePair::read(world, &world.resource::<State>().selections, report)
+            });
             let mut state = world.resource_mut::<State>();
+            state.planes = planes;
+            state.border = border;
+            state.rim = rim;
+            state.shoulder = shoulder;
+            if !cam::eligible(&state) {
+                state.cam = None;
+            }
             match result {
                 Ok(report) => {
                     state.report = Some(report);
@@ -444,10 +1208,45 @@ fn queue(
                 }
             }
             state.generation = state.generation.saturating_add(1);
-            present(world, &expected)?;
             Ok(json!({"measured":world.resource::<State>().report.is_some()}))
         },
     )
+}
+
+// Leave the dial available when comparing a body to the X, Y and Z readings.
+pub(super) fn right_body_panel(world: &World, width: f32) -> Option<f32> {
+    let state = world.get_resource::<State>()?;
+    (state.visible && gate::size(state).is_some() && !state.panel_left())
+        .then(|| panel::panel_width(width))
+}
+
+fn current_measurement<'a>(
+    world: &'a World,
+    receipt: &workspace::DocumentReceipt,
+) -> Option<&'a State> {
+    let state = world.get_resource::<State>()?;
+    (state.visible
+        && state.owner.as_ref() == Some(&receipt.owner)
+        && state.revision == receipt.revision)
+        .then_some(state)
+}
+pub(super) use fit::reach::Insertion;
+
+#[derive(Clone, Copy)]
+pub(super) enum FaceProblem {
+    Different,
+    Angle,
+    Unknown,
+}
+
+impl FaceProblem {
+    fn hint(self) -> &'static str {
+        match self {
+            Self::Different => "Different parts. Keep one face.",
+            Self::Angle => "Angled faces. Keep one to retry.",
+            Self::Unknown => "Need two parallel flats.",
+        }
+    }
 }
 
 fn pick(
@@ -459,6 +1258,12 @@ fn pick(
 ) -> Result<Option<(NativePick, bool)>, String> {
     let state = world.resource::<State>();
     let get = |purpose| native_viewport::interface_pick(world, &owner.document_id, cursor, purpose);
+    if state.filter == "rim" {
+        return Ok(get(NativePickPurpose::CircularRim)?.map(|hit| (hit, false)));
+    }
+    if state.filter == "edge" {
+        return Ok(get(NativePickPurpose::Edge)?.map(|hit| (hit, false)));
+    }
     if state.filter == "vertex" || state.filter == "geometry" && (state.snaps && !hide || lock) {
         if let Some(hit) = get(NativePickPurpose::Vertex)? {
             return Ok(Some((hit, true)));
@@ -543,7 +1348,7 @@ pub(crate) fn canvas(
             }
         } else if world.resource::<State>().filter == "body" {
             MeasurementTarget::Body
-        } else if let Some(edge) = edge {
+        } else if let Some(edge) = edge.filter(|_| world.resource::<State>().filter != "face") {
             MeasurementTarget::Edge { edge_id: edge.id }
         } else {
             MeasurementTarget::Face {
@@ -597,10 +1402,18 @@ pub(crate) fn canvas(
         .map(|(h, _)| h.face_id);
     native_viewport::apply_interface_view(world, &owner.document_id, None, Some(view))?;
     if clicked {
+        if world.resource::<State>().turn.is_some() {
+            turn::add(world, next);
+            present(world, owner)?;
+            return Ok(Some(json!({"handled":true})));
+        }
         if let Some(selection) = next {
             world.resource_mut::<State>().select(selection);
             present(world, owner)?;
             return queue(world, &services.engine, &services.bridge, owner).map(Some);
+        }
+        if cursor.is_some() {
+            world.resource_mut::<State>().missed_pick();
         }
     }
     world.resource_mut::<State>().hover_points = hover_points;
@@ -612,7 +1425,28 @@ pub(crate) fn escape(world: &mut World, owner: &DocumentContext) -> Result<bool,
     if !active(world) {
         return Ok(false);
     }
+    if world.resource::<State>().target.is_some() {
+        let mut state = world.resource_mut::<State>();
+        state.target = None;
+        state.generation = state.generation.saturating_add(1);
+        return Ok(true);
+    }
+    turn::restore(world, owner)?;
     let mut state = world.resource_mut::<State>();
+    if state.gate.as_mut().is_some_and(gate::Gate::leave_turn)
+        || state.gate.take().is_some()
+        || state.turn.take().is_some()
+        || state
+            .cam
+            .as_mut()
+            .is_some_and(|cam| cam::foot::bore::leave(cam) || std::mem::take(&mut cam.foot_open))
+        || state.cam.take().is_some()
+        || state.fit.as_mut().is_some_and(fit::Study::back_to_gap)
+        || state.fit.take().is_some()
+    {
+        state.generation = state.generation.saturating_add(1);
+        return Ok(true);
+    }
     state.visible = false;
     state.clear();
     restore_selection(world, owner)?;
@@ -630,6 +1464,19 @@ pub(crate) fn clear_current(world: &mut World, owner: &DocumentContext) -> Resul
     Ok(json!({"cleared":true}))
 }
 
+/// A tab can outlive its Measure panel. Remember the user's view, not
+/// a temporary comparison whose Back button is about to disappear.
+/// Do not change the live camera while a tab switch can still fail.
+pub(super) fn return_camera(
+    world: &World,
+    owner: &DocumentContext,
+) -> Option<native_viewport::ViewportCamera> {
+    let state = world.get_resource::<State>()?;
+    let angle = state.angle?;
+    (state.visible && state.owner.as_ref() == Some(owner) && angle.current(world))
+        .then_some(angle.before)
+}
+
 fn restore_selection(world: &mut World, owner: &DocumentContext) -> Result<(), String> {
     let state = world.resource::<State>();
     let (_, _, view, _) = native_viewport::interface_view(world);
@@ -644,6 +1491,10 @@ fn restore_selection(world: &mut World, owner: &DocumentContext) -> Result<(), S
                     .native_document_receipt(&services.engine, owner)
                     .is_ok_and(|receipt| receipt.revision == state.revision)
             });
+    // Only rewind our own camera. An orbit, zoom, named view or other
+    // navigation since the comparison is the designer's new viewpoint.
+    let angle = world.resource_mut::<State>().angle.take();
+    let before = angle.filter(|a| a.current(world)).map(|a| a.before);
     let original = world.resource_mut::<State>().original.take();
     if let Some(original) = original.filter(|_| current) {
         let (_, _, mut view, _) = native_viewport::interface_view_snapshot(world);
@@ -652,7 +1503,7 @@ fn restore_selection(world: &mut World, owner: &DocumentContext) -> Result<(), S
         view.selected_edge_ids = original.selected_edge_ids;
         view.selected_occurrence_id = original.selected_occurrence_id;
         view.selected_surface_point = original.selected_surface_point;
-        native_viewport::apply_interface_view(world, &owner.document_id, None, Some(view))?;
+        native_viewport::apply_interface_view(world, &owner.document_id, before, Some(view))?;
     }
     Ok(())
 }
@@ -673,6 +1524,7 @@ pub(crate) fn synchronize(
             state.visible = false;
             state.clear();
             state.original = None;
+            state.angle = None;
             state.owner = Some(owner.clone());
         }
         if !state.visible {
@@ -692,7 +1544,17 @@ pub(crate) fn synchronize(
             state.revision = revision;
             state.bodies = view.body_poses.clone();
             state.instances = view.instance_body_poses.clone();
+            state.angle = None;
             state.message = "Model or placement changed. Select objects again.".into();
+        }
+        if state.angle.is_some_and(|a| !a.current(world)) {
+            state.angle = None;
+            state.generation = state.generation.saturating_add(1);
+        }
+        // Keep this reading under the trace. Closing it returns to the
+        // same position, while opening a feature editor retires Measure.
+        if history::tracing(world) {
+            return Ok(());
         }
         paint(
             world,

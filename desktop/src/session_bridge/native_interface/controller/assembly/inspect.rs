@@ -25,6 +25,7 @@ pub(crate) enum Action {
     Select(Choice, String),
     StopFirst,
     Check,
+    MeasurePair([(u64, u64); 2]),
     Swept,
     Refine(u64),
     CreateContact,
@@ -345,6 +346,14 @@ pub(super) fn reduce(
         Action::StopFirst => {
             state.stop_first = !state.stop_first;
             state.invalidate_swept();
+        }
+        Action::MeasurePair(pair) => {
+            if [state.first, state.second] != pair.map(Some) || pair[0] == pair[1] {
+                return Err("Choose two different visible bodies again".into());
+            }
+            return super::super::measure::inspect_body_pair(
+                world, engine, bridge, owner, revision, *pair,
+            );
         }
         Action::Check | Action::Swept | Action::Refine(_) => {
             let clearance = state.clearance(units)?;

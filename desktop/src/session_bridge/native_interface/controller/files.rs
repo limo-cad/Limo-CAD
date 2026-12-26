@@ -229,6 +229,7 @@ pub(crate) fn finish_clean_sketch(
 fn remember_view(world: &mut World, owner: &DocumentContext) {
     let (document, camera) = native_viewport::interface_camera_snapshot(world);
     if document == owner.document_id {
+        let camera = super::measure::return_camera(world, owner).unwrap_or(camera);
         world
             .resource_mut::<Files>()
             .views
@@ -285,6 +286,20 @@ fn finish_document_transition(
         output["presentation_error"] = json!(error);
     }
     output
+}
+
+// Undo replaces the control owner. A trial can keep its starting inputs
+// only if the tab still holds the same file, never after replacing a part.
+pub(super) fn same_trial(world: &World, start: &DocumentContext, owner: &DocumentContext) -> bool {
+    start == owner
+        || (start.window_id == owner.window_id
+            && start.document_id == owner.document_id
+            && world.get_resource::<Files>().is_some_and(|files| {
+                files
+                    .workspace
+                    .lock()
+                    .is_ok_and(|tabs| tabs.same_file(owner, start.epoch))
+            }))
 }
 
 pub(super) fn initialize(world: &mut World, workspace: Arc<Mutex<DocumentWorkspace>>) {
@@ -1490,6 +1505,11 @@ fn open_copy_then(
                     opened.context.document_id.clone(),
                     (opened.context.epoch, camera),
                 );
+            }
+            if source == CopySource::Disk {
+                history::saved::remember(world, &opened);
+            } else {
+                history::saved::start_trial(world, services, &opened);
             }
             on_open(world, &opened.context);
             Ok(finish_document_transition(world, services, command, opened))

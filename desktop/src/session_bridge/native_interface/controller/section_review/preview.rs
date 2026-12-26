@@ -15,6 +15,7 @@ pub(super) fn prepare(
     source: &[PreparedSectionReview],
     requests: &[SectionReviewRequest],
     diagram: bool,
+    axis: Option<rim::Axis>,
 ) -> Result<PreparedPreview, String> {
     if source.len() != requests.len() || source.is_empty() {
         return Err("Section source was released".into());
@@ -55,7 +56,12 @@ pub(super) fn prepare(
     let reports: Vec<_> = finished.iter().map(|r| r.report().clone()).collect();
     let report = limo_cad_occt::section_review::combine(&reports)?;
     let image = if diagram && !report.svg.is_empty() {
-        Some(rasterize(&report.svg)?)
+        let display = if source.len() == 1 {
+            rim::Axis::display(axis, &report)
+        } else {
+            None
+        };
+        Some(rasterize(display.as_deref().unwrap_or(&report.svg))?)
     } else {
         None
     };
@@ -83,6 +89,7 @@ struct Job {
     source: Option<Vec<PreparedSectionReview>>,
     requests: Vec<SectionReviewRequest>,
     diagram: bool,
+    axis: Option<rim::Axis>,
 }
 struct Completed {
     key: SourceKey,
@@ -119,6 +126,7 @@ impl Worker {
                             source.as_deref().ok_or("Section source was released")?,
                             &job.requests,
                             job.diagram,
+                            job.axis,
                         )
                     }))
                     .unwrap_or_else(|_| {
@@ -151,6 +159,28 @@ impl Worker {
             stopped,
         })
     }
+}
+
+fn probe_message(report: &SectionReview) -> String {
+    let axis = report.request.plane.labels()[0];
+    let spans = &report.probe_spans;
+    if spans.is_empty() {
+        return "No material on this probe line. Try another coordinate.".into();
+    }
+    // Three places distinguish nearby samples. They do not certify wall
+    // thickness to the nearest micron, even for a perfectly round opening.
+    let lengths = spans
+        .iter()
+        .take(3)
+        .map(|span| format!("{:.3} mm", span.length_mm))
+        .collect::<Vec<_>>()
+        .join("  ·  ");
+    let count = match spans.len() {
+        1 => "1 solid span".to_string(),
+        n @ 2..=3 => format!("{n} solid spans"),
+        n => format!("First 3 of {n} solid spans"),
+    };
+    format!("Sampled along {axis} · {count}\n{lengths}")
 }
 
 fn adopt(
@@ -192,24 +222,29 @@ fn adopt(
             // Intermediate positions keep a sustained drag moving. Only the
             // completed current draft enables export.
             state.finished_generation = Some(completed.generation);
+            state.pair = match finished.as_slice() {
+                [a, b] => reading::PairProbe::read(a.report(), b.report()),
+                _ => None,
+            };
+            state.trace = state
+                .rim
+                .filter(|_| state.generation == completed.generation)
+                .and_then(|(_, axis)| axis.read(&report));
             state.message = match report.outcome {
                 SectionOutcome::NoIntersection => {
-                    "Plane does not intersect the selected bodies.".into()
+                    "The plane misses the part. Drag the slider inside.".into()
                 }
                 SectionOutcome::BoundaryContact => {
                     "Plane touches a boundary. Move inside to reveal a section.".into()
                 }
-                SectionOutcome::MaterialSection if report.request.probe_mm.is_some() => {
-                    if report.probe_spans.is_empty() {
-                        "No material at this probe coordinate.".into()
-                    } else {
-                        report
-                            .probe_spans
-                            .iter()
-                            .map(|span| format!("{:.3} mm", span.length_mm))
-                            .collect::<Vec<_>>()
-                            .join(" · ")
-                    }
+                SectionOutcome::MaterialSection if report.request.probe_mm.is_some() => state
+                    .pair
+                    .map(|pair| pair.message(report.request.plane.labels()[0]))
+                    .unwrap_or_else(|| probe_message(&report)),
+                SectionOutcome::MaterialSection if completed.diagram => {
+                    state.trace.map(Trace::label).unwrap_or_else(|| {
+                        "Hatching shows material. Turn off the diagram to move the cut.".into()
+                    })
                 }
                 SectionOutcome::MaterialSection if report.request.include_cutaway => {
                     "Drag the bar to move the cut. Orange faces show the section.".into()
@@ -264,6 +299,7 @@ pub(super) fn synchronize(
         Err(error) => {
             state.finished_generation = Some(state.generation);
             state.report = None;
+            state.pair = None;
             state.image = None;
             state.cutaway = None;
             state.message = error;
@@ -310,6 +346,7 @@ pub(super) fn synchronize(
             source,
             requests,
             diagram: state.show_diagram,
+            axis: state.rim.map(|(_, axis)| axis),
         })
         .map_err(|error| format!("Cannot update section preview: {error}"))?;
     preview.key = Some(key);

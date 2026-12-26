@@ -1379,6 +1379,10 @@ pub(crate) fn spawn_tool_icon(
 }
 
 const SELECTION_BOTTOM: f32 = 52.;
+// From the window's lower edge, reserve history, navigation, a three-row
+// selection readout and the gap above it for a simultaneous body inspector.
+pub(crate) const SELECTION_RESERVE: f32 = 48. + SELECTION_BOTTOM + 80. + 10.;
+
 fn spawn_selection_hud(
     commands: &mut Commands,
     camera: Entity,
