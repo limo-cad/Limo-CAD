@@ -1158,7 +1158,7 @@ pub(super) fn paint(
                     63,
                 );
             }
-            "Current design   ·   Marker position"
+            t("Current design   ·   Marker position")
         } else if let Some(hit) = measured {
             draw_measurement(world, camera, widgets, [x, top, w, img_h], hit);
             match projection {
@@ -1675,7 +1675,7 @@ pub(super) fn paint(
                     || location.is_some()
                     || measured.is_some()
                 {
-                    "Live reading · No edits"
+                    t("Live reading · No edits")
                 } else if rim.is_some() && step == 2 {
                     "Proposed section   ·   Your part stays unchanged"
                 } else if rim.is_some() {

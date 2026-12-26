@@ -123,17 +123,20 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     let failure = history::first_error(tree).map(|(_, f)| f);
     let next = steps.get(at);
     let skipped = active.iter().find(|f| f.suppressed);
+    let language =
+        crate::app_preferences::locale::code(native_viewport::localization::locale(world));
+    let t = |text| limo_cad_help::guides::label(language, text);
     let marker = if let Some(f) = failure {
-        format!("Failed · {}", short(&f.name))
+        format!("{} · {}", t("Failed"), short(&f.name))
     } else if let Some(f) = next {
-        let status = if f.suppressed { "Skip" } else { "Next" };
+        let status = t(if f.suppressed { "Skip" } else { "Next" });
         format!("{status} · {}", short(&f.name))
     } else if let Some(f) = skipped {
-        format!("Skipped · {}", short(&f.name))
+        format!("{} · {}", t("Skipped"), short(&f.name))
     } else if let Some(f) = steps.last() {
-        format!("End · {}", short(&f.name))
+        format!("{} · {}", t("End"), short(&f.name))
     } else {
-        "No steps".into()
+        t("No steps").into()
     };
 
     let folder = state
@@ -153,15 +156,15 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     });
     let selected = picked.clone().count();
     let summary = if let Some(n) = off.next() {
-        format!("{hidden} hidden · {}", short(label(n)))
+        format!("{hidden} {} · {}", t("hidden"), short(label(n)))
     } else if selected == 1 {
-        format!("Picked · {}", short(label(picked.next()?)))
+        format!("{} · {}", t("Picked"), short(label(picked.next()?)))
     } else if selected > 1 {
-        format!("{selected} selected")
+        format!("{selected} {}", t("selected"))
     } else if count == 0 {
-        "Empty list".into()
+        t("Empty list").into()
     } else {
-        format!("Eyes on · {count}")
+        format!("{} · {count}", t("Eyes on"))
     };
     let folder_state = if folded && count != 0 {
         "Bodies folded"
@@ -225,7 +228,7 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
         ])
     };
     Some(Location {
-        aim: if browser || case == "part_hidden" {
+        aim: t(if browser || case == "part_hidden" {
             "Is the name missing, or is the solid out of sight?"
         } else if failure.is_some() || case == "part_skipped" {
             "Which step needs attention first?"
@@ -237,11 +240,11 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
             "Find a missing hole before you cut a second one."
         } else {
             "Did the last step change a body or add a new one?"
-        },
-        bodies: format!("{folder_state}  ·  {summary}"),
-        history: format!("History  {at}/{total}  ·  {marker}"),
+        }),
+        bodies: format!("{}  ·  {summary}", t(folder_state)),
+        history: format!("{}  {at}/{total}  ·  {marker}", t("History")),
         position: (total > 0).then(|| at as f32 / total as f32),
-        step: advice.get(page)?,
+        step: t(advice.get(page).copied()?),
         hidden,
         at,
         total,
