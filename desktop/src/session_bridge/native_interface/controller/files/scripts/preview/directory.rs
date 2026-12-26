@@ -1056,6 +1056,7 @@ pub(super) fn paint(
                 Choice::Enlarge(false),
                 rect(left, bottom + 58., image_w, 34.),
             )?;
+            feature::describe(world, back, &format!("{}. {caption}", g.title));
             feature::focus_control(world, back);
             return Ok(());
         }
@@ -1096,6 +1097,11 @@ pub(super) fn paint(
                 Choice::Practice(false),
                 rect(x, bottom, w, 32.),
             )?;
+            feature::describe(
+                world,
+                back,
+                &format!("{}. {}", g.title, t("Open a practice copy")),
+            );
             feature::focus_control(world, back);
             return Ok(());
         }
@@ -1282,7 +1288,7 @@ pub(super) fn paint(
                 camera,
                 "task-aim",
                 rect(x, y, w, question_h - 2.),
-                if let Some(view) = &block {
+                guides::label(language, if let Some(view) = &block {
                     view.question
                 } else if let Some(study) = &coupon {
                     study.question
@@ -1311,7 +1317,7 @@ pub(super) fn paint(
                     &g.change
                 } else {
                     &g.goal
-                },
+                }),
                 13.,
                 61,
             );
@@ -1596,12 +1602,16 @@ pub(super) fn paint(
                 caption
             }
         };
+        let caption = guides::label(
+            language,
+            first.as_ref().map_or(caption, |(line, _)| line.as_str()),
+        );
         widgets.colored_text(
             world,
             camera,
             "task-caption",
             rect(x, below + 6., w, 28.),
-            first.as_ref().map_or(caption, |(line, _)| line.as_str()),
+            caption,
             12.,
             61,
             theme.mute,
@@ -1806,14 +1816,19 @@ pub(super) fn paint(
             5 => &g.answer,
             _ => &g.steps[step],
         };
+        let instruction = guides::label(
+            language,
+            location
+                .as_ref()
+                .map_or_else(|| local.as_ref().unwrap_or(body).as_str(), |l| l.step),
+        );
+        let spoken_step = format!("{}. {}. {instruction} {caption}", g.title, t(label));
         widgets.text(
             world,
             camera,
             "task-step",
             rect(x, below + 70., w, foot - below - 70.),
-            location
-                .as_ref()
-                .map_or_else(|| local.as_ref().unwrap_or(body).as_str(), |l| l.step),
+            instruction,
             if compact || w < 340. { 13. } else { 14. },
             61,
         );
@@ -2006,6 +2021,7 @@ pub(super) fn paint(
             );
         }
         if let Some(e) = focus {
+            feature::describe(world, e, &spoken_step);
             feature::focus_control(world, e);
         }
         return Ok(());
