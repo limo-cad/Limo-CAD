@@ -6,9 +6,9 @@ Look at the workspace and format on each row. **Illustrated** walks through a de
 
 [Compare Chamfer results at 175%](../qualification/standalone-help/finder-formats.png) · [Open a separate practice tab](../qualification/standalone-help/practice-copy.png)
 
-**Back to results** keeps the query, workspace and page. **Escape** first hides open instructions or steps, then returns to the results. In the finder it clears any filters before returning to Help. Use the close button to leave the panel.
+If a workspace hides every match, choose **Show matches in all workspaces**. It keeps the search words. **Back to results** keeps the query, workspace and page. **Escape** dismisses an enlarged diagram, the practice picker or open instructions first. From the guide it returns to the results. In the finder it clears the filters before returning to Help. Use the close button to leave the panel.
 
-The illustrated guides are in English. Model instructions also support Chinese, German and Spanish. Where the extra troubleshooting notes are in English, a heading marks the language change.
+In German, Spanish and Simplified Chinese, try `Nachkommastellen`, `decimales` or `小数位数`. The Finder, model steps and six illustrated guides support these languages. The guides cover keyboard navigation, measurement precision, round openings, Browser visibility, history rollback and FDM fit. The list identifies English guides. A heading marks extra model notes in English.
 
 [Help home](../qualification/annie/help/help-home.png) · [Find a tool](../qualification/annie/help/tools.png) · [Filtered results](../qualification/annie/help/filter.png) · [Try edits on a copy](standalone-help-examples.md)
 
@@ -18,9 +18,11 @@ Filter to **Solid** and search for **Chamfer**. Turn the example in the card. Ch
 
 ## When two sizes look the same
 
-In **Find a tool**, search for `secondary units` and choose **Measure precision and units**. Use **Open a practice copy** on the first step to open `print-fit.limo` in its own tab. The models are included with the desktop app. Choose **Save As** to keep your experiment. Switch back to your working tab to resume your design.
+In **Find a tool**, search for `secondary units` and choose **Measure precision and units**. Choose **Open a practice copy** to try `print-fit.limo` in its own tab. This works even after you reach **Try a change**. The new tab keeps your place in the guide. Choose **Save As** to keep your experiment. Switch back to the original tab to resume your design.
 
 Both scales mark the same endpoints. Only the lower scale gets finer divisions. The guide gives an example result. For your part, read **Diameter** in Measure. A 6.300 mm opening leaves room for a 6 mm pin. A 5.800 mm opening does not. Both can display 6 mm at zero places. Try a change and predict which slot has clearance before choosing **Compare**.
+
+Choose **Enlarge** to inspect the slot edges before committing to a side. **Back to guide** returns to the same question. Explain where the clearance goes if the tab moves against one wall. Then choose **Compare** and enlarge the second picture. Which edges overlap? Check a round opening in `OpeningA.limo` or `OpeningB.limo` and decide again.
 
 Search for `radius diameter` to compare a path from the centre, a path across the hole and a path around its edge. For corners, search for `XYZ delta`. Try reversing the order of the picks in your design. In a fixed frame each nonzero delta changes sign while the straight distance stays positive.
 

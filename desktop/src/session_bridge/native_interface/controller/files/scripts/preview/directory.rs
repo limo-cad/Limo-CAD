@@ -22,6 +22,7 @@ pub(crate) enum Choice {
     Group(&'static str),
     Page(usize),
     Practice(bool),
+    Enlarge(bool),
     Guide(&'static str),
     Step(&'static str, usize),
     Project(Projection),
@@ -42,6 +43,7 @@ pub(super) struct Directory {
     projection: Projection,
     pub(super) open: bool,
     practice: bool,
+    enlarged: bool,
     query: String,
     group: Option<&'static str>,
     offset: usize,
@@ -86,7 +88,8 @@ impl super::State {
         owner: &DocumentContext,
     ) {
         let d = &mut self.directory;
-        if self.open && self.index_open && d.practice && d.guide == Some((guide, 0)) {
+        if self.open && self.index_open && d.practice && d.guide.is_some_and(|(id, _)| id == guide)
+        {
             d.practice = false;
             self.menu_opener = None;
             self.focus_owner = Some(owner.clone());
@@ -96,7 +99,9 @@ impl super::State {
 
 impl Directory {
     pub(super) fn escape(&self) -> Choice {
-        if self.practice {
+        if self.enlarged {
+            Choice::Enlarge(false)
+        } else if self.practice {
             Choice::Practice(false)
         } else if self.guide.is_some() {
             Choice::Results
@@ -339,7 +344,6 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
     };
     let mut hits = entries()
         .iter()
-        .filter(|row| directory.group.is_none_or(|group| group == row.group))
         .filter(|row| {
             query
                 .split_whitespace()
@@ -419,6 +423,16 @@ pub(super) fn choose(
     if matches!(choice, Choice::Guide(_)) && !world.resource::<Files>().script.preview.index_open {
         open_lesson(world, handle, None, true)?;
     }
+    if let (Choice::Search, ControlInput::Key(chord)) = (choice, input) {
+        if ["PageUp", "PageDown"]
+            .into_iter()
+            .any(|key| *chord == limo_cad_interface::KeyChord::plain(key))
+            && page_key(world, handle, chord.key == "PageDown")
+        {
+            return Ok(json!({"help_open":true}));
+        }
+        return Err("Use Page Up or Page Down in the open finder".into());
+    }
     let preview = &mut world.resource_mut::<Files>().script.preview;
     if !preview.open || !preview.index_open {
         return Err("Open Help first".into());
@@ -461,13 +475,22 @@ pub(super) fn choose(
             d.projection = projection;
         }
         Choice::Practice(open) => {
-            if !matches!(d.guide, Some((_, 0))) {
-                return Err("Reopen the start of this guide.".into());
+            if d.guide
+                .is_none_or(|(id, _)| super::super::super::practice::for_guide(id).is_empty())
+            {
+                return Err("Open a guide with a practice model first".into());
             }
             d.practice = open;
         }
+        Choice::Enlarge(open) => {
+            if d.guide.is_none() || d.practice {
+                return Err("Open an illustrated step first".into());
+            }
+            d.enlarged = open;
+        }
         Choice::Guide(id) => {
             d.practice = false;
+            d.enlarged = false;
             d.projection = Projection::Here;
             if !d.open {
                 d.group = guides::find(id).map(|g| g.group.as_str());
@@ -511,6 +534,7 @@ pub(super) fn choose(
             return Ok(json!({"help_open":false,"changed":false}));
         }
         Choice::Results => {
+            d.enlarged = false;
             d.practice = false;
             d.guide = None;
             d.frame = None;
@@ -531,7 +555,8 @@ fn button(
     choice: Choice,
     bounds: Node,
 ) -> Result<Entity, String> {
-    let mut control = InterfaceControl::button("document/scripts", label);
+    let display = guides::label(lesson::language(world), label);
+    let mut control = InterfaceControl::button("document/scripts", display);
     if let Choice::Group(group) = choice {
         control.selected = Some(
             world
@@ -576,7 +601,7 @@ fn button(
         camera,
         &format!("tool-help-{choice:?}-{label}"),
         control,
-        Some(label),
+        Some(display),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(choice))),
         bounds,
         (choice == Choice::Exit).then_some(interface_shell::ribbon::Icon::ArrowLeft),
@@ -723,6 +748,40 @@ fn draw_rulers(
     }
 }
 
+fn layer(art: &str, stage: usize) -> usize {
+    // Keep the answer hidden in both sizes, including when a hint is open.
+    if (art == "measure_gap_rule" && stage < 4) || (art == "trial_height" && stage != 5) {
+        stage.min(1)
+    } else {
+        stage
+    }
+}
+
+fn illustration(
+    world: &mut World,
+    widgets: &mut chrome::Widgets,
+    camera: Entity,
+    g: &'static guides::Guide,
+    stage: usize,
+    bounds: Node,
+) -> Result<&'static str, String> {
+    let (image, caption) = diagrams::frame(world, &g.art, layer(&g.art, stage))?;
+    let caption = guides::label(lesson::language(world), caption);
+    widgets.illustration(world, camera, "task-diagram", bounds, image);
+    if let Some(entity) = widgets.entity("task-diagram") {
+        use bevy::a11y::AccessibilityNode;
+        let mut node = accesskit::Node::new(accesskit::Role::Image);
+        node.set_label(format!("{} · {caption}", g.title));
+        if world
+            .get::<AccessibilityNode>(entity)
+            .is_none_or(|old| old.0 != node)
+        {
+            world.entity_mut(entity).insert(AccessibilityNode(node));
+        }
+    }
+    Ok(caption)
+}
+
 pub(super) fn paint(
     world: &mut World,
     camera: Entity,
@@ -731,6 +790,8 @@ pub(super) fn paint(
     height: f32,
     theme: ViewportUiTheme,
 ) -> Result<(), String> {
+    let language = lesson::language(world);
+    let t = |label| guides::label(language, label);
     let mut card = card::Card::library(width, height);
     if measure::help_on_left(world, width, card.width) {
         card.x = 16.;
@@ -740,7 +801,52 @@ pub(super) fn paint(
     let space = (height - y - 12.).max(220.);
     let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
-        let g = guides::find(id).ok_or("Unknown Help guide")?;
+        let g = guides::localized(id, language).ok_or("Unknown Help guide")?;
+        if d.enlarged {
+            let stage = if step == 3 { d.hint_from } else { step };
+            let image_w = (width - 64.).min(960.).min((space - 120.) * 2.5).max(w);
+            let image_h = image_w / 2.5;
+            card.width = image_w + 32.;
+            card.x = (width - card.width) * 0.5;
+            let left = card.x + 16.;
+            let bottom = y + image_h;
+            card.paint(
+                world,
+                camera,
+                widgets,
+                "task",
+                bottom - card.y + 108.,
+                &g.title,
+                theme,
+            )?;
+            let caption = illustration(
+                world,
+                widgets,
+                camera,
+                g,
+                stage,
+                rect(left, y, image_w, image_h),
+            )?;
+            widgets.text(
+                world,
+                camera,
+                "detail-caption",
+                rect(left, bottom + 8., image_w, 48.),
+                caption,
+                15.,
+                61,
+            );
+            let back = button(
+                world,
+                widgets,
+                camera,
+                "Back to guide",
+                Choice::Enlarge(false),
+                rect(left, bottom + 58., image_w, 34.),
+            )?;
+            feature::focus_control(world, back);
+            return Ok(());
+        }
         let samples = super::super::super::practice::for_guide(id);
         if d.practice {
             let list_y = y + 60.;
@@ -751,13 +857,13 @@ pub(super) fn paint(
                 widgets,
                 "task",
                 bottom - card.y + 48.,
-                "Open a practice copy",
+                t("Open a practice copy"),
                 theme,
             )?;
             widgets.text(world, camera, "practice-intro", rect(x,y,w,56.),
-                "Choose a model for a new, unsaved tab. Your original stays open. Switch tabs to return.", 14., 61);
+                t("Choose a model for a new, unsaved tab. Your original stays open. Switch tabs to return."), 14., 61);
             for (i, sample) in samples.iter().enumerate() {
-                let label = format!("Open copy · {}", sample.name);
+                let label = format!("{} · {}", t("Open copy"), sample.name);
                 widgets.button(
                     world,
                     camera,
@@ -964,6 +1070,7 @@ pub(super) fn paint(
             );
         }
         let current;
+        let mut has_diagram = false;
         let caption = if let Some(view) = &block {
             view.draw(world, widgets, camera, [x, top, w, img_h]);
             view.caption.as_str()
@@ -1218,36 +1325,18 @@ pub(super) fn paint(
             "Current draft   ·   Time and position"
         } else {
             let stage = if step == 3 { back } else { step };
-            // Leave the changed pose or range for the learner to predict.
-            let gap = g.art == "measure_gap_rule";
-            let layer = if (gap || g.art == "trial_height") && stage != 5 {
-                stage.min(1)
-            } else {
-                stage
-            };
-            let (image, caption) = diagrams::frame(world, &g.art, layer)?;
-            widgets.illustration(
+            has_diagram = true;
+            let caption = illustration(
                 world,
+                widgets,
                 camera,
-                "task-diagram",
+                g,
+                stage,
                 rect(x + (w - img_w) * 0.5, top, img_w, img_h),
-                image,
-            );
-            if let Some(entity) = widgets.entity("task-diagram") {
-                use bevy::a11y::AccessibilityNode;
-                let mut node = accesskit::Node::new(accesskit::Role::Image);
-                node.set_label(format!("{} · {caption}", g.title));
-                if world
-                    .get::<AccessibilityNode>(entity)
-                    .is_none_or(|old| old.0 != node)
-                {
-                    world.entity_mut(entity).insert(AccessibilityNode(node));
-                }
-            }
-            if gap {
+            )?;
+            if g.art == "measure_gap_rule" && stage < 4 {
                 match stage {
                     0 => "Gap limits    0.20 to 0.40 mm",
-                    5 => "Bottom    6 mm with both ±0.05",
                     _ => "Top    6 mm     ·     Below    6.10 mm",
                 }
             } else {
@@ -1394,19 +1483,40 @@ pub(super) fn paint(
         // Only attribute a reading to this document when it supplied the text.
         let example = local.is_none() && location.is_none() && projected.is_none();
         let label = if example {
-            [
-                "Example   1 / 3    Start",
-                "Example   2 / 3    Action",
-                "Example   3 / 3    Result",
-                "Example    If you get stuck",
-                "New example    Predict",
-                "New example    Compare",
-            ][step]
+            if guides::in_language(id, language) {
+                [
+                    "Example   1 / 3    Start",
+                    "Example   2 / 3    Action",
+                    "Example   3 / 3    Result",
+                    "Example    If you get stuck",
+                    "New example    Predict",
+                    "New example    Compare",
+                ][step]
+            } else {
+                [
+                    "English · 1 / 3",
+                    "English · 2 / 3",
+                    "English · 3 / 3",
+                    "English · Hint",
+                    "English · Predict",
+                    "English · Compare",
+                ][step]
+            }
         } else if rim.is_some() && step == 2 {
             "3 / 3    Proposed section"
         } else {
             label
         };
+        if has_diagram {
+            button(
+                world,
+                widgets,
+                camera,
+                "Enlarge",
+                Choice::Enlarge(true),
+                rect(x + w - 90., below + 36., 90., 30.),
+            )?;
+        }
         widgets.text(
             world,
             camera,
@@ -1414,10 +1524,16 @@ pub(super) fn paint(
             rect(
                 x,
                 below + 44.,
-                if projected.is_some() { 52. } else { w },
+                if projected.is_some() {
+                    52.
+                } else if has_diagram {
+                    w - 96.
+                } else {
+                    w
+                },
                 23.,
             ),
-            label,
+            t(label),
             15.,
             61,
         );
@@ -1493,7 +1609,8 @@ pub(super) fn paint(
                 focus = Some(e);
             }
         }
-        let left_width = w;
+        let both = step > 0 && step != 3 && !samples.is_empty();
+        let left_width = if both { (w - gap) * 0.46 } else { w };
         if step > 0 && step != 3 {
             button(
                 world,
@@ -1503,14 +1620,20 @@ pub(super) fn paint(
                 Choice::Results,
                 rect(x, foot + 41., left_width, 28.),
             )?;
-        } else if step == 0 && !samples.is_empty() {
+        }
+        if !samples.is_empty() && !(step == 3 && conflict.is_some()) {
+            let offset = if both { left_width + gap } else { 0. };
             button(
                 world,
                 widgets,
                 camera,
-                "Open a practice copy",
+                if both && w < 340. {
+                    "Practice copy"
+                } else {
+                    "Open a practice copy"
+                },
                 Choice::Practice(true),
-                rect(x, foot + 41., w, 28.),
+                rect(x + offset, foot + 41., w - offset, 28.),
             )?;
         } else if let Some(pair) =
             conflict.filter(|p| step == 3 && p.rows.iter().any(|(_, e)| e.is_some()))
@@ -1528,7 +1651,7 @@ pub(super) fn paint(
                     )?;
                 }
             }
-        } else {
+        } else if step == 0 || step == 3 {
             widgets.colored_text(
                 world,
                 camera,
@@ -1560,7 +1683,7 @@ pub(super) fn paint(
                 } else if section.is_some() {
                     "Live reading   ·   Close to return to Depth"
                 } else {
-                    "Illustrated example   ·   Your design stays unchanged"
+                    t("Illustrated example   ·   Your design stays unchanged")
                 },
                 11.,
                 61,
@@ -1572,6 +1695,8 @@ pub(super) fn paint(
         }
         return Ok(());
     }
+    // Rank the whole catalog once, so an empty filter can point directly
+    // to another workspace without dropping the user's words.
     let mut results = results(d);
     // A complete authored phrase inside a longer question can still
     // identify a task. Mark these suggestions separately from full hits.
@@ -1579,13 +1704,16 @@ pub(super) fn paint(
     if results.is_empty() && d.query.split_whitespace().nth(3).is_some() {
         let sentence = format!(" {} ", words(&d.query));
         results.extend(entries().iter().filter(|row| {
-            d.group.is_none_or(|group| group == row.group)
-                && row.intent.iter().any(|phrase| {
-                    phrase.split_whitespace().nth(2).is_some()
-                        && sentence.contains(&format!(" {phrase} "))
-                })
+            row.intent.iter().any(|phrase| {
+                phrase.split_whitespace().nth(2).is_some()
+                    && sentence.contains(&format!(" {phrase} "))
+            })
         }));
         related = !results.is_empty();
+    }
+    let outside = results.len();
+    if let Some(group) = d.group {
+        results.retain(|row| row.group == group);
     }
     let query = d.query.clone();
     let empty_query = query.trim().is_empty();
@@ -1612,14 +1740,13 @@ pub(super) fn paint(
         widgets,
         "tools",
         list.bounds[3],
-        if lesson::language(world) == "en" {
-            "Find a tool or task"
-        } else {
-            lesson::text(world, "ui.finderEnglish")
-        },
+        t("Find a tool or task"),
         theme,
     )?;
-    let mut search = InterfaceControl::button("document/scripts", "Search Help");
+    let mut search = InterfaceControl::button("document/scripts", t("Search Help"));
+    search.owned_keys = ["PageUp", "PageDown"]
+        .map(limo_cad_interface::KeyChord::plain)
+        .into();
     search.field = limo_cad_interface::Field::Text {
         value: query,
         selection: None,
@@ -1653,9 +1780,9 @@ pub(super) fn paint(
             "tool-search-hint",
             rect(x + 15., y + 10., w - 95., 20.),
             if w < 330. {
-                "Search tools…"
+                t("Search tools…")
             } else {
-                "Try “measure”, “fit” or “pocket”"
+                t("Try “measure”, “fit” or “pocket”")
             },
             13.,
             62,
@@ -1688,20 +1815,23 @@ pub(super) fn paint(
         )?;
     }
     let summary = if results.is_empty() {
-        "No matching guides".to_owned()
-    } else if related {
-        format!(
-            "Related guides   {}–{} of {}",
-            start + 1,
-            end,
-            results.len()
-        )
-    } else if results.len() == 1 {
-        "1 guide".into()
+        t("No matching guides").to_owned()
+    } else if results.len() == 1 && !related {
+        t("1 guide").into()
     } else if empty_query && !grouped && start == 0 {
-        format!("Start here     ·     {} guides", results.len())
+        format!(
+            "{}     ·     {} {}",
+            t("Start here"),
+            results.len(),
+            t("guides")
+        )
     } else {
-        format!("Guides   {}–{} of {}", start + 1, end, results.len())
+        let heading = if related {
+            t("Related guides")
+        } else {
+            t("Guides")
+        };
+        format!("{heading}   {}–{} / {}", start + 1, end, results.len())
     };
     widgets.colored_text(
         world,
@@ -1723,11 +1853,27 @@ pub(super) fn paint(
             } else {
                 id.title(lesson::language(world))
             };
-            (title, "3D example", "3D model")
+            (title, t("3D example"), t("3D model"))
+        } else if let Action::Directory(Choice::Guide(id)) = row.action {
+            let title = guides::localized(id, language).map_or(row.title, |g| g.title.as_str());
+            let kind = if guides::in_language(id, language) {
+                t("Illustrated")
+            } else {
+                t("English")
+            };
+            (
+                title,
+                if guides::in_language(id, language) {
+                    t("Illustrated guide")
+                } else {
+                    t("Illustrated guide in English")
+                },
+                kind,
+            )
         } else {
-            (row.title, "Illustrated guide", "Illustrated")
+            unreachable!("finder entry")
         };
-        let title = format!("{} · {label} · {kind}", row.group);
+        let title = format!("{} · {label} · {kind}", t(row.group));
         let icon = match row.action {
             Action::Lesson(id) => feature::guide_icon(id),
             Action::Directory(Choice::Guide(
@@ -1779,7 +1925,7 @@ pub(super) fn paint(
         for (key, text, dy) in [
             (
                 format!("row-group-{i}"),
-                if grouped { "" } else { row.group },
+                if grouped { "" } else { t(row.group) },
                 -15.,
             ),
             (
@@ -1816,12 +1962,18 @@ pub(super) fn paint(
             62,
         );
     }
-    if results.is_empty() {
-        let message = if grouped {
-            "Try All to search every workspace, or clear the search."
-        } else {
-            "Try a shorter phrase like “hole” or “clearance”."
-        };
+    if results.is_empty() && outside > 0 {
+        let label = format!("{} ({outside})", t("Show matches in all workspaces"));
+        button(
+            world,
+            widgets,
+            camera,
+            &label,
+            Choice::Group("All"),
+            rect(x, list_y + 6., w, 36.),
+        )?;
+    } else if results.is_empty() {
+        let message = t("Try a shorter phrase like “hole” or “clearance”.");
         widgets.text(
             world,
             camera,

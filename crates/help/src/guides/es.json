@@ -1,0 +1,209 @@
+{
+  "labels": {
+    "Find a tool or task": "Buscar herramienta o tarea",
+    "Search Help": "Buscar en la ayuda",
+    "Search tools…": "Buscar…",
+    "Try “measure”, “fit” or “pocket”": "Prueba «medir» o «ajuste»",
+    "Clear": "Borrar",
+    "All": "Todo",
+    "Everyday": "General",
+    "Sketch": "Boceto",
+    "Solid": "Sólido",
+    "Drawings": "Planos",
+    "Assembly": "Ensamblaje",
+    "No matching guides": "No hay coincidencias",
+    "Related guides": "Guías relacionadas",
+    "1 guide": "1 guía",
+    "Guides": "Guías",
+    "guides": "guías",
+    "Start here": "Empieza aquí",
+    "Show matches in all workspaces": "Ver en todos los espacios",
+    "Try a shorter phrase like “hole” or “clearance”.": "Prueba con «agujero» o «ajuste».",
+    "3D example": "Ejemplo 3D",
+    "3D model": "Modelo 3D",
+    "Illustrated guide": "Guía ilustrada",
+    "Illustrated": "Ilustrada",
+    "Illustrated guide in English": "Guía ilustrada en inglés",
+    "English": "Inglés",
+    "Back to Help": "A la ayuda",
+    "Previous": "Anterior",
+    "Next": "Siguiente",
+    "Back to results": "Resultados",
+    "Open a practice copy": "Abrir copia de práctica",
+    "Practice copy": "Practicar",
+    "Choose a model for a new, unsaved tab. Your original stays open. Switch tabs to return.": "Elige un modelo para una pestaña nueva sin guardar. Vuelve al original cambiando de pestaña.",
+    "Open copy": "Abrir copia",
+    "Back to guide": "Volver a la guía",
+    "Enlarge": "Ampliar",
+    "Show me": "Ver pasos",
+    "See example": "Ver ejemplo",
+    "Check result": "Comprobar",
+    "Stuck?": "¿Dudas?",
+    "Try a change": "Probar cambio",
+    "Resume": "Continuar",
+    "Start again": "Reiniciar",
+    "Compare": "Comparar",
+    "Replay": "Repetir",
+    "My view": "Mi vista",
+    "Try Top": "Superior",
+    "Try Front": "Frontal",
+    "If you get stuck": "Si te atascas",
+    "Compare your reasoning": "Compara tu razonamiento",
+    "Example   1 / 3    Start": "Ejemplo   1 / 3    Inicio",
+    "Example   2 / 3    Action": "Ejemplo   2 / 3    Acción",
+    "Example   3 / 3    Result": "Ejemplo   3 / 3    Resultado",
+    "Example    If you get stuck": "Ejemplo    Pista",
+    "New example    Predict": "Nuevo ejemplo    Predice",
+    "New example    Compare": "Nuevo ejemplo    Compara",
+    "English · 1 / 3": "Inglés · 1 / 3",
+    "English · 2 / 3": "Inglés · 2 / 3",
+    "English · 3 / 3": "Inglés · 3 / 3",
+    "English · Hint": "Inglés · Pista",
+    "English · Predict": "Inglés · Predice",
+    "English · Compare": "Inglés · Compara",
+    "Illustrated example   ·   Your design stays unchanged": "Ejemplo ilustrado · Tu diseño no cambia",
+    "Two rulers with the same tick spacing": "Dos reglas con divisiones iguales",
+    "Both rulers mark the same two endpoints": "Las dos reglas marcan los mismos puntos",
+    "Fixed marks · finer divisions below": "Marcas fijas · divisiones más finas abajo",
+    "Same tab in both slots · gaps exaggerated": "Misma lengüeta · holguras exageradas",
+    "Left overlaps · right clears both sides": "Izquierda sin espacio · derecha con holgura",
+    "Search field above two possible results": "Campo de búsqueda sobre dos resultados",
+    "Focus moves from the field to a result": "El foco pasa del campo a un resultado",
+    "Enter opens the guide · Escape returns": "Intro abre la guía · Esc vuelve",
+    "One list · page forward and return": "Una lista · avanza y vuelve",
+    "Check the range above the next set of rows": "Mira el intervalo sobre las filas",
+    "Three equal circles in a row": "Tres círculos iguales en fila",
+    "Center to rim at left · around the rim at right": "Radio a la izquierda · perímetro a la derecha",
+    "Radius · Diameter · Edge length": "Radio · Diámetro · Longitud del borde",
+    "Nominal pair → tightest pair · gaps exaggerated": "Par nominal y más ajustado · huecos ampliados",
+    "Limit diameters coincide · no gap at right": "Diámetros iguales · sin holgura a la derecha",
+    "Three body rows beside the outer body": "Tres filas junto al cuerpo exterior",
+    "The selected row points to the outer body": "La fila elegida señala el cuerpo exterior",
+    "Hide the outer body to inspect the inner one": "Oculta el cuerpo exterior para ver el interior",
+    "Two bodies at left · a single body at right": "Izquierda dos cuerpos · derecha uno",
+    "Only a separate inner body can stay visible": "Solo queda visible un cuerpo independiente",
+    "A block above three history steps": "Bloque sobre tres pasos",
+    "The middle step adds a bore": "El paso central añade un agujero",
+    "Move the marker before and after the bore": "Mueve el marcador antes y después del agujero",
+    "Block, hole, fillet · marker before the last step": "Bloque, agujero y redondeo · antes del final",
+    "The middle state still has a sharp corner": "El paso central conserva la esquina viva",
+    "A pin at left and a larger hole at right": "Pasador a la izquierda · agujero mayor a la derecha",
+    "Compare the two full diameters": "Compara los dos diámetros",
+    "0.30 mm across · 0.15 mm per side": "0,30 mm en total · 0,15 mm por lado",
+    "Design → smaller opening · same pin": "Diseño → agujero menor · mismo pasador",
+    "7.3 → 7 mm · the gap disappears": "7,3 → 7 mm · desaparece la holgura",
+    "Look up a tool or try a hands-on CAD project.": "Busca una herramienta o prueba un proyecto.",
+    "Find a tool": "Buscar herramienta",
+    "3D examples": "Ejemplos 3D",
+    "Help & learning": "Ayuda y aprendizaje"
+  },
+  "guides": {
+    "keyboard_shortcuts": {
+      "title": "Atajos de teclado",
+      "questions": [
+        "teclado",
+        "atajos",
+        "retroceder página",
+        "cómo volver"
+      ],
+      "goal": "Abre una guía y vuelve a la misma búsqueda sin perder tu sitio.",
+      "steps": [
+        "Abre Ayuda y busca «chamfer». Pulsa Tab. Mira el contorno de enfoque. ¿Qué activarías con Intro?",
+        "Con Tab, ve a un ejemplo 3D. Pulsa Intro y abre las instrucciones. Pulsa Esc una vez. ¿Qué sigue abierto?",
+        "Esc oculta las instrucciones. Otro Esc vuelve a los resultados. Desde una guía ilustrada basta con un Esc."
+      ],
+      "fix": "¿Sin contorno? Cierra el diálogo, haz clic en Buscar en la ayuda y pulsa Tab. Mayús+Tab retrocede un control.",
+      "change": "Con la búsqueda vacía, ¿cómo pasarías a la página siguiente sin recorrer cada fila?",
+      "answer": "Pulsa Av Pág y luego Re Pág. Comprueba el intervalo sobre la lista. En el navegador, Mayús+F10 abre el menú del elemento enfocado."
+    },
+    "measure_precision": {
+      "title": "Precisión y unidades",
+      "questions": [
+        "medir",
+        "precisión",
+        "unidades",
+        "decimales",
+        "más cifras",
+        "por qué ambos dicen 6"
+      ],
+      "goal": "Si las dos medidas redondeadas coinciden, ¿hay espacio para el pasador?",
+      "steps": [
+        "En la vista superior de print-fit.limo, mide el borde interior. Con precisión 0 lees 6 mm. ¿Cabría un pasador de 6 mm?",
+        "Conserva el borde. Cambia la precisión a 3 y añade pulgadas. Lee el diámetro. Ambas unidades describen el mismo agujero.",
+        "Ejemplo de 6,300 mm (0,248 in). Centrado, quedan 0,150 mm por lado. Mira tu diámetro. Con 5,800 mm el pasador no cabe."
+      ],
+      "fix": "¿Área? Borra la selección y elige el borde interior. ¿Posición? Usa todo el borde. Para otra unidad, elige una distinta a la del documento.",
+      "change": "Dos ranuras marcan 6 mm. La izquierda mide 5,900 y la derecha 6,100. ¿Cuál deja espacio para una lengüeta de 6,000 mm?",
+      "answer": "A la derecha sobran 0,100 mm. A la izquierda faltan 0,100. Prueba un pasador de 6 mm con OpeningA.limo y OpeningB.limo. Verifica el ajuste impreso."
+    },
+    "browser": {
+      "title": "Navegador y visibilidad",
+      "questions": [
+        "cuerpo oculto",
+        "mi pieza desapareció",
+        "mostrar cuerpo"
+      ],
+      "goal": "¿Está oculto el cuerpo o falta una operación?",
+      "steps": [
+        "Despliega los cuerpos en el navegador. Un ojo tachado indica un cuerpo oculto. Mira cuántos pasos hay en el historial.",
+        "En una copia, oculta un cuerpo con el ojo. Pliega la lista y vuelve a abrirla. ¿Sigue el nombre? Vuelve a mostrarlo antes de guardar.",
+        "Comprueba que el marcador sigue igual. Selecciona el cuerpo. Con el botón derecho o Mayús+F10, consulta sus dependencias."
+      ],
+      "fix": "¿Todo visible? Encuadra el modelo y gíralo. Si falta un detalle, revisa el marcador y el primer error del historial.",
+      "change": "Para ver una cara interior, ¿qué ocultarías sin borrar nada?",
+      "answer": "Oculta el cuerpo exterior y luego muéstralo de nuevo. Si las caras forman un solo cuerpo, desaparecen juntas. Prueba una sección."
+    },
+    "history": {
+      "title": "Historial y retroceso",
+      "questions": [
+        "agujero perdido",
+        "retroceder",
+        "historial de diseño"
+      ],
+      "goal": "Localiza el agujero antes de hacer un segundo corte.",
+      "steps": [
+        "Busca el corte y el marcador en el historial. Los pasos posteriores aún existen. ¿Puedes ver el bloque sin el corte?",
+        "Cierra Medir. En una copia, haz clic derecho en el corte y retrocede hasta antes del corte. ¿Habrá fondo o salida? Avanza un paso.",
+        "Vuelve al final. Comprueba que hay tantos pasos como antes. En un agujero pasante, mira los dos extremos y mide el borde."
+      ],
+      "fix": "Abre el primer error y revisa sus dependencias. Si el marcador se detiene, lee el aviso. Un corte omitido no se aplica.",
+      "change": "Hay un redondeo después del agujero. ¿Qué ves justo antes del redondeo?",
+      "answer": "El bloque y el agujero siguen ahí. En ese punto del historial, la arista todavía no está redondeada."
+    },
+    "measure_rim": {
+      "title": "Medir un agujero circular",
+      "questions": [
+        "agujero",
+        "diámetro",
+        "radio",
+        "holgura"
+      ],
+      "goal": "Compara ambos diámetros. ¿Habrá holgura incluso en los límites de tolerancia?",
+      "steps": [
+        "En Medir, selecciona aristas y elige el borde circular interior. ¿Está resaltado el círculo completo?",
+        "Traza el radio desde el centro, el diámetro de lado a lado y la longitud por el borde. Un radio de 3,15 mm da un diámetro de 6,30 mm.",
+        "Prueba el pasador con ambas tolerancias a cero. Comprueba las holguras y toca la pared. Después añade tolerancias y revisa el caso más ajustado."
+      ],
+      "fix": "¿Área? Has elegido una cara. Borra la selección y elige el borde interior completo. El exterior no mide el agujero.",
+      "change": "Pasador de 6,10 mm y agujero de 6,30 mm. ¿Cuánto queda por lado al centrarlo? ¿Siempre queda espacio con ±0,10 mm en ambos?",
+      "answer": "Quedan 0,10 mm por lado o 0,20 mm frente al punto de contacto. En el límite ambos pueden medir 6,20 mm. No sobra nada. Revisa la profundidad."
+    },
+    "print_fit": {
+      "title": "Ajuste de impresión FDM",
+      "questions": [
+        "ajuste",
+        "impresión 3d",
+        "pasador no entra"
+      ],
+      "goal": "Elige un agujero para un pasador de 7 mm. ¿Basta el modelo para saber si entrará la pieza impresa?",
+      "steps": [
+        "Abre Strip7.limo desde arriba. Mide el borde central completo. Comprueba el diámetro de 7,3 mm y abre la holgura del pasador.",
+        "Usa un pasador de 7 mm con ambas tolerancias a cero. Señala los dos lados del pasador centrado. ¿Dónde quedan los 0,30 mm? Comprueba.",
+        "Quedan 0,15 mm por lado. Si toca una pared, los 0,30 mm quedan al otro lado. Los diámetros siguen iguales."
+      ],
+      "fix": "¿Solo longitud? Cambia la arista recta por la curva. ¿Posición? Usa todo el borde. Si el panel tapa un agujero, muévelo con la flecha.",
+      "change": "El agujero central sale 0,30 mm más pequeño. El pasador mide 7 mm. ¿Queda espacio? ¿Cuál probarías después?",
+      "answer": "Quedan 0 mm. Prueba el de 7,6 mm con supervisión. Mide ambas piezas. Para si se resiste. Anota impresora, material, ajustes, orientación y resultado."
+    }
+  }
+}

@@ -4,7 +4,10 @@ use crate::Page;
 use serde::Deserialize;
 use std::sync::OnceLock;
 
-#[derive(Deserialize, Debug)]
+mod languages;
+pub use languages::{in_language, label, localized};
+
+#[derive(Clone, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Guide {
     pub id: String,
@@ -28,7 +31,14 @@ pub struct Guide {
 
 impl Guide {
     pub fn page(&self) -> Page {
+        self.page_in("en")
+    }
+
+    pub(crate) fn page_in(&self, language: &str) -> Page {
         let [start, action, check] = &self.steps;
+        let hint = label(language, "If you get stuck");
+        let predict = label(language, "Try a change");
+        let compare = label(language, "Compare your reasoning");
         Page {
             id: format!("guides.{}", self.id),
             title: self.title.clone(),
@@ -36,8 +46,9 @@ impl Guide {
             topics: vec![self.group.to_ascii_lowercase(), "show-me".into()],
             keywords: std::iter::once(self.id.replace('_', " "))
                 .chain(self.questions.iter().cloned())
+                .chain(languages::keywords(&self.id))
                 .collect(),
-body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\nIf you get stuck\n{}\n\nTry a change\n{}\n\nCompare your reasoning\n{}",self.goal,self.fix,self.change,self.answer),
+            body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\n{hint}\n{}\n\n{predict}\n{}\n\n{compare}\n{}",self.goal,self.fix,self.change,self.answer),
             status: "stable".into(),
             related_recipes: self.related_recipes.clone(),
         }
