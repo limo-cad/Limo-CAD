@@ -1531,6 +1531,7 @@ fn view() -> NamedViewConfigurationDto {
         },
         visible_body_ids: vec![7],
         part_offsets: vec![],
+        copy_selections: Vec::new(),
         occurrence_offsets: vec![ViewOccurrenceOffsetDto {
             occurrence_id: limo_cad_sketch::OccurrenceId(42),
             translation: [10., 20., 30.],

@@ -363,6 +363,10 @@ fn capture_with_body_ids(
             .as_ref()
             .map(|v| v.part_offsets.clone())
             .unwrap_or_default(),
+        copy_selections: current
+            .as_ref()
+            .map(|v| v.copy_selections.clone())
+            .unwrap_or_default(),
         occurrence_offsets: current
             .as_ref()
             .map(|v| v.occurrence_offsets.clone())
