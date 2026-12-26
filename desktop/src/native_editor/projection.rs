@@ -389,14 +389,7 @@ pub(crate) fn reading(value: f64) -> String {
     let text = if value != 0. && !(0.001..1e5).contains(&value.abs()) {
         format!("{value:.3e}")
     } else {
-        if value.abs() < 0.0005 {
-            "0".into()
-        } else {
-            format!("{value:.3}")
-                .trim_end_matches('0')
-                .trim_end_matches('.')
-                .to_owned()
-        }
+        crate::session_bridge::native_interface::feature::trial_number(value)
     };
     if text
         .parse::<f64>()
@@ -561,6 +554,7 @@ pub(super) fn synchronize(
         } else {
             (canvas.height as f32 - 8.).clamp(236., 372.)
         };
+        let help = tr("projection.help");
         let fold = tr(if picker.folded && picker.trying {
             "projection.slide"
         } else if picker.folded {
@@ -608,6 +602,30 @@ pub(super) fn synchronize(
             )?;
             return Ok(());
         }
+        let guide = match reviewed {
+            Some(r) if r.constrained && r.error.is_none() => {
+                if r.first_use
+                    .as_ref()
+                    .is_some_and(|usage| usage.aligned_with_fixed.is_some())
+                {
+                    "fixed_partner"
+                } else {
+                    "projection_use"
+                }
+            }
+            _ => "history_projection",
+        };
+        panel.widgets.button(
+            world,
+            camera,
+            "projection-help",
+            InterfaceControl::button("sketch/projection", &help),
+            Some("?"),
+            crate::session_bridge::native_interface::controller::files::edit_help(guide),
+            rect(left + width * 0.48 - 32., top + 5., 28., 26.),
+            None,
+            41,
+        )?;
         panel.widgets.text(
             world,
             camera,

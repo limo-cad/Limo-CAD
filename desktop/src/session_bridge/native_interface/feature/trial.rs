@@ -1,7 +1,7 @@
 //! Rehearse a history edit on a separate engine. Keep the input stage, live
 //! model, selection and Undo stack untouched, even on a rejected rebuild.
 use super::super::controller::measure::{self, fit_number as size};
-use super::super::controller::{print_intent, worker};
+use super::super::controller::{body_appearance::MassReading, print_intent, worker};
 use super::*;
 use bevy::math::{DQuat, DVec3};
 use limo_cad_occt::measurement::{MeasurementRequest, MeasurementSelection, MeasurementTarget};
@@ -78,6 +78,66 @@ pub(crate) enum Rebuild {
     },
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct EditReading {
+    pub rebuild: Rebuild,
+    pub contact: Option<Contact>,
+    pub mass: Option<MassReading>,
+    pub band: Option<print_intent::BandChange>,
+    editor: u64,
+    generation: u64,
+}
+
+pub(crate) fn edit_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<EditReading> {
+    let e = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
+    if e.stage.is_none()
+        || !e.form.is_feature_edit()
+        || e.form.is_busy()
+        || e.snapshot.receipt.owner != *owner
+        || e.snapshot.receipt.revision != revision
+        || e.preview_revision != native_viewport::interface_preview_revision(world)
+    {
+        return None;
+    }
+    let answer = |rebuild, result: Option<&Comparison>| {
+        Some(EditReading {
+            rebuild,
+            contact: result.and_then(|r| r.contact),
+            mass: result.and_then(|r| r.mass),
+            band: result.and_then(|r| r.band),
+            editor: e.id,
+            generation: e.form.edit_generation(),
+        })
+    };
+    if let Some(t) = e
+        .trial
+        .as_ref()
+        .filter(|t| t.generation == e.form.edit_generation())
+    {
+        return answer(t.reading, t.result.as_deref());
+    }
+    answer(
+        if e.form.engine_error() == Some(editing::EMPTY_HOLE)
+            || e.interaction_error.as_deref() == Some(editing::EMPTY_HOLE)
+        {
+            Rebuild::EmptyHole
+        } else if e.form.engine_error() == Some(editing::MISSED_HOLE)
+            || e.interaction_error.as_deref() == Some(editing::MISSED_HOLE)
+        {
+            Rebuild::MissedHole
+        } else if e.form.engine_error().is_some() || e.interaction_error.is_some() {
+            Rebuild::FixField
+        } else {
+            Rebuild::Predict
+        },
+        None,
+    )
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
     Input,
@@ -100,6 +160,35 @@ impl Editor {
         self.trial
             .as_ref()
             .is_some_and(|t| t.showing != View::Input)
+    }
+    pub(super) fn compares_end(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .is_some_and(|t| matches!(t.reading, Rebuild::Passage { .. }))
+    }
+    pub(super) fn compares_band(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .and_then(|t| t.result.as_ref())
+                .is_some_and(|r| r.band.is_some())
+    }
+    pub(super) fn compares_block(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .is_some_and(|t| matches!(t.reading, Rebuild::AddedBlock { .. }))
+    }
+    pub(super) fn compares_levels(&self) -> bool {
+        self.trial_views().is_some()
+            && self
+                .trial
+                .as_ref()
+                .is_some_and(|t| matches!(t.reading, Rebuild::FaceLevels { .. }))
     }
     pub(super) fn displayed_end(&self) -> Option<String> {
         if let Some([a, b]) = self.trial.as_ref()?.result.as_ref()?.posts {
@@ -348,6 +437,8 @@ impl Contact {
 struct Comparison {
     after: ViewportModel,
     contact: Option<Contact>,
+    mass: Option<MassReading>,
+    band: Option<print_intent::BandChange>,
     original_strip: Option<Strip>,
     trial_strip: Option<Strip>,
     posts: Option<[measure::PostMargin; 2]>,
@@ -1072,6 +1163,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                     };
                     if solved {
                         let mut contact = None;
+                        let mut mass = None;
                         let limits = compare(&before, &after, &names, &mut reading);
                         // Keep both clearances together above the fold for a post trial.
                         if let Some(block @ Rebuild::AddedBlock { body, spans }) =
@@ -1174,7 +1266,8 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 // volume() requires a single solid and at most one visible placement.
                                 let current = before.document.scene.bodies[0].id;
                                 let trial = after.document.scene.bodies[0].id;
-                                let (comparison, _) = limit.compare(current, trial, a, b);
+                                let (comparison, reading) = limit.compare(current, trial, a, b);
+                                mass = reading;
                                 lines.splice(1..1, comparison);
                             }
                             lines.push(format!("Volume (mm³)   {} → {}", mm(a), mm(b)));
@@ -1211,10 +1304,12 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                                 !b.mesh.positions.is_empty() && b.display_warnings.is_empty()
                             })
                         {
-                            print_intent::trial_check(&copy, &mut lines);
+                            let band = print_intent::trial_check(&copy, &mut lines);
                             let _ = retained.set(Arc::new(Comparison {
                                 after,
                                 contact,
+                                band,
+                                mass,
                                 posts,
                                 original_strip: original.1,
                                 trial_strip,

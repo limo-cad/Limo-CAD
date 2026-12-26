@@ -58,6 +58,8 @@ struct Snapshot {
     operation: String,
     step_index: u64,
     step_count: u64,
+    #[serde(skip)]
+    review_source: Option<u64>,
     highlighted_body_ids: Vec<u64>,
     highlighted_sketch_entity_ids: Vec<u64>,
 }
@@ -76,6 +78,7 @@ impl Default for Snapshot {
             operation: String::new(),
             step_index: 0,
             step_count: 0,
+            review_source: None,
             highlighted_body_ids: Vec::new(),
             highlighted_sketch_entity_ids: Vec::new(),
         }
@@ -258,6 +261,7 @@ impl Playback {
         }
         self.state.active = true;
         if request.command == Command::Configure {
+            self.state.review_source = None;
             self.pace_ms = 0;
         }
         if let Some(mode) = request.mode {
@@ -530,11 +534,31 @@ pub(super) fn applied(world: &mut World, owner: &DocumentContext, result: &Value
     }
 }
 
+/// The editor and playback have different lifetimes. Only offer the source
+/// whose runner just failed in this document, while that draft is current.
+pub(super) fn stopped_source(world: &mut World, owner: &DocumentContext, generation: u64) {
+    if let Some(mut playback) = world.get_resource_mut::<Playback>() {
+        if playback.owner.as_ref() == Some(owner) && playback.state.stopped {
+            playback.state.review_source = Some(generation);
+        }
+    }
+}
+
+pub(super) fn review_source(world: &World, owner: &DocumentContext) -> Option<u64> {
+    let playback = world.get_resource::<Playback>()?;
+    (playback.owner.as_ref() == Some(owner) && playback.state.visible && playback.state.stopped)
+        .then_some(playback.state.review_source)
+        .flatten()
+}
+
 pub(super) fn caption(world: &World) -> Option<String> {
     let playback = world.get_resource::<Playback>()?;
     let state = &playback.state;
     if !state.active || !state.visible {
         return None;
+    }
+    if state.stopped && !state.text.is_empty() && state.chapter.is_empty() {
+        return Some(format!("Stopped · {}", state.text));
     }
     let status = if state.stopped {
         "Playback stopped"
@@ -709,11 +733,17 @@ pub(super) fn synchronize(
                 }
                 controls.push(("Hide playback", Command::Dismiss));
             }
+            let y = workbench::navigation_top(height) - 39.;
+            let review = playback.state.review_source.filter(|&generation| {
+                playback.state.visible
+                    && playback.state.stopped
+                    && files::can_review_script(world, generation)
+            });
             let button_width = |command: &Command| {
                 if matches!(command, Command::Show | Command::Dismiss) {
                     120.
                 } else {
-                    80.
+                    64.
                 }
             };
             let total: f32 = controls
@@ -721,6 +751,33 @@ pub(super) fn synchronize(
                 .map(|(_, command)| button_width(command) + 4.)
                 .sum();
             let mut left = (width - total - 8.).max(0.);
+            let start = if review.is_some() {
+                (left - 124.).max(0.)
+            } else {
+                left
+            };
+            let panel = native_viewport::ui::theme(world).panel;
+            playback.widgets.panel(
+                world,
+                camera,
+                "playback-bar",
+                chrome::rect(start - 4., y - 4., width - start - 4., 34.),
+                panel,
+                23,
+            );
+            if let Some(generation) = review {
+                playback.widgets.button(
+                    world,
+                    camera,
+                    "playback-source",
+                    InterfaceControl::button("document/presentation", "Review script"),
+                    Some("Review script"),
+                    NativeCommand::File(files::FileCommand::ReviewScript(generation)),
+                    chrome::rect(start, y, 120., 26.),
+                    None,
+                    24,
+                )?;
+            }
             for (index, (label, command)) in controls.into_iter().enumerate() {
                 let control_width = button_width(&command);
                 playback.widgets.button(
@@ -730,7 +787,7 @@ pub(super) fn synchronize(
                     InterfaceControl::button("document/presentation", label),
                     None,
                     NativeCommand::Presentation(command),
-                    chrome::rect(left, height - 76., control_width, 24.),
+                    chrome::rect(left, y, control_width, 26.),
                     None,
                     24,
                 )?;

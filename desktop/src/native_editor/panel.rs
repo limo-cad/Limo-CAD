@@ -882,6 +882,26 @@ pub(super) fn synchronize(
                             12.,
                             41,
                         );
+                        panel.widgets.button(
+                            world,
+                            camera,
+                            "trial-size-help",
+                            InterfaceControl::button(
+                                "sketch/dimension",
+                                "Help trying a sketch size",
+                            ),
+                            Some("?"),
+                            crate::session_bridge::native_interface::controller::files::edit_help(
+                                match trial.map(|t| t.reading) {
+                                    Some(SizeReading::Slot(_)) => "pin_layouts",
+                                    Some(SizeReading::Circles { .. }) => "sketch_two_circles",
+                                    _ => "sketch_try_size",
+                                },
+                            ),
+                            rect(left + 165., trial_y + 4., 28., 28.),
+                            None,
+                            41,
+                        )?;
                     }
                 }
                 if editor.interaction.dimension_actions {
@@ -908,6 +928,22 @@ pub(super) fn synchronize(
                         theme.header.with_alpha(1.),
                         42,
                     );
+                    panel.widgets.button(
+                        world,
+                        camera,
+                        "dimension-mode-help",
+                        InterfaceControl::button(
+                            "sketch/dimension",
+                            "What controls this dimension?",
+                        ),
+                        Some("?"),
+                        crate::session_bridge::native_interface::controller::files::edit_help(
+                            "sketch_dimension_role",
+                        ),
+                        rect(left + 164., menu_top + 4., 32., 28.),
+                        None,
+                        43,
+                    )?;
                     if let Some((target, name)) = follow {
                         panel.widgets.button(
                             world,

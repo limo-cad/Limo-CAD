@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-edit
 3. Set radius 4 mm; both legs are long enough for the tangent points.
 
 4. Apply the fillet. An R4 arc replaces the sharp corner and joins both shortened legs tangentially.
+
+Try this if you get stuck
+If the arc will not fit, try a radius shorter than the available straight runs.
+
+Try a change
+How does a larger radius change the straight length left on each leg?
+
+Compare your reasoning
+At the same corner angle a larger arc reaches farther along each leg, leaving less straight material. Check that both tangency points still fit.

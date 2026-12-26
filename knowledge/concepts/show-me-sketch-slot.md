@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-draw
 3. The first slot is complete. In Overall mode click (14,24), (26,24), then width point (20,26).
 
 4. In Center Point mode click (20,34), cap center (24,34), then (20,36) for width 4. All three slots are 12 × 4 mm.
+
+Try this if you get stuck
+If the overall length is too large, separate the distance between cap centers from the full length.
+
+Try a change
+With 4 mm diameter caps and 8 mm between centers, what is the overall length?
+
+Compare your reasoning
+The two half caps add one diameter. Add 2 mm at each end to 8 mm between centers for 12 mm overall.

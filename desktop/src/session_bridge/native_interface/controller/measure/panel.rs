@@ -1,5 +1,46 @@
 use super::*;
 
+fn guide(state: &State) -> &'static str {
+    if state.target.is_some() {
+        "measure_target"
+    } else if state.turn.is_some()
+        || state.filter == "rim" && state.fit.is_none() && state.selections.len() != 1
+    {
+        "measure_turn"
+    } else if state.gate.as_ref().is_some_and(gate::Gate::tilted) {
+        "measure_tilt"
+    } else if state.gate.as_ref().is_some_and(gate::Gate::inside) {
+        "measure_inside"
+    } else if gate::size(state).is_some() {
+        "measure_gate"
+    } else if cam::foot::bore::active(state) {
+        "measure_bore_move"
+    } else if cam::foot::active(state) {
+        "measure_foot"
+    } else if state.cam.is_some() && cam::eligible(state) {
+        "measure_lift"
+    } else if let Some(study) = &state.fit {
+        study.guide()
+    } else if fit::pair_candidate(state) {
+        "measure_two_pins"
+    } else if state.rim.is_some()
+        && state
+            .selections
+            .first()
+            .is_some_and(|s| matches!(s.target, MeasurementTarget::Face { .. }))
+    {
+        "measure_wall"
+    } else if fit::diameter(state).is_some() {
+        "measure_rim"
+    } else if state.planes.is_some() || state.filter == "face" {
+        "measure_planes"
+    } else if state.selections.len() == 2 {
+        "measure_delta"
+    } else {
+        "measure_precision"
+    }
+}
+
 pub(super) fn panel_width(width: f32) -> f32 {
     // In a scaled window the Browser already takes up 240 logical pixels.
     // Leave the centre and both sides of a centred hole available for picking.
@@ -92,6 +133,42 @@ pub(super) fn paint(
     )?;
     interface_shell::caption_size(world, move_button, if narrow { 12. } else { 14. });
     let anchor = alternate_anchor(world, state);
+    let page = if state.angle.is_some_and(|a| {
+        matches!(a.view, sight::View::Map | sight::View::Link) && a.step(state).is_some()
+    }) {
+        "measure_link"
+    } else if state.shoulder.is_some() && state.rim_trace.is_none() {
+        "measure_stem"
+    } else if state.border.is_some() && state.rim.is_none() && state.fit.is_none() {
+        "measure_border"
+    } else if state.angle.is_some()
+        && state.cam.is_none()
+        && state.fit.is_none()
+        && matches!(state.selections.as_slice(), [pick] if matches!(pick.target,MeasurementTarget::Edge{..}))
+    {
+        "measure_view"
+    } else if anchor.is_some() || state.filter == "edge" && state.selections.is_empty() {
+        "measure_strip"
+    } else {
+        guide(state)
+    };
+    if let Some(article) = limo_cad_help::guides::find(page) {
+        let mut help = InterfaceControl::button("solid/measure", format!("{} help", article.title));
+        help.disabled = worker::busy(world);
+        state.widgets.button(
+            world,
+            camera,
+            "measure-help",
+            help,
+            Some(""),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help(page),
+            )),
+            outlined(chrome::rect(book, y + 7., 26., 26.)),
+            Some(interface_shell::ribbon::Icon::Book),
+            MEASURE_CONTENT,
+        )?;
+    }
     for (key, label, caption, command, bx, bw) in [
         (
             "clear",

@@ -1,0 +1,679 @@
+[
+  {
+    "id": "drawing_sheet",
+    "group": "Drawings",
+    "title": "New sheet",
+    "goal": "Give the next part its own page.",
+    "steps": [
+      "Choose Drawing in the workspace list. With no sheet, create one with New Sheet, then choose Top View.",
+      "Choose New Sheet again. Check the active tab. The new A4 landscape page has zero views.",
+      "Select the first tab. The Top view should return. Check which sheet is active before adding another view."
+    ],
+    "fix": "Blank page? Check the tab and view count. Linear dimension stays dim until the sheet has a view.",
+    "change": "Which page gets the next Front view if you switch tabs first?",
+    "art": "sheet",
+    "answer": "The active sheet receives it. Read its tab, then find the new view on that page."
+  },
+  {
+    "id": "drawing_delete",
+    "group": "Drawings",
+    "title": "Delete a sheet",
+    "goal": "Remove a spare page without losing a dimension you need.",
+    "steps": [
+      "Save a practice copy. Switch to the spare tab and look for views, notes and tables that live on it.",
+      "In Drawing choose Delete sheet only on the spare page. Its views and annotations go with it.",
+      "Count the remaining tabs. Select the one you meant to keep and find its title block."
+    ],
+    "fix": "A hidden view on the wrong tab can look lost. Check the tabs before deleting anything else.",
+    "change": "How would you keep two views and remove just their unused page border?",
+    "art": "remove",
+    "answer": "Keep the sheet that owns the views. Check sheet formatting and export options before considering deletion."
+  },
+  {
+    "id": "drawing_auto_layout",
+    "group": "Drawings",
+    "title": "Auto layout",
+    "goal": "Why is Auto-layout disabled? Start with an empty drawing sheet to create four linked views.",
+    "steps": [
+      "Open a solid in Drawing. Keep existing views on their sheet. Choose New Sheet or select a sheet with zero views.",
+      "Choose Auto-layout once. Find Front, Top, Right and Isometric. Which views need to stay lined up?",
+      "On paper → Next view → Edit this view. Try Scale 0.5. Return to On paper. Compare Front and Top before Apply. Reset leaves both alone."
+    ],
+    "fix": "Already have views? Use Edit this view. If Top snaps back sideways, it shares Front’s X position. Try Paper Y or move Front.",
+    "change": "Changing Top from 1 to 0.5 halves its width. Will Front stay full size? What about a different sheet?",
+    "art": "layout",
+    "answer": "All four views in this group halve their projected widths. Another sheet stays as it was. Check margins and label space again."
+  },
+  {
+    "id": "drawing_projected_view",
+    "group": "Drawings",
+    "title": "Front, top, side and isometric",
+    "goal": "Find the view that tells the reader how a part fits.",
+    "steps": [
+      "Select an active sheet. Imagine looking straight down a bore. Which direction would show a circle?",
+      "Place Front, then Top or a side view in Drawing. Add Isometric to explain how the faces meet.",
+      "The bore shows a true circle when you look along its axis. Match one common edge between views."
+    ],
+    "fix": "If the view looks like a line, check its direction and scope before changing the solid.",
+    "change": "Would the same view show a second bore drilled from the side?",
+    "art": "projection",
+    "answer": "Only if both axes line up. A side bore needs a second viewing direction to reveal its true circle."
+  },
+  {
+    "id": "drawing_section_view",
+    "group": "Drawings",
+    "title": "Section view",
+    "goal": "See the wall behind a hole on the drawing.",
+    "steps": [
+      "Start with a projected parent. Choose two references for a cut across the bore. This is a derived view.",
+      "In drawing_add_view use section with the parent view ID, first and second anchors and a label. Place it clear of the parent.",
+      "Hatching marks cut material. Follow the blank channel through the hatched wall and compare its width to the bore."
+    ],
+    "fix": "An unbroken hatch can mean the cut missed the bore. Check the two parent references and depth.",
+    "change": "Move the cut to one side of the bore. Which white gap should disappear?",
+    "art": "section",
+    "answer": "The open channel vanishes once the section plane clears the bore. Now the cut crosses solid material."
+  },
+  {
+    "id": "drawing_detail_view",
+    "group": "Drawings",
+    "title": "Detail view",
+    "goal": "Enlarge a small corner while keeping its location clear.",
+    "steps": [
+      "Choose a parent view and an anchor near the notch. Decide which neighboring edge the reader needs for context.",
+      "Use drawing_add_view with detail, parent ID, center anchor, radius and label. Give the new view a larger scale.",
+      "Find the same notch in both views. Its drawn width grows while its measured width stays the same."
+    ],
+    "fix": "If the notch is clipped, enlarge the detail radius or move its center before increasing scale.",
+    "change": "Which setting includes more of the part at the same magnification?",
+    "art": "detail",
+    "answer": "Increase the detail radius. Scale changes how large the selected region looks on paper."
+  },
+  {
+    "id": "drawing_auxiliary_view",
+    "group": "Drawings",
+    "title": "Auxiliary view",
+    "goal": "Show the true shape of a sloping face.",
+    "steps": [
+      "Use a parent view where the inclined face appears edge-on as a straight line. Identify the high end.",
+      "Use drawing_add_view with auxiliary, the parent ID, reference line and label. Choose the viewing side with flipped.",
+      "Look squarely at the incline in the new view. Compare it to the shorter width in the original projection."
+    ],
+    "fix": "A mirrored layout suggests a viewing-side issue. Inspect flipped and the chosen line.",
+    "change": "Which parent edge would you use to show the other slope of a roof?",
+    "art": "aux",
+    "answer": "Use the line showing that other face edge-on. Its direction sets the reference for the new projection."
+  },
+  {
+    "id": "drawing_broken_view",
+    "group": "Drawings",
+    "title": "Broken view",
+    "goal": "Shorten an empty stretch of a long part on paper.",
+    "steps": [
+      "On a long parent view, mark the two ends of a plain region. Keep every hole outside that interval.",
+      "Use drawing_add_view with broken, parent ID, axis, first, second and gap_mm. Leave a visible break.",
+      "Both ends remain. Read the full model length from its dimension instead of scaling the paper gap."
+    ],
+    "fix": "If a feature disappears, narrow the removed interval. A smaller paper gap alone will not bring it back.",
+    "change": "Would you break the same interval if a new slot crossed it?",
+    "art": "break",
+    "answer": "Move or narrow the interval so the slot remains visible. If that obscures its location, keep the full view."
+  },
+  {
+    "id": "drawing_removed_section",
+    "group": "Drawings",
+    "title": "Removed section",
+    "goal": "Compare the cross section at one particular station.",
+    "steps": [
+      "Pick two parent references across the thin part of a shaft. Imagine a slice exactly on that line.",
+      "Use drawing_add_view with removed_section, parent ID, first, second and label. Place the slice beside the view.",
+      "Follow the matching labels. Read just the section profile here, without treating geometry behind it as cut material."
+    ],
+    "fix": "If the slice seems too wide, trace its label to the station and check whether it crossed a shoulder.",
+    "change": "What outline would you predict for a second slice through the wider end?",
+    "art": "slice",
+    "answer": "A larger circular outline if the wider station is still a round shaft. Look for flats or keyways too."
+  },
+  {
+    "id": "drawing_dimension",
+    "questions": ["move a dimension", "move a dimension label", "move dimension text"],
+    "group": "Drawings",
+    "title": "Linear dimension",
+    "goal": "Tell the maker which distance matters.",
+    "steps": [
+      "In Drawing choose a projected view with two endpoints. Decide whether you want their sloped distance or horizontal separation.",
+      "Choose Dimension. Pick both endpoints in that view. Inspect the mode and move the label clear of the outline.",
+      "On a sloping edge, aligned length exceeds horizontal span. Check the number against geometry at the same endpoints."
+    ],
+    "fix": "If you got a short value, check mode and references. Dragging a label only moves text.",
+    "change": "Try a vertical edge. Which mode should agree with aligned length?",
+    "art": "linear",
+    "answer": "Vertical. The entire length runs along the vertical axis, with zero horizontal separation."
+  },
+  {
+    "id": "drawing_chain_dimension",
+    "group": "Drawings",
+    "title": "Chain dimension",
+    "goal": "Show the gap from each step to its neighbor.",
+    "steps": [
+      "Find three projected endpoints along one row at 0, 10 and 30 mm. Keep all three in one view.",
+      "Choose Chain in the dimensions menu. Pick the three endpoints in order. Read each span from its own start.",
+      "The two gaps are 10 and 20 mm. Their sum should equal the outside span of 30 mm."
+    ],
+    "fix": "If one span doubles back, check pick order. Circle centers do not count as endpoints in this series.",
+    "change": "Move just the middle step to 12. What two gaps now add to 30?",
+    "art": "chain",
+    "answer": "12 mm from the start and 18 mm to the far end. Both changed, yet the total stayed 30 mm."
+  },
+  {
+    "id": "drawing_baseline_dimension",
+    "group": "Drawings",
+    "title": "Baseline dimension",
+    "goal": "Locate several steps from one stop.",
+    "steps": [
+      "Choose the stop as the first projected endpoint. Find two more at 10 and 30 mm in the same view.",
+      "Choose Baseline and pick stop, near step, far step. Trace both dimension lines back to their common end.",
+      "Look for readings of 10 and 30 mm. A 20 mm reading would describe the gap between steps."
+    ],
+    "fix": "If the wrong end is shared, start again at the stop. Adjust spacing to separate stacked labels.",
+    "change": "If the near step moves 2 mm, should the far dimension change?",
+    "art": "baseline",
+    "answer": "The far dimension stays 30 mm if the stop and far step stay put. Only the near reading changes."
+  },
+  {
+    "id": "drawing_continued_dimension",
+    "group": "Drawings",
+    "title": "Continued dimension",
+    "goal": "Keep a run of adjacent dimensions easy to follow.",
+    "steps": [
+      "Find three distinct projected endpoints on the same part. Pick an end that makes the sequence easy to read.",
+      "Choose Continued in the dimensions menu. Pick start, middle and end in one view. Follow the shared witness at the middle.",
+      "Read the neighboring spans together. Check the saved layout and offset so the run follows the intended side."
+    ],
+    "fix": "If the second span runs backward, check which point you chose second. Keep all picks on one view.",
+    "change": "How would you dimension the same part if both ends had to locate from one stop?",
+    "art": "continued",
+    "answer": "Use Baseline. Start at the stop and measure both positions from it."
+  },
+  {
+    "id": "drawing_ordinate_dimension",
+    "practice": "C3g",
+    "questions": ["how far from the edge", "where do I put the hole on a drawing", "locate hole center", "drawing coordinates", "distance from a corner", "from the rim or center"],
+    "group": "Drawings",
+    "title": "Ordinate dimension",
+    "goal": "Locate a hole center from a corner. Read X and Y coordinates or try a different zero.",
+    "steps": [
+      "Open PebblePlan in Drawing or make a Top View of Pebble. Predict the small hole’s center from the lower left corner.",
+      "Choose More dimensions → Ordinate. Pick the lower left dot as zero. Choose Centers and pick the square in the small circle.",
+      "Choose Read points. Look for X 5 and Y 5 mm. Swap zero reverses both steps in the panel. The sheet stays put."
+    ],
+    "fix": "Wrong start? Choose a new zero before the second pick. Got X 3.50? That dot is on the rim. Undo the dimension. Repeat with Centers.",
+    "change": "Keep the zero. Select the larger center hole instead. Would a larger printed view also change the answer?",
+    "art": "ordinate",
+    "answer": "Its center is X 15, Y 10 mm. The numbers locate the hole on the part at either scale."
+  },
+  {
+    "id": "drawing_diameter",
+    "group": "Drawings",
+    "title": "Diameter dimension",
+    "goal": "Show the full width of a hole on paper. Why is there no circle to label in the front view?",
+    "steps": [
+      "In Drawing, choose New Sheet if needed. Add a view looking straight into the hole. If the radius is 4 mm, predict the width.",
+      "Choose Diameter. Pick the highlighted circular edge on paper. Read On sheet in the editor, then follow the leader to check which ring it measures.",
+      "The width is 8 mm. Try Radius under Dimension type. With a tolerance, use Try size to check both orders. Back to label returns to your draft."
+    ],
+    "fix": "No highlighted ring? A side view can hide the circle. Use Sheet setup and add a face-on view. Reset annotation drops a field change before you apply it.",
+    "change": "A new drawing says R5. A second drawing says diameter 10 mm. Must the holes be different? What if the first one said R4?",
+    "art": "diameter",
+    "answer": "R5 and diameter 10 give the same width. R4 means 8 mm across. Keep limits can change diameter ±0.10 to radius ±0.05. Compare both ends before Apply annotation."
+  },
+  {
+    "id": "drawing_radius",
+    "group": "Drawings",
+    "title": "Radius dimension",
+    "goal": "Specify the curvature of one rounded corner.",
+    "steps": [
+      "Find the arc where a corner turns. Imagine a line from its center to the edge.",
+      "Choose Radius and pick the circular edge. Place the leader clear of the straight sides.",
+      "An R4 corner belongs to a circle 8 mm across. Check that the leader lands on the rounding."
+    ],
+    "fix": "If you see a diameter symbol, change the dimension mode. For a missing pick, try a face-on view.",
+    "change": "Would doubling the length of the straight side double this radius?",
+    "art": "radius",
+    "answer": "Only if a design rule links them. Changing one straight length can leave the same corner radius."
+  },
+  {
+    "id": "drawing_arc_length",
+    "group": "Drawings",
+    "title": "Arc length dimension",
+    "goal": "Measure a path along a curve.",
+    "steps": [
+      "Find a circular edge with two distinct endpoints in the same view. Compare a string around it to a straight chord.",
+      "Choose Arc length, pick the circular edge first, then both arc endpoints in order.",
+      "The curved route is longer than its straight chord. Check which portion of the circle the annotation follows."
+    ],
+    "fix": "If the tool waits, check for two different endpoints and a circular edge from the same projection.",
+    "change": "For the same radius, how does a half turn compare with a quarter turn?",
+    "art": "arc",
+    "answer": "Twice as long. With radius fixed, doubling the swept angle doubles the distance along the arc."
+  },
+  {
+    "id": "drawing_jogged_radius",
+    "group": "Drawings",
+    "title": "Jogged radius",
+    "goal": "Label a large arc whose center is far off the sheet.",
+    "steps": [
+      "Find a shallow arc with little room for a full radial leader. Identify the visible curve first.",
+      "Choose Jogged radius and select the arc. Edit the jog and drag its saved label into open paper.",
+      "The kink shortens the leader. The radius still describes the entire parent circle."
+    ],
+    "fix": "If the number looks wrong, check the selected arc. Moving the jog cannot change curvature.",
+    "change": "Would you still need the jog on a much smaller circle?",
+    "art": "jog",
+    "answer": "Usually the full leader fits. Use a jog only where showing the center would crowd the page."
+  },
+  {
+    "id": "drawing_angle",
+    "group": "Drawings",
+    "title": "Angular dimension",
+    "goal": "Explain which way two edges turn.",
+    "steps": [
+      "Find the common corner and one endpoint on each arm in a projected view.",
+      "Choose Angle. Pick the vertex first and then one endpoint on each ray. Keep them distinct.",
+      "Follow the arc from arm to arm. A square corner should give 90 degrees regardless of arm length."
+    ],
+    "fix": "If the angle looks backward, trace the vertex and identify the sector before changing the part.",
+    "change": "Make one arm twice as long in a copy. Does the angle change?",
+    "art": "angle",
+    "answer": "No. Extending a ray keeps its direction, so the included angle stays the same."
+  },
+  {
+    "id": "drawing_center_line",
+    "group": "Drawings",
+    "title": "Centerline through holes",
+    "goal": "Show how two bores line up.",
+    "steps": [
+      "Find two complete circles with different centers in one projected view.",
+      "Choose Centerline and pick both rings. Look for a line through their centers with a little extension at each end.",
+      "Follow the line through a third hole if present. A miss is worth measuring before claiming alignment."
+    ],
+    "fix": "Two concentric rings describe one center. Use a center mark there, or choose a different hole.",
+    "change": "Which way will the line turn if the second hole moves up?",
+    "art": "centers",
+    "answer": "The line rises toward the moved hole. The unchanged center is its pivot."
+  },
+  {
+    "id": "drawing_center_edges",
+    "group": "Drawings",
+    "title": "Centerline between edges",
+    "goal": "Locate the middle of a parallel-sided slot.",
+    "steps": [
+      "Find the two straight sides of a slot in one projection. Ignore the curved ends.",
+      "Choose Centerline between edges. Select one side and then the opposite parallel side.",
+      "The line runs down the slot. Measure to both sides if equal spacing matters."
+    ],
+    "fix": "A tapered pair has no constant half width. Check for a short bevel picked by accident.",
+    "change": "If one wall moves out 2 mm, how far does the middle move?",
+    "art": "edges",
+    "answer": "It shifts 1 mm toward the moved wall. The other wall stayed put, so half the change moves the center."
+  },
+  {
+    "id": "drawing_hole_note",
+    "group": "Drawings",
+    "title": "Hole note",
+    "goal": "Tell a reader what happens below the visible circle.",
+    "steps": [
+      "Check the model or a section for depth and any larger recess. A top ring alone is ambiguous.",
+      "Choose Hole note, pick the circular reference and place the note. Inspect the style, size and depth it describes.",
+      "Compare every diameter and the end condition to the source hole. Count matching holes separately."
+    ],
+    "fix": "A recess can look like a second hole. Follow the leader to the chosen ring and review the style.",
+    "change": "What wording would have to change for a blind version?",
+    "art": "hole",
+    "answer": "Replace the through condition with the required depth. Distinguish full bore depth from the drill point."
+  },
+  {
+    "id": "drawing_note",
+    "group": "Drawings",
+    "title": "Text note",
+    "goal": "Leave one instruction that a reader can act on.",
+    "steps": [
+      "Find unused paper near the feature. Decide whether the information should instead follow a measured edge.",
+      "Choose Note. Enter a short instruction such as KEEP FLAT. Check its position and apply the note.",
+      "Zoom out to page size. Can you tell which surface the note belongs to without covering a dimension?"
+    ],
+    "fix": "Typed numbers can go stale after edits. Use a linked dimension for a measured size.",
+    "change": "Move the view in a copy. Can you still tell what the note refers to?",
+    "art": "note",
+    "answer": "See whether the wording still identifies the correct surface. Reposition an ambiguous paper note."
+  },
+  {
+    "id": "drawing_center_mark",
+    "group": "Drawings",
+    "title": "Center mark",
+    "goal": "Mark the axis of one bore without hiding its rim.",
+    "steps": [
+      "Pick a view showing a complete circular outline. Identify any second concentric ring first.",
+      "Choose Center mark and select the circle. Inspect the cross and extend it just beyond the rim.",
+      "The arms intersect at the circle center. A mark locates an axis and still needs dimensions for size and location."
+    ],
+    "fix": "An arc on a fillet is incomplete. Change to a view that shows the whole bore.",
+    "change": "Does a concentric counterbore need a second center location?",
+    "art": "mark",
+    "answer": "One center locates both rings. Specify the two diameters and the recess depth separately."
+  },
+  {
+    "id": "drawing_symmetry_axis",
+    "group": "Drawings",
+    "title": "Symmetry axis",
+    "goal": "Give the reader a reference for a balanced outline.",
+    "steps": [
+      "Pick a projected view of a plate. Predict which edges and holes would meet if you folded it down the middle.",
+      "Choose Symmetry axis and pick geometry in that view. Review X, Y and extension. Keep only the intended axis.",
+      "Compare pairs of features across the line. An automatic axis alone cannot prove that their sizes or offsets match."
+    ],
+    "fix": "A single extra hole can break symmetry even with a centered outline. Dimension its location explicitly.",
+    "change": "Would the other axis still work if you moved only the upper pair of holes?",
+    "art": "symmetry",
+    "answer": "Compare each pair across each axis. A balanced left-right move can still break top-bottom symmetry."
+  },
+  {
+    "id": "drawing_bolt_circle",
+    "group": "Drawings",
+    "title": "Bolt circle",
+    "goal": "Locate a ring of holes from their centers.",
+    "steps": [
+      "Find three distinct complete circular edges around a flange. Choose holes spread around the pattern.",
+      "Choose Bolt circle and pick the three rings in one view. Follow the new construction circle through their centers.",
+      "Check a fourth center independently. Three points define a circle even if the remaining holes miss it."
+    ],
+    "fix": "Avoid two rings from one counterbore. Verify pitch diameter separately from hole diameter.",
+    "change": "If the fourth center lies on the circle, what else would establish equal angular spacing?",
+    "art": "bolt",
+    "answer": "Measure adjacent central angles all the way around. Four equally spaced centers need four 90 degree gaps."
+  },
+  {
+    "id": "drawing_chamfer_note",
+    "group": "Drawings",
+    "title": "Chamfer note",
+    "goal": "Identify the short bevel that takes off a sharp corner.",
+    "steps": [
+      "Use a view that shows the bevel as a small straight segment. Find the parent edges on either side.",
+      "Choose Chamfer note and pick the bevel edge. Place the label away from the part and inspect its values.",
+      "Check which leg is dimensioned and which side defines the angle. Compare the note with the modeled chamfer."
+    ],
+    "fix": "If the leader attaches to the long edge, zoom in and reselect the short segment.",
+    "change": "Would the same two leg lengths describe a steeper bevel?",
+    "art": "bevel",
+    "answer": "No. Keeping both setbacks on the same corner preserves their ratio, which fixes the slope."
+  },
+  {
+    "id": "drawing_datum",
+    "group": "Drawings",
+    "title": "Datum feature",
+    "goal": "Identify the surface used to set a part down for inspection.",
+    "steps": [
+      "Find the seating face and its representation on the drawing. Separate the real contact face from its ideal reference.",
+      "Choose Datum feature. Select projected geometry, place the label and give this reference a unique letter.",
+      "Trace the attachment to the contact feature. Check matching letters in any frames that use it."
+    ],
+    "fix": "If a letter was reused for a different surface, resolve the ambiguity before adding tolerances.",
+    "change": "Which face would be a better reference if the part mounted on its side?",
+    "art": "datum",
+    "answer": "Start with the new seating face. Check how the part is actually supported before changing its datum scheme."
+  },
+  {
+    "id": "drawing_gdt",
+    "group": "Drawings",
+    "title": "GD&T frame",
+    "goal": "Explain what must stay within a geometric tolerance.",
+    "steps": [
+      "Identify the feature to control and how the part locates in use. For a hole position, locate the reference datums first.",
+      "Choose GD&T frame and pick the feature. Review characteristic, zone shape, tolerance, modifiers and datum order.",
+      "Read the frame back against its attachment. A position requirement and the bore size answer different questions."
+    ],
+    "fix": "Default values are examples. If the references or basic location are missing, return to the design intent before release.",
+    "change": "Could a hole have the right diameter but fail this position requirement?",
+    "art": "gdt",
+    "answer": "Yes. A correctly sized hole can still have its axis too far from the required location."
+  },
+  {
+    "id": "drawing_surface_texture",
+    "group": "Drawings",
+    "title": "Surface texture",
+    "goal": "Identify the contact surface with a finish requirement.",
+    "steps": [
+      "Find the sliding or sealing face in a view. Identify the actual finish requirement before choosing a symbol.",
+      "Choose Surface texture. Select its projected geometry. Review roughness, process and lay, then position the symbol.",
+      "Follow the attachment. Read the parameter and units against the requirement for this particular face."
+    ],
+    "fix": "A smooth-looking render gives no roughness measurement. Leave an unknown requirement open for review.",
+    "change": "Does a neighboring noncontact face need the same finish?",
+    "art": "texture",
+    "answer": "Only if its function calls for it. An unnecessary finish can add work without improving the fit."
+  },
+  {
+    "id": "drawing_edge_requirement",
+    "group": "Drawings",
+    "title": "Edge requirement",
+    "goal": "Identify a real edge that needs a specified condition.",
+    "steps": [
+      "Locate the straight edge where a mating part could catch. Decide if it needs a condition or an exact modeled bevel.",
+      "Choose Edge requirement and pick the projected straight edge. Edit the symbol and place its leader clearly.",
+      "Trace the arrow back. Confirm the required edge condition and which side of the corner it concerns."
+    ],
+    "fix": "A precise bevel needs size and angle information. Use a chamfer note when that shape matters.",
+    "change": "Should the opposite edge carry the same requirement if it locates a stop?",
+    "art": "edge",
+    "answer": "Review that edge separately. Removing material from a locating stop could shift the assembled position."
+  },
+  {
+    "id": "drawing_weld",
+    "group": "Drawings",
+    "title": "Weld symbol",
+    "goal": "Communicate which joint a reviewed symbol belongs to.",
+    "steps": [
+      "Find the meeting line of two parts in the projection. Identify the intended side of the joint from the design record.",
+      "Choose Weld symbol and pick a straight edge. Edit the symbol to match the reviewed joint detail and move the label clear.",
+      "Follow the arrow from the reference line. Compare side, extent and size with the design record."
+    ],
+    "fix": "If the arrow could point to two seams, choose a clearer view and reattach before sharing.",
+    "change": "How would you distinguish two similar seams on opposite sides?",
+    "art": "weld",
+    "answer": "Use a view that separates them and trace each leader and side indication to its own joint detail."
+  },
+  {
+    "id": "drawing_balloon",
+    "group": "Drawings",
+    "title": "Item balloon",
+    "goal": "Connect a visible part to its bill of materials row.",
+    "steps": [
+      "Find the body you want to name. Read its existing item number if the sheet already lists it.",
+      "Choose Item balloon and select an endpoint, line or circle on that body. Move the bubble into clear space.",
+      "Trace the leader and compare the number with the BOM. The tool reuses a row for that body or adds one."
+    ],
+    "fix": "A surprising new row may mean the pick hit a neighboring body. Verify the body before editing the number.",
+    "change": "Pick another edge of the same body. Should its item number change?",
+    "art": "balloon",
+    "answer": "The same body on this sheet should reuse its BOM item. Check any unexpected new row."
+  },
+  {
+    "id": "drawing_revision_cloud",
+    "group": "Drawings",
+    "title": "Revision cloud",
+    "goal": "Point a reviewer to a specific change.",
+    "steps": [
+      "Compare the old and new views. Pick one changed detail and leave unrelated dimensions outside it.",
+      "Choose Revision cloud. Outline the changed area on paper and inspect the cloud boundary and label.",
+      "At full sheet size, could another person find the exact change? Check the revision row independently."
+    ],
+    "fix": "A cloud draws attention. It does not approve a revision. Narrow an oversized cloud and record what changed.",
+    "change": "What would you mark if only the hole depth note changed?",
+    "art": "cloud",
+    "answer": "Surround the changed note. Include the affected view only if the shape also changed."
+  },
+  {
+    "id": "drawing_repair",
+    "questions": ["fix a missing dimension", "why did my dimension disappear", "broken drawing reference", "Review links", "why is drawing export blocked"],
+    "group": "Drawings",
+    "title": "Reassociate references",
+    "goal": "Recover a missing label. Check what happened to its hole before attaching it to another one.",
+    "steps": [
+      "On a copy of CenterLocation, right-click Hole2 in Design History. Roll back before it. Open Drawing. Which circle and label disappeared?",
+      "Choose Review links → Target. Pick the square in the remaining circle. The proposal says Ø6.45 mm. The label belonged to a 3 mm hole.",
+      "Choose Reset pick → Sheet setup. In Solid Modeling, right-click Hole2 → Roll forward to end. In Drawing check the small center at X 5, Y 5 mm."
+    ],
+    "fix": "Changing holes on purpose? Check the target before Apply repair. Still missing a link? Review links again. Check Origin in the same view before repairing it.",
+    "change": "The bore and its wider recess share one center. Would either ring work for a recess diameter?",
+    "art": "repair",
+    "answer": "Only the larger ring gives the recess diameter. A shared center can locate both circles without telling you their sizes."
+  },
+  {
+    "id": "drawing_tables",
+    "group": "Drawings",
+    "title": "Tables and revision rows",
+    "goal": "Keep a drawing change traceable.",
+    "steps": [
+      "Find the active drawing sheet and read its current revision. Distinguish part rows from revision rows.",
+      "Choose the corresponding table in the sheet editor. Review the selected row, edit a practice entry and Apply.",
+      "Compare the new row, sheet identity and revision. A BOM item should still match its balloon."
+    ],
+    "fix": "A table on another sheet can look similar. Check the active sheet before adding a duplicate.",
+    "change": "If a note changes but the parts stay the same, which table needs review?",
+    "art": "table",
+    "answer": "Review the revision record. A wording change need not alter the parts list."
+  },
+  {
+    "id": "drawing_export_drawing_dxf",
+    "group": "Drawings",
+    "title": "Drawing DXF",
+    "goal": "Share a drawing with its paper context.",
+    "steps": [
+      "Check sheet, views, dimensions and scale in Drawing. Decide whether the recipient wants paper or a cutting outline.",
+      "Choose the drawing DXF export under File. Use a new filename for this version and inspect the exported drawing in a reader.",
+      "Look for the expected border, views and labels. Compare a known span using the view scale."
+    ],
+    "fix": "An extra outline may be another view. For a plain sketch boundary, choose Profile DXF instead.",
+    "change": "Would a sheet with two views be a suitable single cutting contour?",
+    "art": "dxf",
+    "answer": "No. A drawing can include repeated geometry, labels and borders. Export the intended profile separately."
+  },
+  {
+    "id": "drawing_export_profile_dxf",
+    "group": "Drawings",
+    "title": "Profile DXF",
+    "goal": "Send one flat sketch outline at its real size.",
+    "steps": [
+      "Finish the intended sketch and check a known length. Decide which closed loops should travel together.",
+      "Choose Profile DXF under File. Select the source in the profile picker and save to a new file.",
+      "Reopen the DXF. Check the known length in the expected units, closed loops and any inner cutouts."
+    ],
+    "fix": "A paper border suggests a drawing export. Recheck the chosen profile and watch for duplicate or open segments.",
+    "change": "What loop would you lose if you exported only the outer boundary of a washer?",
+    "art": "profile",
+    "answer": "The inner loop that defines the hole. Without it the outline describes a disk."
+  },
+  {
+    "id": "drawing_print_drawing",
+    "group": "Drawings",
+    "title": "Print drawing",
+    "goal": "Get the intended sheet onto paper at a usable scale.",
+    "steps": [
+      "Check the active sheet, page orientation and a known dimension. Leave room around the border.",
+      "Use File → Print / Save as PDF for the system dialog. To check a file without sending a job, choose Export Drawing PDF… instead.",
+      "Check all four margins. For a scale check compare a known span with its expected length at the drawing scale."
+    ],
+    "fix": "Fit to page may change scale. Check the paper size, view scale and printer scaling independently.",
+    "change": "What length on paper represents 40 mm at half scale?",
+    "art": "print",
+    "answer": "20 mm before any printer scaling. Check that the driver did not also fit the page to its margins."
+  },
+  {
+    "id": "drawing_mates",
+    "practice": "C3e",
+    "questions": [
+      "try pin",
+      "try cover",
+      "try size on paper",
+      "which tolerance",
+      "fit a pin",
+      "largest wheel",
+      "smallest hole",
+      "cover rubs",
+      "pin sticks",
+      "keep limits"
+    ],
+    "group": "Drawings",
+    "title": "Check the tightest pair on paper",
+    "goal": "Two orders call for the same nominal hole. Which one leaves space for every pin? Read the two bands from small to large.",
+    "steps": [
+      "In Drawing on a copy of CirclePage, choose the Ø6.30 label. Switch Dimension type to Radius. Leave ±0.10 in place. Which order allows a smaller hole?",
+      "Choose Try size → Try pin. Enter 6.15 mm for the largest pin. Press Enter. Compare the mark with the left end of each hole band.",
+      "6.20 leaves 0.05 mm across. A 6.10 hole can catch by 0.05 mm. Back to label → Keep limits restores the first order in the draft. Repeat the check."
+    ],
+    "fix": "No Try size? Use a resolved full circle with an explicit tolerance. No number? Enter a positive diameter in the shown units. Touch on sheet tries zero gap. Reset annotation discards the draft.",
+    "change": "WheelPage shows the outside of a wheel. Change R6.00 ±0.03 to diameter with the same allowance. Try cover with a 12.045 mm opening. Which order can rub?",
+    "answer": "The largest wheel on the sheet is 12.06 mm. The draft stops at 12.03. Only the draft leaves space for every allowed size. Check alignment, shape and actual parts before promising motion.",
+    "art": "drawing_mates"
+  },
+  {
+    "id": "drawing_order",
+    "practice": "C3q",
+    "questions": [
+      "first angle",
+      "third angle",
+      "where does top go",
+      "view order",
+      "trade places",
+      "try swap",
+      "swap views",
+      "projection method",
+      "orthographic",
+      "drawing wrong way up"
+    ],
+    "group": "Drawings",
+    "title": "Check Top against the projection order",
+    "goal": "The hole is visible from above. On a first-angle drawing, should that picture go above or below Front?",
+    "steps": [
+      "Open TwoScales in Drawing. Check the title block. Look for First angle. Choose On paper. Find the view with the hole.",
+      "Choose Try swap. Compare both Paper Y values. The orange boxes include caption space. Cancel swap leaves the sheet alone.",
+      "First angle puts Top below Front. Try swap again and choose Apply swap. Inspect a new PDF. Undo restores both views."
+    ],
+    "fix": "No swap? Finish any pending edit. For a free pair, check Paper X, scale, view names and space for the title. For a linked view, check its parent. Follow the shop’s projection order.",
+    "change": "Another shop specifies third angle. The Top picture is still twice full size. Which view goes above?",
+    "answer": "Top goes above Front. Check the projection on the sheet too. Changing a scale does not change the viewing direction.",
+    "art": "drawing_order"
+  },
+  {
+    "id": "drawing_slide",
+    "practice": "C3f",
+    "questions": ["views overlap", "move a view", "slide X", "slide Y", "drawing falls off the page", "keep drawing scale", "line up views", "on paper", "drawing scale"],
+    "group": "Drawings",
+    "title": "Make room without shrinking a view",
+    "goal": "Try a spacing idea on a draft. Keep Top twice full size and in the same column as Front. Does that also satisfy the sheet order?",
+    "steps": [
+      "On a copy of TwoScales choose Drawing → On paper → Next view → Edit this view. Use More fields to reach Paper Y. Enter 120 mm.",
+      "Return to On paper. Top covers Front. Try Slide X. Find the centers. Would a line straight down from Top still pass through Front?",
+      "Choose Undo slide, then Slide Y. The width stays 60 mm. Its name now fits, but Top is above Front. First angle calls for Top below. Reset the draft and try On paper → Try swap."
+    ],
+    "fix": "No slide offered? Check the edited view, its parent, the page edges and other views. Try moving both coordinates by hand. Check a larger sheet if the outline is too big.",
+    "change": "A different job needs the two centers at the same height on the sheet. Both start at Y 120. Which slide would you try?",
+    "answer": "Slide X keeps both centers at Y 120. That meets the spacing request. For a standard Top and Front pair, check the projection before sending anything.",
+    "art": "drawing_slide"
+  },
+  {
+    "id": "drawing_pdf",
+    "group": "Drawings",
+    "title": "Export drawing PDF",
+    "goal": "Why is my PDF blank or the wrong size? Fit sheet and Zoom change the screen. Check view scale with On paper.",
+    "steps": [
+      "In Drawing pick the sheet. Choose On paper. Only this sheet goes into the PDF. A new sheet can have a border and no views.",
+      "Choose Next view. On a scaled view, Try 1:1 previews full scale. Compare PDF now and Draft. Back to edits → Apply updates the sheet.",
+      "File → Export Drawing PDF… Use a fresh filename. Open the PDF. Check all views, edges, labels and the revision."
+    ],
+    "fix": "If a draft overlaps, try Slide X or Slide Y in On paper. Undo slide returns to your draft. Check labels and alignment. No slide? Edit Paper X or Y. A view larger than the page needs a smaller scale or larger sheet.",
+    "change": "The top view shows a 30 mm wide part at twice full size. The front stays at full size. How wide is each on the PDF?",
+    "art": "pdf",
+    "answer": "Top spans 60 mm. Front spans 30 mm. Both describe one 30 mm width. Check each view before using a page as a template."
+  }
+]

@@ -14,6 +14,7 @@ mod export_operation;
 mod io;
 mod lessons;
 mod panel;
+mod practice;
 mod printing;
 mod profile_output;
 mod scripts;
@@ -22,6 +23,25 @@ pub(super) use printing::message as print_message;
 #[cfg(test)]
 pub(super) use scripts::paint_feature_hint;
 pub(super) use scripts::paint_workbench_feature_hint;
+pub(super) use scripts::TutorPreviewAction;
+
+pub(crate) fn edge_help() -> NativeCommand {
+    NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
+        "edge_ends",
+    )))
+}
+
+pub(crate) fn hole_position_help() -> NativeCommand {
+    NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
+        "hole_location",
+    )))
+}
+
+pub(crate) fn edit_help(guide: &'static str) -> NativeCommand {
+    NativeCommand::File(FileCommand::ScriptPreview(TutorPreviewAction::panel_help(
+        guide,
+    )))
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum FileCommand {
@@ -32,6 +52,7 @@ pub(crate) enum FileCommand {
     New,
     Open,
     OpenSavedCopy,
+    OpenPractice(&'static str, &'static str),
     DuplicateCurrent,
     Save,
     SaveAs,
@@ -55,10 +76,13 @@ pub(crate) enum FileCommand {
     ScriptPath,
     ScriptSource(u64),
     ShowScriptSource,
+    ReviewScript(u64),
     ValidateScript,
     SaveScriptAs,
     DiscardScriptEdits,
     BrowseExamples,
+    SearchExamples,
+    ClearExampleSearch,
     ExamplePage(usize),
     OpenExample(String),
     CancelRecipe(u64),
@@ -123,11 +147,65 @@ enum PickerKind {
         generation: u64,
     },
 }
+// Local Help uses the same per-window snapshot that paints the tabs.
+// A tab can have no destination even when its model is still pristine.
+struct SaveStatus {
+    number: usize,
+    total: usize,
+    other_dirty: usize,
+    dirty: bool,
+    file: Option<String>,
+}
+
+impl SaveStatus {
+    fn read(tabs: &[TabSummary]) -> Option<Self> {
+        let (i, active) = tabs.iter().enumerate().find(|(_, t)| t.active)?;
+        let file = active
+            .path
+            .as_deref()
+            .and_then(|p| p.file_name())
+            .map(|f| f.to_string_lossy().replace(char::is_control, " "));
+        Some(Self {
+            number: i + 1,
+            total: tabs.len(),
+            other_dirty: tabs.iter().filter(|t| !t.active && t.dirty).count(),
+            dirty: active.dirty,
+            file,
+        })
+    }
+
+    fn advice(&self, guide: &str, step: usize) -> &'static str {
+        let key = match (guide, step) {
+            ("files_close", 0) if self.dirty => "closing_changes",
+            ("files_close", 0) if self.other_dirty > 0 => "closing_others",
+            ("files_close", 0) => "closing_clean",
+            ("files_new", 0) if self.total == 1 => "one_tab",
+            ("files_new", 0) => "switch_tabs",
+            (_, 0) if self.file.is_none() => "no_file",
+            (_, 0) if self.dirty => "changed_file",
+            (_, 0) => "clean_file",
+            ("files_close", 1) => "recheck",
+            ("files_save", 1) => "rename",
+            (_, 2) if self.other_dirty > 0 => "other_edits",
+            ("files_save" | "files_close", 2) if self.file.is_some() => "reopen",
+            ("files_save" | "files_close", 2) => "no_file",
+            _ => return "",
+        };
+        static NOTES: std::sync::LazyLock<HashMap<String, String>> =
+            std::sync::LazyLock::new(|| {
+                serde_json::from_str(include_str!("files/save-guidance.json"))
+                    .expect("local save guidance")
+            });
+        NOTES.get(key).map_or("", String::as_str)
+    }
+}
+
 #[derive(Resource, Default)]
 pub(super) struct Files {
     pub workspace: Arc<Mutex<DocumentWorkspace>>,
     menu: bool,
     document_page: Option<usize>,
+    save_status: Option<SaveStatus>,
     scripts: bool,
     settings: bool,
     lesson: Option<lessons::Running>,
@@ -380,6 +458,15 @@ pub(super) fn modal(world: &World) -> Option<&'static str> {
         None
     }
 }
+pub(super) fn can_review_script(world: &World, generation: u64) -> bool {
+    world.get_resource::<Files>().is_some_and(|f| {
+        !f.scripts
+            && !f.script.preview.contextual()
+            && modal(world).is_none()
+            && f.lesson.is_none()
+            && f.script.selected(generation).is_ok()
+    })
+}
 pub(super) fn settings_open(world: &World) -> bool {
     world
         .get_resource::<Files>()
@@ -558,6 +645,12 @@ pub(crate) fn reduce(
     }
     if let FileCommand::ScriptPreview(command) = command {
         return scripts::preview_command(world, handle, *command, &action.control.input);
+    }
+    if matches!(command, FileCommand::SearchExamples) {
+        let ControlInput::SetValue(query) = &action.control.input else {
+            return Err("Type a tool, part or task".into());
+        };
+        return scripts::filter_examples(world, query);
     }
     if matches!(command, FileCommand::Name(_)) {
         let FileCommand::Name(token) = command else {
@@ -782,6 +875,21 @@ fn execute(
     owner: &DocumentContext,
     command: FileCommand,
 ) -> Result<Value, String> {
+    if let FileCommand::ReviewScript(generation) = command {
+        if !can_review_script(world, generation)
+            || super::presentation::review_source(world, owner) != Some(generation)
+        {
+            return Err(
+                "This script or document changed. Open Scripts to review the current draft.".into(),
+            );
+        }
+        let mut files = world.resource_mut::<Files>();
+        files.scripts = true;
+        files.script.editor_open = true;
+        files.script.library.open = false;
+        files.script.chapters.open = false;
+        return Ok(json!({"source_editor":true}));
+    }
     if matches!(command, FileCommand::ReportMcp) {
         let presence = match limo_cad_mcp::desktop_mcp_presence() {
             limo_cad_mcp::DesktopMcpPresence::Attached => "attached",
@@ -826,6 +934,7 @@ fn execute(
         FileCommand::ScriptLaunch(action) => return scripts::launch_command(world, *action),
         FileCommand::ScriptChapter(action) => return scripts::chapter_command(world, *action),
         FileCommand::BrowseExamples => return scripts::browse(world),
+        FileCommand::ClearExampleSearch => return scripts::filter_examples(world, ""),
         FileCommand::ExamplePage(page) => return scripts::page(world, *page),
         FileCommand::OpenExample(id) => return scripts::open_recipe(world, id),
         FileCommand::CancelRecipe(token) => return scripts::cancel_open(world, *token),
@@ -919,6 +1028,7 @@ fn execute(
         FileCommand::New
             | FileCommand::Open
             | FileCommand::OpenSavedCopy
+            | FileCommand::OpenPractice(..)
             | FileCommand::DuplicateCurrent
             | FileCommand::Save
             | FileCommand::SaveAs
@@ -1066,6 +1176,25 @@ fn execute(
         }
         FileCommand::Open => choose_path(world, handle, services, receipt, false, None),
         FileCommand::OpenSavedCopy => open_copy(world, services, receipt, CopySource::Disk),
+        FileCommand::OpenPractice(guide, name) => {
+            let sample = practice::for_guide(guide)
+                .iter()
+                .find(|s| s.name == name)
+                .ok_or("Reopen the practice list for this guide.")?;
+            open_copy_then(
+                world,
+                services,
+                receipt,
+                CopySource::Practice(sample),
+                move |world, owner| {
+                    world
+                        .resource_mut::<Files>()
+                        .script
+                        .preview
+                        .practice_opened(guide, owner);
+                },
+            )
+        }
         FileCommand::DuplicateCurrent => open_copy(world, services, receipt, CopySource::Current),
         FileCommand::Save | FileCommand::SaveAs => {
             let path = if matches!(command, FileCommand::Save) {
@@ -1365,6 +1494,7 @@ fn transition(
 enum CopySource {
     Disk,
     Current,
+    Practice(&'static practice::Sample),
 }
 
 fn open_copy(
@@ -1389,15 +1519,16 @@ fn open_copy_then(
         .find(|t| t.active && t.owner == receipt.owner)
         .ok_or("Return to the design you want to copy.")?
         .path;
-    let (command, title_key) = match source {
+    let locale = crate::native_viewport::localization::locale(world);
+    let name = |key| crate::app_preferences::locale::translate(locale, key).to_owned();
+    let (command, prefix) = match source {
         CopySource::Disk if path.is_none() => {
             return Err("Use Save As to give this tab its own file first.".into())
         }
-        CopySource::Disk => ("open_saved_copy", "file.savedCopyName"),
-        CopySource::Current => ("duplicate_current", "file.currentCopyName"),
+        CopySource::Disk => ("open_saved_copy", name("file.savedCopyName")),
+        CopySource::Current => ("duplicate_current", name("file.currentCopyName")),
+        CopySource::Practice(_) => ("open_practice_copy", "Practice".to_owned()),
     };
-    let locale = crate::native_viewport::localization::locale(world);
-    let prefix = crate::app_preferences::locale::translate(locale, title_key).to_owned();
     let workspace = world.resource::<Files>().workspace.clone();
     remember_view(world, &receipt.owner);
     // Keep the same direction and zoom for a direct visual comparison.
@@ -1407,6 +1538,7 @@ fn open_copy_then(
         .views
         .get(&receipt.owner.document_id)
         .filter(|(epoch, _)| *epoch == receipt.owner.epoch)
+        .filter(|_| !matches!(source, CopySource::Practice(_)))
         .map(|(_, camera)| *camera);
     worker::enqueue_transaction(
         world,
@@ -1423,6 +1555,12 @@ fn open_copy_then(
                             .map_err(|e| e.to_string())?;
                         let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
                         (Some((file, archive)), snapshot)
+                    }
+                    CopySource::Practice(sample) => {
+                        let archive =
+                            limo_cad_project_file::ProjectArchive::decode(sample.bytes.to_vec())
+                                .map_err(|e| e.to_string())?;
+                        (None, archive.snapshot().map_err(|e| e.to_string())?)
                     }
                     CopySource::Current => {
                         // Keep model and domain intent together, including unsaved edits.
@@ -1448,7 +1586,9 @@ fn open_copy_then(
                     prepared.project_load_snapshot(&snapshot),
                 )?;
                 let title = prepared.document_name();
-                let label = if title == "Untitled" {
+                let label = if let CopySource::Practice(sample) = source {
+                    sample.name.trim_end_matches(".limo")
+                } else if title == "Untitled" {
                     path.as_deref()
                         .and_then(|file| file.file_stem())
                         .and_then(|s| s.to_str())
@@ -1470,6 +1610,9 @@ fn open_copy_then(
                 Ok((archive, prepared))
             };
             let (archive, prepared) = read().map_err(|e| {
+                if matches!(source, CopySource::Practice(_)) {
+                    return format!("Could not open the practice copy. Your tab is unchanged. {e}");
+                }
                 format!("Could not open a copy. Keep this tab open and use Save As with a new name. {e}")
             })?;
             let difference = if source == CopySource::Disk {
@@ -1491,10 +1634,10 @@ fn open_copy_then(
             Ok(NativeMutationResult {
                 context: opened.owner,
                 engine_revision: opened.revision,
-                value: if source == CopySource::Disk {
-                    json!({"saved_copy":true,"difference":difference})
-                } else {
-                    json!({"duplicate_current":true})
+                value: match source {
+                    CopySource::Disk => json!({"saved_copy":true,"difference":difference}),
+                    CopySource::Current => json!({"duplicate_current":true}),
+                    CopySource::Practice(sample) => json!({"practice_copy":sample.name}),
                 },
             })
         },
@@ -1508,7 +1651,7 @@ fn open_copy_then(
             }
             if source == CopySource::Disk {
                 history::saved::remember(world, &opened);
-            } else {
+            } else if source == CopySource::Current {
                 history::saved::start_trial(world, services, &opened);
             }
             on_open(world, &opened.context);

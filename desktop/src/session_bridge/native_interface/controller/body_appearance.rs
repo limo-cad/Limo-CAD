@@ -6,7 +6,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 
 mod draft;
 mod mass;
-pub(crate) use mass::{trial_limit, TrialLimit};
+pub(crate) use mass::{trial_limit, MassReading, TrialLimit};
 mod panel;
 pub(crate) mod preferences;
 pub(super) mod received;

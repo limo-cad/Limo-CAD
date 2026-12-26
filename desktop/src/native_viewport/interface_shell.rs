@@ -160,6 +160,11 @@ impl InterfaceFrame {
     }
 }
 
+/// Explanatory text for assistive technology. Keep the action name stable
+/// for voice activation, control lookup and keyboard shortcuts.
+#[derive(Component, Debug, PartialEq)]
+pub(crate) struct ControlDescription(pub String);
+
 /// Metadata on an actual retained Bevy widget. Identity and hit bounds are
 /// obtained from its entity and computed layout, never supplied by a client.
 #[derive(Component, Debug, Clone, PartialEq)]
@@ -889,6 +894,22 @@ impl NativeInterfaceHandle {
             .presented_frame
             .as_ref()
             .map(|frame| frame.context.clone())
+    }
+
+    /// The control beneath a menu is its stable return target. The focused
+    /// menu item and its book both disappear when a guided example opens.
+    /// Outside a menu the book itself is stable. Capture it only when entering
+    /// Help, before a guide control can take focus.
+    pub(crate) fn guide_opener(&self, entering: bool) -> Option<(DocumentContext, ControlKey)> {
+        let shared = self.shared.lock().ok()?;
+        let owner = current_context(&shared).ok()?;
+        match shared.modal_focus.last() {
+            Some((menu, key)) if matches!(menu.as_str(), "workbench-menu" | "sketch-menu") => {
+                Some((owner, (*key)?))
+            }
+            None if entering => Some((owner, shared.focused?)),
+            _ => None,
+        }
     }
 
     /// Requested editor focus belongs to the original presented owner and top

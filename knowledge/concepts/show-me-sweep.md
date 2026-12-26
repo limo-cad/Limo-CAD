@@ -16,3 +16,12 @@ related_recipes: show-me-sweep
 3. Include the second arc in order to complete the semicircular path.
 
 4. Apply Sweep with corrected Frenet orientation and round-corner transition.
+
+Try this if you get stuck
+A failure at the bend can mean the profile crosses itself. Check path continuity and try a smaller section.
+
+Try a change
+Which is more likely to bind at a tight turn, a thin rod or a thick one?
+
+Compare your reasoning
+The thicker section has less room at the inside bend. Check for self-intersection and try a wider bend or a smaller cross section.

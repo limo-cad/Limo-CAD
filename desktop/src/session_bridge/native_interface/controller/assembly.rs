@@ -226,6 +226,25 @@ impl Browser {
         self.enabled = enabled;
     }
 }
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct PlacementReading {
+    pub(super) origin: bool,
+    pub(super) selected: u64,
+    pub(super) moved: usize,
+    pub(super) item: u64,
+    pub(super) shift: String,
+}
+impl PlacementReading {
+    pub(super) fn guidance(&self) -> String {
+        let kind = if self.origin {
+            "Shared origin"
+        } else {
+            "Instance placement"
+        };
+        format!("{kind} trial · {} moved. O{} · {}. Compare in world axes. Reset to leave the assembly alone.",self.moved,self.item,self.shift)
+    }
+}
+
 pub(super) fn placing(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|state| {
         state.enabled && state.tab == Tab::Structure && state.inspector && state.draft.is_some()
@@ -259,6 +278,18 @@ pub(super) fn placement_outline(
 ) -> Option<Arc<Vec<native_viewport::ViewportMeasurementLine>>> {
     let (_, _, change) = current_trial(world)?;
     change.rows[change.current].outline(world)
+}
+
+pub(super) fn placement_reading(world: &World) -> Option<PlacementReading> {
+    let (draft, trial, change) = current_trial(world)?;
+    let row = &change.rows[change.current];
+    Some(PlacementReading {
+        origin: trial.definition,
+        selected: draft.occurrence,
+        moved: change.moved,
+        item: row.id,
+        shift: row.reading(),
+    })
 }
 
 pub(crate) fn active(world: &World) -> bool {

@@ -257,6 +257,97 @@ fn basis(
     }
 }
 
+/// Project the actual measured witnesses into an orthographic drawing.
+/// The minimum can have several solutions. Keep the segment returned
+/// by Measure instead of picking different points for each direction.
+#[derive(Clone, Copy)]
+pub(in super::super) struct DrawingSpan {
+    pub(in super::super) rim: bool,
+    pub(in super::super) fraction: f64,
+    real: f64,
+    units: UnitSystem,
+}
+
+impl DrawingSpan {
+    pub(in super::super) fn lengths(self) -> [String; 2] {
+        [self.real, self.real * self.fraction].map(|mm| {
+            let (scale, unit) = readout::scale(self.units);
+            let label = readout::trial_length(mm, self.units);
+            if label.len() > 13 {
+                format!("{:.4e} {unit}", mm / scale)
+            } else {
+                label
+            }
+        })
+    }
+}
+
+pub(in super::super) fn drawing_span(world: &World, look: Vec3) -> Option<DrawingSpan> {
+    let state = world.get_resource::<State>()?;
+    let report = state.report.as_ref()?;
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    if state.owner.as_ref() != Some(&doc.owner) || state.revision != doc.revision {
+        return None;
+    }
+    if state.fit.is_some()
+        || state.turn.is_some()
+        || state.cam.is_some()
+        || state.gate.is_some()
+        || state.rim_trace.is_some()
+    {
+        return None;
+    }
+    visible_measurement(world, state)?;
+    let scene = native_viewport::interface_geometry(world).scene;
+    if !scene.errors.is_empty()
+        || state.selections.iter().any(|s| {
+            !native_viewport::interface_visible_occurrences(world, s.body_id.0)
+                .contains(&s.occurrence_id)
+        })
+    {
+        return None;
+    }
+    let normal = look.as_dvec3().try_normalize()?;
+    let (rim, real, fraction) = match state.selections.as_slice() {
+        [item] => {
+            let body = scene.bodies.iter().find(|b| b.id == item.body_id)?;
+            let (_, axis, Some(_)) = basis(body, &item.target)? else {
+                return None;
+            };
+            let radius = report.selections.first()?.radius?;
+            let pose = native_viewport::interface_body_transform(
+                world,
+                item.body_id.0,
+                item.occurrence_id,
+            );
+            let axis = (pose.rotation * axis).as_dvec3().try_normalize()?;
+            (true, 2. * radius, axis.dot(normal).abs())
+        }
+        [_, _] => {
+            // Both witnesses are already in the common model frame.
+            let [a, b] = report.closest_points?.map(DVec3::from_array);
+            let delta = b - a;
+            let distance = report.distance?;
+            if (delta.length() - distance).abs() > 1e-7 * distance.max(1.) {
+                return None;
+            }
+            (
+                false,
+                distance,
+                delta.try_normalize()?.cross(normal).length(),
+            )
+        }
+        _ => return None,
+    };
+    (real > 0. && real.is_finite() && fraction.is_finite()).then_some(DrawingSpan {
+        rim,
+        real,
+        fraction: fraction.min(1.),
+        units: state.units,
+    })
+}
+
 pub(super) fn offered(world: &World, state: &State) -> bool {
     let [pick] = state.selections.as_slice() else {
         return false;

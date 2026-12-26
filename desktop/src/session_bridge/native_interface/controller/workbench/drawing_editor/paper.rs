@@ -564,6 +564,32 @@ pub(super) fn paint(
     };
     line(world, widgets, "paper-review", 120., 22., "On paper", 14.);
     let order = check.order.filter(|_| !check.pending);
+    if order.is_some() || check.slides.iter().any(Option::is_some) || check.moved.is_some() {
+        widgets.button(
+            world,
+            camera,
+            "slide-guide",
+            InterfaceControl::button(
+                "drawing/editor",
+                if order.is_some() {
+                    "Help with view order"
+                } else {
+                    "Help moving a view"
+                },
+            ),
+            Some(""),
+            NativeCommand::File(files::FileCommand::ScriptPreview(
+                files::TutorPreviewAction::panel_help(if order.is_some() {
+                    "drawing_order"
+                } else {
+                    "drawing_slide"
+                }),
+            )),
+            rect(w - 153., 115., 28., 28.),
+            Some(Icon::Book),
+            46,
+        )?;
+    }
     panel::button(
         (world, camera, widgets),
         "paper-back",

@@ -11,6 +11,9 @@ use limo_cad_core::{BrowserNode, BrowserNodeKind as Kind, Document, UnitSystem};
 use limo_cad_interface::{ControlInput, KeyChord};
 use std::collections::HashSet;
 
+mod locate;
+pub(super) use locate::locate;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum BrowserCommand {
     Select(u64),

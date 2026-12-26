@@ -9,15 +9,26 @@ pub(crate) struct Example {
     pub kind: String,
     pub source: String,
     pub preview: bool,
+    terms: String,
+    operations: String,
 }
 impl Example {
+    fn start_order(&self) -> Option<usize> {
+        if self.id == "fillet-basics" {
+            return Some(0);
+        }
+        None
+    }
+
     pub fn group(&self) -> &'static str {
-        match (self.id.as_str(), self.kind.as_str()) {
-            ("fillet-basics", _) => "Start here",
-            (_, "flagship-candidate") => "Complete designs",
-            (_, "lesson") => "Feature lessons",
-            (_, "assembly") => "Assembly lessons",
-            (_, "manufacturing-coupon" | "calibration") => "Manufacturing coupons",
+        if self.start_order().is_some() {
+            return "Start here";
+        }
+        match self.kind.as_str() {
+            "flagship-candidate" => "Complete designs",
+            "lesson" => "Feature lessons",
+            "assembly" => "Assembly lessons",
+            "manufacturing-coupon" | "calibration" => "Manufacturing coupons",
             _ => "Examples",
         }
     }
@@ -26,13 +37,38 @@ impl Example {
 pub(super) fn examples() -> &'static [Example] {
     static EXAMPLES: OnceLock<Vec<Example>> = OnceLock::new();
     EXAMPLES.get_or_init(|| {
+        let intents: std::collections::HashMap<&str, &str> =
+            serde_json::from_str(include_str!("catalog/intents.json"))
+                .expect("script search phrases");
         let mut entries: Vec<_> = limo_cad_mcp::script_examples()
             .as_array()
             .into_iter()
             .flatten()
             .filter_map(|entry| {
+                let id = entry["id"].as_str()?;
+                let tools = |key: &str| {
+                    entry[key]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                        .replace('_', " ")
+                };
+                let terms = format!(
+                    "{} {} {} {} {} {}",
+                    id,
+                    entry["name"].as_str()?,
+                    entry["summary"].as_str()?,
+                    entry["kind"].as_str()?,
+                    tools("focus_operations"),
+                    intents.get(id).copied().unwrap_or_default()
+                );
                 Some(Example {
-                    id: entry["id"].as_str()?.into(),
+                    id: id.into(),
+                    terms: normalize(&terms),
+                    operations: tools("operations"),
                     name: entry["name"].as_str()?.into(),
                     summary: entry["summary"].as_str()?.into(),
                     kind: entry["kind"].as_str()?.into(),
@@ -41,13 +77,18 @@ pub(super) fn examples() -> &'static [Example] {
                 })
             })
             .collect();
-        entries.sort_by_key(|entry| match entry.group() {
-            "Start here" => 0,
-            "Complete designs" => 1,
-            "Feature lessons" => 2,
-            "Assembly lessons" => 3,
-            "Manufacturing coupons" => 4,
-            _ => 5,
+        entries.sort_by_key(|entry| {
+            (
+                match entry.group() {
+                    "Start here" => 0,
+                    "Complete designs" => 1,
+                    "Feature lessons" => 2,
+                    "Assembly lessons" => 3,
+                    "Manufacturing coupons" => 4,
+                    _ => 5,
+                },
+                entry.start_order(),
+            )
         });
         entries
     })
@@ -68,6 +109,7 @@ pub(crate) struct Pending {
 pub(crate) struct Library {
     pub open: bool,
     pub page: usize,
+    query: String,
     next_token: u64,
     requests: VecDeque<Pending>,
 }
@@ -148,12 +190,64 @@ pub(crate) fn browse(world: &mut World) -> Result<Value, String> {
     Ok(json!({"example_library":state.library.open}))
 }
 
+fn normalize(s: &str) -> String {
+    s.to_lowercase()
+        .replace(|c: char| !c.is_alphanumeric(), " ")
+}
+
+// Keep the usual teaching order for ties. A recipe about an operation
+// should come before examples which just use that operation along the way.
+fn matches_for(query: &str) -> Vec<&'static Example> {
+    let normalized = normalize(query);
+    let words: Vec<_> = normalized.split_whitespace().collect();
+    if words.is_empty() {
+        return examples().iter().collect();
+    }
+    let phrase = words.join(" ");
+    let mut hits = Vec::new();
+    for e in examples() {
+        let focused = words.iter().all(|w| e.terms.contains(w));
+        if focused
+            || words
+                .iter()
+                .all(|w| e.terms.contains(w) || e.operations.contains(w))
+        {
+            // A preparation step can also be listed as a focus operation.
+            // Prefer the lesson whose actual title names the requested tool.
+            let title = normalize(&e.name);
+            let missing = words.iter().filter(|&&w| !title.contains(w)).count();
+            hits.push((
+                (
+                    !focused,
+                    !title.contains(&phrase),
+                    missing,
+                    !e.terms.contains(&phrase),
+                ),
+                e,
+            ));
+        }
+    }
+    hits.sort_by_key(|&(rank, _)| rank);
+    hits.into_iter().map(|(_, e)| e).collect()
+}
+
+pub(crate) fn filter_examples(world: &mut World, text: &str) -> Result<Value, String> {
+    let files = &mut *world.resource_mut::<Files>();
+    let library = &mut files.script.library;
+    if !files.scripts || !library.open {
+        return Err("Open Browse examples first".into());
+    }
+    library.query = text.chars().take(100).collect();
+    library.page = 0;
+    Ok(json!({"matching_examples": matches_for(&library.query).len()}))
+}
+
 pub(crate) fn page(world: &mut World, index: usize) -> Result<Value, String> {
     let state = &mut world.resource_mut::<Files>().script;
     if !state.library.open {
         return Err("Open the example library first".into());
     }
-    state.library.page = index.min(examples().len().saturating_sub(1));
+    state.library.page = index.min(matches_for(&state.library.query).len().saturating_sub(1));
     Ok(json!({"example_page":state.library.page}))
 }
 

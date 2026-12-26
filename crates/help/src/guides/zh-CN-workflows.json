@@ -1,0 +1,3317 @@
+{
+  "labels": {
+    "0.40 loss · A clears 1 and is 0.10 mm too tall in 2": "损失 0.40 · A 能通过 1，在 2 中高出 0.10 毫米",
+    "1 / 3    Across this face": "1 / 3    跨越此面",
+    "1 / 3    Before you start": "1 / 3    开始之前",
+    "1 / 3    Current rule": "1 / 3    当前规则",
+    "1 / 3    Follow the pin": "1 / 3    追踪销",
+    "1 / 3    Your trial": "1 / 3    你的试验",
+    "2 / 3    Compare the lengths": "2 / 3    比较长度",
+    "2 / 3    Test the rule": "2 / 3    验证规则",
+    "2 / 3    Try a wider hole": "2 / 3    尝试扩孔",
+    "2 / 3    What to do": "2 / 3    操作",
+    "20 × 8 through 9 × 21 · Roll first": "20 × 8 穿过 9 × 21 · 先转动再穿过",
+    "25 + 25 = 50    ·    31 + 19 = 50": "25 + 25 = 50 · 31 + 19 = 50",
+    "25.4 mm and 1 in describe the same span": "25.4 毫米和 1 英寸表示同一长度",
+    "3 / 3    Check the result": "3 / 3    检查结果",
+    "3 / 3    Check your design": "3 / 3    检查设计",
+    "3 / 3    Proposed section": "3 / 3    建议剖面",
+    "3 mm leaves room · 2.5 mm just reaches": "3 毫米有余量 · 2.5 毫米刚好够",
+    "36° and 36.5° · Can you trust the line thickness?": "36° 和 36.5° · 您能相信线的厚度吗？",
+    "4 or 5 mm   ·   Across 4 and up 3": "4 还是 5 毫米 · 横向 4，向上 3",
+    "45° catches above and below · 39° clears both ways": "45° 时上下都卡住 · 39° 时两侧均有间隙",
+    "6 mm height · one turn climbs 1.5 mm": "高度 6 毫米 · 每转一圈升高 1.5 毫米",
+    "A 12 mm threaded length on a 14 mm pin leaves 2 mm smooth in the model. Check whether the shoulder still has room.": "销长 14 毫米，螺纹长 12 毫米，光杆剩 2 毫米。检查轴肩是否仍有空间。",
+    "A and B both catch in 1 · what about 2?": "A、B 在 1 中都卡住 · 在 2 中呢？",
+    "A bulge on the wrong side points to pick order. Compare the start, end and point on the curve.": "向不合时宜的一侧插上凸起，以选择订单。比较曲线的起点、终点和点。",
+    "A chamfer creates a flat sloping face. In section its lead-in looks straight, while a fillet traces an arc.": "倒角形成倾斜的平面。剖面中倒角呈直线，圆角呈圆弧。",
+    "A coarse mesh changes the outline": "粗网格会改变轮廓",
+    "A diagonal across the wrong corner means you chose the other side of an intersection.": "对角线穿过错误的角落意味着你选择了十字路口的另一侧。",
+    "A different pivot changes the path of the same corner. With the same 90° turn and translation the copy lands elsewhere.": "改变旋转中心，同一角点的轨迹也会变。即使都旋转 90° 并平移相同距离，副本最终的位置也不同。",
+    "A driver gives the solver a target. Make reference turns it into a measurement. Other constraints can still hold this edge in place.": "驱动器给求解者一个目标。让参考将其转化为测量标准。其他限制仍然可以保持这种优势。",
+    "A failure at the bend can mean the profile crosses itself. Check path continuity and try a smaller section.": "弯道故障可能导致轮廓自行交叉。检查路径连续性，并尝试较小的部分。",
+    "A filled center suggests the section reached the axis. Check the inner distance from the centerline.": "一个填充的中心提示该区域已到达轴线。检查中心线的内距离。",
+    "A first-angle sheet · look down at the hole": "一角板 · 低头看孔",
+    "A floor can hide in a top view. Check both ends. If the block grew, edit Hole and look for Start of cut. Saved keeps the old plane. Face moves the start to the current face. Cancel to keep the part as it was.": "地板可以隐藏在顶部视野中。检查两端。如果区块增加，请编辑孔并查找“切口开始”。得救时保留着原基准面。面从开头移动到当前面。取消以保持原样。",
+    "A formula needs this driver. Make reference would take its input away. If you want the link, keep the driver. Which other edge should move?": "一个公式需要这个驱动程序。引用会删除其输入。如果需要链接，请保留驱动程序。哪条边路应该移动？",
+    "A formula reads this length into another dimension. The direction matters. Change the input to keep the link.": "公式将这个长度解读为另一个维度。方向很重要。更改输入以保留链接。",
+    "A line across a closed region can split it if the ends meet the boundary. A dangling line inside the region leaves a way around its end.": "封闭区域的一条线如果两端达到边界，则可以将其分割。区域内的一条悬空线条会绕其尽头。",
+    "A link and a pivot location": "一个连接点和一个支点位置",
+    "A longer part can grow the wrong way. Find the first end in Top view. Undo and check the pull direction or which sketch corner stayed fixed.": "较长的部分可能会以错误的方式生长。在顶部视图中找到第一端。撤销并检查拉动方向，或哪个草图角落保持固定。",
+    "A loop can come from a point picked out of order. Inspect the fit points from one end to the other.": "循环可能源于一个被点取而代之的点。检查从一端到另一端的拟合点。",
+    "A missing intersection removes a trim boundary. Extend the short line to the crossing first and check the highlighted span.": "一个缺失的交叉路口会移除修剪边界。先将短线延伸至横穿通道，然后检查突出显示的跨度。",
+    "A name or a bracketed calculation can also give zero. Try a known positive count on a copy. Which input reached zero?": "名称或括号计算也可以给出零。尝试在副本上进行已知的正数。哪个输入达到零？",
+    "A overlaps both rims · B has room in both": "两个孔边的重叠 · B 两者都有空间",
+    "A pile of copies suggests a center or axis error. A doubled start suggests a repeated full-turn endpoint.": "一堆副本表明存在中心或轴差。双倍启动意味着会重复实现全转端点。",
+    "A point has no area. Use it to locate geometry or a hole center, then check the actual feature.": "点没有面积。用它定位几何元素或孔心，再检查实际特征。",
+    "A point lying on a line may slide. Check for Midpoint as well as its visible position.": "线上躺着的一个点可能会滑落。检查中点及其可见位置。",
+    "A radius remains in each inside corner": "每个角落都留有半径",
+    "A reference reports a measurement. It follows the edges. To change the part, look for the dimension or constraint that sets their position.": "参考文献报告一项测量结果。它沿着边缘方向发展。要更改部分，请查看设定其位置的维度或约束。",
+    "A rigid cover must rest level on two pads. Which dimension sets the step underneath?": "刚性盖子必须放在两个垫子上。哪个维度会设置下方的步骤？",
+    "A shape before the kernel choice": "内核选择前的形状",
+    "A shifted center means the scale point was elsewhere. Inspect the pivot and selected geometry.": "变化中心意味着比例点位于别处。检查枢轴和选定的几何结构。",
+    "A shorter leader for a distant center": "远处中心的较短领导者",
+    "A solved sketch is one check. To test the part, press Enter on a copy, finish the sketch and measure the rebuilt solid.": "已解决的草图就是一张支票。要测试该部件，请按“输入”副本，完成草图并测量重建的实体。",
+    "A thin sheet may mean you chose an open chain. Check the closed region, direction and operation.": "薄片可能意味着你选择了一条开放式链条。检查封闭区域、方向和运行情况。",
+    "A thin slice across the narrow shaft": "细片穿过狭窄的轴",
+    "A through-hole has no floor in this slice": "这个切片中没有透井",
+    "A visible gap is possible on one straight carrier. Check endpoints before expecting a closed outline.": "一条直线承运器上可能存在可见的间隙。在期待关闭的提纲之前，先检查终点。",
+    "A wider front also makes the square deeper.": "更宽的战线也使方块更深。",
+    "A working document with a circular opening": "带有循环开口的工作文件",
+    "Across 4 and up 3   ·   A 5 mm link": "向右 4，向上 3 · 连杆长 5 毫米",
+    "Across the entire ring · 8 mm": "圆环直径 · 8 毫米",
+    "Add 1 mm · move right": "添加1毫米 · 向右移动",
+    "Add a length dimension. Horizontal or Vertical controls the direction and still allows the free end to slide.": "增加一个长度维度。横向或垂直端控制方向，仍允许自由端滑动。",
+    "Add two crossing boundaries to define the middle span. Trim between them. Break leaves both pieces in place.": "增加两个横跨边界以定义中间跨度。在他们之间修剪。断裂使两部分都保持原位。",
+    "Adjacent steps · 10 mm + 20 mm": "相邻台阶 · 10毫米 + 20毫米",
+    "After making the wall thicker, which cut would still go all the way through?": "墙体变厚后，哪个切口还能一直穿透？",
+    "All three leave room in CAD. Is there too much at the large end? Close Help to try another rule. Check real prints with an adult.": "三人在CAD中都留出了空间。大端有太多吗？请随时帮忙尝试另一条规则。与成年人一起查看真实打印件。",
+    "Along the bore · both edges become one ring": "沿着孔扎 · 两边都变成一个环",
+    "An axis-aligned line can still change length. Check sketch axes if the camera is tilted.": "轴对齐的线仍然可以改变长度。如果相机倾斜，请检查草图轴。",
+    "An edge length and the distance between faces can differ. Clear the picks and read their types and units.": "边长和面距离可能有所不同。清除选品并阅读其类型和单位。",
+    "An extra circle at the start can hide another. Check count, total angle and chosen rotation center.": "开始时多一个圆圈可以隐藏另一个。检查计数、总角度和选定的旋转中心。",
+    "An inscribed hexagon puts the vertices on the circle. Leave extra clearance for a real fit.": "刻有六边形的插环将顶点放在圆圈上。留出额外间隙，以达到真正的状态。",
+    "An intermediate pose crosses the post": "中间姿势穿过柱子",
+    "An off-center result often means the wrong pair of faces. Compare both distances normal to the plane.": "偏偏偏的结果往往意味着对面的错对。比较平面的正常距离。",
+    "An unexpected across-flats size usually means you used the distance to a vertex instead of a side.": "一个意想不到的隔层尺寸通常意味着你用距离来到顶点而不是侧面。",
+    "An unexpected lid suggests the wrong removal face. For a failure, compare wall thickness to the smallest inside radius.": "出乎意料的盖子显示了错误的去除面。对于故障，请将壁厚与最小的内部半径进行比较。",
+    "Annotation with a reference": "附参考说明",
+    "Arc follows the turn · chord cuts across": "弧线紧随转弯 · 弦切口",
+    "Arc with a remote center": "带远程中心的弧形",
+    "Are you checking a gap, an angle or the height of one part?": "你正在检查一个间隙、一个角度或一个部分的高度？",
+    "Arm attached to a pivot": "臂连接到一个支点",
+    "Assembly with more than one instance": "包含多个实例的组件",
+    "At 10 mm the line crosses the center. Each wall is (30 − 6.3) ÷ 2 = 11.85 mm by design. The probe follows a sampled contour. A small difference between readings can come from that approximation. Check the diameter and center in the model before moving the hole. At 8 mm the gap is about 4.87 mm by design. This shorter crossing of a circle is a chord. At 6 mm the line misses the opening and crosses 30 mm of material. The hole is still there.": "在 10 毫米处，测线经过圆心。两侧设计壁厚均为 (30 − 6.3) ÷ 2 = 11.85 毫米。轮廓采样可能带来微小读数差异。移孔前先核对直径和圆心。在 8 毫米处，孔内线段约长 4.87 毫米。这段线是圆的一条弦。在 6 毫米处，测线穿过 30 毫米材料，避开了孔。孔仍然存在。",
+    "At 20 · 1 mm across the full width": "宽度为20 · 1毫米",
+    "At 21 · one edge touches": "21 度 · 一次边缘触摸",
+    "At the limit · each pin touches a wall": "极限 · 每个销触碰墙壁",
+    "At the same corner angle a larger arc reaches farther along each leg, leaving less straight material. Check that both tangency points still fit.": "在同一角角度，较大的弧线沿着每条腿延伸得更远，导致其较窄的直孔材料。检查两个切线点是否仍然合适。",
+    "Base preset with derived settings": "带有派生设置的基础预设",
+    "Between the flats · From zero to the top": "从公寓到顶层",
+    "Blank follows five. The saved four stays.": "空白紧随其后。得救的四次停留。",
+    "Blank sheet with a border": "带边框的空白纸",
+    "Block and a cutting profile": "遮挡和切割轮廓",
+    "Border of a drawing sheet": "工程图的边界",
+    "Both ask for four. Only the left follows.": "两人都要四个。只有左派紧随其后。",
+    "Both bores should change together. Their centers stay 16 mm apart. Inspect the feature again if only one size changes.": "两孔尺寸应同时变化，中心距保持 16 毫米。若只有一个尺寸变化，请重新检查特征。",
+    "Both catches follow guide 1": "两次捕获都遵循导向件1",
+    "Both centered · Where will the top meet each foot?": "两者都以双脚为中心 · 顶部将分别在何处相遇？",
+    "Both pins move right · the holes stay put": "两个销都向右移动 · 保持孔隙",
+    "Both shift right together · each clears by 0.05 mm": "同时右移 · 各留 0.05 毫米间隙",
+    "Both spans stayed the same": "两个跨度保持不变",
+    "Both tips would have to move right": "两个小技巧都必须正确移动",
+    "Both tops reach the same line. Check below.": "两个顶部都达到了相同的境界。请在下方查看。",
+    "Boundary of the part": "零件的边界",
+    "Call out the changed area only": "仅对更改的区域进行调用",
+    "Cam outlines at opposite ends of a turn": "转弯两端的凸轮轮廓",
+    "Can the left tip rise on its own?": "左边的小腿能自行上升吗？",
+    "Can the lower tip move right?": "下端可以向右移动吗？",
+    "Can the shortest line go straight up?": "最短的线能直线上涨吗？",
+    "Can the shortest line meet both of your faces at a right angle?": "最短的线条能否以直角与双面相遇？",
+    "Can this driver follow both instructions at the same instant?": "该驱动器能否在同一时刻遵循这两项指示？",
+    "Can two arcs have matching radii but different lengths?": "两个弧线可以匹配半径但长度不同吗？",
+    "Catches follow the top row · check pin A": "前排后方的渔获量 · 检查销A",
+    "Center 2 mm left · both strips now 4 mm": "中心，左侧2毫米 · 两条带子现在4毫米",
+    "Center spacing is measured across the top": "顶部测量中心间距",
+    "Change Distance. Check the direction before OK.": "改变距离。确定之前先检查一下方向。",
+    "Change one item at a time across the grid": "跨网格一次更改一个项目",
+    "Change the vertical size. Choose Finish sketch.": "调整垂直尺寸。选择“完成”草图。",
+    "Changed center · revisit the operation": "更换中心 · 重新审视操作",
+    "Check across the opening, then down the wall": "检查横关，然后沿着墙面走下去",
+    "Check every footprint and its orientation": "检查每一个足迹及其方向",
+    "Check row, sheet and revision together": "将行、表格和修改结果一起检查",
+    "Check the drawing within the page boundary": "检查页面边界内的工程图",
+    "Check the expression": "检查该表达式",
+    "Check the extent of the exported sheet": "检查出口的图纸范围",
+    "Check the imported geometry": "检查进口几何结构",
+    "Check the inner bore and outer recess": "检查内孔和外层凹槽",
+    "Check the last change in both directions": "检查两个方向上的最后一个变化",
+    "Check the location you care about. These two numbers only describe the outside spans of the sketch.": "检查您关心的地点。这两个数字仅描述了草图的外部跨度。",
+    "Check the reference edge and center": "检查参考边缘和中心",
+    "Check the second dimension’s formula. Two matching numbers alone cannot tell you whether the link is still there.": "检查第二维度的公式。仅靠两个匹配的数字无法判断链接是否仍然存在。",
+    "Check the selected bodies": "检查所选的遗体",
+    "Check the side of the selected edge": "检查所选边缘的侧面",
+    "Check which endpoint owns the active document": "检查哪个终端拥有该活动文档",
+    "Choose Try size again. If the preview returns, check the other lengths. Press Esc to keep the original rule.": "再次尝试大小。如果预览返回，请检查其他长度。按Esc以保留原始规则。",
+    "Choose one linked edge. Predict its partner’s length after a 1 mm change. Watch the dotted outline before pressing Enter.": "选一条关联边。若长度改变 1 毫米，另一条边会有多长？按回车键前，先看虚线轮廓。",
+    "Choose the body row in the Browser. Check that the selection identifies a body before starting a body operation.": "选择浏览器中的正文行。在开始实体手术前，检查选择是否识别实体。",
+    "Circle in a drawing view": "在工程图视图中循环",
+    "Circle without a center mark": "无中心标记的圆圈",
+    "Circular edge": "圆形边缘",
+    "Circular feature in a view": "视图中的圆形特征",
+    "Clear around the island · leave its core": "岛上清晰可辨 · 留下其核心",
+    "Close Help and press Esc. Find the driving dimension and check its parameter name. Enter that name in the other field.": "关闭帮助并按压 Esc。找到驾驶尺寸并检查其参数名称。在另一个字段中输入该名称。",
+    "Close Help and the menu. Type a new value and choose Try size. A rejected edit can mean two rules disagree. Look for a second instruction.": "关闭帮助和菜单。输入一个新值，然后选择尝试大小。被拒绝的编辑可能意味着两条规则存在分歧。寻找第二个指令。",
+    "Close Help. Follow the named dimension to read its rule. If Follow is missing, finish or cancel your typing first. Check every formula that uses this input.": "近距离帮助。按照命名维度来解读其规则。如果缺少“关注”，请先完成或取消您的打字。检查使用此输入的每个公式。",
+    "Close Help. In Design History, look for the sketch before Extrude. Open the sketch without changing it. Which two sizes can you see?": "近距离帮助。在《设计史》中，请在《Extrude》之前寻找这个草图。打开小品，不进行更改。你能看到哪两种尺寸？",
+    "Close Help. Try a fixed length in the open field. A formula needs an input that can be found without this result.": "近距离帮助。在开放场地中尝试固定长度。公式需要一个无需此结果即可找到的输入。",
+    "Close Help. Use Make driving only if this length should set the shape. The new driver starts at the measured size. It can conflict with an existing rule.": "近距离帮助。使用只有在此长度设定形状时才进行驾驶。新驱动程序从测量尺寸开始。它可能与现有规则相冲突。",
+    "Closed profile": "闭门个人资料",
+    "Coincident endpoints · one whole circle of travel": "巧合终点 · 整个行程圈",
+    "Common axis with equally spaced stations": "共轴与相同间隔的站位",
+    "Compare X and Y. A span runs between the two outermost points on that axis. A size inside the outline might move neither end.": "比较 X 和 Y。该轴上两个最外层点之间有一个跨度。轮廓内的尺寸可能不会移动。",
+    "Compare a known span on the page": "比较页面上的已知跨度",
+    "Compare axial travel over one turn": "比较一个回合的急行行程",
+    "Compare both lengths. A tilted edge can grow without adding the same amount to X or Y. Measure the finished part separately.": "比较两个长度。倾斜边可以生长，而不会将相同数量添加到X或Y上。分别测量成品部分。",
+    "Compare both plate layouts": "比较两种板材布局",
+    "Compare cutter reach around the corners": "比较拐角处的切割方式",
+    "Compare each bore with the disk center": "将每个孔径与磁盘中心进行比较",
+    "Compare equal distances on both sides": "比较双方的相同距离",
+    "Compare reach with the shoulder": "与肩部比较触达",
+    "Compare sheet and printable area": "比较图纸和可打印区域",
+    "Compare the available exit paths": "比较可用的退出路径",
+    "Compare the beveled edge and tool angle": "比较斜边和刀具角度",
+    "Compare the camera directions": "比较相机方向",
+    "Compare the distances from the first center": "比较从第一个中心的距离",
+    "Compare the dotted lines with the original. A hole can move inside the same outline. A rule can change without moving a point.": "将虚线与原始线条进行比较。一个孔可以在相同的轮廓内移动。规则可以改变而不移动某个点。",
+    "Compare the empty space between views": "比较视图之间的空位",
+    "Compare the face heights": "比较面高度",
+    "Compare the finish with the underlying part": "将表面处理与底层部分进行比较",
+    "Compare the full interval with both limits": "将完整间隔与两个限制进行比较",
+    "Compare the heights at both ends": "比较两端的高度",
+    "Compare the heights before deciding what to edit": "在决定编辑什么之前，先比较高度",
+    "Compare the included bodies": "比较所包含的遗体",
+    "Compare the material around the opening": "比较开口周围的材料",
+    "Compare the navigation directions": "比较导航方向",
+    "Compare the order of the marked events": "比较标记事件的顺序",
+    "Compare the pin tip with the end of the guide": "将销尖与导向件的末尾进行比较",
+    "Compare the placement of each item": "比较每件商品的位置",
+    "Compare the planned and interpreted moves": "比较计划和解释的操作",
+    "Compare the projected lengths": "比较预计的长度",
+    "Compare the region after the edit": "编辑后比较该区域",
+    "Compare the rim with the line": "将孔边与线进行比较",
+    "Compare the round ends with the sides": "将圆形结束与侧面进行比较",
+    "Compare the same feature in both results": "比较两个结果中的相同功能",
+    "Compare the second part with the step": "将第二部分与步骤进行比较",
+    "Compare the size and its displayed value": "比较尺寸及其显示值",
+    "Compare the sources before opening a copy": "打开副本前比较来源",
+    "Compare the spacing on each side": "比较每一侧的间距",
+    "Compare the span before rolling": "滚动前比较跨度",
+    "Compare the spans across each view": "比较每个视图的跨度",
+    "Compare the stock and model boundaries": "比较毛坯和模型边界",
+    "Compare the straight line with its components": "将直线与其组件进行比较",
+    "Compare the two end positions": "比较两个端位",
+    "Compare the two sides of the axis": "比较轴的两面",
+    "Compare the two tops. Can you tell their heights?": "比较两个顶部。你能说出他们的高处吗？",
+    "Compare the two tops. X and Y stayed put. What would change in the front view?": "比较两个顶部。X和Y一直待在原地。前视图会有什么变化？",
+    "Compare the view direction with the slope": "将视图方向与斜坡进行比较",
+    "Compare which level has moved": "比较已移动的级别",
+    "Component in its starting pose": "起始姿势中的组件",
+    "Components in a drawing view": "工程图视图中的组件",
+    "Confirm the receiving window and revision": "确认接收窗口和修订",
+    "Connect the callout to one component": "将调用连接到一个组件",
+    "Controlled feature in a view": "视图中的受控功能",
+    "Corner to center · 5 mm across and 5 mm up": "角点到中心 · 横向 5 毫米，向上 5 毫米",
+    "Corner with an angled edge": "角边",
+    "Could the largest pin clear the whole set? Keep the pin fixed as you move from the smallest hole to the largest.": "最大的销能清除整套吗？从最小孔向最大孔移动时，请将销固定。",
+    "Could this circular rim look like a line? Which view would you use to mark the diameter?": "这个圆形边缘看起来像一条线吗？你会用哪个视图来标记直径？",
+    "Count positions in each direction before multiplying. The source occupies one position.": "在乘以之前，先将每个方向的位置进行计数。来源占据一个位置。",
+    "Count the original once. Check directions and the difference between pitch and total span.": "将原件一次数一次。检查方向以及球场长度和总跨度之间的差异。",
+    "Cover opening · which end matters now?": "封面开篇 · 现在哪一端才算重要？",
+    "Crossed catches · which pin is wider?": "交叉捕获 · 哪个销更宽？",
+    "Current draft   ·   Time and position": "当前选秀 · 时间与职位",
+    "Curved edge between two ends": "两端之间的弯曲边缘",
+    "Curved surface before meshing": "结冰前的曲面",
+    "Cut wall · open channel · cut wall": "切割墙 · 开放式通道 · 切割墙",
+    "Cut · 1 mm gap · 2 mm of door left": "剖切 · 间隙 1 毫米 · 门板剩余厚度 2 毫米",
+    "Datum A · trace the seating surface": "达图姆A · 追溯座椅表面",
+    "Depth   ·   Waiting for a valid measurement": "深度 · 等待有效测量",
+    "Different location · same dimensions": "不同位置 · 相同尺寸",
+    "Dimension beside a unit setting": "单元设置旁边的尺寸",
+    "Dimension the horizontal distance from the line’s fixed start to the point. Coincident keeps it on the carrier.": "将从线固定起点到点的水平距离进行维度。巧合是让它留在承运人身上。",
+    "Dimension with an existing endpoint": "具有现有端点的维度",
+    "Dimensions attach to the front edges": "尺寸与前边相连",
+    "Disk center above   ·   Hole center below": "磁盘中心 · 下方的孔中心",
+    "Disk · working tab · new trial": "磁盘 · 工作选项卡 · 新试用",
+    "Disk, working tab, trial · Which rim changes?": "磁盘、工作选项卡、试用 · 哪个轮式修改？",
+    "Document tabs above the work area": "工作区域上方的文档标签",
+    "Does Equal say how long these edges should be?": "平等党是否认为这些优势应该有多长？",
+    "Does a matching span mean nothing changed?": "匹配的跨度是否意味着什么都没有改变？",
+    "Drawing area before markup": "标记前绘制区域",
+    "Drawing sheet and border": "工程图表和边框",
+    "Drawing space beside a feature": "在功能旁边绘制空间",
+    "Drawing views on a sheet": "在表格上绘制视图",
+    "Each direction doubles, so the area becomes four times as large. A 2 × 3 rectangle grows from 6 to 24 square units.": "每个方向翻倍，因此面积会扩大四倍。一个2×3的矩形从6个增加到24个正方形单元。",
+    "Each pin passes where the other catches": "每个销经过其他夹具的位置",
+    "End to end above · shoulder to tip below": "从头到尾在上方 · 从肩到尖端",
+    "Enlarge just the left opening. Which way can both pins slide?": "将左侧开口放大。两个销的滑动方式是什么？",
+    "Enter would remove a formula": "输入将移除一个公式",
+    "Enter would replace a formula with a number. This length would stop following that input, even if the shape looks the same today.": "输入将用数字替换一个公式。这个长度会停止按照这个输入进行，即使今天形状看起来相同。",
+    "Equal asks the solver for matching lengths. That does not make a square by itself. Check the angles, too.": "Equal 向求解器询问匹配的长度。这本身并不构成一个方块。也检查角度。",
+    "Equal controls size. Use Concentric to share a center, then move one center and check the other.": "控制大小。使用同心来共用一个中心，然后移动一个中心并检查另一个中心。",
+    "Equal crosses the limit · independent side clears": "平等跨越极限 · 独立边线清除",
+    "Equal edges can run in different directions": "相等的边缘可以朝不同方向运行",
+    "Equal keeps the linked lengths together. It still needs a size from somewhere. What might move if you turn this driver into a reading?": "平等地将连接的长度保持在一起。仍然需要从某个地方打个算。如果你把这个驱动程序变成读数，可能会有什么变化？",
+    "Equal links the lengths": "等量连接长度",
+    "Equal outlines before the trial": "审判前的平等方案",
+    "Esc leaves the old size. Enter keeps a valid change in the sketch. Finish on a copy and measure the rebuilt part before relying on it.": "埃斯克离开了旧尺寸。在草图中保留一个有效的更改。用复制品完成并测量重置部分后再依赖它。",
+    "Exchange file and a solid": "交换文件和一个可靠的",
+    "Eye off · Check the body list first": "眼神 · 先查看遗体清单",
+    "Eye on · Same body and history": "关注 · 同一实体与历史",
+    "Face on · the diameters differ by 2 mm": "正视 · 直径相差 2 毫米",
+    "Features relative to an origin": "相对于原点的特征",
+    "Find the active tab before switching": "切换前请先找到活动选项卡",
+    "Find the axes of the selected occurrence": "查找所选事件的轴",
+    "Find the axle in each position": "在每个位置找到车轴",
+    "Find the driving name": "查找驾驶名称",
+    "Find the driving size": "查找驾驶尺寸",
+    "Find the flats within the height limits": "查找高度范围内的平地",
+    "Find the line that needs attention": "找到需要关注的线",
+    "Find their intersection and the included angle": "找到他们的交叉路口和附带的角度",
+    "Find where the finish symbol meets the face": "找出饰面符号的位置",
+    "Finish on a copy and check both edges. Equal relates lengths, so check the angles too. Does the part have to be square?": "用一份副本完成并检查两个边缘。等量与长度有关，因此请检查角度。部分必须是正方形的吗？",
+    "First angle · Top below Front": "第一角 · 前排下方",
+    "First part spans the upper row": "第一部分横跨上排",
+    "First pin centered · offsets exaggerated": "第一针中心 · 偏移量过高",
+    "First rim is isolated from the other holes": "第一孔边与其他孔径隔离",
+    "Fixed center offset · reserve the wall on the right": "固定中心偏置 · 保留右侧的墙面",
+    "Follow alignment to the projected view": "按照投影视图进行对齐",
+    "Follow both centers with one line": "用一条线跟随两个中心",
+    "Follow the active tab and its model": "按照活动选项卡及其模型操作",
+    "Follow the attachment to the feature": "按照附件操作",
+    "Follow the bend in the radius leader": "沿着半径方向弯前行",
+    "Follow the circle through their centers": "跟随圆圈穿过他们的中心",
+    "Follow the copy into its own tab": "请按照副本输入自己的标签页",
+    "Follow the curve instead of its chord": "遵循曲线而非弦",
+    "Follow the dependency back to its source": "将依赖关系放回其源头",
+    "Follow the hole centers through 90°": "沿孔中心行程90°",
+    "Follow the intersecting center strokes": "跟随相交的中心笔下",
+    "Follow the interval between keys": "按照键之间的间隔",
+    "Follow the move along the local axis": "沿局部轴线沿途移动",
+    "Follow the programmed path": "遵循程序化路径",
+    "Follow the selected hole centers": "关注选定的孔中心",
+    "Follow the straight span between references": "沿两参考点间的直线查看",
+    "Follow the symbol to the contact face": "按照符号到联系人界面",
+    "Follow the write to its destination": "按照文字步骤到目的地",
+    "Follower feet touch at different points": "不同位置的后方脚触碰",
+    "Four columns of two make eight circles. Count the original once, in the first column.": "四列两柱组成八个圆形。在第一栏中计数一次。",
+    "Four equal pitches span the height": "四个相等的投球横跨高度",
+    "Four gaps. At the example’s 48 mm pitch, the first and last centers would be 192 mm apart.": "共四个间隔。按示例中 48 毫米的中心距，首尾两点相距 192 毫米。",
+    "From above   ·   From the side": "从上方 · 从侧面",
+    "From center · Move right 10 mm to reach X 25.": "从中心方向 · 向右移动10毫米以达到X 25。",
+    "From the center to the curve · R4": "从中心到曲线 · R4",
+    "Front edges carry dimensions": "前缘承载尺寸",
+    "Front grows · shelf limit just beyond both backs": "前部生长 · 货架限制超出两个后方",
+    "Front preview   ·   Three 10 mm lines projected flat": "前置预览 · 三条10毫米线投影平整",
+    "Front shows the smaller Z · Top stays the same": "前部显示较小的Z · 顶部保持相同",
+    "Front · find the middle of the narrow view": "前方 · 位于狭窄视野的中间",
+    "Front · looking along Y": "前方 · 沿 Y 侧边",
+    "Gap centers · add the variation to each side": "间隙中心 · 为每一侧添加变量",
+    "Gap limits    0.20 to 0.40 mm": "间隙限制为0.20至0.40毫米",
+    "Gap limits · Shift · Narrow": "间隙限制 · 变速器 · 窄",
+    "Generated motion ready for a post": "生成已准备好的动态",
+    "Give the rails a perpendicular distance dimension. Parallel alone lets one rail slide toward the other.": "赋予轨道垂直距离的尺寸。仅平行线就让一条轨道向另一条轨道滑动。",
+    "Goal at right · Floor above · Exit below": "目标位于 · 楼上 · 下方出口",
+    "Guide 1 is taller · Guide 2 is wider": "指南1更高 · 指南2更宽",
+    "Halfway between parallel sides": "平行两侧之间",
+    "Halfway clears · Widest crosses both sides": "半路通场 · 最宽的横道",
+    "Halfway to −9 mm · add 0.5 mm": "中途至−9毫米 · 加入0.5毫米",
+    "Halve the hole tolerance. Keep the center size and the largest pin. Which gaps change?": "将孔容差减半。保持中心尺寸和最大销。哪些差距会改变？",
+    "Hiding changes what you can see. Show the plane again and measure its offset. The sketch still uses the same support.": "隐藏会改变你所看到的。再次显示平面并测量其偏移量。草图仍然使用相同的支撑。",
+    "Holding the origin shifts one left and one down": "按住原点，一键向左和向下",
+    "Hole inside a plate": "板里有孔",
+    "Hole widths · sheet above, draft below": "孔径 · 上图，下图",
+    "Horizontal span and sloped length differ": "水平距离与斜边长度不同",
+    "How does a larger radius change the straight length left on each leg?": "更大的半径会如何改变每条腿上的直线长度？",
+    "How far apart are the two centers even if both diameters change?": "即使两个直径都变化，这两个中心之间还有多远？",
+    "How far apart are the two centers when each sits 6 mm from the axis?": "当两个中心距离轴距6毫米时，距离有多远？",
+    "How far apart should six lugs be around one full turn?": "六个荚之间应该相距多远？",
+    "How many circles should remain if you move one and then copy it twice?": "如果你移动一个然后复制两次，应该保留多少个圆圈？",
+    "How many entities should stay selected after you remove just one from a pair?": "从一对中取出一个实体后，应该保留多少个实体？",
+    "How many equal pieces did you ask for?": "你要求多少个相等的片段？",
+    "How many gaps lie between five bracket centers?": "五个支架中心之间有多少个空隙？",
+    "How much larger is the diameter when you offset outward by 2 mm?": "向外偏移2毫米时直径有多大？",
+    "How much of the shortest line can you see from here? Would you order a spacer by the length on the page?": "从这里你能看到多少条最短的线？你会按页面长度订购一个间隔器吗？",
+    "How much smooth pin would remain if the threaded length grew by 2 mm?": "如果螺纹长度增大2毫米，松动的销会保留多少？",
+    "How would six equal positions change the angle between neighbors?": "六个相等的位置会如何改变邻居之间的角度？",
+    "I can’t read both spans from this trial. A dotted path can help, but the points along a curve can miss the widest spot.": "我无法读完这次试炼中的两个跨度。虚线路径可能有所帮助，但曲线上的点可能会偏偏偏至最宽的位置。",
+    "Identify the active step": "确定该活动步骤",
+    "Identify the edge at the leader tip": "在头端找出边缘",
+    "Identify the last edit before stepping back": "退后一步前确认最后的修改",
+    "Identify the local override": "识别本地覆盖",
+    "Identify the rim at the intended end": "确定预定端的孔边",
+    "Identify the row to update": "确定需要更新的行",
+    "Identify the sheet to remove": "识别要移除的图纸",
+    "Identify the short sloping edge": "识别短斜边",
+    "If Extrude finds no region, zoom to each corner and look for an open end or doubled edge.": "如果Extrude找不到区域，请将其放大到每个角落，寻找一个开放式或双端。",
+    "If a circle looks twice as large, check whether the field asks for radius or diameter.": "如果一个圆看起来大两倍，请检查该字段是否要求半径或直径。",
+    "If a circle remains locked after UnFix, inspect its dimensions and other constraints.": "如果圆形在 UnFix 后仍然处于锁定状态，请检查其尺寸和其他限制。",
+    "If a reference seems deleted, inspect visibility and the active position in history first.": "如果引用似乎被删除，请先检查可见性及历史中的活跃位置。",
+    "If a second body appears, inspect where each end of the rib meets the walls. Look for real overlap.": "如果出现第二具实体，请检查肋骨每端与墙壁的位置。寻找真正的重叠。",
+    "If both points move to one side, check the selected centerline and the constrained pair.": "如果两个积分都偏向一侧，请检查所选的中线和受约束的对。",
+    "If material remains, check direction, target and whether depth stops inside the part. Look at the far face.": "如果材料残留，请检查方向、目标以及深度是否在零件内部停止。看远处的面。",
+    "If no gap appears, try selecting the two sides separately. Breaking creates two pieces at one location.": "如果未出现间隙，请尝试分别选择两侧。破局在一个地点制造两块。",
+    "If nothing separates, check that the plane crosses the solid interior. Hide one result to inspect the new face.": "如果没有任何分隔，请检查平面是否穿过坚固的内部。隐藏一个结果以检查新面。",
+    "If one edge gets longer, which other length must follow?": "如果一个边格变长，哪个长度必须遵循？",
+    "If one length grows, which one shrinks?": "如果一个长度增大，哪一个会缩小？",
+    "If only one circle responds, inspect the equality relation and competing dimensions.": "如果只有一个圆圈响应，请检查平等关系和相互竞争的维度。",
+    "If only one end moves, check whether you chose a midpoint line or an ordinary line.": "如果只有一端移动，请检查您选择的是中点线还是普通线。",
+    "If only the inner radius grows by 1 mm, how much radial clearance remains?": "如果内半径仅长1毫米，径向间隙会保持多少？",
+    "If rounding fails, try one edge and a smaller radius. Inspect the shortest adjacent face before adding more edges.": "如果圆环失效，可以尝试一个边缘和一个较小的半径。在添加更多边缘之前，先检查最短的相邻面。",
+    "If the answer still reads the same, did the rule survive?": "如果答案仍然相同，规则能否继续？",
+    "If the arc will not fit, try a radius shorter than the available straight runs.": "如果弧线无法固定，请尝试比可用直线跑短的半径。",
+    "If the center stays put, the free horizontal line moves away to stay tangent. If the line is fixed, the center must move instead.": "如果中心保持原位，则自由水平线会移开以保持切线。如果线已固定，中心必须移动。",
+    "If the centered rectangle is twice as wide, check whether you entered full width or a half span.": "如果中心矩形宽度是原来的两倍，请检查是否进入了全宽或半跨度。",
+    "If the change is refused, keep the reference. Find the other driver. Make a small trial there, then measure the rebuilt part.": "如果更改被拒绝，请保留参考。找到另一位驱动器。在那里进行一次小试，然后测量重建的部分。",
+    "If the copy lands on the original, check the axis and the source center's distance from it.": "如果副本落在原件上，请检查轴线以及源中心与它的距离。",
+    "If the copy overlaps, check the mirror plane and source side. Compare distances on both sides of the plane.": "如果副本重叠，请检查镜像平面和源侧。比较平面两侧的距离。",
+    "If the corners stay apart, inspect their endpoints. A right angle can exist between separated lines.": "如果角分开，请检查其终点。角在分隔的线条之间可能存在。",
+    "If the flat top vanishes, compare bevel size with rim width and check the selected edge loop.": "如果平顶消失，请比较边框宽度的斜面尺寸，并检查所选的边缘环路。",
+    "If the join fails, inspect whether the tool and target share material or just touch at an edge.": "如果连接失败，请检查工具和目标方是否共享材料，或只是在边缘触摸。",
+    "If the line seems to touch only at this zoom, check for an actual tangent relation and a crossing.": "如果线条似乎只在此变焦处触碰，请检查是否存在实际的切线关系和交叉路口。",
+    "If the new ring shrinks, check the chosen offset side. Compare radii to measure the actual gap.": "如果新环缩小，请检查所选的偏移侧。比较半径以测量实际间隙。",
+    "If the original disappeared, check Copy. If it swung wide, find the pivot before changing the angle.": "如果原件消失，请查看复制。如果晃动为宽，请先找到转弯，然后改变角度。",
+    "If the overall length is too large, separate the distance between cap centers from the full length.": "如果总长度过大，则将盖子中心之间的距离与全长分开。",
+    "If the piece gets wider, should this number stay put?": "如果这个数值变宽了，这个数值应该保持不变吗？",
+    "If the plane appears below the base, check the signed offset and the chosen reference face.": "如果平面出现在底座下方，请检查签名的偏移和所选的参考面。",
+    "If the plane still references that face and the offset is unchanged, it moves up 3 mm too.": "如果平面仍然提及该面，且偏移量保持不变，则其移动速度也达到3毫米。",
+    "If the plane tips the wrong way, check the rotation edge and angle sign before changing the sketch.": "如果平面提示方向不正确，请在修改草图前检查旋转边缘和角度标志。",
+    "If the point can still slide, check whether it lies on a line or matches a specific endpoint.": "如果点仍然可以滑动，请检查它是否位于行上或与特定终点匹配。",
+    "If the rails drift apart, the direction is controlled but the gap is still free.": "如果铁轨偏离，方向将被控制，但间隙仍然自由。",
+    "If the reference face moves up 3 mm, where does the offset plane go?": "如果参考面向向上移动3毫米，偏移平面将走向何方？",
+    "If the second pick replaces the first, check the selection modifier and the highlighted entity type.": "如果第二个选择替换第一个，请检查选择修改器和突出显示的实体类型。",
+    "If the shoulder disappears, compare thread length to the available cylindrical length and check the start end.": "如果肩部消失，请将螺纹长度与可用的圆柱形长度进行比较，并检查起始端。",
+    "If the wrong end grows, choose the end closest to the boundary and check its direction.": "如果出现错误的端点，请选择离边界最近的终点，并检查其方向。",
+    "If the wrong end moves, inspect which endpoint is anchored and which relations already set the length.": "如果错误的端移动，请检查固定的端点以及已设置的接口长度。",
+    "If too much disappears, inspect the intersections on either side of the span you clicked.": "如果消失过多，请检查点击的跨度两侧的交叉路口。",
+    "If two circles now sit on top of each other, check the displacement and Copy setting.": "如果现在两个圆圈相互叠加，请检查位移和复制设置。",
+    "If you add one column to the six-circle pattern, how many circles are there?": "如果在六圈图案上添加一列，有多少个圆圈？",
+    "If you keep the outside size fixed, what happens to the usable inside width as the walls thicken?": "如果保持外部尺寸固定，当墙壁变厚时，内部可用宽度会发生什么变化？",
+    "If you see a length when you expected an area, check whether the highlight follows the boundary or fills the face.": "如果在预计某个区域时看到长度，请检查高光是否沿边界显示或填充面。",
+    "If you want a wider bracket with the same L shape, which feature should you edit?": "如果想要具有相同L形的更宽支架，应编辑哪个功能？",
+    "If you want to keep the formula, close Help. Follow its input when offered. Use Try size there. Check which other edge moves before you accept.": "如果想保留这个公式，请关闭帮助。提供时请关注其输入。尝试在那里大小。在接受之前，先检查哪个边缘移动。",
+    "In Compare, choose Keep line. Look straight at the orange face. As you move the probe, the solid stroke shows the new path through material. The dashed stroke marks the path you kept. The end marks show where material starts and stops. When you change depth, the old reading stays in the bars only. Show all selected bodies to see the paths.": "在比较中，选择“保持线”。直视橙色的面。移动探头时，实心的笔触会显示通过材料的新路径。冲刺的笔触标志着你保持的路径。结尾标记显示材料的起点和停止位置。当你改变深度时，旧的阅读只能停留在栏中。显示所有选定的实体以查看路径。",
+    "In Depth, enter a positive distance in mm. Predict where the pin will stop before you choose Try.": "深度以毫米为单位输入正距离。在选择“尝试”之前，先预测销将停在哪里。",
+    "In Solid Modeling, open Check → Section Analysis. A plane outside the body gives no section. Move the slider inside and check the plane and probe axes. Close the panel to restore the whole part.": "在“实体建模”中，打开检查 → 部分分析。实体外的平面没有提供任何路段。将滑块移到内部，检查平面和探针轴。关闭面板以恢复整个部分。",
+    "In the hole → Across the wall": "孔中 → 隔着墙",
+    "Include the second island and verify both": "包括第二个岛屿并验证两者",
+    "Increase the 40 mm extrusion distance. Check an end view to confirm the 32 × 44 mm profile stayed put.": "增加40毫米的挤出距离。检查端视图以确认32 × 44毫米的轮廓是否已保留。",
+    "Inner contour · which side should remain?": "内轮廓 · 哪一侧应保留？",
+    "Inspect both ends in section. The thickened rib must still reach and join each wall. A line that looks close in one view can miss.": "检查部分的两端。增厚的肋骨仍必须伸到每面墙内。一条在一视同仁的线条可能会忽略。",
+    "Inspect the resulting text before saving": "保存前请先检查生成的文本",
+    "Inspect the swept area": "检查扫地区域",
+    "Is this a size you want to choose or a result you want to watch?": "这是你想选择的尺寸，还是想要观看的结果？",
+    "Join the ends with another curve or line and make the endpoints coincident. Check that the interior selects as one region.": "将终点与另一条曲线或线一起加入，使终点陷入巧合。检查内部是否选择为一个区域。",
+    "Keep X and Z. Imagine half the depth. Which pair of faces would you measure to find out?": "保持X和Z。想象一半的深度。你会测量哪对面来找出答案？",
+    "Keep a reference pose to compare gaps": "保持参考姿势以比较差距",
+    "Keep a separate copy. Check the rebuilt curve before you rely on a dimension taken from the screen.": "保留一份单独的副本。在依赖从屏幕上取下的尺寸之前，先检查一下重建的曲线。",
+    "Keep the bottom strip. Where should the hole go?": "保持下层条状。孔应该去哪儿？",
+    "Keep the driver for now. Close Help and the menu, try a different length, then choose Try size. Point to the linked edge before you look.": "暂时保留驱动器。关闭帮助和菜单，尝试不同的长度，然后选择“尝试大小”。在查看之前，先指向连接的边缘。",
+    "Keep the instruction clear of dimensions": "保持指令不分尺寸",
+    "Keep the lower stripe at the same height. How many pads does it reach on each stand?": "将下层条纹保持在同一高度。每个支架上能达到多少个垫子？",
+    "Keep the width and depth of this trial block. Imagine half the height. Would you catch it from above?": "保持这个试验区的宽度和深度。想象一半的高度。你会从上面抓到它吗？",
+    "Keep the working version with Esc. Check the formula or constraints before removing a rule.": "使用 Esc 保留工作版本。在移除规则之前，先检查公式或约束。",
+    "Later sample below limit · refine between them": "低于限制的后续样品 · 对它们进行细化",
+    "Layered part viewed from the side": "从侧面查看的分层部分",
+    "Left is your trial. Imagine the change on the right. Point to the width, depth and height. Choose a view to check the height before you compare.": "左是你的试炼。想象一下右边的变化。指向宽度、深度和高度。在比较之前，请先选择视图以检查高度。",
+    "Lid only · Leave both pins out": "仅限盖子 · 将两个销都留出",
+    "Lift is twice the offset · centered lift is zero": "升降是偏移的两倍 · 中心式升降为零",
+    "Lime moves to 50 · Plum holds at 46": "石灰移动至50度 · 普鲁姆握持率为46",
+    "Line → Region → Solid · Check both links": "行 → 区域 → Solid · 检查两个链接",
+    "Locate the attachment after the model edit": "在模型编辑后找到附件",
+    "Locate the band between two heights": "将区段定位在两个高度之间",
+    "Locate the connected tolerance frame": "查找连接的公差框",
+    "Locate the cutting plane and viewing direction": "查找切割平面和查看方向",
+    "Locate the endpoint of the note leader": "查找注释负责人的端点",
+    "Locate the feature in the original solid": "将该功能放入原始实心中",
+    "Locate the first pin inside its opening": "将第一根销放在开口处",
+    "Locate the inside corners": "查找内角",
+    "Locate the origin against the stock": "将原点与毛坯对面",
+    "Locate the plane of the removed section": "查找移除部分的平面",
+    "Locate the segment between break marks": "在破损标记之间找到该段",
+    "Locate the two centers": "找到这两个中心",
+    "Locate the upper material to remove": "找到上部材料以去除",
+    "Locate the usable drawing area": "查找可用的工程图区域",
+    "Locate where the modifier intersects the part": "查找修饰符与零件相交的位置",
+    "Long part at full length": "长度较长，长度",
+    "Longitudinal view of a part": "对某个部分的纵向视图",
+    "Look between the marked points. Which part could cross the boundary first?": "在标记的点之间查看。哪个部分可以先跨越边界？",
+    "Look for a circle centre, a corner or a formula that could change inside the same X and Y limits. Try another size on a copy.": "寻找一个圆形中心、一个角或一个可能在相同X和Y限制范围内发生变化的公式。试试一份另尺寸。",
+    "Look for an outline across the bed limit": "查找床位范围的轮廓",
+    "Look for full coverage at both ends": "两端均需提供全面覆盖",
+    "Look for the closest faces": "寻找最近的面",
+    "Look for the formula on the other dimension. Close Help and press Esc to keep both sizes. Check the solid after any edit you keep.": "寻找另一个维度的公式。关闭帮助并按压 Esc 以保持两种尺寸。进行任何编辑后请检查是否可靠。",
+    "Look straight toward the sloping face": "直视着斜斜的面",
+    "Loosest in Measure uses the smallest pin. We kept the biggest. Compare the last gap with Loosest. Does the pin size vary?": "Moseast 使用最小销。我们保留了最大的。将最后一个间隙与最松。销尺寸有变化吗？",
+    "Low and high · Same axle height": "低高 · 相同轴高度",
+    "Lower local X points right · upper X points up": "较低的局部X点向右 · 上点X",
+    "Make the endpoints coincident. Perpendicular already sets the angle but leaves the ends free to separate.": "让终点陷入巧合。垂直的角度已经设定，但会让两端自由分开。",
+    "Make the two nearest endpoints coincident. Collinear already keeps the segments on one straight line.": "让两个最近的终点发生巧合。collineration 已经使这些片段保持直线。",
+    "Matching centers leave size free. Measure both radii before judging the ring thickness.": "匹配中心可免分尺寸。在判断环厚之前，先测量两个半径。",
+    "Measure from each point to its neighbor": "从每个点到邻居的测量",
+    "Measure from the center to the arc": "从中心到弧线测量",
+    "Measure the flat land left by the round. Compare it with the mating part’s footprint and leave room for the planned holes.": "测量圆形后留下的平地。与交配部件的尺寸进行比较，为预定的孔留出空间。",
+    "Measure the head up to the shoulder": "将头部压到肩部",
+    "Minimum": "最小值",
+    "Model boundary and machining region": "边界与加工区域模型",
+    "Model in its starting view": "模型在其起始视图中",
+    "Model viewed from one direction": "从一个方向查看的模型",
+    "More width, less depth. The formula keeps their sum.": "宽度更大，深度更小。公式保留它们的总和。",
+    "Move one body away from the other, or cut away a thin strip for a gap while preserving both outside ends.": "将一个实体移开另一处，或在保持两端的同时，将一条细条划开以示缝隙。",
+    "Move the camera in the focused view": "将摄像头移到对焦的视图中",
+    "Move the inner edge from 5 to 10 mm off the axis. That reaches the current outside radius. Enlarge the outside too or the wall disappears.": "将轴上的内边缘从5毫米移至10毫米。到达当前的外部半径。扩大外部，否则墙壁会消失。",
+    "Move · 1 mm gap · outside at 34 mm": "移动 · 1毫米间隙 · 外侧为34毫米",
+    "Multiple parts before layout": "布局前的多个部分",
+    "My view · parallel projection of your pick": "我的观点 · 平行投影你的选择",
+    "Narrow shows the short way across the projected rim. Try Top and Front. Which gives the full diameter? My view uses the camera direction.": "狭窄的画面显示了穿过投影边缘的短路。尝试上前。哪个能给出全直径？我的视图使用相机方向。",
+    "New job · From 50 to 42": "新工作 · 从50到42",
+    "No pending edits": "暂无编辑",
+    "No solved trial": "未解决审判",
+    "No trial shape · Original kept": "无试验形状 · 原装保留",
+    "Notched · centered · 0.15 mm per side": "凹痕 · 以中心为中心 · 每面0.15毫米",
+    "Notched · did the hole move?": "缺口 · 孔移动了吗？",
+    "Now halve depth Y instead. Would you use the same view to check it?": "现在将深度 Y 减半。你会用同样的视图来查看吗？",
+    "Now reach farther along X. Keep the same end. Which edges should stay put?": "现在沿着X向更远处。保持同样的结局。哪些优势应该保持不变？",
+    "Offset 1.25 → 1 mm · More wall, less rise": "淡紫色 1.25 → 1毫米 · 墙体越多，升力越少",
+    "On a copy, try a different input. If the other size follows, the rule survived. Check a second size even if the first outline matched.": "在副本中，尝试不同的输入。如果其他尺寸随之跟进，规则就得以延续。即使第一个提纲匹配，也要检查第二个尺寸。",
+    "On a copy, try a new driving value here. If you want the sizes independent, replace the other formula deliberately. Check a second size before deciding.": "在文案中，尝试在这里增加新的驾驶价值。如果希望尺寸独立，请故意更换其他配方。在决定之前先检查一下第二个尺寸。",
+    "On edge can reach both positions": "边缘位置可以同时达到两个位置",
+    "On page follows one shortest line from Measure. Try Top and Front. The model and your picks stay put. Which view hides more?": "页面上遵循“测量标准”中最短的一条线。尝试上前。模型和你的选秀权都待在原地。哪个视图能隐藏更多？",
+    "On the 30 × 20 × 8 mm fitting sample, choose XY and set Offset Z to 4 mm. The 6.3 mm hole is centered. Predict the material lengths along X at Probe Y = 10 mm. What if you change only Y to 6 mm?": "在30 × 20 × 8 毫米的拟合样品上，选择 XY 并设置 Offset Z 至 4 毫米。6.3毫米孔为中心。预测在 Probe Y 时沿 X 的材料长度 = 10 毫米。如果只将Y改为6毫米怎么办？",
+    "On your own part, try two parallel lines, then a third between them. A narrow opening can hide between matching readings. For a pocket, hold the probe fixed and change the plane offset instead. A gap that ends inside the part calls for a depth check. With several bodies selected, overlapping material counts once. Check each body at the same coordinates before attributing a wall to one part.": "你自己尝试两条平行线，然后尝试第三条。一个狭窄的开口可以在匹配的读数之间隐藏。对于型腔，请将探头固定并更换平面偏移。零件内部的间隙需要进行深度检查。经过多个检查，重叠的材料数量会有一次。将每具实体按相同的坐标进行检查，然后将墙体归为一个部分。",
+    "One body · matching item number": "一个实体 · 匹配的物品编号",
+    "One center with two different diameters": "一个中心，两个不同直径",
+    "One center · two crossing axes": "一个中心 · 两个交叉轴",
+    "One complete turn · compare start and finish": "一个完整的转弯 · 比较开始和结束",
+    "One definition · two placements": "一种定义 · 两个位置",
+    "One dimension copies another": "一个维度复制另一个维度",
+    "One edge · one specified condition": "一个边缘 · 指定条件",
+    "One linked group on a new sheet": "一个新表格上的一个关联组",
+    "One observed pass · what belongs in the next row?": "一个被观测到的传球 · 下一排属于什么？",
+    "One part in a saved orientation": "保存方向的一部分",
+    "One pin on a plate   ·   Two views": "板上的一根销 · 两张视图",
+    "One pin size · Which hole just touches?": "一针大小 · 哪个孔刚好触碰？",
+    "One rim    ·    Two views    ·    What changed?": "一个边缘 · 两种观点 · 什么改变了？",
+    "One rim · curved fillet or flat bevel": "一个边缘 · 弧形圆角或扁平斜纹",
+    "One sketch · two heights · three lids": "一个草图 · 两个高度 · 三个盖子",
+    "One vertex · two rays · 90 degrees": "一个顶点 · 两道射线 · 90度",
+    "One. Inspect the remaining highlight before giving the next command. Clearing the whole selection would leave none.": "一个。在下达下一个命令之前，先检查剩余的高光。清理整个选择将毫无意义。",
+    "Only Trial changes · check each rim": "仅限试用更改 · 检查每个孔边",
+    "Only moving the center shortens this trip": "仅移动中心才能缩短此行程",
+    "Only the lower shoulder keeps its stem length": "只有下肩部能保持其茎长",
+    "Operation boundary and generated passes": "操作边界并生成通道",
+    "Orange is Top · where could you move it?": "橙色是顶部 · 你可以把它搬到哪里？",
+    "Orbit around the same solid": "绕同一实体轨道运行",
+    "Ordered steps in a feature chain": "功能链中的有序步骤",
+    "Original · Longer pull · Raised start": "原创 · 延长拉力 · 提升起技",
+    "Outline only": "仅概述",
+    "Outside boundary of a recess": "休会的外界",
+    "Outside in orange    ·    Inner rim unrolled": "外侧橙色 · 内缘未卷起",
+    "Outside tool center · part on the inside": "外部工具中心 · 内部部分",
+    "Overlapping cuts spare the selected island": "重叠的切割使所选岛屿幸免",
+    "Page outline and drawing": "页面提纲和工程图",
+    "Pair of boundary edges": "一对边界边缘",
+    "Pair of holes": "两个孔",
+    "Pair of nearby components": "附近两个组件",
+    "Paired features": "配对功能",
+    "Paper border · two views · a dimension": "纸边框 · 两视图 · 一个维度",
+    "Part and a bounded modifier": "部分和带式修饰符",
+    "Part before a section cut": "切片前的部分",
+    "Part edge and sloping face": "部分边缘和倾斜面",
+    "Part with a machining feature": "具有加工功能的零件",
+    "Part with a reference surface": "带有参考表面的部分",
+    "Part with a sloping face": "部分与一张斜面",
+    "Parts arranged for handoff": "安排交接的零件",
+    "Pattern of circular features": "圆形特征的模式",
+    "Pause at a single point": "单点暂停",
+    "Pause, then inspect one step": "暂停，然后检查一步",
+    "Pick the inside and outside upright faces again. Their perpendicular separation stays 8 mm if height alone changed.": "再次挑中外直立的面。如果单独更换高度，其垂直分离仍可保持8毫米。",
+    "Pick up where the last span ends": "拿起最后一段距离的终点",
+    "Pin A in 1 and 2 · Compare the widths first": "1 和 2 个销 A · 先比较宽度",
+    "Pin A in guide 1 · Check the width": "销 A 配导向件 1 · 检查宽度",
+    "Pin centre moves right · only the slot has room": "销中心向右移动 · 只有槽有空间",
+    "Pin centre moves up · both hit a wall": "销中心向上移动 · 两者都击中了墙壁",
+    "Planar outline": "平面轮廓",
+    "Plate with a reference line through it": "带有参考线的板状",
+    "Plate with openings inside its perimeter": "其周边内设有开口",
+    "Plate with several circular edges": "带有多个圆形边缘的板材",
+    "Playback area with a timeline": "带时间线的回放区域",
+    "Pocket containing an island": "装有一个岛屿的型腔",
+    "Pocket with an internal boundary": "带有内部边界的型腔",
+    "Points along the axis of rotation stay fixed. Watch a far corner sweep around that line.": "旋转轴上的点保持固定。看那条线周围的远角横扫。",
+    "Post supporting an arm": "支持臂的立柱",
+    "Predict the result for a second input. Do the spans and the formula agree? Close Help and press Esc to keep your old rule.": "预测第二个输入的结果。跨度和公式是否一致？快点帮忙，按Esc来遵守你的旧规矩。",
+    "Print bed with part outlines": "带零件轮廓的打印床",
+    "Print region attached to an earlier shape": "与较早形状相连的打印区域",
+    "Profile with levels at different heights": "高处水平",
+    "Program and the part it describes": "程序及其描述的部分",
+    "Pull the joint toward the right end": "将关节向右端拉",
+    "Raise the 44 mm outer height. Keep the 8 mm thickness. The inner vertical run grows with the outside, from 36 to 40 mm for a 4 mm change.": "提升44毫米外高。保持8毫米厚。内垂直跑动与外侧结合，从36毫米到40毫米，实现4毫米的变化。",
+    "Raise the top. Which edit keeps the same footprint?": "提升顶部。哪个编辑能保持相同的足迹？",
+    "Read on from the shared middle step": "从共享的中间步骤中阅读",
+    "Read the document name before choosing": "选择前请先阅读文件名称",
+    "Read the first row. Subtract pin width from hole width. A minus means overlap. Zero means contact. Predict the other two.": "阅读第一行。从孔宽度中减去针宽。负意味着重叠。零意味着接触。预测另外两个。",
+    "Read the gaps · Only 36.5° clears in this pair": "阅读此组合中的空白 · 仅36.5°",
+    "Read the steps · predict the end shape": "阅读步骤 · 预测最终形状",
+    "Reading from the sketch": "阅读草图",
+    "Recess · how much door remains?": "凹陷 · 还剩多少门？",
+    "Record only what you saw · one pair untested": "只记录你所看到的 · 一对未经测试",
+    "Release the fixed end and relate the line’s midpoint to a fixed point. A 4 mm length increase can now add 2 mm at each end.": "释放固定端，将线的中点与固定点关联。增加4毫米的长度，现在每端可增加2毫米。",
+    "Release the lock · Both tips rise": "松开锁 · 两条小贴士都能提高",
+    "Reverse direction · same diagonal length": "反向方向 · 相同对角线长度",
+    "Review everything on the spare sheet": "查看备用纸上的所有内容",
+    "Review the floor between the passes": "检查传球间隙之间的地面",
+    "Right outline has a proposed new width": "右侧轮廓有一个新的宽度",
+    "Rise 3 · Across 4 · Slant 5 mm": "上升3 · 跨度4 · 斜5毫米",
+    "Robin    ·    Which step fits the left rim?": "罗宾·哪一步适合左侧边缘？",
+    "Roll forward to restore the small hole": "向前滚动以恢复小孔",
+    "Round cam at two positions": "两处位置的圆形凸轮",
+    "Round rim and its tilted projection": "圆形孔边及其倾斜投影",
+    "Round tool at two perpendicular walls": "双垂直壁的圆形工具",
+    "Rows and columns on a sheet": "图纸上的排和列",
+    "Rows for pins and columns for guides": "用于指针和柱的行",
+    "Same 21.54 mm reach · Only the taller gate clears": "相同的21.54毫米到达:仅达到较高的门缝",
+    "Same arm thickness · Both ends drop together": "相同的臂部厚度 · 两端一起下降",
+    "Same bottom edge · Point or whole rim?": "相同底部边缘 · 点或整个边缘？",
+    "Same center · Check all three directions": "同一中心 · 检查所有三个方向",
+    "Same column · check the projection too": "同栏 · 也检查投影",
+    "Same corner and rim, back at the saved angle": "角球和边线，在被扑救的角度向后",
+    "Same corner · larger drawing scale": "同一角 · 更大的工程图",
+    "Same diameter   ·   Different centers": "相同直径 · 不同中心",
+    "Same endpoints · reverse the pick order": "相同的终端 · 反向选择顺序",
+    "Same foot · Top at 90° · Corner at 270°": "同脚 · 90° 高处 · 角落 270°",
+    "Same pin · Look at the outside holes": "相同销 · 查看外部孔",
+    "Same rectangular opening shown twice": "同一个矩形开口显示两次",
+    "Same shelf · door from 28 · 1 mm clear": "同一架 · 门，距离28 · 1毫米",
+    "Same shelf · the door starts at 28 mm": "同架 · 门从28毫米开始",
+    "Same size · The denser wheel tips the balance.": "相同尺寸 · 更密集的车轮可勾勒平衡。",
+    "Same time": "同一时间",
+    "Same travel · The top slips past the left end": "同一行程 · 顶部滑过左侧",
+    "Same travel · two through guides": "相同行程 · 两次通过指南",
+    "Same turn · closer center · shorter arc": "同转弯 · 靠近中心 · 较短的弧线",
+    "Same zero · 15 mm across and 10 mm up": "相同零度 · 直径15毫米，高10毫米",
+    "Same zero · read each direction separately": "相同的零 · 分别阅读每个方向",
+    "Sample 3 and 4 · limits at 22 and 26": "样本3和4 ·限制在22和26",
+    "Saved file and working tab": "已保存的文件和工作选项卡",
+    "Saved preference and running engine can differ": "节省的偏好和运行引擎可能有所不同",
+    "Section through a bore": "通过钻孔",
+    "Section through two guides": "分部通过两个指南",
+    "Selected dimension and its link": "选定维度及其关联",
+    "Selected dimension in the sketch": "草图中的选定维度",
+    "Selected rule and its inputs": "选定规则及其输入",
+    "Selected size and dependent formulas": "所选尺寸和依赖性公式",
+    "Separate each observed result": "将每个观察到的结果分开",
+    "Sequence of operations": "运营顺序",
+    "Set the radius to 4 mm or diameter to 8 mm. With no position constraints the center can still move.": "将半径设置为4毫米或直径为8毫米。没有位置限制，中心仍然可以移动。",
+    "Several positions from a common edge": "从共同边缘的多个位置",
+    "Shared volume differs from contact": "共享音量不同于接触",
+    "Shared zero · 10 mm and 30 mm": "共享零度 · 10毫米和30毫米",
+    "Sheet leaves a gap · draft can overlap": "表格留空 · 草稿可以重叠",
+    "Sheets in the document": "文件中的表格",
+    "Shelf to 27 · door from 26 · 1 mm shared": "搁板止于 27 · 门始于 26 · 重叠 1 毫米",
+    "Shifted · 2.75 mm offset · 2.60 mm short": "变速弹 · 2.75毫米偏移 · 短 2.60 毫米",
+    "Shorter on paper · both ends preserved": "纸上更简短 · 两端均保存",
+    "Shorter pin spacing · share the offset": "较短的销间距 · 共享偏移",
+    "Side by side · centers at the same height": "并排 · 以相同高度的中心",
+    "Side view · The top sets the height of zero": "侧视图 · 顶部设置零度高度",
+    "Side view · the ledge runs from 20 to 21 mm": "侧边视图 · 窗台长度从20毫米到21毫米",
+    "Side views · Compare both gaps. Cuts enlarged.": "侧视图 · 比较这两个空白。切口放大。",
+    "Six equal spaces fill 360°, including the last space back to the start. Each step is 60°.": "六个相等的空间填满了360度，包括最后一个回到起点的空间。每个步骤都是60°。",
+    "Six positions around a full turn give 60° per step. The starting shape counts as one position.": "全转弯处约六个位置，每步给予60°。起始形状算作一个位置。",
+    "Sketch spans in millimetres": "草图以毫米为单位",
+    "Sliding preserves handedness. Reflection reverses it. Follow a detail away from the center to see which side it lands on.": "滑动保持手持。反射会逆转它。沿着距离中心方向的某个细节走一圈，看看它落在哪一侧。",
+    "Small feature on a drawing": "工程图上的小功能",
+    "Small to large · Gaps enlarged": "小到大 · 间隙增大",
+    "Solid before STEP export": "STEP出口前实体",
+    "Solid model before export": "导出前的实体模型",
+    "Solid with a visible surface": "具有可见光表面的实心",
+    "Some of the line runs toward you. Its flat drawing is shorter. For two round edges, check centre spacing separately.": "有些线朝你跑来。其平画较短。对于两个圆形边缘，请分别检查中心间距。",
+    "Source lines beside a preview": "预览旁边的源线",
+    "Source view of the part": "部分的源视图",
+    "Spacing": "间隔",
+    "Specify the supporting face, diameter and end condition. The point locates the center and says nothing about depth.": "指定支承面、直径和终止条件。点只确定中心，不能决定深度。",
+    "Start at the cross again. Move up by the same amount. Which opening works?": "再次从十字架开始。以相同的金额向上移动。哪个开放作品有效？",
+    "Start at −10 mm. Which way is positive?": "起价为−10毫米。哪种方式是积极的？",
+    "Start with the smallest hole. Subtract the pin width. The ≈ sign marks a rounded value. We check the full sizes.": "从最小的孔开始。减去销宽度。≈ 标志标出一个圆形值。我们检查完整的尺寸。",
+    "Stepped part resting on a baseline": "踏板部分搁在基线上",
+    "Steps in an example build": "示例构建中的步骤",
+    "Stock above the finished surface": "成品表面上方的毛坯",
+    "Stock and part share a work area": "毛坯和部分共享一个工作区域",
+    "Stock before the cut": "切割前的毛坯",
+    "Subtract the overlapping foot from the bracket. Only their shared volume comes out. Reverse the target and you cut the foot instead.": "从支架上减去重叠的脚。只有他们的共享音量才出来。反转目标，然后砍掉脚。",
+    "Successive positions along an edge": "沿边缘连续的位置",
+    "Successive states of one model": "一个模型的连续状态",
+    "Surface on a drawing": "画面",
+    "Tab with an unsaved change": "带有未保存更改的选项卡",
+    "Tallest in 22 × 21 mm · What if both sides were 22?": "最高时数为22 × 21毫米 · 如果双方均为22人该怎么办？",
+    "Test another count. If it doubles, does each share halve? Check whether the smaller size still works on the part.": "再测试一次计数。如果翻倍，每份分成一半吗？检查较小的尺寸是否仍适用于零件。",
+    "The 10 × 8 mm end now spans 8 × 10 mm. Inspect how its corners connect to the middle section for a twist.": "10 × 8毫米的末端现在为8 × 10毫米。检查其角线如何连接到中间部分以实现转折。",
+    "The axis sits between the centers. Their total separation is 6 + 6 = 12 mm.": "轴位于中心之间。其总分离值为6 + 6 = 12毫米。",
+    "The bars show material at the same scale. The space between two bars is the gap along X. Each Y − step lowers the line by a tenth of the section height. On this sample, take one step to 8 mm and another to 6 mm. Predict the next gap before each step. Restore returns to the kept line. Controls returns to the fields and 2D diagram. At 8 mm, would a gap shorter than 5 mm convince you to enlarge the hole?": "色条按同一比例表示材料。两条之间是沿 X 的间隙。每按一次 Y −，线下降截面高度的十分之一。先到 8 毫米，再到 6 毫米。每步前先预测间隙。还原可回到保留的线，控件可返回字段和 2D 图。高度 8 毫米时，间隙不足 5 毫米就一定要扩孔吗？",
+    "The bottom line comes from an earlier sketch": "底线来自早期的一幅草图",
+    "The center and rim give different distances": "中和边缘提供不同的距离",
+    "The centers share X = 4 mm. Their Y values differ by 28 − 14 = 14 mm, independent of diameter.": "中心共享 X = 4 毫米。其Y值相差28−14等于14毫米，不受直径影响。",
+    "The curved route exceeds the chord": "弯曲的路线超过了弦",
+    "The depth changes. Which view shows it?": "深度会改变。哪个视图显示它？",
+    "The divisor must be nonzero": "除数必须为非零",
+    "The editor couldn’t use this expression. Check for a missing number, an unfinished bracket or a unit that doesn’t fit.": "编辑无法使用此表达式。检查丢失的号码、未完成的支架或不合适的单元。",
+    "The endpoint should stay on the boundary as it moves, if the remaining constraints allow that motion.": "端点在移动时应保持在边界上，如果剩余的限制允许该运动。",
+    "The halfway plane shifts 2 mm in the direction of the moving face. Check the two new distances are equal.": "中途平面向移动面方向移动2毫米。检查两个新距离相等。",
+    "The hole center sits off the disk center": "孔中心位于圆盘中心外",
+    "The inner radius becomes 4 mm. The radial gap is 6 − 4 = 2 mm. The difference in diameters is twice that.": "内半径变为4毫米。径向间隙为6−4 = 2毫米。直径的差异是原来的两倍。",
+    "The long span crosses the frame in both rolls": "长跨度在两个卷轴中穿过框框",
+    "The lower stripe meets both pads on each stand.": "下层条纹在每个支架上都与两个垫子相对。",
+    "The midpoint shifts 3 mm in the same direction as the moving end, halfway through that change.": "中点与移动端方向相同，在变化的中半度方向上移动3毫米。",
+    "The old stripe misses the shorter stand.": "旧条纹会错过较短的支架。",
+    "The outlined cell stays blank until B is tested": "勾勒的单元格保持空白，直到B进行测试",
+    "The part now asks for five. Which side changes?": "现在这部分要求五个。哪一侧会改变？",
+    "The partner moves the same distance farther from the axis on the other side. Check both perpendicular distances.": "对方在另一侧距离轴线移动相同的距离。检查两个垂直距离。",
+    "The post sits between the two end positions": "立柱位于两端位置之间",
+    "The radius grows 2 mm on every side. The diameter grows 4 mm.": "半径在每一侧都长2毫米。直径长4毫米。",
+    "The rim faces you. Compare the diameter in Measure. Turn the part and try again. Does the same pin still fit?": "边缘正对着你。在测量中比较直径。转动部分，再试一次。同样的销仍然合适吗？",
+    "The rim is edge on. Its narrow span vanishes. Close Help and try Face on in Measure before sizing the opening.": "边缘边缘为边缘。它的狭窄跨度消失了。关闭电源并尝试在开口尺寸前进行“面检查”。",
+    "The rim projects as an oval. Its narrow span would give the wrong drill size. Close Help and try Face on in Measure.": "边缘以椭圆形的形式投射。其狭窄的跨度会产生错误的钻孔尺寸。关闭帮助并尝试“保持平衡”。",
+    "The rim rises · the search stays at 12": "边缘上升 · 搜寻时间保持在12",
+    "The same local shift points right and up": "同一位置的偏高",
+    "The same pin · check both left ends": "相同的销 · 检查两端",
+    "The same rim can hide a floor": "同一根孔边可以遮住地板",
+    "The shop now wants third angle.": "这家商店现在想要第三个角度。",
+    "The short diagonal replaces a corner": "短角线取代了角",
+    "The sketch can’t find a name in the expression. A label on the drawing may differ from the name a formula can read.": "草图在表达式中找不到名称。图纸上的标签可能与公式可以读取的名称不同。",
+    "The small hole is still too tight. Would changing the center size help? Check the large end for wobble too.": "小孔仍然太紧了。更换中心尺寸会有帮助吗？检查大端是否有波动。",
+    "The small hole just touches. Try a smaller pin or change the hole size. Check both limits before deciding.": "小孔轻轻碰了一下。尝试较小的销或更换孔径。在决定之前，请检查这两个限制。",
+    "The solver couldn’t use that size with the current rules. Check for a fixed point or a length that another rule already sets.": "求解器无法在当前规则中使用该尺寸。检查一个固定点或一条已设定其他规则的长度。",
+    "The thicker section has less room at the inside bend. Check for self-intersection and try a wider bend or a smaller cross section.": "较厚的部分在内弯处空间较小。检查是否有自交叉口，并尝试更宽的弯道或较小的横截面。",
+    "The top two spaces start six up.": "前两个空间从六个开始。",
+    "The two ends line up in this view. Their marks can coincide even when the parts are apart. Check Minimum before changing the part.": "两者最终在这种视角中排成一列。它们的标记即使在零件分开时也可能重合。更换零件前请先检查最小值。",
+    "The two half caps add one diameter. Add 2 mm at each end to 8 mm between centers for 12 mm overall.": "两个半盖子增加了一个直径。每端加2毫米，中间各8毫米，总尺寸为12毫米。",
+    "The two lengths share a fixed total. Try giving this edge one more millimetre. Which other edge would have to give it up?": "两个长度共享一个固定总数。尽量再给这个边线一毫米。还有哪一个优势需要放弃？",
+    "The two sizes on paper set the foot": "纸上的两种尺寸为脚",
+    "The two views use the same scale. Find X in both. Which view would catch a change in height?": "两种观点使用相同的尺度。在两者中都能找到 X。哪个视图能捕捉到高度的变化？",
+    "These are your three hole sizes. Point to any that might catch the pin. Which would you test first?": "这是你的三个孔尺寸。指向任何可能接住销的人。你会先测试哪个？",
+    "Third angle · Top above Front": "第三个角度 · 上方前",
+    "This formula sets the size. Make reference removes that rule. Making it driving again starts with a measurement. The old expression won’t come back.": "此公式设置大小。让参考删除该规则。让它再次驾驶始于测量。旧的表达不会回来。",
+    "This line lies across the view. Its full length survives. Try a different angle. Measure still has the original minimum.": "这句台词位于视野各处。其全长存活下来。尝试一个不同的角度。措施仍然具有原始的最低要求。",
+    "This rule needs its own answer before it can start. There is no new shape to compare.": "这条规则需要先自行回答，然后才能开始。没有新的形状可供比较。",
+    "Three define the ring · check the fourth": "三个定义戒指 · 检查第四枚",
+    "Three steps each · check the hole size": "每个三个步骤 · 检查孔径",
+    "Three. Move relocates the original, then each copy adds one. Count the centers to check for overlap.": "三个。移动会迁移原件，然后每份副本添加一个。数点中心以检查是否重叠。",
+    "Through All reaches the far face after a thickness edit. A 4 mm blind cut still stops 4 mm in.": "改变厚度后，贯穿全部仍会切到远端面。深度 4 毫米的盲切仍在 4 毫米处停止。",
+    "Tilted corners approach the opening": "倾斜的角落靠近开口",
+    "Timeline with position keys": "带位置键的时间线",
+    "To double the bore diameter, how far must its inner edge sit from the axis?": "要使钻孔直径翻越，其内缘距离轴距必须多远？",
+    "To recover a lost link, restore the expression on a copy. Change the input and try again. Two matching sizes alone can’t prove the rule is back.": "要恢复丢失的链接，请在副本上恢复该表达式。更改输入并重试。仅靠两种匹配尺寸无法证明规则已经回归。",
+    "To split a length into two parts, divide by 2. Dividing by zero gives no usable length. Check the value after the slash.": "将长度分成两部分，除以2。零除镗不等于可用长度。斜杠后检查值。",
+    "Tool center runs inside the circular boundary": "工具中心在圆形边界内运行",
+    "Tool profile beside a cut": "刀具配置文件旁边的剪裁",
+    "Top    6 mm     ·     Below    6.10 mm": "上部6毫米 · 低于6.10毫米",
+    "Top above · Front below · Same part axes": "上方 · 前排 · 相同部分轴",
+    "Top and side · The part starts inside and lower": "上部和侧面 · 零件从内部和下方开始",
+    "Top face with circular features": "带圆形功能的上面",
+    "Top gap 0.65 mm · Next gap 0.40 mm": "顶部间隙 0.65毫米 · 下一个缺口:0.40毫米",
+    "Top hides height. Look from the front. Did the bottom move too? Undo and check whether the pull points up, down or across.": "顶部隐藏高度。从正面看。底部也动了吗？撤销并检查拉力是否上升、下降或横视。",
+    "Top layer    ·    Maple ↓     Cedar ↑": "顶层 · 枫木 ↓ 雪松 ↑",
+    "Top preview   ·   Three 10 mm lines projected flat": "顶部预览 · 三条10毫米线投影平面",
+    "Top projects 1 mm · bottom projects 1.75 mm": "1毫米 · 底部项目 1.75毫米",
+    "Top range meets both limits · lower starts short": "最高距离范围符合两个限制 · 较低的开局时间较短",
+    "Top shows X and Y. Front shows X and Z. Find the letter you changed. Which view includes it?": "顶级节目 X 和 Y 前部显示 X 和 Z。找到你修改过的字母。哪个视图包含它？",
+    "Top shows the smaller Y · Front stays the same": "顶部显示较小的 Y · 前置保持不变",
+    "Top spans twice the width of Front": "顶部跨度是前部宽度的两倍",
+    "Top travels along the lower line. Which foot covers it?": "顶部沿着下行线行程。哪只脚遮住了？",
+    "Top view · Same width, different zeros": "顶部视图 · 宽度相同，零度不同",
+    "Top · looking along Z": "顶部 · 沿 Z 侧边查看",
+    "Total space · 0, 0.2 and 0.4 mm": "总空间 · 0、0.2 和 0.4 毫米",
+    "Total space · 0.1, 0.2 and 0.3 mm": "总空间 · 0.1、0.2 和 0.3 毫米",
+    "Trace a dependent back to its parent": "将依赖者追溯到其父母",
+    "Trace a line through the center": "通过中心追踪一条线",
+    "Trace each span back to the same origin": "将每个跨度追溯至相同的来源",
+    "Trace one operation boundary at a time": "一次追踪一个操作边界",
+    "Trace the arc about that point": "追溯那个点的弧度",
+    "Trace the arrow to the joint": "将箭头追踪到关节",
+    "Trace the bar to the locked end": "将栏杆追踪到锁着的末端",
+    "Trace the boundary around the boss": "追寻凸台周围的界限",
+    "Trace the boundary around the change": "追踪变化周围的边界",
+    "Trace the boundary of the detail": "追溯细节的边界",
+    "Trace the coordinate along one axis": "沿着一个轴追踪坐标",
+    "Trace the curve in the exported view": "在导出视图中跟踪曲线",
+    "Trace the curved route between the tips": "追踪小贴士之间的曲面路线",
+    "Trace the cut from its starting plane": "从起始平面上追溯",
+    "Trace the dotted edges. Find the point furthest along each axis. Are the same points still setting the outside size?": "追踪虚线边缘。在每个轴上找到最远的点。相同的点是否仍然设置了外部尺寸？",
+    "Trace the handoff to machine instructions": "将接通步骤跟踪到机器指令",
+    "Trace the leader to the selected opening": "将领导者追踪到所选的开场",
+    "Trace the loop for export": "跟踪输出循环",
+    "Trace the outer corners as the part turns": "零件转动时，先追踪外角",
+    "Trace the outside boundary alone": "仅追溯外部边界",
+    "Trace the selected path": "追踪所选路径",
+    "Trace the selected side of the contour": "追溯所选的轮廓侧面",
+    "Trace the span between attachment points": "追踪附件点之间的跨度",
+    "Trace the straight segments along the curve": "沿曲线追踪直线段",
+    "Trace the surface represented in the output": "跟踪输出中表示的表面",
+    "Trace the thread around the axis": "沿轴线追踪该螺纹",
+    "Trial sheet with separate rows": "包含独立行的试用表",
+    "Triangles approximate the curve": "三角形近似曲线",
+    "Try Equal on the two edges. Where will the back go?": "在两条边缘尝试平等。后面会去哪儿？",
+    "Try a change to the input. Check that the linked size follows before keeping the edit.": "尝试更改输入。在继续编辑之前，请检查链接大小是否随后进行。",
+    "Try a different input. Check whether the second length follows. What would happen if you replaced its formula with a number?": "尝试不同的输入。检查第二个长度是否随之而来。如果用一个数字替换其公式，会发生什么？",
+    "Try a plain length first. Add one operation at a time. Choose Try size after each change to find where it stops.": "先尝试一个普通长度。一次添加一个操作。每次调整后选择大小，以找到停止的位置。",
+    "Try both rolls at the same opening": "在同一个开口处尝试两种卷",
+    "Try half the hole tolerance. Which end gained room? Predict both before comparing. The part stays put.": "尝试一半的孔容。哪一端占据了空间？比较前预测两者。部分保持不变。",
+    "Try making the input 1 mm smaller. The linked length should grow 1 mm. Check whether the outside span changes by that much.": "尽量缩小输入1毫米。连接长度应可长1毫米。检查外部跨度是否会因此而改变。",
+    "Try the original size on a copy. Then change one input. Which rule would have to give way?": "试试复制版的原始尺寸。然后更改一个输入。哪条规则必须让位？",
+    "Try this if you get stuck": "遇到困难时试一试",
+    "Turn just A · Will it clear both guides?": "转一转即可 · 它会同时清除两个指南吗？",
+    "Twisted sides suggest mismatched corners. Compare section order and corresponding starts.": "扭曲的边路暗示着不匹配的角球。比较部分顺序和相应开始。",
+    "Two arms of a right angle share a pivot": "两个直角臂共用一个支点",
+    "Two axis steps · one straight span": "两轴台阶 · 一条直线",
+    "Two bosses · which loops are selected?": "两位凸台 · 选择哪个循环？",
+    "Two channels and their end limits": "两个通道及其最终限制",
+    "Two circular disks": "两个圆形圆盘",
+    "Two circular openings in one plate": "一个板里有两个圆形开口",
+    "Two closed loops at model size": "两个模型大小的闭环",
+    "Two distinct centers · inspect both depths": "两个不同的中心 · 检查两个深度",
+    "Two end levels above one baseline": "高于一个基准的两端水平",
+    "Two end poses and a post between them": "两端姿势，并附上一个立柱",
+    "Two endpoints and a document": "两个终点和一份文件",
+    "Two endpoints can look joined at low zoom. Check for coincidence and a closed region.": "两个端点在低变焦时可以显示为连接。检查是否存在巧合和封闭区域。",
+    "Two ends of the same solid": "同一实体的两端",
+    "Two equal disks about to receive bores": "两个等重的磁盘即将接收孔",
+    "Two equal profiles separated by a divider": "两个相等的配置文件，由分隔符分隔",
+    "Two faces above a common baseline": "双面高于一个共同的底线",
+    "Two files · two different bore sizes": "两个文件 · 两种不同的孔径",
+    "Two flags turn around their left holes": "两面旗帜在左侧孔转动",
+    "Two horizontal floors · one slope": "两层水平楼层 · 一个斜坡",
+    "Two instances of the same shape": "两个相同形状的实例",
+    "Two layouts share a round locator": "两个布局共用一个圆形定位器",
+    "Two marks at 46 · Can either slide?": "46号有两个标记 · 可以滑动吗？",
+    "Two nonparallel lines": "两条非平行线",
+    "Two offset positions and one centered axle": "两个偏移位置和一个中心轴",
+    "Two openings on a rectangular lid": "长方形盖子上的两个开口",
+    "Two opposite walls each take up space. Adding 1 mm to each wall costs 2 mm of inside width.": "两面对面的墙壁各自占用空间。每面墙加1毫米的内宽需要2毫米。",
+    "Two pads · Which offset changes to go up?": "两个垫子 · 哪些偏移变换要向上移动？",
+    "Two parent frames · one is a quarter turn away": "两个家长框架 · 一个是四分之一折开",
+    "Two parts at a joint": "两部分在关节处",
+    "Two plate outlines and a hole center": "两个斜角轮廓和一个孔中心",
+    "Two pockets can leave a stop between them": "两个型腔可以在它们之间留下一个停止",
+    "Two points in a coordinate frame": "坐标框中的两个点",
+    "Two points on a view": "视图中的两个点",
+    "Two profiles on a shared baseline": "共享基准的两个配置文件",
+    "Two samples on either side of the minimum": "最小方面的两个样本",
+    "Two sheets · two independent layouts": "两张单板 · 两种独立布局",
+    "Two spaces down, now two up.": "两个空间，现在两个向上。",
+    "Two square boundaries": "两个方框边界",
+    "Two tall narrow gates": "两扇高窄的门",
+    "Two tilted views have equal short spans": "两幅倾斜的视距具有相等的短跨度",
+    "Two top circles · inspect the section": "两个顶圈 · 检查部分",
+    "Two versions of a part": "零件的两个版本",
+    "Two vertical limits mark the allowed gap": "两个垂直限制标记允许的间隙",
+    "Underneath    ·    Maple ↓     Cedar ↑": "下 · 枫木 ↓ 雪松 ↑",
+    "Unsaved changes": "未保存的更改",
+    "Upright supports for a straight link": "直链接的直立支撑",
+    "Use Center Rectangle and locate the center with constraints. Check that opposite sides move equally after the edit.": "使用中心矩形，并设置带有约束的中心位置。检查编辑后对立面是否移动。",
+    "Views on a sheet": "一张纸上的视图",
+    "Want to keep the link? Close Help and press Esc. Edit the input instead. Predict what the linked edge will do.": "想保留链接吗？关闭帮助并按压 Esc。改用编辑输入。预测连接的边缘将做什么。",
+    "Watch what remains at the floor corners": "观察地板上的角落残留着什么",
+    "What additional operation would make a gap between the halves?": "哪些额外的操作能使两半之间产生间隙？",
+    "What changes if you rotate only the small end by a quarter turn?": "如果只将小端旋转一个四分之一转弯，会发生什么变化？",
+    "What changes when one of the crossing lines stops just short?": "当其中一条横线短距离时，会发生什么变化？",
+    "What could change even if the outline stays put?": "即使提纲保持不变，又有什么变化？",
+    "What else must you specify to make a bore at the point?": "在该点钻孔还要指定什么？",
+    "What happens to area when every length doubles?": "每段长度双倍时，区域会发生什么变化？",
+    "What happens to the slope if only one setback grows?": "如果只出现一次挫折，坡度会怎样？",
+    "What limits travel here? Check the width and the path separately.": "哪些限制了此处的行程？分别检查宽度和路径。",
+    "What operation would leave a recess the shape of the added foot instead?": "什么操作会使加脚的形状产生凹陷？",
+    "What should happen if the boundary moves after the coincident relation is made?": "如果在巧合关系结束后边界移动，该怎么办？",
+    "What should happen to both holes if you edit their shared diameter?": "如果两个孔都能修改其共径，该怎么办？",
+    "What should happen to the line when the circle grows?": "圆圈生长时，这条线应该怎样？",
+    "What will change in this arrangement?": "这种布置会带来什么变化？",
+    "What would keep the length fixed as well?": "什么能保持长度不变？",
+    "What would the other formula use if this number became a reference?": "如果这个数值成为参考，另一个公式会使用什么？",
+    "What would you need to add before this open curve bounded an area?": "在这个开路曲线边界一个区域之前，你需要添加什么？",
+    "What would you need to measure on the solid?": "你需要测量哪些关于实体的方法？",
+    "Wheel widths · only the draft always has space": "轮宽 · 只有草稿始终有空间",
+    "Where does the midpoint move if just one end shifts 6 mm?": "如果一端移动6毫米，中点会向何处移动？",
+    "Where should each end land when the centered length grows by 4 mm?": "当中心长度长4毫米时，每个终点应降落到哪里？",
+    "Where would you pick to select the entire body instead?": "选择选择整个实体的位置是哪里？",
+    "Where would you put the same stripe on the shorter stack?": "你会在较短的堆栈上放置相同的条纹在哪里？",
+    "Which construction fits a hexagon into a round opening of known radius?": "哪种结构适合将六边形设计成已知半径的圆形开口？",
+    "Which dimension did you mean to use?": "你打算使用哪个维度？",
+    "Which dimension would you change to make the bracket taller, and which would you hold steady?": "你会改变哪个维度，使支架更高，哪个会保持稳定？",
+    "Which direction did you expect to change?": "你期望哪个方向改变？",
+    "Which direction should the partner move when one point moves away from the axis?": "当一个点偏离轴线时，关联对象应该朝哪个方向移动？",
+    "Which extra dimension would locate it along the line?": "线下会定位哪个额外的维度？",
+    "Which feature does the frame control?": "帧控制功能是哪个？",
+    "Which is more likely to bind at a tight turn, a thin rod or a thick one?": "哪个更可能在紧弯、细杆或粗杆时结合？",
+    "Which length could you choose first?": "你首先可以选择哪个长度？",
+    "Which line would close the outline?": "哪条线会关闭这个轮廓？",
+    "Which measurement would hold the rails at a fixed separation?": "哪种测量方法能将轨道固定在固定的分隔线上？",
+    "Which method keeps a center reference useful when the width changes?": "当宽度发生变化时，哪种方法使中心引用保持有用？",
+    "Which pair of faces would tell you wall thickness after the bracket gets taller?": "支架变高后，哪对面会告诉你壁厚？",
+    "Which part of the expression can you check first?": "你可以先检查表达式的哪个部分？",
+    "Which points on the plane stay put as you turn it?": "转机时，平面上的哪些点会保持不变？",
+    "Which relation would also make the two ends meet?": "哪种关系也能使两端相聚？",
+    "Which relation would close the gap without changing direction?": "哪一方关系在不改变方向的情况下就能缩小差距？",
+    "Which relation would keep the middle fixed through another length edit?": "哪种关系通过另一次长度编辑来保持中间固定？",
+    "Which seam does the arrow touch?": "箭头碰到哪个缝？",
+    "Which shape would you choose for a straight lead-in instead of a rounded corner?": "选择哪个形状来换上直线引线，而不是圆角？",
+    "Which single dimension could replace a full lock while leaving the center movable?": "哪个单一尺寸可以替代全锁，同时使中心可移动？",
+    "Which tool would remove the middle span instead?": "哪个工具会移除中间跨度？",
+    "Which two rules might disagree?": "哪两条规则可能不同意？",
+    "Which view would go below Front?": "下方会选择哪个视图？",
+    "Which way does the midplane move if only one side moves 4 mm?": "如果只有一侧移动4毫米，中平面会朝哪个方向移动？",
+    "Which way keeps the centers level?": "哪一种方式能保持中心水平？",
+    "Why are these two lengths the same?": "为什么这两个长度相同？",
+    "Wide head and narrow stem meet at a step": "宽头和窄茎在台阶上相遇",
+    "Widen both fronts · Equal on the left": "两侧均偏宽 · 左侧相等",
+    "Widen the hole by 1 mm. Keep both centers and the outside fixed.": "将孔宽1毫米。保持中心和外部固定。",
+    "Wider heads · compare the fixed planes": "更宽的头部 · 比较固定平面",
+    "Wider hole    ·    Which length changes?": "更宽的孔 · 哪个长度会变化？",
+    "Wider or closer? Which trip changes?": "更宽还是更近？哪趟行程会改变？",
+    "Wider pin · Where is there still room?": "更宽的销 · 哪里还有空间？",
+    "Will equal radii keep the centers together when you drag one?": "拉动时，将中心保持相等吗？",
+    "Will hiding a plane change the distance of a sketch attached to it?": "隐藏平面会改变附带的草图距离吗？",
+    "With 4 mm diameter caps and 8 mm between centers, what is the overall length?": "带4毫米直径的气盖和8毫米的中心间，总长度是多少？",
+    "With a longer horizontal setback and the same vertical setback the bevel gets shallower. Swap which one grows and it gets steeper.": "随着横向挫折的延长以及相同的垂直挫折，斜面会变浅。换一个会生长，变得更陡。",
+    "With the center and direction held, each end moves 2 mm farther out. The endpoints land at (12,20) and (28,20).": "固定中心和方向后，两端各向外移动 2 毫米。端点落在 (12,20) 和 (28,20)。",
+    "Working document and file destination": "工作文档和文件访问",
+    "Workpiece inside a stock outline": "毛坯提纲内的工件",
+    "Would a larger radius leave enough flat area for the mounting face?": "更大的半径是否足以满足安装面的平坦空间？",
+    "Would a seventh line crossing the outline create another selectable region?": "第七行跨越轮廓会创建另一个可选择的区域吗？",
+    "Would a shorter diagonal still connect both walls?": "较短的对角线还能连接两面墙吗？",
+    "Would rotating around the opposite corner place the copy in the same spot?": "在相反的角落旋转会将副本放在同一个位置吗？",
+    "Would translating the bracket preserve the same handedness as reflecting it?": "平移支架是否保留了与反映它相同的手柄？",
+    "Wren    ·    Which step fits the left rim?": "歌词 · 哪个步骤适合左侧边缘？",
+    "XY · The pull sets the height": "XY · 拉力可设置高度",
+    "XY · Trace the foot from above": "XY · 从上方追踪脚部",
+    "XZ · Push back or lift the top?": "XZ · 向后推还是抬起顶部？",
+    "XZ · Raise the front. Keep the depth.": "XZ · 抬起前置。保持深度。",
+    "Yes. With the same radius, a half turn is twice as long as a quarter turn.": "是的。半径相同，半转弯的长度是四分之一转弯的两倍。",
+    "Your picks   ·   Parallel planes and actual faces": "你的选择 · 平行平面和实际面",
+    "Your two picks   ·   Why History is unavailable": "你的两个选择 · 为何历史无法使用",
+    "Your view   ·   Three 10 mm lines projected flat": "视图 · 三条10毫米线投影平整",
+    "Zoom in and compare the same curve": "放大并比较相同的曲线",
+    "lost my sketch": "草图不见了",
+    "Ø6.5 mm reaches the 1.5 mm wall limit": "Ø6.5毫米达到1.5毫米的壁限值",
+    "−10 + 1 gives −9 mm": "−10 + 1 个输出 −9 毫米",
+    "Original example · use the new details below": "原示例图 · 请用下方的新条件"
+  },
+  "guides": {
+    "first_block": {
+      "title": "创建第一个长方体",
+      "questions": [
+        "第一张草图",
+        "画矩形",
+        "选择草图平面",
+        "做一个长方体",
+        "增高零件",
+        "修改拉伸距离",
+        "XY XZ YZ"
+      ],
+      "goal": "给书垫高 8 毫米，底面要盖住 30 × 20 毫米的标记。哪两个尺寸该画在地面上？",
+      "steps": [
+        "用 + 新建以毫米为单位的标签页。选创建草图 → XY · 顶视。想象在地上铺一张纸。哪个尺寸可以留到下一步？",
+        "在绘图中选矩形。单击原点，向右上方移动。宽度输入 30，按 Tab，高度输入 20。单击对角点，完成草图。",
+        "拉伸 → 选择内部区域 → 创建实体。距离设为 8 毫米，确定。测量同一角点处的三条边。检查是否有一个实体和两个步骤。"
+      ],
+      "fix": "面板挡住了图形？把面板移到左边，向下滚动找到距离。轮廓没亮？取消操作，在草图中检查四条边是否首尾相接。",
+      "change": "另一人用 XZ 平面画正面，向后拉伸出相同的块。要把高度改为 16 毫米，底面不变，该改哪一步？",
+      "answer": "在 XZ 草图里把高度从 8 改为 16，拉伸距离仍为 20 毫米。在 XY 上拉伸决定高度，在 YZ 上拉伸决定长度。核对三个尺寸。"
+    },
+    "sketch_dimension_role": {
+      "title": "驱动尺寸和参考尺寸",
+      "questions": [
+        "双方都会成长",
+        "让这个变得更宽",
+        "保持相同的深度",
+        "只改变宽度",
+        "边路为什么移动了",
+        "方形盖子",
+        "关联的侧面",
+        "独立尺寸",
+        "试试复制品上的宽度",
+        "变化草图维度"
+      ],
+      "goal": "为什么我无法更改一个数字？驾驶维度会设定尺寸。参考维度读取结果。等量可以连接两个边缘。",
+      "steps": [
+        "选择文件 → 重复当前。在新选项卡中，右键单击“设计历史”中的草图 → 编辑草图。在 Sketch Palette 中显示维度。",
+        "点击一个数字。然后选择......来读一读它的规则。如果一个公式使用此尺寸，Follow 会带你加入到该公式。哪个边缘会亮起？",
+        "输入行车长度。尝试大小预览。Esc 取消。按入尾草图保存。测量两个跨度。与原始标签页比较。撤销以恢复它。"
+      ],
+      "fix": "参考文献读取结果。如果d2使用d1，请保持D1驱动。填写或取消输入以按照直接链接进行。让参考删除一个公式。让驾驶从测得的尺寸开始。",
+      "change": "两个方格有25毫米的两侧。一个使用平等。另一个有两个独立的驾驶长度。将每个战线设置为27。哪个位置适合26毫米深的架子空间？",
+      "answer": "只有独立的侧面才合适。25毫米时，它会留下1毫米。等量使另一侧达到27毫米，距离1毫米太远。想要使用方形盖子的规则是什么？"
+    },
+    "sketch_two_circles": {
+      "title": "测试盖板上的两个孔",
+      "questions": [
+        "两个圆圈",
+        "草图中的两个孔",
+        "盖子仍然卡住",
+        "把孔做得更大",
+        "间距没有改变",
+        "两枚销预览",
+        "里面发生了什么"
+      ],
+      "goal": "盖子在孔发生变化时可以保持相同大小。销会一起进入吗？在重建之前，比较圆形尺寸和中心间距。",
+      "steps": [
+        "在设计历史中编辑含两个圆的草图。在 LidA 的副本上选择盖板布局，选一个直径，将 6.3 改为 6.5。",
+        "选择“尝试大小”。读取两个直径，先编辑一个。这些中心在此盖子上保持24.4毫米的距离。检查一个6毫米销两侧间隙的情况。",
+        "埃斯克保留了旧的圆圈。要检查一个正品，请按入尾草图。用一张面通过孔边测量两个尺寸 → 两根销 → 检查对。使用检查检查以检查实际位置。"
+      ],
+      "fix": "只有两个直径或半径为直径的完整圆圈才能显示此读数。一个槽有终点，也有直边。在检查中测试其方向。仅凭草图无法确认开场。",
+      "change": "直径6毫米的销相隔24毫米。一个开口时间保持6.3。另一个增长到6.5。两人可以一起移动，每面保持0.04毫米的距离吗？如果它能长到6.7怎么办？",
+      "answer": "6.5时，两个径向值可增加0.4毫米。间距误差使用全部。6.7时，在两个紧点位置移动两对时可保持0.05毫米的距离。固定的销会改变问题。"
+    },
+    "sketch_try_size": {
+      "title": "先试尺寸再改草图",
+      "questions": [
+        "尝试尺寸",
+        "预览草图维度",
+        "如果我调整尺寸会怎样",
+        "草图宽度和深度",
+        "预览不更改我的草图",
+        "相同形状的不同规则",
+        "切断链接",
+        "公式循环返回",
+        "测试一个约束",
+        "丢了我的公式",
+        "对方为何缩小了",
+        "哪个尺寸发生了变化",
+        "门会关上吗"
+      ],
+      "goal": "扩大锋线也会向后移动吗？将已解决的草图副本与您现在的形状进行比较。",
+      "steps": [
+        "在设计历史中编辑一个草图。打开 Sketch Palette 中的维度。单击一个驾驶号码。输入前，先指向一个你期望保持放置的边缘。",
+        "输入长度并选择“尝试大小”。打开？旁边。将两个跨度与您期望的尺码进行比较。即使尺寸保持不变，Enter 会替换一个公式吗？",
+        "按 Esc 以保留原作。要继续编辑，请按 Enter，完成 Sketch 并测量已重建的部分。成功的草图仍可能打破后来的剧情。"
+      ],
+      "fix": "参考值遵循形状。选择一个驾驶号码。如果一个公式循环回流，或者你打算保留一个链接，请按Esc。先编辑驾驶输入。一个点缀的插页显示了路径。编辑完成后检查其最宽点。",
+      "change": "一个25毫米的方形架子前面有31毫米的正面。门的深度为26毫米。如果双方都平等，它会关闭吗？如果侧边在50后减去前部，该怎么办？",
+      "answer": "等量深度达到31毫米。该配方使其达到19毫米。门可以关闭超过19个，但一个22毫米的书面悬垂着。如果侧面保持其25毫米的尺寸会怎样？"
+    },
+    "sketch_formula": {
+      "title": "追踪尺寸公式",
+      "questions": [
+        "尺寸公式",
+        "关联尺寸",
+        "公式丢失",
+        "层板变浅",
+        "50 - d1",
+        "d1 d2"
+      ],
+      "goal": "层板变宽为什么会变浅？即使没有等长约束，一个尺寸也能由另一个决定。",
+      "steps": [
+        "打开 Sample4.limo。两边初始均为 25 毫米。在历史记录中右击 Box stock，选择编辑草图。",
+        "单击侧边，读数是 50 − d1。输入 25。即使数值相同，按回车也会覆盖公式。按 Esc 保留公式。",
+        "把前边 d1 设为 31，核对 d2 的计算结果。按回车并完成草图。实际量得的实体是 31 × 19 × 10 毫米吗？"
+      ],
+      "fix": "侧边仍为 25？撤销替换，或在副本中输入 50 - d1。前边为 29 毫米时，侧边应为 21 毫米。不同草图中的变量名可能不同。",
+      "change": "示例 3 的侧边直接用 d1。把两块板的前边都改为 29 毫米。门在 26 毫米处，哪块能关上门又能托住整本深 22 毫米的书？",
+      "answer": "都不行。示例 3 深 29 毫米，示例 4 只有 21 毫米。试试侧边独立设为 25 毫米的示例 1。方盖又该选哪条规则？"
+    },
+    "section_pair": {
+      "title": "在剖视图中检查间隙",
+      "questions": [
+        "截距间隙",
+        "部分重叠",
+        "比较部分行",
+        "两个实体重叠",
+        "他们触摸到哪里",
+        "门关上了吗",
+        "门碰到架子了吗",
+        "一个实体跨度",
+        "部分结束",
+        "哪一部分会突出",
+        "重叠从哪里开始",
+        "这里只有一个实体",
+        "探针漏掉了一部分",
+        "检查零件之间的间隙",
+        "编辑后重新检查",
+        "重复一个部分",
+        "哪个维度能弥补差距",
+        "整对",
+        "共享卷",
+        "部分看起来清晰",
+        "整个部分是否合适"
+      ],
+      "goal": "两部分共享空间吗？单条材料可以隐藏重叠。阅读同一比例的两块条。",
+      "steps": [
+        "开放式CupboardB.limo。开放检查 → 部分分析。在《实体》中选择全部，然后完成。将 YZ 和 Offset X 设置为 10 毫米。",
+        "将探针 Z 设为 5 毫米，选择比较 → 端点。搁板止于 Y 27，门始于 26。试着检查整对零件。为什么用 mm³？",
+        "返回到尾声 → 长条上的历史 → 需求 → Box stock。将深度编辑到25毫米。完成草图。打开部分分析 → 重新检查。"
+      ],
+      "fix": "一家酒吧？试试中Z。发生意外碰撞时，请尝试靠近接触的建议线。还清楚吗？改变高度。没有重新检查？通过《结局》→历史编辑。",
+      "change": "试试EndTab.limo。在 X 10 和 Z 5 处，您会看到一个空隙。使用整对之前，旁边会切开以检查门是否关闭？",
+      "answer": "在X 21时，嘴唇进入门内1毫米。全对共存48毫米。它检查了放置的实体。各部门使用其原有的职位。分别检查一下秋千。"
+    },
+    "section_relief": {
+      "title": "移动零件还是切出凹槽？",
+      "questions": [
+        "差距想法",
+        "清仓思路",
+        "腾出空间",
+        "缩短一个休整时间",
+        "门栏",
+        "移动或切割",
+        "允许为标签页留出空间",
+        "避免碰撞",
+        "保持外部尺寸",
+        "留下空白",
+        "救济削减"
+      ],
+      "goal": "保持嘴唇，留1毫米空间，并安装一个32毫米的表壳。你会尝试哪种解决方案？两幅画都映照在X21的唇面上。",
+      "steps": [
+        "打开 EndTab.limo。在剖面分析中选两个实体，设为 YZ、X 21、探针 Z 5 毫米。选择比较 → 端点。凸缘达到 Y 29。",
+        "在照看门的历史 → 需求 → 关门。编辑 28 至 30 毫米。完成。使用部分分析 → 重新检查 → 全对。",
+        "4毫米门现在在34点结束。从未受阻的“结束”选项卡重新开始。怎么能让32岁的面保持清醒？"
+      ],
+      "fix": "丢失了部分？再次选择两个实体，然后重复这条线。检查原门从28点开始，然后再尝试其他解决方法。",
+      "change": "从XY中尝试在X 17–25和Y 27–30毫米的矩形上进行。挤出机将9毫米高至门内。你应该在哪里检查一堵薄墙？",
+      "answer": "门的唇边现在从30条一直延伸到32条。使用全对确认1毫米清晰。一堵2毫米的墙面可能太薄了。如果禁止削减开支，请要求更详细的情况。"
+    },
+    "measure_step": {
+      "title": "应该改哪个孔？",
+      "questions": [],
+      "goal": "错误的孔变了吗？追溯测量的孔边以设计历史。两个孔的大小相同。只把左边的一个放宽。",
+      "steps": [
+        "打开 Robin.limo。选择俯视图，然后测量。设置选择边缘。左侧边缘检查直径为6.8毫米，中心X为16毫米。",
+        "选择历史。孔边匹配比较大小和轴。跟随二手，然后返回。霍尔2在孔1之后使用实体。它们的尺寸需要一起改变吗？",
+        "将量度回到你的选择中。或选择在 Hole1 上进行编辑，设置为 8 毫米并进行操作。检查两个孔的两端。右方应保持6.8毫米。"
+      ],
+      "fix": "错误的孔？撤销并检查两个尺寸。最后一个实体只是起点。遵循需求。草图或几根剪裁可以制作出相似的边缘。",
+      "change": "雷恩看起来是一样的。它的开放权排在第一位。你会改变哪一步？全区域检查会发现错误吗？",
+      "answer": "雷恩需要霍尔2号。扩大任何一个孔位会清除同一区域。检查8毫米开口的中心。它位于X 16毫米处。"
+    },
+    "measure_border": {
+      "title": "测量板的边距",
+      "questions": [],
+      "goal": "周边是否包含这个孔？决定订购多少。",
+      "steps": [
+        "在“选择”到几何中的测量集。点击带圆形孔的平板顶部，远离孔边。追踪条带将走向何方。",
+        "比较外缘和内缘。将每个值都悬停。环长数均算两个。区域用于遮盖面。倾斜60度并重新检查。",
+        "角线为60×40毫米，开口为6毫米。其外部运行200毫米。需要孔周围额外的18.85毫米吗？返回恢复视图。"
+      ],
+      "fix": "只有一个直径？清理并挑出平整的面。分割需要完整的圆环内循环。对于槽或切口，请查看路线上的每个边缘。",
+      "change": "保持板。将圆形开口范围从6毫米扩大到8毫米。如果你把每一条线都排好，订单会改变吗？如果只有外面有一条带子呢？",
+      "answer": "所有边缘现在大约需要225.13毫米，高于218.85。外层仍然需要200毫米。分别检查重叠和浪费情况。"
+    },
+    "measure_view": {
+      "title": "测量看起来像椭圆的圆",
+      "questions": [],
+      "goal": "孔缩小了吗？直视一个孔边，然后倾斜窗口并检查。",
+      "steps": [
+        "在“选择边缘”的测量集中。选择一个圆形孔边。位于其最宽的部分。倾斜视野时，直径会发生什么？",
+        "选择面。找出直径。选择倾斜60°。现在哪个方向看起来更短？再次阅读同一行。",
+        "选择返回。只有摄像机动了。一个圆圈可以从侧面看向椭圆形。检查第二个开口后，再承诺一条清晰的路径。"
+      ],
+      "fix": "没有视图按钮？选择使用全孔边以获取临界点。明确第二个选择。弧形或弧形墙是不同的。如果面板覆盖边缘，请将其移动。",
+      "change": "孔边长焦色为8毫米。第二张照片看起来同样狭窄。其边缘长6毫米。仅凭观点的改变就能解释这两种解读吗？",
+      "answer": "不。比较相同的单位和精度。图片看起来可能相似，但圆圈相差2毫米。检查你测量的孔边和修改。"
+    },
+    "measure_strip": {
+      "title": "测量孔到边的距离",
+      "questions": [
+        "距离边缘有多远",
+        "那个孔离侧面有多近",
+        "边缘与边缘之间的空间"
+      ],
+      "goal": "铁路需要多少材料？将圆上的一个点与整个孔边进行比较。最近的边缘可能偏错了。",
+      "steps": [
+        "使用平板上的俯视图。哪一侧需要空间？在“测量”中选择“选择 → 边缘”。选择孔孔边。直径确认你有一个圆形。",
+        "在同一张面上选择铁轨边缘。阅读我的距离。预测从中心选择时，线将从何处开始。使用整个孔边开关返回。",
+        "清晰，与下一侧重复。适用于8毫米孔，其中心底部为8毫米，右侧为6毫米，哪一侧为4毫米？"
+      ],
+      "fix": "顶点还是中心？在几何学中，使用全孔边可替代该点，并保留另一个选择。区域意味着一张面。在重新选择之前，请先清清并选择Edges。",
+      "change": "底部为4毫米，右侧为2毫米。现在轨道轨道需要右侧4毫米。保持孔体尺寸。你能在不失去底层空间的情况下修复它吗？",
+      "answer": "将中心向左移动2毫米，与底部平行。两条带现在都是4毫米。接受变更前，请检查其他部分和交配部分。"
+    },
+    "measure_post": {
+      "title": "立柱能对准吗？",
+      "questions": [
+        "发布 xy",
+        "固定文章",
+        "偏移销",
+        "孔移动了",
+        "孔不会排起长",
+        "别错过",
+        "检查对齐",
+        "别插头",
+        "靠近侧面"
+      ],
+      "goal": "板清空了。它还能在固定的6毫米柱子上掉落吗？比较同一模型坐标的孔和立柱。",
+      "steps": [
+        "打开 ShiftedPlate.limo。选择顶部 → 测量。选择内孔边，选择销缝隙。",
+        "输入6个针径。将两个±字段保持在零。检查空白。0.30毫米够吗？选择 Post XY。输入 X 15 和 Y 10。",
+        "检查一下 XY。短距离2.60毫米。选择历史 → 需求 → 孔1 → 编辑。尝试使用 U 2.75，V 0。点击尝试重建。将原装实品与试实片进行比较。"
+      ],
+      "fix": "没有发布 XY 吗？检查与模型Z平行的一个内孔边上的间隙。审判停止了？隐藏审判。将面读零。尝试使用较小的U或取消编辑。",
+      "change": "找到粉色立柱，检查边缘和挡块间隙并取消。打开 NotchedPlate.limo。立柱位于 X 15.10、Y 10.12 时能避开边缘吗？",
+      "answer": "偏移边距为0.15毫米，停放时为0.75毫米。在Notche，0.1562毫米的对角线偏移距离约为0.0062毫米。分别检查深度。"
+    },
+    "measure_gap_rule": {
+      "title": "检查间隙上下限",
+      "questions": [
+        "间隙上下限",
+        "尺寸公差",
+        "销太大",
+        "孔该多大"
+      ],
+      "goal": "零件能互换吗？检查孔径与销径之差的最小值和最大值。",
+      "steps": [
+        "在测量中选取 6.30 毫米孔的内缘。选择销间隙。销径填 6，两个 ± 栏都填 0.10。",
+        "选择检查间隙 → 间隙规则。下限填 0.20，上限填 0.40，含两个端点。比较可见实际范围为 0.10 到 0.50 毫米。",
+        "试用 6.10 毫米的销。现在上限符合要求。选择调整孔径。先预测 Ø6.40 时的两个极值，再试算。"
+      ],
+      "fix": "核对两个限值和两个公差。在历史记录中选择编辑，沿用测量建议值或自行输入。先试重建，确定后才保留。",
+      "change": "孔径 Ø6.40 时极值又成为 0.10 和 0.50。返回销间隙，把两项 ± 都改为 0.05。孔径 Ø6.30 时，6 和 6.10 毫米的销哪种始终合格？",
+      "answer": "只有 6 毫米的销符合要求，直径间隙为 0.20 到 0.40 毫米。较大的销为 0.10 到 0.30 毫米。形状和深度另查。打印件仍需在监督下试装。"
+    },
+    "measure_tilt": {
+      "title": "能先倾斜再穿过吗？",
+      "questions": [
+        "沿 X 倾斜",
+        "以一个角度滑动",
+        "对角线契合",
+        "进入前请立即转",
+        "门角",
+        "半度",
+        "六种失败方式",
+        "最佳1°级步骤",
+        "滚动一个细小的部分"
+      ],
+      "goal": "8 × 1 毫米的端部太宽，无法打开 7 × × 6 毫米。你能在自由空间中转动它，并在它穿过时保持一个角度吗？",
+      "steps": [
+        "在“OtherEnd”的副本中，编辑Extrude1至1毫米。在浏览器中选择 Body1。测量 → 门。沿 X 与 Y 一起行程。检查宽7毫米，高6毫米。",
+        "选择六种方式 → 沿 X 倾斜。每跨度为45°，约为6.36毫米。圆环在镜框外标记角落。你应该用哪种方式尖端？",
+        "试试 -5°。选择最佳1°级步骤。在39°时，这两个差距都是积极的。每个都是两面的总数。滑动时保持角度固定。"
+      ],
+      "fix": "错误的结局？回到六点 → 回到大门。选择 X 与 Y 对面，然后重新检查。开启时要移动转弯，请在开口处转动。请单独检查您的方法。",
+      "change": "试试宽 7.05 毫米、高 5.58 毫米。最佳整数角度仍不够。试试 36° 与 37° 之间的半度位置呢？",
+      "answer": "情况在36°时太宽了。37°时太高了。在36.5°时，其宽度约为0.024毫米，垂直清除0.018毫米。真正的打印件仍然可能被捕捉到。"
+    },
+    "measure_inside": {
+      "title": "能在开口内旋转吗？",
+      "questions": [
+        "进入内部",
+        "位置旋转",
+        "角落被抓",
+        "盒状对角线",
+        "最宽角",
+        "门隙间隙",
+        "会卡住吗"
+      ],
+      "goal": "一个矩形表壳以两个姿势笔直滑动。它们之间的每个角度都清清了开口吗？",
+      "steps": [
+        "打开 FitCoupon.limo。在浏览器中选择 Body1。选择“测量”→“门”。沿着X行程。输入21毫米以达到宽度和高度。选择检查。",
+        "选择内部转弯。比较0°、45°和90°。三个都放个空吗？选择最宽。指环标记触碰或穿过镜框的角。",
+        "约21.8°，该箱体直径需要21.54毫米。塔勒特在不同角度找到相同的跨度。返回尺寸。输入前滚动90°测试。"
+      ],
+      "fix": "不要往里面转？选择一个身材，并检查两个正向尺寸。一个圆圆的部分可以清除的盒子会失效。在排除零件之前，先检查具体角。",
+      "change": "尝试一个宽22毫米、高21毫米的门。最宽的间隙。整整一个季度会变行吗？如果高度也变化到22怎么办？",
+      "answer": "顶部和底部仍然会捕捉到。双方必须超越对角线才能离开房间。22 × 22 时，总共空置约 0.46 毫米。另请检查该方法。"
+    },
+    "measure_gate": {
+      "title": "实体能穿过开口吗？",
+      "questions": [
+        "穿过开口",
+        "矩形通道",
+        "旋转零件",
+        "六种方向"
+      ],
+      "goal": "零件能沿直线穿过矩形开口吗？先试试进入前转四分之一圈。",
+      "steps": [
+        "选测量 → 拾取 → 实体。选一个实体，检查通道。沿全局 X 轴推进时，Y 为宽，Z 为高。",
+        "取 X、Y、Z 尺寸分别为 30 × 20 × 8 毫米的长方体。开口宽填 9，高填 21。预测哪一边会卡住，再检查。",
+        "查看六种朝向。沿 X 推进，Z 横放，Y 朝上。两个方向各余 1 毫米。这里假设进入前已经转好，内部转动须另查。"
+      ],
+      "fix": "清除选择后只选一个实体。以毫米输入正数。选一行查看两个间隙。倾斜检查可试算入孔前固定的倾角。",
+      "change": "保持零件和开口不变，改沿 Y 推进。两种转向有一种能通过吗？尺寸刚好相等又怎样？",
+      "answer": "都不能。30 毫米既超过 9 也超过 21。尺寸相等时没有余量。应考虑尺寸波动，实物另行试验。"
+    },
+    "measure_bore_move": {
+      "title": "移动凸轮孔并保留升程",
+      "questions": [
+        "空无",
+        "改变崛起",
+        "偏移凸轮",
+        "较厚凸轮壁",
+        "轴偏向中心",
+        "关注者指南",
+        "凸轮高度",
+        "不断冲击边缘"
+      ],
+      "goal": "能否在平地上保持2.5毫米的专注，同时将鸟至少抬高2.4毫米？尝试移动车轴。",
+      "steps": [
+        "打开 OffsetCam.limo。在顶部视图中，平环上使用“测量”。选择凸轮升程力 → 脚部。输入宽度2.5毫米，留下Shift空白并选择检查。",
+        "选择孔。尝试1毫米的偏移和比较。墙体长长到2毫米。顶部停留在平地上，但宽卡仅长2毫米。",
+        "试试1.2毫米。升幅达到2.4毫米，平底表面备用0.05毫米。历史寻找原始的孔。比较仅保留部分。"
+      ],
+      "fix": "偏移是中心之间的距离。孔在3毫米处与外部相对。尝试一个较小的距离。历史中没有独特的孔边匹配，请按照需求进行操作并查看草图。",
+      "change": "保持1.2毫米，将导体移动得当0.1毫米。顶部是否停留在公寓内？更大的孔会恢复边缘吗？",
+      "answer": "顶部通过左侧方向0.05毫米。较大的孔需要承筑墙体，使路径保持不变。尝试更宽的脚或中心。重新检查真实指南游戏。"
+    },
+    "measure_foot": {
+      "title": "凸轮会顶到角上吗？",
+      "questions": [
+        "凸轮关注者",
+        "足部宽度",
+        "错过顶部",
+        "窄卡",
+        "角线接触",
+        "平移",
+        "跟踪者换乘"
+      ],
+      "goal": "凸轮升程采用宽高卡。尝试一条只能上下移动的窄脚。高层会一直待在它下面吗？",
+      "steps": [
+        "打开 OffsetCam.limo。在顶部视图中选择“测量”并选择平环。试试凸轮升程→脚。宽度设置为3毫米，右移至2毫米。选择检查。",
+        "从低点开始。移动两次，+45°。顶部位于脚底。选择最远的。脚还在碰圆盘吗？什么时候？",
+        "上半球270°，高出1.75毫米。其转角位于轴上方约5.74毫米处，与圆盘相撞。使用“返回”可比较宽卡的尺寸为6毫米。"
+      ],
+      "fix": "使用带有透孔的普通磁盘。选择一个平端。使用正宽。左移位以负值表示。如果没有支持，请尝试“中心”和“检查”。",
+      "change": "保持相同的圆盘和3毫米的脚。试试中心并检查一下。两端都有空间吗？如果脚宽只有2.5毫米怎么办？",
+      "answer": "顶部每条路径行程1.25毫米。一个中心3毫米的脚在每个高度都留下0.25毫米的距离。在2.5毫米处到达边缘。检查指南播放和摩擦分开。"
+    },
+    "measure_lift": {
+      "title": "检查凸轮升程",
+      "questions": [],
+      "goal": "圆形圆盘在离中心轴上转动时，平板卡会上涨到什么程度？无需编辑零件即可测试凸轮。",
+      "steps": [
+        "选择一个带透孔的普通圆盘的平端。开放式测量 → 凸轮升程。想象一下，一张宽大且水平的卡片在转弯处一直放在边缘。",
+        "在Low时，注意车轴上方的卡片高度。预测上涨。使用 +45° 来转动磁盘。看点和卡片。卡片什么时候开始掉落？",
+        "将高与低进行比较。对于6毫米半径和1.25毫米偏移，7.25减去4.75可提升2.5毫米。选择检查升降，然后返回边缘宽度。"
+      ],
+      "fix": "清清点。选择平边环，远离边缘。盲袋、多余的面或第二个孔可以排除这种简单的模型。请单独查看联系。",
+      "change": "尝试使用同一磁盘，只需0.75毫米的偏移。卡片会至少上升2毫米吗？如果轴心是中心的，会发生什么？",
+      "answer": "不。中心从轴下方的0.75毫米上升到0.75毫米。这能给出1.5毫米。中心轮盘转动时不会上升，即使其半径是双倍的。"
+    },
+    "measure_wall": {
+      "title": "测量边缘宽度",
+      "questions": [],
+      "goal": "偏心孔周围残留了多少材料？在打开孔之前，先在一张平面上找到最薄的墙。",
+      "steps": [
+        "选择普通圆形轮盘的扁平端。开放措施。悬停在Min rim和Max rim上，以追踪每条条带。波纹偏移显示了中心距离有多远。",
+        "两个圆盘直径均为12毫米，孔径为6毫米。只有正确的孔位才能移动，约1.25毫米。7毫米孔会在每个面周围留下至少1.5毫米的尺寸吗？",
+        "将半径减去偏移。中心盘保持2.5毫米。另一只在其薄侧仅保持1.25毫米。在副本上编辑 Hole1 并重新选择。"
+      ],
+      "fix": "清清点。只需在两个完整圆圈之间选择平环即可。一篇立柱或第二次开场在这里行不通。另检查其他深度和强度。",
+      "change": "保持12毫米的圆盘和1.25毫米的偏移。最大的孔会留下至少1.5毫米的材料？",
+      "answer": "孔径 6.5 毫米时恰好剩 1.5 毫米。孔越大，余量越小。要保留 7 毫米孔，将孔心向圆盘中心移近 0.25 毫米。"
+    },
+    "measure_depth": {
+      "title": "检查插入深度",
+      "questions": [],
+      "goal": "销会一直通过吗？找一个盲孔，查看尖端能走多远，看看有多少根。",
+      "steps": [
+        "测量一个直孔的内侧边缘。销间隙进入销直径。选择检查间隙 → 缺口规则 → 深度。",
+        "输入提示从开口处开的距离。预测它停止的位置。尝试显示一个轴向部分。底线就是目标。",
+        "插入 9 毫米会在 8.0001 毫米深的底面受阻。重置后试 8 毫米。图中看似接触，数值却显示仍剩 0.0001 毫米。"
+      ],
+      "fix": "在孔边内选择一个。输入正插入。尝试后，选择“历史”作为实体最后一步。遵循需求。深度会回到你的结果。",
+      "change": "移开地面。两条导轨长度为8毫米和7.25毫米。尖端可行程9毫米。哪一个在外侧留下1毫米的距离？",
+      "answer": "8毫米指南。另一片叶子为1.75毫米。分别检查出口外的空间。草图显示了轴向距离，并夸大了侧面间隙。"
+    },
+    "measure_swaps": {
+      "title": "互换销和导向件",
+      "questions": [
+        "为什么我的销会卡住",
+        "哪个部分是干扰",
+        "我应该把孔做得更大吗",
+        "下次应该试试哪一对"
+      ],
+      "goal": "为什么销棒？在将孔子变大之前，先在“测量”中测试一条规则。实践运用已成成的结果。",
+      "steps": [
+        "将一个直孔的内缘穿过。在销间隙中，以毫米为单位输入销直径。检查空白。选择互换。",
+        "A 在导向件 1 中卡住。试用规则 → 两根销都在导向件 1 中。这条规则预测 A 能通过 2。点选 A 配 2，错在哪里？",
+        "又一次被抓住了。更改规则 → 在两个导向件中均输入 A。同时尝试B。它经过了两次。在多个高度查看A。销间隙会回溯。"
+      ],
+      "fix": "没有互换？检查边缘处的缝隙。变更规则保留了方格。尝试测量圆直径的尺寸。清理一个盒子以恢复起始尺寸。",
+      "change": "使用下一个案例。再次尝试同样的销规则。哪种单一互换方式可能会改变你的想法？",
+      "answer": "一张2张纸牌。B 以 1 次击球两次捕获都遵循导向件1。在修改图纸之前，请检查其入口、形状和对齐。"
+    },
+    "measure_sizes": {
+      "title": "仅凭尺寸能解释卡住的原因吗？",
+      "questions": [
+        "销是否满足公差",
+        "如果这个孔太小怎么办",
+        "尺寸可以解释是哪根针",
+        "尝试不同的直径"
+      ],
+      "goal": "尝试使用尺寸进行交换。将圆针和导线与练习结果和直径限制进行比较。图纸保持不变。",
+      "steps": [
+        "通过孔边测量6.30毫米。在销间隙中，用两个±框零下均可尝试6毫米。检查空隙 → 互换 → 尝试规则 → 尝试尺寸。",
+        "空白使用起始尺寸。一针A夹入1。如果A更大，哪些差距会改变？输入 6.40 以获取 A。留下B，且两个导向件都为空白。",
+        "两个间隙都会变成0.10毫米。两个B间隙均保持+0.30。测试尺寸并打开对。在情况1中他们同意，但A超出了其上限。"
+      ],
+      "fix": "为起始直径清除一个盒子。使用正毫米值。这里的通行证需要一个正面的总差距。真正的契合度也取决于形状和对齐。",
+      "change": "情形 4 中，只有 A 配 1 和 B 配 2 会卡住。仅凭圆的直径不同，能解释这两次卡住吗？",
+      "answer": "导数1通过B并停止A，因此A必须更宽。导向件2说相反。规则中选择“尝试椭圆形”。如果你只转弯怎么办？"
+    },
+    "measure_ovals": {
+      "title": "为什么转动后销就能插入？",
+      "questions": [
+        "试试椭圆形",
+        "彻底",
+        "椭圆形销",
+        "变形孔",
+        "转动时用针杆",
+        "对角线契合",
+        "转弯围栏",
+        "45度的椭圆形",
+        "宽度和高度契合度",
+        "两个相反的捕获",
+        "交叉捕获",
+        "扁平版画",
+        "打印方向"
+      ],
+      "goal": "测试两种相反捕获的可能解释。从测得的孔和销尺寸开始。尝试以不同角度呈现的直视椭圆形。",
+      "steps": [
+        "测量 FitCoupon 的内缘。在双边距中，两个公差均可达到6毫米和零。检查空隙 → 互换 → 尝试规则 → 尝试椭圆。",
+        "从每个部分的一个轴上移除0.4毫米。将A与导向件1进行比较。销为6 × 5.6 毫米。开场时间为5.9 × 6.3。哪个方向会接球？",
+        "选择“检查四”。1和B的捕获次数在2中捕获。其他两对都清晰可辨。选一对来读两个空隙。负数意味着销会伸出来。"
+      ],
+      "fix": "开始一个宽。尝试0.50毫米 → 转45度 → 检查四。转弯围栏将宽度对比，向上和倾斜。在导向件1中，前两次检查都漏掉了一条被斜面显示的陷阱。解除45°A，并清除圆形部件的损耗。",
+      "change": "转一个90度。向导和销B保持静止。哪个捕捉动作？如果使用0.30毫米而不是0.40毫米该怎么办？",
+      "answer": "0.40毫米的A级现在已清除1毫米，并在2毫米处接球。B在2中仍然会捕捉到。在0.30毫米处，这些捕获量会与它们产生接触。与成年人一起查看真实打印件。"
+    },
+    "measure_trials": {
+      "title": "记录打印件试配结果",
+      "questions": [
+        "我在哪里保存合适的测试",
+        "记录哪些打印件符合",
+        "比较打印机设置",
+        "记录一个失败的拟合"
+      ],
+      "goal": "保持本地记录有监督的销贴合测试。单靠一个标称的CAD缺口无法说明一纸打印液是如何滑行的。",
+      "steps": [
+        "在测量中选择一个透坑。销间隙 → 检查间隙 → 交换 → 实际零件。使用两个标识的销和两个相同设计的导线。",
+        "输入打印机、材料、设置和方向。确认冷却部件及成人监护。在我的试验中，点击一副用于通票、抓取或空白的片段。",
+        "停止抵抗。将未经试穿的对置白。在应用程序设置文件夹中，将本地保存为在“拟合”中创建新的文本文件。"
+      ],
+      "fix": "我的试炼很暗淡？填写全部四个字段并检查监管。更改设置、编辑尺寸或离开 Measure 前请保存。",
+      "change": "一张2张纸牌。你在2中没有B的结果。你也可以为那对人输入通行证吗？",
+      "answer": "将B放在2个空白处。B号上的一条小山脊可能很重要。只记录你观察到的内容。新的取向需要一个独立的记录。"
+    },
+    "measure_target": {
+      "title": "检查目标圆弧行程",
+      "questions": [
+        "两项工作",
+        "检查行程",
+        "一个转弯",
+        "两臂",
+        "共享停止",
+        "销移动多远",
+        "分数角",
+        "保持这些孔",
+        "尝试半径"
+      ],
+      "goal": "旗帜在四分之一转弯时必须行程15至16毫米。从那个范围恢复到一个孔位置。测量部分仅供参考。",
+      "steps": [
+        "将测量值设置为圆形孔边。先选择一个平面方向的旗孔。选择转弯、90° 和目标。",
+        "以毫米为单位，最低输入15，Max输入16。在四舍五入前，检查该中心的弧线。保证金是距离近极限的距离。",
+        "尝试半径画出一个替换孔。检查行程间隙，查看其他采摘孔边的间隙。原始的孔可以恢复视野。尝试一个新角度。"
+      ],
+      "fix": "转过0度。使用更高的限制。有三个孔，首先达到一个目标。选择两个工作，为另一个孔设置单独的限制。分别检查墙壁。",
+      "change": "一个12.5毫米的中锋过头了。扩大这个孔会有帮助吗？将中心移动到10毫米怎么样？",
+      "answer": "拓宽距离仅19.635毫米的行程即可。电弧10毫米处为15.708毫米。尝试在10毫米处尝试半径。检查间隙，然后选择原始孔才能返回。"
+    },
+    "measure_turn": {
+      "title": "测量绕支点的行程",
+      "questions": [],
+      "goal": "最长的行程应该去哪里放一面旗帜？沿用固定轴的刚性臂子，追踪孔的中心。部分保持不变。",
+      "steps": [
+        "在测量集中，从选秀权到圆形孔边。先选择枢轴孔边，然后通过同一平侧的孔再取一个。选择转弯。",
+        "如果喜欢，请选择第三个孔边。数字按照您的选择顺序排列。预测最长的行程。尝试+30°，然后再尝试90°C。反向改变方向。",
+        "比较弧形和桅杆。Pivot 修复了下一个孔。在历史中，选择一个数字来查找其保存的孔位设置。"
+      ],
+      "fix": "在历史中，最后的实体可能有所不同。选择“返回”的测量标准。背部保持两对。再次单击错误的孔边以将其丢弃。通过一个零件的孔来使用。",
+      "change": "假设一个孔位距转座距10毫米。预测其弧线和弦在360度。如果它在开始的地方结束，它是否会向零方向移动？",
+      "answer": "弦为零。弧线是一个完整的周环。从枢轴处发射的一个10毫米中心可行程约62.83毫米。分别检查碰撞和实际的关节限制。"
+    },
+    "pin_layouts": {
+      "title": "选择圆孔或长圆孔",
+      "questions": [
+        "槽方向",
+        "老虎机的哪个方向",
+        "定位孔",
+        "销中心地图",
+        "长篇开路",
+        "槽盖",
+        "允许错位"
+      ],
+      "goal": "盖子需要翻过两根针。保持第一销为中心，防止旋转。老虎机可以吸收哪些错误？比较两个样品板，不更换零件。",
+      "steps": [
+        "打开 Matched.limo。在俯视图中测量两个内圆边。中心距为 24.2 毫米，6 毫米销每侧有 0.15 毫米余量。",
+        "打开 Sliding.limo，放大第二个孔。两条短直边沿两销连线方向加长了孔，宽度仍为 6.3 毫米。",
+        "隔着槽测量。将其宽度与长度进行比较。第二个销在接触墙壁之前可以朝哪个方向移动？"
+      ],
+      "fix": "两个销需要两个圆形开口。对于一个槽，测量正侧两侧。然后分别检查圆形结束。",
+      "change": "如果相同的0.2毫米误差贯穿整个槽怎么办？增加长度会增加吗？",
+      "answer": "两个板材的销均重叠0.05毫米。长度无法增加宽度。在扩大位置之前先检查一下侧面位置。更宽的槽还能带来更多的边路打法。"
+    },
+    "measure_two_pins": {
+      "title": "测量双销配合",
+      "questions": [
+        "双销",
+        "盖子卡住",
+        "孔距偏差",
+        "分摊误差"
+      ],
+      "goal": "两根相同的刚性销能分摊孔距误差吗？假设两轴平行，沿直线插入。",
+      "steps": [
+        "在副本中选顶视。在测量中选圆边，拾取同一平面上的两个孔口。面板挡住孔时，点标题栏箭头。",
+        "选择双销。以毫米输入销径、销中心距和最小单边间隙。第一根销能保持居中吗？",
+        "检查配对。比较固定第一根和分摊误差两种方案。用检查功能核对实际位置。各方案单独保存。"
+      ],
+      "fix": "返回可保留选择。再点一次取消误选。对槽、销端或盲孔使用剖视或检查。盖板方案要求两孔独立，孔间留有材料。",
+      "change": "两根直径 6 毫米的销中心距为 24 毫米。两孔直径 6.3 毫米，中心距 24.2 毫米。第一根销居中时能装入吗？一起移动呢？",
+      "answer": "固定第一根时不行。第二根需要 0.20 毫米，只有 0.15。将两根一起向第二孔平移 0.10 毫米，各剩 0.05 毫米间隙。实物须另行试装。"
+    },
+    "measure_stem": {
+      "title": "测量阶梯销",
+      "questions": [
+        "肩钉",
+        "头更厚",
+        "什么控制茎",
+        "茎长度",
+        "茎有多长",
+        "多少钱",
+        "轴长度",
+        "销能达到多远",
+        "头部厚度",
+        "头部之下",
+        "暴露长度",
+        "头部下方的长度",
+        "哪一端会进",
+        "销直径",
+        "测量一个轴"
+      ],
+      "goal": "了解当宽头座位平坦时，狭窄的一端会到达多远。",
+      "steps": [
+        "打开一个带有宽头的笔直销，例如 ShoulderPin.limo。导向件深度为7.25毫米。小贴士会突出吗？",
+        "选择测量标准。选择一张面或圆形边缘。读取 Stem 长度、头部深度和整体内容。将一个值保留在侧面视图中以查看其跨度。",
+        "肩挞尺寸为9.5毫米。其2毫米的头部位于室外。其7.5毫米的杆子长度超过导轨0.25毫米。沿着边缘转一圈。"
+      ],
+      "fix": "零距离？明确两个选项。在FitPin的顶部，外缘为24毫米头。清除后，为6毫米轴选择较小的孔边。位置？使用整个孔边。",
+      "change": "选择历史，沿依赖关系找到 Extrude1。与 FixedShoulder.limo 的箭头比较。在副本上试用 3 毫米厚的头部。哪个杆部保持不变？",
+      "answer": "肩椎从背部两侧修好。其茎滴落至6.5毫米。固定肩部将头部从茎部处生长。保持7.5毫米。测量并撤销。"
+    },
+    "measure_planes": {
+      "title": "在设计历史中追踪两个面",
+      "questions": [
+        "这部分有多厚",
+        "两张面之间的距离",
+        "只有面",
+        "为什么在第二顺位之后历史会消失",
+        "保持第一面",
+        "保持第二张面",
+        "错误的面",
+        "最低值为零",
+        "更换一个选项",
+        "请参见配置文件中的步骤",
+        "遮盖留下空白",
+        "哪一侧会先接触",
+        "试试唇",
+        "为什么顶部看起来更平整",
+        "从上方查看",
+        "找到原始高度",
+        "平面间距",
+        "底部有多高",
+        "阶梯立场",
+        "护垫之间的高度差异",
+        "平行面之间的距离"
+      ],
+      "goal": "找出足部高度的设定。更换拉力也会移动底部吗？从一个部分的两道扁平末端开始。",
+      "steps": [
+        "如果有，请保留两个选项。脚上选择俯视图，然后测量 → 挑 → 面。选择顶部。切换到底部并选择底部。可以尝试 StepStand.limo 购买一副从上方看到的。",
+        "选择历史。按选取顺序阅读两部分坐标。将间隔与最低比较。在跑步者身上，你首先会看到角落的圆。其半径是否解释了高度？",
+        "关注需求，进行挤压、轮廓和货架。将保存的拉力与间距进行比较。选择“选择”以同时选择两个选项。匹配的号码是线索。在副本上测试编辑。"
+      ],
+      "fix": "错的一面？在面，Keep 1 保存第一顺位。保持2次，第二次保存。你也可以再次点击错误的面。在同一副本上选择一个平行平面。",
+      "change": "在脚本中 → 浏览示例，搜索步骤。预览“哪个距离设置步骤？” 在 StepStand 上测量两个垫子顶部。哪个步骤能让盖子同时休息？",
+      "answer": "计划显示直径4毫米。显示3毫米。尝试使用最少5毫米的嘴唇。高端浮标为2毫米。比赛利用了上升趋势。检查是否有其他障碍。返回恢复视图。"
+    },
+    "measure_link": {
+      "title": "直连杆够长吗？",
+      "questions": [
+        "链接应该有多长",
+        "与上方的距离",
+        "将项目应用于XY",
+        "这些角落相距多远",
+        "测量坡度长度"
+      ],
+      "goal": "加入两点。顶部视图的距离是否足以选择链接？",
+      "steps": [
+        "选择测量 → 顶点。在不同高度选择两个角落。试试计划。想象一下，在标记之间放一根棍子。",
+        "选择链接。沿着斜线走。最小距离与两个点位一致。计划(XY)忽略了它们的身高差异。",
+        "返回恢复您的视野。尝试同一高度的两个点。现在计划长度有效。一条直线仍可穿过实体材料。"
+      ],
+      "fix": "没有链接？选择两个不同的角落。再次单击错误角落以将其移除。用箭头移动面板。自己转动相机，结束对比。",
+      "change": "间隙直径为4毫米，向上3毫米。你有一根4毫米的棍棒和一根5毫米的木棍。到达的是哪个？如果两端都涨到2毫米怎么办？",
+      "answer": "5毫米棒与圆点相连。两者的提升使其上升幅度保持在3毫米，因此仍然有效。只提高高端水平，就会显得太短。"
+    },
+    "measure_delta": {
+      "title": "沿轴测量距离",
+      "questions": [
+        "有多远",
+        "哪条路是X",
+        "沿着倾斜部分进行测量"
+      ],
+      "goal": "将直线距离与 X 和 Y 进行比较，沿全局或局部轴。",
+      "steps": [
+        "在测量中选择顶点。先选左下角，再选 XY 平面上向右 3 毫米、向上 4 毫米的角点。",
+        "将XYZ delta设置为全局。尝试选择2，选择旋转部件上的局部轴。角落动了吗？",
+        "直接距离保持5毫米。在全球，腿部为3毫米和4毫米。他们的总和就是拐角处的散步。"
+      ],
+      "fix": "如果错过，请查看“选择1”。如果说得对，请再次选择第二个角落。选择全球版，并滚动查看三角洲。",
+      "change": "选择相同的反向顺序，仍位于全球。哪些读数应该改变？",
+      "answer": "X和Y变为−3和−4毫米。距离保持5毫米。选择框可以转动轴，因此请检查帧。"
+    },
+    "cam_return_model": {
+      "title": "返回模型",
+      "questions": [],
+      "goal": "区分设计零件与加工毛坯。",
+      "steps": [
+        "在制造中比较毛坯与零件。指出设计中要移动的边。",
+        "完成或重置待处理的编辑。切换到实体建模，在副本上修改。",
+        "回到制造，检查加工设置和刀路状态。重新生成并检查结果。"
+      ],
+      "fix": "改变毛坯尺寸不能移孔，请编辑生成该孔的特征。",
+      "change": "移孔后，哪些钻孔选择需要复查？",
+      "answer": "核对关联的圆柱面和手动输入的中心点，重新生成受影响的刀路。"
+    },
+    "cam_new_setup": {
+      "title": "新建加工设置",
+      "questions": [
+        "毛坯尺寸",
+        "加工余量",
+        "工件原点",
+        "零点移动",
+        "WCS"
+      ],
+      "goal": "检查零件周围的余量和工件坐标系（WCS）的原点。",
+      "steps": [
+        "在 Pebble 副本中选制造 → 设置 → 新建设置，选择模型实体。零件沿 X 宽 30 毫米。毛坯从哪里开始？",
+        "需要时展开更多字段。将 −X 侧余量设为 3 毫米，+X 侧设为 1 毫米。记下毛坯尺寸和零点。互换余量会怎样？",
+        "试试 −X 侧 1 毫米、+X 侧 3 毫米。两次毛坯都宽 34 毫米，零点分别在 X −3 和 −1。取消可保持零件和设置不变。"
+      ],
+      "fix": "没有包围盒？选择实体。负号表示方向，输入零或正数。创建会把设置保存到文档，机床稍后再选。",
+      "change": "保持 X 和 Y 不变。在底部（−Z）或顶部（+Z）增加一毫米，哪种会移动零点？",
+      "answer": "两者都会增加毛坯高度。此处零点取毛坯顶面 X、Y 最小的角点，只有顶部增加余量才会抬高零点。换个原点定义，结果可能不同。"
+    },
+    "cam_work_zero": {
+      "title": "工件零点",
+      "questions": [
+        "WCS 原点",
+        "毛坯角点",
+        "重置零点"
+      ],
+      "goal": "比较毛坯和零件包围盒上对应点的模型坐标。",
+      "steps": [
+        "在制造中打开 StockTrial。选择设置 1 → 工件零点。WCS 原点使用毛坯包围盒上的点。确认 X、Y 取最小值，Z 取顶部。",
+        "改选模型包围盒上的点，保留三个定位条件。原来的原点仍是 (−1, −2, 10) 毫米。预测新点会向哪边移动。",
+        "预览零点为 (0, 0, 8) 毫米。零件位于毛坯内部。重置会放弃改动，应用会更新设置和视图中的箭头。"
+      ],
+      "fix": "只看到毛坯字段？在当前页找 WCS 原点。若毛坯来自其他设置，须到源设置检查原点。",
+      "change": "在 CenterTrial 中三个方向都选中心，每侧余量均为 2 毫米。切换到模型包围盒会改变零点吗？",
+      "answer": "两个中心都在 (15, 10, 3.9) 毫米。试把 −X 和 +X 余量分别改为 1 毫米和 3 毫米。只有毛坯中心移到 X 16 毫米。"
+    },
+    "cam_tool_library": {
+      "title": "项目刀具和刀具库",
+      "questions": [
+        "项目刀具",
+        "刃长",
+        "铣刀太宽",
+        "孔深",
+        "刀具库"
+      ],
+      "goal": "保存项目刀具前，先比较刀具尺寸和孔的尺寸。",
+      "steps": [
+        "打开 StockTrial，或带直圆孔的实体副本。选制造 → 项目刀具 → 新建项目刀具。",
+        "保留平底立铣刀。在更多字段中把直径设为 6.4 毫米、刃长设为 7 毫米。然后只把直径改为 6.2 毫米。",
+        "StockTrial 的孔直径为 6.3 毫米，深 8 毫米。直径方向共余 0.1 毫米，刃长还差 1 毫米。取消可放弃草稿。"
+      ],
+      "fix": "选下一孔继续比较。关闭可退出中央刀具库。导入会复制到项目，发布则写入刀具库。",
+      "change": "试试直径 6.2、刃长 8 毫米。居中时每侧都余 0.1 毫米吗？刃长等于孔深就能到达吗？",
+      "answer": "居中时每侧仅余 0.05 毫米。刃长相等还不能说明轴肩、刀柄和进刀路径有足够空间。"
+    },
+    "cam_toolpaths": {
+      "title": "创建并生成刀路",
+      "questions": [],
+      "goal": "区分已定义的工序与计算得到的刀路。",
+      "steps": [
+        "在 CAM 中核对加工设置、所选实体和项目刀具。打开刀路查看工序列表。",
+        "选新建刀路。核对工序类型、几何和高度。应用更改后生成刀路。",
+        "检查结果和仿真。工序已保存并不代表已有最新刀路。"
+      ],
+      "fix": "预览为空时，先查工序是否启用，再查几何和状态。",
+      "change": "更换毛坯或刀具后，什么需要重新生成？",
+      "answer": "重新计算受影响的刀路，检查毛坯仿真，再核对新输出的数控程序。"
+    },
+    "cam_face": {
+      "title": "面铣",
+      "questions": [],
+      "goal": "规划平整的毛坯顶面。",
+      "steps": [
+        "在 CAM 刀路中比较毛坯顶面与目标平面，找出多余材料。",
+        "选择面铣，核对加工设置、刀具、顶面、底面和步距。应用并生成。",
+        "检查仿真顶面和每道切削的两端。是否有残留凸棱或切到目标平面下方的地方？"
+      ],
+      "fix": "若留下条带，比较毛坯边界、刀具直径和横向步距。",
+      "change": "若毛坯只向一侧加宽会怎样？",
+      "answer": "刀路需要覆盖新增的条带。对照新边界检查最外侧刀路。"
+    },
+    "cam_adaptive3d": {
+      "title": "三维自适应铣削",
+      "questions": [],
+      "goal": "粗加工时保留孤岛。",
+      "steps": [
+        "找出必须保留的孤岛，核对设置中的毛坯和模型实体。",
+        "选高速粗加工，检查边界、深度范围和预留余量。应用并生成。",
+        "逐步查看材料去除过程。孤岛和后续精加工余量是否保留？"
+      ],
+      "fix": "窄槽内缺少刀路？核对选区，比较槽宽与刀具所需空间。",
+      "change": "换大刀后，哪里需要二次加工？",
+      "answer": "检查内圆角半径小于刀具半径的角落，以及宽度小于刀具直径的槽。"
+    },
+    "cam_flat3d": {
+      "title": "三维平面铣削",
+      "questions": [],
+      "goal": "找出粗加工留下的水平台阶。",
+      "steps": [
+        "观察底面、另一层台阶和斜壁。哪些面是水平的？",
+        "选平面精加工，核对模型、高度和刀具。应用并生成。",
+        "比较各层刀路。另查未加工的斜壁。底面平整不能证明侧壁也已精加工。"
+      ],
+      "fix": "若遗漏台阶，检查高度范围和台阶宽度能否容纳刀具。",
+      "change": "上层台阶移出高度范围后会怎样？",
+      "answer": "该工序应跳过它。先检查残余材料，再决定如何补加工。"
+    },
+    "cam_contour2d": {
+      "title": "二维轮廓",
+      "questions": [],
+      "goal": "确认沿轮廓哪一侧切削。",
+      "steps": [
+        "选外轮廓，指出要保留的材料。",
+        "选 2D 轮廓，检查边的连接、封闭性、补偿和深度。应用并生成。",
+        "检查刀具中心轨迹。刀具应刚好接触边界，不能切入保留侧。"
+      ],
+      "fix": "尺寸偏小时，检查内外侧选择和轮廓断点。",
+      "change": "换成孔时应保留哪一侧？",
+      "answer": "保留孔外材料。刀具中心应走在孔边界内侧。"
+    },
+    "cam_pocket2d": {
+      "title": "二维型腔",
+      "questions": [],
+      "goal": "清除闭合轮廓内的材料。",
+      "steps": [
+        "找到腔底和要保留的边缘。比较最小内圆角与刀具半径。",
+        "选择 2D 型腔和闭合轮廓。检查深度、刀具和步距。应用并生成。",
+        "在毛坯仿真中查看内部刀路，检查角落残料和腔底深度。"
+      ],
+      "fix": "只有一圈刀路？检查是否选成轮廓加工，或宽度不足以再走一刀。",
+      "change": "圆刀能加工出完全尖锐的内角吗？",
+      "answer": "会留下圆角。考虑修改内角设计或采用其他精加工方法。"
+    },
+    "cam_plunge2d": {
+      "title": "插铣",
+      "questions": [
+        "深腔粗加工",
+        "保护孤岛",
+        "垂直切削"
+      ],
+      "goal": "用相互重叠的垂直切削粗加工盲腔，保留内部凸台。",
+      "steps": [
+        "找到型腔边界、凸台和底面。刀路规划需要哪两个闭环？",
+        "选 CAM → 刀路 → 新建刀路 → 插铣。含孤岛的闭环数设为 2，先选外环，再选凸台。把底部设为型腔底面。",
+        "在毛坯仿真中检查凸台和底面是否保留，刀路是否越界。粗加工后的侧壁通常有波纹。"
+      ],
+      "fix": "若切到凸台，停止并检查孤岛轮廓。若切穿底面，检查底部设置，初始参考是模型底面。",
+      "change": "只在模型里增加第二个凸台，就能自动保护它吗？",
+      "answer": "不能。外环加两个孤岛共三个闭环。设好数量并明确选中两个凸台，精加工前重新检查毛坯仿真。"
+    },
+    "cam_chamfer2d": {
+      "title": "二维倒角",
+      "questions": [],
+      "goal": "在指定边上加工倒角。",
+      "steps": [
+        "选边并确定侧壁方向。比较倒角与刀具轮廓。",
+        "选倒角。核对边链、倒角刀、侧壁方向、宽度和刀尖偏移。应用并生成。",
+        "在剖面中确认切到了哪条边，检查对侧壁的间隙。"
+      ],
+      "fix": "仅凭刀路偏移无法确定倒角宽度。综合检查刀具角度、刀尖偏移和侧别。",
+      "change": "孔内倒角也能用相同的侧别吗？",
+      "answer": "重新核对侧壁和边链方向。此次要保留孔外材料。"
+    },
+    "cam_drill": {
+      "title": "钻孔",
+      "questions": [],
+      "goal": "为各孔核对中心和深度。",
+      "steps": [
+        "数孔。即使孔口相同，也要区分通孔和盲孔。",
+        "选择钻孔，检查圆柱面或中心点以及深度范围。应用并生成。",
+        "在仿真中数出不同的钻孔位置，比较各孔终点与毛坯底面的位置。"
+      ],
+      "fix": "漏孔时检查未选的圆柱面。多孔时检查是否重复输入了中心点。",
+      "change": "若两个圆属于同一沉孔呢？",
+      "answer": "只计一条轴线。较大的沉孔和小孔可能需要不同的深度和工序。"
+    },
+    "cam_thread": {
+      "title": "螺纹铣削",
+      "questions": [],
+      "goal": "核对螺旋线与设计螺纹。",
+      "steps": [
+        "找到孔轴线，记下螺距、大径和小径。",
+        "选螺纹铣削。核对中心、刀具、直径、螺距和深度。应用并生成。",
+        "在预览中跟踪一圈。本例为单线螺纹，比较轴向位移与螺距，核对加工侧。"
+      ],
+      "fix": "俯视时圆形轨迹可能掩盖螺距错误。查看侧面并核对螺纹参数。",
+      "change": "螺距为 1.5 毫米时，沿轴移动 6 毫米要转几圈？",
+      "answer": "四圈。本例为单线螺纹，每转一圈沿轴前进 1.5 毫米。"
+    },
+    "cam_cam_sim": {
+      "title": "仿真刀路",
+      "questions": [],
+      "goal": "预测规划刀路完成后还剩哪些材料。",
+      "steps": [
+        "生成当前工序的刀路，找一个可能残留材料的型腔内角。",
+        "从头开始仿真，逐步前进，在毛坯、模型和比较之间切换。",
+        "型腔加工后立即暂停。检查角落、底面和报告。此预览反映规划刀路。"
+      ],
+      "fix": "若没有变化，检查生成状态、所选工序和结果所属的模型版本。",
+      "change": "最后一刀前应有、之后应消失的是什么？",
+      "answer": "为精加工预留的余量。检查最后一刀后是否仍有残留。"
+    },
+    "cam_nc_sim": {
+      "title": "仿真数控程序",
+      "questions": [
+        "数控仿真",
+        "校验程序"
+      ],
+      "goal": "核对程序解析出的运动与规划刀路是否一致。",
+      "steps": [
+        "确认待查的数控程序和加工设置。记下刀路仿真中最早出现的特征动作。",
+        "打开数控仿真，检查载入的文件、单位和诊断信息。在屏幕上逐步查看解析出的运动。",
+        "对比起点、运动范围和退刀动作。另行审查不支持的记录。仿真不能证明机床合格。"
+      ],
+      "fix": "比例不符时先查单位，再核对程序版本和后处理器。",
+      "change": "只更换后处理器时，哪种仿真需要重新检查？",
+      "answer": "重新仿真后处理输出的数控程序。规划刀路相同，输出的代码也可能不同。"
+    },
+    "cam_post_nc": {
+      "title": "后处理输出数控程序",
+      "questions": [
+        "数控程序预览",
+        "选择后处理器"
+      ],
+      "goal": "检查为指定机床配置生成的程序文本。",
+      "steps": [
+        "用临时副本核对生成状态、加工设置和后处理器。本例到预览为止。",
+        "打开 Post NC，核对程序设置和机床信息。只生成预览，不向设备发送任何内容。",
+        "对照仿真检查单位、刀具调用和顺序。考虑输出前先解决诊断提示的问题。"
+      ],
+      "fix": "若文本与预期不符，返回设置，逐项检查后处理器、机床和工序顺序。",
+      "change": "两台机床使用同一条刀路，为什么程序文本可能不同？",
+      "answer": "后处理器可以按机床要求，用不同的语法、单位和约定表达同一运动。"
+    },
+    "cam_post_events": {
+      "title": "后处理事件",
+      "questions": [
+        "后处理器",
+        "事件顺序"
+      ],
+      "goal": "找出输出顺序从哪里开始变化。",
+      "steps": [
+        "选择容易识别的过渡，例如第二把刀具开始工作的位置，记下工序顺序。",
+        "在 CAM 中打开后处理事件。预览并找到该工序，检查前后的记录。",
+        "与加工设置和 Post NC 比较顺序。事件是后处理器的输入，不能直接作为机床程序使用。"
+      ],
+      "fix": "若此处顺序已经不同，先核对启用的工序和加工设置。",
+      "change": "若事件顺序正确而程序顺序有误，接下来应查什么？",
+      "answer": "核对所选后处理器和设置，按事件顺序找出第一条不同的输出记录。"
+    },
+    "assembly_workspace": {
+      "title": "装配结构",
+      "questions": [
+        "保持这个标杆",
+        "谁移动",
+        "只需换一份",
+        "变更来源",
+        "两个部分为什么都移动了"
+      ],
+      "goal": "哪些副本会移动？在申请前将一个位置与共享来源进行比较。",
+      "steps": [
+        "在 Assembly → 结构中选择一个实例。在选定实例下查找实例位置。预测 X 的更改将在何处进行。",
+        "更改X并选择谁移动？阅读世界轴线的变化。接下来比较副本。可用时，粉色显示建议的边缘。重置此位置。",
+        "在组件坐标系中试用 X。比较这些变化。重置使设计仅此而已。仅将该组进行保存，并清除其他草稿。"
+      ],
+      "fix": "没有转变？检查家长和关节。一个隐藏的父母隐藏着自己的孩子。向下滚动申请结果。只需将这六个字段重新设置清除即可。",
+      "change": "开放 QuarterTurn.limo。将共享原点 X 设置为 2 毫米。上部副本像下一个一样偏移吗？",
+      "answer": "下部复制平移仅剩2毫米。上一个向下滑动2毫米。每份副本都包含新的原点。上部副本的X箭头指向上方。"
+    },
+    "assembly_joint": {
+      "title": "关节",
+      "questions": [],
+      "goal": "这些部件会碰撞吗？在保存滑块偏移或铰链角度前请检查间隙。",
+      "steps": [
+        "开放式关节。在两个实例中各选择一张面或圆形边框。选择哪些固定不变。编辑时，请在“组件”的关节旁使用铅笔 → 结构。",
+        "选择旋转或滑块。设置偏移，然后选择检查间隙。有两个限制，比较一下，试试小点，试试Max和Halfway。",
+        "在此姿势中阅读这两个实体最小间隙或重叠音量。更改偏置并重新检查。取消恢复原始位置。"
+      ],
+      "fix": "保存调光？阅读上面的备注。尝试在范围内带来糟糕的偏移。对于错误的轴，请再次选择 A 或 B。",
+      "change": "臂在挥杆的两端都漏掉了一条立柱。它能在途中发到立柱吗？",
+      "answer": "是的。门可以摆动到半站，即使两端都能将其挡住。检查 → 清扫学习检查更多姿势，但可能漏诊一次。"
+    },
+    "assembly_move": {
+      "title": "移动零部件实例",
+      "questions": [],
+      "goal": "放置一个组件，不改变其形状。",
+      "steps": [
+        "在结构中，找到一个部分的两个实例。注意你要移动的方的母体。",
+        "选择其名称。在实例布局下更改坐标。选择谁移动？解决一份副本。试验使用其关节的组件。",
+        "检查后续的哪些部分。转弯可以让每个角落换个位置。重置为丢弃草稿，或在角落应用并使用“测量”。"
+      ],
+      "fix": "如果多个部分发生变化，请检查所选的父系和关节关系。重置任何未参与的字段。",
+      "change": "在轮换的家长领导下，同一地方搬迁会是什么样子？",
+      "answer": "父子旋转局部轴。局部向右移动可以指向更大的装配体。"
+    },
+    "assembly_motion": {
+      "title": "关节运动和位置",
+      "questions": [],
+      "goal": "比较一个机制的两个姿势。",
+      "steps": [
+        "选择一个可移动关节。记录开始姿势和需要检查的间隙。",
+        "开放运动。在其范围内更改一个关节值。比较两个姿势，并保留一个指定位置以重新呈现。",
+        "返回起始位置。检查同一间隔以及哪些部分保持固定。"
+      ],
+      "fix": "锁定值可能反映一个限制或一个接地部分。编辑几何图形前请检查关节类型和限制。",
+      "change": "开闭间隙在哪些方面会缩小？",
+      "answer": "检查尖端从距离镜框最近的弧线。最小的间隙可能位于保存的姿势之间。"
+    },
+    "assembly_study": {
+      "title": "运动研究",
+      "questions": [
+        "首次警告",
+        "零件触摸时",
+        "错过的碰撞",
+        "每秒样本",
+        "行程390"
+      ],
+      "goal": "差距什么时候变得太小了？将第一个警告与之前的样本进行比较。",
+      "steps": [
+        "开放式组装 → 动议。在已保存的钥匙框驱动程序上，选择在转弯边查看。检查时间，然后停下来恢复停放的姿势。",
+        "检查 Travel390.limo，间隙设为 0.50 毫米，每秒采样 20 次。选择扫掠研究。对比标记位置与前一位置。",
+        "返回扫地。先停止，可以尝试查看该对的最近距离间隙或视图峰值重叠。与视图标志进行比较。这些是未经接触停止的采样姿势。"
+      ],
+      "fix": "被清除的学习障碍？选择保存后的学习，并输入正值。如果 View 处于禁用状态，请启用驱动程序，使用不同的时间并应用学习。",
+      "change": "0.65秒时，间隙为0.65毫米。0.70 秒时，降至 0.40 毫米。你需要至少0.50毫米。你会在警告时停下来吗？",
+      "answer": "警告很晚。连续下滑，请尝试每秒50个样本。0.68秒时，空隙正好为0.50毫米。这符合最低要求，并且仍然会触发旗帜。"
+    },
+    "assembly_inspect": {
+      "title": "检查干涉",
+      "questions": [
+        "碰撞检测",
+        "检查碰撞情况"
+      ],
+      "goal": "零件之间有间隙吗？测量缺失的对，并从重叠处触碰。",
+      "steps": [
+        "在 Assembly → Inspect 中，设置清仓。选择检查当前状态以查看此姿势或进行扫屏学习以获得保存的运动效果。",
+        "读取每对测量值的间隙。0.40毫米间隙的间隙距离为0.40或0.50毫米。部分仍然分开。",
+        "正重叠意味着共享体积。暂时停止，先关闭。比较标记的运行。每次运行均跨度样本。"
+      ],
+      "fix": "缺少一对？显示两个部分。在Body sup下选择，并使用Measure对。零距离？检查当前是否有重叠音量。",
+      "change": "3毫米的间隙可能在2毫米范围内消失。预测读数为4毫米。这会改变零件的尺寸吗？",
+      "answer": "4毫米时，3毫米的间隙会发出警告。只有极限移动了。对于错过的过道，请更频繁地进行采样，并查看第一面旗帜以外的情况。"
+    },
+    "startup": {
+      "title": "打开已保存的副本",
+      "questions": [
+        "比较最后保存",
+        "未保存的更改",
+        "恢复一个项目",
+        "开始并恢复工作",
+        "自动保存在哪里",
+        "自从我得救后，情况发生了改变",
+        "参见两个版本"
+      ],
+      "goal": "在编辑旁边打开最后保存的版本。要复制未保存的更改，请使用文件 → 重复当前。",
+      "steps": [
+        "使用已保存的文件在标签页上开始。再次保存之前，先选择一个你更改的尺码。预测每个版本中的测量将显示。",
+        "选择文件 → 打开保存的副本。一个新的复制选项卡在磁盘上读取文件。您的第一个标签页保留了其编辑功能。其他人可能也保存了该文件。",
+        "在设计历史中进行比较，显示一个可用的输入更改。在“测量”中检查这两个部分。缺少比较并不意味着它们匹配。使用“保存为”新名称以保留副本。"
+      ],
+      "fix": "变暗？此选项卡需要先有一个文件。如果文件移动，请保持标签页打开，并将工作保存到其他地方。这无法恢复从未到达过磁盘的编辑。",
+      "change": "两个标签页都含三个步骤和 Hole1。要交付孔径 6.3 毫米的零件，该选哪个版本？",
+      "answer": "测量两者的圆形边缘。从6.3毫米到7.5毫米的调整可以留下相同的三个步骤。如果两个孔边都匹配，请同时检查深度。"
+    },
+    "files_trial": {
+      "title": "复制当前版本",
+      "questions": [
+        "制作一份",
+        "重复一个标签页",
+        "尝试编辑",
+        "无需储蓄的实验",
+        "复制未保存的更改",
+        "保留原作",
+        "叉一个设计",
+        "比较草图尺寸",
+        "我丢了一个公式吗",
+        "审判中发生了什么变化"
+      ],
+      "goal": "在当前修改的基础上试一个新方案。要查看磁盘中的版本，请选文件 → 打开已保存的副本。",
+      "steps": [
+        "完成草图或应用编辑。记下保存后改过的一个尺寸。你认为磁盘文件里是多少？",
+        "选择文件 → 复制当前版本。试验标签页也会保留未保存的更改。用测量核对尺寸。",
+        "在试验页修改驱动尺寸或公式，完成草图。切换标签页前，在设计历史中选择比较。核对输入值，再测量成品边。用另存为单独保存试验件。"
+      ],
+      "fix": "没有差异？撤销可能已恢复原值。检查已完成的步骤。比较只显示一处支持的改动。相同尺寸可能掩盖公式丢失，试着修改试验件的宽度。",
+      "change": "你保存了一个 6.3 毫米的孔，将其改为 7.5 毫米，现在想试 7.2 毫米。各标签页应保留哪个版本？",
+      "answer": "试验页为 7.2 毫米，原工作页为 7.5 毫米，磁盘文件为 6.3 毫米。从工作页选择打开已保存的副本，测量三个版本。"
+    },
+    "files_new": {
+      "title": "新建、打开和切换标签页",
+      "questions": [
+        "开放文件",
+        "交换机文档",
+        "我的原创之处在哪里",
+        "未保存的标签页",
+        "隐藏标签页",
+        "找到我的文件",
+        "丢失了我的标签页",
+        "同一个文件名",
+        "哪个文件夹",
+        "两份",
+        "相同的标签页"
+      ],
+      "goal": "在保存前，请在类似选项卡中找到您的工作设计。",
+      "steps": [
+        "查找活动选项卡并注明任何未保存的指示灯。在当前模型上找到一个可识别的功能。",
+        "选择 + 用于空白设计，或为保存的 .limo 项目打开文件 →。要尝试更改此设计，请选择文件 → 重复当前。",
+        "将编号列表放在 + 旁边。文件名匹配时，请检查文件夹并保存状态。选一份。保存前请验证一个维度。"
+      ],
+      "fix": "先前移动一个选项卡。如果进入试用阶段，请使用开放文档来选择原始文件。如果开关被屏蔽，请先完成或取消编辑。",
+      "change": "切换标签页后，哪款型号会保存更新？",
+      "answer": "将更新文件保存为活动标签页。新的试用版还没有文件。两个选项卡可以显示相同的部分名称，并指向不同的文件。"
+    },
+    "files_save": {
+      "title": "保存、另存为和重命名",
+      "questions": [
+        "我会覆盖哪个文件",
+        "哪个文件会保存更改",
+        "保存失败",
+        "保存一份单独的副本",
+        "这将拯救到哪里"
+      ],
+      "goal": "进行一个可以独立重新打开的变量。",
+      "steps": [
+        "检查标签页及其文件位置。确定现有设计是否应保留其当前几何结构。",
+        "选择“保存为新文件”，并使用一个不同的名称。编辑前确认新位置。保存变异。",
+        "打开两个文件，并比较一个变化的维度。仅凭重命名文件并不能复制第二份。"
+      ],
+      "fix": "保存失败了？打开标签页。检查其文件名。使用“将保存为”在新名称下写入可写入文件夹，然后重新打开并检查更改。",
+      "change": "如果第一个版本已经打印，哪个文件应该进行下一次更改？",
+      "answer": "保留打印版进行对比。将下一个更改应用到单独命名的变异上。"
+    },
+    "files_close": {
+      "title": "关闭有未保存更改的文档",
+      "questions": [
+        "哪些文件仍然需要保存",
+        "保存全部停止",
+        "不失去工作就辞职",
+        "关闭而不丢失更改"
+      ],
+      "goal": "关闭标签页时请保持更改。",
+      "steps": [
+        "在练习文件上，进行一次明显的编辑。关闭前请先找到已更改的选项卡。",
+        "选择近距离。阅读文件名并选择先取消。重新打开关闭键，如果需要继续编辑，请保存。",
+        "重新打开已保存的文件，并验证已更改的维度。丢弃的编辑将放弃。"
+      ],
+      "fix": "如果所有停止保存，请取消关闭。将数字打开 +。将剩余编辑分开保存。关闭前请检查每个副本。",
+      "change": "如果两个标签页很脏，你实际上保存了哪些更改？",
+      "answer": "仅提供保存完成的文件。离开前检查每个剩余的脏指示灯。"
+    },
+    "files_step": {
+      "title": "导入 STEP",
+      "questions": [
+        "检查进口步骤",
+        "我的另一个部分在哪里",
+        "一行浏览器",
+        "测量导入的边缘",
+        "读取一个 STP 文件",
+        "孔孔过",
+        "穿过一个边缘",
+        "盲袋"
+      ],
+      "goal": "检查开口的尺寸和深度，以接收到的实体。",
+      "steps": [
+        "在发件人的画中找到一个可靠的跨度。从单独的文档开始，然后选择文件、导入步骤。",
+        "适合视图。一个浏览器行可以容纳多个部分。使用下一个样本来查找孔边。将其尺寸和中心与工程图进行比较。",
+        "在此端使用微光墙进行深度测量。使用部分用于中心线沿线的材料。快要回来。测量孔边直径。"
+      ],
+      "fix": "无匹敌？检查图纸和单位。如果部分无法使用，请尝试使用其他闭合的孔边。卸载此标签上的错误导入。",
+      "change": "对面上的两个相对圆圈。通道是否开放？",
+      "answer": "两个型腔之间会留下材料。沿部分显示间隙。倾斜开一个全局基准面可能会错过部分路径。"
+    },
+    "files_export": {
+      "title": "导出模型或网格",
+      "questions": [],
+      "goal": "仅提供预期的几何结构。",
+      "steps": [
+        "确定输出中属于哪个体。记下一个已知距离，并先保存可编辑项目。",
+        "在“文件”下选择一种格式。如果提供，请选择相关的实体范围。查看警告并导出到一条新的路径。",
+        "分别打开结果。检查体数、单位、已知距离以及最小曲线。"
+      ],
+      "fix": "粗网可以使圆孔看起来呈多边形。编辑草图前先检查导出表示。",
+      "change": "您会发送哪些内容用于后续功能编辑、网格或 .limo 项目？",
+      "answer": ".limo 项目保留了后续参数更改所需的草图和操作记录。"
+    },
+    "shared_copies": {
+      "title": "只修改一个副本",
+      "questions": [],
+      "goal": "为什么所有副本都发生了变化？在编辑一个厚度之前，先检查哪些部件共用一个体体。",
+      "steps": [
+        "在设计副本中，右键单击浏览器中的正文。数数位置。按指此步骤的数级步骤使用。",
+        "跟随需求，再进行一次挤压，以设定厚度。单个实体的复印件具有相同的厚度，即使在不同的打印订单中也是如此。",
+        "保持两种厚度，请自带挤压，形成第二个体型。从侧面比较零件。哪些草图输入仍然将它们联系起来？"
+      ],
+      "fix": "如果它们都发展了，就撤销功能编辑。隐藏副本或更改已保存的布局只会改变您所看到或发送的内容。",
+      "change": "两具实体来自一幅草图。一次挤压为4毫米，另一处为6毫米。哪个编辑能改变两者的孔？",
+      "answer": "更改共享草图中的孔位。仅改变一个挤压距离即可保持另一个高度。重新检查两组孔。"
+    },
+    "through_cut": {
+      "title": "“贯穿全部”从哪里开始？",
+      "questions": [],
+      "goal": "为什么当板变厚时，这个孔才关上了？从头开始关注删减。",
+      "steps": [
+        "在复制品中，选择顶部。在孔前双击挤压。如果在顶部加1毫米，预测孔是否会到达新面。",
+        "更改距离，然后点击“尝试重建”。在原装实体和试用实体之间切换。退出意味着孔在两端打开。地板意味着切割器会在内部停止。",
+        "枫木从原来的顶部切下。新层位于该起点的背后。雪松从底部向上切开。哪张新面仍然敞开着？"
+      ],
+      "fix": "在较厚的枫木复制品上，编辑 Hole1。将剪切从保存变为面。尝试重建。出口温度为11.5毫米吗？也检查一下中心。",
+      "change": "保留两个原始切口。在下方添加1毫米。哪个孔仍然开着？",
+      "answer": "枫木穿过新层。雪松切开并留下了一层。检查底部。更宽的孔会修好方向吗？"
+    },
+    "face_levels": {
+      "title": "移动零件还是改变厚度？",
+      "questions": [
+        "如何在不增加零件厚度的情况下进行",
+        "移动小品平面",
+        "移动两端",
+        "改变挤压的开始位置",
+        "偏移平面或挤压",
+        "为什么我的部分更厚"
+      ],
+      "goal": "达到相同的两种最佳方式。使用底部进行决定。从偏移平面和单向挤压的草图开始。",
+      "steps": [
+        "已经在审判中了吗？关闭前请先读低且高。练习时，打开 Runner.limo。哪个终点会是更长的拉动动作？",
+        "双击挤压。将3毫米添加到距离。点击“在进入前尝试重建”。比较零件轴的低点和高度。在原装实体和试用实体之间切换。",
+        "取消。改用架高。保持XY。将6点改为9，然后再试一次。哪个编辑能让两个平面保持距离？"
+      ],
+      "fix": "隐藏试验以修改一个值。取消恢复原始内容。缺少平面排？选择同一部分的平行平地。对于已完成的示例，请在脚本中搜索提升脚点 → 浏览示例。",
+      "change": "滑轨从 6 延伸到 16 毫米。搁板现在位于 9。两次试验都达到 19。哪种能保持底座厚 10 毫米？若要填满 6 至 19 呢？",
+      "answer": "提升架子高度也会在底部移动。间距保持10。将低端保持在13度，保持在6度，并填满更深的空间。均未证明滑动间隙。"
+    },
+    "field_math": {
+      "title": "修正数值或计算式",
+      "questions": [
+        "无效表达式",
+        "未完成的数字",
+        "计算",
+        "输入一个公式",
+        "添加一个值",
+        "尝试重建残疾人",
+        "OK 是灰色的",
+        "缺失支架",
+        "关闭括号",
+        "零分区",
+        "田野中的单位",
+        "输入负距离",
+        "无法申请搬家",
+        "无法输入负数"
+      ],
+      "goal": "保持你的编辑。如果计算不完整，请先完成该字段后再应用。有效的数字仍然可能以错误的方式移动部分。",
+      "steps": [
+        "找到标记的字段。对于 -10 +，输入缺失值或擦除加值。使用负数键表示负数。输入 * 以乘以和/划分。",
+        "在长度字段中，在末端使用一个单元。尝试(-10 + 1)毫米。接受前，请预测零件的哪个方向将从-10毫米变换。",
+        "在 Seated.limo 的副本中，编辑 MoveCopy1。在 Translation Y 中尝试这种计算。选择“在进入之前尝试重建”。条带向正Y移动1毫米。取消以保留旧动作。"
+      ],
+      "fix": "匹配括号。逐个划分。在合适的单位中尝试一个普通数字。如果保持昏暗，请查看其他字段并需要选择。请关闭本指南以恢复。",
+      "change": "这条跑道从30岁开始。10毫米从20开始。哪个计算结果为20.5，即-10 + 0.5或-10 - 0.5？",
+      "answer": "添加 0.5。结果是-9.5毫米，因此30变成20.5。减算将其发送至19.5，放入货架。移动/复制保持了被评估的距离。要获得持久链接，请使用驾驶草图公式。"
+    },
+    "move_contact": {
+      "title": "移动后检查接触",
+      "questions": [
+        "零差距",
+        "只是触摸",
+        "联系区域",
+        "是否支持",
+        "壁架",
+        "移动复制平移",
+        "边缘处触摸",
+        "检查一个移动的实体",
+        "移动一条条带"
+      ],
+      "goal": "条形是搁在窗台上，还是几乎不碰边？两者都能实现零差距。检查底部有多少与水平面相遇。",
+      "steps": [
+        "打开 Seated.limo，选右视图。在设计历史中点击 › 直到出现 MoveCopy1，双击它。移动前条板始于 Y 30。",
+        "将平移 Y 设置为 −9 毫米。在按 Enter 键之前，请先选择“重新构建”。条形从21开始，就在窗台的尽头。什么能阻止它尖端？",
+        "隐藏审判。试试 - 10。查看横向联系。选择实心试用版，从上图中查看1 × 25毫米的轮廓。改用原始实体进行对比。取消以保持原样离开您的模型。"
+      ],
+      "fix": "重叠？那条带子太过分了。隐藏审判并将其移回。没有显示区域？用扁平的矩形XY面朝查看两具实体的起始位置。使用部分分析来分析其他形状。",
+      "change": "试试 ShortRail.limo。该条带宽20至23米，宽18毫米。窗台在22点结束。哪个区域与壁窗相聚？中间靠它吗？平移 −9 中有什么变化？",
+      "answer": "在 −10 时，中点位于 21.5，落在 2 × 18 毫米区域内。在 −9 时，中点位于 22.5，超出 1 × 18 毫米区域。只看面积无法判断条板能承受多大载荷。"
+    },
+    "try_rebuild": {
+      "title": "应用前试算重建",
+      "questions": [],
+      "goal": "其他部分去哪儿了？早期设计历史编辑预览为一步。检查后续内容，同时不改变您的设计。",
+      "steps": [
+        "双击设计历史中的较早挤压。后续工作可能会从预览中消失。预测缩短第一个部分时哪个部分会移动。",
+        "输入较小的距离。单击“在字段中按 Enter 键”前尝试重新构建。Enter 可以应用编辑。一份副本将重建为历史标志。",
+        "比较原装实品和试用实心。检查两端。隐藏试验恢复田地。取消删除编辑。要保持它，请选择“试用”和“OK”。"
+      ],
+      "fix": "如果试用停止，请更改一个值或取消并跟踪依赖项。缺克？先从“比较质量”中的一个实心开始，设定一个极限，然后显示质量 → 历史。",
+      "change": "在AlongPin上，将Post从8毫米改为2毫米。臂会保持站立、向下移动还是变瘦？新孔怎么可能逃脱这个检查？",
+      "answer": "臂沿着面移动。其Z型音距范围从9–17到3–11毫米。两端均移动6毫米。圆形网状限制可能会漏掉内部一个孔。确定后，根据您需要的姿势测量实际间隙。"
+    },
+    "trial_block": {
+      "title": "应用前检查长方体",
+      "questions": [
+        "两具实体，但尺寸不对",
+        "是标签页背面",
+        "哪个视图显示高度",
+        "块尺寸",
+        "我的挤压有多高",
+        "审判中发生了什么变化"
+      ],
+      "goal": "这个街区够高吗？保持X和Y，将Z减半。这里会放出哪个视图？你怎么判断？",
+      "steps": [
+        "打开 NewEdge.limo。编辑失败的挤压。清除配置文件并在选项卡中选择。尝试在4毫米处重建。检查零件上的 X、Y 和 Z。",
+        "直视零件的Z轴。顶部显示 X 和 Y。覆盖下层图纸。两个不同的块能有相同的顶部吗？",
+        "沿着Y看。前置显示高度从4毫米降至2毫米。现在尝试3毫米。标签页仍然显示。是否与计划相符？"
+      ],
+      "fix": "没有块尺寸？寻找一个额外的稳固，六面对着零件轴。对于其他形状，请在复制品上测量面。",
+      "change": "保持X和Z。改过一半。现在哪个观点可能会骗你？你会测量哪两位面？",
+      "answer": "前部仍然显示相同的 X 和 Z。顶部会释放较小的Y。测量正面和后面之间。还检查另一部分。"
+    },
+    "fixed_partner": {
+      "title": "哪个点固定了直线？",
+      "questions": [
+        "为什么这一点被卡住了",
+        "固定端点",
+        "我该如何解冻",
+        "水平约束",
+        "垂直约束",
+        "线不会移动",
+        "放松锁",
+        "修复/解谜",
+        "保持标准级别"
+      ],
+      "goal": "一站必须达到10毫米并保持水平。另一端能保持固定吗？在修改规则之前，先决定提出哪个要求。",
+      "steps": [
+        "打开 Kite.limo，选择俯视并适合窗口。在浏览器中编辑 Side stop。沿边向上拖动左尖端，哪一端受限？",
+        "选择编辑 → 项目 → 参考文献 → 评测 1。边缘保持联系。横向性使两个高度都匹配。寻找远端的锁。",
+        "试试一张平移 → 75%。如果远端可能移动，请取消。使用修复/解压该提示。把左尖拉上去。检查30毫米和10毫米。撤销这两项编辑。"
+      ],
+      "fix": "把整条线都搞砸了？撤销一次。把圆点取出来，去掉那条线。如果远端必须保持固定，请保留原装，并重新设计。",
+      "change": "把工作转向一边。垂直条的顶部是固定的。其底部能否在横轨上右滑，而条形保持垂直？",
+      "answer": "两端必须共享 X。右滑也会移动顶部。如果必须保持原状，请询问杆子是否可能倾斜，或停止需要自带滑块。"
+    },
+    "projection_use": {
+      "title": "点为什么能滑动或保持固定？",
+      "questions": [
+        "试试平移",
+        "预览拖拽",
+        "点沿边缘移动",
+        "无法移除投影",
+        "为什么移除是禁用的",
+        "中点约束",
+        "积分不会移动",
+        "它为什么滑倒了",
+        "项目参考",
+        "边缘",
+        "保持中心"
+      ],
+      "goal": "两颗标记看起来十分集中。标记能否滑行并仍遵守其规则？确定使用哪个为中心指南。",
+      "steps": [
+        "打开 Lime.limo 或 Plum.limo。选择俯视图和贴合度。在浏览器中扩展草图。用铅笔编辑索引标记。两起起价为46毫米。",
+        "使用编辑 → 项目 → 参考文献 → 评测 1。选择尝试一张平移。预测75%会做什么。点显示目标。戒指一直放着。",
+        "75%的石灰含量达到49毫米。尝试50%。两个标记都从此开始。你能否单独用那张支票告诉他们分开的？取消保存您的草图。"
+      ],
+      "fix": "约束可以防止移除。尝试在直链上画一个点。如果它粘住，请检查行的另一端。试试 Kite.limo。",
+      "change": "今天必须将轨道截至50毫米，明天必须停靠42毫米。哪条规则允许你同时做，以及如何在副本上查看？",
+      "answer": "选在边上。在这条滑轨上，到两端的距离从 10 和 2 毫米变为 2 和 10 毫米。选中点时两侧均为 6。两种规则都不允许关节离开滑轨。"
+    },
+    "history_projection": {
+      "title": "修复缺失的投影边",
+      "questions": [
+        "我的挤压消失了",
+        "第一次错误",
+        "丢失的草图参考",
+        "项目几何",
+        "破碎的投影",
+        "缺失来源",
+        "配置文件不可用",
+        "我的草图已关闭，但不会浪费",
+        "修复一个破损的草图"
+      ],
+      "goal": "一条线又回到了原地。早期投影还能使用它吗？先按照第一个失败步骤调整，然后再改变实体。",
+      "steps": [
+        "打开 LostEdge.limo。第一个错误指向标签页大纲。紧跟需要下轨。新线具有相同的目的，但具有新的标识。",
+        "编辑标签页大纲。在编辑 → 项目 → 参考文献中，审阅 1 然后删除 1。重新开放项目。预览底部轨道。检查两端，确认并完成。",
+        "比较新边缘。如果仅 Extrude2 失败，请编辑它。清除个人资料。在小矩形内部选择。检查“创建实体”和“4毫米”。在OK之前尝试重建。"
+      ],
+      "fix": "不确定？审核后取消。检查之前的草图。约束装置可以保留一个链接。在新标签页中比较 LinkedInTab。",
+      "change": "比较固定标签。将小实体隐藏在浏览器中。现在有失败的步骤吗？你会选择另一个个人资料吗？",
+      "answer": "该标签页仍然存在。用眼睛展示它。检查两个物体和一个12×8×4毫米的标签。保留原板及其孔。"
+    },
+    "history_edit": {
+      "title": "编辑、重排和删除特征",
+      "questions": [
+        "如果我删除这个会有什么坏处",
+        "是哪个草图制作的",
+        "具体取决于此功能",
+        "检查孔边",
+        "透过所有树叶",
+        "切割从何开始"
+      ],
+      "goal": "在移动步骤之前先追踪依赖项。这个草图有什么用？为什么有地板穿过所有孔？",
+      "steps": [
+        "在副本中，右键单击“设计历史”中的一个孔，或按 Shift+F10 键。打开跟踪依赖项。预测楼层或出口。选择检查孔边，然后测量。",
+        "关闭测量并重新打开痕迹。关注需求，进行挤压和草图。使用方式则相反。返回回溯路线。找到步骤选择它。",
+        "编辑拉伸，在副本上试双向拉伸。长方体高 10.5 毫米，底下再加 1 毫米。以草图为基准输入 10.5 和 1 毫米，测量两端。"
+      ],
+      "fix": "无匹敌？关闭痕迹并在“测量”中选择边缘或切开一个部分。如果提前搬家被拒绝，请遵循需求。取消试用并检查所有副本。",
+      "change": "一个孔从顶部切开。在上方添加1毫米。销能通过吗？你能先把孔移到实体之前吗？",
+      "answer": "实体优先。保存的切割可能会漏掉上面的新层。比较切口的开始 → 在编辑孔中保存并面。用销缝隙检查相反的孔边。撤销审判。"
+    },
+    "undo": {
+      "title": "撤销和重做",
+      "questions": [
+        "撤销错误",
+        "撤销编辑"
+      ],
+      "goal": "逆转正确的建模变化。",
+      "steps": [
+        "阅读最后一份完整的历史条目。注意其可见效果以及可验证的维度。",
+        "使用一次 Undo。比较实体的历史记录。在进行其他修改之前，先尝试使用Redo。",
+        "再次验证原始维度和最后功能。视图变化可以与建模历史分开。"
+      ],
+      "fix": "如果Redo无法使用，请检查新编辑是否启动了另一个分支。保留保存的原件。",
+      "change": "你怎么能分辨出一个隐藏实体的未掉伤感？",
+      "answer": "分别检查历史位置和可见性。未完成的切割会改变可见实体本身。"
+    },
+    "navigate": {
+      "title": "旋转、平移、缩放和适合窗口",
+      "questions": [
+        "我该如何扭转局面",
+        "如何返回顶部视图",
+        "旋转而不移动零件",
+        "鼠标轮",
+        "触控板变焦",
+        "定向表盘",
+        "我怎么看到高度",
+        "预计差距",
+        "为什么一个圆圈看起来是椭圆形的",
+        "隐藏距离",
+        "缩放以适应",
+        "旋转视图",
+        "贴合窗"
+      ],
+      "goal": "一根10毫米的木棍会消失吗？想象一下，沿着它直视。哪个视图能隐藏高度？",
+      "steps": [
+        "尝试上前。我的视图使用你的相机方向。使用圆形孔边或“测量”间隙，表盘书可以投射出您的选择。使用 +Z 或 F 时请随时使用",
+        "将表盘拖动到轨道上。在模型上，将中间拖动到平底锅并滚动方向盘以进行缩放。尝试用轮子移位到轨道。",
+        "顶部将Z棒变成一个圆点。对Y来说，这是前部。你的角度隐藏了什么？在转弯前后测量真正的边缘。"
+      ],
+      "fix": "丢了那部分？试试“Fit”，然后用浏览器操作眼睛。返回选择以选择。在触控板上，滚动到平底锅间或按住Ctrl进行缩放。",
+      "change": "沿着Z点点。你需要它的圆端和它延伸出的距离。每种观点你都会使用？",
+      "answer": "使用顶部作为圆形端。正面或右侧显示暴露长度。在“测量”中，将端面与从其上升的平面进行比较。"
+    },
+    "settings": {
+      "title": "设置、单位和外观",
+      "questions": [],
+      "goal": "将屏幕上的尺寸与零件大小分开。",
+      "steps": [
+        "测量25.4毫米边缘。注意浏览器中的单项销和当前显示大小。",
+        "使用设置来检查主题、语言和界面大小。更改一个显示选项，然后测量同一边缘。",
+        "相同的边缘尺寸仍为25.4毫米，即1英寸。较大的标签不会改变设计或出口单位。"
+      ],
+      "fix": "检查现场的单位或出口。界面大小会影响标签和控件。它无法转换零件。",
+      "change": "50.8毫米跨度在英寸上会有什么值？",
+      "answer": "2英寸。将毫米数读数除以25.4，以表示相同长度的英寸。"
+    },
+    "hole_location": {
+      "title": "将孔移离边缘",
+      "questions": [
+        "我把孔放在哪里",
+        "我该怎么移动一个孔",
+        "边缘处的孔位置",
+        "这张面上的零在哪里"
+      ],
+      "goal": "孔落在哪里？从起始平面读取位置U和位置V。切口前请检查零件的X、Y和Z。",
+      "steps": [
+        "在 Pebble.limo 的副本中选择俯视图。双击设计历史中的 Hole2。滚动到位置 U 和 V，在下方找到零点和起点。",
+        "板材宽30毫米。零是X 15。积极的U指向+X。将中心置于X 25，输入U为10毫米。将V保持在−5毫米。什么可以继续放置？",
+        "选择“尝试重建”。比较原装实品和试用实心。3毫米孔从X 5移动到X 25。也检查底部。取消会留下两个孔。"
+      ],
+      "fix": "输入25个U？开始时间是X 40，超过板。隐藏审判。先减去零。检查每张面的轴方向。链接的孔沿画着一幅草图。",
+      "change": "相同的8毫米正方形垫现在位于两个底角处。将孔从原来的位置移开。你能保持两个座位稳固吗？",
+      "answer": "在这张面上试试U−10和V5。两端均需注意 X 5、Y 15。检查两个护垫。即使孔移动，音量也可以保持不变。"
+    },
+    "mass_trial": {
+      "title": "减轻重量并保持配合",
+      "questions": [],
+      "goal": "太重了？尝试限量4.80克。6毫米销需要0.2至0.4毫米的总间隙。至少保留7.8毫米的板。",
+      "steps": [
+        "打开一份 FitCoupon.limo 的副本。选择 Body1。将Material品牌设置为Generic。选择黑色仿制药ABS。把它当作草稿。",
+        "选择比较质量。核对密度 1060 和 1040 kg/m³。将上限设为 4.80。先预测再显示质量。扩大孔还是减薄板？",
+        "选择历史。编辑 Hole1 至 6.6 毫米。点击“在进入前尝试重建”。两个群众都经过。销有0.6毫米的播放量。取消。"
+      ],
+      "fix": "历史缺失？选择一个完整的实体。进入一个正值限制，并揭示两者的质量。取消会重新带回比较。然后重置会删除草稿。",
+      "change": "从历史沿依赖关系找到 Extrude1。试改为 7.8 毫米。原来的销应配哪块板？如果现在的销直径为 6.3 毫米呢？",
+      "answer": "减薄后，6 毫米销仍有 0.3 毫米间隙。6.3 毫米销需要更大的孔。检查保存副本的两端和厚度，再称量实际打印件。"
+    },
+    "appearance": {
+      "title": "实体外观与材料",
+      "questions": [],
+      "goal": "这部分的含量有多重？比较两个密度。只改变实体颜色会使其更轻吗？",
+      "steps": [
+        "在浏览器中选择一个 Solid 的 Bodies。选择比较质量。读取不排除孔的实量体积。",
+        "在 A 或 B 上使用箭头。数据显示了来源。先预测。输入一个克数限制。显示每个值在四舍五入前的质量。",
+        "有限制，历史允许你尝试编辑。换个实质性方法，回去吧。应用保存稿。仅比较质量，绝不会分配任何材料。"
+      ],
+      "fix": "错误的3MF标签？更改 swatch 以保留名称。选择编辑名称。输入颜色名称或使用六边形代码。重置会删除草稿。",
+      "change": "尝试两种通用的ABS来源。你在体重限制附近会相信哪一个？如果只用稀疏填充物更改颜色或打印效果会怎样？",
+      "answer": "体积密度会产生质量。ABS记录不同。检查一下你的毛坯。颜色本身不会改变任何因素。墙壁和填充物。权衡实际打印。"
+    },
+    "views": {
+      "title": "命名视图",
+      "questions": [],
+      "goal": "保持相机角度，再次找到相同的边缘。",
+      "steps": [
+        "翻录后，看向一个圆孔。选择一个附近的角落来辨认。在浏览器中打开命名视图并选择新视图。",
+        "给它起个名字。捕捉相机和可见性，然后保存视图。靠近并绕行，直到孔边看起来稀疏。",
+        "在“命名视图”中选择保存的名称。预览草稿，然后返回查看。使用激活视图返回到保存的角度。"
+      ],
+      "fix": "如果激活视图为暗淡，请在预览结束时结束。保存编辑或丢弃，然后选择一个已保存的名称。",
+      "change": "将孔放在你的副本上。激活旧视野会重新带回更小的直径吗？",
+      "answer": "测量边缘。新直径保持不变。视图会召回摄像头、可见性以及节省的偏移效果。使用设计历史来检查切割。"
+    },
+    "scripts": {
+      "title": "脚本和建模示例",
+      "questions": [
+        "搜索脚本示例",
+        "找个例子",
+        "浏览示例",
+        "脚本库",
+        "打开一个样本",
+        "运行一个脚本",
+        "不运行即可复习一个示例"
+      ],
+      "goal": "找一个可编辑的示例，并在运行之前决定要学习的内容。",
+      "steps": [
+        "选择脚本 → 浏览示例。尝试圆角。寻找草图，挤出，缓解边缘。是你想要圆的顶部还是底部？",
+        "将搜索替换为 sign 一部分。打开一英尺，不拉伸。来源开放供审阅。你的部分仍在自己的标签页上。",
+        "选择尺寸。比较平面偏移和边缘搜索 Z。两者都是6。其中一个是画质的。另一个发现下缘。如果货架移动，哪些必须遵循？"
+      ],
+      "fix": "无匹敌？清除搜索并尝试工具名称。对于未完成的草稿，请在切换前保存您的编辑。使用源帮助来显示一个昏暗的跑步按钮。",
+      "change": "只将平面更改为9。验证能否成功，而边缘搜索仍然失败？停下后可以返回哪里？",
+      "answer": "是的。一个有效的号码可能会错过每一个边缘。复习脚本返回草稿。将下部搜索也移至9。再次验证。以新设计运行，启动一个单独的标签页。"
+    },
+    "edge_ends": {
+      "title": "选择圆角或倒角的边",
+      "questions": [
+        "环绕顶部边缘",
+        "绕过错误的边缘",
+        "圆角边缘",
+        "圆角失败了",
+        "倒霉的一面",
+        "移除边缘",
+        "面板覆盖我的部分",
+        "移动功能面板",
+        "哪四个边缘",
+        "切线链",
+        "保持底部锋利"
+      ],
+      "goal": "软唇，但保持基础方块。一个圆角会形成曲线。一个匕首啃着一瓣扁平的斜面。要么改变错误的结局。",
+      "steps": [
+        "在新的方块上，指向必须保持锋利的边缘。从Refine中选择Fillet或Chamfer。如果角落被隐藏，请使用向左移动或向右移动。",
+        "远离唐恩特链。选择一个顶部边缘。在一个普通的模块上，阅读边缘下的Z部分。再次选择相同的边框以将其移除。",
+        "在顶部周围选择全部四个。检查是否有任何底部或直立的取件。对于14毫米练习区的Fillet，请使用Radius 2毫米。选择“确定”并从前部检查。"
+      ],
+      "fix": "缺点？点击 Edges 卡片并重新选择。如果尺寸失效，可以尝试一个边缘和一个较小的值。取消仅留下历史。OK 之后使用 Undo 开始操作。",
+      "change": "底部边缘滑入你的四个选项中。缩小半径会使这一圆度达到最佳状态吗？特恩特连锁店可能改变什么？",
+      "answer": "半径会改变同一边缘的曲线。更换底部选项。链条可以流畅地连接出超出选择的边缘。确定好后的两端。"
+    },
+    "script_source": {
+      "title": "验证和修复脚本",
+      "questions": [
+        "为什么跑得昏迷",
+        "无效脚本 JSONC",
+        "出错",
+        "将脚本保存为",
+        "缺失版本",
+        "脚本包括",
+        "来源中的维度",
+        "边缘搜索 Z"
+      ],
+      "goal": "判断编辑后的步骤是否仍能找到四个顶部边缘。",
+      "steps": [
+        "打开草图，挤出，在脚本中放松边缘 → 浏览示例。在维度中，选择“挤出”，然后从源中显示。顶部边缘在哪里？",
+        "在新的草案中，12 到 14 之间，以及 Validate 的来源。什么都没跑。在 Dimensions 中，查找 Edge search Z。它仍然要求哪个高度？",
+        "一次跑步将发现四条边缘为零。使用审核脚本返回。将挤压恢复至12，或将搜索范围移至14。再次验证。"
+      ],
+      "fix": "对于语法错误，请使用 Go 来错误，并检查前面的值。将脚本保存为保留草稿。验证其中是否包含重新检查。",
+      "change": "如果将后续编辑的修改从18次更改为20，那么之前的边缘搜索是否也应该更改为20？",
+      "answer": "将搜索保持在第一个挤压高度。更新18至20号的注册区。后续的恢复和最终检查仍使用12。"
+    },
+    "mcp": {
+      "title": "MCP 与桌面控制",
+      "questions": [],
+      "goal": "知道一个工具可以解决哪个窗口。",
+      "steps": [
+        "在头球中暂停使用MCP，或将其聚焦。阅读书本上方的附文、等待或关机。",
+        "检查活动标签页和设计历史记录。询问您当地客户正在阅读的哪个窗口和会话。",
+        "检查已知的实体名称，并在窗口处进行修改。一份独立的无头文件可能具有不同的历史。"
+      ],
+      "fix": "错误的模型？停止编辑。附件表示客户端是连接的。继续检查会话和标签页。",
+      "change": "如果两个窗口显示相同的文件名，还有什么能识别出正确的文件？",
+      "answer": "继续操作前匹配会话、活动标签页、修改和独特实体。"
+    },
+    "print_parts": {
+      "title": "选择打印排版的零件",
+      "questions": [],
+      "goal": "只重印破损的盖子。将两个好销从这个板上取下，且不会从设计中删除任何内容。",
+      "steps": [
+        "浏览器中的“已命名视图”。设置视图设计，以打印布局并选择床。选择零件。盖子是哪个实体？选择前请先检查姓名。",
+        "只有在尸排上才会要求所有副本。重复盖子时请选择取片，然后仅在一个编号的行上。检查布局。",
+        "预览。检查盖子有两个孔。在“选择”副本中，其X、Y 和 Z 边界以 mm 进行比较。相同的盖子可以放置在不同的位置。返回视图恢复组件。"
+      ],
+      "fix": "空的？附上一份缺失的副本，并再次检查。还隐藏吗？在 Assembly 中检查父母。包含所有清晰的复制选项。Discard edits 会恢复草稿。",
+      "change": "你需要两个销。一种设计使用两个实体。另一个重复一个销体两次。只有在每款设计中，只有在销上才能提供两份副本吗？",
+      "answer": "只选择实体。有两个实体，也包含第二个销。重复操作后，检查该行中包含的两份副本。单独检查位置。"
+    },
+    "print_prep": {
+      "title": "3D 打印排版和预检",
+      "questions": [],
+      "goal": "床外有零件吗？切片前请检查打印布局是否需要移动或更换床。",
+      "steps": [
+        "在浏览器中，打开命名视图。在视图选项下选择打印布局，然后选择拟设的打印机床。",
+        "选择实体或发生。设置其偏移量并运行“检查打印”布局。阅读问题并统计组。",
+        "任何行动后再次检查。保存视图以保留或丢弃编辑。验证切片软件中的取向和设置。"
+      ],
+      "fix": "将组跨度与该轴上可用的床进行比较。如果合适，请仔细考虑拟议的举措。如果太宽，单靠滑动就无法修复。",
+      "change": "将两个部分作为一个整体来调整。他们的CAD孔会发生什么？打印版的贴合能改变吗？",
+      "answer": "CAD 的间隙保持不变。打印表面可能因方向而变化。只移动一个部件就能改变差距。"
+    },
+    "print_limit_coupon": {
+      "title": "按公差极限测试孔",
+      "questions": [
+        "测试我的孔极限",
+        "制作一张宽容优惠券",
+        "计划优惠券",
+        "我应该打印什么尺寸的孔",
+        "最小孔度最大销"
+      ],
+      "goal": "选择三种孔大小，以解答有关你部分的问题。最大的允许销能清除最小允许的孔吗？",
+      "steps": [
+        "打开 LimitStrip.limo。测量中间的孔边，应为 6.3 毫米。必要时选整圈。销径设为 6，孔公差 ±0.2，销公差 ±0.1 毫米。检查间隙。",
+        "保持三个孔的最大销为6.1毫米。在6.1时触碰。6.3 和 6.5 时，总空间为 0.2 毫米和 0.4 毫米。",
+        "将方形布局与条带进行比较。保持相同的孔径尺寸。将两行并排放在一起会有什么变化？"
+      ],
+      "fix": "看到一个尺寸吗？孔 ± 设置范围。如果是设计，请保持零。要尝试复制范围，请输入孔容镜并重新检查。",
+      "change": "中间孔保持在6.3。试试 couble ±0.1 和相同的销限制。我们确定现在打印的销会滑落吗？",
+      "answer": "目前最紧的CAD对总空间为0.1毫米。打印件仍然是一个未解之谜。与成年人一起记录设置和尺寸。停止抵抗。"
+    },
+    "files_step_out": {
+      "title": "导出 STEP",
+      "questions": [
+        "发送一份副本",
+        "步骤中的错误部分",
+        "分享一个实体",
+        "隐藏副本",
+        "检查步骤副本"
+      ],
+      "goal": "将合适的副本以他们组装的位置发送到另一个CAD系统。",
+      "steps": [
+        "为历史拯救 .limo。在Assembly中，为单个零件选择一个副本。仅实体就可以包含多个副本。",
+        "文件 → 将所有机构导出为步骤，或将所选机构导出为步骤。数一下副本。下一份文件显示每个位置时，不更改顺序。",
+        "注意两个终点或边缘中心。继续一个新文件。导入到一个新标签页。调整视图并检查相同的点。"
+      ],
+      "fix": "计数错误？取消。在浏览器中显示正文，然后在“汇编”中显示副本及其父子。爆炸的抵消措施暂时不进行。",
+      "change": "在TwoStops中，两条长边尺寸均为27毫米。长度能告诉你哪个副本是被翻过来的吗？",
+      "answer": "长度在转弯处存活。比较两个终点坐标。如果Y沿着那个边缘发生变化，它就会沿着世界Y运行。边缘中心有助于区分板的落地位置。"
+    },
+    "files_stl": {
+      "title": "STL 网格",
+      "questions": [
+        "导出隐藏实体",
+        "它会打印一个隐藏部分吗",
+        "没有可见的副本",
+        "哪些副本会进入切片软件",
+        "部分坐标",
+        "出口 STL"
+      ],
+      "goal": "选择要寄送到切片软件的副本，以及它们的位置。",
+      "steps": [
+        "将间隔器隐藏在一个两具实体的复制品上。选择文件 → 将所有机构导出为 STL。在集合位置中，哪些副本属于当前视图？",
+        "阅读计数。保存的视图会利用其保存的可见性。尝试部分坐标。它每个都包含一次隐藏源体。取消以安全地进行比较。",
+        "空订单？切换视图或取消并显示实体。打印前，请检查切片软件上的复制计数、毫米、大小和最小孔。"
+      ],
+      "fix": "颜色会缺失。25.4× 尺寸误差提示英寸。期望二进制STL的读者可能会拒绝精确的ASCII网格。试试3MF。",
+      "change": "如果一个彩色标志很重要，那么这个网格中缺少哪些信息？",
+      "answer": "此STL包含几何形状，不含实体颜色或材料。检查一个兼容的3MF工作流程以获取颜色。"
+    },
+    "files_3mf": {
+      "title": "将 3MF 交给切片软件",
+      "questions": [
+        "缺失的修饰符",
+        "出口四面墙",
+        "便携式型号",
+        "班布项目",
+        "我的打印设置去哪儿了？"
+      ],
+      "goal": "哪些设置使用3MF进行？便携式型号会跳过本地打印区域，即使布局检查发现没有问题。",
+      "steps": [
+        "开放 WallRing.limo。它要求在一个区域内设置四面墙。选择文件 → 将所有机构导出为 3MF。",
+        "阅读便携式型号的通知。将文件模式切换到 Bambu 项目以查看已保存的模板要求。取消返回。",
+        "要获取真正的导出，请保留 .limo 文件。查看模板和绑定，另保存，然后比较切片软件中的刻度、副本和路径。"
+      ],
+      "fix": "没有兼容的模板？使用便携式几何结构，在切片软件中重建该区域。打印前请检查上方和内部。",
+      "change": "布局检查能否证明四面墙会出现？",
+      "answer": "不。它检查摆放位置。将相同的切片层与开和关区域进行比较。个人档案已经可以要求四面墙了。"
+    },
+    "print_modifier": {
+      "title": "打印修改器",
+      "questions": [
+        "在孔附近增加额外的墙壁",
+        "将填充物更换到一个位置",
+        "为什么我的修饰符什么都不做？",
+        "本地打印设置",
+        "我的区域与零件的重叠在哪里？",
+        "这会增加墙壁吗？",
+        "墙数是遗传的吗？",
+        "哪个文件保留本地设置？"
+      ],
+      "goal": "在孔附近增加额外的墙壁。空气区域不会改变任何事情。零件的每份都共享该区域。",
+      "steps": [
+        "在副本中选择 Body1 浏览器 → 部分打印设置。将设置范围设置为本地修饰符。选择区域 → 创建本地打印修改器。",
+        "打开 FitCoupon.limo。尺寸下将所有侧面设置为2毫米。将中心X从15轴移动到18个。孔的哪一侧会到达？",
+        "根据墙体请求4。在场地旁边阅读该来源。文件检查格式。将储蓄应用到CAD中。便携式3MF和STL跳过区。检查切片路径。"
+      ],
+      "fix": "移动或扩大空中区域。如果墙壁相配，请尝试不同的计数。继承在草案中澄清了当地的请求。丢弃恢复保存的区域。",
+      "change": "变装的立方体会伸到整个孔周围吗？",
+      "answer": "只有一面。环形圆环以圆筒为中心，使其轴对齐，并尝试半径超过3.15毫米。验证受影响的图层。"
+    },
+    "print_rebind": {
+      "title": "编辑后修复打印区段",
+      "questions": [
+        "高度复位",
+        "布局发生了变化",
+        "零件外的打印带",
+        "仅用一个垫子加厚墙",
+        "编辑 Extrude 后打印设置",
+        "为什么在 Print Z 中禁用 apply？"
+      ],
+      "goal": "功能可以重建，而打印请求会忽略部分。检查您想要更换的高度和表面。",
+      "steps": [
+        "在HighOnly上，双击“设计历史”中的Extrude3。型号距离5型。点击“在按Enter”前尝试重建。旧的6至8毫米区段位于新顶部上方。",
+        "取消以保持高大的支架。尝试维修时，请选择“隐藏试用”和“确定”。选择 Body1 → 部分打印设置。将设置范围设置为 Print-Z 设置范围。在区段中从顶部输入2毫米深度。",
+        "选择评测 → 评价高度重印。两个垫子都符合建议的条纹。选择“申请”评审的高度重印，前提是您希望两者兼有。丢弃旧的维修请求。"
+      ],
+      "fix": "更改了限制？再次回顾。只需一个步骤，请丢弃草稿，然后移除或禁用旧请求，然后再添加本地修改器。检查一下切片。",
+      "change": "在 BothPads 上，保存的频段为 3 到 5 毫米。将右侧垫子缩短至5毫米。区段的两端都必须动一动？",
+      "answer": "两端都适合。布局仍然有所改变。在新形状上查看相同的间隔。一层4毫米的图层穿过两个垫子。用切片软件检查实际的墙面路径。"
+    },
+    "print_height": {
+      "title": "高度范围与层高曲线",
+      "questions": [
+        "从顶部深度",
+        "最后两毫米",
+        "打印-Z 设置范围",
+        "更换顶部附近的填充物",
+        "高度范围坐标",
+        "可变层配置文件"
+      ],
+      "goal": "选择接收打印请求的高度。使用区段进行更换，例如增加墙壁。可变层型在样品高度下设置层厚度。",
+      "steps": [
+        "在 FitCoupon 上选择 Body1 → 部分打印设置。将设置范围设置为 Print-Z 设置范围。使用设置 → 创建打印高度范围。",
+        "在选中的“条带”“保留对象底部”。从顶部深度输入2毫米。查看终点更改为6和8毫米。选择墙块以更改请求。丢弃部分。",
+        "对象底部从整个可打印组中向上计数。板材从零板开始。如果布局发生变化，请查看绑定。在支持的切片软件中检查区段下方和内部的图层。"
+      ],
+      "fix": "如果两端交叉，请降低最小值。如果副本的顶部不同，请使用共享间隔或更改布局。轨道仅会改变视图。",
+      "change": "同一个 6 至 8 毫米区段能覆盖高度为 4 毫米的车轮顶部 2 毫米吗？",
+      "answer": "该区段没有覆盖车轮。从四向下数二，得到 2 至 4 毫米。判断打印效果前先检查刀路。"
+    },
+    "print_presets": {
+      "title": "打印预设和继承",
+      "questions": [
+        "部分打印设置",
+        "项目默认值",
+        "复制一个打印预设",
+        "空白还是零？",
+        "四人会住四人吗？",
+        "继承墙数"
+      ],
+      "goal": "决定哪个墙数应随部分进行。预设将值复制到草稿中。空白字段持续遵循其来源。",
+      "steps": [
+        "打开 SameFour.limo。在浏览器中选择 Body1 → 部分打印设置。零件要求四面墙。预设可以将值复制成草稿。",
+        "将设置范围设置为本地修饰符 → 墙。戒指还要求4。就那个领域。戒指会接到哪个号码？",
+        "空白沿着部分。零要求为零。继承本草案中的所有请求。Discard 会恢复已保存的值。应用保持编辑。"
+      ],
+      "fix": "范围已锁定？切换前请先使用或丢弃。申请后，Discard 会保留该编辑位置。关闭设置，并使用 Undo 进行反转。",
+      "change": "将部分更改为五个。哪个环会变，空白的一个或设置为四个？",
+      "answer": "只有空白的戒指会接连五圈。另一个仍然要求四个。在切片软件中检查实际路径。单靠计数无法建立力量。"
+    },
+    "mouse": {
+      "title": "使用三维鼠标导航",
+      "questions": [],
+      "goal": "检查哪个窗口对导航设备有响应。",
+      "steps": [
+        "在您打算使用的窗口中阅读3D鼠标状态。连接时保持设备集中。",
+        "使用连接控制并等待其状态。聚焦练习视图，然后进行一个小动作，然后释放。",
+        "相机应该沉稳。检查已知的实体尺寸，以区分相机运动与建模编辑。"
+      ],
+      "fix": "如果摄像头保持静止，请检查驱动程序状态和活动窗口。在设备无法使用时使用轨道和拟合。",
+      "change": "更换对焦后，哪个窗口应该移动？",
+      "answer": "符合条件的重点CAD视图应予以响应。背景窗口应保持其摄像头静止。"
+    },
+    "kernel": {
+      "title": "选择几何内核",
+      "questions": [],
+      "goal": "知道哪个几何引擎负责操作。",
+      "steps": [
+        "在设置中读取正在运行的内核。保留一份您想要比较的任何设计。",
+        "检查OCCT和Limo的选择。保存的偏好是下一个开始。本次巡演期间保持当前会议开放。",
+        "正常完全保存重启后，在比较某个功能之前，先验证运行中的内核和文档后端。"
+      ],
+      "fix": "单独更改偏好设置会导致当前内核运行。记录发动机，如果结果不同，则进行首次操作失败。",
+      "change": "两个观点相似的文档能否具有不同的建模历史？",
+      "answer": "是的。检查源操作和文档后端。相似的轮廓证明两者并不完全相同。"
+    },
+    "present": {
+      "title": "演示控制",
+      "questions": [],
+      "goal": "按照自己的节奏进行演示。",
+      "steps": [
+        "确定正在发布的演示文稿并阅读其当前说明。在下一步中选择一个你期望的更改。",
+        "更改前请使用暂停。一步一步，在恢复之前将可见结果与预测进行比较。",
+        "阅读当前状态。区分已完成操作或停止运行时的暂停演示。"
+      ],
+      "fix": "如果当前操作繁忙，请等待其收据。在尝试另一次演示之前，请停下来并检查文件。",
+      "change": "你会回顾历史，判断那一步是否具有特征吗？",
+      "answer": "寻找新完成的条目以及几何形状的匹配更改。仅相机步骤就增加了无功能。"
+    },
+    "drawing_svg": {
+      "title": "将工程图导出为 SVG",
+      "questions": [],
+      "goal": "在CAD之外查看可扩展的图纸。",
+      "steps": [
+        "选择拟绘制的工程图。找一个小领导、弯边和文字标签作为参考点。",
+        "使用文件导出工程图SVG。选择一条独立的路径，然后在矢量查看器中打开副本。",
+        "放大曲线和标签。检查页面边界、线条样式以及对表格的定位。"
+      ],
+      "fix": "如果文本更改宽度，请比较另一个查看器和字体可用性。保留原始图纸以供编辑。",
+      "change": "你会使用带有标签和边框的页面来制作单个制造型材吗？",
+      "answer": "使用制造型材导出。装饰性线条和标签可能被误认为是划清界限。"
+    },
+    "drawing_sheet": {
+      "title": "新建图纸",
+      "questions": [],
+      "goal": "将下一部分留给自己的页面。",
+      "steps": [
+        "在工作区列表中选择工程图。没有图纸，请使用新表格创建一个，然后选择顶部视图。",
+        "再次选择新表格。检查活动选项卡。新的A4景区页面没有浏览量。",
+        "选择第一个选项卡。顶部视图应返回。在添加另一个视图之前，先检查哪张表格是正动的。"
+      ],
+      "fix": "空白页面？检查标签页并查看计数。线性维度保持暗淡，直到板材有视图。",
+      "change": "如果先切换标签页，哪个页面会获得下一个前视图？",
+      "answer": "主动表条接收到它。阅读其标签页，然后在该页面上找到新视图。"
+    },
+    "drawing_delete": {
+      "title": "删除图纸",
+      "questions": [],
+      "goal": "删除一个备用页面，而不会丢失所需的尺寸。",
+      "steps": [
+        "保存一份练习文案。切换到备用选项卡，查找其上的视图、注释和表格。",
+        "在工程图中，仅在备用页面上选择删除表格。其观点和注释也随之而来。",
+        "数数剩下的标签页。选择您打算保留的一个，然后找到其标题块。"
+      ],
+      "fix": "错误选项卡上的隐藏视图可能会丢失。删除其他内容前请先检查标签页。",
+      "change": "如何保留两个视图并仅移除其未使用的页面边界？",
+      "answer": "保留拥有该视图的表格。在考虑删除之前，先查看表格格式和导出选项。"
+    },
+    "drawing_auto_layout": {
+      "title": "自动布局",
+      "questions": [],
+      "goal": "为什么自动布局被禁用？先用一张空的工程图来创建四个链接的视图。",
+      "steps": [
+        "在工程图中打开一个实体。将现有观点保留在表格上。选择新表格或选择零视图的表格。",
+        "选择一次自动布局。查找正面、顶部、右侧和等距。哪些观点需要保持排列？",
+        "在纸上 → 下一步视图 → 编辑此视图。尝试量表0.5。返回纸上。在申请前比较正面和顶部。重置会让两者都独有。"
+      ],
+      "fix": "已经有观点了吗？使用编辑此视图。如果Top横向回弹，则与Front的X位置相同。尝试 Paper Y 或移动前置。",
+      "change": "将顶部从1变为0.5，其宽度减半。前排会保持全尺寸吗？另一张图纸呢？",
+      "answer": "该组中的四个视图均将其预计宽度减半。另一张图纸依然照得像现在一样。再次检查边距并标注空间。"
+    },
+    "drawing_projected_view": {
+      "title": "主视图、俯视图、侧视图和轴测图",
+      "questions": [],
+      "goal": "找到告诉读者一个零件如何契合的视图。",
+      "steps": [
+        "选择一个活动表。想象一下，直视着一个孔。哪个方向会显示一个圆圈？",
+        "在画中呈现正面，然后呈现正面或侧面视图。添加Isometric以解释面如何相遇。",
+        "当你沿着轴线看时，孔会显示一个真实的圆。在视图之间匹配一个共同点。"
+      ],
+      "fix": "如果视图看起来像一条线，请在更换实心之前检查其方向和范围。",
+      "change": "同样的画面会显示从侧面钻出的第二个孔吗？",
+      "answer": "只有当两根轴线都排成一行时。侧孔需要第二个视角来揭示其真正的圆形。"
+    },
+    "drawing_section_view": {
+      "title": "剖视图",
+      "questions": [],
+      "goal": "看到画上一个孔后面的墙。",
+      "steps": [
+        "从一位寄养的家长开始。选择两个参考文献，以在孔径上进行切割。这是一个派生视图。",
+        "在 drawing_add_view 中，使用父视图 ID、第一和第二锚以及标签。把它从父母那里放光。",
+        "铰接标记切割材料。沿着空白通道穿过孵化的墙壁，将其宽度与孔径进行比较。"
+      ],
+      "fix": "未破的舱门可能意味着切口漏掉了孔。检查两位家长的推荐和深度。",
+      "change": "将切口移到孔的一侧。哪个白色空白应该消失？",
+      "answer": "打开的通道在部分平面清除孔后消失。现在切割穿过实体材料。"
+    },
+    "drawing_detail_view": {
+      "title": "局部放大图",
+      "questions": [],
+      "goal": "在保持位置清晰的同时，扩大一个小角落。",
+      "steps": [
+        "选择一个家长视图，并在缺口附近放置一个锚点。确定读者需要哪种相邻的边框来获取上下文。",
+        "使用工程图视图(包含详细信息、父 ID、中心锚点、半径和标签)。让新观点更加清晰。",
+        "在两种观点中都能找到相同的缺口。其画宽增大，而测量宽度保持不变。"
+      ],
+      "fix": "如果缺口被切开，请放大细节半径或移动中心，然后再增大尺寸。",
+      "change": "哪个设置包含相同放大倍数的更多部分？",
+      "answer": "增加细节半径。规模会改变所选区域在纸面上的尺寸。"
+    },
+    "drawing_auxiliary_view": {
+      "title": "辅助视图",
+      "questions": [],
+      "goal": "展现一张斜面的真实形状。",
+      "steps": [
+        "使用父视图，其中倾斜的面以直线形式呈现边缘。识别高端。",
+        "使用 drawing_add_view 与辅助、父 ID、参考线和标签配合使用。选择带有翻转的观看侧面。",
+        "正视新视角中的斜坡。将其与原始投影中较短的宽度进行比较。"
+      ],
+      "fix": "镜像布局表明存在观景侧问题。检查翻转和所选的线。",
+      "change": "你会用哪种父系边缘来展示屋顶的另一处斜坡？",
+      "answer": "使用显示其他面边缘的线条。其方向为新投影设定了参考。"
+    },
+    "drawing_broken_view": {
+      "title": "断裂视图",
+      "questions": [],
+      "goal": "缩短纸上一段空白的长部分。",
+      "steps": [
+        "在长父视角下，标记一个平原地区的两端。将每个孔都保持在该间隔范围之外。",
+        "使用带有损坏的父 ID、轴、第一、第二和 zap_mm 的 drawing_add_view。留下一个明显的休息时间。",
+        "两端都依然存在。从尺寸上读取完整的模型长度，而不是缩小纸张间隙。"
+      ],
+      "fix": "如果某个特征消失，请缩小移除的间隔。仅靠较小的纸张缺口无法使其恢复。",
+      "change": "如果新槽越过，你会打破同样的间隔吗？",
+      "answer": "移动或缩小间隔，使槽保持可见。如果这遮挡了它的位置，请保持完整视野。"
+    },
+    "drawing_removed_section": {
+      "title": "移出断面图",
+      "questions": [],
+      "goal": "比较某个车站的横截面。",
+      "steps": [
+        "在竖井的细部分上选取两个家长参考。想象一下那行正的一片。",
+        "使用 drawing_add_view 与 droved_section、父 ID、第一、第二和标签。将切片放在视野旁边。",
+        "关注匹配的标签。只需阅读此处的部分资料，不会将其背后的几何结构视为切割材料。"
+      ],
+      "fix": "如果切片看起来太宽，请将其标签贴到车站，并检查是否越过了肩膀。",
+      "change": "你会预测第二片在更宽端的具体方向是什么？",
+      "answer": "如果较宽的站位仍为圆形竖井，则形成更大的圆形轮廓。也注意公寓或钥匙通道。"
+    },
+    "drawing_dimension": {
+      "title": "线性尺寸",
+      "questions": [
+        "移动标注",
+        "移动尺寸标注",
+        "移动尺寸文字"
+      ],
+      "goal": "确定加工时真正需要的距离。",
+      "steps": [
+        "在工程图的同一投影视图中找两个端点。你需要斜边长度还是水平距离？",
+        "选择尺寸标注，在该视图中选取两端。检查标注模式，把文字移到轮廓外。",
+        "斜边实际长度大于水平投影长度。用相同的两个端点核对尺寸。"
+      ],
+      "fix": "数值偏小？检查模式和参考点。拖动文字只会移动标签。",
+      "change": "换一条竖直边。哪种模式的读数与对齐尺寸相同？",
+      "answer": "选竖直标注。边与竖轴平行，水平距离为零。"
+    },
+    "drawing_chain_dimension": {
+      "title": "链式标注",
+      "questions": [],
+      "goal": "显示从每个步骤到邻居之间的间隙。",
+      "steps": [
+        "在0、10和30毫米的一行上查找三个预计终点。将三者保持在一个角度。",
+        "在尺寸菜单中选择链式。按顺序选择三个终点。从自己的开始阅读每个跨度。",
+        "两个缝隙为10毫米和20毫米。它们的总和应等于30毫米的外跨度。"
+      ],
+      "fix": "如果一个跨度回转，请查看取单。本系列中，圆圈中心不计入终点。",
+      "change": "将中间步骤移到12。现在30个又增加了两个缺口？",
+      "answer": "从起点到远端的12毫米，18毫米。两者都改变了，但总数仍保持在30毫米。"
+    },
+    "drawing_baseline_dimension": {
+      "title": "基线标注",
+      "questions": [],
+      "goal": "距离一站多步。",
+      "steps": [
+        "选择停止作为第一个预测终点。在10毫米和30毫米处找到另外两个。",
+        "选择Baseline，然后选择靠近台阶、远步的站点。将两条维度的线条追溯至它们的共同终点。",
+        "查找10毫米和30毫米的读数。20毫米的读数将描述各步步之间的差距。"
+      ],
+      "fix": "如果共享了错误的一端，请在停止时重新开始。将间距调整为独立的堆叠标签。",
+      "change": "如果近步移动2毫米，远维是否会发生变化？",
+      "answer": "距离距离保持距离为30毫米，若保持静止。只有近乎阅读的变化。"
+    },
+    "drawing_continued_dimension": {
+      "title": "连续标注",
+      "questions": [],
+      "goal": "保持相邻尺寸的运行易于操作。",
+      "steps": [
+        "查找同一部分上三个不同的预测终端。选择一个使序列易于阅读的结尾。",
+        "选择继续在尺寸菜单中。选择一个角度，从中间开始，然后从某个角度结束。跟随中间的共同证人。",
+        "一起阅读相邻的跨度。检查已保存的布局并进行偏移，以便运行按照预期的侧面进行。"
+      ],
+      "fix": "如果第二个跨度向后运行，请检查选择第二点。将所有选项放在一个视图上。",
+      "change": "如果两端都必须从一站定位，你会如何对同一部分进行对比？",
+      "answer": "使用基线。从停止开始，从它测量两个位置。"
+    },
+    "drawing_ordinate_dimension": {
+      "title": "坐标标注",
+      "questions": [
+        "距离边缘有多远",
+        "我把图纸的孔放在哪里",
+        "定位孔中心",
+        "工程图坐标",
+        "距离角落的距离",
+        "从边缘或中心"
+      ],
+      "goal": "从角落找到一个孔中心。读取 X 和 Y 坐标或尝试不同的零。",
+      "steps": [
+        "在绘制或呈现Pebble的顶部视图中打开PebblePlan。从左下角预测小孔的中路。",
+        "选择更多尺寸 → 正品。将左下点以零点选择。选择中心，在小圆圈中选择方块。",
+        "选择阅读点。注意 X 5 和 Y 5 毫米。交换零会在面板中反向切换两个步骤。图纸一直放着。"
+      ],
+      "fix": "错误的开始？在第二顺位之前选择一个新的零。有 X 3.50 吗？那个点就在边缘。撤销这个维度。使用中心重复。",
+      "change": "保持零。选择较大的中心孔。更大的打印视图也会改变答案吗？",
+      "answer": "其中心为 X 15，Y 10 毫米。数字位于两个尺度上的部分孔。"
+    },
+    "drawing_diameter": {
+      "title": "直径标注",
+      "questions": [],
+      "goal": "显示纸上一个孔的宽度。为什么前视区没有圆圈可以标记？",
+      "steps": [
+        "在工程图中，如果需要，请选择新表格。添加一个直视孔的景色。如果半径为4毫米，请预测宽度。",
+        "选择直径。选择纸上突出的圆形边缘。在编辑器中阅读“On Sheet”，然后跟随负责人检查其测量的哪个环。",
+        "宽度为8毫米。尝试在尺寸类型下使用半径。使用可调量，请尝试大小以查看两个订单。返回标签返回到您的草稿。"
+      ],
+      "fix": "没有突出显示的戒指？侧面视图可以隐藏圆圈。使用表格设置并添加面对视图。重置注释会在应用前进行字段更改。",
+      "change": "一幅新画写着R5。另工程图上写着直径10毫米。孔子一定不一样吗？如果第一个说R4会怎样？",
+      "answer": "R5和直径10具有相同的宽度。R4 表示直径为 8 毫米。保持限制可使直径±0.10至半径±0.05。在应用注释前比较两端。"
+    },
+    "drawing_radius": {
+      "title": "半径标注",
+      "questions": [],
+      "goal": "指定一个圆角的弧度。",
+      "steps": [
+        "找到角转弯的弧线。想象一条从中心到边缘的线条。",
+        "选择Radius并选择圆形边缘。把领袖放在直面的一边。",
+        "一个R4角属于一个8毫米宽的圆。检查一下领导者是否在四舍五入时着陆。"
+      ],
+      "fix": "如果看到直径符号，请更改尺寸模式。想要选择缺失的，请尝试直视。",
+      "change": "直线长度会加倍，实现这个半径的两倍吗？",
+      "answer": "只有当设计规则将它们关联时。改变一条直线长度可以留下相同的角半径。"
+    },
+    "drawing_arc_length": {
+      "title": "弧长标注",
+      "questions": [],
+      "goal": "沿曲线测量一条路径。",
+      "steps": [
+        "在同一视图中找到具有两个不同端点的圆形边缘。将周围的琴弦与一个直弦进行比较。",
+        "选择弧长，先选择圆形边缘，然后按顺序排列两个弧线终点。",
+        "曲面路线比直边弦更长。检查注释所遵循的圆圈中的哪个部分。"
+      ],
+      "fix": "如果工具等待，请检查同一投影中的两个不同端点和一个圆形边缘。",
+      "change": "对于同一半径，与四分之一转弯相比，半转数如何？",
+      "answer": "两倍长。半径固定后，扫射角度加倍，使沿弧线的距离加倍。"
+    },
+    "drawing_jogged_radius": {
+      "title": "折弯半径标注",
+      "questions": [],
+      "goal": "标记一个大弧线，其中心距离球衣远。",
+      "steps": [
+        "找一个浅弧，几乎没有空间容纳完整的径向领导者。先识别可见曲线。",
+        "选择慢跑半径并选择弧线。编辑慢跑，并将其保存的标签拖入开纸中。",
+        "墨水会缩短领导者。半径仍然描述整个父圆。"
+      ],
+      "fix": "如果数字看起来不对，请检查所选的弧线。移动慢跑无法改变曲率。",
+      "change": "你还需要在小得多的圆圈上慢跑吗？",
+      "answer": "通常完整的领导者都适合。只在显示中心会挤满页面的地方进行慢跑。"
+    },
+    "drawing_angle": {
+      "title": "角度标注",
+      "questions": [],
+      "goal": "说明两条边缘向哪个方向转动。",
+      "steps": [
+        "在投影视图中查找每个臂上的一个共同点和一个终点。",
+        "选择角度。先选择顶点，然后在每条光光上选择一个终点。保持它们与众不同。",
+        "从臂到臂沿弧线前行。方角应提供90度，无论臂长度如何。"
+      ],
+      "fix": "如果角度向后看，请在更换零件前先追踪顶点并识别该扇区。",
+      "change": "用一份副本制作一条两长的臂。角度会变吗？",
+      "answer": "不。延伸光线能保持其方向，因此所包含的角度保持不变。"
+    },
+    "drawing_center_line": {
+      "title": "穿过孔的中心线",
+      "questions": [],
+      "goal": "显示两个孔的排列。",
+      "steps": [
+        "在一个投影视图中找到两个完整的圆圈，并包含不同的中心。",
+        "选择中心线并选择两个环。寻找一条贯穿他们中心的线条，每端都有一个小延伸。",
+        "如果存在，请沿着这条线穿过第三个孔。在宣称保持对位之前，必须先测量一个失误。"
+      ],
+      "fix": "两个同心圆环描述一个中心。使用一个中心标记，或选择不同的孔。",
+      "change": "如果第二个孔向上移动，线会向哪个方向移动？",
+      "answer": "线向移动的孔方向延伸。不变的中心是其重心。"
+    },
+    "drawing_center_edges": {
+      "title": "两边之间的中心线",
+      "questions": [],
+      "goal": "位于平行侧边槽的中间位置。",
+      "steps": [
+        "在一个投影中找到槽的两面。忽略弯曲的两端。",
+        "选择边缘之间的中心线。选择一侧，然后选择另一侧。",
+        "线沿着槽运行。如果相等的间距重要，则对双方进行测量。"
+      ],
+      "fix": "锥形对没有恒定的半宽。检查一下偶然采摘的短信封。",
+      "change": "如果一堵墙移出2毫米，中间方向会移动多远？",
+      "answer": "它向移动的墙壁移动1毫米。另一面墙一直放着，所以一半的变化使中心移动。"
+    },
+    "drawing_hole_note": {
+      "title": "孔标注",
+      "questions": [],
+      "goal": "告诉读者可见圈下方会发生什么。",
+      "steps": [
+        "请查看模型或部分，了解深度和任何较大的凹槽。仅顶环就是模糊的。",
+        "选择孔状，选择圆形参考并放置备注。检查其描述的风格、尺寸和深度。",
+        "将每个直径和末端状况与源孔进行比较。分别计数匹配的孔。"
+      ],
+      "fix": "凹槽可能看起来像第二个孔。跟随领队前往所选的戒指，回顾风格。",
+      "change": "盲文版本需要修改哪些措辞？",
+      "answer": "用所需的深度替换通过条件。从钻点处完全钻孔。"
+    },
+    "drawing_note": {
+      "title": "文字注释",
+      "questions": [],
+      "goal": "留下一个读者可以遵循的指令。",
+      "steps": [
+        "在功能附近找到未使用的纸张。判断信息是否应遵循测量的边缘。",
+        "选择“注意”。输入一个简短的指令，例如 KEEP FLAT。检查其位置并涂抹备件。",
+        "缩放到页面大小。你能分辨一下这张音符属于哪个表面，而不遮盖一个维度吗？"
+      ],
+      "fix": "修改后输入的数字可能会过时。使用关联尺寸进行测量尺寸。",
+      "change": "将视图以副本形式移动。你还能说出这张图纸所指的内容吗？",
+      "answer": "查看该措辞是否仍能识别出正确的表面。重新定位一张模糊的图纸。"
+    },
+    "drawing_center_mark": {
+      "title": "中心标记",
+      "questions": [],
+      "goal": "将一个钻孔的轴标记，而不遮挡其边缘。",
+      "steps": [
+        "选取一个显示完整圆形轮廓的视图。先识别任意第二个同心环。",
+        "选择中心标记并选择圆圈。检查十字架，然后将其延伸至边缘之外。",
+        "臂在圆中心处交错。标记定位轴，需要尺寸和位置的尺寸。"
+      ],
+      "fix": "片上的弧线不完整。换个显示整体内在的视图。",
+      "change": "同心反唘哚需要第二个中心位置吗？",
+      "answer": "一个中心定位两个环。分别指定两个直径和凹陷深度。"
+    },
+    "drawing_symmetry_axis": {
+      "title": "对称轴",
+      "questions": [],
+      "goal": "为读者提供一个均衡的提纲参考。",
+      "steps": [
+        "选取一个板的投影视图。预测如果将其折叠到中间，哪些边缘和孔会相遇。",
+        "选择对称轴，然后选择该视图中的几何图形。评测 X、Y 和扩展。只保留预定的轴。",
+        "比较对面的对显示功能。单靠自动轴无法证明其尺寸或偏移量相符。"
+      ],
+      "fix": "即使有一个集中的轮廓，一个额外的孔也能打破对称性。明确划分其位置。",
+      "change": "如果你只移动上对孔，另一个轴是否仍然有效？",
+      "answer": "比较每个轴上的每对。平衡的左右移动仍能打破上部底部的对称性。"
+    },
+    "drawing_bolt_circle": {
+      "title": "螺栓孔分布圆",
+      "questions": [],
+      "goal": "从他们的中心找到一圈孔。",
+      "steps": [
+        "找到环绕法兰的三种不同的完整圆形边缘。选择围绕图案散布的孔。",
+        "选择Bolt圆形，从一个角度选择三个环。跟随新建筑圈穿过他们的中心。",
+        "独立检查第四个中心。三个点定义一个圆，即使剩下的孔会漏掉它。"
+      ],
+      "fix": "避免从一个台面上取出两个环。将圆盘直径与孔径分开验证。",
+      "change": "如果第四中锋位于圆上，还有什么能建立相等的角间距？",
+      "answer": "测量周围的相邻中心角度。四个空间相同的中心需要四个90度的间隙。"
+    },
+    "drawing_chamfer_note": {
+      "title": "倒角标注",
+      "questions": [],
+      "goal": "找出那个从急转角处脱落的短斜面。",
+      "steps": [
+        "使用显示斜面为小直段的视图。查找两侧的父边。",
+        "选择香柏香图纸，选择斜边。将标签从零件上移开，并检查其值。",
+        "检查哪个腿有尺寸，哪个侧部定义角度。将注释与模型的倒角进行比较。"
+      ],
+      "fix": "如果领导者连接到长边，请放大并重新选择短段。",
+      "change": "同样的两条腿长度会描述更陡的斜坡吗？",
+      "answer": "不。将两个挫折都保持在同一角落，从而保持其比值，从而决定了斜坡。"
+    },
+    "drawing_datum": {
+      "title": "基准要素",
+      "questions": [],
+      "goal": "识别用于设置零件进行检查的表面。",
+      "steps": [
+        "在画中找到座位面及其表示。将真正的隐形面与其理想参照分开。",
+        "选择数据功能。选择投影几何，放置标签，并将此引用给出一个唯一的字母。",
+        "追踪连接功能的附件。检查使用它的任何帧中的匹配字母。"
+      ],
+      "fix": "如果将字母重复用于不同表面，请在添加公差之前解决歧义问题。",
+      "change": "如果零件安装在其侧面，哪张面会更好？",
+      "answer": "从新座位的面开始。在更改其数据方案之前，请检查该部件的实际支持情况。"
+    },
+    "drawing_gdt": {
+      "title": "几何公差框格",
+      "questions": [],
+      "goal": "说明哪些内容必须保持在几何公差范围内。",
+      "steps": [
+        "识别要控制的功能以及零件在使用中的位置。要找到孔位，请先找到参考数据。",
+        "选择GD&T框架并选择该功能。评估特性、区域形状、公差、修饰符和数据顺序。",
+        "将框架重新读取在其附件上。职位要求和孔径大小可解答不同的问题。"
+      ],
+      "fix": "默认值就是示例。如果缺少参考或基本位置，请在发布前返回设计意图。",
+      "change": "孔径是否具有合适的直径，但无法满足此位置要求？",
+      "answer": "是的。尺寸合适的孔距离所需位置的轴线仍然可能偏远。"
+    },
+    "drawing_surface_texture": {
+      "title": "表面结构",
+      "questions": [],
+      "goal": "确定接触面并满足表面要求。",
+      "steps": [
+        "在视图中找到滑动或密封的面。在选择符号之前，先确定实际的完成要求。",
+        "选择表面纹理。选择其投影几何结构。仔细观察粗糙度，处理并铺设，然后定位符号。",
+        "遵循附件。根据此特定面的要求，阅读参数和单位。"
+      ],
+      "fix": "外观流畅的渲染不会测量粗糙度。留下未知要求可供审核。",
+      "change": "相邻的非接触面需要相同的表面效果吗？",
+      "answer": "只有当其功能需要它时。不必要的装修可以增加工作效果，而不会改善其配合。"
+    },
+    "drawing_edge_requirement": {
+      "title": "边缘要求",
+      "questions": [],
+      "goal": "识别需要指定条件的真实边缘。",
+      "steps": [
+        "找到配对部分可能捕捉的直边。确定是否需要某种条件或精确建模的斜体。",
+        "选择Edge要求并选择投影的直线边缘。编辑符号并明确放置其领导者位置。",
+        "将箭头向后追踪。确认所需的边缘条件以及它所关注的角落的哪一侧。"
+      ],
+      "fix": "精确的斜体需要尺寸和角度信息。在形状重要时使用倒数字。",
+      "change": "相反的边缘如果能够停靠，是否应遵循相同的要求？",
+      "answer": "分别审查这一优势。从定位站移除材料可能会改变组装位置。"
+    },
+    "drawing_weld": {
+      "title": "焊接符号",
+      "questions": [],
+      "goal": "将评审的符号属于哪个关节符号进行交流。",
+      "steps": [
+        "在投影中找到两个部分的会议线。从设计记录中识别关节的预定侧。",
+        "选择焊接标志，选择直边。将符号编辑为与已审核的关节细节相匹配，并将标签移开。",
+        "沿着参考线的箭头操作。将侧面、范围和尺寸与设计记录进行比较。"
+      ],
+      "fix": "如果箭头指向两个接缝，请选择更清晰的视图，然后重新连接，然后再分享。",
+      "change": "如何区分对面两个相似的接缝？",
+      "answer": "使用一种将它们分开的视图，并将每位领导者和副指示追踪到其自身的共同细节。"
+    },
+    "drawing_balloon": {
+      "title": "零件序号气泡",
+      "questions": [],
+      "goal": "将可见部分与其物料清单划线连接。",
+      "steps": [
+        "找到你想命名的遗体。如果表格已列出，请阅读其现有商品编号。",
+        "选择“项目气球”，然后选择该物体上的终点、线或圆形。将气泡移入透明空间。",
+        "追踪领导者，并将数字与BOM进行比较。该工具会为该实体重复使用一排，或添加一个。"
+      ],
+      "fix": "出人意料的新一排可能意味着选秀权击中了邻近的实体。编辑号码前请先验证一下实体。",
+      "change": "选择同一实体的另一处边缘。其商品编号应该更改吗？",
+      "answer": "此表格上的同一体应重复使用其BOM产品。检查任意一排意外的新排。"
+    },
+    "drawing_revision_cloud": {
+      "title": "修订云线",
+      "questions": [],
+      "goal": "将评审者指向一个具体变更。",
+      "steps": [
+        "比较新旧观点。选择一个更改后的细节，并在其外部留下无关的尺寸。",
+        "选择修订版云。在纸上概述更改的区域，并检查云边界和标签。",
+        "全尺寸的图纸，别人能找到确切的变化吗？独立检查修改行。"
+      ],
+      "fix": "云会吸引人们的注意力。不批准修订。缩小超大云，记录变化。",
+      "change": "如果只有孔深音条发生变化，你会标记什么？",
+      "answer": "围绕已更改的注释。仅在形状发生变化时才包含受影响的视图。"
+    },
+    "drawing_repair": {
+      "title": "重新关联参考",
+      "questions": [
+        "修复缺失的维度",
+        "为什么我的维度消失了",
+        "破损的工程图参考",
+        "评论链接",
+        "为什么绘制出口被屏蔽了"
+      ],
+      "goal": "找回一个缺失的标签。检查一下它的孔发生了什么，然后再将其连接到另一个孔上。",
+      "steps": [
+        "在 CenterLocation 的副本中，右击设计历史中的 Hole2。回滚到该步骤之前并打开工程图。哪个圆和标注消失了？",
+        "选择评论链接 → 目标。选择剩余圆圈中的方格。建议号为Ø6.45毫米。该标签属于一个3毫米的孔。",
+        "选择重置选择 → 表格设置。在“实心建模”中，右键单击 Hole2 → 向前滚动以结束。在工程图中，检查X 5、Y 5毫米的小型中心。"
+      ],
+      "fix": "故意改变孔？在进行修复前先检查目标。仍然缺少链接吗？再次查看链接。在修复之前，请查看相同视图中的“起源”。",
+      "change": "孔及其更宽的凹槽共用一个中心。任何一个环形环线对凹陷直径有效吗？",
+      "answer": "只有较大的环形直径才表示凹陷。共用中心可以定位两个圆圈，而无需告知它们的尺寸。"
+    },
+    "drawing_tables": {
+      "title": "表格和修订行",
+      "questions": [],
+      "goal": "保持图纸变化可追溯。",
+      "steps": [
+        "查找正在运行的工程图表并阅读其当前版本。区分修改行中的零件行。",
+        "在表格编辑器中选择相应的表格。查看所选行，编辑练习条目并申请。",
+        "比较新行、表格标识和修改。一个BOM物品仍应与其气球相匹配。"
+      ],
+      "fix": "另一张纸上的一张桌子看起来可能相似。在添加重复文件之前，请先检查一下活动表。",
+      "change": "如果一张图纸发生变化，但零件保持不变，哪张桌子需要审核？",
+      "answer": "查阅修订记录。措辞的修改无需更改部分清单。"
+    },
+    "drawing_export_drawing_dxf": {
+      "title": "工程图 DXF",
+      "questions": [],
+      "goal": "将工程图与其纸质背景共享。",
+      "steps": [
+        "在工程图中勾选表格、视图、尺寸和比例。判断收件人需要图纸还是剪切提纲。",
+        "在文件下选择绘制的DXF导出。使用此版本的新文件名，并在阅读器中检查导出的工程图。",
+        "寻找预期的边界、视野和标签。使用视图刻度比较已知跨度。"
+      ],
+      "fix": "额外的提纲可能是另一种观点。对于简单的草图边界，请选择配置文件 DXF。",
+      "change": "两张带两度的图纸是否适合单切轮廓？",
+      "answer": "不。工程图可以包含重复的几何形状、标签和边框。将预期配置文件单独导出。"
+    },
+    "drawing_export_profile_dxf": {
+      "title": "轮廓 DXF",
+      "questions": [],
+      "goal": "发送一个真实尺寸的平面草图。",
+      "steps": [
+        "完成预定的草图，并检查已知长度。决定哪些闭环应一起传输。",
+        "在文件下方选择配置文件 DXF。在配置文件选择中选择该源，然后保存到新文件。",
+        "重新打开DXF。检查预期单位中已知长度、闭环以及任何内切口。"
+      ],
+      "fix": "纸质边界建议进行图纸导出。重新检查所选配置文件，并查看重复或打开的片段。",
+      "change": "如果你只输出洗衣机的外界边界，你会失去什么循环？",
+      "answer": "定义这个孔的内环。没有它，轮廓会描述一个磁盘。"
+    },
+    "drawing_print_drawing": {
+      "title": "打印工程图",
+      "questions": [],
+      "goal": "将预定的图纸以可用的刻度进行处理。",
+      "steps": [
+        "检查活动表、页面朝向以及已知维度。在边境留出空间。",
+        "使用文件 → 为系统对话框打印/保存为 PDF。要在不发送作业的情况下勾选文件，请选择导出工程图PDF......取而代之。",
+        "检查全部四个边距。在工程图尺度上，将已知跨度与其预期长度进行比较。"
+      ],
+      "fix": "适合页面可能会更改比例尺。独立检查纸张尺寸、查看刻度和打印机缩放。",
+      "change": "纸上的长度在半尺度下代表40毫米？",
+      "answer": "任何打印机缩放前需20毫米。请检查该驱动程序是否也符合其页边空间。"
+    },
+    "drawing_mates": {
+      "title": "在图纸上检查最紧配合",
+      "questions": [
+        "试试销",
+        "试试封面",
+        "尽量在纸上大小",
+        "哪种宽容",
+        "安装一个销",
+        "最大轮子",
+        "最小孔",
+        "盖子擦",
+        "针杆",
+        "保持限制"
+      ],
+      "goal": "两个订单要求同一个标称孔。哪一个为每个销留出空间？阅读从小到大的两个波段。",
+      "steps": [
+        "在使用 CirclePage 复制时，选择 Ø6.30 标签。将尺寸类型切换至Radius。将±0.10留在原地。哪个订单允许较小的孔？",
+        "选择尝试大小 → 尝试销。输入6.15毫米，获取最大销。按入。将标记与每个孔带的左端进行比较。",
+        "6.20 直径为 0.05 毫米。6.10 孔可捕获 0.05 毫米。返回标签 → 保持限制恢复草案中的第一顺序。重复检查。"
+      ],
+      "fix": "不要尝试尺寸？使用一个具有明确容忍度的已解析完整圆圈。没有数字？在所示单位中输入正直径。触摸板条尝试零间隙。重置注释会丢弃草稿。",
+      "change": "WheelPage 显示了轮子的外部。将直径与相同尺寸的 R6.00 ±0.03 更改。使用12.045毫米开口试试盖子。哪种订单会影响？",
+      "answer": "图纸允许的最大轮径为 12.06 毫米，草稿上限为 12.03。只有草稿给所有允许尺寸都留了间隙。判断能否运动前，还要检查对中、形状和实物。"
+    },
+    "drawing_order": {
+      "title": "按投影法检查俯视图",
+      "questions": [
+        "第一角度",
+        "第三个角度",
+        "俯视图去哪儿",
+        "视图顺序",
+        "贸易场所",
+        "尝试互换",
+        "交换观点",
+        "投影方法",
+        "正文",
+        "画错了方向"
+      ],
+      "goal": "从上方可以看到这个孔。在一角画中，该画面应该在正面上方还是下方？",
+      "steps": [
+        "在工程图中打开两个尺度。检查标题块。寻找第一角。选择纸上。用孔找到视野。",
+        "选择“尝试互换”。比较两个Paper Y值。橙色盒子包含字幕空间。取消互换将单品单独处理。",
+        "第一个角度将顶部置于前部下方。尝试再次互换并选择“应用互换”。检查一个新的PDF。撤销恢复两种观点。"
+      ],
+      "fix": "没有交换？完成任何待定的编辑。免费查看Paper X、scale、view名称以及标题的空格。有关链接视图，请检查其父视图。按照店铺的投影顺序操作。",
+      "change": "另一家商店指定了第三个角度。上图仍然是全尺寸的两倍。上面的哪个视图？",
+      "answer": "顶部位于前面。也请查看表格上的投影。更改刻度不会改变观看方向。"
+    },
+    "drawing_slide": {
+      "title": "保持视图比例并腾出空间",
+      "questions": [
+        "观点重叠",
+        "移动视图",
+        "平移 X",
+        "平移 Y",
+        "工程图从页面上掉下来",
+        "不断画量表",
+        "排队观看",
+        "纸上",
+        "画量表"
+      ],
+      "goal": "在草稿上尝试一个间距的想法。保持顶部满两码，与前排同列。这是否也满足了单单的要求？",
+      "steps": [
+        "在 TwoScales 的副本中，选择绘制 → 在纸上 → 下一步视图 → 编辑此视图。使用更多字段以达到 Paper Y。输入120毫米。",
+        "返回纸上。前盖顶部。试试平移X。找到中心。从上线直下的一条线还会通过前排吗？",
+        "选择卸载平移，然后滑动Y。宽度保持60毫米。它的名字现在很合适，但顶部位于前面。下方的第一角要求。重置草稿并尝试纸质版 → 尝试互换。"
+      ],
+      "fix": "没有提供平移？检查编辑过的视图、其父视图、页面边缘以及其他视图。尝试用手移动两个坐标。如果轮廓太大，请检查更大的表格。",
+      "change": "不同的工作需要在图纸上以相同高度的两个中心。两者都从120年开始。你会尝试哪张平移？",
+      "answer": "Slide X 将两个中心保持在 Y120 位置。这满足了间距请求。对于标准的上对和前对，请在发送任何内容前检查投影。"
+    },
+    "drawing_pdf": {
+      "title": "将工程图导出为 PDF",
+      "questions": [],
+      "goal": "为什么我的PDF文件是空白的还是尺寸不对的？拟合表和变焦会更改屏幕。使用纸质版检查视图缩放。",
+      "steps": [
+        "在工程图中选择图纸。选择纸上。只有这张图纸会进入PDF。新图纸可能只有边框，还没有视图。",
+        "选择下一个视图。在缩放视图中，尝试 1:1 预览全量表。立即比较PDF并填写草稿。返回编辑 → 应用更新表格。",
+        "文件 → 导出工程图 PDF... 使用一个新文件名。打开PDF。检查所有视图、边框、标签和修改。"
+      ],
+      "fix": "如果草稿重叠，请在纸上尝试平移X或平移Y。撤销平移返回您的草稿。检查标签和对齐。没有平移？编辑 Paper X 或 Y。比页面更大的视图需要更小的刻度或更大的表格。",
+      "change": "俯视图把宽 30 毫米的零件放大一倍，主视图按原大绘制。PDF 上两个视图各有多宽？",
+      "answer": "俯视图宽 60 毫米，主视图宽 30 毫米。两者都表示同一个 30 毫米的宽度。用图纸作模板前，逐一核对各视图比例。"
+    }
+  }
+}

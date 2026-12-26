@@ -22,7 +22,7 @@ const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
-pub(crate) use fit::{hole_goal, number as fit_number, HoleGoal};
+pub(crate) use fit::{hole_goal, number as fit_number, FitRange, HoleGoal};
 mod gate;
 pub(super) use fit::{caption as fit_caption, number as gate_number};
 mod overlay;
@@ -33,6 +33,7 @@ mod turn;
 use overlay::present;
 use panel::paint;
 use readout::{rows, Guide};
+pub(super) use sight::{drawing_span, DrawingSpan};
 #[cfg(test)]
 mod tests;
 
@@ -239,13 +240,13 @@ impl State {
         Some(
             if a.body_id != b.body_id || a.occurrence_id != b.occurrence_id {
                 FaceProblem::Different
-            } else if self
+            } else if let Some(angle) = self
                 .report
                 .as_ref()
                 .and_then(|r| r.angle_degrees)
-                .is_some_and(|a| a.is_finite() && a.abs() > 1e-6 && a.abs() < 180. - 1e-6)
+                .filter(|a| a.is_finite() && a.abs() > 1e-6 && a.abs() < 180. - 1e-6)
             {
-                FaceProblem::Angle
+                FaceProblem::Angle(angle)
             } else {
                 FaceProblem::Unknown
             },
@@ -1230,12 +1231,21 @@ fn current_measurement<'a>(
         && state.revision == receipt.revision)
         .then_some(state)
 }
-pub(super) use fit::reach::Insertion;
+pub(super) use fit::reach::{Insertion, Reach as DepthGuide};
+
+/// Keep a live comparison and its editable inputs side by side when there
+/// is room. Moving Measure to the left moves its guide to the other side.
+pub(super) fn help_on_left(world: &World, width: f32, card_width: f32) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && !s.panel_left())
+        && width >= card_width + panel::panel_width(width) + 44.
+}
 
 #[derive(Clone, Copy)]
 pub(super) enum FaceProblem {
     Different,
-    Angle,
+    Angle(f64),
     Unknown,
 }
 
@@ -1243,10 +1253,167 @@ impl FaceProblem {
     fn hint(self) -> &'static str {
         match self {
             Self::Different => "Different parts. Keep one face.",
-            Self::Angle => "Angled faces. Keep one to retry.",
+            Self::Angle(_) => "Angled faces. Keep one to retry.",
             Self::Unknown => "Need two parallel flats.",
         }
     }
+
+    pub(super) fn finding(self) -> String {
+        match self {
+            Self::Different => "You picked different solids or copies. Minimum can check the gap between them. History needs both flats on one copy.".into(),
+            Self::Angle(n) => format!("Angle reads {}°. These faces point in different directions. If the faces meet, Minimum is zero even on a thick part.",mm(n)),
+            Self::Unknown => "These picks don’t establish two parallel planes. A rounded wall can look straight from the side. Turn the part to see its shape.".into()
+        }
+    }
+
+    pub(super) fn guidance(self, step: usize) -> &'static str {
+        match step {
+            0 => "For a height, which face should stay? Keep 1 means the first face you picked. Keep 2 means the second. Clear would drop both.",
+            1 => "Close this guide and keep one flat. Turn the part. Click inside a parallel flat on the same copy, away from the rim.",
+            _ => "Look for History. Compare Spacing and Minimum. If the tops are side by side, could the shortest line run at a slant?",
+        }
+    }
+}
+
+pub(super) fn coupon_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<FitRange> {
+    let state = world.get_resource::<State>()?;
+    let doc =
+        world.get_resource::<crate::session_bridge::native_interface::NativeRenderedDocument>()?;
+    if !state.visible
+        || worker::busy(world)
+        || state.owner.as_ref()? != owner
+        || doc.owner != *owner
+        || doc.revision != state.revision
+        || state.report.is_none()
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+    {
+        return None;
+    }
+    let study = state.fit.as_ref()?;
+    if study.guide() != "print_limit_coupon" {
+        return None;
+    }
+    study.fit_range()
+}
+
+pub(super) fn plane_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<Result<PlanePair, FaceProblem>> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref()? != owner
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+        || worker::busy(world)
+    {
+        return None;
+    }
+    if ordinary_pick(state) {
+        state.planes.map(Ok)
+    } else {
+        state.face_problem().map(Err)
+    }
+}
+
+impl PlanePair {
+    pub(super) fn guidance(self, step: usize) -> String {
+        match step {
+            0=>if let Some((axis,[a,b]))=self.levels {
+                format!("Part {axis} goes from {} to {} mm in pick order. Reverse the picks. Would the signed change or the distance switch sign?",mm(a),mm(b))
+            }else{"Your two flats are parallel. Imagine sliding a pencil straight across, square to the first face. Can its tip reach the other flat?".into()},
+            1 if self.spacing < 1e-7 && self.diagonal()=>"The flats share a plane. Their edges are apart. The shortest path runs along that plane. Which distance describes the gap?".into(),
+            1 if self.diagonal() && self.same_facing && self.spacing > 1e-6 => "Try Plan, then Profile. Which view hides the rise? Try a lip. Which end floats? Only the two picked faces count. Back restores the view.".into(),
+            1 if self.diagonal() => "A line perpendicular to one face misses the other. The shortest line between them runs at an angle. Turn the part to see both edges.".into(),
+            1 if self.minimum < 1e-7 => "The flats meet. A zero minimum at an edge cannot tell you how much material lies behind either face.".into(),
+            1 => "The two lengths agree. A line perpendicular to one face reaches the other. Could there be an empty space inside? Check a section.".into(),
+            _ if self.diagonal()=> "Need the step in level? Use Spacing. Need the closest approach? Use Minimum. Close this page and follow History to check the outlines.".into(),
+            _=>"Close this page. Choose History and follow Needs. Compare the pull with Spacing. If they match, try another pull on a copy. Which end stays put?".into()
+        }
+    }
+}
+
+pub(super) fn rim_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<(passage::Rim, bool)> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref()? != owner
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+        || state.fit.is_some()
+        || worker::busy(world)
+        || state.report.is_none()
+    {
+        return None;
+    }
+    let rim = state.rim?;
+    let pick = state.selections.first()?;
+    let transform =
+        native_viewport::interface_body_transform(world, pick.body_id.0, pick.occurrence_id);
+    let (_, camera) = native_viewport::interface_camera_snapshot(world);
+    let eye = Vec3::from_array(camera.position);
+    let forward = (Vec3::from_array(camera.target) - eye).try_normalize()?;
+    let right = forward.cross(Vec3::from_array(camera.up)).try_normalize()?;
+    let [disk, bore] = rim.spans()[2].map(|p| transform.transform_point(p.as_vec3()) - eye);
+    // Compare projected centers. An occurrence can have its own rotation,
+    // and turning a part over can reverse the order of the two strips.
+    let near_left = bore.dot(right) * disk.dot(forward) < disk.dot(right) * bore.dot(forward);
+    Some((rim, near_left))
+}
+
+impl passage::Rim {
+    pub(super) fn guidance(self, step: usize) -> String {
+        let remaining = self.minimum() - 0.5;
+        match step {
+            0 => format!("The two ends of this strip are material. The gap is your {} mm bore. Its center is {} mm from the disk center.",mm(2.*self.inner),mm(self.offset)),
+            1 => format!("The widths are {} and {} mm. If the hole gets 1 mm wider, what will the smallest width be?",mm(self.minimum()),mm(self.opposite())),
+            _ if remaining < -1e-6 => format!("The radius grows 0.5 mm. The hole would break out by {} mm. Choose a smaller bore or a larger outside.",mm(-remaining)),
+            _ if remaining <= 1e-6 => "The radius grows 0.5 mm. The circles would touch. There would be no material left at that point.".into(),
+            _ => format!("Each side loses 0.5 mm. The smallest width would be {} mm on this face. Try the edit on a copy and measure again.",mm(remaining)),
+        }
+    }
+}
+
+pub(super) fn depth_guide(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<Result<DepthGuide, &'static str>> {
+    let state = world.get_resource::<State>()?;
+    if !state.visible
+        || state.owner.as_ref()? != owner
+        || state.widgets.entity("measure-help")?.to_bits() != book.0
+        || worker::busy(world)
+    {
+        return None;
+    }
+    DepthGuide::for_guide(state.fit.as_ref()?)
+}
+
+/// Read only checked proposals from the visible, current placement.
+fn visible_measurement(world: &World, state: &State) -> Option<()> {
+    if !state.visible || history::tracing(world) || worker::busy(world) {
+        return None;
+    }
+    let services = world.get_resource::<NativeServices>()?;
+    let receipt = services
+        .bridge
+        .native_document_receipt(&services.engine, state.owner.as_ref()?)
+        .ok()?;
+    let (_, _, view, _) = native_viewport::interface_view(world);
+    if receipt.revision != state.revision
+        || state.bodies != view.body_poses
+        || state.instances != view.instance_body_poses
+    {
+        return None;
+    }
+    Some(())
 }
 
 fn pick(

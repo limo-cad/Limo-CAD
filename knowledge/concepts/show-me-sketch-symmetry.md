@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Symmetry. The selected line acts as the axis while the points adjust to opposite sides.
 
 4. The points have equal distance from the axis and the same height. The centerline remains the reference.
+
+Try this if you get stuck
+If both points move to one side, check the selected centerline and the constrained pair.
+
+Try a change
+Which direction should the partner move when one point moves away from the axis?
+
+Compare your reasoning
+The partner moves the same distance farther from the axis on the other side. Check both perpendicular distances.

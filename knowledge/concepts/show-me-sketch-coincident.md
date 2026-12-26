@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Coincident to put the point on the line; a single point-on-line relation is sufficient.
 
 4. The point now lies on the carrier. The relationship remains editable and does not fix its position along the line.
+
+Try this if you get stuck
+If the point can still slide, check whether it lies on a line or matches a specific endpoint.
+
+Try a change
+Which extra dimension would locate it along the line?
+
+Compare your reasoning
+Dimension the horizontal distance from the line’s fixed start to the point. Coincident keeps it on the carrier.

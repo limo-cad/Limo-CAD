@@ -984,6 +984,11 @@ pub fn caption(locale: &str, key: &str) -> String {
     }
 }
 pub fn page(locale: &str, id: Id) -> Page {
+    let locale = if LOCALES.contains(&locale) {
+        locale
+    } else {
+        "en"
+    };
     let key = format!("{}.instructions", id.key());
     let values = catalog()[locale][&key]
         .as_array()
@@ -994,6 +999,28 @@ pub fn page(locale: &str, id: Id) -> Page {
         .map(|(index, value)| format!("{}. {}", index + 1, value.as_str().unwrap()))
         .collect::<Vec<_>>()
         .join("\n\n");
+    // The article supplies the order and paragraph boundaries for both the
+    // desktop and local Help. Preserve the original if a new note has no entry.
+    let body = {
+        let path = format!("{}.md", id.help().replace('.', "/"));
+        let notes = crate::knowledge_files()
+            .iter()
+            .find(|file| file.path == path)
+            .and_then(|file| file.text.split_once("\nTry this if"));
+        match notes {
+            Some((_, notes)) => {
+                let source = format!("Try this if{}", notes.trim_end());
+                let mut text = body;
+                text.push('\n');
+                for line in source.lines() {
+                    text.push('\n');
+                    text.push_str(crate::guides::label(locale, line));
+                }
+                text
+            }
+            None => body,
+        }
+    };
     Page {
         id: id.help().into(),
         title: id.title(locale).into(),
@@ -1007,10 +1034,11 @@ pub fn page(locale: &str, id: Id) -> Page {
         } else {
             vec!["show-me".into(), id.key().into()]
         },
-        keywords: if matches!(id, Id::Sketch | Id::Extrude | Id::Cut | Id::Fillet) {
-            vec!["bracket".into(), id.key().into()]
-        } else {
-            vec![id.key().replace('_', " "), id.recipe().into()]
+        keywords: match id {
+            Id::Fillet => vec!["bracket".into(), id.key().into(), "round a corner".into()],
+            Id::Hole => vec![id.key().into(), id.recipe().into(), "make a hole".into()],
+            Id::Sketch | Id::Extrude | Id::Cut => vec!["bracket".into(), id.key().into()],
+            _ => vec![id.key().replace('_', " "), id.recipe().into()],
         },
         description: id.summary(locale).into(),
         body,
@@ -1187,6 +1215,23 @@ mod tests {
                 .unwrap();
             let embedded = crate::parse_markdown(file.path, file.text).unwrap();
             let authored = page("en", id);
+            let (_, recovery) = authored
+                .body
+                .split_once("\nTry this if you get stuck\n")
+                .expect("Each model guide needs a recovery step");
+            let (hint, follow_up) = recovery
+                .split_once("\nTry a change\n")
+                .expect("Missing transfer task");
+            let (question, explanation) = follow_up
+                .split_once("\nCompare your reasoning\n")
+                .expect("Missing worked explanation");
+            assert!(
+                !hint.trim().is_empty()
+                    && question.trim().ends_with('?')
+                    && !explanation.trim().is_empty(),
+                "Incomplete guide {}",
+                id.key()
+            );
             assert_eq!(
                 embedded.body, authored.body,
                 "English knowledge must be generated from the lesson catalog"

@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-draw
 3. Click (24,28), then (28,36). Press Enter to finish the spline.
 
 4. One smooth spline passes through all four points. It remains an open layout curve.
+
+Try this if you get stuck
+A loop can come from a point picked out of order. Inspect the fit points from one end to the other.
+
+Try a change
+What would you need to add before this open curve bounded an area?
+
+Compare your reasoning
+Join the ends with another curve or line and make the endpoints coincident. Check that the interior selects as one region.

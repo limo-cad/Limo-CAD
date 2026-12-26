@@ -8,6 +8,17 @@ mod panel;
 mod paper;
 use paper::Review as PaperCheck;
 
+pub(crate) fn edits_view(world: &World, cmd: &Command) -> bool {
+    match cmd {
+        Command::Edit(Selection::View(_), _) => true,
+        Command::Fields(_) | Command::Apply | Command::Reset => world
+            .get_resource::<Editor>()
+            .and_then(|e| e.draft.as_ref())
+            .is_some_and(|d| matches!(d.selection, Selection::View(_))),
+        _ => false,
+    }
+}
+
 /// The renderer gets a temporary sheet. Export and history continue to read
 /// the applied document until the single guarded Apply swap operation.
 pub(super) fn preview_order(

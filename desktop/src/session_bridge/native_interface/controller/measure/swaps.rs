@@ -164,6 +164,16 @@ impl Bench {
         format!("{}\n{}", self.header(), self.prompt())
     }
 
+    pub(super) fn guide(&self) -> Option<&'static str> {
+        match self.page {
+            Page::Closed => None,
+            Page::Practice | Page::Ideas => Some("measure_swaps"),
+            Page::Sizes => Some("measure_sizes"),
+            Page::Ovals => Some("measure_ovals"),
+            Page::Setup | Page::Review | Page::Trials => Some("measure_trials"),
+        }
+    }
+
     pub(super) fn open(&self) -> bool {
         self.page != Page::Closed
     }

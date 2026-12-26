@@ -122,6 +122,9 @@ impl Gate {
     pub(super) fn tilted(&self) -> bool {
         matches!(self.pose, Some(inside::Pose::Hold { .. }))
     }
+    pub(super) fn inside(&self) -> bool {
+        self.pose.is_some() && !self.tilted()
+    }
     pub(super) fn leave_turn(&mut self) -> bool {
         if self.tilted() {
             self.pose = None;

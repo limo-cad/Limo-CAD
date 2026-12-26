@@ -5,7 +5,7 @@ description: Review shot pack that proves a looks-good claim — outer, rear, ca
 status: draft
 updated: 2026-09-20
 topics: review, viewport, validation, mcp
-keywords: shot pack, review PNG, isometric, section cutaway, cavity view
+keywords: shot pack, review PNG, isometric, section cutaway, cavity view, blank frame, camera position
 related_recipes: turbine-fit-coupons, fillet-basics
 ---
 
@@ -14,6 +14,14 @@ related_recipes: turbine-fit-coupons, fillet-basics
 A **looks-good** claim rides on a review **shot pack** that shows the geometry
 from the outside, the rear, the cavity, a section through the critical wall,
 and a detail of the joint under discussion.
+
+## Why is the frame blank?
+
+Start with **Fit** and check the active tab and body visibility. If an outside
+view works but the close-up disappears, pull the camera back past the outside
+of the solid. A camera inside a closed body can hide the very wall you want
+to inspect. For a bore, use a section through its center. Check that the
+picture shows both cut material and the opening before sharing it.
 
 ## Shot pack (golden path)
 

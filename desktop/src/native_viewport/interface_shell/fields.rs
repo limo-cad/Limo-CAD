@@ -798,6 +798,14 @@ pub(crate) fn adapt_control_input(
         "ArrowDown" => Key::ArrowDown,
         "Home" => Key::Home,
         "End" => Key::End,
+        "PageUp" | "PageDown"
+            if world
+                .get::<InterfaceControl>(entity)
+                .is_some_and(|control| control.owned_keys.contains(chord)) =>
+        {
+            // Paging belongs to the Finder list, not the query's caret.
+            return Ok(Some(action.clone()));
+        }
         "Backspace" => Key::Backspace,
         "Delete" => Key::Delete,
         _ => return Ok(None),
