@@ -36,6 +36,8 @@ use std::{
     thread::JoinHandle,
 };
 
+#[path = "viewport_renderer/annie.rs"]
+mod annie;
 #[path = "viewport_renderer/shutdown.rs"]
 mod shutdown;
 #[path = "viewport_renderer/surface_submission.rs"]
@@ -81,16 +83,22 @@ fn report_render_error(
 struct Stamp {
     changed: [u32; 8],
     print_target: Option<PreviewTarget>,
+    annie: Option<annie::Pose>,
     size: UVec2,
     scale: f32,
 }
 
 impl Stamp {
+    fn portrait(&self) -> Option<Rect> {
+        self.annie.and_then(|pose| pose.portrait)
+    }
+
     fn matches_viewport(&self, other: &Self) -> bool {
         self.changed == other.changed
             && self.print_target == other.print_target
             && self.size == other.size
             && self.scale == other.scale
+            && self.portrait() == other.portrait()
     }
 
     fn capture(world: &World) -> Option<Self> {
@@ -134,6 +142,7 @@ impl Stamp {
                     .last_changed()
                     .get(),
             ],
+            annie: None,
             size: UVec2::new(
                 (size.logical_width * scale).round().max(1.) as u32,
                 (size.logical_height * scale).round().max(1.) as u32,
@@ -344,6 +353,9 @@ pub(crate) fn interface_plugins() -> bevy::app::PluginGroupBuilder {
 
 pub(crate) fn install(app: &mut App) {
     crate::native_viewport::script_preview::textures::install(app);
+    if annie_enabled() {
+        app.init_resource::<annie::Presence>();
+    }
     init_cad_state(app);
     app.insert_resource(SharedPickState(Arc::new(Mutex::new(PickState::default()))))
         .init_resource::<ViewportReady>()
@@ -495,10 +507,25 @@ fn setup_interface_canvas(mut commands: Commands, mut surface: ResMut<HostSurfac
     );
 }
 
+pub(super) fn set_annie_enabled(world: &mut World, enabled: bool) {
+    if enabled {
+        world.init_resource::<annie::Presence>();
+    } else {
+        world.remove_resource::<annie::Presence>();
+    }
+}
+
 fn exchange_frames(world: &mut World) {
-    let Some(stamp) = Stamp::capture(world) else {
+    let Some(mut stamp) = Stamp::capture(world) else {
         return;
     };
+    if world.contains_resource::<annie::Presence>() {
+        stamp.annie = annie::pose(
+            world,
+            [stamp.changed[0], stamp.changed[5], stamp.changed[6]],
+            stamp.size,
+        );
+    }
     let owner = world.resource::<ModelResource>().session_id.clone();
     world.resource_scope(|world, mut worker: Mut<Worker>| {
         let frames: Vec<_> = worker
@@ -516,7 +543,11 @@ fn exchange_frames(world: &mut World) {
                 // completed frame and immediately request the newest state.
                 // Exact-stamp readiness below still fences render receipts.
                 // Reject another document's pixels and incompatible sizes.
-                Ok(frame) if frame.owner == owner && frame.stamp.size == stamp.size => {
+                Ok(frame)
+                    if frame.owner == owner
+                        && frame.stamp.size == stamp.size
+                        && frame.stamp.portrait() == stamp.portrait() =>
+                {
                     world.resource_mut::<HostSurface>().displayed = Some(frame);
                     world
                         .resource::<NativeInterfaceHandle>()
@@ -549,21 +580,78 @@ fn exchange_frames(world: &mut World) {
         .displayed
         .as_ref()
         .is_some_and(|frame| frame.owner == owner && frame.stamp.matches_viewport(&stamp));
-    let visible = surface
-        .displayed
-        .as_ref()
-        .is_some_and(|frame| frame.owner == owner && frame.stamp.size == stamp.size);
+    let visible = surface.displayed.as_ref().is_some_and(|frame| {
+        frame.owner == owner
+            && frame.stamp.size == stamp.size
+            && frame.stamp.portrait() == stamp.portrait()
+    });
     let node = surface.node;
     world.resource_mut::<ViewportReady>().0 = ready;
-    if let Some(mut node) = node.and_then(|entity| world.get_mut::<Node>(entity)) {
-        let display = if visible {
-            Display::Flex
+    let Some(entity) = node else { return };
+    // The drawing covers the 3D canvas. Present the same leased texture in
+    // its reserved margin instead. Never present a CAD frame as a portrait
+    // (or a late portrait frame over the model on return to Solid).
+    let (mut layout, crop, z) = if let Some(bounds) = stamp.portrait() {
+        let h = annie::portrait_height(stamp.size);
+        let source = Rect::from_center_size(stamp.size.as_vec2() * 0.5, Vec2::new(h * 1.5, h));
+        (
+            Node {
+                left: px(bounds.min.x),
+                top: px(bounds.min.y),
+                width: px(bounds.width()),
+                height: px(bounds.height()),
+                border_radius: BorderRadius::all(px(8.)),
+                ..default()
+            },
+            Some(source),
+            17,
+        )
+    } else {
+        (
+            Node {
+                width: percent(100),
+                height: percent(100),
+                ..default()
+            },
+            None,
+            -1,
+        )
+    };
+    layout.position_type = PositionType::Absolute;
+    layout.display = if visible {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if let Some(mut node) = world.get_mut::<Node>(entity) {
+        node.set_if_neq(layout);
+    }
+    // The canvas camera is clipped to the CAD viewport. The answer lives
+    // outside it, on the full-window interface camera.
+    if world
+        .get::<ImageNode>(entity)
+        .is_some_and(|image| image.rect.is_some() != crop.is_some())
+    {
+        let camera = if crop.is_some() {
+            world
+                .query_filtered::<Entity, With<interface_shell::InterfaceCamera>>()
+                .single(world)
         } else {
-            Display::None
+            world
+                .query_filtered::<Entity, With<NativeOverlayCamera>>()
+                .single(world)
         };
-        if node.display != display {
-            node.display = display;
+        if let Ok(camera) = camera {
+            world.entity_mut(entity).insert(UiTargetCamera(camera));
         }
+    }
+    if let Some(mut image) = world.get_mut::<ImageNode>(entity) {
+        if image.rect != crop {
+            image.rect = crop;
+        }
+    }
+    if let Some(mut index) = world.get_mut::<ZIndex>(entity) {
+        index.set_if_neq(ZIndex(z));
     }
 }
 
@@ -646,6 +734,7 @@ fn worker_app(
     app.add_plugins(plugins);
     install_cad_renderer(&mut app, false);
     teaching_scene::install(&mut app);
+    annie::install(&mut app);
     app.insert_resource(RenderErrorHandler(report_render_error));
     app.finish();
     app.cleanup();
@@ -718,6 +807,7 @@ fn render_worker(
     );
     let mut last: Option<Stamp> = None;
     let mut recovered: Option<Snapshot> = None;
+    let mut annie_root = None;
     let mut teaching_disabled = false;
     while let Some(job) = jobs.next() {
         if stopped.load(Ordering::Acquire) {
@@ -792,6 +882,7 @@ fn render_worker(
                         None,
                     );
                     last = None;
+                    annie_root = None;
                     teaching_disabled = true;
                     let _ = job
                         .reply
@@ -841,6 +932,13 @@ fn render_worker(
         target.lease = Arc::downgrade(&lease);
         let target = &target.image;
         let world = app.world_mut();
+        let portrait = stamp.portrait().is_some();
+        if last.as_ref().is_some_and(|s| s.portrait().is_some()) != portrait {
+            annie::set_portrait(world, portrait);
+        }
+        if last.as_ref().is_none_or(|last| last.annie != stamp.annie) {
+            annie::apply(world, stamp.annie, &mut annie_root);
+        }
         if let Some(model) = snapshot.model {
             *world.resource_mut::<ModelResource>() = model;
             if let Some(cache) = snapshot.edge_cache {

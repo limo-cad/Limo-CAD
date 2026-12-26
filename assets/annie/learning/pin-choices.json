@@ -1,0 +1,27 @@
+{
+  "through": {
+    "title": "What stops each pin?",
+    "observation": "The {pin} mm shaft is narrower than the {hole} mm hole. I see an exit {depth} mm from this rim.",
+    "action": "Compare a plain pin with a wide head on a shorter stem. Which could slide right through? Which could stop at the rim?"
+  },
+  "blind": {
+    "title": "Rim or floor?",
+    "observation": "The {pin} mm shaft is narrower than the {hole} mm hole. I see a floor {depth} mm from this rim.",
+    "action": "Imagine sliding each pin in from this rim. What might stop the plain pin first? And the pin with a wide head?"
+  },
+  "plain_exit": {
+    "name": "Straight pin",
+    "observation": "I checked the straight pin. It’s {pin} mm across and {long} mm long. Your hole is open at {depth} mm.",
+    "action": "What stops it from sliding all the way through? Try the other design. A printed fit still needs a supervised check."
+  },
+  "plain_floor": {
+    "name": "Straight pin",
+    "observation": "This pin is {pin} mm across and {long} mm long. I measured {depth} mm from the rim to the floor.",
+    "action": "If the tip touches the floor, 2 mm sticks out at the start. What if the hole went right through?"
+  },
+  "stop": {
+    "name": "Shoulder pin",
+    "observation": "The head measures {head} mm across. The stem is {pin} mm across and projects {short} mm from the head.",
+    "action": "On a flat seat, the tip would stop 0.5 mm before the far end. Is there room for the head around this rim?"
+  }
+}

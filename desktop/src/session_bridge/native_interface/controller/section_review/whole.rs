@@ -11,6 +11,8 @@ pub(super) enum Check {
         result: String,
         lesson: &'static str,
         nearby: Option<[f64; 2]>,
+        source_gap: Option<f64>,
+        order: Option<room::Order>,
     },
 }
 
@@ -147,6 +149,8 @@ pub(super) fn toggle(world: &mut World, receipt: DocumentReceipt) -> Result<Valu
                             label,
                             result: value,
                             lesson: key,
+                            source_gap: finished.pair_at_source().then_some(gap),
+                            order: None,
                             nearby: if key == "missed_overlap" {
                                 nearby(&state, p.closest_point_a)
                             } else {
@@ -183,6 +187,10 @@ pub(super) fn paint(
     pair: PairProbe,
 ) -> Result<(), String> {
     let SectionColumn { x, y, w } = column;
+    let offer = room::available(world, state);
+    if offer && matches!(&state.whole, Some(Check::Ready { order: Some(_), .. })) {
+        return room::paint(world, camera, state, column, h);
+    }
     let (label, result, advice) = match state.whole.as_ref().unwrap() {
         Check::Waiting => (
             "Checking both solids…",
@@ -302,7 +310,31 @@ pub(super) fn paint(
         if h < 300. { 11. } else { 12. },
         z,
     );
-    let back = inner;
+    let back = if offer {
+        let half = (inner - 6.) * 0.5;
+        widgets.button(
+            world,
+            camera,
+            "room-ideas",
+            control("Ask Annie for two clearance designs on copies"),
+            Some("Gap ideas"),
+            NativeCommand::SectionReview(
+                state.controls_generation,
+                Command::Room(room::Action::Open),
+            ),
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(5.)),
+                justify_content: JustifyContent::Center,
+                ..chrome::rect(x + 18. + half, y + h - 34., half, 26.)
+            },
+            None,
+            z,
+        )?;
+        half
+    } else {
+        inner
+    };
     widgets.button(
         world,
         camera,

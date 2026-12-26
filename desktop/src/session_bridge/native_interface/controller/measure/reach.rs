@@ -15,6 +15,12 @@ pub(in super::super::super) struct Insertion {
     pub wanted: String,
     pub end: String,
     pub floor: bool,
+    pub delta: f64,
+    pub distance: String,
+    pub across: String,
+    pub tight: String,
+    pub blocked: bool,
+    pub can_bind: bool,
 }
 
 pub(in super::super) fn reading(study: &Study) -> Option<Insertion> {
@@ -22,10 +28,19 @@ pub(in super::super) fn reading(study: &Study) -> Option<Insertion> {
         return None;
     }
     let r = Reach::read(study).ok()?;
+    let delta = r.delta();
+    let across = r.gaps.nominal.gap();
+    let tight = r.gaps.small.gap();
     Some(Insertion {
         wanted: number(r.wanted),
         end: number(r.end),
         floor: r.floor,
+        delta,
+        distance: number(delta.abs()),
+        across: number(across),
+        tight: number(tight),
+        blocked: across < 0.,
+        can_bind: tight <= 0.,
     })
 }
 

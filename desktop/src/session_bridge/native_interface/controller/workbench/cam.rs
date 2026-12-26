@@ -1229,6 +1229,20 @@ pub(super) fn ribbon(
 
 use creation::Blank;
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum CamQuestion {
+    New(Blank),
+    Tool(tool::ToolTrial),
+    Setup {
+        id: u64,
+        stock: bool,
+        dirty: bool,
+        saved: [f64; 3],
+        part_point: [f64; 3],
+        stock_point: [f64; 3],
+    },
+}
+
 pub(super) fn creating_tool(world: &World) -> bool {
     world
         .get_resource::<Editor>()
@@ -1241,6 +1255,27 @@ pub(super) fn creating_setup(world: &World) -> bool {
         .get_resource::<Editor>()
         .and_then(|e| e.draft.as_ref())
         .is_some_and(|d| d.selection == Selection::Setup(0))
+}
+
+pub(crate) fn cam_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<CamQuestion> {
+    if super::workspace(world) != Workspace::Cam {
+        return None;
+    }
+    let editor = world.get_resource::<Editor>()?;
+    ensure_current(editor, owner, revision).ok()?;
+    let draft = editor.draft.as_ref()?;
+    match draft.selection {
+        Selection::Setup(0) => creation::blank(draft, draft.creation.as_ref()?, &editor.cam)
+            .ok()
+            .map(CamQuestion::New),
+        Selection::Setup(_) => setup::compare(draft, &editor.cam),
+        Selection::Tool(0) => tool::trial(world, editor).map(CamQuestion::Tool),
+        _ => None,
+    }
 }
 
 fn stock_summary(
@@ -1548,6 +1583,9 @@ pub(super) fn synchronize(
             .draft
             .as_ref()
             .is_some_and(|draft| draft.selection == Selection::Setup(0));
+        // Ask here uses the lower part of this panel. Remove the fields
+        // from both paint and navigation, leaving the comparison in view.
+        let explaining = annie::answering_cam(world);
         let new_tool = editor
             .draft
             .as_ref()
@@ -1557,7 +1595,7 @@ pub(super) fn synchronize(
             world,
             camera,
             "cam-panel",
-            rect(0., 112., w, bottom - 112.),
+            rect(0., 112., w, if explaining { 70. } else { bottom - 112. }),
             theme.panel,
             44,
         );
@@ -1581,6 +1619,24 @@ pub(super) fn synchronize(
                 11.,
                 46,
             );
+        }
+        if !compact && explaining {
+            if let Some(summary) = editor
+                .draft
+                .as_ref()
+                .and_then(|d| setup::preview(d, &editor.cam))
+            {
+                editor.widgets.text(
+                    world,
+                    camera,
+                    "cam-zero-summary",
+                    rect(12., 120., w - 24., 60.),
+                    &summary,
+                    11.,
+                    46,
+                );
+            }
+            return Ok(());
         }
         if !compact {
             project_rows(&mut editor, world, camera, w)?;
@@ -1655,6 +1711,9 @@ pub(super) fn synchronize(
         } else {
             None
         };
+        if explaining {
+            return Ok(());
+        }
         // Keep the two sides of an allowance together. A new group for
         // WCS also makes the jump reversible at every display scale.
         let mut starts = vec![0];

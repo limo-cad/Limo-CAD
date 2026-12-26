@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>F1b · Did we pack the right part?</title>
+<desc>Choose a replacement lid on a pretend print bed. Four cards show two copies of one lid body and two separate pin bodies. A partner changes the order.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">F1b</text>
+<text font-family="Calibri" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE PARTS DESK</text>
+<text font-family="Calibri" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="96" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Did we pack the right part?</text>
+<text font-family="Calibri" x="36" y="125" font-size="16">One cracked lid. Two good pins. The shop sends back one part.</text>
+<text font-family="Calibri" x="36" y="148" font-size="16">Can you tell whether the order is right without opening the box?</text>
+<path d="M36 168H576" stroke="#91ACB5"/>
+<text font-family="Calibri" x="36" y="194" font-size="13" font-weight="700" fill="#047464">01    PICK A BODY</text>
+<text font-family="Calibri" x="36" y="218" font-size="15">Ask an adult to cut along the dashed lines. Set the star aside for later.</text>
+<text font-family="Calibri" x="36" y="239" font-size="15">Pick a B number. Your partner puts every card with that number on the bed.</text>
+<g transform="translate(36,258)">
+<rect width="126" height="121" fill="white" stroke="#182F3D" stroke-dasharray="5 3" stroke-width="1.2"/>
+<text font-family="Corbel" x="12" y="26" font-size="19" font-weight="700">B1</text>
+<text font-family="Calibri" x="60" y="25" font-size="13">Copy 1</text>
+<rect x="17" y="44" width="92" height="40" rx="5" fill="#D5F1EB" stroke="#182F3D" stroke-width="1.6"/>
+<circle cx="38" cy="64" r="9" fill="white" stroke="#182F3D" stroke-width="1.3"/>
+<circle cx="88" cy="64" r="9" fill="white" stroke="#182F3D" stroke-width="1.3"/>
+
+<text font-family="Calibri" x="53" y="110" font-size="15" font-weight="700">Lid</text>
+</g>
+<g transform="translate(174,258)">
+<rect width="126" height="121" fill="white" stroke="#182F3D" stroke-dasharray="5 3" stroke-width="1.2"/>
+<text font-family="Corbel" x="12" y="26" font-size="19" font-weight="700">B2</text>
+<text font-family="Calibri" x="60" y="25" font-size="13">Copy 2</text>
+<path d="M49 43v39a14 5 0 0 0 28 0V43" fill="#FCE6C9" stroke="#182F3D" stroke-width="1.6"/>
+<ellipse cx="63" cy="43" rx="14" ry="5" fill="#FAF6ED" stroke="#182F3D" stroke-width="1.6"/>
+
+<text font-family="Calibri" x="53" y="110" font-size="15" font-weight="700">Pin</text>
+</g>
+<g transform="translate(312,258)">
+<rect width="126" height="121" fill="white" stroke="#182F3D" stroke-dasharray="5 3" stroke-width="1.2"/>
+<text font-family="Corbel" x="12" y="26" font-size="19" font-weight="700">B3</text>
+<text font-family="Calibri" x="60" y="25" font-size="13">Copy 3</text>
+<path d="M49 43v39a14 5 0 0 0 28 0V43" fill="#FCE6C9" stroke="#182F3D" stroke-width="1.6"/>
+<ellipse cx="63" cy="43" rx="14" ry="5" fill="#FAF6ED" stroke="#182F3D" stroke-width="1.6"/>
+
+<text font-family="Calibri" x="53" y="110" font-size="15" font-weight="700">Pin</text>
+</g>
+<g transform="translate(450,258)">
+<rect width="126" height="121" fill="white" stroke="#182F3D" stroke-dasharray="5 3" stroke-width="1.2"/>
+<text font-family="Corbel" x="12" y="26" font-size="19" font-weight="700">B1</text>
+<text font-family="Calibri" x="60" y="25" font-size="13">Copy 4</text>
+<rect x="17" y="44" width="92" height="40" rx="5" fill="#D5F1EB" stroke="#182F3D" stroke-width="1.6"/>
+<circle cx="38" cy="64" r="9" fill="white" stroke="#182F3D" stroke-width="1.3"/>
+<circle cx="88" cy="64" r="9" fill="white" stroke="#182F3D" stroke-width="1.3"/>
+<path d="M25 92l3 7 8 1-6 6 1 8-6-4-7 4 1-8-5-6 8-1Z" fill="#984613"/>
+<text font-family="Calibri" x="53" y="110" font-size="15" font-weight="700">Lid</text>
+</g>
+<rect x="36" y="406" width="540" height="169" rx="13" fill="#F2F8F7" stroke="#047464" stroke-width="1.6"/>
+<text font-family="Calibri" x="54" y="428" font-size="13" font-weight="700" fill="#047464">THE PRINT BED    /    COUNT THE LIDS AND PINS SEPARATELY</text>
+<text font-family="Calibri" x="36" y="606" font-size="13" font-weight="700" fill="#047464">02    CHANGE THE ORDER</text>
+<text font-family="Calibri" x="36" y="629" font-size="15">Return the cards. Add the star card. The shop needs two lids and no pins.</text>
+<text font-family="Calibri" x="36" y="650" font-size="15">Call out the B numbers you need. Can a friend put two wrong parts on the bed?</text>
+<text font-family="Calibri" x="36" y="675" font-size="15">My choice ____________       Lids _______       Pins _______</text>
+<path d="M36 696H576" stroke="#91ACB5"/>
+<text font-family="Calibri" x="36" y="720" font-size="13" font-weight="700" fill="#047464">03    CHECK WITH A COPY OF THE DESIGN</text>
+<text font-family="Calibri" x="36" y="744" font-size="15">In Named Views, choose Print layout. Open Parts. Predict before Check layout.</text>
+<text font-family="Calibri" x="36" y="765" font-size="15">Which row would tell you the order was wrong even when the total was right?</text>
+</g>
+</svg>

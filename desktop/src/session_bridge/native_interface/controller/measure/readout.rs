@@ -116,6 +116,11 @@ pub(in super::super) struct Reading {
     /// A displayable counterexample when a nonzero quantity reads zero.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub finer: Option<String>,
+    /// Local teaching cues. The public rounded flag still describes the primary scale.
+    #[serde(skip)]
+    pub secondary_finer: Option<String>,
+    #[serde(skip)]
+    pub below_display: bool,
 }
 
 pub(super) fn reading(state: &State) -> Option<Reading> {
@@ -161,11 +166,28 @@ pub(super) fn reading(state: &State) -> Option<Reading> {
     } else {
         None
     };
+    // 20 mm can read as 1 in. Only offer a second display if its
+    // additional digits reveal a real difference in the converted value.
+    let below_display = value > 0. && finer.is_none() && zero_on_either_scale(precision);
+    let secondary_finer = secondary_units(state)
+        .filter(|u| *u != state.units && !rounded && !below_display && finer.is_none())
+        .and_then(|u| {
+            let converted = value / scale(u).0.powi(power);
+            ((precision + 1).max(3)..=6)
+                .find(|&more| digits_change(converted, precision, more))
+                .map(|more| formatted(value, power, state.units, state, more))
+        });
     Some(Reading {
+        below_display,
+        secondary_finer,
         finer,
         label,
         shown: format_value(value, power, state.units, state),
-        metric: format!("{} {}", mm(value), if power == 2 { "mm²" } else { "mm" }),
+        metric: format!(
+            "{} {}",
+            annie_tutor::mm(value),
+            if power == 2 { "mm²" } else { "mm" }
+        ),
         rounded,
     })
 }

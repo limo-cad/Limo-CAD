@@ -1,0 +1,12 @@
+{
+  "kind":"Windows walkthrough from combined development builds",
+  "source_snapshot":"fcecabf1c868d3357310792f5125f50eb7678a7e",
+  "scope":"The original PNGs document the interaction. Replay on this layer to verify integration. Later controls can be visible.",
+  "gif":"walkthrough.gif",
+  "video":"walkthrough.mp4",
+  "frames":[
+    {"still":"01.png","caption":"Observe the trial outline","source":"stage-1797493780-29448-ShortRail/outline.png","seconds":4,"git_blob":"187320325961fac645c56304985a2a65f8bea10b"},
+    {"still":"02.png","caption":"Ask where the middle falls","source":"stage-1797493780-29448-ShortRail/center.png","seconds":4,"git_blob":"223a55034fcfce41778e0103d84c2860658cda9e"},
+    {"still":"03.png","caption":"Revisit the sketch prediction through Help","source":"stage-1797455024-18328-Plum/guide.png","seconds":4,"git_blob":"91127ef9db83ce38e417e3598a0bd7e708031a47"}
+  ]
+}

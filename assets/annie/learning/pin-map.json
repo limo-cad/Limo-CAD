@@ -1,0 +1,57 @@
+{
+  "pin": 6,
+  "pitch": 24.2,
+  "gap": 0.04,
+  "step": 0.05,
+  "sheet_width": 6.3,
+  "sheet_travel": 0.2,
+  "moves": [
+    [
+      [0, 0, "At start"],
+      [4, 0, "4 right"],
+      [0, 4, "4 up"]
+    ],
+    [
+      [0, 2, "2 up"],
+      [0, 3, "3 up"],
+      [2, 2, "2 each"]
+    ]
+  ],
+  "prompts": [
+    "Fix pin 1. Pin 2 starts {pitch} mm toward mid-slot. Keep {gap} mm clear. Each step is {step} mm.",
+    "Right follows the line to the slot midpoint. Up crosses it. Which move brings a pin nearer a wall?",
+    "Try four right, then four up. Which wall decides? Would more length help?",
+    "Keep {gap} mm clear. Two each means two right and two up. Each step is {step} mm.",
+    "Compare two up with two each. Could the pin enter and still miss the order?"
+  ],
+  "sample": "F1d plates · Ø{pin} pins · gaps in mm",
+  "live": "Your sketch · Ø{pin} pins · gaps in mm",
+  "initial": "Choose a move. Start again from {pitch} mm each time.",
+  "sample_labels": [
+    "Round",
+    "Slot"
+  ],
+  "live_labels": [
+    "Pin 1",
+    "Pin 2"
+  ],
+  "overlap": "hits by {x}",
+  "touch": "touches",
+  "space": "{x} free",
+  "joined": "No clear strip between the two. Try a smaller size.",
+  "sample_result": [
+    "Both meet the {gap} mm minimum",
+    "Only the circle meets the minimum",
+    "Only the slot meets the minimum",
+    "Both are below {gap} mm"
+  ],
+  "live_result": [
+    "Both keep at least {gap} mm",
+    "Pin 2 is below the {gap} mm limit",
+    "Pin 1 is below the {gap} mm limit",
+    "Both are below {gap} mm"
+  ],
+  "keys": "Right is along the pin line. Up is across it.",
+  "model": "{round} round · {width} slot · {direction}",
+  "motion": "{x} mm along · {y} mm across"
+}

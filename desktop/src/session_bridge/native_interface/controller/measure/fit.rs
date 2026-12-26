@@ -10,6 +10,7 @@ pub(super) mod post;
 pub(super) mod reach;
 #[path = "spacing.rs"]
 mod spacing;
+pub(crate) use spacing::pair_position;
 #[path = "swaps.rs"]
 pub(crate) mod swaps;
 
@@ -45,6 +46,10 @@ pub(super) fn diameter(state: &State) -> Option<f64> {
     }
     let d = state.report.as_ref()?.selections.first()?.radius? * 2.;
     (d > 0. && d.is_finite()).then_some(d)
+}
+
+pub(in super::super) fn hole_spacing(world: &World, picks: &[MeasurementSelection]) -> Option<f64> {
+    Some(spacing::inspect(world, picks).ok()?.spacing)
 }
 
 pub(super) fn arm(
@@ -429,7 +434,7 @@ pub(crate) fn hole_goal(
     receipt: &workspace::DocumentReceipt,
     id: u64,
 ) -> Option<HoleGoal> {
-    let state = current_measurement(world, receipt)?;
+    let state = for_annie(world, receipt)?;
     let [pick] = state.selections.as_slice() else {
         return None;
     };
@@ -479,6 +484,7 @@ pub(crate) struct PinSection {
     pub pin: f64,
     pub gap: f64,
     pub at_wall: bool,
+    pub blind: bool,
 }
 
 impl Study {
@@ -501,7 +507,7 @@ impl Study {
         if !self.revealed || self.rule.open || self.bench.open() || self.post.open {
             return None;
         }
-        let Target::One { .. } = self.target else {
+        let Target::One { path, .. } = self.target else {
             return None;
         };
         let gaps = self.gaps().ok()?;
@@ -510,6 +516,7 @@ impl Study {
             pin: gaps.nominal.pin,
             gap,
             at_wall: self.at_wall,
+            blind: matches!(path, Channel::Floor(_)),
         })
     }
 
@@ -752,6 +759,19 @@ impl Study {
         self.fields.each_ref().map(|s| dimension(s))
     }
 
+    pub(super) fn lid_plan(&self) -> Option<annie_creative::lids::Plan> {
+        let Target::Two(holes) = self.target else {
+            return None;
+        };
+        if !self.revealed {
+            return None;
+        }
+        let inputs = self.inputs();
+        holes.check(inputs, self.fixed).ok()?;
+        let [pin, pitch, gap] = inputs;
+        annie_creative::lids::Plan::from_pair(holes.spacing, holes.radii, pin?, pitch?, gap?)
+    }
+
     fn ready(&self) -> bool {
         match self.target {
             Target::Two(holes) => holes.check(self.inputs(), self.fixed).is_ok(),
@@ -798,6 +818,14 @@ impl Gaps {
             },
         })
     }
+}
+
+/// Use the Pin gap calculation for a paper order. Only a proposed diameter
+/// is known here. Neither an open passage nor a physical fit is established.
+pub(in super::super) fn paper_gap(hole: f64, sizes: [f64; 3], tight: bool) -> Option<[f64; 3]> {
+    let gaps = Gaps::for_hole(hole, sizes.map(Some)).ok()?;
+    let pair = if tight { gaps.small } else { gaps.nominal };
+    Some([pair.hole, pair.pin, pair.gap()])
 }
 
 /// Use the same extreme-size pairs as Measure for a proposed hole.
@@ -1097,6 +1125,24 @@ pub(super) fn paint(
         }
         Ok(values) => values,
     };
+    let ideas = compare
+        && annie_cloud::enabled(world)
+        && study.lid_plan().is_some()
+        && title.chars().count() <= 22;
+    if ideas {
+        let e = widgets.button(
+            world,
+            camera,
+            "pin-ideas",
+            InterfaceControl::button("solid/measure", "Compare two editable lid layouts locally"),
+            Some("Lid ideas"),
+            NativeCommand::Measure(state.generation, Command::LidIdeas),
+            box_at(w - 84., 37., 74., 24.),
+            None,
+            MEASURE_CONTENT,
+        )?;
+        interface_shell::caption_size(world, e, 11.);
+    }
     let starter = study.starter().filter(|_| !rule);
     if let Some(value) = &starter {
         let e = widgets.button(
@@ -1192,7 +1238,7 @@ pub(super) fn paint(
         world,
         camera,
         "pin-rim",
-        if offer_rule || size_button || starter.is_some() {
+        if offer_rule || size_button || ideas || starter.is_some() {
             chrome::rect(x + 10., y + 41., w - 98., 19.)
         } else {
             row(41., 19.)

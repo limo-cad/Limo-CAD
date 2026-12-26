@@ -882,7 +882,10 @@
     "lost my sketch": "perdí mi croquis",
     "Ø6.5 mm reaches the 1.5 mm wall limit": "Ø6,5 mm alcanza el límite de pared de 1,5 mm",
     "−10 + 1 gives −9 mm": "−10 + 1 da −9 mm",
-    "Original example · use the new details below": "Ejemplo inicial · usa los nuevos datos de abajo"
+    "Original example · use the new details below": "Ejemplo inicial · usa los nuevos datos de abajo",
+    "A new pick calls for a new check": "Nueva selección · comprueba otra vez",
+    "Two openings on the same plate": "Dos aberturas en la misma placa",
+    "Check the selected rim on the left": "Comprueba el borde seleccionado a la izquierda"
   },
   "guides": {
     "first_block": {
@@ -944,7 +947,7 @@
       "goal": "Una tapa puede permanecer del mismo tamaño mientras sus agujeros cambian. ¿Entrarán juntos los pasadores? Compare los tamaños de los círculos y el espaciado central antes de reconstruir.",
       "steps": [
         "En historial de diseño editar un croquis con dos círculos. En una copia de LidA, elija el diseño de la tapa. Elija un diámetro y el tipo 6.5 en lugar de 6.3.",
-        "Elige Prueba el tamaño. Lea ambos diámetros, editado uno primero. Los centros se encuentran a 24,4 mm de distancia en esta tapa. Compruebe lo que sucede con el hueco a cada lado de un pasador de 6 mm.",
+        "Prueba el tamaño y lee ambos diámetros, primero el editado. La distancia entre centros sigue en 24,4 mm. En F1 compara fijar el primero, repartir por igual y optimizar el desplazamiento.",
         "Esc mantiene el viejo círculo. Para comprobar un sólido, pulse Entrar y terminar Boceto. Mida dos bordes a través de una cara → Dos pasadores → Compruebe el par. Utilice Inspect para comprobar la posición real."
       ],
       "fix": "Solo dos círculos completos con un diámetro o radio de conducción dan esta lectura. Una ranura tiene extremos y lados rectos. Pon a prueba su dirección en Inspect. Un croquis por sí solo no puede confirmar una apertura.",
@@ -1430,9 +1433,9 @@
       ],
       "goal": "Una tapa necesita caer sobre dos pasadores. Mantenga el primer pasador centrado y evite la rotación. ¿Qué errores puede absorber una ranura? Compare dos placas de muestra sin cambiar su parte.",
       "steps": [
-        "Abierto Matched.limo. En la parte superior, medir los dos bordes interiores. Los centros están separados por 24,2 mm. Un pasador de 6 mm tiene 0,15 mm por lado.",
-        "Abrir Sliding.limo. Zoom en la segunda apertura. Los dos bordes rectos cortos lo extienden a lo largo de la línea del pasador. La anchura se mantiene a 6,3 mm.",
-        "Mida a través de la ranura. Compare esa anchura con su longitud. ¿En qué dirección se puede mover el segundo pasador antes de tocar una pared?"
+        "Abre Matched en F1d. En vista superior mide ambos bordes interiores. Los centros distan 24,2 mm. Un pasador de 6 mm deja 0,15 mm por lado.",
+        "Abre Sliding en F1d. Amplía la segunda abertura. Dos segmentos rectos la alargan en la dirección de los centros. Sigue midiendo 6,3 mm de ancho.",
+        "En CAD prueba 4 a la derecha y después 4 hacia arriba. En tu ranura prueba el diámetro con Probar tamaño → ? → F1d. Verifica el sólido terminado aparte."
       ],
       "fix": "Dos pasadores necesitan dos aberturas redondas. Para una ranura, medir entre los lados rectos. A continuación, compruebe los extremos redondos por separado.",
       "change": "¿Qué pasa si el mismo error de 0,2 mm corre a través de la ranura? ¿Ayudaría agregar más longitud a lo largo de ella?",
@@ -1450,7 +1453,7 @@
       "steps": [
         "Abre una copia en vista superior. En Medir, elige bordes circulares y marca ambas aberturas de la misma cara plana. La flecha del título aparta el panel.",
         "Elige Dos pasadores. Introduce diámetro, distancia entre centros y holgura lateral mínima en mm. ¿Puedes mantener centrado el primero?",
-        "Comprueba el par. Compara fijar el primero con repartir el error. Inspecciona la posición real y guarda cada opción por separado."
+        "Compara fijar el primero con repartir el error. Verifica la posición real. Si la separación difiere, Annie puede crear dos placas de ejemplo locales. Guárdalas por separado."
       ],
       "fix": "Volver conserva la selección. Pulsa de nuevo en el borde equivocado para soltarlo. Para ranuras, extremos o agujeros ciegos, usa una sección. Las variantes de tapa necesitan espacio entre aberturas.",
       "change": "Dos pasadores de 6 mm están a 24 mm entre centros. Los agujeros de 6,3 mm están a 24,2 mm. ¿Entran con el primero centrado? ¿Y si se desplazan juntos?",
@@ -2507,7 +2510,7 @@
       "steps": [
         "Abrir LimitStrip.limo. Mida el borde medio, 6,3 mm. Utilice el borde entero si es necesario. En el hueco de pasador, pruebe el pasador 6, el orificio ± 0,2 y el pasador ±0,1 mm. Comprueba las holguras.",
         "Mantenga el pasador más grande, 6.1 mm, para los tres agujeros. A las 6.1 se toca. Con 6,3 y 6,5 hay 0,2 y 0,4 mm de espacio total.",
-        "Compare un diseño cuadrado con la tira. Mantenga los mismos tamaños de orificio. ¿Qué cambia cuando pones dos filas lado a lado?"
+        "Compara LimitSquare con la tira. Mismos agujeros, otra distribución. Con Annie usa Ask here → Plan coupons → Build both para crear ambas con tu medida."
       ],
       "fix": "¿Viendo una talla? Agujero ± establece el rango. Mantén el cero si ese es el diseño. Para probar un rango en una copia, ingrese una tolerancia de agujero y compruebe nuevamente.",
       "change": "El agujero medio se mantiene en 6.3. Pruebe el agujero ±0.1 y los mismos límites de pasador. ¿Estamos seguros de que un pasador impreso se deslizará ahora?",
@@ -3312,6 +3315,24 @@
       "fix": "Si un borrador se superpone, pruebe Slide X o Slide Y en papel On. Deshaga la diapositiva de vuelta a su borrador. Compruebe las etiquetas y la alineación. ¿No hay tobogán? Editar papel X o Y. Una vista más grande que la página necesita una hoja más pequeña o más grande.",
       "change": "La vista superior muestra una parte de 30 mm de ancho en el doble de tamaño completo. El frente se mantiene en tamaño completo. ¿Qué tan amplio es cada uno en el PDF?",
       "answer": "La parte superior abarca 60 mm. La parte delantera se extiende 30 mm. Ambos describen una anchura de 30 mm. Compruebe cada vista antes de utilizar una página como plantilla."
+    },
+    "annie": {
+      "title": "Annie y el taller",
+      "questions": [
+        "activar Annie",
+        "preguntar por la selección",
+        "abrir una ficha",
+        "taller sin Annie"
+      ],
+      "goal": "Pregunta por la selección o practica en una pieza aparte.",
+      "steps": [
+        "Annie empieza desactivada. Selecciona una arista, cara o cuerpo en un modelo guardado. ¿Qué quieres saber?",
+        "Activa Annie y usa «Ask here» para preguntas locales. Para una lección abre Ayuda → Taller de Annie y elige una ficha o «Open CAD job».",
+        "Cambia la selección y vuelve a preguntar. Contrasta la respuesta con Medir. Antes de editar la pieza de práctica, comprueba la pestaña nueva."
+      ],
+      "fix": "Si falta el botón, termina la operación activa y ensancha la ventana. El taller funciona con Annie desactivada.",
+      "change": "¿Sirve la medida anterior para la nueva selección?",
+      "answer": "Solo si describe esa misma geometría en la misma revisión. Comprueba la medida tras cambiar la selección."
     }
   }
 }

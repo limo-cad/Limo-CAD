@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C2e · Will the bird bump its head?</title>
+<desc>Two paper cams, one fixed axle, a two millimeter rise gauge and a ceiling. Predict separately whether each disk lifts a level card far enough and whether the top stays below the ceiling.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">C2e</text>
+<text font-family="Calibri" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE MOTION SHOP</text>
+<text font-family="Calibri" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="96" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Will the bird bump its head?</text>
+<text font-family="Calibri" x="36" y="122" font-size="16">A toy bird rides on a level card. A cam turns under it. Choose A, B or neither.</text>
+<text font-family="Calibri" x="36" y="145" font-size="16">Its lower edge must rise at least 2 mm and always stay below the stop line.</text>
+<path d="M36 163H576" stroke="#91ACB5"/>
+<text font-family="Calibri" x="36" y="187" font-size="13" font-weight="700" fill="#047464">01    PICK BEFORE YOU TURN</text>
+<text font-family="Calibri" x="36" y="210" font-size="15">Ask an adult to cut along the two outer circles. Leave the dots in place.</text>
+<text font-family="Calibri" x="36" y="230" font-size="15">Hold a black dot over the axle below. Turn the disk under a level card.</text>
+<circle cx="164" cy="343" r="91" stroke="#182F3D" stroke-width="1.8" fill="#D5F1EB"/>
+<circle cx="164" cy="325.5" r="49" stroke="#047464" stroke-width="1.5" stroke-dasharray="5 3" fill="white"/>
+<circle cx="164" cy="325.5" r="4.2" fill="#182F3D"/>
+<text font-family="Corbel" x="155" y="405" font-size="23" font-weight="700">A</text>
+<circle cx="448" cy="336" r="84" stroke="#182F3D" stroke-width="1.8" fill="#FCE6C9"/>
+<circle cx="448" cy="325.5" r="49" stroke="#984613" stroke-width="1.5" stroke-dasharray="5 3" fill="white"/>
+<circle cx="448" cy="325.5" r="4.2"/>
+<text font-family="Corbel" x="440" y="402" font-size="23" font-weight="700">B</text>
+<text font-family="Calibri" x="64" y="457" font-size="14" font-weight="700">A   /   13 mm across   ·   KeepLift</text>
+<text font-family="Calibri" x="351" y="457" font-size="14" font-weight="700">B   /   12 mm across   ·   KeepSize</text>
+<path d="M36 476H576" stroke="#91ACB5"/>
+<text font-family="Calibri" x="36" y="500" font-size="13" font-weight="700" fill="#047464">02    TWO CHECKS FOR EACH DISK</text>
+<rect x="36" y="519" width="218" height="26.6" fill="#FCE6C9"/>
+<text font-family="Calibri" x="47" y="537" font-size="13" font-weight="700" fill="#972D18">STOP   /   7.6 mm above axle</text>
+<path d="M36 545.6H254" stroke="#AD3320" stroke-width="2"/>
+<path d="M36 652H254M145 554V757" stroke="#758A96" stroke-dasharray="5 5"/>
+<circle cx="145" cy="652" r="6" stroke="#182F3D" stroke-width="1.5" fill="white"/>
+<circle cx="145" cy="652" r="2.5"/>
+<text font-family="Calibri" x="156" y="646" font-size="13" font-weight="700">AXLE</text>
+<path d="M255 550h14m-7 0v28m-7 0h14" stroke="#047464" stroke-width="1.8" fill="none"/>
+<text font-family="Calibri" x="279" y="569" font-size="14" font-weight="700" fill="#047464">2 mm of rise</text>
+<text font-family="Calibri" x="288" y="531" font-size="15">Mark the low and high points of the card.</text>
+<text font-family="Calibri" x="278" y="600" font-size="15">Compare the rise with the gauge. Is it big</text>
+<text font-family="Calibri" x="278" y="620" font-size="15">enough? Does the edge touch the line?</text>
+<text font-family="Calibri" x="278" y="651" font-size="15">A    Rise ________    Highest ________</text>
+<text font-family="Calibri" x="278" y="675" font-size="15">B    Rise ________    Highest ________</text>
+<text font-family="Calibri" x="278" y="707" font-size="13" font-weight="700" fill="#047464">03    TOO CLOSE TO TELL?</text>
+<text font-family="Calibri" x="278" y="730" font-size="15">In CAD, pick a flat end. In Measure, turn</text>
+<text font-family="Calibri" x="278" y="750" font-size="15">each cam in Cam lift. What would make</text>
+<text font-family="Calibri" x="278" y="770" font-size="15">you change your mind?</text>
+</g>
+</svg>

@@ -40,6 +40,14 @@ unit shares the value button with the first. Click once to copy both. A
 display choice can change while a measurement is pending. A new selection,
 a changed model or a closed panel retires the old request.
 
+With Annie enabled during the reading, close Measure and choose **Ask here →
+Last measure → Explain the digits**. This compares a representative reading
+from the last completed manual check on this revision with the geometry in
+metric units. It covers minimum distance between two items, diameter or length
+on an edge, face area and whole-body X size. A new selection alone does not
+change which earlier result is being explained. See the
+[precision exercise](../assets/annie/learning/tutor/look.md#a2c).
+
 Click a result value to copy its displayed text, including units. Hovering a
 value highlights its object or the appropriate distance segment. Minimum,
 center and maximum distances use their own points. XYZ guides use red, green

@@ -12,6 +12,8 @@ mod bambu;
 mod drawing_output;
 mod export_operation;
 mod io;
+#[path = "files/scripts/preview/kit.rs"]
+mod kit;
 mod lessons;
 mod panel;
 mod practice;
@@ -313,6 +315,157 @@ fn remember_view(world: &mut World, owner: &DocumentContext) {
             .views
             .insert(document, (owner.epoch, camera));
     }
+}
+
+/// Only the bundled repair pair intentionally opens with a failed rebuild.
+/// Check both the first failed dependency and the effect on the final solid.
+fn workshop_model_ready(prepared: &AppState, name: &str) -> bool {
+    use super::history::{first_error, missing_input, MissingInput};
+    let scene = prepared.solid_scene_snapshot();
+    let (expected, diagnostic) = match name {
+        "LostEdge" => (
+            MissingInput::Projection,
+            "Broken history reference: sketch 'Tab outline' was not found",
+        ),
+        "NewEdge" => (
+            MissingInput::Region,
+            "Broken history reference: profile 0 was not found in 'Tab outline'",
+        ),
+        _ => return scene.errors.is_empty() && !scene.bodies.is_empty(),
+    };
+    let [error] = scene.errors.as_slice() else {
+        return false;
+    };
+    scene.bodies.len() == 1
+        && error.feature_id.0 == 6
+        && error.message == diagnostic
+        && prepared.with_document(|document| {
+            first_error(document.features()).and_then(|(_, feature)| missing_input(feature))
+                == Some(expected)
+        })
+}
+
+/// Rebuild a bundled model before changing the active document. Just like
+/// Creative drafts, these copies start unsaved and have no project path.
+pub(super) fn open_workshop_copy(
+    world: &mut World,
+    owner: &DocumentContext,
+    name: &'static str,
+    opened: impl FnOnce(&mut World) + Send + 'static,
+) -> Result<Value, String> {
+    let bytes = kit::model(name)?;
+    require_idle_model(world)?;
+    workbench::drawing_editor::guard_document_switch(world, owner)?;
+    let files = world.resource::<Files>();
+    if files.dialog.is_some() || files.picker.is_some() {
+        return Err("Finish the current File dialog first".into());
+    }
+    let receipt = current(world, world.resource::<NativeServices>(), owner)?;
+    let workspace = files.workspace.clone();
+    files.portable_operation.revoke();
+    invalidate_clean_sketch(world, owner);
+    remember_view(world, owner);
+    worker::enqueue_transaction(
+        world,
+        "workshop_copy".into(),
+        move |services, guard| {
+            let archive = limo_cad_project_file::ProjectArchive::decode(bytes.to_vec())
+                .map_err(|e| e.to_string())?;
+            let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
+            let prepared = AppState::new();
+            crate::session_bridge::parse_engine_envelope(
+                prepared.project_load_snapshot(&snapshot),
+            )?;
+            if !workshop_model_ready(&prepared, name) {
+                return Err(format!(
+                    "{name} could not rebuild. The original tab is unchanged."
+                ));
+            }
+            super::annie_creative::call(&prepared, "cad_set_document_name", json!({"name":name}))?;
+            let tab = workspace
+                .lock()
+                .map_err(|_| "Document workspace lock poisoned")?
+                .open_idea_guarded(
+                    &services.bridge,
+                    &services.engine,
+                    &receipt,
+                    &prepared,
+                    || guard.validate(),
+                )?;
+            Ok(NativeMutationResult {
+                context: tab.owner,
+                engine_revision: tab.revision,
+                value: json!({"workshop_copy":name}),
+            })
+        },
+        move |world, services, result| {
+            let result = result?;
+            opened(world);
+            Ok(finish_document_transition(
+                world,
+                services,
+                "workshop_copy",
+                result,
+            ))
+        },
+    )
+}
+
+pub(super) fn open_annie_idea(
+    world: &mut World,
+    receipt: DocumentReceipt,
+    idea: Arc<super::annie_creative::Idea>,
+) -> Result<Value, String> {
+    workbench::drawing_editor::guard_document_switch(world, &receipt.owner)?;
+    remember_view(world, &receipt.owner);
+    let workspace = world.resource::<Files>().workspace.clone();
+    let build = idea.clone();
+    let source = receipt.owner.clone();
+    worker::enqueue_transaction(
+        world,
+        "annie_open_idea".into(),
+        move |services, guard| {
+            let mut workspace = workspace
+                .lock()
+                .map_err(|_| "Document workspace lock poisoned")?;
+            let opened = workspace.open_idea_guarded(
+                &services.bridge,
+                &services.engine,
+                &receipt,
+                &build.engine,
+                || guard.validate(),
+            )?;
+            build.opened.store(true, Ordering::Release);
+            Ok(NativeMutationResult {
+                context: opened.owner,
+                engine_revision: opened.revision,
+                value: json!({"idea":build.name,"evidence":build.evidence}),
+            })
+        },
+        move |world, services, result| {
+            let result = result?;
+            let body = services
+                .engine
+                .solid_scene_snapshot()
+                .bodies
+                .first()
+                .map(|body| body.id.0);
+            super::annie_creative::draft(
+                world,
+                &result.context,
+                result.engine_revision,
+                &idea,
+                source,
+                body,
+            );
+            Ok(finish_document_transition(
+                world,
+                services,
+                "annie_open_idea",
+                result,
+            ))
+        },
+    )
 }
 
 fn finish_document_transition(
@@ -1598,15 +1751,11 @@ fn open_copy_then(
                     &title
                 };
                 let name = format!("{prefix} · {}", label.chars().take(72).collect::<String>());
-                let spec = limo_cad_mcp_mutate::lookup_mutate("cad_set_document_name")
-                    .ok_or("Missing name operation")?;
-                let payload =
-                    limo_cad_mcp_mutate::encode_payload(spec.payload, &json!({"name":name}))?;
-                crate::session_bridge::parse_engine_envelope(prepared.apply_encoded_mutate(
-                    spec.engine_method,
-                    &payload,
-                    spec.execution == limo_cad_mcp_mutate::ExecutionKind::SolidReplay,
-                ))?;
+                super::annie_creative::call(
+                    &prepared,
+                    "cad_set_document_name",
+                    json!({"name":name}),
+                )?;
                 Ok((archive, prepared))
             };
             let (archive, prepared) = read().map_err(|e| {

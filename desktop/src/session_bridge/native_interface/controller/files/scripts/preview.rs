@@ -32,6 +32,7 @@ mod routes;
 mod scope;
 mod size_guide;
 mod steps;
+mod workshop;
 #[cfg(test)]
 pub(crate) use feature::paint_hint;
 pub(crate) use feature::paint_workbench_hint;
@@ -57,6 +58,7 @@ pub(crate) enum Action {
     Index,
     IndexPage(bool),
     Directory(directory::Choice),
+    Workshop(workshop::Choice),
     Back,
     FullBuild,
     Help,
@@ -238,6 +240,7 @@ pub(crate) struct State {
     scenario: lesson::CutScenario,
     index_open: bool,
     directory: directory::Directory,
+    workbook: Option<workshop::View>,
     index_page: usize,
     index_focus: Option<lesson::Id>,
     history: navigation::History<lesson::Id, lesson::CutScenario>,
@@ -297,6 +300,7 @@ impl Default for State {
             scenario: lesson::CutScenario::default(),
             index_open: false,
             directory: directory::Directory::default(),
+            workbook: None,
             index_page: 0,
             index_focus: None,
             history: navigation::History::default(),
@@ -756,6 +760,7 @@ fn close(world: &mut World) {
     let images = {
         let preview = &mut world.resource_mut::<Files>().script.preview;
         preview.open = false;
+        preview.workbook = None;
         preview.directory.frame = None;
         preview.preparation = None;
         preview.project = false;
@@ -846,6 +851,10 @@ pub(crate) fn command(
         open_lesson(world, handle, id, false)?;
     } else if let Action::Lesson(id) | Action::Read(id) = action {
         open_lesson(world, handle, Some(id), matches!(action, Action::Read(_)))?;
+    } else if let Action::Workshop(choice) = action {
+        let result = workshop::choose(world, handle, choice);
+        handle.request_redraw();
+        return result;
     } else if action == Action::Index {
         world.resource_mut::<Files>().script.preview.directory = directory::Directory::default();
         open_lesson(world, handle, None, true)?;
@@ -867,6 +876,7 @@ pub(crate) fn command(
     } else if action == Action::Extrude {
         open_extrude(world, handle)?;
     } else if action == Action::Close {
+        workshop::remember_reading(world);
         // Full build, reload and owner loss must not pull focus back to the ribbon.
         let opener = world
             .resource_mut::<Files>()
@@ -1188,6 +1198,7 @@ fn arm_replay(preview: &mut State, now: Instant) {
 }
 
 pub(super) fn poll(world: &mut World) {
+    workshop::poll(world);
     let files = world.resource::<Files>();
     let preview = &files.script.preview;
     if preview.open

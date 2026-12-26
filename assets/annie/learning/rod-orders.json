@@ -1,0 +1,57 @@
+{
+  "orders": [
+    {
+      "plates": [
+        "Cove",
+        "Lagoon"
+      ],
+      "pin": 6
+    },
+    {
+      "plates": [
+        "Reef",
+        "Lagoon"
+      ],
+      "pin": 7
+    }
+  ],
+  "hole_tolerance": 0.15,
+  "pin_tolerance": 0.1,
+  "redesign": {
+    "rule": [
+      0.1,
+      0.6
+    ],
+    "hole": "Hole Ø {d} mm",
+    "limits": "Rod 7 ±0.10  ·  Hole ±0.15 mm",
+    "ends": "Tight {lo}   ·   Loose {hi} mm",
+    "before": "Which end might miss?",
+    "narrow": "Too tight. Which way next?",
+    "wide": "Too loose. Can you reduce play?",
+    "exact": "Both ends meet. Check Inlet in CAD.",
+    "buttons": [
+      "−0.05 mm",
+      "Check both",
+      "+0.05 mm",
+      "Hide limits"
+    ]
+  },
+  "nominal": "Nominal",
+  "tight": "Tightest",
+  "pick": "Choose a plate",
+  "compare": "Try {name}",
+  "center": "{half} mm each side",
+  "side": "{total} mm on right",
+  "prompt": "Point to a choice first. Try the same rod in the other plate.",
+  "limits": "Hole 0.15 mm smaller. Rod 0.1 mm bigger. Which would you test first?",
+  "labels": [
+    "total gap",
+    "rod too wide",
+    "just meets"
+  ],
+  "result": "{name} · {mode}\nHole {hole} mm · Rod {pin} mm",
+  "free": "Centered gap {half} mm per side.",
+  "stuck": "The rod stops at the rim.",
+  "touch": "No room to slide.",
+  "check": "Check the full path in CAD."
+}

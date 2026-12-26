@@ -83,11 +83,42 @@ pub(super) fn comparing(world: &World) -> bool {
         .is_some_and(|state| state.visible && state.comparison.is_some())
 }
 
+pub(super) fn compare_pick(
+    world: &mut World,
+    receipt: &workspace::DocumentReceipt,
+    body: u64,
+) -> Result<Value, String> {
+    let state = world
+        .get_resource::<State>()
+        .ok_or("Select a body in Browser")?;
+    let key = Key {
+        owner: receipt.owner.clone(),
+        revision: receipt.revision,
+        body,
+    };
+    if !state.visible
+        || state.key.as_ref() != Some(&key)
+        || selected(world) != Some(body)
+        || comparing(world)
+        || state.reading.is_some()
+    {
+        return Err("Pick one solid body in Browser and ask again".into());
+    }
+    mass::start(world, key, state.generation)
+}
+
 pub(super) fn comparison_sidebar(world: &World, width: f32) -> bool {
-    (comparing(world) && width < 1060.)
+    (comparing(world) && (width < 1060. || annie_cloud::enabled(world)))
         || world
             .get_resource::<State>()
             .is_some_and(|state| state.visible && state.incoming.is_some())
+}
+
+pub(super) fn editing(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && s.comparison.is_none())
+        && !annie::answering_pick(world)
 }
 
 fn selected(world: &World) -> Option<u64> {
@@ -566,7 +597,9 @@ pub(super) fn synchronize(
         }
         // Retire the controls during a history inspection without losing
         // the draft, scroll position or comparison when the menu closes.
-        if history::modal(world).is_none() {
+        if history::modal(world).is_none()
+            && (!annie::answering_pick(world) || state.comparison.is_some())
+        {
             if state.incoming.is_some() {
                 received::paint(world, camera, &mut state, width, height)?;
             } else {
@@ -602,7 +635,10 @@ fn slicer_choices() -> Vec<ChoiceOption> {
 
 pub(crate) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>()?;
-    if !state.visible || history::modal(world).is_some() {
+    if !state.visible
+        || history::modal(world).is_some()
+        || (annie::answering_pick(world) && state.comparison.is_none())
+    {
         return None;
     }
     state.key.as_ref()?;

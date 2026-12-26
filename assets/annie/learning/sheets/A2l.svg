@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2l · Can a pin get through?</title>
+<desc>Top and underside each have a centred 6.3 mm circle. Fold below the prediction before choosing between two possible sections. In one a strip of material joins the sides in the middle. In the other the path stays open. Place a paper pin on both drawings.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text font-family="Calibri" x="45" y="48" font-size="15" font-weight="700" fill="white">A2l</text>
+<text font-family="Calibri" x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   SEEING INSIDE</text>
+<text font-family="Calibri" x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text font-family="Calibri" x="36" y="88" font-size="29" font-weight="700">Can a pin get through?</text>
+<text font-family="Calibri" x="36" y="114" font-size="14">These circles line up on opposite faces of a plate. Both are 6.3 mm across.</text>
+<text font-family="Calibri" x="36" y="134" font-size="14">A straight pin is 6 mm across. What would you want to see before saying yes?</text>
+<rect x="36" y="151" width="540" height="188" rx="7" fill="#eff5f6"/>
+<g fill="white" stroke="#182f3d" stroke-width="1.6">
+<rect x="77" y="185" width="195" height="130"/><rect x="340" y="185" width="195" height="130"/>
+<circle cx="174.5" cy="250" r="20.475"/><circle cx="437.5" cy="250" r="20.475"/>
+</g>
+<path d="M63 250H286M174.5 179V322M326 250H549M437.5 179V322" stroke="#45848a" stroke-width="1.2" stroke-dasharray="8 3 2 3"/>
+<g fill="#036458" font-size="12" font-weight="700">
+<text font-family="Calibri" x="77" y="174">TOP</text><text font-family="Calibri" x="340" y="174">UNDERSIDE</text>
+</g>
+<g font-size="14">
+<text font-family="Calibri" x="36" y="365" font-weight="700">My call</text><text font-family="Calibri" x="108" y="365">Yes</text><text font-family="Calibri" x="170" y="365">No</text><text font-family="Calibri" x="228" y="365">Need another view</text><text font-family="Calibri" x="383" y="365">Something else</text>
+<text font-family="Calibri" x="36" y="392">What could stop the pin?</text><path d="M193 394H572" stroke="#597280"/>
+</g>
+<path d="M18 421H247M365 421H594" stroke="#738892" stroke-dasharray="5 4"/>
+<text font-family="Calibri" x="258" y="425" font-size="11" fill="#405a68" font-weight="700">FOLD BACK HERE</text>
+<text font-family="Calibri" x="36" y="457" font-size="18" font-weight="700">Two ways to make those circles</text>
+<text font-family="Calibri" x="36" y="480" font-size="13">Slide the paper pin into each slice. Try both ends. Where does it stop?</text>
+<g fill="#d2e9e3" stroke="#115e55" stroke-width="1.6" stroke-linejoin="round">
+<path d="M42 520H133.8375V543.25H182.6625V520H274.5V582H182.6625V558.75H133.8375V582H42Z"/>
+<path d="M322 520H413.8375V582H322ZM462.6625 520H554.5V582H462.6625Z"/>
+</g>
+<g font-size="12" fill="#115e55" font-weight="700">
+<text font-family="Calibri" x="42" y="508">SLICE 1</text><text font-family="Calibri" x="322" y="508">SLICE 2</text>
+</g>
+<g font-size="13">
+<text font-family="Calibri" x="42" y="607">Part</text><text font-family="Calibri" x="322" y="607">Part</text>
+<path d="M75 608H274M355 608H554" stroke="#597280"/>
+<text font-family="Calibri" x="36" y="639">Open Dune and Cove in the workshop. In Section Analysis choose XZ and set Y to 10 mm.</text>
+<text font-family="Calibri" x="36" y="658">Match each part to a slice. Try Y at 2 mm. Did the hole move, or did your slice miss it?</text>
+</g>
+<g transform="translate(36,683)">
+<rect x="0" y="0" width="350" height="73" fill="#eff5f6" rx="6"/>
+<text font-family="Calibri" x="12" y="20" fill="#115e55" font-size="12" font-weight="700">A DIFFERENT JOB</text>
+<text font-family="Calibri" x="12" y="40" font-size="12">Let the pin in at least 2 mm. Stop it before 4 mm.</text>
+<text font-family="Calibri" x="12" y="58" font-size="12">Which plate would you choose now? Mark the stop.</text>
+<rect x="386" y="13" width="148" height="46.5" fill="#f9dfb2" stroke="#834316" stroke-dasharray="4 2"/>
+<text font-family="Calibri" x="400" y="32" font-size="12" fill="#64340d" font-weight="700">6 mm PIN   /   CUT OUT</text>
+<text font-family="Calibri" x="400" y="48" font-size="11" fill="#64340d">Turn upright.</text>
+</g>
+</g></svg>

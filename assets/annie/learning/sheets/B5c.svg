@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5c · Which face stays put?</title>
+<desc>Maple and Cedar look the same. Will each axle path stay open if you add material above or below? Move a paper strip, then try two editable copies.</desc>
+<rect width="612" height="792" fill="white"/>
+<g fill="#182F3D" font-family="Calibri, sans-serif">
+<rect x="36" y="29" width="44" height="27"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B5c</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE’S WORKSHOP   /   DESIGN HISTORY</text>
+<text x="511" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="92" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Which face stays put?</text>
+<text x="36" y="119" font-size="15" textLength="526">Two guides. Each is 10.5 mm thick with an 8.3 mm way through.</text>
+<rect x="36" y="137" width="540" height="58" rx="6" fill="#E4F2EF"/>
+<text x="48" y="160" font-size="15" font-weight="700" textLength="514">Add 1 mm on top. Keep a straight path for the 8 mm axle.</text>
+<text x="48" y="182" font-size="14" textLength="505">The dot is the saved start. The arrow shows which way the cut goes.</text>
+<text x="36" y="224" font-size="18" font-weight="700">1   Place the strips above the blocks</text>
+<text x="36" y="247" font-size="14" textLength="533">Follow the arrows. Mark where a cut passes through a strip.</text>
+<g transform="translate(59 297)">
+<text x="4" y="-22" font-size="16" font-weight="700">Maple</text>
+<path d="M0 0 H76 V73.5 H0 Z M134 0 H210 V73.5 H134 Z" fill="#C3DCDF" stroke="#182F3D" stroke-width="1.6"/>
+<path d="M0 0 v-14 h210 v14 M0 73.5 v14 h210 v-14" stroke="#536D79" stroke-width="1.2" stroke-dasharray="5 3" fill="none"/>
+<g  fill="#006956">
+<circle cx="105" cy="0" r="4.5"/>
+<path d="M105 0 V90" stroke="#006956" stroke-width="3.2"/>
+<path d="M98 86 H112 L105 98 Z"/>
+</g>
+</g>
+<g transform="translate(343 297)">
+<text x="4" y="-22" font-size="16" font-weight="700">Cedar</text>
+<path d="M0 0 H76 V73.5 H0 Z M134 0 H210 V73.5 H134 Z" fill="#C3DCDF" stroke="#182F3D" stroke-width="1.6"/>
+<path d="M0 0 v-14 h210 v14 M0 73.5 v14 h210 v-14" stroke="#536D79" stroke-width="1.2" stroke-dasharray="5 3" fill="none"/>
+<g transform="translate(0 73.5) scale(1 -1)" fill="#006956">
+<circle cx="105" cy="0" r="4.5"/>
+<path d="M105 0 V90" stroke="#006956" stroke-width="3.2"/>
+<path d="M98 86 H112 L105 98 Z"/>
+</g>
+</g>
+<text x="36" y="425" font-size="18" font-weight="700">2   Check a copy of each in Limo CAD</text>
+<text x="36" y="448" font-size="14" textLength="529">Trace Hole1. Change Extrude1 to 11.5 mm. Look from both ends.</text>
+<text x="36" y="468" font-size="14" textLength="531">Pick the lower rim in Measure. Does Pin gap find a floor or an exit?</text>
+<rect x="36" y="483" width="540" height="28" fill="#E4F2EF"/>
+<g font-size="12" font-weight="700">
+<text x="46" y="502">GUIDE</text><text x="148" y="502">MY GUESS</text>
+<text x="273" y="502">WHAT I FOUND</text><text x="422" y="502">WHAT CHANGED?</text>
+</g>
+<path d="M36 511 H576 M36 544 H576 M36 577 H576 M134 483 V577 M260 483 V577 M408 483 V577" stroke="#627D86" stroke-width="1" fill="none"/>
+<text x="46" y="533" font-size="14">Maple</text><text x="46" y="566" font-size="14">Cedar</text>
+<text x="36" y="610" font-size="18" font-weight="700">3   Put the extra material underneath instead</text>
+<text x="36" y="634" font-size="14" textLength="530">Turn the strips over. Move them below. Which guide stays open?</text>
+<path d="M36 671 H576" stroke="#627D86" fill="none"/>
+<path d="M36 697 H576" stroke="#182F3D" stroke-dasharray="4 4"/>
+<text x="36" y="717" font-size="12" textLength="527">An adult cuts around both strips. The strip thickness is exaggerated.</text>
+<g stroke="#182F3D" stroke-width="1.6" fill="#E4F2EF">
+<rect x="59" y="738" width="210" height="14"/><rect x="343" y="738" width="210" height="14"/>
+</g>
+</g>
+</svg>

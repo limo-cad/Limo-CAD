@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2d · Which way is X?</title>
+<desc>Two fixed corners and two sets of arrows. Choose a straight link before and after changing the directions used to describe it.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="48" height="27" fill="#182F3D"/>
+  <g font-family="Consolas, monospace" font-weight="700" font-size="12">
+    <text x="60" y="48" font-size="15" text-anchor="middle" fill="white">A2d</text>
+    <text x="96" y="47" fill="#047464">ANNIE'S WORKSHOP    /    MEASURE</text>
+    <text x="576" y="47" text-anchor="end">LIMO CAD</text>
+  </g>
+  <text x="36" y="98" font-size="34" font-weight="700">Which way is X?</text>
+  <text x="36" y="125" font-size="16">A straight link joins the two dots. How long must it be?</text>
+  <rect x="36" y="144" width="540" height="244" rx="6" fill="#EDF6F4"/>
+  <g fill="white" stroke="#182F3D" stroke-width="2">
+    <rect x="87" y="166" width="60" height="90"/>
+    <circle cx="117" cy="211" r="9.45"/>
+    <rect x="87" y="301" width="90" height="60"/>
+    <circle cx="132" cy="331" r="9.45"/>
+  </g>
+  <path d="M87 301 H147 V256" stroke="#566972" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+  <g fill="#A94214" stroke="#A94214" stroke-width="3">
+    <path d="M87 301 L147 256"/>
+    <circle cx="87" cy="301" r="4"/>
+    <circle cx="147" cy="256" r="4"/>
+  </g>
+  <g font-weight="700" font-size="15">
+    <text x="61" y="306">A</text><text x="160" y="260">B</text>
+    <text x="251" y="178">Global</text><text x="394" y="178">At B</text>
+  </g>
+  <g stroke="#047464" stroke-width="2.5" fill="none">
+    <path d="M276 204 V262 H334 M269 213 L276 204 L283 213 M325 255 L334 262 L325 269"/>
+    <path d="M410 262 H468 V204 M419 255 L410 262 L419 269 M461 213 L468 204 L475 213"/>
+  </g>
+  <g font-size="14" font-weight="700" fill="#045E53">
+    <text x="244" y="212">+Y</text><text x="341" y="267">+X</text>
+    <text x="478" y="212">+X</text><text x="380" y="267">+Y</text>
+  </g>
+  <g font-size="14">
+    <text x="242" y="307">Point from A to B. Try both sets</text>
+    <text x="242" y="327">of arrows. Will the same link work?</text>
+    <text x="242" y="359" font-weight="700">Tell your partner why.</text>
+  </g>
+  <text x="36" y="422" font-size="19" font-weight="700">Test your idea in QuarterTurn</text>
+  <g font-size="14">
+    <text x="36" y="448">Choose Top and Fit. In Measure, choose Vertices.</text>
+    <text x="36" y="469">Pick A, then B, on the top faces. Change only XYZ delta.</text>
+  </g>
+  <g font-size="14" font-weight="700">
+    <text x="36" y="509">Arrows</text><text x="210" y="509">X (mm)</text>
+    <text x="333" y="509">Y (mm)</text><text x="455" y="509">Link (mm)</text>
+  </g>
+  <path d="M36 520 H576 M36 561 H576 M36 602 H576 M185 520 V602 M308 520 V602 M431 520 V602" fill="none" stroke="#6B818A"/>
+  <g font-size="15">
+    <text x="36" y="547">Global</text><text x="36" y="588">Selection 2</text>
+  </g>
+  <text x="36" y="640" font-size="18" font-weight="700">What would change your mind?</text>
+  <text x="36" y="666" font-size="14">Draw a change that really would need a longer link.</text>
+  <path d="M36 717 H576" stroke="#6B818A"/>
+  <text x="36" y="752" font-size="12">New job  /  Open TwoStops. Ask your partner for the new endpoints.</text>
+</g>
+</svg>

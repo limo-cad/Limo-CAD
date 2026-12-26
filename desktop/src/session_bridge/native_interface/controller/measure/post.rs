@@ -35,7 +35,7 @@ pub(crate) fn post_goal(world: &World, receipt: &workspace::DocumentReceipt) -> 
     if !history::tracing(world) {
         return None;
     }
-    let state = current_measurement(world, receipt)?;
+    let state = for_annie(world, receipt)?;
     let [pick] = state.selections.as_slice() else {
         return None;
     };

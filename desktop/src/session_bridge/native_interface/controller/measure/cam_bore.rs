@@ -24,6 +24,17 @@ impl Offer {
             margin: 0.5 * width - shift.abs() - offset,
         }
     }
+    pub fn result(self) -> &'static str {
+        if self.wall <= EPS {
+            "bore_break"
+        } else if self.margin < -EPS {
+            "bore_past"
+        } else if self.margin <= EPS {
+            "bore_edge"
+        } else {
+            "bore_flat"
+        }
+    }
     fn line(self) -> String {
         let n = fit::number;
         if self.wall <= EPS {

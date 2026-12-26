@@ -139,6 +139,33 @@ pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
 
+/// Parts can change without a document edit. A previous check must not
+/// be narrated after a different choice, preview or return to Layout.
+pub(super) struct Order<'a> {
+    pub stamp: (u64, bool, bool),
+    pub view: &'a NamedViewConfigurationDto,
+    pub report: Option<&'a Value>,
+}
+pub(super) fn order<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<Order<'a>> {
+    let s = world.get_resource::<State>()?;
+    (s.visible
+        && s.parts.is_some()
+        && s.owner.as_ref() == Some(owner)
+        && s.revision == Some(revision)
+        && s.error.is_none()
+        && s.draft.as_ref().is_some_and(|draft| draft.print_layout)
+        && !print_intent::active(world)
+        && !assembly::active(world))
+    .then_some(Order {
+        view: s.draft.as_ref()?,
+        stamp: (s.generation, s.report.is_some(), s.previewing),
+        report: s.report.as_ref(),
+    })
+}
 pub(super) fn uses_sidebar(world: &World, width: f32, height: f32) -> bool {
     (width < 1060. || height < 680.) && !assembly::active(world) && !print_intent::active(world)
 }
@@ -1516,6 +1543,11 @@ pub(super) fn synchronize(
             state.previewing = false;
             state.preview_origin = None;
             state.report = None;
+        }
+        // The panel covers the answer on narrow windows and Annie herself
+        // on wide ones. Restore the page and preview when the answer closes.
+        if state.parts.is_some() && annie::answering_order(world) {
+            return Ok(());
         }
         panel::paint(world, camera, &mut state, &services.engine, width, height)
     })();

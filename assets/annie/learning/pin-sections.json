@@ -1,0 +1,20 @@
+{
+  "floor": 8.0001,
+  "labels": [
+    "Straight",
+    "Shoulder",
+    "Trim 0.5",
+    "Slide",
+    "Clear",
+    "7.5 total",
+    "9.5 total"
+  ],
+  "calculation": "{total} − {head} = {stem} mm",
+  "choose": "Choose a pin. Trace the way down.",
+  "predict": "Will the tip go past the end?",
+  "plain": "B stops it. C has no floor.",
+  "head": "The head rests on each rim. Check the tips.",
+  "pass": "No floor stops a straight pin.",
+  "long": "A · {over} mm past\nC · {gap} mm inside",
+  "short": "A · {gap} mm inside\nC · {other} mm inside"
+}

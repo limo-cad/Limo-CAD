@@ -114,6 +114,15 @@ impl Contact {
             "foot_top"
         }
     }
+    pub fn full(&self) -> &'static str {
+        if self.limit > EPS {
+            "foot_covers"
+        } else if self.limit >= -EPS {
+            "foot_limit"
+        } else {
+            "foot_short"
+        }
+    }
     fn reading(&self) -> String {
         let spot = match self.position() {
             "foot_unsupported" => "No support",

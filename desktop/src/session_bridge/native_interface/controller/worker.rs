@@ -167,6 +167,8 @@ pub(crate) fn enqueue_operation(
         + 'static,
 ) -> Result<Value, String> {
     let label = operation.clone();
+    let note_operation = operation.clone();
+    let note_owner = owner.clone();
     enqueue_transaction(
         world,
         label,
@@ -180,7 +182,23 @@ pub(crate) fn enqueue_operation(
                 || guard.validate(),
             )
         },
-        complete,
+        move |world, services, result| {
+            if result.is_err()
+                && services
+                    .bridge
+                    .native_document_receipt(&services.engine, &note_owner)
+                    .is_ok_and(|receipt| receipt.revision == revision)
+            {
+                super::annie::record_rejection(
+                    world,
+                    &note_owner,
+                    revision,
+                    &note_operation,
+                    result.as_ref().err().map(String::as_str),
+                );
+            }
+            complete(world, services, result)
+        },
     )
 }
 

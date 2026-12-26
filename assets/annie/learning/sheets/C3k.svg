@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>C3k · Will four stay four?</title>
+<desc>Two rings ask for four walls today. One follows the part and one has its own number. Swap the part card before checking the new counts.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182f3d">
+<rect x="36" y="29" width="44" height="27" fill="#182f3d"/>
+<text x="44" y="48" font-size="15" font-weight="700" fill="white">C3k</text>
+<text x="94" y="47" font-size="12" font-weight="700" fill="#047464">ANNIE   /   PRINT SETTINGS</text>
+<text x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="88" font-size="29" font-weight="700">Will four stay four?</text>
+<text x="36" y="115" font-size="14" font-weight="700">Show four fingers. If I change my count, will you copy me?</text>
+<g font-size="13" font-weight="700" fill="#047464">
+<text x="36" y="153">1    PART</text>
+<text x="210" y="153">A    FOLLOW</text>
+<text x="405" y="153">B    KEEP FOUR</text></g>
+<g stroke="#abc5cb" fill="#f0f6f7" stroke-width="1.2">
+<rect x="36" y="166" width="146" height="142" rx="7"/>
+<rect x="210" y="166" width="168" height="142" rx="7"/>
+<rect x="405" y="166" width="168" height="142" rx="7"/></g>
+<rect x="57" y="194" width="104" height="76" rx="4" fill="white" stroke="#00786d" stroke-dasharray="5 4"/>
+<text x="109" y="244" font-size="36" font-weight="700" text-anchor="middle">4</text>
+<rect x="242" y="183" width="104" height="82" rx="7" fill="white" stroke="#345064" stroke-width="1.4"/>
+<circle cx="294" cy="224" r="31" fill="#fce9cf" stroke="#a04515" stroke-width="1.2"/>
+<circle cx="294" cy="224" r="19" fill="white" stroke="#345064" stroke-width="1.2"/>
+<text x="294" y="231" font-size="20" font-weight="700" text-anchor="middle">←</text>
+<rect x="437" y="183" width="104" height="82" rx="7" fill="white" stroke="#345064" stroke-width="1.4"/>
+<circle cx="489" cy="224" r="31" fill="#fce9cf" stroke="#a04515" stroke-width="1.2"/>
+<circle cx="489" cy="224" r="19" fill="white" stroke="#345064" stroke-width="1.2"/>
+<text x="489" y="231" font-size="22" font-weight="700" text-anchor="middle">4</text>
+<g font-size="13" text-anchor="middle">
+<text x="109" y="291">Swap this card.</text>
+<text x="294" y="291">Field left blank</text>
+<text x="489" y="291">Field set to 4</text></g>
+<text x="36" y="343" font-size="15" font-weight="700">2    Change the part to 5. Guess before you check.</text>
+<g font-size="14"><text x="36" y="378">A now asks for</text><text x="291" y="378">B now asks for</text>
+<text x="36" y="416">I think so because</text></g>
+<path d="M166 380H260M426 380H572M202 418H572" stroke="#557180"/>
+<text x="36" y="455" font-size="15" font-weight="700">3    Try it in CAD</text>
+<g font-size="13">
+<text x="36" y="479">In SameFour, set part walls to 5 and Apply. For B, read the count</text>
+<text x="36" y="498">under Local modifiers → Walls. Clear it for A. Then Discard.</text>
+<text x="36" y="533" font-weight="700">New puzzle    /    MoreHere</text>
+<text x="36" y="554">The project asks for 2. The part follows. Its patch asks for 4.</text>
+<text x="36" y="574">Put the 0 card on the patch. Is 0 the same as a blank field?</text>
+<text x="36" y="601">What would change my mind?</text></g>
+<path d="M257 603H572" stroke="#557180"/>
+<text x="36" y="639" font-size="12" font-weight="700" fill="#047464">SWAP CARDS     /     POINT OR ASK A PARTNER TO CUT</text>
+<rect x="36" y="654" width="104" height="76" fill="#fff6e9" stroke="#324d5c" stroke-dasharray="4 3"/>
+<text x="88" y="702" text-anchor="middle" font-size="32" font-weight="700">2</text>
+<rect x="180" y="654" width="104" height="76" fill="#fff6e9" stroke="#324d5c" stroke-dasharray="4 3"/>
+<text x="232" y="702" text-anchor="middle" font-size="32" font-weight="700">5</text>
+<rect x="324" y="654" width="104" height="76" fill="#fff6e9" stroke="#324d5c" stroke-dasharray="4 3"/>
+<text x="376" y="702" text-anchor="middle" font-size="32" font-weight="700">0</text>
+<rect x="468" y="654" width="104" height="76" fill="#e2f5ef" stroke="#324d5c" stroke-dasharray="4 3"/>
+<text x="520" y="702" text-anchor="middle" font-size="32" font-weight="700">←</text>
+<text x="36" y="756" font-size="11">The arrow means follow. Check actual paths in a slicer with an adult.</text>
+</g></svg>

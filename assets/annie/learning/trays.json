@@ -1,0 +1,14 @@
+{
+  "orders": [
+    { "parts": ["Strip7", "Triangle7"], "trays": [[36,16], [24,24]], "switch": ["Short tray", "Long tray"] },
+    { "parts": ["Strip54", "Triangle54"], "trays": [[31,21], [29,21]], "switch": ["Try 29 mm", "Try 31 mm"] }
+  ],
+  "pieces": ["Place strip", "Place square"],
+  "tray": "Tray   {w} × {h} mm",
+  "part": "Part   {w} × {h} mm",
+  "choose": "Point first. Then try a piece.",
+  "fits": "Fits flat. Try the other one.",
+  "wide": "Past the right by {d} mm",
+  "tall": "Past the top by {d} mm",
+  "missing": "Check the outline on a copy."
+}

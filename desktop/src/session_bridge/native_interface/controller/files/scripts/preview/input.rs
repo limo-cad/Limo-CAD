@@ -56,7 +56,14 @@ pub(crate) fn input(
             }
             crate::native_viewport::winit_host::cancel_native_pointer(world, handle);
             let preview = &world.resource::<Files>().script.preview;
-            let action = if preview.index_open && preview.directory.open {
+            let action = if let Some(view) = preview.workbook.filter(|_| preview.index_open) {
+                Action::Workshop(match view {
+                    workshop::View::Sheet(_) if preview.directory.open => workshop::Choice::Guides,
+                    workshop::View::Sheet(index) => workshop::Choice::Contents(index),
+                    workshop::View::Detail(index, _) => workshop::Choice::Sheet(index),
+                    workshop::View::Contents(_) => workshop::escape_contents(world),
+                })
+            } else if preview.index_open && preview.directory.open {
                 Action::Directory(preview.directory.escape())
             } else if preview.index_open {
                 Action::Close

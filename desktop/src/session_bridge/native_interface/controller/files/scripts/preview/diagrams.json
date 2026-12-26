@@ -1566,6 +1566,14 @@
     "start": "A pin at left and a larger hole at right",
     "compare": "Compare the two full diameters"
   },
+  "annie": {
+    "base": "M70 38H250V95H70ZM89 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M201 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0",
+    "pick": "M89 67a15 15 0 1 0 30 0a15 15 0 1 0 -30 0",
+    "result": "M114 56L149 14H241M184 8h22M215 8h15",
+    "caption": "A new pick calls for a new check",
+    "start": "Two openings on the same plate",
+    "compare": "Check the selected rim on the left"
+  },
   "stepout": {
     "base": "M52 45H133V120H52ZM160 3H235V84H160ZM36 120H284M275 114l9 6-9 6M36 120V12M30 21l6-9 6 9",
     "pick": "M52 45H133M52 40V50M133 40V50",

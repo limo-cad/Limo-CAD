@@ -14,6 +14,7 @@ mod hole;
 mod input;
 mod ordinate;
 mod panel;
+pub(crate) use ordinate::{question as ordinate_question, Reading as OrdinateReading};
 mod radial;
 mod repair;
 mod runtime;
@@ -29,6 +30,7 @@ pub(super) use runtime::{
 };
 pub(crate) use runtime::{Command, Tool};
 pub(crate) use technical::Tool as TechnicalTool;
+pub(crate) use trial::{question as mate_question, Mate};
 
 use limo_cad_interface::DocumentContext;
 use limo_cad_sketch::{

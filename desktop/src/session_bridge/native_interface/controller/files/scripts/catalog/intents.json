@@ -30,5 +30,11 @@
   "step-stand": "height difference between pads step stand two faces parallel flats slant shortest distance measure top levels bridge",
   "lifted-foot": "raise a part lift a block sliding shelf move sketch plane without making it thicker bottom edges lower rim keep thickness B5h Runner",
   "component-edit-recovery": "wrong edit recover repair undo sketch",
-  "hole-edge-clearance": "hole too close to edge thin wall break out"
+  "hole-edge-clearance": "hole too close to edge thin wall break out",
+  "annie-print-fit": "will it fit test print pin clearance coupon",
+  "annie-print-pose": "turn part sideways print orientation",
+  "annie-two-pins": "compare pins holes fit",
+  "annie-select": "pick right part",
+  "annie-history": "go back change earlier step",
+  "annie-shelf": "will the door close"
 }

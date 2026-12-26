@@ -882,7 +882,10 @@
     "lost my sketch": "Skizze verschwunden",
     "Ø6.5 mm reaches the 1.5 mm wall limit": "Ø6,5 mm erreicht die 1,5 mm Wandgrenze",
     "−10 + 1 gives −9 mm": "−10 + 1 gibt −9 mm",
-    "Original example · use the new details below": "Ausgangsbeispiel · neue Angaben unten"
+    "Original example · use the new details below": "Ausgangsbeispiel · neue Angaben unten",
+    "A new pick calls for a new check": "Neue Auswahl · erneut prüfen",
+    "Two openings on the same plate": "Zwei Öffnungen in derselben Platte",
+    "Check the selected rim on the left": "Prüfe den gewählten Rand links"
   },
   "guides": {
     "first_block": {
@@ -943,7 +946,7 @@
       "goal": "Ein Deckel kann die gleiche Größe halten, während sich seine Löcher ändern. Werden die Stifte zusammen einsteigen? Vergleichen Sie Kreisgrößen und Mittelabstand vor dem Umbau.",
       "steps": [
         "In Design History bearbeiten Sie eine Skizze mit zwei Kreisen. Wählen Sie auf einer Kopie von LidA das Lid-Layout. Wählen Sie einen Durchmesser und Typ 6.5 anstelle von 6,3.",
-        "Wählen Sie Probieren Sie die Größe. Lesen Sie beide Durchmesser, bearbeitet zuerst. Die Zentren bleiben 24,4 mm voneinander entfernt auf diesem Deckel. Überprüfen Sie, was mit dem Spalt auf jeder Seite eines 6-mm-Stifte passiert.",
+        "Wähle Größe testen. Lies beide Durchmesser ab, den geänderten zuerst. Die Mittelpunkte bleiben 24,4 mm auseinander. Vergleiche in F1 die feste, gleichmäßige und optimale Verteilung.",
         "Esc hält den alten Kreis. Um einen Volumenkörper zu überprüfen, drücken Sie die Eingabetaste und die Einstellung Sketch. Messen Sie zwei Durchgänge auf einer Seite → Zwei Stifte → Kontrollpaar. Verwenden Sie Inspect, um die tatsächliche Position zu überprüfen."
       ],
       "fix": "Nur zwei volle Kreise mit einem Fahrdurchmesser oder Radius geben diesen Messwert an. Ein Schlitz hat Enden und gerade Seiten. Testen Sie seine Richtung in Inspect. Eine Skizze allein kann eine Eröffnung nicht bestätigen.",
@@ -1428,9 +1431,9 @@
       ],
       "goal": "Ein Deckel muss über zwei Stifte fallen. Halten Sie den ersten Stift zentriert und verhindern Sie die Drehung. Welche Fehler kann ein Slot aufnehmen? Vergleichen Sie zwei Probenplatten, ohne Ihr Teil zu wechseln.",
       "steps": [
-        "Matched.limo öffnen. Messen Sie in Top die beiden Innenfelgen. Die Zentren sind 24,2 mm voneinander entfernt. Ein 6 mm Stift hat 0,15 mm pro Seite.",
-        "Öffne Sliding.limo. Zoomen Sie auf die zweite Öffnung. Die beiden kurzen geraden Kanten erstrecken sich entlang der Stiftlinie. Breite bleibt bei 6,3 mm.",
-        "Messen Sie über den Slot. Vergleichen Sie diese Breite mit ihrer Länge. Welchen Weg kann sich der zweite Stift bewegen, bevor er eine Wand berührt?"
+        "Öffne F1d → Matched. Miss in der Draufsicht beide Innenränder. Die Mittelpunkte sind 24,2 mm voneinander entfernt. Ein Stift mit 6 mm hat je Seite 0,15 mm Spiel.",
+        "Öffne Sliding in F1d. Vergrößere die zweite Öffnung. Zwei kurze Geraden verlängern sie in Richtung der Stifte. Die Breite bleibt 6,3 mm.",
+        "Probiere in CAD 4 nach rechts und dann 4 nach oben. Im eigenen Schlitz versuche Größe testen → ? → F1d. Prüfe den fertigen Körper getrennt."
       ],
       "fix": "Zwei Stifte benötigen zwei runde Öffnungen. Für einen Schlitz, messen Sie zwischen den geraden Seiten. Dann überprüfen Sie die runden Enden separat.",
       "change": "Was ist, wenn der gleiche 0,2 mm Fehler über den Slot verläuft? Würde mehr Länge hinzufügen, wenn es hilft?",
@@ -1448,7 +1451,7 @@
       "steps": [
         "Öffne die Kopie von oben. Wähle in Messen die Kreisränder beider Öffnungen auf derselben ebenen Seite. Der Pfeil im Titel verschiebt das Panel.",
         "Wähle Zwei Stifte. Gib Durchmesser, Achsabstand und seitliches Mindestspiel in mm ein. Kann der erste Stift mittig bleiben?",
-        "Prüfe das Paar. Vergleiche das Fixieren des ersten Stifts mit dem Aufteilen des Fehlers. Prüfe auch die tatsächliche Lage. Speichere Varianten getrennt."
+        "Vergleiche beim Prüfen Festhalten und Aufteilen. Prüfe die Istlage. Bei abweichenden Abständen kann Annie zwei Musterplatten lokal anlegen. Speichere sie getrennt."
       ],
       "fix": "Zurück behält die Auswahl. Ein weiterer Klick löst eine Kante. Nutze bei Langloch, Stiftende oder Sackloch einen Schnitt. Für Deckelvarianten muss zwischen den Öffnungen Platz bleiben.",
       "change": "Zwei Stifte Ø6 mm haben 24 mm Abstand, zwei Bohrungen Ø6,3 mm haben 24,2 mm Abstand. Passt das bei zentriertem erstem Stift? Und wenn sich beide gemeinsam verschieben?",
@@ -2504,7 +2507,7 @@
       "steps": [
         "In: Open LimitStrip.limo. Messen Sie den Mittelrand, 6,3 mm. Verwenden Sie die ganze Kante, wenn nötig. In Stift-Spalt versuchen Sie Stift 6, Loch ± 0,2 und Stift ±0,1 mm. Lücken prüfen.",
         "Behalten Sie den größten Stift, 6,1 mm, für alle drei Löcher. Bei 6.1 berührt es sich. Bei 6,3 und 6,5 ist 0,2 und 0,4 mm Gesamtfläche.",
-        "Vergleichen Sie ein quadratisches Layout mit dem Streifen. Halten Sie die gleichen Lochgrößen. Was ändert sich, wenn man zwei Reihen nebeneinander setzt?"
+        "Vergleiche LimitSquare mit dem Streifen. Gleiche Bohrungen, anderes Muster. Mit Annie kannst du über Ask here → Plan coupons → Build both beide aus deiner Messung erzeugen."
       ],
       "fix": "Eine Größe sehen? Loch ± setzt den Bereich. Behalte Null, wenn das das Design ist. Um einen Bereich auf einer Kopie zu versuchen, geben Sie eine Lochtoleranz ein und überprüfen Sie erneut.",
       "change": "Das mittlere Loch bleibt bei 6,3. Versuchen Sie Loch ±0,1 und die gleichen Stift-Limits. Sind wir sicher, dass ein gedruckter Stift jetzt gleiten wird?",
@@ -3309,6 +3312,24 @@
       "fix": "Wenn sich ein Entwurf überschneidet, versuchen Sie es mit Slide X oder Slide Y auf Papier. Rückführung der Folie rückt zu Ihrem Entwurf zurück. Überprüfen Sie die Etiketten und die Ausrichtung. Keine Rutsche? Bearbeiten von Papier X oder Y. Eine Ansicht, die größer als die Seite ist, benötigt ein kleineres oder größeres Blatt.",
       "change": "Die Draufsicht zeigt einen 30 mm breiten Teil bei doppelter Vollgröße. Die Front bleibt in voller Größe. Wie breit ist jeder auf dem PDF?",
       "answer": "Oberseite überspannt 60 mm. Vorderspannungen 30 mm. Beide beschreiben eine Breite von 30 mm. Überprüfen Sie jede Ansicht, bevor Sie eine Seite als Vorlage verwenden."
+    },
+    "annie": {
+      "title": "Annie und die Werkstatt",
+      "questions": [
+        "Annie einschalten",
+        "zur Auswahl fragen",
+        "Arbeitsblatt öffnen",
+        "Werkstatt ohne Annie"
+      ],
+      "goal": "Stelle eine Frage zur Auswahl oder übe an einem eigenen Teil.",
+      "steps": [
+        "Annie ist anfangs aus. Wähle in einem gespeicherten Modell eine Kante, eine Fläche oder einen Körper. Was möchtest du darüber wissen?",
+        "Schalte Annie ein und wähle „Ask here“ für lokale Fragen. Über Hilfe → Annies Werkstatt kommst du zu Arbeitsblättern und „Open CAD job“.",
+        "Wähle etwas anderes und frage erneut. Vergleiche die Antwort mit Messen. Prüfe vor dem Bearbeiten, ob du im neuen Übungstab bist."
+      ],
+      "fix": "Beende den aktiven Befehl und verbreitere das Fenster, falls die Schaltfläche fehlt. Die Werkstatt funktioniert auch bei ausgeschalteter Annie.",
+      "change": "Gilt die letzte Messung für deine neue Auswahl?",
+      "answer": "Nur wenn sie genau diese Geometrie im selben Modellstand beschreibt. Prüfe die neue Auswahl erneut."
     }
   }
 }

@@ -1708,6 +1708,34 @@ pub(crate) fn shortened_document_title(
     if clusters.last()?.0.end != title.len() {
         return None;
     }
+    // If a Creative title must shrink, spend the space on the design.
+    // Keeping the repeated author prefix can turn both choices into "An…k".
+    let first = title
+        .strip_prefix("Annie · ")
+        .filter(|rest| !rest.is_empty())
+        .map_or(0, |rest| title.len() - rest.len());
+    if first > 0 && clusters.iter().any(|(range, _)| range.start == first) {
+        clusters.retain(|(range, _)| range.start >= first);
+        if clusters.iter().map(|(_, width)| *width).sum::<f32>() <= available {
+            return Some(title.get(first..)?.to_owned());
+        }
+    }
+    // With just a few letters left, preserve a complete last word
+    // from a workshop title when it fits (e.g. “turn” or “spacing”).
+    if let Some((_, word)) = title.rsplit_once(' ').filter(|_| first > 0) {
+        let at = title.len() - word.len();
+        let advance: f32 = clusters
+            .iter()
+            .filter(|(range, _)| range.start >= at)
+            .map(|(_, width)| width)
+            .sum();
+        if word.chars().count() >= 3
+            && advance <= available
+            && available < 52. * layout.scale_factor
+        {
+            return Some(word.to_owned());
+        }
+    }
     let first = clusters.first()?.0.start;
     let mut remaining = available - 14. * layout.scale_factor;
     let mut end = title.len();

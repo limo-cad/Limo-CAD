@@ -186,6 +186,29 @@ pub(super) fn restore(
     s.serial = s.serial.wrapping_add(1);
     Ok(())
 }
+/// The Motion tab can follow a document switch. Only offer a shortcut
+/// out when it is showing the unchanged driver of the original brief.
+pub(in super::super) fn at_saved_study(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> bool {
+    world.get_resource::<Browser>().is_some_and(|b| {
+        let s = &b.studies;
+        b.enabled
+            && b.tab == Tab::Motion
+            && b.owner.as_ref() == Some(owner)
+            && b.revision == revision
+            && !active(world)
+            && !motion::active(world)
+            && !joint::active(world)
+            && !worker::busy(world)
+            && s.form.as_ref().is_some_and(|f| {
+                s.validation.as_ref().and_then(|v| v.as_ref().ok()) == Some(&f.original)
+            })
+    })
+}
+
 pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<Browser>().is_some_and(|b| {
         b.studies.started.is_some() || b.studies.original.is_some() || b.studies.picker.is_some()

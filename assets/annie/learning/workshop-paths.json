@@ -1,0 +1,243 @@
+[
+  {
+    "question": "Can I trust this reading?",
+    "sheets": [
+      "A1",
+      "A2",
+      "A2i",
+      "A2e",
+      "A2c",
+      "C3e",
+      "A2d",
+      "A2j",
+      "A2k",
+      "A2l",
+      "A2m",
+      "A2f",
+      "A2g",
+      "A2h",
+      "A2n",
+      "C3f",
+      "C3q",
+      "C3g",
+      "C3h"
+    ],
+    "prompts": [
+      "Hold two fingers apart. Turn your hand. Did the gap change or just the view?",
+      "Two labels both say six. Before you zoom in, name a reading that could settle the order.",
+      "Can a width pass the old order but fail the new one? Try the hole, then the wheel."
+    ]
+  },
+  {
+    "question": "Which rule can change?",
+    "sheets": ["A2n", "A2g", "A2h", "B5k", "R1"],
+    "prompts": [
+      "Hold your thumb still. Swing a finger. Point to what has to stay put.",
+      "Pick an order before seeing the answer. Could both designs pass the travel check and still miss the order?",
+      "Keep both pins and the stop. Change just the order so a rejected design can work."
+    ]
+  },
+  {
+    "question": "Will the door still close?",
+    "sheets": [
+      "B1",
+      "B2",
+      "B2b",
+      "B2c",
+      "B2d",
+      "B2e"
+    ],
+    "prompts": [
+      "Make a door with one hand. Move the shelf with the other. What has to move with it?",
+      "Before widening the shelf, mark which edge must stay put. What else should follow?",
+      "Try an edit that keeps the right width but blocks the door. Show the cause in the sketch."
+    ]
+  },
+  {
+    "question": "Move it or shrink it?",
+    "sheets": ["B5d", "B4", "D1f"],
+    "prompts": [
+      "Can you slide the big disk until the strip is whole? Point to the first place that works.",
+      "Keep the big hole. Where is the first center that saves a strip 4 mm wide? Predict before you try.",
+      "Can two plates weigh the same and leave different amounts of room at the edge?"
+    ]
+  },
+  {
+    "question": "Which edge counts?",
+    "sheets": ["B5e", "B5d", "A2d"],
+    "prompts": [
+      "Pretend your fingers are a clamp. Where could they go without covering the hole?",
+      "Can the shortest gap be too small while the edge you need has enough room?",
+      "Two gaps tie. If only one gets a mark, how can you check the other?"
+    ]
+  },
+  {
+    "question": "Which distance sets the step?",
+    "sheets": ["A2", "B5i", "A2d", "B5h"],
+    "prompts": [
+      "Point to the two places that must touch together.",
+      "Follow the shortest line with one finger. Show how the cover moves with the other hand.",
+      "A thicker bridge and a taller pad both add material. Which one could change your choice?"
+    ]
+  },
+  {
+    "question": "What holds it there?",
+    "sheets": ["B5k", "B1", "B5j", "B5f", "R1"],
+    "prompts": [
+      "Hold a pencil level. Keep one end still. Can the other end go up and the pencil stay level?",
+      "Two marks start halfway along a rail. Which stays there when you pull? What would prove it?",
+      "Keep the same edge rule. Can you stop the slide, then undo just your change?"
+    ]
+  },
+  {
+    "question": "Which edges will change?",
+    "sheets": ["B1", "B5h", "B5f", "B5", "B5j", "B5k"],
+    "prompts": [
+      "Trace the part you touch and the edges you want to leave alone.",
+      "One number grows a block. Another searches for its rim. What happens when only the first changes?",
+      "A check finds four edges. Find a way it could still round the wrong end."
+    ]
+  },
+  {
+    "question": "Where did my hole go?",
+    "sheets": [
+      "B3",
+      "B4",
+      "B5",
+      "B5f",
+      "B5b",
+      "B5g",
+      "B5c"
+    ],
+    "prompts": [
+      "Cover the hole with a thumb. Can you show where the pin ought to come out?",
+      "Before changing the cut, decide whether the hole is gone, hidden or too short.",
+      "Repair the stop on a different guide. Which face must stay still? Check from both ends."
+    ]
+  },
+  {
+    "question": "Will a different pin fit?",
+    "sheets": [
+      "C1",
+      "C1b",
+      "C3c",
+      "C3e",
+      "F1",
+      "F1d"
+    ],
+    "prompts": [
+      "Point to the space beside a pin. Slide it to one side. Where is the space now?",
+      "Pick a pair that could stick or wobble. Which two measurements would you check first?",
+      "Both pins pass one at a time. Move the lid as one piece. What else has to match?"
+    ]
+  },
+  {
+    "question": "What should we print next?",
+    "sheets": [
+      "C1",
+      "C3b",
+      "C3",
+      "C3i",
+      "C3p",
+      "C3j",
+      "C3k",
+      "C3l",
+      "C3m",
+      "C3d",
+      "C3n",
+      "F1b",
+      "F1c",
+      "R1"
+    ],
+    "prompts": [
+      "Make a roof with your hands. Turn it so a printer can build one wall at a time.",
+      "Predict which pair will slide. Keep material and setup fixed. What will you change?",
+      "Swap one piece at a time with an adult. Record a result that could overturn your rule."
+    ]
+  },
+  {
+    "question": "Can we make it lighter?",
+    "sheets": [
+      "C2",
+      "C2b",
+      "C2c",
+      "C2f",
+      "C3c"
+    ],
+    "prompts": [
+      "Hold out your hands like a balance. Which side will dip? What if we swap materials?",
+      "Choose a lighter part before checking mass. Name one size that has to stay the same.",
+      "Two changes save material. Check the pin and the thickness. Can you keep both?"
+    ]
+  },
+  {
+    "question": "Which hinge will fit?",
+    "sheets": ["D1f", "D1e", "D1c"],
+    "prompts": [
+      "Hold your hand like a lid. Could the gate swing below it? Point where it might catch.",
+      "Keep the old hole. Now raise the lid. What might change your choice?",
+      "Both clear the post. Who will check the lid, the support and the catch?"
+    ]
+  },
+  {
+    "question": "Can the gate swing?",
+    "sheets": ["D1e", "D1d", "D1b"],
+    "prompts": [
+      "Hold your elbow still. Swing your hand. Where could I put a cup so your hand bumps it?",
+      "Both ends look clear. Which angle would you try next? What would rule the turn out?",
+      "The middle looks clear too. Could a corner come closer between those checks?"
+    ]
+  },
+  {
+    "question": "Does zero mean touching?",
+    "sheets": ["D1d", "D1", "C1b"],
+    "prompts": [
+      "Hold two books still. Move the ruler. Did the books get closer?",
+      "What number would you choose for half a millimeter of room? Where is your zero?",
+      "The slide stays inside its limits. Could the solids still overlap? Show a pose that settles it."
+    ]
+  },
+  {
+    "question": "What happened between frames?",
+    "sheets": [
+      "D1",
+      "D1b",
+      "D1c"
+    ],
+    "prompts": [
+      "Bring two fingers close, then apart, while a partner blinks. How close did they get?",
+      "The card never touches the reader. Could it still get too close? Pick a time to check.",
+      "Try a faster scan. Did the card stay in range long enough in one visit? How can you tell?"
+    ]
+  },
+  {
+    "question": "How can a wheel spin and stay on?",
+    "sheets": [
+      "E1",
+      "P1",
+      "E2",
+      "C4",
+      "E3",
+      "P2"
+    ],
+    "prompts": [
+      "Use a finger for an axle. Show how a wheel can turn without sliding off the end.",
+      "Before adding the cap, choose a surface it can press without squeezing the wheel.",
+      "Change the assembly order. Can the last part still get into place? Try a second layout."
+    ]
+  },
+  {
+    "question": "Can a round disk lift a bird?",
+    "sheets": [
+      "C2",
+      "C2d",
+      "C2e",
+      "C2g"
+    ],
+    "prompts": [
+      "Make a circle with one hand. Turn it around a finger in the middle, then near one edge.",
+      "A toymaker wants the bird to bob once each turn. Which center should stay still?",
+      "Choose a disk that clears the stop. Now narrow the foot. Can you keep the push on the flat?"
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "diameter": 6.0,
+  "spacing": 24.0,
+  "minimum": 0.04,
+  "titles": ["Hold first", "Split evenly", "Best shift"],
+  "prompts": [
+    "Suppose these become holes. Two Ø {pin} pins sit {spacing} apart. Can you leave {limit} mm at each wall? Predict, then try a position.",
+    "Subtract the pin diameter from each hole diameter. Halve each answer. Which side can give up more?",
+    "Best shift protects the tighter side. Compare Hold first. On the solid, check the real positions in Inspect."
+  ],
+  "circles": "Sketch · Ø {a} and {b} · centres {pitch} mm",
+  "before": "Pin 1 sits in the edited circle. Move both together.",
+  "mismatch": "Spacing difference   {error} mm",
+  "holds": "First pin centred",
+  "toward": "Pin 1 moves {shift} mm toward 2",
+  "away": "Pin 1 moves {shift} mm away from 2",
+  "overlap": "{n} · {gap} overlap",
+  "touch": "{n} · touches",
+  "gap": "{n} · {gap} gap",
+  "joined": "These circles meet or overlap. Try smaller sizes.",
+  "enough": "Meets {limit} mm in this flat trial",
+  "short": "Below {limit} mm at a wall"
+}

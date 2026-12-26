@@ -36,6 +36,20 @@ impl Guide {
 
     pub(crate) fn page_in(&self, language: &str) -> Page {
         let [start, action, check] = &self.steps;
+        let practice = self.practice.as_deref().map_or_else(String::new, |key| {
+            let start = if self.practice_challenge {
+                "Start at New problem in the workshop."
+            } else {
+                "Open the matching workshop sheet from this guide."
+            };
+            let title = label(language, "Practice");
+            let start = label(language, start);
+            let back = label(
+                language,
+                "A model button opens a separate copy. Back to guide returns to this step.",
+            );
+            format!("\n\n{title} {key}\n{start} {back}")
+        });
         let hint = label(language, "If you get stuck");
         let predict = label(language, "Try a change");
         let compare = label(language, "Compare your reasoning");
@@ -48,7 +62,7 @@ impl Guide {
                 .chain(self.questions.iter().cloned())
                 .chain(languages::keywords(&self.id))
                 .collect(),
-            body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\n{hint}\n{}\n\n{predict}\n{}\n\n{compare}\n{}",self.goal,self.fix,self.change,self.answer),
+            body: format!("{}\n\n1. {start}\n\n2. {action}\n\n3. {check}\n\n{hint}\n{}\n\n{predict}\n{}\n\n{compare}\n{}{practice}",self.goal,self.fix,self.change,self.answer),
             status: "stable".into(),
             related_recipes: self.related_recipes.clone(),
         }

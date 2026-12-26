@@ -3,6 +3,7 @@
 use super::*;
 use limo_cad_occt::section_review::SectionSpan;
 use std::{collections::BTreeMap, sync::LazyLock};
+use workspace::DocumentReceipt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -21,6 +22,7 @@ pub(crate) enum Action {
 pub(super) struct PairProbe {
     pub(super) ids: [BodyId; 2],
     rows: [Option<[f64; 2]>; 2],
+    next: Option<f64>,
 }
 
 impl PairProbe {
@@ -46,9 +48,32 @@ impl PairProbe {
         if rows == [None, None] {
             return None;
         }
+        // Propose a new line from the two outlines, never infer a hit
+        // from their bounding boxes. The next cut has to establish that.
+        let next = a
+            .bounds_mm
+            .zip(b.bounds_mm)
+            .and_then(|([_, l1, _, h1], [_, l2, _, h2])| {
+                let lo = l1.max(l2);
+                let hi = h1.min(h2);
+                if lo >= hi {
+                    return None;
+                }
+                let target = if rows.contains(&None) {
+                    lo.midpoint(hi)
+                } else if h1 != h2 {
+                    h1.midpoint(h2)
+                } else if l1 != l2 {
+                    l1.midpoint(l2)
+                } else {
+                    at.midpoint(hi)
+                };
+                (target.is_finite() && target != at).then_some(target)
+            });
         Some(Self {
             ids: [a.request.body_id, b.request.body_id],
             rows,
+            next,
         })
     }
 
@@ -113,6 +138,19 @@ impl Line {
         })
     }
 
+    fn other_height(&self) -> f64 {
+        if let Some(next) = self.pair.and_then(|pair| pair.next) {
+            return next;
+        }
+        let [_, low, _, high] = self.bounds;
+        let mid = low.midpoint(high);
+        if self.request.probe_mm == Some(mid) {
+            mid.midpoint(high)
+        } else {
+            mid
+        }
+    }
+
     fn position(&self) -> String {
         let [_, v, n] = self.request.plane.labels();
         format!(
@@ -164,7 +202,9 @@ pub(super) struct Kept {
 
 #[derive(serde::Deserialize)]
 struct Advice {
+    title: String,
     guide: String,
+    ask: String,
 }
 
 static GUIDE: LazyLock<BTreeMap<String, Advice>> = LazyLock::new(|| {
@@ -341,6 +381,185 @@ pub(super) fn act(state: &mut State, action: Action) -> Result<Value, String> {
         }
     }
     Ok(json!({"handled":true}))
+}
+
+#[derive(Resource)]
+pub(crate) struct LastCut {
+    pub(super) receipt: DocumentReceipt,
+    pub(crate) generation: u64,
+    pub(crate) title: String,
+    pub(crate) observation: String,
+    pub(crate) action: String,
+    line: Line,
+    bodies: String,
+}
+
+impl LastCut {
+    pub(crate) fn single_probe(&self) -> Option<(&SectionReviewRequest, &[SectionSpan])> {
+        (!self.bodies.contains(',')).then_some((&self.line.request, &self.line.spans))
+    }
+}
+
+pub(crate) fn last_cut<'a>(world: &'a World, receipt: &DocumentReceipt) -> Option<&'a LastCut> {
+    world
+        .get_resource::<LastCut>()
+        .filter(|cut| cut.receipt == *receipt)
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Trial {
+    Depth(f64),
+    Center(f64),
+    OffCenter(f64),
+    Compare,
+}
+
+pub(crate) fn try_line(
+    world: &mut World,
+    receipt: &DocumentReceipt,
+    trial: Trial,
+) -> Result<Value, String> {
+    let cut = last_cut(world, receipt).ok_or("Take a new section first")?;
+    if cut.bodies.contains(',') != matches!(trial, Trial::Compare) {
+        return Err("Check the selected section bodies again".into());
+    }
+    let line = cut.line.clone();
+    let bodies = cut.bodies.clone();
+    // Closing the panel drops the preview but retains the exact input strings,
+    // including unit suffixes. Change one field and keep the others untouched.
+    let mut state = world
+        .get_resource_mut::<State>()
+        .filter(|s| {
+            !s.visible && s.owner.as_ref() == Some(&receipt.owner) && s.revision == receipt.revision
+        })
+        .ok_or("The section changed. Inspect the current part again.")?;
+    let request = state.request(state.units)?;
+    let saved = &line.request;
+    if state.body != bodies
+        || request.body_id != saved.body_id
+        || request.plane != saved.plane
+        || request.offset_mm != saved.offset_mm
+        || request.probe_mm != saved.probe_mm
+        || request.keep_positive != saved.keep_positive
+    {
+        return Err("Take a new probe reading before comparing".into());
+    }
+    let (field, mm) = match trial {
+        Trial::Compare => (Field::Probe, line.other_height()),
+        Trial::Depth(value) => (Field::Offset, value),
+        Trial::Center(value) | Trial::OffCenter(value) => (Field::Probe, value),
+    };
+    let value = format!("{mm} mm");
+    coordinate(&value, state.units)?;
+    state.reset_controls("Updating section…");
+    state.kept = Some(Kept {
+        line,
+        offset: state.offset.clone(),
+        probe: state.probe.clone(),
+        side: state.side.clone(),
+    });
+    state.set_value(field, value);
+    state.comparing = true;
+    state.choosing_bodies = false;
+    state.show_diagram = false;
+    state.visible = true;
+    world.remove_resource::<LastCut>();
+    Ok(json!({"opened":true,"comparing":true}))
+}
+
+pub(super) fn remember(world: &mut World) {
+    world.remove_resource::<LastCut>();
+    if !annie_cloud::enabled(world) {
+        return;
+    }
+    let state = world.resource::<State>();
+    let Some(owner) = &state.owner else { return };
+    if presentation::lesson_running(world, owner) {
+        return;
+    }
+    let Some(line) = Line::read(state) else {
+        return;
+    };
+    let note = advice(state);
+    let describe = |line: &Line| {
+        let [u, v, n] = line.request.plane.labels();
+        let at = number(line.request.probe_mm.unwrap());
+        let cut = number(line.request.offset_mm);
+        if let Some(pair) = line.pair {
+            let spans = [0, 1].map(|i| {
+                let id = pair.ids[i].0;
+                match pair.rows[i] {
+                    Some([a, b]) => {
+                        format!("Body {id} runs from {} to {} mm", number(a), number(b))
+                    }
+                    None => format!("I missed body {id}"),
+                }
+            });
+            return format!(
+                "At {n} {cut} mm and {v} {at} mm along {u}. {}. {}. {}.",
+                spans[0],
+                spans[1],
+                pair.result()
+            );
+        }
+        let sizes = match line.spans.as_slice() {
+            [] => "I found no material on that line".into(),
+            [one] => format!(
+                "I found one stretch of about {} mm along {u}",
+                number(one.length_mm)
+            ),
+            [a, b] => format!(
+                "along {u} I found about {} mm of material, {} mm of space, then {} mm of material",
+                number(a.length_mm),
+                number(b.start_mm - a.end_mm),
+                number(b.length_mm)
+            ),
+            spans => format!("I found {} stretches of material along {u}", spans.len()),
+        };
+        format!("At {n} {cut} mm and {v} {at} mm, {sizes}.")
+    };
+    let mut observation = describe(&line);
+    if let Some(kept) = &state.kept {
+        if kept.line.request.offset_mm != line.request.offset_mm
+            || kept.line.request.probe_mm != line.request.probe_mm
+        {
+            observation = format!(
+                "Kept line. {} New line. {observation}",
+                if let Some(pair) = kept.line.pair {
+                    format!("{}. {}.", kept.line.position(), pair.result())
+                } else {
+                    describe(&kept.line)
+                }
+            );
+        }
+    }
+    if state.body.contains(',') && line.pair.is_none() {
+        observation.push_str(" Overlapping bodies count once.");
+    }
+    let note = if let (Some(whole::Check::Ready { result, lesson, .. }), Some(pair)) =
+        (&state.whole, line.pair)
+    {
+        observation = format!(
+            "Source line at {}. {}. Placed pair. {result}.",
+            line.position(),
+            pair.result()
+        );
+        &GUIDE[*lesson]
+    } else {
+        note
+    };
+    world.insert_resource(LastCut {
+        receipt: DocumentReceipt {
+            owner: owner.clone(),
+            revision: state.revision,
+        },
+        generation: state.generation,
+        line,
+        bodies: state.body.clone(),
+        title: note.title.clone(),
+        observation,
+        action: note.ask.clone(),
+    });
 }
 
 fn endpoints(pair: PairProbe, row: usize, axis: &str) -> String {

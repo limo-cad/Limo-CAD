@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>R1 · Partner record</title>
+<desc>Keep the first idea, help given, CAD result and a new attempt separate. Record a gesture or a sketch as readily as an answer in words.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D" font-size="13">
+  <g font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#047464">
+    <text x="36" y="43" font-family="Consolas, sans-serif">R1    /    ANNIE'S WORKSHOP    /    PARTNER RECORD</text>
+    <text x="576" y="43" font-family="Consolas, sans-serif" text-anchor="end">KEEP PRIVATE</text>
+  </g>
+  <path d="M36 56H576" stroke="#182F3D" stroke-width="2"/>
+  <text x="36" y="91" textLength="334" lengthAdjust="spacingAndGlyphs" font-family="Corbel, sans-serif" font-size="29" font-weight="700">What did they figure out?</text>
+  <text x="36" y="111" textLength="415" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif" font-size="13">Record a gesture, sketch or exact words. Skip names. Stop when they want to.</text>
+  <g fill="#047464" font-weight="700">
+    <text x="36" y="142" font-family="Calibri, sans-serif">Part and revision</text>
+    <text x="316" y="142" font-family="Calibri, sans-serif">Decision to make</text>
+  </g>
+  <path d="M36 167H294 M316 167H576" stroke="#769793"/>
+  <rect x="36" y="187" width="540" height="28" fill="#EAF4F2"/>
+  <text x="47" y="206" font-family="Calibri, sans-serif" font-size="15" font-weight="700">1   First try</text>
+  <text x="563" y="205" font-family="Calibri, sans-serif" text-anchor="end">Ask once, then wait.</text>
+  <text x="36" y="237" textLength="410" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">Before a hint, what did they expect? A guess or “Let me check” is welcome.</text>
+  <path d="M36 267H576" stroke="#769793"/>
+  <text x="36" y="289" textLength="438" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">What did they try? Which view, change or measurement could prove them wrong?</text>
+  <path d="M36 318H576" stroke="#769793"/>
+  <g fill="#047464" font-weight="700">
+    <text x="36" y="340" font-family="Calibri, sans-serif">CAD result and units</text>
+    <text x="316" y="340" font-family="Calibri, sans-serif">What did they notice or revise?</text>
+  </g>
+  <path d="M36 368H294 M316 368H576" stroke="#769793"/>
+  <text x="36" y="389" font-family="Calibri, sans-serif" font-weight="700">Help given, in order</text>
+  <text x="36" y="406" textLength="444" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">Who read or used the mouse? Separately, note any clue, worked example or answer.</text>
+  <path d="M36 434H576" stroke="#769793"/>
+  <rect x="36" y="455" width="540" height="28" fill="#EAF4F2"/>
+  <text x="47" y="474" font-family="Calibri, sans-serif" font-size="15" font-weight="700">2   A fresh job</text>
+  <text x="563" y="473" font-family="Calibri, sans-serif" text-anchor="end">Hide the choices and the key.</text>
+  <text x="36" y="505" textLength="422" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">What changed? Use a part they haven't seen, where the old answer could fail.</text>
+  <path d="M36 533H576" stroke="#769793"/>
+  <text x="36" y="553" textLength="440" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">First prediction, check and reason. Who chose how to check? What help came first?</text>
+  <path d="M36 582H576 M36 611H576" stroke="#769793"/>
+  <text x="36" y="633" textLength="380" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif" font-weight="700" fill="#A43B11">Circle one for the fresh job only. Leave blank if you stopped before it.</text>
+  <text x="36" y="653" textLength="455" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif" font-weight="700">Independent     /     After a clue     /     After a demonstration     /     Adult supplied     /     Unclear</text>
+  <text x="36" y="673" textLength="501" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">Independent means a correct prediction and a reason from their check, without a design hint.</text>
+  <text x="36" y="689" textLength="445" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif">Keep a good recovery even after a wrong guess. Watching alone earns no credit.</text>
+  <text x="36" y="714" textLength="424" lengthAdjust="spacingAndGlyphs" font-family="Calibri, sans-serif" font-weight="700" fill="#047464">What drew them in or made them stop? What would you change next time?</text>
+  <path d="M36 741H576" stroke="#769793"/>
+  <path d="M36 752h9v9h-9Z M161 752h9v9h-9Z" stroke="#182F3D" fill="none"/>
+  <text x="50" y="760" font-family="Calibri, sans-serif" font-size="11">Adult rehearsal</text>
+  <text x="175" y="760" font-family="Calibri, sans-serif" font-size="11">Observed attempt</text>
+  <text x="576" y="760" font-family="Calibri, sans-serif" font-size="11" text-anchor="end">Physical fit needs a bench test.</text>
+</g>
+</svg>

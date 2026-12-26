@@ -1,0 +1,42 @@
+{
+  "plan": {
+    "title": "A straight link or a corner?",
+    "observation": "Your points are {span} mm apart. I can use that as the spacing between two holes.",
+    "action": "Try a straight bar and a bell crank with a {arm} mm side arm. I suggest Ø{bore}\u00a0mm holes. Check fit and room to turn separately."
+  },
+  "travel": {
+    "title": "Which setting can change?",
+    "observation": "At {turn}°, {short} mm gives a {bar_arc} mm arc. At {stop}°, {span} mm gives {crank_arc} mm. Both arcs fit.",
+    "action": "Try Ø{bore} mm or keep the rim sizes. After Build both, close Measure to see Ideas."
+  },
+  "rims": {
+    "title": "Keep the two hole sizes?",
+    "observation": "Pivot Ø{bore} mm. Flag Ø{flag} mm. The bar leaves {bar_web} mm between rims.",
+    "action": "Try Ø{bore} mm for the L’s drive hole. That leaves {drive_web} mm to the pivot rim. Check pin clearance too."
+  },
+  "overlap": {
+    "title": "Too little room to verify",
+    "observation": "Pivot Ø{bore} mm. Flag Ø{flag} mm. Bar gap {bar_web} mm. With a Ø{bore} mm drive hole the L gap is {drive_web} mm.",
+    "action": "Negative means overlap. At or near zero I can’t verify two holes. Try a longer arm."
+  },
+  "move_hole": {
+    "name": "Keep the turn",
+    "observation": "The two centers are {short} mm apart. At {turn}° the right one would travel about {bar_arc} mm around the left.",
+    "action": "Check travel uses the new holes and your limits. Could both old pins still line up? Try Back to source."
+  },
+  "change_stop": {
+    "name": "Keep the spacing",
+    "observation": "The right hole is {span} mm from the elbow. With a {stop}° stop its center would travel about {crank_arc} mm.",
+    "action": "Check travel tries the proposed stop. Switch to the upper drive hole. Will it travel as far? No stop is built in."
+  },
+  "bar": {
+    "name": "Straight link",
+    "observation": "One bar with two Ø{bore} mm through holes, {span} mm between centers. I checked both ends of each hole.",
+    "action": "Fix the left pin. Trace the other pin’s path. Does the body have room to swing? Measure center to center before changing a hole."
+  },
+  "corner": {
+    "name": "Bell crank",
+    "observation": "One L with three Ø{bore} mm through holes. From the elbow the centers are {span} mm along and {arm} mm up.",
+    "action": "Pivot at the elbow. Which pin sweeps the shorter arc in the same turn? Check both arms in Top. The extra arm needs space of its own."
+  }
+}

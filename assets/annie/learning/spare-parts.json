@@ -1,0 +1,12 @@
+{
+  "hole_tenths": [62, 64],
+  "pin_tenths": [61, 59, 60],
+  "orders": [
+    { "button": "A with X", "pins": [0, 1] },
+    { "button": "A with Y", "pins": [1, 0] },
+    { "button": "6 mm pins", "pins": [2, 2] }
+  ],
+  "legend": "Strip ends · Each empty box is 0.10 mm.",
+  "prompt": "Strip ends · Pick a pin for A. B gets the other.",
+  "spares": "Strip ends · Both pins are exactly 6 mm."
+}
