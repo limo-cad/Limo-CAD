@@ -256,6 +256,11 @@ In the workbench, pause on a supported tool or give it keyboard focus. The book 
 
 ## When two sizes look the same
 
+At **Try a change**, decide which slot has room before choosing **Compare**. The two practice buttons take you to different places.
+
+- [**Practice A2c**](../qualification/annie/workshop/workbook-opening.png) opens the workbook sheet **Both say six**. Point to the reading you would need before trusting a fit. [**Back to guide**](../qualification/annie/workshop/workbook-return.png) restores the question without showing the answer.
+- [**Practice copy**](../qualification/annie/workshop/workbook-and-model.png) opens a list of editable parts. Choose **OpeningA** to try measuring a round hole in a separate tab. Check the name in Browser before changing a dimension.
+
 In **Find a tool**, search for `secondary units` and choose **Measure precision and units**. Choose **Open a practice copy** to try `print-fit.limo` in its own tab. This works even after you reach **Try a change**. The new tab keeps your place in the guide. Choose **Save As** to keep your experiment. Switch back to the original tab to resume your design.
 
 Both scales mark the same endpoints. Only the lower scale gets finer divisions. The guide gives an example result. For your part, read **Diameter** in Measure. A 6.300 mm opening leaves room for a 6 mm pin. A 5.800 mm opening does not. Both can display 6 mm at zero places. Try a change and predict which slot has clearance before choosing **Compare**.
