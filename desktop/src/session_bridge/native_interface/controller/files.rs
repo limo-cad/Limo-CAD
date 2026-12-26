@@ -26,9 +26,13 @@ pub(super) use scripts::paint_workbench_feature_hint;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum FileCommand {
     Menu,
+    /// None toggles the document list. Some moves to a different page.
+    Documents(Option<usize>),
     DismissMenu,
     New,
     Open,
+    OpenSavedCopy,
+    DuplicateCurrent,
     Save,
     SaveAs,
     Rename,
@@ -75,6 +79,7 @@ pub(crate) enum FileCommand {
     ExportPrinter(u64),
     ExportAllowIssues(u64),
     ApplyExport(u64),
+    StepNext(u64),
     Bambu(u64, u64, bambu::Command),
 }
 #[derive(Clone, Debug)]
@@ -122,6 +127,7 @@ enum PickerKind {
 pub(super) struct Files {
     pub workspace: Arc<Mutex<DocumentWorkspace>>,
     menu: bool,
+    document_page: Option<usize>,
     scripts: bool,
     settings: bool,
     lesson: Option<lessons::Running>,
@@ -317,6 +323,34 @@ pub(crate) fn script_preview_input(
 pub(super) fn cancel_preview_pointer(world: &mut World) {
     scripts::cancel_preview_pointer(world);
 }
+pub(super) fn export_caption(world: &World) -> Option<String> {
+    let files = world.get_resource::<Files>()?;
+    if files.picker.is_some() {
+        return None;
+    }
+    let dialog = files.dialog.as_ref()?;
+    let DialogKind::Export(intent) = &dialog.kind else {
+        return None;
+    };
+    dialog
+        .error
+        .clone()
+        .or_else(|| {
+            intent.step.as_ref().map(|review| {
+                let summary = review.summary(intent);
+                if let Some((copy, check, i)) = review.current() {
+                    format!(
+                        "{summary}\n{i} · {} · B{} · O{}\n{check}",
+                        copy.name, copy.body_id.0, copy.occurrence_id
+                    )
+                } else {
+                    io::EMPTY_STEP.to_owned()
+                }
+            })
+        })
+        .or_else(|| intent.zone_note())
+}
+
 pub(super) fn modal(world: &World) -> Option<&'static str> {
     let f = world.get_resource::<Files>()?;
     if f.picker.is_some() {
@@ -658,6 +692,21 @@ fn queue_layout_check(
     let DialogKind::Export(intent) = dialog.kind else {
         return Err("Not an export dialog".into());
     };
+    if intent.format == io::Format::Stl {
+        let contents = io::stl_contents(&services.engine, &intent);
+        let dialog = world
+            .resource_mut::<Files>()
+            .into_inner()
+            .dialog
+            .as_mut()
+            .ok_or("Export dialog closed")?;
+        let DialogKind::Export(active) = &mut dialog.kind else {
+            return Err("Export options changed".into());
+        };
+        dialog.error = contents.as_ref().err().cloned();
+        Arc::make_mut(active).stl_contents = contents.unwrap_or_default();
+        return Ok(json!({"changed":true}));
+    }
     if !io::needs_layout_check(&intent) {
         return Ok(json!({"changed":true}));
     }
@@ -793,13 +842,26 @@ fn execute(
             _ => unreachable!(),
         };
     }
-    if matches!(command, FileCommand::Menu | FileCommand::DismissMenu) {
+    if matches!(
+        command,
+        FileCommand::Menu | FileCommand::Documents(_) | FileCommand::DismissMenu
+    ) {
         let menu_open = {
             let mut f = world.resource_mut::<Files>();
             if f.dialog.is_some() || f.picker.is_some() {
                 return Err("Finish the current File dialog first".into());
             }
-            f.menu = matches!(command, FileCommand::Menu) && !f.menu;
+            let browsing = f.menu && f.document_page.is_some();
+            f.menu = match command {
+                FileCommand::Menu => !f.menu || browsing,
+                FileCommand::Documents(None) => !browsing,
+                FileCommand::Documents(Some(_)) => browsing,
+                _ => false,
+            };
+            f.document_page = match command {
+                FileCommand::Documents(page) if f.menu => Some(page.unwrap_or_default()),
+                _ => None,
+            };
             f.menu
         };
         if menu_open {
@@ -841,6 +903,8 @@ fn execute(
         &command,
         FileCommand::New
             | FileCommand::Open
+            | FileCommand::OpenSavedCopy
+            | FileCommand::DuplicateCurrent
             | FileCommand::Save
             | FileCommand::SaveAs
             | FileCommand::Close
@@ -874,12 +938,27 @@ fn execute(
         FileCommand::Export(format, selected) => {
             let intent = io::capture(world, services, &receipt, format, selected)?;
             if format == io::Format::Step {
-                io::choose_export(world, handle, services, receipt, intent)
+                show_dialog(world, receipt, DialogKind::Export(intent))
             } else {
                 show_dialog(world, receipt, DialogKind::Export(intent))?;
                 let token = world.resource::<Files>().dialog.as_ref().unwrap().token;
                 queue_layout_check(world, services, owner, token)
             }
+        }
+        FileCommand::StepNext(token) => {
+            let dialog = owned_dialog(world, services, owner, token)?;
+            let DialogKind::Export(mut intent) = dialog.kind else {
+                return Err("STEP review closed".into());
+            };
+            Arc::make_mut(&mut intent)
+                .step
+                .as_mut()
+                .ok_or("STEP review closed")?
+                .advance();
+            world
+                .resource_mut::<Files>()
+                .replace_dialog_kind(DialogKind::Export(intent));
+            Ok(json!({"changed":true}))
         }
         FileCommand::ExportScope(token, scope) => {
             owned_dialog(world, services, owner, token)?;
@@ -909,6 +988,12 @@ fn execute(
             let DialogKind::Export(intent) = dialog.kind else {
                 return Err("Not an export options dialog".into());
             };
+            if intent.step.as_ref().is_some_and(|r| r.len() == 0) {
+                return Err(io::EMPTY_STEP.into());
+            }
+            if io::empty_stl(&intent) {
+                return Err(dialog.error.unwrap_or_else(|| io::EMPTY_STL.into()));
+            }
             io::check_layout_confirmation(&intent)?;
             bambu::check_review(&intent)?;
             io::choose_export(world, handle, services, dialog.receipt, intent)
@@ -965,6 +1050,8 @@ fn execute(
             )
         }
         FileCommand::Open => choose_path(world, handle, services, receipt, false, None),
+        FileCommand::OpenSavedCopy => open_copy(world, services, receipt, CopySource::Disk),
+        FileCommand::DuplicateCurrent => open_copy(world, services, receipt, CopySource::Current),
         FileCommand::Save | FileCommand::SaveAs => {
             let path = if matches!(command, FileCommand::Save) {
                 tabs(world, services, owner)?
@@ -1256,6 +1343,160 @@ fn transition(
         },
     )
 }
+
+/// The archive cache also prepares pending saves. Read the actual file so
+/// a failed write cannot masquerade as a previous successful save.
+#[derive(Clone, Copy, PartialEq)]
+enum CopySource {
+    Disk,
+    Current,
+}
+
+fn open_copy(
+    world: &mut World,
+    services: &NativeServices,
+    receipt: DocumentReceipt,
+    source: CopySource,
+) -> Result<Value, String> {
+    open_copy_then(world, services, receipt, source, |_, _| {})
+}
+
+fn open_copy_then(
+    world: &mut World,
+    services: &NativeServices,
+    receipt: DocumentReceipt,
+    source: CopySource,
+    on_open: impl FnOnce(&mut World, &DocumentContext) + Send + 'static,
+) -> Result<Value, String> {
+    workbench::drawing_editor::guard_document_switch(world, &receipt.owner)?;
+    let path = tabs(world, services, &receipt.owner)?
+        .into_iter()
+        .find(|t| t.active && t.owner == receipt.owner)
+        .ok_or("Return to the design you want to copy.")?
+        .path;
+    let (command, title_key) = match source {
+        CopySource::Disk if path.is_none() => {
+            return Err("Use Save As to give this tab its own file first.".into())
+        }
+        CopySource::Disk => ("open_saved_copy", "file.savedCopyName"),
+        CopySource::Current => ("duplicate_current", "file.currentCopyName"),
+    };
+    let locale = crate::native_viewport::localization::locale(world);
+    let prefix = crate::app_preferences::locale::translate(locale, title_key).to_owned();
+    let workspace = world.resource::<Files>().workspace.clone();
+    remember_view(world, &receipt.owner);
+    // Keep the same direction and zoom for a direct visual comparison.
+    // Each tab gets its own camera after this first frame.
+    let camera = world
+        .resource::<Files>()
+        .views
+        .get(&receipt.owner.document_id)
+        .filter(|(epoch, _)| *epoch == receipt.owner.epoch)
+        .map(|(_, camera)| *camera);
+    worker::enqueue_transaction(
+        world,
+        command.into(),
+        move |services, guard| {
+            guard.validate_preparation()?;
+            let read = || -> Result<_, String> {
+                let (archive, snapshot) = match source {
+                    CopySource::Disk => {
+                        let file = path.as_deref().ok_or("Save this design first.")?;
+                        let bytes = limo_cad_project_file::read_binary_file(file)
+                            .map_err(|e| e.to_string())?;
+                        let archive = limo_cad_project_file::ProjectArchive::decode(bytes)
+                            .map_err(|e| e.to_string())?;
+                        let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
+                        (Some((file, archive)), snapshot)
+                    }
+                    CopySource::Current => {
+                        // Keep model and domain intent together, including unsaved edits.
+                        // Never serialize an active sketch or read back a stale disk file.
+                        let snapshot = services.bridge.with_native_document_receipt(
+                            &services.engine,
+                            &receipt.owner,
+                            |revision| {
+                                if revision != receipt.revision {
+                                    return Err(
+                                        "This design changed. Choose Duplicate current again."
+                                            .into(),
+                                    );
+                                }
+                                services.engine.project_snapshot()
+                            },
+                        )?;
+                        (None, snapshot)
+                    }
+                };
+                let prepared = AppState::new();
+                crate::session_bridge::parse_engine_envelope(
+                    prepared.project_load_snapshot(&snapshot),
+                )?;
+                let title = prepared.document_name();
+                let label = if title == "Untitled" {
+                    path.as_deref()
+                        .and_then(|file| file.file_stem())
+                        .and_then(|s| s.to_str())
+                        .filter(|s| !s.trim().is_empty())
+                        .unwrap_or(&title)
+                } else {
+                    &title
+                };
+                let name = format!("{prefix} · {}", label.chars().take(72).collect::<String>());
+                let spec = limo_cad_mcp_mutate::lookup_mutate("cad_set_document_name")
+                    .ok_or("Missing name operation")?;
+                let payload =
+                    limo_cad_mcp_mutate::encode_payload(spec.payload, &json!({"name":name}))?;
+                crate::session_bridge::parse_engine_envelope(prepared.apply_encoded_mutate(
+                    spec.engine_method,
+                    &payload,
+                    spec.execution == limo_cad_mcp_mutate::ExecutionKind::SolidReplay,
+                ))?;
+                Ok((archive, prepared))
+            };
+            let (archive, prepared) = read().map_err(|e| {
+                format!("Could not open a copy. Keep this tab open and use Save As with a new name. {e}")
+            })?;
+            let difference = if source == CopySource::Disk {
+                history::saved::compare(&prepared, &services.engine)
+            } else {
+                None
+            };
+            let opened = workspace
+                .lock()
+                .map_err(|_| "Document workspace lock poisoned")?
+                .open_copy_guarded(
+                    &services.bridge,
+                    &services.engine,
+                    &receipt,
+                    archive,
+                    &prepared,
+                    || guard.validate(),
+                )?;
+            Ok(NativeMutationResult {
+                context: opened.owner,
+                engine_revision: opened.revision,
+                value: if source == CopySource::Disk {
+                    json!({"saved_copy":true,"difference":difference})
+                } else {
+                    json!({"duplicate_current":true})
+                },
+            })
+        },
+        move |world, services, result| {
+            let opened = result?;
+            if let Some(camera) = camera {
+                world.resource_mut::<Files>().views.insert(
+                    opened.context.document_id.clone(),
+                    (opened.context.epoch, camera),
+                );
+            }
+            on_open(world, &opened.context);
+            Ok(finish_document_transition(world, services, command, opened))
+        },
+    )
+}
+
 fn save(
     world: &mut World,
     receipt: DocumentReceipt,
@@ -1602,6 +1843,15 @@ pub(super) fn request(
                 }
                 draft.allow_layout_issues = ui["allow_layout_issues"] == true;
             }
+            if draft.step.as_ref().is_some_and(|r| r.len() == 0) {
+                return Err(io::EMPTY_STEP.into());
+            }
+            if format == io::Format::Stl
+                && draft.scope == limo_cad_export::MeshExportScope::Assembly
+                && io::stl_contents(&services.engine, draft)?.is_empty()
+            {
+                return Err(io::EMPTY_STL.into());
+            }
             let path = PathBuf::from(
                 ui["path"]
                     .as_str()
@@ -1610,6 +1860,24 @@ pub(super) fn request(
             io::export(world, receipt, intent, path, ui["overwrite"] == true)
         }
         "new" => execute(world, handle, services, owner, FileCommand::New),
+        "duplicate_current" => {
+            if !ui["path"].is_null() || ui["discard_changes"] == true || ui["overwrite"] == true {
+                return Err("Duplicate current uses the live tab. Omit path, discard_changes and overwrite.".into());
+            }
+            execute(
+                world,
+                handle,
+                services,
+                owner,
+                FileCommand::DuplicateCurrent,
+            )
+        }
+        "open_saved_copy" => {
+            if !ui["path"].is_null() || ui["discard_changes"] == true || ui["overwrite"] == true {
+                return Err("Open saved copy reads the active tab's file. Omit path, discard_changes and overwrite.".into());
+            }
+            execute(world, handle, services, owner, FileCommand::OpenSavedCopy)
+        }
         "close" => execute(world, handle, services, owner, FileCommand::Close),
         "rename" => {
             let name = ui["name"].as_str().unwrap_or("").trim();

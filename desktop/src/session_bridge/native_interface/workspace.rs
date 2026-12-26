@@ -321,6 +321,70 @@ impl DocumentWorkspace {
         self.observe(bridge, engine, &expected.owner.window_id)
     }
 
+    pub(crate) fn open_idea_guarded(
+        &mut self,
+        bridge: &SessionBridgeState,
+        engine: &AppState,
+        expected: &DocumentReceipt,
+        prepared: &AppState,
+        validate: impl FnOnce() -> Result<(), String>,
+    ) -> Result<DocumentReceipt, String> {
+        let id = uuid::Uuid::new_v4().to_string();
+        bridge.native_transition(engine, expected, None, validate, || {
+            engine.adopt_prepared_project_session(&id, prepared)
+        })?;
+        self.touch(&expected.owner);
+        let receipt = self.observe(bridge, engine, &expected.owner.window_id)?;
+        if let Some(tab) = self.tabs.iter_mut().find(|tab| tab.owner == receipt.owner) {
+            tab.saved = None;
+        }
+        Ok(receipt)
+    }
+
+    /// Give the other tab its own archive for Save As, including attachments.
+    /// The file path belongs to the source tab alone.
+    pub(crate) fn open_copy_guarded(
+        &mut self,
+        bridge: &SessionBridgeState,
+        engine: &AppState,
+        expected: &DocumentReceipt,
+        disk: Option<(&Path, ProjectArchive)>,
+        prepared: &AppState,
+        validate: impl FnOnce() -> Result<(), String>,
+    ) -> Result<DocumentReceipt, String> {
+        let tab = self
+            .tabs
+            .iter()
+            .find(|t| t.owner == expected.owner)
+            .ok_or("Return to the source tab.")?;
+        if tab.saving.upgrade().is_some() {
+            return Err("Let the save finish before copying this design.".into());
+        }
+        let archive = match disk {
+            Some((path, archive)) if tab.path.as_deref() == Some(path) => Some(archive),
+            Some(_) => {
+                return Err("The save destination changed. Choose Open saved copy again.".into())
+            }
+            // Preserve ancillary data without sharing a mutable archive. Save As
+            // will use the duplicate's own model and intents for its next write.
+            None => tab
+                .archive
+                .as_ref()
+                .map(|a| {
+                    a.lock()
+                        .map(|a| a.clone())
+                        .map_err(|_| "Project archive lock poisoned")
+                })
+                .transpose()?,
+        };
+        let opened = self.open_idea_guarded(bridge, engine, expected, prepared, validate)?;
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.owner == opened.owner) {
+            tab.archive = archive.map(|a| Arc::new(Mutex::new(a)));
+            tab.path = None;
+        }
+        Ok(opened)
+    }
+
     pub(crate) fn activate_guarded(
         &mut self,
         bridge: &SessionBridgeState,
@@ -437,7 +501,9 @@ impl DocumentWorkspace {
         bridge: &SessionBridgeState,
         completed: CompletedSave,
     ) -> Result<DocumentReceipt, String> {
-        completed.result?;
+        completed.result.map_err(|error| format!(
+            "Save failed. Keep your work open. Try Save As with a fresh name in a writable folder. {error}"
+        ))?;
         let work = completed.work;
         let publishers = bridge
             .publishers
