@@ -718,19 +718,7 @@ pub(super) fn apply(draft: &Draft, record: &mut Value, cam: &CamDocumentDto) -> 
         } else {
             return Err("Choose a WCS origin".into());
         };
-        let anchor = |axis: &str, min: f64, max: f64| -> Result<f64, String> {
-            Ok(match text(draft, &format!("anchor/{axis}"))? {
-                "min" => min,
-                "center" => (min + max) * 0.5,
-                "max" => max,
-                _ => return Err("Choose a WCS box anchor".into()),
-            })
-        };
-        wcs.origin = Point3Dto::new(
-            anchor("x", b.min.x, b.max.x)?,
-            anchor("y", b.min.y, b.max.y)?,
-            anchor("z", b.min.z, b.max.z)?,
-        );
+        wcs.origin = box_origin(draft, b)?;
         json!({"mode":origin_mode,"x":text(draft,"anchor/x")?,"y":text(draft,"anchor/y")?,"z":text(draft,"anchor/z")?})
     };
     let resolved = resolve::resolved(shape, wcs);
@@ -749,20 +737,50 @@ pub(super) fn apply(draft: &Draft, record: &mut Value, cam: &CamDocumentDto) -> 
     Ok(())
 }
 
+fn box_origin(draft: &Draft, b: StockBoxDto) -> Result<Point3Dto, String> {
+    let anchor = |axis: &str, min: f64, max: f64| -> Result<f64, String> {
+        Ok(match text(draft, &format!("anchor/{axis}"))? {
+            "min" => min,
+            "center" => (min + max) * 0.5,
+            "max" => max,
+            _ => return Err("Choose a WCS box anchor".into()),
+        })
+    };
+    Ok(Point3Dto::new(
+        anchor("x", b.min.x, b.max.x)?,
+        anchor("y", b.min.y, b.max.y)?,
+        anchor("z", b.min.z, b.max.z)?,
+    ))
+}
+
 pub(super) fn preview(draft: &Draft, cam: &CamDocumentDto) -> Option<String> {
-    draft.setup.as_ref()?;
+    let saved = draft.setup.as_ref()?.source.wcs.origin;
     let mut record = draft.record.clone();
     if let Err(error) = apply(draft, &mut record, cam) {
         return Some(error);
     }
     let setup: CamSetupDto = serde_json::from_value(record).ok()?;
     let display = |v| cam.units.from_mm(v);
+    let point = |p: Point3Dto| {
+        format!(
+            "{:.2}, {:.2}, {:.2} {}",
+            display(p.x),
+            display(p.y),
+            display(p.z),
+            cam.units.length_label()
+        )
+    };
+    let origin = if draft.dirty() {
+        format!(
+            "In design   {}\nDraft zero   {}",
+            point(saved),
+            point(setup.wcs.origin)
+        )
+    } else {
+        format!("WCS zero   {}", point(setup.wcs.origin))
+    };
     Some(format!(
-        "WCS {:.2}, {:.2}, {:.2} {}\nStock {:.2} × {:.2} × {:.2} {}",
-        display(setup.wcs.origin.x),
-        display(setup.wcs.origin.y),
-        display(setup.wcs.origin.z),
-        cam.units.length_label(),
+        "{origin}\nStock {:.2} × {:.2} × {:.2} {}",
         display(setup.stock.max.x - setup.stock.min.x),
         display(setup.stock.max.y - setup.stock.min.y),
         display(setup.stock.max.z - setup.stock.min.z),

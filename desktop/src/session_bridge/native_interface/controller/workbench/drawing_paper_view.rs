@@ -70,6 +70,7 @@ pub(super) fn publish(
     if let Some(view) = &mut state.paper_view {
         view.marks = art.marks;
     }
+    state.unresolved_annotations = art.unresolved;
     state.paper = art.segments;
     state.paper_labels = art.labels;
     state.paper_fills = art.fills;
@@ -79,6 +80,7 @@ pub(super) fn fail(world: &mut World, state: &mut Workbench, error: &str) {
     state.paper_key = None;
     state.paper.clear();
     state.paper_labels.clear();
+    state.unresolved_annotations.clear();
     state.paper_fills.clear();
     if let Some(view) = &mut state.paper_view {
         view.marks.clear();
@@ -217,6 +219,7 @@ pub(in super::super) fn paint(
         }
         preview.annotations.clear();
     }
+    super::super::drawing_editor::preview_order(world, &owner, receipt.revision, &mut preview)?;
     let sheet = preview.as_ref();
     let (sheet_w, sheet_h) = sheet_size(sheet);
     let sheet_mm = [sheet_w as f64, sheet_h as f64];
@@ -317,14 +320,23 @@ pub(in super::super) fn paint(
         fail(world, state, &error);
     }
     if let Some(id) = repair_view {
+        let theme = crate::native_viewport::ui::theme(world);
+        let left = side.max(248.) + 6.;
+        let w = (width - left - 6.).clamp(1., 160.);
+        state.widgets.panel(
+            world,
+            camera,
+            "drawing-repair-back",
+            rect(left, 120., w, 22.),
+            theme.panel,
+            45,
+        );
         state.widgets.text(
             world,
             camera,
             "drawing-repair-preview",
-            rect(side + 16., 122., (width - side - 32.).max(1.), 24.),
-            &format!(
-                "Reference repair: showing only view {id}. Sheet setup restores the full sheet."
-            ),
+            rect(left + 6., 123., (w - 12.).max(1.), 18.),
+            &format!("View {id} only"),
             12.,
             46,
         );

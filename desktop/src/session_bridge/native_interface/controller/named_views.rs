@@ -11,7 +11,30 @@ use limo_cad_sketch::{
 use workspace::DocumentReceipt;
 
 mod panel;
+mod parts;
 pub(super) use panel::printer_choices;
+
+/// Use the same checked mesh extents in Parts and in the local explanation.
+/// The corner of the box need not itself be a point on the solid.
+fn checked_bounds(item: &Value) -> Option<[[f64; 3]; 2]> {
+    if item["included"] != true {
+        return None;
+    }
+    serde_json::from_value(item.get("mesh_bounds_mm")?.clone()).ok()
+}
+
+pub(super) fn mesh_spans(item: &Value) -> Option<[[String; 2]; 3]> {
+    let [min, max] = checked_bounds(item)?;
+    Some(std::array::from_fn(|i| {
+        [min[i], max[i]].map(|mm| {
+            let rounded = format!("{mm:.3}");
+            match rounded.trim_end_matches('0').trim_end_matches('.') {
+                "-0" => "0".to_string(),
+                v => v.to_string(),
+            }
+        })
+    }))
+}
 #[cfg(test)]
 mod tests;
 
@@ -29,6 +52,7 @@ pub(crate) enum Field {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
     Field(Field),
+    Parts(parts::Action),
     Create,
     Capture,
     Save,
@@ -38,6 +62,7 @@ pub(crate) enum Command {
     Discard,
     Reset,
     Preview,
+    Back,
     Check,
     ApplyCorrections,
     Scroll(i32),
@@ -64,6 +89,9 @@ struct State {
     previewing: bool,
     preview_origin: Option<PreviewOrigin>,
     report: Option<Value>,
+    reveal_check: bool,
+    parts: Option<parts::Page>,
+    parts_room: f32,
     error: Option<String>,
     scroll: usize,
     widgets: chrome::Widgets,
@@ -111,6 +139,10 @@ pub(crate) fn active(world: &World) -> bool {
     world.get_resource::<State>().is_some_and(|s| s.visible)
 }
 
+pub(super) fn uses_sidebar(world: &World, width: f32, height: f32) -> bool {
+    (width < 1060. || height < 680.) && !assembly::active(world) && !print_intent::active(world)
+}
+
 pub(crate) fn displays_error(world: &World, message: &str) -> bool {
     !message.is_empty()
         && !print_intent::active(world)
@@ -130,6 +162,21 @@ pub(crate) fn cancel(
             owner: owner.clone(),
             revision,
         };
+        if world
+            .get_resource::<State>()
+            .is_some_and(|s| s.owner.as_ref() == Some(owner) && s.parts.is_some() && s.previewing)
+        {
+            let restored = restore_preview(world, &receipt)?;
+            return Ok(json!({"preview_restored":restored,"draft_retained":true}));
+        }
+        if let Some(mut state) = world
+            .get_resource_mut::<State>()
+            .filter(|s| s.owner.as_ref() == Some(owner) && s.parts.is_some())
+        {
+            state.parts = None;
+            state.generation = state.generation.saturating_add(1);
+            return Ok(json!({"layout":true,"draft_retained":true}));
+        }
         let restored = restore_preview(world, &receipt)?;
         let mut state = world.resource_mut::<State>();
         state.visible = false;
@@ -175,10 +222,7 @@ pub(crate) fn presentation_locked(world: &World) -> bool {
 
 pub(crate) fn ensure_exportable(world: &World) -> Result<(), String> {
     if world.get_resource::<State>().is_some_and(|s| s.previewing) {
-        Err(
-            "Save and recall the previewed named view, or Reset to assembled placement before continuing"
-                .into(),
-        )
+        Err("Choose Back to view to end the preview, or save and activate the view first.".into())
     } else {
         Ok(())
     }
@@ -302,7 +346,17 @@ pub(super) fn issue_message(engine: &AppState, issue: &Value) -> Result<String, 
                 })
                 .collect()
         });
-        message.push_str(&format!(" — {}", names.join(", ")));
+        // The mesh diagnostic may already include the exact occurrence.
+        // Still identify a renamed instance if it differs from the body.
+        let missing: Vec<_> = names
+            .iter()
+            .filter(|name| !message.starts_with(name.as_str()))
+            .map(String::as_str)
+            .collect();
+        if !missing.is_empty() {
+            message.push_str(" — ");
+            message.push_str(&missing.join(", "));
+        }
     }
     Ok(message)
 }
@@ -359,13 +413,13 @@ fn capture_with_body_ids(
         visible_body_ids: body_ids
             .filter(|id| !presentation.hidden_body_ids.contains(id))
             .collect(),
-        part_offsets: current
-            .as_ref()
-            .map(|v| v.part_offsets.clone())
-            .unwrap_or_default(),
         copy_selections: current
             .as_ref()
             .map(|v| v.copy_selections.clone())
+            .unwrap_or_default(),
+        part_offsets: current
+            .as_ref()
+            .map(|v| v.part_offsets.clone())
             .unwrap_or_default(),
         occurrence_offsets: current
             .as_ref()
@@ -392,6 +446,7 @@ pub(super) fn inspect(
     Ok(json!({
         "camera":camera,
         "visible_body_ids":view.visible_body_ids,
+        "copy_selections":view.copy_selections,
         "part_offsets":view.part_offsets,
         "occurrence_offsets":view.occurrence_offsets,
         "active_named_view":saved.active,
@@ -419,6 +474,8 @@ fn select(state: &mut State, view: NamedViewConfigurationDto, saved: bool) {
     state.error = None;
     state.refresh_pending = false;
     state.scroll = 0;
+    state.parts = None;
+    state.reveal_check = false;
     state.generation = state.generation.saturating_add(1);
 }
 
@@ -780,10 +837,32 @@ fn apply_preview(
         .filter(|b| !view.visible_body_ids.contains(&b.id.0))
         .map(|b| b.id.0)
         .collect();
+    // A visible source sketch can look exactly like a body that was left
+    // off the plate. The preview origin above retains the real visibility.
+    if view.print_layout || world.resource::<State>().parts.is_some() {
+        (
+            presentation.hidden_sketch_names,
+            presentation.hidden_datum_plane_ids,
+        ) = workbench::reference_geometry(engine);
+    }
     clear_pick_coordinates(&mut presentation);
     camera.position = view.camera.position.map(|v| v as f32);
     camera.target = view.camera.target.map(|v| v as f32);
     camera.up = view.camera.up.map(|v| v as f32);
+    let current = world.resource::<State>();
+    if let Some(report) = current.report.as_ref().filter(|_| current.parts.is_some()) {
+        let boxes = report["instances"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(checked_bounds);
+        camera = view::fit_placements(
+            boxes,
+            camera,
+            native_viewport::interface_view(world).3,
+            current.parts_room,
+        )?;
+    }
     native_viewport::apply_interface_view(world, &document, Some(camera), Some(presentation))?;
     let mut state = world.resource_mut::<State>();
     if let Some(origin) = origin {
@@ -906,6 +985,7 @@ fn reduce_inner(
         Command::Recall
             | Command::Discard
             | Command::Preview
+            | Command::Back
             | Command::Save
             | Command::Rename
             | Command::Delete
@@ -963,12 +1043,42 @@ fn reduce_inner(
         return Err(error.into());
     }
     match command {
+        Command::Back => {
+            return bridge.with_native_document_receipt(engine, &action.context, |revision| {
+                let state = world.resource::<State>();
+                if !state.previewing
+                    || state.preview_origin.as_ref().is_none_or(|p| {
+                        p.receipt.owner != action.context || p.receipt.revision != revision
+                    })
+                {
+                    return Err("This preview has ended. Preview the current draft again.".into());
+                }
+                restore_preview(
+                    world,
+                    &DocumentReceipt {
+                        owner: action.context.clone(),
+                        revision,
+                    },
+                )?;
+                world.resource_mut::<State>().error = None;
+                Ok(json!({"preview_restored":true,"draft_retained":true}))
+            });
+        }
         Command::Close => {
             if world.resource::<State>().previewing {
-                return Err("Reset or save the draft preview before closing Named Views".into());
+                return Err(
+                    "Choose Back to view to keep editing, or Discard edits to start over.".into(),
+                );
             }
             world.resource_mut::<State>().visible = false;
             return Ok(json!({"closed":true}));
+        }
+        Command::Parts(choice) => {
+            if state.revision != Some(receipt.revision) {
+                return Err("The document changed. Reopen the parts list.".into());
+            }
+            parts::choose(&mut world.resource_mut::<State>(), engine, *choice)?;
+            return Ok(json!({"draft":true}));
         }
         Command::Info => return Ok(json!({"read_only":true})),
         Command::PrintSettings => {
@@ -1027,6 +1137,8 @@ fn reduce_inner(
             let draft = state.draft.as_mut().unwrap();
             draft.camera = current.camera;
             draft.visible_body_ids = current.visible_body_ids;
+            draft.copy_selections = current.copy_selections;
+            state.error = None;
             state.report = None;
             return Ok(json!({"captured":true}));
         }
@@ -1075,6 +1187,7 @@ fn reduce_inner(
                                     .get_resource::<State>()
                                     .ok_or("Named view editor closed")?;
                                 if current != revision
+                                    || !state.visible
                                     || state.owner.as_ref() != Some(&owner)
                                     || state.generation != generation
                                     || state.draft.as_ref() != Some(&draft)
@@ -1092,7 +1205,9 @@ fn reduce_inner(
                                     }
                                 };
                                 if checking {
-                                    world.resource_mut::<State>().report = Some(value.clone());
+                                    let mut state = world.resource_mut::<State>();
+                                    state.report = Some(value.clone());
+                                    state.reveal_check = true;
                                     Ok(json!({"checked":true,"report":value}))
                                 } else {
                                     apply_preview(
@@ -1118,6 +1233,7 @@ fn reduce_inner(
                 state.placement = None;
                 state.target.clear();
                 state.report = None;
+                state.reveal_check = true;
                 return Ok(json!({"corrected_draft":true}));
             }
             Command::Save => {
@@ -1127,10 +1243,13 @@ fn reduce_inner(
                     .as_ref()
                     .is_some_and(|name| name != &draft.name)
                 {
-                    return Err("Use Rename to change the saved view's name".into());
+                    return Err(
+                        "Use Rename saved view for a name change. To keep both, start a new view."
+                            .into(),
+                    );
                 }
                 if state.selected.is_none() && state.views.iter().any(|v| v.name == draft.name) {
-                    return Err("A view with that name already exists; choose it to update".into());
+                    return Err("Name taken. Enter a different view name or discard edits and select the saved view.".into());
                 }
                 operation = "upsert_named_view";
                 arguments = serde_json::to_value(draft).map_err(|e| e.to_string())?;
@@ -1323,6 +1442,7 @@ fn edit(
                 .and_then(|s| s.parse::<u64>().ok())
                 .ok_or("Choose a body to edit its visibility in this view")?;
             let view = state.draft.as_mut().ok_or("Create a named view")?;
+            view.copy_selections.retain(|order| order.body_id != id);
             view.visible_body_ids.retain(|v| *v != id);
             if included {
                 view.visible_body_ids.push(id);
@@ -1392,6 +1512,7 @@ pub(super) fn synchronize(
             }
             state.views = views.views;
             state.revision = Some(receipt.revision);
+            state.parts = None;
             state.previewing = false;
             state.preview_origin = None;
             state.report = None;

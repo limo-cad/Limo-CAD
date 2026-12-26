@@ -2,6 +2,164 @@
 use super::*;
 use limo_cad_cam::CamUnits;
 
+#[derive(Default)]
+pub(super) struct Bores {
+    openings: Vec<(f64, super::super::super::passage::Channel, [f64; 3])>,
+    index: usize,
+}
+
+impl Bores {
+    // Walk walls once per new draft. Both rims of a through hole belong
+    // to the same wall. A floor, counterbore or boss is not a second exit.
+    pub(super) fn read(scene: &limo_cad_solid::SolidSceneDto) -> Self {
+        let [body] = scene.bodies.as_slice() else {
+            return Self::default();
+        };
+        if !scene.errors.is_empty() || !body.display_warnings.is_empty() {
+            return Self::default();
+        }
+        let openings = body
+            .faces
+            .iter()
+            .filter(|f| f.cylinder.is_some())
+            .filter_map(|wall| {
+                body.edges
+                    .iter()
+                    .filter(|e| e.circle.is_some() && wall.edge_keys.contains(&e.key))
+                    .filter_map(|edge| {
+                        let c = edge.circle.as_ref()?;
+                        let channel = super::super::super::passage::channel(body, edge)?;
+                        let diameter = 2. * c.radius;
+                        let xyz = [c.center.x, c.center.y, c.center.z];
+                        (diameter.is_finite() && diameter > 0. && xyz.iter().all(|n| n.is_finite()))
+                            .then_some((diameter, channel, xyz))
+                    })
+                    .max_by(|a, b| a.2[2].total_cmp(&b.2[2]))
+            })
+            .collect();
+        Self { openings, index: 0 }
+    }
+    pub(super) fn advance(&mut self) -> Result<(), String> {
+        if self.openings.len() < 2 {
+            return Err("No other straight opening in this draft".into());
+        }
+        self.index = (self.index + 1) % self.openings.len();
+        Ok(())
+    }
+}
+
+/// A nominal cross-section check on a single straight opening. No tool
+/// motion, approach, holding geometry, material or tolerance is assumed.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct ToolTrial {
+    index: usize,
+    pub(super) count: usize,
+    at: [f64; 3],
+    pub(crate) bore: f64,
+    pub(crate) depth: f64,
+    pub(crate) through: bool,
+    pub(crate) diameter: Option<f64>,
+    pub(crate) flute: Option<f64>,
+}
+
+pub(super) fn trial(world: &World, editor: &Editor) -> Option<ToolTrial> {
+    let shown = world.get_resource::<NativeRenderedDocument>()?;
+    ensure_current(editor, &shown.owner, shown.revision).ok()?;
+    if native_viewport::interface_view(world).0 != shown.owner.document_id {
+        return None;
+    }
+    let draft = editor.draft.as_ref()?;
+    let units = editor.cam.units;
+    if draft.selection != Selection::Tool(0)
+        || presets::editing(draft)
+        || form::text(draft, "/kind").ok()? != "flat_end_mill"
+    {
+        return None;
+    }
+    let bores = &draft.creation.as_ref()?.bores;
+    let &(bore, channel, at) = bores.openings.get(bores.index)?;
+    use super::super::super::passage::Channel;
+    let (through, depth) = match channel {
+        Channel::Exit(n) => (true, n),
+        Channel::Floor(n) => (false, n),
+    };
+    let read = |key| {
+        form::number(draft, key, units)
+            .ok()
+            .filter(|n| n.is_finite() && *n > 0.)
+    };
+    Some(ToolTrial {
+        index: bores.index,
+        count: bores.openings.len(),
+        at,
+        bore,
+        depth,
+        through,
+        diameter: read("/diameter"),
+        flute: read("/flute_length"),
+    })
+}
+
+impl ToolTrial {
+    // Keep the sign even for differences smaller than the display precision.
+    // Ignore only floating-point noise in the nominal CAD comparison.
+    fn delta(n: f64) -> f64 {
+        if n.abs() < 1e-8 {
+            0.
+        } else {
+            n
+        }
+    }
+    pub(crate) fn across(self) -> Option<f64> {
+        self.diameter.map(|d| Self::delta(self.bore - d))
+    }
+    pub(crate) fn extra(self) -> Option<f64> {
+        self.flute.map(|f| Self::delta(f - self.depth))
+    }
+
+    pub(super) fn summary(self, units: CamUnits) -> String {
+        let dimension = |v: f64| {
+            let n = units.from_mm(v);
+            if n > 0. && n < 0.0001 {
+                return "<0.0001".to_owned();
+            }
+            format!("{n:.4}")
+                .trim_end_matches('0')
+                .trim_end_matches('.')
+                .to_owned()
+        };
+        let shape = if self.through { "Through" } else { "To floor" };
+        let width = match self.across() {
+            None => "Enter a positive diameter".into(),
+            Some(d) if d < 0. => format!("Too wide by {}", dimension(-d)),
+            Some(d) if d > 0. => format!("Gap across   {}", dimension(d)),
+            _ => "Equal nominal diameters".into(),
+        };
+        let length = match self.extra() {
+            None => "Enter a positive flute length".into(),
+            Some(n) if n < 0. => format!("Flutes short by {}", dimension(-n)),
+            Some(n) if n > 0. => format!("Flutes longer by {}", dimension(n)),
+            _ => "Flutes match the wall depth".into(),
+        };
+        let heading = if self.count > 1 {
+            let xyz = self.at.map(&dimension).join(", ");
+            format!(
+                "Bore {}/{} · {xyz} {}",
+                self.index + 1,
+                self.count,
+                units.length_label()
+            )
+        } else {
+            format!("New tool · Bore check ({})", units.length_label())
+        };
+        format!(
+            "{heading}\n{shape}   Ø{} × {} deep\n{width}\n{length}",
+            dimension(self.bore),
+            dimension(self.depth)
+        )
+    }
+}
+
 pub(super) fn extend(
     draft: &mut Draft,
     cam: &CamDocumentDto,

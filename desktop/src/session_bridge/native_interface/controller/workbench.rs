@@ -10,12 +10,13 @@ pub(crate) struct NavigationRectangle(pub Option<InterfaceRect>);
 pub(crate) mod cam;
 pub(crate) mod cam_export;
 pub(crate) mod cam_view;
-mod drawing_authoring;
+pub(super) mod drawing_authoring;
 pub(crate) mod drawing_editor;
 mod drawing_navigation;
 mod drawing_navigation_input;
 mod drawing_paper;
 mod ribbon_menu;
+pub(super) use ribbon_menu::reference_geometry;
 #[cfg(test)]
 mod tests;
 mod viewport;
@@ -90,6 +91,7 @@ struct Workbench {
     )>,
     paper: Vec<drawing_paper::Segment>,
     paper_labels: Vec<drawing_paper::Label>,
+    unresolved_annotations: Vec<u64>,
     paper_fills: Vec<drawing_paper::Fill>,
     paper_view: Option<drawing_paper::PaperView>,
 }
@@ -101,6 +103,13 @@ fn same_document(previous: Option<&DocumentContext>, current: &DocumentContext) 
 }
 
 impl Workbench {
+    fn unresolved(&self) -> &[u64] {
+        if self.paper_key.is_some() {
+            &self.unresolved_annotations
+        } else {
+            &[]
+        }
+    }
     fn refresh_owner(&mut self, owner: &DocumentContext) {
         if self.owner.as_ref() == Some(owner) {
             return;

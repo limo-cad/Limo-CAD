@@ -36,6 +36,7 @@ pub(crate) mod files;
 pub(crate) mod history;
 pub(crate) mod measure;
 pub(crate) mod named_views;
+mod passage;
 pub(crate) mod presentation;
 pub(crate) mod print_intent;
 mod retention;
@@ -1584,8 +1585,8 @@ fn process_modal_keys(
                 "section-review" => {
                     section_review::escape(world);
                 }
-                "workbench-menu"
-                | "cam-export"
+                "workbench-menu" => workbench::dismiss_menu(world),
+                "cam-export"
                 | "cam-report"
                 | "cam-simulation-settings"
                 | "cam-nc-source"
@@ -1629,8 +1630,8 @@ pub(crate) fn reduce_control_input(
                     "section-review" => {
                         section_review::escape(world);
                     }
-                    "workbench-menu"
-                    | "cam-export"
+                    "workbench-menu" => workbench::dismiss_menu(world),
+                    "cam-export"
                     | "cam-report"
                     | "cam-simulation-settings"
                     | "cam-nc-source"
@@ -1721,7 +1722,9 @@ pub(crate) fn reduce_control_input(
         });
     let result = reduce_action(engine, bridge, world, handle, &adapted);
     if result.is_ok() && dismiss_menu {
-        workbench::escape(world);
+        // The command may have just opened a review or editor. Only the
+        // originating menu belongs to this activation.
+        workbench::dismiss_menu(world);
     }
     world.remove_resource::<worker::ActiveControl>();
     fields::acknowledge_control_input(world, &adapted, result.is_ok());

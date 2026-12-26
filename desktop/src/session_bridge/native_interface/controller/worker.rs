@@ -394,13 +394,23 @@ pub(crate) fn enqueue_prepared_query<P: Send + 'static>(
     )
 }
 
+pub(crate) enum InterferenceInput {
+    Applied(Value),
+    JointDraft(Value),
+}
+impl From<Value> for InterferenceInput {
+    fn from(value: Value) -> Self {
+        Self::Applied(value)
+    }
+}
+
 /// Static interference and report preparation own detached shapes after the single
 /// original admission. The opaque native proof survives until UI adoption.
 pub(crate) fn enqueue_interference_review<P: Send + 'static>(
     world: &mut World,
     owner: DocumentContext,
     revision: u64,
-    arguments: Value,
+    arguments: impl Into<InterferenceInput>,
     prepare: impl FnOnce(
             limo_cad_native_engine::FinishedInterferenceReview,
         ) -> Result<(limo_cad_native_engine::FinishedInterferenceReview, P), String>
@@ -414,6 +424,7 @@ pub(crate) fn enqueue_interference_review<P: Send + 'static>(
         + Send
         + 'static,
 ) -> Result<Value, String> {
+    let arguments = arguments.into();
     let (output, prepared) = mpsc::sync_channel(1);
     enqueue(
         world,
@@ -427,9 +438,14 @@ pub(crate) fn enqueue_interference_review<P: Send + 'static>(
                         return Err("The model changed before the preview could run".into());
                     }
                     guard.validate()?;
-                    services
-                        .engine
-                        .prepare_interference_review(&arguments.to_string())
+                    match arguments {
+                        InterferenceInput::Applied(args) => services
+                            .engine
+                            .prepare_interference_review(&args.to_string()),
+                        InterferenceInput::JointDraft(args) => {
+                            services.engine.prepare_joint_gap_review(args)
+                        }
+                    }
                 },
             )?;
             let data = prepare(snapshot.inspect()?)?;
