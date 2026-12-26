@@ -407,6 +407,9 @@ fn keyboard_routing_preserves_field_editing_and_toggle_application_shortcuts() {
         "ArrowLeft",
         "ArrowRight",
         "Home",
+        "End",
+        "PageUp",
+        "PageDown",
         "Delete",
         "Backspace",
     ] {
