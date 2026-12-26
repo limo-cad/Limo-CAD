@@ -883,7 +883,9 @@
     "Ø6.5 mm reaches the 1.5 mm wall limit": "Ø6,5 mm erreicht die 1,5 mm Wandgrenze",
     "−10 + 1 gives −9 mm": "−10 + 1 gibt −9 mm",
     "Original example · use the new details below": "Ausgangsbeispiel · neue Angaben unten",
-    "A new pick calls for a new check": "Neue Auswahl · erneut prüfen"
+    "A new pick calls for a new check": "Neue Auswahl · erneut prüfen",
+    "Two openings on the same plate": "Zwei Öffnungen in derselben Platte",
+    "Check the selected rim on the left": "Prüfe den gewählten Rand links"
   },
   "guides": {
     "first_block": {

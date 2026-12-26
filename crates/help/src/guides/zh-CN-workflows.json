@@ -883,7 +883,9 @@
     "Ø6.5 mm reaches the 1.5 mm wall limit": "Ø6.5毫米达到1.5毫米的壁限值",
     "−10 + 1 gives −9 mm": "−10 + 1 个输出 −9 毫米",
     "Original example · use the new details below": "原示例图 · 请用下方的新条件",
-    "A new pick calls for a new check": "改选后需要重新核对"
+    "A new pick calls for a new check": "改选后需要重新核对",
+    "Two openings on the same plate": "同一块板上的两个孔",
+    "Check the selected rim on the left": "核对左侧选中的孔缘"
   },
   "guides": {
     "first_block": {
