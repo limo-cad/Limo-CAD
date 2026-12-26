@@ -100,6 +100,11 @@ impl Card {
             let label = lesson::text(
                 world,
                 match origin {
+                    navigation::Location::Index { .. }
+                        if world.resource::<Files>().script.preview.directory.open =>
+                    {
+                        "ui.backToResults"
+                    }
                     navigation::Location::Index { .. } => "ui.backToGuides",
                     navigation::Location::Lesson(_) => "ui.back",
                 },

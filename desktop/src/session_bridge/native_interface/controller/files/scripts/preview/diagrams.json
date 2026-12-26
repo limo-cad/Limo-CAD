@@ -1,4 +1,12 @@
 {
+  "keyboard_shortcuts": {
+    "base": "M28 12H150V116H28ZM40 24H138V42H40ZM40 52H138V73H40ZM40 83H138V104H40Z",
+    "pick": "M35 47H143V78H35ZM57 62H109M98 56L109 62L98 68M158 62H194M184 54L194 62L184 70",
+    "result": "M202 12H292V116H202ZM216 30H278M216 46H278M216 62H254M228 88H268M228 88L238 81M228 88L238 95",
+    "start": "Search field above two possible results",
+    "compare": "Focus moves from the field to a result",
+    "caption": "Enter opens the guide · Escape returns"
+  },
   "first_block": {
     "base": "M40 80l112 28 80-44-112-28zM27 91l112 28M27 91l10-2m-10 2 8 7M139 119l-10 2m10-2-8-7M165 116l80-44M165 116l6-8m-6 8 10-1M245 72l-6 8m6-8-10 1",
     "pick": "M40 80V52M152 108V80M232 64V36M120 36V8M152 80l-6 8m6-8 6 8M265 64V36M259 42l6-6 6 6M259 58l6 6 6-6",
@@ -393,7 +401,16 @@
     "base": "M21 24H299V50H21ZM21 78H299V104H21ZM40 24v17M80 24v9M120 24v17M160 24v9M200 24v17M240 24v9M280 24v17M40 78v17M80 78v9M120 78v17M160 78v9M200 78v17M240 78v9M280 78v17",
     "pick": "M200 13V61M224 13V61M200 68V115M224 68V115",
     "result": "M208 78v9M216 78v9M232 78v9M248 78v9M256 78v9M264 78v9M272 78v9M184 78v9M192 78v9M200 111H224M205 107l-5 4 5 4M219 107l5 4 -5 4",
-    "caption": "Same endpoints · finer scale below"
+    "start": "Two rulers with the same tick spacing",
+    "compare": "Both rulers mark the same two endpoints",
+    "caption": "Fixed marks · finer divisions below",
+    "change": {
+      "base": "M13 12H145V115H13ZM45 22H113V105H45ZM175 12H307V115H175ZM191 22H291V105H191Z",
+      "pick": "M37 37H121V90H37ZM199 37H283V90H199ZM79 28V100M241 28V100",
+      "result": "M45 31V97M113 31V97M38 45L45 52M38 60L45 67M38 75L45 82M113 45L120 52M113 60L120 67M113 75L120 82M195 29V99M287 29V99",
+      "predict": "Same tab in both slots · gaps exaggerated",
+      "caption": "Left overlaps · right clears both sides"
+    }
   },
   "measure_planes": {
     "base": "M16 106H301 M23 20H163V83Q163 92 154 92H32Q23 92 23 83Z M30 98H155 M201 91H298 M204 26H295",
@@ -900,6 +917,7 @@
       "base": "M11 14H73L91 32V112H11ZM73 14V32H91M30 73a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M30 73h42M117 36h86v78h-86ZM123 27v-15h44l9 15ZM135 75a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M135 75h50M224 36h86v78h-86ZM230 27v-15h44l9 15Z",
       "pick": "M245 22H277M267 41V51M267 99V109",
       "result": "M243 75a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M243 75h48",
+      "predict": "Disk, working tab, trial · Which rim changes?",
       "caption": "Only Trial changes · check each rim"
     }
   },

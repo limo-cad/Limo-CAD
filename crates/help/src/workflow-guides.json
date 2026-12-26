@@ -1,5 +1,21 @@
 [
   {
+    "id": "keyboard_shortcuts",
+    "group": "Everyday",
+    "title": "Keyboard shortcuts",
+    "questions": ["use the keyboard", "keyboard navigation", "shortcut keys", "how do I get back", "page down"],
+    "goal": "Reach a guide and return to your search without losing your place.",
+    "steps": [
+      "Open Help → Find a tool. Type chamfer. Press Tab and look for the focus outline. Which control would Enter use?",
+      "Tab to a result and press Enter. In a 3D example, open Instructions. Press Escape once. What stayed open?",
+      "Escape hides Instructions first. Press it again to return to the same results. From an illustrated guide one Escape returns to results."
+    ],
+    "fix": "No outline in Help? Click Search Help and press Tab again. Use Shift+Tab to go back one control. Close any open dialog first.",
+    "change": "With an empty search and focus in Finder, how would you reach the next page without stepping through each row?",
+    "art": "keyboard_shortcuts",
+    "answer": "Try Page Down, then Page Up. Check the range above the list. In the Browser, Shift+F10 opens the focused item's menu instead."
+  },
+  {
     "id": "first_block",
     "group": "Sketch",
     "title": "Make a first block",
@@ -18,7 +34,7 @@
   },
   {
     "id": "sketch_dimension_role",
-    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "try a width on a copy"],
+    "questions": ["will both sides grow", "make this wider", "keep the same depth", "only change the width", "why did the side move", "square lid", "linked sides", "independent dimensions", "try a width on a copy", "change sketch dimension"],
     "practice": "B2b",
     "group": "Sketch",
     "title": "Driving and reference dimensions",
@@ -214,7 +230,7 @@
   {
     "id": "measure_rim",
     "practice": "C1",
-    "questions": ["how wide is the hole", "will this peg go through", "inside diameter", "touch wall", "pin gap", "slide the pin", "room on one side"],
+    "questions": ["how wide is the hole", "will this peg go through", "inside diameter", "touch wall", "pin gap", "slide the pin", "room on one side", "can I measure a hole", "measure a hole", "hole size"],
     "group": "Solid",
     "title": "Measure a round opening",
     "goal": "Will my pin fit? Compare the two diameters. Check clearance at both tolerance limits.",
@@ -508,7 +524,7 @@
     ],
     "fix": "Turn past 0°. Use increasing limits. With three holes, meet one target first. Choose Both jobs to set separate limits for the other hole. Check walls separately.",
     "change": "A center 12.5 mm out goes too far. Would widening the hole help? How about moving the center to 10 mm?",
-    "answer": "Widening leaves the 19.635 mm trip alone. At 10 mm the arc is 15.708 mm. For a missed target, Ask here → Plan arms can keep the picked diameters.",
+    "answer": "Widening leaves the 19.635 mm trip alone. At 10 mm the arc is 15.708 mm. Use Try radius at 10 mm. Check the gap, then choose Original holes to go back.",
     "art": "measure_target"
   },
   {
@@ -581,19 +597,19 @@
   {
     "id": "measure_precision",
     "practice": "A2c",
-    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "secondary units", "millimeters and inches", "rounded hole diameter", "OpeningA", "OpeningB"],
+    "questions": ["why do both say six", "how do I see more digits", "how do I change units", "secondary units", "millimeters and inches", "rounded hole diameter", "OpeningA", "OpeningB", "why do both say 6", "change units to inches"],
     "group": "Solid",
     "title": "Measure precision and units",
     "goal": "Decide whether two rounded readings prove a fit.",
     "steps": [
       "In Top view, pick a hole rim with Measure. Set Precision to 0. On print-fit.limo it reads 6 mm. Would a 6 mm pin have room?",
       "Keep the rim picked. Set Precision to 3 and Also show to Inches. Read Diameter. Both units describe the same opening.",
-      "6.300 mm (0.248 in) leaves 0.300 mm across the diameter. A centred pin has 0.150 mm on each side."
+      "Example only. At 6.300 mm (0.248 in) a 6 mm pin has 0.150 mm per side if centred. Read your own Diameter. A 5.800 mm hole is too small."
     ],
-    "fix": "Seeing a position? Choose Use whole rim. For a second reading, pick a unit different from the document unit.",
-    "change": "Two slots read 6 mm at zero places. At three places they read 5.900 and 6.100 mm. Which admits a 6 mm tab?",
+    "fix": "Area? Clear the face and pick the inner rim. Position? Choose Use whole rim. For inches, choose a different unit from the document.",
+    "change": "Both slots round to 6 mm. Left measures 5.900 mm, right 6.100 mm. Which gives a 6.000 mm tab room?",
     "art": "measure_precision",
-    "answer": "Only 6.100 mm leaves room in CAD. Try a 6 mm pin with OpeningA.limo and OpeningB.limo. Compare diameters before testing a print."
+    "answer": "Right has 0.100 mm to spare. Left is 0.100 mm too narrow. Try a 6 mm pin with OpeningA.limo and OpeningB.limo. A print still needs a fit test."
   },
   {
     "id": "measure_planes",
@@ -1008,6 +1024,7 @@
   },
   {
     "id": "assembly_inspect",
+    "questions": ["collision detection", "check for collisions"],
     "practice": "D1",
     "group": "Assembly",
     "title": "Inspect interference",
@@ -1054,7 +1071,7 @@
     "fix": "No difference shown? Undo may have restored the original. Check the finished steps. Compare reports one supported change. Two matching sizes can hide a lost formula. Try a different width in Trial.",
     "change": "You saved a 6.3 mm hole, changed it to 7.5 mm and want to try 7.2 mm. Which version should each tab contain?",
     "art": "trial_tabs",
-    "answer": "After editing only Trial, expect 7.2 mm there, 7.5 in the first tab and 6.3 on disk. Measure all three. The duplicate starts its own Undo history."
+    "answer": "Trial reads 7.2 mm, the working tab 7.5 and disk 6.3. Which command checks the disk version? Use Open saved copy from the working tab. Measure all three."
   },
   {
     "id": "files_new",
@@ -1154,7 +1171,7 @@
   {
     "id": "browser",
     "practice": "B5",
-    "questions": ["where did my part go", "show a hidden body", "which body did I pick", "body disappeared", "missing solid", "eye icon", "expand bodies"],
+    "questions": ["where did my part go", "show a hidden body", "which body did I pick", "body disappeared", "missing solid", "eye icon", "expand bodies", "bring back a hidden body", "where is the browser", "my part disappeared", "where is my sketch"],
     "group": "Everyday",
     "title": "Browser and visibility",
     "goal": "Find a hidden body or check which solid you picked.",
@@ -1332,7 +1349,7 @@
     "practice": "B5j",
     "group": "Sketch",
     "title": "Repair a missing projected edge",
-    "questions": ["my extrusion disappeared", "first error", "lost sketch reference", "project geometry", "broken projection", "missing source", "profile unavailable", "my sketch is closed but won't extrude"],
+    "questions": ["my extrusion disappeared", "first error", "lost sketch reference", "project geometry", "broken projection", "missing source", "profile unavailable", "my sketch is closed but won't extrude", "fix a broken sketch"],
     "goal": "A line is back in the same place. Can an earlier projection still use it? Follow the first failed step before changing the solid.",
     "steps": [
       "Open LostEdge.limo. First error points to Tab outline. Follow Needs to Bottom rail. The new line has the same ends but a new identity.",
@@ -1363,6 +1380,7 @@
   },
   {
     "id": "undo",
+    "questions": ["undo a mistake", "undo an edit"],
     "group": "Everyday",
     "title": "Undo and redo",
     "goal": "Reverse the right modeling change.",
@@ -1379,7 +1397,7 @@
   {
     "id": "navigate",
     "practice": "A2e",
-    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height", "projected gap", "why does a circle look oval", "hidden distance"],
+    "questions": ["how do I turn the view", "how do I get back to Top view", "rotate without moving the part", "mouse wheel", "trackpad zoom", "orientation dial", "how do I see the height", "projected gap", "why does a circle look oval", "hidden distance", "zoom to fit", "rotate view", "fit to window"],
     "group": "Everyday",
     "title": "Orbit, pan, zoom and fit",
     "goal": "Can a 10 mm stick disappear? Imagine looking straight along it. Which view hides height?",
@@ -1586,7 +1604,7 @@
   {
     "id": "print_fit",
     "practice": "C3i",
-    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide"],
+    "questions": ["why is the printed hole too tight", "will these parts fit together", "test a fit before printing", "test holes", "fit coupon", "pin test strip", "pin too tight", "which hole will slide", "why doesn't my pin fit", "why does my pin not fit"],
     "group": "Everyday",
     "title": "FDM fit check",
     "goal": "Choose a hole to try with a 7 mm pin. Does a gap in CAD tell you which printed part slides?",
@@ -1619,7 +1637,7 @@
   },
   {
     "id": "files_stl",
-    "questions": ["export hidden bodies", "will it print a hidden part", "no visible copies", "which copies go to the slicer", "part coordinates"],
+    "questions": ["export hidden bodies", "will it print a hidden part", "no visible copies", "which copies go to the slicer", "part coordinates", "export STL"],
     "practice": "B5",
     "group": "Everyday",
     "title": "STL mesh",

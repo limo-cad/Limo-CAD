@@ -21,6 +21,7 @@ pub(crate) enum Choice {
     Clear,
     Group(&'static str),
     Page(usize),
+    Practice(bool),
     Guide(&'static str),
     Step(&'static str, usize),
     Project(Projection),
@@ -40,6 +41,7 @@ pub(crate) enum Projection {
 pub(super) struct Directory {
     projection: Projection,
     pub(super) open: bool,
+    practice: bool,
     query: String,
     group: Option<&'static str>,
     offset: usize,
@@ -77,9 +79,26 @@ impl List {
     }
 }
 
+impl super::State {
+    pub(in super::super::super) fn practice_opened(
+        &mut self,
+        guide: &str,
+        owner: &DocumentContext,
+    ) {
+        let d = &mut self.directory;
+        if self.open && self.index_open && d.practice && d.guide == Some((guide, 0)) {
+            d.practice = false;
+            self.menu_opener = None;
+            self.focus_owner = Some(owner.clone());
+        }
+    }
+}
+
 impl Directory {
     pub(super) fn escape(&self) -> Choice {
-        if self.guide.is_some() {
+        if self.practice {
+            Choice::Practice(false)
+        } else if self.guide.is_some() {
             Choice::Results
         } else if self.group.is_some() || !self.query.is_empty() {
             Choice::Clear
@@ -233,8 +252,21 @@ struct Entry {
     group: &'static str,
     title: &'static str,
     action: Action,
+    intent: Vec<String>,
     terms: String,
     detail: String,
+}
+
+// Keep partial tool names, but only at a word boundary. "move" must
+// never count as the verb in "remove".
+fn words(text: &str) -> String {
+    text.to_lowercase()
+        .replace('&', " and ")
+        .replace(['’', '\''], "")
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn entries() -> &'static [Entry] {
@@ -257,13 +289,14 @@ fn entries() -> &'static [Entry] {
                 limo_cad_mcp::lessons::LOCALES
                     .map(|code| id.title(code))
                     .join(" ")
-            )
-            .to_lowercase();
+            );
+            let page = limo_cad_mcp::lessons::page("en", id);
             rows.push(Entry {
                 group,
                 title,
-                terms,
-                detail: limo_cad_mcp::lessons::page("en", id).body.to_lowercase(),
+                intent: page.keywords.iter().map(|k| words(k)).collect(),
+                terms: words(&format!("{terms} {}", page.keywords.join(" "))),
+                detail: words(&page.body),
                 action: Action::Lesson(id),
             });
         }
@@ -276,13 +309,13 @@ fn entries() -> &'static [Entry] {
                 g.title,
                 g.goal,
                 g.steps[1]
-            )
-            .to_lowercase();
+            );
             rows.push(Entry {
                 group: &g.group,
                 title: &g.title,
-                terms,
-                detail: page.body.to_lowercase(),
+                intent: page.keywords.iter().map(|k| words(k)).collect(),
+                terms: words(&terms),
+                detail: words(&page.body),
                 action: Action::Directory(Choice::Guide(&g.id)),
             });
         }
@@ -292,18 +325,17 @@ fn entries() -> &'static [Entry] {
 }
 
 fn results(directory: &Directory) -> Vec<&'static Entry> {
-    let query = directory.query.to_lowercase().replace(['-', '_', '?'], " ");
-    let query = query.trim();
-    // Keep live partial search for tool names. In multi-word queries a
-    // short term like "no" must not match both "note" and "annotation".
-    let multiple = query.split_whitespace().nth(1).is_some();
+    let query = words(&directory.query);
+    let query = query.as_str();
+    let multiple = query.contains(' ');
     let contains = |text: &str, word: &str| {
-        if multiple && word.len() <= 2 && word.chars().all(char::is_alphanumeric) {
-            text.split(|c: char| !c.is_alphanumeric())
-                .any(|part| part == word)
-        } else {
-            text.contains(word)
-        }
+        text.split_whitespace().any(|part| {
+            if multiple && word.len() <= 2 {
+                part == word
+            } else {
+                part.starts_with(word)
+            }
+        })
     };
     let mut hits = entries()
         .iter()
@@ -316,11 +348,12 @@ fn results(directory: &Directory) -> Vec<&'static Entry> {
         .collect::<Vec<_>>();
     if !query.is_empty() {
         hits.sort_by_cached_key(|row| {
-            let title = row.title.to_lowercase();
+            let title = words(row.title);
             let in_summary = query
                 .split_whitespace()
                 .all(|word| contains(&row.terms, word));
             (
+                !(title == query || row.intent.iter().any(|term| term == query)),
                 !title.starts_with(query),
                 !title.contains(query),
                 multiple && !row.terms.contains(query),
@@ -407,7 +440,7 @@ pub(super) fn choose(
             let ControlInput::SetValue(text) = input else {
                 return Err("Enter a tool or task".into());
             };
-            d.query = text.chars().take(100).collect();
+            d.query.clone_from(text);
             d.offset = 0;
         }
         Choice::Clear => {
@@ -427,7 +460,14 @@ pub(super) fn choose(
             }
             d.projection = projection;
         }
+        Choice::Practice(open) => {
+            if !matches!(d.guide, Some((_, 0))) {
+                return Err("Reopen the start of this guide.".into());
+            }
+            d.practice = open;
+        }
         Choice::Guide(id) => {
+            d.practice = false;
             d.projection = Projection::Here;
             if !d.open {
                 d.group = guides::find(id).map(|g| g.group.as_str());
@@ -471,6 +511,7 @@ pub(super) fn choose(
             return Ok(json!({"help_open":false,"changed":false}));
         }
         Choice::Results => {
+            d.practice = false;
             d.guide = None;
             d.frame = None;
         }
@@ -517,7 +558,13 @@ fn button(
     let primary = matches!(choice, Choice::Step(..))
         && matches!(
             label,
-            "Show me" | "Check result" | "Try a change" | "Compare" | "Replay" | "Resume"
+            "Show me"
+                | "Check result"
+                | "See example"
+                | "Try a change"
+                | "Compare"
+                | "Replay"
+                | "Resume"
         );
     let bounds = if matches!(choice, Choice::Exit) {
         bounds
@@ -694,6 +741,46 @@ pub(super) fn paint(
     let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::find(id).ok_or("Unknown Help guide")?;
+        let samples = super::super::super::practice::for_guide(id);
+        if d.practice {
+            let list_y = y + 60.;
+            let bottom = list_y + samples.len() as f32 * 40.;
+            card.paint(
+                world,
+                camera,
+                widgets,
+                "task",
+                bottom - card.y + 48.,
+                "Open a practice copy",
+                theme,
+            )?;
+            widgets.text(world, camera, "practice-intro", rect(x,y,w,56.),
+                "Choose a model for a new, unsaved tab. Your original stays open. Switch tabs to return.", 14., 61);
+            for (i, sample) in samples.iter().enumerate() {
+                let label = format!("Open copy · {}", sample.name);
+                widgets.button(
+                    world,
+                    camera,
+                    &format!("practice-{i}"),
+                    InterfaceControl::button("document/scripts", &label),
+                    Some(&label),
+                    NativeCommand::File(FileCommand::OpenPractice(id, sample.name)),
+                    card::action(rect(x, list_y + i as f32 * 40., w, 34.)),
+                    None,
+                    61,
+                )?;
+            }
+            let back = button(
+                world,
+                widgets,
+                camera,
+                "Back to guide",
+                Choice::Practice(false),
+                rect(x, bottom, w, 32.),
+            )?;
+            feature::focus_control(world, back);
+            return Ok(());
+        }
         let block = block_guide::Guide::read(world, id, step, d.hint_from);
         let first = if id == "first_block" && step == 0 && block.is_none() {
             first_block(world)
@@ -1146,6 +1233,17 @@ pub(super) fn paint(
                 rect(x + (w - img_w) * 0.5, top, img_w, img_h),
                 image,
             );
+            if let Some(entity) = widgets.entity("task-diagram") {
+                use bevy::a11y::AccessibilityNode;
+                let mut node = accesskit::Node::new(accesskit::Role::Image);
+                node.set_label(format!("{} · {caption}", g.title));
+                if world
+                    .get::<AccessibilityNode>(entity)
+                    .is_none_or(|old| old.0 != node)
+                {
+                    world.entity_mut(entity).insert(AccessibilityNode(node));
+                }
+            }
             if gap {
                 match stage {
                     0 => "Gap limits    0.20 to 0.40 mm",
@@ -1240,21 +1338,6 @@ pub(super) fn paint(
                 "Compare your reasoning",
             ][step]
         };
-        widgets.text(
-            world,
-            camera,
-            "task-stage",
-            rect(
-                x,
-                below + 44.,
-                if projected.is_some() { 52. } else { w },
-                23.,
-            ),
-            label,
-            15.,
-            61,
-        );
-        card::emphasize(world, widgets, "task-stage");
         let local = conflict.as_ref().map(|pair| {
             let [a, b] = pair.rows.map(|(n, _)| n);
             if step == 0 {
@@ -1307,6 +1390,38 @@ pub(super) fn paint(
             .as_ref()
             .map(|study| study.instruction.clone())
             .or(local);
+        // The diagram, live panel and instruction can have different sources.
+        // Only attribute a reading to this document when it supplied the text.
+        let example = local.is_none() && location.is_none() && projected.is_none();
+        let label = if example {
+            [
+                "Example   1 / 3    Start",
+                "Example   2 / 3    Action",
+                "Example   3 / 3    Result",
+                "Example    If you get stuck",
+                "New example    Predict",
+                "New example    Compare",
+            ][step]
+        } else if rim.is_some() && step == 2 {
+            "3 / 3    Proposed section"
+        } else {
+            label
+        };
+        widgets.text(
+            world,
+            camera,
+            "task-stage",
+            rect(
+                x,
+                below + 44.,
+                if projected.is_some() { 52. } else { w },
+                23.,
+            ),
+            label,
+            15.,
+            61,
+        );
+        card::emphasize(world, widgets, "task-stage");
         let body = match step {
             3 => &g.fix,
             4 => &g.change,
@@ -1337,7 +1452,11 @@ pub(super) fn paint(
         let next = [1, 2, 4, back, 5, 0][step];
         let next_label = [
             "Show me",
-            "Check result",
+            if example {
+                "See example"
+            } else {
+                "Check result"
+            },
             "Try a change",
             "Resume",
             "Compare",
@@ -1383,6 +1502,15 @@ pub(super) fn paint(
                 "Back to results",
                 Choice::Results,
                 rect(x, foot + 41., left_width, 28.),
+            )?;
+        } else if step == 0 && !samples.is_empty() {
+            button(
+                world,
+                widgets,
+                camera,
+                "Open a practice copy",
+                Choice::Practice(true),
+                rect(x, foot + 41., w, 28.),
             )?;
         } else if let Some(pair) =
             conflict.filter(|p| step == 3 && p.rows.iter().any(|(_, e)| e.is_some()))
@@ -1444,7 +1572,21 @@ pub(super) fn paint(
         }
         return Ok(());
     }
-    let results = results(d);
+    let mut results = results(d);
+    // A complete authored phrase inside a longer question can still
+    // identify a task. Mark these suggestions separately from full hits.
+    let mut related = false;
+    if results.is_empty() && d.query.split_whitespace().nth(3).is_some() {
+        let sentence = format!(" {} ", words(&d.query));
+        results.extend(entries().iter().filter(|row| {
+            d.group.is_none_or(|group| group == row.group)
+                && row.intent.iter().any(|phrase| {
+                    phrase.split_whitespace().nth(2).is_some()
+                        && sentence.contains(&format!(" {phrase} "))
+                })
+        }));
+        related = !results.is_empty();
+    }
     let query = d.query.clone();
     let empty_query = query.trim().is_empty();
     let grouped = d.group.is_some();
@@ -1470,7 +1612,11 @@ pub(super) fn paint(
         widgets,
         "tools",
         list.bounds[3],
-        "Find a tool or task",
+        if lesson::language(world) == "en" {
+            "Find a tool or task"
+        } else {
+            lesson::text(world, "ui.finderEnglish")
+        },
         theme,
     )?;
     let mut search = InterfaceControl::button("document/scripts", "Search Help");
@@ -1543,6 +1689,13 @@ pub(super) fn paint(
     }
     let summary = if results.is_empty() {
         "No matching guides".to_owned()
+    } else if related {
+        format!(
+            "Related guides   {}–{} of {}",
+            start + 1,
+            end,
+            results.len()
+        )
     } else if results.len() == 1 {
         "1 guide".into()
     } else if empty_query && !grouped && start == 0 {
@@ -1564,12 +1717,17 @@ pub(super) fn paint(
     card::divider(world, camera, widgets, "results-rule", x, list_y - 4., w);
     use interface_shell::ribbon::Icon;
     for (i, row) in results[start..end].iter().enumerate() {
-        let label = if let Action::Lesson(id) = row.action {
-            id.title(lesson::language(world))
+        let (label, kind, short) = if let Action::Lesson(id) = row.action {
+            let title = if id == lesson::Id::Chamfer && lesson::language(world) == "en" {
+                "Chamfer the bracket top rim"
+            } else {
+                id.title(lesson::language(world))
+            };
+            (title, "3D example", "3D model")
         } else {
-            row.title
+            (row.title, "Illustrated guide", "Illustrated")
         };
-        let title = format!("{} · {}", row.group, label);
+        let title = format!("{} · {label} · {kind}", row.group);
         let icon = match row.action {
             Action::Lesson(id) => feature::guide_icon(id),
             Action::Directory(Choice::Guide(
@@ -1616,18 +1774,30 @@ pub(super) fn paint(
             theme.ink,
             62,
         );
-        let show_group = !grouped && w >= 350.;
-        interface_shell::clip_caption(world, hit, 28., if show_group { 88. } else { 20. });
+        interface_shell::clip_caption(world, hit, 28., 93.);
         interface_shell::caption_size(world, hit, 13.);
-        if show_group {
-            let key = format!("row-group-{i}");
+        for (key, text, dy) in [
+            (
+                format!("row-group-{i}"),
+                if grouped { "" } else { row.group },
+                -15.,
+            ),
+            (
+                format!("row-kind-{i}"),
+                short,
+                if grouped { -8. } else { -1. },
+            ),
+        ] {
+            if text.is_empty() {
+                continue;
+            }
             widgets.colored_text(
                 world,
                 camera,
                 &key,
-                rect(x + w - 85., top + (pitch - 18.) * 0.5, 63., 20.),
-                row.group,
-                12.,
+                rect(x + w - 88., top + pitch * 0.5 + dy, 69., 16.),
+                text,
+                11.,
                 62,
                 theme.mute,
             );
@@ -1807,6 +1977,9 @@ mod tests {
         }
         state.group = None;
         for (q, id) in [
+            ("move a dimension", "drawing_dimension"),
+            ("undo a mistake", "undo"),
+            ("Measure precision & units", "measure_precision"),
             ("secondary units", "measure_precision"),
             ("radius diameter", "measure_rim"),
             ("XYZ delta", "measure_delta"),

@@ -136,6 +136,7 @@
   },
   {
     "id": "drawing_dimension",
+    "questions": ["move a dimension", "move a dimension label", "move dimension text"],
     "group": "Drawings",
     "title": "Linear dimension",
     "goal": "Tell the maker which distance matters.",
@@ -646,7 +647,7 @@
   {
     "id": "drawing_slide",
     "practice": "C3f",
-    "questions": ["views overlap", "move a view", "slide X", "slide Y", "drawing falls off the page", "keep drawing scale", "line up views", "on paper"],
+    "questions": ["views overlap", "move a view", "slide X", "slide Y", "drawing falls off the page", "keep drawing scale", "line up views", "on paper", "drawing scale"],
     "group": "Drawings",
     "title": "Make room without shrinking a view",
     "goal": "Try a spacing idea on a draft. Keep Top twice full size and in the same column as Front. Does that also satisfy the sheet order?",
