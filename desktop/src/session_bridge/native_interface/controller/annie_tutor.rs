@@ -436,6 +436,9 @@ pub(super) fn rejection(operation: &str, missing_face: Option<u64>) -> Option<an
             &cards.edge
         }
         "solid_combine" | "solid_edit_combine" => &cards.combine,
+        "solid_box" => &cards.box_placement,
+        "sketch_set_grid_snap" => &cards.snap,
+        "sketch_add_circle" | "sketch_add_circle_locked" => &cards.circle,
         name if name.starts_with("solid_") => &cards.solid,
         name if name.starts_with("assembly_") => &cards.assembly,
         name if name.starts_with("sketch_") => &cards.sketch,
@@ -503,6 +506,10 @@ mod tests {
             ("solid_combine", None),
             ("solid_cut", None),
             ("assembly_create_joint", None),
+            ("solid_box", None),
+            ("sketch_set_grid_snap", None),
+            ("sketch_add_circle", None),
+            ("sketch_add_circle_locked", None),
             ("sketch_edit", None),
         ] {
             let card = rejection(operation, face).unwrap();
@@ -516,6 +523,20 @@ mod tests {
             }
         }
         assert!(rejection("cad_refresh", None).is_none());
+    }
+
+    #[test]
+    fn placement_recovery_checks_state_before_retrying() {
+        for (operation, check) in [
+            ("sketch_set_grid_snap", "Restore"),
+            ("sketch_add_circle", "center and radius"),
+            ("sketch_add_circle_locked", "center and radius"),
+            ("solid_box", "corner positions"),
+        ] {
+            let card = rejection(operation, None).unwrap();
+            assert!(card.observation.contains("Snap"));
+            assert!(card.action.contains(check));
+        }
     }
 
     #[test]

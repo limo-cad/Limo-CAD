@@ -2744,6 +2744,7 @@ dependencies = [
  "limo-cad-annie-ai",
  "limo-cad-core",
  "limo-cad-export",
+ "limo-cad-help",
  "limo-cad-project-file",
  "limo-cad-recipes",
  "limo-cad-session-publication",

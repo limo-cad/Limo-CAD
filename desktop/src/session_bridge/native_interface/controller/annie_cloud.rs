@@ -2,10 +2,7 @@
 use super::*;
 use limo_cad_annie_ai::{Coaching, CredentialSlot, DeviceApproval, Grok};
 use serde_json::Map;
-use std::{
-    sync::{mpsc, OnceLock},
-    time::Instant,
-};
+use std::{sync::mpsc, time::Instant};
 
 type Client = Arc<Mutex<Grok>>;
 
@@ -524,29 +521,15 @@ fn evidence(
     let model: Map<String, Value> = serde_json::from_str(snapshot.model_json())
         .map_err(|_| "Annie could not read the CAD model")?;
 
-    // The complete local help store and typed operation registry are available
-    // before selecting the relevant documents for this review.
-    static HELP: OnceLock<limo_cad_help::HelpStore> = OnceLock::new();
-    let help = HELP.get_or_init(limo_cad_help::HelpStore::bundled);
-    let operation_query = event
-        .as_ref()
-        .and_then(|event| event["operation"].as_str())
-        .map(|name| name.replace('_', " "));
-    let query = tutor
-        .map(annie_tutor::Activity::help_query)
-        .or(operation_query.as_deref())
-        .unwrap_or("measure inspect design history sketch extrude fit");
-    let pinned = tutor.map(annie_tutor::Activity::help_id);
-    let hits = help.search(query, Some(3));
-    let related_pages = hits
-        .iter()
-        .map(|hit| hit.id.as_str())
-        .filter(|id| Some(*id) != pinned);
-    let excerpts: Vec<_> = pinned.into_iter().chain(related_pages).take(3).filter_map(|id| {
-        let language = preferences.pointer("/current/locale").and_then(Value::as_str).unwrap_or("en");
-        let page = help.get_localized(id, language).ok()?;
-        Some(json!({"id":page.id,"title":page.title,"body":page.body.chars().take(1200).collect::<String>()}))
-    }).collect();
+    let language = preferences
+        .pointer("/current/locale")
+        .and_then(Value::as_str)
+        .unwrap_or("en");
+    let (query, excerpts) = limo_cad_help::coaching::for_event(
+        tutor.map(|activity| (activity.help_id(), activity.help_query())),
+        event.as_ref(),
+        language,
+    );
     let operations: Vec<_> = limo_cad_mcp::coaching_tool_index()
         .map(|(name, _)| name)
         .collect();
