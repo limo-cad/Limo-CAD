@@ -22,7 +22,7 @@ pub use includes::{
     flatten_includes, has_unresolved_includes, parse_with_includes, resolve_include_path,
     validate_include_path, MAX_INCLUDE_DEPTH,
 };
-pub use source_navigation::{authored_chapters, authored_navigation, authored_syntax_error};
+pub use source_navigation::authored_chapters;
 
 /// Shared limit for files, source text, the desktop picker and MCP.
 pub const MAX_SCRIPT_BYTES: usize = 16 * 1024 * 1024;
@@ -68,20 +68,15 @@ impl Script {
             );
         }
         let version = if project { 2 } else { 1 };
-        if document.get("version").is_none() {
-            return Err(format!(
-                r#"Add "version": {version} at the top level. Check that "name" has a value too."#
-            ));
-        }
         if document["version"] != version {
-            return Err(format!("Unsupported script version. This file format needs version {version}. Check the original before changing it."));
+            return Err(format!("Unsupported script version; expected {version}"));
         }
         if document["name"].as_str().is_none_or(str::is_empty) {
-            return Err(r#"Script needs a name. Add a top-level entry such as "name": "Edge study" before "steps"."#.into());
+            return Err("Script needs a name".into());
         }
         let steps = document["steps"]
             .as_array()
-            .ok_or(r#"Script needs a steps array. Put your actions inside "steps": [ ... ] at the top level."#)?;
+            .ok_or("Script needs a steps array")?;
         if steps.is_empty() && !project {
             return Err("Script needs at least one step".into());
         }

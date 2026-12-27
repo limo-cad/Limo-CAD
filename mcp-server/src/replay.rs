@@ -67,13 +67,10 @@ pub fn inspect_project_replay_source(
         },
     )?;
     let mut result = script.script().metadata();
-    let (chapters, dimensions) = limo_cad_script::authored_navigation(
+    result["authored_chapters"] = limo_cad_script::authored_chapters(
         source,
         result["step_count"].as_u64().unwrap_or(0) as usize,
-        Some(result["check_count"].as_u64().unwrap_or(0) as usize),
     )?;
-    result["authored_chapters"] = chapters;
-    result["authored_dimensions"] = dimensions;
     result["source"] = source.into();
     result["authored_source"] = source.into();
     result["project_baseline_required"] = true.into();

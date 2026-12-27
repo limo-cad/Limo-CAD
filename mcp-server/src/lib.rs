@@ -43,7 +43,7 @@ mod summary;
 
 pub use control_admission::{NativeControlAdmission, NATIVE_CONTROL_ADMISSION_MAX_BYTES};
 pub use interface::read_authored_script;
-pub use limo_cad_script::{authored_syntax_error, MAX_SCRIPT_BYTES};
+pub use limo_cad_script::MAX_SCRIPT_BYTES;
 pub use preview::{
     prepare_project_preview_source, run_prepared_project_preview, PreparedProjectPreview,
     ProjectPreviewCoverage, ProjectPreviewFrame, ProjectPreviewResult, ProjectPreviewStage,
@@ -92,13 +92,10 @@ pub fn inspect_script(arguments: Value) -> Result<Value, String> {
     let script = limo_cad_script::Script::parse(&loaded.expanded)?;
     interface::validate_script(&script)?;
     let mut result = script.metadata();
-    let (chapters, dimensions) = limo_cad_script::authored_navigation(
+    result["authored_chapters"] = limo_cad_script::authored_chapters(
         &loaded.authored,
         result["step_count"].as_u64().unwrap_or(0) as usize,
-        Some(result["check_count"].as_u64().unwrap_or(0) as usize),
     )?;
-    result["authored_chapters"] = chapters;
-    result["authored_dimensions"] = dimensions;
     result["source"] = Value::String(loaded.expanded);
     result["authored_source"] = Value::String(loaded.authored);
     if let Some(path) = arguments.get("path") {
@@ -2355,12 +2352,6 @@ fn tool_catalog_entry(tool: &ToolSpec) -> Value {
     })
 }
 
-/// Catalog index for the desktop's read-only coaching context. Tool handlers
-/// stay behind the native interface and are never dispatched by this index.
-pub fn coaching_tool_index() -> impl Iterator<Item = (&'static str, &'static str)> {
-    tool_specs().iter().map(|tool| (tool.name, tool.title))
-}
-
 fn full_tool_catalog() -> Value {
     Value::Array(tool_specs().iter().map(tool_catalog_entry).collect())
 }
@@ -4448,8 +4439,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
             object_schema(
                 json!({
                     "feature_id": {"type": "integer", "minimum": 1},
-                    "hole": hole,
-                    "keep_saved_plane": {"type":"boolean","default":false,"description":"Keep the original start and local axes on the same support. Otherwise use the current planar face."}
+                    "hole": hole
                 }),
                 &["feature_id", "hole"],
             ),
@@ -5329,7 +5319,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
                 "from":{"type":"string","enum":["auto","last_script","session_trace"],"description":"export_script source: last_script (authored, stale:true if tools ran after it), session_trace (lossy_session_trace), or auto (authored while no modeling tool has run since that script, live desktop edits included; otherwise the session trace)."},
                 "overwrite":{"type":"boolean","description":"Explicitly allow replacement of an existing destination file."},"discard_changes":{"type":"boolean"},
                 "target":{"type":"string","description":"Fresh inspect control ID, or active_sketch for view"},"value":{"type":"string"},
-                "key":{"type":"string","enum":["Enter","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End","PageUp","PageDown","Delete","Backspace"]},
+                "key":{"type":"string","enum":["Enter","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End","Delete","Backspace"]},
                 "mode":{"type":"string","enum":["foreground","background","inspect","close","fast","present"]},
                 "pace_ms":{"type":"integer","minimum":0,"maximum":2000}
             }), &[])),
