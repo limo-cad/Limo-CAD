@@ -14,8 +14,9 @@ use std::{
 };
 
 mod lifecycle_evidence;
+mod skill;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Options {
     server: String,
     arguments: Vec<String>,
@@ -234,6 +235,7 @@ fn verify(options: &Options) -> Result<Value> {
             "Retired interface alias is advertised: {legacy}"
         );
     }
+    let agent_skill = skill::verify(options, &sessions, &mut client, &initialization)?;
     let catalog = client.call("cad_interface", json!({"action":"catalog"}))?;
     ensure!(
         catalog["groups"]
@@ -303,7 +305,7 @@ fn verify(options: &Options) -> Result<Value> {
     client.finish(Duration::from_secs(10))?;
     sessions.ensure_empty()?;
     Ok(
-        json!({"passed":true,"initialization":initialization,"recipe":"fillet-basics",
+        json!({"passed":true,"initialization":initialization,"agent_skill":agent_skill,"recipe":"fillet-basics",
         "steps_completed":built["steps_completed"],"checks_completed":built["checks_completed"],
         "fully_constrained_sketches":1,"solid_bodies":1,"export_3mf_bytes":bytes,
         "clean_eof_exit":true,"no_desktop_session":true}),

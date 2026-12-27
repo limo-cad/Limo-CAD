@@ -4,7 +4,8 @@ use std::{ffi::OsString, path::PathBuf};
 pub const USAGE: &str = "Usage: Limo CAD [--headless | PROJECT.limo | limo-cad://recipe/ID]\n\
     With no arguments, open the desktop with local stdio MCP available.\n\
     --headless runs the same MCP interface without a window.\n\
-    A recipe URL opens editable source for review; it does not run it.";
+    A recipe URL opens editable source for review; it does not run it.\n\
+    --agent-skill list | show | (preview|install|remove) (codex|cursor|claude|vscode|opencode)";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Startup {
@@ -12,6 +13,7 @@ pub enum Startup {
     Recipe(&'static str),
     Project(PathBuf),
     Headless,
+    AgentSkill(crate::agent_skill::Command),
     Help,
 }
 
@@ -20,6 +22,11 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Startup, S
     let Some(first) = arguments.next() else {
         return Ok(Startup::Desktop);
     };
+    if first == "--agent-skill" {
+        return crate::agent_skill::Command::parse(arguments)
+            .map(Startup::AgentSkill)
+            .ok_or_else(|| USAGE.to_owned());
+    }
     if arguments.next().is_some() {
         return Err(format!("Expected at most one argument.\n{USAGE}"));
     }
@@ -54,7 +61,26 @@ mod tests {
     }
 
     #[test]
-    fn only_headless_suppresses_the_desktop() {
+    fn skill_setup_is_explicit_and_exclusive() {
+        for args_list in [
+            &["--agent-skill", "list"][..],
+            &["--agent-skill", "install", "cursor"],
+        ] {
+            assert!(matches!(args(args_list), Ok(Startup::AgentSkill(_))));
+        }
+        for bad in [
+            &["--agent-skill"][..],
+            &["--agent-skill", "list", "cursor"],
+            &["--agent-skill", "install", "../"],
+            &["--agent-skill", "remove"],
+            &["--agent-skill", "install", "codex", "--headless"],
+        ] {
+            assert!(args(bad).is_err());
+        }
+    }
+
+    #[test]
+    fn window_and_stdio_options_are_exclusive() {
         assert_eq!(args(&[]), Ok(Startup::Desktop));
         assert_eq!(args(&["--headless"]), Ok(Startup::Headless));
         assert_eq!(args(&["--help"]), Ok(Startup::Help));

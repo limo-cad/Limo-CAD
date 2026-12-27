@@ -64,7 +64,7 @@ use disclosure::{
 };
 
 const LATEST_PROTOCOL: &str = "2025-06-18";
-pub use limo_cad_help::lessons;
+pub use limo_cad_help::{lessons, skill};
 
 /// The same recipe catalog powers native discovery and MCP.
 pub fn script_examples() -> Value {

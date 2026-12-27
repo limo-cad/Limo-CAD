@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub mod lessons;
+pub mod skill;
 
 /// Default search hit count.
 pub const SEARCH_DEFAULT_LIMIT: usize = 5;

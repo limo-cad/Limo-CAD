@@ -124,6 +124,54 @@ Once that window is ready, ordinary tools target its visible document. They do
 not silently create a separate headless model. `cad_attach` can explicitly select
 another document; after `cad_detach`, the agent must select a target again.
 
+### Optional Limo CAD skill
+
+The application carries a skill for agents that can read `SKILL.md`. It uses
+the same workflow as the built-in Help. Installing it is a separate choice
+from granting MCP access. Normal startup and application updates leave your
+client profiles alone.
+
+In PowerShell, run these commands from the extracted folder. The pipes let
+PowerShell wait for the Windows application and display its output.
+
+```powershell
+.\Limo-CAD.exe --agent-skill list | ConvertFrom-Json
+.\Limo-CAD.exe --agent-skill show | Out-String
+.\Limo-CAD.exe --agent-skill preview codex | ConvertFrom-Json
+```
+
+On Linux or macOS, run the [installed executable](#choose-the-executable-and-try-it)
+with the same arguments, for example `limo-cad --agent-skill preview codex`.
+These three commands are read-only. Check the content and destination before
+choosing a client. A detected profile means its usual directory exists.
+Custom paths, remote profiles and client versions are not detected.
+
+| Client argument | Default per-user destination |
+| --- | --- |
+| `codex` | `~/.agents/skills/limo-cad` |
+| `claude` | `~/.claude/skills/limo-cad` |
+| `cursor` | `~/.cursor/skills/limo-cad` |
+| `vscode` | `~/.copilot/skills/limo-cad` |
+| `opencode` | `~/.config/opencode/skills/limo-cad` |
+
+The client argument selects a directory. Other clients can discover the same
+copy. For example, [OpenCode](https://opencode.ai/docs/skills/) also reads
+the two locations marked `shared` for Codex and Claude. Prefer one copy if
+your clients share a location. Removal affects everyone using that copy.
+
+To opt in, replace `preview codex` with `install codex` or your chosen client.
+Reload the client, check that it lists `limo-cad`, and ask it how to check a
+circle's center and radius. With MCP connected, ask for the Help article
+`concepts.agent-mcp-workflow` and compare the worked example.
+
+After an app upgrade, preview and run `install` again to refresh your copy.
+Use `remove codex` to remove the managed copy before retiring the application.
+Setup checks the build and SHA-256 receipt in `.limo-cad.json`. It refuses
+foreign directories, local edits, extra files and links under the home
+directory. Preserve any custom copy separately before retrying. If setup
+was interrupted, inspect the reported `.limo-cad-update` directory for a
+previous copy before moving it aside.
+
 ### Cursor
 
 Edit your user MCP configuration: `%USERPROFILE%/.cursor/mcp.json` on Windows,

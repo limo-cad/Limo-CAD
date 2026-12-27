@@ -45,8 +45,10 @@ through the same Help interface.
 
 For help inside a connected client, call `cad_help` with
 `{"action":"get","id":"concepts.agent-mcp-workflow"}`. For clients that read
-standalone skills, export the [same workflow](../../knowledge/concepts/agent-mcp-workflow.md)
-from a source checkout. Choose an existing output directory outside the repository.
+standalone skills, [preview or install the bundled skill](../INSTALL.md#optional-limo-cad-skill)
+directly from the application. For a portable review copy of the
+[same workflow](../../knowledge/concepts/agent-mcp-workflow.md) from a source
+checkout, choose an existing output directory outside the repository.
 
 ```sh
 cargo run --locked -p limo-cad-help -- export-skill ../review

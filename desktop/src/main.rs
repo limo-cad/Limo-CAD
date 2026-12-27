@@ -2,6 +2,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_skill;
 mod startup;
 
 fn main() -> std::process::ExitCode {
@@ -16,6 +17,18 @@ fn main() -> std::process::ExitCode {
     if startup == Startup::Help {
         println!("{}", startup::USAGE);
         return std::process::ExitCode::SUCCESS;
+    }
+    if let Startup::AgentSkill(command) = startup {
+        return match command.run() {
+            Ok(output) => {
+                print!("{output}");
+                std::process::ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("Limo CAD skill: {error}");
+                std::process::ExitCode::FAILURE
+            }
+        };
     }
 
     if let Startup::Recipe(recipe) = startup {

@@ -1,31 +1,8 @@
 //! Offline Help checks, lookup and portable workflow export.
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use limo_cad_help::skill::export as export_skill;
+use std::env;
+use std::path::Path;
 use std::process::ExitCode;
-use std::{env, fs};
-
-const WORKFLOW: &str = "concepts.agent-mcp-workflow";
-
-fn export_skill(parent: &Path) -> Result<PathBuf, String> {
-    let page = limo_cad_help::HelpStore::bundled().get(WORKFLOW)?;
-    if page.truncated || page.description.is_empty() || page.body.is_empty() {
-        return Err("The bundled MCP workflow is incomplete".into());
-    }
-    // JSON string quoting is also valid for a YAML double-quoted scalar.
-    let description = serde_json::to_string(&page.description).map_err(|e| e.to_string())?;
-    let contents = format!(
-        "---\nname: limo-cad\ndescription: {description}\n---\n\n{}\n",
-        page.body
-    );
-    let directory = parent.join("limo-cad");
-    fs::create_dir(&directory)
-        .map_err(|e| format!("Cannot create {}: {e}", directory.display()))?;
-    let path = directory.join("SKILL.md");
-    fs::File::create_new(&path)
-        .and_then(|mut file| file.write_all(contents.as_bytes()))
-        .map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
-    Ok(path)
-}
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
@@ -100,6 +77,8 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use limo_cad_help::skill::WORKFLOW;
+    use std::fs;
 
     #[test]
     fn export_preserves_the_complete_help_page_and_refuses_existing_packages() {
