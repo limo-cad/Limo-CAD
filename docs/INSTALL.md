@@ -185,9 +185,13 @@ CAD normally, then ask your agent:
 
 The expected reference and save/reopen steps are in
 [Make your first part](#make-your-first-part). Discover and
-attach to the intended live design; an unattached MCP server owns a separate
-headless document. Keep the application and any separate worker on the same release
-when updating.
+attach to the intended live design. A fresh `--headless` worker starts with a
+separate document. Keep the application and any separate worker on the same
+release when updating.
+
+For the modeling workflow, ask the client to read `concepts.agent-mcp-workflow`
+with `cad_help`. From a source checkout you can also
+[export that article as a standalone skill](agentic/HUMAN_HELP.md#export-the-limo-cad-usage-skill).
 
 The server runs locally and needs no cloud account. Your agent/model provider
 has its own setup and data-handling choices.

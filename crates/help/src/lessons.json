@@ -579,7 +579,7 @@
     "sketch_rectangle.summary": "Compare corner and center placement of two 16 × 8 mm layout rectangles.",
     "sketch_rectangle.example": "Compare corner and center placement of two 16 × 8 mm layout rectangles.",
     "sketch_rectangle.instructions": [
-      "Use 2-Point Rectangle in the bracket's open layout area.",
+      "Choose 2-Point Rectangle in the open area. Check the first corner before entering the size. Grid snap can move it.",
       "Click (12,12), then point toward (28,20). Enter width 16 and height 8.",
       "The lower rectangle is complete. Switch to Center Rectangle; click center (20,30), then aim toward (28,34).",
       "Enter full width 16 and full height 8 and commit. Both rectangles are 16 × 8 mm; the second is centered."
@@ -600,7 +600,7 @@
     "sketch_circle.summary": "Draw two Ø4 mounting profiles using center and diameter-endpoint modes.",
     "sketch_circle.example": "Draw two Ø4 mounting profiles using center and diameter-endpoint modes.",
     "sketch_circle.instructions": [
-      "Choose Center Diameter Circle on the upright wall.",
+      "Choose Center Diameter Circle on the upright wall. Check where the center snaps. Entering a diameter sets the size alone.",
       "Click (4,14), aim toward (6,14), type diameter 4 and confirm.",
       "For 2-Point Circle, click (2,28), then aim at (6,28); these picks span the diameter.",
       "Confirm diameter 4. Both circles have radius 2 mm, with centers at (4,14) and (4,28)."
@@ -1912,7 +1912,7 @@
     "sketch_rectangle.summary": "比较两个 16 × 8 mm 布局矩形的角点与中心定位方式。",
     "sketch_rectangle.example": "比较两个 16 × 8 mm 布局矩形的角点与中心定位方式。",
     "sketch_rectangle.instructions": [
-      "在支架开阔的布局区域使用两点矩形。",
+      "在支架的空白区域选择两点矩形。网格捕捉可能会移动第一个角点，输入尺寸前先核对位置。",
       "点击 (12,12)，再指向 (28,20)。输入宽 16、高 8。",
       "下方矩形已完成。切换为中心矩形；点击中心 (20,30)，再指向 (28,34)。",
       "输入完整宽度 16 和完整高度 8 后提交。两个矩形均为 16 × 8 mm，第二个以中心定位。"
@@ -1933,7 +1933,7 @@
     "sketch_circle.summary": "用圆心模式和直径端点模式绘制两个 Ø4 安装轮廓。",
     "sketch_circle.example": "用圆心模式和直径端点模式绘制两个 Ø4 安装轮廓。",
     "sketch_circle.instructions": [
-      "在竖壁上选择中心直径圆。",
+      "在竖壁上选择中心直径圆。检查圆心捕捉到的位置。输入直径只能确定大小。",
       "点击 (4,14)，指向 (6,14)，输入直径 4 并确认。",
       "选择两点圆，点击 (2,28)，再指向 (6,28)；这两点确定直径。",
       "确认直径 4。两个圆的半径均为 2 mm，圆心分别为 (4,14) 和 (4,28)。"
@@ -3245,7 +3245,7 @@
     "sketch_rectangle.summary": "Compara la colocación por esquina y por centro de dos rectángulos de 16 × 8 mm.",
     "sketch_rectangle.example": "Compara la colocación por esquina y por centro de dos rectángulos de 16 × 8 mm.",
     "sketch_rectangle.instructions": [
-      "Usa Rectángulo de 2 puntos en la zona libre del soporte.",
+      "Elige Rectángulo de 2 puntos en la zona libre. Comprueba la primera esquina antes de introducir las medidas. El ajuste a la cuadrícula puede desplazarla.",
       "Haz clic en (12,12) y apunta hacia (28,20). Introduce ancho 16 y alto 8.",
       "El rectángulo inferior está terminado. Cambia a Rectángulo por centro; marca (20,30) y apunta hacia (28,34).",
       "Introduce ancho total 16 y alto total 8 y confirma. Ambos miden 16 × 8 mm; el segundo está centrado."
@@ -3266,7 +3266,7 @@
     "sketch_circle.summary": "Dibuja dos perfiles de montaje Ø4 mediante centro y extremos del diámetro.",
     "sketch_circle.example": "Dibuja dos perfiles de montaje Ø4 mediante centro y extremos del diámetro.",
     "sketch_circle.instructions": [
-      "Elige Círculo por centro y diámetro en la pared vertical.",
+      "Elige Círculo por centro y diámetro en la pared vertical. Comprueba dónde se ajusta el centro. El diámetro solo fija el tamaño.",
       "Haz clic en (4,14), apunta a (6,14), introduce diámetro 4 y confirma.",
       "En Círculo de 2 puntos, marca (2,28) y apunta a (6,28); esas posiciones abarcan el diámetro.",
       "Confirma diámetro 4. Ambos tienen radio 2 mm y centros en (4,14) y (4,28)."
@@ -4578,7 +4578,7 @@
     "sketch_rectangle.summary": "Vergleiche Eckpunkt- und Mittelpunktplatzierung zweier Rechtecke mit 16 × 8 mm.",
     "sketch_rectangle.example": "Vergleiche Eckpunkt- und Mittelpunktplatzierung zweier Rechtecke mit 16 × 8 mm.",
     "sketch_rectangle.instructions": [
-      "Verwende 2-Punkt-Rechteck im freien Zeichenbereich des Halters.",
+      "Wähle 2-Punkt-Rechteck im freien Zeichenbereich. Prüfe vor der Maßeingabe die erste Ecke. Der Rasterfang kann sie verschieben.",
       "Klicke auf (12,12) und zeige auf (28,20). Gib Breite 16 und Höhe 8 ein.",
       "Das untere Rechteck ist fertig. Wechsle zu Mittelpunkt-Rechteck; klicke auf (20,30), dann Richtung (28,34).",
       "Gib die volle Breite 16 und Höhe 8 ein und bestätige. Beide Rechtecke sind 16 × 8 mm groß."
@@ -4599,7 +4599,7 @@
     "sketch_circle.summary": "Zeichne zwei Montageprofile Ø4 über Mittelpunkt und Durchmesserendpunkte.",
     "sketch_circle.example": "Zeichne zwei Montageprofile Ø4 über Mittelpunkt und Durchmesserendpunkte.",
     "sketch_circle.instructions": [
-      "Wähle Mittelpunkt-Durchmesser-Kreis auf der senkrechten Wand.",
+      "Wähle Mittelpunkt-Durchmesser-Kreis auf der senkrechten Wand. Prüfe, wo der Mittelpunkt einrastet. Der Durchmesser legt nur die Größe fest.",
       "Klicke auf (4,14), zeige auf (6,14), gib Durchmesser 4 ein und bestätige.",
       "Wähle 2-Punkt-Kreis, klicke auf (2,28) und zeige auf (6,28); beide Punkte begrenzen den Durchmesser.",
       "Bestätige Durchmesser 4. Beide Radien sind 2 mm; die Mittelpunkte liegen bei (4,14) und (4,28)."
