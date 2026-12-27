@@ -4,8 +4,6 @@
 //! triangle soups + [`BodyAppearance`] into file bytes so UI and MCP share one
 //! writer ([`ExportFacade`]).
 
-mod annular_face;
-pub use annular_face::exported_annular_wall;
 pub mod bambu_project;
 mod facade;
 #[cfg(not(target_arch = "wasm32"))]
@@ -51,7 +49,7 @@ pub use pip_demo::{
 };
 pub use slicer::SlicerTarget;
 pub use stl::write_stl;
-pub use threemf::{portable_material_name, write_3mf};
+pub use threemf::write_3mf;
 
 pub const DEFAULT_LINEAR_DEFLECTION: f64 = 0.15;
 pub const DEFAULT_ANGULAR_DEFLECTION: f64 = 0.35;

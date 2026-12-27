@@ -905,6 +905,12 @@ fn update_inner(
                     },
                     |world, services, result| {
                         let result = result?;
+                        if result.value["reason"] == "operation_rejected" {
+                            return Err(result.value["error"]
+                                .as_str()
+                                .unwrap_or("The queued operation was rejected")
+                                .into());
+                        }
                         if result.value["applied"] == true {
                             presentation::applied(world, &result.context, &result.value);
                             if result.value["model_changed"] == false {
