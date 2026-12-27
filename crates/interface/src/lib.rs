@@ -130,8 +130,6 @@ pub enum Key {
     ArrowRight,
     Home,
     End,
-    PageUp,
-    PageDown,
     Delete,
     Backspace,
 }
@@ -167,8 +165,6 @@ impl From<Key> for KeyChord {
             Key::ArrowRight => "ArrowRight",
             Key::Home => "Home",
             Key::End => "End",
-            Key::PageUp => "PageUp",
-            Key::PageDown => "PageDown",
             Key::Delete => "Delete",
             Key::Backspace => "Backspace",
         })
