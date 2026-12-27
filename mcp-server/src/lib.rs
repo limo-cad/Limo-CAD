@@ -43,7 +43,7 @@ mod summary;
 
 pub use control_admission::{NativeControlAdmission, NATIVE_CONTROL_ADMISSION_MAX_BYTES};
 pub use interface::read_authored_script;
-pub use limo_cad_script::{authored_syntax_error, MAX_SCRIPT_BYTES};
+pub use limo_cad_script::MAX_SCRIPT_BYTES;
 pub use preview::{
     prepare_project_preview_source, run_prepared_project_preview, PreparedProjectPreview,
     ProjectPreviewCoverage, ProjectPreviewFrame, ProjectPreviewResult, ProjectPreviewStage,
@@ -92,13 +92,10 @@ pub fn inspect_script(arguments: Value) -> Result<Value, String> {
     let script = limo_cad_script::Script::parse(&loaded.expanded)?;
     interface::validate_script(&script)?;
     let mut result = script.metadata();
-    let (chapters, dimensions) = limo_cad_script::authored_navigation(
+    result["authored_chapters"] = limo_cad_script::authored_chapters(
         &loaded.authored,
         result["step_count"].as_u64().unwrap_or(0) as usize,
-        Some(result["check_count"].as_u64().unwrap_or(0) as usize),
     )?;
-    result["authored_chapters"] = chapters;
-    result["authored_dimensions"] = dimensions;
     result["source"] = Value::String(loaded.expanded);
     result["authored_source"] = Value::String(loaded.authored);
     if let Some(path) = arguments.get("path") {
@@ -2355,12 +2352,6 @@ fn tool_catalog_entry(tool: &ToolSpec) -> Value {
     })
 }
 
-/// Catalog index for the desktop's read-only coaching context. Tool handlers
-/// stay behind the native interface and are never dispatched by this index.
-pub fn coaching_tool_index() -> impl Iterator<Item = (&'static str, &'static str)> {
-    tool_specs().iter().map(|tool| (tool.name, tool.title))
-}
-
 fn full_tool_catalog() -> Value {
     Value::Array(tool_specs().iter().map(tool_catalog_entry).collect())
 }
@@ -2458,10 +2449,6 @@ fn named_view_schema() -> Value {
             "visible_body_ids": {"type":"array","items":{"type":"integer","minimum":1}},
             "print_layout": {"type":"boolean","default":false},
             "print_bed": print_bed_schema(),
-            "copy_selections": {"type":"array","description":"Restrict a visible body to these specific assembly occurrences. Omit a body here to request all of its visible copies.","items":object_schema(json!({
-                "body_id":{"type":"integer","minimum":1},
-                "occurrence_ids":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"integer","minimum":1}}
-            }), &["body_id", "occurrence_ids"])},
             "occurrence_offsets": {"type":"array","items":occurrence_offset_schema()},
             "part_offsets": {"type":"array","items":object_schema(json!({
                 "body_id":{"type":"integer","minimum":1},"translation":vector
@@ -3747,7 +3734,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_projections",
             "Inspect sketch projections",
-            "Inspect the active sketch’s projection links, source sketch names and errors. Each link reports its constraint count and first direct use, including sketch XY in mm for a dependent point. A link without constraints can still close a profile.",
+            "List persistent projection identities and missing-source errors in the active sketch.",
             "sketch_projections",
             Payload::Empty,
             empty_schema(),
@@ -4065,7 +4052,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "named_views",
             "Read named view configurations",
-            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, optional copy selections and display offsets. Geometry is unchanged.",
+            "Return saved review views and the view recalled in this session, if any. Each view stores a name, camera, visible body ids, and optional display offsets. Geometry is unchanged.",
             "named_views",
             Payload::Empty,
             empty_schema(),
@@ -4089,7 +4076,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "upsert_named_view",
             "Save or update one named view",
-            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. For a partial order, copy_selections restricts a visible body to listed occurrence_ids. Occurrence offsets change placement only. Metadata edits clear the active view.",
+            "Save one presentation or print view without replacing other views. In the live Bevy app, use the Named Views controls or cad_interface inspect view_state to capture the current camera, visible body IDs and display offsets. Supply explicit camera coordinates and visible body IDs in headless mode. Occurrence offsets retain intentional repeats and do not edit mechanical geometry; metadata edits clear the active view.",
             "upsert_named_view",
             Payload::Object,
             named_view_schema(),
@@ -4448,8 +4435,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
             object_schema(
                 json!({
                     "feature_id": {"type": "integer", "minimum": 1},
-                    "hole": hole,
-                    "keep_saved_plane": {"type":"boolean","default":false,"description":"Keep the original start and local axes on the same support. Otherwise use the current planar face."}
+                    "hole": hole
                 }),
                 &["feature_id", "hole"],
             ),
@@ -4794,7 +4780,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "assembly_remove_occurrence",
             "Remove component instance",
-            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets or copy choices, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
+            "Remove one unreferenced leaf occurrence while retaining its reusable definition and source geometry. Release grounding first; children, joints, contact sets, saved-view offsets, drawing references and print bindings must be changed explicitly. The last instance of a definition must be retained or hidden.",
             "assembly_remove_occurrence",
             Payload::Object,
             object_schema(
@@ -4964,7 +4950,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "solid_export_stl",
             "Export STL",
-            "Export active bodies as base64 STL in millimetres. Binary when every vertex is exact in f32, otherwise ASCII to retain precision. Appearance is omitted.",
+            "Tessellate active bodies and return binary STL (millimetres) as base64. Appearance is not included.",
             "solid_export_stl",
             Payload::Object,
             object_schema(
@@ -5329,7 +5315,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
                 "from":{"type":"string","enum":["auto","last_script","session_trace"],"description":"export_script source: last_script (authored, stale:true if tools ran after it), session_trace (lossy_session_trace), or auto (authored while no modeling tool has run since that script, live desktop edits included; otherwise the session trace)."},
                 "overwrite":{"type":"boolean","description":"Explicitly allow replacement of an existing destination file."},"discard_changes":{"type":"boolean"},
                 "target":{"type":"string","description":"Fresh inspect control ID, or active_sketch for view"},"value":{"type":"string"},
-                "key":{"type":"string","enum":["Enter","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End","PageUp","PageDown","Delete","Backspace"]},
+                "key":{"type":"string","enum":["Enter","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End","Delete","Backspace"]},
                 "mode":{"type":"string","enum":["foreground","background","inspect","close","fast","present"]},
                 "pace_ms":{"type":"integer","minimum":0,"maximum":2000}
             }), &[])),

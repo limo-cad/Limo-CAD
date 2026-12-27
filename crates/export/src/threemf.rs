@@ -356,8 +356,7 @@ pub(crate) fn build_3mf_model_xml(
 }
 
 /// Core 3MF base-material name: chemistry and color, not a printer preset.
-/// Unescaped base material label written alongside the swatch in a 3MF model.
-pub fn portable_material_name(appearance: &BodyAppearance) -> String {
+fn portable_material_name(appearance: &BodyAppearance) -> String {
     let kind = appearance.filament_type.trim();
     let kind = if kind.is_empty() { "Material" } else { kind };
     let color = appearance.color_name.trim();

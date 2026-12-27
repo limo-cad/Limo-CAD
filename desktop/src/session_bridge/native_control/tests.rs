@@ -198,6 +198,45 @@ fn native_admission_refuses_unadmitted_expired_foreign_and_competing_requests() 
 }
 
 #[test]
+fn failed_worker_preserves_only_the_current_admissions_reason() {
+    super::super::tests::with_isolated_session_test(|| {
+        let f = Fixture::new();
+        for (id, stale) in [("290-1", false), ("290-2", true)] {
+            let ticket = f.admit(id);
+            validate_start(&f.state, &f.engine, &ticket).unwrap();
+            if stale {
+                let mut publishers = f.state.publishers.lock().unwrap();
+                publishers
+                    .get_mut("main")
+                    .unwrap()
+                    .by_project
+                    .get_mut(&f.owner.document_id)
+                    .unwrap()
+                    .engine_revision += 1;
+            }
+            let reason = "cannot move Hole1 before its dependency Extrude1";
+            let mut response = f.response(id);
+            response["ui"] = json!({"unchecked":true});
+            response["status"] = json!("failed");
+            response["error"] = json!(reason);
+            complete(&f.state, &f.engine, &ticket, None, &mut response).unwrap();
+            let result = f.read_result(id);
+            assert_eq!(result["status"], "failed");
+            assert_eq!(result["operation_status"], "failed");
+            assert_eq!(result["presented"], false);
+            assert!(result.get("ui").is_none() && result["value"].is_null());
+            if stale {
+                assert_eq!(result["render_status"], "owner_changed");
+                assert_ne!(result["error"], reason);
+            } else {
+                assert_eq!(result["render_status"], "unavailable");
+                assert_eq!(result["error"], reason);
+            }
+        }
+    });
+}
+
+#[test]
 fn native_completion_original_ticket_survives_replacement_and_strips_stale_presentation() {
     super::super::tests::with_isolated_session_test(|| {
         let f = Fixture::new();

@@ -162,9 +162,7 @@ fn tokenize(input: &str) -> Result<Vec<Tok>, ExprError> {
                     }
                 }
                 if !seen_digit {
-                    return Err(ExprError::UnexpectedToken(
-                        "Type a digit beside the decimal point.".into(),
-                    ));
+                    return Err(ExprError::UnexpectedToken(format!("'{c}'")));
                 }
                 let value: f64 = text
                     .parse()
@@ -199,16 +197,7 @@ fn tokenize(input: &str) -> Result<Vec<Tok>, ExprError> {
                 toks.push(Tok::Comma);
                 chars.next();
             }
-            other => {
-                let hint = match other {
-                    '×' => "Type * to multiply.".into(),
-                    '÷' => "Type / to divide.".into(),
-                    '−' | '–' | '—' => "Use the minus key (-).".into(),
-                    '=' => "Use = only at the start.".into(),
-                    c => format!("Remove the unsupported character '{c}'."),
-                };
-                return Err(ExprError::UnexpectedToken(hint));
-            }
+            other => return Err(ExprError::UnexpectedToken(format!("'{other}'"))),
         }
     }
     toks.push(Tok::End);
@@ -231,26 +220,17 @@ impl Parser {
         tok
     }
 
-    fn close_group(&mut self) -> Result<(), ExprError> {
-        match self.peek() {
-            Tok::RParen => {
-                self.next();
-                Ok(())
-            }
-            Tok::End => Err(ExprError::UnexpectedToken("Add a closing ) here.".into())),
-            _ => Err(self.after_value()),
+    fn expect(&mut self, want: &Tok) -> Result<(), ExprError> {
+        if self.peek() == want {
+            self.next();
+            Ok(())
+        } else {
+            Err(ExprError::UnexpectedToken(format!(
+                "expected {:?}, found {:?}",
+                want,
+                self.peek()
+            )))
         }
-    }
-
-    fn after_value(&self) -> ExprError {
-        let hint = match self.peek() {
-            Tok::RParen => "Check for an extra ).",
-            Tok::Comma => "Use a comma between function inputs only.",
-            Tok::LParen => "To multiply, put * before (.",
-            Tok::Ident(_) | Tok::Num(_) => "Put an operator between values.",
-            _ => "Check the end of the calculation.",
-        };
-        ExprError::UnexpectedToken(hint.into())
     }
 
     fn parse_expr(&mut self) -> Result<Ast, ExprError> {
@@ -338,7 +318,7 @@ impl Parser {
                             }
                         }
                     }
-                    self.close_group()?;
+                    self.expect(&Tok::RParen)?;
                     if args.len() != func.arity() {
                         return Err(ExprError::UnexpectedToken(format!(
                             "'{name}' takes {} argument(s)",
@@ -352,28 +332,10 @@ impl Parser {
             }
             Tok::LParen => {
                 let inner = self.parse_expr()?;
-                self.close_group()?;
+                self.expect(&Tok::RParen)?;
                 Ok(inner)
             }
-            Tok::End => {
-                // next() consumed End. Name the unfinished operation so the
-                // editor can help without treating a partial value as a result.
-                let hint = match self.toks[..self.pos - 1].last() {
-                    Some(Tok::Op(op)) => format!("Add a value after {op} or remove it."),
-                    Some(Tok::Comma) => "Add the next input after the comma.".into(),
-                    _ => "Enter a value after (.".into(),
-                };
-                Err(ExprError::UnexpectedToken(hint))
-            }
-            Tok::Op(op) => Err(ExprError::UnexpectedToken(format!(
-                "A value is missing before {op}."
-            ))),
-            Tok::Comma => Err(ExprError::UnexpectedToken(
-                "Enter a value before the comma.".into(),
-            )),
-            Tok::RParen => Err(ExprError::UnexpectedToken(
-                "Check for a missing value before ).".into(),
-            )),
+            other => Err(ExprError::UnexpectedToken(format!("{other:?}"))),
         }
     }
 }
@@ -386,9 +348,7 @@ pub fn parse(input: &str) -> Result<Ast, ExprError> {
         .unwrap_or(input.trim())
         .trim();
     if trimmed.is_empty() {
-        return Err(ExprError::UnexpectedToken(
-            "Enter a number or a formula.".to_string(),
-        ));
+        return Err(ExprError::UnexpectedToken("empty expression".to_string()));
     }
     let mut parser = Parser {
         toks: tokenize(trimmed)?,
@@ -396,7 +356,10 @@ pub fn parse(input: &str) -> Result<Ast, ExprError> {
     };
     let ast = parser.parse_expr()?;
     if *parser.peek() != Tok::End {
-        return Err(parser.after_value());
+        return Err(ExprError::UnexpectedToken(format!(
+            "trailing input {:?}",
+            parser.peek()
+        )));
     }
     Ok(ast)
 }
