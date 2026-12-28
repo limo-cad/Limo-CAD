@@ -77,6 +77,13 @@ The server is stateful. A normal sequence is:
    `solid_sweep`, `solid_loft`, or `solid_rib`
 6. `solid_scene` and `cad_document`
 
+When editing an existing sketch, `sketch_finish` also rebuilds active solids.
+If it returns nonempty `rebuild_errors` or a `model_error` message, the sketch
+edit has already been applied. Scripts stop at that step even with final checks
+disabled. Direct callers should stop too. Do not resend Finish.
+See [repair a failed rebuild](../knowledge/concepts/component-edit-recovery.md)
+or request `concepts.component-edit-recovery` from `cad_help`.
+
 `sketch_begin` accepts a required `plane` object. For a stable planar face,
 the optional `face_origin` value can be `face_center` or
 `global_origin_projection`; omitting it preserves the support face's kernel

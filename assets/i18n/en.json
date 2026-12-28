@@ -984,6 +984,9 @@
   "sketch": {
     "pickPlanePrompt": "Select a plane or planar face (Esc to cancel)",
     "chooseSupport": "Pick a plane or a flat face",
+    "dimensionValue": "Dimension value",
+    "rebuildFailed": "Sketch edit kept. Rebuild failed. Check Design History.",
+    "dimensionPending": "Press Enter to apply the dimension or Esc to cancel it before finishing.",
     "planeXyView": "XY · Top",
     "planeXzView": "XZ · Front",
     "planeYzView": "YZ · Side",

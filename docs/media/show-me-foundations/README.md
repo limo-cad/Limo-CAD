@@ -98,8 +98,7 @@ at this [immutable historical snapshot](https://github.com/limo-cad/Limo-CAD/tre
 Current published media stays within the 8 MiB budget. The application code,
 native tests, recipes and CBOR payloads are unchanged by this evidence refresh.
 
-To reproduce with the matching OCCT SDK and registered Cargo lane, choose fresh
-evidence directories and run:
+Configure the matching OCCT SDK and choose a fresh evidence directory for each test.
 
 ```powershell
 $env:LIMO_CAD_SHOW_ME_PROOF_DIR = '<fresh directory>'

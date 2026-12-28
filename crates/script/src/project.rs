@@ -1,7 +1,7 @@
 //! Explicit project-backed replay. Baseline data and document ownership remain
 //! with the host; this module orders preflight, baseline commit and normal steps.
 use crate::evaluation::ExecutionHost;
-use crate::{run_steps, EvaluationLimits, RunOptions, RunProgress, Script};
+use crate::{execute_steps, EvaluationLimits, RunOptions, RunProgress, RunStop, Script};
 use serde_json::Value;
 
 pub trait ProjectReplayHost {
@@ -47,7 +47,18 @@ impl ProjectScript {
         host: &mut impl ProjectReplayHost,
         options: RunOptions,
     ) -> Result<Value, String> {
-        self.run_inner(host, options, None)
+        self.run_observed(host, options, &mut None)
+    }
+    /// Report the same step or check as ordinary playback. A failure before
+    /// the baseline commits has no step and must not reuse a prior stop.
+    pub fn run_observed(
+        &self,
+        host: &mut impl ProjectReplayHost,
+        options: RunOptions,
+        stopped: &mut Option<RunStop>,
+    ) -> Result<Value, String> {
+        *stopped = None;
+        self.run_inner(host, options, None, stopped)
     }
     /// Opt into cumulative allocation/work bounds in the existing interpreter.
     /// Calls `host.checkpoint()` during steps, reference copying, predicates and
@@ -59,13 +70,14 @@ impl ProjectScript {
         options: RunOptions,
         limits: EvaluationLimits,
     ) -> Result<Value, String> {
-        self.run_inner(host, options, Some(limits))
+        self.run_inner(host, options, Some(limits), &mut None)
     }
     fn run_inner(
         &self,
         host: &mut impl ProjectReplayHost,
         options: RunOptions,
         limits: Option<EvaluationLimits>,
+        stopped: &mut Option<RunStop>,
     ) -> Result<Value, String> {
         if let Some(limits) = limits {
             host.checkpoint()?;
@@ -90,7 +102,13 @@ impl ProjectScript {
             host.checkpoint()?;
         }
         host.load_project_baseline()?;
-        let mut report = run_steps(&self.script, &mut ReplayExecution(host), options, limits)?;
+        let mut report = execute_steps(
+            &self.script,
+            &mut ReplayExecution(host),
+            options,
+            limits,
+            stopped,
+        )?;
         if limits.is_some() {
             host.checkpoint()?;
         }
@@ -190,16 +208,35 @@ mod tests {
     #[test]
     fn catalog_baseline_or_step_failure_stops_at_its_boundary() {
         let script = ProjectScript::parse(&source()).unwrap();
-        for case in 0..3 {
+        let mut stop = None;
+        for case in [2, 1, 0] {
             let mut host = Host {
                 reject_catalog: case == 0,
                 reject_baseline: case == 1,
                 reject_call: case == 2,
                 ..Host::default()
             };
-            assert!(script.run(&mut host, RunOptions::default()).is_err());
+            assert!(script
+                .run_observed(&mut host, RunOptions::default(), &mut stop)
+                .is_err());
             assert_eq!(host.events.len(), [1, 3, 4][case]);
+            assert_eq!(stop.map(|s| s.completed), (case == 2).then_some(0));
         }
+    }
+    #[test]
+    fn project_playback_reports_the_check_after_the_last_command() {
+        let mut value: Value = serde_json::from_str(&source()).unwrap();
+        value["checks"] = json!([{"assert":1,"equals":1},{"assert":12,"equals":13}]);
+        let script = ProjectScript::parse(&value.to_string()).unwrap();
+        let mut stop = None;
+        let error = script
+            .run_observed(&mut Host::default(), RunOptions::default(), &mut stop)
+            .unwrap_err();
+        assert!(error.contains("check-2"), "{error}");
+        let stop = stop.unwrap();
+        assert_eq!(stop.completed, 2);
+        assert_eq!(stop.check, Some(2));
+        assert_eq!(stop.comparison, Some((12., 13.)));
     }
     #[test]
     fn invalid_run_options_reject_before_catalog_or_baseline() {

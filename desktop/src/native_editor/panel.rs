@@ -47,12 +47,21 @@ pub(super) fn matches_trial(
 }
 
 pub(super) fn dimension_value_edited(world: &World, generation: u64) -> bool {
-    world
-        .get_resource::<Panel>()
-        .filter(|panel| panel.dimension_generation == Some(generation))
-        .and_then(|panel| panel.field)
+    dimension_field(world, generation)
         .and_then(|field| world.get::<fields::ValueEdited>(field))
         .is_some_and(|edited| edited.0)
+}
+
+// Text can still be in the widget, queued on blur, or already accepted by
+// the field reducer. None of those states commits the value to the sketch.
+pub(super) fn pending_dimension(world: &World, editor: &Editor) -> bool {
+    let edit = &editor.interaction;
+    edit.dimension.is_some()
+        && !edit.dimension_reference
+        && (edit.dimension_edited
+            || dimension_value_edited(world, editor.form_serial)
+            || dimension_field(world, editor.form_serial)
+                .is_some_and(|field| fields::has_pending_input(world, field)))
 }
 
 #[derive(Clone, Copy)]
@@ -741,7 +750,12 @@ pub(super) fn synchronize(
                     41,
                 );
             }
-            let mut control = InterfaceControl::button("sketch/dimension", "Dimension value");
+            let label =
+                crate::native_viewport::localization::translate(world, "sketch.dimensionValue");
+            let mut control = InterfaceControl::button("sketch/dimension", label);
+            if !editor.error.is_empty() {
+                control.label = format!("{label} · {}", editor.error);
+            }
             control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
             control.field = Field::Text {
                 value: editor.interaction.dimension.clone().unwrap(),
@@ -786,6 +800,7 @@ pub(super) fn synchronize(
             };
             let mut previous = world.get::<InterfaceControl>(field).unwrap().clone();
             previous.field = control.field;
+            previous.label = control.label;
             if world.get::<InterfaceControl>(field) != Some(&previous) {
                 world.entity_mut(field).insert(previous);
             }
