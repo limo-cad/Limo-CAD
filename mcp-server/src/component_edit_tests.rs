@@ -41,8 +41,11 @@ fn shared_occurrence_dimension_edits_preserve_joints_through_the_product_interfa
         )
         .unwrap();
     assert_eq!(changed["sketch"]["edit_occurrence_id"], occurrence);
-    server.call_tool("sketch_finish", json!({})).unwrap();
-    server.call_tool("solid_recompute", json!({})).unwrap();
+    let finish = server.call_tool("sketch_finish", json!({})).unwrap();
+    assert!(
+        finish["rebuild_errors"].is_null() && finish["model_error"].is_null(),
+        "{finish}"
+    );
     let solution = server.call_tool("assembly_solution", json!({})).unwrap();
     assert_eq!(solution["solved"], true, "{solution}");
     assert_eq!(solution["diagnostics"], json!([]), "{solution}");

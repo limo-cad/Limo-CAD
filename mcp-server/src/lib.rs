@@ -292,7 +292,6 @@ struct CadServer {
     /// Interpreter-owned progress transported with both modes' existing inbox
     /// operations, never counted independently by the host or UI.
     script_progress: Option<limo_cad_script::RunProgress>,
-    script_stop: Option<limo_cad_script::RunStop>,
     live_snapshot_dirty: bool,
     /// Desktop stdio starts with this process's live document, never an
     /// invisible independent model. After detach, selection must be explicit.
@@ -337,7 +336,6 @@ impl CadServer {
             last_script_mutations: 0,
             script_running: false,
             script_progress: None,
-            script_stop: None,
             live_snapshot_dirty: false,
             desktop_binding: None,
         })
@@ -1019,8 +1017,14 @@ impl CadServer {
             options,
             &mut stopped,
         );
-        self.script_stop = stopped;
-        self.finish_script_run(&script, Some(source), step_count, detail_full, result)
+        self.finish_script_run(
+            &script,
+            Some(source),
+            step_count,
+            detail_full,
+            result,
+            stopped,
+        )
     }
 
     fn dispatch_script_call(
@@ -1052,9 +1056,9 @@ impl CadServer {
         step_count: Value,
         detail_full: bool,
         mut result: Result<Value, String>,
+        stopped: Option<limo_cad_script::RunStop>,
     ) -> Result<Value, String> {
         self.script_progress = None;
-        let stopped = self.script_stop.take();
         if self.live_snapshot_dirty && self.failed_attachment.is_none() {
             if let Err(error) = self.refresh_read_only_snapshot() {
                 if result.is_ok() {
@@ -1085,7 +1089,12 @@ impl CadServer {
                                 (numbers.len() <= 36).then_some(numbers)
                             })
                             .unwrap_or_default();
-                        stop["text"] = json!(format!("{place}{detail}. Partial design kept."));
+                        let recovery = if reason.sketch_applied {
+                            "Sketch edit kept. Repair the failed feature before continuing."
+                        } else {
+                            "Partial design kept."
+                        };
+                        stop["text"] = json!(format!("{place}{detail}. {recovery}"));
                     }
                     stop
                 }
@@ -2659,7 +2668,7 @@ pub fn attach_sketch_rebuild(finished: &mut Value, replay: Result<Value, String>
             }
         }
         Err(error) => {
-            finished["model_error"] = json!(format!("Sketch saved, but dependent solids could not be rebuilt: {error}. Repair the sketch and recompute before measuring."));
+            finished["model_error"] = json!(format!("Sketch edit applied. Solid rebuild failed: {error}. Inspect the failed feature before continuing. Do not repeat Finish."));
         }
     }
 }
@@ -3390,7 +3399,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_finish",
             "Finish sketch",
-            "Finish the active sketch and rebuild active solids. Check rebuild_errors or model_error before measuring. A saved sketch can break a later feature.",
+            "Finish the active sketch and rebuild active solids. If rebuild_errors or model_error is present, the edit was applied. Stop and inspect the failed feature. Do not repeat Finish. See cad_help page concepts.component-edit-recovery.",
             "end_sketch",
             Payload::Empty,
             empty_schema(),
@@ -13985,7 +13994,7 @@ mod tests {
                     std::thread::sleep(Duration::from_millis(5));
                 }
             });
-            let source = json!({"version":1,"name":"Sparse captions","steps":[
+            let mut source = json!({"version":1,"name":"Sparse captions","steps":[
                 {"note":"The only caption","chapter":"Beginning"},
                 {"let":{"dimension":12}},
                 {"call":{"group":"document/files","operation":"cad_set_document_name","arguments":{"name":"Progress model"}}},
@@ -13993,12 +14002,18 @@ mod tests {
                 {"view":"isometric","fit":true},
                 {"call":{"group":interface::group_for("drawing_create_sheet").unwrap(),"operation":"drawing_create_sheet",
                     "arguments":{"name":"Drawing phase","format":"a4","orientation":"landscape"}}}
-            ],"checks":[{"assert":{"$ref":"dimension"},"equals":if checks_pass {12} else {13}}]})
-            .to_string();
+            ],"checks":[{"assert":{"$ref":"dimension"},"equals":if checks_pass {12} else {13}}]});
+            if !checks_pass {
+                source["steps"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"note":"Closing note"}));
+            }
+            let step_count = source["steps"].as_array().unwrap().len();
             let result = server.call_tool(
                 "cad_interface",
                 json!({
-                    "action":"script","source":source,"session_id":target,"mode":mode,
+                    "action":"script","source":source.to_string(),"session_id":target,"mode":mode,
                 }),
             );
             let (controls, progress, live_model) = host.join().unwrap();
@@ -14008,7 +14023,7 @@ mod tests {
                     .map(|steps_completed| {
                         Some(limo_cad_script::RunProgress {
                             steps_completed,
-                            step_count: 6,
+                            step_count,
                         })
                     })
                     .to_vec(),
@@ -14026,18 +14041,22 @@ mod tests {
             assert_eq!(controls[0]["ui"]["command"], "configure");
             assert_eq!(controls[0]["ui"]["chapter"], "");
             assert_eq!(controls[0]["ui"]["step_index"], 0);
-            assert_eq!(controls[0]["ui"]["step_count"], 6);
+            assert_eq!(controls[0]["ui"]["step_count"], step_count);
             let final_ui = &controls.last().unwrap()["ui"];
             if checks_pass {
                 let report = result.unwrap();
-                assert_eq!(report["steps_completed"], 6);
+                assert_eq!(report["steps_completed"], step_count);
                 assert_eq!(report["checks_completed"], 1);
                 assert_eq!(final_ui["command"], "finish");
                 assert_eq!(final_ui["step_index"], report["steps_completed"]);
-                assert_eq!(final_ui["step_count"], 6);
+                assert_eq!(final_ui["step_count"], step_count);
             } else {
                 assert!(result.unwrap_err().contains("Assertion failed"));
                 assert_eq!(final_ui["command"], "stop");
+                assert_eq!(
+                    final_ui["text"],
+                    "Check 1 · Got 12, expected 13. Partial design kept."
+                );
                 assert!(
                     final_ui["step_index"].is_null(),
                     "A failed check must not claim completion"
@@ -14051,7 +14070,13 @@ mod tests {
                 );
             } else {
                 assert_eq!(controls[1]["ui"]["step_index"], 1);
-                assert_eq!(controls[controls.len() - 2]["view"], "isometric");
+                let before_end = &controls[controls.len() - 2];
+                if checks_pass {
+                    assert_eq!(before_end["view"], "isometric");
+                } else {
+                    assert_eq!(before_end["ui"]["step_index"], step_count);
+                    assert_eq!(before_end["ui"]["text"], "Closing note");
+                }
             }
             std::env::remove_var("LIMO_CAD_SESSION_DIR");
             std::fs::remove_dir_all(dir).unwrap();
