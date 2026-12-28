@@ -789,21 +789,28 @@ mod identity_migration_tests {
     #[test]
     fn old_model_names_migrate_without_changing_document_data() {
         let current = crate::SketchManager::new().export_project_model().unwrap();
-        let expected: serde_json::Value = serde_json::from_str(&current).unwrap();
+        let mut saved: serde_json::Value = serde_json::from_str(&current).unwrap();
+        assert_eq!(saved["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
+
+        // Ordinary saves use the compatible schema. Decoding upgrades it in memory.
+        let mut expected = saved.clone();
+        expected["schema_version"] = PROJECT_SCHEMA_VERSION.into();
         for format in [
             PREVIOUS_PROJECT_FORMAT,
             LEGACY_PROJECT_FORMAT,
             PROJECT_FORMAT,
         ] {
-            let mut saved = expected.clone();
             saved["format"] = format.into();
             let migrated = decode_project(&saved.to_string()).unwrap();
             validate_project(&migrated).unwrap();
-            assert_eq!(serde_json::to_value(migrated).unwrap(), expected);
+            assert_eq!(
+                serde_json::to_value(migrated).unwrap(),
+                expected,
+                "{format}"
+            );
         }
-        let mut unsupported = expected;
-        unsupported["format"] = "unknown-project".into();
-        assert!(decode_project(&unsupported.to_string()).is_err());
+        saved["format"] = "unknown-project".into();
+        assert!(decode_project(&saved.to_string()).is_err());
     }
 
     #[test]
