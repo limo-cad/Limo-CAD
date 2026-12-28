@@ -47,7 +47,7 @@ This was an engineering trial. Family observation and follow-up are future work,
 
 ## Reproduce on Windows
 
-Use the project's existing Windows OCCT environment and Cargo target. Run these Cargo arguments through the registered resource wrapper when available. The ignored tests below explicitly exercise audio and a separate application window.
+Configure the Windows OCCT SDK and run these commands from the repository root. The ignored tests below explicitly exercise audio and a separate application window.
 
 ~~~powershell
 cargo test --manifest-path desktop/Cargo.toml --locked --release --features native-computer-control --target x86_64-pc-windows-msvc --lib annie -- --include-ignored
