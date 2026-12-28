@@ -13,6 +13,29 @@ fn snapshot(label: &str) -> ProjectSnapshot {
 }
 
 #[test]
+fn finishing_an_unchanged_sketch_preserves_redo_without_an_undo_entry() {
+    let mut history = SolidHistory::default();
+    let original = snapshot("25 mm");
+    history.advance(&state(1, 1), state(1, 2)).unwrap();
+    history.begin_sketch_edit(original.clone());
+    history.advance(&state(1, 2), state(1, 3)).unwrap();
+    history.finish_sketch_edit(Some(&snapshot("31 mm")));
+    let undo = history.peek_edit_undo(&state(1, 3)).unwrap();
+    assert_eq!(undo.snapshot(), &original);
+    history
+        .commit_edit_undo(undo, snapshot("31 mm"), state(2, 1))
+        .unwrap();
+
+    history.advance(&state(2, 1), state(2, 2)).unwrap();
+    history.begin_sketch_edit(original.clone());
+    history.advance(&state(2, 2), state(2, 3)).unwrap();
+    history.finish_sketch_edit(Some(&original));
+    assert!(history.peek_edit_undo(&state(2, 3)).is_none());
+    let redo = history.peek_redo(&state(2, 3)).unwrap();
+    assert_eq!(redo.snapshot(), &snapshot("31 mm"));
+}
+
+#[test]
 fn visibility_revisions_preserve_edit_models_and_redo_but_expire_prepared_tickets() {
     let mut history = SolidHistory::default();
     history

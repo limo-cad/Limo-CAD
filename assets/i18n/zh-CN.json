@@ -978,6 +978,9 @@
   "sketch": {
     "pickPlanePrompt": "选择平面或平面面（按 Esc 取消）",
     "chooseSupport": "选择基准平面或平坦的表面",
+    "dimensionValue": "尺寸值",
+    "rebuildFailed": "草图修改已保留。重建失败，请检查设计历史记录。",
+    "dimensionPending": "请先按 Enter 应用尺寸或按 Esc 取消编辑，再完成草图。",
     "planeXyView": "XY · 俯视",
     "planeXzView": "XZ · 前视",
     "planeYzView": "YZ · 侧视",
