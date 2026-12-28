@@ -168,6 +168,7 @@
     "Compare the face heights": "Compara las alturas de la cara",
     "Compare the finish with the underlying part": "Comparar el acabado con la parte subyacente",
     "Compare the full interval with both limits": "Comparar el intervalo completo con ambos límites",
+    "Compare the gap at two sample times": "Compare la holgura en dos muestras",
     "Compare the heights at both ends": "Comparar las alturas en ambos extremos",
     "Compare the heights before deciding what to edit": "Compara las alturas antes de decidir qué editar",
     "Compare the included bodies": "Comparar los cuerpos incluidos",
@@ -276,7 +277,6 @@
     "Follow the dependency back to its source": "Siga la dependencia de vuelta a su fuente",
     "Follow the hole centers through 90°": "Siga los centros de los orificios a través de 90 °",
     "Follow the intersecting center strokes": "Siga los trazos centrales de intersección",
-    "Follow the interval between keys": "Siga el intervalo entre las teclas",
     "Follow the move along the local axis": "Siga el movimiento a lo largo del eje local",
     "Follow the programmed path": "Sigue el camino programado",
     "Follow the selected hole centers": "Siga los centros de agujeros seleccionados",
@@ -668,6 +668,7 @@
     "The shop now wants third angle.": "La tienda ahora quiere el tercer ángulo.",
     "The short diagonal replaces a corner": "La diagonal corta sustituye a una esquina",
     "The sketch can’t find a name in the expression. A label on the drawing may differ from the name a formula can read.": "El croquis no puede encontrar un nombre en la expresión. Una etiqueta en el dibujo puede diferir del nombre que una fórmula puede leer.",
+    "The slide moves toward the stop": "La corredera se acerca al tope",
     "The small hole is still too tight. Would changing the center size help? Check the large end for wobble too.": "El pequeño agujero sigue siendo demasiado apretado. ¿Cambiar el tamaño del centro ayudaría? Revisa el extremo grande para la oscilación también.",
     "The small hole just touches. Try a smaller pin or change the hole size. Check both limits before deciding.": "El pequeño agujero solo toca. Pruebe un pasador más pequeño o cambie el tamaño del agujero. Revisa ambos límites antes de decidirte.",
     "The solver couldn’t use that size with the current rules. Check for a fixed point or a length that another rule already sets.": "El solucionador no podía usar ese tamaño con las reglas actuales. Compruebe si hay un punto fijo o una longitud que ya establece otra regla.",
@@ -688,7 +689,6 @@
     "Three. Move relocates the original, then each copy adds one. Count the centers to check for overlap.": "Tres. Move mueve el original, luego cada copia agrega uno. Cuente los centros para verificar la superposición.",
     "Through All reaches the far face after a thickness edit. A 4 mm blind cut still stops 4 mm in.": "A través de todo llega a la cara lejana después de una edición de grosor. Un corte ciego de 4 mm se detiene 4 mm.",
     "Tilted corners approach the opening": "Las esquinas inclinadas se acercan a la apertura",
-    "Timeline with position keys": "Línea de tiempo con las teclas de posición",
     "To double the bore diameter, how far must its inner edge sit from the axis?": "Para duplicar el diámetro del orificio, ¿hasta qué punto debe estar su borde interior desde el eje?",
     "To recover a lost link, restore the expression on a copy. Change the input and try again. Two matching sizes alone can’t prove the rule is back.": "Para recuperar un enlace perdido, restablezca la expresión en una copia. Cambie la entrada e inténtelo de nuevo. Dos tamaños a juego por sí solos no pueden probar que la regla está de vuelta.",
     "To split a length into two parts, divide by 2. Dividing by zero gives no usable length. Check the value after the slash.": "Para dividir una longitud en dos partes, dividir por 2. La división por cero no da longitud utilizable. Compruebe el valor después de la barra.",
@@ -1883,20 +1883,20 @@
       "title": "Estudio de movimiento",
       "questions": [
         "Primera advertencia",
-        "¿Cuándo se tocan las piezas",
-        "¿La colisión perdida",
+        "¿Cuándo se tocan las piezas?",
+        "Colisión no detectada",
         "Muestras por segundo",
-        "Viajes390"
+        "Travel390"
       ],
-      "goal": "¿Cuándo se hace demasiado pequeña la holgura? Compare la primera advertencia con la muestra anterior.",
+      "goal": "¿Cuándo es insuficiente la holgura? Compare la primera advertencia con la muestra anterior.",
       "steps": [
-        "Montaje abierto → Moción. En un controlador de fotograma clave guardado, seleccione Ver junto a un turno. Compruebe la hora, luego deténgase para restaurar la postura estacionada.",
-        "En Inspect, pruebe Travel390.limo a un espacio libre de 0,50 mm y 20 muestras por segundo. Elija estudio barrido. Comparar Ver bandera con Ver antes.",
-        "Vuelve a barrer. Con Stop al principio, prueba Ver la holgura más cercana o Ver superposición de pico para el par. Comparar con Ver bandera. Estas son poses muestreadas sin paradas de contacto."
+        "Abra una copia de práctica de Travel390.limo. El motor reduce una holgura inicial de 3,90 mm a 5 mm/s. En Assembly → Inspect, seleccione Travel.",
+        "Fije la holgura en 0,50 mm y tome 20 muestras por segundo. Active la parada en la primera advertencia. Elija Swept study y compare View before con View flag.",
+        "Elija Return to sweep y repita la prueba a 50 Hz. ¿Cuándo aparece la primera advertencia? ¿Puede la holgura caer por debajo del límite entre dos muestras?"
       ],
-      "fix": "¿Estudio barrido incapacitado? Elija un estudio guardado y entre en una tasa positiva. Si View está deshabilitado, habilite el controlador, utilice tiempos distintos y aplique el estudio.",
-      "change": "A 0,65 s el espacio es de 0,65 mm. A 0,70 s cae a 0,40 mm. Necesitas al menos 0,50 mm. ¿Podrías parar ante la advertencia?",
-      "answer": "La advertencia es tardía. Para esta diapositiva constante, pruebe 50 muestras por segundo. Con 0,68 s, el espacio es exactamente de 0,50 mm. Eso cumple con el mínimo y todavía desencadena una bandera."
+      "fix": "Seleccione un estudio guardado y una frecuencia de 1 a 240 Hz. Travel usa un motor. Si usa fotogramas clave, active el controlador, asigne tiempos distintos y elija Apply study.",
+      "change": "A los 0,65 s, la holgura es de 0,65 mm. A los 0,70 s baja a 0,40 mm. ¿Basta con detenerse al ver la advertencia para mantener los 0,50 mm requeridos?",
+      "answer": "A 20 Hz la advertencia llega tarde. A 50 Hz se toma una muestra a los 0,68 s, cuando la holgura es de 0,50 mm. Alcanzar el límite activa la advertencia aunque todavía se cumpla el mínimo."
     },
     "assembly_inspect": {
       "title": "Inspeccionar interferencias",

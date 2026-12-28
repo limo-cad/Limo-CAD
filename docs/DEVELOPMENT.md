@@ -250,6 +250,13 @@ isolated graphical session; CI supplies disposable GitHub-hosted runners.
 
 ## Replay a recipe
 
+On Windows, check whether you have a [managed developer installation](limo-cad-runtime.md)
+first. In that setup, the replay CLI can rebuild the managed runtime and substitute
+it for `--server`. Use `--installed` for a verified installed build without rebuilding.
+To test a specific candidate independently, start that executable with `--headless`
+and send MCP requests directly over stdio. Record the version, revision and modified
+flag from the initialization response alongside the results.
+
 With this checkout and Rust installed, the replay CLI can use the packaged CAD
 application. This path needs no OCCT SDK. Use `--headless` for the worker process
 so automated runs do not open extra windows. Pass it separately from the absolute
@@ -275,6 +282,28 @@ window instead, omit `--repeat` and add `--session UUID --new --present --speed 
 The session must identify the intended live document; `--new` preserves it and
 opens a blank design tab. Add `--save /absolute/path/result.limo` to save that
 live result. [Native scripts](native-scripts.md) describes the source and controls.
+
+### Check a sketch edit
+
+Use the [component edit example](../examples/scripts/component-edit-recovery.limo.jsonc)
+as `source` for `cad_interface` action `script`. Start each run in a blank design.
+Record the candidate revision and modified flag. Run headless in `fast` mode,
+then test `fast` and `present` in a disposable desktop session from the same build.
+
+| Run | What to verify |
+| --- | --- |
+| Unchanged source | Nine checks pass. Immediately after `finish_edit`, the **solid** measures 30 × 10 × 3 mm with one body and two placements. An extra recompute can hide a stale solid. |
+| Remove one side as in the [MCP lesson tests](../mcp-server/src/lesson_tests.rs) | Even with `validate: false`, the script stops at `finish_edit`. The sketch is closed, the scene identifies the broken feature and the document name is unchanged. Follow the [repair steps](../knowledge/concepts/component-edit-recovery.md) before measuring again. |
+| Append `{"assert":12,"equals":13}` to `checks` | Check 10 fails after the closing note. The edited body remains. Desktop playback shows the observed and expected values without a full counter or a completion message. |
+
+In the attached missing-edge case, send a fresh `sketch_edit` for **Shared footprint**
+as soon as the script reports the stop. Repair the original extrusion without
+restarting playback. Confirm one body and two placements return. A command
+already queued before Stop must still fail.
+
+Run both component cases with `cargo test --locked --manifest-path mcp-server/Cargo.toml --lib lesson_tests:: -- --test-threads=1`.
+Report the first unexpected result with the step, model state and mode. A passing
+host test alone leaves the rendered desktop unverified.
 
 ### Headless editable projects (including CI)
 

@@ -996,6 +996,13 @@ fn owns_preview(world: &World, editor: &Editor) -> Result<(), String> {
     {
         return Err("The view changed. Reopen the feature to compare.".into());
     }
+    // Visibility and instance poses can change without advancing the document
+    // or preview revision. Only the rolled-back input contains the picked support.
+    if !editor.comparing() {
+        if let Some(placement) = editor.hole_placement {
+            placement.validate(world, &editor.snapshot)?;
+        }
+    }
     Ok(())
 }
 
@@ -1077,9 +1084,7 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
         editor.trial = None;
         return Ok(json!({"hidden":true}));
     }
-    if let Some(placement) = editor.hole_placement {
-        placement.validate(world, &editor.snapshot)?;
-    }
+    owns_preview(world, editor)?;
     let stage = editor
         .stage
         .clone()
@@ -1350,30 +1355,32 @@ pub(super) fn begin(world: &mut World, editor: &mut Editor) -> Result<Value, Str
                 &services.engine,
                 &result.context,
                 |current| {
-                    let revision = native_viewport::interface_preview_revision(world);
-                    let mut state = world.resource_mut::<NativeFeature>();
-                    let Some(editor) = state.editor.as_mut().filter(|e| {
-                        e.id == form_id
-                            && e.snapshot.receipt == current
-                            && current.revision == result.engine_revision
-                            && e.preview_revision == revision
-                            && e.form.edit_generation() == generation
-                            && !e.form.is_busy()
-                    }) else {
-                        return Ok(json!({"retired":true}));
-                    };
-                    let lines = serde_json::from_value(result.value["lines"].clone())
-                        .map_err(|e| e.to_string())?;
-                    let reading = serde_json::from_value(result.value["reading"].clone())
-                        .map_err(|e| e.to_string())?;
-                    editor.trial = Some(Trial {
-                        generation,
-                        lines,
-                        reading,
-                        result: result_view.get().cloned(),
-                        showing: View::Input,
-                    });
-                    Ok(result.value)
+                    world.resource_scope(|world, mut state: bevy::prelude::Mut<NativeFeature>| {
+                        let Some(editor) = state.editor.as_mut().filter(|e| {
+                            e.id == form_id
+                                && e.snapshot.receipt == current
+                                && current.revision == result.engine_revision
+                                && e.preview_revision
+                                    == native_viewport::interface_preview_revision(world)
+                                && e.form.edit_generation() == generation
+                                && !e.form.is_busy()
+                        }) else {
+                            return Ok(json!({"retired":true}));
+                        };
+                        owns_preview(world, editor)?;
+                        let lines = serde_json::from_value(result.value["lines"].clone())
+                            .map_err(|e| e.to_string())?;
+                        let reading = serde_json::from_value(result.value["reading"].clone())
+                            .map_err(|e| e.to_string())?;
+                        editor.trial = Some(Trial {
+                            generation,
+                            lines,
+                            reading,
+                            result: result_view.get().cloned(),
+                            showing: View::Input,
+                        });
+                        Ok(result.value)
+                    })
                 },
             )
         },

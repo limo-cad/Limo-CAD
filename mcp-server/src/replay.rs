@@ -487,6 +487,7 @@ where
     server.script_running = true;
     let configured = server.call_tool("cad_interface", json!({"action":"presentation","command":"configure",
         "mode":if options.presentation {"present"} else {"fast"},"speed":speed,"step_index":0,"step_count":step_count,"chapter":"","text":""}));
+    let mut stopped = None;
     let result = match configured {
         Ok(value) if value["status"] == "applied" => {
             let mut host = LiveProjectHost {
@@ -496,7 +497,7 @@ where
                 archive: Some(archive),
                 commit: Some(commit_baseline),
             };
-            script.run(&mut host, options)
+            script.run_observed(&mut host, options, &mut stopped)
         }
         Ok(value) => Err(format!(
             "Replay playback configuration was not acknowledged: {value}"
@@ -505,7 +506,7 @@ where
     };
     // A project-backed source must never be advertised as a self-contained v1
     // authored script. The package exporter owns that future representation.
-    server.finish_script_run(script.script(), None, step_count, false, result)
+    server.finish_script_run(script.script(), None, step_count, false, result, stopped)
 }
 
 struct LiveProjectHost<'a, F> {
@@ -639,7 +640,7 @@ mod live_host_tests {
         drop(host);
         server.live_snapshot_dirty = true;
         assert!(server
-            .finish_script_run(script.script(), None, json!(1), false, result)
+            .finish_script_run(script.script(), None, json!(1), false, result, None)
             .is_err());
         assert!(!server.script_running);
         assert!(server.failed_attachment.is_some());

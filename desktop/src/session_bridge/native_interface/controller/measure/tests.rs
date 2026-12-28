@@ -638,6 +638,28 @@ fn measure_display_changes_do_not_cancel_a_pending_pick_or_change_the_answer() {
     assert!(whole.rounded);
     assert_eq!(whole.finer.as_deref(), Some("6.300 mm (0.248 in)"));
     assert_eq!(whole.metric, "6.3 mm");
+    let mut receipt = workspace::DocumentReceipt {
+        owner: DocumentContext {
+            window_id: "qa".into(),
+            document_id: "part".into(),
+            epoch: 3,
+        },
+        revision: 7,
+    };
+    state.owner = Some(receipt.owner.clone());
+    state.revision = receipt.revision;
+    state.visible = true;
+    let mut world = World::new();
+    world.insert_resource(state);
+    let pick = history_pick(&world, &receipt, BodyId(1)).unwrap();
+    assert!(pick.line.contains("6.3 mm"), "{}", pick.line);
+    assert!(history_pick(&world, &receipt, BodyId(2)).is_none());
+    receipt.revision += 1;
+    assert!(history_pick(&world, &receipt, BodyId(1)).is_none());
+    receipt.revision -= 1;
+    receipt.owner.epoch += 1;
+    assert!(history_pick(&world, &receipt, BodyId(1)).is_none());
+    let mut state = world.remove_resource::<State>().unwrap();
     state.choose(Field::Precision, "3".into());
     let precise = readout::reading(&state).unwrap();
     assert_eq!(precise.shown, "6.300 mm (0.248 in)");

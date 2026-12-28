@@ -19,7 +19,7 @@
   work off hover/read-only Help and bound timers, workers and cached assets.
 - Plan validation around coherent batches of changes. Do not run the full build/test
   suite after every small edit. Freeze the relevant source, then combine compatible
-  targeted checks and native captures in the existing build lane.
+  targeted checks and native captures with the same build.
 - Validation is a required completion gate, not optional. Batch fixes from findings
   and rerun the affected checks. Broaden only when changed risk, failures or unresolved
   concerns justify it; preserve passing evidence and avoid redundant rebuilds.

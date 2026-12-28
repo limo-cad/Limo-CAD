@@ -601,6 +601,15 @@ pub(crate) fn execute(
                     return Err("There is no sketch to finish".into());
                 }
                 validate()?;
+                if panel::pending_dimension(world, &editor) {
+                    panel::retry_dimension_focus(world);
+                    let hint =
+                        native_viewport::localization::translate(world, "sketch.dimensionPending");
+                    if editor.error.is_empty() {
+                        editor.error = hint.to_owned();
+                    }
+                    return Err(hint.to_owned());
+                }
                 queue_mutation(
                     world,
                     editor.stamp.as_ref().unwrap().clone(),
@@ -743,6 +752,30 @@ enum Completion {
     Projection,
 }
 
+// The first worker already closed the sketch. A successful second transaction
+// can still contain failed features, so keep the scene and report the failure.
+fn finish_rebuild_feedback(world: &World, result: Result<Value, String>) -> Value {
+    let (mut value, failure) = match result {
+        Ok(value) => {
+            let failure = value.pointer("/result/scene/errors/0").map(|error| {
+                let message = error["message"].as_str().unwrap_or_default();
+                match error["feature_id"].as_u64() {
+                    Some(id) => format!("#{id} {message}"),
+                    None => message.to_owned(),
+                }
+            });
+            (value, failure)
+        }
+        Err(error) => (json!({}), Some(error)),
+    };
+    value["committed"] = json!(true);
+    if let Some(reason) = failure {
+        let hint = native_viewport::localization::translate(world, "sketch.rebuildFailed");
+        value["model_error"] = json!(format!("{hint} {reason}").trim_end());
+    }
+    value
+}
+
 fn queue_mutation(
     world: &mut World,
     expected: Stamp,
@@ -848,20 +881,20 @@ fn queue_mutation(
                         match result {
                             Ok(result) => {
                                 let owner = result.context.clone();
-                                let mut value = finish_mutation(&services.engine, &services.bridge, world, "solid_recompute", result);
+                                let value = finish_mutation(&services.engine, &services.bridge, world, "solid_recompute", result);
+                                let value = finish_rebuild_feedback(world, Ok(value));
                                 let receipt = services.bridge.native_document_receipt(&services.engine, &owner)?;
                                 crate::session_bridge::native_interface::restore_model_view(world, &owner, receipt.revision)?;
-                                if value["render_error"].is_null() {
+                                if value["render_error"].is_null() && value["model_error"].is_null() {
                                     crate::session_bridge::native_interface::controller::files::finish_clean_sketch(world, &services.engine, &services.bridge, &receipt, false)?;
                                 } else {
                                     crate::session_bridge::native_interface::controller::files::invalidate_clean_sketch(world, &owner);
                                 }
-                                value["committed"] = json!(true);
                                 Ok(value)
                             }
                             Err(error) => {
                                 crate::session_bridge::native_interface::controller::files::invalidate_clean_sketch(world, &recompute_owner);
-                                Ok(json!({"committed":true,"model_error":format!("Sketch saved, but dependent solids could not be rebuilt: {error}")}))
+                                Ok(finish_rebuild_feedback(world, Err(error)))
                             },
                         }
                     }).inspect_err(|_| crate::session_bridge::native_interface::controller::files::invalidate_clean_sketch(world, &owner))?;
@@ -1491,6 +1524,27 @@ pub(crate) fn synchronize_controls(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finish_keeps_the_committed_edit_and_reports_the_first_rebuild_failure() {
+        let world = World::new();
+        let scene = json!({"bodies":[],"errors":[{"feature_id":17,"message":"Profile missing"}]});
+        let value = finish_rebuild_feedback(&world, Ok(json!({"result":{"scene":scene}})));
+        assert_eq!(value["result"]["scene"], scene);
+        assert_eq!(value["committed"], true);
+        assert!(value["model_error"]
+            .as_str()
+            .unwrap()
+            .contains("#17 Profile missing"));
+        let failed = finish_rebuild_feedback(&world, Err("Kernel stopped".into()));
+        assert_eq!(failed["committed"], true);
+        assert!(failed["model_error"]
+            .as_str()
+            .unwrap()
+            .contains("Kernel stopped"));
+        let clean = finish_rebuild_feedback(&world, Ok(json!({"result":{"scene":{"errors":[]}}})));
+        assert!(clean["model_error"].is_null());
+    }
 
     #[test]
     fn a_successful_commit_clears_a_stale_gesture_error() {
