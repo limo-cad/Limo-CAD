@@ -701,6 +701,11 @@ mod tests {
                 "angle-bracket",
                 "angle bracket driving dimension constraint recovery",
             ),
+            (
+                "concepts.component-edit-recovery",
+                "component-edit-recovery",
+                "edit shared component",
+            ),
         ] {
             let page = store.get(id).expect("bundled practical lesson guide");
             assert!(
@@ -713,6 +718,14 @@ mod tests {
                 hits.iter().any(|hit| hit.id == id),
                 "practical guide missing for {query:?}: {:?}",
                 hits.iter().map(|hit| &hit.id).collect::<Vec<_>>()
+            );
+        }
+        for query in ["rebuild_errors", "model_error", "profile 0 was not found"] {
+            let hits = store.search(query, Some(3));
+            assert!(
+                hits.iter()
+                    .any(|hit| hit.id == "concepts.component-edit-recovery"),
+                "No recovery instructions for {query}: {hits:?}"
             );
         }
     }

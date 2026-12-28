@@ -279,20 +279,22 @@ fn selected_step_retains_occurrence_and_mesh_scope_retains_repeats() {
     )
     .unwrap();
     let occurrence = solution.instance_body_poses[0].occurrence_id.0;
-    fixture
-        .bridge
-        .apply_native_mutation(
-            &fixture.engine,
-            &fixture.owner(),
-            "assembly_duplicate_occurrence",
-            &json!({"occurrence_id":occurrence}),
-            || Ok(()),
-        )
-        .unwrap();
+    for _ in 0..2 {
+        fixture
+            .bridge
+            .apply_native_mutation(
+                &fixture.engine,
+                &fixture.owner(),
+                "assembly_duplicate_occurrence",
+                &json!({"occurrence_id":occurrence}),
+                || Ok(()),
+            )
+            .unwrap();
+    }
     let (mut app, services, _) = setup(&fixture);
     refresh_native_model(&fixture.engine, app.world_mut(), true).unwrap();
     let (_, _, mut view, _) = native_viewport::interface_view_snapshot(app.world());
-    view.selected_body_ids = vec![1];
+    view.selected_body_ids = vec![solution.instance_body_poses[0].body_id.0];
     view.selected_occurrence_id = Some(occurrence);
     native_viewport::apply_interface_view(
         app.world_mut(),
@@ -317,17 +319,21 @@ fn selected_step_retains_occurrence_and_mesh_scope_retains_repeats() {
         .collect::<Vec<_>>(),
         vec![occurrence]
     );
-    assert_eq!(
-        step_request(
-            &fixture.engine,
-            &all,
-            model(&fixture).as_str().unwrap().into()
+    // Each placement of this box must reach the AP242 file as one solid.
+    for (intent, copies) in [(selected, 1), (all, 3)] {
+        let file = path(&format!("placed-{copies}.step"));
+        export(
+            app.world_mut(),
+            receipt.clone(),
+            intent,
+            file.clone(),
+            false,
         )
-        .unwrap()
-        .occurrences
-        .len(),
-        2
-    );
+        .unwrap();
+        drain(app.world_mut(), &services).unwrap();
+        let step = std::fs::read_to_string(file).unwrap();
+        assert_eq!(step.matches("MANIFOLD_SOLID_BREP").count(), copies);
+    }
     let mut lengths = Vec::new();
     for scope in [MeshExportScope::Definition, MeshExportScope::Assembly] {
         let mut intent = capture(app.world(), &services, &receipt, Format::Stl, true).unwrap();
@@ -348,7 +354,7 @@ fn selected_step_retains_occurrence_and_mesh_scope_retains_repeats() {
         drain(app.world_mut(), &services).unwrap();
         lengths.push(std::fs::metadata(file).unwrap().len() - 84);
     }
-    assert_eq!(lengths[1], 2 * lengths[0]);
+    assert_eq!(lengths[1], 3 * lengths[0]);
 }
 
 #[test]

@@ -184,7 +184,7 @@ fn pre_region_selection_fixture_reopens_as_the_original_ring() {
         let model: Value = serde_json::from_str(&saved).unwrap();
         assert_eq!(
             model["schema_version"],
-            limo_cad_sketch::PROJECT_SCHEMA_VERSION
+            limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
         );
     }
 }

@@ -8,10 +8,15 @@ guide linked from that release's notes on the
 [published releases page](https://github.com/limo-cad/Limo-CAD/releases).
 
 This is pre-alpha software. Keep an original copy of important CAD projects.
-The `.limo` container remains version 1. Every save writes model schema 17,
-including projects without explicit projections. The app reads supported schemas
-1–17 and legacy `.nbcad` projects; older schema-16 readers reject newly saved
-files. Keep the original project when upgrading.
+The `.limo` container remains version 1. The 0.3.1 release writes model schema 17
+and reads schemas 1–17 and legacy `.nbcad` projects. Schema-16 readers reject
+newly saved files. Keep the original project when upgrading.
+
+Development builds with [saved copy selections](native-scripts.md#named-view-configurations)
+write schema 18 only when a saved view restricts a body to particular copies.
+Open those files with a build that supports schema 18. For an older reader,
+use **Save As** and remove the restricted views from the separate copy. Check
+the resulting export counts because other placements may now be included.
 
 | Platform | Package |
 | --- | --- |

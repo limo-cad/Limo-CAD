@@ -312,10 +312,11 @@ fn inbox_model_mutations_preserve_print_drafts_and_keep_snapshot_guards_after_ca
             &fixture.bridge,
             "main",
             &fixture.engine,
-            None,
             Some((&owner.document_id, &session)),
-            false,
-            Some(&reason),
+            crate::session_bridge::InboxGuards {
+                model_mutation_reject_reason: Some(&reason),
+                ..Default::default()
+            },
         )
         .unwrap();
         assert_eq!(result["dead_lettered"], true, "{result}");
@@ -349,10 +350,8 @@ fn inbox_model_mutations_preserve_print_drafts_and_keep_snapshot_guards_after_ca
         &fixture.bridge,
         "main",
         &fixture.engine,
-        None,
         Some((&owner.document_id, &session)),
-        false,
-        None,
+        Default::default(),
     )
     .unwrap();
     assert_eq!(result["dead_lettered"], true, "{result}");

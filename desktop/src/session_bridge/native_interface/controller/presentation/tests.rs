@@ -107,6 +107,34 @@ fn presentation_rejects_invalid_requests_without_changing_state_and_resets_owner
 }
 
 #[test]
+fn failed_check_replaces_both_stale_and_full_progress_with_the_reason() {
+    let now = Instant::now();
+    for (index, running) in [(3, "Running · 3/8 · Note"), (8, "Running · Note")] {
+        let mut world = World::new();
+        let mut playback = Playback::default();
+        command(
+            &mut playback,
+            now,
+            json!({"command":"note","text":"Note","step_index":index,"step_count":8}),
+        )
+        .unwrap();
+        world.insert_resource(playback);
+        assert_eq!(caption(&world).as_deref(), Some(running));
+        let stopped = command(
+            &mut world.resource_mut::<Playback>(),
+            now,
+            json!({"command":"stop","text":"Check 1 failed. Partial design kept."}),
+        )
+        .unwrap();
+        assert_eq!(stopped["step_index"], index);
+        assert_eq!(
+            caption(&world).as_deref(),
+            Some("Stopped · Check 1 failed. Partial design kept.")
+        );
+    }
+}
+
+#[test]
 fn paused_and_stopped_playback_survive_resident_tab_round_trips() {
     let mut world = World::new();
     let a = DocumentContext {
