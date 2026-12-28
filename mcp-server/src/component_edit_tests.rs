@@ -41,14 +41,14 @@ fn shared_occurrence_dimension_edits_preserve_joints_through_the_product_interfa
         )
         .unwrap();
     assert_eq!(changed["sketch"]["edit_occurrence_id"], occurrence);
-    let finish = server.call_tool("sketch_finish", json!({})).unwrap();
-    assert!(
-        finish["rebuild_errors"].is_null() && finish["model_error"].is_null(),
-        "{finish}"
-    );
+    let Ok(finish) = server.call_tool("sketch_finish", json!({})) else {
+        panic!("sketch_finish failed after the dimension edit");
+    };
+    assert!(finish["rebuild_errors"].is_null());
+    assert!(finish["model_error"].is_null());
     let solution = server.call_tool("assembly_solution", json!({})).unwrap();
-    assert_eq!(solution["solved"], true, "{solution}");
-    assert_eq!(solution["diagnostics"], json!([]), "{solution}");
+    assert_eq!(solution["solved"], true);
+    assert!(solution["diagnostics"] == json!([]));
     let final_assembly = server.call_tool("assembly_document", json!({})).unwrap();
     assert_eq!(final_assembly["joints"].as_array().unwrap().len(), 3);
     assert_eq!(
@@ -60,10 +60,8 @@ fn shared_occurrence_dimension_edits_preserve_joints_through_the_product_interfa
     reopened
         .call_tool("cad_load_project_model", json!({"model_json":saved}))
         .unwrap();
-    assert_eq!(
-        reopened.call_tool("assembly_solution", json!({})).unwrap(),
-        solution
-    );
+    let restored = reopened.call_tool("assembly_solution", json!({})).unwrap();
+    assert!(restored == solution, "assembly solution changed on reopen");
     let finished = reopened.call_tool("sketch_finished", json!({})).unwrap();
     let local = finished
         .as_array()
