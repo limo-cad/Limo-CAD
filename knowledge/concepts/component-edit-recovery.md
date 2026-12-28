@@ -1,15 +1,39 @@
 ---
 type: Concept
-title: Edit a shared component and recover a wrong dimension
-description: Edit a selected occurrence in place, undo an incorrect driving value and save the shared definition.
+title: Edit a shared component and repair a failed sketch rebuild
+description: Undo a wrong dimension or recover a missing profile after sketch_finish reports rebuild_errors or model_error.
 status: draft
-updated: 2026-10-06
+updated: 2026-12-26
 topics: assembly, sketch, dimensions, undo, mcp
-keywords: in place editing, selected occurrence, shared definition, driving dimension, wrong dimension, sketch undo, rotated part, local coordinates
+keywords: in place editing, selected occurrence, shared definition, driving dimension, wrong dimension, sketch undo, sketch_finish, rebuild_errors, model_error, broken history reference, profile 0 was not found, missing profile, sketch_profiles, solid_edit_extrude
 related_recipes: component-edit-recovery, repeated-bracket-assembly
 ---
 
-# Edit a shared component and recover a wrong dimension
+# Edit a shared component and repair a failed sketch rebuild
+
+## Finish applied the edit but the solid disappeared
+
+If `sketch_finish` returns a nonempty `rebuild_errors` list or a `model_error`
+message, the sketch is already closed. Stop before measuring, exporting or
+making another dependent edit. Do not repeat Finish. The edit is in memory.
+Save a separate copy if you need to keep the broken state for diagnosis.
+
+For **Broken history reference** or **profile 0 was not found** on an extrusion,
+use the failed feature ID from `rebuild_errors` or inspect `cad_document`.
+
+1. Reopen the sketch by name with `sketch_edit`. Omit `occurrence_id` if the
+   missing solid prevents picking the occurrence.
+2. Close the gap and finish the edit. A replacement edge can give the closed
+   profile a new index. If the same extrusion still fails, inspect
+   `sketch_profiles` and identify the intended region by its shape and size.
+3. In the existing extrusion, select the repaired profile. With
+   `solid_edit_extrude`, preserve the original extent, operation and targets
+   and pass the current profile index. Recomputing the obsolete selection
+   alone cannot repair it.
+4. Check `solid_scene` for the expected body and no errors. For a shared part,
+   check the placements in `assembly_solution` before continuing.
+
+## Correct a dimension while editing
 
 Open **Scripts**, select **Edit a shared part in place and recover a wrong
 dimension**, and choose **Run in new design**. Pause or Step at the chapter notes
@@ -20,13 +44,12 @@ An occurrence is a placed reference to a component definition. Select the part
 occurrence, then edit its driving sketch. Other occurrences fade while that
 part remains opaque. The camera, picking and dimension annotations use the
 selected placement; the sketch solver and saved sources keep definition-local
-coordinates. Finishing and recomputing updates every occurrence that shares the
-definition, including its joint references.
+coordinates. Finish rebuilds the solid shared by the occurrences.
 
 If an entered driving value is valid but wrong, use sketch **Undo** before
 finishing. It restores the previous solved geometry and dimension values.
-Enter the intended expression, finish, and recompute. A failed expression or
-constraint reports an error; inspect it before submitting another change.
+Enter the intended expression and finish. Correct any expression or constraint
+error before leaving the sketch.
 Undo during an active sketch applies to that sketch. Document history outside
 the sketch remains a separate control.
 
@@ -40,14 +63,6 @@ Save the `.limo` project, reopen it, select the repeated occurrence and re-enter
 the sketch. Its local driving dimension and shared placements remain editable.
 Keep the `.limo.jsonc` source to explain and reproduce the construction.
 
-Agents use the same operations through `cad_interface` execute or ordinary MCP
-tools. `sketch_edit` takes `name` and optional `occurrence_id`.
-`sketch_edit_dimension` takes `constraint_id` and `text`; `sketch_undo` restores
-the preceding sketch command. Finish the active component edit before changing
-assembly placement or structure. Choosing an unrelated or missing occurrence
-rejects before opening the sketch. Editing the definition changes all its
-occurrences; it does not make the selected occurrence independent.
-
-This lesson teaches native editing and recovery. It does not qualify a physical
-part, fastener fit or load capacity. Linked external component files remain a
-separate workflow.
+With MCP, pass the sketch name and optional occurrence ID to `sketch_edit`.
+Use `sketch_edit_dimension` with `constraint_id` and `text`, or `sketch_undo`
+to undo the last sketch command. Finish before changing assembly placement.

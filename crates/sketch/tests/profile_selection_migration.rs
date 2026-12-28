@@ -27,7 +27,10 @@ fn legacy_aliases_deduplicate_in_order_without_reassigning_reserved_bodies() {
             })
             .unwrap();
         let saved: Value = serde_json::from_str(&manager.export_project_model().unwrap()).unwrap();
-        assert_eq!(saved["schema_version"], PROJECT_SCHEMA_VERSION);
+        assert_eq!(
+            saved["schema_version"],
+            limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
+        );
         assert_eq!(saved["extrudes"][0]["profile_indices"], json!([0]));
         assert_eq!(saved["extrudes"][0]["new_body_ids"], json!([1, 42]));
         let plan = manager

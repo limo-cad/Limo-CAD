@@ -2,7 +2,7 @@
 //! headless lifecycle checks, not a reproduction of switching latency.
 use super::*;
 
-fn extrude(fixture: &Fixture, app: &mut App, width: f64) {
+pub(super) fn extrude(fixture: &Fixture, app: &mut App, width: f64) {
     let owner = fixture.owner();
     for (operation, arguments) in [
         (
@@ -31,7 +31,7 @@ fn snapshot(app: &mut App) -> Value {
     native_viewport::interface_geometry_fixture_snapshot(app.world_mut())
 }
 
-fn command(
+pub(super) fn command(
     fixture: &Fixture,
     app: &mut App,
     services: &NativeServices,

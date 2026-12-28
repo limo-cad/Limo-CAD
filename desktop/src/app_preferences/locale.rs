@@ -123,17 +123,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn named_view_copy_is_present_in_each_dictionary_without_fallback() {
+    fn named_view_and_sketch_controls_are_translated_without_fallback() {
         for locale in SUPPORTED {
             for key in [
-                "activate",
-                "edit",
-                "discard",
-                "finishEdits",
-                "finishOperation",
+                "namedViews.activate",
+                "namedViews.edit",
+                "namedViews.discard",
+                "namedViews.finishEdits",
+                "namedViews.finishOperation",
+                "sketch.dimensionValue",
+                "sketch.dimensionPending",
+                "sketch.rebuildFailed",
             ] {
-                let key = format!("namedViews.{key}");
-                let text = lookup(dictionary(locale).unwrap(), &key)
+                let text = lookup(dictionary(locale).unwrap(), key)
                     .unwrap_or_else(|| panic!("Missing {locale:?} translation for {key}"));
                 assert!(
                     !text.trim().is_empty(),

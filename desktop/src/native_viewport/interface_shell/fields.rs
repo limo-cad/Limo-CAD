@@ -394,6 +394,14 @@ pub(crate) fn has_uncommitted_edit(world: &World, entity: Entity) -> bool {
     })
 }
 
+/// Leaving the editor can also lose a paste before it arrives in the text buffer.
+pub(crate) fn has_pending_input(world: &World, entity: Entity) -> bool {
+    has_uncommitted_edit(world, entity)
+        || world
+            .get::<EditableText>(entity)
+            .is_some_and(|editor| editor.pending_paste.is_some())
+}
+
 /// Close or external edits can arrive before a field's blur/Enter commit. Inspect
 /// only the exact captured editor owner and binding; the guard never submits text.
 pub(crate) fn guard_document_close(world: &World, owner: &DocumentContext) -> Result<(), String> {
@@ -414,11 +422,7 @@ pub(crate) fn guard_document_close(world: &World, owner: &DocumentContext) -> Re
     {
         return Ok(());
     }
-    if has_uncommitted_edit(world, entity)
-        || world
-            .get::<EditableText>(entity)
-            .is_some_and(|editor| editor.pending_paste.is_some())
-    {
+    if has_pending_input(world, entity) {
         return Err(
             "Finish the active text edit or use Undo, Reset or Cancel before closing or changing the document"
                 .into(),
