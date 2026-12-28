@@ -591,13 +591,17 @@ pub(in super::super) fn paint(
                 + extremes as f32 * 36.
                 + if compare { 98. } else { 0. },
         );
+        let (hz, limit) = match report.request {
+            Some(request) => (request.sample_rate_hz, request.clearance_threshold_mm),
+            None => (s.sample_rate()?, s.clearance(units)?),
+        };
         p.text(
             "swept-result-title",
             &format!(
-                "SWEEP · {} Hz · {} {} SAMPLES",
-                s.sample_rate.trim(),
+                "{hz} Hz · {} mm limit · {} {} samples",
+                quantity(limit),
                 report.sample_count,
-                if report.exact { "EXACT" } else { "MESH" }
+                if report.exact { "exact" } else { "approx." }
             ),
             (10., y, width - 20., 20.),
             10.,
@@ -605,15 +609,7 @@ pub(in super::super) fn paint(
         y += 24.;
         p.text(
             "swept-result-summary",
-            &if compare && report.events.len() <= 8 {
-                format!(
-                    "{} · {} mm",
-                    swept_summary(report.events.len()),
-                    quantity(s.clearance(units)?)
-                )
-            } else {
-                swept_summary(report.events.len())
-            },
+            &swept_summary(report.events.len()),
             (10., y, width - 20., 24.),
             10.,
         );

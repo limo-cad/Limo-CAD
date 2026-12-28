@@ -2756,6 +2756,28 @@ pub struct SweptCollisionRequestDto {
     pub stop_at_first: bool,
 }
 
+impl SweptCollisionRequestDto {
+    /// Bound both samplers before converting to integers. Include both endpoints.
+    pub fn sampling(&self, document: &AssemblyDocumentDto) -> Result<(u32, f64), String> {
+        if !self.sample_rate_hz.is_finite() || !(1. ..=240.).contains(&self.sample_rate_hz) {
+            return Err("swept collision sample rate must be between 1 and 240 Hz".into());
+        }
+        if !self.clearance_threshold_mm.is_finite() || self.clearance_threshold_mm < 0. {
+            return Err("swept collision clearance must be finite and non-negative".into());
+        }
+        let study = document
+            .motion_studies
+            .iter()
+            .find(|s| s.id == self.study_id)
+            .ok_or_else(|| format!("motion study {} does not exist", self.study_id.0))?;
+        let steps = (study.duration_seconds * self.sample_rate_hz).ceil();
+        if !steps.is_finite() || !(0. ..=100_000.).contains(&steps) {
+            return Err("swept collision study exceeds 100,001 samples".into());
+        }
+        Ok((steps as u32 + 1, study.duration_seconds))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct SweptCollisionEventDto {
     pub occurrence_a: OccurrenceId,
@@ -2855,12 +2877,16 @@ pub struct SweptPairSampleDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SweptCollisionReportDto {
+    /// Effective settings, including defaults. Older reports lack this field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request: Option<SweptCollisionRequestDto>,
     /// One earliest flagged pair. Tied events remain in the full event list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_flag: Option<SweptPairSampleDto>,
     /// The same two bodies at the immediately preceding sample, when available.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous_sample: Option<SweptPairSampleDto>,
+    /// Describes the geometry checked at each sample, including on early exit.
     pub exact: bool,
     pub sample_count: u32,
     pub events: Vec<SweptCollisionEventDto>,
@@ -5455,7 +5481,7 @@ mod tests {
     }
 
     #[test]
-    fn motion_path_rejects_huge_durations_before_integer_conversion() {
+    fn motion_sampling_rejects_huge_durations_before_integer_conversion() {
         let mut document = AssemblyDocumentDto::default();
         let study = document
             .create_motion_study(CreateMotionStudyRequestDto {
@@ -5474,6 +5500,13 @@ mod tests {
             )
             .unwrap_err();
         assert!(error.contains("100,001"), "{error}");
+        let sweep = SweptCollisionRequestDto {
+            study_id: study.id,
+            sample_rate_hz: 60.,
+            clearance_threshold_mm: 0.,
+            stop_at_first: false,
+        };
+        assert!(sweep.sampling(&document).unwrap_err().contains("100,001"));
     }
     use limo_cad_core::{FeatureId, PlaneBasis};
     use limo_cad_solid::{BodyDto, CircularCurveDto, EdgeDto, MeshDto, Point3Dto};

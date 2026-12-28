@@ -105,6 +105,7 @@ pub fn exact_swept_collision_document(
         .collect::<Vec<_>>();
     events.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
     Ok(SweptCollisionReportDto {
+        request: Some(*request),
         first_flag,
         previous_sample,
         exact: true,
@@ -118,20 +119,5 @@ pub fn validate_swept_source(
     document: &AssemblyDocumentDto,
     request: &SweptCollisionRequestDto,
 ) -> Result<(u32, f64), String> {
-    if !request.sample_rate_hz.is_finite() || !(1. ..=240.).contains(&request.sample_rate_hz) {
-        return Err("swept collision sample rate must be between 1 and 240 Hz".into());
-    }
-    if !request.clearance_threshold_mm.is_finite() || request.clearance_threshold_mm < 0. {
-        return Err("swept collision clearance must be finite and non-negative".into());
-    }
-    let study = document
-        .motion_studies
-        .iter()
-        .find(|s| s.id == request.study_id)
-        .ok_or_else(|| format!("motion study {} does not exist", request.study_id.0))?;
-    let steps = (study.duration_seconds * request.sample_rate_hz).ceil();
-    if !steps.is_finite() || !(0. ..=100_000.).contains(&steps) {
-        return Err("swept collision study exceeds 100,001 samples".into());
-    }
-    Ok((steps as u32 + 1, study.duration_seconds))
+    request.sampling(document)
 }

@@ -1575,26 +1575,13 @@ impl SketchManager {
         &self,
         request: SweptCollisionRequestDto,
     ) -> Result<SweptCollisionReportDto, SessionError> {
-        if !request.sample_rate_hz.is_finite() || !(1.0..=240.0).contains(&request.sample_rate_hz) {
-            return Err(SessionError::Solid(
-                "swept collision sample rate must be between 1 and 240 Hz".to_string(),
-            ));
-        }
-        let study = self
-            .assembly
-            .motion_studies
-            .iter()
-            .find(|study| study.id == request.study_id)
-            .ok_or_else(|| {
-                SessionError::Solid(format!(
-                    "motion study {} does not exist",
-                    request.study_id.0
-                ))
-            })?;
-        let count = (study.duration_seconds * request.sample_rate_hz).ceil() as u32 + 1;
+        let (count, duration) = request
+            .sampling(&self.assembly)
+            .map_err(SessionError::Solid)?;
+        let mut sample_count = 0;
         let mut events = HashMap::<(u64, u64, u64, u64), SweptEvent>::new();
         for index in 0..count {
-            let time = (index as f64 / request.sample_rate_hz).min(study.duration_seconds);
+            let time = (index as f64 / request.sample_rate_hz).min(duration);
             let sample = self.sample_motion_study(SampleMotionStudyRequestDto {
                 study_id: request.study_id,
                 time_seconds: time,
@@ -1624,19 +1611,9 @@ impl SketchManager {
                     .and_modify(|event| event.record(&pair, index, time))
                     .or_insert_with(|| SweptEvent::first(&pair, index, time));
             }
+            sample_count += 1;
             if request.stop_at_first && !events.is_empty() {
-                let mut result = events
-                    .into_values()
-                    .map(|event| event.result)
-                    .collect::<Vec<_>>();
-                result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
-                return Ok(SweptCollisionReportDto {
-                    first_flag: None,
-                    previous_sample: None,
-                    exact: false,
-                    sample_count: index + 1,
-                    events: result,
-                });
+                break;
             }
         }
         let mut result = events
@@ -1645,10 +1622,11 @@ impl SketchManager {
             .collect::<Vec<_>>();
         result.sort_by(|a, b| a.first_time_seconds.total_cmp(&b.first_time_seconds));
         Ok(SweptCollisionReportDto {
+            request: Some(request),
             first_flag: None,
             previous_sample: None,
             exact: false,
-            sample_count: count,
+            sample_count,
             events: result,
         })
     }
