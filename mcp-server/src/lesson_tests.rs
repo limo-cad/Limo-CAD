@@ -196,18 +196,16 @@ fn broken_component_profile_stops_before_rename_and_recovers_the_same_extrusion(
 
     let mut server = CadServer::new().unwrap();
     let original = server.manager.document_dto().name;
-    let error = server
-        .call_tool(
-            "cad_interface",
-            json!({
-                "action":"script","source":source.to_string(),"mode":"fast","validate":false
-            }),
-        )
-        .unwrap_err();
-    assert!(
-        error.contains("finish_edit") && error.contains("profile"),
-        "{error}"
-    );
+    let Err(error) = server.call_tool(
+        "cad_interface",
+        json!({
+            "action":"script","source":source.to_string(),"mode":"fast","validate":false
+        }),
+    ) else {
+        panic!("the script continued past a broken profile");
+    };
+    assert!(error.contains("finish_edit"));
+    assert!(error.contains("profile"));
     assert_eq!(server.manager.document_dto().name, original);
     assert!(server.last_script_source.is_none());
     assert!(server
@@ -240,7 +238,7 @@ fn broken_component_profile_stops_before_rename_and_recovers_the_same_extrusion(
         .filter(|(id, _)| ends.iter().filter(|(other, _)| id == other).count() == 1)
         .map(|(_, point)| *point)
         .collect();
-    assert_eq!(loose.len(), 2, "{ends:?}");
+    assert_eq!(loose.len(), 2);
     server
         .call_tool(
             "sketch_add_line",
@@ -248,7 +246,9 @@ fn broken_component_profile_stops_before_rename_and_recovers_the_same_extrusion(
         )
         .unwrap();
     server.call_tool("sketch_finish", json!({})).unwrap();
-    let catalog = server.call_tool("sketch_profiles", json!({})).unwrap();
+    let Ok(catalog) = server.call_tool("sketch_profiles", json!({})) else {
+        panic!("sketch_profiles failed after closing the profile");
+    };
     let profiles = catalog
         .as_array()
         .unwrap()
@@ -257,7 +257,7 @@ fn broken_component_profile_stops_before_rename_and_recovers_the_same_extrusion(
         .unwrap()["profiles"]
         .as_array()
         .unwrap();
-    assert_eq!(profiles.len(), 1, "{catalog}");
+    assert_eq!(profiles.len(), 1);
     extrude["profile_indices"] = json!([profiles[0]["index"]]);
     server
         .call_tool(
@@ -278,17 +278,12 @@ fn broken_component_profile_stops_before_rename_and_recovers_the_same_extrusion(
 fn component_recovery_lesson_replays_previews_and_reopens_editable_shared_geometry() {
     let recipe = limo_cad_recipes::find("component-edit-recovery").unwrap();
     let mut first = CadServer::new().unwrap();
-    let result = first.call_tool(
+    let Ok(report) = first.call_tool(
         "cad_interface",
         json!({"action":"script","recipe":recipe.id,"mode":"fast"}),
-    );
-    let report = result.unwrap_or_else(|error| {
-        panic!(
-            "{error}; assembly={:?}; solution={:?}",
-            first.call_tool("assembly_document", json!({})),
-            first.call_tool("assembly_solution", json!({}))
-        )
-    });
+    ) else {
+        panic!("component-edit-recovery script failed");
+    };
     assert_eq!(report["checks_completed"], 9);
     assert_eq!(
         report["summary"]["bodies"][0]["size"],
