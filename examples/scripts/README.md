@@ -186,7 +186,8 @@ moves. All modes use the same Rust interpreter and construction source.
 - [Four-hole mounting plate](mounting-plate.limo.jsonc): fully located 60 × 40 × 5 mm
   stock, four 5 mm through bores and face-basis projection after each cut.
   [Practice thickness edits and face-reference recovery](../../knowledge/concepts/mounting-plate-lesson.md).
-- [Component edit and recovery](component-edit-recovery.limo.jsonc): edit a
+- [Component edit and recovery](component-edit-recovery.limo.jsonc)
+  ([repair guide](../../knowledge/concepts/component-edit-recovery.md)): edit a
   translated, rotated repeat in place, undo an incorrect driving value and
   update both shared occurrences to 30 × 10 × 3 mm. Includes paced chapters,
   camera focus, captioned previews, analytic checks and editable save/reopen.

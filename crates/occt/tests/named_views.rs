@@ -56,7 +56,7 @@ fn named_views_preserve_native_geometry_and_migrate_schema_nine() {
         serde_json::from_str(&manager.export_project_model().unwrap()).unwrap();
     assert_eq!(
         migrated["schema_version"],
-        limo_cad_sketch::PROJECT_SCHEMA_VERSION
+        limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
     );
     assert_eq!(migrated["views"], serde_json::json!([]));
     assert_eq!(

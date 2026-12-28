@@ -985,6 +985,9 @@
   "sketch": {
     "pickPlanePrompt": "Ebene oder planare Fläche auswählen (Esc zum Abbrechen)",
     "chooseSupport": "Ebene oder ebene Fläche wählen",
+    "dimensionValue": "Maßwert",
+    "rebuildFailed": "Skizzenänderung übernommen. Neuaufbau fehlgeschlagen. Prüfen Sie den Konstruktionsverlauf.",
+    "dimensionPending": "Vor dem Abschließen das Maß mit Enter übernehmen oder mit Esc verwerfen.",
     "planeXyView": "XY · Oben",
     "planeXzView": "XZ · Vorne",
     "planeYzView": "YZ · Seite",

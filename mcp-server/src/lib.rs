@@ -292,7 +292,6 @@ struct CadServer {
     /// Interpreter-owned progress transported with both modes' existing inbox
     /// operations, never counted independently by the host or UI.
     script_progress: Option<limo_cad_script::RunProgress>,
-    script_stop: Option<limo_cad_script::RunStop>,
     live_snapshot_dirty: bool,
     /// Desktop stdio starts with this process's live document, never an
     /// invisible independent model. After detach, selection must be explicit.
@@ -337,7 +336,6 @@ impl CadServer {
             last_script_mutations: 0,
             script_running: false,
             script_progress: None,
-            script_stop: None,
             live_snapshot_dirty: false,
             desktop_binding: None,
         })
@@ -1019,8 +1017,14 @@ impl CadServer {
             options,
             &mut stopped,
         );
-        self.script_stop = stopped;
-        self.finish_script_run(&script, Some(source), step_count, detail_full, result)
+        self.finish_script_run(
+            &script,
+            Some(source),
+            step_count,
+            detail_full,
+            result,
+            stopped,
+        )
     }
 
     fn dispatch_script_call(
@@ -1052,9 +1056,9 @@ impl CadServer {
         step_count: Value,
         detail_full: bool,
         mut result: Result<Value, String>,
+        stopped: Option<limo_cad_script::RunStop>,
     ) -> Result<Value, String> {
         self.script_progress = None;
-        let stopped = self.script_stop.take();
         if self.live_snapshot_dirty && self.failed_attachment.is_none() {
             if let Err(error) = self.refresh_read_only_snapshot() {
                 if result.is_ok() {
@@ -1085,7 +1089,12 @@ impl CadServer {
                                 (numbers.len() <= 36).then_some(numbers)
                             })
                             .unwrap_or_default();
-                        stop["text"] = json!(format!("{place}{detail}. Partial design kept."));
+                        let recovery = if reason.sketch_applied {
+                            "Sketch edit kept. Repair the failed feature before continuing."
+                        } else {
+                            "Partial design kept."
+                        };
+                        stop["text"] = json!(format!("{place}{detail}. {recovery}"));
                     }
                     stop
                 }
@@ -2663,7 +2672,7 @@ pub fn attach_sketch_rebuild(finished: &mut Value, replay: Result<Value, String>
             }
         }
         Err(error) => {
-            finished["model_error"] = json!(format!("Sketch saved, but dependent solids could not be rebuilt: {error}. Repair the sketch and recompute before measuring."));
+            finished["model_error"] = json!(format!("Sketch edit applied. Solid rebuild failed: {error}. Inspect the failed feature before continuing. Do not repeat Finish."));
         }
     }
 }
@@ -3394,7 +3403,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_finish",
             "Finish sketch",
-            "Finish the active sketch and rebuild active solids. Check rebuild_errors or model_error before measuring. A saved sketch can break a later feature.",
+            "Finish the active sketch and rebuild active solids. If rebuild_errors or model_error is present, the edit was applied. Stop and inspect the failed feature. Do not repeat Finish. See cad_help page concepts.component-edit-recovery.",
             "end_sketch",
             Payload::Empty,
             empty_schema(),
@@ -6678,7 +6687,7 @@ mod tests {
             let mut legacy: Value = serde_json::from_str(model.as_str().unwrap()).unwrap();
             assert_eq!(
                 legacy["schema_version"],
-                limo_cad_sketch::PROJECT_SCHEMA_VERSION
+                limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
             );
             legacy.as_object_mut().unwrap().remove("print_intent");
             fn remove_guards(value: &mut Value) {
@@ -6711,7 +6720,7 @@ mod tests {
                 let resaved: Value = serde_json::from_str(resaved.as_str().unwrap()).unwrap();
                 assert_eq!(
                     resaved["schema_version"],
-                    limo_cad_sketch::PROJECT_SCHEMA_VERSION
+                    limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
                 );
                 assert_eq!(
                     serde_json::from_value::<limo_cad_sketch::DrawingDocumentDto>(
@@ -13989,7 +13998,7 @@ mod tests {
                     std::thread::sleep(Duration::from_millis(5));
                 }
             });
-            let source = json!({"version":1,"name":"Sparse captions","steps":[
+            let mut source = json!({"version":1,"name":"Sparse captions","steps":[
                 {"note":"The only caption","chapter":"Beginning"},
                 {"let":{"dimension":12}},
                 {"call":{"group":"document/files","operation":"cad_set_document_name","arguments":{"name":"Progress model"}}},
@@ -13997,12 +14006,18 @@ mod tests {
                 {"view":"isometric","fit":true},
                 {"call":{"group":interface::group_for("drawing_create_sheet").unwrap(),"operation":"drawing_create_sheet",
                     "arguments":{"name":"Drawing phase","format":"a4","orientation":"landscape"}}}
-            ],"checks":[{"assert":{"$ref":"dimension"},"equals":if checks_pass {12} else {13}}]})
-            .to_string();
+            ],"checks":[{"assert":{"$ref":"dimension"},"equals":if checks_pass {12} else {13}}]});
+            if !checks_pass {
+                source["steps"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"note":"Closing note"}));
+            }
+            let step_count = source["steps"].as_array().unwrap().len();
             let result = server.call_tool(
                 "cad_interface",
                 json!({
-                    "action":"script","source":source,"session_id":target,"mode":mode,
+                    "action":"script","source":source.to_string(),"session_id":target,"mode":mode,
                 }),
             );
             let (controls, progress, live_model) = host.join().unwrap();
@@ -14012,7 +14027,7 @@ mod tests {
                     .map(|steps_completed| {
                         Some(limo_cad_script::RunProgress {
                             steps_completed,
-                            step_count: 6,
+                            step_count,
                         })
                     })
                     .to_vec(),
@@ -14030,18 +14045,22 @@ mod tests {
             assert_eq!(controls[0]["ui"]["command"], "configure");
             assert_eq!(controls[0]["ui"]["chapter"], "");
             assert_eq!(controls[0]["ui"]["step_index"], 0);
-            assert_eq!(controls[0]["ui"]["step_count"], 6);
+            assert_eq!(controls[0]["ui"]["step_count"], step_count);
             let final_ui = &controls.last().unwrap()["ui"];
             if checks_pass {
                 let report = result.unwrap();
-                assert_eq!(report["steps_completed"], 6);
+                assert_eq!(report["steps_completed"], step_count);
                 assert_eq!(report["checks_completed"], 1);
                 assert_eq!(final_ui["command"], "finish");
                 assert_eq!(final_ui["step_index"], report["steps_completed"]);
-                assert_eq!(final_ui["step_count"], 6);
+                assert_eq!(final_ui["step_count"], step_count);
             } else {
                 assert!(result.unwrap_err().contains("Assertion failed"));
                 assert_eq!(final_ui["command"], "stop");
+                assert_eq!(
+                    final_ui["text"],
+                    "Check 1 · Got 12, expected 13. Partial design kept."
+                );
                 assert!(
                     final_ui["step_index"].is_null(),
                     "A failed check must not claim completion"
@@ -14055,7 +14074,13 @@ mod tests {
                 );
             } else {
                 assert_eq!(controls[1]["ui"]["step_index"], 1);
-                assert_eq!(controls[controls.len() - 2]["view"], "isometric");
+                let before_end = &controls[controls.len() - 2];
+                if checks_pass {
+                    assert_eq!(before_end["view"], "isometric");
+                } else {
+                    assert_eq!(before_end["ui"]["step_index"], step_count);
+                    assert_eq!(before_end["ui"]["text"], "Closing note");
+                }
             }
             std::env::remove_var("LIMO_CAD_SESSION_DIR");
             std::fs::remove_dir_all(dir).unwrap();
@@ -14340,7 +14365,7 @@ mod tests {
         assert_eq!(model["cam"]["units"], "inches");
         assert_eq!(
             model["schema_version"],
-            limo_cad_sketch::PROJECT_SCHEMA_VERSION
+            limo_cad_sketch::DEFAULT_PROJECT_SCHEMA_VERSION
         );
         assert_eq!(model["views"], json!([]));
     }
@@ -18660,6 +18685,86 @@ mod tests {
                 json!({"scope":"definition","named_view":"Print"})
             )
             .is_err());
+    }
+
+    #[test]
+    fn saved_copy_selection_survives_reload_and_a_third_placement() {
+        let (mut server, initial) = mcp_box();
+        let body = &initial["scene"]["bodies"][0]["id"];
+        let assembly = server.call_tool("assembly_document", json!({})).unwrap();
+        let component = &assembly["component_structure"]["occurrences"][0]["component_id"];
+        let place = |server: &mut CadServer, name: &str, x: f64| {
+            server
+                .call_tool(
+                    "assembly_create_occurrence",
+                    json!({
+                        "component_id":component,"name":name,
+                        "local_pose":{"translation":[x,0.,0.],"rotation":[0.,0.,0.,1.]}
+                    }),
+                )
+                .unwrap()["id"]
+                .clone()
+        };
+        let second = place(&mut server, "Second", 40.);
+        let before = server.manager.export_project_model().unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(&before).unwrap()["schema_version"],
+            17
+        );
+        server
+            .call_tool(
+                "set_named_views",
+                json!({"expected_model_json":before,"views":[{
+                    "name":"Second only","visible_body_ids":[body],
+                    "camera":{"position":[100.,-100.,100.],"target":[0.,0.,0.],"up":[0.,0.,1.]},
+                    "copy_selections":[{"body_id":body,"occurrence_ids":[second]}]
+                }]}),
+            )
+            .unwrap();
+        let mut saved: Value =
+            serde_json::from_str(&server.manager.export_project_model().unwrap()).unwrap();
+        assert_eq!(saved["schema_version"], 18);
+        for schema in [17, 18] {
+            saved["schema_version"] = json!(schema);
+            let mut reopened = CadServer::new().unwrap();
+            reopened
+                .call_tool(
+                    "cad_load_project_model",
+                    json!({"model_json":saved.to_string()}),
+                )
+                .unwrap();
+            let resaved: Value =
+                serde_json::from_str(&reopened.manager.export_project_model().unwrap()).unwrap();
+            assert_eq!(resaved["schema_version"], 18);
+            assert_eq!(resaved["views"], saved["views"]);
+            server = reopened;
+        }
+        place(&mut server, "Third", 80.);
+        for (view, copies) in [("Second only", 1), ("", 3)] {
+            let export = |server: &mut CadServer, tool| {
+                let file = server.call_tool(tool, json!({"named_view":view})).unwrap();
+                BASE64
+                    .decode(file["bytes_base64"].as_str().unwrap())
+                    .unwrap()
+            };
+            let meshes = limo_cad_export::test_reader::read_package(&export(
+                &mut server,
+                "solid_export_3mf",
+            ))
+            .unwrap();
+            assert_eq!(meshes.len(), copies);
+            if copies == 1 {
+                assert!(meshes[0]
+                    .vertices
+                    .iter()
+                    .all(|p| (30.0..=50.0).contains(&p[0])));
+            }
+            // This axis-aligned box has twelve triangles with exact f32 coordinates.
+            let stl = export(&mut server, "solid_export_stl");
+            let triangles = u32::from_le_bytes(stl[80..84].try_into().unwrap()) as usize;
+            assert_eq!(triangles, 12 * copies);
+            assert_eq!(stl.len(), 84 + triangles * 50);
+        }
     }
 
     #[test]

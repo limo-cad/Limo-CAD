@@ -75,8 +75,8 @@ use crate::dto::{
 };
 use crate::entity::EntityId;
 use crate::project::{
-    decode_project, ProjectCountersV2, ProjectDocumentV2, ProjectModelV9, ProjectPreferencesV2,
-    PROJECT_FORMAT, PROJECT_SCHEMA_VERSION,
+    decode_project, schema_for_views, ProjectCountersV2, ProjectDocumentV2, ProjectModelV9,
+    ProjectPreferencesV2, PROJECT_FORMAT,
 };
 use crate::session::{
     SessionError, SketchSession, GRID_STEP_MM, MAX_GRID_STEP_MM, MIN_GRID_STEP_MM,
@@ -460,9 +460,10 @@ impl SketchManager {
                 "finish the active sketch before saving the project".to_string(),
             ));
         }
+        let views = self.scrubbed_named_views();
         let model = ProjectModelV9 {
             format: PROJECT_FORMAT.to_string(),
-            schema_version: PROJECT_SCHEMA_VERSION,
+            schema_version: schema_for_views(&views),
             document: ProjectDocumentV2 {
                 name: self.document.name().to_string(),
                 settings: self.document.settings().clone(),
@@ -487,7 +488,7 @@ impl SketchManager {
             drawings: (*self.drawings).clone(),
             assembly: self.assembly.clone(),
             visibility: self.scrubbed_project_visibility(),
-            views: self.scrubbed_named_views(),
+            views,
             print_intent: self.print_intent.clone(),
             cam: self.cam.clone(),
             counters: ProjectCountersV2 {
@@ -7587,6 +7588,7 @@ fn ordered_profile_curves(
 mod project_tests {
     use super::*;
     use crate::geometry::Vec2;
+    use crate::{DEFAULT_PROJECT_SCHEMA_VERSION, PROJECT_SCHEMA_VERSION};
 
     #[test]
     fn angled_chamfer_dimensions_remain_editable_after_save_and_reopen() {
@@ -7911,7 +7913,7 @@ mod project_tests {
         let json = manager.export_project_model().unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
         assert_eq!(parsed["format"], PROJECT_FORMAT);
-        assert_eq!(parsed["schema_version"], PROJECT_SCHEMA_VERSION);
+        assert_eq!(parsed["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
         assert!(parsed.get("scene").is_none());
 
         let mut loaded = SketchManager::new();
@@ -8138,7 +8140,7 @@ mod project_tests {
 
         let json = manager.export_project_model().unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
-        assert_eq!(parsed["schema_version"], PROJECT_SCHEMA_VERSION);
+        assert_eq!(parsed["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
         assert_eq!(parsed["views"][0]["name"], "detent");
         assert_eq!(parsed["views"][0]["print_layout"], true);
         assert_eq!(
@@ -8164,7 +8166,7 @@ mod project_tests {
         assert!(migrated.named_views().views.is_empty());
         let resaved: serde_json::Value =
             serde_json::from_str(&migrated.export_project_model().unwrap()).unwrap();
-        assert_eq!(resaved["schema_version"], PROJECT_SCHEMA_VERSION);
+        assert_eq!(resaved["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
         assert_eq!(resaved["views"], serde_json::json!([]));
         assert_eq!(resaved["extrudes"], parsed["extrudes"]);
 
@@ -9233,7 +9235,7 @@ mod project_tests {
         manager.set_drawing_document(drawings.clone()).unwrap();
         let mut model: serde_json::Value =
             serde_json::from_str(&manager.export_project_model().unwrap()).unwrap();
-        assert_eq!(model["schema_version"], PROJECT_SCHEMA_VERSION);
+        assert_eq!(model["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
 
         for version in [3, 4, 5, 6, 7] {
             model["schema_version"] = version.into();
@@ -9266,7 +9268,7 @@ mod project_tests {
             );
             let saved: serde_json::Value =
                 serde_json::from_str(&loaded.export_project_model().unwrap()).unwrap();
-            assert_eq!(saved["schema_version"], PROJECT_SCHEMA_VERSION);
+            assert_eq!(saved["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
         }
     }
 
@@ -10893,7 +10895,7 @@ mod project_tests {
         commit_plan(&mut loaded, plan, plane.origin_basis().unwrap());
         let resaved: serde_json::Value =
             serde_json::from_str(&loaded.export_project_model().unwrap()).unwrap();
-        assert_eq!(resaved["schema_version"], PROJECT_SCHEMA_VERSION);
+        assert_eq!(resaved["schema_version"], DEFAULT_PROJECT_SCHEMA_VERSION);
         let after = loaded.edit_sketch("Sketch1").unwrap();
         assert_eq!(after.dof, before.dof);
         assert_eq!(after.dimensions.len(), 1);

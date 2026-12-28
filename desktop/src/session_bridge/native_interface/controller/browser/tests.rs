@@ -752,17 +752,34 @@ fn finishing_an_existing_sketch_rebuilds_its_solid_without_duplicating_history()
     .unwrap();
     drain(app.world_mut());
     assert_eq!(fixture.engine.document_snapshot().features, original);
-    let min_x = fixture
-        .engine
-        .viewport_snapshot()
-        .2
-        .bodies
-        .iter()
-        .flat_map(|b| b.mesh.positions.as_chunks::<3>().0.iter().map(|p| p[0]))
-        .fold(f32::INFINITY, f32::min);
+    let min_x = || {
+        fixture
+            .engine
+            .viewport_snapshot()
+            .2
+            .bodies
+            .iter()
+            .flat_map(|b| b.mesh.positions.as_chunks::<3>().0.iter().map(|p| p[0]))
+            .fold(f32::INFINITY, f32::min)
+    };
+    assert!((min_x() - 20.).abs() < 0.1, "Dependent solid did not move");
+    let undone = fixture
+        .bridge
+        .apply_native_history(&fixture.engine, &owner, false, || Ok(()))
+        .unwrap();
+    assert_eq!(fixture.engine.document_snapshot().features, original);
     assert!(
-        (min_x - 20.).abs() < 0.1,
-        "Dependent solid was not moved with its sketch: {min_x}"
+        (min_x() + 5.).abs() < 0.1,
+        "One Undo must restore the original solid"
+    );
+    fixture
+        .bridge
+        .apply_native_history(&fixture.engine, &undone.context, true, || Ok(()))
+        .unwrap();
+    assert_eq!(fixture.engine.document_snapshot().features, original);
+    assert!(
+        (min_x() - 20.).abs() < 0.1,
+        "One Redo must restore the edited solid"
     );
 }
 
