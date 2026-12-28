@@ -2,7 +2,7 @@
 
 [Course map](annie-workshop.md) · [Nine guided jobs](annie-learning.md) · [Question book](../../assets/annie/learning/questions.json) · [Mounting order](../../assets/annie/learning/sheets/B4.svg) · [Editable solution](../../examples/annie/mount.limo) · [Rust trial](../../desktop/tests/annie_stage.rs)
 
-Windows x64 release **97df2fb72982f3bef71e766677d98be60e51bb00**, SHA-256 `9367cdc68d9b7f1d1a0af31c2584dbd6bb37ca61cd4cf85ac84c64981f09db6d`. The registered Windows build lane used native computer control and the OCCT 8 SDK. The build’s modified flag includes pre-existing untracked concept art. The native trial used separate config and session folders, new designs and copied samples. Each original and its input copy stayed byte-identical. Eleven local questions preserved the current revision, lesson phase and first responses. All three test windows closed. No printer, shared application or account was used.
+Windows x64 release **97df2fb72982f3bef71e766677d98be60e51bb00**, SHA-256 `9367cdc68d9b7f1d1a0af31c2584dbd6bb37ca61cd4cf85ac84c64981f09db6d`. The build used native computer control and the OCCT 8 SDK. The build’s modified flag includes pre-existing untracked concept art. The native trial used separate config and session folders, new designs and copied samples. Each original and its input copy stayed byte-identical. Eleven local questions preserved the current revision, lesson phase and first responses. All three test windows closed. No printer, shared application or account was used.
 
 ## Try a question
 
@@ -29,10 +29,10 @@ The app uses an authored vocabulary and reads the completed practice model. It c
 
 Desktop library **1,276 passed**, zero failures, 24 ignored. Strict Clippy passed on the library, app and native trial. The separately invoked Windows trial passed in **175.78 s**, including all nine guided jobs, rejected Hole operations, the three editable [Creative experiments](annie-cart-windows.md), fit ladder and slider contact at 0.8 s. The [previous Grok trial](annie-windows.md) remains the only live inference evidence.
 
-To repeat the separate desktop trial, use the registered Windows lane in the repository with OCCT configured. It opens private windows and leaves the reports, model copies and captures under `target/annie-learning/stage-*`.
+To repeat the desktop trial, configure the OCCT SDK and run this command from the repository root. It opens private windows and leaves the reports, model copies and captures under `target/annie-learning/stage-*`.
 
 ```powershell
-& "$HOME/.cargo/bin/agent-resources" run --id limo-anvil-windows --directory (Get-Location).Path -- cargo test --manifest-path desktop/Cargo.toml --release --locked --offline --target x86_64-pc-windows-msvc --features native-computer-control --test annie_stage -- --ignored --nocapture
+cargo test --manifest-path desktop/Cargo.toml --release --locked --offline --target x86_64-pc-windows-msvc --features native-computer-control --test annie_stage -- --ignored --nocapture --test-threads=1
 ```
 
 These are developer checks. The [physical fit record](../../examples/annie/print/README.md), [parent-led rounds](annie-workshop.md#supervised-rounds), observation-driven changes and follow-up remain unscheduled. Record what each learner did and how much help they needed. A CAD pass cannot establish independent explanation or transfer.

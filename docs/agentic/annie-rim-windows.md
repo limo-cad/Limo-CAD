@@ -70,7 +70,7 @@ The regression rendered all 19 sheets with normal and forced fallback fonts on W
 
 ## Reproduction
 
-I ran the [Rust trials](../../desktop/tests/annie_stage.rs) against release x86_64-pc-windows-msvc with native computer control in the registered Windows lane, in private profiles with sample copies. Annie started disabled. The trials checked the input copies and original archives byte for byte. The [Windows setup instructions](annie-character.md#reproduce-on-windows) cover the private runner.
+I ran the [Rust trials](../../desktop/tests/annie_stage.rs) against release x86_64-pc-windows-msvc with native computer control, private profiles and sample copies. Annie started disabled. The trials checked the input copies and original archives byte for byte. The [Windows setup instructions](annie-character.md#reproduce-on-windows) cover the private runner.
 
 - `c78d0c0b594d1f89e0ab842b84642ec42c4aac85` passed all six trials in 428.67 s after the measurement corrections. SHA-256 `9f789af1f9b67a8016f003fc4f14d9450d5f371771a51e62ef9985beab5a99cf`.
 - `2a4073c57ab4cb3aaf768fc07c6075436d1cbdb1` added the print correction. SHA-256 `93683bb2c419996a42142b7008a8b2bb51470f76a4b01d73861cbdc06e7f8ef7` before and after the run. All six trials passed in 427.09 s, including 12 guided activities, 36 typed questions, the motion study and separate wheel orders. Two additional private trials checked the stock changes and sections above. The original ruler and opening pictures are from this build.

@@ -686,9 +686,8 @@ fn build(
         "profile.release.opt-level=3",
     ]);
     command.args(["--target", target]);
-    // The resource manager provides a canonical Windows path. MSVC rejects
-    // verbatim CXX bridge filenames. Use the ordinary spelling only when the
-    // OS confirms it names the very same registered target directory.
+    // MSVC rejects verbatim CXX bridge paths. Only shorten CARGO_TARGET_DIR
+    // when Windows confirms both spellings resolve to the same directory.
     if let Some(dir) = env::var_os("CARGO_TARGET_DIR") {
         let full = Path::new(&dir);
         if let Some(plain) = full.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {

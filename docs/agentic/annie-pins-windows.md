@@ -38,7 +38,7 @@ The false success with the shorter pin became [two unmarked samples](../../examp
 
 ## Reproduce
 
-Use the [Windows Rust tests](../../desktop/tests/annie_stage.rs) in the registered Windows lane with the OCCT SDK on PATH. Run the ignored tests serially. `annie_inspect_lid` takes the wrong prediction, reading and transfer choices, changes the threshold, checks forecasts and reopens the task after completion. `annie_two_pins` reopens A–F. `annie_compare_lid_edits` reopens J and K. The separate chooser and short-pin exercises above used local Rust drivers.
+Use the [Windows Rust tests](../../desktop/tests/annie_stage.rs) with the OCCT SDK on PATH. Run the ignored tests serially. `annie_inspect_lid` takes the wrong prediction, reading and transfer choices, changes the threshold, checks forecasts and reopens the task after completion. `annie_two_pins` reopens A–F. `annie_compare_lid_edits` reopens J and K. The separate chooser and short-pin exercises above used local Rust drivers.
 
 All eight serial Windows trials on the application commit passed in 524.63 seconds, including 49 local question checks across the course. I then compiled the added ninth Rust test with warnings denied and ran it against the unchanged executable. It reopened J and K, verified their dimensions and restored both in 11.21 seconds. The same installation of Rust ran the desktop library suite with 1,291 passing and 24 ignored, and strict all-target, all-feature Clippy passed. The existing Cargo warning about an unused bevy_image patch remains.
 

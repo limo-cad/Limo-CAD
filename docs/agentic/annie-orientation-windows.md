@@ -32,7 +32,7 @@ The paired designs and 3MF files were saved in the second Windows run. Fresh pri
 
 ## Reproduction record
 
-Application revision `3a23763bc01b33e54a15302aa99ca6c3fcc1ece3`, release for x86_64-pc-windows-msvc with native computer control. SHA-256 of limo-cad.exe before and after the run was `727f38502c2ca4f4357a1acd9e580a161b0f46f74f966dac01ec40082dbc29be`. Used the existing registered Windows lane, private preferences, sample copies and per-run session directories. Started with Annie disabled. No shared installation edits, real printer calls or new cloud requests. Prior account evidence remains with [its original revision](annie-windows.md).
+Application revision `3a23763bc01b33e54a15302aa99ca6c3fcc1ece3`, release for x86_64-pc-windows-msvc with native computer control. SHA-256 of limo-cad.exe before and after the run was `727f38502c2ca4f4357a1acd9e580a161b0f46f74f966dac01ec40082dbc29be`. Each run used private preferences, sample copies and a separate session directory. Started with Annie disabled. No shared installation edits, real printer calls or new cloud requests. Prior account evidence remains with [its original revision](annie-windows.md).
 
 All six Windows trials passed in 397.74 s. The driver covered twelve guided jobs, 29 typed questions, the separate history and orientation demonstrations, source preservation, the slider stop and the wheel orders. The desktop library passed 1,285 tests with 24 ignored. Strict desktop Clippy, the four workshop export tests and strict Clippy for that target passed. To repeat, follow the [isolated Windows instructions](annie-character.md#reproduce-on-windows) and run the ignored annie_stage trials serially.
 

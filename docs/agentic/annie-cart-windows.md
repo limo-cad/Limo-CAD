@@ -4,7 +4,7 @@
 
 ## Recovery retest
 
-Windows x64 release source **d27caffc56af671d240f52528c4c56ecee067f7e**, executable SHA-256 **0df9f118cfc27011c051d4279547edfd0f95880e9cb3870a7a44ce69b95ce2a3**, built with native computer control and the registered Windows lane. Untracked concept art was present in the worktree. The executable ran in new private profiles with copied models. No account, shared installation or open user document was used.
+Windows x64 release source **d27caffc56af671d240f52528c4c56ecee067f7e**, executable SHA-256 **0df9f118cfc27011c051d4279547edfd0f95880e9cb3870a7a44ce69b95ce2a3**, built with native computer control. Untracked concept art was present in the worktree. The executable ran in new private profiles with copied models. No account, shared installation or open user document was used.
 
 The previous local error put the end of its advice behind a button labeled “Coach reply”. A missing support now gets one [complete recovery instruction](../qualification/annie/cart/missing-999998.png) and **Back to lesson**. The [eight local recovery cards](../../assets/annie/learning/course.json) are editable independently of the Rust event matching. The repeated trial checked both different face numbers, the unchanged model, the actual visible suggestion and the absence of the misleading button. All eight guided activities, the Creative comparison, the ladder and the motion study passed together in 137 seconds. Desktop library 1,272 passed, zero failures and 24 ignored. Strict Clippy covered the library, application and native driver. The exported meshes matched the five distributed files byte for byte.
 
