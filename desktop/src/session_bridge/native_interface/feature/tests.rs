@@ -1,6 +1,7 @@
 use super::super::tests::Fixture;
 use super::*;
 use crate::native_viewport::{ViewportLineLayer, ViewportPresentation};
+use crate::session_bridge::native_interface::controller::{worker, NativeServices};
 mod body_planes;
 mod combine;
 mod holes;
@@ -1227,24 +1228,37 @@ fn focused_escape_closes_its_form_without_overwriting_a_newer_preview() {
     assert_eq!(exported(&fixture), before);
 }
 
-#[test]
-fn native_apply_enqueues_once_and_completes_the_original_form_with_real_geometry() {
+fn install_worker(fixture: &Fixture, world: &mut World) -> NativeServices {
     use crate::native_viewport::interface_shell::NativeInterfaceHandle;
-    use crate::session_bridge::native_interface::controller::{worker, NativeServices};
-    let _lock = super::super::super::tests::TEST_LOCK.lock().unwrap();
-    let fixture = Fixture::new();
-    let owner = sketch(&fixture);
-    let mut app = scene(&fixture, &owner);
     let services = NativeServices {
         engine: fixture.engine.clone(),
         bridge: fixture.bridge.clone(),
     };
-    worker::install(
-        app.world_mut(),
-        services.clone(),
-        NativeInterfaceHandle::new(|| {}),
-    )
-    .unwrap();
+    worker::install(world, services.clone(), NativeInterfaceHandle::new(|| {})).unwrap();
+    services
+}
+
+fn worker_result(world: &mut World, services: &NativeServices) -> Result<Value, String> {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    loop {
+        if let Some(outcome) = worker::poll(world, services) {
+            return outcome.value;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "Feature worker did not complete"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn native_apply_enqueues_once_and_completes_the_original_form_with_real_geometry() {
+    let _lock = super::super::super::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let owner = sketch(&fixture);
+    let mut app = scene(&fixture, &owner);
+    let services = install_worker(&fixture, app.world_mut());
     let id = open(&fixture, app.world_mut(), &owner, None);
     field(
         &fixture,
@@ -1281,18 +1295,7 @@ fn native_apply_enqueues_once_and_completes_the_original_form_with_real_geometry
     camera.position[0] += 5.;
     native_viewport::apply_interface_view(app.world_mut(), &owner.document_id, Some(camera), None)
         .unwrap();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
-    let outcome = loop {
-        if let Some(outcome) = worker::poll(app.world_mut(), &services) {
-            break outcome;
-        }
-        assert!(
-            std::time::Instant::now() < deadline,
-            "Native extrusion worker did not complete"
-        );
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    };
-    let completed = outcome.value.unwrap();
+    let completed = worker_result(app.world_mut(), &services).unwrap();
     assert_eq!(completed["operation"], "solid_extrude");
     assert!(completed["render_error"].is_null(), "{completed}");
     assert!(!worker::busy(app.world()));

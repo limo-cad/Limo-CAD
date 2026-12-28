@@ -243,6 +243,12 @@ Presentation mode renders the same commands and consumes notes and camera steps.
 The captions describe design decisions and persist until the next note. Short holds
 at chapter boundaries allow the explanation to land without slowing every operation.
 
+The closing note can appear before final checks run. Wait for **Playback complete**
+before using the result. If a check fails, playback stops and keeps the partial
+design. If `sketch_finish` applied the edit but a solid failed to rebuild, follow
+the [sketch repair steps](../knowledge/concepts/component-edit-recovery.md).
+Disabling final checks does not let the script continue past a failed rebuild.
+
 A view can use `current`, `isometric`, `front`, `back`, `left`, `right`, `top` or
 `bottom`. `fit: true` frames the model; one optional focal target narrows it:
 `body_id`, `component_id`, or `target: "active_sketch"`. `duration_ms` controls the
@@ -267,6 +273,17 @@ both fast and presentation mode. Each view has a `name`, a `camera`
 Offsets change only the display. Body ids may be literals or result references;
 duplicate resolved visible body ids are deduplicated before storage.
 The Browser recalls a view by name.
+
+When saving a view with `set_named_views`, use `copy_selections` to keep a
+particular occurrence, for example `[{"body_id":7,"occurrence_ids":[2]}]`.
+Use IDs from the current assembly. A later third placement of that body stays
+out of this view. Omit the entry to include all visible copies. A restricted
+view requires [model schema 18](INSTALL.md), even while another view is active.
+
+For STL and 3MF, assembly scope with `named_view` set to the saved name uses
+that selection. An empty name uses assembled placement and live visibility.
+Definition scope exports the part once. For desktop STEP, review the selected
+occurrence or all visible assembled copies separately before writing the file.
 
 Replacing `views` clears the active-view marker and display offsets; recall a
 view to apply the replacement. A recalled view's camera and offsets stay with

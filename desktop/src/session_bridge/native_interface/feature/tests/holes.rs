@@ -273,7 +273,44 @@ fn holes_keep_associative_positions_validate_styles_and_edit_original_input_atom
             F::HoleDepth
         };
         field(&fixture, app.world_mut(), &owner, id, changed, "6");
-        action(
+        if mode == "simple" {
+            let world = app.world_mut();
+            let services = install_worker(&fixture, world);
+            let click = |world: &mut World, control| {
+                action(&fixture, world, &owner, id, control, ControlInput::Click)
+            };
+            let visible = native_viewport::interface_view_snapshot(world).2;
+            let mut hidden = visible.clone();
+            hidden.hidden_body_ids.push(body.id.0);
+            let show = |world: &mut World, view: &ViewportPresentation| {
+                native_viewport::apply_interface_view(
+                    world,
+                    &owner.document_id,
+                    None,
+                    Some(view.clone()),
+                )
+                .unwrap();
+            };
+            click(world, FeatureControl::Trial).unwrap();
+            show(world, &hidden);
+            assert!(worker_result(world, &services)
+                .unwrap_err()
+                .contains("visible"));
+            show(world, &visible);
+            click(world, FeatureControl::Trial).unwrap();
+            assert_eq!(worker_result(world, &services).unwrap()["rebuilt"], true);
+            show(world, &hidden);
+            assert!(click(world, FeatureControl::TrialView(true))
+                .unwrap_err()
+                .contains("visible"));
+            show(world, &visible);
+            assert_eq!(
+                click(world, FeatureControl::TrialView(true)).unwrap()["applied"],
+                false
+            );
+            assert_eq!(exported(&fixture), created);
+        }
+        let cancelled = action(
             &fixture,
             app.world_mut(),
             &owner,
@@ -282,7 +319,16 @@ fn holes_keep_associative_positions_validate_styles_and_edit_original_input_atom
             ControlInput::Click,
         )
         .unwrap();
+        assert_eq!(cancelled["preview_restored"], true);
         assert_eq!(exported(&fixture), created);
+        if mode == "simple" {
+            let restored = &native_viewport::interface_geometry(app.world())
+                .scene
+                .bodies[0];
+            assert!((combine::volume(restored) - volume).abs() < 1e-6);
+            // The remaining edit and Undo checks use the immediate embedded host.
+            app = scene(&fixture, &owner);
+        }
         let id = open(app.world_mut(), Some(feature));
         field(&fixture, app.world_mut(), &owner, id, changed, "6");
         action(

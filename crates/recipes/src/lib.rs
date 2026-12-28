@@ -284,7 +284,7 @@ pub const RECIPES: &[Recipe] = &[
     Recipe {
         id: "component-edit-recovery",
         source: include_str!("../../../examples/scripts/component-edit-recovery.limo.jsonc"),
-        summary: "Edit a rotated shared occurrence, undo a wrong driving dimension and recompute both placements from the local definition.",
+        summary: "Edit a rotated copy, undo a wrong dimension and finish the sketch to rebuild both placements of the shared part.",
         kind: "lesson",
         focus_operations: &["sketch_edit", "sketch_edit_dimension", "sketch_undo"],
         preview: true,

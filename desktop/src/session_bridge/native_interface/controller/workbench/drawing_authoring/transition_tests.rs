@@ -330,10 +330,11 @@ fn native_inbox_mutations_preserve_annotation_draft_and_allow_reads_until_explic
             &fixture.bridge,
             &owner.window_id,
             &fixture.engine,
-            None,
             Some((&owner.document_id, &session)),
-            false,
-            reason,
+            crate::session_bridge::InboxGuards {
+                model_mutation_reject_reason: reason,
+                ..Default::default()
+            },
         )
         .unwrap()
     };
