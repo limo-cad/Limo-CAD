@@ -200,11 +200,16 @@ fn native_admission_refuses_unadmitted_expired_foreign_and_competing_requests() 
 #[test]
 fn failed_worker_preserves_only_the_current_admissions_reason() {
     super::super::tests::with_isolated_session_test(|| {
-        let f = Fixture::new();
-        for (id, stale) in [("290-1", false), ("290-2", true)] {
+        for (id, change) in [("290-1", "none"), ("290-2", "revision"), ("290-3", "owner")] {
+            let f = Fixture::new();
             let ticket = f.admit(id);
             validate_start(&f.state, &f.engine, &ticket).unwrap();
-            if stale {
+            if change == "owner" {
+                f.state
+                    .with_project_session_transition("main", &f.engine, || {
+                        f.engine.create_project_session("replacement")
+                    });
+            } else if change == "revision" {
                 let mut publishers = f.state.publishers.lock().unwrap();
                 publishers
                     .get_mut("main")
@@ -225,7 +230,7 @@ fn failed_worker_preserves_only_the_current_admissions_reason() {
             assert_eq!(result["operation_status"], "failed");
             assert_eq!(result["presented"], false);
             assert!(result.get("ui").is_none() && result["value"].is_null());
-            if stale {
+            if change != "none" {
                 assert_eq!(result["render_status"], "owner_changed");
                 assert_ne!(result["error"], reason);
             } else {
