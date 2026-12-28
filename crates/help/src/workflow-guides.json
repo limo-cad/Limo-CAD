@@ -1013,11 +1013,11 @@
     "title": "Motion study",
     "goal": "When does the gap get too small? Compare the first warning with the previous sample.",
     "steps": [
-      "Open Assembly → Motion. On a saved keyframe driver choose View beside a turn. Check the time, then Stop to restore the parked pose.",
-      "In Inspect, try Travel390.limo at 0.50 mm clearance and 20 samples per second. Choose Swept study. Compare View flag with View before.",
-      "Return to sweep. With Stop at first off, try View closest gap or View peak overlap for the pair. Compare with View flag. These are sampled poses without contact stops."
+      "Open a practice copy of Travel390.limo. Its motor closes a 3.90 mm gap at 5 mm/s. In Assembly → Inspect, select Travel.",
+      "Set clearance to 0.50 mm and use 20 samples per second. Turn on Stop at first flagged sample. Choose Swept study and compare View before with View flag.",
+      "Return to sweep and repeat at 50 samples per second. Compare the first warning times. Could the gap cross the limit between samples?"
     ],
-    "fix": "Swept study disabled? Choose a saved study and enter a positive rate. If View is disabled, enable the driver, use distinct times and Apply study.",
+    "fix": "Select a saved study and enter 1 to 240 Hz. Travel uses a motor. For a keyframe study, enable the driver, use distinct times and choose Apply study before viewing a turn.",
     "change": "At 0.65 s the gap is 0.65 mm. At 0.70 s it drops to 0.40 mm. You need at least 0.50 mm. Would you stop at the warning?",
     "art": "study",
     "answer": "The warning is late. For this steady slide, try 50 samples per second. At 0.68 s the gap is exactly 0.50 mm. That meets the minimum and still triggers a flag."

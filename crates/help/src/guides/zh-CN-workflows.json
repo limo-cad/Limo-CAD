@@ -168,6 +168,7 @@
     "Compare the face heights": "比较面高度",
     "Compare the finish with the underlying part": "将表面处理与底层部分进行比较",
     "Compare the full interval with both limits": "将完整间隔与两个限制进行比较",
+    "Compare the gap at two sample times": "比较两次采样时的间隙",
     "Compare the heights at both ends": "比较两端的高度",
     "Compare the heights before deciding what to edit": "在决定编辑什么之前，先比较高度",
     "Compare the included bodies": "比较所包含的遗体",
@@ -276,7 +277,6 @@
     "Follow the dependency back to its source": "将依赖关系放回其源头",
     "Follow the hole centers through 90°": "沿孔中心行程90°",
     "Follow the intersecting center strokes": "跟随相交的中心笔下",
-    "Follow the interval between keys": "按照键之间的间隔",
     "Follow the move along the local axis": "沿局部轴线沿途移动",
     "Follow the programmed path": "遵循程序化路径",
     "Follow the selected hole centers": "关注选定的孔中心",
@@ -668,6 +668,7 @@
     "The shop now wants third angle.": "这家商店现在想要第三个角度。",
     "The short diagonal replaces a corner": "短角线取代了角",
     "The sketch can’t find a name in the expression. A label on the drawing may differ from the name a formula can read.": "草图在表达式中找不到名称。图纸上的标签可能与公式可以读取的名称不同。",
+    "The slide moves toward the stop": "滑块向挡块移动",
     "The small hole is still too tight. Would changing the center size help? Check the large end for wobble too.": "小孔仍然太紧了。更换中心尺寸会有帮助吗？检查大端是否有波动。",
     "The small hole just touches. Try a smaller pin or change the hole size. Check both limits before deciding.": "小孔轻轻碰了一下。尝试较小的销或更换孔径。在决定之前，请检查这两个限制。",
     "The solver couldn’t use that size with the current rules. Check for a fixed point or a length that another rule already sets.": "求解器无法在当前规则中使用该尺寸。检查一个固定点或一条已设定其他规则的长度。",
@@ -688,7 +689,6 @@
     "Three. Move relocates the original, then each copy adds one. Count the centers to check for overlap.": "三个。移动会迁移原件，然后每份副本添加一个。数点中心以检查是否重叠。",
     "Through All reaches the far face after a thickness edit. A 4 mm blind cut still stops 4 mm in.": "改变厚度后，贯穿全部仍会切到远端面。深度 4 毫米的盲切仍在 4 毫米处停止。",
     "Tilted corners approach the opening": "倾斜的角落靠近开口",
-    "Timeline with position keys": "带位置键的时间线",
     "To double the bore diameter, how far must its inner edge sit from the axis?": "要使钻孔直径翻越，其内缘距离轴距必须多远？",
     "To recover a lost link, restore the expression on a copy. Change the input and try again. Two matching sizes alone can’t prove the rule is back.": "要恢复丢失的链接，请在副本上恢复该表达式。更改输入并重试。仅靠两种匹配尺寸无法证明规则已经回归。",
     "To split a length into two parts, divide by 2. Dividing by zero gives no usable length. Check the value after the slash.": "将长度分成两部分，除以2。零除镗不等于可用长度。斜杠后检查值。",
@@ -1880,20 +1880,20 @@
       "title": "运动研究",
       "questions": [
         "首次警告",
-        "零件触摸时",
-        "错过的碰撞",
-        "每秒样本",
-        "行程390"
+        "零件何时接触",
+        "漏检碰撞",
+        "每秒采样次数",
+        "Travel390"
       ],
-      "goal": "差距什么时候变得太小了？将第一个警告与之前的样本进行比较。",
+      "goal": "间隙何时会过小？比较首次警告时和上一次采样时的间隙。",
       "steps": [
-        "开放式组装 → 动议。在已保存的钥匙框驱动程序上，选择在转弯边查看。检查时间，然后停下来恢复停放的姿势。",
-        "检查 Travel390.limo，间隙设为 0.50 毫米，每秒采样 20 次。选择扫掠研究。对比标记位置与前一位置。",
-        "返回扫地。先停止，可以尝试查看该对的最近距离间隙或视图峰值重叠。与视图标志进行比较。这些是未经接触停止的采样姿势。"
+        "打开 Travel390.limo 的练习副本。初始间隙为 3.90 毫米，电机使间隙每秒缩小 5 毫米。在 Assembly → Inspect 中选择 Travel。",
+        "将间隙设为 0.50 毫米，每秒采样 20 次，启用首次警告时停止。选择 Swept study，再用 View before 和 View flag 比较警告前后的两个位置。",
+        "选择 Return to sweep，将采样频率改为 50 Hz 后再检查一次。首次警告的时间有何变化？间隙是否可能在两次采样之间越过限值？"
       ],
-      "fix": "被清除的学习障碍？选择保存后的学习，并输入正值。如果 View 处于禁用状态，请启用驱动程序，使用不同的时间并应用学习。",
-      "change": "0.65秒时，间隙为0.65毫米。0.70 秒时，降至 0.40 毫米。你需要至少0.50毫米。你会在警告时停下来吗？",
-      "answer": "警告很晚。连续下滑，请尝试每秒50个样本。0.68秒时，空隙正好为0.50毫米。这符合最低要求，并且仍然会触发旗帜。"
+      "fix": "请选择已保存的运动研究，将采样频率设为 1 至 240 Hz。Travel 由电机驱动。如果使用关键帧，请启用驱动器，为各关键帧设置不同的时间，然后选择 Apply study。",
+      "change": "在 0.65 秒时，间隙为 0.65 毫米。到 0.70 秒时，间隙已降至 0.40 毫米。如果要求间隙至少为 0.50 毫米，等到首次警告再停止还来得及吗？",
+      "answer": "以 20 Hz 采样时，警告出现得太晚。改为 50 Hz 后，恰好在 0.68 秒时采样。此时间隙为 0.50 毫米，仍满足最低要求，但达到限值就会触发警告。"
     },
     "assembly_inspect": {
       "title": "检查干涉",

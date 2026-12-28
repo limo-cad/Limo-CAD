@@ -1,5 +1,11 @@
 # Try edits on a copy
 
+**Help → Find a tool** works offline. Guides with **Open a practice copy**
+include their own example files. Pick a file to open a separate tab and use
+**Save As** to keep your edits. The desktop bundles these files from
+`examples/annie` at build time. No companion app or account is required.
+For other examples linked here, save a local copy before editing.
+
 ## Try a size without losing your work
 
 Open a copy of [the block with independent dimensions](../../examples/annie/independent-square.limo). Both sides start at 25 mm. In Design History, right-click the sketch and choose **Edit sketch**. Click the width and enter `31`. Before choosing **Try size**, predict whether the other side will move.
@@ -59,9 +65,9 @@ The centre is at Y = 10 mm. The probe grazes the opening 3 mm off centre. It cut
 
 ## When does the slide reach the limit?
 
-In **Help → Find a tool**, search for `missed collision` to open **Motion study**. Open a copy of [the slide](../../examples/annie/motion/Travel390.limo). In **Assembly → Inspect**, select **Travel**. Turn on **Stop at first flagged sample**. The design needs at least 0.50 mm of clearance. Does the first warning mean that the parts touch?
+In **Help → Find a tool**, search for `missed collision` and choose **Motion study → Open a practice copy**. Pick [Travel390.limo](../../examples/annie/motion/Travel390.limo). Its motor closes a 3.90 mm gap at 5 mm/s. In **Assembly → Inspect**, select **Travel**. Turn on **Stop at first flagged sample**. The design needs at least 0.50 mm of clearance. Does the first warning mean that the parts touch?
 
-Set **Clearance** to 0.50 mm and **Samples / second** to 20. Choose **Swept study**. Read **Before** and **Flag** for that pair. Use **View before** and **View flag** to inspect each pose, then **Return to sweep**. If the command is disabled, check for a saved study and a positive sample rate. At large text sizes, scroll down to the result.
+Set **Clearance** to 0.50 mm and **Samples / second** to 20. Choose **Swept study**. Read **Before** and **Flag** for that pair. Use **View before** and **View flag** to inspect each pose, then **Return to sweep**. If the command is disabled, select the saved study and enter a rate from 1 to 240 Hz. At large text sizes, scroll down to the result.
 
 | Clearance | Samples per second | First flagged pose | What it tells you |
 | --- | --- | --- | --- |

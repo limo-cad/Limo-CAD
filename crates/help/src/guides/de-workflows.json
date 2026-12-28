@@ -168,6 +168,7 @@
     "Compare the face heights": "Vergleichen Sie die Gesichtshöhen",
     "Compare the finish with the underlying part": "Vergleichen Sie das Finish mit dem zugrunde liegenden Teil",
     "Compare the full interval with both limits": "Vergleichen Sie das volle Intervall mit beiden Limits",
+    "Compare the gap at two sample times": "Vergleichen Sie den Spalt bei zwei Messungen",
     "Compare the heights at both ends": "Vergleichen Sie die Höhen an beiden Enden",
     "Compare the heights before deciding what to edit": "Vergleichen Sie die Höhen, bevor Sie entscheiden, was bearbeitet werden soll",
     "Compare the included bodies": "Vergleichen Sie die mitgelieferten Körper",
@@ -276,7 +277,6 @@
     "Follow the dependency back to its source": "Folgen Sie der Abhängigkeit zurück zu ihrer Quelle",
     "Follow the hole centers through 90°": "Folgen Sie den Lochzentren durch 90°",
     "Follow the intersecting center strokes": "Folgen Sie den sich kreuzenden mittleren Strichen",
-    "Follow the interval between keys": "Folgen Sie dem Intervall zwischen den Tasten",
     "Follow the move along the local axis": "Folgen Sie der Bewegung entlang der lokalen Achse",
     "Follow the programmed path": "Folgen Sie dem programmierten Weg",
     "Follow the selected hole centers": "Folgen Sie den ausgewählten Lochzentren",
@@ -668,6 +668,7 @@
     "The shop now wants third angle.": "Der Laden will nun den dritten Winkel.",
     "The short diagonal replaces a corner": "Die kurze Diagonale ersetzt eine Ecke",
     "The sketch can’t find a name in the expression. A label on the drawing may differ from the name a formula can read.": "Die Skizze findet keinen Namen im Ausdruck. Ein Etikett auf der Zeichnung kann von dem Namen abweichen, den eine Formel lesen kann.",
+    "The slide moves toward the stop": "Der Schlitten fährt auf den Anschlag zu",
     "The small hole is still too tight. Would changing the center size help? Check the large end for wobble too.": "Das kleine Loch ist noch zu eng. Würde das Ändern der Center-Größe helfen? Überprüfen Sie auch das große Ende auf Wackeln.",
     "The small hole just touches. Try a smaller pin or change the hole size. Check both limits before deciding.": "Das kleine Loch berührt sich einfach. Probieren Sie einen kleineren Stift aus oder ändern Sie die Lochgröße. Überprüfen Sie beide Limits vor der Entscheidung.",
     "The solver couldn’t use that size with the current rules. Check for a fixed point or a length that another rule already sets.": "Der Löser konnte diese Größe mit den aktuellen Regeln nicht verwenden. Überprüfen Sie nach einem festen Punkt oder einer Länge, die eine andere Regel bereits festlegt.",
@@ -688,7 +689,6 @@
     "Three. Move relocates the original, then each copy adds one. Count the centers to check for overlap.": "Drei. Move verlagert das Original, dann fügt jede Kopie eine hinzu. Zählen Sie die Zentren, um auf Überschneidungen zu überprüfen.",
     "Through All reaches the far face after a thickness edit. A 4 mm blind cut still stops 4 mm in.": "Durch alle erreicht das weit entfernte Fläche nach einer Dickenbearbeitung. Ein 4 mm Blindschnitt stoppt noch 4 mm.",
     "Tilted corners approach the opening": "Gekippte Ecken nähern sich der Öffnung",
-    "Timeline with position keys": "Zeitleiste mit Positionstasten",
     "To double the bore diameter, how far must its inner edge sit from the axis?": "Um den Bohrungsdurchmesser zu verdoppeln, wie weit muss sein Innenrand von der Achse entfernt sein?",
     "To recover a lost link, restore the expression on a copy. Change the input and try again. Two matching sizes alone can’t prove the rule is back.": "Um einen verlorenen Link wiederherzustellen, stellen Sie den Ausdruck auf einer Kopie wieder her. Ändern Sie die Eingabe und versuchen Sie es erneut. Zwei passende Größen allein können nicht beweisen, dass die Regel wieder da ist.",
     "To split a length into two parts, divide by 2. Dividing by zero gives no usable length. Check the value after the slash.": "Um eine Länge in zwei Teile aufzuteilen, teilen Sie durch 2. Die Teilung durch Null ergibt keine nutzbare Länge. Überprüfen Sie den Wert nach dem Schrägstrich.",
@@ -1877,20 +1877,20 @@
       "title": "Bewegungsstudie",
       "questions": [
         "Erste Warnung",
-        "Wann berühren sich die Teile",
-        "Verfehlte Kollision",
-        "Proben pro Sekunde",
-        "Reisen390"
+        "Wann berühren sich die Teile?",
+        "Übersehene Kollision",
+        "Abtastungen pro Sekunde",
+        "Travel390"
       ],
-      "goal": "Wann wird die Lücke zu klein? Vergleichen Sie die erste Warnung mit der vorherigen Probe.",
+      "goal": "Wann wird der Abstand zu klein? Vergleichen Sie die erste Warnung mit der vorherigen Messung.",
       "steps": [
-        "Offene Montage → Bewegung. Wählen Sie auf einem gespeicherten Keyframe-Treiber die Ansicht neben einem Turn. Überprüfen Sie die Zeit und stoppen Sie dann, um die geparkte Pose wiederherzustellen.",
-        "In Inspect versuchen Sie Travel390.limo mit einer Clearance von 0,50 mm und 20 Proben pro Sekunde. Wählen Sie Swept-Studie. Vergleichen Sie die Ansichtsflagge mit View before.",
-        "Zurück zum Sweep. Wenn Stop auf den ersten Blick deaktiviert ist, versuchen Sie es mit der nächsten Lücke oder der Ansichtsspitzenüberschneidung für das Paar. Vergleiche mit View-Flagge. Dabei handelt es sich um abgetastete Posen ohne Kontaktstopps."
+        "Öffnen Sie eine Übungskopie von Travel390.limo. Der Motor schließt einen Spalt von 3,90 mm mit 5 mm/s. Wählen Sie unter Assembly → Inspect die Studie Travel.",
+        "Stellen Sie 0,50 mm Mindestabstand und 20 Abtastungen pro Sekunde ein. Aktivieren Sie den Stopp bei der ersten Warnung. Starten Sie Swept study und vergleichen Sie View before mit View flag.",
+        "Kehren Sie mit Return to sweep zurück und wiederholen Sie die Prüfung bei 50 Hz. Wann erscheint die erste Warnung? Kann der Abstand zwischen zwei Messungen zu klein werden?"
       ],
-      "fix": "Gefegte Studie behindert? Wählen Sie eine gespeicherte Studie und geben Sie eine positive Rate ein. Wenn die Ansicht deaktiviert ist, aktivieren Sie den Treiber, verwenden Sie unterschiedliche Zeiten und führen Sie die Studie an.",
-      "change": "Bei 0,65 s beträgt der Spalt 0,65 mm. Bei 0,70 s fällt er auf 0,40 mm. Sie benötigen mindestens 0,50 mm. Würden Sie bei der Warnung anhalten?",
-      "answer": "Die Warnung ist zu spät. Für diese stetige Folie, versuchen Sie 50 Proben pro Sekunde. Bei 0,68 s beträgt der Spalt genau 0,50 mm. Das entspricht dem Minimum und löst trotzdem eine Flagge aus."
+      "fix": "Wählen Sie eine gespeicherte Studie und 1 bis 240 Hz. Travel nutzt einen Motor. Bei einer Studie mit Schlüsselbildern aktivieren Sie den Antrieb, vergeben unterschiedliche Zeiten und wählen Apply study.",
+      "change": "Bei 0,65 s beträgt der Spalt 0,65 mm. Bei 0,70 s sind es 0,40 mm. Reicht die erste Warnung aus, um einen Mindestabstand von 0,50 mm einzuhalten?",
+      "answer": "Bei 20 Hz kommt die Warnung zu spät. Bei 50 Hz liegt eine Messung genau bei 0,68 s. Der Abstand beträgt dann 0,50 mm. Schon beim Erreichen des Grenzwerts erscheint die Warnung."
     },
     "assembly_inspect": {
       "title": "Überschneidungen prüfen",
