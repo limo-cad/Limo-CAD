@@ -42,9 +42,9 @@ local files. Repository visibility is a separate maintainer decision.
 - Keep grouped work draft until its checks and evidence meet
   [the review policy](pr-lifecycle.md). Do not weaken a gate or claim that a
   narrow probe establishes full-suite or native UI coverage.
-- Reuse compatible Cargo build directories. Before cleanup, verify ownership,
-  confirm the source is merged and check for active users. Remove only disposable
-  output. Preserve unrelated work, models, recovery data and installed applications.
+- Reuse compatible Cargo target directories. Before cleanup, check ownership,
+  merge status and active users. Preserve unrelated work, models,
+  recovery data and current runtimes; remove only identified disposable output.
 - Before cancelling superseded CI, inspect its jobs. A queued parent run can
   contain active reusable jobs; preserve running SDK and cache owners.
 
