@@ -39,7 +39,7 @@ mod plane;
 mod profile_identity;
 mod project;
 pub mod projection;
-pub use project::PROJECT_SCHEMA_VERSION;
+pub use project::{DEFAULT_PROJECT_SCHEMA_VERSION, PROJECT_SCHEMA_VERSION};
 mod session;
 mod sketch;
 mod solver;
