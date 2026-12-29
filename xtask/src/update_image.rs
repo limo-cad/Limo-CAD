@@ -417,6 +417,40 @@ mod tests {
     }
 
     #[test]
+    fn unchanged_update_rejects_stale_provenance_before_writing_manifest() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let (installed, mut previous) = snapshot_in(root.path(), "before", 1)?;
+        let (stage, mut next) = snapshot_in(root.path(), "after", 2)?;
+        fs::copy(stage.join(EXECUTABLE), installed.join(EXECUTABLE))?;
+        previous.payload[0].sha256 = next.executable_sha256.clone();
+        for (dir, manifest) in [(&installed, &mut previous), (&stage, &mut next)] {
+            let dependency = dir.join("dep.dll");
+            fs::write(&dependency, b"shared")?;
+            manifest.payload[1].sha256 = crate::hash::file(&dependency)?;
+        }
+        let original = serde_json::to_vec(&previous)?;
+        let marker = installed.join(MANIFEST);
+        fs::write(&marker, &original)?;
+
+        let error = install_staged(
+            &installed,
+            &stage,
+            Some(&previous),
+            &next,
+            &BuildOptions {
+                update_only: true,
+                ..Default::default()
+            },
+        )
+        .unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("Installed executable does not match its provenance"));
+        assert_eq!(fs::read(marker)?, original);
+        Ok(())
+    }
+
+    #[test]
     fn promotion_rotates_only_after_verification_and_restores_both_files_on_failure() -> Result<()>
     {
         for succeeds in [false, true] {
