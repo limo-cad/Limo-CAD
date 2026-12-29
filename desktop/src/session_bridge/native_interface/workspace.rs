@@ -356,7 +356,7 @@ impl DocumentWorkspace {
 
     /// Give the other tab its own archive for Save As, including attachments.
     /// The file path belongs to the source tab alone.
-    pub(crate) fn open_copy_guarded(
+    pub(super) fn open_copy_guarded(
         &mut self,
         bridge: &SessionBridgeState,
         engine: &AppState,
