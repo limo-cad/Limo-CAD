@@ -1445,6 +1445,7 @@ fn apply_or_reject_one_inbox_op_with_presentation_guard(
 struct InboxGuards<'a> {
     reject_reason: Option<&'a str>,
     stopped_through: Option<u64>,
+    playback_stopped: bool,
     presentation_editor_active: bool,
     model_mutation_reject_reason: Option<&'a str>,
 }
@@ -1459,6 +1460,7 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
     let InboxGuards {
         reject_reason,
         stopped_through,
+        playback_stopped,
         presentation_editor_active,
         model_mutation_reject_reason,
     } = guards;
@@ -1559,8 +1561,8 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
     };
     // Cancel the queued work and any late script step, without blocking a
     // subsequent independent repair. Check the actual operation under the lock.
-    let cancelled =
-        stopped_through.is_some_and(|last| seq <= last || parsed.get("script_progress").is_some());
+    let cancelled = stopped_through.is_some_and(|last| seq <= last)
+        || (playback_stopped && parsed.get("script_progress").is_some());
     if let Some(reason) = cancelled.then_some("Playback stopped").or(reject_reason) {
         dead_letter_inbox_op(&session_id, seq, reason)?;
         return Ok(json!({
@@ -4026,7 +4028,7 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
-    fn write_inbox(session_id: &str, seq: u64, name: &str, base: u64, arguments: Value) {
+    pub(super) fn write_inbox(session_id: &str, seq: u64, name: &str, base: u64, arguments: Value) {
         write_inbox_with_identity(session_id, seq, name, base, arguments, (None, None, None));
     }
 
@@ -4090,6 +4092,7 @@ mod tests {
                 None,
                 InboxGuards {
                     stopped_through: Some(1),
+                    playback_stopped: true,
                     ..Default::default()
                 },
             )
