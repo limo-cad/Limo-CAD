@@ -77,7 +77,7 @@ pub(in super::super::super) fn snapshot(world: &World, state: &Workbench) -> Opt
         "client_size":[view.width,view.height],"fitted":view.navigation.fitted,
         "paper_origin":transform.origin,"paper_scale":transform.scale,"sheet_mm":transform.sheet_mm,
         "sample_logical":transform.to_screen([3.,3.]),
-        "sample_intent":"3 mm inside fitted sheet top-left, before its 5 mm frame",
+        "sample_intent":"3 mm inside fitted sheet top-left, before its 10 mm frame",
         "nodes":nodes,
         "render_camera":component::<Camera>(world,view.camera),
         "render_camera_layers":component::<RenderLayers>(world,view.camera),
