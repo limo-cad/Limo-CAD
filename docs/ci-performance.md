@@ -1,11 +1,31 @@
 # CI performance without reducing coverage
 
+## Draft feedback and native qualification
+
+Drafts keep both required checks, source security scans, knowledge validation,
+repository contracts, WASM and the path-filtered Linux workspace tests.
+Repository contracts and WASM run in separate workflows so either can be
+retried independently.
+
+Marking a PR ready for review starts the applicable MCP, native host, native
+visual and desktop package jobs. They also run on subsequent matching updates.
+Converting back to draft cancels superseded PR work. Use **Run workflow** on
+the branch for early native evidence. A skipped job supplies no qualification
+evidence. Check the applicable full results before merging.
+
 ## Cheap checks before packages
 
-Desktop packages classifies paths and runs the reusable Version guard before
-starting platform jobs. Each platform job qualifies its checked OCCT SDK before
-compiling and staging packages. These gates apply to PR, tag and manual runs.
-Packaged viewport, stdio, signing and portability checks remain in place.
+Desktop packages checks both embedded catalogs once per run, including drafts.
+PRs and main can reuse the pinned source files keyed by the manifests and
+catalogs. Every hit regenerates and compares both catalogs, including source
+hashes. Cache misses, tags and manual runs fetch and verify the sources. The
+standalone **Embedded catalogs** workflow also checks upstream availability
+weekly, independently of PRs.
+
+Every platform waits for catalog verification, path classification and the
+reusable Version guard. Each qualifies its OCCT SDK before compiling and
+staging packages. Packaged viewport, stdio, signing and portability checks
+remain in place.
 
 Version guard includes the caller workflow in its concurrency key, so its
 standalone required PR check and Desktop packages' preflight cannot cancel each
@@ -16,8 +36,8 @@ unchanged. The independent Rust interface workflow runs CI helper/contract tests
 
 When a push triggers a new run, GitHub Actions replaces pending work and
 cancels active work in the same [concurrency group](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
-Desktop packages, MCP server and Native desktop host tests each use a separate
-group per PR. CodeQL also separates languages so Rust and C++ can run together.
+Desktop packages, MCP server, native visual and native host tests each use a
+separate group per PR. CodeQL separates languages so Rust and C++ can run together.
 Each PR in a stack still gets its own checks. A push that does not match a
 workflow's path filters does not start a replacement run for that workflow.
 

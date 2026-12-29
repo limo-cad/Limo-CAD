@@ -12,6 +12,7 @@ on:
           - diagnostic
           - production
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     tags:
       - "v*"
@@ -29,17 +30,22 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  catalogs:
+    uses: ./.github/workflows/catalogs.yml
+
   knowledge_preflight:
     uses: ./.github/workflows/knowledge-preflight.yml
 
   version_preflight:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     uses: ./.github/workflows/version-guard.yml
 
   classify_changes:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     needs: knowledge_preflight
     name: Classify desktop build inputs
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     outputs:
       windows_should_build: ${{ steps.classify.outputs.windows_should_build }}
       macos_should_build: ${{ steps.classify.outputs.macos_should_build }}
@@ -62,7 +68,7 @@ jobs:
 
   build-windows-portable:
     name: Windows ${{ matrix.architecture }} portable ZIP
-    needs: [classify_changes, version_preflight]
+    needs: [classify_changes, version_preflight, catalogs]
     if: needs.classify_changes.outputs.windows_should_build == 'true'
     strategy:
       fail-fast: false
@@ -123,11 +129,6 @@ jobs:
         id: app_version
         shell: bash
         run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
-
-      - name: Fetch and verify embedded material catalog
-        run: cargo xtask materials --fetch --check
-      - name: Fetch and verify embedded printer profiles
-        run: cargo xtask printer-profiles --fetch --check
 
       - name: Set up release SBOM tools
         uses: ./.github/actions/setup-release-sbom
@@ -251,7 +252,7 @@ jobs:
 
   build-linux-ubuntu:
     name: Ubuntu 26.04 x64 DEB
-    needs: [classify_changes, version_preflight]
+    needs: [classify_changes, version_preflight, catalogs]
     if: needs.classify_changes.outputs.linux_should_build == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
@@ -295,11 +296,6 @@ jobs:
           key: linux-ubuntu-26.04
           # Reuse compiled dependencies without archiving executable/package output.
           cache-workspace-crates: false
-
-      - name: Fetch and verify embedded material catalog
-        run: cargo xtask materials --fetch --check
-      - name: Fetch and verify embedded printer profiles
-        run: cargo xtask printer-profiles --fetch --check
 
       - name: Set up release SBOM tools
         uses: ./.github/actions/setup-release-sbom
@@ -385,7 +381,7 @@ jobs:
 
   build-linux-appimage:
     name: Linux x64 AppImage (Ubuntu 22.04 build)
-    needs: [classify_changes, version_preflight]
+    needs: [classify_changes, version_preflight, catalogs]
     if: needs.classify_changes.outputs.linux_should_build == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:22.04
@@ -508,11 +504,6 @@ jobs:
             /opt/opencascade
             ${{ runner.temp }}/limo-cad-occt-cache
           key: ${{ steps.occt.outputs.cache-primary-key }}
-
-      - name: Fetch and verify embedded material catalog
-        run: cargo xtask materials --fetch --check
-      - name: Fetch and verify embedded printer profiles
-        run: cargo xtask printer-profiles --fetch --check
 
       - name: Set up release SBOM tools
         uses: ./.github/actions/setup-release-sbom
@@ -677,7 +668,7 @@ jobs:
 
   build-macos-apple-silicon:
     name: macOS Apple silicon DMG
-    needs: [classify_changes, version_preflight]
+    needs: [classify_changes, version_preflight, catalogs]
     if: needs.classify_changes.outputs.macos_should_build == 'true'
     runs-on: macos-15
     timeout-minutes: 120
@@ -798,11 +789,6 @@ jobs:
             echo "APPLE_API_PRIVATE_KEY is not an App Store Connect .p8 private key." >&2
             exit 1
           fi
-
-      - name: Fetch and verify embedded material catalog
-        run: cargo xtask materials --fetch --check
-      - name: Fetch and verify embedded printer profiles
-        run: cargo xtask printer-profiles --fetch --check
 
       - name: Verify bounded macOS shutdown sampler
         shell: bash
