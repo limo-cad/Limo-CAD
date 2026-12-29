@@ -204,6 +204,13 @@ impl ViewControls {
         )
     }
 
+    fn submit_save(&mut self) {
+        // The editor only creates controls for the visible page.
+        self.app.world_mut().resource_mut::<State>().scroll = usize::MAX;
+        self.paint(1360., 860.);
+        self.invoke("Save view", ControlInput::Click).unwrap();
+    }
+
     fn outcome(&mut self) -> Result<Value, String> {
         let deadline = std::time::Instant::now() + Duration::from_secs(15);
         loop {
@@ -734,9 +741,7 @@ fn successful_save_acknowledges_only_the_submitted_draft() {
                 .visible_body_ids,
             vec![bodies[1], bodies[0]]
         );
-        ui.app.world_mut().resource_mut::<State>().scroll = usize::MAX;
-        ui.paint(1360., 860.);
-        ui.invoke("Save view", ControlInput::Click).unwrap();
+        ui.submit_save();
         edit(
             ui.app.world_mut(),
             &fixture.engine,
@@ -777,9 +782,7 @@ fn successful_save_acknowledges_only_the_submitted_draft() {
             UnitSystem::Mm,
         )
         .unwrap();
-        ui.app.world_mut().resource_mut::<State>().scroll = usize::MAX;
-        ui.paint(1360., 860.);
-        ui.invoke("Save view", ControlInput::Click).unwrap();
+        ui.submit_save();
         edit(
             ui.app.world_mut(),
             &fixture.engine,
@@ -1928,7 +1931,10 @@ fn draft_preview_requires_an_explicit_save_recall_or_reset_before_export() {
 
 #[test]
 fn inspection_and_native_capture_export_only_the_recalled_second_copy() {
-    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    crate::session_bridge::tests::with_isolated_session_test(recalled_second_copy_case);
+}
+
+fn recalled_second_copy_case() {
     let fixture = Fixture::new();
     let original = solid_and_view(&fixture);
     let mutate = |op: &str, args: Value| {
@@ -2000,8 +2006,7 @@ fn inspection_and_native_capture_export_only_the_recalled_second_copy() {
         .is_empty());
     ui.invoke("Capture current camera and visibility", ControlInput::Click)
         .unwrap();
-    ui.paint(1360., 860.);
-    ui.invoke("Save view", ControlInput::Click).unwrap();
+    ui.submit_save();
     ui.drain();
     check_export(&original.name);
 }
