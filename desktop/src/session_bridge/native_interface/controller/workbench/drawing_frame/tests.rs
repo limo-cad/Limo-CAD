@@ -184,6 +184,8 @@ fn odd_dash_rectangles_keep_svg_phase_at_corners_and_separate_lines_restart() {
 
 #[test]
 fn saved_visible_and_dimension_dashes_change_only_frame_lines() {
+    use limo_cad_occt::drawing_export::{title_block_bounds, FRAME_INSET_MM};
+
     let mut sheet = sheet();
     sheet.revision_table_position = Some([10., 140.]);
     sheet.bom_table_position = Some([150., 140.]);
@@ -194,7 +196,8 @@ fn saved_visible_and_dimension_dashes_change_only_frame_lines() {
     sheet.bom = serde_json::from_value(json!([
         {"id":1,"item_number":"1","part_number":"P1","description":"Plate","quantity":2.,"material":"Al"}
     ])).unwrap();
-    let solid = try_render(&Source::new(&sheet, [297., 210.])).unwrap();
+    let size = sheet.size_mm();
+    let solid = try_render(&Source::new(&sheet, size)).unwrap();
     sheet.style.visible = DrawingLineStyleDto {
         width_mm: 0.5,
         dash_mm: vec![5., 2., 1.],
@@ -204,7 +207,7 @@ fn saved_visible_and_dimension_dashes_change_only_frame_lines() {
         dash_mm: vec![3., 1.],
     };
     let saved = sheet.clone();
-    let art = try_render(&Source::new(&sheet, [297., 210.])).unwrap();
+    let art = try_render(&Source::new(&sheet, size)).unwrap();
     assert_eq!(sheet, saved);
     let label_values = |art: &Art| {
         art.labels
@@ -237,10 +240,12 @@ fn saved_visible_and_dimension_dashes_change_only_frame_lines() {
             (old.x, old.y, old.width, old.height, old.round)
         );
     }
+    let inset = FRAME_INSET_MM as f32;
+    let [x, y, ..] = title_block_bounds(size).map(|v| v as f32);
     for (start, end, width) in [
-        ([5., 5.], [10., 5.], 0.5),
-        ([112., 161.], [115., 161.], 0.25),
-        ([112., 175.], [115., 175.], 0.25),
+        ([inset, inset], [inset + 5., inset], 0.5),
+        ([x, y], [x + 3., y], 0.25),
+        ([x, y + 14.], [x + 3., y + 14.], 0.25),
         ([10., 140.], [13., 140.], 0.25),
         ([10., 146.], [13., 146.], 0.25),
         ([150., 140.], [153., 140.], 0.25),
