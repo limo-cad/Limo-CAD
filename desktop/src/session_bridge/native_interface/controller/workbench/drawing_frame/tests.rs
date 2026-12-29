@@ -18,9 +18,9 @@ fn sheet_frame_retains_all_title_metadata_and_uses_shared_paper_bounds() {
         let art = render(&sheet, width, height);
         assert_eq!(art.segments.len(), 17);
         let border = &art.segments[..4];
-        assert_eq!((border[0].x1, border[0].y1), (5., 5.));
-        assert!((border[1].x1 as f64 - (width - 5.)).abs() < 1e-4);
-        assert!((border[2].y1 as f64 - (height - 5.)).abs() < 1e-4);
+        assert_eq!((border[0].x1, border[0].y1), (10., 10.));
+        assert!((border[1].x1 as f64 - (width - 10.)).abs() < 1e-4);
+        assert!((border[2].y1 as f64 - (height - 10.)).abs() < 1e-4);
         for text in [
             "Café 零件",
             "DRAWING: DWG-7",
@@ -42,10 +42,10 @@ fn sheet_frame_retains_all_title_metadata_and_uses_shared_paper_bounds() {
             .iter()
             .all(|l| l.align == LabelAlign::Start && l.text_height_mm >= 1.8));
         assert!(art.labels.iter().all(|l| {
-            l.x - l.width_mm * 0.5 >= (width - 185.) as f32
-                && l.x + l.width_mm * 0.5 <= (width - 5.) as f32
-                && l.y >= (height - 49.) as f32
-                && l.y <= (height - 5.) as f32
+            l.x - l.width_mm * 0.5 >= (width - 190.) as f32
+                && l.x + l.width_mm * 0.5 <= (width - 10.) as f32
+                && l.y >= (height - 54.) as f32
+                && l.y <= (height - 10.) as f32
         }));
     }
     assert_eq!(sheet, original);

@@ -2,7 +2,8 @@
 //!
 //! At the latest timeline marker, Undo deletes the last feature after exporting
 //! a complete model/domain snapshot, and Redo loads that snapshot
-//! through ordinary project replacement. Earlier timeline markers move by one.
+//! through ordinary project replacement. Earlier markers move one step
+//! when there is no finished edit to restore.
 //! Destructive feature edits retain a bounded pre-edit snapshot, so Undo restores
 //! a deleted or edited feature instead of deleting an unrelated earlier feature.
 //! Sketch, assembly and drawing histories retain their own command boundaries.
@@ -208,7 +209,13 @@ impl SolidHistory {
         feature_count: usize,
     ) -> Result<Option<RedoStep>, &'static str> {
         check_marker(rollback_index, feature_count)?;
-        if rollback_index < feature_count {
+        // Moving the marker first would invalidate the finished edit's redo ticket.
+        let restoring_edit = self.can_redo(state)
+            && self
+                .redo
+                .last()
+                .is_some_and(|entry| entry.edit_before.is_some());
+        if rollback_index < feature_count && !restoring_edit {
             return Ok(Some(RedoStep::Rollback(rollback_index + 1)));
         }
         self.next_serial()?;

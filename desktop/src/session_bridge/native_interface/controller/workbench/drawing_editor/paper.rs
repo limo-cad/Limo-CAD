@@ -80,14 +80,16 @@ impl Size {
     }
 }
 
+const GAP_MM: f64 = 5.;
+const EDGE_MM: f64 = limo_cad_occt::drawing_export::FRAME_INSET_MM + GAP_MM;
+
 fn title_block(paper: [f64; 2]) -> ([f64; 2], [f64; 2]) {
-    let width = 180_f64.min(paper[0] - 10.);
-    ([paper[0] - 5. - width * 0.5, paper[1] - 27.], [width, 44.])
+    let [x, y, width, height] = limo_cad_occt::drawing_export::title_block_bounds(paper);
+    ([x + width * 0.5, y + height * 0.5], [width, height])
 }
 
-// Slide the projected box along just one axis. A 5 mm gap to the
-// 5 mm frame, the lower-right title block and other view boxes is a
-// layout suggestion. Leaders, text and tables still need human review.
+// Keep a 5 mm gap to the exported frame, title block and other view
+// boxes. Leaders, text and tables still need human review.
 fn slide(
     current: Size,
     paper: [f64; 2],
@@ -96,7 +98,7 @@ fn slide(
     origin: [f64; 2],
 ) -> Option<f64> {
     let fixed = 1 - axis;
-    let low = current.span.map(|n| 10. + n * 0.5);
+    let low = current.span.map(|n| EDGE_MM + n * 0.5);
     let high = [paper[0] - low[0], paper[1] - low[1]];
     if !(low[fixed]..=high[fixed]).contains(&current.centre[fixed]) || low[axis] > high[axis] {
         return None;
@@ -109,7 +111,7 @@ fn slide(
         .map(|v| (v.centre, v.span))
         .chain([title])
         .filter_map(|(centre, span)| {
-            let radius = |i: usize| (span[i] + current.span[i]) * 0.5 + 5.;
+            let radius = |i: usize| (span[i] + current.span[i]) * 0.5 + GAP_MM;
             if (current.centre[fixed] - centre[fixed]).abs() >= radius(fixed) {
                 return None;
             }
@@ -884,4 +886,48 @@ pub(super) fn paint(
         }
     }
     Ok(())
+}
+
+#[test]
+fn slides_and_swapped_boxes_keep_five_mm_clear_of_the_exported_frame_and_title() {
+    let sheet = [297., 210.];
+    let size = |centre, span| Size {
+        centre,
+        span,
+        scale: 1.,
+        outside: false,
+    };
+    let x = size([0., 60.], [100., 20.]);
+    let y = size([70., 0.], [40., 20.]);
+    assert_eq!(slide(x, sheet, &[], 0, x.centre).unwrap() - 50., 15.);
+    assert_eq!(slide(y, sheet, &[], 1, y.centre).unwrap() - 10., 15.);
+    // The title starts at (107, 156). Approach it from the left and above.
+    let left = size([105., 180.], [20., 10.]);
+    let above = size([200., 160.], [20., 10.]);
+    assert_eq!(slide(left, sheet, &[], 0, left.centre).unwrap() + 10., 102.);
+    assert_eq!(
+        slide(above, sheet, &[], 1, above.centre).unwrap() + 5.,
+        151.
+    );
+    let fits = |x, y| {
+        order::Order {
+            third: true,
+            top: [x, y],
+            front: [x, 25.],
+            mixed_scale: false,
+            free_pair: true,
+            preview: false,
+            offer: false,
+            boxes: [
+                Some(size([x, 25.], [40., 20.])),
+                Some(size([x, y], [40., 20.])),
+            ],
+        }
+        .fits(sheet)
+    };
+    assert!(fits(35., 185.));
+    assert!(!fits(34., 185.));
+    assert!(!fits(35., 186.));
+    assert!(fits(200., 141.));
+    assert!(!fits(200., 142.));
 }
