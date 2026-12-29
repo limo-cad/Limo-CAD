@@ -217,6 +217,7 @@ struct Comparison {
     planes: Option<measure::PlanePair>,
     shoulder: Option<passage::Shoulder>,
     candidate: Option<FeatureId>,
+    hole_plan: bool,
     pulls: Option<[FeatureId; 2]>,
     boundary: bool,
 }
@@ -380,6 +381,7 @@ fn open(
         .and_then(|id| measure::history_pick(world, &receipt, id))
         .map(|pick| Comparison {
             candidate: matching_hole(world, tree, &links, &pick.selection),
+            hole_plan: measure::has_hole_plan(world, &receipt),
             pulls: pick
                 .planes
                 .and_then(|pair| level_pulls(tree, &links, pick.selection.body_id, pair)),
@@ -391,10 +393,13 @@ fn open(
             ),
             line: pick.line,
         });
-    let cursor = comparison
-        .as_ref()
-        .and_then(|c| c.candidate)
-        .unwrap_or(cursor);
+    let candidate = comparison.as_ref().and_then(|c| c.candidate);
+    if body.is_some() && measure::has_hole_plan(world, &receipt) && candidate.is_none() {
+        return Ok(
+            json!({"status_message":"No unique Hole step matches this rim. Check the opening in Measure."}),
+        );
+    }
+    let cursor = candidate.unwrap_or(cursor);
     feature(tree, cursor.0)?;
     let mut state = world.resource_mut::<History>();
     state.menu = Some(Target {
@@ -885,7 +890,7 @@ pub(super) fn paint(
             }
         });
     let measured = trace.comparison.as_ref();
-    let hole = trace.body.then(|| measure::hole_in_view(world)).flatten();
+    let hole_plan = measured.is_some_and(|c| c.hole_plan);
     let next = i == tree.rollback_index;
     let advance = next && trace.trail.is_empty() && !trace.body && trace.section.is_none();
     let failure = match &focus.status {
@@ -913,7 +918,6 @@ pub(super) fn paint(
                     let end = if r.floor { "Floor" } else { "Exit" };
                     format!("{end} at {} mm   ·   Goal {} mm", r.end, r.wanted)
                 })
-                .or_else(|| hole.clone())
                 .or_else(|| measured.map(|c| c.line.clone()))
                 .or_else(|| trace.section.as_ref().map(|s| s.line.clone()))
                 .or_else(|| saved.clone())
@@ -1073,11 +1077,11 @@ pub(super) fn paint(
         } else {
             "Follow Needs. Which input changed or disappeared? Check it before editing this step. Then recheck Used by."
         }
-    } else if hole.is_some() {
-        if focus.kind == FeatureKind::Hole {
+    } else if hole_plan {
+        if matching {
             "Check the opening. In Edit, use the size from Measure or try your own. Choose Try rebuild before OK."
         } else {
-            "Follow Needs to find the cut. Which step sets the opening on the finished part?"
+            "This step does not match the measured rim. Go back to the matching Hole step to try the plan."
         }
     } else if saved.is_some() {
         match focus.kind {
@@ -1303,7 +1307,8 @@ pub(super) fn paint(
         )?;
         top += 32.;
     }
-    let editable = i < tree.rollback_index
+    let editable = (!hole_plan || matching)
+        && i < tree.rollback_index
         && !focus.suppressed
         && (focus.kind == FeatureKind::Sketch
             || feature::SolidFormKind::from_feature_kind(focus.kind).is_some());

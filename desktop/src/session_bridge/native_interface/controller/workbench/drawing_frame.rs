@@ -347,18 +347,17 @@ fn render_checked(sheet: &Source<'_>) -> Result<Art, String> {
     if !art.ready() {
         return art.finish();
     }
+    use limo_cad_occt::drawing_export::{title_block_bounds, FRAME_INSET_MM};
     rectangle(
         &mut art,
-        5.,
-        5.,
-        paper_width - 10.,
-        paper_height - 10.,
+        FRAME_INSET_MM,
+        FRAME_INSET_MM,
+        paper_width - 2. * FRAME_INSET_MM,
+        paper_height - 2. * FRAME_INSET_MM,
         &sheet.style.visible,
     );
-    let width = 180_f64.min(paper_width - 10.);
-    let x = paper_width - width - 5.;
-    let y = paper_height - 49.;
-    rectangle(&mut art, x, y, width, 44., &sheet.style.dimension);
+    let [x, y, width, height] = title_block_bounds(sheet.paper_size);
+    rectangle(&mut art, x, y, width, height, &sheet.style.dimension);
     for [x1, y1, x2, y2] in [
         [0., 14., 1., 14.],
         [0., 22., 1., 22.],

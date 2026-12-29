@@ -4,6 +4,9 @@ use super::super::passage::{channel, Channel};
 use super::*;
 use limo_cad_interface::ControlInput;
 
+#[cfg(test)]
+#[path = "hole_tests.rs"]
+mod hole_tests;
 #[path = "post.rs"]
 pub(super) mod post;
 #[path = "reach.rs"]
@@ -387,6 +390,7 @@ pub(in super::super) fn example_pin(width: f64) -> f64 {
 pub(crate) struct HoleGoal {
     pub body: BodyId,
     measured: f64,
+    before: [f64; 2],
     pub requested: f64,
     pub tolerance: f64,
     pub pin: f64,
@@ -395,11 +399,18 @@ pub(crate) struct HoleGoal {
     pub high: f64,
 }
 
-pub(crate) fn hole_goal(
+#[derive(Clone, Copy)]
+pub(crate) struct HoleEdit {
+    pub body: BodyId,
+    pub occurrence: Option<u64>,
+    pub goal: Option<HoleGoal>,
+}
+
+pub(crate) fn hole_edit(
     world: &World,
     receipt: &workspace::DocumentReceipt,
     id: u64,
-) -> Option<HoleGoal> {
+) -> Option<HoleEdit> {
     let state = current_measurement(world, receipt)?;
     let [pick] = state.selections.as_slice() else {
         return None;
@@ -407,12 +418,23 @@ pub(crate) fn hole_goal(
     if !history::traced_hole(world, receipt, pick, id) {
         return None;
     }
-    let study = state.fit.as_ref()?;
+    Some(HoleEdit {
+        body: pick.body_id,
+        occurrence: pick.occurrence_id,
+        goal: state
+            .fit
+            .as_ref()
+            .and_then(|study| hole_goal(study, pick.body_id)),
+    })
+}
+
+fn hole_goal(study: &Study, body: BodyId) -> Option<HoleGoal> {
     let h = study.rule.hole.as_ref().filter(|h| h.checked)?;
     let (original, trial, pin_tol) = study.hole_check().ok()?;
     Some(HoleGoal {
-        body: pick.body_id,
+        body,
         measured: original.proposed.nominal.hole,
+        before: [original.proposed.small.gap(), original.proposed.large.gap()],
         requested: trial.proposed.nominal.hole,
         tolerance: dimension(&h.fields[1])?,
         pin: trial.proposed.nominal.pin,
@@ -434,12 +456,11 @@ impl HoleGoal {
             return None;
         }
         let sizes = [self.pin, self.tolerance, self.pin_tol];
-        let before = paper_limits(old, sizes)?;
         let gaps = Gaps::for_hole(new, sizes.map(Some)).ok()?;
         let after = [gaps.small.gap(), gaps.large.gap()];
         let result = Comparison::new(self.low, self.high, gaps);
         Some(HoleResult {
-            before,
+            before: self.before,
             after,
             misses: result.misses(),
         })
@@ -499,7 +520,11 @@ impl Study {
     pub(super) fn trace_ready(&self) -> bool {
         (self.rule.depth && self.rule.tried)
             || self.post_margin().is_some()
-            || self.rule.hole.as_ref().is_some_and(|h| h.checked)
+            || self.has_checked_hole()
+    }
+
+    pub(super) fn has_checked_hole(&self) -> bool {
+        self.rule.hole.as_ref().is_some_and(|h| h.checked)
     }
 
     fn hole_check(&self) -> Result<(Comparison, Comparison, f64), &'static str> {
@@ -719,12 +744,6 @@ impl Gaps {
             },
         })
     }
-}
-
-/// Use the same extreme-size pairs as Measure for a proposed hole.
-pub(in super::super) fn paper_limits(hole: f64, sizes: [f64; 3]) -> Option<[f64; 2]> {
-    let pair = Gaps::for_hole(hole, sizes.map(Some)).ok()?;
-    Some([pair.small.gap(), pair.large.gap()])
 }
 
 pub(super) fn study(world: &World, pin: Option<f64>) -> Option<Study> {

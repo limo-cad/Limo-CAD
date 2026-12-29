@@ -22,7 +22,7 @@ const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
-pub(crate) use fit::{hole_goal, number as fit_number, HoleGoal};
+pub(crate) use fit::{hole_edit, number as fit_number, HoleEdit, HoleGoal};
 mod gate;
 pub(super) use fit::{caption as fit_caption, number as gate_number};
 mod overlay;
@@ -420,10 +420,13 @@ pub(super) fn history_pick(
         });
     }
     let post = state.fit.as_ref().and_then(fit::Study::post_margin);
-    if !ordinary_pick(state) && post.is_none() {
+    let plan = state.fit.as_ref().and_then(fit::Study::hole_note);
+    if !ordinary_pick(state) && post.is_none() && plan.is_none() {
         return None;
     }
-    let line = if let Some(m) = post {
+    let line = if let Some(plan) = plan {
+        plan
+    } else if let Some(m) = post {
         m.history_line()
     } else if let Some(pair) = state.planes {
         pair.label()
@@ -480,9 +483,10 @@ pub(super) fn cam_bore_in_view(world: &World) -> bool {
         .is_some_and(|s| s.visible && cam::foot::bore::active(s))
 }
 
-pub(super) fn hole_in_view(world: &World) -> Option<String> {
-    let state = world.get_resource::<State>().filter(|s| s.visible)?;
-    state.fit.as_ref()?.hole_note()
+pub(super) fn has_hole_plan(world: &World, receipt: &workspace::DocumentReceipt) -> bool {
+    current_measurement(world, receipt)
+        .and_then(|state| state.fit.as_ref())
+        .is_some_and(fit::Study::has_checked_hole)
 }
 
 pub(super) fn post_in_view(world: &World) -> bool {

@@ -188,6 +188,11 @@ pub(crate) fn verify_installed_for_control() -> Result<PathBuf> {
 fn verify_payload(manifest: &RuntimeManifest) -> Result<PathBuf> {
     let executable = installed_executable()?;
     let directory = executable.parent().context("installed executable parent")?;
+    verify_payload_in(directory, manifest)
+}
+
+fn verify_payload_in(directory: &Path, manifest: &RuntimeManifest) -> Result<PathBuf> {
+    let executable = directory.join(EXECUTABLE);
     ordinary_directory(directory)?;
     ensure!(
         manifest
@@ -321,10 +326,6 @@ pub(crate) fn prepare_runtime(repo_root: &Path, options: &BuildOptions) -> Resul
         installed_unix_seconds: SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs(),
         payload,
     };
-    fs::write(
-        stage.path().join(MANIFEST),
-        serde_json::to_vec_pretty(&manifest)?,
-    )?;
     ensure!(
         snapshot(&manifest.source.checkout)? == manifest.source,
         "Source changed while staging; nothing was installed"
@@ -333,8 +334,45 @@ pub(crate) fn prepare_runtime(repo_root: &Path, options: &BuildOptions) -> Resul
         Some(sdk_inputs_sha256(&sdk)?) == manifest.occt_inputs_sha256,
         "OCCT SDK changed while staging; nothing was installed"
     );
+    let installed = install_staged(
+        directory,
+        stage.path(),
+        managed.as_ref(),
+        &manifest,
+        options,
+    )?;
+    ensure!(snapshot(&manifest.source.checkout)? == manifest.source, "Source changed during promotion; runtime was installed but will not be launched. Run deploy-native again");
+    println!(
+        "Installed {} from {} (sha256 {})",
+        installed.display(),
+        manifest.source.revision,
+        manifest.executable_sha256
+    );
+    Ok(installed)
+}
+
+fn install_staged(
+    directory: &Path,
+    stage: &Path,
+    managed: Option<&RuntimeManifest>,
+    manifest: &RuntimeManifest,
+    options: &BuildOptions,
+) -> Result<PathBuf> {
     create_directory(directory)?;
     require_one_executable(directory)?;
+    let executable = directory.join(EXECUTABLE);
+    // Even identical staged bytes can belong to an interrupted, unverified install.
+    let update = if options.update_only {
+        let previous = managed.context("--update-only needs a managed installation")?;
+        verify_payload_in(directory, previous)?;
+        update_image::compatible(previous, manifest)?;
+        let (_, processes) = runtime_processes(&executable.canonicalize()?)?;
+        update_image::allow_workers(&processes)?;
+        Some(previous)
+    } else {
+        None
+    };
+    fs::write(stage.join(MANIFEST), serde_json::to_vec_pretty(manifest)?)?;
     let unchanged = manifest
         .payload
         .iter()
@@ -346,35 +384,20 @@ pub(crate) fn prepare_runtime(repo_root: &Path, options: &BuildOptions) -> Resul
             ordinary_file(&path)?;
             Ok(same && crate::hash::file(&path)? == file.sha256)
         })?;
-    if !unchanged && options.update_only {
-        let previous = managed
-            .as_ref()
-            .context("--update-only needs a managed installation")?;
-        verify_payload(previous)?;
-        update_image::compatible(previous, &manifest)?;
-        let (_, processes) = runtime_processes(&executable.canonicalize()?)?;
-        update_image::allow_workers(&processes)?;
-        return update_image::promote(directory, stage.path(), previous, verify_runtime);
-    }
     if !unchanged {
+        if let Some(previous) = update {
+            return update_image::promote(directory, stage, previous, verify_runtime);
+        }
         stop_runtime(&executable, options.restart)?;
         for file in &manifest.payload {
             if file.path != Path::new(EXECUTABLE) {
-                replace_file(&stage.path().join(&file.path), &directory.join(&file.path))?;
+                replace_file(&stage.join(&file.path), &directory.join(&file.path))?;
             }
         }
-        replace_file(&stage.path().join(EXECUTABLE), &executable)?;
+        replace_file(&stage.join(EXECUTABLE), &executable)?;
     }
-    replace_file(&stage.path().join(MANIFEST), &directory.join(MANIFEST))?;
-    let installed = verify_runtime()?;
-    ensure!(snapshot(&manifest.source.checkout)? == manifest.source, "Source changed during promotion; runtime was installed but will not be launched. Run deploy-native again");
-    println!(
-        "Installed {} from {} (sha256 {})",
-        installed.display(),
-        manifest.source.revision,
-        manifest.executable_sha256
-    );
-    Ok(installed)
+    replace_file(&stage.join(MANIFEST), &directory.join(MANIFEST))?;
+    verify_runtime()
 }
 
 pub(crate) fn run(mut args: impl Iterator<Item = String>) -> Result<()> {
