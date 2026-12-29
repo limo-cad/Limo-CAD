@@ -108,12 +108,19 @@ For guided practice open `concepts.show-me-sketch-circle` or
 - Read `project_visibility` first. `construction_set_visibility` with only
   `{"visible":false}` hides all retained sketches and datum planes. Use selectors
   for a subset and restore prior visibility after a temporary change.
-- For `upsert_named_view`, copy `camera`, `visible_body_ids`, `part_offsets`
-  and any supported `occurrence_offsets` from the live inspection's `view_state`.
-  Add `name` and omit other inspection fields. If the camera is null, return
-  to the modeling viewport. In headless mode supply the visible IDs and a
-  camera with `position`, `target` and `up`. Display offsets leave solid
-  geometry unchanged. Use `recall_named_view` to check the saved view.
+- Read `named_views` before `upsert_named_view`. Reusing a name replaces
+  the entire saved view. For a **new name**, copy `camera`, `visible_body_ids`,
+  `part_offsets` and any supported `occurrence_offsets` and `copy_selections`
+  from the live inspection's `view_state`. Add `name` and omit inspection-only
+  fields. If the camera is null, return to the modeling viewport. In headless
+  mode supply the visible IDs and a camera with `position`, `target` and `up`.
+- To **update an existing view**, start with its exact entry in `named_views`
+  and keep the fields accepted by the running tool. For a camera-only update,
+  replace only `camera`. Preserve the name, visibility, offsets, `print_layout`,
+  the full `print_bed` and `copy_selections` where supported. If a saved
+  setting cannot be preserved, stop before overwriting the view. Read
+  `named_views` again to verify the changes and unchanged settings. Use
+  `recall_named_view` to check the result. Display offsets leave solids unchanged.
 - For a native image use `cad_interface` with `action` set to `capture` and a
   fresh absolute PNG `path` in an existing directory on the CAD host. Opt into
   `overwrite` only for intended replacements. Check the applied receipt's
