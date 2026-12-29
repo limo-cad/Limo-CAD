@@ -506,6 +506,7 @@ fn verify_one(root: &Path, directory: &Path, evidence: &Evidence) -> Result<()> 
         &evidence.version,
         &evidence.source_revision,
         &evidence.target,
+        &evidence.artifact,
         &evidence.artifact_sha256,
     )?;
     documents::verify_native(&cdx, &evidence.native_libraries)?;
@@ -529,11 +530,13 @@ fn verify_identity(
     version: &str,
     revision: &str,
     target: &str,
+    archive: &str,
     sha256: &str,
 ) -> Result<()> {
     documents::validate(cdx)?;
     documents::auditable_root(cdx, version)?;
     let component = &cdx["metadata"]["component"];
+    ensure!(component["name"] == archive, "SBOM archive name mismatch");
     ensure!(
         component["version"] == version,
         "SBOM product version mismatch"
@@ -618,7 +621,7 @@ fn verify_rescan(directory: &Path, revision: &str) -> Result<()> {
             .filter(|d| d.len() == 64 && d.bytes().all(|b| b.is_ascii_hexdigit()))
             .with_context(|| format!("missing SHA-256 for {archive}"))?;
         let cdx = json_file(&directory.join(format!("{archive}.sbom.cdx.json")))?;
-        verify_identity(&cdx, version, revision, target, digest)
+        verify_identity(&cdx, version, revision, target, &archive, digest)
             .with_context(|| format!("verify {archive}"))?;
     }
     Ok(())

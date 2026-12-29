@@ -409,6 +409,7 @@ fn sealed_fixture(directory: &Path) -> Evidence {
     let version = crate::release_tooling::version::read(root).unwrap();
     let (source_revision, source_modified) = revision(root).unwrap();
     let mut cdx = cdx();
+    cdx["metadata"]["component"]["name"] = json!(artifact);
     cdx["components"][0]["version"] = json!(version);
     cdx["components"][0]["purl"] = json!(format!("pkg:cargo/limo-cad@{version}"));
     documents::add_release(
@@ -495,6 +496,7 @@ fn rescan_binds_each_inventory_to_the_tag_platform_and_published_bytes() {
     for (i, (name, target)) in release_archives("0.2.2").iter().enumerate() {
         let hash = format!("{i:064x}");
         let mut inventory = cdx();
+        inventory["metadata"]["component"]["name"] = json!(name);
         inventory["metadata"]["component"]["hashes"] = json!([{"alg":"SHA-256","content":hash}]);
         inventory["metadata"]["properties"] = json!([
             {"name":"limo:source:revision","value":revision},
@@ -524,6 +526,23 @@ fn rescan_binds_each_inventory_to_the_tag_platform_and_published_bytes() {
     let mut wrong = assets.clone();
     wrong[2]["digest"] = assets[3]["digest"].clone();
     assert!(check(&wrong, &revision).is_err());
+    // The DEB and AppImage have the same target. Exchange both digests and
+    // inventories so that each digest is still correct for the supplied file.
+    let [deb, image] = [2, 3].map(|i| {
+        let name = assets[i]["name"].as_str().unwrap();
+        dir.path().join(format!("{name}.sbom.cdx.json"))
+    });
+    let [deb_inventory, image_inventory] = [&deb, &image].map(|p| fs::read(p).unwrap());
+    assert_ne!(assets[2]["digest"], assets[3]["digest"]);
+    wrong[3]["digest"] = assets[2]["digest"].clone();
+    fs::write(&deb, &image_inventory).unwrap();
+    fs::write(&image, &deb_inventory).unwrap();
+    let error = check(&wrong, &revision).unwrap_err();
+    assert_eq!(error.root_cause().to_string(), "SBOM archive name mismatch");
+    fs::write(&deb, deb_inventory).unwrap();
+    fs::write(&image, image_inventory).unwrap();
+    check(&assets, &revision).unwrap();
+
     let path = dir
         .path()
         .join("Limo-CAD-0.2.2-windows-arm64.zip.sbom.cdx.json");
