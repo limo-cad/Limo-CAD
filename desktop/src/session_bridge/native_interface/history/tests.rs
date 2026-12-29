@@ -343,6 +343,67 @@ fn latest_undo_removes_features_and_redo_rebuilds_the_exact_editable_model_with_
 }
 
 #[test]
+fn redo_restores_finished_width_before_advancing_the_rollback_marker() {
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let owner = fixture.owner();
+    let apply = |owner: &DocumentContext, op: &str, args: Value| {
+        fixture
+            .bridge
+            .apply_native_mutation(&fixture.engine, owner, op, &args, || Ok(()))
+            .unwrap()
+            .value
+    };
+    apply(
+        &owner,
+        "sketch_begin",
+        json!({"type":"origin_plane","plane":"xy"}),
+    );
+    let rectangle = apply(
+        &owner,
+        "sketch_add_rectangle",
+        json!({"mode":"two_point","p1":{"x":5.,"y":5.},"p2":{"x":30.,"y":15.},"ctrl_held":true}),
+    );
+    apply(
+        &owner,
+        "sketch_add_dimension",
+        json!({
+            "entities":[rectangle["entities"][4]],"text_pos":{"x":17.5,"y":-5.},"value_text":"25"
+        }),
+    );
+    apply(&owner, "sketch_finish", json!({}));
+    apply(
+        &owner,
+        "solid_extrude",
+        json!({"sketch_name":"Sketch1","profile_indices":[0]}),
+    );
+    apply(&owner, "solid_set_rollback", json!({"rollback_index":1}));
+    let sketch = apply(&owner, "sketch_edit", json!({"name":"Sketch1"}));
+    let width = &sketch["dimensions"][0];
+    assert_eq!(width["value"], 25.);
+    apply(
+        &owner,
+        "sketch_edit_dimension",
+        json!({"constraint_id":width["constraint_id"],"text":"31"}),
+    );
+    apply(&owner, "sketch_finish", json!({}));
+
+    let undo = fixture
+        .bridge
+        .apply_native_history(&fixture.engine, &owner, false, || Ok(()))
+        .unwrap();
+    let marker = fixture.engine.document_snapshot().rollback_index;
+    assert_eq!(marker, 1);
+    let redo = fixture
+        .bridge
+        .apply_native_history(&fixture.engine, &undo.context, true, || Ok(()))
+        .unwrap();
+    assert_eq!(fixture.engine.document_snapshot().rollback_index, marker);
+    let restored = apply(&redo.context, "sketch_edit", json!({"name":"Sketch1"}));
+    assert_eq!(restored["dimensions"][0]["value"], 31.);
+}
+
+#[test]
 fn sketch_history_and_rollback_markers_use_their_real_engine_paths() {
     let _lock = super::super::super::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();

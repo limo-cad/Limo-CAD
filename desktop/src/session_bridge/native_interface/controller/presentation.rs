@@ -306,7 +306,9 @@ impl Playback {
                 self.credits = self.credits.saturating_add(1);
             }
             Command::Finish | Command::Stop => {
-                self.state.stopped_through = None;
+                if request.command == Command::Stop {
+                    self.state.stopped_through = None;
+                }
                 self.state.paused = request.command == Command::Stop;
                 self.state.stopped = request.command == Command::Stop;
                 self.state.finished = request.command == Command::Finish;
@@ -328,12 +330,25 @@ pub(super) enum Gate {
 
 // A physical Stop can arrive while the worker holds the publisher lock.
 // Record its queue boundary at the first idle poll, before admitting more work.
-pub(super) fn stopped_through(world: &mut World, pending: &[u64]) -> u64 {
+pub(super) fn inbox_guards(world: &mut World, pending: &[u64]) -> InboxGuards<'static> {
     let mut playback = world.resource_mut::<Playback>();
-    *playback
-        .state
+    let state = &mut playback.state;
+    if state.stopped {
+        state
+            .stopped_through
+            .get_or_insert_with(|| pending.last().copied().unwrap_or(0));
+    } else if state
         .stopped_through
-        .get_or_insert_with(|| pending.last().copied().unwrap_or(0))
+        .is_some_and(|last| !pending.iter().any(|&seq| seq <= last))
+    {
+        // Configure can start new playback before the cancelled edits drain.
+        state.stopped_through = None;
+    }
+    InboxGuards {
+        stopped_through: state.stopped_through,
+        playback_stopped: state.stopped,
+        ..Default::default()
+    }
 }
 
 pub(super) fn gate(world: &mut World, owner: &DocumentContext) -> Gate {
