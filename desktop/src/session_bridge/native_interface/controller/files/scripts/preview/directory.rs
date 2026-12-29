@@ -1145,7 +1145,7 @@ pub(super) fn paint(
             .as_ref()
             .filter(|_| matches!(id, "files_new" | "files_save" | "files_close") && step < 3);
         let context = save.map(|tab| {
-            let file = tab.file.as_deref().unwrap_or("No file yet");
+            let file = tab.file.as_deref().unwrap_or_else(|| t("No file yet"));
             let mut name = file.chars();
             let mut short: String = name.by_ref().take(24).collect();
             if name.next().is_some() {
@@ -1159,15 +1159,18 @@ pub(super) fn paint(
                     .collect();
                 short = format!("{}…{tail}", file.chars().take(12).collect::<String>());
             }
-            let status = if tab.dirty {
+            let status = t(if tab.dirty {
                 "Unsaved changes"
             } else {
                 "No pending edits"
-            };
+            });
+            let heading = t("Tab {number} of {total}")
+                .replace("{number}", &tab.number.to_string())
+                .replace("{total}", &tab.total.to_string());
             (
-                format!("Tab {} of {}   ·   {status}", tab.number, tab.total),
+                format!("{heading}   ·   {status}"),
                 short,
-                format!("Other tabs with changes   {}", tab.other_dirty),
+                format!("{}   {}", t("Other tabs with changes"), tab.other_dirty),
                 tab.advice(id, step),
             )
         });

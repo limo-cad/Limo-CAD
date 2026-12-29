@@ -882,8 +882,7 @@ fn update_inner(
                         .is_some_and(|command| command != "status")
             });
             let pending = crate::session_bridge::pending_inbox_seqs(&session);
-            let stopped_through = (gate == presentation::Gate::Stopped)
-                .then(|| presentation::stopped_through(world, &pending));
+            let playback = presentation::inbox_guards(world, &pending);
             if !pending.is_empty()
                 && gate != presentation::Gate::Waiting
                 && !playback_control_pending
@@ -905,10 +904,10 @@ fn update_inner(
                             Some((&owner.document_id, &session)),
                             InboxGuards {
                                 reject_reason: reject,
-                                stopped_through,
                                 presentation_editor_active,
                                 model_mutation_reject_reason: model_mutation_reject_reason
                                     .as_deref(),
+                                ..playback
                             },
                         )?;
                         if applied.is_null() {

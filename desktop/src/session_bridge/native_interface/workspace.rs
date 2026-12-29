@@ -84,6 +84,13 @@ impl TabSummary {
     }
 }
 
+/// Only a duplicate of the active tab inherits its archive.
+pub(super) enum CopyArchive<'a> {
+    Current,
+    Saved(&'a Path, ProjectArchive),
+    Practice(ProjectArchive),
+}
+
 #[derive(Default)]
 pub(crate) struct DocumentWorkspace {
     tabs: Vec<Tab>,
@@ -349,12 +356,12 @@ impl DocumentWorkspace {
 
     /// Give the other tab its own archive for Save As, including attachments.
     /// The file path belongs to the source tab alone.
-    pub(crate) fn open_copy_guarded(
+    pub(super) fn open_copy_guarded(
         &mut self,
         bridge: &SessionBridgeState,
         engine: &AppState,
         expected: &DocumentReceipt,
-        disk: Option<(&Path, ProjectArchive)>,
+        source: CopyArchive<'_>,
         prepared: &AppState,
         validate: impl FnOnce() -> Result<(), String>,
     ) -> Result<DocumentReceipt, String> {
@@ -366,14 +373,15 @@ impl DocumentWorkspace {
         if tab.saving.upgrade().is_some() {
             return Err("Let the save finish before copying this design.".into());
         }
-        let archive = match disk {
-            Some((path, archive)) if tab.path.as_deref() == Some(path) => Some(archive),
-            Some(_) => {
+        let archive = match source {
+            CopyArchive::Practice(archive) => Some(archive),
+            CopyArchive::Saved(path, archive) if tab.path.as_deref() == Some(path) => Some(archive),
+            CopyArchive::Saved(..) => {
                 return Err("The save destination changed. Choose Open saved copy again.".into())
             }
             // Preserve ancillary data without sharing a mutable archive. Save As
             // will use the duplicate's own model and intents for its next write.
-            None => tab
+            CopyArchive::Current => tab
                 .archive
                 .as_ref()
                 .map(|a| {

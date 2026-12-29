@@ -3,7 +3,7 @@ use anyhow::{ensure, Context, Result};
 
 pub(crate) fn prepare(command: &str, mut arguments: Vec<String>) -> Result<Vec<String>> {
     let supports_installed = matches!(command, "cad-call" | "run-script");
-    let installed = supports_installed && installed_requested(&arguments);
+    let installed = supports_installed && installed_requested(&arguments)?;
     if matches!(arguments.as_slice(), [argument] if matches!(argument.as_str(), "--help" | "-h"))
         || !matches!(
             command,
@@ -109,14 +109,18 @@ pub(crate) fn prepare(command: &str, mut arguments: Vec<String>) -> Result<Vec<S
     Ok(arguments)
 }
 
-/// Values are literal, so an argument to --server-arg cannot select this mode.
-fn installed_requested(arguments: &[String]) -> bool {
+/// Validate every option before selecting or rebuilding a managed runtime.
+/// Only --server-arg takes a literal value that can itself look like an option.
+fn installed_requested(arguments: &[String]) -> Result<bool> {
+    let mut installed = false;
     let mut arguments = arguments.iter();
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
-            "--installed" => return true,
+            "--installed" => installed = true,
+            "--server-arg" => {
+                arguments.next().context("Missing --server-arg value")?;
+            }
             "--server"
-            | "--server-arg"
             | "--session"
             | "--tool"
             | "--args"
@@ -129,10 +133,31 @@ fn installed_requested(arguments: &[String]) -> bool {
             | "--repeat"
             | "--save"
             | "--compare" => {
-                arguments.next();
+                arguments
+                    .next()
+                    .filter(|value| !value.is_empty() && !value.starts_with("--"))
+                    .with_context(|| format!("Missing value for {argument}"))?;
             }
             _ => {}
         }
     }
-    false
+    Ok(installed)
+}
+
+#[test]
+fn validate_paths_before_selecting_a_runtime_but_keep_server_args_literal() {
+    let args = |line: &str| {
+        line.split_whitespace()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    for line in [
+        "--recipe ID --desktop --installed",
+        "--installed --desktop --recipe ID",
+    ] {
+        let error = prepare("run-script", args(line)).unwrap_err();
+        assert_eq!(error.to_string(), "Missing value for --desktop");
+    }
+    assert!(!installed_requested(&args("--server-arg --installed")).unwrap());
+    assert!(installed_requested(&args("--server-arg --headless --installed")).unwrap());
 }
