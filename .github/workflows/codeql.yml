@@ -16,11 +16,10 @@ jobs:
     name: CodeQL (${{ matrix.language }})
     runs-on: windows-2025
     timeout-minutes: 240
-    # Let running SDK builds reach checked cache publication before supersession.
-    # Separate languages preserve both native checks on the newest head.
+    # Only supersede the same language on the same PR.
     concurrency:
       group: codeql-${{ github.workflow }}-${{ github.ref }}-native-${{ matrix.language }}
-      cancel-in-progress: false
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: read
       security-events: write
