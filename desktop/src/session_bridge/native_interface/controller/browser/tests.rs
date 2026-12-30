@@ -430,6 +430,12 @@ fn long_browser_names_clip_before_actions_at_multiple_scales() {
         );
         let title_layout = world.get::<TextLayoutInfo>(title).unwrap();
         assert!(!title_layout.glyphs.is_empty());
+        let shown = &world.get::<Text>(title).unwrap().0;
+        assert!(shown.contains('…') && shown.ends_with("bly"), "{shown}");
+        assert!(
+            title_layout.size.x <= (width as f32 - 66.) * scale,
+            "{shown}"
+        );
     }
     let containers: Vec<_> = app
         .world()

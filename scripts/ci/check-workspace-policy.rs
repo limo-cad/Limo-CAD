@@ -97,18 +97,13 @@ fn shared_guidance(path: &str) -> bool {
 
 fn private_context(line: &str) -> bool {
     let normalized = line.replace('\\', "/").to_ascii_lowercase();
-    if [
-        "<!-- agent-board startup begin -->",
-        "codex_thread_id",
-        "\"mailbox\":\"",
-        "\"mailbox\": \"",
-    ]
-    .iter()
-    .any(|marker| normalized.contains(marker))
-    {
-        return true;
-    }
-    private_host_context(line)
+    let startup_block = normalized.contains("<!--")
+        && (normalized.contains(" startup begin -->") || normalized.contains(" startup end -->"));
+    startup_block
+        || normalized.contains("codex_thread_id")
+        || normalized.contains("\"mailbox\":\"")
+        || normalized.contains("\"mailbox\": \"")
+        || private_host_context(line)
 }
 
 fn private_host_context(line: &str) -> bool {
@@ -456,7 +451,8 @@ mod tests {
                 "EXAMPLE-HOST", "private-person"
             ),
             format!(r#"User Name: {}\\{}"#, "EXAMPLE-HOST", "private-person"),
-            "<!-- agent-board startup begin -->".into(),
+            "<!-- local tool startup begin -->".into(),
+            "<!-- workspace STARTUP END -->".into(),
             "CODEX_THREAD_ID=session".into(),
             r#"{"mailbox": "internal-id"}"#.into(),
         ] {
@@ -474,6 +470,8 @@ mod tests {
             "~/.codex/config.toml",
             "${{ runner.temp }}/diagnostics",
             "Run cargo test for the affected crate.",
+            "Record when application startup begins.",
+            "<!-- Installation instructions -->",
             "https://api.example.com/users/example",
             r"DOMAIN\user",
             r#""G90\nG1 X10\n""#,

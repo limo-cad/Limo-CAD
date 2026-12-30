@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B2d · Move it or cut it?</title>
+<desc>A side section through a shelf lip. Its tip reaches 29 on a depth ruler. A solid door and a door with a recess can be traced or cut out and placed on the same floor. The dashed case limits are at 32 and 35. Each square represents one millimetre in the model.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+  <text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B2d</text>
+  <text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   DESIGN CHOICES</text>
+  <text x="509" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+  <text x="36" y="92" font-family="Corbel, sans-serif" font-size="31" font-weight="700">Move it or cut it?</text>
+  <text x="36" y="119" font-size="15" textLength="536">Keep the whole card lip. Leave at least 1 mm between shelf and door.</text>
+  <rect x="36" y="136" width="540" height="55" rx="7" fill="#E4F2EF"/>
+  <text x="50" y="158" font-size="15" font-weight="700">First order    /    The door must end at 32 mm or less.</text>
+  <text x="50" y="178" font-size="13" textLength="505">Base on the floor. Start the top left corner over 28. Slide for a gap.</text>
+
+  <g font-size="11" font-weight="700">
+    <text x="38" y="211" fill="#047464">SIDE VIEW    /    THROUGH THE LIP</text>
+    <text x="280" y="211" text-anchor="middle">32</text>
+    <text x="337" y="211" text-anchor="middle">35</text>
+    <text x="376" y="211" fill="#97401A">TWO DOORS    /    SAME SCALE</text>
+  </g>
+  <g stroke="#B9CACF" stroke-width="0.65" fill="none">
+    <path d="M52 220H337M52 239H337M52 258H337M52 277H337M52 296H337M52 315H337M52 334H337M52 353H337M52 372H337M52 391H337M52 410H337M52 429H337"/>
+    <path d="M52 220V448M71 220V448M90 220V448M109 220V448M128 220V448M147 220V448M166 220V448M185 220V448M204 220V448M223 220V448M242 220V448M261 220V448M299 220V448M318 220V448"/>
+  </g>
+  <path d="M280 219V452" stroke="#182F3D" stroke-width="2.4" stroke-dasharray="8 4"/>
+  <path d="M337 219V452" stroke="#182F3D" stroke-width="1.8" stroke-dasharray="2 3"/>
+  <path d="M52 258H185V296H223V448H52L43 429L52 410L43 391L52 372L43 353L52 334L43 315L52 296L43 277Z" fill="#CDE8E5" stroke="#047464" stroke-width="1.6"/>
+  <path d="M185 296V448" stroke="#047464" stroke-width="1.1" stroke-dasharray="3 4"/>
+  <g font-size="14" font-weight="700" fill="#16473F">
+    <text x="86" y="343">SHELF</text>
+    <text x="204" y="344" text-anchor="middle" font-size="12">LIP</text>
+  </g>
+  <path d="M145 371H183m-7 -5 7 5 -7 5" fill="none" stroke="#16473F" stroke-width="1.4"/>
+  <text x="65" y="375" font-size="12">Shelf end</text>
+  <text x="163" y="430" font-size="12">27</text>
+  <text x="201" y="430" font-size="12">29</text>
+  <path d="M36 448H350" stroke="#182F3D" stroke-width="2.3"/>
+  <path d="M52 448v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6m19 -6v6" stroke="#182F3D" fill="none"/>
+  <g font-family="Consolas, sans-serif" font-size="11" text-anchor="middle">
+    <text x="52" y="468">20</text><text x="147" y="468">25</text><text x="185" y="468">27</text><text x="204" y="468">28</text><text x="223" y="468">29</text>
+    <text x="242" y="468">30</text><text x="280" y="468">32</text><text x="337" y="468">35</text>
+  </g>
+  <text x="36" y="490" font-size="12">Depth from back   /   1 square = 1 mm</text>
+
+  <g stroke="#984016" stroke-width="1.6" fill="#FCEAD8">
+    <path d="M381 220H457V448H381Z"/>
+    <path d="M488 220H564V448H526V277H488Z"/>
+  </g>
+  <g fill="#833716" font-size="12" font-weight="700" text-anchor="middle">
+    <text x="419" y="243">A</text><text x="526" y="243">B</text>
+    <text x="419" y="265">4 mm</text><text x="526" y="265">4 mm</text>
+    <text x="419" y="435">BASE</text><text x="545" y="435" font-size="10">BASE</text>
+  </g>
+  <path d="M390 277H448m-6 -4 6 4 -6 4m-46 0 -6 -4 6 -4M497 272H555m-6 -4 6 4 -6 4m-46 0 -6 -4 6 -4M532 399H558m-5 -4 5 4 -5 4m-16 0 -5 -4 5 -4" stroke="#984016" stroke-width="1.2" fill="none"/>
+  <text x="545" y="389" font-size="11" text-anchor="middle">2 mm</text>
+  <text x="376" y="472" font-size="12" font-weight="700">Trace or ask an adult to cut.</text>
+  <text x="376" y="490" font-size="12">Keep the letters upright.</text>
+
+  <path d="M36 508H576" stroke="#B9CACF"/>
+  <text x="36" y="532" font-weight="700" font-size="14">What did you notice?</text>
+  <text x="36" y="557" font-size="13">I picked</text><text x="172" y="557" font-size="13">Far edge</text><text x="405" y="557" font-size="13">Air gap</text>
+  <path d="M109 559H148M248 559H376M468 559H576" stroke="#657D86"/>
+  <text x="36" y="586" font-size="14" font-weight="700" textLength="536">New order    /    You have 35 mm now. The door must stay whole. What changes?</text>
+  <path d="M36 616H576" stroke="#657D86"/>
+  <rect x="36" y="637" width="540" height="89" rx="7" fill="#EDF2F5"/>
+  <text x="50" y="659" font-size="12" font-weight="700">TRY IT ON THE MODEL    /    END TAB</text>
+  <text x="50" y="681" font-size="13" textLength="506">In Section Analysis pick both bodies. Try YZ, X 21 and Probe Z 5. Compare, then Ends.</text>
+  <text x="50" y="701" font-size="13" textLength="506">Look above the lip at Z 9. Can one clear line fool you? Check the whole pair.</text>
+  <text x="36" y="754" font-size="11" fill="#425563">Enlarged paper model   /   A real door also needs space to swing.</text>
+  <path d="M504 750H576" stroke="#182F3D" stroke-width="3"/>
+</g>
+</svg>

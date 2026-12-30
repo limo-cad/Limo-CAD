@@ -14,6 +14,9 @@ mod modify_preview;
 mod palette;
 mod projection;
 pub(crate) use palette::PaletteCommand;
+pub(crate) use projection::{
+    question as projection_question, reading as projection_number, LinkQuestion, LinkReading,
+};
 mod constraints;
 pub(crate) use constraints::Relation;
 mod forms;
@@ -130,6 +133,137 @@ fn stamp(
     })
 }
 
+/// Only checked relationships and numeric observations leave the editor.
+/// Do not include model names, typed text or solver diagnostics.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum SizeLink {
+    Equal,
+    Copy,
+    Sum { total: f64, input: f64, result: f64 },
+    Dropped,
+}
+
+/// The circle is at the origin. The positive first axis runs from it
+/// toward the midpoint of the slot. These are solved sketch coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct SketchSlot {
+    pub(crate) diameter: f64,
+    pub(crate) width: f64,
+    ends: [bevy::math::DVec2; 2],
+}
+
+impl SketchSlot {
+    pub(crate) fn travel(self) -> f64 {
+        self.ends[0].distance(self.ends[1])
+    }
+
+    pub(crate) fn direction(self) -> &'static str {
+        let delta = (self.ends[1] - self.ends[0]).abs();
+        if delta.y < 1e-6 {
+            "along"
+        } else if delta.x < 1e-6 {
+            "across"
+        } else {
+            "angled"
+        }
+    }
+
+    // A disk swept along the segment forms the slot. The signed margin
+    // is radial room less the offset to the nearest point on that segment.
+    fn offset(self, p: bevy::math::DVec2) -> f64 {
+        let [a, b] = self.ends;
+        let line = b - a;
+        let t = ((p - a).dot(line) / line.length_squared()).clamp(0., 1.);
+        p.distance(a + line * t)
+    }
+
+    pub(crate) fn margins(self, pin: f64, along: f64, across: f64) -> [f64; 2] {
+        let offset = self.offset(bevy::math::DVec2::new(along, across));
+        [
+            (self.diameter - pin) * 0.5,
+            (self.width - pin) * 0.5 - offset,
+        ]
+    }
+
+    pub(crate) fn web(self) -> f64 {
+        self.offset(bevy::math::DVec2::ZERO) - (self.width + self.diameter) * 0.5
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum SizeReading {
+    Slot(SketchSlot),
+    Circles {
+        diameters: [f64; 2],
+        spacing: f64,
+    },
+    Spans {
+        before: [f64; 2],
+        after: [f64; 2],
+        link: Option<SizeLink>,
+    },
+    Other,
+    Cycle,
+    UnknownParameter,
+    ZeroDivisor,
+    Expression,
+    Unsolved,
+}
+
+pub(crate) struct DimensionInfo {
+    pub kind: &'static str,
+    pub lines: [String; 2],
+}
+
+pub(crate) fn dimension_info<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<&'a DimensionInfo> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if &stamp.owner != owner
+        || stamp.revision != revision
+        || stamp.sketch.is_none()
+        || !e.interaction.dimension_actions
+        || e.interaction.dimension_id.is_none()
+    {
+        return None;
+    }
+    e.interaction.links.info.as_ref()
+}
+
+pub(crate) fn size_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<(u64, SizeReading)> {
+    size_report(world, owner, revision).map(|(serial, reading, _)| (serial, reading))
+}
+
+pub(crate) fn size_report<'a>(
+    world: &'a World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<(u64, SizeReading, &'a [String; 2])> {
+    let e = world.get_resource::<Editor>()?;
+    let stamp = e.stamp.as_ref()?;
+    if &stamp.owner != owner
+        || stamp.revision != revision
+        || stamp.sketch.is_none()
+        || e.interaction.dimension_actions
+    {
+        return None;
+    }
+    let result = e.interaction.trial.as_ref()?;
+    let field = panel::dimension_field(world, e.form_serial)?;
+    panel::matches_trial(world, e, field, result).then_some((
+        e.form_serial,
+        result.reading,
+        &result.lines,
+    ))
+}
+
 fn synchronize_stamp(editor: &mut Editor, next: Stamp) -> bool {
     if editor.stamp.as_ref() == Some(&next) {
         return false;
@@ -153,17 +287,32 @@ pub(crate) fn cancel_pointer(world: &mut World) {
     crate::session_bridge::native_interface::feature::cancel_pointer(world);
 }
 
+/// Leave the 34 point navigation bar, its 12 point inset and a little
+/// breathing room below the editable area. Keep tiny windows usable.
+pub(crate) fn navigation_reserve(height: f32) -> f32 {
+    52_f32.min((height - 192.).max(0.))
+}
+
+pub(crate) fn showing_projection_or_error(world: &World) -> bool {
+    world
+        .get_resource::<Editor>()
+        .is_some_and(|editor| editor.projection.is_some() || !editor.error.is_empty())
+}
+
 pub(crate) fn status(world: &World) -> Option<String> {
     let editor = world.get_resource::<Editor>()?;
     if !editor.error.is_empty() {
         Some(editor.error.clone())
     } else if editor.support.active {
-        Some(
-            crate::native_viewport::localization::translate(world, "sketch.pickPlanePrompt").into(),
-        )
+        // The plane picker owns the prompt and the cancel action.
+        None
     } else if editor.draft.tool.is_some() {
         Some(editor.draft.instruction().into())
     } else {
+        if editor.interaction.dimension_id.is_some() {
+            // An existing dimension has its own contextual card beside the value.
+            return None;
+        }
         editor.interaction.instruction()
     }
 }
@@ -652,6 +801,8 @@ fn queue_mutation(
                             editor.interaction.dimension_position = None;
                             editor.interaction.dimension_id = None;
                             editor.interaction.dimension_reference = false;
+                            editor.interaction.links = default();
+                            editor.interaction.dimension_actions = false;
                             editor.interaction.dimension_tool = false;
                             editor.interaction.dimension_edge = None;
                             editor.interaction.dimension_preview = None;
@@ -671,7 +822,7 @@ fn queue_mutation(
                     interaction::present(world,&owner,&editor.interaction)?;
                     support::present(world, &owner, &editor.support)?;
                     if matches!(kind, Completion::Begin) {
-                        look_at_sketch(world, engine, bridge, &owner, true)?;
+                        look_at_sketch(world, engine, bridge, &owner)?;
                     } else if matches!(kind, Completion::Finish) {
                         let receipt = bridge.native_document_receipt(engine, &owner)?;
                         crate::session_bridge::native_interface::restore_model_view(world, &owner, receipt.revision)?;
@@ -735,7 +886,6 @@ fn look_at_sketch(
     engine: &AppState,
     bridge: &SessionBridgeState,
     owner: &DocumentContext,
-    fit_authored: bool,
 ) -> Result<(), String> {
     bridge.with_native_document_owner(engine, owner, || {
         let Some(sketch) = active(engine)? else {
@@ -753,15 +903,13 @@ fn look_at_sketch(
             up: sketch.basis.v.map(|v| v as f32),
             ..camera
         };
-        if fit_authored {
-            if let Some(fitted) = crate::session_bridge::native_interface::fit_sketch_begin_camera(
-                &sketch,
-                camera,
-                size,
-                palette::WIDTH,
-            )? {
-                camera = fitted;
-            }
+        if let Some(fitted) = crate::session_bridge::native_interface::fit_sketch_begin_camera(
+            &sketch,
+            camera,
+            size,
+            palette::WIDTH,
+        )? {
+            camera = fitted;
         }
         native_viewport::apply_interface_view(world, &owner.document_id, Some(camera), None)
     })
@@ -1169,9 +1317,9 @@ pub(crate) fn synchronize_controls(
             if editor.stamp.as_ref().is_some_and(|s| s.sketch.is_some()) {
                 let mut rows = [
                     CreateTool::Line,
-                    CreateTool::Arc3Point,
                     CreateTool::Rectangle(RectangleMode::TwoPoint),
                     CreateTool::Circle(CircleMode::CenterDiameter),
+                    CreateTool::Arc3Point,
                     CreateTool::Spline,
                     CreateTool::Slot(SlotMode::CenterToCenter),
                 ]

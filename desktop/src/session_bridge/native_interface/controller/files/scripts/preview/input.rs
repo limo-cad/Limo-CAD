@@ -19,12 +19,12 @@ pub(crate) fn input(
     }) {
         return Ok(false);
     }
-    if feature::help_input(world, handle, event)? {
+    if directory::scroll(world, handle, event) || feature::help_input(world, handle, event)? {
         return Ok(true);
     }
     if let WindowEvent::KeyboardInput(key) = &event.event {
         if key.state == ButtonState::Pressed
-            && key.logical_key == Key::Escape
+            && matches!(key.logical_key, Key::Escape | Key::PageUp | Key::PageDown)
             && !event.modifiers.ctrl
             && !event.modifiers.meta
             && !event.modifiers.alt
@@ -45,9 +45,29 @@ pub(crate) fn input(
                     modal_empty && event.context.as_ref() == Some(&owner)
                 })
         {
+            if key.logical_key != Key::Escape {
+                return Ok(directory::page_key(
+                    world,
+                    handle,
+                    key.logical_key == Key::PageDown,
+                ));
+            }
             crate::native_viewport::winit_host::cancel_native_pointer(world, handle);
             let preview = &world.resource::<Files>().script.preview;
-            let action = escape_action(preview.steps_open, preview.help);
+            let action = if let Some(view) = preview.workbook.filter(|_| preview.index_open) {
+                Action::Workshop(match view {
+                    workshop::View::Sheet(_) if preview.directory.open => workshop::Choice::Guides,
+                    workshop::View::Sheet(index) => workshop::Choice::Contents(index),
+                    workshop::View::Detail(index, _) => workshop::Choice::Sheet(index),
+                    workshop::View::Contents(_) => workshop::escape_contents(world),
+                })
+            } else if preview.index_open && preview.directory.open {
+                Action::Directory(preview.directory.escape())
+            } else if preview.index_open {
+                Action::Close
+            } else {
+                escape_action(preview.steps_open, preview.help)
+            };
             command(world, handle, action, &ControlInput::Click)?;
             return Ok(true);
         }

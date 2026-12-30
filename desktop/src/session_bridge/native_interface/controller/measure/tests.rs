@@ -70,6 +70,65 @@ fn measure_units_scale_area_volume_and_signed_deltas_without_rounding_source_val
 }
 
 #[test]
+fn missed_pick_preserves_the_reading_and_does_not_mask_a_diagnostic() {
+    let mut state = State::default();
+    state.choose(Field::Filter, "vertex".into());
+    state.missed_pick();
+    assert!(state.message.contains("Pick a corner"));
+    let mut corner = selected(None);
+    corner.target = MeasurementTarget::Vertex {
+        edge_id: EdgeId(2),
+        end: false,
+    };
+    state.select(corner.clone());
+    assert!(state.message.is_empty());
+    state.message = "Measuring…".into();
+    state.missed_pick();
+    assert_eq!(state.message, "Measuring…");
+    state.report = Some(MeasurementReport::default());
+    state.message.clear();
+    let generation = state.generation;
+    state.missed_pick();
+    assert_eq!(state.message, "Missed. First corner kept.");
+    assert_eq!(state.generation, generation);
+    assert!(state.report.is_some());
+    assert_eq!(state.selections, [corner]);
+    state.clear();
+    assert!(state.message.is_empty());
+}
+
+#[test]
+fn copy_uses_the_visible_signed_units_and_rejects_stale_or_header_rows() {
+    let mut state = State {
+        selections: vec![selected(Some(3)), selected(Some(4))],
+        report: Some(MeasurementReport {
+            distance: Some(25.4),
+            closest_points: Some([[0., 25.4, 0.], [0.; 3]]),
+            selections: vec![MeasurementProperties::default(); 2],
+            ..default()
+        }),
+        delta: "global".into(),
+        secondary: "in".into(),
+        precision: "2".into(),
+        ..default()
+    };
+    let original = state.report.clone();
+    let mut clipboard = String::from("private");
+    let mut save = |value| {
+        clipboard = value;
+        Ok(())
+    };
+    copy_result(&state, UnitSystem::Mm, 2, &mut save).unwrap();
+    assert!(copy_result(&state, UnitSystem::Mm, 4, &mut save).is_err());
+    let busy = copy_result(&state, UnitSystem::Mm, 0, |_| Err("busy".into()));
+    assert_eq!(busy.unwrap_err(), "busy");
+    assert_eq!(state.report, original);
+    state.clear();
+    assert!(copy_result(&state, UnitSystem::Mm, 2, &mut save).is_err());
+    assert_eq!(clipboard, "-25.40 mm (-1.00 in)");
+}
+
+#[test]
 fn measure_selections_do_not_count_parent_bodies_or_alias_repeated_occurrences() {
     let scene: limo_cad_solid::SolidSceneDto=serde_json::from_value(json!({"bodies":[{"id":1,"feature_id":1,"name":"Part","mesh":{"positions":[],"normals":[],"indices":[]},"faces":[],"edges":[{"id":2,"key":"edge:0","points":[]}]}],"errors":[]})).unwrap();
     let view = ViewportPresentation {
@@ -393,4 +452,208 @@ fn measure_connection_labels_match_panel_units_precision_and_signed_local_deltas
             .find_map(|line| line.label.as_deref()),
         Some("127.000001 mm")
     );
+}
+
+#[test]
+fn rim_demo_ends_on_reselection_or_invalidation() {
+    let mut state = State {
+        rim_trace: Some(true),
+        ..default()
+    };
+    state.select(selected(None));
+    assert_eq!(state.rim_trace, None);
+    state.rim_trace = Some(false);
+    state.invalidate();
+    assert_eq!(state.rim_trace, None);
+}
+
+#[test]
+fn scaled_measure_keeps_a_centered_rim_pickable_and_exactly_one_trace_selected() {
+    let mut world = World::new();
+    world.init_resource::<ViewportUiAssets>();
+    let camera = world.spawn_empty().id();
+    let mut state = State {
+        visible: true,
+        selections: vec![selected(None)],
+        report: Some(MeasurementReport {
+            selections: vec![MeasurementProperties {
+                radius: Some(3.15),
+                length: Some(19.792),
+                ..default()
+            }],
+            ..default()
+        }),
+        ..default()
+    };
+    for scale in [1., 1.5, 1.75] {
+        let (width, height) = (1360. / scale, 860. / scale);
+        state.rim_trace = None;
+        state.widgets.begin();
+        paint(
+            &mut world,
+            camera,
+            &mut state,
+            UnitSystem::Mm,
+            width,
+            height,
+        )
+        .unwrap();
+        state.widgets.finish(&mut world);
+        for label in ["Length", "Radius", "Diameter"] {
+            let index = rows(&state, UnitSystem::Mm)
+                .iter()
+                .position(|row| row.label == label)
+                .unwrap();
+            assert!(
+                state
+                    .widgets
+                    .entity(&format!("measure-row-{index}"))
+                    .is_some(),
+                "{label} belongs on the first page at {scale}"
+            );
+        }
+        state.choose(Field::Precision, "6".into());
+        state.choose(Field::Secondary, "in".into());
+        state.widgets.begin();
+        paint(
+            &mut world,
+            camera,
+            &mut state,
+            UnitSystem::Mm,
+            width,
+            height,
+        )
+        .unwrap();
+        state.widgets.finish(&mut world);
+        for index in 1..=3 {
+            let e = state
+                .widgets
+                .entity(&format!("measure-row-{index}"))
+                .expect("paired rim on first page");
+            let value = &world.get::<InterfaceControl>(e).unwrap().label;
+            assert!(
+                value.contains(" mm (") && value.ends_with(" in)"),
+                "{value}"
+            );
+        }
+        state.choose(Field::Precision, "3".into());
+        state.choose(Field::Secondary, "none".into());
+        for diameter in [false, true, false] {
+            state.rim_trace = Some(diameter);
+            state.widgets.begin();
+            paint(
+                &mut world,
+                camera,
+                &mut state,
+                UnitSystem::Mm,
+                width,
+                height,
+            )
+            .unwrap();
+            state.widgets.finish(&mut world);
+            let panel = world
+                .get::<Node>(state.widgets.entity("measure-panel").unwrap())
+                .unwrap();
+            let Val::Px(left) = panel.left else {
+                panic!("pixel left")
+            };
+            assert!(
+                left > (width + 240.) * 0.5 + 32.,
+                "Keep both sides of the rim accessible at {scale}"
+            );
+            for (key, selected) in [("Trace radius", !diameter), ("Trace diameter", diameter)] {
+                let entity = state.widgets.entity(key).unwrap();
+                assert_eq!(
+                    world.get::<InterfaceControl>(entity).unwrap().selected,
+                    Some(selected)
+                );
+            }
+            let value = world
+                .get::<Node>(state.widgets.entity("measure-trace-reading").unwrap())
+                .unwrap();
+            let Val::Px(top) = value.top else {
+                panic!("pixel top")
+            };
+            assert!(top + 21. <= height - 72. - 56.);
+        }
+    }
+}
+
+#[test]
+fn secondary_rounding_can_hide_a_nonzero_difference_without_changing_metric_digits() {
+    let mut state = State::default();
+    state.select(selected(None));
+    state.choose(Field::Secondary, "in".into());
+    state.choose(Field::Precision, "0".into());
+    state.report = Some(MeasurementReport {
+        selections: vec![MeasurementProperties {
+            radius: Some(10.),
+            ..default()
+        }],
+        ..default()
+    });
+    let whole = readout::reading(&state).unwrap();
+    assert_eq!(whole.shown, "20 mm (1 in)");
+    assert!(!whole.rounded && !whole.below_display && whole.finer.is_none());
+    assert_eq!(
+        whole.secondary_finer.as_deref(),
+        Some("20.000 mm (0.787 in)")
+    );
+
+    state.choose(Field::Precision, "1".into());
+    state.report.as_mut().unwrap().selections[0].radius = Some(12.7);
+    let inch = readout::reading(&state).unwrap();
+    assert_eq!(inch.shown, "25.4 mm (1.0 in)");
+    assert!(!inch.rounded && inch.secondary_finer.is_none() && inch.finer.is_none());
+
+    state.choose(Field::Precision, "6".into());
+    state.report.as_mut().unwrap().selections[0].radius = Some(0.0000005);
+    let tiny = readout::reading(&state).unwrap();
+    assert_eq!(tiny.shown, "0.000001 mm (0.000000 in)");
+    assert!(tiny.below_display && tiny.finer.is_none() && tiny.secondary_finer.is_none());
+}
+
+#[test]
+fn measure_display_changes_do_not_cancel_a_pending_pick_or_change_the_answer() {
+    let mut state = State::default();
+    state.select(selected(None));
+    let pending = state.selection_generation;
+    let old_controls = state.generation;
+    state.message = "Measuring…".into();
+    state.choose(Field::Precision, "0".into());
+    state.choose(Field::Secondary, "in".into());
+    state.choose(Field::Delta, "none".into());
+    assert_eq!(pending, state.selection_generation);
+    assert_ne!(old_controls, state.generation);
+    assert_eq!(state.message, "Measuring…");
+    state.report = Some(MeasurementReport {
+        selections: vec![MeasurementProperties {
+            radius: Some(3.15),
+            ..default()
+        }],
+        ..default()
+    });
+    let whole = readout::reading(&state).unwrap();
+    assert_eq!(whole.shown, "6 mm (0 in)");
+    assert!(whole.rounded);
+    assert_eq!(whole.finer.as_deref(), Some("6.300 mm (0.248 in)"));
+    assert_eq!(whole.metric, "6.3 mm");
+    state.choose(Field::Precision, "3".into());
+    let precise = readout::reading(&state).unwrap();
+    assert_eq!(precise.shown, "6.300 mm (0.248 in)");
+    assert!(!precise.rounded);
+    assert_eq!(precise.metric, whole.metric);
+    assert!(precise.finer.is_none());
+    state.choose(Field::Precision, "0".into());
+    state.report.as_mut().unwrap().selections[0].radius = Some(3.);
+    let exact = readout::reading(&state).unwrap();
+    assert!(!exact.rounded);
+    assert_eq!(exact.finer.as_deref(), Some("6.000 mm (0.236 in)"));
+    state.report.as_mut().unwrap().selections[0].radius = Some(0.);
+    let zero = readout::reading(&state).unwrap();
+    assert!(zero.finer.is_none() && zero.secondary_finer.is_none() && !zero.below_display);
+    state.choose(Field::Filter, "body".into());
+    assert_ne!(pending, state.selection_generation);
+    assert!(readout::reading(&state).is_none());
+    assert!(state.selections.is_empty());
 }

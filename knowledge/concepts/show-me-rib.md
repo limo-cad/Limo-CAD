@@ -16,3 +16,12 @@ related_recipes: show-me-rib
 3. Increase thickness to 3 mm and keep Join as the operation.
 
 4. Apply Rib. Both ends overlap the bracket, leaving one connected body.
+
+Try this if you get stuck
+If a second body appears, inspect where each end of the rib meets the walls. Look for real overlap.
+
+Try a change
+Would a shorter diagonal still connect both walls?
+
+Compare your reasoning
+Inspect both ends in section. The thickened rib must still reach and join each wall. A line that looks close in one view can miss.

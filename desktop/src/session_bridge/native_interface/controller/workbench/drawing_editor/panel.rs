@@ -24,7 +24,7 @@ pub(super) fn body_options(world: &World, current: &str) -> Vec<ChoiceOption> {
     choices
 }
 
-fn button(
+pub(super) fn button(
     (world, camera, widgets): (&mut World, Entity, &mut Widgets),
     key: &str,
     label: &str,
@@ -60,7 +60,11 @@ fn choice(
         .iter()
         .find(|o| o.value == value)
         .map(|o| o.label.as_str())
-        .unwrap_or("Choose…")
+        .unwrap_or(if label == "View" {
+            "Choose a view…"
+        } else {
+            "Choose…"
+        })
         .to_owned();
     let mut control = InterfaceControl::button("drawing/document", label);
     control.role = "combobox".into();
@@ -95,6 +99,7 @@ pub(super) fn paint(
     editor: &mut Editor,
     height: f32,
     side: f32,
+    state: &Workbench,
 ) -> Result<(), String> {
     let theme = crate::native_viewport::ui::theme(world);
     let width = side.max(248.);
@@ -107,15 +112,45 @@ pub(super) fn paint(
         theme.panel,
         44,
     );
-    editor.widgets.text(
-        world,
-        camera,
-        "drawing-editor-title",
-        rect(12., 121., width - 24., 18.),
-        "Drawing document",
-        12.,
-        45,
-    );
+    let broken = state.unresolved().first().copied();
+    if broken.is_some() {
+        let action = Command::Annotation(
+            0,
+            drawing_authoring::Command::Tool(drawing_authoring::Tool::Technical(
+                drawing_authoring::TechnicalTool::Repair,
+            )),
+        );
+        let id = editor.widgets.button(
+            world,
+            camera,
+            "drawing-check-links",
+            InterfaceControl::button("drawing/document", "Review links"),
+            None,
+            native(action),
+            rect(10., 115., width - 117., 27.),
+            None,
+            46,
+        )?;
+        interface_shell::primary_button(world, id);
+    } else {
+        editor.widgets.text(
+            world,
+            camera,
+            "drawing-editor-title",
+            rect(12., 121., width - 117., 18.),
+            paper::scope(&editor.document),
+            12.,
+            45,
+        );
+    }
+    button(
+        (world, camera, &mut editor.widgets),
+        "drawing-paper-open",
+        "On paper",
+        Command::Paper,
+        rect(width - 101., 115., 91., 27.),
+        editor.document.active_sheet_id.is_none(),
+    )?;
     choice(
         (world, camera, &mut editor.widgets),
         "drawing-sheet-choice",
@@ -263,6 +298,13 @@ pub(super) fn paint(
         })
         .collect();
     let page_size = (((bottom - field_top - 117.) / 46.).floor() as usize).clamp(1, 9);
+    if std::mem::take(&mut editor.start_at_scale) {
+        editor.page = visible
+            .iter()
+            .position(|(_, f)| f.path == "/scale")
+            .unwrap_or(0)
+            / page_size;
+    }
     editor.page = editor.page.min(visible.len().saturating_sub(1) / page_size);
     let mut pending_text_edit = false;
     for (position, (index, field)) in visible
@@ -378,13 +420,27 @@ pub(super) fn paint(
         rect(width / 2. + 3., y + 32., (width - 26.) / 2., 28.),
         false,
     )?;
+    let warning;
     let message = if editor.message.is_empty() {
-        if draft.read_only() {
+        if let Some(id) = broken {
+            let rolled = state.paper_document.as_ref().is_some_and(|(receipt, _)| {
+                history::for_annie(world, receipt)
+                    .is_some_and(|(tree, _)| tree.rollback_index < tree.features.len())
+            });
+            warning = if rolled {
+                format!("Annotation {id} lost a reference. Roll forward to end in Design History and check the sheet again.")
+            } else {
+                format!("Annotation {id} lost a reference. Review links before export. Check which feature changed.")
+            };
+            &warning
+        } else if draft.read_only() {
             "Released revisions are read-only. Add a new revision to record a change."
         } else if dirty {
-            "Apply or reset to keep editing another item"
+            "PDF uses the applied sheet. Check On paper before you apply or reset."
+        } else if active_sheet.is_some_and(|s| s.views.is_empty()) {
+            "No views on this sheet. Choose a view from the ribbon or switch sheets."
         } else {
-            "Paper placement uses millimetres"
+            "On paper compares view sizes in the PDF. Zoom changes only the screen."
         }
     } else {
         &editor.message

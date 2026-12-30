@@ -64,20 +64,27 @@ impl SketchSession {
         Ok(())
     }
 
-    pub(crate) fn projection_has_constraints(&self, id: u32) -> bool {
-        let Some(binding) = self
-            .projection_bindings()
-            .iter()
-            .find(|binding| binding.id == id)
-        else {
-            return false;
-        };
-        self.sketch.constraints().any(|(_, constraint)| {
-            matches!(constraint,
-            Constraint::ReferenceMidpoint {edge, ..} | Constraint::ReferenceOnEdge {edge, ..}
-            | Constraint::ReferenceDistance {edge, ..} | Constraint::ReferenceAngle {edge, ..}
-            if *edge == binding.edge_id())
-        })
+    /// Review and removal must agree on every direct use, even if the
+    /// source curve no longer resolves.
+    pub(crate) fn projection_uses(
+        &self,
+        binding: &ProjectionBinding,
+    ) -> impl Iterator<Item = (ConstraintId, &'static str, EntityId)> + '_ {
+        let source = binding.edge_id();
+        self.sketch
+            .constraints()
+            .filter_map(move |(id, constraint)| {
+                let (edge, relation, entity) = match constraint {
+                    Constraint::ReferenceMidpoint { edge, point, .. } => (edge, "midpoint", point),
+                    Constraint::ReferenceOnEdge { edge, point } => (edge, "on_edge", point),
+                    Constraint::ReferenceDistance { edge, entity, .. } => {
+                        (edge, "distance", entity)
+                    }
+                    Constraint::ReferenceAngle { edge, entity, .. } => (edge, "angle", entity),
+                    _ => return None,
+                };
+                (*edge == source).then_some((id, relation, *entity))
+            })
     }
 
     pub(crate) fn refresh_projection_geometry(

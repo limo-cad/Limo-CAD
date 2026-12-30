@@ -93,39 +93,64 @@ fn source(world: &mut World, controls: &HashMap<String, Entity>, id: &str) -> Op
     }
 }
 
-/// Keep each group's primary command visible, then shed secondary commands
-/// in a stable round-robin order. Every hidden command stays in its menu.
-fn visible_counts(panels: &[Value], available: f32) -> Vec<usize> {
+const CELL: f32 = 48.;
+const CHEVRON: f32 = 12.;
+const GUTTERS: f32 = 9.;
+
+fn has_menu(panel: &Value) -> bool {
+    panel["id"] != "profile" && panel["id"] != "selection"
+}
+
+fn button_span(count: usize) -> f32 {
+    CELL + count.saturating_sub(1) as f32 * 50.
+}
+
+/// Reserve the title and arrow as one unit. Only share the extra space
+/// proportionally if even a single button per group leaves too little room.
+fn group_layout(panels: &[Value], titles: &[f32], available: f32) -> Vec<(usize, f32)> {
+    let extra: Vec<_> = panels
+        .iter()
+        .zip(titles)
+        .map(|(panel, title)| {
+            let arrow = if has_menu(panel) { CHEVRON } else { 0. };
+            (title + arrow - CELL).max(0.)
+        })
+        .collect();
+    let spare = (available - panels.len() as f32 * (CELL + GUTTERS)).max(0.);
+    let share = (spare / extra.iter().sum::<f32>().max(1.)).min(1.);
+    let width = |index: usize, count| GUTTERS + button_span(count).max(CELL + extra[index] * share);
+    // Keep the existing round-robin order. Each secondary stays in its menu.
     let mut counts: Vec<_> = panels
         .iter()
         .map(|p| p["buttons"].as_array().unwrap().len())
         .collect();
-    let total = |counts: &[usize]| {
+    let layout = |counts: &[usize]| {
         counts
             .iter()
-            .map(|n| 9. + (*n as f32 * 50. - 2.).max(48.))
-            .sum::<f32>()
+            .enumerate()
+            .map(|(i, &n)| (n, width(i, n)))
+            .collect::<Vec<_>>()
     };
     let max = counts.iter().copied().max().unwrap_or(0);
     for slot in (1..max).rev() {
         for index in (0..counts.len()).rev() {
-            if total(&counts) <= available {
-                return counts;
+            if counts
+                .iter()
+                .enumerate()
+                .map(|(i, &n)| width(i, n))
+                .sum::<f32>()
+                <= available
+            {
+                return layout(&counts);
             }
             if counts[index] > slot {
                 counts[index] -= 1;
             }
         }
     }
-    counts
+    layout(&counts)
 }
-fn references(
-    world: &World,
-    services: &NativeServices,
-) -> Result<(NativeCommand, bool, bool), String> {
-    let mut visibility = crate::session_bridge::parse_engine_envelope(
-        services.engine.engine_call("project_visibility", ""),
-    )?;
+pub(in super::super) fn reference_geometry(engine: &AppState) -> (Vec<String>, Vec<u64>) {
     let mut names = Vec::new();
     let mut planes = Vec::new();
     fn collect(
@@ -150,9 +175,17 @@ fn references(
             collect(&node.children, names, planes);
         }
     }
-    services
-        .engine
-        .with_document(|document| collect(document.browser(), &mut names, &mut planes));
+    engine.with_document(|document| collect(document.browser(), &mut names, &mut planes));
+    (names, planes)
+}
+fn references(
+    world: &World,
+    services: &NativeServices,
+) -> Result<(NativeCommand, bool, bool), String> {
+    let mut visibility = crate::session_bridge::parse_engine_envelope(
+        services.engine.engine_call("project_visibility", ""),
+    )?;
+    let (names, planes) = reference_geometry(&services.engine);
     let (_, _, view, _) = native_viewport::interface_view(world);
     let showing = names
         .iter()
@@ -293,7 +326,7 @@ pub(super) fn synchronize(
         return Ok(());
     }
     if state.workspace == Workspace::Drawing {
-        drawing_ribbon(world, camera, workspace_width, services, state)?;
+        drawing_ribbon(world, camera, workspace_width, width, services, state)?;
         if state.menu.as_deref() == Some("workspace") {
             menu((world, camera), width, 4., &[], controls, services, state)?;
         } else if state.menu.as_deref() == Some("drawing-dimensions") {
@@ -340,7 +373,22 @@ pub(super) fn synchronize(
         .unwrap()["panels"]
         .as_array()
         .unwrap();
-    let counts = visible_counts(panels, width - workspace_width - 6.);
+    let available = width - workspace_width - 6.;
+    // Keep the style independent of the previously measured cell so a resize
+    // cannot alternate between two font sizes and two sets of commands.
+    let compact = available < panels.len() as f32 * (CELL + GUTTERS + CHEVRON);
+    let titles: Vec<_> = panels
+        .iter()
+        .map(|panel| {
+            let id = panel["id"].as_str().unwrap();
+            state
+                .widgets
+                .entity(&format!("group-{id}"))
+                .and_then(|entity| ribbon::group_title_width(world, entity))
+                .unwrap_or_default()
+        })
+        .collect();
+    let groups = group_layout(panels, &titles, available);
     for entity in controls.values() {
         if matches!(
             world
@@ -359,10 +407,10 @@ pub(super) fn synchronize(
     }
     let mut x = workspace_width;
     let mut open_entries = vec![];
-    for (panel, count) in panels.iter().zip(counts) {
+    for (panel, (count, group_width)) in panels.iter().zip(groups) {
         let id = panel["id"].as_str().unwrap();
         let buttons = panel["buttons"].as_array().unwrap();
-        let group_width = 9. + (count as f32 * 50. - 2.).max(48.);
+        let left = x + (group_width - GUTTERS - button_span(count)) * 0.5 + 4.;
         let group_label = label(locale, panel);
         let mut entries = panel["menu"].as_array().cloned().unwrap_or_else(|| {
             buttons
@@ -379,7 +427,7 @@ pub(super) fn synchronize(
             item["type"] = json!("item");
             entries.insert(0, item);
         }
-        let has_menu = id != "profile" && id != "selection";
+        let has_menu = has_menu(panel);
         for (i, button) in buttons.iter().enumerate() {
             let bid = button["id"].as_str().unwrap();
             let existing = source(world, controls, bid);
@@ -395,11 +443,9 @@ pub(super) fn synchronize(
                 }
                 ribbon::caption(world, entity, &translated);
                 if visible {
-                    world.entity_mut(entity).insert(ribbon::node(
-                        x + 4. + i as f32 * 50.,
-                        34.,
-                        48.,
-                    ));
+                    world
+                        .entity_mut(entity)
+                        .insert(ribbon::node(left + i as f32 * 50., 34., 48.));
                     if bid == "select" {
                         ribbon::decorate(world, entity, Icon::Select);
                         ribbon::caption(world, entity, &translated);
@@ -433,7 +479,7 @@ pub(super) fn synchronize(
                         &label(locale, button),
                     ),
                     command,
-                    ribbon::node(x + 4. + i as f32 * 50., 34., 48.),
+                    ribbon::node(left + i as f32 * 50., 34., CELL),
                     selected,
                     disabled,
                     30,
@@ -448,7 +494,7 @@ pub(super) fn synchronize(
             (&mut state.widgets, world, camera),
             (&format!("group-{id}"), &group_label, &caption),
             NativeCommand::Workbench(Command::Menu(id.into())),
-            rect(x + 4., 90., group_width - 9., 20.),
+            rect(x + 4., 90., group_width - GUTTERS, 20.),
             Some(selected),
             !has_menu,
             menu_anchor_z(menu_scope.as_deref(), 42),
@@ -457,10 +503,11 @@ pub(super) fn synchronize(
             c.expanded = has_menu.then_some(selected);
             c.modal_scope = menu_scope.clone();
         }
-        ribbon::group_caption(
+        ribbon::sized_group_caption(
             world,
             entity,
-            group_width - 9. - if has_menu { 12. } else { 0. },
+            group_width - GUTTERS - if has_menu { CHEVRON } else { 0. },
+            compact,
         );
         if has_menu {
             let chevron_key = format!("chevron-{id}");
@@ -768,6 +815,7 @@ fn drawing_ribbon(
     world: &mut World,
     camera: Entity,
     workspace_width: f32,
+    width: f32,
     services: &NativeServices,
     state: &mut Workbench,
 ) -> Result<(), String> {
@@ -906,6 +954,7 @@ fn drawing_ribbon(
     ribbon::decorate(world, more, Icon::ChevronDown);
     ribbon::caption(world, more, more_label);
     let status = match &active {
+        Some((name, 1)) => t("ribbon.drawing.singleView").replace("{name}", name),
         Some((name, count)) => t("ribbon.drawing.sheetStatus")
             .replace("{name}", name)
             .replace("{count}", &count.to_string()),
@@ -1014,17 +1063,44 @@ fn drawing_ribbon(
             None => NativeCommand::Workbench(Command::Dismiss),
         };
         let visible = t(label_key);
+        let left = workspace_width + 410.;
+        // Use the same traversal order in a two-row text grid once the
+        // sixth view would cross the client edge. A compact cell must
+        // never retain the large glyph from a previous wide frame.
+        let compact = width - left < 302.;
+        let pitch = (width - left - 4.) / 3.;
+        let bounds = if compact {
+            rect(
+                left + (index % 3) as f32 * pitch,
+                34. + (index / 3) as f32 * 27.,
+                (pitch - 2.).max(1.),
+                25.,
+            )
+        } else {
+            ribbon::node(left + index as f32 * 50., 34., 48.)
+        };
+        let grid_key;
+        let cell_key = if compact {
+            grid_key = format!("{key}-compact");
+            &grid_key
+        } else {
+            key
+        };
         let entity = centered_button(
             (&mut state.widgets, world, camera),
-            (key, visible, visible),
+            (cell_key, visible, visible),
             command,
-            ribbon::node(workspace_width + 410. + index as f32 * 50., 34., 48.),
+            bounds,
             None,
             active_id.is_none(),
             30,
         )?;
-        ribbon::decorate(world, entity, Icon::Box);
-        ribbon::caption(world, entity, visible);
+        if compact {
+            interface_shell::caption_size(world, entity, if pitch < 72. { 8. } else { 10. });
+        } else {
+            ribbon::decorate(world, entity, Icon::Box);
+            ribbon::caption(world, entity, visible);
+        }
     }
     Ok(())
 }
@@ -1097,12 +1173,28 @@ mod tests {
             .unwrap()["panels"]
             .as_array()
             .unwrap();
-        let compact = visible_counts(panels, 1140.);
-        let roomy = visible_counts(panels, 1850.);
-        assert_eq!(compact.len(), 9);
-        assert!(compact.iter().all(|n| *n >= 1));
-        assert!(compact.iter().sum::<usize>() < roomy.iter().sum::<usize>());
-        for (panel, count) in panels.iter().zip(roomy) {
+        let titles = [42., 32., 36., 40., 33., 62., 34., 57., 40.];
+        let roomy = group_layout(panels, &titles, 1850.);
+        for available in [
+            1200. / 1.75 - 114.,
+            1360. / 1.75 - 114.,
+            1360. / 1.5 - 114.,
+            1140.,
+        ] {
+            let groups = group_layout(panels, &titles, available);
+            assert_eq!(groups.len(), 9);
+            assert!(groups.iter().map(|g| g.1).sum::<f32>() <= available + 0.01);
+            for (i, (count, width)) in groups.iter().copied().enumerate() {
+                assert!(count >= 1 && width >= button_span(count) + GUTTERS);
+                let arrow = if has_menu(&panels[i]) { CHEVRON } else { 0. };
+                assert!(width >= titles[i] + arrow + GUTTERS);
+                if count < roomy[i].0 {
+                    assert!(has_menu(&panels[i]));
+                }
+            }
+            assert!(groups.iter().zip(&roomy).any(|(a, b)| a.0 < b.0));
+        }
+        for (panel, (count, _)) in panels.iter().zip(roomy) {
             assert_eq!(count, panel["buttons"].as_array().unwrap().len());
         }
         assert!(panels.iter().any(|p| p["menu"]

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>D1d · Room at zero</title>
+<desc>Two rulers have different zero marks. Place the left edge of a loose paper shoe next to the strip without covering it. Compare the offsets and the clear space.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">D1d</text>
+<text font-family="Calibri, sans-serif" x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   THE MOTION SHOP</text>
+<text font-family="Calibri, sans-serif" x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Room at zero</text>
+<text font-family="Calibri, sans-serif" x="36" y="123" font-size="16">Park close. Leave the whole orange strip clear.</text>
+<text font-family="Calibri, sans-serif" x="36" y="146" font-size="16">The strip stands for 0.50 mm. The picture is enlarged.</text>
+<path d="M36 164H576" stroke="#91ACB5"/>
+<text font-family="Calibri, sans-serif" x="36" y="190" font-size="15">Find zero. Slide the shoe. Read its left edge in mm.</text>
+<g transform="translate(0 220)">
+<text font-family="Calibri, sans-serif" x="36" y="0" font-weight="700" font-size="14" fill="#047464">A   /   TRAVEL390</text>
+<path d="M54 38H558" stroke="#182F3D" stroke-width="1.5"/>
+<path d="M72 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="72" y="25" font-size="14" text-anchor="middle" font-weight="400">-1.5</text>
+<path d="M124 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="124" y="25" font-size="14" text-anchor="middle" font-weight="400">-1</text>
+<path d="M176 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="176" y="25" font-size="14" text-anchor="middle" font-weight="400">-0.5</text>
+<path d="M228 31v19" stroke="#CE520B" stroke-width="3"/><text font-family="Calibri, sans-serif" x="228" y="25" font-size="14" text-anchor="middle" font-weight="700">0</text>
+<path d="M280 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="280" y="25" font-size="14" text-anchor="middle" font-weight="400">0.5</text>
+<path d="M332 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="332" y="25" font-size="14" text-anchor="middle" font-weight="400">1</text>
+<path d="M384 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="384" y="25" font-size="14" text-anchor="middle" font-weight="400">1.5</text>
+<path d="M436 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="436" y="25" font-size="14" text-anchor="middle" font-weight="400">2</text>
+<path d="M488 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="488" y="25" font-size="14" text-anchor="middle" font-weight="400">2.5</text>
+<path d="M540 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="540" y="25" font-size="14" text-anchor="middle" font-weight="400">3</text>
+<rect x="54" y="51" width="174" height="42" fill="#1B3F55"/>
+<path d="M228 51H280V93H228Z" fill="#FFE3BA" stroke="#B74808" stroke-dasharray="3 2"/>
+<path d="M280 51H558V93H280" stroke="#91ACB5" fill="none"/>
+<text font-family="Calibri, sans-serif" x="112" y="77" font-weight="700" fill="#FFF" font-size="13">STOP</text>
+<text font-family="Calibri, sans-serif" x="254" y="77" font-size="12" font-weight="700" fill="#833706" text-anchor="middle">0.50</text>
+</g>
+<text font-family="Calibri, sans-serif" x="36" y="343" font-size="15">My stop</text><path d="M97 346H195 M394 346H574" stroke="#607985"/>
+<text font-family="Calibri, sans-serif" x="244" y="343" font-size="15">Space I left</text>
+<g transform="translate(0 384)">
+<text font-family="Calibri, sans-serif" x="36" y="0" font-weight="700" font-size="14" fill="#047464">B   /   CARRIAGE</text>
+<path d="M54 38H558" stroke="#182F3D" stroke-width="1.5"/>
+<path d="M72 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="72" y="25" font-size="14" text-anchor="middle" font-weight="400">-2.5</text>
+<path d="M124 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="124" y="25" font-size="14" text-anchor="middle" font-weight="400">-2</text>
+<path d="M176 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="176" y="25" font-size="14" text-anchor="middle" font-weight="400">-1.5</text>
+<path d="M228 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="228" y="25" font-size="14" text-anchor="middle" font-weight="400">-1</text>
+<path d="M280 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="280" y="25" font-size="14" text-anchor="middle" font-weight="400">-0.5</text>
+<path d="M332 31v19" stroke="#CE520B" stroke-width="3"/><text font-family="Calibri, sans-serif" x="332" y="25" font-size="14" text-anchor="middle" font-weight="700">0</text>
+<path d="M384 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="384" y="25" font-size="14" text-anchor="middle" font-weight="400">0.5</text>
+<path d="M436 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="436" y="25" font-size="14" text-anchor="middle" font-weight="400">1</text>
+<path d="M488 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="488" y="25" font-size="14" text-anchor="middle" font-weight="400">1.5</text>
+<path d="M540 31v13" stroke="#182F3D" stroke-width="1.4"/><text font-family="Calibri, sans-serif" x="540" y="25" font-size="14" text-anchor="middle" font-weight="400">2</text>
+<rect x="54" y="51" width="174" height="42" fill="#1B3F55"/>
+<path d="M228 51H280V93H228Z" fill="#FFE3BA" stroke="#B74808" stroke-dasharray="3 2"/>
+<path d="M280 51H558V93H280" stroke="#91ACB5" fill="none"/>
+<text font-family="Calibri, sans-serif" x="112" y="77" font-weight="700" fill="#FFF" font-size="13">STOP</text>
+<text font-family="Calibri, sans-serif" x="254" y="77" font-size="12" font-weight="700" fill="#833706" text-anchor="middle">0.50</text>
+</g>
+<text font-family="Calibri, sans-serif" x="36" y="507" font-size="15">My stop</text><path d="M97 510H195 M394 510H574" stroke="#607985"/>
+<text font-family="Calibri, sans-serif" x="244" y="507" font-size="15">Space I left</text>
+<rect x="36" y="535" width="540" height="109" rx="7" fill="#E7F4F1"/>
+<text font-family="Calibri, sans-serif" x="50" y="560" font-size="13" fill="#047464" font-weight="700">CHECK YOUR IDEA   /   ON COPIES</text>
+<text font-family="Calibri, sans-serif" x="50" y="585" font-size="15">In Assembly, try each Slide offset. Choose Check gap.</text>
+<text font-family="Calibri, sans-serif" x="50" y="607" font-size="15">Try -0.50 on both. Did the solids do the same thing?</text>
+<text font-family="Calibri, sans-serif" x="50" y="629" font-size="15">What if the banner needs more than 0.50 mm?</text>
+<path d="M24 664H588" stroke="#78919A" stroke-dasharray="5 4"/>
+<text font-family="Calibri, sans-serif" x="36" y="690" font-size="12" fill="#047464" font-weight="700">LOOSE SHOE   /   ADULT CUTS THE OUTLINE</text>
+<rect x="36" y="703" width="141" height="42" fill="#E4F2EF" stroke="#182F3D" stroke-width="1.4" stroke-dasharray="4 2"/>
+<path d="M38 724l14-8v16Z" fill="#047464"/>
+<text font-family="Calibri, sans-serif" x="63" y="729" font-size="14" font-weight="700">SHOE</text>
+<text font-family="Calibri, sans-serif" x="203" y="720" font-size="14">Set this on the track, right of the strip.</text>
+<text font-family="Calibri, sans-serif" x="203" y="740" font-size="14">Or use a card edge. No cutting needed.</text>
+</g>
+</svg>

@@ -53,6 +53,8 @@ pub(crate) enum Command {
     Preset(presets::Command),
     Page(i32),
     Fields(i32),
+    SetupPage(usize),
+    NextBore,
     PickGeometry(Selection, usize),
 }
 
@@ -284,6 +286,23 @@ impl Draft {
         }
         replace_record_unvalidated(&next, self.selection, record)
     }
+}
+
+/// Look up the kind in the same displayed snapshot as the CAM row.
+/// No engine snapshot or simulation is requested by Help.
+pub(crate) fn guide(world: &World, id: u64) -> Option<&'static str> {
+    use CamOperationDto::*;
+    Some(match operation(&world.get_resource::<Editor>()?.cam, id)? {
+        Face { .. } => "cam_face",
+        Adaptive3d { .. } => "cam_adaptive3d",
+        Flat3d { .. } => "cam_flat3d",
+        Contour2d { .. } => "cam_contour2d",
+        Pocket2d { .. } => "cam_pocket2d",
+        Plunge2d { .. } => "cam_plunge2d",
+        Chamfer2d { .. } => "cam_chamfer2d",
+        Thread { .. } => "cam_thread",
+        Drill { .. } => "cam_drill",
+    })
 }
 
 fn operation(cam: &CamDocumentDto, id: u64) -> Option<&CamOperationDto> {
@@ -709,7 +728,7 @@ pub(crate) fn reduce(
     }
     if !matches!(
         command,
-        Command::PickGeometry(..) | Command::Page(_) | Command::Fields(_)
+        Command::PickGeometry(..) | Command::Page(_) | Command::Fields(_) | Command::SetupPage(_)
     ) {
         geometry_pick::cancel(world, handle);
     }
@@ -895,6 +914,19 @@ pub(crate) fn reduce(
                 editor.message.clear();
             }
             Command::Page(delta) => editor.page = editor.page.saturating_add_signed(delta as isize),
+            Command::NextBore => {
+                if tool::trial(world, &editor).is_none_or(|r| r.count < 2) {
+                    return Err("Check the current tool and openings again".into());
+                }
+                editor
+                    .draft
+                    .as_mut()
+                    .and_then(|d| d.creation.as_mut())
+                    .ok_or("Open a new tool first")?
+                    .bores
+                    .advance()?;
+            }
+            Command::SetupPage(page) => editor.field_page = page,
             Command::Fields(delta) => {
                 editor.field_page = editor.field_page.saturating_add_signed(delta as isize)
             }
@@ -1174,10 +1206,299 @@ pub(super) fn ribbon(
         camera,
         "cam-ribbon-help",
         rect(x + 4., 79., 530., 18.),
-        "Edit project CAM · Apply changes, then Generate toolpaths",
+        if creating_setup(world) {
+            "New setup · Compare stock and zero before Create"
+        } else if creating_tool(world) {
+            "New project tool · Compare dimensions before Create"
+        } else if world
+            .get_resource::<Editor>()
+            .and_then(|e| e.draft.as_ref())
+            .is_some_and(|d| d.setup.is_some() && d.dirty())
+        {
+            "Draft setup · Apply updates the design. Reset discards edits."
+        } else if matches!(self::selected(world), Some(Selection::Setup(_))) {
+            "Setup · Compare stock and model points at WCS origin"
+        } else {
+            "Edit project CAM · Apply changes, then Generate toolpaths"
+        },
         11.,
         31,
     );
+    Ok(())
+}
+
+use creation::Blank;
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum CamQuestion {
+    New(Blank),
+    Tool(tool::ToolTrial),
+    Setup {
+        id: u64,
+        stock: bool,
+        dirty: bool,
+        saved: [f64; 3],
+        part_point: [f64; 3],
+        stock_point: [f64; 3],
+    },
+}
+
+pub(super) fn creating_tool(world: &World) -> bool {
+    world
+        .get_resource::<Editor>()
+        .and_then(|e| e.draft.as_ref())
+        .is_some_and(|d| d.selection == Selection::Tool(0))
+}
+
+pub(super) fn creating_setup(world: &World) -> bool {
+    world
+        .get_resource::<Editor>()
+        .and_then(|e| e.draft.as_ref())
+        .is_some_and(|d| d.selection == Selection::Setup(0))
+}
+
+pub(crate) fn cam_question(
+    world: &World,
+    owner: &DocumentContext,
+    revision: u64,
+) -> Option<CamQuestion> {
+    if super::workspace(world) != Workspace::Cam {
+        return None;
+    }
+    let editor = world.get_resource::<Editor>()?;
+    ensure_current(editor, owner, revision).ok()?;
+    let draft = editor.draft.as_ref()?;
+    match draft.selection {
+        Selection::Setup(0) => creation::blank(draft, draft.creation.as_ref()?, &editor.cam)
+            .ok()
+            .map(CamQuestion::New),
+        Selection::Setup(_) => setup::compare(draft, &editor.cam),
+        Selection::Tool(0) => tool::trial(world, editor).map(CamQuestion::Tool),
+        _ => None,
+    }
+}
+
+fn stock_summary(
+    widgets: &mut Widgets,
+    world: &mut World,
+    camera: Entity,
+    w: f32,
+    blank: &Blank,
+    units: limo_cad_cam::CamUnits,
+) {
+    let size = blank.size();
+    let triplet = |a: [f64; 3], sep: &str| {
+        a.map(|v| {
+            let value = format!("{:.4}", units.from_mm(v));
+            let s = value.trim_end_matches('0').trim_end_matches('.');
+            if s == "-0" {
+                "0".to_owned()
+            } else {
+                s.to_owned()
+            }
+        })
+        .join(sep)
+    };
+    let lines = [
+        format!("New setup · XYZ ({})", units.length_label()),
+        format!("Part box   {}", triplet(blank.part, " × ")),
+        format!("Stock   {}", triplet(size, " × ")),
+        format!("Zero   {}", triplet(blank.origin, ", ")),
+    ];
+    let mut x = 12.;
+    if lines
+        .iter()
+        .all(|s| s.chars().count() as f32 * 6.4 < w - 96.)
+    {
+        // Top view of the stock and model bounding boxes. Place the
+        // marker at the selected top corner, also when an offset is zero.
+        let theme = crate::native_viewport::ui::theme(world);
+        let scale = (60. / size[0]).min(48. / size[1]);
+        let sx = (size[0] * scale) as f32;
+        let sy = (size[1] * scale) as f32;
+        let left = 43. - sx / 2.;
+        let base = 149. + sy / 2.;
+        widgets.panel(
+            world,
+            camera,
+            "blank-stock",
+            rect(left, base - sy, sx, sy),
+            theme.accent_soft,
+            45,
+        );
+        let px = left + (blank.offsets[0] * scale) as f32;
+        let py = base - ((blank.offsets[2] + blank.part[1]) * scale) as f32;
+        widgets.panel(
+            world,
+            camera,
+            "blank-part",
+            rect(
+                px,
+                py,
+                (blank.part[0] * scale) as f32,
+                (blank.part[1] * scale) as f32,
+            ),
+            theme.accent,
+            46,
+        );
+        widgets.panel(
+            world,
+            camera,
+            "blank-zero",
+            rect(left - 3., base - 3., 6., 6.),
+            theme.ink,
+            47,
+        );
+        x = 84.;
+    }
+    let n = lines.iter().map(|s| s.chars().count()).max().unwrap_or(1) as f32;
+    let font = ((w - x - 6.) / (n * 0.57)).clamp(9., 11.);
+    for (i, line) in lines.iter().enumerate() {
+        widgets.text(
+            world,
+            camera,
+            &format!("blank-line-{i}"),
+            rect(x, 117. + 16. * i as f32, w - x - 4., 16.),
+            line,
+            font,
+            46,
+        );
+    }
+}
+
+fn project_rows(
+    editor: &mut Editor,
+    world: &mut World,
+    camera: Entity,
+    w: f32,
+) -> Result<(), String> {
+    let items = rows(&editor.cam, editor.tab);
+    let count = items.len();
+    editor.page = editor.page.min(count.saturating_sub(1) / 3);
+    if editor.tab == Tab::Tools {
+        button(
+            (&mut editor.widgets, world, camera),
+            "cam-central-library",
+            "Central library",
+            Command::Central(central::Command::Open),
+            rect(10., 118., (w - 26.) / 2., 26.),
+            false,
+            None,
+        )?;
+    } else if editor.tab != Tab::Setups || editor.draft.as_ref().is_none_or(|d| d.setup.is_none()) {
+        let noun = match (editor.tab, count) {
+            (Tab::Setups, 1) => "setup",
+            (Tab::Setups, _) => "setups",
+            (_, 1) => "toolpath",
+            _ => "toolpaths",
+        };
+        editor.widgets.text(
+            world,
+            camera,
+            "cam-heading",
+            rect(12., 122., w - 144., 18.),
+            &format!("{count} {noun}"),
+            12.,
+            45,
+        );
+    }
+    button(
+        (&mut editor.widgets, world, camera),
+        "cam-new",
+        match editor.tab {
+            Tab::Setups => "New setup",
+            Tab::Tools => "New project tool",
+            Tab::Toolpaths => "New toolpath",
+        },
+        Command::New(editor.tab),
+        if editor.tab == Tab::Tools {
+            rect(w / 2. + 3., 118., (w - 26.) / 2., 26.)
+        } else {
+            rect(w - 140., 118., 130., 26.)
+        },
+        false,
+        None,
+    )?;
+    for (i, (selection, label)) in items.iter().enumerate().skip(editor.page * 3).take(3) {
+        button(
+            (&mut editor.widgets, world, camera),
+            &format!("cam-item-{i}"),
+            label,
+            Command::Select(*selection),
+            rect(10., 146. + (i % 3) as f32 * 31., w - 20., 28.),
+            false,
+            Some(
+                editor
+                    .draft
+                    .as_ref()
+                    .is_some_and(|d| d.selection == *selection),
+            ),
+        )?;
+    }
+    reorder_drag::paint(world, camera, &mut editor.widgets, w);
+    if items.is_empty() {
+        editor.widgets.text(
+            world,
+            camera,
+            "cam-empty",
+            rect(12., 150., w - 24., 44.),
+            match editor.tab {
+                Tab::Setups => "No setups in this document",
+                Tab::Tools => "No project tools in this document",
+                Tab::Toolpaths => "No toolpaths in this document",
+            },
+            11.,
+            45,
+        );
+    }
+    if editor.tab == Tab::Setups && count == 1 {
+        return Ok(());
+    }
+    button(
+        (&mut editor.widgets, world, camera),
+        "cam-prev",
+        "Previous",
+        Command::Page(-1),
+        rect(
+            10.,
+            241.,
+            if editor.tab == Tab::Tools { 90. } else { 56. },
+            26.,
+        ),
+        editor.page == 0,
+        None,
+    )?;
+    button(
+        (&mut editor.widgets, world, camera),
+        "cam-next",
+        "Next",
+        Command::Page(1),
+        if editor.tab == Tab::Tools {
+            rect(w - 100., 241., 90., 26.)
+        } else {
+            rect(w - 66., 241., 56., 26.)
+        },
+        (editor.page + 1) * 3 >= count,
+        None,
+    )?;
+    if editor.tab != Tab::Tools {
+        let selection = editor.draft.as_ref().map(|draft| draft.selection);
+        for (index, (label, delta)) in [("Move up", -1), ("Move down", 1)].into_iter().enumerate() {
+            let disabled = editor.draft.as_ref().is_none_or(Draft::dirty)
+                || !selection
+                    .is_some_and(|selection| reorder::can_step(&editor.cam, selection, delta));
+            let bw = (w - 144.) / 2.;
+            button(
+                (&mut editor.widgets, world, camera),
+                &format!("cam-move-{index}"),
+                label,
+                Command::Move(delta),
+                rect(70. + index as f32 * (bw + 4.), 241., bw, 26.),
+                disabled,
+                None,
+            )?;
+        }
+    }
     Ok(())
 }
 
@@ -1258,141 +1579,67 @@ pub(super) fn synchronize(
         let theme = crate::native_viewport::ui::theme(world);
         let w = side.max(248.);
         let bottom = (height - 66.).max(280.);
+        let new_box = editor
+            .draft
+            .as_ref()
+            .is_some_and(|draft| draft.selection == Selection::Setup(0));
+        // Ask here uses the lower part of this panel. Remove the fields
+        // from both paint and navigation, leaving the comparison in view.
+        let explaining = annie::answering_cam(world);
+        let new_tool = editor
+            .draft
+            .as_ref()
+            .is_some_and(|d| d.selection == Selection::Tool(0) && !presets::editing(d));
+        let compact = new_box || new_tool;
         editor.widgets.panel(
             world,
             camera,
             "cam-panel",
-            rect(0., 112., w, bottom - 112.),
+            rect(0., 112., w, if explaining { 70. } else { bottom - 112. }),
             theme.panel,
             44,
         );
-        let items = rows(&editor.cam, editor.tab);
-        let count = items.len();
-        editor.page = editor.page.min(count.saturating_sub(1) / 3);
-        if editor.tab == Tab::Tools {
-            button(
-                (&mut editor.widgets, world, camera),
-                "cam-central-library",
-                "Central library",
-                Command::Central(central::Command::Open),
-                rect(10., 118., (w - 26.) / 2., 26.),
-                false,
-                None,
-            )?;
+        let trial = if new_tool {
+            tool::trial(world, &editor)
         } else {
+            None
+        };
+        let multiple = trial.is_some_and(|r| r.count > 1);
+        if new_tool {
+            let summary = match trial {
+                Some(reading) => reading.summary(editor.cam.units),
+                None => "New project tool\nUse a flat end mill and one solid with a straight round opening. For other shapes, try Measure.".to_string(),
+            };
             editor.widgets.text(
                 world,
                 camera,
-                "cam-heading",
-                rect(12., 122., w - 144., 18.),
-                &format!(
-                    "{} {}",
-                    count,
-                    match editor.tab {
-                        Tab::Setups => "setups",
-                        Tab::Tools => "project tools",
-                        Tab::Toolpaths => "toolpaths",
-                    }
-                ),
-                12.,
-                45,
-            );
-        }
-        button(
-            (&mut editor.widgets, world, camera),
-            "cam-new",
-            match editor.tab {
-                Tab::Setups => "New setup",
-                Tab::Tools => "New project tool",
-                Tab::Toolpaths => "New toolpath",
-            },
-            Command::New(editor.tab),
-            if editor.tab == Tab::Tools {
-                rect(w / 2. + 3., 118., (w - 26.) / 2., 26.)
-            } else {
-                rect(w - 140., 118., 130., 26.)
-            },
-            false,
-            None,
-        )?;
-        for (i, (selection, label)) in items.iter().enumerate().skip(editor.page * 3).take(3) {
-            button(
-                (&mut editor.widgets, world, camera),
-                &format!("cam-item-{i}"),
-                label,
-                Command::Select(*selection),
-                rect(10., 146. + (i % 3) as f32 * 31., w - 20., 28.),
-                false,
-                Some(
-                    editor
-                        .draft
-                        .as_ref()
-                        .is_some_and(|d| d.selection == *selection),
-                ),
-            )?;
-        }
-        reorder_drag::paint(world, camera, &mut editor.widgets, w);
-        if items.is_empty() {
-            editor.widgets.text(
-                world,
-                camera,
-                "cam-empty",
-                rect(12., 150., w - 24., 44.),
-                match editor.tab {
-                    Tab::Setups => "No setups in this document",
-                    Tab::Tools => "No project tools in this document",
-                    Tab::Toolpaths => "No toolpaths in this document",
-                },
+                "cam-tool-summary",
+                rect(12., 118., w - 24., 64.),
+                &summary,
                 11.,
-                45,
+                46,
             );
         }
-        button(
-            (&mut editor.widgets, world, camera),
-            "cam-prev",
-            "Previous",
-            Command::Page(-1),
-            rect(
-                10.,
-                241.,
-                if editor.tab == Tab::Tools { 90. } else { 56. },
-                26.,
-            ),
-            editor.page == 0,
-            None,
-        )?;
-        button(
-            (&mut editor.widgets, world, camera),
-            "cam-next",
-            "Next",
-            Command::Page(1),
-            if editor.tab == Tab::Tools {
-                rect(w - 100., 241., 90., 26.)
-            } else {
-                rect(w - 66., 241., 56., 26.)
-            },
-            (editor.page + 1) * 3 >= count,
-            None,
-        )?;
-        if editor.tab != Tab::Tools {
-            let selection = editor.draft.as_ref().map(|draft| draft.selection);
-            for (index, (label, delta)) in
-                [("Move up", -1), ("Move down", 1)].into_iter().enumerate()
+        if !compact && explaining {
+            if let Some(summary) = editor
+                .draft
+                .as_ref()
+                .and_then(|d| setup::preview(d, &editor.cam))
             {
-                let disabled = editor.draft.as_ref().is_none_or(Draft::dirty)
-                    || !selection
-                        .is_some_and(|selection| reorder::can_step(&editor.cam, selection, delta));
-                let bw = (w - 144.) / 2.;
-                button(
-                    (&mut editor.widgets, world, camera),
-                    &format!("cam-move-{index}"),
-                    label,
-                    Command::Move(delta),
-                    rect(70. + index as f32 * (bw + 4.), 241., bw, 26.),
-                    disabled,
-                    None,
-                )?;
+                editor.widgets.text(
+                    world,
+                    camera,
+                    "cam-zero-summary",
+                    rect(12., 120., w - 24., 60.),
+                    &summary,
+                    11.,
+                    46,
+                );
             }
+            return Ok(());
+        }
+        if !compact {
+            project_rows(&mut editor, world, camera, w)?;
         }
         let Some(draft) = &editor.draft else {
             return Ok(());
@@ -1412,18 +1659,118 @@ pub(super) fn synchronize(
                     && operation_editor::visible(draft, &field.path)
             })
             .collect();
-        let page_size = (((bottom - 415.) / 46.).floor() as usize).clamp(1, 8);
-        editor.field_page = editor
-            .field_page
-            .min(visible_fields.len().saturating_sub(1) / page_size);
-        for (position, (index, field)) in visible_fields
-            .iter()
+        let fields_y = if compact {
+            188.
+        } else if draft.setup.is_some() && editor.cam.setups.len() == 1 {
+            181.
+        } else {
+            278.
+        };
+        let reserve = if compact {
+            98.
+        } else if draft.setup.is_some() {
+            150.
+        } else {
+            137.
+        };
+        let page_size = (((bottom - fields_y - reserve) / 46.).floor() as usize)
+            .clamp(1, if new_box { 9 } else { 8 });
+        let blank = if new_box {
+            let trial = creation::blank(
+                draft,
+                draft
+                    .creation
+                    .as_ref()
+                    .ok_or("New setup is no longer active")?,
+                &editor.cam,
+            );
+            match &trial {
+                Ok(b) => stock_summary(&mut editor.widgets, world, camera, w, b, editor.cam.units),
+                Err(msg) => {
+                    editor.widgets.text(
+                        world,
+                        camera,
+                        "blank-heading",
+                        rect(12., 121., w - 24., 17.),
+                        "New setup · Box stock",
+                        12.,
+                        46,
+                    );
+                    editor.widgets.text(
+                        world,
+                        camera,
+                        "blank-invalid",
+                        rect(12., 143., w - 24., 42.),
+                        msg,
+                        11.,
+                        46,
+                    );
+                }
+            }
+            Some(trial)
+        } else {
+            None
+        };
+        if explaining {
+            return Ok(());
+        }
+        // Keep the two sides of an allowance together. A new group for
+        // WCS also makes the jump reversible at every display scale.
+        let mut starts = vec![0];
+        let mut first = 0;
+        for (i, (_, field)) in visible_fields.iter().enumerate() {
+            let used = i - first;
+            let pair = (new_tool && field.path == "/diameter" && page_size >= 2)
+                || (new_box || draft.setup.is_some())
+                    && page_size >= 2
+                    && field.path.ends_with("_min")
+                    && visible_fields
+                        .get(i + 1)
+                        .is_some_and(|(_, next)| next.path.ends_with("_max"));
+            if used == page_size
+                || (pair && used + 2 > page_size)
+                || (used > 0 && field.path == "/native/setup/origin")
+            {
+                starts.push(i);
+                first = i;
+            }
+        }
+        editor.field_page = editor.field_page.min(starts.len() - 1);
+        let start = starts[editor.field_page];
+        let end = starts
+            .get(editor.field_page + 1)
             .copied()
-            .enumerate()
-            .skip(editor.field_page * page_size)
-            .take(page_size)
-        {
-            let y = 278. + (position % page_size) as f32 * 46.;
+            .unwrap_or(visible_fields.len());
+        if draft.setup.is_some() {
+            // Recompute the destination for the actual window and stock mode.
+            let page_for = |path: &str| {
+                visible_fields
+                    .iter()
+                    .position(|(_, field)| field.path == path)
+                    .map(|i| starts.partition_point(|&first| first <= i) - 1)
+            };
+            let (label, target) = match page_for("/native/setup/origin") {
+                Some(page) if page != editor.field_page => ("Work zero", page),
+                Some(_) => (
+                    "Stock fields",
+                    page_for("/native/setup/offset/x_min")
+                        .or_else(|| page_for("/native/setup/mode"))
+                        .unwrap_or(0),
+                ),
+                None => ("First fields", 0),
+            };
+            button(
+                (&mut editor.widgets, world, camera),
+                "cam-jump",
+                label,
+                Command::SetupPage(target),
+                rect(10., 118., w - 154., 26.),
+                target == editor.field_page,
+                None,
+            )?;
+        }
+        for (position, (index, field)) in visible_fields[start..end].iter().copied().enumerate() {
+            let y = fields_y + position as f32 * 46.;
             let label = form::label(world, draft, field, editor.cam.units);
             editor.widgets.text(
                 world,
@@ -1537,8 +1884,8 @@ pub(super) fn synchronize(
             )?;
             return Ok(());
         }
-        let y = 280. + page_size as f32 * 46.;
-        if visible_fields.len() > page_size {
+        let y = fields_y + 2. + page_size as f32 * 46.;
+        if starts.len() > 1 {
             button(
                 (&mut editor.widgets, world, camera),
                 "cam-fields-prev",
@@ -1554,12 +1901,16 @@ pub(super) fn synchronize(
                 "More fields",
                 Command::Fields(1),
                 rect(w / 2. + 3., y, (w - 26.) / 2., 26.),
-                (editor.field_page + 1) * page_size >= visible_fields.len(),
+                end == visible_fields.len(),
                 None,
             )?;
         }
         let y = y + 30.;
-        let bw = (w - 28.) / 3.;
+        let bw = if compact && !multiple {
+            (w - 24.) / 2.
+        } else {
+            (w - 28.) / 3.
+        };
         for (i, (key, label, command, disabled)) in [
             (
                 "apply",
@@ -1582,13 +1933,18 @@ pub(super) fn synchronize(
                 false,
             ),
             (
-                "generate",
-                "Generate",
-                Command::Generate,
-                dirty || matches!(selected, Selection::Tool(_)),
+                if multiple { "next-bore" } else { "generate" },
+                if multiple { "Next bore" } else { "Generate" },
+                if multiple {
+                    Command::NextBore
+                } else {
+                    Command::Generate
+                },
+                !multiple && (dirty || matches!(selected, Selection::Tool(_))),
             ),
         ]
         .into_iter()
+        .take(if compact && !multiple { 2 } else { 3 })
         .enumerate()
         {
             button(
@@ -1600,6 +1956,44 @@ pub(super) fn synchronize(
                 disabled,
                 None,
             )?;
+        }
+        if new_tool {
+            let message = if multiple && editor.message.is_empty() {
+                "Model X, Y, Z locate the rim. Next bore keeps your draft. Sizes only, no access check."
+            } else if editor.message.is_empty() {
+                "Sizes only. Check shape and access separately. Cancel leaves project tools alone."
+            } else {
+                &editor.message
+            };
+            editor.widgets.text(
+                world,
+                camera,
+                "cam-message",
+                rect(10., y + 32., w - 20., 34.),
+                message,
+                10.,
+                46,
+            );
+            return Ok(());
+        }
+        if let Some(trial) = blank {
+            let message = if !editor.message.is_empty() && trial.is_ok() {
+                editor.message.as_str()
+            } else if trial.is_err() {
+                "Create saves this setup in the design. Cancel discards the draft."
+            } else {
+                "Zero is on top at minimum X and Y. Allowances change the stock."
+            };
+            editor.widgets.text(
+                world,
+                camera,
+                "cam-message",
+                rect(10., y + 32., w - 20., 34.),
+                message,
+                10.,
+                46,
+            );
+            return Ok(());
         }
         if presets::editing(draft) {
             presets::actions(&mut editor.widgets, world, camera, draft, w, y + 32.)?;
@@ -1655,7 +2049,7 @@ pub(super) fn synchronize(
             preview
         } else if editor.message.is_empty() && draft.creation.is_some() {
             match selected {
-                Selection::Setup(_) => "Box stock from the chosen solid.\nWCS: stock min X / min Y / top; model XYZ.",
+                Selection::Setup(_) => "Choose the model body for this setup.",
                 Selection::Tool(_) => "Enter cutter dimensions and cutting data.\nThis tool is saved in the project.",
                 Selection::Operation(_) => "Choose geometry and review heights and cutting data.\nCreate saves this toolpath in the selected setup.",
             }
@@ -1672,7 +2066,12 @@ pub(super) fn synchronize(
             world,
             camera,
             "cam-message",
-            rect(10., y + 64., w - 20., 36.),
+            rect(
+                10.,
+                y + 64.,
+                w - 20.,
+                if draft.setup.is_some() { 51. } else { 36. },
+            ),
             message,
             10.,
             46,

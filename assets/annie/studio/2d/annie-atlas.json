@@ -1,0 +1,132 @@
+{
+  "image": "annie-atlas.png",
+  "frameSize": [
+    256,
+    256
+  ],
+  "pivot": [
+    128,
+    232
+  ],
+  "origin": "approved transparent Annie sprite; rigid transforms",
+  "frames": {
+    "observe-0": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "observe-1": {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "inspect-0": {
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "inspect-1": {
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "step-0": {
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "step-1": {
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "step-2": {
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "settle": {
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    }
+  },
+  "clips": {
+    "observe": {
+      "loop": true,
+      "frames": [
+        [
+          "observe-0",
+          570
+        ],
+        [
+          "observe-1",
+          340
+        ],
+        [
+          "observe-0",
+          350
+        ]
+      ]
+    },
+    "inspect": {
+      "loop": false,
+      "frames": [
+        [
+          "inspect-0",
+          260
+        ],
+        [
+          "inspect-1",
+          320
+        ],
+        [
+          "observe-0",
+          140
+        ]
+      ]
+    },
+    "step": {
+      "loop": false,
+      "frames": [
+        [
+          "step-0",
+          100
+        ],
+        [
+          "step-1",
+          150
+        ],
+        [
+          "step-2",
+          140
+        ],
+        [
+          "settle",
+          130
+        ]
+      ]
+    },
+    "settle": {
+      "loop": false,
+      "frames": [
+        [
+          "step-2",
+          120
+        ],
+        [
+          "settle",
+          240
+        ]
+      ]
+    }
+  }
+}

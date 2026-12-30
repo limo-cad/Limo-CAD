@@ -10,7 +10,7 @@ mod editor;
 mod exit;
 mod launch;
 mod preview;
-pub(super) use catalog::{browse, cancel_open, open_recipe, page, paint_library};
+pub(super) use catalog::{browse, cancel_open, filter_examples, open_recipe, page, paint_library};
 pub(super) use chapters::{
     command as chapter_command, paint as paint_chapters, Action as ChapterAction,
 };
@@ -22,6 +22,7 @@ pub(super) use launch::{command as launch_command, Action as LaunchAction};
 #[cfg(test)]
 pub(crate) use preview::paint_hint as paint_feature_hint;
 pub(crate) use preview::paint_workbench_hint as paint_workbench_feature_hint;
+pub(in super::super) use preview::Action as TutorPreviewAction;
 pub(super) use preview::{
     cancel_pointer as cancel_preview_pointer, command as preview_command, input as preview_input,
     paint as paint_preview, Action as PreviewAction,
@@ -68,6 +69,7 @@ pub(super) struct State {
     baseline: String,
     validated: bool,
     source_entity: Option<Entity>,
+    problem_offset: Option<usize>,
     source_error: Option<String>,
     job: Option<Mutex<mpsc::Receiver<Result<editor::Change, String>>>>,
     loading: Option<Mutex<mpsc::Receiver<Result<Loaded, String>>>>,
@@ -108,6 +110,7 @@ impl State {
             .checked_add(1)
             .ok_or("Script generation exhausted")?;
         self.chapters = chapters::State::default();
+        self.problem_offset = None;
         Ok(())
     }
     fn accept(&mut self, loaded: Loaded) -> Result<(), String> {
@@ -126,6 +129,9 @@ impl State {
         self.baseline = self.source.clone();
         self.validated = loaded.counts.is_some() && loaded.source_diagnostic().is_none();
         self.status = loaded.source_diagnostic().map(str::to_owned);
+        self.problem_offset = loaded.inspection["problem_offset"]
+            .as_u64()
+            .map(|offset| offset as usize);
         self.loaded = Some(Arc::new(loaded));
         self.source_error = None;
         Ok(())
@@ -380,6 +386,12 @@ pub(super) fn run(
     }
     let loaded = world.resource::<Files>().script.selected(generation)?;
     let options = world.resource::<Files>().script.launch;
+    let authored_example = world
+        .resource::<Files>()
+        .script
+        .example
+        .filter(|example| example.source == loaded.source())
+        .map(|example| example.id.as_str());
     remember_view(world, &receipt.owner);
     let workspace = world.resource::<Files>().workspace.clone();
     let wake = handle.clone();
@@ -438,6 +450,18 @@ pub(super) fn run(
             })();
             match launch {
                 Ok(()) => {
+                    match authored_example {
+                        Some("hole-edge-clearance") => {
+                            super::super::annie::start_practice(world, &owner)
+                        }
+                        Some(id) => {
+                            use super::super::annie_tutor::{self, Activity};
+                            if let Some(activity) = Activity::for_recipe(id) {
+                                annie_tutor::start(world, &owner, activity);
+                            }
+                        }
+                        None => {}
+                    }
                     output["script_started"] = json!({"name":loaded.name,"path":loaded.path});
                 }
                 Err(error) => {

@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Clear the first selection. Select the upper line and choose Horizontal/Vertical to make it vertical.
 
 4. Both lines now follow the sketch axes, with one horizontal and one vertical relationship.
+
+Try this if you get stuck
+An axis-aligned line can still change length. Check sketch axes if the camera is tilted.
+
+Try a change
+What would keep the length fixed as well?
+
+Compare your reasoning
+Add a length dimension. Horizontal or Vertical controls the direction and still allows the free end to slide.

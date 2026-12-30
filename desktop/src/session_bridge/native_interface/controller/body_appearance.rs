@@ -5,8 +5,11 @@ use limo_cad_core::{BodyAppearance, BodyId};
 use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyChord};
 
 mod draft;
+mod mass;
+pub(crate) use mass::{trial_limit, MassReading, TrialLimit};
 mod panel;
 pub(crate) mod preferences;
+pub(super) mod received;
 #[cfg(test)]
 mod tests;
 use draft::{Draft, Field};
@@ -20,7 +23,19 @@ pub(crate) enum Command {
     Scroll(i32),
     Details,
     Info,
+    Read(usize),
+    ReadLabel,
+    NameFromColor,
     PrintSettings,
+    Compare,
+    Reference(usize),
+    Limit,
+    Reveal,
+    History,
+    Return,
+    NextStepSample,
+    TraceStepWall(usize),
+    MeasureStepSample,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -39,6 +54,9 @@ struct State {
     draft: Option<Draft>,
     scroll: usize,
     details: bool,
+    reading: Option<(String, usize)>,
+    comparison: Option<mass::Comparison>,
+    incoming: Option<received::Report>,
     errors: std::collections::BTreeMap<Field, (String, String)>,
     slicer_target: limo_cad_export::SlicerTarget,
     preference: preferences::Observer,
@@ -57,6 +75,50 @@ impl State {
             None => {}
         }
     }
+}
+
+pub(super) fn comparing(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|state| state.visible && state.comparison.is_some())
+}
+
+pub(super) fn compare_pick(
+    world: &mut World,
+    receipt: &workspace::DocumentReceipt,
+    body: u64,
+) -> Result<Value, String> {
+    let state = world
+        .get_resource::<State>()
+        .ok_or("Select a body in Browser")?;
+    let key = Key {
+        owner: receipt.owner.clone(),
+        revision: receipt.revision,
+        body,
+    };
+    if !state.visible
+        || state.key.as_ref() != Some(&key)
+        || selected(world) != Some(body)
+        || comparing(world)
+        || state.reading.is_some()
+    {
+        return Err("Pick one solid body in Browser and ask again".into());
+    }
+    mass::start(world, key, state.generation)
+}
+
+pub(super) fn comparison_sidebar(world: &World, width: f32) -> bool {
+    (comparing(world) && (width < 1060. || annie_cloud::enabled(world)))
+        || world
+            .get_resource::<State>()
+            .is_some_and(|state| state.visible && state.incoming.is_some())
+}
+
+pub(super) fn editing(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && s.comparison.is_none())
+        && !annie::answering_pick(world)
 }
 
 fn selected(world: &World) -> Option<u64> {
@@ -172,6 +234,84 @@ pub(crate) fn reduce(
     if !state.visible || state.key.as_ref() != Some(&key) || state.generation != generation {
         return Err("The body changed before the appearance edit was applied".into());
     }
+    if let Some(report) = &state.incoming {
+        if !super::super::is_activation(&action.control.input) {
+            return Err("Choose a STEP check.".into());
+        }
+        match command {
+            Command::Return => state.incoming = None,
+            Command::NextStepSample => {
+                let next = report.index + 1;
+                let report = world.resource_scope(|world, mut state: Mut<State>| {
+                    let report = state.incoming.as_mut().unwrap();
+                    report.read(world, next);
+                    report.index
+                });
+                return Ok(json!({"sample":report+1}));
+            }
+            Command::TraceStepWall(i) if *i == report.index => {
+                let show = !report.show_wall;
+                state.incoming.as_mut().unwrap().show_wall = show;
+                return Ok(json!({"wall_visible":show}));
+            }
+            Command::MeasureStepSample => {
+                let edge_id = report.edge.ok_or("Choose an edge in Measure.")?;
+                return measure::inspect_edge(world, engine, bridge, &key.owner, body, edge_id);
+            }
+            _ => return Err("Finish the STEP check first.".into()),
+        }
+        return Ok(json!({"read_only":true}));
+    }
+    if let Command::Read(index) = command {
+        if !super::super::is_activation(&action.control.input) || state.reading.is_some() {
+            return Err("Choose a material record".into());
+        }
+        let record = if let Some(comparison) = &state.comparison {
+            comparison.record(*index).ok_or("Choose A or B")?
+        } else if state.details {
+            let rows = panel::property_rows(state.draft.as_ref().ok_or("Select a body")?);
+            let Some((_, name, Some(value))) = rows.get(*index) else {
+                return Err("Choose an available property".into());
+            };
+            format!("{name}\n{value}")
+        } else {
+            return Err("Open material properties first".into());
+        };
+        state.reading = Some((record, 0));
+        return Ok(json!({"read_only":true}));
+    }
+    if let Some((_, line)) = &mut state.reading {
+        if !super::super::is_activation(&action.control.input) {
+            return Err("Choose a page of the property record".into());
+        }
+        match command {
+            Command::Return => state.reading = None,
+            Command::Scroll(n) => *line = line.saturating_add_signed(*n as isize),
+            _ => return Err("Return to Properties first".into()),
+        }
+        return Ok(json!({"read_only":true}));
+    }
+    if matches!(command, Command::Compare) {
+        if !super::super::is_activation(&action.control.input) || state.comparison.is_some() {
+            return Err("Choose Compare mass on the selected body".into());
+        }
+        return mass::start(world, key, generation);
+    }
+    if let Some(comparison) = &mut state.comparison {
+        if matches!(command, Command::Return) && super::super::is_activation(&action.control.input)
+        {
+            state.comparison = None;
+            return Ok(json!({"handled":true,"read_only":true}));
+        }
+        if matches!(command, Command::History) && super::super::is_activation(&action.control.input)
+        {
+            if comparison.limit_for_edit(BodyId(body)).is_none() {
+                return Err("Enter a gram limit and choose Show masses first".into());
+            }
+            return history::body_history(world, engine, bridge, receipt, body);
+        }
+        return comparison.change(command, &action.control.input);
+    }
     state.refresh_preference(true);
     if matches!(command, Command::Info) {
         return Ok(json!({"handled":true,"read_only":true}));
@@ -223,6 +363,16 @@ pub(crate) fn reduce(
         | Command::SlicerTarget
         | Command::Details
         | Command::Info
+        | Command::Read(_)
+        | Command::Compare
+        | Command::Reference(_)
+        | Command::Limit
+        | Command::Reveal
+        | Command::History
+        | Command::Return
+        | Command::NextStepSample
+        | Command::TraceStepWall(_)
+        | Command::MeasureStepSample
         | Command::PrintSettings => {
             unreachable!()
         }
@@ -253,6 +403,26 @@ pub(crate) fn reduce(
             } else {
                 state.errors.remove(field);
             }
+            return Ok(json!({"handled":true}));
+        }
+        Command::ReadLabel => {
+            if !super::super::is_activation(&action.control.input) {
+                return Err("Open the 3MF label to read it".into());
+            }
+            let name = limo_cad_export::portable_material_name(&draft.value);
+            let color = draft.text(Field::Color);
+            let record = format!(
+                "3MF base material\n{name}\n\nDisplay color\n{color}\n\nThe label uses Material family and Color name. A new hex color changes the swatch and keeps the name.\n\nTo rename it, edit Color name or choose Use hex. Apply saves the draft. Reset restores the saved appearance."
+            );
+            state.reading = Some((record, 0));
+            return Ok(json!({"read_only":true}));
+        }
+        Command::NameFromColor => {
+            if !super::super::is_activation(&action.control.input) {
+                return Err("Choose Use hex to name the color".into());
+            }
+            let color = draft.text(Field::Color);
+            draft.edit(Field::ColorName, &color)?;
             return Ok(json!({"handled":true}));
         }
         Command::Reset => {
@@ -313,11 +483,24 @@ pub(super) fn synchronize(
 ) -> Result<(), String> {
     let body = selected(world);
     let mut state = world.remove_resource::<State>().unwrap_or_default();
+    if state.incoming.as_ref().is_some_and(|r| {
+        r.key.owner != *owner || (body != Some(r.key.body) && !measure::active(world))
+    }) {
+        state.incoming = None;
+    }
     let same_selection = state
         .key
         .as_ref()
         .is_some_and(|key| key.owner == *owner && Some(key.body) == body);
-    if !state.visible && !same_selection {
+    // A history edit can temporarily remove the selected body from the preview.
+    // Keep the comparison dormant. On return the ordinary owner, revision,
+    // selection and occurrence checks run before anything can be shown again.
+    let in_trial = !active
+        && state.comparison.is_some()
+        && state.key.as_ref().is_some_and(|key| {
+            key.owner == *owner && feature::editing_with_mass(world, owner, key.revision)
+        });
+    if !state.visible && !same_selection && !in_trial {
         state.key = None;
         state.draft = None;
         state.errors.clear();
@@ -325,8 +508,22 @@ pub(super) fn synchronize(
     state.visible = false;
     state.widgets.begin();
     let result = (|| {
+        if in_trial {
+            return Ok(());
+        }
         // Temporarily hidden inspectors retain their draft only while the exact
         // document owner and body selection still match. Widgets retire below.
+        let end_comparison = !active
+            || !same_selection
+            || state.comparison.as_ref().is_some_and(|c| {
+                c.occurrence
+                    != native_viewport::interface_view(world)
+                        .2
+                        .selected_occurrence_id
+            });
+        if end_comparison && state.comparison.take().is_some() {
+            state.reading = None;
+        }
         if !active && same_selection {
             return Ok(());
         }
@@ -345,6 +542,9 @@ pub(super) fn synchronize(
             revision: receipt.revision,
             body,
         };
+        if state.incoming.as_ref().is_some_and(|r| r.key != key) {
+            state.incoming = None;
+        }
         if state.key.as_ref() != Some(&key) {
             let (name, appearance) = services.bridge.with_native_document_receipt(
                 &services.engine,
@@ -391,9 +591,21 @@ pub(super) fn synchronize(
                 state.draft = Some(Draft::new(appearance));
                 state.errors.clear();
             }
+            state.comparison = None;
+            state.reading = None;
             state.key = Some(key);
         }
-        panel::paint(world, camera, &mut state, width, height)?;
+        // Retire the controls during a history inspection without losing
+        // the draft, scroll position or comparison when the menu closes.
+        if history::modal(world).is_none()
+            && (!annie::answering_pick(world) || state.comparison.is_some())
+        {
+            if state.incoming.is_some() {
+                received::paint(world, camera, &mut state, width, height)?;
+            } else {
+                panel::paint(world, camera, &mut state, width, height)?;
+            }
+        }
         state.visible = true;
         Ok(())
     })();
@@ -423,10 +635,26 @@ fn slicer_choices() -> Vec<ChoiceOption> {
 
 pub(crate) fn caption(world: &World) -> Option<String> {
     let state = world.get_resource::<State>()?;
-    if !state.visible {
+    if !state.visible
+        || history::modal(world).is_some()
+        || (annie::answering_pick(world) && state.comparison.is_none())
+    {
         return None;
     }
     state.key.as_ref()?;
+    if let Some(report) = &state.incoming {
+        return Some(report.text.clone());
+    }
+    if let Some((text, _)) = &state.reading {
+        return Some(text.clone());
+    }
+    if let Some(comparison) = &state.comparison {
+        return Some(format!(
+            "Compare mass · {}\n{}",
+            state.name,
+            comparison.caption()
+        ));
+    }
     let mut text = format!(
         "Body appearance: {}. 3MF target: {}.",
         state.name,

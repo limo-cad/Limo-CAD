@@ -1,0 +1,470 @@
+{
+  "views": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "CAD history drawing views orbit selection",
+    "why": {
+      "title": "Why keep several views?",
+      "observation": "A builder could make two different heights from the same top outline. Front adds the missing size.",
+      "action": "Imagine the front stays the same but the back sticks out farther. Top could catch that change."
+    },
+    "ask": {
+      "part": {
+        "title": "What can I see?",
+        "observation": "Our tile is 30 by 20 mm and {actual} mm tall. I can turn the view without changing a single size.",
+        "action": "Find a corner. Follow it into Top. Which corner do you think sits right under it?"
+      },
+      "hands": {
+        "title": "Let your hand be the roof",
+        "observation": "Hold one hand flat above a book. Look straight down. Lift the hand a little, keeping it flat.",
+        "action": "Bring your eyes level with the book. Show me the empty space that just appeared."
+      },
+      "wonder": {
+        "title": "Why did people invent CAD?",
+        "observation": "On paper, a taller step could get a new side view while an old view went to the shop by mistake.",
+        "action": "With one model we can turn the same part. Imagine two drawings disagree. How could we settle it?"
+      },
+      "challenge": {
+        "title": "Two mystery boxes",
+        "observation": "Two boxes look the same from the front. One hides a second row of books behind the first.",
+        "action": "Choose a new view that could expose the trick. Can you find two good answers?"
+      },
+      "compare": {
+        "title": "Both inspectors get the job",
+        "observation": "Top shows the extra depth. A side view can show it too. Front looks along that depth and hides it.",
+        "action": "Turn a book so its spine faces you. Show which size disappeared this time."
+      }
+    }
+  },
+  "extent": {
+    "help_id": "machine-design.concepts.inspection-metrology-bridge",
+    "query": "Browser bodies sketch Measure size",
+    "why": {
+      "title": "Which size can I ignore?",
+      "observation": "For a thin doorway I check across and up. If the parcel must fit inside a box, I need the length too.",
+      "action": "Imagine sliding it into a shoe box. Point to the end that might keep the lid from closing."
+    },
+    "ask": {
+      "part": {
+        "title": "Why the whole body?",
+        "observation": "A face is one patch of skin. Our package includes the far side too. The body is the entire parcel.",
+        "action": "Look in Bodies for Body1. Inspect the whole parcel and find the two sizes facing the door."
+      },
+      "hands": {
+        "title": "Pretend you are the door",
+        "observation": "Make a doorway with your hands. Ask someone to slide a closed book straight through, flat.",
+        "action": "Narrow the door until it catches. Now lower the top. Show me the two different catches."
+      },
+      "wonder": {
+        "title": "Can I turn the parcel?",
+        "observation": "You can if the job allows it. Rolling a parcel swaps which side reaches the lintel above the door.",
+        "action": "Show me a door where that trick helps. Our delivery asks for flat and straight. What changes?"
+      },
+      "challenge": {
+        "title": "A tunnel with a back wall",
+        "observation": "A flat parcel is 30 mm long, 20 wide and 8 high. The opening is 22 wide and 9 high. The tunnel ends at 27.",
+        "action": "Will it start going in? Can we close a lid across the entrance with it all the way inside?"
+      },
+      "compare": {
+        "title": "The door works. The tunnel fails.",
+        "observation": "Across and up both fit. Along the path we have 27 mm for 30 mm. The last 3 mm still sticks out.",
+        "action": "Make the tunnel longer. Which doorway sizes stayed exactly the same?"
+      }
+    }
+  },
+  "extrusion": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "extrude sketch design history measure",
+    "why": {
+      "title": "Could both builders be right?",
+      "observation": "Yes. Draw a floor and pull up, or draw an end and pull along. Both can give the same block.",
+      "action": "Find the first sketch before an edit. A size in its outline and a size along its pull have different jobs."
+    },
+    "ask": {
+      "part": {
+        "title": "What did my edit do?",
+        "observation": "The sketch still gives a 30 by 20 mm foot. The completed pull makes it {actual} mm tall.",
+        "action": "The shelf has to fit that foot. Point to the step in History that you would leave alone."
+      },
+      "hands": {
+        "title": "Make a tower",
+        "observation": "Put one closed book on an identical book. Trace the edge where the bottom one touches the table.",
+        "action": "Slide the top book off. What changed about the tower? What happened to the line you traced?"
+      },
+      "wonder": {
+        "title": "Could I change the sketch?",
+        "observation": "Yes, if height lives in that sketch. Our sketch lies on the floor. Its lines run across and back.",
+        "action": "Stand a book on its end. Draw that end instead. Where could you put a height rule now?"
+      },
+      "challenge": {
+        "title": "The square that refused to grow",
+        "observation": "Two square lids look alike. One has an equal-sides rule. The other has separate width and depth rules.",
+        "action": "A builder changes just the width from 20 to 25 mm. Draw a top view for each lid. What could prove it?"
+      },
+      "compare": {
+        "title": "Look for the promise",
+        "observation": "With equality, the second side follows to 25 mm. With separate sizes it stays at 20 mm.",
+        "action": "A picture before the edit cannot tell us. Ask for the rule or try the edit on a copy."
+      }
+    }
+  },
+  "rim": {
+    "help_id": "machine-design.concepts.fastener-clearance-counterbore",
+    "query": "hole diameter simple through edit design history",
+    "why": {
+      "title": "Can I trust two pictures?",
+      "observation": "A circle on each face could be two shallow pockets with material between them.",
+      "action": "Imagine a slice through the center. Look for a path from one face to the other before promising a passage."
+    },
+    "ask": {
+      "part": {
+        "title": "What stayed around the hole?",
+        "observation": "The finished opening is {actual} mm across. Its center is 10 mm from the nearest edge.",
+        "action": "Half the opening reaches toward that edge. The strip left on that side is {rim} mm. Find its twin."
+      },
+      "hands": {
+        "title": "Mark one dot and two walls",
+        "observation": "Keep one finger on the middle of a drawn circle. Move its left wall out one square.",
+        "action": "Keep my finger in the middle. Show what you must do to the right wall. Count the whole change."
+      },
+      "wonder": {
+        "title": "Why not drill deeper?",
+        "observation": "The path already reaches the other side. Imagine pushing a fat pencil into a long, narrow tube.",
+        "action": "Which would help the pencil enter, a longer tube or a wider doorway?"
+      },
+      "challenge": {
+        "title": "A pin that must line up",
+        "observation": "A hole is 10 mm across. Its middle is 6 mm from the edge. I need 3 mm of material there.",
+        "action": "Keep the pin in the same place and keep the hole size. Which boundary can still move, and how far?"
+      },
+      "compare": {
+        "title": "Move the outside edge",
+        "observation": "The radius takes 5 of our 6 mm. Only 1 mm remains. Move the outside edge 2 mm farther away.",
+        "action": "If the outside must stay fixed too, what promise would you ask me to change?"
+      }
+    }
+  },
+  "print_test": {
+    "help_id": "machine-design.concepts.am-fdm-holes-fit-allowances",
+    "query": "printed holes fit allowances diametral clearance FDM",
+    "why": {
+      "title": "Why test the whole trip?",
+      "observation": "A ruler at the opening can miss a tight spot farther down. A pin can change size along its length too.",
+      "action": "If both pins catch in just one guide instead, I’d look inside that guide first."
+    },
+    "ask": {
+      "part": {
+        "title": "Will my print slide?",
+        "observation": "Bore {actual} mm, pin {pin} mm. The drawing leaves {total} mm extra across the opening.",
+        "action": "That is the drawing. A parent can try a cooled pair along the whole path. Stop at the first catch."
+      },
+      "hands": {
+        "title": "A bump we didn’t draw",
+        "observation": "Place a paper disk inside a bigger circle. Put a scrap over one edge so it pokes into the path.",
+        "action": "Can the disk dodge it? Try another scrap opposite. Did either drawing change?"
+      },
+      "wonder": {
+        "title": "Why not always go bigger?",
+        "observation": "I like easy turning too. A roomy wheel can also wobble until it rubs the cart.",
+        "action": "Slide a book between two rows of books. Spread them apart. Show the motion you gained by accident."
+      },
+      "challenge": {
+        "title": "The roof above the hole",
+        "observation": "One hole points up. Another runs sideways and has a roof of plastic laid over empty space.",
+        "action": "How could we test whether direction matters, using one pin? Name two things you would keep alike."
+      },
+      "compare": {
+        "title": "Let one difference speak",
+        "observation": "Print matching guides in the two directions. Keep the material, settings and pin the same.",
+        "action": "Have a parent record catches and wobble after cooling. Repeat with swapped bed positions. What changed?"
+      }
+    }
+  },
+  "radial_gap": {
+    "help_id": "machine-design.concepts.fits-clearances",
+    "query": "FDM orientation diametral radial clearance",
+    "why": {
+      "title": "One ring or two gaps?",
+      "observation": "Both make sense. One ring surrounds a centered rod. A straight trip through the middle visits it twice.",
+      "action": "Trace that trip. If the rod rests on one wall, all the spare width along that line is on the other side."
+    },
+    "ask": {
+      "part": {
+        "title": "Where is my spare width?",
+        "observation": "Bore {actual} mm, axle {pin} mm. That leaves {total} mm in all. Centered, that’s {side} mm each side.",
+        "action": "Slide the axle to one wall in your drawing. Trace the spare width along that same line again."
+      },
+      "hands": {
+        "title": "Borrow two hands",
+        "observation": "Make a wide ring with one hand and poke a finger through. Look along a line across the middle.",
+        "action": "Slide the finger to one side. Can you park all the spare space on the other side?"
+      },
+      "wonder": {
+        "title": "But there’s only one ring!",
+        "observation": "You’re right. The empty space goes all the way around. My ruler crosses it on the way in and out.",
+        "action": "Draw one straight trip through the center. Color only the pieces of that line in empty space."
+      },
+      "challenge": {
+        "title": "The wheel still falls off",
+        "observation": "I gave my wheel enough space to spin. It rolled down the aisle without the cart. What did I forget?",
+        "action": "Sketch a way to stop it sliding off the end while it still turns. Where could your new part rub?"
+      },
+      "compare": {
+        "title": "Two motions, two promises",
+        "observation": "A wider end cap can block the trip off the axle. Clamp the wheel tight between cap and cart and it can drag.",
+        "action": "Show a little room along the axle. How is that different from the room across the hole?"
+      }
+    }
+  },
+  "linked_lid": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "sketch dimensions equal constraints design intent",
+    "why": {
+      "title": "What did Equal do?",
+      "observation": "A driving size is an instruction. Equal tells another edge to use that length too.",
+      "action": "I would keep it for a square lid. What would you want for a shelf that has to clear a door?"
+    },
+    "ask": {
+      "part": {
+        "title": "Which edge followed?",
+        "observation": "The completed sketch has a driving width of {actual} mm. Equal holds the side at {actual} mm too.",
+        "action": "Find the Equal marks in Box stock. Which size belongs to Extrude instead?"
+      },
+      "hands": {
+        "title": "Make a paper square",
+        "observation": "Fold a corner so a short edge lies along the next edge. Mark where they match.",
+        "action": "Pick a longer edge. Point to where the other one must now end to keep the match."
+      },
+      "wonder": {
+        "title": "Why can’t I drag it?",
+        "observation": "The size and Equal may already decide where the edges go. A locked sketch can still have editable rules.",
+        "action": "Try changing the size written below the edge. A new instruction can move what a drag cannot."
+      },
+      "challenge": {
+        "title": "A sign for a narrow post",
+        "observation": "A square sign must grow taller. It also has to stay exactly as wide as its post.",
+        "action": "Can an Equal rule between the top and the side keep both promises? Offer a different rule."
+      },
+      "compare": {
+        "title": "Pick the keeper",
+        "observation": "Equal would widen the sign. I’d give the width its own size, then tell the height how much to grow.",
+        "action": "Would you keep that plan for a square floor tile that comes in several sizes?"
+      }
+    }
+  },
+  "separate_shelf": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "sketch dimensions equal constraints design intent",
+    "why": {
+      "title": "Did we break the square?",
+      "observation": "The shelf had two separate instructions. They happened to ask for the same length at first.",
+      "action": "I want the door to work after the edit. Show me which number guards that promise."
+    },
+    "ask": {
+      "part": {
+        "title": "Does my door still clear?",
+        "observation": "Your shelf measures {actual} mm across. A separate dimension holds 25 mm of depth. The door allows 26.",
+        "action": "Point to the 1 mm left for the door. Which direction would use up that space?"
+      },
+      "hands": {
+        "title": "Lay out a shelf",
+        "observation": "Make an L with two books. Mark the far end of each on the table with a scrap.",
+        "action": "Move just one scrap. Which reach changed? Which one did you leave alone?"
+      },
+      "wonder": {
+        "title": "Can zero still move?",
+        "observation": "Zero free movements means a drag has no choice left. You can still change the rule itself.",
+        "action": "Tell me what to expect before you change just one number."
+      },
+      "challenge": {
+        "title": "A drawer that can turn",
+        "observation": "A tray measures 29 by 24 mm. The drawer is 30 wide and 26 deep.",
+        "action": "Can you turn the tray a quarter turn and still close the drawer? Show the edge that decides."
+      },
+      "compare": {
+        "title": "Follow both directions",
+        "observation": "Before turning, both lengths fit. After turning, the 29 mm edge needs to go into only 26 mm.",
+        "action": "A deeper drawer might help. How deep would it have to be for 1 mm to spare?"
+      }
+    }
+  },
+  "mount": {
+    "help_id": "machine-design.concepts.fastener-clearance-counterbore",
+    "query": "hole position edge distance mounting plate thickness pin fit",
+    "why": {
+      "title": "Where is zero?",
+      "observation": "The plate is 60 mm wide. Its middle is 30 mm from the left. On this face the U ruler starts there.",
+      "action": "Add the signed U reading to 30. Then take off a 5 mm radius. See how both rulers agree?"
+    },
+    "ask": {
+      "part": {
+        "title": "Two rulers, one center",
+        "observation": "Hole1 is {actual} mm from the left. Position U reads {u} mm from the middle. The opening is 10 mm across.",
+        "action": "The left strip is {strip} mm. Trace the trip from the left edge to the center. What did we subtract?"
+      },
+      "hands": {
+        "title": "Slide the circle",
+        "observation": "Trace a bottle cap near the edge of a sheet. Trace it again farther in. The same cap fits both pictures.",
+        "action": "Point to the extra strip. Could a smaller cap drawing still take the original cap?"
+      },
+      "wonder": {
+        "title": "Why a minus sign?",
+        "observation": "Start at the middle. On this top face the U ruler reads negative to the left, positive to the right.",
+        "action": "Put one finger at −24. Move it two steps right. Is the new number closer to zero or farther away?"
+      },
+      "challenge": {
+        "title": "A different pin arrives",
+        "observation": "The next mount needs an 8 mm opening. We still want exactly 3 mm between the left edge and the hole.",
+        "action": "Draw one radius after the strip. Where should the center go? What does the U ruler read there?"
+      },
+      "compare": {
+        "title": "Check both rulers",
+        "observation": "A 4 mm radius and a 3 mm strip put the center 7 mm from the edge. The middle of the plate is at 30.",
+        "action": "The U reading is 7 minus 30, or −23 mm. Check it on a copy after ending this lesson. Which size changed too?"
+      }
+    }
+  },
+  "ladder": {
+    "help_id": "machine-design.concepts.am-fdm-holes-fit-allowances",
+    "query": "FDM hole orientation clearance test coupon",
+    "why": {
+      "title": "Why look underneath?",
+      "observation": "I trusted a cut called Through All. When our block grew, the cut started halfway inside it.",
+      "action": "I start these cuts on the bottom, which stays put. Turn our guide over. Can you see three exits?"
+    },
+    "ask": {
+      "part": {
+        "title": "What can you see?",
+        "observation": "I checked three pairs of rims, {actual} mm apart. The holes measure 6, 6.3 and 6.6 mm across in CAD.",
+        "action": "Try a pin 6 mm across. Where would the drawing give it no room to spare?"
+      },
+      "hands": {
+        "title": "Can a short test fool us?",
+        "observation": "Roll a loose paper tube round a pencil. Pull the pencil out. Pinch the tube a little near the far end.",
+        "action": "Slide it back gently. How far could you go before noticing the pinch?"
+      },
+      "wonder": {
+        "title": "Why try a deeper guide?",
+        "observation": "My pin can start straight and still catch halfway down. A short test might end before that spot.",
+        "action": "Compare the same opening in both guides. What else should we keep the same?"
+      },
+      "challenge": {
+        "title": "Was it the hole size?",
+        "observation": "Our three holes sit in different places. What if one corner of the printer makes a rough first layer?",
+        "action": "Plan a second print that could tell a bad spot from a bad size."
+      },
+      "compare": {
+        "title": "See what follows the pin",
+        "observation": "Swap the ends in the slicer and keep the same patch of bed. Track each size when it moves.",
+        "action": "If the trouble stays on the left, I’d try the same size at several spots before blaming that size."
+      }
+    }
+  },
+  "restore": {
+    "help_id": "machine-design.concepts.cad-from-views-to-features",
+    "query": "Design History rollback marker feature dependencies",
+    "why": {
+      "title": "What does a marker do?",
+      "observation": "Think of a recipe. Stop before punching a hole and you’ll have a solid plate. The instruction is still there.",
+      "action": "If a step really failed, I’d find the first error and check what that step needed."
+    },
+    "ask": {
+      "part": {
+        "title": "Where did the hole go?",
+        "observation": "Your marker is at 2 of 3. Hole1 is still on the list, beyond the marker. The cut has yet to run.",
+        "action": "Predict which step should change the surface. Look for it on the far side of the marker."
+      },
+      "hands": {
+        "title": "Three picture cards",
+        "observation": "Draw a rectangle, a thick block, then a block with a hole. Lay the pictures in order. Cover the last one.",
+        "action": "Point to the plate we can build so far. Now take away the last card. Can uncovering bring it back?"
+      },
+      "wonder": {
+        "title": "Why pause a good part?",
+        "observation": "Sometimes I want to see where the hole gets its support. I stop before the cut and look at the surface.",
+        "action": "Where would you pause to see just the drawing?"
+      },
+      "challenge": {
+        "title": "Which problem came first?",
+        "observation": "Suppose the plate and hole both turn red. The hole needs a face on the plate. The plate needs a sketch.",
+        "action": "What would you check before changing the diameter?"
+      },
+      "compare": {
+        "title": "A cut needs a place to start",
+        "observation": "I’d check the first failed step. If the plate failed, even a perfect diameter can’t supply the missing face.",
+        "action": "If both steps look healthy, check visibility, the marker and whether you’re looking down the opening."
+      }
+    }
+  },
+  "pose": {
+    "help_id": "machine-design.concepts.am-fdm-holes-fit-allowances",
+    "query": "FDM horizontal hole roof overhang print orientation",
+    "why": {
+      "title": "What holds the next line?",
+      "observation": "A printer can stack rings around an upright hole. Near the roof of a tunnel, each line reaches farther in.",
+      "action": "Find that reach in a slicer preview with a parent. I wonder if the cooled hole will let our pin through."
+    },
+    "ask": {
+      "part": {
+        "title": "I checked the openings",
+        "observation": "One is at bed height and one is 8 mm up. Your hole points straight up, even if we walk around it.",
+        "action": "Look at the block from the front. What would have to move to bring the openings level?"
+      },
+      "hands": {
+        "title": "Make a tiny tunnel",
+        "observation": "Curl a card into a tube. Stand it up. Touch the whole bottom rim to the table.",
+        "action": "Lay it down. What part touches the table now? Which part has air underneath?"
+      },
+      "wonder": {
+        "title": "Will the pin stick?",
+        "observation": "It might. A loose strand is one suspect. A bulge where the print touched the bed could also catch the pin.",
+        "action": "Ask a parent to compare the cooled openings from each end. Stop at a catch. Where does it start?"
+      },
+      "challenge": {
+        "title": "What would change my mind?",
+        "observation": "I expect a pin to catch sooner in the sideways print. You think it could slide in both. How can we tell?",
+        "action": "Choose one pin. What else must stay the same? Decide what to count before a parent prints the pair."
+      },
+      "compare": {
+        "title": "Try to prove me wrong",
+        "observation": "Use the same material and settings. Confirm each pose in the slicer. Have a parent label the cooled parts.",
+        "action": "Try three gentle trips from each end. Record where the pin catches and how much it wiggles. Both may pass."
+      }
+    }
+  },
+  "pin_pair": {
+    "help_id": "concepts.assembly-interference",
+    "query": "assembly interference clearance overlap",
+    "why": {
+      "title": "Where is the extra room?",
+      "observation": "A slot can let a pin move along one line and still guide it across that line.",
+      "action": "Turn the slot. Follow the direction the pin needs to move. Is the extra room still useful?"
+    },
+    "ask": {
+      "part": {
+        "title": "One lid and two pins",
+        "observation": "Extrude1 makes your {actual} mm lid. The two later extrusions make pins. Their centers stay 24 mm apart.",
+        "action": "In Top view look at the right opening. Where did the extra space go?"
+      },
+      "hands": {
+        "title": "A tiny paper machine",
+        "observation": "Draw two dots on a strip. Hold the strip still while someone marks two targets a little farther apart.",
+        "action": "Can you cover both dots? Stretch just one target. Which direction helps?"
+      },
+      "wonder": {
+        "title": "Does red mean a crash?",
+        "observation": "Clearance is a gap. A small gap can turn red when it’s below the limit. Overlap means solids share space.",
+        "action": "Read the word first. If the limit changed, would any material move?"
+      },
+      "challenge": {
+        "title": "Could touching pass?",
+        "observation": "A drawing with no overlap might have zero gap. A speck on the pin could matter.",
+        "action": "On F1 choose Save lids. Inspect E at a 0.4 mm limit. How much room does either pin have?"
+      },
+      "compare": {
+        "title": "Two ways to line up",
+        "observation": "Compare B with F. One slot lets the spacing vary. Two round holes fix the position more closely.",
+        "action": "Imagine the next box has its pins a little farther apart. Which lid would you keep?"
+      }
+    }
+  }
+}

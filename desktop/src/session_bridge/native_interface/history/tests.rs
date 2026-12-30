@@ -489,6 +489,7 @@ fn owning_history_keeps_legacy_view_identity_through_first_rename_and_removes_ne
         },
         visible_body_ids: vec![],
         part_offsets: vec![],
+        copy_selections: Vec::new(),
         occurrence_offsets: vec![],
         print_layout: false,
         print_bed: Default::default(),

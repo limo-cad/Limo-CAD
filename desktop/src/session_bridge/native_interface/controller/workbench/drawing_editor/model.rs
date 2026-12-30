@@ -30,6 +30,7 @@ pub(super) struct Draft {
     pub fields: Vec<Field>,
     original: Value,
     baseline: Value,
+    pub previous_position: Option<(usize, String)>,
 }
 const FORMATS: &[(&str, &str)] = &[
     ("a0", "A0"),
@@ -149,6 +150,7 @@ impl Draft {
             fields,
             original,
             baseline,
+            previous_position: None,
         })
     }
     pub fn dirty(&self) -> bool {
@@ -181,6 +183,7 @@ impl Draft {
         }
         let standard_changed = field.path == "/standard" && field.text != text;
         let table_shown = field.path == "/visibility" && field.text == "hidden" && text == "shown";
+        self.previous_position = None;
         field.text = text.clone();
         if table_shown {
             let (_, table) = tables::context(self.selection).ok_or("Select a table")?;
@@ -403,7 +406,7 @@ pub(super) fn sheet_size(
         [short, long]
     }
 }
-fn suggested_scale(scene: &limo_cad_solid::SolidSceneDto, width: f64, height: f64) -> f64 {
+fn suggested_scale(scene: &limo_cad_solid::SolidSceneDto, column: f64, row: f64) -> f64 {
     let mut minimum = [f64::INFINITY; 3];
     let mut maximum = [f64::NEG_INFINITY; 3];
     for point in scene
@@ -423,7 +426,9 @@ fn suggested_scale(scene: &limo_cad_solid::SolidSceneDto, width: f64, height: f6
     if !largest.is_finite() || largest <= 0. {
         return 1.;
     }
-    let target = (width * 0.2).min(height * 0.23) / largest;
+    // Leave room for a projected diagonal in the isometric column and
+    // for the caption and dimension below each orthographic view.
+    let target = (column * 0.55).min(row - 26.) / largest;
     [10., 5., 2., 1., 0.5, 0.2, 0.1, 0.05, 0.02, 0.01]
         .into_iter()
         .find(|v| *v <= target)
@@ -444,12 +449,25 @@ pub(super) fn auto_layout(
         return Err("Auto-layout requires an empty sheet".into());
     }
     let [width, height] = sheet_size(sheet.format, sheet.orientation);
-    let scale = suggested_scale(scene, width, height);
-    let front = [width * 0.39, height * 0.47];
-    let sign = if sheet.projection_method == DrawingProjectionMethod::ThirdAngle {
-        1.
+    // The frame has a 5 mm inset and a 44 mm title block along the
+    // bottom. Reserve the full strip, including space for the view names.
+    let column = (width - 10.) / 3.;
+    let row = (height - 10. - 44.) / 2.;
+    let scale = suggested_scale(scene, column, row);
+    let left = 5. + column * 0.5;
+    let upper = 5. + row * 0.5 - 9.;
+    let (front, top, right) = if sheet.projection_method == DrawingProjectionMethod::ThirdAngle {
+        (
+            [left, upper + row],
+            [left, upper],
+            [left + column, upper + row],
+        )
     } else {
-        -1.
+        (
+            [left + column, upper],
+            [left + column, upper + row],
+            [left, upper],
+        )
     };
     let first = next.next_view_id;
     next.next_view_id = first
@@ -467,7 +485,7 @@ pub(super) fn auto_layout(
         (
             DrawingViewKind::Top,
             "Top",
-            [front[0], front[1] - sign * (height * 0.28).min(70.)],
+            top,
             [0., 0., 1.],
             [0., 1., 0.],
             DrawingViewAlignment::Vertical,
@@ -475,7 +493,7 @@ pub(super) fn auto_layout(
         (
             DrawingViewKind::Right,
             "Right",
-            [front[0] + sign * (width * 0.24).min(90.), front[1]],
+            right,
             [1., 0., 0.],
             [0., 0., 1.],
             DrawingViewAlignment::Horizontal,
@@ -483,7 +501,7 @@ pub(super) fn auto_layout(
         (
             DrawingViewKind::Isometric,
             "Isometric",
-            [width * 0.74, height * 0.31],
+            [left + 2. * column, upper + row * 0.5],
             [1., -1., 1.],
             [0., 0., 1.],
             DrawingViewAlignment::Free,

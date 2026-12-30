@@ -83,6 +83,9 @@ pub(crate) struct SolidHistory {
     authorized: Option<HistoryState>,
     redo: Vec<RedoEntry>,
     edits: Vec<Arc<ProjectSnapshot>>,
+    // Editing an existing sketch is one solid edit from open to Finish.
+    // While it is open, the sketch editor owns its own Undo/Redo stack.
+    sketch_start: Option<Arc<ProjectSnapshot>>,
     preserve_visibility: bool,
 }
 
@@ -94,6 +97,7 @@ impl Default for SolidHistory {
             authorized: None,
             redo: Vec::new(),
             edits: Vec::new(),
+            sketch_start: None,
             preserve_visibility: false,
         }
     }
@@ -138,6 +142,7 @@ impl SolidHistory {
         let serial = self.next_serial()?;
         self.redo.clear();
         self.edits.clear();
+        self.sketch_start = None;
         self.preserve_visibility = false;
         self.authorized = Some(state.clone());
         self.serial = serial;
@@ -151,15 +156,41 @@ impl SolidHistory {
         before: &HistoryState,
         after: HistoryState,
     ) -> Result<(), &'static str> {
-        if before.context != after.context || after.engine_revision <= before.engine_revision {
-            return Err("Visibility history requires a newer revision of its owned document");
-        }
-        self.observe(before)?;
-        let serial = self.next_serial()?;
-        self.authorized = Some(after);
-        self.serial = serial;
+        self.advance(before, after)?;
         self.preserve_visibility = true;
         Ok(())
+    }
+
+    // A replay and intermediate sketch actions invalidate prepared tickets
+    // without consuming the last finished edit or branching Redo.
+    pub(crate) fn advance(
+        &mut self,
+        before: &HistoryState,
+        after: HistoryState,
+    ) -> Result<(), &'static str> {
+        if before.context != after.context || after.engine_revision <= before.engine_revision {
+            return Err("History requires a newer revision of its owned document");
+        }
+        self.observe(before)?;
+        self.serial = self.next_serial()?;
+        self.authorized = Some(after);
+        Ok(())
+    }
+
+    pub(crate) fn begin_sketch_edit(&mut self, snapshot: ProjectSnapshot) {
+        self.sketch_start = Some(snapshot.into());
+    }
+
+    pub(crate) fn editing_sketch(&self) -> bool {
+        self.sketch_start.is_some()
+    }
+
+    pub(crate) fn finish_sketch_edit(&mut self, current: Option<&ProjectSnapshot>) {
+        if let Some(start) = self.sketch_start.take() {
+            if Some(start.as_ref()) != current {
+                self.push_edit(start);
+            }
+        }
     }
 
     pub(crate) fn preserves_visibility(&self) -> bool {
@@ -292,15 +323,21 @@ impl SolidHistory {
         }
         self.observe(before)?;
         let serial = self.next_serial()?;
-        self.edits.push(model.into());
-        if self.edits.len() > SOLID_REDO_LIMIT {
-            self.edits.remove(0);
-        }
-        self.redo.clear();
+        self.sketch_start = None;
+        self.push_edit(model.into());
         self.authorized = Some(after);
         self.serial = serial;
         Ok(())
     }
+
+    fn push_edit(&mut self, snapshot: Arc<ProjectSnapshot>) {
+        self.edits.push(snapshot);
+        if self.edits.len() > SOLID_REDO_LIMIT {
+            self.edits.remove(0);
+        }
+        self.redo.clear();
+    }
+
     pub(crate) fn peek_edit_undo(&self, state: &HistoryState) -> Option<EditUndoTicket> {
         if self.authorized.as_ref() != Some(state) {
             return None;

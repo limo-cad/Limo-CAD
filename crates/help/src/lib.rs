@@ -9,6 +9,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+pub mod guides;
 pub mod lessons;
 
 /// Default search hit count.
@@ -236,12 +237,27 @@ impl SearchIndex for Bm25Index {
             .map(|term| (term.as_str(), self.idf(term)))
             .collect();
 
+        // Preserve navigation by title, then a complete phrase the author
+        // indexed for this page. One saturated match in every field for
+        // every term bounds any ordinary BM25 result.
+        let phrase = query.trim().trim_end_matches('?').trim_end();
+        let exact_match_bonus = (Self::K1 + 1.)
+            * FIELD_WEIGHTS.iter().sum::<f64>()
+            * weighted.iter().map(|(_, idf)| idf).sum::<f64>();
         let mut scored: Vec<(f64, &Page)> = Vec::new();
         for doc in &self.docs {
             let Some(page) = catalog.get(&doc.id) else {
                 continue;
             };
-            let mut score = 0.0;
+            let mut score = if page.title.eq_ignore_ascii_case(phrase) {
+                2. * exact_match_bonus
+            } else if q_terms.len() > 1
+                && page.keywords.iter().any(|k| k.eq_ignore_ascii_case(phrase))
+            {
+                exact_match_bonus
+            } else {
+                0.
+            };
             for &(term, idf) in &weighted {
                 let Some(tf) = doc.tf.get(term) else {
                     continue;
@@ -288,6 +304,7 @@ impl HelpStore {
         let catalog = Catalog::from_pages(
             embedded_pages()
                 .into_iter()
+                .chain(guides::all().iter().map(guides::Guide::page))
                 .chain(lessons::ALL.into_iter().map(|id| lessons::page("en", id))),
         );
         let index = Box::new(Bm25Index::build(&catalog));

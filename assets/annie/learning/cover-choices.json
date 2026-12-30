@@ -1,0 +1,17 @@
+{
+  "plan": {
+    "title": "Where should the step live?",
+    "observation": "The closest line runs {across} mm across and rises {rise} mm.",
+    "action": "Try a 2 mm strip with 4 × 8 mm seats. Check both pads. Would you build in the lip or use a separate spacer? Which could slip?"
+  },
+  "fixed": {
+    "name": "One-piece cover",
+    "observation": "One solid. A {length} × 8 × 2 mm strip with a {rise} mm lip. Seats are 4 mm long.",
+    "action": "Edit the lip depth in the last pull. What stays level? Check for anything sticking up between the pads."
+  },
+  "loose": {
+    "name": "Cover and spacer",
+    "observation": "Two solids. A {length} × 8 × 2 mm strip beside a 4 × 8 × {rise} mm spacer.",
+    "action": "Put the spacer on the low pad. How could you keep it there? Check the seats and the space between them."
+  }
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>A2h · Stop the flag</title>
+<desc>A flag follows one hole center. Compare widening its hole with moving it closer to the pivot. Make a paper gauge for the path, test one change, then reverse the requirement.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+<rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+<text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">A2h</text>
+<text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   CHANGE ONE THING</text>
+<text x="510" y="47" font-size="12" font-weight="700">LIMO CAD</text>
+<text textLength="537" x="36" y="94" font-family="Corbel, sans-serif" font-size="32" font-weight="700">Stop the flag</text>
+<g font-size="16">
+<text textLength="537" x="36" y="123">Hold P. Turn a quarter circle. The flag rides at the center of B.</text>
+<text textLength="537" x="36" y="145">It must travel 15 to 16 mm along the curve. Today it goes too far.</text>
+<text textLength="537" x="36" y="180" font-weight="700">Which change would you try? Point to one, both or neither.</text>
+<g fill="#F2F6F6" stroke="#C0CDCF">
+<rect x="36" y="198" width="261" height="212" rx="9"/>
+<rect x="315" y="198" width="261" height="212" rx="9"/>
+</g>
+<g font-size="17" font-weight="700">
+<text x="54" y="218">Widen B</text>
+<text x="333" y="218">Move B toward P</text>
+</g>
+<g fill="white" stroke="#345866" stroke-width="1.6">
+<path d="M71 226H143V326H251L245 344L251 362L245 380L251 398H71Z M350 226H422V326H530L524 344L530 362L524 380L530 398H350Z"/>
+<circle cx="107" cy="362" r="12"/><circle cx="386" cy="362" r="12"/>
+<circle cx="107" cy="262" r="16"/><circle cx="386" cy="282" r="12"/>
+</g>
+<path d="M107 262A100 100 0 0 1 207 362M386 282A80 80 0 0 1 466 362" fill="none" stroke="#047464" stroke-width="2.6"/>
+<g fill="#047464">
+<circle cx="107" cy="262" r="3.4"/><circle cx="386" cy="282" r="3.4"/>
+<circle cx="207" cy="362" r="3.4"/><circle cx="466" cy="362" r="3.4"/>
+</g>
+<g font-weight="700">
+<text x="102" y="367">P</text><text x="381" y="367">P</text>
+<text x="83" y="250">B</text><text x="362" y="271">B</text>
+</g>
+<g font-size="14">
+<text x="206" y="257">12.5 mm</text><text x="206" y="275">from P</text>
+<text x="481" y="257">10 mm</text><text x="481" y="275">from P</text>
+<text x="201" y="311" textLength="88">4 mm wide</text><text x="479" y="311" textLength="89">3 mm wide</text>
+</g>
+<text textLength="537" x="36" y="441" font-weight="700">Test the trail</text>
+<text textLength="537" x="36" y="465">Lay a thread along each curve. Mark the two ends. Straighten the thread.</text>
+<text textLength="537" x="36" y="486">Start at zero. Does the second mark land inside the band?</text>
+<path d="M69 524H237M69 513V536M189 513V536M197 513V536" fill="none" stroke="#182F3D" stroke-width="1.6"/>
+<rect x="189" y="514" width="8" height="20" fill="#047464"/>
+<text x="65" y="555" font-size="14">0</text>
+<text x="158" y="555" font-size="14">15 to 16 mm</text>
+<text textLength="308" x="263" y="522" font-size="14">The trails and the ruler are enlarged together.</text>
+<text textLength="308" x="263" y="542" font-size="14">Use CAD if the paper result is close.</text>
+<path d="M36 575H576" stroke="#C0CDCF" stroke-width="1.4"/>
+<text textLength="537" x="36" y="604" font-weight="700">Try one edit in a copy of BellCrank</text>
+<text textLength="537" x="36" y="631">Use Circular rims in Measure. Pick P then B. Turn by 90 degrees.</text>
+<text textLength="537" x="36" y="655">Under History pick 2. Check the name. Which way does V point?</text>
+<text textLength="537" x="36" y="677" font-size="14">Arc before</text><text x="223" y="677" font-size="14">Arc after</text><text x="414" y="677" font-size="14">Fits the rule?</text>
+<path d="M36 700H191M223 700H382M414 700H575" stroke="#506674"/>
+<text textLength="537" x="36" y="729" font-weight="700">New job</text>
+<text textLength="537" x="36" y="751">The flag must now travel 19 to 20 mm. Which hole position would you use?</text>
+</g></g></svg>

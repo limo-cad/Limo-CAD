@@ -190,6 +190,8 @@ moves. All modes use the same Rust interpreter and construction source.
   translated, rotated repeat in place, undo an incorrect driving value and
   update both shared occurrences to 30 × 10 × 3 mm. Includes paced chapters,
   camera focus, captioned previews, analytic checks and editable save/reopen.
+- [Annie’s box width lesson](annie-box-width.limo.jsonc) follows one width edit
+  through an Equal constraint, then measures the result with independent driving dimensions.
 - [Revolved annular spacer](revolved-spacer.limo.jsonc): a located radial section,
   20 mm outside diameter, 10 mm bore and 12 mm length, revolved about Y.
   [Read the radial section and practice a length edit](../../knowledge/concepts/revolved-spacer-lesson.md).

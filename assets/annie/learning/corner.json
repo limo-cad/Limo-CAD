@@ -1,0 +1,21 @@
+{
+  "cases": [
+    { "edge": 21, "end": [20, 8] },
+    { "edge": 12.5, "end": [11.6, 4] },
+    { "edge": 12, "end": [11.6, 4] }
+  ],
+  "choices": ["Clears", "Catches", "Unsure"],
+  "start": "Pick a guess or point. Open FitCoupon. Try Measure → Gate, X, 21 × 21. Come back after your check.",
+  "again": "Try Strip7. In Measure → Gate use X. Check one square, then the other. Come back after each turn.",
+  "axis": "You tried travel along {axis}. Our order goes along X. Which end would you see from there?",
+  "different": "This end is {w} × {h} mm. Does it match the paper case? Try a fresh copy or explain the change.",
+  "opening": "Your opening is {w} × {h} mm. Set both sides to one of the sizes above, then choose Check.",
+  "straight": "That tests a straight pass. Does it settle a turn? Try Turn inside and look for a surprise.",
+  "pose": "You tried one angle. What happens between stops? Try Widest or Tallest before deciding.",
+  "room": "{edge} mm · {gap} mm spare in total.",
+  "caught": "{edge} mm · {gap} mm short.",
+  "touch": "{edge} mm · No clear gap.",
+  "match": "What could you change to reverse that result?",
+  "surprise": "Different from your guess. Which corner changed your mind?",
+  "reflect": "Point to the gap or the crossing. How can you tell?"
+}

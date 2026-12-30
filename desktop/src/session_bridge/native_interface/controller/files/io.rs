@@ -9,6 +9,14 @@ use limo_cad_solid::{
     StepThreadMetadataDto,
 };
 
+mod step;
+pub(super) use step::EMPTY as EMPTY_STEP;
+
+fn fingerprint(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    STANDARD.encode(Sha256::digest(bytes))
+}
+
 const MAX_STEP_IMPORT_BYTES: u64 = 96 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,11 +50,33 @@ pub(super) struct ExportIntent {
     pub named_view: Option<String>,
     pub print_bed: Option<limo_cad_core::PrintBedDto>,
     pub layout_report: Option<Value>,
+    pub stl_contents: String,
+    pub(super) step: Option<step::Review>,
+    // Definition count, independent of the copies visible in a layout.
+    pub local_zones: usize,
     pub allow_layout_issues: bool,
     pub(super) bambu: super::bambu::Settings,
     pub(super) body_ids: Vec<BodyId>,
     pub(super) occurrence_id: Option<u64>,
     pub(super) selected: bool,
+}
+
+impl ExportIntent {
+    pub(super) fn zone_note(&self) -> Option<String> {
+        if self.local_zones == 0 || self.bambu.enabled {
+            return None;
+        }
+        let zones = if self.local_zones == 1 {
+            "1 local print zone".to_owned()
+        } else {
+            format!("{} local print zones", self.local_zones)
+        };
+        Some(match self.format{
+            Format::ThreeMf=>format!("Portable 3MF skips {zones}. Keep the .limo file.\nFor zones, review a Bambu project with a saved template or add them in the slicer."),
+            Format::Stl=>format!("STL · Millimetres · Geometry only · Skips {zones}"),
+            Format::Step=>return None,
+        })
+    }
 }
 
 pub(super) fn capture(
@@ -84,7 +114,25 @@ pub(super) fn capture(
                 }
                 .into());
             }
-            let intent = Arc::new(ExportIntent {
+            let local_zones = if matches!(format, Format::ThreeMf | Format::Stl) {
+                let document: limo_cad_core::PrintIntentDocumentDto = serde_json::from_value(
+                    parse_engine_envelope(services.engine.engine_call("print_intent_get", ""))?,
+                )
+                .map_err(|e| e.to_string())?;
+                document
+                    .modifiers
+                    .iter()
+                    .filter(|zone| {
+                        zone.enabled
+                            && body_ids.contains(&zone.body_id)
+                            && !limo_cad_core::configured_print_fields(&zone.settings).is_empty()
+                    })
+                    .count()
+            } else {
+                0
+            };
+            let mut intent = ExportIntent {
+                local_zones,
                 format,
                 scope: MeshExportScope::Assembly,
                 slicer_target: if format == Format::ThreeMf {
@@ -95,6 +143,8 @@ pub(super) fn capture(
                 named_view: None,
                 print_bed: None,
                 layout_report: None,
+                stl_contents: String::new(),
+                step: None,
                 allow_layout_issues: false,
                 bambu: default(),
                 body_ids,
@@ -102,8 +152,11 @@ pub(super) fn capture(
                     .then_some(presentation.selected_occurrence_id)
                     .flatten(),
                 selected,
-            });
-            Ok(intent)
+            };
+            if format == Format::Step {
+                intent.step = Some(step::Review::new(&services.engine, &intent, &scene)?);
+            }
+            Ok(Arc::new(intent))
         })
 }
 
@@ -137,6 +190,82 @@ pub(super) fn layout_has_issues(intent: &ExportIntent) -> bool {
                 .layout_report
                 .as_ref()
                 .is_some_and(|r| r["issues"].as_array().is_some_and(|v| !v.is_empty())))
+}
+
+pub(super) const EMPTY_STL: &str =
+    "No visible copies. Choose another view or Cancel and show a body in the Browser.";
+
+/// The options dialog has no order until at least one copy resolves.
+/// Keep an empty selection in the dialog so the user can switch views.
+pub(super) fn empty_stl(intent: &ExportIntent) -> bool {
+    intent.format == Format::Stl && intent.stl_contents.is_empty()
+}
+
+/// Resolve the same placements as the STL writer when an export option
+/// changes. Definition scope intentionally bypasses the saved order.
+pub(super) fn stl_contents(engine: &AppState, intent: &ExportIntent) -> Result<String, String> {
+    if intent.scope == MeshExportScope::Definition {
+        let count = intent.body_ids.len();
+        let noun = if count == 1 {
+            "source body"
+        } else {
+            "source bodies"
+        };
+        let visibility = parse_engine_envelope(engine.engine_call("project_visibility", ""))?;
+        let hidden = visibility["hidden_body_ids"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_u64)
+            .filter(|id| intent.body_ids.contains(&BodyId(*id)))
+            .count();
+        let note = if hidden > 0 {
+            format!("Includes {hidden} hidden in Bodies.")
+        } else {
+            "Each source once, regardless of copy count.".to_owned()
+        };
+        return Ok(format!("{count} {noun} at original coordinates. {note}"));
+    }
+    let solution: limo_cad_sketch::AssemblySolutionDto =
+        serde_json::from_value(parse_engine_envelope(engine.engine_call(
+            "named_view_solution",
+            &json!({"name":intent.named_view}).to_string(),
+        ))?)
+        .map_err(|e| e.to_string())?;
+    if !solution.solved {
+        return Err("Resolve assembly errors before checking the STL order.".into());
+    }
+    let parts = solution
+        .instance_body_poses
+        .iter()
+        .filter(|p| p.visible && intent.body_ids.contains(&p.body_id));
+    let count = parts.clone().count();
+    if count == 0 {
+        return Ok(String::new());
+    }
+    let list = parts
+        .take(3)
+        .map(|p| format!("B{} · Copy {}", p.body_id.0, p.occurrence_id.0))
+        .collect::<Vec<_>>()
+        .join("   /   ");
+    let more = if count > 3 {
+        format!("   + {} more", count - 3)
+    } else {
+        String::new()
+    };
+    let noun = if count == 1 { "copy" } else { "copies" };
+    let note = if intent
+        .named_view
+        .as_deref()
+        .is_some_and(|name| !name.is_empty())
+    {
+        "Saved visibility applies."
+    } else if intent.occurrence_id.is_some() {
+        "Selection includes visible copies of this body."
+    } else {
+        "Hidden bodies stay out."
+    };
+    Ok(format!("{count} {noun}    {list}{more}\n{note}"))
 }
 
 pub(super) fn view_key(intent: &ExportIntent) -> String {
@@ -388,18 +517,28 @@ pub(super) fn import(
                 .file_name()
                 .ok_or("STEP file has no name")?
                 .to_string_lossy();
-            services.bridge.apply_native_mutation_at(
+            let digest = fingerprint(&bytes);
+            let mut result = services.bridge.apply_native_mutation_at(
                 &services.engine,
                 &receipt.owner,
                 receipt.revision,
                 "solid_import_step",
                 &json!({"file_name":file_name,"data_base64":STANDARD.encode(bytes)}),
                 || guard.validate(),
-            )
+            )?;
+            if let Some(fields) = result.value.as_object_mut() {
+                fields.insert("step_fingerprint".into(), json!(digest));
+            }
+            Ok(result)
         },
         move |world, services, result| {
-            let result = result?;
+            let mut result = result?;
+            let digest = result
+                .value
+                .as_object_mut()
+                .and_then(|v| v.remove("step_fingerprint"));
             let owner = result.context.clone();
+            let revision = result.engine_revision;
             let mut output = finish_mutation(
                 &services.engine,
                 &services.bridge,
@@ -429,7 +568,17 @@ pub(super) fn import(
                                 &owner.document_id,
                                 None,
                                 Some(view),
-                            )
+                            )?;
+                            if let Some(id) = imported {
+                                body_appearance::received::start(
+                                    world,
+                                    &owner,
+                                    revision,
+                                    id,
+                                    digest.as_ref().and_then(Value::as_str),
+                                );
+                            }
+                            Ok(())
                         });
                 if let Err(error) = selection {
                     output["presentation_error"] = json!(error);
@@ -503,42 +652,9 @@ fn step_request(
             }
         }
     }
-    let assembly: limo_cad_sketch::AssemblyDocumentDto = serde_json::from_value(
-        parse_engine_envelope(engine.engine_call("assembly_document", ""))?,
-    )
-    .map_err(|e| e.to_string())?;
-    let solution: limo_cad_sketch::AssemblySolutionDto = serde_json::from_value(
-        parse_engine_envelope(engine.engine_call("assembly_solution", ""))?,
-    )
-    .map_err(|e| e.to_string())?;
-    if !solution.solved {
-        return Err("Resolve assembly errors before exporting STEP".into());
-    }
-    let occurrences = solution
-        .instance_body_poses
-        .iter()
-        .filter(|p| {
-            p.visible
-                && intent.body_ids.contains(&p.body_id)
-                && intent
-                    .occurrence_id
-                    .is_none_or(|id| p.occurrence_id.0 == id)
-        })
-        .map(|p| StepOccurrencePlacementDto {
-            occurrence_id: p.occurrence_id.0,
-            component_id: p.component_id.0,
-            body_id: p.body_id,
-            name: assembly
-                .component_structure
-                .occurrences
-                .iter()
-                .find(|o| o.id == p.occurrence_id)
-                .map(|o| o.name.clone())
-                .unwrap_or_else(|| format!("Occurrence {}", p.occurrence_id.0)),
-            translation: p.translation,
-            rotation: p.rotation,
-        })
-        .collect();
+    let occurrences = step::verified(engine, intent)?.to_vec();
+    // Do not advertise threads belonging only to omitted solids.
+    thread_metadata.retain(|thread| occurrences.iter().any(|p| p.body_id == thread.body_id));
     Ok(StepExportRequest {
         body_ids: intent.body_ids.clone(),
         expected_model_json: Some(expected_model_json),
@@ -563,6 +679,7 @@ pub(super) fn export(
     }
     let written_receipt = receipt.clone();
     let written_generation = intent.bambu.generation;
+    let outgoing = intent.step.clone();
     let written_bambu = intent.bambu.enabled;
     let operation = written_bambu
         .then(|| export_operation::begin(world, &receipt, &intent))
@@ -612,6 +729,14 @@ pub(super) fn export(
         },
         move |world, services, result| {
             let mut value = result?.value;
+            if let Some(review) = outgoing {
+                if let Some(Value::String(digest)) = value
+                    .as_object_mut()
+                    .and_then(|v| v.remove("step_fingerprint"))
+                {
+                    body_appearance::received::sent(world, digest, review.samples());
+                }
+            }
             if written_bambu {
                 super::bambu::after_write(
                     world,
@@ -670,10 +795,11 @@ pub(super) fn step_write_snapshot(
             let finished = outcome?;
             check_path(path, intent.format)?;
             services.engine.validate_step_export(&finished)?;
+            step::verified(&services.engine,intent)?;
             if overwrite { limo_cad_project_file::write_binary_file_atomic(path, finished.bytes()) }
             else { limo_cad_project_file::write_binary_file_new(path, finished.bytes()) }.map_err(|e| e.to_string())?;
             Ok(NativeMutationResult { context: receipt.owner.clone(), engine_revision: revision,
-                value: json!({"exported":true,"path":path,"bytes":finished.bytes().len(),"export_mode":"portable_model","report":null,"requires_reslicing":false,"written_template":null}) })
+                value: json!({"exported":true,"path":path,"bytes":finished.bytes().len(),"step_fingerprint":fingerprint(finished.bytes()),"export_mode":"portable_model","report":null,"requires_reslicing":false,"written_template":null}) })
         })
     })
 }

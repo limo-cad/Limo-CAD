@@ -27,6 +27,7 @@ Provenance: [SOURCES](SOURCES.md). Browse note:
 
 | Topic | Status | Id / title |
 |-------|--------|------------|
+| CAD views and editable features | **seeded** | [From paper views to editable CAD](concepts/cad-from-views-to-features.md) |
 | GD&T intro, datums, FCF, Rule #1 teaching | **seeded** | `machine-design.concepts.gdt-intro` — [GD&T intro](concepts/gdt-intro.md) |
 | Fits & clearances (class-level) | **seeded** | `machine-design.concepts.fits-clearances` — [fits-clearances](concepts/fits-clearances.md) |
 | Tolerance stack-up (method) | **seeded (citation-only)** | `machine-design.concepts.tolerance-stackup-intro` — [tolerance-stackup-intro](concepts/tolerance-stackup-intro.md) |
@@ -49,6 +50,7 @@ Provenance: [SOURCES](SOURCES.md). Browse note:
 
 | Topic | Status | Id / title |
 |-------|--------|------------|
+| Motion, sensing and control | **seeded** | [Motion, sensing and control in a machine](concepts/mechatronics-motion-sensing.md) |
 | Mechanisms overview (hub) | **seeded** (hub navigation / roles distill) | `machine-design.concepts.mechanisms-overview` — [mechanisms-overview](concepts/mechanisms-overview.md) motion class → family → navigate children / CAD-vs-catalog |
 | Linkages / mobility | **seeded** | `machine-design.concepts.mechanisms-linkages-mobility` — [mechanisms-linkages-mobility](concepts/mechanisms-linkages-mobility.md) |
 | Cams (CAD-time) | **seeded** | `machine-design.concepts.mechanisms-cams` — [mechanisms-cams](concepts/mechanisms-cams.md) |

@@ -418,6 +418,16 @@ pub(super) fn synchronize(
             .map(|id| id.0)
             .unwrap_or(u64::MAX);
         key.extend([editing as u32, (editing >> 32) as u32]);
+        let trial = editor.interaction.trial.as_ref().filter(|t| {
+            !editor.interaction.dimension_actions
+                && !t.outline.is_empty()
+                && panel::dimension_field(world, editor.form_serial)
+                    .is_some_and(|f| panel::matches_trial(world, editor, f, t))
+        });
+        if let Some(t) = trial {
+            key.push(0x53495a45);
+            key.extend(t.draft.bytes().map(u32::from));
+        }
         if let Some(preview) = &editor.interaction.dimension_preview {
             key.extend([editor.form_serial as u32, (editor.form_serial >> 32) as u32]);
             for position in [preview.text_pos.x, preview.text_pos.y] {
@@ -653,21 +663,27 @@ pub(super) fn synchronize(
             }
         }
         state.widgets.finish(world);
-        native_viewport::apply_interface_sketch_lines(
-            world,
-            &owner.document_id,
-            if segments.is_empty() {
-                vec![]
-            } else {
-                vec![ViewportLineLayer {
-                    color: [1.; 4],
-                    color_role: ViewportColorRole::SketchDimension,
-                    width: 1.5,
-                    segments: segments.into(),
-                    ..default()
-                }]
-            },
-        )
+        let mut layers = if segments.is_empty() {
+            vec![]
+        } else {
+            vec![ViewportLineLayer {
+                color: [1.; 4],
+                color_role: ViewportColorRole::SketchDimension,
+                width: 1.5,
+                segments: segments.into(),
+                ..default()
+            }]
+        };
+        if let Some(trial) = trial {
+            layers.push(ViewportLineLayer {
+                color: [0.87, 0.28, 0.04, 1.],
+                width: 2.5,
+                pattern: native_viewport::ViewportLinePattern::Dotted,
+                segments: trial.outline.clone(),
+                ..default()
+            });
+        }
+        native_viewport::apply_interface_sketch_lines(world, &owner.document_id, layers)
     })();
     world.insert_resource(state);
     result

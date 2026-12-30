@@ -31,7 +31,11 @@ mod move_copy;
 pub(crate) mod panel;
 mod picking;
 mod preview;
+mod trial;
 pub(crate) use picking::{handle_canvas_pick, hover_references};
+pub(crate) use trial::{
+    edit_question, mm as trial_number, plane_pair, Contact, EditReading, Rebuild,
+};
 
 pub(crate) fn cancel_pointer(world: &mut World) {
     if let Some(mut state) = world.get_resource_mut::<NativeFeature>() {
@@ -60,6 +64,10 @@ pub(crate) enum FeatureControl {
     Pick(SolidField),
     Clear(SolidField),
     Scroll(i32),
+    UseHolePlan,
+    Trial,
+    TrialView(bool),
+    SwitchSide,
     Choose { field: SolidField, option: usize },
     Step { field: SolidField, delta: i32 },
     Apply,
@@ -113,6 +121,7 @@ pub(crate) struct FeaturePanel {
     pub title: String,
     pub kind: SolidFormKind,
     pub form_id: u64,
+    pub hole_location: Option<[String; 3]>,
     pub fields: Vec<SolidFieldView>,
     pub can_apply: bool,
     pub busy: bool,
@@ -254,6 +263,10 @@ struct Editor {
     choice_field: Option<SolidField>,
     stage: Option<std::sync::Arc<editing::Stage>>,
     original_view: Option<ViewportModel>,
+    trial: Option<trial::Trial>,
+    post_goal: Option<super::controller::measure::PostGoal>,
+    hole_goal: Option<super::controller::measure::HoleGoal>,
+    mass_limit: Option<super::controller::body_appearance::TrialLimit>,
     hovered_edge: Option<(BodyId, limo_cad_core::EdgeId)>,
     hovered_face: Option<(BodyId, limo_cad_core::FaceId)>,
     hovered_body: Option<BodyId>,
@@ -266,6 +279,18 @@ struct Editor {
     move_hover: Option<move_copy::Handle>,
     move_drag: Option<move_copy::Drag>,
     offset_drag: Option<manipulator::Drag>,
+}
+
+impl Editor {
+    fn planned_diameter(&self) -> Option<(f64, bool)> {
+        let goal = self.hole_goal?;
+        if self.form.hole_support()?.body_id != goal.body {
+            return None;
+        }
+        let diameter = goal.requested;
+        let current = self.form.plain_hole_diameter()?;
+        Some((diameter, current == format!("{diameter} mm")))
+    }
 }
 
 #[derive(Resource, Default)]
@@ -305,6 +330,39 @@ fn check_revision(editor: &Editor, receipt: &DocumentReceipt) -> Result<(), Stri
     Ok(())
 }
 
+/// Checking the coaching context must not reconstruct the feature panel every frame.
+pub(crate) fn editor_focus(
+    world: &World,
+    receipt: &DocumentReceipt,
+) -> Option<(SolidFormKind, u64, u64)> {
+    let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
+    (editor.snapshot.receipt == *receipt)
+        .then(|| (editor.form.kind(), editor.id, editor.form.edit_generation()))
+}
+
+pub(crate) fn editing_with_mass(world: &World, owner: &DocumentContext, revision: u64) -> bool {
+    world
+        .get_resource::<NativeFeature>()
+        .and_then(|s| s.editor.as_ref())
+        .is_some_and(|e| {
+            e.mass_limit.is_some()
+                && e.snapshot.receipt.owner == *owner
+                && e.snapshot.receipt.revision == revision
+        })
+}
+
+pub(crate) fn display_units(world: &World) -> Option<limo_cad_core::UnitSystem> {
+    Some(
+        world
+            .get_resource::<NativeFeature>()?
+            .editor
+            .as_ref()?
+            .snapshot
+            .document
+            .settings
+            .units,
+    )
+}
 pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
     let editor = world.get_resource::<NativeFeature>()?.editor.as_ref()?;
     let model = editor.snapshot.model(editor.form.parameter_sketch());
@@ -315,6 +373,7 @@ pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
                 .iter()
                 .any(|field| field.visible && field.error.as_ref() == Some(message))
     });
+    let comparing = editor.comparing();
     Some(FeaturePanel {
         title: format!(
             "{}{}{}",
@@ -335,17 +394,24 @@ pub(crate) fn panel(world: &World) -> Option<FeaturePanel> {
         ),
         kind: editor.form.kind(),
         form_id: editor.id,
-        fields,
-        can_apply: editor.form.can_apply(&model),
+        hole_location: editor.form.hole_location(&model),
+        fields: if comparing { Vec::new() } else { fields },
+        can_apply: !editor.rejected_cut()
+            && editor.trial_views() != Some(trial::View::Original)
+            && editor.form.can_apply(&model),
         busy: editor.form.is_busy(),
         error: editor
             .interaction_error
             .clone()
             .or_else(|| editor.form.engine_error().map(str::to_owned)),
-        preview_notice,
-        notes: editor.form.feature_notes(),
-        pick_target: editor.pick_target,
-        choice_field: editor.choice_field,
+        preview_notice: preview_notice.filter(|_| !comparing),
+        notes: if comparing {
+            Vec::new()
+        } else {
+            editor.form.feature_notes()
+        },
+        pick_target: editor.pick_target.filter(|_| !comparing),
+        choice_field: editor.choice_field.filter(|_| !comparing),
         presentation: editor.form.presentation(&model),
     })
 }
@@ -850,6 +916,9 @@ pub(crate) fn accept_pick(
             .filter(|editor| editor.id == form_id)
             .ok_or("The feature form changed")?;
         check_revision(editor, &receipt)?;
+        if editor.comparing() {
+            return Err("Hide trial before picking a reference".into());
+        }
         if let FeaturePick::PlacedHoleSupport { placement, .. } = &pick {
             placement.validate(world, &editor.snapshot)?;
         } else if editor.pick_target == Some(SolidField::HolePositions) {
@@ -1151,6 +1220,10 @@ fn reduce_owned(
                 choice_field: None,
                 stage: None,
                 original_view: None,
+                trial: None,
+                post_goal: None,
+                hole_goal: None,
+                mass_limit: None,
                 hovered_edge: None,
                 hovered_face: None,
                 hovered_body: None,
@@ -1333,7 +1406,16 @@ fn reduce_owned(
     let FeatureCommand::Control { form_id, action } = command else {
         unreachable!()
     };
-    if matches!(action, FeatureControl::Apply) {
+    // Inspecting the saved start must not replay a cut, mark the tab
+    // dirty or consume an Undo step. A new hole still needs its first Apply.
+    let untouched_hole = matches!(action, FeatureControl::Apply)
+        && state.editor.as_ref().is_some_and(|editor| {
+            editor.id == *form_id
+                && editor.form.kind() == SolidFormKind::Hole
+                && editor.form.is_feature_edit()
+                && editor.form.edit_generation() == 0
+        });
+    if matches!(action, FeatureControl::Apply) && !untouched_hole {
         return apply::begin(
             engine,
             bridge,
@@ -1355,7 +1437,13 @@ fn reduce_owned(
     let mut close = false;
     let result = with_receipt(bridge, engine, owner, |receipt| {
         validate_control()?;
-        if matches!(action, FeatureControl::Cancel) {
+        if untouched_hole {
+            check_revision(editor, &receipt)?;
+            if let Some(placement) = editor.hole_placement {
+                placement.validate(world, &editor.snapshot)?;
+            }
+        }
+        if untouched_hole || matches!(action, FeatureControl::Cancel) {
             let owns_preview =
                 native_viewport::interface_preview_revision(world) == editor.preview_revision;
             let can_restore = receipt == editor.snapshot.receipt && owns_preview;
@@ -1387,10 +1475,21 @@ fn reduce_owned(
             };
             close = true;
             return Ok(
-                json!({"form_id":form_id,"cancelled":true,"preview_restored":can_restore && restoration.is_ok(),"preview_error":restoration.err()}),
+                json!({"form_id":form_id,"cancelled":!untouched_hole,"unchanged":untouched_hole,"preview_restored":can_restore && restoration.is_ok(),"preview_error":restoration.err()}),
             );
         }
         check_revision(editor, &receipt)?;
+        if editor.comparing()
+            && !matches!(
+                action,
+                FeatureControl::Trial
+                    | FeatureControl::TrialView(_)
+                    | FeatureControl::Scroll(_)
+                    | FeatureControl::SwitchSide
+            )
+        {
+            return Err("Hide trial before changing a field".into());
+        }
         let move_had_hover = editor.move_hover.take().is_some();
         editor.move_drag = None;
         let had_hover = move_had_hover
@@ -1407,6 +1506,30 @@ fn reduce_owned(
         }
         let model = editor.snapshot.model(editor.form.parameter_sketch());
         match action {
+            FeatureControl::UseHolePlan => {
+                if !super::is_activation(input) {
+                    return Err("Choose the diameter from Measure".into());
+                }
+                let (diameter, _) = editor
+                    .planned_diameter()
+                    .ok_or("Check one plain hole in Measure first")?;
+                // A Measure proposal is in millimetres even in an inch document.
+                editor.form.set_value(
+                    SolidField::HoleDiameter,
+                    &format!("{diameter} mm"),
+                    &model,
+                )?;
+                editor.choice_field = None;
+            }
+            FeatureControl::Trial => return trial::begin(world, editor),
+            FeatureControl::TrialView(changed) => return trial::view(world, editor, *changed),
+            FeatureControl::SwitchSide => {
+                if !super::is_activation(input) {
+                    return Err("Activate the panel placement button".into());
+                }
+                panel::switch_side(world)?;
+                return Ok(json!({"form_id":form_id,"moved":true}));
+            }
             FeatureControl::Scroll(delta) => {
                 if !super::is_activation(input) {
                     return Err("Activate a panel scroll control".into());

@@ -984,6 +984,11 @@ pub fn caption(locale: &str, key: &str) -> String {
     }
 }
 pub fn page(locale: &str, id: Id) -> Page {
+    let locale = if LOCALES.contains(&locale) {
+        locale
+    } else {
+        "en"
+    };
     let key = format!("{}.instructions", id.key());
     let values = catalog()[locale][&key]
         .as_array()
@@ -994,6 +999,23 @@ pub fn page(locale: &str, id: Id) -> Page {
         .map(|(index, value)| format!("{}. {}", index + 1, value.as_str().unwrap()))
         .collect::<Vec<_>>()
         .join("\n\n");
+    // English field notes live with the authored knowledge page. The numbered
+    // procedure stays localized and is checked against that same page in tests.
+    let body = if locale != "en" {
+        body
+    } else {
+        let path = format!("{}.md", id.help().replace('.', "/"));
+        let notes = crate::knowledge_files()
+            .iter()
+            .find(|file| file.path == path)
+            .and_then(|file| file.text.split_once("\nTry this if"));
+        match notes {
+            Some((_, notes)) => {
+                format!("{body}\n\nTry this if{}", notes.trim_end()).replace("\r\n", "\n")
+            }
+            None => body,
+        }
+    };
     Page {
         id: id.help().into(),
         title: id.title(locale).into(),
@@ -1187,6 +1209,23 @@ mod tests {
                 .unwrap();
             let embedded = crate::parse_markdown(file.path, file.text).unwrap();
             let authored = page("en", id);
+            let (_, recovery) = authored
+                .body
+                .split_once("\nTry this if you get stuck\n")
+                .expect("Each model guide needs a recovery step");
+            let (hint, follow_up) = recovery
+                .split_once("\nTry a change\n")
+                .expect("Missing transfer task");
+            let (question, explanation) = follow_up
+                .split_once("\nCompare your reasoning\n")
+                .expect("Missing worked explanation");
+            assert!(
+                !hint.trim().is_empty()
+                    && question.trim().ends_with('?')
+                    && !explanation.trim().is_empty(),
+                "Incomplete guide {}",
+                id.key()
+            );
             assert_eq!(
                 embedded.body, authored.body,
                 "English knowledge must be generated from the lesson catalog"

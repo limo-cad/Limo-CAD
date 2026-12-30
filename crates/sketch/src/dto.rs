@@ -29,6 +29,15 @@ pub struct ViewPartOffsetDto {
     pub translation: [f64; 3],
 }
 
+/// An explicit order for one body. A newly placed copy must not
+/// silently change a saved order for a particular occurrence.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ViewCopySelectionDto {
+    pub body_id: u64,
+    pub occurrence_ids: Vec<u64>,
+}
+
 /// Saved camera, visible bodies, and optional display offsets.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -39,6 +48,9 @@ pub struct NamedViewConfigurationDto {
     pub name: String,
     pub camera: ViewCameraDto,
     pub visible_body_ids: Vec<u64>,
+    /// Bodies without an entry request all assembly-visible instances.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub copy_selections: Vec<ViewCopySelectionDto>,
     /// Empty means the assembled pose.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub part_offsets: Vec<ViewPartOffsetDto>,
@@ -48,6 +60,16 @@ pub struct NamedViewConfigurationDto {
     pub print_layout: bool,
     #[serde(default)]
     pub print_bed: limo_cad_core::PrintBedDto,
+}
+
+impl NamedViewConfigurationDto {
+    /// The body and its parent assembly must still be visible.
+    pub fn includes_copy(&self, body: u64, occurrence: u64) -> bool {
+        self.copy_selections
+            .iter()
+            .find(|order| order.body_id == body)
+            .is_none_or(|order| order.occurrence_ids.contains(&occurrence))
+    }
 }
 
 /// Saved views. `active` is this session only and is not stored in the project.
@@ -178,6 +200,20 @@ pub(crate) fn validate_named_views(views: &[NamedViewConfigurationDto]) -> Resul
             }
             if !visible.insert(*id) {
                 return Err(format!("named view '{name}' has a duplicate visible body"));
+            }
+        }
+        let mut filtered = std::collections::BTreeSet::new();
+        for selection in &view.copy_selections {
+            let ids = &selection.occurrence_ids;
+            if selection.body_id == 0
+                || !filtered.insert(selection.body_id)
+                || ids.is_empty()
+                || ids.contains(&0)
+                || ids.iter().collect::<std::collections::BTreeSet<_>>().len() != ids.len()
+            {
+                return Err(format!(
+                    "named view '{name}' has an invalid or duplicate copy selection"
+                ));
             }
         }
         let mut offsets = std::collections::BTreeSet::new();

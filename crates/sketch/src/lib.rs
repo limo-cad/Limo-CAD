@@ -84,8 +84,8 @@ pub use dto::{
     ReferenceMidpointDto, ScaleRequest, SegmentRequest, SetDimensionModeRequest,
     SetDimensionStyleRequest, SetGridSnapRequest, SetGridStepRequest, SketchDto, SlotMode,
     SlotRequest, SnapTarget, SplineRequest, ToggleFixBatchRequest, ToolResult, TrackingAxis,
-    TrackingGuideDto, TrimPreviewDto, TrimRequest, UndoResult, ViewCameraDto, ViewPartOffsetDto,
-    ViewportSnapContext,
+    TrackingGuideDto, TrimPreviewDto, TrimRequest, UndoResult, ViewCameraDto, ViewCopySelectionDto,
+    ViewPartOffsetDto, ViewportSnapContext,
 };
 pub use dto::{DimensionPreviewRequest, DimensionTargetRequest};
 pub use edge_selection::{
@@ -120,8 +120,9 @@ pub use limo_cad_assembly::{
     OccurrencePoseDto, RemoveOccurrenceRequestDto, SampleMotionStudyRequestDto,
     SetJointCoordinatesRequestDto, SetJointEnabledRequestDto, SetJointMotionRequestDto,
     SetOccurrenceGroundedRequestDto, SetOccurrencePoseRequestDto, SweptCollisionEventDto,
-    SweptCollisionReportDto, SweptCollisionRequestDto, UpdateComponentRequestDto,
-    UpdateJointRequestDto, UpdateOccurrenceRequestDto, ViewOccurrenceOffsetDto,
+    SweptCollisionReportDto, SweptCollisionRequestDto, SweptEvent, SweptPairSampleDto,
+    SweptRunsDto, UpdateComponentRequestDto, UpdateJointRequestDto, UpdateOccurrenceRequestDto,
+    ViewOccurrenceOffsetDto,
 };
 pub use limo_cad_cam::{
     BoxAnchor, CamArcPlane, CamCommandDto, CamDocumentDto, CamGcodeDialectDto,
@@ -138,7 +139,10 @@ pub use limo_cad_cam::{
     Siemens828dToolChangePositioning, SpindleDirection, StockBoxDto, WcsOriginSpecDto,
     WorkCoordinateSystemDto, WorkOffset,
 };
-pub use manager::{construction_plane_basis, RetainedSketchSessions, SketchManager};
+pub use manager::{
+    construction_plane_basis, DimensionEditPreview, HistoryLinks, HistorySetting,
+    RetainedSketchSessions, SketchManager,
+};
 pub use params::{ParamId, ParamKind, ParamTable, Parameter};
 pub use plane::{FaceId, OriginPlane, PlaneBasis, PlaneError, PlaneRef};
 pub use session::{SessionError, SketchSession};

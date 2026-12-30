@@ -221,6 +221,7 @@ pub(crate) enum SolidField {
     ToPoint,
     PivotPoint,
     HoleSupport,
+    HoleStart,
     HolePositions,
     HolePositionSelection,
     HolePositionU(u64),
@@ -528,6 +529,10 @@ impl SolidForm {
     pub(crate) fn model_revision(&self) -> u64 {
         self.stamp.model_revision
     }
+    pub(crate) fn edit_generation(&self) -> u64 {
+        self.stamp.edit
+    }
+
     pub(crate) fn advance_profile_feature_visibility(
         &mut self,
         owner: &DocumentContext,
@@ -938,9 +943,16 @@ impl SolidForm {
             && self.matches(&ticket.stamp)
     }
 
-    pub(crate) fn prepare_apply(&mut self, model: &FormModel<'_>) -> Result<ApplyTicket, String> {
+    pub(crate) fn trial_payload(
+        &self,
+        model: &FormModel<'_>,
+    ) -> Result<(&'static str, Value), String> {
         self.editing(model)?;
-        let (operation, arguments) = self.payload(model).map_err(first_error)?;
+        self.payload(model).map_err(first_error)
+    }
+
+    pub(crate) fn prepare_apply(&mut self, model: &FormModel<'_>) -> Result<ApplyTicket, String> {
+        let (operation, arguments) = self.trial_payload(model)?;
         self.changed();
         self.phase = Phase::Applying;
         Ok(ApplyTicket {
@@ -1352,7 +1364,7 @@ fn validate_source(source: &ProfileSource, model: &FormModel<'_>) -> Result<(), 
                         && profile.area.abs() > 1e-9
                 }) {
                     return Err(format!(
-                        "Profile {index} is not an available material region"
+                        "Profile {index} unavailable. Clear and pick the closed region again."
                     ));
                 }
             }

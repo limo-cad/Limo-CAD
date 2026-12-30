@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5h · Find the rim again</title>
+<desc>A rectangular block grows from 12 to 14 millimeters. Slide a paper line across two end views. Decide which complete edges a search at 12 will find before rounding. Then try a search at zero.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#142F45">
+<rect x="34" y="25" width="49" height="25" rx="3" fill="#142F45"/>
+<text x="44" y="43" font-size="15" font-weight="700" fill="white">B5h</text>
+<g font-weight="700" font-size="12" fill="#00685C">
+<text x="95" y="43">ANNIE’S WORKSHOP   /   DESIGN HISTORY</text>
+<text x="578" y="43" text-anchor="end">EDGE SEARCH   ·   mm</text>
+</g>
+<text x="34" y="87" font-size="33" font-weight="700">Find the rim again</text>
+<g font-size="16">
+<text x="35" y="116" textLength="342">Round only the four top edges.</text>
+<text x="35" y="139" textLength="342">Trace those edges with your finger.</text>
+<text x="35" y="162" textLength="342">Leave all four bottom edges sharp.</text>
+</g>
+<g stroke="#193A53" stroke-width="1.8" stroke-linejoin="round">
+<path d="M404 114L505 140V171L404 145Z" fill="#E0EAEF"/>
+<path d="M505 140L567 107V138L505 171Z" fill="#B4CFD9"/>
+<path d="M404 114L466 81L567 107L505 140Z" fill="#D8F2ED" stroke="#007769" stroke-width="3.5"/>
+</g>
+<path d="M35 189H577" stroke="#9EB4BF"/>
+<text x="34" y="218" font-size="19" font-weight="700">Where does the line go?</text>
+<g font-size="15">
+<text x="35" y="242" textLength="534">End views. Lay the top of the card at 12 on each block.</text>
+<text x="35" y="263" textLength="534">Count whole edges at that height. Remember the ones behind.</text>
+</g>
+<g font-weight="700" font-size="15">
+<text x="35" y="298">First block · 12 mm</text>
+<text x="316" y="298">Taller block · 14 mm</text>
+</g>
+<g fill="#EAF2F5" stroke="#193A53" stroke-width="1.8">
+<rect x="89" y="334" width="180" height="72"/>
+<rect x="370" y="322" width="180" height="84"/>
+</g>
+<g stroke="#193A53" stroke-width="1.3" fill="none">
+<path d="M73 314V406H285 M68 334H82 M68 406H82 M354 305V406H566 M349 322H363 M349 334H363 M349 406H363"/>
+<path d="M34 341V317M30 322L34 316L38 322 M315 341V317M311 322L315 316L319 322"/>
+</g>
+<g font-size="13" font-weight="700">
+<text x="30" y="357">Z</text><text x="311" y="357">Z</text>
+<text x="50" y="338">12</text><text x="56" y="410">0</text>
+<text x="331" y="323">14</text><text x="331" y="339">12</text><text x="337" y="410">0</text>
+</g>
+<g font-size="14">
+<text x="91" y="431">30 mm across</text><text x="372" y="431">30 mm across</text>
+<text x="35" y="467">Edges at 12</text><text x="316" y="467">Edges at 12</text>
+<text x="35" y="503">New search Z</text><text x="316" y="503">My reason</text>
+</g>
+<path d="M148 469H285 M429 469H566 M178 505H285 M411 505H566" stroke="#526D7B"/>
+<rect x="34" y="531" width="544" height="107" rx="5" fill="#EDF7F4"/>
+<text x="48" y="557" font-size="17" font-weight="700" fill="#00685C">Try to fool the check</text>
+<g font-size="15">
+<text x="48" y="580" textLength="508">Move to zero. How many edges now? Are they the right ones?</text>
+<text x="48" y="602" textLength="508">One person counts. The other points to the edges that must stay sharp.</text>
+<text x="48" y="624" textLength="508">What else would you check before giving the block to someone?</text>
+</g>
+<path d="M35 663H577" stroke="#708795" stroke-dasharray="3 4"/>
+<text x="36" y="690" font-size="14" font-weight="700">The moving line</text>
+<text x="36" y="712" font-size="13" textLength="247">An adult can cut around the card.</text>
+<text x="36" y="731" font-size="13" textLength="247">Or use the edge of another page.</text>
+<rect x="311" y="687" width="266" height="56" fill="white" stroke="#142F45" stroke-width="1.4"/>
+<path d="M312 691H576" stroke="#A44510" stroke-width="6" stroke-dasharray="9 3"/>
+<text x="444" y="722" font-weight="700" font-size="14" text-anchor="middle">SEARCH HEIGHT</text>
+<text x="35" y="768" fill="#43616F" font-size="11.5">LIMO CAD   /   Scripts    ·    Sketch, extrude, ease the edges    ·    End views enlarged equally</text>
+</g>
+</svg>

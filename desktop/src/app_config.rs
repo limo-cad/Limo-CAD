@@ -42,6 +42,37 @@ fn resolve(
         .ok_or_else(|| "Could not resolve the per-user config directory".into())
 }
 
+fn ordinary_directory(metadata: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+        if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return false;
+        }
+    }
+    metadata.is_dir() && !metadata.file_type().is_symlink()
+}
+
+// An older CAM host can recreate an empty posts folder after migration.
+// Accept only that exact layout or an empty root. Never follow a link,
+// ignore an enumeration error or remove anything from the old profile.
+fn empty_legacy_profile(previous: &Path) -> std::io::Result<bool> {
+    let mut entries = match fs::read_dir(previous) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(true),
+        Err(error) => return Err(error),
+    };
+    let Some(entry) = entries.next().transpose()? else {
+        return Ok(true);
+    };
+    if entry.file_name() != "cam-posts" || entries.next().is_some() {
+        return Ok(false);
+    }
+    let posts = entry.path();
+    Ok(ordinary_directory(&fs::symlink_metadata(&posts)?) && fs::read_dir(posts)?.next().is_none())
+}
+
 /// Move the whole old profile atomically, including private libraries and
 /// recovery data. Explicit overrides never migrate another user's profile.
 /// Two populated profiles require reconciliation; neither may be overwritten.
@@ -57,11 +88,16 @@ fn migrate_profile(root: &Path) -> Result<(), String> {
             ))
         }
     };
-    if !metadata.is_dir() || metadata.file_type().is_symlink() {
+    if !ordinary_directory(&metadata) {
         return Err("The previous CAD profile must be a real directory".into());
     }
     match fs::symlink_metadata(&current) {
-        Ok(_) if !previous.exists() && current.is_dir() => return Ok(()),
+        Ok(active)
+            if ordinary_directory(&active)
+                && matches!(empty_legacy_profile(&previous), Ok(true)) =>
+        {
+            return Ok(())
+        }
         Ok(_) => {
             return Err(format!(
                 "Both CAD profiles exist; reconcile {} and {} before starting Limo CAD",
@@ -123,6 +159,31 @@ mod tests {
             assert!(error.contains("LIMO_CAD_CONFIG_DIR"));
         }
         assert!(resolve("app.identifier", None, None).is_err());
+    }
+
+    #[test]
+    fn an_empty_legacy_cam_folder_cannot_lock_the_existing_workbench() {
+        let root = std::env::temp_dir().join(format!("limo-cad-cam-test-{}", uuid::Uuid::new_v4()));
+        let previous = root.join(PREVIOUS_IDENTIFIER);
+        let posts = previous.join("cam-posts");
+        let current = root.join(IDENTIFIER);
+        fs::create_dir_all(&current).unwrap();
+        let settings = current.join("preferences.json");
+        fs::write(&settings, "keep me").unwrap();
+        fs::create_dir(&previous).unwrap();
+        migrate_profile(&root).unwrap();
+        fs::create_dir(&posts).unwrap();
+        migrate_profile(&root).unwrap();
+        assert!(posts.is_dir());
+        let private_post = posts.join("shop.cps");
+        fs::write(&private_post, "local").unwrap();
+        assert!(migrate_profile(&root).is_err());
+        assert_eq!(fs::read_to_string(&private_post).unwrap(), "local");
+        fs::remove_file(private_post).unwrap();
+        fs::create_dir(previous.join("other")).unwrap();
+        assert!(migrate_profile(&root).is_err());
+        assert_eq!(fs::read_to_string(settings).unwrap(), "keep me");
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

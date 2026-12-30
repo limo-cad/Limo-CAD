@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B2b · One strip, two orders</title>
+<desc>Each strip is half the edging of Sample 4, fifty drawing units long. Stand the front upright, then set the fold at zero on the gauge. The tip should reach the book at 22 but stop short of the door at 26. One drawing unit stands for one millimeter in CAD.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#182F3D">
+  <rect x="36" y="29" width="44" height="27" fill="#182F3D"/>
+  <text x="44" y="48" font-family="Consolas, sans-serif" font-size="15" font-weight="700" fill="white">B2b</text>
+  <text x="94" y="47" fill="#047464" font-size="12" font-weight="700">ANNIE   /   DESIGNING PARTS</text>
+  <text x="576" y="47" text-anchor="end" font-size="12" font-weight="700">LIMO CAD</text>
+  <text x="36" y="97" font-family="Corbel, sans-serif" font-size="32" font-weight="700">One strip, two orders</text>
+  <g fill="none" stroke="#182F3D" stroke-width="1.6">
+    <rect x="471" y="69" width="83" height="58"/>
+    <path d="M471 69V127H554" stroke="#047464" stroke-width="5"/>
+    <path d="M477 112V121H486"/>
+  </g>
+  <g font-size="14">
+    <text x="36" y="123" textLength="416">A 50 mm strip covers the front and one side.</text>
+    <text x="36" y="142" textLength="416">Widen the front. What happens to the side?</text>
+  </g>
+  <path d="M36 160H576" stroke="#A3B9BA"/>
+  <g font-size="13" fill="#047464" font-weight="700">
+    <text x="36" y="185">01   /   POINT FIRST</text>
+    <text x="576" y="185" text-anchor="end">1 tick space = 1 mm in CAD</text>
+  </g>
+  <g font-size="14">
+    <text x="36" y="207" textLength="535">The book is 22 mm deep. Its back touches the wall. The door is at 26 mm.</text>
+    <text x="36" y="226" textLength="535">Where can the shelf end so the whole book rests on it and the door has a gap?</text>
+  </g>
+  <!-- One CAD mm uses 8 points on both the gauge and the strips. -->
+  <g transform="translate(83 281)">
+    <g font-weight="700" font-size="12" text-anchor="middle">
+      <text x="0" y="-12">BACK</text>
+      <text x="155" y="-12" fill="#047464">BOOK</text>
+      <text x="228" y="-12" fill="#A43B11">DOOR</text>
+    </g>
+    <path d="M0 0H176V42H0Z" fill="#DCEFE8"/>
+    <path d="M0 -6V46" stroke="#182F3D" stroke-width="4"/>
+    <path d="M176 -7V45" stroke="#047464" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M208 -7V45" stroke="#A43B11" stroke-width="2.5"/>
+    <path d="M0 42H248 M8 42v5 M16 42v5 M24 42v5 M32 42v5 M40 42v9 M48 42v5 M56 42v5 M64 42v5 M72 42v5 M80 42v9 M88 42v5 M96 42v5 M104 42v5 M112 42v5 M120 42v9 M128 42v5 M136 42v5 M144 42v5 M152 42v5 M160 42v9 M168 42v5 M176 42v5 M184 42v5 M192 42v5 M200 42v9 M208 42v5 M216 42v5 M224 42v5 M232 42v5 M240 42v9 M248 42v5" fill="none" stroke="#182F3D"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="0" y="65">0</text><text x="40" y="65">5</text>
+      <text x="80" y="65">10</text><text x="120" y="65">15</text>
+      <text x="176" y="65" fill="#047464" font-weight="700">22</text>
+      <text x="208" y="65" fill="#A43B11" font-weight="700">26</text>
+      <text x="240" y="65">30</text>
+    </g>
+  </g>
+  <g font-size="13">
+    <text x="365" y="270" font-weight="700">Try the side here</text>
+    <text x="365" y="291">Put the fold at the back.</text>
+    <text x="365" y="309">Point the tip to the right.</text>
+    <text x="365" y="327">Where does it land?</text>
+    <text x="365" y="345">Does touching count?</text>
+  </g>
+  <path d="M36 368H576" stroke="#A3B9BA"/>
+  <text x="36" y="393" font-size="13" fill="#047464" font-weight="700">02   /   TEST BOTH ORDERS</text>
+  <g font-size="14">
+    <text x="36" y="415" textLength="536">An adult cuts around each strip. Bend at the dashed line. Stand the front up.</text>
+    <text x="36" y="434" textLength="536">Lay just the side on the gauge. Mark where each tip stops.</text>
+  </g>
+  <g transform="translate(106 462)">
+    <rect width="400" height="32" fill="#F3F7FA"/>
+    <rect width="216" height="32" fill="#DCEFE8"/>
+    <path d="M216 0V32" stroke="#047464" stroke-width="1.7" stroke-dasharray="4 2"/>
+    <rect width="400" height="32" fill="none" stroke="#182F3D"/>
+    <g font-size="12" font-weight="700">
+      <text x="10" y="21">FRONT   /   27 mm</text>
+      <text x="228" y="21">SIDE</text>
+      <text x="359" y="21">TIP</text>
+    </g>
+    <path d="M383 16H398M392 11L398 16L392 21" stroke="#182F3D" stroke-width="1.5" fill="none"/>
+  </g>
+  <g transform="translate(106 527)">
+    <rect width="400" height="32" fill="#F3F7FA"/>
+    <rect width="232" height="32" fill="#DCEFE8"/>
+    <path d="M232 0V32" stroke="#047464" stroke-width="1.7" stroke-dasharray="4 2"/>
+    <rect width="400" height="32" fill="none" stroke="#182F3D"/>
+    <g font-size="12" font-weight="700">
+      <text x="10" y="21">FRONT   /   29 mm</text>
+      <text x="244" y="21">SIDE</text>
+      <text x="359" y="21">TIP</text>
+    </g>
+    <path d="M383 16H398M392 11L398 16L392 21" stroke="#182F3D" stroke-width="1.5" fill="none"/>
+  </g>
+  <path d="M36 584H576" stroke="#A3B9BA"/>
+  <text x="36" y="609" font-size="13" fill="#047464" font-weight="700">03   /   DOES THE MODEL AGREE?</text>
+  <g font-size="14">
+    <text x="36" y="632" textLength="536">Open a copy of Sample 4. Edit just the front in Box stock. Measure the side.</text>
+    <text x="36" y="665">Front 27</text>
+    <text x="124" y="665">My guess</text>
+    <text x="268" y="665">In CAD</text>
+    <text x="394" y="665">I would</text>
+    <path d="M195 666H248 M322 666H373 M457 666H576" stroke="#395665"/>
+    <text x="36" y="697">Front 29</text>
+    <text x="124" y="697">My guess</text>
+    <text x="268" y="697">In CAD</text>
+    <text x="394" y="697">I would</text>
+    <path d="M195 698H248 M322 698H373 M457 698H576" stroke="#395665"/>
+    <text x="36" y="732" font-weight="700" textLength="536">Try 28 mm across. What if the book is a little deeper?</text>
+  </g>
+  <text x="36" y="759" font-size="11" fill="#395665">Keep both strips and the gauge on the same page scale. The drawing is enlarged.</text>
+</g>
+</svg>

@@ -96,11 +96,7 @@ pub(super) fn radial_drag_geometry(
     offset: f64,
 ) -> Option<super::RadialDrag> {
     let c = (Resolver { view, projection }).circle(feature)?;
-    let angle = angle.to_radians();
-    let shoulder = add(
-        c.center,
-        scale([angle.cos(), angle.sin()], c.radius + offset),
-    );
+    let shoulder = radial_leader(c.center, c.radius, angle, offset).shoulder;
     shoulder
         .iter()
         .chain(&c.center)
@@ -108,6 +104,7 @@ pub(super) fn radial_drag_geometry(
         .then_some(super::RadialDrag {
             center: c.center,
             paper_radius: c.radius,
+            model_radius: c.model_radius,
             shoulder,
         })
 }
@@ -136,6 +133,7 @@ pub(super) struct Art {
     pub labels: Vec<Label>,
     pub fills: Vec<Fill>,
     pub marks: Vec<super::AnnotationMark>,
+    pub unresolved: Vec<u64>,
 }
 #[derive(Default)]
 pub(super) struct CheckedArt {
@@ -272,6 +270,7 @@ impl CheckedArt {
         }
         let mut mark = super::AnnotationMark {
             id: annotation.id(),
+            label_index,
             part: 0,
             center: [0.; 2],
             size: [0.; 2],
@@ -414,6 +413,7 @@ impl CheckedArt {
             };
             let mut mark = mark.clone();
             mark.part = part;
+            mark.label_index = index;
             mark.center = [label.x as f64, label.y as f64];
             mark.size = [label.width_mm as f64, label.height_mm as f64];
             mark.angle = label.angle;
@@ -679,6 +679,7 @@ fn render_checked(
             });
             if result.is_none() {
                 resolved = false;
+                art.art.unresolved.push(annotation.id());
                 art.budget.check()?;
                 art.rollback(mark);
                 let position = sheet
@@ -911,23 +912,20 @@ fn render_view(
             ..
         } => {
             let c = r.circle(feature)?;
-            let angle = leader_angle_deg.to_radians();
-            let dir = [angle.cos(), angle.sin()];
-            let feature = add(c.center, scale(dir, c.radius));
-            let shoulder = add(c.center, scale(dir, c.radius + offset));
+            let leader = radial_leader(c.center, c.radius, *leader_angle_deg, *offset);
             art.polyline(
-                &[c.center, feature, shoulder],
+                &[c.center, leader.edge, leader.shoulder],
                 &style.dimension,
                 Ink::Drawing,
             );
-            art.arrow(feature, c.center, style.arrow_size_mm, Ink::Drawing);
+            art.arrow(leader.edge, c.center, style.arrow_size_mm, Ink::Drawing);
             let (value, symbol) = if *mode == DrawingRadialDimensionMode::Diameter {
                 (c.model_radius * 2., "⌀")
             } else {
                 (c.model_radius, "R")
             };
             art.label(
-                add(shoulder, [if dir[0] >= 0. { 2. } else { -2. }, -1.]),
+                leader.baseline,
                 text::dimension(
                     value,
                     *precision,
@@ -937,7 +935,7 @@ fn render_view(
                     presentation,
                 ),
                 style.text_height_mm,
-                if dir[0] >= 0. { 1. } else { -1. },
+                leader.align,
                 true,
                 Ink::Drawing,
             );

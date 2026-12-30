@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612pt" height="792pt" viewBox="0 0 612 792" role="img">
+<title>B5g · What stops the pin?</title>
+<desc>Enlarged sections with the opening facing up. Guide B has a floor 8.0001 millimeters down. Guide C is open at eight. Guide A is open at seven and a quarter. Compare two movable paper pins on the same scale.</desc>
+<rect width="612" height="792" fill="white"/>
+<g font-family="Calibri, sans-serif" fill="#152e3e">
+<rect x="35" y="26" width="46" height="26" fill="#152e3e"/>
+<text x="44" y="44" font-size="15" font-weight="700" fill="white">B5g</text>
+<g font-size="12" font-weight="700" fill="#046a60">
+<text x="94" y="44">ANNIE’S WORKSHOP    /    FIT AND MOTION</text>
+<text x="577" y="44" text-anchor="end">SECTION VIEWS    ·    mm</text>
+</g>
+<text x="35" y="84" font-size="30" font-weight="700">What stops the pin?</text>
+<g font-size="15">
+<text x="35" y="109">Keep one end in reach. No tip may poke through.</text>
+<text x="35" y="130">Point first. Slide each pin down. Ignore rubbing.</text>
+</g>
+<g font-weight="700" font-size="14">
+<text x="36" y="166">01    Guide B</text><text x="322" y="166">02    Guide C</text>
+<text x="36" y="378">03    Guide A</text>
+</g>
+<g stroke="#245065" fill="#dbebf0" stroke-width="1.3">
+<path d="M36 190H78V294H185.9V190H227.9V326.5H36Z"/>
+<path d="M322 190H364V294H322ZM471.9 190H513.9V294H471.9Z"/>
+<path d="M36 402H78V496.25H36ZM185.9 402H227.9V496.25H185.9Z"/>
+</g>
+<g stroke="#53798b" stroke-width="1" stroke-dasharray="4 4" fill="none">
+<path d="M78 190H185.9M364 190H471.9M364 294H471.9M78 402H185.9M78 496.25H185.9"/>
+</g>
+<g stroke="#046a60" stroke-width="1.3" fill="none">
+<path d="M245 190V294M240 190H250M240 294H250M531 190V294M526 190H536M526 294H536M245 402V496.25M240 402H250M240 496.25H250"/>
+<path d="M132 203V247M125 240L132 247L139 240M418 203V247M411 240L418 247L425 240M132 415V459M125 452L132 459L139 452"/>
+</g>
+<g font-size="15" font-weight="700" fill="#046a60">
+<text x="252" y="247" font-size="12">8.0001</text><text x="542" y="247">8</text><text x="256" y="455">7.25</text>
+</g>
+<g font-size="13" text-anchor="middle">
+<text x="132" y="315">Floor</text><text x="418" y="315">Open</text><text x="132" y="517">Open</text>
+</g>
+<path d="M35 347H577" stroke="#90afb9"/>
+<text x="322" y="378" fill="#046a60" font-size="13" font-weight="700">KEEP THE SAME PINS</text>
+<g font-size="14">
+<text x="322" y="405">Each hole is 8.3 across.</text>
+<text x="322" y="426">Does the shoulder stop the</text>
+<text x="322" y="446">tip in time on Guide A?</text>
+<text x="322" y="477">Mark a new end. Explain</text>
+<text x="322" y="497">how much you changed.</text>
+<text x="322" y="519">My new stem</text>
+</g>
+<path d="M433 521H531" stroke="#315568"/>
+<text x="542" y="519" font-size="14">mm</text>
+<path d="M35 548H577" stroke="#90afb9"/>
+<text x="35" y="575" font-size="13" font-weight="700" fill="#046a60">TWO MOVABLE PINS    /    TRACE OR ASK AN ADULT TO CUT</text>
+<g stroke="#77330f" stroke-width="1.4" fill="#fce6ca" stroke-dasharray="5 3">
+<path d="M53 605H157V735H53Z"/>
+<path d="M199.05 605H332.95V631H318V728.5H214V631H199.05Z"/>
+</g>
+<g text-anchor="middle" font-size="14">
+<text x="105" y="648" font-weight="700">Straight</text>
+<text x="105" y="672">8 across</text><text x="105" y="692">10 long</text>
+<text x="266" y="623" font-weight="700">Head 10.3 × 2</text>
+<text x="266" y="661" font-weight="700">Shoulder</text>
+<text x="266" y="684">8 across</text><text x="266" y="704">7.5 below</text>
+</g>
+<g font-size="14">
+<text x="368" y="617" font-weight="700">In Limo CAD</text>
+<text x="368" y="641">GuideB · Bottom view</text>
+<text x="368" y="661">Measure the rim. Try</text>
+<text x="368" y="681">Depth. Try GuideC.</text>
+<text x="368" y="711">Can paper show that</text>
+<text x="368" y="731">last 0.0001 mm?</text>
+</g>
+<text x="35" y="762" font-size="12" fill="#34576a">Enlarged together. Use the labels. A print still needs a trial.</text>
+</g></svg>
