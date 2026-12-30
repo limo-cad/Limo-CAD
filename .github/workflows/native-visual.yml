@@ -2,6 +2,7 @@ name: Native sketch visual regressions
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     paths:
       - 'desktop/src/native_viewport/**'
       - 'desktop/src/session_bridge/native_interface/controller/files/scripts/preview/**'
@@ -59,6 +60,7 @@ jobs:
       desktop-input: true
 
   native-visual:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: macos-15
     # Cold SDK setup and compilation precede the complete guide catalog.
     # Keep every fixture deadline and bound the full qualification job.
