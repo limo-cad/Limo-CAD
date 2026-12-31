@@ -13,23 +13,22 @@
 在你自己的电脑上设计机械零件、装配体和工程图，可以亲手操作，也可以交给 AI 智能体，
 每一个草图和特征都保持可编辑。
 
-[![候选发布版](https://img.shields.io/badge/release-0.3.0--rc.3-blue)](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.0-rc.3)
+[![正式发布版](https://img.shields.io/badge/release-0.3.1-blue)](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.1)
 [![许可证：LGPL 2.1+](https://img.shields.io/badge/license-LGPL%202.1%2B-blue)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/limo-cad/Limo-CAD?label=discussions)](https://github.com/limo-cad/Limo-CAD/discussions)
 
-**早期预览版（Pre-alpha）· 候选发布版 0.3.0-rc.3**
-· [发布说明、源码版本与检查结果（英文）](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.0-rc.3)
+**早期预览版（Pre-alpha）· 正式发布版 0.3.1**
+· [发布说明、源码版本与检查结果（英文）](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.1)
 · [安装帮助（英文）](docs/INSTALL.md)
 
 | 平台 | 下载 |
 |---|---|
-| Windows 11 | [x64 ZIP](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo-CAD-0.3.0-rc.3-windows-x64.zip) · [ARM64 ZIP](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo-CAD-0.3.0-rc.3-windows-arm64.zip) |
-| macOS（Apple 芯片） | [DMG](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo.CAD_0.3.0-rc.3_aarch64.dmg) |
-| Linux | [Ubuntu 26.04 x64 DEB](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo.CAD_0.3.0-rc.3_amd64.deb) · [x64 AppImage（glibc 2.35+）](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo.CAD_0.3.0-rc.3_amd64.AppImage) |
+| Windows 11 | [x64 ZIP](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo-CAD-0.3.1-windows-x64.zip) · [ARM64 ZIP](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo-CAD-0.3.1-windows-arm64.zip) |
+| macOS（Apple 芯片） | [DMG](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo.CAD_0.3.1_aarch64.dmg) |
+| Linux | [Ubuntu 26.04 x64 DEB](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo.CAD_0.3.1_amd64.deb) · [x64 AppImage（glibc 2.35+）](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo.CAD_0.3.1_amd64.AppImage) |
 
-全部五个软件包均基于源码版本 `ca5b1ca6` 构建；macOS DMG 已签名并经过公证。此候选发布版
-不会取代 0.2.2 成为最新稳定版。Bevy 浏览器界面尚在开发中。
-详情见[迁移状态（英文）](docs/native-transition-status.md)。
+五个软件包均基于源码版本 `235c77b2` 构建。macOS DMG 已签名并经过公证。
+Bevy 浏览器界面尚在开发中。详情见[迁移状态（英文）](docs/native-transition-status.md)。
 
 Windows 包尚未签名。首次启动时 SmartScreen 可能会发出警告，请选择
 **更多信息 → 仍要运行**。请为重要的早期预览项目做好备份。

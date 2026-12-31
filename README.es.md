@@ -15,23 +15,23 @@
 Diseña piezas mecánicas, ensamblajes y planos en tu propio equipo, a mano o con
 tu agente de IA, y mantén editable cada croquis y cada operación.
 
-[![Versión candidata](https://img.shields.io/badge/release-0.3.0--rc.3-blue)](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.0-rc.3)
+[![Versión](https://img.shields.io/badge/release-0.3.1-blue)](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.1)
 [![Licencia: LGPL 2.1+](https://img.shields.io/badge/license-LGPL%202.1%2B-blue)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/limo-cad/Limo-CAD?label=discussions)](https://github.com/limo-cad/Limo-CAD/discussions)
 
-**Pre-alfa · Versión candidata 0.3.0-rc.3**
-· [Notas de la versión, revisión de origen y comprobaciones (en inglés)](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.0-rc.3)
+**Pre-alfa · Versión 0.3.1**
+· [Notas de la versión, revisión de origen y comprobaciones (en inglés)](https://github.com/limo-cad/Limo-CAD/releases/tag/v0.3.1)
 · [Ayuda de instalación (en inglés)](docs/INSTALL.md)
 
 | Plataforma | Descarga |
 |---|---|
-| Windows 11 | [ZIP x64](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo-CAD-0.3.0-rc.3-windows-x64.zip) · [ZIP ARM64](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo-CAD-0.3.0-rc.3-windows-arm64.zip) |
-| macOS (Apple silicon) | [DMG](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo.CAD_0.3.0-rc.3_aarch64.dmg) |
-| Linux | [DEB para Ubuntu 26.04 x64](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo.CAD_0.3.0-rc.3_amd64.deb) · [AppImage x64 (glibc 2.35+)](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.0-rc.3/Limo.CAD_0.3.0-rc.3_amd64.AppImage) |
+| Windows 11 | [ZIP x64](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo-CAD-0.3.1-windows-x64.zip) · [ZIP ARM64](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo-CAD-0.3.1-windows-arm64.zip) |
+| macOS (Apple silicon) | [DMG](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo.CAD_0.3.1_aarch64.dmg) |
+| Linux | [DEB para Ubuntu 26.04 x64](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo.CAD_0.3.1_amd64.deb) · [AppImage x64 (glibc 2.35+)](https://github.com/limo-cad/Limo-CAD/releases/download/v0.3.1/Limo.CAD_0.3.1_amd64.AppImage) |
 
-Los cinco paquetes usan la revisión `ca5b1ca6`; el DMG de macOS está firmado y
-notarizado. Esta versión candidata no sustituye a 0.2.2 como última versión
-estable. La interfaz Bevy para el navegador está en desarrollo. Consulta el
+Los cinco paquetes se generaron a partir de la revisión `235c77b2`. El DMG de
+macOS está firmado y notarizado. La interfaz Bevy para el navegador está en
+desarrollo. Consulta el
 [estado de la transición (en inglés)](docs/native-transition-status.md).
 
 Los paquetes de Windows no están firmados. SmartScreen puede advertir en el primer
