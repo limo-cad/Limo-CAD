@@ -123,8 +123,8 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     let failure = history::first_error(tree).map(|(_, f)| f);
     let next = steps.get(at);
     let skipped = active.iter().find(|f| f.suppressed);
-    let language =
-        crate::app_preferences::locale::code(native_viewport::localization::locale(world));
+    let locale = native_viewport::localization::locale(world);
+    let language = dictionary::code(locale);
     let t = |text| limo_cad_help::guides::label(language, text);
     let marker = if let Some(f) = failure {
         format!("{} · {}", t("Failed"), short(&f.name))
@@ -156,9 +156,9 @@ pub(crate) fn locate(world: &World, browser: bool, page: usize) -> Option<Locati
     });
     let selected = picked.clone().count();
     let summary = if let Some(n) = off.next() {
-        format!("{hidden} {} · {}", t("hidden"), short(label(n)))
+        format!("{hidden} {} · {}", t("hidden"), short(label(n, locale)))
     } else if selected == 1 {
-        format!("{} · {}", t("Picked"), short(label(picked.next()?)))
+        format!("{} · {}", t("Picked"), short(label(picked.next()?, locale)))
     } else if selected > 1 {
         format!("{selected} {}", t("selected"))
     } else if count == 0 {
