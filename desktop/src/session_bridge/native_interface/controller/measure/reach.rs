@@ -223,81 +223,55 @@ pub(super) fn paint(
     let (title, end) = study.headings()?;
     let reach = Reach::read(study);
     let shown = study.rule.tried;
-    let widgets = &mut state.widgets;
+    let mut panel = MeasurePanel {
+        world,
+        widgets: &mut state.widgets,
+        camera,
+        generation: state.generation,
+    };
     let area = |left, top, width, height| chrome::rect(x + left, y + top, width, height);
     let row = |top, height| area(10., top, w - 20., height);
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "reach-title",
         row(41., 19.),
         &format!("{} · pin Ø {}", title, study.rule.fields[2].trim()),
         11.5,
-        MEASURE_CONTENT,
     );
-    widgets.text(
-        world,
-        camera,
-        "reach-end",
-        row(60., 20.),
-        &end,
-        11.5,
-        MEASURE_CONTENT,
-    );
-    widgets.text(
-        world,
-        camera,
-        "reach-label",
-        area(10., 90., 90., 20.),
-        "Insert (mm)",
-        11.5,
-        MEASURE_CONTENT,
-    );
+    panel.text("reach-end", row(60., 20.), &end, 11.5);
+    panel.text("reach-label", area(10., 90., 90., 20.), "Insert (mm)", 11.5);
     let bounds = |left, top, width| Node {
         border: UiRect::all(px(1.)),
         border_radius: BorderRadius::all(px(5.)),
         ..area(left, top, width, 28.)
     };
-    let mut field =
-        InterfaceControl::button("solid/measure", "Insertion from the opening in millimeters");
-    field.field = ControlField::Text {
-        value: study.rule.length.clone(),
-        read_only: false,
-        selection: None,
-    };
-    field.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
-    widgets.button(
-        world,
-        camera,
+    let field = measure_input(
+        "Insertion from the opening in millimeters",
+        study.rule.length.clone(),
+        FieldKeys::EnterAndEscape,
+    );
+    panel.button(
         "reach-insert",
         field,
         None,
-        NativeCommand::Measure(state.generation, Command::Allowance(3)),
+        Command::Allowance(3),
         bounds(100., 83., w - 110.),
-        None,
-        MEASURE_CONTENT,
     )?;
     if let Ok(r) = &reach {
         r.draw(
-            world,
+            panel.world,
             camera,
-            widgets,
+            panel.widgets,
             [x, y + 124., w, 53.],
             MEASURE_CONTENT,
         );
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "reach-key",
             row(183., 22.),
             "Entry at left · line marks goal",
             10.5,
-            MEASURE_CONTENT,
         );
     }
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "reach-result",
         row(
             if reach.is_ok() { 205. } else { 125. },
@@ -305,7 +279,6 @@ pub(super) fn paint(
         ),
         &answer(study),
         11.5,
-        MEASURE_CONTENT,
     );
     let width = if shown {
         (w - 28.) / 3.
@@ -313,22 +286,16 @@ pub(super) fn paint(
         (w - 24.) / 2.
     };
     if shown {
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             "reach-history",
             InterfaceControl::button("solid/measure", "Trace the measured body in Design History"),
             Some("History"),
-            NativeCommand::Measure(state.generation, Command::BodyHistory),
+            Command::BodyHistory,
             bounds(14. + width, h - 39., width),
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, 11.);
+        interface_shell::caption_size(panel.world, e, 11.);
     }
-    widgets.button(
-        world,
-        camera,
+    panel.button(
         "reach-back",
         InterfaceControl::button("solid/measure", "Back to Gap rule"),
         Some(if shown && w < 285. {
@@ -336,10 +303,8 @@ pub(super) fn paint(
         } else {
             "Gap rule"
         }),
-        NativeCommand::Measure(state.generation, Command::Reach),
+        Command::Reach,
         bounds(10., h - 39., width),
-        None,
-        MEASURE_CONTENT,
     )?;
     let mut check = InterfaceControl::button(
         "solid/measure",
@@ -350,16 +315,12 @@ pub(super) fn paint(
         },
     );
     check.disabled = reach.is_err();
-    widgets.button(
-        world,
-        camera,
+    panel.button(
         "reach-go",
         check,
         Some(if shown { "Reset" } else { "Try" }),
-        NativeCommand::Measure(state.generation, Command::CheckGap),
+        Command::CheckGap,
         bounds(w - 10. - width, h - 39., width),
-        None,
-        MEASURE_CONTENT,
     )?;
     Ok(())
 }
