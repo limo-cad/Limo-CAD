@@ -216,26 +216,88 @@ fn artifact_identity_rejects_mutable_revisions_and_wrong_actions() {
     assert!(uses_action(&step, "actions/download-artifact"));
 }
 
+const NATIVE_QUALIFICATION: &str =
+    "github.event_name != 'pull_request' || !github.event.pull_request.draft";
+
+#[test]
+fn native_qualification_tracks_draft_transitions_without_gating_source_checks() {
+    for file in [
+        "desktop-packages",
+        "mcp-server",
+        "native-host-tests",
+        "native-visual",
+    ] {
+        let source = workflow(&format!(".github/workflows/{file}.yml"));
+        let events = source["on"]["pull_request"]["types"].as_sequence().unwrap();
+        for event in [
+            "opened",
+            "synchronize",
+            "reopened",
+            "ready_for_review",
+            "converted_to_draft",
+        ] {
+            assert!(
+                events.iter().any(|v| v.as_str() == Some(event)),
+                "{file} must handle {event}"
+            );
+        }
+        assert!(source["on"].get("workflow_dispatch").is_some());
+    }
+    let hosts = workflow(".github/workflows/native-host-tests.yml");
+    for id in [
+        "native-host-tests",
+        "macos-native-host-tests",
+        "windows-native-host-tests",
+    ] {
+        let condition = hosts["jobs"][id]["if"].as_str().unwrap();
+        assert!(
+            condition.starts_with(&format!("({NATIVE_QUALIFICATION}) && ")),
+            "{id}"
+        );
+    }
+    for (file, id) in [
+        ("version-guard", "version_guard"),
+        ("required-interface", "frontend_regressions"),
+        ("linux-engine-tests", "engine-tests"),
+        ("repository-contracts", "repository-tooling"),
+        ("rust-web", "wasm-engine"),
+    ] {
+        let source = workflow(&format!(".github/workflows/{file}.yml"));
+        assert!(source["on"].get("pull_request").is_some(), "{file}");
+        let job = executable_job(&source, id).unwrap();
+        assert!(job["if"].is_null() && job["needs"].is_null(), "{file}");
+    }
+}
+
 #[test]
 fn knowledge_failures_stop_native_producers_before_sdk_and_package_work() {
     let mcp = workflow(".github/workflows/mcp-server.yml");
     let packages = workflow(".github/workflows/desktop-packages.yml");
-    for source in [&mcp, &packages] {
+    // Keep one source check on drafts. Only native producers wait for readiness.
+    for (source, condition) in [
+        (&mcp, Value::String(NATIVE_QUALIFICATION.into())),
+        (&packages, Value::Null),
+    ] {
         let preflight = executable_job(source, "knowledge_preflight").unwrap();
+        assert_eq!(preflight["if"], condition);
         assert_eq!(
             preflight["uses"].as_str(),
             Some("./.github/workflows/knowledge-preflight.yml")
         );
     }
-    for (source, id) in [
-        (&mcp, "prepare-windows-sdk"),
-        (&mcp, "mcp-linux"),
-        (&packages, "classify_changes"),
+    for (source, id, condition) in [
+        (&mcp, "prepare-windows-sdk", Value::Null),
+        (&mcp, "mcp-linux", Value::Null),
+        (
+            &packages,
+            "classify_changes",
+            Value::String(NATIVE_QUALIFICATION.into()),
+        ),
     ] {
         let producer = executable_job(source, id).unwrap();
         assert_eq!(producer["needs"].as_str(), Some("knowledge_preflight"));
-        assert!(
-            producer["if"].is_null(),
+        assert_eq!(
+            producer["if"], condition,
             "producer must not bypass failed preflight"
         );
     }
@@ -336,10 +398,18 @@ fn needs(job: &Value) -> Result<Vec<&str>> {
 }
 
 fn check_package_gates(source: &Value) -> Result<()> {
+    let version = executable_job(source, "version_preflight")?;
     ensure!(
-        executable_job(source, "version_preflight")?["uses"].as_str()
-            == Some("./.github/workflows/version-guard.yml"),
+        version["uses"].as_str() == Some("./.github/workflows/version-guard.yml")
+            && version["if"].as_str() == Some(NATIVE_QUALIFICATION),
         "packages require the reusable version gate"
+    );
+    let catalogs = executable_job(source, "catalogs")?;
+    ensure!(
+        catalogs["uses"].as_str() == Some("./.github/workflows/catalogs.yml")
+            && catalogs["if"].is_null()
+            && catalogs["needs"].is_null(),
+        "verify embedded catalogs independently, including on drafts"
     );
     for (id, platform) in [
         ("build-windows-portable", "windows"),
@@ -349,8 +419,8 @@ fn check_package_gates(source: &Value) -> Result<()> {
     ] {
         let job = executable_job(source, id)?;
         ensure!(
-            needs(job)? == ["classify_changes", "version_preflight"],
-            "{id} must await classification and version validation"
+            needs(job)? == ["classify_changes", "version_preflight", "catalogs"],
+            "{id} must await classification, version and catalog validation"
         );
         ensure!(
             job["if"].as_str()
@@ -998,8 +1068,9 @@ fn check_mcp_provenance(source: &Value) -> Result<()> {
             "aggregate requires all native platform shards"
         );
         ensure!(
-            job["if"].as_str() == Some("${{ !cancelled() }}"),
-            "aggregate must report failed native results, but not cancelled runs"
+            job["if"].as_str()
+                == Some(format!("${{{{ !cancelled() && ({NATIVE_QUALIFICATION}) }}}}").as_str()),
+            "aggregate must report native failures except on drafts and cancelled runs"
         );
         ensure!(
             job["env"]["NATIVE_RESULT"].as_str()
@@ -1063,31 +1134,77 @@ fn check_mcp_provenance(source: &Value) -> Result<()> {
 }
 
 #[test]
-fn embedded_catalogs_are_verified_before_engine_tests_and_desktop_packages() {
-    let engine = read(".github/workflows/linux-engine-tests.yml");
-    let tooling = read(".github/workflows/rust-web.yml");
+fn catalog_gate_rechecks_pinned_inputs_on_hits_and_fetches_on_misses() -> Result<()> {
+    let source = workflow(".github/workflows/catalogs.yml");
+    assert!(source["on"]["schedule"][0]["cron"].is_string());
+    assert!(source["on"].get("workflow_call").is_some());
+    let verify = executable_job(&source, "verify")?;
+    assert!(verify["if"].is_null());
+    let (restore, cache) = named_step(verify, "Cache pinned sources")?;
+    assert!(uses_action(cache, "actions/cache"));
+    assert_eq!(cache["id"].as_str(), Some("sources"));
+    let reusable = "github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')";
+    assert_eq!(cache["if"].as_str(), Some(reusable));
+    let key = cache["with"]["key"].as_str().unwrap();
+    for input in [
+        "crates/export/presets/sources.json",
+        "crates/export/presets/catalog.json",
+        "crates/core/data/printer-sources.json",
+        "crates/core/data/printers.json",
+    ] {
+        assert!(key.contains(input), "cache must track {input}");
+    }
+    assert_eq!(
+        cache["with"]["path"]
+            .as_str()
+            .unwrap()
+            .lines()
+            .collect::<Vec<_>>(),
+        ["target/material-sources", "target/printer-profiles"]
+    );
+    for (step, condition, fetch) in [
+        (
+            "Verify cached sources",
+            "steps.sources.outputs.cache-hit == 'true'",
+            "",
+        ),
+        (
+            "Fetch and verify pinned sources",
+            "steps.sources.outputs.cache-hit != 'true'",
+            " --fetch",
+        ),
+    ] {
+        let (index, verify_sources) = named_step(verify, step)?;
+        assert!(restore < index);
+        assert_eq!(verify_sources["if"].as_str(), Some(condition));
+        for command in ["materials", "printer-profiles"] {
+            requires_command(
+                verify_sources,
+                &format!("cargo xtask {command}{fetch} --check"),
+            )?;
+        }
+    }
+    for file in [
+        "linux-engine-tests",
+        "repository-contracts",
+        "rust-web",
+        "desktop-packages",
+    ] {
+        let config = read(&format!(".github/workflows/{file}.yml"));
+        for command in ["materials", "printer-profiles"] {
+            assert!(
+                !config.contains(&format!("cargo xtask {command} --fetch")),
+                "{file} duplicates downloads"
+            );
+        }
+    }
     let desktop = read(".github/workflows/desktop-packages.yml");
     ordered(
         &job(&desktop, "build-windows-portable"),
         "uses: ./.github/actions/setup-rust",
         "uses: ./.github/actions/setup-windows-occt",
     );
-    for command in [
-        "cargo xtask materials --fetch --check",
-        "cargo xtask printer-profiles --fetch --check",
-    ] {
-        ordered(&engine, command, "cargo test --locked --workspace");
-        assert!(job(&tooling, "repository-tooling").contains(command));
-        for name in [
-            "build-windows-portable",
-            "build-linux-ubuntu",
-            "build-linux-appimage",
-            "build-macos-apple-silicon",
-        ] {
-            let config = job(&desktop, name);
-            ordered(&config, command, "cargo xtask package");
-        }
-    }
+    Ok(())
 }
 
 #[test]
@@ -1157,7 +1274,6 @@ fn package_and_publication_cannot_bypass_version_or_failed_builds() {
         "build-macos-apple-silicon",
     ] {
         let config = job(&desktop, name);
-        assert!(config.contains("needs: [classify_changes, version_preflight]"));
         matches(
             &config,
             r"if: needs\.classify_changes\.outputs\.\w+_should_build == 'true'",
@@ -1533,12 +1649,14 @@ fn release_inventory_trusts_the_exact_checkout_before_reading_git_metadata() {
 fn package_gates_reject_dependencies_disabled_commands_and_foreign_artifacts() {
     let valid = workflow(".github/workflows/desktop-packages.yml");
     check_package_gates(&valid).unwrap();
-    let mut missing_version = valid.clone();
-    missing_version["jobs"]["build-windows-portable"]["needs"]
-        .as_sequence_mut()
-        .unwrap()
-        .pop();
-    assert!(check_package_gates(&missing_version).is_err());
+    for gate in ["version_preflight", "catalogs"] {
+        let mut missing = valid.clone();
+        missing["jobs"]["build-windows-portable"]["needs"]
+            .as_sequence_mut()
+            .unwrap()
+            .retain(|name| name.as_str() != Some(gate));
+        assert!(check_package_gates(&missing).is_err(), "{gate}");
+    }
     let mut ignored_build = valid.clone();
     ignored_build["jobs"]["build-linux-ubuntu"]["continue-on-error"] = Value::Bool(true);
     assert!(check_package_gates(&ignored_build).is_err());
@@ -1687,29 +1805,16 @@ fn check_security_scan_triggers(source: &Value) -> Result<()> {
     Ok(())
 }
 
-fn check_superseded_pr_policy(source: &Value) -> Result<()> {
-    ensure!(
-        source["concurrency"]["group"]
-            .as_str()
-            .is_some_and(|group| group.contains("github.ref")),
-        "isolate distinct PR/branch receipts"
-    );
-    ensure!(
-        source["concurrency"]["cancel-in-progress"].as_str()
-            == Some("${{ github.event_name == 'pull_request' }}"),
-        "cancel superseded PR receipts, preserve main/tag/manual qualification"
-    );
-    Ok(())
-}
+const CANCEL_PR_ONLY: &str = "${{ github.event_name == 'pull_request' }}";
 
-fn check_sdk_owner_policy(concurrency: &Value, expected_group: &str) -> Result<()> {
+fn check_superseded_pr_policy(concurrency: &Value, expected_group: &str) -> Result<()> {
     ensure!(
         concurrency["group"].as_str() == Some(expected_group),
-        "keep the stable SDK-owner namespace and its branch/manual-probe isolation"
+        "use a stable group per workflow and ref, including any manual probe suffix"
     );
     ensure!(
-        concurrency["cancel-in-progress"].as_bool() == Some(false),
-        "finish the running SDK qualification and cache publication before supersession"
+        concurrency["cancel-in-progress"].as_str() == Some(CANCEL_PR_ONLY),
+        "cancel superseded PR checks and preserve main, tag and manual runs"
     );
     Ok(())
 }
@@ -1717,20 +1822,20 @@ fn check_sdk_owner_policy(concurrency: &Value, expected_group: &str) -> Result<(
 fn check_codeql_supersession_policies(source: &Value) -> Result<()> {
     ensure!(
         source["concurrency"].is_null(),
-        "workflow-level cancellation must not override protected native CodeQL jobs"
+        "keep CodeQL cancellation scoped to the individual language"
     );
     for (id, group, cancel, languages, timeout) in [
         (
             "native",
             "codeql-${{ github.workflow }}-${{ github.ref }}-native-${{ matrix.language }}",
-            false,
+            Value::String(CANCEL_PR_ONLY.into()),
             &["rust", "c-cpp"][..],
             240,
         ),
         (
             "scripts",
             "codeql-${{ github.workflow }}-${{ github.ref }}-scripts-${{ matrix.language }}",
-            true,
+            Value::Bool(true),
             &["actions", "python", "javascript-typescript"][..],
             20,
         ),
@@ -1741,8 +1846,8 @@ fn check_codeql_supersession_policies(source: &Value) -> Result<()> {
             "{id} must isolate each CodeQL language and PR without a commit/run-specific group"
         );
         ensure!(
-            job["concurrency"]["cancel-in-progress"].as_bool() == Some(cancel),
-            "protect native SDK owners while cancelling superseded script checks"
+            job["concurrency"]["cancel-in-progress"] == cancel,
+            "cancel stale {id} checks without interrupting non-PR native scans"
         );
         let actual_languages = job["strategy"]["matrix"]["include"]
             .as_sequence()
@@ -1775,11 +1880,7 @@ fn check_codeql_supersession_policies(source: &Value) -> Result<()> {
 }
 
 #[test]
-fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
-    // Native SDK builds must finish qualification/cache publication. Stable ref
-    // groups still consolidate pending revisions; old-head success never waives
-    // the newest head's normal acceptance jobs. The package case below retains
-    // its separately qualified existing contract.
+fn newer_pr_runs_cancel_matching_checks_on_the_same_ref() {
     let host_group = concat!(
         "native-host-tests-${{ github.workflow }}-${{ github.ref }}",
         "${{ inputs.ime-probe-only && (inputs.ime-probe-macos && '-ime-probe-macos' || '-ime-probe') ",
@@ -1789,20 +1890,23 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
         "&& format('-linux-only-{0}', inputs.input-family || 'all') || '' }}"
     );
     for (file, group) in [
+        ("desktop-packages", "desktop-packages-${{ github.ref }}"),
+        ("linux-engine-tests", "linux-engine-tests-${{ github.ref }}"),
         ("mcp-server", "mcp-server-${{ github.ref }}"),
         ("native-host-tests", host_group),
+        ("required-interface", "required-interface-${{ github.ref }}"),
     ] {
         let policy = workflow(&format!(".github/workflows/{file}.yml"));
-        check_sdk_owner_policy(&policy["concurrency"], group).unwrap();
+        check_superseded_pr_policy(&policy["concurrency"], group).unwrap();
         for cancellation in [
             Value::Bool(true),
-            Value::String("${{ github.event_name == 'pull_request' }}".into()),
+            Value::Bool(false),
             Value::String("false".into()),
             Value::Null,
         ] {
             let mut drift = policy["concurrency"].clone();
             drift["cancel-in-progress"] = cancellation;
-            assert!(check_sdk_owner_policy(&drift, group).is_err(), "{file}");
+            assert!(check_superseded_pr_policy(&drift, group).is_err(), "{file}");
         }
         for changed_group in [
             group.replace("github.ref", "github.sha"),
@@ -1812,10 +1916,13 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
         ] {
             let mut drift = policy["concurrency"].clone();
             drift["group"] = Value::String(changed_group);
-            assert!(check_sdk_owner_policy(&drift, group).is_err(), "{file}");
+            assert!(check_superseded_pr_policy(&drift, group).is_err(), "{file}");
         }
     }
+}
 
+#[test]
+fn codeql_cancels_superseded_pr_checks_per_language() {
     let codeql = workflow(".github/workflows/codeql.yml");
     check_codeql_supersession_policies(&codeql).unwrap();
     let mut reordered = codeql.clone();
@@ -1832,8 +1939,12 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
     assert!(check_codeql_supersession_policies(&workflow_override).is_err());
     for id in ["native", "scripts"] {
         for cancellation in [
-            Value::Bool(id == "native"),
-            Value::String("${{ github.event_name == 'pull_request' }}".into()),
+            Value::Bool(false),
+            if id == "native" {
+                Value::Bool(true)
+            } else {
+                Value::String(CANCEL_PR_ONLY.into())
+            },
             Value::String("false".into()),
             Value::Null,
         ] {
@@ -1886,45 +1997,8 @@ fn sdk_owners_and_fast_scripts_keep_distinct_supersession_policies() {
     }
 }
 
-fn check_sdk_preserving_package_policy(source: &Value) -> Result<()> {
-    ensure!(
-        source["concurrency"]["group"].as_str() == Some("desktop-packages-${{ github.ref }}"),
-        "serialize package revisions by branch/PR so pending work consolidates"
-    );
-    ensure!(
-        source["concurrency"]["cancel-in-progress"].as_bool() == Some(false),
-        "finish active SDK qualification and cache publication before the next package revision"
-    );
-    Ok(())
-}
-
 #[test]
-fn desktop_package_sdk_qualification_survives_superseding_revisions() {
-    let policy = workflow(".github/workflows/desktop-packages.yml");
-    check_sdk_preserving_package_policy(&policy).unwrap();
-    for cancellation in [
-        Value::Bool(true),
-        Value::String("${{ github.event_name == 'pull_request' }}".into()),
-        Value::String("false".into()),
-        Value::Null,
-    ] {
-        let mut drift = policy.clone();
-        drift["concurrency"]["cancel-in-progress"] = cancellation;
-        assert!(check_sdk_preserving_package_policy(&drift).is_err());
-    }
-    for group in [
-        "desktop-packages-${{ github.sha }}",
-        "desktop-packages-${{ github.ref }}-${{ github.run_id }}",
-        "desktop-packages",
-    ] {
-        let mut drift = policy.clone();
-        drift["concurrency"]["group"] = Value::String(group.into());
-        assert!(check_sdk_preserving_package_policy(&drift).is_err());
-    }
-}
-
-#[test]
-fn security_and_heavy_ci_keep_coverage_without_duplicate_or_stale_pr_work() {
+fn security_and_transport_keep_coverage_without_duplicate_runs() {
     let codeql = workflow(".github/workflows/codeql.yml");
     check_security_scan_triggers(&codeql).unwrap();
     let mut duplicate_scan = codeql.clone();
@@ -1939,17 +2013,6 @@ fn security_and_heavy_ci_keep_coverage_without_duplicate_or_stale_pr_work() {
         .unwrap()
         .remove(Value::String("pull_request".into()));
     assert!(check_security_scan_triggers(&missing_pr).is_err());
-    // Short PR checks cancel stale work. SDK-backed workflows have their own
-    // strict owner-preserving contract above rather than this cancellation rule.
-    for file in ["linux-engine-tests", "required-interface"] {
-        let policy = workflow(&format!(".github/workflows/{file}.yml"));
-        check_superseded_pr_policy(&policy).unwrap();
-        for bypass in [Value::Bool(true), Value::Bool(false)] {
-            let mut drift = policy.clone();
-            drift["concurrency"]["cancel-in-progress"] = bypass;
-            assert!(check_superseded_pr_policy(&drift).is_err(), "{file}");
-        }
-    }
     let transport = workflow(".github/workflows/session-storage.yml");
     let branches = transport["on"]["push"]["branches"].as_sequence().unwrap();
     assert_eq!(branches, &[Value::String("main".into())]);
@@ -2128,8 +2191,8 @@ fn check_visual_acceptance(visual: &Value) -> Result<()> {
         "Keep a bounded 90 minute budget for cold SDK setup and the complete native guide catalog"
     );
     ensure!(
-        job["if"].is_null() && job["continue-on-error"].is_null(),
-        "GPU acceptance must execute and propagate failures on relevant PRs"
+        job["if"].as_str() == Some(NATIVE_QUALIFICATION) && job["continue-on-error"].is_null(),
+        "GPU acceptance must execute and propagate failures on relevant ready PRs"
     );
     let (authoring_index, authoring) = named_step(
         job,
@@ -2269,6 +2332,6 @@ fn check_visual_acceptance(visual: &Value) -> Result<()> {
             == Some("github.event_name == 'workflow_dispatch'"),
         "retain full OS qualification on manual runs without duplicating unrelated PR fixtures"
     );
-    check_superseded_pr_policy(visual)?;
+    check_superseded_pr_policy(&visual["concurrency"], "native-visual-${{ github.ref }}")?;
     Ok(())
 }
