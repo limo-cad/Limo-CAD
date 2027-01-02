@@ -68,6 +68,70 @@ pub(super) struct State {
     picker: Option<Picker>,
     csv_operation: csv_operation::Authority,
 }
+pub(in super::super) struct TimeConflict {
+    pub driver: u64,
+    pub seconds: f64,
+    pub positions: [String; 2],
+    pub revision: u64,
+    pub rows: [(usize, Option<Entity>); 2],
+}
+
+/// Only the Motion book can offer a return to the visible fields of this
+/// draft. Finder diagrams and other documents stay independent of it.
+pub(in super::super) fn time_conflict(
+    world: &World,
+    owner: &DocumentContext,
+    book: limo_cad_interface::ControlKey,
+) -> Option<TimeConflict> {
+    let b = world.get_resource::<Browser>()?;
+    if !b.enabled
+        || b.tab != Tab::Motion
+        || b.owner.as_ref()? != owner
+        || b.widgets.entity("assembly-help")?.to_bits() != book.0
+        || b.studies.validation.as_ref()?.is_ok()
+        || worker::busy(world)
+    {
+        return None;
+    }
+    for d in &b.studies.form.as_ref()?.drivers {
+        if d.is_motor {
+            continue;
+        }
+        let driver = d.record.id.0;
+        let mut times = d
+            .keys
+            .iter()
+            .enumerate()
+            .map(|(i, k)| Some((i, form::number(&k.time).ok()?)))
+            .collect::<Option<Vec<_>>>()?;
+        times.sort_by(|a, b| a.1.total_cmp(&b.1));
+        if let Some(pair) = times.windows(2).find(|p| p[0].1 == p[1].1) {
+            let rows = [pair[0].0, pair[1].0].map(|i| {
+                let name = format!("driver-{driver}-key-{i}-time");
+                (i + 1, b.widgets.entity(&name))
+            });
+            use limo_cad_sketch::MotionCoordinateDto::*;
+            let unit = match d.record.coordinate {
+                PrimaryLinear | SecondaryLinear => "mm",
+                PrimaryAngle | SecondaryAngle | TertiaryAngle => "°",
+            };
+            let positions = rows.map(|(row, _)| match form::number(&d.keys[row - 1].value) {
+                Ok(value) if value.to_string().len() <= 12 => format!("{value} {unit}"),
+                Ok(_) => "See value".into(),
+                Err(_) => "Check value".into(),
+            });
+            return Some(TimeConflict {
+                driver,
+                positions,
+                seconds: pair[0].1,
+                revision: b.revision,
+                rows,
+            });
+        }
+    }
+    None
+}
+
 impl State {
     pub(super) fn changed(&mut self, a: &AssemblyDocumentDto) {
         self.cancel_export();

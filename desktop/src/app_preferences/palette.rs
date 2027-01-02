@@ -52,7 +52,7 @@ static LIGHT: ViewportPalette = ViewportPalette {
     header: rgb(0xe8ecf1),
     ui_edge: rgb(0xc5ccd5),
     ink: rgb(0x252b32),
-    mute: rgb(0x69737f),
+    mute: rgb(0x656e79),
     accent: rgb(0x6654c7),
     grid_fine: rgb(0xc5ced7),
     grid_major: rgb(0xaab6c2),

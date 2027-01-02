@@ -11,6 +11,7 @@ pub(super) struct Links {
     pub related: Vec<u64>,
     pub role: String,
     pub follow: Option<(limo_cad_sketch::ConstraintId, String)>,
+    pub info: Option<super::DimensionInfo>,
     original: Option<String>,
     input: Option<String>,
     sources: Vec<String>,
@@ -210,7 +211,47 @@ pub(super) fn links(sketch: &SketchDto, dim: &DimensionDto) -> Links {
             d.param_name.as_ref().filter(|name| short(name))?.clone(),
         ))
     });
+    let kind = if dim.mode == limo_cad_sketch::DimensionMode::Reference {
+        "ref"
+    } else if !users.is_empty() {
+        "used"
+    } else if dim.param_expression.is_some() {
+        "formula"
+    } else if equal {
+        "tied"
+    } else {
+        "driver"
+    };
+    let line = |other: &DimensionDto| {
+        let text = if let Some(name) = &other.param_name {
+            format!(
+                "{name} = {}",
+                other.param_expression.as_ref().unwrap_or(&other.text)
+            )
+        } else {
+            other.text.clone()
+        };
+        if text.chars().count() > 32 {
+            format!("{}…", text.chars().take(30).collect::<String>())
+        } else {
+            text
+        }
+    };
+    let detail = match users.as_slice() {
+        [one] => line(one),
+        [] if dim.param_expression.is_some() => match from.as_slice() {
+            [one] => line(one),
+            _ => format!("Direct inputs   {}", sources.len()),
+        },
+        [] => role.clone(),
+        many => format!("Direct formulas   {}", many.len()),
+    };
+    let info = Some(super::DimensionInfo {
+        kind,
+        lines: [line(dim), detail],
+    });
     Links {
+        info,
         follow,
         related,
         role,

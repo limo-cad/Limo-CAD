@@ -169,7 +169,12 @@ pub(super) fn poll(world: &mut World, services: &NativeServices) {
             "Script complete: {} steps, {} checks",
             report["steps_completed"], report["checks_completed"]
         ),
-        Err(error) => format!("Script stopped: {error}"),
+        Err(error) => {
+            if same_owner {
+                super::super::presentation::stopped_source(world, &running.owner, running.source_generation);
+            }
+            error
+        }
     };
     world.resource_mut::<Files>().script.status = Some(status);
 }

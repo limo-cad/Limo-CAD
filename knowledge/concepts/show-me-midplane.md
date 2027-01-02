@@ -16,3 +16,12 @@ related_recipes: show-me-midplane
 3. Preview the midplane at Y20, halfway across the 40 mm width.
 
 4. Apply Midplane. The rectangle marks the reference plane; the solid remains unchanged.
+
+Try this if you get stuck
+An off-center result often means the wrong pair of faces. Compare both distances normal to the plane.
+
+Try a change
+Which way does the midplane move if only one side moves 4 mm?
+
+Compare your reasoning
+The halfway plane shifts 2 mm in the direction of the moving face. Check the two new distances are equal.

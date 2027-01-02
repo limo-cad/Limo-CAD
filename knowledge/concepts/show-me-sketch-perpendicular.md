@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Perpendicular to constrain their directions to 90°.
 
 4. The lines are perpendicular even though they do not share an endpoint; their lengths remain independently editable.
+
+Try this if you get stuck
+If the corners stay apart, inspect their endpoints. A right angle can exist between separated lines.
+
+Try a change
+Which relation would also make the two ends meet?
+
+Compare your reasoning
+Make the endpoints coincident. Perpendicular already sets the angle but leaves the ends free to separate.

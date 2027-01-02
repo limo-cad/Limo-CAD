@@ -1,0 +1,12 @@
+{
+  "kind":"Windows walkthrough from combined development builds",
+  "source_snapshot":"fcecabf1c868d3357310792f5125f50eb7678a7e",
+  "scope":"The original PNGs document the interaction. Replay on this layer to verify integration. Later controls can be visible.",
+  "gif":"walkthrough.gif",
+  "video":"walkthrough.mp4",
+  "frames":[
+    {"still":"01.png","caption":"Leave the sum unfinished","source":"stage-1797493721-40860-Seated/rejected.png","seconds":4,"git_blob":"ba12aee8883a6b2d182779a6a92a3618d2b2c2fc"},
+    {"still":"02.png","caption":"Open the calculation guide","source":"stage-1797493721-40860-Seated/number.png","seconds":4,"git_blob":"da2a531f6651ac4cfc1408b27b7954b9f89b0025"},
+    {"still":"03.png","caption":"Review contact after a move","source":"stage-1797490865-35152-Seated/guide.png","seconds":4,"git_blob":"90a2528ee4c21fe5ca07a920505a478a0ab0faba"}
+  ]
+}

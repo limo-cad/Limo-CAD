@@ -63,6 +63,84 @@ fn replace_with_same_model(fixture: &Fixture) -> DocumentContext {
 }
 
 #[test]
+fn practice_and_duplicate_save_as_keep_only_their_own_attachments() {
+    use std::io::{Cursor, Read, Write};
+    use zip::{write::SimpleFileOptions, ZipArchive, ZipWriter};
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = Fixture::new();
+    let (mut app, services, handle) = setup(&fixture);
+    let make_archive = |tag: &str| {
+        let archive = ProjectArchive::new(
+            model(&fixture),
+            limo_cad_project_file::SaveMetadata {
+                application_version: env!("CARGO_PKG_VERSION"),
+                saved_at: "2026-09-13T00:00:00.000Z",
+            },
+        )
+        .unwrap();
+        let mut manifest = archive.manifest().clone();
+        manifest["custom_owner"] = json!(tag);
+        let mut output = ZipWriter::new(Cursor::new(Vec::new()));
+        let options = SimpleFileOptions::default();
+        output.start_file("manifest.json", options).unwrap();
+        output.write_all(manifest.to_string().as_bytes()).unwrap();
+        output.start_file("model.json", options).unwrap();
+        output.write_all(archive.model_json().as_bytes()).unwrap();
+        output
+            .start_file(format!("extensions/{tag}.txt"), options)
+            .unwrap();
+        output.write_all(tag.as_bytes()).unwrap();
+        output.finish().unwrap().into_inner()
+    };
+    let active = path("active.limo");
+    fs::write(&active, make_archive("private")).unwrap();
+    static BYTES: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    static SAMPLE: std::sync::OnceLock<practice::Sample> = std::sync::OnceLock::new();
+    let sample = SAMPLE.get_or_init(|| practice::Sample {
+        name: "example.limo",
+        bytes: BYTES.get_or_init(|| make_archive("example")),
+    });
+    request(
+        app.world_mut(),
+        &handle,
+        &services,
+        &fixture.owner(),
+        &json!({"command":"open","path":active,"discard_changes":true}),
+    )
+    .unwrap();
+    drain(app.world_mut(), &services).unwrap();
+    let original = fixture.owner();
+    for (source, expected, excluded) in [
+        (CopySource::Practice(sample), "example", "private"),
+        (CopySource::Current, "private", "example"),
+    ] {
+        let receipt = current(app.world(), &services, &original).unwrap();
+        open_copy(app.world_mut(), &services, receipt, source).unwrap();
+        drain(app.world_mut(), &services).unwrap();
+        let destination = path(&format!("copy-{expected}.limo"));
+        save_to(&mut app, &services, &handle, &fixture.owner(), &destination);
+        let bytes = fs::read(destination).unwrap();
+        let archive = ProjectArchive::decode(bytes.clone()).unwrap();
+        assert_eq!(archive.manifest()["custom_owner"], expected);
+        let mut zip = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        assert!(zip.by_name(&format!("extensions/{excluded}.txt")).is_err());
+        let mut data = String::new();
+        zip.by_name(&format!("extensions/{expected}.txt"))
+            .unwrap()
+            .read_to_string(&mut data)
+            .unwrap();
+        assert_eq!(data, expected);
+        super::geometry_retention::command(
+            &fixture,
+            &mut app,
+            &services,
+            &handle,
+            FileCommand::Activate(original.clone()),
+        );
+    }
+}
+
+#[test]
 fn saved_copy_and_duplicate_current_keep_independent_solid_edits() {
     let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();

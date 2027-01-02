@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-draw
 3. Place a second center at (20,30). Switch to Circumscribed with the same 6 sides, radius 5 and rotation 0°.
 
 4. The upper hexagon's sides are 5 mm from its center; the lower hexagon's vertices are 5 mm from its center.
+
+Try this if you get stuck
+An unexpected across-flats size usually means you used the distance to a vertex instead of a side.
+
+Try a change
+Which construction fits a hexagon into a round opening of known radius?
+
+Compare your reasoning
+An inscribed hexagon puts the vertices on the circle. Leave extra clearance for a real fit.

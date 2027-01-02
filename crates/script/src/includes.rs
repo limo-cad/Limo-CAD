@@ -127,7 +127,8 @@ fn flatten_document(
             depth + 1,
             stack,
             loaded_bytes,
-        )?;
+        )
+        .map_err(|error| format!("Include {path}: {error}"))?;
         stack.pop();
         append_fragment(&path, &fragment, &mut merged_steps, &mut merged_checks)?;
     }

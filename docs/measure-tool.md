@@ -35,7 +35,10 @@ Precision controls zero through six decimal places. Length, area and volume
 use the document's units, with an optional second unit shown in parentheses.
 XYZ deltas run from Selection 1 to Selection 2 between the closest points.
 Choose global axes or the local axes of either selected object's placement.
-Changing formatting never rounds the stored canonical measurement.
+Changing formatting never rounds the stored canonical measurement. A second
+unit shares the value button with the first. Click once to copy both. A
+display choice can change while a measurement is pending. A new selection,
+a changed model or a closed panel retires the old request.
 
 Click a result value to copy its displayed text, including units. Hovering a
 value highlights its object or the appropriate distance segment. Minimum,

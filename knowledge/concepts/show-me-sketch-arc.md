@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-draw
 3. With the quarter arc complete, choose 3-Point Arc: click start (14,30), on-arc point (20,36), then end (26,30).
 
 4. The committed geometry contains an R6 quarter arc and an R6 upper semicircle. Pick order controls the arc side.
+
+Try this if you get stuck
+A bulge on the wrong side points to pick order. Compare the start, end and point on the curve.
+
+Try a change
+Can two arcs have matching radii but different lengths?
+
+Compare your reasoning
+Yes. With the same radius, a half turn is twice as long as a quarter turn.

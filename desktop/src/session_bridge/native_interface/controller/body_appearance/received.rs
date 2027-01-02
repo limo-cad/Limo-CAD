@@ -156,6 +156,12 @@ pub(in super::super) fn start(
     world.resource_mut::<State>().incoming = Some(report);
 }
 
+pub(in super::super) fn showing(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(|s| s.visible && s.incoming.is_some())
+}
+
 pub(in super::super) fn checking(world: &World, owner: &DocumentContext, revision: u64) -> bool {
     world
         .get_resource::<State>()
@@ -377,6 +383,21 @@ pub(super) fn paint(
         12.,
         47,
     );
+    let mut help = InterfaceControl::button("body/appearance", "Import STEP help");
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "received-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::step_help(),
+        )),
+        rect(w - 56., y + 5., 48., 27.),
+        None,
+        47,
+    )?;
     let many = r.samples.len() > 1;
     let rim = matches!(r.samples.get(r.index), Some(Sample::Rim { .. }));
     let busy = worker::busy(world);

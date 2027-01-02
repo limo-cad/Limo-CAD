@@ -16,3 +16,12 @@ related_recipes: show-me-circular-pattern
 3. Set the total count to four for 90° spacing at a 20 mm radius.
 
 4. Apply Circular pattern. The source and three copies stay separate.
+
+Try this if you get stuck
+A pile of copies suggests a center or axis error. A doubled start suggests a repeated full-turn endpoint.
+
+Try a change
+How far apart should six lugs be around one full turn?
+
+Compare your reasoning
+Six equal spaces fill 360°, including the last space back to the start. Each step is 60°.

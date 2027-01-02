@@ -302,8 +302,44 @@ fn synchronize_owned(
         .and_then(|s| s.editor.as_ref())
         .filter(|e| e.id == panel.form_id && e.stage.is_some() && e.form.is_feature_edit());
     let can_try = edit.is_some();
+    let edge_help = !can_try
+        && matches!(
+            panel.kind,
+            super::SolidFormKind::Fillet | super::SolidFormKind::Chamfer
+        );
     let views = edit.and_then(super::Editor::trial_views);
 
+    let invalid_number = panel.fields.iter().any(|row| {
+        row.visible
+            && matches!(row.value, Field::Text { .. })
+            && row.field.dimension_kind().is_some()
+            && row.error.is_some()
+    });
+    let (help_text, guide) = if invalid_number {
+        ("Help fixing a number or calculation", "field_math")
+    } else if edit.is_some_and(|e| e.hole_goal.is_some()) {
+        (
+            "Help checking the rebuilt hole against a gap rule",
+            "measure_gap_rule",
+        )
+    } else if edit.is_some_and(|e| e.post_goal.is_some()) {
+        ("Help comparing a hole with a fixed post", "measure_post")
+    } else if edit.is_some_and(super::Editor::compares_band) {
+        (
+            "Help repairing a print height after an edit",
+            "print_rebind",
+        )
+    } else if edit.is_some_and(super::Editor::compares_end) {
+        ("Help with the end of a hole", "through_cut")
+    } else if edit.is_some_and(super::Editor::compares_block) {
+        ("Help checking the new block in this trial", "trial_block")
+    } else if edit.is_some_and(super::Editor::compares_levels) {
+        ("Help comparing plane positions", "face_levels")
+    } else if can_try && panel.kind == super::SolidFormKind::MoveCopy {
+        ("Help checking contact after a move", "move_contact")
+    } else {
+        ("Help with a trial rebuild", "try_rebuild")
+    };
     let end = edit.and_then(super::Editor::displayed_end);
     let showing_strip = edit.and_then(super::Editor::displayed_strip);
     let trial = edit
@@ -517,14 +553,53 @@ fn synchronize_owned(
             } else {
                 10.
             },
-            width - if can_try { 197. } else { 77. },
+            width
+                - if can_try {
+                    197.
+                } else if edge_help {
+                    110.
+                } else {
+                    77.
+                },
             28.,
         ),
         theme,
         &assets,
         true,
     );
+    if edge_help {
+        let mut help = InterfaceControl::button(panel.kind.group(), "Help choosing edges");
+        help.disabled = panel.busy;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "edit-help",
+            root,
+            camera,
+            help,
+            node(width - 68., 6., 28., 28.),
+            super::super::controller::files::edge_help(),
+            theme,
+            &assets,
+        )?;
+    }
     if can_try {
+        let mut help = InterfaceControl::button(panel.kind.group(), help_text);
+        help.disabled = panel.busy;
+        widget(
+            world,
+            state,
+            &mut live_controls,
+            "edit-help",
+            root,
+            camera,
+            help,
+            node(width - 68., 6., 28., 28.),
+            super::super::controller::files::edit_help(guide),
+            theme,
+            &assets,
+        )?;
         let name = trial.as_ref().map_or_else(
             || "Try rebuild".to_string(),
             |lines| format!("Hide trial · {}", lines.join(" · ")),
@@ -1066,6 +1141,24 @@ fn synchronize_owned(
             &assets,
         )?;
         if let Some(lines) = location_lines(&panel, row.field) {
+            let mut help = InterfaceControl::button(
+                panel.kind.group(),
+                "Help with hole position from an edge",
+            );
+            help.disabled = panel.busy;
+            widget(
+                world,
+                state,
+                &mut live_controls,
+                "position-help",
+                body,
+                camera,
+                help,
+                node(inner - 28., y - state.scroll, 28., 28.),
+                super::super::controller::files::hole_position_help(),
+                theme,
+                &assets,
+            )?;
             for (i, line) in lines.iter().enumerate() {
                 let h = location_height(line, inner);
                 label(

@@ -2,6 +2,7 @@
 //! Presentation selection does not alter geometry; eye controls persist through
 //! the existing project visibility command, including sketches and datums.
 use super::*;
+use crate::app_preferences::{locale as dictionary, Locale};
 use crate::native_viewport::interface_shell::{
     compact_label,
     ribbon::{compact_glyph, Icon},
@@ -10,6 +11,9 @@ use crate::native_viewport::interface_shell::{
 use limo_cad_core::{BrowserNode, BrowserNodeKind as Kind, Document, UnitSystem};
 use limo_cad_interface::{ControlInput, KeyChord};
 use std::collections::HashSet;
+
+mod locate;
+pub(super) use locate::locate;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum BrowserCommand {
@@ -81,21 +85,26 @@ fn rows<'a>(
         }
     }
 }
-fn label(node: &BrowserNode) -> &str {
-    node.name.as_deref().unwrap_or(match node.kind {
-        Kind::DocumentSettings => "Document Settings",
-        Kind::NamedViews => "Named Views",
-        Kind::NamedView => "Named View",
-        Kind::Origin => "Origin",
-        Kind::OriginPlaneXy => "XY",
-        Kind::OriginPlaneXz => "XZ",
-        Kind::OriginPlaneYz => "YZ",
-        Kind::OriginCenterPoint => "Origin Point",
-        Kind::BodiesFolder | Kind::Body => "Bodies",
-        Kind::SketchesFolder | Kind::Sketch => "Sketches",
-        Kind::ConstructionFolder => "Construction",
-        Kind::ConstructionPlane => "Construction Plane",
-    })
+fn label(node: &BrowserNode, locale: Locale) -> &str {
+    if let Some(name) = node.name.as_deref() {
+        return name;
+    }
+    dictionary::translate(
+        locale,
+        match node.kind {
+            Kind::DocumentSettings => "browser.documentSettings",
+            Kind::NamedViews | Kind::NamedView => "browser.namedViews",
+            Kind::Origin => "browser.origin",
+            Kind::OriginPlaneXy => "browser.originPlaneXy",
+            Kind::OriginPlaneXz => "browser.originPlaneXz",
+            Kind::OriginPlaneYz => "browser.originPlaneYz",
+            Kind::OriginCenterPoint => "browser.originCenterPoint",
+            Kind::BodiesFolder | Kind::Body => "browser.bodies",
+            Kind::SketchesFolder | Kind::Sketch => "browser.sketches",
+            Kind::ConstructionFolder => "browser.construction",
+            Kind::ConstructionPlane => "browser.constructionPlane",
+        },
+    )
 }
 fn icon(kind: Kind) -> Icon {
     match kind {
@@ -664,7 +673,7 @@ pub(crate) fn synchronize(
                             state.reveal = folder
                                 .children
                                 .iter()
-                                .find(|n| n.kind == Kind::Sketch && label(n) == name)
+                                .find(|n| n.kind == Kind::Sketch && n.name.as_deref() == Some(name))
                                 .map(|n| n.id.0);
                         }
                     }
@@ -706,6 +715,8 @@ pub(crate) fn synchronize(
         let y = bounds.y as f32;
         let width = bounds.width as f32;
         let height = bounds.height as f32;
+        let locale = native_viewport::localization::locale(world);
+        let tr = |key: &'static str| dictionary::translate(locale, key);
         text(
             world,
             &mut state,
@@ -713,7 +724,7 @@ pub(crate) fn synchronize(
             &assets,
             theme,
             "heading",
-            "BROWSER".into(),
+            tr("browser.title").into(),
             node(x + 8., y + 5., width - 16., 18.),
             10.,
         );
@@ -805,13 +816,14 @@ pub(crate) fn synchronize(
             }
             let id = n.id.0;
             let indent = x + 18. + depth as f32 * 14.;
-            let name = label(n);
-            let caption = match n.kind {
-                Kind::OriginPlaneXy => "XY Plane",
-                Kind::OriginPlaneXz => "XZ Plane",
-                Kind::OriginPlaneYz => "YZ Plane",
-                Kind::OriginCenterPoint => "Center Point",
-                _ => name,
+            let caption = label(n, locale);
+            // Keep the existing English plane selectors for automation.
+            let name = match (locale, n.kind, n.name.is_none()) {
+                (Locale::En, Kind::OriginPlaneXy, true) => "XY",
+                (Locale::En, Kind::OriginPlaneXz, true) => "XZ",
+                (Locale::En, Kind::OriginPlaneYz, true) => "YZ",
+                (Locale::En, Kind::OriginCenterPoint, true) => "Origin Point",
+                _ => caption,
             };
             let selected = if n.kind == Kind::Body {
                 n.reference_id.is_some_and(|id| {
@@ -884,7 +896,14 @@ pub(crate) fn synchronize(
                     &assets,
                     theme,
                     format!("expand-{id}"),
-                    format!("{} {name}", if expanded { "Collapse" } else { "Expand" }),
+                    format!(
+                        "{} {name}",
+                        tr(if expanded {
+                            "browser.collapse"
+                        } else {
+                            "browser.expand"
+                        })
+                    ),
                     "",
                     BrowserCommand::Expand(id),
                     if expanded {
@@ -909,7 +928,10 @@ pub(crate) fn synchronize(
                     &assets,
                     theme,
                     format!("eye-{id}"),
-                    format!("{} {name}", if hide { "Show" } else { "Hide" }),
+                    format!(
+                        "{} {name}",
+                        tr(if hide { "browser.show" } else { "browser.hide" })
+                    ),
                     "",
                     BrowserCommand::Visibility(id),
                     if hide { Icon::EyeOff } else { Icon::Eye },
@@ -922,10 +944,11 @@ pub(crate) fn synchronize(
             }
             if matches!(n.kind, Kind::Sketch | Kind::NamedView) {
                 let edit_label = if n.kind == Kind::NamedView {
-                    native_viewport::localization::translate(world, "namedViews.edit")
-                        .replace("{name}", name)
-                } else {
+                    tr("namedViews.edit").replace("{name}", name)
+                } else if locale == Locale::En {
                     format!("Edit {name}")
+                } else {
+                    format!("{} · {name}", tr("browser.editSketch"))
                 };
                 button(
                     world,

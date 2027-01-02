@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-constraints
 3. Choose Tangent. The solver brings the circular boundary into tangential contact with the line.
 
 4. The line and circle meet without crossing at the tangency point, and a tangent relationship remains.
+
+Try this if you get stuck
+If the line seems to touch only at this zoom, check for an actual tangent relation and a crossing.
+
+Try a change
+What should happen to the line when the circle grows?
+
+Compare your reasoning
+If the center stays put, the free horizontal line moves away to stay tangent. If the line is fixed, the center must move instead.

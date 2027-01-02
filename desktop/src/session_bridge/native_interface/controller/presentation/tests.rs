@@ -129,7 +129,7 @@ fn failed_check_replaces_both_stale_and_full_progress_with_the_reason() {
         assert_eq!(stopped["step_index"], index);
         assert_eq!(
             caption(&world).as_deref(),
-            Some("Playback stopped · Check 1 failed. Partial design kept.")
+            Some("Stopped · Check 1 failed. Partial design kept.")
         );
     }
 }

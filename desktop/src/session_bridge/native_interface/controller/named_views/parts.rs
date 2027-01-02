@@ -249,6 +249,17 @@ pub(super) fn paint(
         [10., 7., 86.],
         preview,
     )?;
+    press(
+        world,
+        "parts-help",
+        "Print layout parts help",
+        "Help",
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::panel_help("print_parts"),
+        )),
+        [w - 65., 7., 55.],
+        false,
+    )?;
     if can_switch {
         press(
             world,

@@ -121,6 +121,11 @@ When it finishes, double-click the extrusion in the feature history and change
 its **Distance** from **12 to 18 mm**. Save the result as `first-part.limo`,
 then reopen it to continue editing. [Step-by-step instructions](docs/INSTALL.md#make-your-first-part)
 
+For offline practice, open **Help → Find a tool**, search for `missed collision`,
+choose **Motion study**, then **Open a practice copy**. The example opens in
+its own tab. Try the [slide clearance exercise](docs/agentic/standalone-help-examples.md#when-does-the-slide-reach-the-limit)
+or [explore the Help finder](docs/agentic/standard-help-windows.md).
+
 ## Design, assemble, draw
 
 Constrained sketches and reference geometry drive editable solid features.

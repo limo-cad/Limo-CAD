@@ -138,6 +138,10 @@ impl Artifact {
                     .ok_or("Script path has no file name")?;
                 let mut inspection = json!({"source": source, "authored_source": source,
                     "source_validation_error": diagnostic});
+                if let Some((offset, tip)) = limo_cad_mcp::authored_syntax_error(source) {
+                    inspection["source_validation_error"] = json!(tip);
+                    inspection["problem_offset"] = json!(offset);
+                }
                 if let Self::Project { opened, saved, .. } = self {
                     inspection["opened_package_identity"] = json!(opened);
                     inspection["saved_package_identity"] = json!(saved);

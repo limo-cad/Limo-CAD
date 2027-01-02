@@ -26,7 +26,11 @@ pub(crate) fn paint_source(
         && loaded.inspection["chapters"]
             .as_array()
             .is_some_and(|notes| !notes.is_empty());
+    let has_dimensions = loaded.inspection["authored_dimensions"]
+        .as_array()
+        .is_some_and(|items| !items.is_empty());
     let dirty = state.dirty();
+    let problem = state.problem_offset.is_some() && rejected.is_none();
     let has_preview = preview::offered(state);
     let can_preview = preview::can_open(state) && rejected.is_none() && pending.is_none();
     let preview_label = if loaded.artifact.is_project() {
@@ -40,7 +44,7 @@ pub(crate) fn paint_source(
         .clone()
         .or_else(|| state.status.clone())
         .unwrap_or_else(|| {
-            "Authored source. Includes are inspected beside this file; Run opens a new design."
+            "Run opens a new design. Validation checks the steps and includes. It cannot prove the shape."
                 .into()
         });
     let extra = if let Some((_, name)) = &pending {
@@ -61,17 +65,35 @@ pub(crate) fn paint_source(
         theme.panel.with_alpha(1.),
         60,
     );
+    let preview_width = if has_preview { 140. } else { 0. };
+    let book = InterfaceControl::button("document/scripts", "Validate and repair script source");
+    widgets.button(
+        world,
+        camera,
+        "scripts-source-help",
+        book,
+        Some("Source help"),
+        NativeCommand::File(FileCommand::ScriptPreview(preview::Action::panel_help(
+            "script_source",
+        ))),
+        rect(x + w - 115. - preview_width, y + 8., 103., 24.),
+        None,
+        61,
+    )?;
     widgets.text(
         world,
         camera,
         "scripts-editor-heading",
-        rect(
-            x + 12.,
-            y + 8.,
-            w - if has_preview { 164. } else { 24. },
-            24.,
-        ),
-        if dirty {
+        rect(x + 12., y + 8., w - 135. - preview_width, 24.),
+        if w - preview_width < 220. {
+            ""
+        } else if w - preview_width < 375. {
+            if dirty {
+                "Unsaved"
+            } else {
+                "Source"
+            }
+        } else if dirty {
             "Script source — unsaved edits"
         } else {
             "Script source"
@@ -94,6 +116,24 @@ pub(crate) fn paint_source(
             61,
         )?;
     }
+    let values_width = if has_dimensions { 115. } else { 0. };
+    if has_dimensions {
+        let mut dimensions = InterfaceControl::button("document/scripts", "Dimensions in source");
+        dimensions.disabled = busy || !can_run;
+        widgets.button(
+            world,
+            camera,
+            "scripts-dimensions",
+            dimensions,
+            Some("Dimensions"),
+            NativeCommand::File(FileCommand::ScriptChapter(chapters::Action::Dimensions(
+                generation,
+            ))),
+            rect(x + w - 119., y + 40., 107., 26.),
+            None,
+            61,
+        )?;
+    }
     let mut provenance = InterfaceControl::button(
         "document/scripts",
         "Script source path and include directory",
@@ -110,7 +150,7 @@ pub(crate) fn paint_source(
         provenance,
         None,
         NativeCommand::File(FileCommand::ScriptPath),
-        rect(x + 12., y + 40., w - 24., 26.),
+        rect(x + 12., y + 40., w - 24. - values_width, 26.),
         None,
         61,
     )?;
@@ -160,6 +200,13 @@ pub(crate) fn paint_source(
         61,
     )?;
     fields::multiline::enable(world, message_entity)?;
+    let wrap = TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter);
+    if world
+        .get::<TextLayout>(message_entity)
+        .is_none_or(|layout| layout.linebreak != wrap.linebreak)
+    {
+        world.entity_mut(message_entity).insert(wrap);
+    }
     if let Some((token, _)) = pending {
         let cancel = InterfaceControl::button("document/scripts", "Cancel opening example");
         widgets.button(
@@ -207,11 +254,19 @@ pub(crate) fn paint_source(
             busy,
         ),
         (
-            "scripts-chapters",
-            "Chapters",
-            FileCommand::ScriptChapter(chapters::Action::Open),
+            if problem {
+                "scripts-problem"
+            } else {
+                "scripts-chapters"
+            },
+            if problem { "Go to error" } else { "Chapters" },
+            FileCommand::ScriptChapter(if problem {
+                chapters::Action::Problem(generation)
+            } else {
+                chapters::Action::Open
+            }),
             rect(x + 12. + third + gap, y + h - 40., third, 28.),
-            busy || !can_browse_chapters,
+            busy || !(problem || can_browse_chapters),
         ),
         (
             "scripts-run",

@@ -16,3 +16,12 @@ related_recipes: show-me-mirror
 3. Preview the reflected copy on the opposite side, with a 16 mm gap between bodies.
 
 4. Apply Mirror. The source and reflected bracket remain separate bodies.
+
+Try this if you get stuck
+If the copy overlaps, check the mirror plane and source side. Compare distances on both sides of the plane.
+
+Try a change
+Would translating the bracket preserve the same handedness as reflecting it?
+
+Compare your reasoning
+Sliding preserves handedness. Reflection reverses it. Follow a detail away from the center to see which side it lands on.

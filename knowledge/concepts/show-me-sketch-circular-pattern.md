@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-repeat
 3. Set count 3 and total angle 180° and apply. Undo this trial before returning to the original.
 
 4. Set count 4 and total angle 360° and apply. Four circles lie 90° apart, with no duplicate at the start.
+
+Try this if you get stuck
+An extra circle at the start can hide another. Check count, total angle and chosen rotation center.
+
+Try a change
+How would six equal positions change the angle between neighbors?
+
+Compare your reasoning
+Six positions around a full turn give 60° per step. The starting shape counts as one position.

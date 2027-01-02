@@ -2,7 +2,7 @@
 use super::*;
 pub(super) mod surface;
 mod trial;
-pub(crate) use trial::check as trial_check;
+pub(crate) use trial::{check as trial_check, BandChange};
 #[cfg(test)]
 mod tests;
 use crate::native_forms::{DimensionKind, MeasurementInput};

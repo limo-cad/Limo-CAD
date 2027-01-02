@@ -10,7 +10,7 @@ mod editor;
 mod exit;
 mod launch;
 mod preview;
-pub(super) use catalog::{browse, cancel_open, open_recipe, page, paint_library};
+pub(super) use catalog::{browse, cancel_open, filter_examples, open_recipe, page, paint_library};
 pub(super) use chapters::{
     command as chapter_command, paint as paint_chapters, Action as ChapterAction,
 };
@@ -22,6 +22,7 @@ pub(super) use launch::{command as launch_command, Action as LaunchAction};
 #[cfg(test)]
 pub(crate) use preview::paint_hint as paint_feature_hint;
 pub(crate) use preview::paint_workbench_hint as paint_workbench_feature_hint;
+pub(in super::super) use preview::Action as TutorPreviewAction;
 pub(super) use preview::{
     cancel_pointer as cancel_preview_pointer, command as preview_command, input as preview_input,
     paint as paint_preview, Action as PreviewAction,
@@ -68,6 +69,7 @@ pub(super) struct State {
     baseline: String,
     validated: bool,
     source_entity: Option<Entity>,
+    problem_offset: Option<usize>,
     source_error: Option<String>,
     job: Option<Mutex<mpsc::Receiver<Result<editor::Change, String>>>>,
     loading: Option<Mutex<mpsc::Receiver<Result<Loaded, String>>>>,
@@ -108,6 +110,7 @@ impl State {
             .checked_add(1)
             .ok_or("Script generation exhausted")?;
         self.chapters = chapters::State::default();
+        self.problem_offset = None;
         Ok(())
     }
     fn accept(&mut self, loaded: Loaded) -> Result<(), String> {
@@ -126,6 +129,9 @@ impl State {
         self.baseline = self.source.clone();
         self.validated = loaded.counts.is_some() && loaded.source_diagnostic().is_none();
         self.status = loaded.source_diagnostic().map(str::to_owned);
+        self.problem_offset = loaded.inspection["problem_offset"]
+            .as_u64()
+            .map(|offset| offset as usize);
         self.loaded = Some(Arc::new(loaded));
         self.source_error = None;
         Ok(())

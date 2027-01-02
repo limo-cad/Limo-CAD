@@ -3,7 +3,7 @@
 //! cannot activate a replacement that reuses a retained visual control.
 
 use super::super::interface_shell::{
-    InterfaceLayout, NativeInterfaceAction, NativeInterfaceHandle,
+    ControlDescription, InterfaceLayout, NativeInterfaceAction, NativeInterfaceHandle,
 };
 use accesskit::{Action, ActionData, Node, Role, Toggled};
 use bevy::{
@@ -30,6 +30,7 @@ struct AccessibleBinding(Option<NativeInterfaceAction>);
 struct AccessibleControl {
     key: ControlKey,
     label: String,
+    description: Option<String>,
     role: String,
     bounds: ControlRect,
     disabled: bool,
@@ -177,6 +178,9 @@ fn publish(world: &mut World) {
                 .map(|control| AccessibleControl {
                     key: control.key,
                     label: control.label.clone(),
+                    description: world
+                        .get::<ControlDescription>(Entity::from_bits(control.key.0))
+                        .map(|text| text.0.clone()),
                     role: control.role.clone(),
                     bounds: control.bounds,
                     disabled: control.disabled,
@@ -251,6 +255,9 @@ fn publish(world: &mut World) {
             _ => Role::Button,
         });
         node.set_label(control.label.clone());
+        if let Some(description) = &control.description {
+            node.set_description(description.clone());
+        }
         node.set_bounds(accesskit::Rect::new(
             control.bounds.x * scale,
             control.bounds.y * scale,

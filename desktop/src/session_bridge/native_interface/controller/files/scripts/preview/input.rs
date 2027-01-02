@@ -19,12 +19,12 @@ pub(crate) fn input(
     }) {
         return Ok(false);
     }
-    if feature::help_input(world, handle, event)? {
+    if directory::scroll(world, handle, event) || feature::help_input(world, handle, event)? {
         return Ok(true);
     }
     if let WindowEvent::KeyboardInput(key) = &event.event {
         if key.state == ButtonState::Pressed
-            && key.logical_key == Key::Escape
+            && matches!(key.logical_key, Key::Escape | Key::PageUp | Key::PageDown)
             && !event.modifiers.ctrl
             && !event.modifiers.meta
             && !event.modifiers.alt
@@ -35,7 +35,9 @@ pub(crate) fn input(
                     .is_some_and(|binding| {
                         matches!(
                             binding.command,
-                            NativeCommand::File(FileCommand::ScriptPreview(_))
+                            NativeCommand::File(
+                                FileCommand::ScriptPreview(_) | FileCommand::OpenPractice(..)
+                            )
                         )
                     })
             })
@@ -45,9 +47,31 @@ pub(crate) fn input(
                     modal_empty && event.context.as_ref() == Some(&owner)
                 })
         {
+            if key.logical_key != Key::Escape {
+                return Ok(directory::page_key(
+                    world,
+                    handle,
+                    key.logical_key == Key::PageDown,
+                ));
+            }
             crate::native_viewport::winit_host::cancel_native_pointer(world, handle);
             let preview = &world.resource::<Files>().script.preview;
-            let action = escape_action(preview.steps_open, preview.help);
+            let action = if preview.index_open && preview.directory.open {
+                Action::Directory(preview.directory.escape())
+            } else if preview.index_open {
+                Action::Close
+            } else if !preview.steps_open
+                && !preview.help
+                && preview.directory.open
+                && matches!(
+                    preview.history.peek(),
+                    Some(navigation::Location::Index { .. })
+                )
+            {
+                Action::Back
+            } else {
+                escape_action(preview.steps_open, preview.help)
+            };
             command(world, handle, action, &ControlInput::Click)?;
             return Ok(true);
         }

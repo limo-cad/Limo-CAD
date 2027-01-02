@@ -283,6 +283,26 @@ pub(super) fn paint(
     let blocked = worker::busy(world) || presentation_locked(world);
     let half = (w - 30.) / 2.;
     let print = state.report.is_some() || state.draft.as_ref().is_some_and(|v| v.print_layout);
+    let help_label = if print {
+        "Print layout help"
+    } else {
+        "Named views help"
+    };
+    let mut help = InterfaceControl::button("document/views", help_label);
+    help.disabled = worker::busy(world);
+    state.widgets.button(
+        world,
+        camera,
+        "named-views-help",
+        help,
+        Some("Help"),
+        NativeCommand::File(files::FileCommand::ScriptPreview(
+            files::TutorPreviewAction::view_help(print),
+        )),
+        chrome::rect(x + w - 205., y + 6., 62., 24.),
+        Some(interface_shell::ribbon::Icon::Book),
+        50,
+    )?;
     let mut create = InterfaceControl::button("document/views", "Create named view");
     create.disabled = blocked || dirty;
     state.widgets.button(

@@ -51,6 +51,20 @@ pub(super) fn edit(draft: &mut Draft, cam: &CamDocumentDto, path: &str, value: &
 }
 
 #[test]
+fn plunge_operation_and_ribbon_share_the_illustrated_guide() {
+    use limo_cad_help::lessons::coverage::{examples_for_control, Example};
+    let mut world = World::new();
+    world.insert_resource(Editor {
+        cam: cam("plunge2d"),
+        ..Default::default()
+    });
+    let Some(Example::Illustrated(entry)) = examples_for_control("cam", "camPlunge").next() else {
+        panic!("Missing plunge milling illustration");
+    };
+    assert_eq!(guide(&world, 7), Some(entry.id.as_str()));
+}
+
+#[test]
 fn native_cam_plunge_labels_follow_locale_and_units_without_changing_geometry() {
     use crate::app_preferences::locale::SUPPORTED;
     let mut cam = cam("plunge2d");

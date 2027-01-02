@@ -16,3 +16,12 @@ related_recipes: show-me-selection-sketch
 3. Shift-click the adjacent 8 mm vertical segment to add it to the selection.
 
 4. Click empty space without Shift to clear both selections. Dimensions and constraints stay unchanged.
+
+Try this if you get stuck
+If the second pick replaces the first, check the selection modifier and the highlighted entity type.
+
+Try a change
+How many entities should stay selected after you remove just one from a pair?
+
+Compare your reasoning
+One. Inspect the remaining highlight before giving the next command. Clearing the whole selection would leave none.

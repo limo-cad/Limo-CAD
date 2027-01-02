@@ -7,7 +7,7 @@ use limo_cad_interface::{ChoiceOption, ControlInput, Field as ControlField, KeyC
 mod heights;
 mod modifiers;
 mod panel;
-pub(crate) use heights::trial_check;
+pub(crate) use heights::{trial_check, BandChange};
 pub(super) use modifiers::zone_geometry::Reading;
 #[cfg(test)]
 mod tests;

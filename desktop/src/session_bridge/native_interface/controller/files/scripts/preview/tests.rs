@@ -506,11 +506,20 @@ fn native_script_preview_help_entry_is_localized_dormant_and_restores_the_draft(
             widgets.begin();
             panel::paint(&mut world, camera, &mut widgets, 700., 440., theme).unwrap();
             widgets.finish(&mut world);
+            let close = widgets.entity("show-me-index-close").unwrap();
+            assert_eq!(
+                world.get::<InterfaceControl>(close).unwrap().label,
+                lesson::text(&world, "ui.closeHelp")
+            );
             // Match paint_index's actual logical height. No off-page controls
             // may survive cleanup or enter the native keyboard tab order.
-            let available =
-                (440. - card::Card::new(700.).y - card::navigation_height(&world) - 12.).max(186.);
-            let (_, range) = feature::index_range(page, lesson::ALL.len(), available);
+            let card = card::Card::library(700., 440.);
+            let available = (440. - card.y - card::navigation_height(&world) - 12.).max(186.);
+            let (_, range) = feature::index_range(
+                page,
+                lesson::ALL.len(),
+                available - feature::index_intro(available, card.width),
+            );
             for (index, id) in lesson::ALL.into_iter().enumerate() {
                 let visible = widgets
                     .entity(&format!("help-{}", id.key()))

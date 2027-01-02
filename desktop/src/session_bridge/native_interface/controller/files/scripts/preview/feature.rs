@@ -1,11 +1,36 @@
 //! Contextual hints and Help use the shared operation lessons.
 use super::super::super::super::chrome::{self, rect};
+use super::super::super::super::measure;
 use super::*;
 use crate::native_editor::{
     CreateTool, EditorCommand as SketchCommand, FormKind, InteractionCommand, ModifyTool, Relation,
 };
 use crate::session_bridge::native_interface::feature::{FeatureCommand, SolidFormKind};
 use std::sync::OnceLock;
+
+#[derive(Clone, Copy)]
+enum Offer {
+    Model(lesson::Id),
+    Illustrated(&'static str),
+}
+impl Offer {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Model(id) => id.key(),
+            Self::Illustrated(key) => key,
+        }
+    }
+    fn items(&self) -> impl Iterator<Item = Self> + '_ {
+        let (models, guide) = match self {
+            Self::Model(id @ lesson::Id::Sketch) => {
+                (entries(id), Some(Self::Illustrated("first_block")))
+            }
+            Self::Model(id) => (entries(id), None),
+            Self::Illustrated(_) => (&[][..], Some(*self)),
+        };
+        models.iter().copied().map(Self::Model).chain(guide)
+    }
+}
 
 const HOVER_DELAY: Duration = Duration::from_millis(700);
 fn entries(id: &lesson::Id) -> &[lesson::Id] {
@@ -286,19 +311,68 @@ fn contains(point: Vec2, bounds: [f32; 4]) -> bool {
         && point.x <= bounds[0] + bounds[2]
         && point.y <= bounds[1] + bounds[3]
 }
+// Open beside the entire menu, including separators and the second drawing
+// column. A card directly below the focused row would hide the next command.
+fn menu_hint([x, y, w, h]: [f32; 4], row_y: f32, window: Vec2, card: Vec2) -> Option<[f32; 3]> {
+    let left = x - 6.;
+    let right = x + w + 6.;
+    let after = window.x - right - 8.;
+    let before = left - 8.;
+    let width = card.x.min(after.max(before));
+    if width < 216. {
+        // A two-column drawing menu can use most of the window width.
+        let cx = x.min(window.x - card.x - 8.).max(0.);
+        if y >= card.y + 10. {
+            return Some([cx, y - card.y - 6., card.x]);
+        }
+        return (y + h + card.y + 10. <= window.y).then_some([cx, y + h + 6., card.x]);
+    }
+    if card.y + 16. > window.y {
+        return None;
+    }
+    let cx = if after >= width { right } else { left - width };
+    Some([cx, row_y.clamp(8., window.y - card.y - 8.), width])
+}
+
 fn keep_hint(point: Vec2, anchor: [f32; 4], card: [f32; 4], open: bool) -> bool {
+    // Only bridge the active row. Moving vertically must release the hint.
+    let gap = if card[0] >= anchor[0] + anchor[2]
+        && card[1] < anchor[1] + anchor[3]
+        && card[1] + card[3] > anchor[1]
+    {
+        [
+            anchor[0] + anchor[2],
+            anchor[1],
+            card[0] - anchor[0] - anchor[2],
+            anchor[3],
+        ]
+    } else if card[0] + card[2] <= anchor[0]
+        && card[1] < anchor[1] + anchor[3]
+        && card[1] + card[3] > anchor[1]
+    {
+        [
+            card[0] + card[2],
+            anchor[1],
+            anchor[0] - card[0] - card[2],
+            anchor[3],
+        ]
+    } else if card[1] < anchor[1] {
+        [
+            anchor[0],
+            card[1] + card[3],
+            anchor[2],
+            (anchor[1] - card[1] - card[3]).max(0.),
+        ]
+    } else {
+        [
+            anchor[0],
+            anchor[1] + anchor[3],
+            anchor[2],
+            (card[1] - anchor[1] - anchor[3]).max(0.),
+        ]
+    };
     contains(point, anchor)
-        || (open
-            && (contains(point, card)
-                || contains(
-                    point,
-                    [
-                        anchor[0],
-                        anchor[1] + anchor[3],
-                        anchor[2],
-                        (card[1] - anchor[1] - anchor[3]).max(0.),
-                    ],
-                )))
+        || (open && (contains(point, card) || (gap[3] <= anchor[3] && contains(point, gap))))
 }
 fn ready_hint(
     hint: &mut Hint,
@@ -390,7 +464,18 @@ fn paint_scoped_hint(
 ) -> Result<(), String> {
     world.init_resource::<Hint>();
     let scope = active_scope_with_menu(world, detached_menu);
-    let allowed = !world.resource::<Files>().script.preview.open
+    // The Measure inspector occupies the same edge at a higher layer.
+    // Do not leave a book for a ribbon control peeking out behind it.
+    // A lingering keyboard anchor can put a second lesson over the local answer.
+    // A Browser hover card can hide both the Project controls and the
+    // reason for a rejected drag. Project has its own contextual Help.
+    // The plane picker and live drawing fields need the next canvas click.
+    // A book attached to the previous tool or Browser row can intercept it.
+    let allowed = !crate::native_editor::support::picking(world)
+        && crate::native_editor::creation_context(world).is_none()
+        && !crate::native_editor::showing_projection_or_error(world)
+        && !super::super::super::super::measure::active(world)
+        && !world.resource::<Files>().script.preview.open
         && scope::allows(scope, scope)
         && world
             .get_resource::<NativeInterfaceHandle>()
@@ -411,6 +496,7 @@ fn paint_scoped_hint(
         .query_filtered::<&Window, With<PrimaryWindow>>()
         .iter(world)
         .next();
+    let height = window.map_or(f32::INFINITY, |w| w.height() / scale);
     let point = window
         .filter(|w| w.focused)
         .and_then(Window::cursor_position)
@@ -419,43 +505,111 @@ fn paint_scoped_hint(
         .get_resource::<NativeInterfaceHandle>()
         .and_then(NativeInterfaceHandle::focused_key)
         .filter(|_| window.is_none_or(|w| w.focused));
+    let menu = widgets
+        .entity("menu-card")
+        .filter(|_| scope == Some("workbench-menu"))
+        .and_then(|e| world.get::<Node>(e))
+        .and_then(
+            |node| match (node.left, node.top, node.width, node.height) {
+                (Val::Px(x), Val::Px(y), Val::Px(w), Val::Px(h)) => Some([x, y, w, h]),
+                _ => None,
+            },
+        );
     let mut selected = None;
     // One query across visible commands, independent of the number of guides.
     // Typed Sketch variants and Solid forms share this scan and hover worker.
     let mut anchors = world.query::<(Entity, &NativeCommandBinding, &InterfaceControl, &Node)>();
     for (entity, binding, control, node) in anchors.iter(world) {
+        // These panels have their own book. A second flyout can obscure
+        // the target of a pick after a view change, or the active draft.
         if !control.visible
             || control.disabled
+            || matches!(
+                binding.command,
+                NativeCommand::NamedView(..) | NativeCommand::Orient(_)
+            )
             || !scope::allows(scope, control.modal_scope.as_deref())
         {
             continue;
         }
-        let Some(id) = command_lesson(&binding.command) else {
+        let Some(id) = command_lesson(&binding.command)
+            .map(Offer::Model)
+            .or_else(|| routes::guide(world, &binding.command).map(Offer::Illustrated))
+        else {
             continue;
         };
+        // These drawing panels have their own book beside the live input.
+        // A focus-triggered card hides the values the user is comparing.
+        if matches!(
+            id,
+            Offer::Illustrated("drawing_mates" | "drawing_slide" | "drawing_order")
+        ) || (matches!(id, Offer::Illustrated("appearance"))
+            && matches!(binding.command, NativeCommand::BodyAppearance(..)))
+            || (matches!(binding.command, NativeCommand::PrintIntent(..))
+                && super::super::super::super::print_intent::docked(world))
+        {
+            continue;
+        }
         let (Val::Px(x), Val::Px(y), Val::Px(w), Val::Px(h)) =
             (node.left, node.top, node.width, node.height)
         else {
             continue;
         };
+        // The Scripts opener stays focused when it reveals the panel.
+        // Its own book would cover the panel's instructions. Keep contextual
+        // help for controls within the panel beside the active row.
+        let in_scripts =
+            world.resource::<Files>().scripts && matches!(id, Offer::Illustrated("scripts"));
+        if in_scripts && control.selected == Some(true) {
+            continue;
+        }
         let anchor = [x, y, w, h];
-        let cw = (width - 24.).clamp(260., 280.);
-        let cx = x.min((width - cw - 8.).max(4.));
-        let cy = y + h + 6.;
-        let entries = entries(&id);
+        let in_browser = menu.is_none() && x < 240. && matches!(id, Offer::Illustrated("browser"));
+        let cw = if in_browser {
+            232.
+        } else {
+            (width - 24.).clamp(260., 280.)
+        };
+        let ch = 44. + id.items().count() as f32 * 36.;
+        // Keep the next field and the Apply/Reset row reachable. The
+        // short Work zero button shares its row with New setup.
+        let side = if in_browser {
+            // Expanding a folder puts its children immediately below the
+            // focused arrow. Leave the whole tree available for the next pick.
+            Some([0., y, 240., h])
+        } else if matches!(id, Offer::Illustrated("cam_work_zero")) {
+            Some([x, y, w.max(228.), h])
+        } else {
+            in_scripts.then_some(anchor)
+        };
+        let [cx, cy, cw] = if let Some(bounds) = menu.or(side) {
+            let Some(placement) = menu_hint(bounds, y, Vec2::new(width, height), Vec2::new(cw, ch))
+            else {
+                continue;
+            };
+            placement
+        } else {
+            let cy = if y + h + 6. + ch > height && y >= ch + 6. {
+                y - ch - 6.
+            } else {
+                y + h + 6.
+            };
+            [x.min((width - cw - 8.).max(4.)), cy, cw]
+        };
         let keyboard = focused.is_some_and(|key| {
             key.0 == entity.to_bits()
-                || entries.iter().any(|id| {
-                    widgets
-                        .entity(&format!("{}-show-me", id.key()))
-                        .is_some_and(|e| e.to_bits() == key.0)
-                })
+                || (world.resource::<Hint>().anchor == Some(entity)
+                    && id.items().any(|id| {
+                        widgets
+                            .entity(&format!("{}-show-me", id.key()))
+                            .is_some_and(|e| e.to_bits() == key.0)
+                    }))
         });
         let hovered = point.is_some_and(|p| {
             keep_hint(
                 p,
                 anchor,
-                [cx, cy, cw, 44. + entries.len() as f32 * 36.],
+                [cx, cy, cw, ch],
                 world.resource::<Hint>().anchor == Some(entity) && world.resource::<Hint>().open,
             )
         });
@@ -493,42 +647,89 @@ fn paint_scoped_hint(
         }
         return Ok(());
     }
+    // After a sheet or view click, leave the result visible. A focused
+    // ribbon command can use the space after the last tab for its book.
+    // Keep pointer-only hints beside the pointer and menus in their scope.
+    let inline = keyboard
+        && scope.is_none()
+        && matches!(
+            id,
+            Offer::Illustrated("drawing_sheet" | "drawing_delete" | "drawing_projected_view")
+        )
+        && world
+            .get::<NativeCommandBinding>(anchor)
+            .is_some_and(|binding| {
+                matches!(&binding.command, NativeCommand::Mutation { operation, .. }
+                if operation.starts_with("drawing_"))
+            })
+        && anchors.iter(world).all(|(_, binding, _, node)| {
+            !matches!(&binding.command, NativeCommand::Mutation { operation, .. }
+                if operation == "drawing_select_sheet")
+                || matches!((node.left, node.width), (Val::Px(left), Val::Px(width_px))
+                    if left + width_px + 12. <= width - w - 8.)
+        });
+    let (x, y) = if inline {
+        (width - w - 8., 88.)
+    } else {
+        (x, y)
+    };
     let theme = crate::native_viewport::ui::theme(world);
     let language = lesson::language(world);
     let t = |key: &str| limo_cad_mcp::lessons::text(language, key);
-    widgets.panel(
-        world,
-        camera,
-        "extrude-help-card",
-        Node {
-            border: UiRect::all(px(1.)),
-            border_radius: BorderRadius::all(px(6.)),
-            ..rect(x, y, w, 44. + entries(&id).len() as f32 * 36.)
-        },
-        theme.panel.with_alpha(1.),
-        65,
-    );
-    widgets.text(
-        world,
-        camera,
-        "extrude-help-title",
-        rect(x + 12., y + 8., w - 24., 20.),
-        t("ui.guidedExamples"),
-        12.,
-        66,
-    );
-    let entries = entries(&id);
-    widgets.panel(
-        world,
-        camera,
-        "guided-examples-divider",
-        rect(x + 12., y + 34., w - 24., 1.),
-        theme.edge,
-        66,
-    );
+    if !inline {
+        widgets.panel(
+            world,
+            camera,
+            "extrude-help-card",
+            Node {
+                border: UiRect::all(px(1.)),
+                border_radius: BorderRadius::all(px(6.)),
+                ..rect(x, y, w, 44. + id.items().count() as f32 * 36.)
+            },
+            theme.panel.with_alpha(1.),
+            65,
+        );
+        // The header only has room for MCP and a dot. Repeat the live
+        // accessible name here so the state does not depend on color.
+        let heading = if matches!(id, Offer::Illustrated("mcp")) {
+            world
+                .get::<InterfaceControl>(anchor)
+                .map(|c| c.label.clone())
+        } else {
+            None
+        };
+        widgets.text(
+            world,
+            camera,
+            "extrude-help-title",
+            rect(x + 12., y + 8., w - 24., 20.),
+            heading.as_deref().unwrap_or_else(|| t("ui.guidedExamples")),
+            12.,
+            66,
+        );
+        widgets.panel(
+            world,
+            camera,
+            "guided-examples-divider",
+            rect(x + 12., y + 34., w - 24., 1.),
+            theme.edge,
+            66,
+        );
+    }
     let mut previous = anchor;
-    for (index, id) in entries.iter().enumerate() {
-        let caption = t(&format!("{}.example", id.key()));
+    for (index, id) in id.items().enumerate() {
+        let (caption, action) = match id {
+            Offer::Model(id) => (t(&format!("{}.example", id.key())), Action::Lesson(id)),
+            Offer::Illustrated(key) => {
+                let Some(guide) = limo_cad_help::guides::find(key) else {
+                    continue;
+                };
+                (
+                    guide.title.as_str(),
+                    Action::Directory(directory::Choice::Guide(key)),
+                )
+            }
+        };
         let mut control = InterfaceControl::button("document/scripts", caption);
         control.disabled = available(world).is_err();
         // Book is a sibling of its command in this menu's modal/tab scope.
@@ -546,8 +747,12 @@ fn paint_scoped_hint(
             &format!("{}-show-me", id.key()),
             control,
             Some(caption),
-            NativeCommand::File(FileCommand::ScriptPreview(Action::Lesson(*id))),
-            rect(x + 8., y + 40. + index as f32 * 36., w - 16., 32.),
+            NativeCommand::File(FileCommand::ScriptPreview(action)),
+            if inline {
+                rect(x, y, w, 23.)
+            } else {
+                rect(x + 8., y + 40. + index as f32 * 36., w - 16., 32.)
+            },
             Some(interface_shell::ribbon::Icon::Book),
             66,
         )?;
@@ -579,6 +784,17 @@ pub(super) fn help(id: lesson::Id, language: &'static str) -> &'static str {
             })
             .collect()
     })[&(id, language)]
+}
+
+pub(super) fn describe(world: &mut World, entity: Entity, text: &str) {
+    if world
+        .get::<interface_shell::ControlDescription>(entity)
+        .is_none_or(|old| old.0 != text)
+    {
+        world
+            .entity_mut(entity)
+            .insert(interface_shell::ControlDescription(text.to_owned()));
+    }
 }
 
 /// Resolve only after layout publishes this control, against the original owner.
@@ -742,6 +958,7 @@ pub(super) fn paint_instructions(
         None,
         61,
     )?;
+    describe(world, clip, body);
     widgets.text(
         world,
         camera,
@@ -786,7 +1003,8 @@ pub(super) fn paint_instructions(
             61,
         )?;
     }
-    if !world.resource::<Files>().script.preview.steps_open {
+    let preview = &world.resource::<Files>().script.preview;
+    if !preview.steps_open && !preview.steps_return_focus {
         focus_control(world, clip);
     }
     Ok(())
@@ -799,10 +1017,53 @@ pub(super) fn index_range(
     count: usize,
     height: f32,
 ) -> (usize, std::ops::Range<usize>) {
-    let capacity = ((height - 124.).max(62.) / 62.).floor() as usize;
+    // Both the workshop button and Full build use fixed rows. Reserve a
+    // navigation row only if the complete catalog cannot fit on one page.
+    let whole = ((height - 124.).max(62.) / 62.).floor() as usize;
+    let capacity = if count <= whole {
+        whole
+    } else {
+        ((height - 160.).max(62.) / 62.).floor() as usize
+    };
     let page = page.min(count.saturating_sub(1) / capacity);
     let start = page * capacity;
     (page, start..(start + capacity).min(count))
+}
+
+pub(super) fn guide_icon(id: lesson::Id) -> interface_shell::ribbon::Icon {
+    use interface_shell::ribbon::Icon;
+    use lesson::Id;
+    match id {
+        Id::Sketch => Icon::Sketch,
+        Id::Extrude => Icon::Extrude,
+        Id::Cut => Icon::Scissors,
+        Id::Revolve => Icon::Revolve,
+        Id::Sweep => Icon::Sweep,
+        Id::Fillet => Icon::Fillet,
+        Id::Chamfer => Icon::Chamfer,
+        Id::Hole => Icon::Hole,
+        Id::Measure => Icon::Measure,
+        Id::Loft => Icon::Loft,
+        Id::Rib => Icon::Rib,
+        Id::Shell => Icon::Shell,
+        Id::SketchPoint => Icon::Point,
+        Id::SketchLine => Icon::Line,
+        Id::SketchRectangle => Icon::Rectangle,
+        Id::SketchArc => Icon::Arc,
+        Id::SketchCircle => Icon::Circle,
+        Id::SketchSlot => Icon::Slot,
+        Id::SketchSpline => Icon::Spline,
+        _ if id.key().starts_with("sketch") => Icon::PenLine,
+        _ => Icon::Box,
+    }
+}
+
+pub(super) fn index_intro(available: f32, width: f32) -> f32 {
+    if available >= 370. && width >= 380. {
+        58.
+    } else {
+        16.
+    }
 }
 
 pub(super) fn paint_index(
@@ -815,34 +1076,106 @@ pub(super) fn paint_index(
 ) -> Result<(), String> {
     let language = lesson::language(world);
     let t = |key: &str| limo_cad_mcp::lessons::text(language, key);
-    let card = card::Card::new(width);
+    let mut card = card::Card::library(width, height);
+    if measure::help_on_left(world, width, card.width) {
+        card.x = 16.;
+    }
     let navigation_height = card::navigation_height(world);
     let (x, y, w) = (card.x, card.y + navigation_height, card.width);
     let available = (height - y - 12.).max(186.);
+    if world.resource::<Files>().script.preview.directory.open {
+        return directory::paint(world, camera, widgets, width, height, theme);
+    }
+    let intro = index_intro(available, w);
     let (page, range) = index_range(
         world.resource::<Files>().script.preview.index_page,
         lesson::ALL.len(),
-        available,
+        available - intro,
     );
     world.resource_mut::<Files>().script.preview.index_page = page;
     let paged = range.start > 0 || range.end < lesson::ALL.len();
     let rows = range.len();
-    let footer = y + 48. + rows as f32 * 62.;
+    let footer = y + 84. + intro + rows as f32 * 62.;
+    let panel_height =
+        124. + intro + rows as f32 * 62. + if paged { 36. } else { 0. } + navigation_height;
+    let capacity = range.start.checked_div(page).unwrap_or(rows);
+    directory::remember_list(
+        world,
+        directory::Library::Examples,
+        [x, card.y, w, panel_height],
+        capacity,
+        range.start,
+        lesson::ALL.len(),
+    );
     card.paint(
         world,
         camera,
         widgets,
         "index",
-        88. + rows as f32 * 62. + if paged { 36. } else { 0. } + navigation_height,
-        t("ui.guidedExamples"),
+        panel_height,
+        limo_cad_help::guides::label(language, "Help & learning"),
         theme,
     )?;
+    let roomy = intro > 16.;
+    let line = y + if roomy { 70. } else { 44. };
+    if roomy {
+        widgets.colored_text(
+            world,
+            camera,
+            "help-intro",
+            rect(x + 16., y + 40., w - 32., 24.),
+            limo_cad_help::guides::label(language, "Look up a tool or try a hands-on CAD project."),
+            14.,
+            61,
+            theme.mute,
+        );
+    }
+    let finder = limo_cad_help::guides::label(language, "Find a tool");
+    let find = widgets.button(
+        world,
+        camera,
+        "help-tools",
+        InterfaceControl::button("document/scripts", finder),
+        Some(finder),
+        NativeCommand::File(FileCommand::ScriptPreview(Action::Directory(
+            directory::Choice::Open,
+        ))),
+        card::action(rect(x + 16., line, w - 32., 36.)),
+        None,
+        61,
+    )?;
+    interface_shell::primary_button(world, find);
+    if w >= 380. {
+        interface_shell::caption_size(world, find, 14.);
+    }
+    if roomy {
+        widgets.colored_text(
+            world,
+            camera,
+            "help-chapter",
+            rect(x + 16., line + 47., w - 32., 22.),
+            limo_cad_help::guides::label(language, "3D examples"),
+            13.,
+            61,
+            theme.mute,
+        );
+        card::emphasize(world, widgets, "help-chapter");
+    }
+    card::divider(
+        world,
+        camera,
+        widgets,
+        "guide-rule",
+        x + 16.,
+        y + intro + 77.,
+        w - 32.,
+    );
     let restored_focus = world.resource::<Files>().script.preview.index_focus;
     let focus_visible =
         restored_focus.is_some_and(|id| range.clone().any(|i| lesson::ALL[i] == id));
     for (row, index) in range.clone().enumerate() {
         let id = lesson::ALL[index];
-        let top = y + 44. + row as f32 * 62.;
+        let top = y + 80. + intro + row as f32 * 62.;
         let entry = widgets.button(
             world,
             camera,
@@ -850,24 +1183,61 @@ pub(super) fn paint_index(
             InterfaceControl::button("document/scripts", t(&format!("{}.example", id.key()))),
             Some(t(&format!("{}.example", id.key()))),
             NativeCommand::File(FileCommand::ScriptPreview(Action::Lesson(id))),
-            rect(x + 8., top, w - 16., 28.),
-            Some(interface_shell::ribbon::Icon::Book),
+            rect(x + 10., top, w - 20., 60.),
+            None,
             61,
         )?;
+        interface_shell::caption_node(world, entry, rect(36., 5., w - 83., 20.));
+        interface_shell::caption_size(world, entry, 14.);
+        interface_shell::caption_weight(world, entry, FontWeight::SEMIBOLD);
+        widgets.glyph(
+            (world, camera),
+            &format!("lesson-icon-{row}"),
+            rect(x + 18., top + 9., 18., 18.),
+            guide_icon(id),
+            theme.ink,
+            62,
+        );
+        widgets.glyph(
+            (world, camera),
+            &format!("lesson-arrow-{row}"),
+            rect(x + w - 35., top + 19., 14., 14.),
+            interface_shell::ribbon::Icon::ChevronRight,
+            theme.mute,
+            62,
+        );
+        let summary = format!("help-summary-{}", id.key());
         widgets.colored_text(
             world,
             camera,
-            &format!("help-summary-{}", id.key()),
-            rect(x + 12., top + 28., w - 24., 28.),
+            &summary,
+            rect(x + 46., top + 26., w - 86., 32.),
             t(&format!("{}.outcome", id.key())),
-            11.,
-            61,
+            13.,
+            62,
             theme.mute,
         );
-        if restored_focus == Some(id) || (!focus_visible && row == 0) {
+        if let Some(id) = widgets.entity(&summary) {
+            world
+                .entity_mut(id)
+                .insert_if_new(bevy::picking::Pickable::IGNORE);
+        }
+        if restored_focus == Some(id) || (!focus_visible && row == 0 && page > 0) {
             focus_control(world, entry);
         }
     }
+    if !focus_visible && page == 0 {
+        focus_control(world, find);
+    }
+    card::divider(
+        world,
+        camera,
+        widgets,
+        "guide-footer-rule",
+        x + 16.,
+        footer - 4.,
+        w - 32.,
+    );
     if paged {
         let label = format!(
             "{}\u{2013}{} / {}",
@@ -879,7 +1249,7 @@ pub(super) fn paint_index(
             world,
             camera,
             "help-index-page",
-            rect(x + 68., footer, w - 136., 28.),
+            rect(x + w * 0.5 - 32., footer + 8., 78., 22.),
             &label,
             12.,
             61,
@@ -907,9 +1277,14 @@ pub(super) fn paint_index(
                 camera,
                 key,
                 control,
-                Some(if next { ">" } else { "<" }),
+                Some(t(caption)),
                 NativeCommand::File(FileCommand::ScriptPreview(Action::IndexPage(next))),
-                rect(left, footer, 48., 28.),
+                card::action(rect(
+                    if next { left - 40. } else { left + 8. },
+                    footer + 2.,
+                    80.,
+                    28.,
+                )),
                 None,
                 61,
             )?;
@@ -922,7 +1297,12 @@ pub(super) fn paint_index(
         InterfaceControl::button("document/scripts", t("ui.fullBuild")),
         Some(t("ui.fullBuild")),
         NativeCommand::File(FileCommand::ScriptPreview(Action::FullBuild)),
-        rect(x + 8., footer + if paged { 36. } else { 0. }, w - 16., 32.),
+        card::action(rect(
+            x + 16.,
+            footer + if paged { 36. } else { 0. },
+            w - 32.,
+            32.,
+        )),
         None,
         61,
     )?;
@@ -931,6 +1311,68 @@ pub(super) fn paint_index(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn closing_a_guide_returns_to_the_current_menu_opener_without_activating_it() {
+        for case in ["same", "disabled", "new owner", "another modal"] {
+            let (mut app, handle, opener, _) = interface_shell::tests::fixture();
+            initialize(
+                app.world_mut(),
+                Arc::new(Mutex::new(DocumentWorkspace::default())),
+            );
+            assert!(handle.focus_next(false).unwrap());
+            let key = limo_cad_interface::ControlKey(opener.to_bits());
+            assert_eq!(handle.focused_key(), Some(key));
+            let mut frame = handle.frame().unwrap();
+            frame.surfaces.push(limo_cad_interface::Surface {
+                name: "workbench-menu".into(),
+                text: None,
+            });
+            frame.modal_stack.push("workbench-menu".into());
+            handle.present(frame.clone()).unwrap();
+            app.update();
+            open_lesson(app.world_mut(), &handle, None, true).unwrap();
+            frame.modal_stack.clear();
+            handle.present(frame.clone()).unwrap();
+            app.update();
+            // The preview takes keyboard focus from the underlying group.
+            handle.blur();
+            open_lesson(app.world_mut(), &handle, None, true).unwrap();
+            match case {
+                "disabled" => {
+                    app.world_mut()
+                        .get_mut::<InterfaceControl>(opener)
+                        .unwrap()
+                        .disabled = true
+                }
+                "new owner" => frame.context.epoch += 1,
+                "another modal" => frame.modal_stack.push("workbench-menu".into()),
+                _ => {}
+            }
+            handle.present(frame).unwrap();
+            app.update();
+            command(
+                app.world_mut(),
+                &handle,
+                Action::Close,
+                &ControlInput::Click,
+            )
+            .unwrap();
+            assert_eq!(
+                handle.focused_key(),
+                (case == "same").then_some(key),
+                "{case}"
+            );
+            assert!(handle.take_actions().unwrap().is_empty());
+            assert!(app
+                .world()
+                .resource::<Files>()
+                .script
+                .preview
+                .menu_opener
+                .is_none());
+        }
+    }
 
     #[test]
     fn native_script_preview_book_focus_waits_only_for_its_dismissed_menu() {
@@ -1115,14 +1557,17 @@ mod tests {
 
     #[test]
     fn native_script_preview_catalog_pages_every_guide_at_small_logical_heights() {
-        for height in [186., 240., 330., 600.] {
+        assert_eq!(index_range(0, 3, 310.).1, 0..3);
+        assert_eq!(index_range(0, 4, 310.).1, 0..2);
+        for height in [186., 222., 240., 310., 330., 600.] {
             for count in [0, 1, 4, 17, lesson::ALL.len(), 200] {
                 let mut visited = Vec::new();
                 let mut page = 0;
                 loop {
                     let (actual, range) = index_range(page, count, height);
                     assert_eq!(actual, page);
-                    assert!(124. + range.len() as f32 * 62. <= height);
+                    let pager = if count > range.len() { 36. } else { 0. };
+                    assert!(124. + pager + range.len() as f32 * 62. <= height.max(222.));
                     visited.extend(range.clone());
                     if range.end == count {
                         break;
@@ -1373,6 +1818,35 @@ mod tests {
     }
 
     #[test]
+    fn native_script_preview_menu_hint_leaves_other_rows_visible_and_reachable() {
+        let card = Vec2::new(280., 80.);
+        assert_eq!(
+            menu_hint([112., 120., 512., 290.], 180., Vec2::new(686., 430.), card),
+            Some([112., 34., 280.])
+        );
+        for (menu_x, window_width, on_right) in
+            [(60., 776., true), (280., 686., false), (490., 776., false)]
+        {
+            let [x, y, w] = menu_hint(
+                [menu_x, 120., 256., 290.],
+                375.,
+                Vec2::new(window_width, 430.),
+                card,
+            )
+            .unwrap();
+            assert!(x >= 8. && x + w <= window_width - 8. && y + card.y <= 422.);
+            assert_eq!(x >= menu_x + 256., on_right);
+            assert!(on_right || x + w < menu_x);
+            let row = [menu_x + 4., 375., 248., 28.];
+            let bounds = [x, y, w, card.y];
+            let crossing = if on_right { x - 2. } else { x + w + 2. };
+            assert!(keep_hint(Vec2::new(crossing, 385.), row, bounds, true));
+            assert!(!keep_hint(Vec2::new(crossing, 365.), row, bounds, true));
+            assert!(!keep_hint(Vec2::new(crossing, 385.), row, bounds, false));
+        }
+    }
+
+    #[test]
     fn native_script_preview_hint_can_be_entered_without_running_or_latching_over_other_tools() {
         let anchor = [110., 34., 48., 54.];
         let card = [110., 94., 312., 112.];
@@ -1382,6 +1856,10 @@ mod tests {
         assert!(!keep_hint(Vec2::new(250., 50.), anchor, card, true));
         assert!(!keep_hint(Vec2::new(600., 180.), anchor, card, true));
         assert!(!keep_hint(Vec2::new(250., 180.), anchor, card, false));
+        // Controls near the bottom open upwards. Keep the six pixel gap traversable.
+        let low = [110., 212., 48., 30.];
+        assert!(keep_hint(Vec2::new(125., 209.), low, card, true));
+        assert!(!keep_hint(Vec2::new(180., 209.), low, card, true));
     }
 
     #[test]

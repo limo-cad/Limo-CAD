@@ -23,7 +23,10 @@ pub(crate) fn paint(
     let demo = lesson::current(world);
     let language = lesson::language(world);
     let t = |key: &str| limo_cad_mcp::lessons::text(language, key);
-    let card = card::Card::new(width);
+    let mut card = card::Card::new(width);
+    if height >= 760. && !project {
+        card.y = 132.;
+    }
     let navigation_height = card::navigation_height(world);
     let (x, y, w) = (card.x, card.y + navigation_height, card.width);
     let image_width = w - 24.;
@@ -249,7 +252,10 @@ pub(crate) fn paint(
             None,
             61,
         )?;
-        if !world.resource::<Files>().script.preview.steps_return_focus
+        // The model is already in the last frame when Instructions opens.
+        // Leave focus pending until the new reading area has been published.
+        if !instructions
+            && !world.resource::<Files>().script.preview.steps_return_focus
             && !world
                 .resource::<Files>()
                 .script
@@ -461,7 +467,7 @@ pub(crate) fn paint(
         previous,
         Some("‹"),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Previous)),
-        rect(x + 12., buttons, 36., 32.),
+        card::action(rect(x + 12., buttons, 36., 32.)),
         None,
         61,
     )?;
@@ -475,20 +481,18 @@ pub(crate) fn paint(
     let mut primary = InterfaceControl::button("document/scripts", label);
     primary.disabled = !ready;
     primary.selected = Some(true);
-    widgets.button(
+    let main = widgets.button(
         world,
         camera,
         "scripts-preview-primary",
         primary,
         Some(label),
         NativeCommand::File(FileCommand::ScriptPreview(action)),
-        Node {
-            justify_content: JustifyContent::Center,
-            ..rect(x + 56., buttons, w - 156., 32.)
-        },
+        card::action(rect(x + 56., buttons, w - 156., 32.)),
         None,
         61,
     )?;
+    interface_shell::primary_button(world, main);
     let mut next = InterfaceControl::button("document/scripts", t("ui.next"));
     next.disabled = !ready || index + 1 >= count;
     widgets.button(
@@ -498,7 +502,7 @@ pub(crate) fn paint(
         next,
         Some(t("ui.next")),
         NativeCommand::File(FileCommand::ScriptPreview(Action::Next)),
-        rect(x + w - 92., buttons, 80., 32.),
+        card::action(rect(x + w - 92., buttons, 80., 32.)),
         None,
         61,
     )?;

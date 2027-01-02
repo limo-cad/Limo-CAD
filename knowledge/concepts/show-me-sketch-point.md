@@ -16,3 +16,12 @@ related_recipes: show-me-sketch-draw
 3. Click (4,20) once; no second endpoint or radius is required.
 
 4. One independent sketch point marks the mounting location; it is not a hole.
+
+Try this if you get stuck
+A point has no area. Use it to locate geometry or a hole center, then check the actual feature.
+
+Try a change
+What else must you specify to make a bore at the point?
+
+Compare your reasoning
+Specify the supporting face, diameter and end condition. The point locates the center and says nothing about depth.

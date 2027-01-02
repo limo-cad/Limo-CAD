@@ -8,6 +8,7 @@ use std::sync::OnceLock;
 #[serde(rename_all = "snake_case")]
 pub enum State {
     Authored,
+    Illustrated,
     Pending,
 }
 
@@ -59,7 +60,35 @@ pub fn catalog() -> &'static Coverage {
     })
 }
 
-/// Only authored lesson IDs can be offered by an operation's guidance entry.
+/// A command may teach with an editable model example or a read-only diagram.
+/// These have different execution and verification paths.
+pub enum Example {
+    Model(Id),
+    Illustrated(&'static crate::guides::Guide),
+}
+
+/// All supported examples, including aliases for a single task.
+pub fn examples_for_control<'a>(
+    workspace: &'a str,
+    control: &'a str,
+) -> impl Iterator<Item = Example> + 'a {
+    catalog()
+        .guides
+        .iter()
+        .filter(move |guide| {
+            guide
+                .entry_points
+                .iter()
+                .any(|entry| entry.workspace == workspace && entry.control == control)
+        })
+        .filter_map(|guide| match guide.state {
+            State::Authored => Id::from_key(&guide.id).map(Example::Model),
+            State::Illustrated => crate::guides::find(&guide.id).map(Example::Illustrated),
+            State::Pending => None,
+        })
+}
+
+/// Geometry callers require a replayable model ID.
 /// This iterator allocates no list and never prepares geometry.
 pub fn for_control<'a>(workspace: &'a str, control: &'a str) -> impl Iterator<Item = Id> + 'a {
     catalog()
@@ -137,6 +166,19 @@ mod tests {
             if guide.state == State::Authored {
                 authored.insert(guide.id.as_str());
             }
+            assert_ne!(
+                guide.state,
+                State::Pending,
+                "Missing Show me for {}",
+                guide.id
+            );
+            if guide.state == State::Illustrated {
+                assert!(
+                    crate::guides::find(&guide.id).is_some(),
+                    "Missing illustrated guide {}",
+                    guide.id
+                );
+            }
             let mut local = BTreeSet::new();
             for entry in &guide.entry_points {
                 let key = (entry.workspace.clone(), entry.control.clone());
@@ -180,6 +222,13 @@ mod tests {
             .map(|(k, _)| k.clone())
             .collect();
         assert_eq!(unavailable, disabled);
+        for ((workspace, control), (enabled, _)) in expected {
+            assert_eq!(
+                examples_for_control(&workspace, &control).next().is_some(),
+                enabled,
+                "Resolved Show me entry for {workspace}/{control}"
+            );
+        }
         if coverage
             .workflow_areas
             .iter()
