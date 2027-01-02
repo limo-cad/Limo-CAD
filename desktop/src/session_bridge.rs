@@ -1432,22 +1432,38 @@ fn apply_or_reject_one_inbox_op_with_presentation_guard(
         state,
         window_label,
         engine,
-        reject_reason,
         expected_owner,
-        presentation_editor_active,
-        None,
+        InboxGuards {
+            reject_reason,
+            presentation_editor_active,
+            ..Default::default()
+        },
     )
+}
+
+#[derive(Default)]
+struct InboxGuards<'a> {
+    reject_reason: Option<&'a str>,
+    stopped_through: Option<u64>,
+    playback_stopped: bool,
+    presentation_editor_active: bool,
+    model_mutation_reject_reason: Option<&'a str>,
 }
 
 fn apply_or_reject_one_inbox_op_with_editor_guards(
     state: &SessionBridgeState,
     window_label: &str,
     engine: &AppState,
-    reject_reason: Option<&str>,
     expected_owner: Option<(&str, &str)>,
-    presentation_editor_active: bool,
-    model_mutation_reject_reason: Option<&str>,
+    guards: InboxGuards<'_>,
 ) -> Result<Value, String> {
+    let InboxGuards {
+        reject_reason,
+        stopped_through,
+        playback_stopped,
+        presentation_editor_active,
+        model_mutation_reject_reason,
+    } = guards;
     let process_instance_id = state.process_instance_id.clone();
     let _ = state.write_process_instance_file();
     let mut publishers = state
@@ -1505,16 +1521,6 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
             "engine_revision": project.engine_revision,
         }));
     };
-    if let Some(reason) = reject_reason {
-        dead_letter_inbox_op(&session_id, seq, reason)?;
-        return Ok(json!({
-            "applied": false, "dead_lettered": true, "reason": "playback_stopped",
-            "seq": seq, "error": reason, "session_id": session_id,
-            "session_mode": "ui_owned_apply", "writeback": false,
-            "pending": pending_inbox_seqs(&session_id).len(),
-            "engine_revision": project.engine_revision,
-        }));
-    }
     let path = inbox_dir(&session_id).join(format!("{seq}.json"));
     let body = match limo_cad_session_storage::read_to_string(&path) {
         Ok(body) => body,
@@ -1553,6 +1559,20 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
             }));
         }
     };
+    // Cancel the queued work and any late script step, without blocking a
+    // subsequent independent repair. Check the actual operation under the lock.
+    let cancelled = stopped_through.is_some_and(|last| seq <= last)
+        || (playback_stopped && parsed.get("script_progress").is_some());
+    if let Some(reason) = cancelled.then_some("Playback stopped").or(reject_reason) {
+        dead_letter_inbox_op(&session_id, seq, reason)?;
+        return Ok(json!({
+            "applied": false, "dead_lettered": true, "reason": "playback_stopped",
+            "seq": seq, "error": reason, "session_id": session_id,
+            "session_mode": "ui_owned_apply", "writeback": false,
+            "pending": pending_inbox_seqs(&session_id).len(),
+            "engine_revision": project.engine_revision,
+        }));
+    }
     let name = match parsed.get("name").and_then(Value::as_str) {
         Some(name) => name.to_string(),
         None => {
@@ -1736,7 +1756,15 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
         } else {
             None
         };
-        let result = dispatch_inbox_on_engine(engine, &name, &arguments)?;
+        let mut result = dispatch_inbox_on_engine(engine, &name, &arguments)?;
+        // The editor queues its own replay. Attached operations instead finish
+        // here under the same owner, history entry and publication revision.
+        if name == "sketch_finish" && engine.with_document(limo_cad_mcp::sketch_rebuild_needed) {
+            limo_cad_mcp::attach_sketch_rebuild(
+                &mut result,
+                parse_engine_envelope(engine.solid_recompute()),
+            );
+        }
         if let Some(history) = edit_history {
             project.native_history = history;
         }
@@ -1790,6 +1818,8 @@ fn apply_or_reject_one_inbox_op_with_editor_guards(
             Ok(json!({
                 "applied": false,
                 "dead_lettered": true,
+                "reason": "operation_rejected",
+                "modeling_operation": model_changed,
                 "seq": seq,
                 "name": name,
                 "error": error,
@@ -3998,7 +4028,7 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
-    fn write_inbox(session_id: &str, seq: u64, name: &str, base: u64, arguments: Value) {
+    pub(super) fn write_inbox(session_id: &str, seq: u64, name: &str, base: u64, arguments: Value) {
         write_inbox_with_identity(session_id, seq, name, base, arguments, (None, None, None));
     }
 
@@ -4037,7 +4067,7 @@ mod tests {
     }
 
     #[test]
-    fn stopped_playback_rejects_queued_operation_without_changing_revision() {
+    fn stop_rejects_queued_and_late_script_operations_but_allows_a_new_edit() {
         let _test = TEST_LOCK.lock().unwrap();
         let dir = std::env::temp_dir().join(format!("limo-cad-bridge-stop-{}", now_ms()));
         std::env::set_var("LIMO_CAD_SESSION_DIR", &dir);
@@ -4054,9 +4084,21 @@ mod tests {
             json!({"name":"Must not apply"}),
         );
         let engine = AppState::new();
-        let stopped =
-            apply_or_reject_one_inbox_op(&state, "main", &engine, Some("Playback stopped"), None)
-                .unwrap();
+        let apply = || {
+            apply_or_reject_one_inbox_op_with_editor_guards(
+                &state,
+                "main",
+                &engine,
+                None,
+                InboxGuards {
+                    stopped_through: Some(1),
+                    playback_stopped: true,
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+        };
+        let stopped = apply();
         assert_eq!(stopped["reason"], "playback_stopped");
         assert_eq!(stopped["engine_revision"], generation);
         assert_eq!(stopped["applied"], false);
@@ -4067,10 +4109,24 @@ mod tests {
         )
         .unwrap();
         assert_eq!(receipt["error"], "Playback stopped");
-        assert_eq!(
-            apply_one_inbox_op(&state, "main", &engine).unwrap()["reason"],
-            "empty"
-        );
+        for seq in [2, 3] {
+            write_inbox(
+                &session_id,
+                seq,
+                "cad_set_document_name",
+                generation,
+                json!({"name":"Repair"}),
+            );
+        }
+        let path = inbox_dir(&session_id).join("2.json");
+        let mut late: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        late["script_progress"] = json!({"steps_completed":1,"step_count":2});
+        atomic_write(&path, &late.to_string()).unwrap();
+        assert_eq!(apply()["reason"], "playback_stopped");
+        let edit = apply();
+        assert_eq!(edit["seq"], 3);
+        assert_eq!(edit["applied"], true);
+        assert_eq!(engine.document_snapshot().name, "Repair");
         std::env::remove_var("LIMO_CAD_SESSION_DIR");
         let _ = fs::remove_dir_all(&dir);
     }

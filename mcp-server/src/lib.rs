@@ -707,40 +707,50 @@ impl CadServer {
                 parse_engine_envelope(host::handle(&mut self.manager, engine_method, &payload))?
             }
         } else {
-            let plan_value =
-                parse_engine_envelope(host::handle(&mut self.manager, engine_method, &payload))?;
-            let plan: RecomputePlanDto = serde_json::from_value(plan_value)
-                .map_err(|error| format!("engine returned an invalid recompute plan: {error}"))?;
-            let transaction_id = plan.transaction_id;
-            self.pending_recompute_transaction = Some(transaction_id);
-            let queries = self.manager.history_support_queries();
-            let (scene, verified) = match self.kernel.recompute_with_supports(&plan, &queries) {
-                Ok(scene) => scene,
-                Err(error) => {
-                    self.manager.cancel_solid_recompute(transaction_id);
-                    self.pending_recompute_transaction = None;
-                    return Err(error.to_string());
-                }
-            };
-            let commit = CommitKernelRequest {
-                transaction_id,
-                scene,
-            };
-            let committed = serde_json::to_value(
-                self.manager
-                    .commit_solid_with_verified_supports(commit, &verified)
-                    .map_err(|error| error.to_string())?,
-            )
-            .map_err(|error| error.to_string())?;
-            self.pending_recompute_transaction = None;
-            committed
+            self.replay_solid(engine_method, &payload)?
         };
+
+        if name == "sketch_finish" && sketch_rebuild_needed(self.manager.document()) {
+            attach_sketch_rebuild(
+                &mut value,
+                self.replay_solid("solid_prepare_recompute", "{}"),
+            );
+        }
 
         if let Some(focus) = auto_focus_for_tool(name) {
             self.disclosure.auto_hint(focus);
         }
         value = annotate_disclosure(value, &self.disclosure, pack, spine);
         Ok(value)
+    }
+
+    fn replay_solid(&mut self, engine_method: &str, payload: &str) -> Result<Value, String> {
+        let plan_value =
+            parse_engine_envelope(host::handle(&mut self.manager, engine_method, payload))?;
+        let plan: RecomputePlanDto = serde_json::from_value(plan_value)
+            .map_err(|error| format!("engine returned an invalid recompute plan: {error}"))?;
+        let transaction_id = plan.transaction_id;
+        self.pending_recompute_transaction = Some(transaction_id);
+        let queries = self.manager.history_support_queries();
+        let (scene, verified) = match self.kernel.recompute_with_supports(&plan, &queries) {
+            Ok(scene) => scene,
+            Err(error) => {
+                self.manager.cancel_solid_recompute(transaction_id);
+                self.pending_recompute_transaction = None;
+                return Err(error.to_string());
+            }
+        };
+        let commit = CommitKernelRequest {
+            transaction_id,
+            scene,
+        };
+        self.pending_recompute_transaction = None;
+        serde_json::to_value(
+            self.manager
+                .commit_solid_with_verified_supports(commit, &verified)
+                .map_err(|error| error.to_string())?,
+        )
+        .map_err(|error| error.to_string())
     }
 
     fn call_control(&mut self, name: &str, arguments: Value) -> Result<Value, String> {
@@ -1000,12 +1010,21 @@ impl CadServer {
             }
         }
         self.script_running = true;
-        let result = limo_cad_script::run_with_progress(
+        let mut stopped = None;
+        let result = limo_cad_script::run_observed(
             &script,
             |name, arguments, progress| self.dispatch_script_call(name, arguments, progress),
             options,
+            &mut stopped,
         );
-        self.finish_script_run(&script, Some(source), step_count, detail_full, result)
+        self.finish_script_run(
+            &script,
+            Some(source),
+            step_count,
+            detail_full,
+            result,
+            stopped,
+        )
     }
 
     fn dispatch_script_call(
@@ -1037,6 +1056,7 @@ impl CadServer {
         step_count: Value,
         detail_full: bool,
         mut result: Result<Value, String>,
+        stopped: Option<limo_cad_script::RunStop>,
     ) -> Result<Value, String> {
         self.script_progress = None;
         if self.live_snapshot_dirty && self.failed_attachment.is_none() {
@@ -1051,7 +1071,32 @@ impl CadServer {
                 Ok(report) => json!({"action":"presentation","command":"finish",
                     "step_index":report["steps_completed"],"step_count":step_count}),
                 Err(_) => {
-                    json!({"action":"presentation","command":"stop","text":"Playback stopped. The partial design is preserved; see the script error for details."})
+                    let mut stop = json!({"action":"presentation","command":"stop","chapter":"","text":"Partial design kept."});
+                    if let Some(reason) = stopped {
+                        let place = match reason.check {
+                            // Checks run after all operations. Sending their full
+                            // count here would advertise completion on failure.
+                            Some(n) => format!("Check {n}"),
+                            None => {
+                                stop["step_index"] = json!(reason.completed);
+                                format!("Step {}", reason.completed + 1)
+                            }
+                        };
+                        let detail = reason
+                            .comparison
+                            .and_then(|(actual, expected)| {
+                                let numbers = format!(" · Got {actual}, expected {expected}");
+                                (numbers.len() <= 36).then_some(numbers)
+                            })
+                            .unwrap_or_default();
+                        let recovery = if reason.sketch_applied {
+                            "Sketch edit kept. Repair the failed feature before continuing."
+                        } else {
+                            "Partial design kept."
+                        };
+                        stop["text"] = json!(format!("{place}{detail}. {recovery}"));
+                    }
+                    stop
                 }
             };
             let acknowledged = self.call_tool("cad_interface", presentation_result);
@@ -2594,6 +2639,40 @@ fn is_read_safe_while_attached(name: &str) -> bool {
     )
 }
 
+/// A sketch may drive an extrusion and every feature after it. A fresh
+/// sketch-only document has nothing for the solid kernel to replay.
+pub fn sketch_rebuild_needed(document: &limo_cad_core::Document) -> bool {
+    use limo_cad_core::FeatureKind;
+    let history = document.features();
+    history.iter().take(history.rollback_index).any(|feature| {
+        !feature.suppressed
+            && !matches!(
+                feature.kind,
+                FeatureKind::Sketch | FeatureKind::ConstructionPlane
+            )
+    })
+}
+
+/// Finish has already committed the sketch. Publish one receipt with the
+/// rebuilt history, including broken features, even when a replay fails.
+/// Reporting a rejection here would invite a retry of an applied edit.
+pub fn attach_sketch_rebuild(finished: &mut Value, replay: Result<Value, String>) {
+    match replay {
+        Ok(mut update) => {
+            finished["document"] = update["document"].take();
+            if update["scene"]["errors"]
+                .as_array()
+                .is_some_and(|errors| !errors.is_empty())
+            {
+                finished["rebuild_errors"] = update["scene"]["errors"].take();
+            }
+        }
+        Err(error) => {
+            finished["model_error"] = json!(format!("Sketch edit applied. Solid rebuild failed: {error}. Inspect the failed feature before continuing. Do not repeat Finish."));
+        }
+    }
+}
+
 fn is_modeling_mutate(name: &str) -> bool {
     limo_cad_mcp_mutate::is_inbox_mutate(name)
 }
@@ -3320,7 +3399,7 @@ fn build_tool_specs() -> Vec<ToolSpec> {
         ToolSpec::direct(
             "sketch_finish",
             "Finish sketch",
-            "Finish the active sketch and add it to feature history.",
+            "Finish the active sketch and rebuild active solids. If rebuild_errors or model_error is present, the edit was applied. Stop and inspect the failed feature. Do not repeat Finish. See cad_help page concepts.component-edit-recovery.",
             "end_sketch",
             Payload::Empty,
             empty_schema(),
@@ -13915,7 +13994,7 @@ mod tests {
                     std::thread::sleep(Duration::from_millis(5));
                 }
             });
-            let source = json!({"version":1,"name":"Sparse captions","steps":[
+            let mut source = json!({"version":1,"name":"Sparse captions","steps":[
                 {"note":"The only caption","chapter":"Beginning"},
                 {"let":{"dimension":12}},
                 {"call":{"group":"document/files","operation":"cad_set_document_name","arguments":{"name":"Progress model"}}},
@@ -13923,12 +14002,18 @@ mod tests {
                 {"view":"isometric","fit":true},
                 {"call":{"group":interface::group_for("drawing_create_sheet").unwrap(),"operation":"drawing_create_sheet",
                     "arguments":{"name":"Drawing phase","format":"a4","orientation":"landscape"}}}
-            ],"checks":[{"assert":{"$ref":"dimension"},"equals":if checks_pass {12} else {13}}]})
-            .to_string();
+            ],"checks":[{"assert":{"$ref":"dimension"},"equals":if checks_pass {12} else {13}}]});
+            if !checks_pass {
+                source["steps"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"note":"Closing note"}));
+            }
+            let step_count = source["steps"].as_array().unwrap().len();
             let result = server.call_tool(
                 "cad_interface",
                 json!({
-                    "action":"script","source":source,"session_id":target,"mode":mode,
+                    "action":"script","source":source.to_string(),"session_id":target,"mode":mode,
                 }),
             );
             let (controls, progress, live_model) = host.join().unwrap();
@@ -13938,7 +14023,7 @@ mod tests {
                     .map(|steps_completed| {
                         Some(limo_cad_script::RunProgress {
                             steps_completed,
-                            step_count: 6,
+                            step_count,
                         })
                     })
                     .to_vec(),
@@ -13956,18 +14041,22 @@ mod tests {
             assert_eq!(controls[0]["ui"]["command"], "configure");
             assert_eq!(controls[0]["ui"]["chapter"], "");
             assert_eq!(controls[0]["ui"]["step_index"], 0);
-            assert_eq!(controls[0]["ui"]["step_count"], 6);
+            assert_eq!(controls[0]["ui"]["step_count"], step_count);
             let final_ui = &controls.last().unwrap()["ui"];
             if checks_pass {
                 let report = result.unwrap();
-                assert_eq!(report["steps_completed"], 6);
+                assert_eq!(report["steps_completed"], step_count);
                 assert_eq!(report["checks_completed"], 1);
                 assert_eq!(final_ui["command"], "finish");
                 assert_eq!(final_ui["step_index"], report["steps_completed"]);
-                assert_eq!(final_ui["step_count"], 6);
+                assert_eq!(final_ui["step_count"], step_count);
             } else {
                 assert!(result.unwrap_err().contains("Assertion failed"));
                 assert_eq!(final_ui["command"], "stop");
+                assert_eq!(
+                    final_ui["text"],
+                    "Check 1 · Got 12, expected 13. Partial design kept."
+                );
                 assert!(
                     final_ui["step_index"].is_null(),
                     "A failed check must not claim completion"
@@ -13981,7 +14070,13 @@ mod tests {
                 );
             } else {
                 assert_eq!(controls[1]["ui"]["step_index"], 1);
-                assert_eq!(controls[controls.len() - 2]["view"], "isometric");
+                let before_end = &controls[controls.len() - 2];
+                if checks_pass {
+                    assert_eq!(before_end["view"], "isometric");
+                } else {
+                    assert_eq!(before_end["ui"]["step_index"], step_count);
+                    assert_eq!(before_end["ui"]["text"], "Closing note");
+                }
             }
             std::env::remove_var("LIMO_CAD_SESSION_DIR");
             std::fs::remove_dir_all(dir).unwrap();

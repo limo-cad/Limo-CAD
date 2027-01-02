@@ -169,20 +169,122 @@ fn bracket_lessons_share_one_editable_build_and_localized_help() {
 }
 
 #[test]
+fn broken_component_profile_stops_before_rename_and_recovers_the_same_extrusion() {
+    let recipe = limo_cad_recipes::find("component-edit-recovery").unwrap();
+    let mut source: Value = serde_json::from_str(recipe.source).unwrap();
+    let steps = source["steps"].as_array_mut().unwrap();
+    let mut extrude =
+        steps.iter().find(|s| s["id"] == "stock").unwrap()["call"]["arguments"].clone();
+    let edit = steps.iter().position(|s| s["id"] == "edit").unwrap();
+    let finish = steps
+        .iter()
+        .find(|s| s["id"] == "finish_edit")
+        .unwrap()
+        .clone();
+    steps.truncate(edit + 1);
+    steps.extend([
+        json!({"call":{"group":"sketch/edit","operation":"sketch_delete_entities","arguments":{
+            "entity_ids":[{"$select":{"from":{"$ref":"edit"},"path":"/entities",
+                "where":{"/kind":"line"},"take":"first","pointer":"/id"}}]
+        }}}),
+        finish,
+        json!({"call":{"group":"document/files","operation":"cad_set_document_name",
+            "arguments":{"name":"Must not run"}}}),
+    ]);
+    source["checks"] = json!([]);
+    source["exports"] = json!({});
+
+    let mut server = CadServer::new().unwrap();
+    let original = server.manager.document_dto().name;
+    let Err(error) = server.call_tool(
+        "cad_interface",
+        json!({
+            "action":"script","source":source.to_string(),"mode":"fast","validate":false
+        }),
+    ) else {
+        panic!("the script continued past a broken profile");
+    };
+    assert!(error.contains("finish_edit"));
+    assert!(error.contains("profile"));
+    assert_eq!(server.manager.document_dto().name, original);
+    assert!(server.last_script_source.is_none());
+    assert!(server
+        .call_tool("sketch_active", json!({}))
+        .unwrap()
+        .is_null());
+    let scene = server.call_tool("solid_scene", json!({})).unwrap();
+    assert_eq!(scene["bodies"], json!([]));
+    let feature = scene["errors"][0]["feature_id"].as_u64().unwrap();
+
+    // The occurrence no longer has a solid to pick. Join the two loose ends
+    // in definition coordinates, independent of which side was removed.
+    let open = server
+        .call_tool("sketch_edit", json!({"name":extrude["sketch_name"]}))
+        .unwrap();
+    let ends: Vec<_> = open["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["kind"] == "line")
+        .flat_map(|line| {
+            [
+                (&line["start_id"], &line["start"]),
+                (&line["end_id"], &line["end"]),
+            ]
+        })
+        .collect();
+    let loose: Vec<_> = ends
+        .iter()
+        .filter(|(id, _)| ends.iter().filter(|(other, _)| id == other).count() == 1)
+        .map(|(_, point)| *point)
+        .collect();
+    assert_eq!(loose.len(), 2);
+    server
+        .call_tool(
+            "sketch_add_line",
+            json!({"from":loose[0],"to_raw":loose[1],"ctrl_held":false}),
+        )
+        .unwrap();
+    server.call_tool("sketch_finish", json!({})).unwrap();
+    let Ok(catalog) = server.call_tool("sketch_profiles", json!({})) else {
+        panic!("sketch_profiles failed after closing the profile");
+    };
+    let profiles = catalog
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["sketch_name"] == extrude["sketch_name"])
+        .unwrap()["profiles"]
+        .as_array()
+        .unwrap();
+    assert_eq!(profiles.len(), 1);
+    extrude["profile_indices"] = json!([profiles[0]["index"]]);
+    server
+        .call_tool(
+            "solid_edit_extrude",
+            json!({"feature_id":feature,"extrude":extrude}),
+        )
+        .unwrap();
+    let repaired = server.call_tool("solid_scene", json!({})).unwrap();
+    assert_eq!(repaired["errors"], json!([]));
+    assert_eq!(repaired["bodies"].as_array().unwrap().len(), 1);
+    assert_eq!(repaired["bodies"][0]["feature_id"], feature);
+    let solution = server.call_tool("assembly_solution", json!({})).unwrap();
+    assert_eq!(solution["solved"], true);
+    assert_eq!(solution["instance_body_poses"].as_array().unwrap().len(), 2);
+}
+
+#[test]
 fn component_recovery_lesson_replays_previews_and_reopens_editable_shared_geometry() {
     let recipe = limo_cad_recipes::find("component-edit-recovery").unwrap();
     let mut first = CadServer::new().unwrap();
-    let result = first.call_tool(
+    let Ok(report) = first.call_tool(
         "cad_interface",
         json!({"action":"script","recipe":recipe.id,"mode":"fast"}),
-    );
-    let report = result.unwrap_or_else(|error| {
-        panic!(
-            "{error}; assembly={:?}; solution={:?}",
-            first.call_tool("assembly_document", json!({})),
-            first.call_tool("assembly_solution", json!({}))
-        )
-    });
+    ) else {
+        panic!("component-edit-recovery script failed");
+    };
+    assert_eq!(report["checks_completed"], 9);
     assert_eq!(
         report["summary"]["bodies"][0]["size"],
         json!([30., 10., 3.])

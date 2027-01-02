@@ -107,6 +107,34 @@ fn presentation_rejects_invalid_requests_without_changing_state_and_resets_owner
 }
 
 #[test]
+fn failed_check_replaces_both_stale_and_full_progress_with_the_reason() {
+    let now = Instant::now();
+    for (index, running) in [(3, "Running · 3/8 · Note"), (8, "Running · Note")] {
+        let mut world = World::new();
+        let mut playback = Playback::default();
+        command(
+            &mut playback,
+            now,
+            json!({"command":"note","text":"Note","step_index":index,"step_count":8}),
+        )
+        .unwrap();
+        world.insert_resource(playback);
+        assert_eq!(caption(&world).as_deref(), Some(running));
+        let stopped = command(
+            &mut world.resource_mut::<Playback>(),
+            now,
+            json!({"command":"stop","text":"Check 1 failed. Partial design kept."}),
+        )
+        .unwrap();
+        assert_eq!(stopped["step_index"], index);
+        assert_eq!(
+            caption(&world).as_deref(),
+            Some("Playback stopped · Check 1 failed. Partial design kept.")
+        );
+    }
+}
+
+#[test]
 fn paused_and_stopped_playback_survive_resident_tab_round_trips() {
     let mut world = World::new();
     let a = DocumentContext {
@@ -350,6 +378,75 @@ fn busy_modeling_preserves_presentation_and_script_camera_controls_until_idle() 
     assert!(!dir.join("123-3.result.json").exists());
     assert!(!dir.join("123-5.result.json").exists());
     assert!(dir.join("123-6.result.json").exists());
+}
+
+#[test]
+fn configure_does_not_revive_a_stopped_rename_or_block_a_later_repair() {
+    use crate::session_bridge::{pending_inbox_seqs, tests::write_inbox};
+    let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
+    let fixture = crate::session_bridge::native_interface::tests::Fixture::new();
+    let owner = fixture.owner();
+    let revision = fixture.rename(&owner, "Original").unwrap().engine_revision;
+    let session = fixture
+        .bridge
+        .session_id_for_window("main")
+        .unwrap()
+        .unwrap();
+    let services = NativeServices {
+        engine: fixture.engine.clone(),
+        bridge: fixture.bridge.clone(),
+    };
+    let handle = NativeInterfaceHandle::new(|| {});
+    let mut world = World::new();
+    let control = |world: &mut World, command: &str| {
+        request(
+            world,
+            &handle,
+            &services,
+            &owner,
+            &json!({"command":command}),
+        )
+        .unwrap();
+    };
+    control(&mut world, "configure");
+    control(&mut world, "pause");
+    assert_eq!(gate(&mut world, &owner), Gate::Waiting);
+    write_inbox(
+        &session,
+        1,
+        "cad_set_document_name",
+        revision,
+        json!({"name":"Cancelled"}),
+    );
+    control(&mut world, "stop");
+    control(&mut world, "configure");
+    write_inbox(
+        &session,
+        2,
+        "cad_set_document_name",
+        revision,
+        json!({"name":"Repair"}),
+    );
+
+    let mut drain_one = || {
+        assert_eq!(gate(&mut world, &owner), Gate::Ready);
+        let guards = inbox_guards(&mut world, &pending_inbox_seqs(&session));
+        apply_or_reject_one_inbox_op_with_editor_guards(
+            &services.bridge,
+            "main",
+            &services.engine,
+            Some((&owner.document_id, &session)),
+            guards,
+        )
+        .unwrap()
+    };
+    let cancelled = drain_one();
+    assert_eq!(cancelled["reason"], "playback_stopped");
+    assert_eq!(cancelled["engine_revision"], revision);
+    let repair = drain_one();
+    assert_eq!(repair["seq"], 2);
+    assert_eq!(repair["applied"], true);
+    assert!(pending_inbox_seqs(&session).is_empty());
 }
 
 #[test]

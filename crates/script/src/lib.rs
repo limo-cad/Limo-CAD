@@ -1205,10 +1205,40 @@ pub fn run_with_progress<F>(script: &Script, host: F, options: RunOptions) -> Re
 where
     F: FnMut(&str, Value, RunProgress) -> Result<Value, String>,
 {
+    run_observed(script, host, options, &mut None)
+}
+
+/// Position of a stopped step. Only numeric comparisons can become captions.
+/// Script names, source and arbitrary return values stay out of the overlay.
+#[derive(Clone, Copy, Debug)]
+pub struct RunStop {
+    pub completed: usize,
+    pub check: Option<usize>,
+    pub comparison: Option<(f64, f64)>,
+    /// Finish committed the edit, but the solid could not be rebuilt.
+    pub sketch_applied: bool,
+}
+
+pub fn run_observed<F>(
+    script: &Script,
+    host: F,
+    options: RunOptions,
+    stopped: &mut Option<RunStop>,
+) -> Result<Value, String>
+where
+    F: FnMut(&str, Value, RunProgress) -> Result<Value, String>,
+{
+    *stopped = None;
     if script.document["version"] != 1 {
         return Err("Project-backed scripts require the project baseline runner".into());
     }
-    run_steps(script, &mut CallbackHost(host, || Ok(())), options, None)
+    execute_steps(
+        script,
+        &mut CallbackHost(host, || Ok(())),
+        options,
+        None,
+        stopped,
+    )
 }
 
 /// Run the shared v1 interpreter with allocation/work limits and cooperative
@@ -1227,19 +1257,39 @@ where
     if script.document["version"] != 1 {
         return Err("Project-backed scripts require the project baseline runner".into());
     }
-    run_steps(
+    execute_steps(
         script,
         &mut CallbackHost(host, check),
         options,
         Some(limits),
+        &mut None,
     )
 }
 
-fn run_steps(
+// Finish commits the sketch before attempting the rebuild. Its response has
+// no scene, and retrying would target a sketch that is no longer open.
+fn sketch_rebuild_failure(result: &Value, evaluation: &Evaluation<'_>) -> Option<String> {
+    const SUMMARY: &str = "Sketch edit applied. Solid rebuild failed.";
+    if let Some(message) = result["model_error"].as_str().filter(|s| !s.is_empty()) {
+        return Some(evaluation.diagnostic(SUMMARY, || message.to_owned()));
+    }
+    let first = result["rebuild_errors"].as_array()?.first()?;
+    Some(evaluation.diagnostic(SUMMARY, || {
+        let message = first["message"].as_str().unwrap_or("Solid rebuild failed");
+        let feature = first["feature_id"]
+            .as_u64()
+            .map(|id| format!("feature {id}"))
+            .unwrap_or_else(|| "the failed feature".into());
+        format!("Sketch edit applied. Inspect {feature} before continuing. {message}")
+    }))
+}
+
+fn execute_steps(
     script: &Script,
     host: &mut dyn ExecutionHost,
     options: RunOptions,
     limits: Option<EvaluationLimits>,
+    stopped: &mut Option<RunStop>,
 ) -> Result<Value, String> {
     let mut evaluation = Evaluation::new(host, limits)?;
     evaluation.checkpoint()?;
@@ -1279,6 +1329,8 @@ fn run_steps(
                 steps_completed: completed,
                 step_count: script.document["steps"].as_array().unwrap().len(),
             };
+            let mut comparison = None;
+            let mut sketch_applied = false;
             let result = (|| -> Result<(), String> {
                 if let Some(values) = step.get("let") {
                     for (name, expression) in values.as_object().ok_or("let requires an object")? {
@@ -1292,6 +1344,7 @@ fn run_steps(
                     let actual = resolve_with(expression, &bindings, &mut evaluation, 0)?;
                     let expected = resolve_with(&step["equals"], &bindings, &mut evaluation, 0)?;
                     if !equal_with(&actual, &expected, &mut evaluation, 0)? {
+                        comparison = actual.as_f64().zip(expected.as_f64());
                         return Err(evaluation.diagnostic("Assertion failed", || {
                             format!("Assertion failed: actual {actual}, expected {expected}")
                         }));
@@ -1309,6 +1362,12 @@ fn run_steps(
                         return Err(evaluation.diagnostic("Operation rejected", || {
                             format!("Operation rejected: {result}")
                         }));
+                    }
+                    if call["operation"] == "sketch_finish" {
+                        if let Some(error) = sketch_rebuild_failure(&result, &evaluation) {
+                            sketch_applied = true;
+                            return Err(error);
+                        }
                     }
                     if result
                         .pointer("/scene/errors")
@@ -1371,6 +1430,12 @@ fn run_steps(
                 Ok(())
             })();
             result.map_err(|error| {
+                *stopped = Some(RunStop {
+                    completed,
+                    check: checking.then_some(index + 1),
+                    comparison,
+                    sketch_applied,
+                });
                 if evaluation.bounded() {
                     return format!(
                         "Script stopped at {} {} ({} completed): {error}",
@@ -1380,7 +1445,7 @@ fn run_steps(
                     );
                 }
                 format!(
-                    "Script '{}' stopped at {id} ({} completed): {error}",
+                    "Script {} stopped at {id} ({} completed): {error}",
                     script.document["name"],
                     completed + checks
                 )
@@ -1910,23 +1975,59 @@ mod tests {
     }
     #[test]
     fn failures_do_not_execute_following_steps() {
-        let script=Script::parse(r#"{"version":1,"name":"test","steps":[{"call":{"group":"solid/create","operation":"bad","arguments":{}}},{"note":"must not happen"}]}"#).unwrap();
-        let mut calls = 0;
-        let error = run(
-            &script,
-            |_, _| {
-                calls += 1;
-                Ok(json!({"scene":{"errors":["invalid solid"]}}))
-            },
-            RunOptions {
-                presentation: true,
-                validate: true,
-            },
+        let script = Script::parse(
+            r#"{"version":1,"name":"Rebuild","steps":[
+            {"call":{"group":"sketch/draw","operation":"sketch_finish","arguments":{}}},
+            {"call":{"group":"solid/check","operation":"solid_scene","arguments":{}}}
+        ]}"#,
         )
-        .unwrap_err();
-        assert_eq!(calls, 1);
-        assert!(error.contains("step-1"));
+        .unwrap();
+        for (receipt, detail, sketch_applied) in [
+            (
+                json!({"scene":{"errors":["invalid solid"]}}),
+                "invalid solid",
+                false,
+            ),
+            (
+                json!({"rebuild_errors":[{"feature_id":2,"message":"missing profile"}]}),
+                "feature 2",
+                true,
+            ),
+            (
+                json!({"model_error":"Solid rebuild failed"}),
+                "Solid rebuild failed",
+                true,
+            ),
+        ] {
+            let mut stop = None;
+            let mut response = Some(receipt);
+            let error = run_observed(
+                &script,
+                |_, _, _| Ok(response.take().expect("command after failure")),
+                RunOptions {
+                    presentation: true,
+                    validate: false,
+                },
+                &mut stop,
+            )
+            .unwrap_err();
+            assert!(
+                error.contains("step-1") && error.contains(detail),
+                "{error}"
+            );
+            let reason = stop.unwrap();
+            assert_eq!(reason.sketch_applied, sketch_applied);
+            assert_eq!(reason.completed, 0);
+        }
+        let report = run(
+            &script,
+            |_, _| Ok(json!({"rebuild_errors":[],"model_error":null})),
+            RunOptions::default(),
+        )
+        .unwrap();
+        assert_eq!(report["steps_completed"], 2);
     }
+
     #[test]
     fn preflight_rejects_unsupported_version_and_nested_transport() {
         assert!(Script::parse(r#"{"version":2,"name":"bad","steps":[{"note":"x"}]}"#).is_err());

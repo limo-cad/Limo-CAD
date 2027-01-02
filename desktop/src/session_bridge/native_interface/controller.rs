@@ -8,6 +8,7 @@ use crate::native_viewport::{
 };
 use crate::session_bridge::{
     apply_or_reject_one_inbox_op_with_editor_guards, control_for_window, native_control, now_ms,
+    InboxGuards,
 };
 use bevy::{
     ecs::{message::MessageCursor, system::SystemState},
@@ -849,20 +850,15 @@ fn update_inner(
                         .get("command")
                         .is_some_and(|command| command != "status")
             });
-            if !crate::session_bridge::pending_inbox_seqs(&session).is_empty()
+            let pending = crate::session_bridge::pending_inbox_seqs(&session);
+            let playback = presentation::inbox_guards(world, &pending);
+            if !pending.is_empty()
                 && gate != presentation::Gate::Waiting
                 && !playback_control_pending
             {
-                let reject = if gate == presentation::Gate::Stopped {
-                    Some("Playback stopped")
-                } else {
-                    (state.close_pending || files::awaiting(world)).then_some(
-                        crate::native_viewport::localization::translate(
-                            world,
-                            "file.dialogWaiting",
-                        ),
-                    )
-                };
+                let reject = (state.close_pending || files::awaiting(world)).then_some(
+                    crate::native_viewport::localization::translate(world, "file.dialogWaiting"),
+                );
                 let presentation_editor_active = named_views::presentation_locked(world);
                 let model_mutation_reject_reason =
                     inbox_model_mutation_reject_reason(world, &owner);
@@ -874,15 +870,21 @@ fn update_inner(
                             &services.bridge,
                             &owner.window_id,
                             &services.engine,
-                            reject,
                             Some((&owner.document_id, &session)),
-                            presentation_editor_active,
-                            model_mutation_reject_reason.as_deref(),
+                            InboxGuards {
+                                reject_reason: reject,
+                                presentation_editor_active,
+                                model_mutation_reject_reason: model_mutation_reject_reason
+                                    .as_deref(),
+                                ..playback
+                            },
                         )?;
                         if applied.is_null() {
                             return Err("The queued operation's document was replaced".into());
                         }
-                        if applied["dead_lettered"] == true {
+                        if applied["dead_lettered"] == true
+                            && applied["reason"] != "operation_rejected"
+                        {
                             return Err(applied["error"]
                                 .as_str()
                                 .unwrap_or("The queued operation was rejected")
@@ -902,6 +904,12 @@ fn update_inner(
                     },
                     |world, services, result| {
                         let result = result?;
+                        if result.value["reason"] == "operation_rejected" {
+                            return Err(result.value["error"]
+                                .as_str()
+                                .unwrap_or("The queued operation was rejected")
+                                .into());
+                        }
                         if result.value["applied"] == true {
                             presentation::applied(world, &result.context, &result.value);
                             if result.value["model_changed"] == false {

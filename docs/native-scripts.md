@@ -243,6 +243,12 @@ Presentation mode renders the same commands and consumes notes and camera steps.
 The captions describe design decisions and persist until the next note. Short holds
 at chapter boundaries allow the explanation to land without slowing every operation.
 
+The closing note can appear before final checks run. Wait for **Playback complete**
+before using the result. If a check fails, playback stops and keeps the partial
+design. If `sketch_finish` applied the edit but a solid failed to rebuild, follow
+the [sketch repair steps](../knowledge/concepts/component-edit-recovery.md).
+Disabling final checks does not let the script continue past a failed rebuild.
+
 A view can use `current`, `isometric`, `front`, `back`, `left`, `right`, `top` or
 `bottom`. `fit: true` frames the model; one optional focal target narrows it:
 `body_id`, `component_id`, or `target: "active_sketch"`. `duration_ms` controls the

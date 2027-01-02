@@ -1,0 +1,26 @@
+{
+    "branch":  "split/2-core-engine-fixes",
+    "pr":  "PR 2: Core engine crates \u0026 MCP server improvements",
+    "crates":  [
+                   "crates/assembly",
+                   "crates/export",
+                   "crates/native-engine",
+                   "crates/occt",
+                   "crates/script",
+                   "crates/sketch",
+                   "crates/solid",
+                   "mcp-server"
+               ],
+    "media":  {
+                  "gif":  "core-engine-walkthrough.gif",
+                  "stills":  [
+                                 "01-crate-scope.png",
+                                 "02-expr-recovery-hint.png",
+                                 "03-verification-summary.png"
+                             ],
+                  "video":  "core-engine-walkthrough.mp4"
+              },
+    "base":  "split/1-updater-rollback",
+    "provenance":  "Walkthrough from the original 34-file extraction and combined Windows build 6879e987. This split also updates three desktop constructors for copy selections and incorporates main branch MCP discovery fixes.",
+    "source_revision":  "fcecabf1c868d3357310792f5125f50eb7678a7e"
+}

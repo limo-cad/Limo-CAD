@@ -52,6 +52,9 @@ struct Snapshot {
     speed: f64,
     paused: bool,
     stopped: bool,
+    // Local inbox sequence numbers belong to this playback owner, not the wire status.
+    #[serde(skip)]
+    stopped_through: Option<u64>,
     finished: bool,
     text: String,
     chapter: String,
@@ -70,6 +73,7 @@ impl Default for Snapshot {
             speed: 1.,
             paused: false,
             stopped: false,
+            stopped_through: None,
             finished: false,
             text: String::new(),
             chapter: String::new(),
@@ -302,6 +306,9 @@ impl Playback {
                 self.credits = self.credits.saturating_add(1);
             }
             Command::Finish | Command::Stop => {
+                if request.command == Command::Stop {
+                    self.state.stopped_through = None;
+                }
                 self.state.paused = request.command == Command::Stop;
                 self.state.stopped = request.command == Command::Stop;
                 self.state.finished = request.command == Command::Finish;
@@ -319,6 +326,29 @@ pub(super) enum Gate {
     Ready,
     Waiting,
     Stopped,
+}
+
+// A physical Stop can arrive while the worker holds the publisher lock.
+// Record its queue boundary at the first idle poll, before admitting more work.
+pub(super) fn inbox_guards(world: &mut World, pending: &[u64]) -> InboxGuards<'static> {
+    let mut playback = world.resource_mut::<Playback>();
+    let state = &mut playback.state;
+    if state.stopped {
+        state
+            .stopped_through
+            .get_or_insert_with(|| pending.last().copied().unwrap_or(0));
+    } else if state
+        .stopped_through
+        .is_some_and(|last| !pending.iter().any(|&seq| seq <= last))
+    {
+        // Configure can start new playback before the cancelled edits drain.
+        state.stopped_through = None;
+    }
+    InboxGuards {
+        stopped_through: state.stopped_through,
+        playback_stopped: state.stopped,
+        ..Default::default()
+    }
 }
 
 pub(super) fn gate(world: &mut World, owner: &DocumentContext) -> Gate {
@@ -448,8 +478,15 @@ pub(super) fn request(
     owner: &DocumentContext,
     arguments: &Value,
 ) -> Result<Value, String> {
-    let request = serde_json::from_value(arguments.clone())
+    let request: Request = serde_json::from_value(arguments.clone())
         .map_err(|error| format!("Invalid presentation request: {error}"))?;
+    // Take the boundary before acknowledging Stop. A caller can submit a new
+    // repair immediately after the reply, before the next UI poll.
+    let stopping = if request.command == Command::Stop {
+        services.bridge.session_id_for_window(&owner.window_id)?
+    } else {
+        None
+    };
     services
         .bridge
         .with_native_document_owner(&services.engine, owner, || {
@@ -458,6 +495,10 @@ pub(super) fn request(
             let now = Instant::now();
             playback.observe(owner, now);
             let status = playback.control(request, now)?;
+            if let Some(session) = stopping {
+                let pending = crate::session_bridge::pending_inbox_seqs(&session);
+                playback.state.stopped_through = Some(pending.last().copied().unwrap_or(0));
+            }
             handle.invalidate_presentation();
             Ok(json!({"presentation": status}))
         })
@@ -550,10 +591,18 @@ pub(super) fn caption(world: &World) -> Option<String> {
     } else {
         &state.operation
     };
+    // A closing note can reach the last step before checks run. Fast mode
+    // skips notes and may still have the previous operation's index on Stop.
+    let progress = if state.stopped
+        || state.step_count == 0
+        || (!state.finished && state.step_index == state.step_count)
+    {
+        String::new()
+    } else {
+        format!(" · {}/{}", state.step_index, state.step_count)
+    };
     Some(format!(
-        "{status} · {}/{}{}{}",
-        state.step_index,
-        state.step_count,
+        "{status}{progress}{}{}",
         if state.chapter.is_empty() {
             String::new()
         } else {
