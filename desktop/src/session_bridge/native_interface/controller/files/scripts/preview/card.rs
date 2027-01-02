@@ -42,6 +42,13 @@ impl Card {
         }
     }
 
+    /// Keep the working dial visible for the entire navigation walkthrough,
+    /// including when the short-window dial changes to a horizontal layout.
+    pub fn beside_dial(&mut self, dial_x: f32) {
+        self.x = 16.;
+        self.width = self.width.min((dial_x - self.x - 16.).max(280.));
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn paint(
         &self,
@@ -68,13 +75,28 @@ impl Card {
             60,
         );
         let entity = widgets.entity(&key("card")).unwrap();
+        if world
+            .get::<interface_shell::InterfaceTabPanel>(entity)
+            .is_none()
+        {
+            world
+                .entity_mut(entity)
+                .insert(interface_shell::InterfaceTabPanel);
+        }
         let shadow = BoxShadow::new(theme.shadow, px(0.), px(4.), px(0.), px(10.));
         if world.get::<BoxShadow>(entity) != Some(&shadow) {
             world.entity_mut(entity).insert(shadow);
         }
         let large = view != "demo" && w >= 380.;
         let inset = if large { 16. } else { 12. };
-        let close = lesson::text(world, "ui.close");
+        let close = lesson::text(
+            world,
+            if view == "demo" {
+                "ui.close"
+            } else {
+                "ui.closeHelp"
+            },
+        );
         widgets.text(
             world,
             camera,

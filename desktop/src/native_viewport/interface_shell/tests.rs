@@ -235,6 +235,70 @@ fn click(handle: &NativeInterfaceHandle) -> Result<(), String> {
 }
 
 #[test]
+fn nonmodal_help_groups_tab_stops_and_rejects_covered_keyboard_targets() {
+    let (mut app, handle, hidden, _) = fixture();
+    assert!(handle.focus_next(false).unwrap());
+    assert!(handle.key(KeyChord::plain("Enter")).unwrap());
+    let queued = handle.take_actions().unwrap().pop().unwrap();
+    let panel = app
+        .world_mut()
+        .spawn((
+            InterfaceOccluder,
+            InterfaceTabPanel,
+            ComputedNode {
+                size: Vec2::new(120., 120.),
+                inverse_scale_factor: 1.,
+                ..default()
+            },
+            UiGlobalTransform::from_translation(Vec2::new(60., 60.)),
+            ComputedStackIndex(2),
+            InheritedVisibility::VISIBLE,
+        ))
+        .id();
+    let mut button = |label: &str, x, y, layer| {
+        let entity = app
+            .world_mut()
+            .spawn((
+                InterfaceControl::button("Viewport", label),
+                ComputedNode {
+                    size: Vec2::new(60., 20.),
+                    inverse_scale_factor: 1.,
+                    ..default()
+                },
+                UiGlobalTransform::from_translation(Vec2::new(x, y)),
+                ComputedStackIndex(layer),
+                InheritedVisibility::VISIBLE,
+            ))
+            .id();
+        ControlKey(entity.to_bits())
+    };
+    let find = button("Find a tool", 60., 20., 3);
+    let model = button("Origin", 240., 55., 1);
+    let guide = button("Guide", 60., 90., 4);
+    app.update();
+    assert_eq!(handle.focused_key(), None);
+    assert!(handle.validate_dispatch_action(&queued).is_err());
+    for (backwards, expected) in [
+        (false, find),
+        (false, guide),
+        (true, find),
+        (true, model),
+        (false, find),
+    ] {
+        assert!(handle.focus_next(backwards).unwrap());
+        assert_eq!(handle.focused_key(), Some(expected));
+    }
+    assert!(handle.key(KeyChord::plain("Enter")).unwrap());
+    let actions = handle.take_actions().unwrap();
+    assert_eq!(actions.len(), 1);
+    assert_eq!(actions[0].control.key, find);
+    app.world_mut().despawn(panel);
+    app.update();
+    assert!(handle.focus_next(false).unwrap());
+    assert_eq!(handle.focused_key(), Some(ControlKey(hidden.to_bits())));
+}
+
+#[test]
 fn numeric_step_buttons_remain_clickable_without_interrupting_tab_traversal() {
     let (mut app, handle, first, _) = fixture();
     let step = app

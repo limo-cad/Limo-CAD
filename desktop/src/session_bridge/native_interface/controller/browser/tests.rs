@@ -2,6 +2,21 @@ use super::*;
 use crate::session_bridge::native_interface::tests::Fixture;
 
 #[test]
+fn browser_localizes_built_in_rows_without_rewriting_model_names() {
+    let origin = BrowserNode::new(limo_cad_core::NodeId(1), Kind::Origin);
+    let sketch = BrowserNode::new(limo_cad_core::NodeId(2), Kind::Sketch).named("Origin");
+    for (locale, translated) in [
+        (Locale::En, "Origin"),
+        (Locale::De, "Ursprung"),
+        (Locale::Es, "Origen"),
+        (Locale::ZhCn, "原点"),
+    ] {
+        assert_eq!(label(&origin, locale), translated);
+        assert_eq!(label(&sketch, locale), "Origin");
+    }
+}
+
+#[test]
 fn initial_sketch_picker_frames_panned_origin_and_preserves_existing_views() {
     use crate::native_editor::{execute, support, EditorCommand};
     use crate::native_viewport::ViewportCamera;

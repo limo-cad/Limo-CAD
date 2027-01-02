@@ -506,6 +506,11 @@ fn native_script_preview_help_entry_is_localized_dormant_and_restores_the_draft(
             widgets.begin();
             panel::paint(&mut world, camera, &mut widgets, 700., 440., theme).unwrap();
             widgets.finish(&mut world);
+            let close = widgets.entity("show-me-index-close").unwrap();
+            assert_eq!(
+                world.get::<InterfaceControl>(close).unwrap().label,
+                lesson::text(&world, "ui.closeHelp")
+            );
             // Match paint_index's actual logical height. No off-page controls
             // may survive cleanup or enter the native keyboard tab order.
             let card = card::Card::library(700., 440.);

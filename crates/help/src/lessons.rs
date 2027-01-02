@@ -1130,6 +1130,8 @@ mod tests {
                 "ui.resume",
                 "ui.back",
                 "ui.backToGuides",
+                "ui.closeHelp",
+                "ui.close",
                 "sketch.example",
                 "extrude.example",
                 "cut.example",
