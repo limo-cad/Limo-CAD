@@ -51,6 +51,7 @@ impl Builds {
                 "rust-toolchain.toml",
                 "LICENSE",
                 "THIRD_PARTY_NOTICES.md",
+                ".github/workflows/catalogs.yml",
                 ".github/workflows/desktop-packages.yml",
             ]
             .contains(&path);
@@ -404,6 +405,7 @@ mod tests {
     #[test]
     fn current_assets_and_cargo_policy_build_every_platform() {
         for path in [
+            ".github/workflows/catalogs.yml",
             "assets/i18n/en.json",
             "assets/ribbon-icons/save.svg",
             ".cargo/config.toml",
