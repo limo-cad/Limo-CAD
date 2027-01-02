@@ -572,7 +572,7 @@ fn quantity(text: &str) -> Result<(MaterialValue, String)> {
 fn freecad_yaml(bytes: &[u8]) -> Result<Value> {
     let bytes = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes);
     let mut value = None;
-    for document in serde_yaml_ng::Deserializer::from_slice(bytes) {
+    for document in yaml_serde::Deserializer::from_slice(bytes) {
         let parsed = Value::deserialize(document)?;
         if parsed.is_null() {
             continue;

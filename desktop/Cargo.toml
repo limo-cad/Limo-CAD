@@ -12,6 +12,9 @@ repository = "https://github.com/limo-cad/Limo-CAD"
 [patch.crates-io]
 # Explicit service wakes must advance the app even when the OS suppresses redraws.
 bevy_winit = { path = "vendor/bevy_winit" }
+# sctk-adwaita 0.10 requests crossfont 0.8, which links a conflicting
+# fontconfig-sys 5. Use the same fontconfig-sys 6 as Bevy's fontique.
+crossfont = { path = "compat/crossfont" }
 # Preserve the original press position when standard dialog dragging starts.
 bevy_ui_widgets = { path = "vendor/bevy_ui_widgets" }
 # Decode KTX2 zstd levels with zstd 0.14.3 (RUSTSEC-2026-0391/0398/0403/0410).

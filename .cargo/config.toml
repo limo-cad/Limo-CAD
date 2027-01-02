@@ -1,2 +1,8 @@
 [alias]
 xtask = "run --quiet --locked -p xtask --"
+
+# Both Linux packages already link FreeType through OCCT. Use that same
+# library for Wayland titles. freetype-sys 0.20 otherwise compiles its own
+# bundled copy if the build host has an older pkg-config version of FreeType.
+[target.x86_64-unknown-linux-gnu.freetype]
+rustc-link-lib = ["dylib=freetype"]

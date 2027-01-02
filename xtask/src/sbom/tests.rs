@@ -409,6 +409,7 @@ fn sealed_fixture(directory: &Path) -> Evidence {
     let version = crate::release_tooling::version::read(root).unwrap();
     let (source_revision, source_modified) = revision(root).unwrap();
     let mut cdx = cdx();
+    cdx["metadata"]["component"]["name"] = json!(artifact);
     cdx["components"][0]["version"] = json!(version);
     cdx["components"][0]["purl"] = json!(format!("pkg:cargo/limo-cad@{version}"));
     documents::add_release(
@@ -485,6 +486,70 @@ fn sealed_fixture(directory: &Path) -> Evidence {
     )
     .unwrap();
     evidence
+}
+
+#[test]
+fn rescan_binds_each_inventory_to_the_tag_platform_and_published_bytes() {
+    let dir = tempfile::tempdir().unwrap();
+    let revision = "a".repeat(40);
+    let mut assets = Vec::new();
+    for (i, (name, target)) in release_archives("0.2.2").iter().enumerate() {
+        let hash = format!("{i:064x}");
+        let mut inventory = cdx();
+        inventory["metadata"]["component"]["name"] = json!(name);
+        inventory["metadata"]["component"]["hashes"] = json!([{"alg":"SHA-256","content":hash}]);
+        inventory["metadata"]["properties"] = json!([
+            {"name":"limo:source:revision","value":revision},
+            {"name":"limo:build:target","value":target}
+        ]);
+        write_json(
+            &dir.path().join(format!("{name}.sbom.cdx.json")),
+            &inventory,
+        )
+        .unwrap();
+        assets.push(json!({"name":name,"digest":format!("sha256:{hash}")}));
+    }
+    let check = |assets: &[Value], commit: &str| {
+        write_json(
+            &dir.path().join("assets.json"),
+            &json!({"tagName":"v0.2.2","assets":assets}),
+        )
+        .unwrap();
+        verify_rescan(dir.path(), commit)
+    };
+    check(&assets, &revision).unwrap();
+    assert!(check(&assets, &"b".repeat(40)).is_err());
+    assert!(check(&assets[..4], &revision).is_err());
+    let mut wrong = assets.clone();
+    wrong[0]["name"] = assets[1]["name"].clone();
+    assert!(check(&wrong, &revision).is_err());
+    let mut wrong = assets.clone();
+    wrong[2]["digest"] = assets[3]["digest"].clone();
+    assert!(check(&wrong, &revision).is_err());
+    // The DEB and AppImage have the same target. Exchange both digests and
+    // inventories so that each digest is still correct for the supplied file.
+    let [deb, image] = [2, 3].map(|i| {
+        let name = assets[i]["name"].as_str().unwrap();
+        dir.path().join(format!("{name}.sbom.cdx.json"))
+    });
+    let [deb_inventory, image_inventory] = [&deb, &image].map(|p| fs::read(p).unwrap());
+    assert_ne!(assets[2]["digest"], assets[3]["digest"]);
+    wrong[3]["digest"] = assets[2]["digest"].clone();
+    fs::write(&deb, &image_inventory).unwrap();
+    fs::write(&image, &deb_inventory).unwrap();
+    let error = check(&wrong, &revision).unwrap_err();
+    assert_eq!(error.root_cause().to_string(), "SBOM archive name mismatch");
+    fs::write(&deb, deb_inventory).unwrap();
+    fs::write(&image, image_inventory).unwrap();
+    check(&assets, &revision).unwrap();
+
+    let path = dir
+        .path()
+        .join("Limo-CAD-0.2.2-windows-arm64.zip.sbom.cdx.json");
+    let mut wrong = json_file(&path).unwrap();
+    wrong["metadata"]["properties"][1]["value"] = json!("x86_64-pc-windows-msvc");
+    write_json(&path, &wrong).unwrap();
+    assert!(check(&assets, &revision).is_err());
 }
 
 #[test]

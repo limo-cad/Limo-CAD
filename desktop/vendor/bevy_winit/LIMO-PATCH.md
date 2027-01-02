@@ -1,15 +1,24 @@
-# Service wakes, pointer-button updates and window teardown
+# Window events, teardown and Wayland title fonts
 
 This is the published `bevy_winit 0.20.0` source, from Bevy commit
 `b3bdd75becaffe9a16677cf5bae5bd6d198f052b`, patched through the desktop's
 `[patch.crates-io]`. The original MIT and Apache licenses are retained. The
-normalized registry manifest is retained; the registry's separate lockfile and
-original workspace-relative manifest are unnecessary here.
+normalized registry manifest has one Wayland feature change. The registry's
+separate lockfile and original workspace-relative manifest are unnecessary here.
 
 Original registry archive SHA256:
 `1ef0a5a55524e793ab13536ef244229fa66a4839fae6564df2aa4b3c13956a82`.
 The path dependency intentionally has no registry checksum in Cargo.lock; the
 repository revision identifies the patched source.
+
+Wayland still draws Adwaita client-side decorations and title text. The
+`wayland-csd-adwaita-crossfont` feature uses FreeType and Fontconfig in place
+of `ab_glyph` and its unmaintained `ttf-parser` backend. The small
+[crossfont adapter](../../compat/crossfont/src/lib.rs) forwards the 0.8 API
+used by sctk-adwaita 0.10 to 0.9, which shares Fontconfig bindings with
+Bevy's fontique. Remove the adapter when the selected decorations library
+accepts that binding directly. Check window titles on a compositor using
+client-side decorations when changing this feature.
 
 The service-wake change is in `src/state.rs`: application updates may advance for
 an explicit user-event wake even when a visible window has not delivered another

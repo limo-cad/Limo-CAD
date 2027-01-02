@@ -177,7 +177,8 @@ Commands:
   verify-occt-storage  Qualify checked allocation/copy in the installed SDK: --prefix PATH.
   ci            Rust CI tasks: mcp-shard SHARD, stage-demo-projects, require-platform.
   sbom          Release inventories from auditable binaries and packaged native libraries;
-                source, release --artifact PATH --sdk PATH --target TRIPLE, verify --directory PATH.
+                source, release --artifact PATH --sdk PATH --target TRIPLE, verify --directory PATH,
+                verify-rescan DIRECTORY TAG_COMMIT (after signature verification).
   knowledge     Validate the bundle (check), generate/verify index (index --check),
                 build the static site (site), or stage verified videos (media --verify).
   audit-icons   Check shared vector assets and the product provenance inventory.

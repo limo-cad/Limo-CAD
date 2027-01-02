@@ -58,7 +58,7 @@ serialize = [
 trace = []
 wayland = [
     "winit/wayland",
-    "winit/wayland-csd-adwaita",
+    "winit/wayland-csd-adwaita-crossfont",
 ]
 x11 = ["winit/x11"]
 
