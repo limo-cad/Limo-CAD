@@ -130,6 +130,75 @@ fn stamp(
     })
 }
 
+/// Only checked relationships and numeric observations leave the editor.
+/// Do not include model names, typed text or solver diagnostics.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum SizeLink {
+    Equal,
+    Copy,
+    Sum { total: f64, input: f64, result: f64 },
+    Dropped,
+}
+
+/// The circle is at the origin. The positive first axis runs from it
+/// toward the midpoint of the slot. These are solved sketch coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct SketchSlot {
+    pub(crate) diameter: f64,
+    pub(crate) width: f64,
+    ends: [bevy::math::DVec2; 2],
+}
+
+impl SketchSlot {
+    pub(crate) fn travel(self) -> f64 {
+        self.ends[0].distance(self.ends[1])
+    }
+
+    pub(crate) fn direction(self) -> &'static str {
+        let delta = (self.ends[1] - self.ends[0]).abs();
+        if delta.y < 1e-6 {
+            "along"
+        } else if delta.x < 1e-6 {
+            "across"
+        } else {
+            "angled"
+        }
+    }
+
+    // A disk swept along the segment forms the slot. The signed margin
+    // is radial room less the offset to the nearest point on that segment.
+    fn offset(self, p: bevy::math::DVec2) -> f64 {
+        let [a, b] = self.ends;
+        let line = b - a;
+        let t = ((p - a).dot(line) / line.length_squared()).clamp(0., 1.);
+        p.distance(a + line * t)
+    }
+
+    pub(crate) fn web(self) -> f64 {
+        self.offset(bevy::math::DVec2::ZERO) - (self.width + self.diameter) * 0.5
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum SizeReading {
+    Slot(SketchSlot),
+    Circles {
+        diameters: [f64; 2],
+        spacing: f64,
+    },
+    Spans {
+        before: [f64; 2],
+        after: [f64; 2],
+        link: Option<SizeLink>,
+    },
+    Other,
+    Cycle,
+    UnknownParameter,
+    ZeroDivisor,
+    Expression,
+    Unsolved,
+}
+
 fn synchronize_stamp(editor: &mut Editor, next: Stamp) -> bool {
     if editor.stamp.as_ref() == Some(&next) {
         return false;
@@ -153,17 +222,26 @@ pub(crate) fn cancel_pointer(world: &mut World) {
     crate::session_bridge::native_interface::feature::cancel_pointer(world);
 }
 
+/// Leave the 34 point navigation bar, its 12 point inset and a little
+/// breathing room below the editable area. Keep tiny windows usable.
+pub(crate) fn navigation_reserve(height: f32) -> f32 {
+    52_f32.min((height - 192.).max(0.))
+}
+
 pub(crate) fn status(world: &World) -> Option<String> {
     let editor = world.get_resource::<Editor>()?;
     if !editor.error.is_empty() {
         Some(editor.error.clone())
     } else if editor.support.active {
-        Some(
-            crate::native_viewport::localization::translate(world, "sketch.pickPlanePrompt").into(),
-        )
+        // The plane picker owns the prompt and the cancel action.
+        None
     } else if editor.draft.tool.is_some() {
         Some(editor.draft.instruction().into())
     } else {
+        if editor.interaction.dimension_id.is_some() {
+            // An existing dimension has its own contextual card beside the value.
+            return None;
+        }
         editor.interaction.instruction()
     }
 }
@@ -452,6 +530,15 @@ pub(crate) fn execute(
                     return Err("There is no sketch to finish".into());
                 }
                 validate()?;
+                if panel::pending_dimension(world, &editor) {
+                    panel::retry_dimension_focus(world);
+                    let hint =
+                        native_viewport::localization::translate(world, "sketch.dimensionPending");
+                    if editor.error.is_empty() {
+                        editor.error = hint.to_owned();
+                    }
+                    return Err(hint.to_owned());
+                }
                 queue_mutation(
                     world,
                     editor.stamp.as_ref().unwrap().clone(),
@@ -594,6 +681,30 @@ enum Completion {
     Projection,
 }
 
+// The first worker already closed the sketch. A successful second transaction
+// can still contain failed features, so keep the scene and report the failure.
+fn finish_rebuild_feedback(world: &World, result: Result<Value, String>) -> Value {
+    let (mut value, failure) = match result {
+        Ok(value) => {
+            let failure = value.pointer("/result/scene/errors/0").map(|error| {
+                let message = error["message"].as_str().unwrap_or_default();
+                match error["feature_id"].as_u64() {
+                    Some(id) => format!("#{id} {message}"),
+                    None => message.to_owned(),
+                }
+            });
+            (value, failure)
+        }
+        Err(error) => (json!({}), Some(error)),
+    };
+    value["committed"] = json!(true);
+    if let Some(reason) = failure {
+        let hint = native_viewport::localization::translate(world, "sketch.rebuildFailed");
+        value["model_error"] = json!(format!("{hint} {reason}").trim_end());
+    }
+    value
+}
+
 fn queue_mutation(
     world: &mut World,
     expected: Stamp,
@@ -652,6 +763,8 @@ fn queue_mutation(
                             editor.interaction.dimension_position = None;
                             editor.interaction.dimension_id = None;
                             editor.interaction.dimension_reference = false;
+                            editor.interaction.links = default();
+                            editor.interaction.dimension_actions = false;
                             editor.interaction.dimension_tool = false;
                             editor.interaction.dimension_edge = None;
                             editor.interaction.dimension_preview = None;
@@ -671,7 +784,7 @@ fn queue_mutation(
                     interaction::present(world,&owner,&editor.interaction)?;
                     support::present(world, &owner, &editor.support)?;
                     if matches!(kind, Completion::Begin) {
-                        look_at_sketch(world, engine, bridge, &owner, true)?;
+                        look_at_sketch(world, engine, bridge, &owner)?;
                     } else if matches!(kind, Completion::Finish) {
                         let receipt = bridge.native_document_receipt(engine, &owner)?;
                         crate::session_bridge::native_interface::restore_model_view(world, &owner, receipt.revision)?;
@@ -697,20 +810,20 @@ fn queue_mutation(
                         match result {
                             Ok(result) => {
                                 let owner = result.context.clone();
-                                let mut value = finish_mutation(&services.engine, &services.bridge, world, "solid_recompute", result);
+                                let value = finish_mutation(&services.engine, &services.bridge, world, "solid_recompute", result);
+                                let value = finish_rebuild_feedback(world, Ok(value));
                                 let receipt = services.bridge.native_document_receipt(&services.engine, &owner)?;
                                 crate::session_bridge::native_interface::restore_model_view(world, &owner, receipt.revision)?;
-                                if value["render_error"].is_null() {
+                                if value["render_error"].is_null() && value["model_error"].is_null() {
                                     crate::session_bridge::native_interface::controller::files::finish_clean_sketch(world, &services.engine, &services.bridge, &receipt, false)?;
                                 } else {
                                     crate::session_bridge::native_interface::controller::files::invalidate_clean_sketch(world, &owner);
                                 }
-                                value["committed"] = json!(true);
                                 Ok(value)
                             }
                             Err(error) => {
                                 crate::session_bridge::native_interface::controller::files::invalidate_clean_sketch(world, &recompute_owner);
-                                Ok(json!({"committed":true,"model_error":format!("Sketch saved, but dependent solids could not be rebuilt: {error}")}))
+                                Ok(finish_rebuild_feedback(world, Err(error)))
                             },
                         }
                     }).inspect_err(|_| crate::session_bridge::native_interface::controller::files::invalidate_clean_sketch(world, &owner))?;
@@ -735,7 +848,6 @@ fn look_at_sketch(
     engine: &AppState,
     bridge: &SessionBridgeState,
     owner: &DocumentContext,
-    fit_authored: bool,
 ) -> Result<(), String> {
     bridge.with_native_document_owner(engine, owner, || {
         let Some(sketch) = active(engine)? else {
@@ -753,15 +865,13 @@ fn look_at_sketch(
             up: sketch.basis.v.map(|v| v as f32),
             ..camera
         };
-        if fit_authored {
-            if let Some(fitted) = crate::session_bridge::native_interface::fit_sketch_begin_camera(
-                &sketch,
-                camera,
-                size,
-                palette::WIDTH,
-            )? {
-                camera = fitted;
-            }
+        if let Some(fitted) = crate::session_bridge::native_interface::fit_sketch_begin_camera(
+            &sketch,
+            camera,
+            size,
+            palette::WIDTH,
+        )? {
+            camera = fitted;
         }
         native_viewport::apply_interface_view(world, &owner.document_id, Some(camera), None)
     })
@@ -1169,9 +1279,9 @@ pub(crate) fn synchronize_controls(
             if editor.stamp.as_ref().is_some_and(|s| s.sketch.is_some()) {
                 let mut rows = [
                     CreateTool::Line,
-                    CreateTool::Arc3Point,
                     CreateTool::Rectangle(RectangleMode::TwoPoint),
                     CreateTool::Circle(CircleMode::CenterDiameter),
+                    CreateTool::Arc3Point,
                     CreateTool::Spline,
                     CreateTool::Slot(SlotMode::CenterToCenter),
                 ]
@@ -1343,6 +1453,27 @@ pub(crate) fn synchronize_controls(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finish_keeps_the_committed_edit_and_reports_the_first_rebuild_failure() {
+        let world = World::new();
+        let scene = json!({"bodies":[],"errors":[{"feature_id":17,"message":"Profile missing"}]});
+        let value = finish_rebuild_feedback(&world, Ok(json!({"result":{"scene":scene}})));
+        assert_eq!(value["result"]["scene"], scene);
+        assert_eq!(value["committed"], true);
+        assert!(value["model_error"]
+            .as_str()
+            .unwrap()
+            .contains("#17 Profile missing"));
+        let failed = finish_rebuild_feedback(&world, Err("Kernel stopped".into()));
+        assert_eq!(failed["committed"], true);
+        assert!(failed["model_error"]
+            .as_str()
+            .unwrap()
+            .contains("Kernel stopped"));
+        let clean = finish_rebuild_feedback(&world, Ok(json!({"result":{"scene":{"errors":[]}}})));
+        assert!(clean["model_error"].is_null());
+    }
 
     #[test]
     fn a_successful_commit_clears_a_stale_gesture_error() {

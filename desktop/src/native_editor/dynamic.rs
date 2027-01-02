@@ -356,10 +356,13 @@ pub(super) fn synchronize(
                 basis.to_3d([cursor.x, cursor.y]),
             )?
             .unwrap_or([0., 0.]);
-            let width = visible.len() as f32 * 154.;
+            // Keep both sizes inside the clear strip when the palette is open.
+            let clear = (canvas.width as f32 - super::palette::WIDTH - 16.).max(1.);
+            let pitch = (clear / visible.len() as f32).clamp(98., 154.);
+            let width = visible.len() as f32 * pitch;
             let left = (canvas.x as f32 + screen[0] + 18.).clamp(
                 canvas.x as f32 + 8.,
-                (canvas.x as f32 + canvas.width as f32 - 240. - width - 8.)
+                (canvas.x as f32 + canvas.width as f32 - super::palette::WIDTH - width - 8.)
                     .max(canvas.x as f32 + 8.),
             );
             let top = (canvas.y as f32 + screen[1] + 22.).clamp(
@@ -370,7 +373,7 @@ pub(super) fn synchronize(
             let assets = world.resource::<ViewportUiAssets>().clone();
             let units = engine.document_units();
             for (index, &field) in visible.iter().enumerate() {
-                let x = left + index as f32 * 154.;
+                let x = left + index as f32 * pitch;
                 let locked = editor.draft.sizes.values.get(&field);
                 let value = locked.map(|v| v.text.clone()).unwrap_or_else(|| {
                     let [anchor, endpoint] = editor
@@ -423,7 +426,7 @@ pub(super) fn synchronize(
                     world,
                     camera,
                     &format!("size-bg-{index}"),
-                    rect(x, top, 150., 54.),
+                    rect(x, top, pitch - 4., 54.),
                     theme.panel,
                     34,
                 );
@@ -431,7 +434,7 @@ pub(super) fn synchronize(
                     world,
                     camera,
                     &format!("size-label-{index}"),
-                    rect(x + 6., top + 2., 138., 18.),
+                    rect(x + 6., top + 2., pitch - 16., 18.),
                     &format!(
                         "{}{}",
                         field.label(),
@@ -450,7 +453,7 @@ pub(super) fn synchronize(
                     selection: None,
                 };
                 c.owned_keys.push(KeyChord::plain("Enter"));
-                let mut bounds = rect(x + 4., top + 21., 142., 28.);
+                let mut bounds = rect(x + 4., top + 21., pitch - 12., 28.);
                 bounds.border = UiRect::all(px(1.));
                 bounds.padding = UiRect::horizontal(px(5.));
                 let entity = if let Some(entity) = panel.fields.get(&field) {

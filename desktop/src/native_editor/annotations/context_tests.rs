@@ -89,6 +89,17 @@ fn layout(
     interface_shell::tests::publish_layout_once(world, handle.clone());
 }
 
+fn wait_for_edit(world: &mut World, services: &NativeServices) -> Result<Value, String> {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        if let Some(outcome) = worker::poll(world, services) {
+            return outcome.value;
+        }
+        assert!(Instant::now() < deadline, "Sketch operation timed out");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
 fn reduce(
     world: &mut World,
     services: &NativeServices,
@@ -290,15 +301,7 @@ fn annotation_context_menu_deletes_only_its_target_and_supports_undo_redo() {
                 &owner,
             )
             .unwrap();
-            let deadline = Instant::now() + Duration::from_secs(10);
-            loop {
-                if let Some(outcome) = worker::poll(world, &services) {
-                    outcome.value.unwrap();
-                    break;
-                }
-                assert!(Instant::now() < deadline);
-                std::thread::sleep(Duration::from_millis(2));
-            }
+            wait_for_edit(world, &services).unwrap();
             let after = active(&engine).unwrap().unwrap();
             assert_eq!(after.entities, before.entities);
             assert_eq!(after.constraints.len(), before.constraints.len() - 1);
@@ -619,15 +622,7 @@ fn inline_dimension_pick_refines_measurement_and_enter_applies_one_undoable_chan
             &owner,
         )
         .unwrap();
-        let deadline = Instant::now() + Duration::from_secs(10);
-        loop {
-            if let Some(outcome) = worker::poll(world, &services) {
-                outcome.value.unwrap();
-                break;
-            }
-            assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(2));
-        }
+        wait_for_edit(world, &services).unwrap();
         let after = active(&engine).unwrap().unwrap();
         assert_eq!(after.dimensions.len(), 1);
         assert!((after.dimensions[0].value - 6.).abs() < 1e-8);
@@ -642,6 +637,36 @@ fn inline_dimension_pick_refines_measurement_and_enter_applies_one_undoable_chan
         bridge
             .apply_native_history(&engine, &owner, true, || Ok(()))
             .unwrap();
+        // A trial uses a copy. Cancelling it must leave the driving value
+        // and the document revision available for the next actual edit.
+        let revision = engine.geometry_revision();
+        let edit = |world: &mut World, command| {
+            crate::native_editor::execute(
+                world,
+                &engine,
+                &bridge,
+                &owner,
+                EditorCommand::Interaction(command),
+                || Ok(()),
+            )
+            .unwrap();
+        };
+        edit(
+            world,
+            InteractionCommand::EditDimension(after.dimensions[0].constraint_id),
+        );
+        edit(world, InteractionCommand::DimensionText("8".into()));
+        edit(world, InteractionCommand::TryDimension);
+        assert_eq!(
+            wait_for_edit(world, &services).unwrap()["sketch_only"],
+            true
+        );
+        edit(world, InteractionCommand::CancelDimension);
+        assert_eq!(engine.geometry_revision(), revision);
+        assert_eq!(
+            active(&engine).unwrap().unwrap().dimensions,
+            after.dimensions
+        );
         crate::native_editor::execute(
             world,
             &engine,
@@ -672,15 +697,48 @@ fn inline_dimension_pick_refines_measurement_and_enter_applies_one_undoable_chan
             after.dimensions
         );
         let key = handle.focused_key().unwrap();
-        reduce(
-            world,
-            &services,
-            &handle,
-            key,
-            ControlInput::SetValue("8".into()),
-            &owner,
-        )
-        .unwrap();
+        for draft in ["25+", "8"] {
+            reduce(
+                world,
+                &services,
+                &handle,
+                key,
+                ControlInput::SetValue(draft.into()),
+                &owner,
+            )
+            .unwrap();
+            if draft == "25+" {
+                reduce(
+                    world,
+                    &services,
+                    &handle,
+                    key,
+                    ControlInput::Key(KeyChord::plain("Enter")),
+                    &owner,
+                )
+                .unwrap();
+                assert!(wait_for_edit(world, &services).is_err());
+            }
+            let error = crate::native_editor::execute(
+                world,
+                &engine,
+                &bridge,
+                &owner,
+                EditorCommand::Finish,
+                || Ok(()),
+            )
+            .unwrap_err();
+            assert!(error.contains("Enter") && error.contains("Esc"), "{error}");
+            assert!(!worker::busy(world));
+            assert_eq!(
+                world.resource::<Editor>().interaction.dimension.as_deref(),
+                Some(draft)
+            );
+            assert_eq!(
+                active(&engine).unwrap().unwrap().dimensions,
+                after.dimensions
+            );
+        }
         reduce(
             world,
             &services,
@@ -690,15 +748,7 @@ fn inline_dimension_pick_refines_measurement_and_enter_applies_one_undoable_chan
             &owner,
         )
         .unwrap();
-        let deadline = Instant::now() + Duration::from_secs(10);
-        loop {
-            if let Some(outcome) = worker::poll(world, &services) {
-                outcome.value.unwrap();
-                break;
-            }
-            assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(2));
-        }
+        wait_for_edit(world, &services).unwrap();
         let edited = active(&engine).unwrap().unwrap();
         assert_eq!(edited.dimensions.len(), 1);
         assert!((edited.dimensions[0].value - 8.).abs() < 1e-8);
@@ -938,18 +988,7 @@ fn rectangle_dimension_enter_or_placement_click_accepts_unchanged_and_typed_valu
                     .unwrap();
                 }
             }
-            let deadline = Instant::now() + Duration::from_secs(10);
-            loop {
-                if let Some(outcome) = worker::poll(world, &services) {
-                    outcome.value.unwrap();
-                    break;
-                }
-                assert!(
-                    Instant::now() < deadline,
-                    "Dimension confirmation did not finish for {typed:?}, click={place}"
-                );
-                std::thread::sleep(Duration::from_millis(2));
-            }
+            wait_for_edit(world, &services).unwrap();
             let after = active(&engine).unwrap().unwrap();
             assert_eq!(
                 after.dimensions.len(),

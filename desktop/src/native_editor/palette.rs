@@ -31,7 +31,8 @@ pub(super) struct Visibility {
 #[derive(Resource, Default)]
 struct Palette {
     widgets: Widgets,
-    collapsed: bool,
+    // Follow available space until the designer explicitly toggles the palette.
+    collapsed: Option<bool>,
     visibility: Visibility,
     stamp: Option<Stamp>,
     sketch: Option<SketchDto>,
@@ -62,9 +63,10 @@ pub(super) fn execute(
     match command {
         PaletteCommand::Scroll(direction) => {
             let mut state = world.resource_mut::<Palette>();
-            state.scroll = (state.scroll + f32::from(direction) * 120.).clamp(0., state.max_scroll);
+            let step = (324. - state.max_scroll - 36.).clamp(24., 120.);
+            state.scroll = (state.scroll + f32::from(direction) * step).clamp(0., state.max_scroll);
         }
-        PaletteCommand::LookAt => look_at_sketch(world, engine, bridge, owner, false)?,
+        PaletteCommand::LookAt => look_at_sketch(world, engine, bridge, owner)?,
         PaletteCommand::Grid => {
             let (_, _, mut presentation, _) = native_viewport::interface_view_snapshot(world);
             presentation.hide_sketch_grid = !presentation.hide_sketch_grid;
@@ -96,7 +98,10 @@ pub(super) fn execute(
         command => {
             let mut state = world.resource_mut::<Palette>();
             let value = match command {
-                PaletteCommand::Collapse => &mut state.collapsed,
+                PaletteCommand::Collapse => {
+                    state.collapsed = Some(state.area.is_some());
+                    return Ok(json!({"palette_updated":true}));
+                }
                 PaletteCommand::Points => &mut state.visibility.hide_points,
                 PaletteCommand::Dimensions => &mut state.visibility.hide_dimensions,
                 PaletteCommand::Constraints => &mut state.visibility.hide_constraints,
@@ -144,12 +149,12 @@ pub(super) fn synchronize(
             let x = (canvas.x + canvas.width - f64::from(WIDTH)) as f32;
             let y = canvas.y as f32;
             let theme = crate::native_viewport::ui::theme(world);
-            let expanded_height = 427_f32.min(canvas.height as f32);
-            let height = if state.collapsed {
-                32.
-            } else {
-                expanded_height
-            };
+            let available = canvas.height as f32;
+            let expanded_height = 427_f32.min(available - navigation_reserve(available));
+            let collapsed = state.collapsed.unwrap_or_else(|| {
+                editor.draft.tool.is_some() && (canvas.width as f32) < WIDTH + 328.
+            });
+            let height = if collapsed { 32. } else { expanded_height };
             let mut bounds = rect(x, y, WIDTH, height);
             bounds.border_radius = BorderRadius::ZERO;
             bounds.border = UiRect::left(px(1.));
@@ -162,7 +167,7 @@ pub(super) fn synchronize(
                 24,
             );
             let mut title = InterfaceControl::button("sketch/selection", "Sketch Palette");
-            title.expanded = Some(!state.collapsed);
+            title.expanded = Some(!collapsed);
             let e = state.widgets.button(
                 world,
                 camera,
@@ -171,7 +176,7 @@ pub(super) fn synchronize(
                 Some("SKETCH PALETTE"),
                 NativeCommand::Sketch(EditorCommand::Palette(PaletteCommand::Collapse)),
                 rect(x, y, WIDTH, 32.),
-                Some(if state.collapsed {
+                Some(if collapsed {
                     Icon::ChevronRight
                 } else {
                     Icon::ChevronDown
@@ -189,7 +194,7 @@ pub(super) fn synchronize(
                 theme.edge,
                 26,
             );
-            if !state.collapsed {
+            if !collapsed {
                 state.widgets.text(
                     world,
                     camera,
@@ -202,7 +207,10 @@ pub(super) fn synchronize(
                 world
                     .entity_mut(state.widgets.entity("options").unwrap())
                     .insert((TextColor(theme.mute), bevy::text::LetterSpacing::Px(0.5)));
-                let body_height = (height - 103.).max(0.);
+                // Only a scrolling palette has the paging buttons. Reserve
+                // their entire row above Finish Sketch before clipping options.
+                let footer = if height < 427. { 67. } else { 44. };
+                let body_height = (height - 59. - footer).max(0.);
                 state.max_scroll = (324. - body_height).max(0.);
                 state.scroll = state.scroll.clamp(0., state.max_scroll);
                 state.area = Some(InterfaceRect {
@@ -260,6 +268,14 @@ pub(super) fn synchronize(
                 ];
                 for (i, (label, command, checked)) in rows.into_iter().enumerate() {
                     let top = i as f32 * 24. + if i > 1 { 12. } else { 0. };
+                    let row_height = if command == Some(PaletteCommand::LookAt) {
+                        32.
+                    } else {
+                        24.
+                    };
+                    if top < state.scroll || top + row_height > state.scroll + body_height {
+                        continue;
+                    }
                     let mut control = InterfaceControl::button("sketch/selection", label);
                     control.disabled = command.is_none();
                     if command != Some(PaletteCommand::LookAt) {
@@ -362,7 +378,7 @@ pub(super) fn synchronize(
                             NativeCommand::Sketch(EditorCommand::Palette(PaletteCommand::Scroll(
                                 direction,
                             ))),
-                            rect(x + offset, y + height - 56., 108., 20.),
+                            rect(x + offset, y + height - 64., 108., 24.),
                             None,
                             25,
                         )?;

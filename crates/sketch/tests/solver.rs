@@ -1171,8 +1171,7 @@ fn fix_pins_geometry_and_blocks_conflicting_moves() {
     assert!(matches!(
         error,
         SessionError::InvalidConstraint(ref message)
-            if message.contains("could not move this point")
-                && message.contains("review the point's constraints")
+            if message.contains(&format!("#{}", l.start_point_id.0)) && message.contains("Fix/Unfix")
     ));
     assert_eq!(s.dto(), before);
     let (start, _) = line(&s.dto(), l.entity_id);

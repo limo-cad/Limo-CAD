@@ -277,6 +277,19 @@ pub(crate) fn fit_sketch_begin_camera(
 ) -> Result<Option<ViewportCamera>, String> {
     let mut bounds = None;
     add_sketch_bounds(&mut bounds, sketch);
+    // A driving label may be the only way to change a size. Frame its
+    // actual position along with the profile on entry to an existing sketch.
+    for dim in &sketch.dimensions {
+        Bounds::add(
+            &mut bounds,
+            Vec3::from_array(
+                sketch
+                    .basis
+                    .to_3d([dim.text_pos.x, dim.text_pos.y])
+                    .map(|v| v as f32),
+            ),
+        );
+    }
     if bounds.is_none()
         || !reserved_right.is_finite()
         || reserved_right < 0.
@@ -291,18 +304,26 @@ pub(crate) fn fit_sketch_begin_camera(
         .cross(Vec3::from_array(camera.up))
         .try_normalize()
         .ok_or("The sketch camera up direction is invalid")?;
-    let mut fitted = fit_bounds(bounds, camera, [size[0] - reserved_right, size[1]], None)?;
+    let bottom = crate::native_editor::navigation_reserve(size[1]);
+    let free_height = size[1] - bottom;
+    let mut fitted = fit_bounds(
+        bounds,
+        camera,
+        [size[0] - reserved_right, free_height],
+        None,
+    )?;
     let previous_distance =
         Vec3::from_array(camera.position).distance(Vec3::from_array(camera.target));
-    let distance = Vec3::from_array(fitted.position)
-        .distance(Vec3::from_array(fitted.target))
+    // The camera projects across the full canvas. Scale to fit the smaller
+    // rectangle, then centre it between Browser, palette and navigation.
+    let fit_distance = Vec3::from_array(fitted.position).distance(Vec3::from_array(fitted.target));
+    let distance = (fit_distance * size[1] / free_height)
         .max(previous_distance)
         .max(100.);
-    // Projection still spans the full canvas: pan by half the palette width
-    // so the geometry centre projects into the unobscured area, not underneath it.
-    let shift = distance * (fitted.vertical_fov_degrees.to_radians() * 0.5).tan() * reserved_right
-        / size[1];
-    let target = Vec3::from_array(fitted.target) + right * shift;
+    let half_pixel = distance * (fitted.vertical_fov_degrees.to_radians() * 0.5).tan() / size[1];
+    let up = direction.cross(right);
+    let target =
+        Vec3::from_array(fitted.target) + (right * reserved_right - up * bottom) * half_pixel;
     let position = target + direction * distance;
     if !target.is_finite() || !position.is_finite() {
         return Err("The sketch bounds exceed the camera range".into());
