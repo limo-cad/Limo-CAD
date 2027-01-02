@@ -1005,13 +1005,15 @@ pub(super) fn paint(
     let language = lesson::language(world);
     let t = |label| guides::label(language, label);
     let mut card = card::Card::library(width, height);
-    if measure::help_on_left(world, width, card.width) {
+    let d = &world.resource::<Files>().script.preview.directory;
+    if matches!(d.guide, Some(("navigate", _))) && !d.enlarged {
+        card.beside_dial(workbench::dial(world).map_or(width, |dial| dial.x as f32));
+    } else if measure::help_on_left(world, width, card.width) {
         card.x = 16.;
     }
     let nav = card::navigation_height(world);
     let (x, y, w) = (card.x + 16., card.y + nav + 48., card.width - 32.);
     let space = (height - y - 12.).max(220.);
-    let d = &world.resource::<Files>().script.preview.directory;
     if let Some((id, step)) = d.guide {
         let g = guides::localized(id, language).ok_or("Unknown Help guide")?;
         if d.enlarged {
@@ -1145,7 +1147,7 @@ pub(super) fn paint(
             .as_ref()
             .filter(|_| matches!(id, "files_new" | "files_save" | "files_close") && step < 3);
         let context = save.map(|tab| {
-            let file = tab.file.as_deref().unwrap_or("No file yet");
+            let file = tab.file.as_deref().unwrap_or_else(|| t("No file yet"));
             let mut name = file.chars();
             let mut short: String = name.by_ref().take(24).collect();
             if name.next().is_some() {
@@ -1159,15 +1161,18 @@ pub(super) fn paint(
                     .collect();
                 short = format!("{}…{tail}", file.chars().take(12).collect::<String>());
             }
-            let status = if tab.dirty {
+            let status = t(if tab.dirty {
                 "Unsaved changes"
             } else {
                 "No pending edits"
-            };
+            });
+            let heading = t("Tab {number} of {total}")
+                .replace("{number}", &tab.number.to_string())
+                .replace("{total}", &tab.total.to_string());
             (
-                format!("Tab {} of {}   ·   {status}", tab.number, tab.total),
+                format!("{heading}   ·   {status}"),
                 short,
-                format!("Other tabs with changes   {}", tab.other_dirty),
+                format!("{}   {}", t("Other tabs with changes"), tab.other_dirty),
                 tab.advice(id, step),
             )
         });
@@ -2355,6 +2360,20 @@ pub(super) fn paint(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn navigation_guide_leaves_room_to_drag_the_dial_at_both_layouts() {
+        for (width, height, dial_x) in [
+            (1360., 860., 1244.),
+            (1200. / 1.5, 760. / 1.5, 540.),
+            (1200. / 1.75, 760. / 1.75, 1200. / 1.75 - 260.),
+        ] {
+            let mut card = card::Card::library(width, height);
+            card.beside_dial(dial_x);
+            assert!(card.width >= 360.);
+            assert!(card.x + card.width + 16. <= dial_x);
+        }
+    }
+
     #[test]
     fn native_wheel_belongs_only_to_the_visible_help_list_in_its_current_document() {
         use bevy::input::mouse::{MouseScrollUnit, MouseWheel};

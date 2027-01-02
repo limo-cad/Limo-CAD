@@ -44,6 +44,34 @@ pub(super) fn path(name: &str) -> PathBuf {
 }
 
 #[test]
+fn live_save_help_translates_unsaved_modified_and_clean_tabs() {
+    use limo_cad_help::guides::label;
+    let notes: HashMap<String, String> =
+        serde_json::from_str(include_str!("save-guidance.json")).unwrap();
+    for language in ["es", "de", "zh-CN"] {
+        for (file, dirty, key) in [
+            (None, false, "no_file"),
+            (Some("plate.limo"), true, "changed_file"),
+            (Some("plate.limo"), false, "clean_file"),
+        ] {
+            let tab = SaveStatus {
+                number: 1,
+                total: 2,
+                other_dirty: 0,
+                dirty,
+                file: file.map(str::to_owned),
+            };
+            let advice = tab.advice("files_save", 0);
+            assert_eq!(advice, notes[key]);
+            assert_ne!(label(language, advice), advice, "{language} {key}");
+        }
+        for (key, note) in &notes {
+            assert_ne!(label(language, note), note, "{language} {key}");
+        }
+    }
+}
+
+#[test]
 fn new_documents_reset_the_camera_and_tabs_restore_their_own_views() {
     let _lock = crate::session_bridge::tests::TEST_LOCK.lock().unwrap();
     let fixture = Fixture::new();

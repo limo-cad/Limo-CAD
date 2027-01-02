@@ -432,11 +432,11 @@ pub fn export_sheet_with_units(
     let [w, h] = paper.size;
     paper.line(
         vec![
-            [10., 10.],
-            [w - 10., 10.],
-            [w - 10., h - 10.],
-            [10., h - 10.],
-            [10., 10.],
+            [FRAME_INSET_MM, FRAME_INSET_MM],
+            [w - FRAME_INSET_MM, FRAME_INSET_MM],
+            [w - FRAME_INSET_MM, h - FRAME_INSET_MM],
+            [FRAME_INSET_MM, h - FRAME_INSET_MM],
+            [FRAME_INSET_MM, FRAME_INSET_MM],
         ],
         "BORDER",
         &sheet.style.visible,
@@ -706,6 +706,22 @@ fn section_source_extent(
     Ok([low, high].map(|t| [a[0] + u[0] * t, a[1] + u[1] * t]))
 }
 
+/// Sheet-space frame and lower-right title block, in millimeters.
+/// The editor uses these same bounds for preview and placement.
+pub const FRAME_INSET_MM: f64 = 10.;
+
+/// Left, top, width and height of the exported title block.
+pub fn title_block_bounds([w, h]: [f64; 2]) -> [f64; 4] {
+    let width = 180_f64.min(w - 2. * FRAME_INSET_MM);
+    let height = 44.;
+    [
+        w - FRAME_INSET_MM - width,
+        h - FRAME_INSET_MM - height,
+        width,
+        height,
+    ]
+}
+
 fn draw_title_and_revisions(
     paper: &mut Paper,
     sheet: &DrawingSheetDto,
@@ -713,16 +729,22 @@ fn draw_title_and_revisions(
     marks: &mut Marks,
 ) -> Result<(), String> {
     let [w, h] = paper.size;
-    let width = 180_f64.min(w - 20.);
-    let x = w - 10. - width;
-    let y = h - 54.;
+    let [x, y, width, height] = title_block_bounds(paper.size);
     let title = &sheet.title_block;
     let small = sheet.style.small_text_height_mm;
-    paper.line(vec![[x, y], [w - 10., y]], "BORDER", &sheet.style.dimension);
-    paper.line(vec![[x, y], [x, h - 10.]], "BORDER", &sheet.style.dimension);
+    paper.line(
+        vec![[x, y], [x + width, y]],
+        "BORDER",
+        &sheet.style.dimension,
+    );
+    paper.line(
+        vec![[x, y], [x, y + height]],
+        "BORDER",
+        &sheet.style.dimension,
+    );
     for offset in [7., 12., 16., 23., 30., 34., 39.] {
         paper.line(
-            vec![[x, y + offset], [w - 10., y + offset]],
+            vec![[x, y + offset], [x + width, y + offset]],
             "BORDER",
             &sheet.style.dimension,
         );
@@ -813,9 +835,9 @@ fn draw_title_and_revisions(
 
     if let Some([rx, ry]) = sheet.revision_table_position {
         let table_start = paper.items.len();
-        let rw = 220_f64.min(w - 10. - rx);
+        let rw = 220_f64.min(w - FRAME_INSET_MM - rx);
         let bottom = ry + 6. + sheet.revisions.len() as f64 * 15.;
-        if rw < 40. || rx < 10. || ry < 10. || bottom > h - 10. {
+        if rw < 40. || rx < FRAME_INSET_MM || ry < FRAME_INSET_MM || bottom > h - FRAME_INSET_MM {
             return Err("Revision table does not fit within the sheet border".into());
         }
         paper.fitted_text(

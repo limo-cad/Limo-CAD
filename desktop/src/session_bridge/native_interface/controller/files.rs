@@ -1,6 +1,6 @@
 //! Visible File/tab workflows over the existing, owner-checked workspace.
 //! OS pickers choose paths only. The ordered kernel worker owns file/model work.
-use super::super::workspace::{DocumentReceipt, DocumentWorkspace, TabSummary};
+use super::super::workspace::{CopyArchive, DocumentReceipt, DocumentWorkspace, TabSummary};
 use super::*;
 use bevy::window::RawHandleWrapper;
 use limo_cad_interface::ControlInput;
@@ -1707,13 +1707,14 @@ fn open_copy_then(
                         let archive = limo_cad_project_file::ProjectArchive::decode(bytes)
                             .map_err(|e| e.to_string())?;
                         let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
-                        (Some((file, archive)), snapshot)
+                        (CopyArchive::Saved(file, archive), snapshot)
                     }
                     CopySource::Practice(sample) => {
                         let archive =
                             limo_cad_project_file::ProjectArchive::decode(sample.bytes.to_vec())
                                 .map_err(|e| e.to_string())?;
-                        (None, archive.snapshot().map_err(|e| e.to_string())?)
+                        let snapshot = archive.snapshot().map_err(|e| e.to_string())?;
+                        (CopyArchive::Practice(archive), snapshot)
                     }
                     CopySource::Current => {
                         // Keep model and domain intent together, including unsaved edits.
@@ -1731,7 +1732,7 @@ fn open_copy_then(
                                 services.engine.project_snapshot()
                             },
                         )?;
-                        (None, snapshot)
+                        (CopyArchive::Current, snapshot)
                     }
                 };
                 let prepared = AppState::new();

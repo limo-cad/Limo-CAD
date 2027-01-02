@@ -449,13 +449,14 @@ pub(super) fn auto_layout(
         return Err("Auto-layout requires an empty sheet".into());
     }
     let [width, height] = sheet_size(sheet.format, sheet.orientation);
-    // The frame has a 5 mm inset and a 44 mm title block along the
-    // bottom. Reserve the full strip, including space for the view names.
-    let column = (width - 10.) / 3.;
-    let row = (height - 10. - 44.) / 2.;
+    use limo_cad_occt::drawing_export::{title_block_bounds, FRAME_INSET_MM};
+    // Reserve the full title strip, including space for the view names.
+    let title_top = title_block_bounds([width, height])[1];
+    let column = (width - 2. * FRAME_INSET_MM) / 3.;
+    let row = (title_top - FRAME_INSET_MM) / 2.;
     let scale = suggested_scale(scene, column, row);
-    let left = 5. + column * 0.5;
-    let upper = 5. + row * 0.5 - 9.;
+    let left = FRAME_INSET_MM + column * 0.5;
+    let upper = FRAME_INSET_MM + row * 0.5 - 9.;
     let (front, top, right) = if sheet.projection_method == DrawingProjectionMethod::ThirdAngle {
         (
             [left, upper + row],

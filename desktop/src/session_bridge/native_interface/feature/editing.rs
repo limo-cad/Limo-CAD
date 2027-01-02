@@ -475,7 +475,7 @@ fn install(
     state: &mut NativeFeature,
     prepared: Prepared,
     post_goal: Option<super::super::controller::measure::PostGoal>,
-    hole_goal: Option<super::super::controller::measure::HoleGoal>,
+    hole_edit: Option<super::super::controller::measure::HoleEdit>,
 ) -> Result<Value, String> {
     if state.editor.is_some() {
         return Err("Finish or cancel the open feature first".into());
@@ -514,7 +514,7 @@ fn install(
     let mut editor = Editor {
         id,
         post_goal,
-        hole_goal,
+        hole_goal: hole_edit.and_then(|pick| pick.goal),
         mass_limit: super::super::controller::body_appearance::trial_limit(
             world,
             &prepared.snapshot.receipt,
@@ -547,11 +547,21 @@ fn install(
     native_viewport::apply_interface_edit_model(world, editor.snapshot.viewport.clone())?;
     let preview = (|| {
         if let Some(face) = editor.form.hole_support() {
-            editor.hole_placement = Some(hole_placement::Placement::for_body(
-                world,
-                &editor.snapshot,
-                face.body_id.0,
-            )?);
+            editor.hole_placement = Some(if let Some(pick) = hole_edit {
+                if pick.body != face.body_id {
+                    return Err("The measured rim no longer belongs to this hole support".into());
+                }
+                hole_placement::Placement::capture(
+                    world,
+                    &editor.snapshot,
+                    face.body_id.0,
+                    pick.occurrence,
+                )?
+            } else {
+                hole_placement::Placement::for_body(world, &editor.snapshot, face.body_id.0)?
+            });
+        } else if hole_edit.is_some() {
+            return Err("The measured hole support is no longer available".into());
         }
         update_preview(&mut editor, world)
     })();
@@ -581,7 +591,7 @@ pub(super) fn begin(
     })?;
     // History closes its trace as soon as the async edit is accepted.
     let post_goal = super::super::controller::measure::post_goal(world, &receipt);
-    let hole_goal = super::super::controller::measure::hole_goal(world, &receipt, id);
+    let hole_edit = super::super::controller::measure::hole_edit(world, &receipt, id);
     {
         use super::super::controller::worker;
         if worker::available(world) {
@@ -629,7 +639,7 @@ pub(super) fn begin(
                                 return Err("The design changed before the editor opened".into());
                             }
                             crate::native_editor::support::cancel(world, &receipt.owner)?;
-                            install(world, &mut state, prepared, post_goal, hole_goal)
+                            install(world, &mut state, prepared, post_goal, hole_edit)
                         },
                     );
                     world.insert_resource(state);
@@ -647,7 +657,7 @@ pub(super) fn begin(
             state,
             prepare(engine, current, kind, id)?,
             post_goal,
-            hole_goal,
+            hole_edit,
         )
     })
 }

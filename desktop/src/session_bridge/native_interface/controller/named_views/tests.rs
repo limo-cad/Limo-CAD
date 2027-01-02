@@ -204,6 +204,13 @@ impl ViewControls {
         )
     }
 
+    fn submit_save(&mut self) {
+        // The editor only creates controls for the visible page.
+        self.app.world_mut().resource_mut::<State>().scroll = usize::MAX;
+        self.paint(1360., 860.);
+        self.invoke("Save view", ControlInput::Click).unwrap();
+    }
+
     fn outcome(&mut self) -> Result<Value, String> {
         let deadline = std::time::Instant::now() + Duration::from_secs(15);
         loop {
@@ -756,9 +763,7 @@ fn successful_save_acknowledges_only_the_submitted_draft() {
                 .visible_body_ids,
             vec![bodies[1], bodies[0]]
         );
-        ui.app.world_mut().resource_mut::<State>().scroll = usize::MAX;
-        ui.paint(1360., 860.);
-        ui.invoke("Save view", ControlInput::Click).unwrap();
+        ui.submit_save();
         edit(
             ui.app.world_mut(),
             &fixture.engine,
@@ -799,9 +804,7 @@ fn successful_save_acknowledges_only_the_submitted_draft() {
             UnitSystem::Mm,
         )
         .unwrap();
-        ui.app.world_mut().resource_mut::<State>().scroll = usize::MAX;
-        ui.paint(1360., 860.);
-        ui.invoke("Save view", ControlInput::Click).unwrap();
+        ui.submit_save();
         edit(
             ui.app.world_mut(),
             &fixture.engine,
@@ -1946,6 +1949,88 @@ fn draft_preview_requires_an_explicit_save_recall_or_reset_before_export() {
     assert!(ensure_exportable(&world).is_err());
     world.resource_mut::<State>().previewing = false;
     assert!(ensure_exportable(&world).is_ok());
+}
+
+#[test]
+fn inspection_and_native_capture_export_only_the_recalled_second_copy() {
+    crate::session_bridge::tests::with_isolated_session_test(recalled_second_copy_case);
+}
+
+fn recalled_second_copy_case() {
+    let fixture = Fixture::new();
+    let original = solid_and_view(&fixture);
+    let mutate = |op: &str, args: Value| {
+        fixture
+            .bridge
+            .apply_native_mutation(&fixture.engine, &fixture.owner(), op, &args, || Ok(()))
+            .unwrap();
+    };
+    let assembly = || read_assembly(&fixture.engine).unwrap().component_structure;
+    let body = original.visible_body_ids[0];
+    let component = assembly().occurrences[0].component_id;
+    mutate(
+        "assembly_create_occurrence",
+        json!({"component_id":component,"name":"Second","local_pose":{"translation":[40.,0.,0.],"rotation":[0.,0.,0.,1.]}}),
+    );
+    let second = assembly().occurrences[1].id.0;
+    let filter = json!([{"body_id":body,"occurrence_ids":[second]}]);
+    mutate(
+        "upsert_named_view",
+        json!({"name":"Second only","camera":original.camera,"visible_body_ids":[body],"copy_selections":filter}),
+    );
+    mutate("recall_named_view", json!({"name":"Second only"}));
+    let check_export = |name: &str| {
+        let report = parse_engine_envelope(
+            fixture
+                .engine
+                .export_preflight(&json!({"named_view":name}).to_string()),
+        )
+        .unwrap();
+        let instances = report["layout"]["instances"].as_array().unwrap();
+        assert_eq!(instances.len(), 2);
+        let included = instances
+            .iter()
+            .filter(|p| p["included"] == true)
+            .map(|p| p["occurrence_id"].as_u64().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(included, [second]);
+    };
+    let mut ui = ViewControls::new(&fixture);
+    let inspected = inspect(ui.app.world(), &fixture.engine, [body].into_iter()).unwrap();
+    assert_eq!(inspected["copy_selections"], filter);
+    mutate(
+        "upsert_named_view",
+        json!({
+            "name":"Inspected", "camera":inspected["camera"],
+            "visible_body_ids":inspected["visible_body_ids"], "copy_selections":inspected["copy_selections"],
+            "part_offsets":inspected["part_offsets"], "occurrence_offsets":inspected["occurrence_offsets"]
+        }),
+    );
+    check_export("Inspected");
+
+    mutate("recall_named_view", json!({"name":"Second only"}));
+    open(
+        ui.app.world_mut(),
+        &fixture.engine,
+        &ui.owner,
+        Some(&original.name),
+    )
+    .unwrap();
+    ui.paint(1360., 860.);
+    assert!(ui
+        .app
+        .world()
+        .resource::<State>()
+        .draft
+        .as_ref()
+        .unwrap()
+        .copy_selections
+        .is_empty());
+    ui.invoke("Capture current camera and visibility", ControlInput::Click)
+        .unwrap();
+    ui.submit_save();
+    ui.drain();
+    check_export(&original.name);
 }
 
 #[test]

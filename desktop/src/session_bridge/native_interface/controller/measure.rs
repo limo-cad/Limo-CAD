@@ -17,7 +17,7 @@ const KEPT_PAIR: &str = "Missed. Both picks kept.";
 mod cam;
 mod fit;
 pub(crate) use fit::post::{post_goal, Margin as PostMargin, PostGoal};
-pub(crate) use fit::{hole_goal, number as fit_number, FitRange, HoleGoal};
+pub(crate) use fit::{hole_edit, number as fit_number, FitRange, HoleEdit, HoleGoal};
 mod gate;
 pub(super) use fit::{
     caption as fit_caption, example_pin, hole_spacing, number as gate_number, pair_position,
@@ -444,10 +444,13 @@ pub(super) fn history_pick(
         });
     }
     let post = state.fit.as_ref().and_then(fit::Study::post_margin);
-    if !ordinary_pick(state) && post.is_none() {
+    let plan = state.fit.as_ref().and_then(fit::Study::hole_note);
+    if !ordinary_pick(state) && post.is_none() && plan.is_none() {
         return None;
     }
-    let line = if let Some(m) = post {
+    let line = if let Some(plan) = plan {
+        plan
+    } else if let Some(m) = post {
         m.history_line()
     } else if let Some(pair) = state.planes {
         pair.label()
@@ -508,9 +511,10 @@ pub(super) fn cam_bore_in_view(world: &World) -> bool {
         .is_some_and(|s| s.visible && cam::foot::bore::active(s))
 }
 
-pub(super) fn hole_in_view(world: &World) -> Option<String> {
-    let state = world.get_resource::<State>().filter(|s| s.visible)?;
-    state.fit.as_ref()?.hole_note()
+pub(super) fn has_hole_plan(world: &World, receipt: &workspace::DocumentReceipt) -> bool {
+    for_annie(world, receipt)
+        .and_then(|state| state.fit.as_ref())
+        .is_some_and(fit::Study::has_checked_hole)
 }
 
 pub(super) fn post_in_view(world: &World) -> bool {
@@ -600,7 +604,11 @@ fn open(
     state.revision = revision;
     state.visible = true;
     state.angle = None;
-    state.on_left = body_appearance::received::checking(world, owner, revision);
+    // Decide once per session. At high UI scales the panel can share the
+    // Browser's footprint and leave the entire modelling area pickable.
+    state.on_left = body_appearance::received::checking(world, owner, revision)
+        || interface_shell::window_ui_size(world)
+            .is_some_and(|size| panel::fits_over_browser(size.x));
     state.panel_moved = false;
     state.units = engine.document_units();
     let (_, _, view, _) = native_viewport::interface_view(world);

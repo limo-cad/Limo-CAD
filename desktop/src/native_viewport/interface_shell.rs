@@ -5,7 +5,7 @@
 //! application reducer consumes the resulting action with its document owner.
 
 use std::{
-    collections::VecDeque,
+    collections::{HashSet, VecDeque},
     sync::{Arc, Mutex},
 };
 
@@ -86,6 +86,7 @@ type OccluderQuery<'w, 's> = Query<
         Option<Ref<'static, CalculatedClip>>,
         Ref<'static, InheritedVisibility>,
         Option<Ref<'static, InterfaceCanvasOccluder>>,
+        Option<Ref<'static, InterfaceTabPanel>>,
     ),
     With<InterfaceOccluder>,
 >;
@@ -205,6 +206,26 @@ pub(crate) struct InterfaceCanvasAnnotation;
 #[derive(Component, Clone, Default)]
 pub(crate) struct InterfaceOccluder;
 
+/// Keep a floating panel's controls together in Tab order without making
+/// the panel modal. Users can still reach the unobstructed workspace.
+#[derive(Component)]
+pub(crate) struct InterfaceTabPanel;
+
+#[derive(Default)]
+struct PanelTabs {
+    foreground: HashSet<ControlKey>,
+    covered: HashSet<ControlKey>,
+}
+
+impl PanelTabs {
+    fn validate(&self, control: &ResolvedControl) -> Result<(), String> {
+        if matches!(control.input, ControlInput::Key(_)) && self.covered.contains(&control.key) {
+            return Err("Keyboard target is behind a panel".into());
+        }
+        Ok(())
+    }
+}
+
 /// Painted canvas content still blocks model picking, but accepts input owned
 /// by that canvas. Controls and panels above it retain their normal ownership.
 #[derive(Component, Clone, Copy)]
@@ -301,6 +322,7 @@ struct Shared {
     window_focus_return: Option<window_focus::ReturnTarget>,
     tab_excluded: std::collections::HashSet<ControlKey>,
     tab_after: Vec<(ControlKey, ControlKey)>,
+    panel_tabs: PanelTabs,
     capture: Option<Capture>,
     actions: VecDeque<NativeInterfaceAction>,
     modal_keys: VecDeque<NativeModalKey>,
@@ -327,6 +349,7 @@ impl Default for Shared {
             window_focus_return: None,
             tab_excluded: Default::default(),
             tab_after: Vec::new(),
+            panel_tabs: PanelTabs::default(),
             capture: None,
             actions: VecDeque::new(),
             modal_keys: VecDeque::new(),
@@ -593,6 +616,7 @@ impl NativeInterfaceHandle {
         if current_context(&shared)? != action.context {
             return Err("Native interface document changed".into());
         }
+        shared.panel_tabs.validate(&action.control)?;
         shared
             .registry
             .validate_resolved(&action.control, &action.context)
@@ -638,6 +662,7 @@ impl NativeInterfaceHandle {
         {
             return Err("Native interface transition is pending".into());
         }
+        shared.panel_tabs.validate(&action.control)?;
         shared
             .registry
             .validate_resolved(&action.control, &action.context)
@@ -1124,6 +1149,10 @@ impl NativeInterfaceHandle {
                 controls,
             });
         } else if let Some(control) = shared.focused {
+            // A pointer or restored focus can predate the latest panel layout.
+            if shared.panel_tabs.covered.contains(&control) {
+                return Ok(true);
+            }
             if shared
                 .registry
                 .keyboard_route(&context, &key)
@@ -1295,6 +1324,7 @@ fn tab_order(shared: &Shared, context: &DocumentContext) -> Vec<ControlKey> {
         .iter()
         .filter(|control| {
             !shared.tab_excluded.contains(&control.key)
+                && !shared.panel_tabs.covered.contains(&control.key)
                 && shared
                     .registry
                     .resolve_key(control.key, ControlInput::Click, context)
@@ -1302,6 +1332,11 @@ fn tab_order(shared: &Shared, context: &DocumentContext) -> Vec<ControlKey> {
         })
         .map(|control| control.key)
         .collect();
+    // The registry already orders controls by their rendered row and column.
+    // Keep that order within each region, in both traversal directions.
+    if !shared.panel_tabs.foreground.is_empty() {
+        keys.sort_by_key(|key| !shared.panel_tabs.foreground.contains(key));
+    }
     for (key, anchor) in &shared.tab_after {
         if keys.contains(anchor) {
             if let Some(index) = keys.iter().position(|candidate| candidate == key) {
@@ -2298,16 +2333,17 @@ fn publish_layout(
         && scale
             .as_ref()
             .is_none_or(|scale| scale.0 == shared.presented_ui_scale)
-        && !occluders
-            .iter()
-            .any(|(node, transform, stack, clip, visibility, canvas)| {
+        && !occluders.iter().any(
+            |(node, transform, stack, clip, visibility, canvas, panel)| {
                 node.is_changed()
                     || transform.is_changed()
                     || stack.is_changed()
                     || clip.as_ref().is_some_and(|clip| clip.is_changed())
                     || visibility.is_changed()
                     || canvas.as_ref().is_some_and(|canvas| canvas.is_changed())
-            })
+                    || panel.as_ref().is_some_and(|panel| panel.is_changed())
+            },
+        )
         && !controls.iter().any(
             |(
                 _,
@@ -2431,12 +2467,25 @@ fn publish_layout(
             (*stack, target, area.clone())
         })
         .collect();
-    for (node, transform, stack, clip, visibility, canvas) in &occluders {
+    let mut panel_tabs = PanelTabs::default();
+    for (node, transform, stack, clip, visibility, canvas, panel) in &occluders {
         if !visibility.get() {
             continue;
         }
         let area = HitArea::new(&node, &transform, clip.as_deref(), frame.surface);
         if area.bounds.width > 0. && area.bounds.height > 0. {
+            if panel.is_some() && frame.modal_stack.is_empty() {
+                for (layer, control, ..) in &stacked {
+                    let b = control.bounds;
+                    if control.visible && area.contains([b.x + b.width / 2., b.y + b.height / 2.]) {
+                        if *layer < stack.0 {
+                            panel_tabs.covered.insert(control.key);
+                        } else {
+                            panel_tabs.foreground.insert(control.key);
+                        }
+                    }
+                }
+            }
             let target = canvas
                 .as_ref()
                 .map_or(HitTarget::Occluder, |canvas| HitTarget::Canvas(canvas.0));
@@ -2480,7 +2529,10 @@ fn publish_layout(
     // A worker temporarily disables controls while their commands run. Keep
     // the existing focus so Bevy can resume keyboard activation on completion.
     // Hidden, removed, modal-covered and replaced-document controls still retire.
-    shared.focused = shared.focused.filter(|key| eligible(*key, true));
+    shared.focused = shared
+        .focused
+        .filter(|key| eligible(*key, true) && !panel_tabs.covered.contains(key));
+    shared.panel_tabs = panel_tabs;
     shared.hovered = shared.hovered.filter(|key| eligible(*key, false));
     if shared
         .capture

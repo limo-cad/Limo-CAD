@@ -1,6 +1,6 @@
 //! A spacing check cannot decide which side of Front should hold Top.
 //! Compare the orthographic directions, never a user-editable view name.
-use super::{title_block, Size};
+use super::{title_block, Size, EDGE_MM, GAP_MM};
 use limo_cad_sketch::{DrawingProjectionMethod, DrawingSheetDto, DrawingViewKind};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -31,11 +31,11 @@ impl Order {
             return false;
         };
         let clear = |a: Size, (centre, span): ([f64; 2], [f64; 2])| {
-            (0..2).any(|i| (a.centre[i] - centre[i]).abs() >= 5. + (a.span[i] + span[i]) * 0.5)
+            (0..2).any(|i| (a.centre[i] - centre[i]).abs() >= GAP_MM + (a.span[i] + span[i]) * 0.5)
         };
         [a, b].into_iter().all(|size| {
             (0..2).all(|i| {
-                let radius = 10. + size.span[i] * 0.5;
+                let radius = EDGE_MM + size.span[i] * 0.5;
                 (radius..=paper[i] - radius).contains(&size.centre[i])
             }) && clear(size, title_block(paper))
         }) && clear(a, (b.centre, b.span))

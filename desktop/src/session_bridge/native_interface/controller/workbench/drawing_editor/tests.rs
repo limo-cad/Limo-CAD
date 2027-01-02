@@ -158,7 +158,7 @@ fn auto_layout_matches_first_and_third_angle_and_refuses_existing_views() {
         assert_eq!(group[1].position[1] < group[0].position[1], third);
         assert_eq!(group[2].position[0] > group[0].position[0], third);
         assert!(group[3].position[0] > group[0].position[0].max(group[2].position[0]));
-        assert!(group.iter().all(|v| v.position[1] + 25. < 210. - 49.));
+        assert!(group.iter().all(|v| v.position[1] + 25. < 210. - 54.));
         assert!(group.iter().all(|v| v.scale == 1.));
         assert!(auto_layout(&actual, &Default::default()).is_err());
     }

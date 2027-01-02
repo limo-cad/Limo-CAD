@@ -1,4 +1,15 @@
 use super::*;
+use crate::app_preferences::{locale as dictionary, Locale};
+
+fn history_title(locale: Locale, compact: bool) -> &'static str {
+    // The full German and Spanish titles exceed even the wide title slot.
+    // Use the same short name as the Help navigator in those languages.
+    match locale {
+        Locale::En if !compact => "DESIGN HISTORY",
+        Locale::ZhCn => dictionary::translate(locale, "timeline.historyTitle"),
+        _ => limo_cad_help::guides::label(dictionary::code(locale), "History"),
+    }
+}
 
 pub(crate) fn synchronize(
     world: &mut World,
@@ -71,6 +82,14 @@ pub(crate) fn synchronize(
         let count = document.features.len();
         // Leave the scrolling controls outside both the timeline and rollback.
         let compact = width < 900.;
+        let locale = native_viewport::localization::locale(world);
+        let transport = |english: &'static str, key: &'static str| {
+            if locale == Locale::En {
+                english
+            } else {
+                dictionary::translate(locale, key)
+            }
+        };
         let count_w = (count.to_string().len() as f32 * 11. + 10.).max(30.);
         let count_x = if compact { 92. } else { 154. };
         let transport_x = count_x + count_w + 16.;
@@ -120,11 +139,7 @@ pub(crate) fn synchronize(
                 if compact { 72. } else { 105. },
                 16.,
             ),
-            if compact {
-                "Design History"
-            } else {
-                "DESIGN HISTORY"
-            },
+            history_title(locale, compact),
             9.,
             24,
         );
@@ -133,7 +148,7 @@ pub(crate) fn synchronize(
             world.entity_mut(e).insert((
                 TextColor(theme.mute),
                 theme.text(&assets, 10., FontWeight::SEMIBOLD),
-                bevy::text::LetterSpacing::Px(if compact { 0. } else { 2. }),
+                bevy::text::LetterSpacing::Px(if compact { 0. } else { 1. }),
                 TextLayout::no_wrap(),
             ));
         }
@@ -168,14 +183,26 @@ pub(crate) fn synchronize(
             23,
         );
         for (i, (label, icon, index)) in [
-            ("Roll back to start", Icon::ArrowLeftToLine, 0),
             (
-                "Previous feature",
+                transport("Roll back to start", "timeline.goToStart"),
+                Icon::ArrowLeftToLine,
+                0,
+            ),
+            (
+                transport("Previous feature", "timeline.stepBack"),
                 Icon::ArrowLeft,
                 rollback.saturating_sub(1),
             ),
-            ("Next feature", Icon::ArrowRight, (rollback + 1).min(count)),
-            ("Roll forward to end", Icon::ArrowRightToLine, count),
+            (
+                transport("Next feature", "timeline.stepForward"),
+                Icon::ArrowRight,
+                (rollback + 1).min(count),
+            ),
+            (
+                transport("Roll forward to end", "timeline.goToEnd"),
+                Icon::ArrowRightToLine,
+                count,
+            ),
         ]
         .into_iter()
         .enumerate()
@@ -392,7 +419,11 @@ pub(crate) fn synchronize(
                 theme.accent,
                 26,
             );
-            let mut marker = control("Rollback marker", None, locked);
+            let mut marker = control(
+                transport("Rollback marker", "timeline.rollbackMarker"),
+                None,
+                locked,
+            );
             marker.owned_keys = [
                 "ArrowLeft",
                 "ArrowRight",
