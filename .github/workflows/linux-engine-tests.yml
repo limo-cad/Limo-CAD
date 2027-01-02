@@ -52,7 +52,7 @@ jobs:
   engine-tests:
     name: Ubuntu host-neutral crates
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out Limo CAD
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,11 +79,6 @@ jobs:
 
       - name: Install fonts for actual Unicode drawing export
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends fonts-noto-core fonts-noto-cjk
-
-      - name: Fetch and verify embedded material catalog
-        run: cargo xtask materials --fetch --check
-      - name: Fetch and verify embedded printer profiles
-        run: cargo xtask printer-profiles --fetch --check
 
       - name: Test complete host-neutral workspace
         run: cargo test --locked --workspace

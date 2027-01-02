@@ -12,6 +12,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "../../crates/help/src/guides/search_cases.rs"]
+mod search_cases;
+
 #[path = "annie_stage/cupboard.rs"]
 mod cupboard;
 
@@ -31,6 +34,14 @@ impl Drop for Trial {
             let _ = self.app.wait();
         }
     }
+}
+
+fn controls_in(ui: &Value) -> impl Iterator<Item = &Value> {
+    ui["surfaces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
 }
 
 fn pause(ms: u64) {
@@ -113,6 +124,11 @@ impl Trial {
         assert_eq!(r["status"], "applied", "{} {}", action, r["error"]);
         r
     }
+    #[track_caller]
+    fn assert_annie_off(&mut self) {
+        assert!(self.ui("inspect", json!({}))["state"]["annie"].is_null());
+    }
+
     fn attach_new(&mut self) {
         self.attach_published(true)
     }
@@ -229,6 +245,10 @@ impl Trial {
     }
     fn next_lesson(&mut self, id: &str) {
         self.click(&["Next lesson"]);
+        self.run_lesson(id);
+    }
+
+    fn run_lesson(&mut self, id: &str) {
         self.click(&["Run in new design"]);
         self.attach_new();
         self.await_step(id, "predict");
@@ -291,11 +311,7 @@ impl Trial {
     }
     fn control(&mut self, labels: &[&str], role: Option<&str>) -> Option<Value> {
         let s = self.ui("inspect", json!({}));
-        s["ui"]["surfaces"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        controls_in(&s["ui"])
             .find(|c| {
                 c["disabled"] != true
                     && role.is_none_or(|r| c["role"] == r)
@@ -574,15 +590,20 @@ impl Trial {
     }
     fn controls(&mut self) -> Vec<String> {
         let state = self.ui("inspect", json!({}));
-        state["ui"]["surfaces"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        controls_in(&state["ui"])
             .filter(|b| b["disabled"] != true)
             .filter_map(|b| b["label"].as_str().map(str::to_owned))
             .collect()
     }
+    fn start_sheet(&mut self, id: &str, title: &str, capture: &str) {
+        self.click(&["Turn Annie on"]);
+        self.click(&["Help"]);
+        self.click(&["Annie’s workshop"]);
+        self.sheet(title, capture);
+        self.click(&["Open CAD job"]);
+        self.run_lesson(id);
+    }
+
     fn sheet(&mut self, title: &str, name: &str) {
         for _ in 0..8 {
             let shown = self.controls();
@@ -851,14 +872,10 @@ fn private_display(name: &str, theme: &str, scale: f64, exercise: impl FnOnce(&m
         .parent()
         .unwrap()
         .to_owned();
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_secs();
     let label = name.rsplit('/').next().unwrap();
     let directory = repo
         .join("target/annie-learning")
-        .join(format!("stage-{stamp}-{}-{label}", std::process::id()));
+        .join(format!("stage-{}-{label}", uuid::Uuid::new_v4()));
     eprintln!("{}", directory.display());
     fs::create_dir_all(directory.parent().unwrap()).unwrap();
     fs::create_dir(&directory).unwrap();
@@ -911,7 +928,7 @@ fn private_display(name: &str, theme: &str, scale: f64, exercise: impl FnOnce(&m
     )
     .unwrap();
     t.attach_new();
-    assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    t.assert_annie_off();
     exercise(&mut t);
     assert_eq!(fs::read(&fixture).unwrap(), data);
     assert_eq!(fs::read(&sample).unwrap(), data);
@@ -1026,20 +1043,13 @@ fn course(t: &mut Trial) {
     t.click(&["Back"]);
     t.click(&["Turn Annie off"]);
     t.capture("off");
-    assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+    t.assert_annie_off();
     assert_eq!(t.model(), initial);
     t.ui(
         "file",
         json!({"command":"save","path":t.directory.join("Result.limo")}),
     );
-    t.click(&["Turn Annie on"]);
-    t.click(&["Help"]);
-    t.click(&["Annie’s workshop"]);
-    t.sheet("A2 · Can the parcel get through?", "parcel");
-    t.click(&["Open CAD job"]);
-    t.click(&["Run in new design"]);
-    t.attach_new();
-    t.await_step("A2", "predict");
+    t.start_sheet("A2", "A2 · Can the parcel get through?", "parcel");
     let parcel = t.model();
     t.click(&["Sketch"]);
     t.click(&["Body"]);
@@ -1148,9 +1158,7 @@ fn course(t: &mut Trial) {
         json!({"command":"save","path":t.directory.join("Lid.limo")}),
     );
     t.click(&["Next lesson"]);
-    t.click(&["Run in new design"]);
-    t.attach_new();
-    t.await_step("B2b", "predict");
+    t.run_lesson("B2b");
     t.click(&["25 mm"]);
     t.await_step("B2b", "practice");
     t.resize(false, true, 27, [25., 27., 10.]);
@@ -1247,11 +1255,7 @@ fn course(t: &mut Trial) {
     t.await_step("C1", "adjust");
     t.click(&["Turn Annie creative mode on"]);
     let pending = t.ui("inspect", json!({}));
-    assert!(pending["ui"]["surfaces"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+    assert!(controls_in(&pending["ui"])
         .any(|c| c["label"] == "Finish the lesson to see ideas" && c["disabled"] == true));
     t.capture("half");
     t.typed("radius-before", "What is a radius?", "3.075 mm", false);
@@ -1349,14 +1353,7 @@ fn course(t: &mut Trial) {
 #[ignore = "launches isolated Windows CAD and exercises the print orientation lesson"]
 fn annie_print_pose() {
     private_run("axle", |t| {
-        t.click(&["Turn Annie on"]);
-        t.click(&["Help"]);
-        t.click(&["Annie’s workshop"]);
-        t.sheet("C3b · Which way is the tunnel?", "pose-sheet");
-        t.click(&["Open CAD job"]);
-        t.click(&["Run in new design"]);
-        t.attach_new();
-        t.await_step("C3b", "predict");
+        t.start_sheet("C3b", "C3b · Which way is the tunnel?", "pose-sheet");
         t.click(&["Mute lesson"]);
         pose_lesson(t);
     });
@@ -1595,14 +1592,7 @@ fn revise_tread(t: &mut Trial, outside: f64, bore: f64, before: f64, after: f64,
 }
 
 fn order_lesson(t: &mut Trial) {
-    t.click(&["Turn Annie on"]);
-    t.click(&["Help"]);
-    t.click(&["Annie’s workshop"]);
-    t.sheet("C1 · The bump nobody drew", "order-sheet");
-    t.click(&["Open CAD job"]);
-    t.click(&["Run in new design"]);
-    t.attach_new();
-    t.await_step("C1", "predict");
+    t.start_sheet("C1", "C1 · The bump nobody drew", "order-sheet");
     t.click(&["Mute lesson"]);
     t.click(&["No"]);
     t.await_step("C1", "practice");
@@ -1732,14 +1722,7 @@ fn order_lesson(t: &mut Trial) {
 }
 
 fn history_demo(t: &mut Trial) {
-    t.click(&["Turn Annie on"]);
-    t.click(&["Help"]);
-    t.click(&["Annie’s workshop"]);
-    t.sheet("B5 · My hole disappeared!", "history-sheet");
-    t.click(&["Open CAD job"]);
-    t.click(&["Run in new design"]);
-    t.attach_new();
-    t.await_step("B5", "predict");
+    t.start_sheet("B5", "B5 · My hole disappeared!", "history-sheet");
     t.click(&["Mute lesson"]);
     t.capture("paused");
     let source = t.session.clone();
@@ -2029,7 +2012,7 @@ fn annie_motion_samples() {
         pause(300);
         assert_eq!(t.model(), unchanged);
 
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 
@@ -2394,9 +2377,7 @@ fn annie_inspect_lid() {
         t.sheet("F1 · Both pins fit. The lid jams.", "lid-page");
         assert!(t.control(&["Save lids"], None).is_some());
         t.click(&["Open CAD job"]);
-        t.click(&["Run in new design"]);
-        t.attach_new();
-        t.await_step("F1", "predict");
+        t.run_lesson("F1");
         t.click(&["Mute lesson"]);
         let verify_prediction = |t: &mut Trial, depth: f64, expected: f64| {
             t.tool("cad_refresh", json!({}));
@@ -2667,7 +2648,7 @@ fn annie_ask_here() {
         t.click(&open);
         t.click(&["Turn Annie off"]);
         assert!(t.control(&open, None).is_none());
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
         t.save("BenchCoupon");
     });
 }
@@ -3023,14 +3004,7 @@ fn annie_guided_attempts() {
         let lesson = |t: &mut Trial| {
             t.ui("inspect", json!({}))["state"]["annie"]["workbench"]["lesson"].clone()
         };
-        t.click(&["Turn Annie on"]);
-        t.click(&["Help"]);
-        t.click(&["Annie’s workshop"]);
-        t.sheet("A1 · Who sent the tall one?", "sheet");
-        t.click(&["Open CAD job"]);
-        t.click(&["Run in new design"]);
-        t.attach_new();
-        t.await_step("A1", "predict");
+        t.start_sheet("A1", "A1 · Who sent the tall one?", "sheet");
         t.click(&["Mute lesson"]);
         let initial = t.model();
         t.click(&["Questions"]);
@@ -3083,7 +3057,7 @@ fn annie_guided_attempts() {
             assert!((extent - span).abs() < 1e-5);
         }
         t.click(&["Turn Annie off"]);
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
         // The guided recipe opened a dirty tab. Leave the close guard intact.
         t.save("Tile");
         assert_eq!(initial, t.model());
@@ -3109,9 +3083,7 @@ fn annie_shelf_sheet() {
         t.click(&["Turn Annie on"]);
         assert_eq!(m, t.model());
         t.click(&["Open CAD job"]);
-        t.click(&["Run in new design"]);
-        t.attach_new();
-        t.await_step("B2b", "predict");
+        t.run_lesson("B2b");
         t.capture("choice");
         t.click(&["25 mm"]);
         t.await_step("B2b", "practice");
@@ -3372,7 +3344,7 @@ fn standard_help_walkthroughs() {
         t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 
@@ -3382,13 +3354,7 @@ fn standard_help_articles() {
     use limo_cad_help::{guides, lessons};
     private_run("axle", |t| {
         let before = t.model();
-        for (query, id) in [
-            ("secondary units", "measure_precision"),
-            ("local axes", "measure_delta"),
-            ("missing hole", "history"),
-            ("hidden body", "browser"),
-            ("outside the bed", "print_prep"),
-        ] {
+        for (query, id) in search_cases::QUERIES {
             let result = t.tool(
                 "cad_help",
                 json!({"action":"search","query":query,"limit":5}),
@@ -3426,7 +3392,7 @@ fn standard_help_articles() {
         assert_eq!(checked.len(), guides::all().len() + lessons::ALL.len());
         eprintln!("{} complete local articles, {bytes} bytes", checked.len());
         assert_eq!(t.model(), before);
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 
@@ -3487,7 +3453,7 @@ fn standard_help_catalog() {
         t.click(&["Back to Help"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), before);
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 
@@ -3538,7 +3504,7 @@ fn standard_help_measure() {
             assert!(t.control(&["Copy Radius: 3.150 mm"], None).is_none());
             t.click(&["Close Measure"]);
             assert_eq!(before, t.model());
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -3547,14 +3513,7 @@ fn standard_help_measure() {
 #[ignore = "checks the radius trace with a large interface in private Windows practice"]
 fn annie_large_measure() {
     private_display("axle", "light", 1.5, |t| {
-        t.click(&["Turn Annie on"]);
-        t.click(&["Help"]);
-        t.click(&["Annie’s workshop"]);
-        t.sheet("C1 · The bump nobody drew", "order-sheet");
-        t.click(&["Open CAD job"]);
-        t.click(&["Run in new design"]);
-        t.attach_new();
-        t.await_step("C1", "predict");
+        t.start_sheet("C1", "C1 · The bump nobody drew", "order-sheet");
         t.capture("compact-predict");
         t.click(&["Mute lesson"]);
         t.click(&["No"]);
@@ -3654,7 +3613,7 @@ fn standard_help_measure_choices() {
             t.capture("reverse");
             t.click(&["Close Measure"]);
             assert_eq!(before, t.model());
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -3682,11 +3641,7 @@ fn standard_help_scripts_entry() {
             assert!(t.control(&["Scripts and example builds"], None).is_none());
             let list = |t: &mut Trial| {
                 let frame = t.ui("inspect", json!({}));
-                frame["ui"]["surfaces"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+                controls_in(&frame["ui"])
                     .filter(|row| row["surface"] == "document/scripts")
                     .map(|row| {
                         (
@@ -3716,18 +3671,14 @@ fn standard_help_scripts_entry() {
             t.click(&["Scripts"]);
             assert!(t.control(&["Browse examples"], None).is_none());
             assert_eq!(before, t.model());
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
 
 fn layout_controls(t: &mut Trial) -> Vec<Value> {
     let s = t.ui("inspect", json!({}));
-    s["ui"]["surfaces"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+    controls_in(&s["ui"])
         .filter(|c| c["surface"] == "document/views")
         .cloned()
         .collect()
@@ -3865,7 +3816,7 @@ fn standard_help_print_layout() {
             t.click(&["Close named views"]);
             pause(350);
             assert_eq!(t.model(), before);
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -3878,11 +3829,7 @@ fn switch_workspace(t: &mut Trial, destination: &str) {
 }
 
 fn workspace_control<'a>(ui: &'a Value, label: &str) -> &'a Value {
-    ui["surfaces"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+    controls_in(ui)
         .find(|r| r["label"] == label)
         .unwrap_or_else(|| panic!("Missing {label}"))
 }
@@ -4004,11 +3951,7 @@ fn standard_help_manufacture() {
 fn check_file_menu(t: &mut Trial) {
     let frame = t.ui("inspect", json!({}));
     let ui = &frame["ui"];
-    let rows: Vec<_> = ui["surfaces"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+    let rows: Vec<_> = controls_in(ui)
         .filter(|c| c["surface"] == "file-menu" && c["role"] == "menuitem")
         .collect();
     assert_eq!(rows.len(), 21);
@@ -4034,11 +3977,7 @@ fn check_file_menu(t: &mut Trial) {
         pause(200);
         let next = t.ui("inspect", json!({}));
         let ui = &next["ui"];
-        let focused = ui["surfaces"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+        let focused = controls_in(ui)
             .find(|c| c["id"] == ui["focused_control"])
             .expect("focused menu command");
         assert_eq!(focused["label"], expected, "{key} from {from}");
@@ -4107,18 +4046,14 @@ fn standard_help_settings() {
             expect_reading(t, "Copy Diameter: 6.300 mm");
             t.capture(&format!("same-opening-{next}"));
             t.click(&["Close Measure"]);
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
             assert_eq!(initial, t.model());
         }
     });
 }
 
 fn group_control<'a>(ui: &'a Value, name: &str) -> &'a Value {
-    ui["surfaces"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .flat_map(|s| s["controls"].as_array().into_iter().flatten())
+    controls_in(ui)
         .find(|c| {
             c["label"]
                 .as_str()
@@ -4170,7 +4105,7 @@ fn standard_help_ribbon_input() {
                 assert_eq!(group_control(&closed["ui"], name)["expanded"], false);
             }
             assert_eq!(original, t.model());
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -4318,7 +4253,7 @@ fn standard_help_navigation() {
         expect_reading(t, "Copy Diameter: 6.300 mm");
         t.click(&["Close Measure"]);
         assert_eq!(before, t.model());
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 
@@ -4462,7 +4397,7 @@ fn standard_help_section_analysis() {
             assert!(t.control(&["Close section analysis"], None).is_none());
             assert_eq!(t.model(), before);
             assert_eq!(t.scene(), plate);
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -4514,7 +4449,7 @@ fn standard_help_section_transfer() {
             t.click(&["Close section analysis"]);
             assert_eq!(t.model(), before);
             assert_eq!(t.scene(), plate);
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -4735,7 +4670,7 @@ fn standard_help_measure_history() {
             .iter()
             .any(|e| e["circle"]["radius"] == 3.15));
         t.capture("returned");
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
         t.save("Returned");
     });
 }
@@ -4838,7 +4773,7 @@ fn standard_help_rotated_frame() {
         }
         t.click(&["Close Measure"]);
         assert_eq!(before, t.model());
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 
@@ -5046,7 +4981,7 @@ fn annie_partner_sheet() {
             t.click(&["Help guides"]);
             t.click(&["Close example"]);
             assert_eq!(t.model(), initial);
-            assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+            t.assert_annie_off();
         });
     }
 }
@@ -5082,7 +5017,7 @@ fn annie_rounding_sheet() {
         t.click(&["Help guides"]);
         t.click(&["Close example"]);
         assert_eq!(t.model(), original);
-        assert!(t.ui("inspect", json!({}))["state"]["annie"].is_null());
+        t.assert_annie_off();
     });
 }
 

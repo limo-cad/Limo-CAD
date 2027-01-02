@@ -401,7 +401,12 @@ pub(super) fn paint(
     let mark = i + 1;
     let radius = target.trial_mm.unwrap_or_else(|| t.lengths(i)[0]);
     let arc = radius * t.radians();
-    let widgets = &mut state.widgets;
+    let mut panel = MeasurePanel {
+        world,
+        widgets: &mut state.widgets,
+        camera,
+        generation: state.generation,
+    };
     let z = MEASURE_CONTENT;
     let inner = w - 20.;
     let font = if w < 252. { 11. } else { 12. };
@@ -413,73 +418,54 @@ pub(super) fn paint(
         justify_content: JustifyContent::Center,
         ..area(dx, dy, width, 26.)
     };
-    let command = |op| NativeCommand::Measure(state.generation, Command::Target(op));
+
     let context = format!("Pivot {} · {}° · {unit}", t.pivot + 1, t.degrees);
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "target-title",
         area(0., 42., inner - 64., 23.),
         &context,
         font,
-        z,
     );
     if t.count == 3 {
-        let b = widgets.button(
-            world,
-            camera,
+        let b = panel.button(
             "target-swap",
             InterfaceControl::button("solid/measure", format!("Change moving hole from {mark}")),
             Some(&format!("Hole {mark} ↔")),
-            command(TargetAction::Other),
+            Command::Target(TargetAction::Other),
             outline(inner - 62., 38., 62.),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, b, font);
+        interface_shell::caption_size(panel.world, b, font);
     } else {
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "target-hole",
             area(inner - 50., 42., 50., 23.),
             &format!("Hole {mark}"),
             font,
-            z,
         );
     }
     for (j, limit) in ["Min", "Max"].into_iter().enumerate() {
         let label = format!("{limit} arc ({unit})");
         let top = 68. + j as f32 * 30.;
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             &format!("target-label-{j}"),
             area(0., top + 5., 80., 21.),
             &label,
             font,
-            z,
         );
-        let mut control = InterfaceControl::button("solid/measure", label.clone());
-        control.field = ControlField::Text {
-            value: target.limits[j].clone(),
-            read_only: false,
-            selection: None,
-        };
-        control.owned_keys = vec![KeyChord::plain("Enter"), KeyChord::plain("Escape")];
-        widgets.button(
-            world,
-            camera,
+        let control = measure_input(
+            label.clone(),
+            target.limits[j].clone(),
+            FieldKeys::EnterAndEscape,
+        );
+        panel.button(
             &label,
             control,
             None,
-            command(TargetAction::Limit(j)),
+            Command::Target(TargetAction::Limit(j)),
             Node {
                 padding: UiRect::axes(px(5.), px(3.)),
                 ..outline(82., top, inner - 82.)
             },
-            None,
-            z,
         )?;
     }
     let result = target.compare(t, units);
@@ -615,9 +601,9 @@ pub(super) fn paint(
             available -= height;
             let diameters = [t.bores[near - 1], t.bores[i]];
             rim_detail(
-                world,
+                panel.world,
                 camera,
-                widgets,
+                panel.widgets,
                 [x + 10., y + 130. + available, inner, height],
                 [near, mark],
                 diameters,
@@ -631,7 +617,7 @@ pub(super) fn paint(
         let left = lo.min(arc);
         let span = hi.max(arc) - left;
         let pos = |v: f64| 6. + (inner - 12.) * ((v - left) / span) as f32;
-        let theme = native_viewport::ui::theme(world);
+        let theme = native_viewport::ui::theme(panel.world);
         available -= 39.;
         let baseline = 140. + available;
         for (name, dx, dy, width, height, ink, order) in [
@@ -647,8 +633,8 @@ pub(super) fn paint(
             ),
             ("mark", pos(arc) - 1.5, -9., 3., 18., theme.ink, 2),
         ] {
-            widgets.panel(
-                world,
+            panel.widgets.panel(
+                panel.world,
                 camera,
                 &format!("target-{name}"),
                 area(dx, baseline + dy, width, height),
@@ -656,26 +642,20 @@ pub(super) fn paint(
                 z + order,
             );
         }
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "target-key",
             area(0., baseline + 11., inner, 18.),
             "Band = target · Line = arc",
             font,
-            z,
         );
     }
     let step = (available / lines.len() as f32).clamp(13., 29.);
     for (j, line) in lines.iter().enumerate() {
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             &format!("target-info-{j}"),
             area(0., 130. + step * j as f32, inner, step),
             line,
             font,
-            z,
         );
     }
     let split = (show_radius || show_both) && option.is_some();
@@ -686,18 +666,14 @@ pub(super) fn paint(
         } else {
             ("Give both moving holes separate travel limits", "Both jobs")
         };
-        let b = widgets.button(
-            world,
-            camera,
+        let b = panel.button(
             "target-both",
             InterfaceControl::button("solid/measure", label),
             Some(caption),
-            command(TargetAction::Both),
+            Command::Target(TargetAction::Both),
             outline(0., h - 70., col),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, b, font);
+        interface_shell::caption_size(panel.world, b, font);
     } else if show_radius {
         let (label, caption) = if let Some(mm) = proposal {
             (
@@ -713,18 +689,14 @@ pub(super) fn paint(
                 "Original holes",
             )
         };
-        let b = widgets.button(
-            world,
-            camera,
+        let b = panel.button(
             "target-radius",
             InterfaceControl::button("solid/measure", label),
             Some(caption),
-            command(TargetAction::Radius),
+            Command::Target(TargetAction::Radius),
             outline(0., h - 70., col),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, b, font);
+        interface_shell::caption_size(panel.world, b, font);
     }
     if let Some((label, caption)) = option {
         let caption = if split {
@@ -732,52 +704,44 @@ pub(super) fn paint(
         } else {
             &caption
         };
-        let b = widgets.button(
-            world,
-            camera,
+        let b = panel.button(
             "target-stop",
             InterfaceControl::button("solid/measure", label),
             Some(caption),
-            command(TargetAction::Stop),
+            Command::Target(TargetAction::Stop),
             outline(inner - col, h - 70., col),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, b, font);
+        interface_shell::caption_size(panel.world, b, font);
     }
     let width = (inner - 8.) / 3.;
     for (j, (label, caption, action)) in [
         (
             "Return to Turn".into(),
             "Back".into(),
-            command(TargetAction::Back),
+            Command::Target(TargetAction::Back),
         ),
         (
             "Check arc limits".into(),
             "Check".into(),
-            command(TargetAction::Check),
+            Command::Target(TargetAction::Check),
         ),
         (
             format!("Find hole {mark} in Design History"),
             format!("History {mark}"),
-            NativeCommand::Measure(state.generation, Command::TurnHistory(i)),
+            Command::TurnHistory(i),
         ),
     ]
     .into_iter()
     .enumerate()
     {
-        let b = widgets.button(
-            world,
-            camera,
+        let b = panel.button(
             &format!("target-action-{j}"),
             InterfaceControl::button("solid/measure", label),
             Some(&caption),
             action,
             outline((width + 4.) * j as f32, h - 38., width),
-            None,
-            z,
         )?;
-        interface_shell::caption_size(world, b, font);
+        interface_shell::caption_size(panel.world, b, font);
     }
     Ok(())
 }

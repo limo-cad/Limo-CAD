@@ -165,7 +165,7 @@ fn transient_fetch_error(error: &ureq::Error) -> bool {
                 | std::io::ErrorKind::TimedOut
                 | std::io::ErrorKind::UnexpectedEof
         ),
-        ureq::Error::Timeout(_) => true,
+        ureq::Error::Timeout(_) | ureq::Error::StatusCode(502..=504) => true,
         _ => false,
     }
 }
@@ -670,6 +670,9 @@ mod tests {
         for first_error in [
             std::io::Error::from(std::io::ErrorKind::ConnectionReset).into(),
             ureq::Error::Timeout(ureq::Timeout::Global),
+            ureq::Error::StatusCode(502),
+            ureq::Error::StatusCode(503),
+            ureq::Error::StatusCode(504),
         ] {
             let mut first_error = Some(first_error);
             let mut calls = 0;
@@ -712,11 +715,11 @@ mod tests {
     }
 
     #[test]
-    fn material_fetch_http_tls_and_nontransient_io_errors_are_not_retried() {
+    fn material_fetch_permanent_http_tls_and_io_errors_are_not_retried() {
         for error in [
             ureq::Error::StatusCode(404),
             ureq::Error::StatusCode(403),
-            ureq::Error::StatusCode(503),
+            ureq::Error::StatusCode(500),
             ureq::Error::Tls("certificate rejected"),
             std::io::Error::from(std::io::ErrorKind::InvalidData).into(),
         ] {

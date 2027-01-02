@@ -576,8 +576,13 @@ pub(super) fn paint(
     if b.page == Page::Ovals {
         return ovals::paint(world, camera, state, [x, y, w, h]);
     }
-    let generation = state.generation;
-    let widgets = &mut state.widgets;
+
+    let mut panel = MeasurePanel {
+        world,
+        widgets: &mut state.widgets,
+        camera,
+        generation: state.generation,
+    };
     let row = |top, height| chrome::rect(x + 10., y + top, w - 20., height);
     let bounds = |left, top, width, height| Node {
         border: UiRect::all(px(1.)),
@@ -585,8 +590,7 @@ pub(super) fn paint(
         ..chrome::rect(x + left, y + top, width, height)
     };
     let half = (w - 26.) * 0.5;
-    let button = |world: &mut World,
-                  widgets: &mut chrome::Widgets,
+    let button = |panel: &mut MeasurePanel,
                   act: Action,
                   label: &str,
                   caption: &str,
@@ -604,29 +608,17 @@ pub(super) fn paint(
                 control.selected = Some(b.compare == Some(i));
             }
         }
-        let e = widgets.button(
-            world,
-            camera,
+        let e = panel.button(
             &format!("pin-swaps-{act:?}"),
             control,
             Some(caption),
-            NativeCommand::Measure(generation, Command::Swap(act)),
+            Command::Swap(act),
             rect,
-            None,
-            MEASURE_CONTENT,
         )?;
-        interface_shell::caption_size(world, e, if w < 285. { 11. } else { 12. });
+        interface_shell::caption_size(panel.world, e, if w < 285. { 11. } else { 12. });
         Ok(())
     };
-    widgets.text(
-        world,
-        camera,
-        "swap-head",
-        row(40., 20.),
-        &b.header(),
-        12.,
-        MEASURE_CONTENT,
-    );
+    panel.text("swap-head", row(40., 20.), &b.header(), 12.);
     let back = match b.page {
         Page::Practice => "Pin gap",
         Page::Review => "My trials",
@@ -634,8 +626,7 @@ pub(super) fn paint(
         _ => "Practice",
     };
     button(
-        world,
-        widgets,
+        &mut panel,
         Action::Back,
         &format!("Return to {back}"),
         back,
@@ -647,19 +638,15 @@ pub(super) fn paint(
         for (i, label) in SETUP.iter().enumerate() {
             let top = 60. + pitch * i as f32;
             let value = format!("{label} · {}", b.setup[i].trim());
-            widgets.text(
-                world,
-                camera,
+            panel.text(
                 &format!("swap-full-{i}"),
                 row(top, pitch - 2.),
                 &value,
                 10.5,
-                MEASURE_CONTENT,
             );
         }
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Setup,
             "Edit trial setup",
             "Edit setup",
@@ -674,15 +661,7 @@ pub(super) fn paint(
         } else {
             "Use two pins and two guides."
         };
-        widgets.text(
-            world,
-            camera,
-            "swap-explain",
-            row(58., 18.),
-            note,
-            10.5,
-            MEASURE_CONTENT,
-        );
+        panel.text("swap-explain", row(58., 18.), note, 10.5);
         let pitch = (h - 150.) / 4.;
         for (i, label) in SETUP.iter().enumerate() {
             let top = 76. + i as f32 * pitch;
@@ -692,37 +671,22 @@ pub(super) fn paint(
                 "Setup · nozzle and layer height",
                 "Orientation · pin and guide",
             ][i];
-            widgets.text(
-                world,
-                camera,
-                &format!("swap-label-{i}"),
-                row(top, 15.),
-                prompt,
-                10.5,
-                MEASURE_CONTENT,
+            panel.text(&format!("swap-label-{i}"), row(top, 15.), prompt, 10.5);
+            let c = measure_input(
+                format!("Fit trial {label}"),
+                b.setup[i].clone(),
+                FieldKeys::EscapeOnly,
             );
-            let mut c = InterfaceControl::button("solid/measure", format!("Fit trial {label}"));
-            c.field = ControlField::Text {
-                value: b.setup[i].clone(),
-                read_only: false,
-                selection: None,
-            };
-            c.owned_keys = vec![KeyChord::plain("Escape")];
-            widgets.button(
-                world,
-                camera,
+            panel.button(
                 &format!("trial-input-{i}"),
                 c,
                 None,
-                NativeCommand::Measure(generation, Command::Swap(Action::Entry(i))),
+                Command::Swap(Action::Entry(i)),
                 bounds(10., top + 15., w - 20., (pitch - 19.).min(29.)),
-                None,
-                MEASURE_CONTENT,
             )?;
         }
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Adult,
             "Confirm adult supervision and cooled parts",
             if b.supervised {
@@ -734,8 +698,7 @@ pub(super) fn paint(
             true,
         )?;
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Observe,
             "Open my fit trials",
             "My trials",
@@ -748,48 +711,33 @@ pub(super) fn paint(
         let g = study.gaps()?;
         let fit = widths::Fit::read(&b.draft, &g);
         let pitch = ((h - 201.) / 4.).min(35.);
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "swap-model-start",
             row(60., 34.),
             "Blank keeps the size at left. A pass needs a positive gap.",
             10.5,
-            MEASURE_CONTENT,
         );
         for (i, label) in widths::LABELS.iter().enumerate() {
             let top = 94. + pitch * i as f32;
             let start = if i < 2 { g.nominal.pin } else { g.nominal.hole };
             let title = format!("{label}  {}", number(start));
-            widgets.text(
-                world,
-                camera,
+            panel.text(
                 &format!("swap-size-label-{i}"),
                 chrome::rect(x + 10., y + top + 4., 96., pitch - 5.),
                 &title,
                 10.5,
-                MEASURE_CONTENT,
             );
-            let mut c = InterfaceControl::button(
-                "solid/measure",
+            let c = measure_input(
                 format!("Practice diameter for {label} in millimeters"),
+                b.draft[i].clone(),
+                FieldKeys::EscapeOnly,
             );
-            c.field = ControlField::Text {
-                value: b.draft[i].clone(),
-                read_only: false,
-                selection: None,
-            };
-            c.owned_keys = vec![KeyChord::plain("Escape")];
-            widgets.button(
-                world,
-                camera,
+            panel.button(
                 &format!("swap-size-{i}"),
                 c,
                 None,
-                NativeCommand::Measure(generation, Command::Swap(Action::Entry(i))),
+                Command::Swap(Action::Entry(i)),
                 bounds(108., top, w - 118., pitch - 3.),
-                None,
-                MEASURE_CONTENT,
             )?;
         }
         let end = 96. + pitch * 4.;
@@ -812,42 +760,27 @@ pub(super) fn paint(
                         };
                         let width = if j == 0 { 46. } else { col - 1. };
                         let size = if text.len() > 10 { 9. } else { 10.5 };
-                        widgets.text(
-                            world,
-                            camera,
+                        panel.text(
                             &format!("swap-gap-{i}-{j}"),
                             chrome::rect(x + left, y + end + step * i as f32, width, step),
                             text,
                             size,
-                            MEASURE_CONTENT,
                         );
                     }
                 }
-                widgets.text(
-                    world,
-                    camera,
+                panel.text(
                     "swap-model-limits",
                     row(end + 3. * step, step),
                     &widths::limits(fit.outside),
                     10.5,
-                    MEASURE_CONTENT,
                 );
             }
             Err(problem) => {
-                widgets.text(
-                    world,
-                    camera,
-                    "swap-size-error",
-                    row(end, h - end - 42.),
-                    problem,
-                    10.5,
-                    MEASURE_CONTENT,
-                );
+                panel.text("swap-size-error", row(end, h - end - 42.), problem, 10.5);
             }
         }
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::UseSizes,
             "Test these diameters against the open pairs",
             "Test sizes",
@@ -858,9 +791,7 @@ pub(super) fn paint(
     }
     if b.page == Page::Ideas {
         let start = REPORTS[b.example].0;
-        widgets.text(
-            world,
-            camera,
+        panel.text(
             "swap-start",
             row(61., 33.),
             &format!(
@@ -868,7 +799,6 @@ pub(super) fn paint(
                 PARTS[start]
             ),
             10.5,
-            MEASURE_CONTENT,
         );
         let pitch = ((h - 182.) / 4.).min(41.);
         for (i, guess) in Guess::CHOICES.into_iter().enumerate() {
@@ -880,8 +810,7 @@ pub(super) fn paint(
                 Guess::Cross => format!("{} and {}", PARTS[start], PARTS[start ^ 3]),
             };
             button(
-                world,
-                widgets,
+                &mut panel,
                 Action::Predict(Some(guess)),
                 &format!("Predict catches · {caption}"),
                 &caption,
@@ -890,8 +819,7 @@ pub(super) fn paint(
             )?;
         }
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Predict(None),
             "Try my own idea without a preset rule",
             "My own idea",
@@ -899,8 +827,7 @@ pub(super) fn paint(
             true,
         )?;
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Sizes,
             "Try two pin and guide diameters",
             "Try sizes",
@@ -908,8 +835,7 @@ pub(super) fn paint(
             true,
         )?;
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Ovals,
             "Try oval pins and guides",
             "Try ovals",
@@ -922,15 +848,7 @@ pub(super) fn paint(
     let g = study.gaps()?;
     let result = g.nominal.line("CAD");
     let line = format!("{result} mm across");
-    widgets.text(
-        world,
-        camera,
-        "swap-dim",
-        row(60., 30.),
-        &line,
-        10.5,
-        MEASURE_CONTENT,
-    );
+    panel.text("swap-dim", row(60., 30.), &line, 10.5);
     let cells = if practice { b.story() } else { b.results };
     for (i, (part, result)) in PARTS.into_iter().zip(cells).enumerate() {
         let value = match result {
@@ -950,8 +868,7 @@ pub(super) fn paint(
             format!("Record pin {part} · {value}")
         };
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Try(i),
             &label,
             &short,
@@ -965,20 +882,16 @@ pub(super) fn paint(
         )?;
     }
     let complete = practice && cells.iter().all(Option::is_some);
-    widgets.text(
-        world,
-        camera,
+    panel.text(
         "swap-explain",
         row(165., if complete { h - 275. } else { h - 250. }),
         &b.prompt(),
         11.,
-        MEASURE_CONTENT,
     );
     if practice {
         if complete {
             button(
-                world,
-                widgets,
+                &mut panel,
                 Action::Clue,
                 if b.clue {
                     "Return to my prediction"
@@ -991,8 +904,7 @@ pub(super) fn paint(
             )?;
         }
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Ideas,
             "Try a rule for which pairs catch",
             if b.guess.is_some() {
@@ -1004,8 +916,7 @@ pub(super) fn paint(
             true,
         )?;
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Next,
             "Try a different swap report",
             "Next case",
@@ -1013,8 +924,7 @@ pub(super) fn paint(
             true,
         )?;
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Setup,
             "Set up my fit trials",
             "Real parts",
@@ -1023,8 +933,7 @@ pub(super) fn paint(
         )?;
     } else {
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Review,
             "Review trial setup",
             "Review setup",
@@ -1032,8 +941,7 @@ pub(super) fn paint(
             true,
         )?;
         button(
-            world,
-            widgets,
+            &mut panel,
             Action::Save,
             "Save fit trials in the local app settings folder",
             "Save locally",

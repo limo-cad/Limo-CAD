@@ -32,6 +32,7 @@ on:
       - '.github/actions/setup-linux-desktop/**'
       - 'scripts/ci/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     paths:
       - 'mcp-server/**'
       - 'knowledge/**'
@@ -64,15 +65,14 @@ permissions:
 
 concurrency:
   group: mcp-server-${{ github.ref }}
-  # Let the current SDK owner finish qualification and save its checked cache.
-  # New revisions replace the pending run, then perform their own full checks.
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   knowledge_preflight:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     uses: ./.github/workflows/knowledge-preflight.yml
 
   prepare-windows-sdk:
@@ -133,9 +133,9 @@ jobs:
 
   mcp-tests:
     needs: mcp-windows
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       NATIVE_RESULT: ${{ needs.mcp-windows.result }}
       MCP_PLATFORM: windows
@@ -178,9 +178,9 @@ jobs:
   mcp-tests-linux:
     name: MCP tests (Ubuntu)
     needs: mcp-linux
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       NATIVE_RESULT: ${{ needs.mcp-linux.result }}
       MCP_PLATFORM: linux

@@ -6,7 +6,7 @@ use limo_cad_sketch::{
 };
 use limo_cad_solid::SolidSceneDto;
 
-pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
+pub(super) fn sweep(s: &assembly::Sweep<'_>) -> [Response; 4] {
     let quantity = |value: f64| {
         if value > 0. && value < 0.000001 {
             "under 0.000001".to_string()
@@ -15,7 +15,7 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
         }
     };
     let Some(first) = s.report.first_flag else {
-        if let Some(key) = s.missed {
+        if let Some(key) = &s.missed {
             let fields = [
                 ("{time}", format!("{:.4}", key.time)),
                 ("{before}", format!("{:.4}", key.before)),
@@ -126,7 +126,7 @@ pub(super) fn sweep(s: assembly::Sweep<'_>) -> [Response; 4] {
     } else {
         "sweep_short"
     };
-    let next = if let Some(key) = s.missed {
+    let next = if let Some(key) = &s.missed {
         card(
             if key.finer.is_some() {
                 "sweep_flagged_skip"
